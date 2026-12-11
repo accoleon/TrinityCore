@@ -115,7 +115,14 @@ enum EvokerSpells
     SPELL_EVOKER_SNAPFIRE                       = 370818,
     SPELL_EVOKER_SOAR_RACIAL                    = 369536,
     SPELL_EVOKER_VERDANT_EMBRACE_HEAL           = 361195,
-    SPELL_EVOKER_VERDANT_EMBRACE_JUMP           = 373514
+    SPELL_EVOKER_VERDANT_EMBRACE_JUMP           = 373514,
+    SPELL_EVOKER_IRIDESCENCE                    = 370867,
+    SPELL_EVOKER_IRIDESCENCE_RED                = 386353,
+    SPELL_EVOKER_IRIDESCENCE_BLUE               = 386399,
+    SPELL_EVOKER_POWER_SWELL                    = 370839,
+    SPELL_EVOKER_POWER_SWELL_BUFF               = 376850,
+    SPELL_EVOKER_UNRELENTING_SIEGE              = 441246,
+    SPELL_EVOKER_UNRELENTING_SIEGE_BUFF         = 441248
 };
 
 enum EvokerSpellLabels
@@ -937,6 +944,31 @@ public:
 // 382411 Eternity Surge (Blue)
 // Mass Disintegrate 436335: an empowered spell grants a stack of 436336, whose spell modifier lets the next Disintegrate
 // strike extra targets.
+// Iridescence 370867: an empower spell grants its color's buff at full stacks (Fire Breath red 386353, Eternity Surge blue
+// 386399). Power Swell 370839: an empower spell grants 376850 (Essence regeneration).
+static void GrantEmpowerBuffs(Unit* caster, Spell* triggeringSpell, uint32 iridescenceBuff)
+{
+    CastSpellExtraArgs args;
+    args.SetTriggerFlags(TRIGGERED_FULL_MASK).SetTriggeringSpell(triggeringSpell);
+    if (caster->HasAura(SPELL_EVOKER_IRIDESCENCE))
+    {
+        caster->CastSpell(caster, iridescenceBuff, args);
+        if (Aura* buff = caster->GetAura(iridescenceBuff, caster->GetGUID()))
+            buff->SetStackAmount(buff->CalcMaxStackAmount());
+    }
+    if (caster->HasAura(SPELL_EVOKER_POWER_SWELL))
+        caster->CastSpell(caster, SPELL_EVOKER_POWER_SWELL_BUFF, args);
+}
+
+// Unrelenting Siege 441246: its buff 441248 is put on at the evoker's first Azure Strike, Living Flame or Disintegrate in
+// combat; the buff's periodic effect adds a stack each second in combat and removes it out of combat.
+static void StartUnrelentingSiege(Unit* caster)
+{
+    if (!caster->IsInCombat() || !caster->HasAura(SPELL_EVOKER_UNRELENTING_SIEGE) || caster->HasAura(SPELL_EVOKER_UNRELENTING_SIEGE_BUFF))
+        return;
+    caster->CastSpell(caster, SPELL_EVOKER_UNRELENTING_SIEGE_BUFF, TRIGGERED_FULL_MASK);
+}
+
 static void GrantMassDisintegrate(Unit* caster, Spell* triggeringSpell)
 {
     if (!caster->HasAura(SPELL_EVOKER_MASS_DISINTEGRATE))
@@ -974,6 +1006,7 @@ public:
     void OnComplete(int32 completedStageCount) const
     {
         GrantMassDisintegrate(GetCaster(), GetSpell());
+        GrantEmpowerBuffs(GetCaster(), GetSpell(), SPELL_EVOKER_IRIDESCENCE_BLUE);
 
         Unit* target = GetExplTargetUnit();
         if (!target || !GetCaster()->IsValidAttackTarget(target))
@@ -1130,6 +1163,7 @@ public:
     void OnComplete(int32 completedStageCount) const
     {
         GrantMassDisintegrate(GetCaster(), GetSpell());
+        GrantEmpowerBuffs(GetCaster(), GetSpell(), SPELL_EVOKER_IRIDESCENCE_RED);
 
         SpellEffectValue dotTicks = 10 - (completedStageCount - 1) * 3;
         if (AuraEffect const* blastFurnace = GetCaster()->GetAuraEffect(SPELL_EVOKER_BLAST_FURNACE, EFFECT_0))
@@ -1805,6 +1839,121 @@ class spell_evo_verdant_embrace_trigger_heal : public SpellScript
     }
 };
 
+// 362969 Azure Strike (Blue), 361500 Living Flame (Red), 357212 Pyre (Red): the Iridescence buff of the spell's color adds
+// its effect 0 percent to the cast's damage and loses one stack. Azure Strike and Living Flame start Unrelenting Siege.
+class spell_evo_iridescence_direct : public SpellScript
+{
+public:
+    explicit spell_evo_iridescence_direct(uint32 buffId) : _buffId(buffId) { }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { _buffId, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_EVOKER_UNRELENTING_SIEGE_BUFF });
+    }
+
+    void ReadBuff()
+    {
+        StartUnrelentingSiege(GetCaster());
+        if (AuraEffect const* buff = GetCaster()->GetAuraEffect(_buffId, EFFECT_0, GetCaster()->GetGUID()))
+            _pct = float(buff->GetAmount());
+    }
+
+    void AddBonus(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (_pct > 0.0f)
+            AddPct(pctMod, _pct);
+    }
+
+    void Spend() const
+    {
+        if (_pct > 0.0f)
+            if (Aura* buff = GetCaster()->GetAura(_buffId, GetCaster()->GetGUID()))
+                buff->ModStackAmount(-1, AURA_REMOVE_BY_EXPIRE);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_evo_iridescence_direct::ReadBuff);
+        CalcDamage += SpellCalcDamageFn(spell_evo_iridescence_direct::AddBonus);
+        AfterCast += SpellCastFn(spell_evo_iridescence_direct::Spend);
+    }
+
+    uint32 _buffId;
+    float _pct = 0.0f;
+};
+
+// 356995 Disintegrate (Blue): Iridescence: Blue raises the channel's periodic damage on every target it struck by its
+// effect 0 percent and loses one stack. The cast starts Unrelenting Siege.
+class spell_evo_iridescence_disintegrate : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_EVOKER_IRIDESCENCE_BLUE, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_EVOKER_UNRELENTING_SIEGE_BUFF });
+    }
+
+    void ReadBuff()
+    {
+        StartUnrelentingSiege(GetCaster());
+        if (AuraEffect const* buff = GetCaster()->GetAuraEffect(SPELL_EVOKER_IRIDESCENCE_BLUE, EFFECT_0, GetCaster()->GetGUID()))
+            _pct = float(buff->GetAmount());
+    }
+
+    void CountTarget(SpellEffIndex /*effIndex*/)
+    {
+        if (_pct > 0.0f && GetHitUnit())
+            _hit.push_back(GetHitUnit()->GetGUID());
+    }
+
+    void Spend()
+    {
+        if (_pct <= 0.0f)
+            return;
+
+        Unit* caster = GetCaster();
+        for (ObjectGuid const& guid : _hit)
+            if (Unit* unit = ObjectAccessor::GetUnit(*caster, guid))
+                if (AuraEffect* dot = unit->GetAuraEffect(GetSpellInfo()->Id, EFFECT_0, caster->GetGUID()))
+                    dot->ChangeAmount(dot->GetAmount() * (100.0f + _pct) / 100.0f);
+
+        if (Aura* buff = caster->GetAura(SPELL_EVOKER_IRIDESCENCE_BLUE, caster->GetGUID()))
+            buff->ModStackAmount(-1, AURA_REMOVE_BY_EXPIRE);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_evo_iridescence_disintegrate::ReadBuff);
+        OnEffectHitTarget += SpellEffectFn(spell_evo_iridescence_disintegrate::CountTarget, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
+        AfterCast += SpellCastFn(spell_evo_iridescence_disintegrate::Spend);
+    }
+
+    float _pct = 0.0f;
+    std::vector<ObjectGuid> _hit;
+};
+
+// 441248 Unrelenting Siege (buff): each second in combat adds a stack up to the maximum; out of combat it is removed.
+class spell_evo_unrelenting_siege : public AuraScript
+{
+    void OnTick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* target = GetTarget();
+        if (!target->IsInCombat())
+        {
+            Remove();
+            return;
+        }
+        if (GetStackAmount() < GetAura()->CalcMaxStackAmount())
+            GetAura()->ModStackAmount(1, AURA_REMOVE_BY_DEFAULT, false);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_evo_unrelenting_siege::OnTick, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
 void AddSC_evoker_spell_scripts()
 {
     RegisterSpellScript(spell_evo_azure_strike);
@@ -1857,4 +2006,8 @@ void AddSC_evoker_spell_scripts()
     RegisterSpellScript(spell_evo_deep_breath_damage);
     RegisterSpellScript(spell_evo_verdant_embrace);
     RegisterSpellScript(spell_evo_verdant_embrace_trigger_heal);
+    RegisterSpellScriptWithArgs(spell_evo_iridescence_direct, "spell_evo_iridescence_blue", SPELL_EVOKER_IRIDESCENCE_BLUE);
+    RegisterSpellScriptWithArgs(spell_evo_iridescence_direct, "spell_evo_iridescence_red", SPELL_EVOKER_IRIDESCENCE_RED);
+    RegisterSpellScript(spell_evo_iridescence_disintegrate);
+    RegisterSpellScript(spell_evo_unrelenting_siege);
 }

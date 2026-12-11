@@ -2792,8 +2792,55 @@ class spell_dk_obliterate_physical_frost : public SpellScript
     }
 };
 
+// 279302 Frostwyrm's Fury: the frostwyrm's area trigger (14881) has no create properties; the cast instead strikes every
+// enemy in a band in front of the Death Knight, effect 0's value in yards long, with Frostwyrm's Fury 279303.
+class spell_dk_frostwyrms_fury : public SpellScript
+{
+    static constexpr uint32 SPELL_DK_FROSTWYRMS_FURY_DAMAGE = 279303;
+    static constexpr float BAND_WIDTH = 8.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DK_FROSTWYRMS_FURY_DAMAGE });
+    }
+
+    void Breathe(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+
+        Unit* caster = GetCaster();
+        float const length = std::max(float(GetEffectInfo(effIndex).CalcValue(caster)), 10.0f);
+        float const dx = std::cos(caster->GetOrientation());
+        float const dy = std::sin(caster->GetOrientation());
+
+        std::list<Unit*> units;
+        auto check = [&](Unit* unit)
+        {
+            if (!unit->IsAlive() || !caster->IsValidAttackTarget(unit))
+                return false;
+            float const vx = unit->GetPositionX() - caster->GetPositionX();
+            float const vy = unit->GetPositionY() - caster->GetPositionY();
+            float const along = vx * dx + vy * dy;
+            float const perp = std::fabs(vx * dy - vy * dx);
+            return along >= -unit->GetCombatReach() && along <= length + unit->GetCombatReach() && perp <= BAND_WIDTH + unit->GetCombatReach();
+        };
+        Trinity::UnitListSearcher searcher(caster, units, check);
+        Cell::VisitAllObjects(caster, searcher, length + BAND_WIDTH);
+
+        CastSpellExtraArgs args = CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell());
+        for (Unit* unit : units)
+            caster->CastSpell(unit, SPELL_DK_FROSTWYRMS_FURY_DAMAGE, args);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_dk_frostwyrms_fury::Breathe, EFFECT_0, SPELL_EFFECT_CREATE_AREATRIGGER);
+    }
+};
+
 void AddSC_deathknight_spell_scripts()
 {
+    RegisterSpellScript(spell_dk_frostwyrms_fury);
     RegisterSpellScript(spell_dk_reapers_mark_aura);
     RegisterSpellScript(spell_dk_reapers_mark_explosion);
     RegisterSpellScript(spell_dk_reapers_mark_exterminate);

@@ -7255,6 +7255,11 @@ float Unit::SpellDamagePctDone(Unit* victim, SpellInfo const* spellProto, Damage
     else if (spellProto->Mechanic)
         AddPct(DoneTotalMod, GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_DAMAGE_DONE_FOR_MECHANIC, spellProto->Mechanic));
 
+    // Mastery: Giantkiller 362980 (Devastation): spell damage rises by up to the mastery effect's percent, scaled by the
+    // target's current health percent.
+    if (AuraEffect const* giantkiller = GetAuraEffect(362980, EFFECT_0, GetGUID()))
+        AddPct(DoneTotalMod, float(giantkiller->GetAmount()) * victim->GetHealthPct() / 100.0f);
+
     // Custom scripted damage
     switch (spellProto->SpellFamilyName)
     {
