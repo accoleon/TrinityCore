@@ -1,0 +1,167 @@
+# The Venomous Abyss (raid map 3004): the raid finder wing guides and the encounter policies the bots fight its bosses by.
+# Compiled by tools/dungeon-guide/compile_dungeon_guide.py: the `wing` blocks into the native guide rows of the map
+# (bot_guide_step, bot_guide_step_path, bot_dungeon_guide with its lfg_dungeon_id, bot_instance_route), the encounter
+# blocks (--encounters) into the characters-DB tables bot_encounter, bot_encounter_unit, bot_encounter_soak,
+# bot_encounter_hold_cast, bot_encounter_walk_out, bot_encounter_raid_cooldown and bot_encounter_tactic; the grammar is
+# tools/dungeon-guide/README.md. A raid finder instance walks only its own wing's guide (the LFGDungeons id it was
+# created for); the map has no Zygor guide.
+#
+# The blocks keep the order the worldserver tries them in (the first whose boss is engaged near the bot applies).
+
+raid The Venomous Abyss
+map 3004
+
+# The Soulcoilers (raid finder wing 3316): the raid zones in at the west end of the entry corridor (world_safe_locs
+# 200074, (-45, 0, 557.8)) and walks east. The corridor's Venomfang Juggernauts (60, +-5), the stair down on the south
+# side of the corridor's end (the navmesh has no way down at its middle), the Venomfang Seers and Assassins on the
+# landing (107-112, z 540) and the Juggernauts at the Soulcoil Well (160-174, z 522); Nek'zali the Soulcoiler is
+# pulled from the entrance side of the well. Then on east past the Juggernauts and Seers (292-299), the Writhing
+# Behemoth (350, 24), the pack at (364-369), round the south side of the pillar wall at x 380, past Gorefang the Reaver
+# (409) and down the ramp into the Pit of Fangs (z 465): the Venomfang Infusers (587, +-6), the Hatchlings of Vexhul
+# and The Twin Fangs (691, +-16). Points from the item 1721 raid finder walk and the navmesh (data/mmaps), trash from
+# the wing's spawns (the instance keeps only the trash spawn points of the wing's sections).
+wing 3316 | The Soulcoilers
+floor 1 2606
+floor 2 2607
+walk 27 -6 554 2606 | entry corridor
+walk 52 -2 553 2606 | the corridor Juggernauts
+walk 93 -30 553.5 2606 | the corridor's end, south side
+walk 112 -47 553.4 2606 | the head of the stair down
+walk 114 -30 545.7 2606 | the stair
+walk 110 -10 540.4 2606 | the Seers and Assassins landing
+walk 140 -6 531 2606 | the steps down to the well
+walk 160 0 522 2606 | the Juggernauts at the Soulcoil Well
+kill 259927 190 0 2606 | Nek'zali the Soulcoiler
+walk 240 0 522 2606 | past the Soulcoil Well
+walk 295 0 522.3 2606 | the Juggernauts and Seers
+walk 330 0 520 2606 | the hall
+walk 366 0 516.4 2606 | the Juggernauts and Assassin
+walk 378 -40 516.6 2606 | round the south side of the pillar wall
+walk 416 -10.7 516.7 2606 | Gorefang the Reaver
+walk 452 -13 511 2606 | the head of the ramp
+walk 479 -5.7 508.5 2606 | the ramp
+walk 512 0.4 484.8 2606 | the ramp, lower
+walk 547 2.4 467.3 2607 | the floor of the Pit of Fangs
+walk 587 0 468.4 2607 | the Venomfang Infusers
+walk 640 0 464.5 2607 | the Hatchlings of Vexhul
+# The Twin Fangs: the step names Vexhul, so the instance route's boss row carries a creature name the raid finder wing
+# filter knows.
+kill 257361 691 0 2607 | Vexhul
+
+# Nek'zali the Soulcoiler. Tether of Awakening shields her while the two Echoes of Jawae live, so the Echoes die first,
+# then the Restless Amani that walk to the Soulcoil Well. Each Echo's Hungering Pyre splits over the players within 10
+# yd: fifteen members and its target soak it, the raid finder reference kill's sixteen soakers a Pyre. Hollowing Strikes
+# stacks on her tank; the other tank takes her at ten stacks (retail raid finder tanks take over at 10-23), after any
+# Possession Barrage has resolved. The Soulcoil Well (areatrigger 41698, an 8 yd sphere at her home) hurts whoever
+# stands in it: she is held 10 yd from its centre on the entrance side (west), the ranged stand 26 yd and the healers 24
+# yd from it on her side (retail raid finder kills: ranged 26 yd, healers 24 yd from the well). An Essence Rend bearer
+# leaves its Latent Cultist 40 yd or more from the well (retail's far drops: 38-52 yd), where the Cultist's area (6 yd)
+# circles clear of both rings; its dispel waits until the bearer is 40 yd out and clear of the others, or 3 s of the
+# aura are left; the Cultist bursts (1292899) at that spot 5.1 s after the aura ends. Possession Barrage strikes every
+# player, less the farther its echoes fly from her to its
+# target: the target walks 30 yd away from the raid, which stands at her, for the cast, and the other tank taunts her
+# when it lands on the active tank. The healers' raid cooldowns cover Soulcoil Ignition, Ritual of Awakening and Invoke
+# from 28 to 40 s after each cast. Soul Transfer ends in a beam from the Echo of Jawae to Nek'zali: nobody stands between
+# them as it completes.
+encounter 3470 | Nek'zali the Soulcoiler
+  boss 259927 | Nek'zali the Soulcoiler
+  priority 263050 | Echo of Jawae
+  priority 261509 | Restless Amani
+  spread 261509 | Restless Amani, walking to the well
+  shield 1289696 | Tether of Awakening
+  soak 263050 1289855 radius 10 soakers 15 | Hungering Pyre
+  tank_swap 1284109 stacks 10 hold 1284103 | Hollowing Strikes; never during Possession Barrage
+  no_go 8 | the Soulcoil Well
+  stand boss 10 bearing 180deg ranged 26 healer 24 ranged_arc 1.22rad healer_arc 0.87rad
+  carried 1287434 min 40 dispel_min 40 dispel_clear 8 burst 1292899 burst_delay_ms 5100 dispel_wait_left_ms 3000 | Essence Rend
+  walk_out 259927 1284103 yards 30 | Possession Barrage
+  raid_cooldown 1285681 from 28000 to 40000 | Soulcoil Ignition
+  raid_cooldown 1295124 from 28000 to 40000 | Ritual of Awakening
+  raid_cooldown 1299673 from 28000 to 40000 | Invoke
+  # The walking Restless Amani: one grip pulls an Amani away from the well (never onto the ranged stand); the damage
+  # dealers then stun it (an Amani whose stun has diminished is skipped), slow it, and root one nobody slowed (the
+  # casters' damage breaks a root). A bot slows at most once per 8 s and roots at most once per 12 s.
+  tactic grip walking_add_grip roles tank,damage
+  tactic knockback walking_add roles damage gap 8000
+  tactic stun walking_add roles damage
+  tactic slow walking_add roles damage gap 8000
+  tactic root walking_add roles damage if not_slowed gap 12000
+end
+
+# Entombed Sentinels: the Breath of Ula'tek and the Blood of Ula'tek. Venom Coagulation forms a Venom Coagulation at a
+# player that pulses Contaminate (raid damage every 3 s) until it dies, so it dies first. Debilitating Miasma (1288260,
+# 8 s) leaves Clinging Murk on every player within 8 yd of its bearer when it expires, measured between the players'
+# edges: the bearer walks 16 yd from the others. Blighted Blood is a magic damage over time the healers dispel (no rule: the healers' dispel answers it).
+encounter 3445 | Entombed Sentinels
+  boss 258557 | Breath of Ula'tek
+  boss 258558 | Blood of Ula'tek
+  priority 260766 | Venom Coagulation
+  walk_out 258558 1288260 yards 16 | Debilitating Miasma
+end
+
+# The Lost Explorers: Scrollsage Iku, First Mate Nama and Trader Gebbo, with Mor'zahi, Hoji and the Creepy Statue
+# watching. Iku's Blink Nova is a 7 s cast every 31 s whose raid damage lands when it completes: the healers' raid
+# cooldowns cover the next one, 24 to 32 s after each completes. Icebound Flames is interruptible (the party's kick
+# assignment answers it). The explorers stand on the round floor of Mor'zahi's Tomb, whose three bridges withdraw for the
+# fight: the floor's edge lies 56 yd from its centre, and a member who steps past it falls to the pit below and is out
+# of the fight, so every member stays within 46 yd of the centre.
+encounter 3497 | The Lost Explorers
+  boss 261843 | Scrollsage Iku
+  boss 261835 | First Mate Nama
+  boss 261848 | Trader Gebbo
+  arena 698.6 470.4 radius 46 | Mor'zahi's Tomb, the bridges withdrawn
+  raid_cooldown 1296021 from 24000 to 32000 | Blink Nova
+end
+
+# Vashnik the Malignant. Imbibe raises two Burning Venoms, a Clotting Venom and a large Clotting Venom from the Fountains
+# of Ula'tek; each living venom fights until destroyed. The large Clotting Venom bursts (Malignant Burst) at half health
+# and dies first, then the Burning Venoms (each releases Caustic Surge as it dies); the Clotting Venom under Sanguineous
+# Fortitude dies last. Plague Froth lands 10 s after Imbibe completes, while the venoms fight: the healers' raid
+# cooldowns cover 6 to 14 s after Imbibe.
+encounter 3455 | Vashnik the Malignant
+  boss 259181 | Vashnik the Malignant
+  priority 261679 | Clotting Venom, the large one
+  priority 260905 | Burning Venom
+  priority 259408 | Clotting Venom
+  raid_cooldown 1284663 from 6000 to 14000 | Imbibe
+end
+
+# Sszorak. Ravage leaves a 25 s stack of 1277105 (+300% Ravage damage taken) on everyone in its cone: the other tank
+# takes Sszorak after each Ravage has landed. Raging Crosswinds (both halves of the pair) blasts every player within
+# 8 yd of a bearer (edge to edge) when the winds expire, and Venomous Surge detonates at its bearer for the raid with less damage the
+# farther a player stands: each bearer walks out from the others. The healers' raid cooldowns cover the Venomous
+# Surge detonations, 8 to 14 s after the channel begins.
+encounter 3420 | Sszorak
+  boss 257347 | Sszorak
+  tank_swap 1277105 stacks 1 hold 1277002 | Ravage vulnerability; never during Ravage
+  walk_out 257347 1285425 yards 16 | Raging Crosswinds
+  walk_out 257347 1285453 yards 16 | Raging Crosswinds, the pair
+  walk_out 257347 1305963 yards 20 | Venomous Surge
+  raid_cooldown 1305959 from 8000 to 14000 | Venomous Surge
+end
+
+# The Twin Fangs: Vexhul and Ithraz. Venomous Emergence calls three Spawn of Vexhul that spit Corrosive Spit lines until
+# they die. Ithraz's Stone Breaker hits its tank three times a set, and each hit leaves a 90 s stack of 1289092 (+33%
+# Stone Breaker damage taken): the other tank takes Ithraz after a set's three hits.
+encounter 3421 | The Twin Fangs
+  boss 257361 | Vexhul
+  boss 257368 | Ithraz
+  priority 264023 | Spawn of Vexhul
+  tank_swap 1289092 stacks 3 | Stone Breaker vulnerability
+end
+
+# The Coiled Altar: Zul'jan and Hex Lord Malacrass. During Soulbinding the fragments of Malacrass crawl back to Zul'jan
+# and heal him when they reach him; a player who steps on a fragment destroys it.
+encounter 3429 | The Coiled Altar
+  boss 257911 | Zul'jan
+  boss 259854 | Hex Lord Malacrass
+  intercept 261763 | Soul Fragment
+end
+
+# Ula'tek: Ula'tek and Gore Rattle. Each Spectral Coil crashes 6 s after it rises, and its damage to the raid shrinks
+# with every player within 10 yd of it: half the raid stands under each coil.
+encounter 3492 | Ula'tek
+  boss 268956 | Ula'tek
+  boss 259555 | Gore Rattle
+  soak 267679 1299010 radius 10 soakers 11 at_caster | Spectral Coil
+end
