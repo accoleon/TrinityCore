@@ -1,0 +1,17 @@
+Discipline priest against the reference priest (Priest-Discipline 1, report Qd8PDF6ZC7MtLWXG fight 22), same gear.
+before = slice i1716u pull 2 (docs/evidence/i1716u/pull2-ref-players.txt); p1/p2/p3 = this slice's encounters 1/2/3 (pullN-ref-players.txt).
+
+measure                                   before     p1        p2        p3 (final)   reference
+Surge of Light applications /min          114.9      3.0       7.3       3.1          4.4
+Surge of Light top source                 81751      585       47753     585, 1253593
+Shadow Word: Pain damage per cast         16066      51379     48377     35097        69362
+Shadow Word: Pain ticks / casts           54/9       213/12    186/11    224/18       156/6
+Mind Blast damage per cast                19117      25093     20020     20397        33252 (median hit 26082)
+Penance damage per cast                   44614      45871     42243     43990        59297
+Penance ally heal per cast (ally casts)   0          3786      6107      0            3 ally casts, 17,296 total heal
+Piety healing (443126)                    0          2229114   3027376   2469123      2057804
+Void Shield absorb per cast               219k (21)  230k(24)  253k(23)  265k (26)    391908 (20)
+Void Shield reflect damage                435k       399k      465k      566k         692k
+Twist of Fate (390978) /min               0          25.5      24.3      25.7         18.8
+Discipline damage ratio                   0.62       0.74      0.62      0.70
+Discipline healing ratio                  0.69       0.65      0.81      0.74
