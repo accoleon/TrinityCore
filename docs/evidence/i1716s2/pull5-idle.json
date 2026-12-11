@@ -24,6 +24,8 @@
    "shares": 0,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -49,6 +51,8 @@
    "shares": 0,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -74,6 +78,8 @@
    "shares": 0,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -99,6 +105,8 @@
    "shares": 0,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
    "releases": {
     "no_slot:Nek'zali the Soulcoiler": 1
    },
@@ -126,6 +134,8 @@
    "shares": 0,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -163,6 +173,11 @@
      "max_range": 42.625
     }
    ],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    44.3,
+    44.2
+   ],
    "releases": {},
    "given_back": 1
   },
@@ -192,6 +207,12 @@
     43.9
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    44.1,
+    45.0,
+    43.9
+   ],
    "releases": {},
    "given_back": 4
   },
@@ -222,6 +243,12 @@
     44.8
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    44.5,
+    44.2,
+    44.8
+   ],
    "releases": {},
    "given_back": 0
   },
@@ -251,6 +278,12 @@
     44.9
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    44.2,
+    43.3,
+    44.9
+   ],
    "releases": {},
    "given_back": 2
   },
@@ -282,6 +315,13 @@
     44.2
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    44.8,
+    45.0,
+    42.9,
+    44.2
+   ],
    "releases": {
     "no_slot:Restless Amani": 1
    },
@@ -311,6 +351,10 @@
     45.0
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    45.0
+   ],
    "releases": {},
    "given_back": 1
   },
@@ -338,6 +382,10 @@
     44.8
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    44.8
+   ],
    "releases": {
     "no_slot:Restless Amani": 1
    },
@@ -370,6 +418,13 @@
     44.2
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    44.4,
+    42.7,
+    44.6,
+    44.2
+   ],
    "releases": {},
    "given_back": 1
   },
@@ -395,6 +450,8 @@
    "shares": 6,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 27.625,
+   "shares_assigned_beyond_range": [],
    "releases": {
     "no_slot:Restless Amani": 1
    },

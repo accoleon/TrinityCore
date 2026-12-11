@@ -24,6 +24,8 @@
    "shares": 0,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -49,6 +51,8 @@
    "shares": 0,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -74,6 +78,8 @@
    "shares": 0,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -99,6 +105,8 @@
    "shares": 0,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
    "releases": {
     "no_slot:Nek'zali the Soulcoiler": 4
    },
@@ -126,6 +134,8 @@
    "shares": 0,
    "shares_over_41yd": [],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
    "releases": {
     "no_slot:Nek'zali the Soulcoiler": 3
    },
@@ -167,6 +177,13 @@
      "distance": 52.5,
      "max_range": 42.625
     }
+   ],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    52.0,
+    43.6,
+    52.0,
+    51.9
    ],
    "releases": {
     "no_slot:Restless Amani": 3,
@@ -220,6 +237,14 @@
      "max_range": 42.625
     }
    ],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    50.6,
+    52.0,
+    50.2,
+    52.0,
+    52.0
+   ],
    "releases": {
     "no_slot:Restless Amani": 4,
     "no_slot:Echo of Jawae": 2
@@ -252,6 +277,12 @@
     52.0
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    46.4,
+    52.0,
+    52.0
+   ],
    "releases": {
     "no_slot:Restless Amani": 2,
     "no_slot:Echo of Jawae": 1,
@@ -287,6 +318,13 @@
     52.0
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    48.2,
+    44.1,
+    46.0,
+    52.0
+   ],
    "releases": {
     "no_slot:Restless Amani": 3,
     "no_slot:Echo of Jawae": 1,
@@ -342,6 +380,17 @@
      "max_range": 42.625
     }
    ],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    59.0,
+    78.5,
+    82.8,
+    62.3,
+    67.2,
+    75.9,
+    73.4,
+    62.2
+   ],
    "releases": {
     "no_slot:Restless Amani": 5,
     "no_slot:Echo of Jawae": 1
@@ -375,6 +424,13 @@
     45.8
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    52.0,
+    46.6,
+    52.0,
+    45.8
+   ],
    "releases": {
     "no_slot:Restless Amani": 4,
     "no_slot:Echo of Jawae": 1
@@ -409,6 +465,14 @@
     52.0
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    50.6,
+    52.0,
+    50.0,
+    46.0,
+    52.0
+   ],
    "releases": {
     "no_slot:Restless Amani": 5,
     "no_slot:Echo of Jawae": 1
@@ -444,6 +508,15 @@
     48.4
    ],
    "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [
+    52.0,
+    84.6,
+    60.6,
+    42.8,
+    55.9,
+    48.4
+   ],
    "releases": {
     "no_slot:Restless Amani": 6,
     "no_slot:Echo of Jawae": 1,
@@ -498,6 +571,18 @@
      "distance": 77.1,
      "max_range": 27.625
     }
+   ],
+   "cast_range": 27.625,
+   "shares_assigned_beyond_range": [
+    51.4,
+    76.2,
+    84.2,
+    56.0,
+    106.5,
+    34.2,
+    51.5,
+    82.9,
+    74.8
    ],
    "releases": {
     "no_slot:Restless Amani": 5,
