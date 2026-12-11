@@ -4961,10 +4961,11 @@ class spell_pri_surge_of_light : public AuraScript
 
     static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
     {
-        // Procs from the priest's own casts only: the Atonement heal and other heals cast by an effect (periodic ticks,
-        // Penance bolts, triggered heals) do not roll.
+        // Procs from the priest's own casts only: the Atonement heal and the heals and shields an aura casts (periodic
+        // ticks, Penance bolts, Divine Aegis, Piety) do not roll.
         Spell const* procSpell = eventInfo.GetProcSpell();
-        if (!procSpell || procSpell->IsTriggered() || procSpell->GetSpellInfo()->Id == SPELL_PRIEST_ATONEMENT_HEAL)
+        if (!procSpell || procSpell->IsTriggered() || procSpell->GetTriggeredByAuraSpell()
+            || procSpell->GetSpellInfo()->Id == SPELL_PRIEST_ATONEMENT_HEAL)
             return false;
 
         if (eventInfo.GetSpellInfo()->Id == SPELL_PRIEST_SMITE)
