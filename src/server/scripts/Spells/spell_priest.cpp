@@ -183,6 +183,8 @@ enum PriestSpells
     SPELL_PRIEST_PENANCE_CHANNEL_HEALING            = 47757,
     SPELL_PRIEST_PENANCE_DAMAGE                     = 47666,
     SPELL_PRIEST_PENANCE_HEALING                    = 47750,
+    SPELL_PRIEST_HOLY_RAY                           = 372969,
+    SPELL_PRIEST_PROMPT_PROGNOSIS                   = 1246799,
     SPELL_PRIEST_PHANTOM_REACH                      = 459559,
     SPELL_PRIEST_POWER_LEECH_MINDBENDER_MANA        = 123051,
     SPELL_PRIEST_POWER_LEECH_MINDBENDER_INSANITY    = 200010,
@@ -3411,6 +3413,73 @@ class spell_pri_power_of_the_dark_side_healing_bonus : public SpellScript
     }
 };
 
+// 47666 - Penance (Damage), 47750 - Penance (Healing)
+// 373130 - Dark Reprimand (Damage), 400187 - Dark Reprimand (Healing)
+// The bolt's place in its channel: 372969 - Holy Ray raises each successive bolt, 1246799 - Prompt Prognosis raises the second.
+class spell_pri_penance_bolt : public SpellScript
+{
+public:
+    spell_pri_penance_bolt(uint32 channelSpellId) : _channelSpellId(channelSpellId) { }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { _channelSpellId, EFFECT_1 }, { SPELL_PRIEST_HOLY_RAY, EFFECT_0 }, { SPELL_PRIEST_PROMPT_PROGNOSIS, EFFECT_0 } });
+    }
+
+    bool Load() override
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(SPELL_PRIEST_HOLY_RAY) && !caster->HasAura(SPELL_PRIEST_PROMPT_PROGNOSIS))
+            return false;
+
+        // The bolt is cast from inside the channel's periodic tick, so the tick count is this bolt's number.
+        AuraEffect const* channel = caster->GetAuraEffect(_channelSpellId, EFFECT_1, caster->GetGUID());
+        if (!channel)
+            return false;
+
+        _bolt = channel->GetTickNumber();
+        TC_LOG_INFO("spells.cast", "Penance bolt: caster {} spell {} bolt {}/{} period {} channel {} ms",
+            caster->GetName(), GetSpellInfo()->Id, _bolt, channel->GetTotalTicks(), channel->GetPeriod(), channel->GetBase()->GetMaxDuration());
+        return _bolt > 0;
+    }
+
+    float BonusPct() const
+    {
+        Unit* caster = GetCaster();
+        float pct = 0.0f;
+        if (AuraEffect const* holyRay = caster->GetAuraEffect(SPELL_PRIEST_HOLY_RAY, EFFECT_0))
+            pct += holyRay->GetAmount() * float(_bolt - 1);
+
+        if (_bolt == 2)
+            if (AuraEffect const* promptPrognosis = caster->GetAuraEffect(SPELL_PRIEST_PROMPT_PROGNOSIS, EFFECT_0))
+                pct += promptPrognosis->GetAmount();
+
+        return pct;
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        AddPct(pctMod, BonusPct());
+    }
+
+    void CalculateHealing(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        AddPct(pctMod, BonusPct());
+    }
+
+    void Register() override
+    {
+        if (m_scriptSpellId == SPELL_PRIEST_PENANCE_DAMAGE || m_scriptSpellId == SPELL_PRIEST_DARK_REPRIMAND_DAMAGE)
+            CalcDamage += SpellCalcDamageFn(spell_pri_penance_bolt::CalculateDamage);
+        else
+            CalcHealing += SpellCalcHealingFn(spell_pri_penance_bolt::CalculateHealing);
+    }
+
+    uint32 _channelSpellId;
+    uint32 _bolt = 0;
+};
+
 // 453109 - Power Surge
 // Triggered by 120517 - Halo (Holy) and 120644 - Halo (Shadow)
 class spell_pri_power_surge : public AuraScript
@@ -5726,6 +5795,10 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_power_of_the_dark_side);
     RegisterSpellScript(spell_pri_power_of_the_dark_side_damage_bonus);
     RegisterSpellScript(spell_pri_power_of_the_dark_side_healing_bonus);
+    RegisterSpellScriptWithArgs(spell_pri_penance_bolt, "spell_pri_penance_bolt_damage", SPELL_PRIEST_PENANCE_CHANNEL_DAMAGE);
+    RegisterSpellScriptWithArgs(spell_pri_penance_bolt, "spell_pri_penance_bolt_healing", SPELL_PRIEST_PENANCE_CHANNEL_HEALING);
+    RegisterSpellScriptWithArgs(spell_pri_penance_bolt, "spell_pri_dark_reprimand_bolt_damage", SPELL_PRIEST_DARK_REPRIMAND_CHANNEL_DAMAGE);
+    RegisterSpellScriptWithArgs(spell_pri_penance_bolt, "spell_pri_dark_reprimand_bolt_healing", SPELL_PRIEST_DARK_REPRIMAND_CHANNEL_HEALING);
     RegisterSpellScript(spell_pri_power_surge);
     RegisterSpellScriptWithArgs(spell_pri_power_surge_periodic, "spell_pri_power_surge_periodic_holy", SPELL_PRIEST_HALO_HOLY);
     RegisterSpellScriptWithArgs(spell_pri_power_surge_periodic, "spell_pri_power_surge_periodic_shadow", SPELL_PRIEST_HALO_SHADOW);
