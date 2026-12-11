@@ -52,7 +52,13 @@ enum PaladinSpells
 {
     SPELL_PALADIN_A_JUST_REWARD_HEAL             = 469413,
     SPELL_PALADIN_ARDENT_DEFENDER_HEAL           = 66235,
-    SPELL_PALADIN_ART_OF_WAR_TRIGGERED           = 231843,
+    SPELL_PALADIN_ART_OF_WAR_RESET               = 406086,
+    SPELL_PALADIN_LIGHT_WITHIN_WAVE_TALENT       = 1261159,
+    SPELL_PALADIN_LIGHT_WITHIN_WAVE              = 1261160,
+    SPELL_PALADIN_HIGHLORDS_JUDGMENT_MASTERY     = 267316,
+    SPELL_PALADIN_HIGHLORDS_JUDGMENT_DAMAGE      = 383921,
+    SPELL_PALADIN_BOUNDLESS_JUDGMENT             = 405278,
+    SPELL_PALADIN_ZEALOUS_VINDICATION            = 431463,
     SPELL_PALADIN_AVENGERS_SHIELD                = 31935,
     SPELL_PALADIN_AVENGING_WRATH                 = 31884,
     SPELL_PALADIN_LAY_ON_HANDS                   = 633,
@@ -434,12 +440,14 @@ class spell_pal_ardent_defender : public AuraScript
 
 // 406064 - Art of War
 // EFFECT_0: base proc chance on a melee auto attack, EFFECT_1: chance added on a critical hit.
-// Blade of Justice uses charges (ChargeCategory), so RestoreCharge replaces ResetCooldown.
+// Blade of Justice uses charges (ChargeCategory), so RestoreCharge replaces ResetCooldown. The proc applies the reset buff
+// 406086, which Light Within 1261113 turns into a Blade of Justice damage bonus (its spell label modifiers add 80 to eff0
+// and one maximum stack); spell_pal_blade_of_justice_art_of_war spends it.
 class spell_pal_art_of_war : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_ART_OF_WAR_TRIGGERED, SPELL_PALADIN_BLADE_OF_JUSTICE })
+        return ValidateSpellInfo({ SPELL_PALADIN_ART_OF_WAR_RESET, SPELL_PALADIN_BLADE_OF_JUSTICE })
             && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
@@ -474,7 +482,7 @@ class spell_pal_art_of_war : public AuraScript
         uint32 category = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_BLADE_OF_JUSTICE, GetCastDifficulty())->ChargeCategoryId;
         history->RestoreCharge(category);
 
-        target->CastSpell(target, SPELL_PALADIN_ART_OF_WAR_TRIGGERED, CastSpellExtraArgsInit
+        target->CastSpell(target, SPELL_PALADIN_ART_OF_WAR_RESET, CastSpellExtraArgsInit
         {
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringSpell = eventInfo.GetProcSpell()
@@ -1441,12 +1449,25 @@ class spell_pal_execution_sentence : public SpellScript
     }
 };
 
+// The aura sits on the enemy: the spell_proc row procs it on the damage the enemy takes, and only the paladin's own damage
+// (not the final hit 387113) adds eff1 percent of itself to the amount 387113 deals when the aura expires.
 class spell_pal_execution_sentence_aura : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
+        return ValidateSpellInfo({ SPELL_PALADIN_EXECUTION_SENTENCE_DAMAGE })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
             && spellInfo->GetEffect(EFFECT_1).IsAura();
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetDamage() || eventInfo.GetActor() != GetCaster())
+            return false;
+
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return !spellInfo || spellInfo->Id != SPELL_PALADIN_EXECUTION_SENTENCE_DAMAGE;
     }
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo const& eventInfo) const
@@ -1471,6 +1492,7 @@ class spell_pal_execution_sentence_aura : public AuraScript
 
     void Register() override
     {
+        DoCheckProc += AuraCheckProcFn(spell_pal_execution_sentence_aura::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_pal_execution_sentence_aura::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
         AfterEffectRemove += AuraEffectRemoveFn(spell_pal_execution_sentence_aura::AfterRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
@@ -3339,6 +3361,14 @@ class spell_pal_hammer_of_light : public SpellScript
             TC_LOG_DEBUG("spells.paladin", "Hammer of Light 427453 hit: caster {} target {} (entry {}) damage {}",
                 GetCaster()->GetName(), target->GetName(), target->GetEntry(), GetHitDamage());
             ScheduleHammerOfLightCleave(GetCaster(), target);
+
+            // Zealous Vindication 431463: "Hammer of Light instantly calls down $s1 Empyrean Hammers on your target"
+            if (AuraEffect const* vindication = GetCaster()->GetAuraEffect(SPELL_PALADIN_ZEALOUS_VINDICATION, EFFECT_0))
+                for (int32 i = 0; i < vindication->GetAmountAsInt(); ++i)
+                    GetCaster()->CastSpell(target, SPELL_PALADIN_SHAKE_THE_HEAVENS_HAMMER, CastSpellExtraArgsInit{
+                        .TriggerFlags = TRIGGERED_FULL_MASK,
+                        .TriggeringSpell = GetSpell()
+                    });
         }
     }
 
@@ -5670,6 +5700,230 @@ class spell_pal_templar_slash : public SpellScript
     }
 };
 
+// 184575 - Blade of Justice
+// Art of War 406086 (a spell modifier aura, which the proc system never spends) gives the Blade of Justice cast during it the
+// Light Within 1261113 bonus; after that cast's hit one stack is removed. With Light Within 1261159 the same cast unleashes
+// 1261160, a 60 degree cone in front of the paladin aimed at the primary target.
+class spell_pal_blade_of_justice_art_of_war : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_ART_OF_WAR_RESET, SPELL_PALADIN_LIGHT_WITHIN_WAVE_TALENT, SPELL_PALADIN_LIGHT_WITHIN_WAVE });
+    }
+
+    void ReadBefore()
+    {
+        _empowered = GetCaster()->HasAura(SPELL_PALADIN_ART_OF_WAR_RESET);
+    }
+
+    void SpendArtOfWar()
+    {
+        if (!_empowered)
+            return;
+
+        Unit* caster = GetCaster();
+        Unit* primary = GetExplTargetUnit();
+        if (primary && primary->IsAlive() && caster->HasAura(SPELL_PALADIN_LIGHT_WITHIN_WAVE_TALENT))
+            caster->CastSpell(primary->GetPosition(), SPELL_PALADIN_LIGHT_WITHIN_WAVE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell(),
+                .CustomArg = primary->GetGUID()
+            });
+
+        if (Aura* artOfWar = caster->GetAura(SPELL_PALADIN_ART_OF_WAR_RESET))
+            artOfWar->ModStackAmount(-1);
+    }
+
+    bool _empowered = false;
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_pal_blade_of_justice_art_of_war::ReadBefore);
+        AfterCast += SpellCastFn(spell_pal_blade_of_justice_art_of_war::SpendArtOfWar);
+    }
+};
+
+// 1261160 - Light Within (the Blade of Justice wave)
+// The cone follows the paladin's facing; the Blade of Justice target (the cast's custom argument) is always hit and takes
+// Light Within 1261159 eff0 percent of the damage ("$1261160s1*$<mult>" to the primary target).
+class spell_pal_light_within_wave : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_LIGHT_WITHIN_WAVE_TALENT });
+    }
+
+    Unit* GetPrimary() const
+    {
+        if (ObjectGuid const* guid = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg))
+            return ObjectAccessor::GetUnit(*GetCaster(), *guid);
+        return nullptr;
+    }
+
+    void AddPrimary(std::list<WorldObject*>& targets)
+    {
+        Unit* primary = GetPrimary();
+        if (primary && primary->IsAlive() && std::ranges::find(targets, primary) == targets.end())
+            targets.push_back(primary);
+    }
+
+    void HandleDamage(SpellEffIndex /*effIndex*/)
+    {
+        if (GetHitUnit() != GetPrimary())
+            return;
+
+        if (AuraEffect const* talent = GetCaster()->GetAuraEffect(SPELL_PALADIN_LIGHT_WITHIN_WAVE_TALENT, EFFECT_0))
+            SetHitDamage(CalculatePct(GetHitDamage(), talent->GetAmount()));
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_light_within_wave::AddPrimary, EFFECT_0, TARGET_UNIT_CONE_CASTER_TO_DEST_ENEMY);
+        OnEffectHitTarget += SpellEffectFn(spell_pal_light_within_wave::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 20271 - Judgment, 406957 - Judgment (Divine Toll), 24275 / 1279408 - Hammer of Wrath
+// Mastery: Highlord's Judgment 267316: "Judgment has a ($s1/2)% chance to blast the target with the Light, dealing $383921s1
+// Holy damage" (eff3 is the dummy that carries it; nothing else triggers it). Boundless Judgment 405278 raises the chance by
+// 50%; Highlord's Wrath 404512 makes it 50% more effective and extends it to Hammer of Wrath.
+class spell_pal_highlords_judgment : public SpellScript
+{
+    static constexpr float BoundlessJudgmentBonus = 50.0f;
+    static constexpr float HighlordsWrathBonus = 50.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_HIGHLORDS_JUDGMENT_MASTERY, SPELL_PALADIN_HIGHLORDS_JUDGMENT_DAMAGE,
+            SPELL_PALADIN_BOUNDLESS_JUDGMENT, SPELL_PALADIN_HIGHLORDS_WRATH });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_PALADIN_HIGHLORDS_JUDGMENT_MASTERY);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target == caster)
+            return;
+
+        bool const highlordsWrath = caster->HasAura(SPELL_PALADIN_HIGHLORDS_WRATH);
+        bool const isJudgment = GetSpellInfo()->Id == 20271 || GetSpellInfo()->Id == 406957;
+        if (!isJudgment && !highlordsWrath)
+            return;
+
+        AuraEffect const* mastery = caster->GetAuraEffect(SPELL_PALADIN_HIGHLORDS_JUDGMENT_MASTERY, EFFECT_0);
+        if (!mastery)
+            return;
+
+        float chance = mastery->GetAmount() / 2.0f;
+        if (isJudgment && caster->HasAura(SPELL_PALADIN_BOUNDLESS_JUDGMENT))
+            AddPct(chance, BoundlessJudgmentBonus);
+        if (highlordsWrath)
+            AddPct(chance, HighlordsWrathBonus);
+
+        if (!roll_chance_f(chance))
+            return;
+
+        caster->CastSpell(target, SPELL_PALADIN_HIGHLORDS_JUDGMENT_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pal_highlords_judgment::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Empyrean Hammer 431398 target for Hammerfall: the given enemy when it is a live valid target, else the paladin's
+// selection, else the closest live enemy in combat with the paladin within 30 yd and in line of sight.
+static Unit* SelectEmpyreanHammerTarget(Unit* caster, Unit* preferred)
+{
+    auto usable = [caster](Unit* candidate)
+    {
+        return candidate && candidate != caster && candidate->IsAlive() && candidate->IsInWorld() && candidate->GetMap() == caster->GetMap()
+            && caster->IsValidAttackTarget(candidate);
+    };
+
+    if (usable(preferred))
+        return preferred;
+
+    if (Player* player = caster->ToPlayer())
+        if (Unit* selected = player->GetSelectedUnit(); usable(selected))
+            return selected;
+
+    Unit* best = nullptr;
+    float bestDist = 30.0f;
+    for (auto const& [guid, ref] : caster->GetCombatManager().GetPvECombatRefs())
+    {
+        Unit* other = ref->GetOther(caster);
+        if (!usable(other) || !caster->IsWithinDist(other, bestDist) || !caster->IsWithinLOSInMap(other))
+            continue;
+        bestDist = caster->GetDistance(other);
+        best = other;
+    }
+    return best;
+}
+
+// 432463 - Hammerfall (Templar)
+// "Final Verdict and Divine Storm (Retribution) / Shield of the Righteous and Word of Glory (Protection) call down an Empyrean
+// Hammer on a nearby enemy. While Shake the Heavens is active, this effect calls down an additional Empyrean Hammer."
+// eff0 is a PROC_TRIGGER_SPELL with no trigger spell; DB2 procs it on any ability with a 100 ms proc cooldown.
+class spell_pal_hammerfall : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_SHAKE_THE_HEAVENS_HAMMER, SPELL_PALADIN_SHAKE_THE_HEAVENS_PERIODIC });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+
+        switch (spellInfo->Id)
+        {
+            case 383328: // Final Verdict
+            case 85256:  // Templar's Verdict
+            case 53385:  // Divine Storm
+            case SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS:
+            case SPELL_PALADIN_WORD_OF_GLORY:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        Unit* preferred = eventInfo.GetActionTarget();
+        if (preferred && !caster->IsValidAttackTarget(preferred))
+            preferred = nullptr;
+
+        Unit* target = SelectEmpyreanHammerTarget(caster, preferred);
+        if (!target)
+            return;
+
+        uint32 const hammers = caster->HasAura(SPELL_PALADIN_SHAKE_THE_HEAVENS_PERIODIC) ? 2 : 1;
+        for (uint32 i = 0; i < hammers; ++i)
+            caster->CastSpell(target, SPELL_PALADIN_SHAKE_THE_HEAVENS_HAMMER, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_hammerfall::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_hammerfall::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 void AddSC_paladin_spell_scripts()
 {
     RegisterSpellScript(spell_pal_a_just_reward);
@@ -5678,6 +5932,10 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_divine_toll);
     RegisterSpellScript(spell_pal_ardent_defender);
     RegisterSpellScript(spell_pal_art_of_war);
+    RegisterSpellScript(spell_pal_blade_of_justice_art_of_war);
+    RegisterSpellScript(spell_pal_light_within_wave);
+    RegisterSpellScript(spell_pal_highlords_judgment);
+    RegisterSpellScript(spell_pal_hammerfall);
     RegisterAreaTriggerAI(areatrigger_pal_ashen_hallow);
     RegisterAreaTriggerAI(areatrigger_pal_blessed_hammer);
     RegisterSpellScript(spell_pal_blessed_hammer);
