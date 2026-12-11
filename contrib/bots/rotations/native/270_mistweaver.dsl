@@ -80,6 +80,14 @@ when knows(443028) and ready(443028) and in_combat and count(party_members, hp_p
 
 # Emergency: Vivify on a member projected below 50 percent (any mana); in a raid (more than five members) below 36 percent.
 when knows(116670) and ready(116670) and target_projected_hp_pct <= 49 and (group_members <= 5 or target_projected_hp_pct <= 35) -> cast 116670 party_member
+# Raid priority (Icy Veins, Conduit of the Celestials), in a raid (more than five members): Renewing Mist on every charge
+# (Vivify's Invigorating Mists and Rushing Wind Kick heal its carriers), on the most injured member without it.
+when knows(115151) and ready(115151) and in_combat and group_members > 5 and not target_aura(119611) -> cast 115151 party_member
+when knows(115151) and ready(115151) and in_combat and group_members > 5 -> cast 115151 first(party_members, not has_aura(119611))
+# Rushing Wind Kick 467307 (replaces Rising Sun Kick 107428) on every cooldown: it heals up to 5 allies carrying the monk's heals over time.
+when knows(467307) and ready(467307) and in_combat and victim and group_members > 5 -> cast 467307 victim
+# Enveloping Mist at 2 Spiritfont 1260565 stacks.
+when knows(124682) and ready(124682) and group_members > 5 and aura_stacks(1260565) >= 2 and target_projected_hp_pct < 95 -> cast 124682 party_member
 # Thunder Focus Tea when a member is below 80 percent; the next row spends it on the instant Enveloping Mist.
 when knows(116680) and ready(116680) and in_combat and not has_aura(116680) and any(party_members, hp_pct <= 80) -> cast 116680 self
 # Item 1188: with Emperor's Elixir 1268807 the empowered Rising Sun Kick releases a Jadefire Stomp that heals through Ancient Teachings
@@ -111,6 +119,8 @@ when knows(124682) and ready(124682) and self_mana_pct >= 30 and group_members <
 when knows(399491) and ready(399491) and target_projected_hp_pct < 80 -> cast 399491 party_member
 when knows(116670) and ready(116670) and self_mana_pct >= 30 and group_members <= 5 and target_projected_hp_pct < 85 -> cast 116670 party_member
 when knows(116670) and ready(116670) and group_members <= 5 and target_projected_hp_pct < 70 -> cast 116670 party_member
+# Vivify when a significant part of the raid (5 members) is at or below 80 percent: Invigorating Mists heals every Renewing Mist carrier.
+when knows(116670) and ready(116670) and group_members > 5 and self_mana_pct >= 20 and count(party_members, hp_pct <= 80) >= 5 -> cast 116670 party_member
 # Renewing Mist spread in combat to a hurt member without it (Vivify's Invigorating Mists heals every Renewing Mist
 # target; on a full-health member it is overheal).
 when knows(115151) and ready(115151) and in_combat and self_mana_pct >= 30 -> cast 115151 first(party_members, hp_pct <= 90 and not has_aura(119611))
