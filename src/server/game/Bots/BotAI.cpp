@@ -13145,7 +13145,14 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool haz
     // A cast that holds the bot in place gives way to the move.
     bool const interrupted = me->IsMovementPreventedByCasting();
     if (interrupted)
+    {
+        Spell const* const generic = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        Spell const* const channel = me->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        Spell const* const stopped = generic ? generic : channel;
+        BotEvent("Combat", "encounter", "move_interrupt").Bot(me).Str("why", why)
+            .UInt("spell", stopped ? stopped->GetSpellInfo()->Id : 0).Bool("channel", !generic && channel).Emit();
         me->InterruptNonMeleeSpells(false);
+    }
     _encounterMoveMs = now ? now : 1;
     _encounterMoveX = tx;
     _encounterMoveY = ty;
@@ -13781,11 +13788,21 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
         if (found)
             break;
     }
-    if (!found)
+    auto release = [&](char const* why)
+    {
+        if (!_roleStandReleased)
+            BotEvent("Combat", "encounter", "stand_release").Bot(me).Str("kind", healer ? "healer" : "ranged").Str("why", why)
+                .Str("target", target->GetName()).UInt("target_entry", target->GetEntry()).Real("target_yd", me->GetExactDist2d(target)).Emit();
+        _roleStandReleased = true;
+        _roleStandWalking = false;
         return false;
+    };
+    if (!found)
+        return release("no_slot");
     z = EncounterSpotFloor(me, x, y);
     if (!healer && !target->IsWithinLOS(x, y, z + 2.0f))
-        return false;
+        return release("slot_no_los");
+    _roleStandReleased = false;
 
     uint32 const now = getMSTime();
     uint8 const kindKey = healer ? 5 : 4;
@@ -13805,12 +13822,49 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     // target, the hazards and the living members, and a walk to it stops the cast or channel under way.
     constexpr float EncounterStandHoldYd = 8.0f;
     float const slotYd = me->GetExactDist2d(x, y);
-    bool const holdHere = slotYd > 2.0f && slotYd <= EncounterStandHoldYd
-        && !BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), me->GetCombatReach() + 1.0f)
-        && !EncounterSpotInHazard(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY())
-        && (healer || (me->GetExactDist(target) - target->GetCombatReach() <= reach - 1.0f && me->IsWithinLOSInMap(target)));
+    bool const hereNoGo = BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), me->GetCombatReach() + 1.0f);
+    bool const hereHazard = EncounterSpotInHazard(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY());
+    bool const hereReach = healer || me->GetExactDist(target) - target->GetCombatReach() <= reach - 1.0f;
+    bool const hereLos = healer || me->IsWithinLOSInMap(target);
+    bool const holdHere = slotYd > 2.0f && slotYd <= EncounterStandHoldYd && !hereNoGo && !hereHazard && hereReach && hereLos;
     if (slotYd > 2.0f && !holdHere)
     {
+        if (!_roleStandWalking)
+        {
+            // What starts this walk: the bot's own spot failing (a hazard, the disk, its target out of reach or
+            // sight), a move that carried it off where it stood, or the slot shifting past the hold distance.
+            bool const targetChanged = _roleStandStood && target->GetGUID() != _roleStandStoodTarget;
+            bool const membersChanged = _roleStandStood && (uint32(rank) != _roleStandStoodRank || uint32(same.size()) != _roleStandStoodOf);
+            bool const hazardsChanged = _roleStandStood && uint32(hazards.size()) != _roleStandStoodHazards;
+            float const offYd = _roleStandStood ? std::hypot(me->GetPositionX() - _roleStandStoodX, me->GetPositionY() - _roleStandStoodY) : 0.0f;
+            char const* trigger = "first";
+            if (hereHazard)
+                trigger = "hazard";
+            else if (hereNoGo)
+                trigger = "no_go";
+            else if (!_roleStandStood)
+                trigger = "first";
+            else if (offYd > 3.0f)
+                trigger = "displacement";
+            else if (!hereReach || !hereLos)
+                trigger = targetChanged ? "target_reach_los" : "reach_los";
+            else if (membersChanged)
+                trigger = "member_list";
+            else if (hazardsChanged)
+                trigger = "hazard_slot";
+            else if (targetChanged)
+                trigger = "target_slot";
+            else
+                trigger = "slot_other";
+            BotEvent("Combat", "encounter", "stand_walk").Bot(me).Str("kind", healer ? "healer" : "ranged").Str("trigger", trigger)
+                .UInt("encounter", noGo.Rule->DungeonEncounterId).Str("target", target->GetName()).UInt("target_entry", target->GetEntry())
+                .Real("slot_yd", slotYd).Real("off_yd", offYd).Bool("here_hazard", hereHazard).Bool("here_no_go", hereNoGo)
+                .Bool("here_reach", hereReach).Bool("here_los", hereLos).Bool("target_changed", targetChanged)
+                .Bool("members_changed", membersChanged).Bool("hazards_changed", hazardsChanged)
+                .UInt("rank", uint32(rank)).UInt("of", uint32(same.size())).UInt("hazards", uint32(hazards.size()))
+                .Bool("casting", me->HasUnitState(UNIT_STATE_CASTING)).Emit();
+            _roleStandWalking = true;
+        }
         // A bot on a navmesh island (a ledge it was carried onto): the path to its slot stops short of it at the
         // island's edge, and the move would hold the bot there. The stand picker (`UpdateStandSpot`) takes it off the
         // island.
@@ -13835,5 +13889,13 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
         motion->MoveIdle();
         me->StopMoving();
     }
+    _roleStandWalking = false;
+    _roleStandStood = true;
+    _roleStandStoodX = me->GetPositionX();
+    _roleStandStoodY = me->GetPositionY();
+    _roleStandStoodTarget = target->GetGUID();
+    _roleStandStoodRank = uint32(rank);
+    _roleStandStoodOf = uint32(same.size());
+    _roleStandStoodHazards = uint32(hazards.size());
     return true;
 }

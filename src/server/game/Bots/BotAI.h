@@ -1007,6 +1007,17 @@ private:
     /// The last stand line per kind (tank, melee rim, role) and the last 5 s sample.
     uint32 _encounterStandLogMs = 0;
     uint8 _encounterStandKind = 0;
+    /// The ranged or healer encounter stand: whether a walk to the slot is under way, and the fight as the bot last stood
+    /// still in it (position, target, rank among its posture, member count, hazard count), read to name what starts a walk.
+    bool _roleStandWalking = false;
+    bool _roleStandReleased = false;
+    bool _roleStandStood = false;
+    float _roleStandStoodX = 0.0f;
+    float _roleStandStoodY = 0.0f;
+    ObjectGuid _roleStandStoodTarget;
+    uint32 _roleStandStoodRank = 0;
+    uint32 _roleStandStoodOf = 0;
+    uint32 _roleStandStoodHazards = 0;
     uint32 _encounterSampleMs = 0;
     /// What the last threat check decided: true while the bot holds its swing on
     /// `_assistTarget` because of the ceiling. Only the *transition* is logged,
