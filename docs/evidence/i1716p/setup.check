@@ -1,0 +1,3 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_34_world_empyreal_ward_lay_on_hands.sql'" == 1
+db world "SELECT SpellFamilyMask0 FROM spell_proc WHERE SpellId=387791 AND SpellFamilyName=10" == 32768
+log Server.log "spell_proc.*387791" == 0

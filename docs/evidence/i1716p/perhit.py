@@ -93,6 +93,8 @@ def report_ours(spec, rows):
         print(f"  damage-taken modifiers (auras x versatility) median {med(mods):.3f}; estimated raw swing median {med(raw):.0f}"
               f" (sorted {sorted(int(x/1000) for x in raw)} k); armor constant from armor and reduction median {med(k):.0f}")
         print(f"  taken / estimated raw median {med([(r['damage'] + r['absorbed']) / x for r, x in zip(nocrit, raw)]):.3f}")
+        print(f"  before block and absorb (original) / estimated raw median {med([r['original'] / x for r, x in zip(nocrit, raw)]):.3f}"
+              f" (sorted {sorted(round(r['original'] / x, 3) for r, x in zip(nocrit, raw))})")
         if "block_pct" in with_pre[0]:
             print(f"  block chance median {med([r['block_pct'] for r in with_pre]):.1f}% (min {min(r['block_pct'] for r in with_pre):.1f});"
                   f" critical block {med([r['crit_block_pct'] for r in with_pre]):.1f}%; parry {med([r['parry_pct'] for r in with_pre]):.1f}%;"

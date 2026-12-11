@@ -1,0 +1,31 @@
+== ours Warrior-Protection: 25 swings  outcomes {'block': 15, 'miss': 1, 'parry': 6, 'dodge': 1, 'normal': 2}
+  per landed hit: taken(amount+absorbed) median 55499 mean 53489; amount mean 44564; per swing (avoided as 0) 36372
+  blocks 15/17 landed; blocked share of the after-armor hit median 0.439 (min 0.405 max 0.850)
+  absorbed total 151720 by source {'190456': 43491, '1253593': 2022, '1260681': 82177, '414019': 13289, '17': 10741}
+  pre-armor swing median 245445; armor value median 5562; after-armor / pre-armor median 0.440 (armor reduction 0.560)
+  versatility DR median 6.20%; damage-taken auras [('53563:-5,465:-3,386208:-22,438590:-2,71:0', 5), ('438591:-8,107574:-3,53563:-5,465:-3,386208:-22,438590:-2,71:0', 3), ('465:-3,53563:-5,386208:-22,438590:-2,71:0', 2), ('194384:-2,465:-3,53563:-5,386208:-22,438590:-2,71:0', 2), ('8936:0,1244893:-5,1260617:-6,871:-40,194384:-2,465:-3,53563:-5,386208:-22,438590:-2,71:0', 2), ('107574:-3,465:-3,53563:-5,386208:-22,438590:-2,71:0', 1)]
+  taken / pre-armor median 0.247
+  damage-taken modifiers (auras x versatility) median 0.647; estimated raw swing median 386642 (sorted [221, 329, 336, 337, 339, 371, 375, 384, 386, 405, 407, 416, 420, 449, 450, 478, 480] k); armor constant from armor and reduction median 4377
+  taken / estimated raw median 0.158
+  before block and absorb (original) / estimated raw median 0.285 (sorted [0.153, 0.153, 0.26, 0.26, 0.26, 0.26, 0.277, 0.282, 0.285, 0.285, 0.291, 0.291, 0.291, 0.291, 0.291, 0.291, 0.291])
+  block chance median 133.6% (min 33.6); critical block 25.4%; parry 25.1%; dodge 3.0%
+  swings with block chance under 100% (no Shield Block): 4/25, outcomes {'parry': 2, 'normal': 2}
+== ours Druid-Guardian: 14 swings  outcomes {'normal': 12, 'dodge': 2}
+  per landed hit: taken(amount+absorbed) median 71901 mean 79059; amount mean 52961; per swing (avoided as 0) 67764
+  absorbed total 313173 by source {'372505': 65728, '17': 193597, '414019': 13289, '385787': 15007, '1260681': 25552}
+  pre-armor swing median 293952; armor value median 16772; after-armor / pre-armor median 0.220 (armor reduction 0.780)
+  versatility DR median 4.91%; damage-taken auras [('194384:-2,465:-3,5487:-3,1178:0,16931:-4', 5), ('465:-3,5487:-3,1178:0,16931:-4', 5), ('22812:-40,465:-3,5487:-3,1178:0,16931:-4', 1), ('8936:0,194384:-2,465:-3,5487:-3,1178:0,16931:-4', 1)]
+  taken / pre-armor median 0.220
+  damage-taken modifiers (auras x versatility) median 0.848; estimated raw swing median 344458 (sorted [245, 277, 289, 312, 328, 339, 349, 366, 368, 379, 413, 455] k); armor constant from armor and reduction median 4377
+  taken / estimated raw median 0.187
+  before block and absorb (original) / estimated raw median 0.187 (sorted [0.086, 0.126, 0.129, 0.129, 0.129, 0.143, 0.231, 0.231, 0.412, 0.412, 0.412, 0.42])
+  block chance median 0.0% (min 0.0); critical block 0.0%; parry 0.0%; dodge 14.9%
+  swings with block chance under 100% (no Shield Block): 14/14, outcomes {'normal': 12, 'dodge': 2}
+== retail Warrior-Protection: 12 swings, 4 avoided
+  per landed hit: taken median 65270 mean 81299; amount mean 52857; per swing (avoided as 0) 54200
+  unmitigated median 341518; taken / unmitigated median 0.256 (values [0.037, 0.247, 0.255, 0.255, 0.257, 0.282, 0.282, 0.282])
+  absorbed total 227536
+== retail Druid-Guardian: 38 swings, 12 avoided
+  per landed hit: taken median 57615 mean 55897; amount mean 43935; per swing (avoided as 0) 38245
+  unmitigated median 362508; taken / unmitigated median 0.167 (values [0.1, 0.105, 0.124, 0.129, 0.13, 0.142, 0.155, 0.157, 0.159, 0.165, 0.165, 0.166, 0.166, 0.168, 0.172, 0.174, 0.189, 0.202, 0.211, 0.212, 0.212, 0.212, 0.214, 0.236, 0.287, 0.287])
+  absorbed total 311008
