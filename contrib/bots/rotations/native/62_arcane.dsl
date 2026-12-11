@@ -71,8 +71,10 @@ when knows(321507) and ready(321507) and in_combat and victim and (has_aura(3653
 # Arcane Soul 451038 (after Arcane Surge ends): every Arcane Barrage grants Clearcasting and Arcane Charges and keeps the
 # Salvo, so Arcane Barrage is cast for as long as it is up (actions.sunfury: arcane_barrage,if=buff.arcane_soul.up).
 when knows(44425) and ready(44425) and in_combat and victim and has_aura(451038) -> cast 44425 victim
-# Arcane Missiles spends Clearcasting while its channel (about 8 waves, a stack each) still fits under the 25-stack Salvo.
-when knows(5143) and ready(5143) and in_combat and victim and has_aura(263725) and aura_stacks(1242974) < 18 -> cast 5143 victim
+# Arcane Missiles spends Clearcasting while its channel (about 8 waves, a stack each) still fits under the 25-stack Salvo,
+# and at any Salvo once Clearcasting holds 2+ stacks outside Arcane Soul: a gain at the 3-stack cap is lost, and a
+# Missiles channel is worth more than the Salvo stacks it overfills.
+when knows(5143) and ready(5143) and in_combat and victim and has_aura(263725) and (aura_stacks(1242974) < 18 or (aura_stacks(263725) >= 2 and not has_aura(451038))) -> cast 5143 victim
 # Prismatic Bolt (the Arcane Blast button while Prismatic Bolt! 1295942 is up: the cast resolves the override).
 when knows(30451) and has_aura(1295942) and ready(30451) and in_combat and victim -> cast 30451 victim
 # Arcane Barrage at the maximum Arcane Charges with a full Salvo (25 stacks with the Sunfury talents), and with any charge
