@@ -2382,6 +2382,7 @@ namespace
         uint32 armor = 0;          // the victim's armor at the swing
         float versDr = 0.0f;       // the victim's versatility damage reduction, percent
         std::string takenAuras;    // the victim's damage-taken percent auras on the swing's school: `spell:amount`
+        float blockPct = 0.0f, critBlockPct = 0.0f, parryPct = 0.0f, dodgePct = 0.0f;   // the victim's chances at the swing
     };
 
     void EmitTaken(TakenRow const& r)
@@ -2443,7 +2444,8 @@ namespace
             .UInt("blocked", r.blocked).UInt("resisted", r.resisted).UInt("staggered", staggered)
             .UInt("hp", r.beforeHit ? (killed ? 0 : victim->GetHealth() - removed) : victim->GetHealth()).UInt("max_hp", victim->GetMaxHealth()).Bool("killed", killed);
         if (r.melee)
-            ev.UInt("clean", r.clean).UInt("armor", r.armor).Real("vers_dr", r.versDr).Str("taken_auras", r.takenAuras);
+            ev.UInt("clean", r.clean).UInt("armor", r.armor).Real("vers_dr", r.versDr).Str("taken_auras", r.takenAuras)
+                .Real("block_pct", r.blockPct).Real("crit_block_pct", r.critBlockPct).Real("parry_pct", r.parryPct).Real("dodge_pct", r.dodgePct);
         ev.Emit();
     }
 
@@ -2529,7 +2531,13 @@ void BotAI::NoteMeleeTaken(CalcDamageInfo const* info)
     r.clean = info->CleanDamage;
     r.armor = victim->GetArmor();
     if (Player const* const victimPlayer = victim->ToPlayer())
+    {
         r.versDr = victimPlayer->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_TAKEN) + victimPlayer->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY) / 2.0f;
+        r.blockPct = victimPlayer->m_activePlayerData->BlockPercentage;
+        r.parryPct = victimPlayer->m_activePlayerData->ParryPercentage;
+        r.dodgePct = victimPlayer->m_activePlayerData->DodgePercentage;
+        r.critBlockPct = victimPlayer->GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE);
+    }
     for (AuraType type : { SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT })
         for (AuraEffect const* eff : victim->GetAuraEffectsByType(type))
         {
