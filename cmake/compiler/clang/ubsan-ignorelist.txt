@@ -1,0 +1,5 @@
+# vptr check exemptions: protobuf field offsets are taken through a fake
+# pointer to address 16 (OFFSET_OF_FIELD_, GOOGLE_PROTOBUF_GENERATED_MESSAGE_FIELD_OFFSET)
+[vptr]
+src:*/dep/protobuf/*
+src:*/src/server/proto/*
