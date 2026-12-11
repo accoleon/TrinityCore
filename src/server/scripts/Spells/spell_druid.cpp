@@ -569,13 +569,14 @@ class spell_dru_convoke_the_spirits : public AuraScript
             BalanceWrath, Starsurge, Starfall, Mangle, Ironfur, BearThrash, CatThrash, Rake, Shred, FerociousBite });
     }
 
-    // Injured group members (the druid alone without a group) within range, the lowest health percentage first.
+    // Injured group members (the druid alone without a group) within range and line of sight, the lowest health percentage first.
     static std::vector<Unit*> InjuredMembers(Unit* druid)
     {
         std::vector<Unit*> injured;
         auto consider = [&](Unit* member)
         {
-            if (member && member->IsAlive() && member->IsInMap(druid) && !member->IsFullHealth() && druid->IsWithinDistInMap(member, Range))
+            if (member && member->IsAlive() && member->IsInMap(druid) && !member->IsFullHealth() && druid->IsWithinDistInMap(member, Range)
+                && druid->IsWithinLOSInMap(member))
                 injured.push_back(member);
         };
         Player* player = druid->ToPlayer();
@@ -589,12 +590,14 @@ class spell_dru_convoke_the_spirits : public AuraScript
         return injured;
     }
 
+    // The druid's victim (else its selection) within range, in line of sight and in front: the triggered casts keep the druid's facing.
     Unit* Enemy(Unit* druid) const
     {
         Unit* enemy = druid->GetVictim();
         if (!enemy)
             enemy = ObjectAccessor::GetUnit(*druid, druid->GetTarget());
-        if (!enemy || !enemy->IsAlive() || !druid->IsValidAttackTarget(enemy) || !druid->IsWithinDistInMap(enemy, Range))
+        if (!enemy || !enemy->IsAlive() || !druid->IsValidAttackTarget(enemy) || !druid->IsWithinDistInMap(enemy, Range) || !druid->IsWithinLOSInMap(enemy)
+            || !druid->isInFront(enemy))
             return nullptr;
         return enemy;
     }
