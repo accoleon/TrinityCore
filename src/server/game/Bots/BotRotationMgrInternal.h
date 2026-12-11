@@ -83,7 +83,8 @@ namespace BotRotationDsl
     // fields of a quantifier (`hp`, `max_hp`, ...).
     enum GateId : uint32
     {
-        G_InCombat = 0, G_IsAlive, G_SelfHpPct, G_IsMoving, G_HazardEscaping, G_HasPet, G_SelfDispellable, G_MapId,
+        G_InCombat = 0, G_IsAlive, G_SelfHpPct, G_IsMoving, G_HazardEscaping, G_WalkRemaining, G_Soaking, G_InPendingImpact,
+        G_DamageTakenPct, G_HasPet, G_SelfDispellable, G_MapId,
         G_AoePreference, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
         G_SelfPosX, G_SelfPosY, G_SelfPosZ,
         G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_AuraStacks, G_EffectValue, G_FindAura,
@@ -135,7 +136,7 @@ namespace BotRotationDsl
         G_ElemRole, G_ElemIsCasting,
         G_ElemDurationMs,
         // The target blocks' element facts (the target source answers them)
-        G_ElemDistance, G_ElemPack, G_ElemIsObjective, G_ElemAttackingMe, G_ElemLevelDiff,
+        G_ElemDistance, G_ElemImpactStuck, G_ElemPack, G_ElemIsObjective, G_ElemAttackingMe, G_ElemLevelDiff,
         // The element's predicted incoming damage within N ms (`incoming_pct(ms)`)
         G_ElemIncomingPct,
         // The survival projection's consumers

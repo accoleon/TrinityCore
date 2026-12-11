@@ -23,6 +23,7 @@
 #include "BotEncounter.h"
 #include "BotSpecMgr.h"
 #include "BotAI.h"
+#include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "BotConsumables.h"
 #include "BotDungeonMgr.h"
@@ -46,6 +47,7 @@
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "Map.h"
+#include "MoveSpline.h"
 #include "SharedDefines.h"
 #include "Spell.h"
 #include "SpellAuras.h"
@@ -604,6 +606,14 @@ namespace BotRotationDsl
         { "drinking",                G_Drinking,             false },
         { "is_moving",               G_IsMoving,             false },
         { "hazard_escaping",         G_HazardEscaping,       false },
+        // Yards from the bot to the end of the move it is walking (0 when it stands still): a long walk is worth a speed spell.
+        { "walk_remaining",          G_WalkRemaining,        false },
+        // The bot answers an encounter soak (`BotAI::UpdateEncounterSoak`): the soak's hit lands on it.
+        { "soaking",                 G_Soaking,              false },
+        // The bot stands in a pending impact (`BotHazard::ImpactDueInMs`): a boss hit is about to land on its spot.
+        { "in_pending_impact",       G_InPendingImpact,      false },
+        // The damage the bot took over the last 5 s, percent of its maximum health (`BotHealPredict::Read`).
+        { "damage_taken_pct",        G_DamageTakenPct,       false },
         { "has_pet",                 G_HasPet,               false },
         { "self_dispellable",        G_SelfDispellable,      false, 1 },
         { "map_id",                  G_MapId,                false },
@@ -786,6 +796,8 @@ namespace BotRotationDsl
         // The approach lane planner holds the bot outside an avoid creature's reach (target blocks only).
         { "approach_hold",           G_ApproachHold,         false },
         { "distance",                G_ElemDistance,         true  },
+        // A party member stands still in a pending impact it has to have walked out of by now (`BotHazard::ImpactDueInMs`).
+        { "impact_stuck",            G_ElemImpactStuck,      true  },
         { "pack",                    G_ElemPack,             true  },
         { "is_objective",            G_ElemIsObjective,      true  },
         { "attacking_me",            G_ElemAttackingMe,      true  },
@@ -1972,6 +1984,11 @@ namespace BotRotationDsl
                     if (unit && ctx.Bot && unit->GetTypeId() == TYPEID_PLAYER)
                         return Value::Num(int64(ctx.Bot->GetDistance(unit)));
                     return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::Distance) : 0);
+                case G_ElemImpactStuck:
+                {
+                    Player* const member = unit ? unit->ToPlayer() : nullptr;
+                    return Value::Num(member && member->IsAlive() && !member->isMoving() && BotHazard::ImpactDueInMs(member) == 0 ? 1 : 0);
+                }
                 case G_ElemPack:         return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::Pack) : 0);
                 case G_ElemIsObjective:  return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::IsObjective) : 0);
                 case G_ElemAttackingMe:  return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::AttackingMe) : 0);
@@ -2040,6 +2057,24 @@ namespace BotRotationDsl
                 {
                     BotAI* const hazardAi = dynamic_cast<BotAI*>(bot->GetAI());
                     return Value::Num(hazardAi && hazardAi->IsHazardEscaping() ? 1 : 0);
+                }
+                case G_WalkRemaining:
+                {
+                    if (!bot->isMoving() || bot->movespline->Finalized())
+                        return Value::Num(0);
+                    G3D::Vector3 const& end = bot->movespline->FinalDestination();
+                    return Value::Num(int64(bot->GetExactDist2d(end.x, end.y)));
+                }
+                case G_Soaking:
+                {
+                    BotAI* const soakAi = dynamic_cast<BotAI*>(bot->GetAI());
+                    return Value::Num(soakAi && soakAi->IsSoaking() ? 1 : 0);
+                }
+                case G_InPendingImpact:     return Value::Num(BotHazard::ImpactDueInMs(bot) >= 0 ? 1 : 0);
+                case G_DamageTakenPct:
+                {
+                    uint64 const maxHealth = bot->GetMaxHealth();
+                    return Value::Num(maxHealth ? int64(sBotHealPredict->Read(bot->GetGUID()).Damage * 100 / maxHealth) : 0);
                 }
                 case G_HasPet:              return Value::Num(bot->GetPet() && bot->GetPet()->IsAlive() ? 1 : 0);
                 case G_SelfDispellable:     return Value::Num(node.Args.empty() ? 0 : (HasDebuffOfType(bot, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
