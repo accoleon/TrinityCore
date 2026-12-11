@@ -257,6 +257,10 @@ enum PriestSpells
     SPELL_PRIEST_SURGE_OF_LIGHT                     = 109186,
     SPELL_PRIEST_SURGE_OF_LIGHT_EFFECT              = 114255,
     SPELL_PRIEST_TITHE_EVASION                      = 373223,
+    SPELL_PRIEST_TWIST_OF_FATE_EFFECT               = 390978,
+    SPELL_PRIEST_PIETY                              = 1246802,
+    SPELL_PRIEST_PIETY_HEAL                         = 443126,
+    SPELL_PRIEST_CHAOS_BRAND                        = 1490,
     SPELL_PRIEST_TRANQUIL_LIGHT                     = 196816,
     SPELL_PRIEST_THE_PENITENT_AURA                  = 200347,
     SPELL_PRIEST_TRAIL_OF_LIGHT_HEAL                = 234946,
@@ -615,6 +619,35 @@ public:
         // Note: atonementEffect holds the correct amount since we passed the effect in the AuraScript that calls this method.
         auto heal = CalculatePct(damageInfo->GetDamage(), atonementEffect->GetAmount());
 
+        // The transfer reads the damage before the enemy's damage taken modifiers (Chaos Brand excepted) and without
+        // damage done buffs other players cast on the priest.
+        SpellSchoolMask const school = damageInfo->GetSchoolMask();
+        float unmodify = 1.0f;
+        if (Unit const* victim = damageInfo->GetVictim())
+        {
+            SpellInfo const* damageSpell = damageInfo->GetSpellInfo();
+            float taken = victim->GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, [school](AuraEffect const* aurEff)
+            {
+                return aurEff->GetId() != SPELL_PRIEST_CHAOS_BRAND && (aurEff->GetMiscValue() & school);
+            });
+            if (damageSpell)
+                taken *= victim->GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_TAKEN_BY_LABEL, [damageSpell](AuraEffect const* aurEff)
+                {
+                    return damageSpell->HasLabel(aurEff->GetMiscValue());
+                });
+            if (taken > 0.0f)
+                unmodify /= taken;
+        }
+
+        float external = priest->GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, [priest, school](AuraEffect const* aurEff)
+        {
+            return aurEff->GetCasterGUID() != priest->GetGUID() && (aurEff->GetMiscValue() & school);
+        });
+        if (external > 0.0f)
+            unmodify /= external;
+
+        heal = decltype(heal)(heal * unmodify);
+
         // Effect 2 is the heal increase outside a raid; the heal (81751) reaches any distance, so every target
         // carrying Atonement is healed.
         Player const* player = priest->ToPlayer();
@@ -680,10 +713,13 @@ class spell_pri_abyssal_reverie : public SpellScript
         if (!args)
             return;
 
-        // The transferred damage already carries the priest's versatility and damage done modifiers, so the heal
-        // does not take the healing done percent (versatility, healing done auras) a second time; Mastery: Grace and
-        // the spell modifiers that name the Atonement heal still apply. Matches retail logs of the same gear.
-        pctMod = 1.0f;
+        // The transferred damage already carries the priest's versatility and the damage done percent of auras that
+        // raise damage and healing, so the heal takes only the healing done percent of auras that raise healing alone;
+        // Mastery: Grace and the spell modifiers that name the Atonement heal still apply.
+        pctMod = GetCaster()->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT, [](AuraEffect const* aurEff)
+        {
+            return !aurEff->GetSpellInfo()->HasAura(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+        });
 
         if (args->DamageSchoolMask & SPELL_SCHOOL_MASK_SHADOW)
             if (AuraEffect* const abyssalReverieEffect = GetCaster()->GetAuraEffect(SPELL_PRIEST_ABYSSAL_REVERIE, EFFECT_0))
@@ -3209,11 +3245,18 @@ class spell_pri_painful_punishment : public AuraScript
 
         int32 additionalDuration = aurEff->GetAmountAsInt();
 
+        // The periodic effect ticks maximum duration / period times, so the maximum duration grows with the duration.
+        auto extend = [additionalDuration](Aura* aura)
+        {
+            aura->SetMaxDuration(aura->GetMaxDuration() + additionalDuration);
+            aura->SetDuration(aura->GetDuration() + additionalDuration);
+        };
+
         if (Aura* shadowWordPain = target->GetOwnedAura(SPELL_PRIEST_SHADOW_WORD_PAIN, caster->GetGUID()))
-            shadowWordPain->SetDuration(shadowWordPain->GetDuration() + additionalDuration);
+            extend(shadowWordPain);
 
         if (Aura* purgeTheWicked = target->GetOwnedAura(SPELL_PRIEST_PURGE_THE_WICKED_PERIODIC, caster->GetGUID()))
-            purgeTheWicked->SetDuration(purgeTheWicked->GetDuration() + additionalDuration);
+            extend(purgeTheWicked);
     }
 
     void Register() override
@@ -4918,6 +4961,12 @@ class spell_pri_surge_of_light : public AuraScript
 
     static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
     {
+        // Procs from the priest's own casts only: the Atonement heal and other heals cast by an effect (periodic ticks,
+        // Penance bolts, triggered heals) do not roll.
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!procSpell || procSpell->IsTriggered() || procSpell->GetSpellInfo()->Id == SPELL_PRIEST_ATONEMENT_HEAL)
+            return false;
+
         if (eventInfo.GetSpellInfo()->Id == SPELL_PRIEST_SMITE)
             return true;
 
@@ -5229,6 +5278,134 @@ class spell_pri_twist_of_fate : public AuraScript
     {
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_pri_twist_of_fate::CheckProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
+};
+
+// 390972 - Twist of Fate
+class spell_pri_twist_of_fate_talent : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_TWIST_OF_FATE_EFFECT }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    static bool CheckProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        Unit const* target = eventInfo.GetActionTarget();
+        if (!target || !(eventInfo.GetDamageInfo() || eventInfo.GetHealInfo()))
+            return false;
+
+        return target->GetHealthPct() < aurEff->GetAmount();
+    }
+
+    // Effects 0 and 1 give the buff its percent through its spell label.
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* priest = GetTarget();
+        priest->CastSpell(priest, SPELL_PRIEST_TWIST_OF_FATE_EFFECT, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pri_twist_of_fate_talent::CheckProc, EFFECT_2, SPELL_AURA_PROC_TRIGGER_SPELL);
+        OnEffectProc += AuraEffectProcFn(spell_pri_twist_of_fate_talent::HandleProc, EFFECT_2, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 1246802 - Piety
+class spell_pri_piety : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_PIETY_HEAL }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        HealInfo const* healInfo = eventInfo.GetHealInfo();
+        return healInfo && healInfo->GetSpellInfo() && healInfo->GetSpellInfo()->Id != SPELL_PRIEST_PIETY_HEAL
+            && healInfo->GetHeal() > healInfo->GetEffectiveHeal();
+    }
+
+    // Effect 0 percent of each overheal is pooled.
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        HealInfo const* healInfo = eventInfo.GetHealInfo();
+        _pool += CalculatePct(double(healInfo->GetHeal() - healInfo->GetEffectiveHeal()), aurEff->GetAmount());
+    }
+
+    // Every effect 1 period the pool is shared over up to effect 1 injured allies within the heal's radius.
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        if (_pool < 1.0)
+            return;
+
+        Unit* priest = GetTarget();
+        int32 const pool = int32(_pool);
+        _pool = 0.0;
+        priest->CastSpell(priest, SPELL_PRIEST_PIETY_HEAL, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, pool } }
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pri_piety::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pri_piety::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pri_piety::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    double _pool = 0.0;
+};
+
+// 443126 - Piety (Heal)
+class spell_pri_piety_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_PRIEST_PIETY, EFFECT_1 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        targets.remove_if([](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || unit->IsFullHealth();
+        });
+
+        // Piety's effect 1 is the ally count.
+        uint32 const maxTargets = uint32(sSpellMgr->AssertSpellInfo(SPELL_PRIEST_PIETY, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValueAsInt());
+        if (maxTargets && targets.size() > maxTargets)
+        {
+            targets.sort([](WorldObject const* a, WorldObject const* b)
+            {
+                return a->ToUnit()->GetHealthPct() < b->ToUnit()->GetHealthPct();
+            });
+            targets.resize(maxTargets);
+        }
+
+        _targets = std::max<uint32>(uint32(targets.size()), 1);
+    }
+
+    // The pooled overheal is shared over the targets and is not scaled again by healing done modifiers.
+    void CalculateHealing(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32 const& /*healing*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        pctMod = 1.0f / float(_targets);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_piety_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+        CalcHealing += SpellCalcHealingFn(spell_pri_piety_heal::CalculateHealing);
+    }
+
+    uint32 _targets = 1;
 };
 
 // 421453 - Ultimate Penitence
@@ -5930,6 +6107,9 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_twilight_equilibrium);
     RegisterSpellScript(spell_pri_twilight_equilibrium_shadow_word_pain);
     RegisterSpellScript(spell_pri_twist_of_fate);
+    RegisterSpellScript(spell_pri_twist_of_fate_talent);
+    RegisterSpellScript(spell_pri_piety);
+    RegisterSpellScript(spell_pri_piety_heal);
     RegisterSpellAndAuraScriptPair(spell_pri_ultimate_penitence, spell_pri_ultimate_penitence_aura);
     RegisterSpellScript(spell_pri_ultimate_penitence_channel);
     RegisterSpellScript(spell_pri_ultimate_penitence_jump);
