@@ -507,6 +507,22 @@ class spell_dru_celestial_alignment : public SpellScript
         caster->CastSpell(caster, SPELL_DRUID_ECLIPSE_LUNAR_AURA, args);
         caster->CastSpell(caster, SPELL_DRUID_ECLIPSE_VISUAL_SOLAR, args);
         caster->CastSpell(caster, SPELL_DRUID_ECLIPSE_VISUAL_LUNAR, args);
+
+        // "grants both Eclipses ... Lasts $d": the Eclipses last as long as the form, not their own 15 s.
+        Aura const* form = caster->GetAura(GetSpellInfo()->Id, caster->GetGUID());
+        if (!form)
+            return;
+        for (uint32 eclipseId : { SPELL_DRUID_ECLIPSE_SOLAR_AURA, SPELL_DRUID_ECLIPSE_LUNAR_AURA,
+                                  SPELL_DRUID_ECLIPSE_VISUAL_SOLAR, SPELL_DRUID_ECLIPSE_VISUAL_LUNAR })
+        {
+            if (Aura* eclipse = caster->GetAura(eclipseId, caster->GetGUID()))
+            {
+                if (eclipse->GetDuration() >= form->GetDuration())
+                    continue;
+                eclipse->SetMaxDuration(form->GetDuration());
+                eclipse->SetDuration(form->GetDuration());
+            }
+        }
     }
 
     void Register() override
@@ -2011,11 +2027,12 @@ struct at_dru_fury_of_elune : AreaTriggerAI
         });
     }
 
-    // Boundless Moonlight (Guardian): the beam ends with a flash that blasts the enemies around it.
+    // Boundless Moonlight 424058: the beam ends with a flash that blasts the enemies around it; both branches of the
+    // talent's tooltip (Guardian and Balance) carry the flash.
     void OnRemove() override
     {
         Unit* caster = at->GetCaster();
-        if (!caster || !caster->HasAura(SPELL_DRUID_BOUNDLESS_MOONLIGHT) || !caster->HasAura(SPELL_DRUID_GUARDIAN_PASSIVE))
+        if (!caster || !caster->HasAura(SPELL_DRUID_BOUNDLESS_MOONLIGHT))
             return;
         Position pos = at->GetPosition();
         if (Unit* target = ObjectAccessor::GetUnit(*at, _targetGUID))
@@ -4203,6 +4220,212 @@ class spell_dru_ascendant_fires_spend : public SpellScript
     }
 };
 
+namespace BalanceStarTalents
+{
+    static constexpr uint32 Starsurge           = 78674;
+    static constexpr uint32 Wrath               = 190984;
+    static constexpr uint32 Solstice            = 343648;
+    static constexpr uint32 HailOfStars         = 469004;
+    static constexpr uint32 TouchTheCosmos      = 450356;
+    static constexpr uint32 TouchTheCosmosBuff  = 450360; // the next Starsurge or Starfall costs no Astral Power
+    static constexpr uint32 StarCascade         = 1271206;
+    static constexpr uint32 HarmonyOfTheHeavens = 450558;
+    static constexpr uint32 StarCascadeTag      = 1271206; // custom argument of the Starsurge Star Cascade launches
+}
+
+// 190984 - Wrath, 194153 - Starfire: Touch the Cosmos 450356 gives a chance (effect 0 for Wrath, effect 1 for Starfire)
+// to make the next Starsurge or Starfall free (450360).
+class spell_dru_touch_the_cosmos : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { BalanceStarTalents::TouchTheCosmos, EFFECT_1 } })
+            && ValidateSpellInfo({ BalanceStarTalents::TouchTheCosmosBuff });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(BalanceStarTalents::TouchTheCosmos);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* chance = caster->GetAuraEffect(BalanceStarTalents::TouchTheCosmos,
+            GetSpellInfo()->Id == BalanceStarTalents::Wrath ? EFFECT_0 : EFFECT_1);
+        if (!chance || !roll_chance_i(chance->GetAmountAsInt()))
+            return;
+        caster->CastSpell(caster, BalanceStarTalents::TouchTheCosmosBuff, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_touch_the_cosmos::HandleAfterCast);
+    }
+};
+
+// 194153 - Starfire: Star Cascade 1271206 gives Starfire, which always gains Astral Power, its effect 0 chance to launch
+// a Starsurge at the Starfire's target at effect 2 percent effectiveness.
+class spell_dru_star_cascade : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { BalanceStarTalents::StarCascade, EFFECT_2 } })
+            && ValidateSpellInfo({ BalanceStarTalents::Starsurge });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(BalanceStarTalents::StarCascade);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!target || !target->IsAlive() || !caster->IsValidAttackTarget(target))
+            return;
+        AuraEffect const* chance = caster->GetAuraEffect(BalanceStarTalents::StarCascade, EFFECT_0);
+        if (!chance || !roll_chance_i(chance->GetAmountAsInt()))
+            return;
+        caster->CastSpell(target, BalanceStarTalents::Starsurge, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = BalanceStarTalents::StarCascadeTag
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_star_cascade::HandleAfterCast);
+    }
+};
+
+// 78674 - Starsurge: the Starsurge Star Cascade 1271206 launches deals its effect 2 percent of the damage.
+class spell_dru_star_cascade_starsurge : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { BalanceStarTalents::StarCascade, EFFECT_2 } });
+    }
+
+    bool Load() override
+    {
+        std::any const& arg = GetSpell()->m_customArg;
+        uint32 const* tag = std::any_cast<uint32>(&arg);
+        return tag && *tag == BalanceStarTalents::StarCascadeTag;
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (AuraEffect const* effectiveness = GetCaster()->GetAuraEffect(BalanceStarTalents::StarCascade, EFFECT_2))
+            pctMod *= effectiveness->GetAmountAsInt() / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dru_star_cascade_starsurge::CalculateDamage);
+    }
+};
+
+// 78674 - Starsurge, 191034 - Starfall: Hail of Stars 469004 - a free Starsurge or Starfall (no Astral Power spent)
+// grants Solstice 343648 for the talent's effect 0 milliseconds.
+class spell_dru_hail_of_stars : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { BalanceStarTalents::HailOfStars, EFFECT_0 } })
+            && ValidateSpellInfo({ BalanceStarTalents::Solstice });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(BalanceStarTalents::HailOfStars);
+    }
+
+    void HandleAfterCast() const
+    {
+        bool const free = GetSpell()->IsTriggered() || std::none_of(GetSpell()->GetPowerCost().begin(), GetSpell()->GetPowerCost().end(),
+            [](SpellPowerCost const& cost) { return cost.Power == POWER_LUNAR_POWER && cost.Amount > 0; });
+        if (!free)
+            return;
+
+        Unit* caster = GetCaster();
+        AuraEffect const* hail = caster->GetAuraEffect(BalanceStarTalents::HailOfStars, EFFECT_0);
+        if (!hail)
+            return;
+        int32 const duration = hail->GetAmountAsInt();
+        if (Aura* solstice = caster->GetAura(BalanceStarTalents::Solstice, caster->GetGUID()))
+        {
+            if (solstice->GetDuration() < duration)
+            {
+                solstice->SetMaxDuration(std::max(solstice->GetMaxDuration(), duration));
+                solstice->SetDuration(duration);
+            }
+            return;
+        }
+        caster->CastSpell(caster, BalanceStarTalents::Solstice, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .SpellValueOverrides = { { SPELLVALUE_DURATION, duration } }
+        });
+        TC_LOG_DEBUG("spells", "Hail of Stars: {} free {} grants Solstice for {} ms", caster->GetName(), GetSpellInfo()->Id, duration);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_hail_of_stars::HandleAfterCast);
+    }
+};
+
+// 78674 - Starsurge, 191034 - Starfall: Harmony of the Heavens 450558 raises the current Eclipse's Arcane or Nature
+// damage bonus (its effects 0 and 1) by the talent's effect 0 percent per cast, up to effect 1 percent above the base.
+class spell_dru_harmony_of_the_heavens : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { BalanceStarTalents::HarmonyOfTheHeavens, EFFECT_1 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(BalanceStarTalents::HarmonyOfTheHeavens);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* step = caster->GetAuraEffect(BalanceStarTalents::HarmonyOfTheHeavens, EFFECT_0);
+        AuraEffect const* cap = caster->GetAuraEffect(BalanceStarTalents::HarmonyOfTheHeavens, EFFECT_1);
+        if (!step || !cap)
+            return;
+        for (uint32 eclipseId : { SPELL_DRUID_ECLIPSE_SOLAR_AURA, SPELL_DRUID_ECLIPSE_LUNAR_AURA })
+        {
+            Aura* eclipse = caster->GetAura(eclipseId, caster->GetGUID());
+            if (!eclipse)
+                continue;
+            for (SpellEffIndex effIndex : { EFFECT_0, EFFECT_1 })
+            {
+                AuraEffect* bonus = eclipse->GetEffect(effIndex);
+                if (!bonus)
+                    continue;
+                int32 const maxAmount = int32(bonus->GetBaseAmount()) + cap->GetAmountAsInt();
+                int32 const amount = std::min(bonus->GetAmountAsInt() + step->GetAmountAsInt(), maxAmount);
+                if (amount > bonus->GetAmountAsInt())
+                    bonus->ChangeAmount(amount);
+            }
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_harmony_of_the_heavens::HandleAfterCast);
+    }
+};
+
 // 194153 - Starfire, 190984 - Wrath: casting Starfire turns the Eclipse button to Lunar Eclipse, Wrath back to Solar
 class spell_dru_eclipse_mode : public SpellScript
 {
@@ -4294,6 +4517,11 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_ascendant_stars_spend);
     RegisterSpellScript(spell_dru_ascendant_fires_spend);
     RegisterSpellScript(spell_dru_starlord);
+    RegisterSpellScript(spell_dru_touch_the_cosmos);
+    RegisterSpellScript(spell_dru_star_cascade);
+    RegisterSpellScript(spell_dru_star_cascade_starsurge);
+    RegisterSpellScript(spell_dru_hail_of_stars);
+    RegisterSpellScript(spell_dru_harmony_of_the_heavens);
     RegisterSpellScript(spell_dru_balance_of_all_things);
     RegisterSpellScript(spell_dru_lunar_inspiration);
     RegisterSpellScript(spell_dru_lunation);
