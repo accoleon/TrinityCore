@@ -1,0 +1,11 @@
+# fix rows applied by the updater
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_11_12_world_devourer_encounter_start_counter.sql','2026_12_11_13_world_twisted_horrors_tendril_first_strike.sql') AND state='RELEASED'" == 2
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=471306 AND ProcFlags=268435456" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1310446 AND ScriptName='spell_item_twisted_horrors_tendril_first_strike'" == 1
+# roster d runes (one tank, one healer, one damage bot; read after saveall)
+db "SELECT COUNT(*) FROM character_spell cs JOIN characters c ON c.guid=cs.guid WHERE c.name='Vorgufend' AND cs.spell IN (1279599,1287555,1279610,1279614)" == 4
+db "SELECT COUNT(*) FROM character_spell cs JOIN characters c ON c.guid=cs.guid WHERE c.name='Dunoubreld' AND cs.spell IN (1279599,1287555,1279610,1279614)" == 4
+db "SELECT COUNT(*) FROM character_spell cs JOIN characters c ON c.guid=cs.guid WHERE c.name='Zalamd' AND cs.spell IN (1279599,1279603,1287555,1279612,1279614)" == 5
+# the Devourer starts the pull with Entropy's 25 souls on the counter
+log Server.log "Devourer: Zalamd raid encounter start, Void Metamorphosis counter at 25 souls" >= 1
+log Server.log "BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoiler'.*closed kill" >= 1
