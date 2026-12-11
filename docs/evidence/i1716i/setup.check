@@ -1,0 +1,8 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_27_world_dh_devourer_souls.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=1227619 AND AttributesMask=2" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_dh_reap_energize'" == 0
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1214595 AND ScriptName='spell_dh_focused_ray'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dh_emptiness','spell_dh_soulshaper')" == 5
+log "Devourer: Zalam. harvests a soul in the form" >= 1
+log "Devourer: Zalam. soul fragments \+1 from a hit of 1214595" >= 1
+log "Devourer: Zalam. 12(25826|45453) gathers" >= 1
