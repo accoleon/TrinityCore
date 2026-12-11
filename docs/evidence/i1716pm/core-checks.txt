@@ -1,0 +1,31 @@
+Core checks: DB2 (dev-tools/wowdb2/bin/wowdb2 spell N) against the pulls' metrics aura events, cast events and
+spellhit rows (tools/priest.py; pull3-priest.txt, pull4-priest.txt, pull5-priest.txt). Staged Discipline priest
+Dunoubrel<suffix> on the adjusted talents (nekzali.stage).
+
+spell                        expected (DB2 + talents)                          observed                                        verdict
+Fade 586                     10 s; cooldown 30 s - Improved Fade 2 x 5 s = 20 s  aura held 10000-10009 ms, removed with 0 ms left   pass
+                             threat aura 103 -90000000; eff 3 -10% taken        amounts (-90000000, -10, 0, -10) every cast;
+                                                                                 shortest interval between casts 20005 / 20015 ms
+Translucent Image 373446     Fade's effect 3 (-10% damage taken) kept only      amount3 -10 on every Fade (spell_pri_translucent_  pass
+                             with the talent; ends with Fade                    image drops it without the talent); damage inside
+                                                                                 Fade counted, saving = inside x (1/0.9 - 1)
+Angelic Feather 121536       3 charges, 20 s recharge (SpellCategory 1373);    3 casts in 19 s at the pull start (pull 2: 1.9,    pass
+                             cast at the caster's feet grants 121557 at once    8.6, 20.8 s), the 4th after a recharge; aura on
+Angelic Feather 121557       +40% speed, 5 s (+10% Divine Feathers 440670)      the caster at the cast: amount 50, held 5000-5010  pass
+                                                                                 ms, 0 ms left; never two at once
+Body and Soul 64129/65081    Power Word: Shield gives the target +40%, 3 s       65081 amount 40, held 3000-3004 ms, 0 ms left      pass
+                             (talent added to the stage: see below)            on the priest's self shield
+Desperate Prayer 19236       +25% max health 10 s, heals that amount,          amount0 25, held 10001-10007 ms, 0 ms left; heal   pass
+                             90 s cooldown (category 671)                       205985 = 25% of 823940 max health; casts 90.5 s
+                                                                                 apart (31.2 s, 121.7 s, pull 3)
+Leap of Faith 73325          pulls the ally to the front of the priest;        before the fix: no script for its SCRIPT_EFFECT  fixed, pass
+                             1 charge, 90 s recharge (SpellCategory 2308)      (73325 did nothing); after: 21.4 -> 4.3 yd,
+                                                                                 24.1 -> 9.5, 9.6 -> 0.0, 28.0 -> 13.6 yd within
+                                                                                 0.3 s of the cast (cast_verified cast_distance /
+                                                                                 read_distance)
+
+Talents: the reference loadout (Warcraft Logs Qd8PDF6ZC7MtLWXG fight 22) has Translucent Image, Angelic Feather,
+Leap of Faith and Desperate Prayer, but not Body and Soul or Holy Nova. nekzali.stage swaps two class-tree points:
+removed Psychic Scream 8122 and Angelic Bulwark 108945, added Holy Nova 132157 (child of Improved Flash Heal) and
+Body and Soul 64129 (child of Leap of Faith); every other node unchanged (tools/swap.py, decoded by tools/talents.py).
+`bots knows Dunoubrelb 64129/132157/121536/373446/73325` = 1.

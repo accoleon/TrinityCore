@@ -1,0 +1,424 @@
+{
+ "encounter": 5,
+ "duration_s": 209.1,
+ "kill": "in band",
+ "deaths": 0,
+ "raid_ratios": {
+  "DPS": 1.02,
+  "HPS": 0.77,
+  "DTPS": 0.72
+ },
+ "priest": "Dunoubrele",
+ "ratios": {
+  "dps": 0.92,
+  "hps": 0.86,
+  "dtps": 0.7
+ },
+ "healing": 19537740,
+ "taken": 2352578,
+ "taken_in_fade": 951337,
+ "fade_saved": 105704,
+ "taken_by_source": [
+  [
+   "1288772 Nek'zali the Soulcoiler (periodic)",
+   791582
+  ],
+  [
+   "1294933 Echo of Jawae (periodic)",
+   458980
+  ],
+  [
+   "32409 Dunoubrele (spell)",
+   197664
+  ],
+  [
+   "1292315 Nek'zali the Soulcoiler (spell)",
+   160714
+  ],
+  [
+   "1292034 Nek'zali the Soulcoiler (spell)",
+   159827
+  ],
+  [
+   "1307939 Nek'zali the Soulcoiler (periodic)",
+   153147
+  ],
+  [
+   "1288772 Nek'zali the Soulcoiler (spell)",
+   132256
+  ],
+  [
+   "1294933 Echo of Jawae (spell)",
+   128866
+  ],
+  [
+   "1303951 Venomfang Juggernaut (spell)",
+   86842
+  ],
+  [
+   "1294729 Restless Amani (spell)",
+   82700
+  ]
+ ],
+ "fade_min_interval_ms": 20117,
+ "casts": {
+  "Fade": 8,
+  "Angelic Feather": 3,
+  "Desperate Prayer": 2,
+  "Leap of Faith": 1,
+  "Power Word: Shield": 3,
+  "Holy Nova": 3
+ },
+ "possible": {
+  "Fade": 11,
+  "Angelic Feather": 13,
+  "Desperate Prayer": 3,
+  "Leap of Faith": 3
+ },
+ "moving_casts": {
+  "Angelic Feather": 3,
+  "Penance": 2,
+  "Power Word: Shield": 2,
+  "Shadow Word: Pain": 1,
+  "Holy Nova": 1
+ },
+ "auras": {
+  "465": {
+   "n": 3,
+   "amounts": [
+    [
+     -3,
+     -3
+    ]
+   ],
+   "held_ms": [
+    21597,
+    2510,
+    89459
+   ],
+   "max_ms": [
+    -1
+   ],
+   "left_ms": [
+    -1,
+    -1,
+    null
+   ],
+   "casters": [
+    "Hizeise",
+    "Muvlelle",
+    "Nahivlelne"
+   ]
+  },
+  "586": {
+   "n": 8,
+   "amounts": [
+    [
+     -90000000,
+     -10,
+     0,
+     -10
+    ]
+   ],
+   "held_ms": [
+    10004,
+    10005,
+    10000,
+    10009,
+    10008,
+    10000,
+    10008,
+    10006
+   ],
+   "max_ms": [
+    10000
+   ],
+   "left_ms": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "casters": [
+    "Dunoubrele"
+   ]
+  },
+  "8936": {
+   "n": 1,
+   "amounts": [
+    [
+     0,
+     0
+    ]
+   ],
+   "held_ms": [
+    6010
+   ],
+   "max_ms": [
+    6000
+   ],
+   "left_ms": [
+    0
+   ],
+   "casters": [
+    "Kraenelle"
+   ]
+  },
+  "19236": {
+   "n": 2,
+   "amounts": [
+    [
+     25,
+     0
+    ]
+   ],
+   "held_ms": [
+    10003,
+    4786
+   ],
+   "max_ms": [
+    10000
+   ],
+   "left_ms": [
+    0,
+    null
+   ],
+   "casters": [
+    "Dunoubrele"
+   ]
+  },
+  "65081": {
+   "n": 3,
+   "amounts": [
+    [
+     40
+    ]
+   ],
+   "held_ms": [
+    3000,
+    2999,
+    3008
+   ],
+   "max_ms": [
+    3000
+   ],
+   "left_ms": [
+    0,
+    0,
+    0
+   ],
+   "casters": [
+    "Dunoubrele"
+   ]
+  },
+  "81782": {
+   "n": 1,
+   "amounts": [
+    [
+     100,
+     -20
+    ]
+   ],
+   "held_ms": [
+    9999
+   ],
+   "max_ms": [
+    12000
+   ],
+   "left_ms": [
+    2001
+   ],
+   "casters": [
+    "Dunoubrele"
+   ]
+  },
+  "121557": {
+   "n": 3,
+   "amounts": [
+    [
+     50
+    ]
+   ],
+   "held_ms": [
+    5005,
+    5001,
+    5009
+   ],
+   "max_ms": [
+    5000
+   ],
+   "left_ms": [
+    0,
+    0,
+    0
+   ],
+   "casters": [
+    "Dunoubrele"
+   ]
+  },
+  "194384": {
+   "n": 4,
+   "amounts": [
+    [
+     50,
+     -2,
+     15
+    ]
+   ],
+   "held_ms": [
+    19000,
+    11392,
+    18999,
+    14017
+   ],
+   "max_ms": [
+    11400,
+    19000
+   ],
+   "left_ms": [
+    0,
+    0,
+    0,
+    null
+   ],
+   "casters": [
+    "Dunoubrele"
+   ]
+  },
+  "431381": {
+   "n": 1,
+   "amounts": [
+    [
+     0,
+     20
+    ]
+   ],
+   "held_ms": [
+    7991
+   ],
+   "max_ms": [
+    8000
+   ],
+   "left_ms": [
+    0
+   ],
+   "casters": [
+    "Nahivlelne"
+   ]
+  },
+  "1244893": {
+   "n": 3,
+   "amounts": [
+    [
+     0,
+     0,
+     -5
+    ]
+   ],
+   "held_ms": [
+    7512,
+    2742,
+    27241
+   ],
+   "max_ms": [
+    -1
+   ],
+   "left_ms": [
+    -1,
+    -1,
+    -1
+   ],
+   "casters": [
+    "Nahivlelne"
+   ]
+  },
+  "1245369": {
+   "n": 4,
+   "amounts": [
+    [
+     8202,
+     -10
+    ],
+    [
+     8260,
+     -10
+    ]
+   ],
+   "held_ms": [
+    538,
+    922,
+    1930,
+    14544
+   ],
+   "max_ms": [
+    15000
+   ],
+   "left_ms": [
+    14458,
+    14068,
+    13061,
+    8455
+   ],
+   "casters": [
+    "Nahivlelne"
+   ]
+  },
+  "1260617": {
+   "n": 2,
+   "amounts": [
+    [
+     0,
+     -6
+    ]
+   ],
+   "held_ms": [
+    3592,
+    2122
+   ],
+   "max_ms": [
+    4152,
+    10400
+   ],
+   "left_ms": [
+    6807,
+    2020
+   ],
+   "casters": [
+    "Raereile"
+   ]
+  }
+ },
+ "gaps": {
+  "name": "Dunoubrele",
+  "kind": "healer",
+  "spec": 256,
+  "active_s": 190.7,
+  "idle": {
+   "soak": 0.0,
+   "hazard": 0.0,
+   "stand_walk": 0.0,
+   "follow": 0.0,
+   "threat_hold": 0.0,
+   "share_oor": 0.0,
+   "oor_other": 0.0,
+   "gate": 0.0,
+   "moving": 0.0,
+   "no_target": 1.1,
+   "none": 3.0
+  },
+  "idle_total": 4.1,
+  "gates": {},
+  "walks": 4,
+  "walk_yd": 109.2,
+  "walk_max_yd": 58.6,
+  "walk_triggers": {
+   "first": 1,
+   "target_reach_los": 2,
+   "target_slot": 1
+  }
+ }
+}
