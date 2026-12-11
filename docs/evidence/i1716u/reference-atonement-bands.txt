@@ -1,0 +1,9 @@
+Priest-Discipline#274
+  N 1-5  n    2 median heal/damage 0.773
+  N 6-8  n   11 median heal/damage 0.739
+  N 9+   n   25 median heal/damage 0.739
+    N 6-8  spell      589 n   5 median 0.739
+    N 6-8  spell    47666 n   3 median 0.850
+    N 9+   spell      589 n  12 median 0.585
+    N 9+   spell    47666 n   3 median 0.849
+    N 9+   spell  1253828 n   8 median 0.799
