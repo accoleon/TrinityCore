@@ -5,7 +5,7 @@ hold_tank_swing 0
 out_of_melee_rotation 0
 
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
-# `tools/rotation-dsl/compile_dsl.py` to regenerate the SQL rows.
+# `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 #
 # Item 1143: the Midnight Arcane priority (SimulationCraft midnight mage_arcane.simc, Sunfury list) at the spells a
 # level-22 Arcane Mage knows. Arcane Charges are power 16 (maximum 4); Arcane Blast builds one a cast, Arcane Barrage

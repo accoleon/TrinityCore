@@ -7,7 +7,7 @@ posture melee
 posture_from 388023
 
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
-# `tools/rotation-dsl/compile_dsl.py` to regenerate the SQL rows.
+# `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 #
 # Item 1135: dungeon healing at every level. Renewing Mist's heal-over-time is 119611 (the cast 115151 applies it), so
 # every Renewing Mist test reads 119611. Thunder Focus Tea is spent on the instant Enveloping Mist (it then heals at once

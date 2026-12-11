@@ -3039,7 +3039,7 @@ namespace BotRotationDsl
 
 namespace
 {
-    // The one line of `bot_rotations_dsl/_shared/ready.dsl`, the compiler's default
+    // The one line of `contrib/bots/rotations/_shared/ready.dsl`, the compiler's default
     // `ready` column - the engine's fallback for a row whose own condition is empty or refused.
     constexpr char const READY_DEFAULT[] = "self_hp_pct >= 80 and self_mana_pct >= 95";
 }
@@ -3056,7 +3056,7 @@ void BotRotationMgr::Load()
         return;
     _loaded = true;
 
-    // The compiled default `ready` condition (`bot_rotations_dsl/_shared/ready.dsl`),
+    // The compiled default `ready` condition (`contrib/bots/rotations/_shared/ready.dsl`),
     // the fallback of a row whose own `ready` is empty or does not parse.
     {
         std::string error;
@@ -3213,7 +3213,7 @@ void BotRotationMgr::Load()
             }
 
             // A rotation with no rules is a **policy-only row**, not a refusal: `native`'s baseline
-            // 100012 carries a header and zero rules (`bot_rotations_dsl/native/100012_*.dsl`),
+            // 100012 carries a header and zero rules (`contrib/bots/rotations/native/100012_*.dsl`),
             // and that empty rotation is the truth about that spec. The row contributes nothing
             // here, so the spec keeps walking the resolution chain (its own strategy's spec 0
             // policy, then the fallback) instead of being served an empty rotation - the difference

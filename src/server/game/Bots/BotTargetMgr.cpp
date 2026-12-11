@@ -54,7 +54,7 @@ namespace
     char const* const SITUATION_NAMES[] = { "travelling", "objective_area", "grinding", "grab_and_go", "approach" };
 
     // The block every situation plays when no strategy maps it (an empty or missing table): the
-    // same text `bot_rotations_dsl/_targeting/` ships, so a stack without the rows still fights.
+    // same text `contrib/bots/rotations/_targeting/` ships, so a stack without the rows still fights.
     char const* const BUILTIN_CLEAR =
         "when any(attackers, true) -> engage lowest_hp(attackers, distance <= reach + 5)\n"
         "when any(attackers, true) -> engage nearest(attackers, true)\n"
@@ -75,7 +75,7 @@ namespace
         "when not in_combat and self_hp_pct < 80 and any(objectives, distance <= 30) -> rest 80\n"
         "when any(objectives, distance <= 30) -> engage nearest(objectives, distance <= 30)\n";
 
-    // The same text `bot_rotations_dsl/_targeting/grab_and_go.dsl` ships.
+    // The same text `contrib/bots/rotations/_targeting/grab_and_go.dsl` ships.
     char const* const BUILTIN_GRAB =
         "when not leaving and any(attackers, true) -> engage lowest_hp(attackers, distance <= reach + 5)\n"
         "when not leaving and any(attackers, true) -> engage nearest(attackers, true)\n"
@@ -84,7 +84,7 @@ namespace
         "when not in_combat and (self_mana_pct < 60 or drinking) -> rest ready\n"
         "when not leaving and any(objectives, true) -> engage nearest(objectives, true)\n";
 
-    // The approach block - the rules of `bot_rotations_dsl/_targeting/approach.dsl`: answer what is on the
+    // The approach block - the rules of `contrib/bots/rotations/_targeting/approach.dsl`: answer what is on the
     // bot, rest to 95%, hold while the lane planner holds (`approach_hold`), then pull the lane's pullable creatures
     // (in_the_way is the lane's set) one at a time from the edge, only out of combat.
     char const* const BUILTIN_APPROACH =

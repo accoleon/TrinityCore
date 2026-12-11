@@ -5,7 +5,7 @@ hold_tank_swing 0
 out_of_melee_rotation 0
 
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
-# `tools/rotation-dsl/compile_dsl.py` to regenerate the SQL rows.
+# `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 #
 # Item 1136: the Midnight 12.1.5 dungeon priority (Method playstyle, Maxroll Mythic+) with the spells a level-22
 # Preservation knows (Living Flame, Verdant Embrace, Echo, Reversion, Dream Breath, Disintegrate, Azure Strike, Rewind,

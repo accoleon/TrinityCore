@@ -8,7 +8,7 @@ out_of_melee_rotation 0
 # every Hammer of Light (427453, 3 Holy Power) the ready aura allows is cast. Wake of Ashes 255937 is cast by
 # its own id; the engine resolves it through Player::GetCastSpellInfo, so while the ready aura 427441 (or the
 # free buff 433732) is up the cast IS Hammer of Light. Stacks of 433674 come from the Empyrean Hammers.
-# Apply/remove: bot_rotations_dsl/_fixtures/README.md.
+# Apply/remove: contrib/bots/rotations/_fixtures/README.md.
 
 when in_combat and victim and knows(255937) and ready(255937) -> cast 255937 victim
 when in_combat and victim and knows(375576) and ready(375576) -> cast 375576 victim

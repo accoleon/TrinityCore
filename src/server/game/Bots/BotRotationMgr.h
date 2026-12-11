@@ -386,8 +386,8 @@ struct BotRotationState
 /// per specialization) and casts whatever the client-side rule engine selects.
 /// Bots have no client, so the same priority lists are compiled offline into a
 /// `characters.bot_rotation_strategies` row - the strategy's policy plus a
-/// **rotation** of DSL text, one rule per line (see `bot_rotations_dsl/`, whose
-/// `tools/rotation-dsl/compile_dsl.py` turns it into those rows) - and replayed
+/// **rotation** of DSL text, one rule per line (see `contrib/bots/rotations/`, whose
+/// `contrib/bots/rotation-dsl/compile_dsl.py` turns it into those rows) - and replayed
 /// here with TrinityCore's own spell APIs by `BotRotationDsl`::`Program`. Because
 /// the rotation runs server-side there is no SBA throttling and no client
 /// round-trip, and because the rotation is data there is one evaluator, not one

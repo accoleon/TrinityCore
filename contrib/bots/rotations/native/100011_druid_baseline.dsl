@@ -6,7 +6,7 @@ out_of_melee_rotation 0
 posture ranged
 
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
-# `tools/rotation-dsl/compile_dsl.py` to regenerate the SQL rows.
+# `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 #
 # The pre-spec druid fights at range in caster form (`posture ranged`): Moonfire, then Wrath. The
 # Cat Form abilities (Shred, Ferocious Bite, Mangle) are left to the feral spec's rotation.

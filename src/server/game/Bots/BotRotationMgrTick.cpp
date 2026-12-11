@@ -2704,7 +2704,7 @@ SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::P
     // The caller requires the answer to be an instant cast, so a swap never trades a
     // nearly-finished cast-time heal for another cast-time heal. The heal rotations are authored
     // instant-first (the `HEALER_STEPS` comment in `tools/rotation-compiler/compile_rotations.py`
-    // and the rows it emitted into `bot_rotations_dsl/native/*` spell the order out: the cheap
+    // and the rows it emitted into `contrib/bots/rotations/native/*` spell the order out: the cheap
     // instant heals first, the slow fillers behind them), which is what makes the rule this
     // returns the one the loop's next tick picks.
     float const range = HealRange(bot);
