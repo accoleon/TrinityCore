@@ -1,5 +1,6 @@
 """Per ranged and healer bot of one Nek'zali pull: idle seconds by cause, active time, out-of-range refusals and
-walking-add shares beyond cast range.
+walking-add shares beyond cast range (a Restless Amani share the bot still refuses out of range 2.5 s or more after it
+took it).
 
 usage: idle.py <bots-events.sqlite> <encounter id> [--json]
 
@@ -68,6 +69,19 @@ for g, kind in sorted(kinds.items(), key=lambda x: (x[1], players.get(x[0], ('?'
             cause = 'other'
         idle[cause] += (b - a - 1500) / 1000.0
     shares = [d for t, f, ty, d in ev if ty == 'spread' and t >= opened]
+    # A share beyond cast range: after the share the bot still refuses a cast at a Restless Amani out of range more than
+    # 2.5 s later, before its next share or target change.
+    spread_ts = [(t, d) for t, f, ty, d in ev if ty == 'spread' and t >= opened]
+    late = []
+    for i, (t0, d0) in enumerate(spread_ts):
+        t1 = min([t for t, f, ty, d in ev if t > t0 and (ty == 'spread' or (ty == 'assist' and d.get('what') == 'drop'))]
+                 + [t0 + 8000])
+        refusals = [d for t, f, ty, d in ev if t0 + 2500 <= t < t1 and ty == 'cast' and d.get('what') == 'not_cast'
+                    and d.get('gate') == 'out_of_range' and d.get('target') == 'Restless Amani']
+        if refusals:
+            late.append(dict(at_s=round((t0 - opened) / 1000.0, 1), how=d0.get('how'), victim_yd=round(d0.get('victim_yd', 0), 1),
+                             refusals=len(refusals), distance=round(refusals[0].get('distance', 0), 1),
+                             max_range=refusals[0].get('max_range')))
     far = [round(d['victim_yd'], 1) for d in shares if d.get('victim_yd', 0) > 41.0]
     releases = {}
     for t, f, ty, d in ev:
@@ -77,7 +91,7 @@ for g, kind in sorted(kinds.items(), key=lambda x: (x[1], players.get(x[0], ('?'
     gb = sum(1 for t, f, ty, d in ev if ty == 'stand_given_back' and t >= opened)
     rows.append(dict(name=name, kind=kind, spec=spec, active_s=round(active / 1000.0, 1),
                      idle={k: round(v, 1) for k, v in idle.items()}, idle_total=round(sum(idle.values()), 1),
-                     oor_refusals=oor, shares=len(shares), shares_over_41yd=far, releases=releases, given_back=gb))
+                     oor_refusals=oor, shares=len(shares), shares_over_41yd=far, shares_out_of_range=late, releases=releases, given_back=gb))
 dur = (ended - opened) / 1000.0
 if '--json' in sys.argv:
     print(json.dumps(dict(encounter=enc, duration_s=dur, bots=rows), indent=1))
@@ -88,6 +102,6 @@ print(f"{'bot':14} {'kind':6} {'active':>6} {'idle':>5} " + ' '.join(f'{c:>10}' 
 for r in rows:
     print(f"{r['name']:14} {r['kind']:6} {r['active_s']:6.1f} {r['idle_total']:5.1f} "
           + ' '.join(f"{r['idle'][c]:10.1f}" for c in CAUSES)
-          + f"  {r['oor_refusals']['amani']}/{r['oor_refusals']['other']} {r['shares']} {r['shares_over_41yd']} {r['releases']} gb={r['given_back']}")
+          + f"  {r['oor_refusals']['amani']}/{r['oor_refusals']['other']} {r['shares']} {r['shares_over_41yd']} {r['releases']} gb={r['given_back']} out_of_range_shares={r['shares_out_of_range']}")
 tot = {c: round(sum(r['idle'][c] for r in rows), 1) for c in CAUSES}
 print('total idle by cause:', tot)
