@@ -1,0 +1,11 @@
+# fix rows applied by the updater
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_11_12_world_devourer_encounter_start_counter.sql','2026_12_11_13_world_twisted_horrors_tendril_first_strike.sql','2026_12_11_14_world_dh_voidsurge_focused_hatred.sql') AND state='RELEASED'" == 3
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1246160 AND ScriptName='spell_dh_voidsurge_focused_hatred'" == 1
+# roster e runes (one tank, one healer, one damage bot; read after saveall)
+db "SELECT COUNT(*) FROM character_spell cs JOIN characters c ON c.guid=cs.guid WHERE c.name='Vorgufenae' AND cs.spell IN (1279599,1287555,1279610,1279614)" == 4
+db "SELECT COUNT(*) FROM character_spell cs JOIN characters c ON c.guid=cs.guid WHERE c.name='Dunoubrelae' AND cs.spell IN (1279599,1287555,1279610,1279614)" == 4
+db "SELECT COUNT(*) FROM character_spell cs JOIN characters c ON c.guid=cs.guid WHERE c.name='Zalamae' AND cs.spell IN (1279599,1279603,1287555,1279612,1279614)" == 5
+# the Devourer starts the pull with Entropy's souls; Volatile Instinct repeats a Voidsurge in each form window
+log Server.log "Devourer: Zalamae raid encounter start, Void Metamorphosis counter at 25 souls" >= 1
+log Server.log "Devourer: Zalamae Voidsurge repeats \(Volatile Instinct\)" >= 2
+log Server.log "BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoiler'.*closed kill" >= 1
