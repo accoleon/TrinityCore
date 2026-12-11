@@ -29,6 +29,8 @@ when knows(51052) and ready(51052) and deadly_count >= group_cooldown_members an
 # than named here, and `role == tank` is the same test the deleted switch used.
 when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
 when knows(47528) and self_level >= 10 and ready(47528) and victim and in_combat and interruptible_caster -> cast 47528 victim
+# Gap closer: Death's Advance 48265 (movement speed, off the global cooldown) while the victim is more than 12 yd away.
+when in_combat and victim and knows(48265) and ready(48265) and victim_distance > 12 and not has_aura(48265) -> cast 48265 self
 # Icebound Fortitude 48792.
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 when knows(48792) and self_level >= 38 and ready(48792) and in_combat and self_deadly and not has_aura(48792) -> cast 48792 self

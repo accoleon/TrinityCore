@@ -639,6 +639,8 @@ namespace BotRotationDsl
         { "victim_hp",               G_VictimHp,             false },
         { "victim_max_hp",           G_VictimMaxHp,          false },
         { "victim_walking_add",      G_VictimWalkingAdd,     false },
+        // Yards from the bot to its victim, edge to edge (0 with no victim): a `self` step's own target is the bot.
+        { "victim_distance",         G_VictimDistance,       false },
         // The victim carries a movement slow from anyone: a second slow on it changes nothing (the strongest one holds).
         { "victim_slowed",           G_VictimSlowed,         false },
         // The victim's stun diminishing level (0 none): a stun on a diminished victim lasts half as long or less.
@@ -2272,6 +2274,7 @@ namespace BotRotationDsl
                 case G_VictimHp:            return Value::Num(victim ? int64(victim->GetHealth()) : 0);
                 case G_VictimMaxHp:         return Value::Num(victim ? int64(victim->GetMaxHealth()) : 0);
                 case G_VictimWalkingAdd:    return Value::Num(BotEncounter::IsWalkingSpreadAdd(victim) ? 1 : 0);
+                case G_VictimDistance:      return Value::Num(victim ? int64(bot->GetDistance(victim)) : 0);
                 case G_VictimSlowed:        return Value::Num(victim && victim->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED) ? 1 : 0);
                 case G_VictimStunDr:        return Value::Num(victim ? int64(victim->GetDiminishing(DIMINISHING_STUN)) : 0);
                 case G_TargetDispellable:   return Value::Num(node.Args.empty() ? 0 : (victim && HasDebuffOfType(victim, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
