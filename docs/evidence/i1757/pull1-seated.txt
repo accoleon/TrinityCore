@@ -1,0 +1,33 @@
+encounter 1 197.0 s
+heal 1263002: effective 296,942/min (ref 188,900, x1.57)  raw 468,833/min (ref 525,000, x0.89)  overheal 37%  heals 89
+  targets: Lelkrael 26 (29%), Brachorhou 21 (24%), Flodrar 19 (21%), Kraenell 15 (17%), Flodim 8 (9%) | distinct 5
+  carrier Dunoubrel    raw    41,433/min eff    30,198/min overheal 27% n 9
+  carrier Kraenell     raw   132,200/min eff    74,363/min overheal 44% n 25
+  carrier Nahivleln    raw   161,736/min eff    96,979/min overheal 40% n 25
+  carrier Raereil      raw   124,075/min eff    86,012/min overheal 31% n 28
+  carrier Vorgufen     raw     9,390/min eff     9,390/min overheal 0% n 2
+heal 1287665: effective 90,693/min (ref 50,700, x1.79)  raw 149,408/min (ref 180,000, x0.83)  overheal 39%  heals 607
+  targets: Lelkrael 169 (28%), Flodrar 140 (23%), Brachorhou 127 (21%), Kraenell 111 (18%), Flodim 60 (10%) | distinct 5
+  carrier Dunoubrel    raw    17,850/min eff     8,856/min overheal 50% n 72
+  carrier Kraenell     raw    44,450/min eff    28,839/min overheal 35% n 181
+  carrier Nahivleln    raw    39,317/min eff    22,462/min overheal 43% n 159
+  carrier Raereil      raw    43,884/min eff    27,620/min overheal 37% n 179
+  carrier Vorgufen     raw     3,906/min eff     2,916/min overheal 25% n 16
+Lingering damage 1287663 per carrier (ticks, mean per tick, ref total 191k/min):
+  88           ticks    7 mean     376 total      802/min
+  90           ticks   24 mean     392 total    2,869/min
+  Dunoubrel    ticks  122 mean     376 total   13,973/min
+  Fuseln       ticks  129 mean     376 total   14,775/min
+  Hizeis       ticks  134 mean     393 total   16,033/min
+  Kraenell     ticks   48 mean     376 total    5,498/min
+  Kriadrar     ticks  143 mean     389 total   16,927/min
+  Nahivleln    ticks   44 mean     376 total    5,040/min
+  Nouvialelth  ticks  163 mean     376 total   18,669/min
+  Raereil      ticks   40 mean     376 total    4,581/min
+  Riahix       ticks  151 mean     375 total   17,242/min
+  Shellorr     ticks  146 mean     393 total   17,457/min
+  Thaethars    ticks  148 mean     376 total   16,951/min
+  Vorgufen     ticks  153 mean     376 total   17,524/min
+  Zalam        ticks  165 mean     376 total   18,898/min
+  Zelkakorth   ticks  125 mean     376 total   14,317/min
+  raid total 201,555/min
