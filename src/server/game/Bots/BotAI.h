@@ -1022,6 +1022,8 @@ private:
     /// still in it (position, target, rank among its posture, member count, hazard count), read to name what starts a walk.
     bool _roleStandWalking = false;
     bool _roleStandReleased = false;
+    /// When the role stand last released the bot on a navmesh island (`UpdateEncounterRoleStand`).
+    uint32 _roleStandIslandMs = 0;
     /// The spot the bot holds in that stand (where it last stood well enough, or the slot it walks to) and the encounter it
     /// was taken in; whether the walk under way was forced by the bot's own spot failing.
     bool _roleStandHeld = false;

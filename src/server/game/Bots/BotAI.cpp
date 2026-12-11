@@ -12641,10 +12641,14 @@ Unit* BotAI::EncounterSpreadPick()
             effective += float(std::max<int64>(0, int64(absorb->GetAmount())));
         uint32 const need = std::clamp<uint32>(uint32(std::ceil(effective * SpreadRateMargin / (dealerRate * secondsLeft(distance, add)))),
             1, SpreadMaxDealersPerAdd);
+        // An add on a ledge no walkable way joins to the boss's floor takes only the casters that already reach it: a
+        // caster walking to one climbs the slope after it.
+        bool const offFloor = EncounterUnitOffBossFloor(add);
         std::vector<std::pair<float, std::size_t>> nearest;
         for (std::size_t d = 0; d < dealers.size(); ++d)
-            if (!taken[d])
-                nearest.emplace_back(dealers[d]->GetExactDist(add), d);
+            if (float const yd = dealers[d]->GetExactDist(add);
+                !taken[d] && !(offFloor && yd - add->GetCombatReach() > PostureReach(dealers[d], CombatPosture::Ranged)))
+                nearest.emplace_back(yd, d);
         std::sort(nearest.begin(), nearest.end());
         for (std::size_t k = 0; k < nearest.size() && k < need; ++k)
         {
@@ -12677,7 +12681,8 @@ Unit* BotAI::EncounterSpreadPick()
         Creature* close = nullptr;
         float closeYd = takeYd;
         for (auto const& [distance, add] : adds)
-            if (float const yd = me->GetExactDist(add); yd <= closeYd && IsAssistTargetInReach(add))
+            if (float const yd = me->GetExactDist(add); yd <= closeYd && IsAssistTargetInReach(add)
+                && !(EncounterUnitOffBossFloor(add) && yd - add->GetCombatReach() > PostureReach(me, CombatPosture::Ranged)))
             {
                 close = add;
                 closeYd = yd;
@@ -14035,6 +14040,12 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     _roleStandDeferred = false;
     if (!standHere)
     {
+        // A bot released from its stand on a navmesh island is left to the stand picker's island exit for a while: the
+        // walk would only be started and released again on every tick.
+        constexpr uint32 EncounterStandIslandHoldMs = 2000;
+        if (_roleStandIslandMs && getMSTimeDiff(_roleStandIslandMs, now) < EncounterStandIslandHoldMs)
+            return false;
+        _roleStandIslandMs = 0;
         if (!_roleStandWalking)
         {
             // What starts this walk: the bot's own spot failing (a hazard, the disk, its target out of reach or
@@ -14086,7 +14097,10 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
             Movement::PointsArray const& points = path.GetPath();
             if ((path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
                 && (points.empty() || std::hypot(points.back().x - destX, points.back().y - destY) > 5.0f))
+            {
+                _roleStandIslandMs = now ? now : 1;
                 return release("island");
+            }
         }
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
             motion->Remove(CHASE_MOTION_TYPE);
