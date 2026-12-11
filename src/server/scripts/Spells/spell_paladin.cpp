@@ -59,6 +59,7 @@ enum PaladinSpells
     SPELL_PALADIN_HIGHLORDS_JUDGMENT_DAMAGE      = 383921,
     SPELL_PALADIN_BOUNDLESS_JUDGMENT             = 405278,
     SPELL_PALADIN_ZEALOUS_VINDICATION            = 431463,
+    SPELL_PALADIN_LIGHTS_GUIDANCE                = 427445,
     SPELL_PALADIN_HOW_OVERRIDE_DIVINE_TOLL_SOURCE = 1241410,
     SPELL_PALADIN_HOW_DIVINE_TOLL                = 1279408,
     SPELL_PALADIN_AVENGERS_SHIELD                = 31935,
@@ -3364,13 +3365,19 @@ class spell_pal_hammer_of_light : public SpellScript
                 GetCaster()->GetName(), target->GetName(), target->GetEntry(), GetHitDamage());
             ScheduleHammerOfLightCleave(GetCaster(), target);
 
-            // Zealous Vindication 431463: "Hammer of Light instantly calls down $s1 Empyrean Hammers on your target"
+            // Light's Guidance 427445: "Additionally, calls down Empyrean Hammers from the sky to strike $427445s2 nearby
+            // enemies" (eff1); Zealous Vindication 431463: "Hammer of Light instantly calls down $s1 Empyrean Hammers on your
+            // target". Both land on the Hammer of Light target.
+            int32 hammers = 0;
+            if (AuraEffect const* guidance = GetCaster()->GetAuraEffect(SPELL_PALADIN_LIGHTS_GUIDANCE, EFFECT_1))
+                hammers += guidance->GetAmountAsInt();
             if (AuraEffect const* vindication = GetCaster()->GetAuraEffect(SPELL_PALADIN_ZEALOUS_VINDICATION, EFFECT_0))
-                for (int32 i = 0; i < vindication->GetAmountAsInt(); ++i)
-                    GetCaster()->CastSpell(target, SPELL_PALADIN_SHAKE_THE_HEAVENS_HAMMER, CastSpellExtraArgsInit{
-                        .TriggerFlags = TRIGGERED_FULL_MASK,
-                        .TriggeringSpell = GetSpell()
-                    });
+                hammers += vindication->GetAmountAsInt();
+            for (int32 i = 0; i < hammers; ++i)
+                GetCaster()->CastSpell(target, SPELL_PALADIN_SHAKE_THE_HEAVENS_HAMMER, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
         }
     }
 
@@ -3455,7 +3462,14 @@ class spell_pal_shake_the_heavens : public AuraScript
         Unit* caster = GetTarget();
         SpellInfo const* procSpell = eventInfo.GetSpellInfo();
         TC_LOG_DEBUG("spells.paladin", "Shake the Heavens 431533 proc: caster {} spell {}", caster->GetName(), procSpell ? procSpell->Id : 0);
+        // a Hammer of Light inside a Shake the Heavens that Higher Calling extended past its base duration keeps the longer one
+        int32 const remaining = [caster] { Aura const* active = caster->GetAura(SPELL_PALADIN_SHAKE_THE_HEAVENS_PERIODIC); return active ? active->GetDuration() : 0; }();
         caster->CastSpell(caster, SPELL_PALADIN_SHAKE_THE_HEAVENS_PERIODIC, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+        if (Aura* active = caster->GetAura(SPELL_PALADIN_SHAKE_THE_HEAVENS_PERIODIC); active && remaining > active->GetDuration())
+        {
+            active->SetMaxDuration(remaining);
+            active->SetDuration(remaining);
+        }
     }
 
     void Register() override
@@ -3534,6 +3548,61 @@ class spell_pal_shake_the_heavens_periodic : public AuraScript
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_shake_the_heavens_periodic::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 431687 - Higher Calling (Templar)
+// "Crusader Strike, Hammer of Wrath and Blade of Justice extend the duration of Shake the Heavens by $s1 sec." Crusader Strike
+// covers its Retribution replacements Templar Strike, Templar Slash and the Crusading Strikes swing. eff0 is a
+// PROC_TRIGGER_SPELL with no trigger spell; the spell_proc row procs it on a successful cast, triggered casts included.
+class spell_pal_higher_calling : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_SHAKE_THE_HEAVENS_PERIODIC });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+
+        switch (spellInfo->Id)
+        {
+            case 35395:   // Crusader Strike
+            case 407480:  // Templar Strike
+            case 406647:  // Templar Slash
+            case SPELL_PALADIN_CRUSADING_STRIKES_DAMAGE:
+            case 24275:   // Hammer of Wrath
+            case 1279408: // Hammer of Wrath
+            case SPELL_PALADIN_BLADE_OF_JUSTICE:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        Aura* heavens = caster->GetAura(SPELL_PALADIN_SHAKE_THE_HEAVENS_PERIODIC);
+        if (!heavens)
+            return;
+
+        int32 const duration = heavens->GetDuration() + aurEff->GetAmountAsInt() * IN_MILLISECONDS;
+        if (duration > heavens->GetMaxDuration())
+            heavens->SetMaxDuration(duration);
+        heavens->SetDuration(duration);
+        TC_LOG_DEBUG("spells.paladin", "Higher Calling 431687 proc: caster {} spell {} Shake the Heavens remaining {} ms", caster->GetName(),
+            eventInfo.GetSpellInfo()->Id, duration);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_higher_calling::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_higher_calling::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
 };
 
@@ -5685,7 +5754,7 @@ class spell_pal_will_of_the_dawn : public AuraScript
 
 // 406647 - Templar Slash
 // Casting Templar Slash ends Templar Strikes 406648, the override that turns Templar Strike into Templar Slash: one Slash
-// per Templar Strike.
+// per Templar Strike. It always critically strikes.
 class spell_pal_templar_slash : public SpellScript
 {
     static constexpr uint32 SPELL_PALADIN_TEMPLAR_STRIKES_OVERRIDE = 406648;
@@ -5700,9 +5769,16 @@ class spell_pal_templar_slash : public SpellScript
         GetCaster()->RemoveAurasDueToSpell(SPELL_PALADIN_TEMPLAR_STRIKES_OVERRIDE);
     }
 
+    // "Templar Slash always critically strikes."
+    void CalcCritChance(Unit const* /*victim*/, float& critChance) const
+    {
+        critChance = 100.0f;
+    }
+
     void Register() override
     {
         AfterCast += SpellCastFn(spell_pal_templar_slash::HandleAfterCast);
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_pal_templar_slash::CalcCritChance);
     }
 };
 
@@ -6017,6 +6093,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_shake_the_heavens);
     RegisterSpellScript(spell_pal_shake_the_heavens_periodic);
     RegisterSpellScript(spell_pal_lights_guidance);
+    RegisterSpellScript(spell_pal_higher_calling);
     RegisterSpellScript(spell_pal_lights_deliverance);
     RegisterSpellScript(spell_pal_light_hammer_init_summon);
     RegisterSpellScript(spell_pal_light_hammer_periodic);
