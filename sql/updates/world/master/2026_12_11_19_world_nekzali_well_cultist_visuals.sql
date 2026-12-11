@@ -5,3 +5,8 @@ UPDATE `areatrigger_create_properties` SET `SpellForVisuals`=1293547 WHERE `Id` 
 
 -- Latent Cultist (261908): a spirit at the size of the players, not three to almost four times it.
 UPDATE `creature_template_model` SET `DisplayScale`=1 WHERE `CreatureID`=261908;
+
+-- Essence Rend (1287427): the link's hit outcome and its end are logged.
+DELETE FROM `spell_script_names` WHERE `spell_id`=1287427 AND `ScriptName`='spell_nekzali_essence_rend_link';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(1287427,'spell_nekzali_essence_rend_link');
