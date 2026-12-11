@@ -20,11 +20,15 @@ when knows(97462) and ready(97462) and deadly_count >= group_cooldown_members an
 when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
 # Ranged opener and gap closer: Charge 100 (SpellRange 95: 8-25 yd, off the global cooldown),
 # the SimulationCraft/Hekili `charge,if=time<=0.5|movement.distance>8`; no in_combat gate, so it is the pull.
-when victim and knows(100) and target_distance > 8 and target_distance <= 25 and ready(100) -> cast 100 victim
+# In combat a Double Time 103827 build (2 charges) spends Charge only with both charges banked: one gap closer per
+# recharge, the per-player spacing retail warriors keep on Nek'zali (a charge per target swap, 30-60 s apart).
+when victim and knows(100) and target_distance > 8 and target_distance <= 25 and ready(100) and (not in_combat or not knows(103827) or charges(100) >= 2) -> cast 100 victim
 # Gap closer past Charge's reach: Heroic Leap 6544 (SpellRange 94: 8-40 yd), the SimulationCraft
 # `heroic_leap,if=movement.distance>25`. The core sets the leap's destination to the victim's
 # position (Spell::InitExplicitTargets), and Heroic Leap (Damage) 52174 hits it on landing.
-when victim and knows(6544) and target_distance > 25 and target_distance <= 40 and ready(6544) -> cast 6544 victim
+# Not in a boss fight: no retail warrior casts Heroic Leap across the ten ranked Nek'zali raid finder kills; Charge and
+# walking close the gap there.
+when victim and knows(6544) and not boss_fight and target_distance > 25 and target_distance <= 40 and ready(6544) -> cast 6544 victim
 when knows(6552) and self_level >= 7 and ready(6552) and victim and in_combat and interruptible_caster -> cast 6552 victim
 # step 1: 184364 Enraged Regeneration
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

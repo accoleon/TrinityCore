@@ -22,8 +22,10 @@ when knows(465) and ready(465) and not has_aura(465) -> cast 465 self
 when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
 when knows(96231) and self_level >= 27 and ready(96231) and victim and in_combat and interruptible_caster -> cast 96231 victim
 # Gap closer: Divine Steed 190784 (a 100% speed mount, off the global cooldown) while the victim is more than 20 yd away,
-# the SimulationCraft `divine_steed,if=movement.distance>...`; one at a time (the race's steed aura is down).
-when in_combat and victim and knows(190784) and ready(190784) and victim_distance > 20 and not has_aura(221883) and not has_aura(276111) and not has_aura(221887) and not has_aura(276112) and not has_aura(221886) and not has_aura(221885) and not has_aura(294133) and not has_aura(363608) -> cast 190784 self
+# the SimulationCraft `divine_steed,if=movement.distance>...`; one at a time (the race's steed aura is down). A Cavalier
+# 230332 build (2 charges) casts it only with both charges banked: one steed per recharge, the 30-60 s per-player spacing
+# retail paladins keep.
+when in_combat and victim and knows(190784) and ready(190784) and victim_distance > 20 and (not knows(230332) or charges(190784) >= 2) and not has_aura(221883) and not has_aura(276111) and not has_aura(221887) and not has_aura(276112) and not has_aura(221886) and not has_aura(221885) and not has_aura(294133) and not has_aura(363608) -> cast 190784 self
 # step 1: 403876 Divine Protection (Retribution's; 498 is Holy's)
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 # In a raid also on the encounter's raid damage event (raid_cooldown_window), as retail Retribution takes its raid damage under it.
