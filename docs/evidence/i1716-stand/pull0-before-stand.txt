@@ -1,19 +1,19 @@
 encounter row 1: Nek'zali the Soulcoiler, 263.2 s
 bot            spec                   kind    active% walks orders stopped hazard_dmg  walks by trigger | releases
-Baehelka       11/105                 healer     74.3    40     17       3     681884  {'first': 1, 'hazard_slot': 1, 'slot_other': 2, 'hazard': 33, 'displacement': 3} | {}
-Dunoubrela     5/256                  healer     84.5    29      9       7    1003061  {'first': 1, 'slot_other': 1, 'hazard': 25, 'displacement': 2} | {}
-Kraenella      11/105                 healer     65.0    40     15       2     738968  {'first': 1, 'displacement': 3, 'hazard_slot': 2, 'slot_other': 1, 'hazard': 33} | {'no_slot': 1}
-Nahivlelna     2/65                   healer     71.3    19     10       0    1214944  {'first': 1, 'hazard': 16, 'slot_other': 1, 'displacement': 1} | {}
-Raereilb       10/270                 healer     48.7     6      8       0    1043031  {'first': 1, 'target_slot': 1, 'displacement': 2, 'hazard_slot': 1, 'hazard': 1} | {}
-Brachorhoua    3/253                  ranged     91.3    29     26       0     652221  {'first': 1, 'slot_other': 5, 'displacement': 4, 'hazard': 16, 'target_reach_los': 2, 'target_slot': 1} | {'no_slot': 5}
-Flodrara       3/253                  ranged     96.3    30     32       0     934994  {'first': 1, 'displacement': 6, 'slot_other': 6, 'hazard': 7, 'target_reach_los': 4, 'reach_los': 1, 'target_slot': 5} | {'no_slot': 8}
-Fuselna        3/253                  ranged     95.7    71     22       0     947152  {'first': 1, 'target_reach_los': 5, 'hazard': 61, 'displacement': 2, 'slot_other': 2} | {'no_slot': 3}
-Horechaexa     3/253                  ranged     94.9    27     23       0     958889  {'first': 1, 'target_reach_los': 3, 'hazard': 17, 'displacement': 3, 'slot_other': 3} | {'no_slot': 4}
-Kriadrara      8/62                   ranged     87.7    38     35      13     879490  {'first': 1, 'hazard': 22, 'displacement': 10, 'target_reach_los': 3, 'hazard_slot': 1, 'slot_other': 1} | {'no_slot': 11}
-Nouvialeltha   3/253                  ranged     94.3    30     24       0     725679  {'first': 1, 'hazard_slot': 2, 'hazard': 13, 'target_reach_los': 5, 'displacement': 5, 'target_slot': 1, 'slot_other': 3} | {'no_slot': 10}
-Riahixa        3/253                  ranged     89.9    15     18       0     757351  {'hazard_slot': 2, 'slot_other': 4, 'displacement': 6, 'target_reach_los': 1, 'reach_los': 1, 'hazard': 1} | {'no_slot': 8}
-Thaetharsa     11/102                 ranged     85.7    13     15       7     945260  {'first': 1, 'target_reach_los': 3, 'displacement': 3, 'slot_other': 3, 'hazard': 3} | {'no_slot': 4}
-Zalama         12/1480                ranged     92.5     0      0       0    2845303  {} | {}
-Zelkakortha    13/1467                ranged     77.9    19     24       6     721996  {'first': 1, 'reach_los': 10, 'displacement': 7, 'hazard': 1} | {'no_slot': 8}
-total ranged: walks 272, orders 219, stopped 26, hazard_dmg 10368335, triggers {'first': 8, 'slot_other': 27, 'displacement': 46, 'hazard': 141, 'target_reach_los': 26, 'target_slot': 7, 'reach_los': 12, 'hazard_slot': 5}
-total healer: walks 134, orders 59, stopped 12, hazard_dmg 4681888, triggers {'first': 5, 'hazard_slot': 4, 'slot_other': 5, 'hazard': 108, 'displacement': 11, 'target_slot': 1}
+Baehelka       11/105                 healer     74.3    40     17       3     681884  {'first': 1, 'hazard_slot': 1, 'slot_other': 2, 'hazard': 33, 'displacement': 3} | {} | stopped by {'first': 1, 'hazard': 2}
+Dunoubrela     5/256                  healer     84.5    29      9       7    1003061  {'first': 1, 'slot_other': 1, 'hazard': 25, 'displacement': 2} | {} | stopped by {'slot_other': 1, 'hazard': 6}
+Kraenella      11/105                 healer     65.0    40     15       2     738968  {'first': 1, 'displacement': 3, 'hazard_slot': 2, 'slot_other': 1, 'hazard': 33} | {'no_slot': 1} | stopped by {'displacement': 1, 'hazard_slot': 1}
+Nahivlelna     2/65                   healer     71.3    19     10       0    1214944  {'first': 1, 'hazard': 16, 'slot_other': 1, 'displacement': 1} | {} | stopped by {}
+Raereilb       10/270                 healer     48.7     6      8       0    1043031  {'first': 1, 'target_slot': 1, 'displacement': 2, 'hazard_slot': 1, 'hazard': 1} | {} | stopped by {}
+Brachorhoua    3/253                  ranged     91.3    29     26       0     652221  {'first': 1, 'slot_other': 5, 'displacement': 4, 'hazard': 16, 'target_reach_los': 2, 'target_slot': 1} | {'no_slot': 5} | stopped by {}
+Flodrara       3/253                  ranged     96.3    30     32       0     934994  {'first': 1, 'displacement': 6, 'slot_other': 6, 'hazard': 7, 'target_reach_los': 4, 'reach_los': 1, 'target_slot': 5} | {'no_slot': 8} | stopped by {}
+Fuselna        3/253                  ranged     95.7    71     22       0     947152  {'first': 1, 'target_reach_los': 5, 'hazard': 61, 'displacement': 2, 'slot_other': 2} | {'no_slot': 3} | stopped by {}
+Horechaexa     3/253                  ranged     94.9    27     23       0     958889  {'first': 1, 'target_reach_los': 3, 'hazard': 17, 'displacement': 3, 'slot_other': 3} | {'no_slot': 4} | stopped by {}
+Kriadrara      8/62                   ranged     87.7    38     35      13     879490  {'first': 1, 'hazard': 22, 'displacement': 10, 'target_reach_los': 3, 'hazard_slot': 1, 'slot_other': 1} | {'no_slot': 11} | stopped by {'displacement': 4, 'hazard': 7, 'hazard_slot': 1, 'slot_other': 1}
+Nouvialeltha   3/253                  ranged     94.3    30     24       0     725679  {'first': 1, 'hazard_slot': 2, 'hazard': 13, 'target_reach_los': 5, 'displacement': 5, 'target_slot': 1, 'slot_other': 3} | {'no_slot': 10} | stopped by {}
+Riahixa        3/253                  ranged     89.9    15     18       0     757351  {'hazard_slot': 2, 'slot_other': 4, 'displacement': 6, 'target_reach_los': 1, 'reach_los': 1, 'hazard': 1} | {'no_slot': 8} | stopped by {}
+Thaetharsa     11/102                 ranged     85.7    13     15       7     945260  {'first': 1, 'target_reach_los': 3, 'displacement': 3, 'slot_other': 3, 'hazard': 3} | {'no_slot': 4} | stopped by {'first': 1, 'displacement': 1, 'slot_other': 1, 'target_reach_los': 2, 'hazard': 2}
+Zalama         12/1480                ranged     92.5     0      0       0    2845303  {} | {} | stopped by {}
+Zelkakortha    13/1467                ranged     77.9    19     24       6     721996  {'first': 1, 'reach_los': 10, 'displacement': 7, 'hazard': 1} | {'no_slot': 8} | stopped by {'displacement': 5, 'reach_los': 1}
+total ranged: walks 272, orders 219, stopped 26, hazard_dmg 10368335, triggers {'first': 8, 'slot_other': 27, 'displacement': 46, 'hazard': 141, 'target_reach_los': 26, 'target_slot': 7, 'reach_los': 12, 'hazard_slot': 5}, stopped by walk trigger {'displacement': 10, 'hazard': 9, 'hazard_slot': 1, 'slot_other': 2, 'first': 1, 'target_reach_los': 2, 'reach_los': 1}
+total healer: walks 134, orders 59, stopped 12, hazard_dmg 4681888, triggers {'first': 5, 'hazard_slot': 4, 'slot_other': 5, 'hazard': 108, 'displacement': 11, 'target_slot': 1}, stopped by walk trigger {'first': 1, 'hazard': 8, 'slot_other': 1, 'displacement': 1, 'hazard_slot': 1}
