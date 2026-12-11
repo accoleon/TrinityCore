@@ -106,6 +106,7 @@ enum DruidSpells
     SPELL_DRUID_FLOWER_WALK                    = 439901,
     SPELL_DRUID_FLOWER_WALK_HEAL               = 439902,
     SPELL_DRUID_FULL_MOON                      = 274283,
+    SPELL_DRUID_FURY_OF_ELUNE_DAMAGE           = 211545,
     SPELL_DRUID_GALACTIC_GUARDIAN_AURA         = 213708,
     SPELL_DRUID_GERMINATION                    = 155675,
     SPELL_DRUID_GLYPH_OF_STARS                 = 114301,
@@ -1764,6 +1765,44 @@ class spell_dru_lifebloom : public AuraScript
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_lifebloom::OnPeriodic, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_dru_lifebloom::AfterRemove, EFFECT_0, SPELL_AURA_PERIODIC_HEAL, AURA_EFFECT_HANDLE_REAL);
     }
+};
+
+// 202770 - Fury of Elune (areatrigger 6887)
+// The beam follows the spell's target and damages every enemy around it each half second for the aura's 8 s.
+struct at_dru_fury_of_elune : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnCreate(Spell const* creatingSpell) override
+    {
+        if (creatingSpell)
+            if (Unit const* target = creatingSpell->m_targets.GetUnitTarget())
+                _targetGUID = target->GetGUID();
+
+        _scheduler.Schedule(500ms, [this](TaskContext& task)
+        {
+            Unit* caster = at->GetCaster();
+            if (!caster)
+                return;
+
+            Position pos = at->GetPosition();
+            if (Unit* target = ObjectAccessor::GetUnit(*at, _targetGUID))
+                if (target->IsAlive())
+                    pos = target->GetPosition();
+
+            caster->CastSpell(pos, SPELL_DRUID_FURY_OF_ELUNE_DAMAGE, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+            task.Repeat(500ms);
+        });
+    }
+
+    void OnUpdate(uint32 diff) override
+    {
+        _scheduler.Update(diff);
+    }
+
+private:
+    TaskScheduler _scheduler;
+    ObjectGuid _targetGUID;
 };
 
 // 204066 - Lunar Beam
@@ -3681,6 +3720,116 @@ class spell_dru_eclipse_activate : public SpellScript
     }
 };
 
+namespace AscendantEclipses
+{
+    static constexpr uint32 Talent       = 1261564;
+    static constexpr uint32 Fires        = 1263363; // the next Wrath or Starfire is instant
+    static constexpr uint32 Stars        = 1263382; // Starsurge and Starfall deal more damage
+    static constexpr uint8  StarsCharges = 3;       // "The first 3 Starsurges or Starfalls you cast during each Eclipse"
+}
+
+namespace Starlord
+{
+    static constexpr uint32 Talent = 202345;
+    static constexpr uint32 Buff   = 279709;
+}
+
+// 78674 - Starsurge, 191034 - Starfall: Starlord 202345 adds a stack of its haste buff 279709; a new stack keeps the
+// buff's remaining duration ("Gaining a stack does not refresh the duration").
+class spell_dru_starlord : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Starlord::Buff });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(Starlord::Talent);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (Aura* buff = caster->GetAura(Starlord::Buff))
+        {
+            if (buff->GetStackAmount() >= buff->CalcMaxStackAmount())
+                return;
+            int32 const duration = buff->GetDuration();
+            buff->ModStackAmount(1);
+            buff->SetDuration(duration);
+            return;
+        }
+        caster->CastSpell(caster, Starlord::Buff, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_starlord::HandleAfterCast);
+    }
+};
+
+// 48517 - Eclipse (Solar), 48518 - Eclipse (Lunar): with Ascendant Eclipses 1261564 an Eclipse grants Ascendant Stars
+// 1263382 for its first three Starsurges or Starfalls.
+class spell_dru_ascendant_stars_grant : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ AscendantEclipses::Stars });
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+
+        // Starlord 279709 lasts "until you enter a new Eclipse".
+        target->RemoveAurasDueToSpell(Starlord::Buff);
+
+        if (!target->HasAura(AscendantEclipses::Talent))
+            return;
+
+        target->CastSpell(target, AscendantEclipses::Stars, TRIGGERED_FULL_MASK);
+        if (Aura* stars = target->GetAura(AscendantEclipses::Stars))
+            stars->SetCharges(AscendantEclipses::StarsCharges);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_ascendant_stars_grant::AfterApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 78674 - Starsurge, 191034 - Starfall: each cast spends one Ascendant Stars 1263382 charge (its damage is computed at
+// launch, before AfterCast).
+class spell_dru_ascendant_stars_spend : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        if (Aura* stars = GetCaster()->GetAura(AscendantEclipses::Stars))
+            stars->DropCharge();
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_ascendant_stars_spend::HandleAfterCast);
+    }
+};
+
+// 194153 - Starfire, 190984 - Wrath: the instant cast Ascendant Fires 1263363 gave spends it.
+class spell_dru_ascendant_fires_spend : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        if (GetSpell()->GetCastTime() == 0)
+            GetCaster()->RemoveAurasDueToSpell(AscendantEclipses::Fires);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_ascendant_fires_spend::HandleAfterCast);
+    }
+};
+
 // 194153 - Starfire, 190984 - Wrath: casting Starfire turns the Eclipse button to Lunar Eclipse, Wrath back to Solar
 class spell_dru_eclipse_mode : public SpellScript
 {
@@ -3762,6 +3911,11 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_item_t6_trinket);
     RegisterSpellScript(spell_dru_lifebloom);
     RegisterAreaTriggerAI(at_dru_lunar_beam);
+    RegisterAreaTriggerAI(at_dru_fury_of_elune);
+    RegisterSpellScript(spell_dru_ascendant_stars_grant);
+    RegisterSpellScript(spell_dru_ascendant_stars_spend);
+    RegisterSpellScript(spell_dru_ascendant_fires_spend);
+    RegisterSpellScript(spell_dru_starlord);
     RegisterSpellScript(spell_dru_lunar_inspiration);
     RegisterSpellScript(spell_dru_lunar_wrath);
     RegisterSpellScript(spell_dru_luxuriant_soil);
