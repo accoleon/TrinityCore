@@ -2069,8 +2069,8 @@ private:
 
 // 429539 - Lunation
 // Balance: each Arcane spell the druid casts reduces the cooldown of Fury of Elune by effect 0 and of New Moon, Half Moon
-// and Full Moon by effect 1 (negative milliseconds). A cast counts once however many targets it hits; triggered spells
-// and the damage over time ticks do not count. Guardian's Lunar Beam reduction is effect 2's spell modifier.
+// and Full Moon by effect 1 (negative milliseconds). A cast counts once however many targets it hits; triggered spells,
+// spells the druid has not learned and the damage over time ticks do not count. Guardian's Lunar Beam reduction is effect 2's spell modifier.
 class spell_dru_lunation : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -2085,8 +2085,10 @@ class spell_dru_lunation : public AuraScript
         if (!spell || spell->IsTriggered() || !(spell->GetSpellInfo()->GetSchoolMask() & SPELL_SCHOOL_MASK_ARCANE))
             return false;
 
+        // Only the druid's own spells count: the Fury of Elune beam and Shooting Stars cast their Arcane damage as
+        // untriggered spells the druid has not learned.
         Player const* player = GetTarget()->ToPlayer();
-        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::DruidBalance)
+        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::DruidBalance || !player->HasSpell(spell->GetSpellInfo()->Id))
             return false;
 
         if (spell->m_castId == _lastCastId)
@@ -2377,22 +2379,23 @@ class spell_dru_natures_grace : public AuraScript
 public:
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_DRUID_NATURES_GRACE_TALENT, SPELL_DRUID_DREAMSTATE })
-            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+        return ValidateSpellInfo({ spellInfo->Id, SPELL_DRUID_DREAMSTATE });
     }
 
-    static void Trigger(Unit* caster, AuraEffect const* naturesGraceEffect)
+    // Dreamstate starts with its full stack (its tooltip's $u: the next that many Starfires or Wraths).
+    static void Trigger(Unit* caster)
     {
+        SpellInfo const* dreamstate = sSpellMgr->AssertSpellInfo(SPELL_DRUID_DREAMSTATE, caster->GetMap()->GetDifficultyID());
         caster->CastSpell(caster, SPELL_DRUID_DREAMSTATE, CastSpellExtraArgsInit{
-            .SpellValueOverrides = { { SPELLVALUE_AURA_STACK, naturesGraceEffect->GetAmountAsInt() } }
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_AURA_STACK, int32(std::max<uint32>(dreamstate->StackAmount, 1)) } }
         });
-
     }
 
     void OnOwnerInCombat(bool isNowInCombat) const
     {
         if (isNowInCombat)
-            Trigger(GetTarget(), GetEffect(EFFECT_2));
+            Trigger(GetTarget());
     }
 
     void Register() override
@@ -2406,18 +2409,13 @@ class spell_dru_natures_grace_eclipse : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DRUID_DREAMSTATE })
-            && ValidateSpellEffect({ { SPELL_DRUID_NATURES_GRACE_TALENT, EFFECT_2 } });
-    }
-
-    bool Load() override
-    {
-        return GetCaster()->HasAuraEffect(SPELL_DRUID_NATURES_GRACE_TALENT, EFFECT_2);
+        return ValidateSpellInfo({ SPELL_DRUID_DREAMSTATE, SPELL_DRUID_NATURES_GRACE_TALENT });
     }
 
     void HandleRemoved(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
-        spell_dru_natures_grace::Trigger(GetTarget(), GetTarget()->GetAuraEffect(SPELL_DRUID_NATURES_GRACE_TALENT, EFFECT_2));
+        if (GetTarget()->HasAura(SPELL_DRUID_NATURES_GRACE_TALENT))
+            spell_dru_natures_grace::Trigger(GetTarget());
     }
 
     void Register() override
