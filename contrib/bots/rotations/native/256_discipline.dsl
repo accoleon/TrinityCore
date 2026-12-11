@@ -50,9 +50,10 @@ when knows(194509) and self_level >= 10 and ready(194509) and in_combat and grou
 # spends Penance on the enemy (Atonement heals through it) and heals with it a few times a fight.
 when knows(47540) and ready(47540) and target_projected_hp_pct <= 59 and (group_members <= 5 or target_projected_hp_pct <= 35) -> cast 47540 party_member
 # Item 1033: top off with Flash Heal the member projected below 60 percent (item 1128: was 50; below 40 percent mana only at projected 45).
-# In a raid (more than five members) at projected 35 percent, as the ally Penance above: retail raid Discipline casts the
-# Flash Heal button (Shadow Mend) a few times a fight and heals through Atonement from its damage spells.
-when knows(2061) and ready(2061) and target_projected_hp_pct <= 59 and (self_mana_pct >= 40 or target_projected_hp_pct <= 45) and (group_members <= 5 or target_projected_hp_pct <= 35) -> cast 2061 party_member
+# In a raid (more than five members) only on a Surge of Light (114255) proc: an instant, cheap Atonement applier; a plain
+# Flash Heal costs more mana per second of Atonement than any other applier.
+when knows(2061) and ready(2061) and target_projected_hp_pct <= 59 and (self_mana_pct >= 40 or target_projected_hp_pct <= 45) and (group_members <= 5 or has_aura(114255)) -> cast 2061 party_member
+when knows(2061) and ready(2061) and in_combat and group_members >= 6 and has_aura(114255) -> cast 2061 first(party_members, not has_aura(194384) and hp_pct <= 95)
 # Item 1128: Power Word: Shield keeps Atonement (194384) on the tank once it takes damage, so the damage spells below heal it.
 # In a raid (more than five members) the plain shield goes on a tank at 85 percent or less (retail raid Discipline shields
 # a tank every 30-50 s); Void Shield takes the tank row whenever Master the Darkness is up.
