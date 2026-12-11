@@ -1,0 +1,70 @@
+2.278 3 [596, 1003, 1420] next (971, 'cast', '585', 'face_hold') 
+6.02 3 [218, 601, 990] next (1510, 'cast_verified', '33206', None) [(8, 'avoid', 'hazard'), (1012, 'avoid', 'hazard')]
+11.556 6 [392, 633, 886, 1128, 1380, 1630] next (1048, 'cast_verified', '194509', None) 
+16.812 4 [240, 731, 1223, 1725] next (783, 'cast_verified', '585', None) 
+22.672 4 [242, 784, 1333, 1877] next (785, 'cast_verified', '585', None) 
+32.857 4 [222, 493, 794, 1126] next (1458, 'cast_verified', '32379', None) 
+36.605 6 [469, 792, 1123, 1443, 1725, 2047] next (550, 'cast_verified', '186263', None) 
+43.199 4 [251, 745, 1325, 1908] next (383, 'cast_unverified', '186263', None) 
+50.694 6 [179, 506, 826, 1159, 1489, 1812] next (776, 'cast_verified', '585', None) 
+69.935 4 [877, 1124, 1387, 1648] next (1135, 'cast_unverified', '62618', None) [(142, 'encounter', 'stand_sample'), (642, 'encounter', 'stand')]
+72.207 4 [905, 1548, 2039, 2633] next (3488, 'cast_verified', '186263', None) [(2080, 'avoid', 'hazard')]
+77.413 4 [924, 1386, 1851, 2333] next (1536, 'cast', '8092', 'face_hold') [(723, 'encounter', 'move')]
+84.848 4 [771, 1358, 1872, 2473] next (781, 'cast_verified', '186263', None) [(239, 'encounter', 'stand_sample')]
+91.947 4 [718, 1220, 1766, 2311] next (454, 'cast_unverified', '186263', None) 
+100.596 6 [241, 539, 849, 1189, 1530, 1871] next (1831, 'cast_verified', '21562', None) [(1431, 'avoid', 'hazard'), (1431, 'avoid', 'hazard'), (1440, 'avoid', 'hazard')]
+109.114 6 [477, 803, 1124, 1453, 1775, 2111] next (3484, 'cast_verified', '186263', None) [(347, 'encounter', 'stand'), (1004, 'encounter', 'stand_sample')]
+113.544 4 [741, 1212, 1744, 2325] next (310, 'cast_verified', '186263', None) 
+120.614 4 [650, 1064, 1437, 1778] next (943, 'cast_unverified', '186263', None) 
+127.868 4 [735, 1067, 1380, 1719] next (3488, 'cast_verified', '186263', None) [(1269, 'encounter', 'move'), (2260, 'encounter', 'stand_sample'), (2420, 'encounter', 'stand')]
+133.386 4 [381, 804, 1256, 1709] next (1589, 'cast_verified', '589', None) [(181, 'encounter', 'move')]
+139.537 6 [646, 936, 1237, 1532, 1823, 2134] next (779, 'cast_verified', '194509', None) [(596, 'encounter', 'stand_sample'), (767, 'encounter', 'stand')]
+148.583 6 [965, 1206, 1458, 1701, 1949, 2200] next (1839, 'cast_verified', '1253593', None) 
+153.65 4 [162, 503, 846, 1156] next (1166, 'cast_verified', '194509', None) [(663, 'encounter', 'move')]
+158.297 3 [199, 670, 1149] next (1153, 'cast_unverified', '527', None) [(1103, 'avoid', 'hazard')]
+165.14 4 [19, 562, 1106, 1655] next (1989, 'cast_verified', '17', None) [(291, 'avoid', 'hazard'), (350, 'avoid', 'hazard'), (390, 'avoid', 'hazard'), (1425, 'avoid', 'hazard'), (1699, 'avoid', 'hazard'), (1699, 'encounter', 'stand'), (1699, 'encounter', 'move'), (1735, 'avoid', 'hazard'), (1898, 'avoid', 'hazard'), (1927, 'avoid', 'hazard')]
+171.875 4 [824, 1281, 1723, 2194] next (1983, 'cast_verified', '1253593', None) [(489, 'encounter', 'move'), (991, 'avoid', 'hazard'), (1111, 'avoid', 'hazard'), (1143, 'avoid', 'hazard'), (1240, 'encounter', 'stand_sample')]
+179.838 4 [15, 506, 999, 1504] next (4038, 'cast_verified', '17', None) [(268, 'encounter', 'soak')]
+186.853 3 [160, 654, 1154] next (1455, 'cast_verified', '33206', None) [(859, 'encounter', 'stand_sample'), (859, 'avoid', 'hazard'), (859, 'encounter', 'stand'), (859, 'encounter', 'move')]
+194.698 4 [421, 904, 1398, 1904] next (583, 'cast_verified', '186263', None) 
+202.409 6 [161, 450, 753, 1065, 1355, 1648] next (1842, 'cast_verified', '17', None) [(310, 'encounter', 'stand_sample'), (310, 'encounter', 'stand'), (813, 'encounter', 'move'), (833, 'avoid', 'hazard'), (842, 'avoid', 'hazard')]
+207.236 6 [250, 561, 880, 1192, 1502, 1832] next (1602, 'cast_unverified', '186263', None) [(489, 'encounter', 'stand_sample')]
+215.327 4 [671, 1209, 1739, 2190] next (3834, 'cast_verified', '194509', None) [(312, 'encounter', 'stand'), (2405, 'encounter', 'stand_sample')]
+221.037 4 [1040, 1391, 1752, 2113] next (4175, 'cast_verified', '17', None) [(1702, 'encounter', 'stand_sample')]
+238.388 2 [1132, 1424] next None 
+239.922 8 [191, 494, 786, 1112, 1133, 1634, 2128, 2616] next (1733, 'cast', '8092', 'face_hold') [(735, 'encounter', 'stand')]
+246.036 4 [1145, 1496, 1901, 2321] next (1586, 'cast_verified', '17', None) [(1165, 'encounter', 'move')]
+253.295 4 [1045, 1416, 1822, 2191] next (1578, 'cast_unverified', '194509', None) 
+257.911 6 [1077, 1379, 1663, 1964, 2267, 3221] next (785, 'cast_verified', '585', None) 
+263.639 4 [1084, 1575, 2064, 2578] next (1533, 'cast', '585', 'face_hold') 
+270.736 4 [1151, 1694, 2160, 2611] next (4037, 'cast_unverified', '194509', None) [(1356, 'avoid', 'hazard'), (1356, 'encounter', 'stand'), (1356, 'encounter', 'move'), (2048, 'encounter', 'stand_sample')]
+277.448 6 [1081, 1374, 1673, 1977, 2268, 2570] next (794, 'cast_verified', '194509', None) [(340, 'encounter', 'stand_sample')]
+285.804 4 [1082, 1594, 2135, 2695] next (4254, 'cast_unverified', '194509', None) [(41, 'avoid', 'hazard'), (70, 'avoid', 'hazard'), (109, 'avoid', 'hazard'), (149, 'avoid', 'hazard'), (191, 'avoid', 'hazard'), (239, 'avoid', 'hazard'), (280, 'avoid', 'hazard'), (280, 'encounter', 'move'), (1302, 'encounter', 'stand'), (1959, 'encounter', 'move'), (1987, 'encounter', 'stand_sample')]
+291.184 1 [1095] next (432, 'cast_unverified', '194509', None) 
+301.978 2 [936, 1398] next (3881, 'cast_unverified', '527', None) [(816, 'encounter', 'stand_sample'), (2331, 'encounter', 'move')]
+307.912 3 [1043, 1487, 1937] next (1947, 'cast_verified', '17', None) [(1596, 'encounter', 'stand')]
+315.332 4 [351, 672, 1002, 1322] next (1556, 'cast_verified', '17', None) 
+319.172 3 [299, 742, 1283] next (471, 'cast_unverified', '8092', None) [(341, 'encounter', 'stand')]
+326.806 5 [378, 690, 1011, 1324, 1627] next (299, 'cast_verified', '194509', None) [(299, 'avoid', 'hazard')]
+333.968 3 [22, 560, 1113] next (1575, 'cast_verified', '1253593', None) [(611, 'avoid', 'hazard'), (611, 'encounter', 'move')]
+341.528 6 [942, 1232, 1531, 1832, 2122, 2426] next (3833, 'cast_verified', '194509', None) [(561, 'encounter', 'stand'), (1292, 'encounter', 'stand_sample'), (1742, 'encounter', 'move')]
+348.345 4 [627, 937, 1259, 1581] next (3374, 'cast_verified', '186263', None) 
+356.309 3 [174, 654, 1237] next (2919, 'cast_verified', '17', None) [(1520, 'encounter', 'stand_sample')]
+362.031 0 [] next (2285, 'cast_verified', '1253593', None) [(365, 'avoid', 'hazard'), (365, 'encounter', 'move'), (798, 'encounter', 'stand_sample'), (1001, 'avoid', 'hazard'), (1130, 'avoid', 'hazard'), (1171, 'avoid', 'hazard'), (1261, 'avoid', 'hazard'), (1824, 'encounter', 'move')]
+369.342 3 [242, 634, 1026] next (1266, 'cast_verified', '589', None) [(1177, 'avoid', 'hazard'), (1177, 'encounter', 'move')]
+374.858 3 [689, 1061, 1400] next (2194, 'cast_verified', '17', None) [(419, 'avoid', 'hazard'), (419, 'encounter', 'move'), (1201, 'encounter', 'stand'), (1610, 'encounter', 'move')]
+380.281 4 [859, 1371, 1894, 2415] next (664, 'cast_verified', '186263', None) 
+387.587 4 [1009, 1322, 1647, 1973] next (284, 'cast_verified', '194509', None) [(273, 'encounter', 'stand_sample')]
+393.296 4 [685, 936, 1187, 1469] next (786, 'cast_verified', '186263', None) 
+410.481 2 [458, 1043] next None [(601, 'encounter', 'stand'), (2400, 'encounter', 'stand_sample')]
+413.548 3 [161, 785, 1414] next (900, 'cast_unverified', '194509', None) 
+420.555 4 [1060, 1329, 1595, 1867] next (1566, 'cast_verified', '17', None) [(1553, 'encounter', 'stand'), (1553, 'encounter', 'move')]
+425.585 3 [340, 784, 1236] next (300, 'cast_unverified', '186263', None) [(289, 'avoid', 'hazard')]
+433.211 6 [160, 454, 802, 1163, 1483, 1845] next (1534, 'cast_unverified', '527', None) [(100, 'avoid', 'hazard'), (712, 'avoid', 'hazard'), (812, 'avoid', 'hazard')]
+441.536 2 [360, 948] next (289, 'cast_verified', '186263', None) 
+casts 64 bolts 260
+damage casts 21 bolts 89 per cast 4.24 dist [(1, 1), (2, 1), (3, 3), (4, 10), (5, 1), (6, 4), (8, 1)] amount/bolt 12379 amount/cast 52463
+  mean by bolt position: {1: 9575, 2: 22117, 3: 8377, 4: 10199}
+heal casts 42 bolts 171 per cast 4.07 dist [(2, 3), (3, 9), (4, 21), (6, 9)] amount/bolt 56188 amount/cast 228764
+  mean by bolt position: {1: 35802, 2: 88337, 3: 46447, 4: 49234}
+no-bolt casts 1

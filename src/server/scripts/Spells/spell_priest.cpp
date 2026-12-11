@@ -165,6 +165,8 @@ enum PriestSpells
     SPELL_PRIEST_LIGHTS_WRATH_VISUAL                = 215795,
     SPELL_PRIEST_MASTER_THE_DARKNESS                = 1253590,
     SPELL_PRIEST_MASTER_THE_DARKNESS_AURA           = 1253591,
+    SPELL_PRIEST_MASTER_THE_DARKNESS_REFLECT        = 1253827,
+    SPELL_PRIEST_VOID_SHIELD_REFLECT_DAMAGE         = 1253828,
     SPELL_PRIEST_MIND_BLAST                         = 8092,
     SPELL_PRIEST_MIND_DEVOURER                      = 373202,
     SPELL_PRIEST_MIND_DEVOURER_AURA                 = 373204,
@@ -2896,6 +2898,43 @@ class spell_pri_void_shield : public SpellScript
     }
 };
 
+// 1253593 - Void Shield
+// 1253827 - Master the Darkness: the shield reflects a share of the damage it absorbs to the attacker.
+class spell_pri_void_shield_reflect : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_VOID_SHIELD_REFLECT_DAMAGE })
+            && ValidateSpellEffect({ { SPELL_PRIEST_MASTER_THE_DARKNESS_REFLECT, EFFECT_0 } });
+    }
+
+    void HandleAfterAbsorb(AuraEffect const* /*aurEff*/, DamageInfo const& dmgInfo, uint32 const& absorbAmount) const
+    {
+        Unit* caster = GetCaster();
+        Unit* attacker = dmgInfo.GetAttacker();
+        if (!caster || !attacker || attacker == GetTarget() || !attacker->IsAlive() || !caster->IsValidAttackTarget(attacker))
+            return;
+
+        AuraEffect const* reflect = caster->GetAuraEffect(SPELL_PRIEST_MASTER_THE_DARKNESS_REFLECT, EFFECT_0);
+        if (!reflect)
+            return;
+
+        int32 damage = CalculatePct(int32(absorbAmount), reflect->GetAmount());
+        if (damage <= 0)
+            return;
+
+        caster->CastSpell(attacker, SPELL_PRIEST_VOID_SHIELD_REFLECT_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, damage } }
+        });
+    }
+
+    void Register() override
+    {
+        AfterEffectAbsorb += AuraEffectAbsorbFn(spell_pri_void_shield_reflect::HandleAfterAbsorb, EFFECT_0);
+    }
+};
+
 // 1253590 - Master the Darkness
 class spell_pri_master_the_darkness : public AuraScript
 {
@@ -3439,7 +3478,7 @@ private:
             return false;
 
         _bolt = channel->GetTickNumber();
-        TC_LOG_INFO("spells.cast", "Penance bolt: caster {} spell {} bolt {}/{} period {} channel {} ms",
+        TC_LOG_DEBUG("spells", "Penance bolt: caster {} spell {} bolt {}/{} period {} channel {} ms",
             caster->GetName(), GetSpellInfo()->Id, _bolt, channel->GetTotalTicks(), channel->GetPeriod(), channel->GetBase()->GetMaxDuration());
         return _bolt > 0;
     }
@@ -5780,6 +5819,7 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_lights_wrath);
     RegisterSpellScript(spell_pri_master_the_darkness);
     RegisterSpellScript(spell_pri_void_shield);
+    RegisterSpellScript(spell_pri_void_shield_reflect);
     RegisterSpellScript(spell_pri_mastery_grace);
     RegisterSpellScript(spell_pri_mental_decay);
     RegisterSpellScript(spell_pri_mind_bomb);

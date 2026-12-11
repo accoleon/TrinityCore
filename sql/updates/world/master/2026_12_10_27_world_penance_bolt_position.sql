@@ -5,3 +5,7 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (47750,'spell_pri_penance_bolt_healing'),
 (373130,'spell_pri_dark_reprimand_bolt_damage'),
 (400187,'spell_pri_dark_reprimand_bolt_healing');
+-- Void Shield: Master the Darkness (1253827) reflects a share of the absorbed damage to the attacker (1253828)
+DELETE FROM `spell_script_names` WHERE `ScriptName`='spell_pri_void_shield_reflect';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(1253593,'spell_pri_void_shield_reflect');
