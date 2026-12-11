@@ -33,6 +33,7 @@
 
 #include "ScriptMgr.h"
 #include "Group.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
@@ -131,7 +132,7 @@ bool IsRuneSpell(SpellInfo const* spellInfo)
 }
 
 // The ally a healing Core Rune hits: the most injured living member of the caster's first raid subgroup (all
-// members of a party, the caster alone without a group) within the rune radius, in group member order; a tie keeps
+// members of a party, the caster alone without a group) within the rune radius, in the order the members joined the group; a tie keeps
 // the first member. The caster when no member qualifies.
 Unit* MostInjuredAlly(Unit* caster)
 {
@@ -150,9 +151,9 @@ Unit* MostInjuredAlly(Unit* caster)
     if (!group)
         consider(caster);
     else
-        for (GroupReference const& ref : group->GetMembers())
-            if (!group->isRaidGroup() || group->GetMemberGroup(ref.GetSource()->GetGUID()) == 0)
-                consider(ref.GetSource());
+        for (Group::MemberSlot const& slot : group->GetMemberSlots())
+            if (!group->isRaidGroup() || slot.group == 0)
+                consider(ObjectAccessor::FindConnectedPlayer(slot.guid));
     return best ? best : caster;
 }
 
