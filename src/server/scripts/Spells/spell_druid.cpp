@@ -29,6 +29,7 @@
 #include "DB2Stores.h"
 #include "G3DPosition.hpp"
 #include "GridNotifiersImpl.h"
+#include "Group.h"
 #include "Log.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -530,6 +531,164 @@ class spell_dru_cultivation : public AuraScript
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_cultivation::HandleOnTick, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
     }
+};
+
+// 391528 - Convoke the Spirits
+// EFFECT_0 ticks every 250 ms over the 4 s duration (EFFECT_1: 16 spells), each tick casting one druid spell "on appropriate
+// nearby targets, favoring your current shapeshift form": Starsurge, Starfall in Moonkin Form or as Balance; Ferocious Bite,
+// Shred in Cat Form; Mangle, Ironfur in Bear Form; else Wild Growth, Swiftmend; with Moonfire, Wrath, Regrowth, Rejuvenation,
+// Rake and Thrash. The heals go to the most injured group members within 40 yd, the damage to the druid's enemy.
+class spell_dru_convoke_the_spirits : public AuraScript
+{
+    static constexpr float Range = 40.0f;
+    static constexpr uint32 MaxWildGrowths = 3;
+
+    enum : uint32
+    {
+        WildGrowth      = 48438,
+        Swiftmend       = 18562,
+        Moonfire        = 8921,
+        MoonfireDamage  = 164812,
+        Wrath           = 5176,
+        BalanceWrath    = 190984,
+        Starsurge       = 78674,
+        Starfall        = 191034,
+        Mangle          = 33917,
+        Ironfur         = 192081,
+        BearThrash      = 77758,
+        CatThrash       = 106830,
+        Rake            = 1822,
+        Shred           = 5221,
+        FerociousBite   = 22568,
+        MoonkinForm     = 24858
+    };
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_REGROWTH, SPELL_DRUID_REJUVENATION, WildGrowth, Swiftmend, Moonfire, MoonfireDamage, Wrath,
+            BalanceWrath, Starsurge, Starfall, Mangle, Ironfur, BearThrash, CatThrash, Rake, Shred, FerociousBite });
+    }
+
+    // Injured group members (the druid alone without a group) within range, the lowest health percentage first.
+    static std::vector<Unit*> InjuredMembers(Unit* druid)
+    {
+        std::vector<Unit*> injured;
+        auto consider = [&](Unit* member)
+        {
+            if (member && member->IsAlive() && member->IsInMap(druid) && !member->IsFullHealth() && druid->IsWithinDistInMap(member, Range))
+                injured.push_back(member);
+        };
+        Player* player = druid->ToPlayer();
+        Group* group = player ? player->GetGroup() : nullptr;
+        if (!group)
+            consider(druid);
+        else
+            for (GroupReference const& ref : group->GetMembers())
+                consider(ref.GetSource());
+        std::sort(injured.begin(), injured.end(), [](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
+        return injured;
+    }
+
+    Unit* Enemy(Unit* druid) const
+    {
+        Unit* enemy = druid->GetVictim();
+        if (!enemy)
+            enemy = ObjectAccessor::GetUnit(*druid, druid->GetTarget());
+        if (!enemy || !enemy->IsAlive() || !druid->IsValidAttackTarget(enemy) || !druid->IsWithinDistInMap(enemy, Range))
+            return nullptr;
+        return enemy;
+    }
+
+    // A restoring spell on the most injured members: Wild Growth (at most MaxWildGrowths a cast), Swiftmend on a member carrying
+    // the druid's Rejuvenation or Regrowth, Regrowth, Rejuvenation on the first member without it.
+    std::pair<uint32, Unit*> PickHeal(Unit* druid, std::vector<Unit*> const& injured, bool favourGroupHeals)
+    {
+        Unit* lowest = injured.front();
+        uint32 const roll = urand(0, 99);
+        if (favourGroupHeals && roll < 20 && _wildGrowths < MaxWildGrowths)
+        {
+            ++_wildGrowths;
+            return { WildGrowth, lowest };
+        }
+        if (favourGroupHeals && roll < 35)
+            for (Unit* member : injured)
+                if (member->HasAura(SPELL_DRUID_REJUVENATION, druid->GetGUID()) || member->HasAura(SPELL_DRUID_REGROWTH, druid->GetGUID()))
+                    return { Swiftmend, member };
+        if (roll < 65)
+            return { SPELL_DRUID_REGROWTH, lowest };
+        for (Unit* member : injured)
+            if (!member->HasAura(SPELL_DRUID_REJUVENATION, druid->GetGUID()))
+                return { SPELL_DRUID_REJUVENATION, member };
+        return { SPELL_DRUID_REGROWTH, lowest };
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* druid = GetTarget();
+        Unit* enemy = Enemy(druid);
+        std::vector<Unit*> const injured = InjuredMembers(druid);
+        ShapeshiftForm const form = druid->GetShapeshiftForm();
+        Player const* player = druid->ToPlayer();
+        bool const balance = druid->HasAura(MoonkinForm) || (player && player->GetPrimarySpecialization() == ChrSpecialization::DruidBalance);
+
+        std::pair<uint32, Unit*> pick = { 0, nullptr };
+        if (form == FORM_CAT_FORM && enemy && druid->IsWithinMeleeRange(enemy) && (injured.empty() || roll_chance(80)))
+        {
+            uint32 const roll = urand(0, 99);
+            if (roll < 35)
+                pick = { Shred, enemy };
+            else if (roll < 55)
+                pick = { druid->GetPower(POWER_COMBO_POINTS) >= 4 ? FerociousBite : Shred, enemy };
+            else if (roll < 75)
+                pick = { Rake, enemy };
+            else if (roll < 90)
+                pick = { CatThrash, enemy };
+            else
+                pick = { Moonfire, enemy };
+        }
+        else if (form == FORM_BEAR_FORM && enemy && (injured.empty() || roll_chance(80)))
+        {
+            uint32 const roll = urand(0, 99);
+            if (roll < 35 && druid->IsWithinMeleeRange(enemy))
+                pick = { Mangle, enemy };
+            else if (roll < 55)
+                pick = { Ironfur, druid };
+            else if (roll < 80 && druid->IsWithinMeleeRange(enemy))
+                pick = { BearThrash, enemy };
+            else
+                pick = { Moonfire, enemy };
+        }
+        else if (balance && enemy && (injured.empty() || roll_chance(85)))
+        {
+            uint32 const roll = urand(0, 99);
+            if (roll < 30)
+                pick = { Starsurge, enemy };
+            else if (roll < 50)
+                pick = { Starfall, druid };
+            else if (roll < 65 && !enemy->HasAura(MoonfireDamage, druid->GetGUID()))
+                pick = { Moonfire, enemy };
+            else
+                pick = { BalanceWrath, enemy };
+        }
+        else if (!injured.empty() && (!enemy || roll_chance(80)))
+            pick = PickHeal(druid, injured, form == FORM_NONE || form == FORM_TREE_OF_LIFE);
+        else if (enemy)
+            pick = { enemy->HasAura(MoonfireDamage, druid->GetGUID()) ? Wrath : Moonfire, enemy };
+
+        if (!pick.first || !pick.second)
+            return;
+
+        SpellCastResult const result = druid->CastSpell(pick.second, pick.first, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        TC_LOG_INFO("spells.cast", "DruidConvoke: Convoke the Spirits of {} casts {} on {} ({:.1f}% health): result {}", druid->GetName(), pick.first,
+            pick.second->GetName(), pick.second->GetHealthPct(), uint32(result));
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_convoke_the_spirits::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    uint32 _wildGrowths = 0;
 };
 
 // 1850 - Dash
@@ -3563,6 +3722,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_bristling_fur);
     RegisterSpellScript(spell_dru_cat_form);
     RegisterSpellScript(spell_dru_celestial_alignment);
+    RegisterSpellScript(spell_dru_convoke_the_spirits);
     RegisterSpellScript(spell_dru_cultivation);
     RegisterSpellScript(spell_dru_dash);
     RegisterSpellScript(spell_dru_dream_of_cenarius_guardian);

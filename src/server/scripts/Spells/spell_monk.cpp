@@ -3707,6 +3707,78 @@ class spell_monk_courage_of_the_white_tiger_invoke : public SpellScript
     }
 };
 
+// 322118 - Invoke Yu'lon, the Jade Serpent: "Yu'lon will heal injured allies with Soothing Breath, healing the target and up to $s2
+// allies for $343737o1 over $343737d." EFFECT_2 ticks every second while Yu'lon is out (25 s); once the last Soothing Breath 343737 has
+// ended, a new one goes on the most injured group member within 40 yd (retail: one breath after another, three allies each).
+class spell_monk_invoke_yulon : public AuraScript
+{
+    static constexpr uint32 SoothingBreath = 343737;
+    static constexpr float Range = 40.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SoothingBreath });
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* monk = GetTarget();
+        if (!_breathTarget.IsEmpty())
+            if (Unit* last = ObjectAccessor::GetUnit(*monk, _breathTarget))
+                if (last->HasAura(SoothingBreath, monk->GetGUID()))
+                    return;
+
+        Unit* lowest = nullptr;
+        for (Unit* member : MistweaverGroupMembers(monk))
+            if (!member->IsFullHealth() && monk->IsWithinDistInMap(member, Range) && (!lowest || member->GetHealthPct() < lowest->GetHealthPct()))
+                lowest = member;
+        if (!lowest)
+            return;
+
+        _breathTarget = lowest->GetGUID();
+        monk->CastSpell(lowest, SoothingBreath, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Yu'lon of {} breathes Soothing Breath on {} ({:.1f}% health)", monk->GetName(), lowest->GetName(),
+            lowest->GetHealthPct());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_invoke_yulon::HandleTick, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    ObjectGuid _breathTarget;
+};
+
+// 343737 - Soothing Breath: heals its target and Invoke Yu'lon's EFFECT_1 (2) more allies within 8 yd of it, the most injured first.
+class spell_monk_soothing_breath : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_INVOKE_YULON, EFFECT_1 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit const* main = GetExplTargetUnit();
+        targets.remove_if([](WorldObject const* target) { return !target->IsPlayer() || !target->ToUnit()->IsAlive(); });
+        targets.sort([main](WorldObject const* a, WorldObject const* b)
+        {
+            if (a == main || b == main)
+                return a == main && b != main;
+            return a->ToUnit()->GetHealthPct() < b->ToUnit()->GetHealthPct();
+        });
+        int32 const allies = int32(sSpellMgr->AssertSpellInfo(SPELL_MONK_INVOKE_YULON, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue());
+        std::size_t const extra = allies > 0 ? std::size_t(allies) : 0;
+        if (targets.size() > extra + 1)
+            targets.resize(extra + 1);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_soothing_breath::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
 // 443112 - Strength of the Black Ox: "Your next Enveloping Mist's cast time is reduced by $s1% and causes Niuzao to grant an absorb
 // shield to $443113s3 nearby allies" (EFFECT_0 -50 cast time on class mask word 2 0x8000; 443113 EFFECT_2 5). The DB2 proc (one charge,
 // ProcTypeMask 0x4010) would let any spell consume it: only Enveloping Mist 124682 does. Stampede of the Ancients 1262756: "$s2% more
@@ -5043,6 +5115,8 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_courage_of_the_white_tiger);
     RegisterSpellScript(spell_monk_courage_of_the_white_tiger_claw);
     RegisterSpellScript(spell_monk_courage_of_the_white_tiger_invoke);
+    RegisterSpellScript(spell_monk_invoke_yulon);
+    RegisterSpellScript(spell_monk_soothing_breath);
     RegisterSpellScript(spell_monk_strength_of_the_black_ox);
     RegisterSpellScript(spell_monk_strength_of_the_black_ox_absorb);
     RegisterSpellScript(spell_monk_inner_compass);
