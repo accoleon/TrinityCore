@@ -2585,6 +2585,27 @@ namespace FrostKillingMachine
     // Killing Machine's crit, school and crit damage modifiers reach every hit of the cast.
     static constexpr Milliseconds ConsumeDelay = 50ms;
 
+    static constexpr uint32 PillarOfFrost           = 51271;
+    static constexpr uint32 EnduringStrengthTracker = 377192;
+
+    // Bonegrinder: one stack of Critical Strike chance; at its cap the stacks go into the Frost damage buff.
+    static void BonegrinderStep(Unit* caster)
+    {
+        if (!caster->HasAura(BonegrinderTalent))
+            return;
+        CastSpellExtraArgs const args(TRIGGERED_FULL_MASK);
+        SpellInfo const* critInfo = sSpellMgr->GetSpellInfo(BonegrinderCrit, DIFFICULTY_NONE);
+        uint32 const capStacks = critInfo && critInfo->StackAmount > 1 ? critInfo->StackAmount - 1 : 0;
+        Aura* crit = caster->GetAura(BonegrinderCrit, caster->GetGUID());
+        if (crit && capStacks && crit->GetStackAmount() >= capStacks)
+        {
+            crit->Remove();
+            caster->CastSpell(caster, BonegrinderFrost, args);
+        }
+        else
+            caster->CastSpell(caster, BonegrinderCrit, args);
+    }
+
     // Every stack goes at once (Killing Streak); one Bonegrinder step and one Murderous Efficiency roll per stack.
     static void Consume(Unit* caster)
     {
@@ -2599,19 +2620,14 @@ namespace FrostKillingMachine
             for (uint8 i = 0; i < stacks; ++i)
                 caster->CastSpell(caster, KillingStreakHaste, args);
 
-        if (caster->HasAura(BonegrinderTalent))
-        {
-            SpellInfo const* critInfo = sSpellMgr->GetSpellInfo(BonegrinderCrit, DIFFICULTY_NONE);
-            uint32 const capStacks = critInfo && critInfo->StackAmount > 1 ? critInfo->StackAmount - 1 : 0;
-            Aura* crit = caster->GetAura(BonegrinderCrit, caster->GetGUID());
-            if (crit && capStacks && crit->GetStackAmount() >= capStacks)
-            {
-                crit->Remove();
-                caster->CastSpell(caster, BonegrinderFrost, args);
-            }
-            else
-                caster->CastSpell(caster, BonegrinderCrit, args);
-        }
+        for (uint8 i = 0; i < stacks; ++i)
+            BonegrinderStep(caster);
+
+        // Enduring Strength: each Obliterate critical strike during Pillar of Frost lengthens the Strength buff that
+        // follows it; a Killing Machine Obliterate is always a critical strike. The count rides on the tracker's dummy.
+        if (caster->HasAura(PillarOfFrost, caster->GetGUID()))
+            if (AuraEffect* tracker = caster->GetAuraEffect(EnduringStrengthTracker, EFFECT_1, caster->GetGUID()))
+                tracker->ChangeAmount(tracker->GetAmount() + 1);
 
         if (AuraEffect const* efficiency = caster->GetAuraEffect(MurderousEfficiency, EFFECT_0))
             for (uint8 i = 0; i < stacks; ++i)
@@ -2722,10 +2738,57 @@ class spell_dk_pillar_of_frost_frozen_dominion : public SpellScript
     }
 };
 
-// 439843 - Reaper's Mark: with Grim Reaper the initial strike grants Killing Machine (Frost)
+// 51271 - Pillar of Frost: with Enduring Strength its expiry grants the Strength buff, 2 sec longer for each Obliterate
+// critical strike during it (counted on the tracker 377192's dummy), up to 20 sec
+class spell_dk_pillar_of_frost_enduring_strength : public AuraScript
+{
+    static constexpr uint32 EnduringStrengthTalent  = 377190;
+    static constexpr uint32 EnduringStrengthTracker = 377192;
+    static constexpr uint32 EnduringStrengthBuff    = 377195;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { EnduringStrengthTalent, EFFECT_3 }, { EnduringStrengthTracker, EFFECT_1 } })
+            && ValidateSpellInfo({ EnduringStrengthBuff });
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+        Unit* target = GetTarget();
+        if (!target->HasAura(EnduringStrengthTalent))
+            return;
+        SpellInfo const* talentInfo = sSpellMgr->AssertSpellInfo(EnduringStrengthTalent, DIFFICULTY_NONE);
+        SpellInfo const* trackerInfo = sSpellMgr->AssertSpellInfo(EnduringStrengthTracker, DIFFICULTY_NONE);
+        SpellInfo const* buffInfo = sSpellMgr->AssertSpellInfo(EnduringStrengthBuff, DIFFICULTY_NONE);
+        int32 crits = 0;
+        if (Aura* tracker = target->GetAura(EnduringStrengthTracker, target->GetGUID()))
+        {
+            if (AuraEffect const* count = tracker->GetEffect(EFFECT_1))
+                crits = std::max(0, int32(count->GetAmount()) - int32(trackerInfo->GetEffect(EFFECT_1).CalcValue()));
+            tracker->Remove();
+        }
+        int32 const perCrit = int32(talentInfo->GetEffect(EFFECT_1).CalcValue());
+        int32 const cap = int32(talentInfo->GetEffect(EFFECT_3).CalcValue());
+        int32 const duration = std::min(buffInfo->GetMaxDuration() + crits * perCrit, cap);
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.AddSpellMod(SPELLVALUE_DURATION, duration);
+        target->CastSpell(target, EnduringStrengthBuff, args);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_pillar_of_frost_enduring_strength::AfterRemove, EFFECT_0, SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 439843 - Reaper's Mark: with Grim Reaper the initial strike grants Killing Machine (Frost); with Deathly Blows it grants
+// Bonegrinder charges
 class spell_dk_grim_reaper_killing_machine : public SpellScript
 {
     static constexpr uint32 GrimReaper = 434905;
+    static constexpr uint32 DeathlyBlows = 1265932;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
@@ -2736,7 +2799,15 @@ class spell_dk_grim_reaper_killing_machine : public SpellScript
     {
         Unit* caster = GetCaster();
         Player const* player = caster->ToPlayer();
-        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::DeathKnightFrost || !caster->HasAura(GrimReaper))
+        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::DeathKnightFrost)
+            return;
+
+        // Deathly Blows (effect 3): Reaper's Mark grants charges of Bonegrinder
+        if (AuraEffect const* deathlyBlows = caster->GetAuraEffect(DeathlyBlows, EFFECT_3))
+            for (int32 i = 0; i < int32(deathlyBlows->GetAmount()); ++i)
+                FrostKillingMachine::BonegrinderStep(caster);
+
+        if (!caster->HasAura(GrimReaper))
             return;
         caster->CastSpell(caster, FrostKillingMachine::KillingMachine, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -2850,6 +2921,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_empower_rune_weapon_killing_machine);
     RegisterSpellScript(spell_dk_killing_machine_talent);
     RegisterSpellScript(spell_dk_pillar_of_frost_frozen_dominion);
+    RegisterSpellScript(spell_dk_pillar_of_frost_enduring_strength);
     RegisterSpellScript(spell_dk_grim_reaper_killing_machine);
     RegisterSpellScript(spell_dk_obliterate_physical_frost);
     RegisterSpellScript(spell_dk_deathbringer_spec_damage);

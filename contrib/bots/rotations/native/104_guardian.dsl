@@ -63,7 +63,9 @@ when victim and knows(33917) and ready(33917) -> cast 33917 victim
 # 12. Spender: Maul 6807 - only on the Rage cap (Ironfur takes the Rage in melee), or above 40 before Ironfur is bought.
 when victim and knows(6807) and (power_pct(1) >= 90 or (power(1) >= 400 and not knows(192081))) and ready(6807) -> cast 6807 victim
 
-# 14. Filler: Swipe.
+# 14. Filler: with Lunation 429539 and no Red Moon 1252871, Moonfire on the victim below 3 enemies (the
+#     SimulationCraft midnight and dreamgrove Guardian lists); Swipe otherwise.
+when victim and knows(8921) and knows(429539) and not knows(1252871) and enemies_within(8) < 3 and ready(8921) -> cast 8921 victim
 when in_combat and knows(213764) and enemies_within(8) >= 1 and ready(213764) -> cast 213764
 
 # 15. Swing.
