@@ -14,9 +14,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1279604, 'spell_omnium_folio_void_tainted_shell');
 
 -- Proc flags, chance, procs per minute and cooldown come from SpellAuraOptions (0 = the DB2 value):
--- Unleashed Fire 9 procs per minute, Void-Touched Orbs 1 s, Void-Tainted Shell 30 s. Triggered spells and hits proc them.
+-- Unleashed Fire 9 procs per minute on the spells the player casts; Void-Touched Orbs 1 s and Void-Tainted Shell 30 s, triggered
+-- spells and hits included.
 DELETE FROM `spell_proc` WHERE `SpellId` IN (1279599, 1287425, 1279604);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `SpellFamilyMask3`, `ProcFlags`, `ProcFlags2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(1279599, 0, 0, 0, 0, 0, 0, 0, 0, 0x7, 0x2, 0, 0x2, 0, 0, 0, 0, 0),
+(1279599, 0, 0, 0, 0, 0, 0, 0, 0, 0x7, 0x2, 0, 0x0, 0, 0, 0, 0, 0),
 (1287425, 0, 0, 0, 0, 0, 0, 0, 0, 0x3, 0x2, 0, 0x2, 0, 0, 0, 0, 0),
 (1279604, 0, 0, 0, 0, 0, 0, 0, 0, 0x1, 0x2, 0, 0x2, 0, 0, 0, 0, 0);
