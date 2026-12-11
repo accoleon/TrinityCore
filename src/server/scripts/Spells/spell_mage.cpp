@@ -49,8 +49,6 @@ enum MageSpells
     SPELL_MAGE_ARCANE_ALTER_TIME_AURA            = 342246,
     SPELL_MAGE_ARCANE_BARRAGE_ENERGIZE           = 321529,
     SPELL_MAGE_ARCANE_BARRAGE_R3                 = 321526,
-    SPELL_MAGE_OVERFLOWING_ENERGY                = 390218,
-    SPELL_MAGE_OVERFLOWING_ENERGY_BUFF           = 394195,
     SPELL_MAGE_ARCANE_BARRAGE                    = 44425,
     SPELL_MAGE_ARCANE_BLAST                      = 30451,
     SPELL_MAGE_ARCANE_CHARGE                     = 36032,
@@ -528,29 +526,6 @@ class spell_mage_arcane_barrage : public SpellScript
 
         if (_read.Charges >= 0)
             _read.Emit(GetCaster(), GetSpellInfo()->Id, GetHitUnit(), GetHitDamage(), primary);
-
-        if (primary)
-            HandleOverflowingEnergy();
-    }
-
-    // Overflowing Energy 390218: a Barrage that does not critically strike adds a stack of 394195 (critical strike chance
-    // for the next Barrage); a critical strike removes the buff.
-    void HandleOverflowingEnergy() const
-    {
-        Unit* caster = GetCaster();
-        if (!caster->HasAura(SPELL_MAGE_OVERFLOWING_ENERGY))
-            return;
-
-        if (IsHitCrit())
-        {
-            caster->RemoveAurasDueToSpell(SPELL_MAGE_OVERFLOWING_ENERGY_BUFF);
-            return;
-        }
-
-        if (Aura* buff = caster->GetAura(SPELL_MAGE_OVERFLOWING_ENERGY_BUFF))
-            buff->ModStackAmount(1);
-        else
-            caster->CastSpell(caster, SPELL_MAGE_OVERFLOWING_ENERGY_BUFF, TRIGGERED_FULL_MASK);
     }
 
     void MarkPrimaryTarget(SpellEffIndex /*effIndex*/)
