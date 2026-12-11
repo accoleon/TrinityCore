@@ -29,12 +29,18 @@ when knows(24858) and self_level >= 10 and ready(24858) and in_combat and not ow
 # dot_still_running never held and Sunfire was recast every GCD. The DoT rules read the aura; Starsurge
 # spends Astral Power above the fillers; Wrath and Starfire fill.
 when knows(93402) and ready(93402) and in_combat and target_aura_remaining(164815) <= 5400 -> cast 93402
-when knows(8921) and ready(8921) and in_combat and target_aura_remaining(164812) <= 4800 -> cast 8921
+# Moonfire is kept on the boss-sized targets only (victim at least 20 times the druid's health): retail refreshes it
+# on Nek'zali and the Echo of Jawae about every 21 s and never on the walking adds.
+when knows(8921) and ready(8921) and in_combat and victim_max_hp >= max_hp * 20 and target_aura_remaining(164812) <= 4800 -> cast 8921
 when knows(205636) and ready(205636) and in_combat and not own_aura_up(205636) and not weapon_imbued(205636) and not poison_class_up(205636) and not heal_not_needed(205636) and not dot_still_running(205636) -> cast 205636
 when knows(194223) and ready(194223) and in_combat and not own_aura_up(194223) and not weapon_imbued(194223) and not poison_class_up(194223) and not heal_not_needed(194223) and not dot_still_running(194223) -> cast 194223
-when knows(202770) and ready(202770) and in_combat and target_enemies_within(8) >= 1 and not own_aura_up(202770) and not weapon_imbued(202770) and not poison_class_up(202770) and not heal_not_needed(202770) and not dot_still_running(202770) -> cast 202770
+# Fury of Elune is held for an Eclipse (Lunar 48518 or Solar 48517): the Eclipse's Arcane bonus and Incarnation's
+# raise every beam tick, and retail casts every Fury of Elune inside one.
+when knows(202770) and ready(202770) and in_combat and (has_aura(48518) or has_aura(48517)) and target_enemies_within(8) >= 1 and not own_aura_up(202770) and not weapon_imbued(202770) and not poison_class_up(202770) and not heal_not_needed(202770) and not dot_still_running(202770) -> cast 202770
 when knows(191034) and ready(191034) and in_combat and affordable(191034) and target_enemies_within(8) >= 3 -> cast 191034
-when knows(1233346) and ready(1233346) and in_combat and not own_aura_up(1233346) and not weapon_imbued(1233346) and not poison_class_up(1233346) and not heal_not_needed(1233346) and not dot_still_running(1233346) -> cast 1233346
+# The Eclipse button is pressed only when no Eclipse is up: a press during an Eclipse (or Incarnation's) restarts it
+# at 15 s and spends a charge, while holding it banks the charge (Improved Eclipse: two) for the next window.
+when knows(1233346) and ready(1233346) and in_combat and not has_aura(48518) and not has_aura(48517) and not own_aura_up(1233346) and not weapon_imbued(1233346) and not poison_class_up(1233346) and not heal_not_needed(1233346) and not dot_still_running(1233346) -> cast 1233346
 when knows(391528) and ready(391528) and in_combat and not own_aura_up(391528) and not weapon_imbued(391528) and not poison_class_up(391528) and not heal_not_needed(391528) and not dot_still_running(391528) -> cast 391528
 when knows(88747) and ready(88747) and in_combat and not own_aura_up(88747) and not weapon_imbued(88747) and not poison_class_up(88747) and not heal_not_needed(88747) and not dot_still_running(88747) -> cast 88747
 when knows(274281) and ready(274281) and in_combat and not own_aura_up(274281) and not weapon_imbued(274281) and not poison_class_up(274281) and not heal_not_needed(274281) and not dot_still_running(274281) -> cast 274281
