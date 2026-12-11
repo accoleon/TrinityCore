@@ -1,0 +1,17 @@
+encounter 8: 209.2 s
+bot            kind   active  idle  share_oor    no_slot       soak     hazard stand_walk  oor_other      other  oor(amani/other) shares far_shares releases
+Baehelkj       healer  172.9  40.2        4.7        0.0        5.5        9.7        4.2        2.9       13.1  28/64 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Dunoubrelj     healer  186.1  48.2        4.3        0.7        0.0        2.5        0.0        0.0       40.6  3/0 0 [] {"no_slot:Nek'zali the Soulcoiler": 1} gb=0 beyond=[] out_of_range_shares=[]
+Kraenellj      healer  177.1  32.5        7.2        0.0        2.4        0.0        8.1        3.6       11.1  20/34 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Nahivlelnj     healer  146.5  18.0        0.0        0.0        0.0        3.1        0.7        0.0       14.2  0/0 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Raereilj       healer  129.1  78.8        0.0        0.0        1.5        9.8       33.6       29.6        4.3  2/43 0 [] {"no_slot:Nek'zali the Soulcoiler": 1} gb=0 beyond=[] out_of_range_shares=[]
+Brachorhouj    ranged  201.1  11.4        0.0        0.0        5.6        0.0        1.4        0.0        4.3  0/0 8 [] {} gb=1 beyond=[] out_of_range_shares=[]
+Flodrarj       ranged  204.2   3.9        1.5        0.0        0.7        0.0        1.1        0.0        0.6  1/0 8 [] {} gb=0 beyond=[] out_of_range_shares=[{'at_s': 120.5, 'how': 'physical_share', 'victim_yd': 21.4, 'refusals': 1, 'distance': 48.6, 'max_range': 42.625}]
+Fuselnj        ranged  206.2   1.2        0.0        0.0        0.0        0.0        0.0        0.0        1.2  0/0 8 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Horechaexj     ranged  203.5   7.1        0.0        0.0        0.0        0.0        0.0        0.0        7.1  0/0 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Kriadrarj      ranged  179.4  84.4        0.0        0.0        4.2       16.3       22.4        0.0       41.5  0/0 9 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Nouvialelthj   ranged  203.5   5.6        1.7        0.0        0.7        0.0        0.8        0.0        2.4  1/0 9 [] {'no_slot:Restless Amani': 1} gb=1 beyond=[] out_of_range_shares=[{'at_s': 120.5, 'how': 'physical_share', 'victim_yd': 18.7, 'refusals': 1, 'distance': 43.9, 'max_range': 42.625}]
+Riahixj        ranged  194.7   3.6        2.4        0.0        0.0        0.0        0.6        0.0        0.6  2/0 5 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Thaetharsj     ranged  196.1  52.4        2.9        0.0        1.1        3.0        2.2        0.0       43.1  1/0 9 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Zelkakorthj    ranged  177.7  84.1        0.0        6.5        3.5       11.0       20.9        0.0       42.3  0/14 4 [] {} gb=2 beyond=[] out_of_range_shares=[]
+total idle by cause: {'share_oor': 24.7, 'no_slot': 7.2, 'soak': 25.2, 'hazard': 55.4, 'stand_walk': 96.0, 'oor_other': 36.1, 'other': 226.4}

@@ -1,0 +1,408 @@
+{
+ "encounter": 8,
+ "duration_s": 209.217,
+ "bots": [
+  {
+   "name": "Baehelkj",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 172.9,
+   "idle": {
+    "share_oor": 4.7,
+    "no_slot": 0.0,
+    "soak": 5.5,
+    "hazard": 9.7,
+    "stand_walk": 4.2,
+    "oor_other": 2.9,
+    "other": 13.1
+   },
+   "idle_total": 40.2,
+   "oor_refusals": {
+    "amani": 28,
+    "other": 64
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Dunoubrelj",
+   "kind": "healer",
+   "spec": 256,
+   "active_s": 186.1,
+   "idle": {
+    "share_oor": 4.3,
+    "no_slot": 0.7,
+    "soak": 0.0,
+    "hazard": 2.5,
+    "stand_walk": 0.0,
+    "oor_other": 0.0,
+    "other": 40.6
+   },
+   "idle_total": 48.2,
+   "oor_refusals": {
+    "amani": 3,
+    "other": 0
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {
+    "no_slot:Nek'zali the Soulcoiler": 1
+   },
+   "given_back": 0
+  },
+  {
+   "name": "Kraenellj",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 177.1,
+   "idle": {
+    "share_oor": 7.2,
+    "no_slot": 0.0,
+    "soak": 2.4,
+    "hazard": 0.0,
+    "stand_walk": 8.1,
+    "oor_other": 3.6,
+    "other": 11.1
+   },
+   "idle_total": 32.5,
+   "oor_refusals": {
+    "amani": 20,
+    "other": 34
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 47.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Nahivlelnj",
+   "kind": "healer",
+   "spec": 65,
+   "active_s": 146.5,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 3.1,
+    "stand_walk": 0.7,
+    "oor_other": 0.0,
+    "other": 14.2
+   },
+   "idle_total": 18.0,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Raereilj",
+   "kind": "healer",
+   "spec": 270,
+   "active_s": 129.1,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 1.5,
+    "hazard": 9.8,
+    "stand_walk": 33.6,
+    "oor_other": 29.6,
+    "other": 4.3
+   },
+   "idle_total": 78.8,
+   "oor_refusals": {
+    "amani": 2,
+    "other": 43
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {
+    "no_slot:Nek'zali the Soulcoiler": 1
+   },
+   "given_back": 0
+  },
+  {
+   "name": "Brachorhouj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 201.1,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 5.6,
+    "hazard": 0.0,
+    "stand_walk": 1.4,
+    "oor_other": 0.0,
+    "other": 4.3
+   },
+   "idle_total": 11.4,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 8,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 1
+  },
+  {
+   "name": "Flodrarj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 204.2,
+   "idle": {
+    "share_oor": 1.5,
+    "no_slot": 0.0,
+    "soak": 0.7,
+    "hazard": 0.0,
+    "stand_walk": 1.1,
+    "oor_other": 0.0,
+    "other": 0.6
+   },
+   "idle_total": 3.9,
+   "oor_refusals": {
+    "amani": 1,
+    "other": 0
+   },
+   "shares": 8,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [
+    {
+     "at_s": 120.5,
+     "how": "physical_share",
+     "victim_yd": 21.4,
+     "refusals": 1,
+     "distance": 48.6,
+     "max_range": 42.625
+    }
+   ],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Fuselnj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 206.2,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 0.0,
+    "oor_other": 0.0,
+    "other": 1.2
+   },
+   "idle_total": 1.2,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 8,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Horechaexj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 203.5,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 0.0,
+    "oor_other": 0.0,
+    "other": 7.1
+   },
+   "idle_total": 7.1,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 6,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Kriadrarj",
+   "kind": "ranged",
+   "spec": 62,
+   "active_s": 179.4,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 4.2,
+    "hazard": 16.3,
+    "stand_walk": 22.4,
+    "oor_other": 0.0,
+    "other": 41.5
+   },
+   "idle_total": 84.4,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 9,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Nouvialelthj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 203.5,
+   "idle": {
+    "share_oor": 1.7,
+    "no_slot": 0.0,
+    "soak": 0.7,
+    "hazard": 0.0,
+    "stand_walk": 0.8,
+    "oor_other": 0.0,
+    "other": 2.4
+   },
+   "idle_total": 5.6,
+   "oor_refusals": {
+    "amani": 1,
+    "other": 0
+   },
+   "shares": 9,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [
+    {
+     "at_s": 120.5,
+     "how": "physical_share",
+     "victim_yd": 18.7,
+     "refusals": 1,
+     "distance": 43.9,
+     "max_range": 42.625
+    }
+   ],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {
+    "no_slot:Restless Amani": 1
+   },
+   "given_back": 1
+  },
+  {
+   "name": "Riahixj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 194.7,
+   "idle": {
+    "share_oor": 2.4,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 0.6,
+    "oor_other": 0.0,
+    "other": 0.6
+   },
+   "idle_total": 3.6,
+   "oor_refusals": {
+    "amani": 2,
+    "other": 0
+   },
+   "shares": 5,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Thaetharsj",
+   "kind": "ranged",
+   "spec": 102,
+   "active_s": 196.1,
+   "idle": {
+    "share_oor": 2.9,
+    "no_slot": 0.0,
+    "soak": 1.1,
+    "hazard": 3.0,
+    "stand_walk": 2.2,
+    "oor_other": 0.0,
+    "other": 43.1
+   },
+   "idle_total": 52.4,
+   "oor_refusals": {
+    "amani": 1,
+    "other": 0
+   },
+   "shares": 9,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Zelkakorthj",
+   "kind": "ranged",
+   "spec": 1467,
+   "active_s": 177.7,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 6.5,
+    "soak": 3.5,
+    "hazard": 11.0,
+    "stand_walk": 20.9,
+    "oor_other": 0.0,
+    "other": 42.3
+   },
+   "idle_total": 84.1,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 14
+   },
+   "shares": 4,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 31.989999771118164,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 2
+  }
+ ]
+}
