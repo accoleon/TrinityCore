@@ -4131,8 +4131,10 @@ class spell_pri_holy_10_1_class_set_4pc : public SpellScript
 
     void HandleEffectDummy(SpellEffIndex /*effIndex*/) const
     {
-        if (GetOriginalCaster()->HasAura(SPELL_PRIEST_HOLY_10_1_CLASS_SET_4P))
-            GetOriginalCaster()->CastSpell(GetOriginalCaster(), SPELL_PRIEST_HOLY_10_1_CLASS_SET_4P_EFFECT, TRIGGERED_IGNORE_GCD);
+        // The jump's original caster is the priest, who may have left the map while the jump travelled.
+        Unit* originalCaster = GetOriginalCaster();
+        if (originalCaster && originalCaster->HasAura(SPELL_PRIEST_HOLY_10_1_CLASS_SET_4P))
+            originalCaster->CastSpell(originalCaster, SPELL_PRIEST_HOLY_10_1_CLASS_SET_4P_EFFECT, TRIGGERED_IGNORE_GCD);
     }
 
     void Register() override
@@ -4154,8 +4156,11 @@ class spell_pri_holy_10_1_class_set_4pc_aura : public AuraScript
         if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
             return;
 
-        if (GetCaster()->HasAura(SPELL_PRIEST_HOLY_10_1_CLASS_SET_4P))
-            GetCaster()->CastSpell(GetCaster(), SPELL_PRIEST_HOLY_10_1_CLASS_SET_4P_EFFECT, CastSpellExtraArgs(TRIGGERED_IGNORE_GCD).SetTriggeringAura(aurEff));
+        // Prayer of Mending stays on its holder after the priest leaves the map (logout, teleport),
+        // so the aura can expire with no caster to reach.
+        Unit* caster = GetCaster();
+        if (caster && caster->HasAura(SPELL_PRIEST_HOLY_10_1_CLASS_SET_4P))
+            caster->CastSpell(caster, SPELL_PRIEST_HOLY_10_1_CLASS_SET_4P_EFFECT, CastSpellExtraArgs(TRIGGERED_IGNORE_GCD).SetTriggeringAura(aurEff));
     }
 
     void Register() override
