@@ -4955,6 +4955,78 @@ class spell_item_venomcursed_ascendance : public AuraScript
     }
 };
 
+// 1310404 - Twisted Horror's Tendril: the equip aura holds the item-level scaled Critical Strike of one
+// Devastating Power application on effect 0; the buff has 0 base points and keeps a separate duration per stack.
+class spell_item_twisted_horrors_tendril : public AuraScript
+{
+    static constexpr uint32 SPELL_DEVASTATING_POWER = 1310414;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DEVASTATING_POWER });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return VenomcursedItems::CheckProc(eventInfo);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), SPELL_DEVASTATING_POWER, CastSpellExtraArgs(aurEff)
+            .SetTriggeringSpell(eventInfo.GetProcSpell())
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, aurEff->GetAmount()));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_twisted_horrors_tendril::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_item_twisted_horrors_tendril::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1298085 - Jan'thrazet, the Soul Fang: effect 1 holds the item-level scaled Haste of Soul Fang Alacrity,
+// whose buff has 0 base points.
+class spell_item_janthrazet_the_soul_fang : public AuraScript
+{
+    static constexpr uint32 SPELL_SOUL_FANG_ALACRITY = 1305360;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_SOUL_FANG_ALACRITY }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return VenomcursedItems::CheckProc(eventInfo);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        AuraEffect const* haste = GetEffect(EFFECT_1);
+        if (!haste)
+            return;
+
+        GetTarget()->CastSpell(GetTarget(), SPELL_SOUL_FANG_ALACRITY, CastSpellExtraArgs(haste)
+            .SetTriggeringSpell(eventInfo.GetProcSpell())
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, haste->GetAmount()));
+    }
+
+    void PreventHasteEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_janthrazet_the_soul_fang::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_item_janthrazet_the_soul_fang::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_item_janthrazet_the_soul_fang::PreventHasteEffectProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
 void AddSC_item_spell_scripts()
 {
     // 23074 Arcanite Dragonling
@@ -5121,4 +5193,6 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_infurious_crafted_gear_mettle);
     RegisterSpellScript(spell_item_venomcursed_single_stat);
     RegisterSpellScript(spell_item_venomcursed_ascendance);
+    RegisterSpellScript(spell_item_twisted_horrors_tendril);
+    RegisterSpellScript(spell_item_janthrazet_the_soul_fang);
 }

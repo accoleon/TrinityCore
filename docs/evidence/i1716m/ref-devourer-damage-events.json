@@ -1,0 +1,6697 @@
+{
+ "encounter": 3470,
+ "encounter_name": "Nek'zali the Soulcoiler",
+ "difficulty": "raid-finder",
+ "abilities": [
+  1213649,
+  1214595,
+  473662,
+  1225823,
+  1217610,
+  1245414,
+  1245455,
+  1246169,
+  1246168,
+  1239127,
+  1221162,
+  1279200,
+  1225827
+ ],
+ "types": [
+  "damage"
+ ],
+ "kills": [
+  {
+   "report": "Qd8PDF6ZC7MtLWXG",
+   "fight": 22,
+   "reference": true,
+   "duration_s": 191.995,
+   "events": [
+    {
+     "t_s": 0.004,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 59588,
+     "unmitigatedAmount": 57851
+    },
+    {
+     "t_s": 1.314,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 63430,
+     "unmitigatedAmount": 59788
+    },
+    {
+     "t_s": 2.705,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 64289,
+     "unmitigatedAmount": 60599
+    },
+    {
+     "t_s": 4.491,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 153515,
+     "unmitigatedAmount": 144702
+    },
+    {
+     "t_s": 5.235,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 406099,
+     "unmitigatedAmount": 152315
+    },
+    {
+     "t_s": 6.406,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 176660,
+     "unmitigatedAmount": 66259
+    },
+    {
+     "t_s": 7.454,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 82490,
+     "unmitigatedAmount": 77754
+    },
+    {
+     "t_s": 7.545,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6891,
+     "unmitigatedAmount": 6495
+    },
+    {
+     "t_s": 7.625,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6649,
+     "unmitigatedAmount": 6266
+    },
+    {
+     "t_s": 7.725,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6718,
+     "unmitigatedAmount": 6332
+    },
+    {
+     "t_s": 7.811,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6623,
+     "unmitigatedAmount": 6242
+    },
+    {
+     "t_s": 7.897,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6854,
+     "unmitigatedAmount": 6460
+    },
+    {
+     "t_s": 7.991,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6743,
+     "unmitigatedAmount": 6355
+    },
+    {
+     "t_s": 8.074,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 16663,
+     "unmitigatedAmount": 6250
+    },
+    {
+     "t_s": 8.18,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6847,
+     "unmitigatedAmount": 6454
+    },
+    {
+     "t_s": 8.264,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6881,
+     "unmitigatedAmount": 6486
+    },
+    {
+     "t_s": 8.342,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6699,
+     "unmitigatedAmount": 6315
+    },
+    {
+     "t_s": 8.438,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6640,
+     "unmitigatedAmount": 6259
+    },
+    {
+     "t_s": 8.533,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17123,
+     "unmitigatedAmount": 6422
+    },
+    {
+     "t_s": 8.624,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6708,
+     "unmitigatedAmount": 6323
+    },
+    {
+     "t_s": 8.719,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6706,
+     "unmitigatedAmount": 6320
+    },
+    {
+     "t_s": 8.791,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6692,
+     "unmitigatedAmount": 6307
+    },
+    {
+     "t_s": 8.888,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6774,
+     "unmitigatedAmount": 6384
+    },
+    {
+     "t_s": 8.986,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6790,
+     "unmitigatedAmount": 6399
+    },
+    {
+     "t_s": 9.066,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17481,
+     "unmitigatedAmount": 6556
+    },
+    {
+     "t_s": 9.163,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6818,
+     "unmitigatedAmount": 6425
+    },
+    {
+     "t_s": 9.258,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6725,
+     "unmitigatedAmount": 6338
+    },
+    {
+     "t_s": 9.258,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 20876,
+     "unmitigatedAmount": 19677
+    },
+    {
+     "t_s": 9.828,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225827,
+     "ability_name": "Eradicate (Reap)",
+     "amount": 252593,
+     "unmitigatedAmount": 238093
+    },
+    {
+     "t_s": 10.311,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 87012,
+     "unmitigatedAmount": 82016
+    },
+    {
+     "t_s": 11.54,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 190153,
+     "unmitigatedAmount": 179237
+    },
+    {
+     "t_s": 11.915,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6983,
+     "unmitigatedAmount": 6582
+    },
+    {
+     "t_s": 12.001,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 18243,
+     "unmitigatedAmount": 6842
+    },
+    {
+     "t_s": 12.09,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7170,
+     "unmitigatedAmount": 6758
+    },
+    {
+     "t_s": 12.187,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7023,
+     "unmitigatedAmount": 6620
+    },
+    {
+     "t_s": 12.283,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7128,
+     "unmitigatedAmount": 6718
+    },
+    {
+     "t_s": 12.366,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7005,
+     "unmitigatedAmount": 6602
+    },
+    {
+     "t_s": 12.461,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 18185,
+     "unmitigatedAmount": 6820
+    },
+    {
+     "t_s": 12.546,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7196,
+     "unmitigatedAmount": 6783
+    },
+    {
+     "t_s": 12.635,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7056,
+     "unmitigatedAmount": 6650
+    },
+    {
+     "t_s": 12.725,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17844,
+     "unmitigatedAmount": 6692
+    },
+    {
+     "t_s": 12.814,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17811,
+     "unmitigatedAmount": 6680
+    },
+    {
+     "t_s": 12.901,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 18254,
+     "unmitigatedAmount": 6846
+    },
+    {
+     "t_s": 12.998,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 18094,
+     "unmitigatedAmount": 6786
+    },
+    {
+     "t_s": 13.092,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7076,
+     "unmitigatedAmount": 6670
+    },
+    {
+     "t_s": 13.178,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17242,
+     "unmitigatedAmount": 6466
+    },
+    {
+     "t_s": 13.261,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6971,
+     "unmitigatedAmount": 6570
+    },
+    {
+     "t_s": 13.367,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17430,
+     "unmitigatedAmount": 6537
+    },
+    {
+     "t_s": 13.451,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17748,
+     "unmitigatedAmount": 6656
+    },
+    {
+     "t_s": 13.545,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7022,
+     "unmitigatedAmount": 6619
+    },
+    {
+     "t_s": 13.638,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17401,
+     "unmitigatedAmount": 6526
+    },
+    {
+     "t_s": 13.638,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 52157,
+     "unmitigatedAmount": 19562
+    },
+    {
+     "t_s": 14.1,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 97044,
+     "unmitigatedAmount": 91473
+    },
+    {
+     "t_s": 15.811,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246169,
+     "ability_name": "The Hunt",
+     "amount": 653040,
+     "unmitigatedAmount": 218692
+    },
+    {
+     "t_s": 17.06,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 48706,
+     "unmitigatedAmount": 37024
+    },
+    {
+     "t_s": 17.278,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 1065247,
+     "unmitigatedAmount": 322211
+    },
+    {
+     "t_s": 17.84,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 32918,
+     "unmitigatedAmount": 9956
+    },
+    {
+     "t_s": 17.945,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 32588,
+     "unmitigatedAmount": 9857
+    },
+    {
+     "t_s": 18.036,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 32992,
+     "unmitigatedAmount": 9979
+    },
+    {
+     "t_s": 18.115,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12607,
+     "unmitigatedAmount": 9582
+    },
+    {
+     "t_s": 18.212,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13208,
+     "unmitigatedAmount": 10039
+    },
+    {
+     "t_s": 18.295,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 51412,
+     "unmitigatedAmount": 39081
+    },
+    {
+     "t_s": 18.297,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13003,
+     "unmitigatedAmount": 9883
+    },
+    {
+     "t_s": 18.391,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13368,
+     "unmitigatedAmount": 10161
+    },
+    {
+     "t_s": 18.478,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13463,
+     "unmitigatedAmount": 10234
+    },
+    {
+     "t_s": 18.568,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13396,
+     "unmitigatedAmount": 10183
+    },
+    {
+     "t_s": 18.666,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13536,
+     "unmitigatedAmount": 10289
+    },
+    {
+     "t_s": 18.753,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12957,
+     "unmitigatedAmount": 9849
+    },
+    {
+     "t_s": 18.844,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13481,
+     "unmitigatedAmount": 10247
+    },
+    {
+     "t_s": 18.917,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13298,
+     "unmitigatedAmount": 10108
+    },
+    {
+     "t_s": 19.031,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13379,
+     "unmitigatedAmount": 10170
+    },
+    {
+     "t_s": 19.115,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13553,
+     "unmitigatedAmount": 10302
+    },
+    {
+     "t_s": 19.205,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13251,
+     "unmitigatedAmount": 10072
+    },
+    {
+     "t_s": 19.288,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13134,
+     "unmitigatedAmount": 9984
+    },
+    {
+     "t_s": 19.376,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 32938,
+     "unmitigatedAmount": 9962
+    },
+    {
+     "t_s": 19.465,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 52315,
+     "unmitigatedAmount": 39767
+    },
+    {
+     "t_s": 19.466,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13187,
+     "unmitigatedAmount": 10024
+    },
+    {
+     "t_s": 19.552,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13373,
+     "unmitigatedAmount": 10165
+    },
+    {
+     "t_s": 19.552,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 39962,
+     "unmitigatedAmount": 30377
+    },
+    {
+     "t_s": 19.85,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 121380,
+     "unmitigatedAmount": 92268
+    },
+    {
+     "t_s": 20.626,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 55967,
+     "unmitigatedAmount": 42543
+    },
+    {
+     "t_s": 20.719,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 203032,
+     "unmitigatedAmount": 154337
+    },
+    {
+     "t_s": 21.785,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 62202,
+     "unmitigatedAmount": 43111
+    },
+    {
+     "t_s": 21.817,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 1720,
+     "unmitigatedAmount": 1192
+    },
+    {
+     "t_s": 23.362,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1221162,
+     "ability_name": "Collapsing Star",
+     "amount": 963114,
+     "unmitigatedAmount": 246737
+    },
+    {
+     "t_s": 23.406,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 402522,
+     "unmitigatedAmount": 278981
+    },
+    {
+     "t_s": 23.886,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 133051,
+     "unmitigatedAmount": 92215
+    },
+    {
+     "t_s": 25.541,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246169,
+     "ability_name": "The Hunt",
+     "amount": 274372,
+     "unmitigatedAmount": 208566
+    },
+    {
+     "t_s": 25.946,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 372743,
+     "unmitigatedAmount": 258342
+    },
+    {
+     "t_s": 26.351,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 574098,
+     "unmitigatedAmount": 99081
+    },
+    {
+     "t_s": 26.695,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 54216,
+     "unmitigatedAmount": 41213
+    },
+    {
+     "t_s": 27.295,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 34840,
+     "unmitigatedAmount": 10538
+    },
+    {
+     "t_s": 27.37,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13972,
+     "unmitigatedAmount": 10621
+    },
+    {
+     "t_s": 27.455,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 34935,
+     "unmitigatedAmount": 10567
+    },
+    {
+     "t_s": 27.556,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13881,
+     "unmitigatedAmount": 10551
+    },
+    {
+     "t_s": 27.629,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13898,
+     "unmitigatedAmount": 10565
+    },
+    {
+     "t_s": 27.717,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13790,
+     "unmitigatedAmount": 10482
+    },
+    {
+     "t_s": 27.794,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 34027,
+     "unmitigatedAmount": 10292
+    },
+    {
+     "t_s": 27.82,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 54216,
+     "unmitigatedAmount": 41213
+    },
+    {
+     "t_s": 27.87,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 35519,
+     "unmitigatedAmount": 10743
+    },
+    {
+     "t_s": 27.959,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13814,
+     "unmitigatedAmount": 10500
+    },
+    {
+     "t_s": 28.048,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13532,
+     "unmitigatedAmount": 10286
+    },
+    {
+     "t_s": 28.138,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13679,
+     "unmitigatedAmount": 10397
+    },
+    {
+     "t_s": 28.207,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 33625,
+     "unmitigatedAmount": 10170
+    },
+    {
+     "t_s": 28.307,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13443,
+     "unmitigatedAmount": 10218
+    },
+    {
+     "t_s": 28.398,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13541,
+     "unmitigatedAmount": 10293
+    },
+    {
+     "t_s": 28.482,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13866,
+     "unmitigatedAmount": 10540
+    },
+    {
+     "t_s": 28.557,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13447,
+     "unmitigatedAmount": 10221
+    },
+    {
+     "t_s": 28.649,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 13537,
+     "unmitigatedAmount": 10290
+    },
+    {
+     "t_s": 28.734,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12281,
+     "unmitigatedAmount": 9335
+    },
+    {
+     "t_s": 28.82,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12253,
+     "unmitigatedAmount": 9314
+    },
+    {
+     "t_s": 28.903,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12306,
+     "unmitigatedAmount": 9354
+    },
+    {
+     "t_s": 28.903,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 36799,
+     "unmitigatedAmount": 27972
+    },
+    {
+     "t_s": 28.949,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 47737,
+     "unmitigatedAmount": 36287
+    },
+    {
+     "t_s": 29.401,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 396972,
+     "unmitigatedAmount": 301761
+    },
+    {
+     "t_s": 29.896,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 272314,
+     "unmitigatedAmount": 82368
+    },
+    {
+     "t_s": 30.076,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 50524,
+     "unmitigatedAmount": 38405
+    },
+    {
+     "t_s": 31.178,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 44671,
+     "unmitigatedAmount": 37595
+    },
+    {
+     "t_s": 31.549,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 38543,
+     "unmitigatedAmount": 12907
+    },
+    {
+     "t_s": 32.516,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 155614,
+     "unmitigatedAmount": 130965
+    },
+    {
+     "t_s": 32.717,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1221162,
+     "ability_name": "Collapsing Star",
+     "amount": 895594,
+     "unmitigatedAmount": 270436
+    },
+    {
+     "t_s": 33.023,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 116335,
+     "unmitigatedAmount": 88433
+    },
+    {
+     "t_s": 34.871,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246169,
+     "ability_name": "The Hunt",
+     "amount": 674813,
+     "unmitigatedAmount": 204114
+    },
+    {
+     "t_s": 35.008,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 412019,
+     "unmitigatedAmount": 313199
+    },
+    {
+     "t_s": 35.421,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 131073,
+     "unmitigatedAmount": 90844
+    },
+    {
+     "t_s": 35.948,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 49685,
+     "unmitigatedAmount": 37768
+    },
+    {
+     "t_s": 36.297,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12703,
+     "unmitigatedAmount": 9656
+    },
+    {
+     "t_s": 36.377,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12353,
+     "unmitigatedAmount": 9390
+    },
+    {
+     "t_s": 36.456,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12513,
+     "unmitigatedAmount": 9511
+    },
+    {
+     "t_s": 36.549,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12380,
+     "unmitigatedAmount": 9411
+    },
+    {
+     "t_s": 36.613,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 32129,
+     "unmitigatedAmount": 9718
+    },
+    {
+     "t_s": 36.699,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12671,
+     "unmitigatedAmount": 9631
+    },
+    {
+     "t_s": 36.765,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12578,
+     "unmitigatedAmount": 9560
+    },
+    {
+     "t_s": 36.851,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12817,
+     "unmitigatedAmount": 9742
+    },
+    {
+     "t_s": 36.939,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 32041,
+     "unmitigatedAmount": 9691
+    },
+    {
+     "t_s": 37.001,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 49685,
+     "unmitigatedAmount": 37768
+    },
+    {
+     "t_s": 37.018,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12523,
+     "unmitigatedAmount": 9519
+    },
+    {
+     "t_s": 37.178,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 31772,
+     "unmitigatedAmount": 9610
+    },
+    {
+     "t_s": 37.18,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12731,
+     "unmitigatedAmount": 9676
+    },
+    {
+     "t_s": 37.258,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12720,
+     "unmitigatedAmount": 9669
+    },
+    {
+     "t_s": 37.325,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12493,
+     "unmitigatedAmount": 9496
+    },
+    {
+     "t_s": 37.414,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 31830,
+     "unmitigatedAmount": 9627
+    },
+    {
+     "t_s": 37.49,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 31094,
+     "unmitigatedAmount": 9405
+    },
+    {
+     "t_s": 37.574,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 31149,
+     "unmitigatedAmount": 9421
+    },
+    {
+     "t_s": 37.634,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 32284,
+     "unmitigatedAmount": 9764
+    },
+    {
+     "t_s": 37.732,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 31139,
+     "unmitigatedAmount": 9418
+    },
+    {
+     "t_s": 37.798,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 31541,
+     "unmitigatedAmount": 9540
+    },
+    {
+     "t_s": 37.798,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 96700,
+     "unmitigatedAmount": 29249
+    },
+    {
+     "t_s": 38.049,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 131358,
+     "unmitigatedAmount": 39732
+    },
+    {
+     "t_s": 38.758,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 291523,
+     "unmitigatedAmount": 88178
+    },
+    {
+     "t_s": 39.044,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 494840,
+     "unmitigatedAmount": 376156
+    },
+    {
+     "t_s": 39.114,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 63328,
+     "unmitigatedAmount": 48138
+    },
+    {
+     "t_s": 40.157,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 156596,
+     "unmitigatedAmount": 47366
+    },
+    {
+     "t_s": 40.196,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 347210,
+     "unmitigatedAmount": 105022
+    },
+    {
+     "t_s": 40.872,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 42223,
+     "unmitigatedAmount": 32096
+    },
+    {
+     "t_s": 40.914,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 136947,
+     "unmitigatedAmount": 104101
+    },
+    {
+     "t_s": 41.647,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 132985,
+     "unmitigatedAmount": 101089
+    },
+    {
+     "t_s": 42.403,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 130039,
+     "unmitigatedAmount": 98850
+    },
+    {
+     "t_s": 43.036,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 380109,
+     "unmitigatedAmount": 288943
+    },
+    {
+     "t_s": 44.076,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 91497,
+     "unmitigatedAmount": 77003
+    },
+    {
+     "t_s": 44.565,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 261466,
+     "unmitigatedAmount": 220050
+    },
+    {
+     "t_s": 44.923,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10611,
+     "unmitigatedAmount": 8930
+    },
+    {
+     "t_s": 45.01,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10453,
+     "unmitigatedAmount": 8796
+    },
+    {
+     "t_s": 45.097,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10027,
+     "unmitigatedAmount": 8439
+    },
+    {
+     "t_s": 45.183,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8879,
+     "unmitigatedAmount": 8369
+    },
+    {
+     "t_s": 45.272,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 22980,
+     "unmitigatedAmount": 8618
+    },
+    {
+     "t_s": 45.374,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 21920,
+     "unmitigatedAmount": 8221
+    },
+    {
+     "t_s": 45.46,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9003,
+     "unmitigatedAmount": 8486
+    },
+    {
+     "t_s": 45.56,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8870,
+     "unmitigatedAmount": 8360
+    },
+    {
+     "t_s": 45.64,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8785,
+     "unmitigatedAmount": 8280
+    },
+    {
+     "t_s": 45.737,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 22133,
+     "unmitigatedAmount": 8301
+    },
+    {
+     "t_s": 45.826,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8994,
+     "unmitigatedAmount": 8477
+    },
+    {
+     "t_s": 45.921,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8593,
+     "unmitigatedAmount": 8099
+    },
+    {
+     "t_s": 46.004,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8595,
+     "unmitigatedAmount": 8101
+    },
+    {
+     "t_s": 46.102,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9010,
+     "unmitigatedAmount": 8492
+    },
+    {
+     "t_s": 46.192,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8917,
+     "unmitigatedAmount": 8404
+    },
+    {
+     "t_s": 46.29,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8789,
+     "unmitigatedAmount": 8284
+    },
+    {
+     "t_s": 46.371,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 22528,
+     "unmitigatedAmount": 8449
+    },
+    {
+     "t_s": 46.461,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8856,
+     "unmitigatedAmount": 8348
+    },
+    {
+     "t_s": 46.546,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9147,
+     "unmitigatedAmount": 8621
+    },
+    {
+     "t_s": 46.635,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8955,
+     "unmitigatedAmount": 8441
+    },
+    {
+     "t_s": 46.635,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 68878,
+     "unmitigatedAmount": 25834
+    },
+    {
+     "t_s": 49.032,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1221162,
+     "ability_name": "Collapsing Star",
+     "amount": 748133,
+     "unmitigatedAmount": 258819
+    },
+    {
+     "t_s": 49.796,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246169,
+     "ability_name": "The Hunt",
+     "amount": 164645,
+     "unmitigatedAmount": 155193
+    },
+    {
+     "t_s": 50.026,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 256432,
+     "unmitigatedAmount": 241711
+    },
+    {
+     "t_s": 50.517,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 87897,
+     "unmitigatedAmount": 73974
+    },
+    {
+     "t_s": 51.121,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 92898,
+     "unmitigatedAmount": 31110
+    },
+    {
+     "t_s": 52.131,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 202522,
+     "unmitigatedAmount": 67821
+    },
+    {
+     "t_s": 52.166,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 36966,
+     "unmitigatedAmount": 31110
+    },
+    {
+     "t_s": 52.898,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 80744,
+     "unmitigatedAmount": 67954
+    },
+    {
+     "t_s": 52.898,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 128296,
+     "unmitigatedAmount": 107974
+    },
+    {
+     "t_s": 53.353,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 40336,
+     "unmitigatedAmount": 30662
+    },
+    {
+     "t_s": 53.754,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 259786,
+     "unmitigatedAmount": 197478
+    },
+    {
+     "t_s": 54.149,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 427342,
+     "unmitigatedAmount": 73753
+    },
+    {
+     "t_s": 54.533,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 41817,
+     "unmitigatedAmount": 31787
+    },
+    {
+     "t_s": 55.111,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10456,
+     "unmitigatedAmount": 7948
+    },
+    {
+     "t_s": 55.197,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10867,
+     "unmitigatedAmount": 8260
+    },
+    {
+     "t_s": 55.287,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 25238,
+     "unmitigatedAmount": 7633
+    },
+    {
+     "t_s": 55.373,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10152,
+     "unmitigatedAmount": 7717
+    },
+    {
+     "t_s": 55.466,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 25894,
+     "unmitigatedAmount": 7832
+    },
+    {
+     "t_s": 55.559,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 26088,
+     "unmitigatedAmount": 7890
+    },
+    {
+     "t_s": 55.65,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9831,
+     "unmitigatedAmount": 7472
+    },
+    {
+     "t_s": 55.703,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 39462,
+     "unmitigatedAmount": 29997
+    },
+    {
+     "t_s": 55.72,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 25621,
+     "unmitigatedAmount": 7749
+    },
+    {
+     "t_s": 55.795,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 3207,
+     "unmitigatedAmount": 2437
+    },
+    {
+     "t_s": 55.807,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 25044,
+     "unmitigatedAmount": 7575
+    },
+    {
+     "t_s": 55.905,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 25162,
+     "unmitigatedAmount": 7610
+    },
+    {
+     "t_s": 55.994,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 24122,
+     "unmitigatedAmount": 7296
+    },
+    {
+     "t_s": 56.075,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 22640,
+     "unmitigatedAmount": 6847
+    },
+    {
+     "t_s": 56.155,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9111,
+     "unmitigatedAmount": 6925
+    },
+    {
+     "t_s": 56.26,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9265,
+     "unmitigatedAmount": 7042
+    },
+    {
+     "t_s": 56.351,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9015,
+     "unmitigatedAmount": 6852
+    },
+    {
+     "t_s": 56.431,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9188,
+     "unmitigatedAmount": 6983
+    },
+    {
+     "t_s": 56.518,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9192,
+     "unmitigatedAmount": 6986
+    },
+    {
+     "t_s": 56.601,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9019,
+     "unmitigatedAmount": 6855
+    },
+    {
+     "t_s": 56.692,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9375,
+     "unmitigatedAmount": 7126
+    },
+    {
+     "t_s": 56.795,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9075,
+     "unmitigatedAmount": 6898
+    },
+    {
+     "t_s": 56.795,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 27836,
+     "unmitigatedAmount": 21159
+    },
+    {
+     "t_s": 57.261,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 312714,
+     "unmitigatedAmount": 237712
+    },
+    {
+     "t_s": 58.463,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 222868,
+     "unmitigatedAmount": 67412
+    },
+    {
+     "t_s": 59.22,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 74676,
+     "unmitigatedAmount": 56766
+    },
+    {
+     "t_s": 60.511,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 75928,
+     "unmitigatedAmount": 63901
+    },
+    {
+     "t_s": 61.78,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 79366,
+     "unmitigatedAmount": 66795
+    },
+    {
+     "t_s": 63.098,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 190319,
+     "unmitigatedAmount": 63734
+    },
+    {
+     "t_s": 63.608,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 300357,
+     "absorbed": 75296,
+     "unmitigatedAmount": 149476
+    },
+    {
+     "t_s": 63.985,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 175079,
+     "unmitigatedAmount": 67636
+    },
+    {
+     "t_s": 65.425,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 0,
+     "absorbed": 182907,
+     "unmitigatedAmount": 177579
+    },
+    {
+     "t_s": 65.841,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6028,
+     "unmitigatedAmount": 6028
+    },
+    {
+     "t_s": 65.841,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 14919,
+     "unmitigatedAmount": 5936
+    },
+    {
+     "t_s": 65.974,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6247,
+     "unmitigatedAmount": 6064
+    },
+    {
+     "t_s": 65.974,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6059,
+     "unmitigatedAmount": 5882
+    },
+    {
+     "t_s": 66.1,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6218,
+     "unmitigatedAmount": 6037
+    },
+    {
+     "t_s": 66.1,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6206,
+     "unmitigatedAmount": 6024
+    },
+    {
+     "t_s": 66.195,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6272,
+     "unmitigatedAmount": 6089
+    },
+    {
+     "t_s": 66.195,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 5995,
+     "unmitigatedAmount": 5820
+    },
+    {
+     "t_s": 66.325,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6082,
+     "unmitigatedAmount": 5904
+    },
+    {
+     "t_s": 66.325,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 15365,
+     "unmitigatedAmount": 5935
+    },
+    {
+     "t_s": 66.432,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6284,
+     "unmitigatedAmount": 6100
+    },
+    {
+     "t_s": 66.432,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6061,
+     "unmitigatedAmount": 5884
+    },
+    {
+     "t_s": 66.548,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6109,
+     "unmitigatedAmount": 5930
+    },
+    {
+     "t_s": 66.548,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 15603,
+     "unmitigatedAmount": 6027
+    },
+    {
+     "t_s": 66.655,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6174,
+     "unmitigatedAmount": 5994
+    },
+    {
+     "t_s": 66.655,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6010,
+     "unmitigatedAmount": 5834
+    },
+    {
+     "t_s": 66.786,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6064,
+     "unmitigatedAmount": 5887
+    },
+    {
+     "t_s": 66.786,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6045,
+     "unmitigatedAmount": 5868
+    },
+    {
+     "t_s": 66.899,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 5988,
+     "unmitigatedAmount": 5814
+    },
+    {
+     "t_s": 66.899,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6046,
+     "unmitigatedAmount": 5869
+    },
+    {
+     "t_s": 67.018,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 5938,
+     "unmitigatedAmount": 5765
+    },
+    {
+     "t_s": 67.018,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6159,
+     "unmitigatedAmount": 5980
+    },
+    {
+     "t_s": 67.115,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6046,
+     "unmitigatedAmount": 5869
+    },
+    {
+     "t_s": 67.115,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 14796,
+     "unmitigatedAmount": 5715
+    },
+    {
+     "t_s": 67.253,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 15146,
+     "unmitigatedAmount": 5851
+    },
+    {
+     "t_s": 67.253,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 5964,
+     "unmitigatedAmount": 5790
+    },
+    {
+     "t_s": 67.376,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6147,
+     "unmitigatedAmount": 5968
+    },
+    {
+     "t_s": 67.376,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 5941,
+     "unmitigatedAmount": 5767
+    },
+    {
+     "t_s": 67.495,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 5901,
+     "unmitigatedAmount": 5729
+    },
+    {
+     "t_s": 67.495,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6092,
+     "unmitigatedAmount": 5914
+    },
+    {
+     "t_s": 67.611,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 5930,
+     "unmitigatedAmount": 5758
+    },
+    {
+     "t_s": 67.611,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6150,
+     "unmitigatedAmount": 5971
+    },
+    {
+     "t_s": 67.717,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6115,
+     "unmitigatedAmount": 5937
+    },
+    {
+     "t_s": 67.717,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6111,
+     "unmitigatedAmount": 5933
+    },
+    {
+     "t_s": 67.837,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6172,
+     "unmitigatedAmount": 5991
+    },
+    {
+     "t_s": 67.837,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6101,
+     "unmitigatedAmount": 5924
+    },
+    {
+     "t_s": 67.952,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 15652,
+     "unmitigatedAmount": 6046
+    },
+    {
+     "t_s": 67.952,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6286,
+     "unmitigatedAmount": 6103
+    },
+    {
+     "t_s": 68.069,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6170,
+     "unmitigatedAmount": 5990
+    },
+    {
+     "t_s": 68.069,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 6263,
+     "unmitigatedAmount": 6080
+    },
+    {
+     "t_s": 68.07,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 18649,
+     "unmitigatedAmount": 18105
+    },
+    {
+     "t_s": 68.07,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 0,
+     "absorbed": 18828,
+     "unmitigatedAmount": 18279
+    },
+    {
+     "t_s": 68.566,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1225827,
+     "ability_name": "Eradicate (Reap)",
+     "amount": 143193,
+     "unmitigatedAmount": 143193
+    },
+    {
+     "t_s": 68.566,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1225827,
+     "ability_name": "Eradicate (Reap)",
+     "amount": 195558,
+     "absorbed": 251015,
+     "unmitigatedAmount": 172521
+    },
+    {
+     "t_s": 68.566,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1225827,
+     "ability_name": "Eradicate (Reap)",
+     "amount": 0,
+     "absorbed": 147488,
+     "unmitigatedAmount": 143192
+    },
+    {
+     "t_s": 70.611,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 73334,
+     "unmitigatedAmount": 71198
+    },
+    {
+     "t_s": 71.987,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 73777,
+     "unmitigatedAmount": 71627
+    },
+    {
+     "t_s": 73.672,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 178825,
+     "unmitigatedAmount": 168559
+    },
+    {
+     "t_s": 75.746,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 181953,
+     "unmitigatedAmount": 68245
+    },
+    {
+     "t_s": 76.162,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5917,
+     "unmitigatedAmount": 5577
+    },
+    {
+     "t_s": 76.268,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5890,
+     "unmitigatedAmount": 5551
+    },
+    {
+     "t_s": 76.385,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6038,
+     "unmitigatedAmount": 5690
+    },
+    {
+     "t_s": 76.501,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5865,
+     "unmitigatedAmount": 5528
+    },
+    {
+     "t_s": 76.606,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6033,
+     "unmitigatedAmount": 5686
+    },
+    {
+     "t_s": 76.724,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15272,
+     "unmitigatedAmount": 5727
+    },
+    {
+     "t_s": 76.867,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6074,
+     "unmitigatedAmount": 5724
+    },
+    {
+     "t_s": 76.933,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15402,
+     "unmitigatedAmount": 5776
+    },
+    {
+     "t_s": 77.059,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15382,
+     "unmitigatedAmount": 5769
+    },
+    {
+     "t_s": 77.173,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15348,
+     "unmitigatedAmount": 5756
+    },
+    {
+     "t_s": 77.266,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 14809,
+     "unmitigatedAmount": 5554
+    },
+    {
+     "t_s": 77.376,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6050,
+     "unmitigatedAmount": 5702
+    },
+    {
+     "t_s": 77.498,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5929,
+     "unmitigatedAmount": 5588
+    },
+    {
+     "t_s": 77.602,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15267,
+     "unmitigatedAmount": 5726
+    },
+    {
+     "t_s": 77.714,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6091,
+     "unmitigatedAmount": 5741
+    },
+    {
+     "t_s": 77.821,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5852,
+     "unmitigatedAmount": 5516
+    },
+    {
+     "t_s": 77.928,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15117,
+     "unmitigatedAmount": 5669
+    },
+    {
+     "t_s": 78.051,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5939,
+     "unmitigatedAmount": 5597
+    },
+    {
+     "t_s": 78.155,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6041,
+     "unmitigatedAmount": 5694
+    },
+    {
+     "t_s": 78.279,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5855,
+     "unmitigatedAmount": 5519
+    },
+    {
+     "t_s": 78.279,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 18320,
+     "unmitigatedAmount": 17269
+    },
+    {
+     "t_s": 78.811,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1225827,
+     "ability_name": "Eradicate (Reap)",
+     "amount": 227378,
+     "unmitigatedAmount": 214325
+    },
+    {
+     "t_s": 80.61,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 186531,
+     "unmitigatedAmount": 69962
+    },
+    {
+     "t_s": 81.857,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 190961,
+     "unmitigatedAmount": 71623
+    },
+    {
+     "t_s": 83.475,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 452837,
+     "unmitigatedAmount": 169845
+    },
+    {
+     "t_s": 83.869,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6490,
+     "unmitigatedAmount": 6117
+    },
+    {
+     "t_s": 83.987,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6507,
+     "unmitigatedAmount": 6133
+    },
+    {
+     "t_s": 84.085,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 16605,
+     "unmitigatedAmount": 6228
+    },
+    {
+     "t_s": 84.198,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6514,
+     "unmitigatedAmount": 6139
+    },
+    {
+     "t_s": 84.302,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6626,
+     "unmitigatedAmount": 6244
+    },
+    {
+     "t_s": 84.395,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6614,
+     "unmitigatedAmount": 6234
+    },
+    {
+     "t_s": 84.518,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6603,
+     "unmitigatedAmount": 6223
+    },
+    {
+     "t_s": 84.613,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6561,
+     "unmitigatedAmount": 6184
+    },
+    {
+     "t_s": 84.739,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6153,
+     "unmitigatedAmount": 5800
+    },
+    {
+     "t_s": 84.834,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5962,
+     "unmitigatedAmount": 5619
+    },
+    {
+     "t_s": 84.947,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5936,
+     "unmitigatedAmount": 5595
+    },
+    {
+     "t_s": 85.065,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5780,
+     "unmitigatedAmount": 5448
+    },
+    {
+     "t_s": 85.166,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6041,
+     "unmitigatedAmount": 5693
+    },
+    {
+     "t_s": 85.272,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 14739,
+     "unmitigatedAmount": 5528
+    },
+    {
+     "t_s": 85.384,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5894,
+     "unmitigatedAmount": 5556
+    },
+    {
+     "t_s": 85.494,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15154,
+     "unmitigatedAmount": 5683
+    },
+    {
+     "t_s": 85.595,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5912,
+     "unmitigatedAmount": 5572
+    },
+    {
+     "t_s": 85.706,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5933,
+     "unmitigatedAmount": 5592
+    },
+    {
+     "t_s": 85.807,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 14722,
+     "unmitigatedAmount": 5521
+    },
+    {
+     "t_s": 85.917,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5825,
+     "unmitigatedAmount": 5490
+    },
+    {
+     "t_s": 85.917,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 18170,
+     "unmitigatedAmount": 17127
+    },
+    {
+     "t_s": 86.439,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1225827,
+     "ability_name": "Eradicate (Reap)",
+     "amount": 220294,
+     "unmitigatedAmount": 207648
+    },
+    {
+     "t_s": 86.973,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 90008,
+     "unmitigatedAmount": 84841
+    },
+    {
+     "t_s": 88.879,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10264,
+     "unmitigatedAmount": 8638
+    },
+    {
+     "t_s": 88.988,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10741,
+     "unmitigatedAmount": 9039
+    },
+    {
+     "t_s": 89.104,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 26548,
+     "unmitigatedAmount": 8890
+    },
+    {
+     "t_s": 89.195,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10483,
+     "unmitigatedAmount": 8822
+    },
+    {
+     "t_s": 89.345,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10626,
+     "unmitigatedAmount": 8942
+    },
+    {
+     "t_s": 89.42,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10157,
+     "unmitigatedAmount": 8548
+    },
+    {
+     "t_s": 89.52,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10592,
+     "unmitigatedAmount": 8914
+    },
+    {
+     "t_s": 89.636,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10769,
+     "unmitigatedAmount": 9063
+    },
+    {
+     "t_s": 89.74,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 26984,
+     "unmitigatedAmount": 9036
+    },
+    {
+     "t_s": 89.845,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10489,
+     "unmitigatedAmount": 8827
+    },
+    {
+     "t_s": 89.968,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10464,
+     "unmitigatedAmount": 8806
+    },
+    {
+     "t_s": 90.064,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10429,
+     "unmitigatedAmount": 8777
+    },
+    {
+     "t_s": 90.165,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 26331,
+     "unmitigatedAmount": 8817
+    },
+    {
+     "t_s": 90.271,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 26191,
+     "unmitigatedAmount": 8770
+    },
+    {
+     "t_s": 90.381,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10793,
+     "unmitigatedAmount": 9083
+    },
+    {
+     "t_s": 90.496,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10588,
+     "unmitigatedAmount": 8911
+    },
+    {
+     "t_s": 90.608,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10591,
+     "unmitigatedAmount": 8912
+    },
+    {
+     "t_s": 90.717,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 27102,
+     "unmitigatedAmount": 9076
+    },
+    {
+     "t_s": 90.825,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 27491,
+     "unmitigatedAmount": 9206
+    },
+    {
+     "t_s": 90.939,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 27051,
+     "unmitigatedAmount": 9058
+    },
+    {
+     "t_s": 90.939,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 32350,
+     "unmitigatedAmount": 27225
+    },
+    {
+     "t_s": 91.246,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 100271,
+     "unmitigatedAmount": 84388
+    },
+    {
+     "t_s": 92.318,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 355660,
+     "unmitigatedAmount": 119104
+    },
+    {
+     "t_s": 94.981,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1221162,
+     "ability_name": "Collapsing Star",
+     "amount": 619809,
+     "unmitigatedAmount": 175175
+    },
+    {
+     "t_s": 95.155,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 279959,
+     "unmitigatedAmount": 212813
+    },
+    {
+     "t_s": 95.651,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 427604,
+     "unmitigatedAmount": 73798
+    },
+    {
+     "t_s": 96.668,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 97302,
+     "unmitigatedAmount": 73964
+    },
+    {
+     "t_s": 98.6,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1246169,
+     "ability_name": "The Hunt",
+     "amount": 533515,
+     "unmitigatedAmount": 178665
+    },
+    {
+     "t_s": 98.743,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 348541,
+     "unmitigatedAmount": 293332
+    },
+    {
+     "t_s": 99.211,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 110703,
+     "unmitigatedAmount": 84151
+    },
+    {
+     "t_s": 99.918,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 49688,
+     "unmitigatedAmount": 37770
+    },
+    {
+     "t_s": 100.35,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12453,
+     "unmitigatedAmount": 9466
+    },
+    {
+     "t_s": 100.458,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12516,
+     "unmitigatedAmount": 9514
+    },
+    {
+     "t_s": 100.643,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12763,
+     "unmitigatedAmount": 9702
+    },
+    {
+     "t_s": 100.67,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 31151,
+     "unmitigatedAmount": 9422
+    },
+    {
+     "t_s": 100.755,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12815,
+     "unmitigatedAmount": 9741
+    },
+    {
+     "t_s": 100.853,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12471,
+     "unmitigatedAmount": 9480
+    },
+    {
+     "t_s": 100.949,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 30852,
+     "unmitigatedAmount": 9332
+    },
+    {
+     "t_s": 101.068,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 12098,
+     "unmitigatedAmount": 9196
+    },
+    {
+     "t_s": 101.168,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11749,
+     "unmitigatedAmount": 8930
+    },
+    {
+     "t_s": 103.819,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 475311,
+     "unmitigatedAmount": 189131
+    },
+    {
+     "t_s": 105.568,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 73306,
+     "unmitigatedAmount": 71170
+    },
+    {
+     "t_s": 107.81,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 119002,
+     "unmitigatedAmount": 112169
+    },
+    {
+     "t_s": 107.993,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1221162,
+     "ability_name": "Collapsing Star",
+     "amount": 650140,
+     "unmitigatedAmount": 223851
+    },
+    {
+     "t_s": 108.313,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 392878,
+     "unmitigatedAmount": 75070
+    },
+    {
+     "t_s": 110.411,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1246169,
+     "ability_name": "The Hunt",
+     "amount": 506780,
+     "unmitigatedAmount": 169712
+    },
+    {
+     "t_s": 110.51,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 244138,
+     "unmitigatedAmount": 205467
+    },
+    {
+     "t_s": 110.98,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 101024,
+     "unmitigatedAmount": 76794
+    },
+    {
+     "t_s": 111.555,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 104792,
+     "unmitigatedAmount": 31697
+    },
+    {
+     "t_s": 112.01,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10073,
+     "unmitigatedAmount": 7656
+    },
+    {
+     "t_s": 112.106,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10129,
+     "unmitigatedAmount": 7699
+    },
+    {
+     "t_s": 112.213,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10223,
+     "unmitigatedAmount": 7771
+    },
+    {
+     "t_s": 112.309,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9934,
+     "unmitigatedAmount": 7551
+    },
+    {
+     "t_s": 112.394,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10063,
+     "unmitigatedAmount": 7649
+    },
+    {
+     "t_s": 112.499,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 25600,
+     "unmitigatedAmount": 7743
+    },
+    {
+     "t_s": 112.589,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 25291,
+     "unmitigatedAmount": 7649
+    },
+    {
+     "t_s": 112.677,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10170,
+     "unmitigatedAmount": 7730
+    },
+    {
+     "t_s": 112.775,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 24995,
+     "unmitigatedAmount": 7560
+    },
+    {
+     "t_s": 112.796,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 39179,
+     "unmitigatedAmount": 29782
+    },
+    {
+     "t_s": 112.868,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10225,
+     "unmitigatedAmount": 7772
+    },
+    {
+     "t_s": 112.97,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10143,
+     "unmitigatedAmount": 7710
+    },
+    {
+     "t_s": 113.058,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9972,
+     "unmitigatedAmount": 7580
+    },
+    {
+     "t_s": 113.15,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 24604,
+     "unmitigatedAmount": 7442
+    },
+    {
+     "t_s": 113.248,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 25240,
+     "unmitigatedAmount": 7634
+    },
+    {
+     "t_s": 113.343,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10145,
+     "unmitigatedAmount": 7711
+    },
+    {
+     "t_s": 113.442,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 25361,
+     "unmitigatedAmount": 7671
+    },
+    {
+     "t_s": 113.54,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9918,
+     "unmitigatedAmount": 7539
+    },
+    {
+     "t_s": 113.633,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10042,
+     "unmitigatedAmount": 7632
+    },
+    {
+     "t_s": 113.729,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9676,
+     "unmitigatedAmount": 7355
+    },
+    {
+     "t_s": 113.815,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9943,
+     "unmitigatedAmount": 7557
+    },
+    {
+     "t_s": 113.815,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 76077,
+     "unmitigatedAmount": 23011
+    },
+    {
+     "t_s": 114.093,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 38925,
+     "unmitigatedAmount": 29589
+    },
+    {
+     "t_s": 114.936,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 82603,
+     "unmitigatedAmount": 62791
+    },
+    {
+     "t_s": 115.179,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 288043,
+     "unmitigatedAmount": 218958
+    },
+    {
+     "t_s": 115.352,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 101153,
+     "unmitigatedAmount": 30596
+    },
+    {
+     "t_s": 115.682,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 230984,
+     "unmitigatedAmount": 69867
+    },
+    {
+     "t_s": 116.281,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 75713,
+     "unmitigatedAmount": 22901
+    },
+    {
+     "t_s": 117.007,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 302062,
+     "unmitigatedAmount": 229615
+    },
+    {
+     "t_s": 118.003,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 94465,
+     "unmitigatedAmount": 71808
+    },
+    {
+     "t_s": 118.827,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 217859,
+     "unmitigatedAmount": 72957
+    },
+    {
+     "t_s": 119.66,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 89682,
+     "unmitigatedAmount": 75476
+    },
+    {
+     "t_s": 120.196,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 245355,
+     "unmitigatedAmount": 206491
+    },
+    {
+     "t_s": 121.199,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 79498,
+     "unmitigatedAmount": 74934
+    },
+    {
+     "t_s": 122.027,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 75517,
+     "unmitigatedAmount": 71182
+    },
+    {
+     "t_s": 122.553,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 562538,
+     "unmitigatedAmount": 210991
+    },
+    {
+     "t_s": 122.871,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 21125,
+     "unmitigatedAmount": 7923
+    },
+    {
+     "t_s": 122.963,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8318,
+     "unmitigatedAmount": 7840
+    },
+    {
+     "t_s": 123.066,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 20915,
+     "unmitigatedAmount": 7844
+    },
+    {
+     "t_s": 123.169,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8478,
+     "unmitigatedAmount": 7990
+    },
+    {
+     "t_s": 123.265,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8286,
+     "unmitigatedAmount": 7811
+    },
+    {
+     "t_s": 123.367,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8445,
+     "unmitigatedAmount": 7960
+    },
+    {
+     "t_s": 123.476,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8633,
+     "unmitigatedAmount": 8137
+    },
+    {
+     "t_s": 123.555,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8614,
+     "unmitigatedAmount": 8120
+    },
+    {
+     "t_s": 123.671,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 21306,
+     "unmitigatedAmount": 7991
+    },
+    {
+     "t_s": 123.771,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8555,
+     "unmitigatedAmount": 8063
+    },
+    {
+     "t_s": 123.859,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8539,
+     "unmitigatedAmount": 8049
+    },
+    {
+     "t_s": 123.966,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 21708,
+     "unmitigatedAmount": 8142
+    },
+    {
+     "t_s": 124.066,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8750,
+     "unmitigatedAmount": 8247
+    },
+    {
+     "t_s": 124.159,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8602,
+     "unmitigatedAmount": 8107
+    },
+    {
+     "t_s": 124.261,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 21748,
+     "unmitigatedAmount": 8156
+    },
+    {
+     "t_s": 124.366,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8494,
+     "unmitigatedAmount": 8006
+    },
+    {
+     "t_s": 124.462,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 21770,
+     "unmitigatedAmount": 8165
+    },
+    {
+     "t_s": 124.567,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 21726,
+     "unmitigatedAmount": 8148
+    },
+    {
+     "t_s": 124.664,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8605,
+     "unmitigatedAmount": 8110
+    },
+    {
+     "t_s": 124.777,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8581,
+     "unmitigatedAmount": 8089
+    },
+    {
+     "t_s": 124.777,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 26157,
+     "unmitigatedAmount": 24655
+    },
+    {
+     "t_s": 127.327,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 662891,
+     "unmitigatedAmount": 248630
+    },
+    {
+     "t_s": 127.518,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1221162,
+     "ability_name": "Collapsing Star",
+     "amount": 741769,
+     "unmitigatedAmount": 250865
+    },
+    {
+     "t_s": 127.812,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 305851,
+     "unmitigatedAmount": 114715
+    },
+    {
+     "t_s": 128.313,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 86390,
+     "unmitigatedAmount": 72705
+    },
+    {
+     "t_s": 129.746,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Echo of Jawae",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 590074,
+     "unmitigatedAmount": 197606
+    },
+    {
+     "t_s": 134.195,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 71637,
+     "unmitigatedAmount": 67524
+    },
+    {
+     "t_s": 135.49,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 179620,
+     "unmitigatedAmount": 67370
+    },
+    {
+     "t_s": 136.123,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 158152,
+     "unmitigatedAmount": 149073
+    },
+    {
+     "t_s": 136.3,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 176157,
+     "unmitigatedAmount": 66071
+    },
+    {
+     "t_s": 137.697,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 203081,
+     "unmitigatedAmount": 191423
+    },
+    {
+     "t_s": 139.358,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6117,
+     "unmitigatedAmount": 5765
+    },
+    {
+     "t_s": 139.488,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5912,
+     "unmitigatedAmount": 5572
+    },
+    {
+     "t_s": 139.6,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 5842,
+     "unmitigatedAmount": 5506
+    },
+    {
+     "t_s": 139.727,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6269,
+     "unmitigatedAmount": 5908
+    },
+    {
+     "t_s": 139.841,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15559,
+     "unmitigatedAmount": 5835
+    },
+    {
+     "t_s": 139.944,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6148,
+     "unmitigatedAmount": 5794
+    },
+    {
+     "t_s": 140.063,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6180,
+     "unmitigatedAmount": 5825
+    },
+    {
+     "t_s": 140.182,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6299,
+     "unmitigatedAmount": 5937
+    },
+    {
+     "t_s": 140.3,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15300,
+     "unmitigatedAmount": 5738
+    },
+    {
+     "t_s": 140.424,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6099,
+     "unmitigatedAmount": 5749
+    },
+    {
+     "t_s": 140.534,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6314,
+     "unmitigatedAmount": 5951
+    },
+    {
+     "t_s": 140.653,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6327,
+     "unmitigatedAmount": 5963
+    },
+    {
+     "t_s": 140.761,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6241,
+     "unmitigatedAmount": 5882
+    },
+    {
+     "t_s": 140.876,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15453,
+     "unmitigatedAmount": 5795
+    },
+    {
+     "t_s": 140.986,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15595,
+     "unmitigatedAmount": 5849
+    },
+    {
+     "t_s": 141.117,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 16100,
+     "unmitigatedAmount": 6038
+    },
+    {
+     "t_s": 141.23,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6252,
+     "unmitigatedAmount": 5893
+    },
+    {
+     "t_s": 141.349,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6263,
+     "unmitigatedAmount": 5903
+    },
+    {
+     "t_s": 141.478,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6639,
+     "unmitigatedAmount": 6258
+    },
+    {
+     "t_s": 141.585,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6661,
+     "unmitigatedAmount": 6277
+    },
+    {
+     "t_s": 141.585,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 48859,
+     "unmitigatedAmount": 18325
+    },
+    {
+     "t_s": 142.098,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225827,
+     "ability_name": "Eradicate (Reap)",
+     "amount": 441466,
+     "unmitigatedAmount": 165580
+    },
+    {
+     "t_s": 144.051,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 75059,
+     "unmitigatedAmount": 70751
+    },
+    {
+     "t_s": 145.412,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 192096,
+     "unmitigatedAmount": 72049
+    },
+    {
+     "t_s": 145.976,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 434032,
+     "unmitigatedAmount": 162792
+    },
+    {
+     "t_s": 146.481,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15984,
+     "unmitigatedAmount": 5995
+    },
+    {
+     "t_s": 146.597,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6488,
+     "unmitigatedAmount": 6115
+    },
+    {
+     "t_s": 146.719,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6373,
+     "unmitigatedAmount": 6007
+    },
+    {
+     "t_s": 146.827,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 16386,
+     "unmitigatedAmount": 6145
+    },
+    {
+     "t_s": 146.948,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6576,
+     "unmitigatedAmount": 6198
+    },
+    {
+     "t_s": 147.064,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6417,
+     "unmitigatedAmount": 6048
+    },
+    {
+     "t_s": 147.185,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6324,
+     "unmitigatedAmount": 5961
+    },
+    {
+     "t_s": 147.297,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6391,
+     "unmitigatedAmount": 6023
+    },
+    {
+     "t_s": 147.425,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 16321,
+     "unmitigatedAmount": 6121
+    },
+    {
+     "t_s": 147.554,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6254,
+     "unmitigatedAmount": 5894
+    },
+    {
+     "t_s": 147.659,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6288,
+     "unmitigatedAmount": 5926
+    },
+    {
+     "t_s": 147.78,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6449,
+     "unmitigatedAmount": 6078
+    },
+    {
+     "t_s": 147.908,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 16361,
+     "unmitigatedAmount": 6136
+    },
+    {
+     "t_s": 148.022,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 15538,
+     "unmitigatedAmount": 5827
+    },
+    {
+     "t_s": 148.149,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6165,
+     "unmitigatedAmount": 5810
+    },
+    {
+     "t_s": 148.26,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6079,
+     "unmitigatedAmount": 5729
+    },
+    {
+     "t_s": 148.382,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6073,
+     "unmitigatedAmount": 5724
+    },
+    {
+     "t_s": 148.484,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6195,
+     "unmitigatedAmount": 5838
+    },
+    {
+     "t_s": 148.617,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6193,
+     "unmitigatedAmount": 5838
+    },
+    {
+     "t_s": 148.739,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6105,
+     "unmitigatedAmount": 5754
+    },
+    {
+     "t_s": 148.739,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 18313,
+     "unmitigatedAmount": 17261
+    },
+    {
+     "t_s": 148.981,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 189361,
+     "unmitigatedAmount": 71023
+    },
+    {
+     "t_s": 150.196,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225827,
+     "ability_name": "Eradicate (Reap)",
+     "amount": 604520,
+     "unmitigatedAmount": 226737
+    },
+    {
+     "t_s": 150.983,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7109,
+     "unmitigatedAmount": 6700
+    },
+    {
+     "t_s": 151.1,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7231,
+     "unmitigatedAmount": 6816
+    },
+    {
+     "t_s": 151.221,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7236,
+     "unmitigatedAmount": 6820
+    },
+    {
+     "t_s": 151.328,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7325,
+     "unmitigatedAmount": 6903
+    },
+    {
+     "t_s": 151.44,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7230,
+     "unmitigatedAmount": 6814
+    },
+    {
+     "t_s": 151.551,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6965,
+     "unmitigatedAmount": 6564
+    },
+    {
+     "t_s": 151.653,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17629,
+     "unmitigatedAmount": 6612
+    },
+    {
+     "t_s": 151.778,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17034,
+     "unmitigatedAmount": 6388
+    },
+    {
+     "t_s": 151.895,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7035,
+     "unmitigatedAmount": 6631
+    },
+    {
+     "t_s": 152.013,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 7062,
+     "unmitigatedAmount": 6657
+    },
+    {
+     "t_s": 152.124,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6860,
+     "unmitigatedAmount": 6466
+    },
+    {
+     "t_s": 152.236,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6710,
+     "unmitigatedAmount": 6324
+    },
+    {
+     "t_s": 152.351,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6944,
+     "unmitigatedAmount": 6544
+    },
+    {
+     "t_s": 152.467,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6849,
+     "unmitigatedAmount": 6455
+    },
+    {
+     "t_s": 152.589,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6806,
+     "unmitigatedAmount": 6414
+    },
+    {
+     "t_s": 152.685,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17116,
+     "unmitigatedAmount": 6419
+    },
+    {
+     "t_s": 152.803,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 17189,
+     "unmitigatedAmount": 6447
+    },
+    {
+     "t_s": 152.913,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6817,
+     "unmitigatedAmount": 6425
+    },
+    {
+     "t_s": 153.033,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6752,
+     "unmitigatedAmount": 6364
+    },
+    {
+     "t_s": 153.141,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 6906,
+     "unmitigatedAmount": 6509
+    },
+    {
+     "t_s": 153.141,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1213649,
+     "ability_name": "Void Ray",
+     "amount": 20480,
+     "unmitigatedAmount": 19303
+    },
+    {
+     "t_s": 154.784,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 83805,
+     "unmitigatedAmount": 78994
+    },
+    {
+     "t_s": 155.045,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225827,
+     "ability_name": "Eradicate (Reap)",
+     "amount": 209777,
+     "unmitigatedAmount": 197735
+    },
+    {
+     "t_s": 156.98,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 73648,
+     "unmitigatedAmount": 69420
+    },
+    {
+     "t_s": 158.334,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 473662,
+     "ability_name": "Consume",
+     "amount": 185229,
+     "unmitigatedAmount": 69473
+    },
+    {
+     "t_s": 158.866,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1225823,
+     "ability_name": "Reap",
+     "amount": 170672,
+     "unmitigatedAmount": 160874
+    },
+    {
+     "t_s": 159.521,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 84412,
+     "unmitigatedAmount": 79567
+    },
+    {
+     "t_s": 161.194,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246169,
+     "ability_name": "The Hunt",
+     "amount": 160838,
+     "unmitigatedAmount": 135361
+    },
+    {
+     "t_s": 162.533,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10891,
+     "unmitigatedAmount": 8279
+    },
+    {
+     "t_s": 162.636,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10685,
+     "unmitigatedAmount": 8121
+    },
+    {
+     "t_s": 162.65,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 42659,
+     "unmitigatedAmount": 32427
+    },
+    {
+     "t_s": 162.745,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11073,
+     "unmitigatedAmount": 8416
+    },
+    {
+     "t_s": 162.868,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 27625,
+     "unmitigatedAmount": 8355
+    },
+    {
+     "t_s": 162.974,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10917,
+     "unmitigatedAmount": 8298
+    },
+    {
+     "t_s": 163.08,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11117,
+     "unmitigatedAmount": 8450
+    },
+    {
+     "t_s": 163.207,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10803,
+     "unmitigatedAmount": 8211
+    },
+    {
+     "t_s": 163.314,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11092,
+     "unmitigatedAmount": 8431
+    },
+    {
+     "t_s": 163.424,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10754,
+     "unmitigatedAmount": 8174
+    },
+    {
+     "t_s": 163.537,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10702,
+     "unmitigatedAmount": 8135
+    },
+    {
+     "t_s": 163.64,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10626,
+     "unmitigatedAmount": 8076
+    },
+    {
+     "t_s": 163.752,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10858,
+     "unmitigatedAmount": 8253
+    },
+    {
+     "t_s": 163.881,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 27132,
+     "unmitigatedAmount": 8206
+    },
+    {
+     "t_s": 163.991,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 27661,
+     "unmitigatedAmount": 8366
+    },
+    {
+     "t_s": 164.088,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10612,
+     "unmitigatedAmount": 8067
+    },
+    {
+     "t_s": 164.141,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 42659,
+     "unmitigatedAmount": 32427
+    },
+    {
+     "t_s": 164.196,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10725,
+     "unmitigatedAmount": 8152
+    },
+    {
+     "t_s": 164.317,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 27972,
+     "unmitigatedAmount": 8460
+    },
+    {
+     "t_s": 164.432,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 27802,
+     "unmitigatedAmount": 8409
+    },
+    {
+     "t_s": 164.551,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10677,
+     "unmitigatedAmount": 8116
+    },
+    {
+     "t_s": 164.643,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 26287,
+     "unmitigatedAmount": 7951
+    },
+    {
+     "t_s": 164.643,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 31890,
+     "unmitigatedAmount": 24241
+    },
+    {
+     "t_s": 164.967,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 423839,
+     "unmitigatedAmount": 73148
+    },
+    {
+     "t_s": 165.642,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 42264,
+     "unmitigatedAmount": 32127
+    },
+    {
+     "t_s": 166.089,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 164509,
+     "unmitigatedAmount": 125052
+    },
+    {
+     "t_s": 167.137,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 50247,
+     "unmitigatedAmount": 34825
+    },
+    {
+     "t_s": 167.199,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 5911,
+     "unmitigatedAmount": 1630
+    },
+    {
+     "t_s": 169.393,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 399012,
+     "unmitigatedAmount": 276548
+    },
+    {
+     "t_s": 169.456,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1221162,
+     "ability_name": "Collapsing Star",
+     "amount": 731107,
+     "unmitigatedAmount": 188803
+    },
+    {
+     "t_s": 169.984,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 466769,
+     "unmitigatedAmount": 80557
+    },
+    {
+     "t_s": 171.125,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 99429,
+     "unmitigatedAmount": 75581
+    },
+    {
+     "t_s": 173.087,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246169,
+     "ability_name": "The Hunt",
+     "amount": 201136,
+     "unmitigatedAmount": 169277
+    },
+    {
+     "t_s": 173.402,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 343936,
+     "unmitigatedAmount": 289457
+    },
+    {
+     "t_s": 173.928,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 111739,
+     "unmitigatedAmount": 84939
+    },
+    {
+     "t_s": 174.626,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 48159,
+     "unmitigatedAmount": 36608
+    },
+    {
+     "t_s": 175.158,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 30557,
+     "unmitigatedAmount": 9242
+    },
+    {
+     "t_s": 175.266,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11756,
+     "unmitigatedAmount": 8936
+    },
+    {
+     "t_s": 175.383,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11125,
+     "unmitigatedAmount": 8456
+    },
+    {
+     "t_s": 175.481,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 28904,
+     "unmitigatedAmount": 8742
+    },
+    {
+     "t_s": 175.598,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11307,
+     "unmitigatedAmount": 8594
+    },
+    {
+     "t_s": 175.709,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11400,
+     "unmitigatedAmount": 8666
+    },
+    {
+     "t_s": 175.818,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11217,
+     "unmitigatedAmount": 8526
+    },
+    {
+     "t_s": 175.947,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11234,
+     "unmitigatedAmount": 8539
+    },
+    {
+     "t_s": 176.046,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11439,
+     "unmitigatedAmount": 8696
+    },
+    {
+     "t_s": 176.112,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 112102,
+     "unmitigatedAmount": 33908
+    },
+    {
+     "t_s": 176.165,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 11195,
+     "unmitigatedAmount": 8510
+    },
+    {
+     "t_s": 176.258,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 28241,
+     "unmitigatedAmount": 8542
+    },
+    {
+     "t_s": 176.381,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10262,
+     "unmitigatedAmount": 8636
+    },
+    {
+     "t_s": 176.498,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10319,
+     "unmitigatedAmount": 8684
+    },
+    {
+     "t_s": 176.594,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10270,
+     "unmitigatedAmount": 8643
+    },
+    {
+     "t_s": 176.73,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10069,
+     "unmitigatedAmount": 8473
+    },
+    {
+     "t_s": 176.822,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10121,
+     "unmitigatedAmount": 8518
+    },
+    {
+     "t_s": 176.946,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10449,
+     "unmitigatedAmount": 8793
+    },
+    {
+     "t_s": 177.041,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10483,
+     "unmitigatedAmount": 8823
+    },
+    {
+     "t_s": 177.164,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10230,
+     "unmitigatedAmount": 8610
+    },
+    {
+     "t_s": 177.271,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10322,
+     "unmitigatedAmount": 8687
+    },
+    {
+     "t_s": 177.272,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 31308,
+     "unmitigatedAmount": 26348
+    },
+    {
+     "t_s": 177.595,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 39933,
+     "unmitigatedAmount": 33607
+    },
+    {
+     "t_s": 179.063,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 37894,
+     "unmitigatedAmount": 31890
+    },
+    {
+     "t_s": 179.097,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 910,
+     "unmitigatedAmount": 765
+    },
+    {
+     "t_s": 179.985,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1221162,
+     "ability_name": "Collapsing Star",
+     "amount": 687885,
+     "unmitigatedAmount": 213083
+    },
+    {
+     "t_s": 180.018,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 660395,
+     "unmitigatedAmount": 221155
+    },
+    {
+     "t_s": 180.845,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245414,
+     "ability_name": "Voidblade",
+     "amount": 139320,
+     "unmitigatedAmount": 117251
+    },
+    {
+     "t_s": 182.226,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 101984,
+     "unmitigatedAmount": 77523
+    },
+    {
+     "t_s": 185.015,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246169,
+     "ability_name": "The Hunt",
+     "amount": 193326,
+     "unmitigatedAmount": 162704
+    },
+    {
+     "t_s": 185.264,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1245455,
+     "ability_name": "Cull",
+     "amount": 244431,
+     "unmitigatedAmount": 205714
+    },
+    {
+     "t_s": 185.669,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 67998,
+     "unmitigatedAmount": 51689
+    },
+    {
+     "t_s": 185.669,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1239127,
+     "ability_name": "Hungering Slash",
+     "amount": 76538,
+     "absorbed": 996,
+     "unmitigatedAmount": 77534
+    },
+    {
+     "t_s": 186.107,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 32592,
+     "unmitigatedAmount": 31642
+    },
+    {
+     "t_s": 186.42,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 41627,
+     "unmitigatedAmount": 31642
+    },
+    {
+     "t_s": 186.81,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 25807,
+     "unmitigatedAmount": 7806
+    },
+    {
+     "t_s": 186.917,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8057,
+     "unmitigatedAmount": 7822
+    },
+    {
+     "t_s": 186.917,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10171,
+     "unmitigatedAmount": 7731
+    },
+    {
+     "t_s": 187.04,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10305,
+     "unmitigatedAmount": 7832
+    },
+    {
+     "t_s": 187.04,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 7970,
+     "unmitigatedAmount": 7738
+    },
+    {
+     "t_s": 187.144,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 7897,
+     "unmitigatedAmount": 7666
+    },
+    {
+     "t_s": 187.144,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10548,
+     "unmitigatedAmount": 8017
+    },
+    {
+     "t_s": 187.235,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10332,
+     "unmitigatedAmount": 7853
+    },
+    {
+     "t_s": 187.235,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 20582,
+     "unmitigatedAmount": 7951
+    },
+    {
+     "t_s": 187.339,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8237,
+     "unmitigatedAmount": 7996
+    },
+    {
+     "t_s": 187.339,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10550,
+     "unmitigatedAmount": 8019
+    },
+    {
+     "t_s": 187.42,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 31678,
+     "unmitigatedAmount": 30755
+    },
+    {
+     "t_s": 187.453,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10489,
+     "unmitigatedAmount": 7973
+    },
+    {
+     "t_s": 187.453,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 8063,
+     "unmitigatedAmount": 7828
+    },
+    {
+     "t_s": 187.56,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10397,
+     "unmitigatedAmount": 7903
+    },
+    {
+     "t_s": 187.67,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10459,
+     "unmitigatedAmount": 7950
+    },
+    {
+     "t_s": 187.765,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10292,
+     "unmitigatedAmount": 7823
+    },
+    {
+     "t_s": 187.826,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 101679,
+     "unmitigatedAmount": 30755
+    },
+    {
+     "t_s": 187.878,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10370,
+     "unmitigatedAmount": 7883
+    },
+    {
+     "t_s": 187.974,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10560,
+     "unmitigatedAmount": 8027
+    },
+    {
+     "t_s": 188.072,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 10073,
+     "unmitigatedAmount": 7657
+    },
+    {
+     "t_s": 188.182,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9376,
+     "unmitigatedAmount": 7127
+    },
+    {
+     "t_s": 188.297,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9244,
+     "unmitigatedAmount": 7026
+    },
+    {
+     "t_s": 188.394,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 24327,
+     "unmitigatedAmount": 7358
+    },
+    {
+     "t_s": 188.505,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9423,
+     "unmitigatedAmount": 7162
+    },
+    {
+     "t_s": 188.62,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 23734,
+     "unmitigatedAmount": 7179
+    },
+    {
+     "t_s": 188.719,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 0,
+     "absorbed": 18498,
+     "unmitigatedAmount": 7360
+    },
+    {
+     "t_s": 188.719,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 9532,
+     "unmitigatedAmount": 7245
+    },
+    {
+     "t_s": 188.83,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 0,
+     "absorbed": 18282,
+     "unmitigatedAmount": 7062
+    },
+    {
+     "t_s": 188.83,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 24347,
+     "unmitigatedAmount": 7364
+    },
+    {
+     "t_s": 188.83,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 0,
+     "absorbed": 21864,
+     "unmitigatedAmount": 21227
+    },
+    {
+     "t_s": 188.83,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1214595,
+     "ability_name": "Void Ray (Void Metamorphosis)",
+     "amount": 28671,
+     "unmitigatedAmount": 21794
+    },
+    {
+     "t_s": 189.147,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 38225,
+     "unmitigatedAmount": 29056
+    },
+    {
+     "t_s": 189.521,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 0,
+     "absorbed": 216177,
+     "unmitigatedAmount": 209881
+    },
+    {
+     "t_s": 189.521,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 835996,
+     "unmitigatedAmount": 252868
+    },
+    {
+     "t_s": 189.521,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Restless Amani",
+     "ability": 1279200,
+     "ability_name": "Eradicate (Cull)",
+     "amount": 1,
+     "absorbed": 457226,
+     "unmitigatedAmount": 209881
+    },
+    {
+     "t_s": 190.491,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 43782,
+     "unmitigatedAmount": 33281
+    },
+    {
+     "t_s": 190.805,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 245617,
+     "unmitigatedAmount": 74293
+    },
+    {
+     "t_s": 191.0,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1246168,
+     "ability_name": "The Hunt",
+     "amount": 44319,
+     "unmitigatedAmount": 13405
+    },
+    {
+     "t_s": 191.621,
+     "type": "damage",
+     "source": "DemonHunter-Devourer#295",
+     "target": "Nek'zali the Soulcoiler",
+     "ability": 1217610,
+     "ability_name": "Devour",
+     "amount": 210332,
+     "unmitigatedAmount": 70436
+    }
+   ],
+   "summary": {
+    "1213649": {
+     "first_s": 7.545,
+     "events": 189,
+     "types": {
+      "damage": 189
+     },
+     "casts": null,
+     "volleys": 8,
+     "interval_s": {
+      "median": 7.707,
+      "min": 4.37,
+      "max": 55.489
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 201888.0,
+      "min": 178741,
+      "max": 336332,
+      "n": 8
+     }
+    },
+    "1214595": {
+     "first_s": 17.84,
+     "events": 249,
+     "types": {
+      "damage": 249
+     },
+     "casts": null,
+     "volleys": 12,
+     "interval_s": {
+      "median": 11.471,
+      "min": 8.626,
+      "max": 39.662
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 342191,
+      "min": 119450,
+      "max": 520161,
+      "n": 13
+     }
+    },
+    "473662": {
+     "first_s": 0.004,
+     "events": 24,
+     "types": {
+      "damage": 24
+     },
+     "casts": null,
+     "volleys": 22,
+     "interval_s": {
+      "median": 2.196,
+      "min": 1.048,
+      "max": 52.338
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 83805,
+      "min": 59588,
+      "max": 355777,
+      "n": 23
+     }
+    },
+    "1225823": {
+     "first_s": 4.491,
+     "events": 11,
+     "types": {
+      "damage": 11
+     },
+     "casts": null,
+     "volleys": 10,
+     "interval_s": {
+      "median": 8.279,
+      "min": 1.574,
+      "max": 52.648
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 196617.0,
+      "min": 158152,
+      "max": 559614,
+      "n": 10
+     }
+    },
+    "1217610": {
+     "first_s": 29.896,
+     "events": 23,
+     "types": {
+      "damage": 23
+     },
+     "casts": null,
+     "volleys": 13,
+     "interval_s": {
+      "median": 8.4585,
+      "min": 1.438,
+      "max": 49.926
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 283266,
+      "min": 73306,
+      "max": 747181,
+      "n": 13
+     }
+    },
+    "1245414": {
+     "first_s": 14.1,
+     "events": 11,
+     "types": {
+      "damage": 11
+     },
+     "casts": null,
+     "volleys": 11,
+     "interval_s": {
+      "median": 15.124,
+      "min": 5.345,
+      "max": 34.075
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 139320,
+      "min": 84412,
+      "max": 355660,
+      "n": 11
+     }
+    },
+    "1245455": {
+     "first_s": 25.946,
+     "events": 13,
+     "types": {
+      "damage": 13
+     },
+     "casts": null,
+     "volleys": 13,
+     "interval_s": {
+      "median": 8.545,
+      "min": 1.529,
+      "max": 44.989
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 343936,
+      "min": 244138,
+      "max": 590074,
+      "n": 13
+     }
+    },
+    "1246169": {
+     "first_s": 15.811,
+     "events": 9,
+     "types": {
+      "damage": 9
+     },
+     "casts": null,
+     "volleys": 9,
+     "interval_s": {
+      "median": 11.9105,
+      "min": 9.33,
+      "max": 50.783
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 274372,
+      "min": 160838,
+      "max": 674813,
+      "n": 9
+     }
+    },
+    "1246168": {
+     "first_s": 17.06,
+     "events": 47,
+     "types": {
+      "damage": 47
+     },
+     "casts": null,
+     "volleys": 36,
+     "interval_s": {
+      "median": 1.259,
+      "min": 1.043,
+      "max": 47.298
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 50524,
+      "min": 36966,
+      "max": 198819,
+      "n": 37
+     }
+    },
+    "1239127": {
+     "first_s": 19.85,
+     "events": 19,
+     "types": {
+      "damage": 19
+     },
+     "casts": null,
+     "volleys": 18,
+     "interval_s": {
+      "median": 4.405,
+      "min": 2.398,
+      "max": 37.097
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 116335,
+      "min": 67998,
+      "max": 574098,
+      "n": 19
+     }
+    },
+    "1221162": {
+     "first_s": 23.362,
+     "events": 8,
+     "types": {
+      "damage": 8
+     },
+     "casts": null,
+     "volleys": 8,
+     "interval_s": {
+      "median": 16.315,
+      "min": 9.355,
+      "max": 45.949
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 736438.0,
+      "min": 619809,
+      "max": 963114,
+      "n": 8
+     }
+    },
+    "1279200": {
+     "first_s": 17.278,
+     "events": 15,
+     "types": {
+      "damage": 15
+     },
+     "casts": null,
+     "volleys": 13,
+     "interval_s": {
+      "median": 10.134,
+      "min": 5.995,
+      "max": 42.066
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 438916.5,
+      "min": 256432,
+      "max": 1065247,
+      "n": 14
+     }
+    },
+    "1225827": {
+     "first_s": 9.828,
+     "events": 9,
+     "types": {
+      "damage": 9
+     },
+     "casts": null,
+     "volleys": 7,
+     "interval_s": {
+      "median": 9.1715,
+      "min": 4.849,
+      "max": 58.738
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 239985.5,
+      "min": 143193,
+      "max": 604520,
+      "n": 8
+     }
+    }
+   }
+  }
+ ],
+ "ability_names": {
+  "1213649": "Void Ray",
+  "1214595": "Void Ray (Void Metamorphosis)",
+  "473662": "Consume",
+  "1225823": "Reap",
+  "1217610": "Devour",
+  "1245414": "Voidblade",
+  "1245455": "Cull",
+  "1246169": "The Hunt",
+  "1246168": "The Hunt",
+  "1239127": "Hungering Slash",
+  "1221162": "Collapsing Star",
+  "1279200": "Eradicate (Cull)",
+  "1225827": "Eradicate (Reap)"
+ }
+}

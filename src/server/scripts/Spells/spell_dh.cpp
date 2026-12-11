@@ -156,6 +156,7 @@ enum DemonHunterSpells
     SPELL_DH_HUNGERING_SLASH_ENABLER               = 1239525,
     SPELL_DH_HUNGERING_SLASH_ENERGIZE              = 1239507,
     SPELL_DH_HUNGERING_SLASH_TALENT                = 1239519,
+    SPELL_DH_SINGULAR_STRIKES                      = 1272770,
     SPELL_DH_ILLIDANS_GRASP                        = 205630,
     SPELL_DH_ILLIDANS_GRASP_DAMAGE                 = 208618,
     SPELL_DH_ILLIDANS_GRASP_JUMP_DEST              = 208175,
@@ -1341,7 +1342,13 @@ class spell_dh_devourers_bite : public AuraScript
 
     static void HandleProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
     {
-        eventInfo.GetActor()->CastSpell(eventInfo.GetActionTarget(), SPELL_DH_DEVOURERS_BITE, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        Unit* actor = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+        actor->CastSpell(target, SPELL_DH_DEVOURERS_BITE, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        if (target)
+            if (Aura const* bite = target->GetAura(SPELL_DH_DEVOURERS_BITE, actor->GetGUID()))
+                TC_LOG_INFO("spells.cast", "Devourer: {} Devourer's Bite on {} stacks {} from {}", actor->GetName(), target->GetName(),
+                    bite->GetStackAmount(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
     }
 
     void Register() override
@@ -1604,6 +1611,9 @@ class spell_dh_feast_of_souls_devourer : public SpellScript
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringSpell = GetSpell()
         });
+        if (Aura const* feast = caster->GetAura(SPELL_DH_FEAST_OF_SOULS_DEVOURER_BUFF))
+            TC_LOG_INFO("spells.cast", "Devourer: {} Feast of Souls stacks {} amount {}", caster->GetName(), feast->GetStackAmount(),
+                feast->GetEffect(EFFECT_0) ? feast->GetEffect(EFFECT_0)->GetAmountAsInt() : 0);
     }
 
     void Register() override
@@ -2008,9 +2018,26 @@ class spell_dh_hungering_slash_damage : public SpellScript
             spell_dh_shattered_souls_base_lesser::CreateFragments(GetHitUnit(), GetCaster(), urand(1, 2), "Hungering Slash");
     }
 
+    // Singular Strikes effect 1: the caster's target takes the bonus
+    void HandleSingularStrikes(SpellEffectInfo const& /*effectInfo*/, Unit const* victim, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* singularStrikes = caster->GetAuraEffect(SPELL_DH_SINGULAR_STRIKES, EFFECT_1);
+        if (!singularStrikes || !victim)
+            return;
+
+        Unit const* primary = caster->GetVictim();
+        if (!primary)
+            if (Player const* player = caster->ToPlayer())
+                primary = player->GetSelectedUnit();
+        if (victim == primary)
+            AddPct(pctMod, singularStrikes->GetAmount());
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_dh_hungering_slash_damage::HandleSoulFragments, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        CalcDamage += SpellCalcDamageFn(spell_dh_hungering_slash_damage::HandleSingularStrikes);
     }
 };
 
@@ -3570,6 +3597,7 @@ namespace DevourerVoidMetamorphosis
     static constexpr uint32 VoidScarredHunt      = 452415;  // Collapsing Star resets Predator's Wake
     static constexpr uint32 Demonsurge           = 1245496; // overrides The Hunt and Voidblade in the form
     static constexpr uint32 TheHunt              = 1246167;
+    static constexpr uint32 PredatorsWake        = 1259431; // The Hunt in the form
     static constexpr uint32 VoidRay              = 473728;
     static constexpr uint32 StarFragments        = 1240204; // effect 0: soul fragments per Collapsing Star
     static constexpr uint32 ImpendingApocalypseTalent = 1227707;
@@ -3863,8 +3891,14 @@ class spell_dh_collapsing_star : public SpellScript
         if (AuraEffect const* starFragments = caster->GetAuraEffect(DevourerVoidMetamorphosis::StarFragments, EFFECT_0))
             if (Unit* target = GetExplTargetUnit())
                 spell_dh_shattered_souls_base_lesser::CreateFragments(target, caster, starFragments->GetAmountAsInt(), "Star Fragments");
+        // The Hunt and Predator's Wake share one category cooldown, kept on the entry of whichever was cast last
         if (caster->HasAura(DevourerVoidMetamorphosis::VoidScarredHunt))
-            caster->GetSpellHistory()->ResetCooldown(DevourerVoidMetamorphosis::TheHunt, true);
+            if (SpellInfo const* hunt = sSpellMgr->GetSpellInfo(DevourerVoidMetamorphosis::TheHunt, DIFFICULTY_NONE))
+                caster->GetSpellHistory()->ResetCooldowns([category = hunt->GetCategory()](SpellHistory::CooldownEntry const& cooldown)
+                {
+                    return cooldown.SpellId == DevourerVoidMetamorphosis::TheHunt || cooldown.SpellId == DevourerVoidMetamorphosis::PredatorsWake
+                        || (category && cooldown.CategoryId == category);
+                }, true);
     }
 
     void Register() override
