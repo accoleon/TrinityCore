@@ -28,6 +28,7 @@
 #include "Creature.h"
 #include "CreatureAIImpl.h"
 #include "DB2Stores.h"
+#include "GameTime.h"
 #include "Group.h"
 #include "Item.h"
 #include "Log.h"
@@ -4967,10 +4968,7 @@ class spell_item_twisted_horrors_tendril : public AuraScript
         return ValidateSpellInfo({ SPELL_DEVASTATING_POWER });
     }
 
-    bool CheckProc(ProcEventInfo& eventInfo)
-    {
-        return VenomcursedItems::CheckProc(eventInfo);
-    }
+    bool CheckProc(ProcEventInfo& eventInfo);
 
     void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
     {
@@ -4986,6 +4984,74 @@ class spell_item_twisted_horrors_tendril : public AuraScript
         OnEffectProc += AuraEffectProcFn(spell_item_twisted_horrors_tendril::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
+
+// 1310446 - Twisted Horror's Tendril: once per proc cooldown, the wearer's first strike against a target it has not struck
+// before grants three Devastating Power applications of 1310404's effect 0 amount. While this proc is on cooldown its
+// check does not run; the 1310404 aura (checked on every damage event) reports those strikes, so their targets are not new
+// afterwards.
+class spell_item_twisted_horrors_tendril_first_strike : public AuraScript
+{
+    static constexpr uint32 SPELL_TENDRIL = 1310404;
+    static constexpr uint32 SPELL_DEVASTATING_POWER = 1310414;
+    static constexpr uint32 FIRST_STRIKE_APPLICATIONS = 3;
+    static constexpr size_t STRUCK_LIMIT = 256;
+
+public:
+    // Returns true when `target` was not struck before.
+    bool Remember(ObjectGuid const& target)
+    {
+        if (_struck.size() >= STRUCK_LIMIT)
+            _struck.clear();
+        return _struck.insert(target).second;
+    }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_TENDRIL, SPELL_DEVASTATING_POWER });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target || target == GetTarget())
+            return false;
+        bool const isNew = Remember(target->GetGUID());
+        return isNew && VenomcursedItems::CheckProc(eventInfo);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        AuraEffect const* tendril = owner->GetAuraEffect(SPELL_TENDRIL, EFFECT_0);
+        if (!tendril)
+            return;
+        for (uint32 i = 0; i < FIRST_STRIKE_APPLICATIONS; ++i)
+            owner->CastSpell(owner, SPELL_DEVASTATING_POWER, CastSpellExtraArgs(aurEff)
+                .SetTriggeringSpell(eventInfo.GetProcSpell())
+                .AddSpellMod(SPELLVALUE_BASE_POINT0, tendril->GetAmount()));
+        TC_LOG_DEBUG("spells", "Twisted Horror's Tendril: {} first strike on {} grants {} Devastating Power", owner->GetName(),
+            eventInfo.GetActionTarget()->GetName(), FIRST_STRIKE_APPLICATIONS);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_twisted_horrors_tendril_first_strike::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_item_twisted_horrors_tendril_first_strike::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+
+    GuidUnorderedSet _struck;
+};
+
+bool spell_item_twisted_horrors_tendril::CheckProc(ProcEventInfo& eventInfo)
+{
+    if (Unit* target = eventInfo.GetActionTarget(); target && target != GetTarget())
+        if (Aura* firstStrike = GetTarget()->GetAura(1310446); firstStrike && firstStrike->IsProcOnCooldown(GameTime::Now()))
+            if (spell_item_twisted_horrors_tendril_first_strike* script = firstStrike->GetScript<spell_item_twisted_horrors_tendril_first_strike>())
+                script->Remember(target->GetGUID());
+    return VenomcursedItems::CheckProc(eventInfo);
+}
 
 // 1298085 - Jan'thrazet, the Soul Fang: effect 1 holds the item-level scaled Haste of Soul Fang Alacrity,
 // whose buff has 0 base points.
@@ -5569,6 +5635,7 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_venomcursed_single_stat);
     RegisterSpellScript(spell_item_venomcursed_ascendance);
     RegisterSpellScript(spell_item_twisted_horrors_tendril);
+    RegisterSpellScript(spell_item_twisted_horrors_tendril_first_strike);
     RegisterSpellScript(spell_item_janthrazet_the_soul_fang);
     RegisterSpellScript(spell_item_rite_of_the_hashey);
     RegisterSpellScript(spell_item_vile_vial_venom);
