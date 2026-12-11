@@ -13702,6 +13702,12 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
     }
 
     MotionMaster* const motion = me->GetMotionMaster();
+    // A cast that holds the bot in place is not broken for a new spot while the bot's own place is still a stand: within
+    // the target's melee reach, outside the disk and every ground hazard (the spot turns with the target).
+    if (me->GetExactDist2d(x, y) > 1.0f && me->IsMovementPreventedByCasting() && me->IsWithinMeleeRange(target)
+        && !BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), clearance)
+        && !EncounterSpotInHazard(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY()))
+        return true;
     if (me->GetExactDist2d(x, y) > 1.0f)
     {
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)

@@ -1,0 +1,31 @@
+encounter 2 kill 244.7 s, bot Zalamb
+Devourer's Bite applications 16 (3.92/min): 1245414 x11, 1246169 x5
+Bite stacks, share of the fight: 0: 47%, 1: 47%, 2: 5%, 3: 1%
+  >=2 stacks 6% of the fight, 11% of the Bite uptime; mean stacks while up 1.12
+  stacks right after each application: 1: 10, 2: 5, 3: 1
+Void Metamorphosis 1217607: 3 applications (0.74/min), uptime 108.5 s = 44.3%  [none=3]
+Voidrush 1272778: 8 applications (1.96/min), uptime 13.2 s = 5.4%  [spell:1245483=5;spell:1259431=4]
+Reaper's Toll window 1245523: 10 applications (2.45/min), uptime 4.2 s = 1.7%  [spell:1245483=5;spell:1259431=4;pull=1]
+  casts Voidblade 1245412: 6 (1.47/min)
+  casts Pierce the Veil 1245483: 5 (1.23/min)
+  casts The Hunt 1246167: 1 (0.25/min)
+  casts Predator's Wake 1259431: 4 (0.98/min)
+  casts Reaper's Toll 1245470: 8 (1.96/min)
+  casts Collapsing Star 1221150: 6 (1.47/min)
+  casts Reap 1226019: 15 (3.68/min)
+  casts Reap (form) 1225826: 28 (6.87/min)
+  casts Cull 1245453: 9 (2.21/min)
+  casts Soul Immolation 1241937: 12 (2.94/min)
+  casts Void Metamorphosis 1217605: 0 (0.00/min)
+not_cast gates: out_of_sight 473662 x3, out_of_sight 1226019 x3, lands_in_no_go 1246167 (-> 1259431) x2
+gathers (Reap/Cull/Eradicate): 52, souls 217, per gather 4.17, zero 11; per spell 1226019 x15 mean 1.33, 1225826 x28 mean 6.39, 1245453 x9 mean 2.00
+  Zalamb Violent Transformation resets Voidblade and Soul Immolation
+  Zalamb form damage bonus 13.00% at 190 Fury
+  Zalamb leaves Void Metamorphosis after 40670 ms at 0 Fury, remove mode 1, casting 0 channeling 0
+  Zalamb Violent Transformation resets Voidblade and Soul Immolation
+  Zalamb form damage bonus 14.00% at 190 Fury
+  Zalamb leaves Void Metamorphosis after 27799 ms at 0 Fury, remove mode 1, casting 0 channeling 0
+  Zalamb Violent Transformation resets Voidblade and Soul Immolation
+  Zalamb form damage bonus 12.00% at 190 Fury
+  Zalamb leaves Void Metamorphosis after 39985 ms at 0 Fury, remove mode 1, casting 0 channeling 0
+Voidrush lines 9; Bite log stacks Counter({1: 10, 2: 5, 3: 1})

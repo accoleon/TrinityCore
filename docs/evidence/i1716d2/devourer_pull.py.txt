@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+# Devourer per-pull metrics from a slice's bots-events.sqlite and Server.log.
+# usage: PYTHONDONTWRITEBYTECODE=1 python3 devourer_pull.py.txt <logs/worldserver dir> <encounter id> <bot name>
+import json, re, sqlite3, sys
+from collections import Counter
+
+logdir, enc, name = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+db = sqlite3.connect(f"file:{logdir}/bots-events.sqlite?mode=ro", uri=True)
+o, e, result = db.execute("select opened_ms, ended_ms, result from encounter where id=?", (enc,)).fetchone()
+dur = (e - o) / 1000.0
+guid = db.execute("select guid from bot where name=?", (name,)).fetchone()[0]
+print(f"encounter {enc} {result} {dur:.1f} s, bot {name}")
+
+def rows(kind):
+    return db.execute("select t, payload from event where guid=? and type=? and t between ? and ? order by t", (guid, kind, o, e)).fetchall()
+
+# Devourer's Bite: applied on each Voidblade 1245414 / The Hunt 1246169 hit (Devourer's Bite 1240201 proc); each
+# application lasts 10 s on its own (the retail log's removedebuffstack 10 s after each application), capped at 4.
+hits = [(t, json.loads(p)) for t, p in rows("spellhit")]
+bite = [(t, h["victim"], h["spell"]) for t, h in hits if h.get("spell") in (1245414, 1246169) and h.get("kind") == "dmg"]
+src = Counter(s for _, _, s in bite)
+print(f"Devourer's Bite applications {len(bite)} ({len(bite) / dur * 60:.2f}/min): " + ", ".join(f"{s} x{n}" for s, n in src.items()))
+# stacks per target, time weighted over the fight
+step = 100
+stack_hist = Counter()
+at_apply = Counter()
+live = {}
+for t, v, _ in bite:
+    live.setdefault(v, [])
+for ms in range(o, e, step):
+    best = 0
+    for v in live:
+        n = sum(1 for t, vv, _ in bite if vv == v and t <= ms < t + 10000)
+        best = max(best, min(n, 4))
+    stack_hist[best] += step
+for t, v, _ in bite:
+    at_apply[min(sum(1 for tt, vv, _ in bite if vv == v and tt <= t < tt + 10000), 4)] += 1
+total = sum(stack_hist.values())
+up = total - stack_hist[0]
+print("Bite stacks, share of the fight: " + ", ".join(f"{k}: {stack_hist[k] / total * 100:.0f}%" for k in sorted(stack_hist)))
+print(f"  >=2 stacks {sum(v for k, v in stack_hist.items() if k >= 2) / total * 100:.0f}% of the fight, "
+      f"{sum(v for k, v in stack_hist.items() if k >= 2) / max(up, 1) * 100:.0f}% of the Bite uptime; "
+      f"mean stacks while up {sum(k * v for k, v in stack_hist.items()) / max(up, 1):.2f}")
+print("  stacks right after each application: " + ", ".join(f"{k}: {at_apply[k]}" for k in sorted(at_apply)))
+
+# own auras
+for spell, label in ((1217607, "Void Metamorphosis"), (1272778, "Voidrush"), (1245523, "Reaper's Toll window")):
+    r = db.execute("select applications, uptime_ms, sources from encounter_aura where encounter=? and guid=? and spell=? and self=1", (enc, guid, spell)).fetchone() \
+        or db.execute("select applications, uptime_ms, sources from encounter_aura where encounter=? and guid=? and spell=?", (enc, guid, spell)).fetchone()
+    if r:
+        print(f"{label} {spell}: {r[0]} applications ({r[0] / dur * 60:.2f}/min), uptime {r[1] / 1000:.1f} s = {r[1] / 1000 / dur * 100:.1f}%  [{r[2]}]")
+    else:
+        print(f"{label} {spell}: none")
+
+casts = Counter(json.loads(p).get("spell") for _, p in rows("cast_verified"))
+for s, label in ((1245412, "Voidblade"), (1245483, "Pierce the Veil"), (1246167, "The Hunt"), (1259431, "Predator's Wake"),
+                 (1245470, "Reaper's Toll"), (1221150, "Collapsing Star"), (1226019, "Reap"), (1225826, "Reap (form)"), (1245453, "Cull"),
+                 (1241937, "Soul Immolation"), (1217605, "Void Metamorphosis")):
+    print(f"  casts {label} {s}: {casts.get(s, 0)} ({casts.get(s, 0) / dur * 60:.2f}/min)")
+gates = Counter((json.loads(p).get("gate"), json.loads(p).get("spell")) for _, p in rows("cast") if json.loads(p).get("what") == "not_cast")
+print("not_cast gates: " + ", ".join(f"{g} {s} x{n}" for (g, s), n in gates.most_common(8)))
+
+# Server.log: lines between this encounter's opened and closed report lines
+import glob
+lines = []
+for f in sorted(glob.glob(f"{logdir}/Server.log.*")) + [f"{logdir}/Server.log"]:
+    lines += open(f, errors="replace").read().splitlines()
+start = end = None
+for i, l in enumerate(lines):
+    if re.search(rf"BotEncounterReport: encounter {enc} .*opened", l):
+        start = i
+    if start is not None and i > start and re.search(rf"BotEncounterReport: encounter {enc} ", l) and "opened" not in l:
+        end = i
+        break
+seg = lines[start:end] if start is not None else []
+g = [tuple(map(int, m.groups())) + (int(m2.group(1)) if (m2 := re.search(r"Devourer: \S+ (\d+) gathers", l)) else 0,)
+     for l in seg if (m := re.search(rf"Devourer: {name} \d+ gathers (\d+) of up to (\d+)", l))]
+by = Counter()
+for got, cap, sp in g:
+    by[sp] += 1
+print(f"gathers (Reap/Cull/Eradicate): {len(g)}, souls {sum(x[0] for x in g)}, per gather {sum(x[0] for x in g) / max(len(g), 1):.2f}, "
+      f"zero {sum(1 for x in g if x[0] == 0)}; per spell " + ", ".join(f"{s} x{n} mean {sum(x[0] for x in g if x[2] == s) / n:.2f}" for s, n in by.items()))
+forms = [l.split("Devourer: ")[1] for l in seg if re.search(rf"Devourer: {name} (leaves Void|form damage bonus|Violent)", l)]
+for f in forms:
+    print("  " + f)
+print(f"Voidrush lines {sum(1 for l in seg if f'Devourer: {name} Voidrush' in l)}; Bite log stacks " +
+      str(Counter(int(m.group(1)) for l in seg if (m := re.search(rf"Devourer: {name} Devourer's Bite on .* stacks (\d+)", l)))))
