@@ -5365,6 +5365,43 @@ class spell_item_rite_of_the_hashey : public AuraScript
     SpellEffIndex _chosen = EFFECT_0;
 };
 
+// 1291728 - Zul'jin's Guillotine Technique: "You have a chance to follow up your attacks with Guillotine, hurling a massive axe
+// in an arc at your target to deal $s1 Physical damage. Damage increased by $s2% for every 1% health the target is missing."
+// eff0 is a dummy carrying the item-scaled damage; DB2 procs it (3 procs per minute) and this script casts Guillotine 1306604,
+// whose damage effect has no value of its own, on the proc target.
+class spell_item_zuljins_guillotine_technique : public AuraScript
+{
+    static constexpr uint32 SPELL_GUILLOTINE = 1306604;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_GUILLOTINE }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* wearer = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target || target == wearer || !target->IsAlive() || !wearer->IsValidAttackTarget(target))
+            return;
+
+        float const missingPct = 100.0f - target->GetHealthPct();
+        float const perMissingPct = GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(wearer);
+        int32 const damage = int32(aurEff->GetAmount() * (1.0f + perMissingPct * missingPct / 100.0f));
+        TC_LOG_DEBUG("spells.item", "Guillotine 1306604: wearer {} target {} base {} missing {:.1f}% damage {}", wearer->GetName(), target->GetName(),
+            aurEff->GetAmount(), missingPct, damage);
+        if (damage <= 0)
+            return;
+        wearer->CastSpell(target, SPELL_GUILLOTINE, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, damage));
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_item_zuljins_guillotine_technique::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 void AddSC_item_spell_scripts()
 {
     // 23074 Arcanite Dragonling
@@ -5542,4 +5579,5 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_soulcoiler_ritual_vessel);
     RegisterSpellScript(spell_item_latent_purifier_heal);
     RegisterSpellScript(spell_item_arcanoweave_lining);
+    RegisterSpellScript(spell_item_zuljins_guillotine_technique);
 }
