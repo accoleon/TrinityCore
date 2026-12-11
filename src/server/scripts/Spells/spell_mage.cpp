@@ -569,6 +569,12 @@ class spell_mage_arcane_barrage : public SpellScript
     void ConsumeArcaneSalvo()
     {
         Unit* caster = GetCaster();
+
+        // Intuition 1223797: the Barrage's damage, launched before AfterCast, carries its percent; the cast spends it here,
+        // before Arcane Soul's Salvo stacks below can grant it again.
+        if (!GetSpell()->IsTriggered())
+            caster->RemoveAurasDueToSpell(SPELL_MAGE_INTUITION_BUFF);
+
         if (_salvo <= 0)
             return;
 
