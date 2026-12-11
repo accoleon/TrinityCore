@@ -4845,6 +4845,25 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         target = PickNextPack(bot, run, density, pack, pullRangeYards);
         if (target)
             picker = "proximity";
+
+        // An encounter boss the proximity finder heads waits for its room as a guide head does (`PickGuideTarget`).
+        if (target && IsEncounterBoss(target))
+        {
+            std::vector<ObjectGuid> roomPack;
+            bool refused = false;
+            if (Creature* trash = PickBossRoomTrash(bot, run, target, pack, density, roomPack, refused))
+            {
+                target = trash;
+                pack = std::move(roomPack);
+                picker = "boss_room";
+            }
+            else if (refused)
+            {
+                HoldAnchor(bot, movementOverridden);
+                EmitPullHeld("density", "boss_room", 0.0f);
+                return false;
+            }
+        }
     }
 
     // Route fallback: with no compiled guide order left -
