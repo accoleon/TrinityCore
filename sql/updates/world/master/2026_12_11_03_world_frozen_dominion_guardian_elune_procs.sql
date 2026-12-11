@@ -17,3 +17,8 @@ DELETE FROM `spell_proc` WHERE `SpellId` IN (429532,428655);
 INSERT INTO `spell_proc` (`SpellId`,`SchoolMask`,`SpellFamilyName`,`SpellFamilyMask0`,`SpellFamilyMask1`,`SpellFamilyMask2`,`SpellFamilyMask3`,`ProcFlags`,`ProcFlags2`,`SpellTypeMask`,`SpellPhaseMask`,`HitMask`,`AttributesMask`,`DisableEffectsMask`,`ProcsPerMinute`,`Chance`,`Cooldown`,`Charges`) VALUES
 (429532,0x0,0,0x00000000,0x00000000,0x00000000,0x00000000,0x0,0x0,0x1,0x2,0x0,0x2,0x0,0,0,0,0),
 (428655,0x0,0,0x00000000,0x00000000,0x00000000,0x00000000,0x0,0x0,0x1,0x2,0x0,0x2,0x0,0,0,0,0);
+
+-- Guardian Druid: Bear Form applies Fury of Nature's Arcane damage buff and Lycara's Teachings' Versatility
+DELETE FROM `spell_script_names` WHERE `spell_id`=5487 AND `ScriptName`='spell_dru_bear_form_talent_buffs';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(5487,'spell_dru_bear_form_talent_buffs');
