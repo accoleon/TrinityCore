@@ -13100,6 +13100,23 @@ namespace
         return false;
     }
 
+    /// The walking unit that carries a ground hazard: the hazard's own unit, or the unit an area trigger moves with (its
+    /// target or caster standing on its centre); null for a hazard nothing carries.
+    Unit const* EncounterHazardCarrier(BotHazard::Hazard const& hazard)
+    {
+        if (!hazard.Source || hazard.HasPoint)
+            return nullptr;
+        if (AreaTrigger const* const area = hazard.Source->ToAreaTrigger())
+        {
+            for (Unit const* const unit : { area->GetTarget(), area->GetCaster() })
+                if (unit && unit->GetExactDist2d(area) <= 2.0f)
+                    return unit->isMoving() ? unit : nullptr;
+            return nullptr;
+        }
+        Unit const* const unit = hazard.Source->ToUnit();
+        return unit && unit->isMoving() ? unit : nullptr;
+    }
+
     /// The ground hazard of \a hazards whose area holds (x, y) for \a bot now or, for one a walking unit carries, at any
     /// half second of the way it walks on its current heading over the next \a aheadMs; null when none does.
     BotHazard::Hazard const* EncounterSpotHazardAhead(Player* bot, std::vector<BotHazard::Hazard> const& hazards,
@@ -13118,8 +13135,8 @@ namespace
             float const radius = hazard.Radius + bot->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach()) + margin;
             if (std::hypot(x - cx, y - cy) < radius)
                 return &hazard;
-            Unit const* const carrier = hazard.HasPoint ? nullptr : hazard.Source->ToUnit();
-            if (!carrier || !carrier->isMoving())
+            Unit const* const carrier = EncounterHazardCarrier(hazard);
+            if (!carrier)
                 continue;
             float const speed = carrier->GetSpeed(carrier->IsWalking() ? MOVE_WALK : MOVE_RUN);
             float const heading = carrier->GetOrientation();
@@ -13795,7 +13812,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     float const bearing = noGo.Rule->Stand.Bearing + offset;
 
     // A slot in a ground hazard (a Latent Cultist left on the floor), or on the way a walking hazard (a Latent Cultist
-    // circling the well, a Restless Amani) takes over the next EncounterStandSweepMs, moves along the arc or out from it.
+    // circling the well with its area, a Restless Amani) takes over the next EncounterStandSweepMs, moves along the arc or out from it.
     constexpr uint32 EncounterStandSweepMs = 3000;
     // The bot's own spot counts as in a walking hazard EncounterStandHereSweepMs before the hazard reaches it.
     constexpr uint32 EncounterStandHereSweepMs = 1000;
@@ -13959,8 +13976,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
                 .Bool("to_held", heldOk).Bool("here_hazard", hereHazard).Bool("here_no_go", hereNoGo)
                 .UInt("hazard_spell", hereHazardAt ? hereHazardAt->SpellId : 0)
                 .UInt("hazard_entry", hereHazardAt && hereHazardAt->Source->ToCreature() ? hereHazardAt->Source->GetEntry() : 0)
-                .Bool("hazard_walking", hereHazardAt && !hereHazardAt->HasPoint && hereHazardAt->Source->ToUnit()
-                    && hereHazardAt->Source->ToUnit()->isMoving())
+                .Bool("hazard_walking", hereHazardAt && EncounterHazardCarrier(*hereHazardAt))
                 .Bool("here_reach", hereReach).Bool("here_los", hereLos).Bool("target_changed", targetChanged)
                 .Bool("members_changed", membersChanged).Bool("hazards_changed", hazardsChanged)
                 .UInt("rank", uint32(rank)).UInt("of", uint32(same.size())).UInt("hazards", uint32(hazards.size()))
