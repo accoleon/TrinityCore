@@ -1,0 +1,11 @@
+12:59:40.075 START #1 i2 t=244.1 on Hornarbrisy -> taunt in 4.0s
+12:59:45.295 TAUNT i2 barrage_t=244.1 tankA=Hornarbrisy tankB=Vorgufeny spell=6795 planned_offset=4.0 console_rtt=1.22s reply=cast 6795 on Nek'zali the Soulcoiler: result 0 | before: Vorgufeny hp 1510653/1510653 mana 250000/250000 holypower 0 | after: Vorgufeny hp 1510653/1510653 mana 250000/250000 holypower 0
+12:59:46.489 HOLD enemyhp 'Nek'zali the Soulcoiler' entry 259927 -> 95.00%
+13:00:16.068 START #2 i2 t=280.1 on Fuselny -> taunt in 4.0s
+13:00:21.261 TAUNT i2 barrage_t=280.1 tankA=Fuselny tankB=Hornarbrisy spell=355 planned_offset=4.0 console_rtt=1.19s reply=cast 355 on Nek'zali the Soulcoiler: result 27 | before: Hornarbrisy hp 0/1044802 mana 0/0 holypower 0 | after: Hornarbrisy hp 0/1044802 mana 0/0 holypower 0
+13:00:22.449 HOLD enemyhp 'Nek'zali the Soulcoiler' entry 259927 -> 95.00%
+13:01:45.745 START #3 i2 t=28.0 on Hornarbrisy -> taunt in 4.0s
+13:01:50.950 TAUNT i2 barrage_t=28.0 tankA=Hornarbrisy tankB=Vorgufeny spell=6795 planned_offset=4.0 console_rtt=1.20s reply=cast 6795 on Nek'zali the Soulcoiler: result 0 | before: Vorgufeny hp 2144520/2144520 mana 250000/250000 holypower 0 | after: Vorgufeny hp 2144520/2144520 mana 250000/250000 holypower 0
+13:01:52.140 HOLD enemyhp 'Nek'zali the Soulcoiler' entry 259927 -> 95.00%
+13:02:21.740 START #4 i2 t=64.0 on Hornarbrisy -> taunt in 2.5s
+13:02:25.439 TAUNT i2 barrage_t=64.0 tankA=Hornarbrisy tankB=Vorgufeny spell=6795 planned_offset=2.5 console_rtt=1.20s reply=cast 6795 on Nek'zali the Soulcoiler: result 0 | before: Vorgufeny hp 1583728/1583728 mana 250000/250000 holypower 0 | after: Vorgufeny hp 1583728/1583728 mana 250000/250000 holypower 0

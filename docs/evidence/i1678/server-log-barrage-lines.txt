@@ -1,0 +1,138 @@
+36814:INFO BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 1 difficulty 17 opened: 25 players, lfg dungeon 3316
+36818:INFO The Venomous Abyss: [3470 t=0.0s i1] Nek'zali the Soulcoiler (259927) stage pull -> Stage One at 100.0% health, energy 0
+37753:INFO The Venomous Abyss: [3470 t=15.0s i1] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+37754:INFO The Venomous Abyss: [3470 t=15.0s i1] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Beltranusz
+37755:INFO The Venomous Abyss: [3470 t=15.0s i1] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Horbroumz
+37757:INFO The Venomous Abyss: [3470 t=15.0s i1] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Fuselnz
+37759:INFO The Venomous Abyss: [3470 t=15.0s i1] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Nouvialelthz
+38583:INFO The Venomous Abyss: [3470 t=28.0s i1] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Vorgufenz
+38906:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Hornarbrisz target Vorgufenz focus true
+38927:INFO The Venomous Abyss: [3470 t=34.0s i1] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Vorgufenz: 30.2 yd from her
+38958:INFO The Venomous Abyss: [3470 t=34.5s i1] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Vorgufenz: 30.9 yd from her
+38983:INFO The Venomous Abyss: [3470 t=35.0s i1] Nek'zali the Soulcoiler (259927) Possession Barrage echo 3 at Vorgufenz: 30.9 yd from her
+39018:INFO The Venomous Abyss: [3470 t=35.5s i1] Nek'zali the Soulcoiler (259927) Possession Barrage echo 4 at Vorgufenz: 30.9 yd from her
+40021:INFO The Venomous Abyss: [3470 t=55.0s i1] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+40022:INFO The Venomous Abyss: [3470 t=55.0s i1] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Hizeisz
+40023:INFO The Venomous Abyss: [3470 t=55.0s i1] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Kriadrarz
+40025:INFO The Venomous Abyss: [3470 t=55.0s i1] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Baehelkz
+40027:INFO The Venomous Abyss: [3470 t=55.0s i1] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Nouvialelthz
+40518:INFO The Venomous Abyss: [3470 t=64.0s i1] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Hornarbrisz
+40595:INFO The Venomous Abyss: [3470 t=65.2s i1] Nek'zali the Soulcoiler (259927) stage Stage One -> Intermission at 50.0% health, energy 25
+40596:INFO TRACE1678 cancel spell 1284103 result 63 state 1 timer 6000 moving false mmtop 5 victim Hornarbrisz target Hornarbrisz focus true
+40620:INFO TRACE1678 finish spell 1284103 result 63 state 1 timer 6000 moving false mmtop 5 victim Hornarbrisz target Hornarbrisz focus true
+40644:INFO The Venomous Abyss: [3470 t=65.2s i1] Nek'zali the Soulcoiler (259927) cast 1284103 Possession Barrage failed or was interrupted; victim Hornarbrisz 17.7 yd, moving false
+44281:INFO The Venomous Abyss: [3470 t=159.0s i1] Nek'zali the Soulcoiler (259927) stage Intermission -> Stage Two at 36.2% health, energy 25
+46120:INFO The Venomous Abyss: [3470 t=204.0s i1] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Hornarbrisz
+46385:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Hornarbrisz target Hornarbrisz focus true
+46407:INFO The Venomous Abyss: [3470 t=210.0s i1] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Hornarbrisz: 40.4 yd from her
+46442:INFO The Venomous Abyss: [3470 t=210.5s i1] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Hornarbrisz: 40.4 yd from her
+46470:INFO The Venomous Abyss: [3470 t=211.0s i1] Nek'zali the Soulcoiler (259927) Possession Barrage echo 3 at Hornarbrisz: 40.4 yd from her
+46504:INFO The Venomous Abyss: [3470 t=211.5s i1] Nek'zali the Soulcoiler (259927) Possession Barrage echo 4 at Hornarbrisz: 36.5 yd from her
+46600:INFO BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 1 difficulty 17 closed kill after 212.7 s: 25 players, 1224 spell rows, 26 targets, 0 deaths, 208 notes; hooks 101811 calls, mean 636 ns
+70900:INFO BotEncounterReport: encounter 2 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 2 difficulty 17 opened: 25 players, lfg dungeon 3316
+70904:INFO The Venomous Abyss: [3470 t=0.0s i2] Nek'zali the Soulcoiler (259927) stage pull -> Stage One at 100.0% health, energy 0
+71621:INFO The Venomous Abyss: [3470 t=15.0s i2] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+71622:INFO The Venomous Abyss: [3470 t=15.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Riahixy
+71623:INFO The Venomous Abyss: [3470 t=15.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Thaetharsy
+71625:INFO The Venomous Abyss: [3470 t=15.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Fuselny
+71627:INFO The Venomous Abyss: [3470 t=15.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Flodimy
+72219:INFO The Venomous Abyss: [3470 t=28.0s i2] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Hornarbrisy
+72518:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Vorgufeny target Hornarbrisy focus true
+72539:INFO The Venomous Abyss: [3470 t=34.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Hornarbrisy: 47.7 yd from her
+72564:INFO The Venomous Abyss: [3470 t=34.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Hornarbrisy: 47.7 yd from her
+72587:INFO The Venomous Abyss: [3470 t=35.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 3 at Hornarbrisy: 47.7 yd from her
+72617:INFO The Venomous Abyss: [3470 t=35.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 4 at Hornarbrisy: 47.7 yd from her
+73380:INFO The Venomous Abyss: [3470 t=55.0s i2] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+73381:INFO The Venomous Abyss: [3470 t=55.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Zelkakorthy
+73382:INFO The Venomous Abyss: [3470 t=55.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Thaetharsy
+73384:INFO The Venomous Abyss: [3470 t=55.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Horechaexy
+73386:INFO The Venomous Abyss: [3470 t=55.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Vorgufeny
+73810:INFO The Venomous Abyss: [3470 t=64.0s i2] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Hornarbrisy
+74139:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Vorgufeny target Hornarbrisy focus true
+74160:INFO The Venomous Abyss: [3470 t=70.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Hornarbrisy: 28.8 yd from her
+74192:INFO The Venomous Abyss: [3470 t=70.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Hornarbrisy: 28.8 yd from her
+74222:INFO The Venomous Abyss: [3470 t=71.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 3 at Hornarbrisy: 28.8 yd from her
+74250:INFO The Venomous Abyss: [3470 t=71.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 4 at Hornarbrisy: 28.8 yd from her
+75414:INFO The Venomous Abyss: [3470 t=95.0s i2] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+75415:INFO The Venomous Abyss: [3470 t=95.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Muvlelly
+75416:INFO The Venomous Abyss: [3470 t=95.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Riahixy
+75418:INFO The Venomous Abyss: [3470 t=95.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Horechaexy
+75420:INFO The Venomous Abyss: [3470 t=95.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Vorgufeny
+75612:INFO The Venomous Abyss: [3470 t=100.0s i2] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Hornarbrisy
+75858:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Vorgufeny target Hornarbrisy focus true
+75879:INFO The Venomous Abyss: [3470 t=106.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Hornarbrisy: 39.4 yd from her
+75892:INFO The Venomous Abyss: [3470 t=106.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Hornarbrisy: 39.4 yd from her
+75924:INFO The Venomous Abyss: [3470 t=107.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 3 at Hornarbrisy: 39.4 yd from her
+75948:INFO The Venomous Abyss: [3470 t=107.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 4 at Hornarbrisy: 43.3 yd from her
+77344:INFO The Venomous Abyss: [3470 t=135.0s i2] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+77345:INFO The Venomous Abyss: [3470 t=135.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Muvlelly
+77346:INFO The Venomous Abyss: [3470 t=135.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Zeithaethy
+77348:INFO The Venomous Abyss: [3470 t=135.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Raereily
+77350:INFO The Venomous Abyss: [3470 t=135.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Riahixy
+77421:INFO The Venomous Abyss: [3470 t=136.0s i2] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Vorgufeny
+77671:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Hornarbrisy target Vorgufeny focus true
+77692:INFO The Venomous Abyss: [3470 t=142.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Vorgufeny: 29.9 yd from her
+77713:INFO The Venomous Abyss: [3470 t=142.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Vorgufeny: 29.9 yd from her
+77732:INFO The Venomous Abyss: [3470 t=143.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 3 at Vorgufeny: 29.9 yd from her
+77746:INFO The Venomous Abyss: [3470 t=143.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 4 at Vorgufeny: 29.9 yd from her
+78789:INFO The Venomous Abyss: [3470 t=172.0s i2] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Vorgufeny
+78899:INFO The Venomous Abyss: [3470 t=175.0s i2] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+78900:INFO The Venomous Abyss: [3470 t=175.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Zelkakorthy
+78901:INFO TRACE1678 cancel spell 1284103 result 63 state 1 timer 6000 moving false mmtop 5 victim Vorgufeny target Vorgufeny focus true
+78927:INFO TRACE1678 finish spell 1284103 result 63 state 1 timer 6000 moving false mmtop 5 victim Vorgufeny target Vorgufeny focus true
+78953:INFO The Venomous Abyss: [3470 t=175.0s i2] Nek'zali the Soulcoiler (259927) cast 1284103 Possession Barrage failed or was interrupted; victim Vorgufeny 18.8 yd, moving false
+78954:INFO The Venomous Abyss: [3470 t=175.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Nahivlelny
+78956:INFO The Venomous Abyss: [3470 t=175.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Fuselny
+78958:INFO The Venomous Abyss: [3470 t=175.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Zeithaethy
+80453:INFO The Venomous Abyss: [3470 t=208.0s i2] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Vorgufeny
+80729:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Hornarbrisy target Vorgufeny focus true
+80751:INFO The Venomous Abyss: [3470 t=214.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Vorgufeny: 35.2 yd from her
+80775:INFO The Venomous Abyss: [3470 t=214.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Vorgufeny: 37.1 yd from her
+80793:INFO The Venomous Abyss: [3470 t=215.0s i2] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+80794:INFO The Venomous Abyss: [3470 t=215.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Horbroumy
+80795:INFO The Venomous Abyss: [3470 t=215.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Hizeisy
+80797:INFO The Venomous Abyss: [3470 t=215.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Baehelky
+80799:INFO The Venomous Abyss: [3470 t=215.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Brachorhouy
+80802:INFO The Venomous Abyss: [3470 t=215.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 3 at Vorgufeny: 37.1 yd from her
+80837:INFO The Venomous Abyss: [3470 t=215.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 4 at Vorgufeny: 37.1 yd from her
+82038:INFO The Venomous Abyss: [3470 t=244.1s i2] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Hornarbrisy
+82303:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Hornarbrisy target Hornarbrisy focus true
+82324:INFO The Venomous Abyss: [3470 t=250.1s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Hornarbrisy: 37.7 yd from her
+82344:INFO The Venomous Abyss: [3470 t=250.6s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Hornarbrisy: 38.1 yd from her
+82362:INFO The Venomous Abyss: [3470 t=251.1s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 3 at Hornarbrisy: 38.1 yd from her
+82375:INFO The Venomous Abyss: [3470 t=251.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 4 at Hornarbrisy: 28.4 yd from her
+82394:INFO The Venomous Abyss: [3470 t=255.0s i2] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+82395:INFO The Venomous Abyss: [3470 t=255.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Shellorry
+82396:INFO The Venomous Abyss: [3470 t=255.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Vorgufeny
+82398:INFO The Venomous Abyss: [3470 t=255.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Hornarbrisy
+82400:INFO The Venomous Abyss: [3470 t=255.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Flodimy
+82478:INFO The Venomous Abyss: [3470 t=280.1s i2] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Fuselny
+82492:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Fuselny target Fuselny focus true
+82513:INFO The Venomous Abyss: [3470 t=286.1s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Fuselny: 30.8 yd from her
+82514:INFO The Venomous Abyss: [3470 t=286.6s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Fuselny: 30.8 yd from her
+82515:INFO BotEncounterReport: encounter 2 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 2 difficulty 17 closed wipe after 286.6 s: 25 players, 1240 spell rows, 28 targets, 27 deaths, 291 notes; hooks 124047 calls, mean 739 ns
+82553:INFO BotEncounterReport: encounter 3 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 2 difficulty 17 opened: 25 players, lfg dungeon 3316
+82556:INFO The Venomous Abyss: [3470 t=0.0s i2] Nek'zali the Soulcoiler (259927) stage pull -> Stage One at 100.0% health, energy 0
+83145:INFO The Venomous Abyss: [3470 t=15.0s i2] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+83146:INFO The Venomous Abyss: [3470 t=15.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Fuselny
+83147:INFO The Venomous Abyss: [3470 t=15.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Hizeisy
+83149:INFO The Venomous Abyss: [3470 t=15.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Kraenelly
+83151:INFO The Venomous Abyss: [3470 t=15.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Baehelky
+83635:INFO The Venomous Abyss: [3470 t=28.0s i2] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Hornarbrisy
+83866:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Hornarbrisy target Hornarbrisy focus true
+83887:INFO The Venomous Abyss: [3470 t=34.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Hornarbrisy: 36.5 yd from her
+83920:INFO The Venomous Abyss: [3470 t=34.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Hornarbrisy: 36.5 yd from her
+83961:INFO The Venomous Abyss: [3470 t=35.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 3 at Hornarbrisy: 36.5 yd from her
+83992:INFO The Venomous Abyss: [3470 t=35.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 4 at Hornarbrisy: 36.5 yd from her
+84874:INFO The Venomous Abyss: [3470 t=55.0s i2] Nek'zali the Soulcoiler (259927) casts 1287426 Essence Rend on Nek'zali the Soulcoiler
+84875:INFO The Venomous Abyss: [3470 t=55.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Raereily
+84876:INFO The Venomous Abyss: [3470 t=55.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Muvlelly
+84878:INFO The Venomous Abyss: [3470 t=55.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Brachorhouy
+84880:INFO The Venomous Abyss: [3470 t=55.0s i2] Nek'zali the Soulcoiler (259927) casts 1287427 Essence Rend on Thaetharsy
+85359:INFO The Venomous Abyss: [3470 t=64.0s i2] Nek'zali the Soulcoiler (259927) casts 1284103 Possession Barrage on Hornarbrisy
+85658:INFO TRACE1678 finish spell 1284103 result 0 state 2 timer 6000 moving false mmtop 5 victim Vorgufeny target Hornarbrisy focus true
+85679:INFO The Venomous Abyss: [3470 t=70.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 1 at Hornarbrisy: 36.5 yd from her
+85699:INFO The Venomous Abyss: [3470 t=70.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 2 at Hornarbrisy: 36.5 yd from her
+85718:INFO The Venomous Abyss: [3470 t=71.0s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 3 at Hornarbrisy: 36.5 yd from her
+85738:INFO The Venomous Abyss: [3470 t=71.5s i2] Nek'zali the Soulcoiler (259927) Possession Barrage echo 4 at Hornarbrisy: 36.5 yd from her
+86531:INFO The Venomous Abyss: [3470 t=89.8s i2] Nek'zali the Soulcoiler (259927) stage Stage One -> Intermission at 50.0% health, energy 50
