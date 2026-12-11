@@ -1089,6 +1089,7 @@ namespace
         float Y = 0.0f;
         uint32 Spot = 0;
         ObjectGuid Exempt;              // a pending impact's own target: no hazard for it
+        int64 LandsAtMs = 0;            // a pending impact: when it lands
     };
 
     /// One cast_spots cast in progress (or just ended): where each player on the caster's threat list stood the first
@@ -1390,6 +1391,7 @@ namespace
                 hazard.Y = entry.Y;
                 hazard.Spot = entry.Spot;
                 hazard.Exempt = entry.Exempt;
+                hazard.LandsAtMs = entry.LandsAtMs;
                 scan.Creatures.push_back(hazard);
             }
         }
@@ -1434,6 +1436,7 @@ namespace
                 hazard.PointX = creature.X;
                 hazard.PointY = creature.Y;
                 hazard.Spot = creature.Spot;
+                hazard.LandsAtMs = creature.LandsAtMs;
                 hazards.push_back(hazard);
             }
 
@@ -2564,4 +2567,47 @@ void BotHazard::NotePendingCone(Unit const* caster, float radius, float arc, uin
     if (!entry.Spot)
         entry.Spot = ++g_nextSpot;
     g_pendingImpacts.push_back(entry);
+}
+
+uint32 BotHazard::ImpactLeadMs(Player const* bot, Hazard const& hazard)
+{
+    float cx = 0.0f;
+    float cy = 0.0f;
+    GetCentre(hazard, cx, cy);
+    float const outYd = std::max(hazard.Radius + bot->GetCombatReach() + COMBAT_SPOT_CLEARANCE - bot->GetExactDist2d(cx, cy), 0.0f);
+    float const speed = std::max(bot->GetSpeed(MOVE_RUN), 1.0f);
+    return uint32(outYd / speed * 1000.0f) + IMPACT_LEAD_MARGIN_MS;
+}
+
+bool BotHazard::ImpactNotDue(Player const* bot, Hazard const& hazard)
+{
+    if (!hazard.LandsAtMs || !hazard.HasPoint)
+        return false;
+    return hazard.LandsAtMs - int64(GameTime::GetGameTimeMS()) > int64(ImpactLeadMs(bot, hazard));
+}
+
+int32 BotHazard::ImpactDueInMs(Player* bot)
+{
+    int64 const now = GameTime::GetGameTimeMS();
+    // The rotation asks once per spell it weighs: one answer per bot and tick.
+    thread_local ObjectGuid t_dueBot;
+    thread_local int64 t_dueMs = -1;
+    thread_local int32 t_dueIn = -1;
+    if (t_dueMs == now && t_dueBot == bot->GetGUID())
+        return t_dueIn;
+    int32 dueIn = -1;
+    for (Hazard const& hazard : CollectShared(bot, SEARCH_RANGE))
+    {
+        if (!hazard.LandsAtMs || !hazard.HasPoint)
+            continue;
+        if (GetHazardDistance(bot, hazard) > hazard.Radius + COMBAT_TRIGGER_MARGIN)
+            continue;
+        int32 const left = int32(std::max<int64>(hazard.LandsAtMs - now - int64(ImpactLeadMs(bot, hazard)), 0));
+        if (dueIn < 0 || left < dueIn)
+            dueIn = left;
+    }
+    t_dueBot = bot->GetGUID();
+    t_dueMs = now;
+    t_dueIn = dueIn;
+    return dueIn;
 }

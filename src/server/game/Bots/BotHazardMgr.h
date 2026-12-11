@@ -108,6 +108,8 @@ namespace BotHazard
         float PointY = 0.0f;
         uint32 Spot = 0;
         float HalfWidth = 0.0f;         // > 0: a line, not an arc (Frontal): Radius long and 2 * HalfWidth wide from Source along Facing
+        int64 LandsAtMs = 0;            // a scripted impact announced before it lands (`NotePendingImpact`): when it lands
+                                        // (GameTime ms); 0 for every other hazard
         /// A hazard a data row names (a spell-area cast row or a creature reach row).
         bool IsDataRow() const { return TriggerSpellId != 0 || ReachEntry != 0; }
         /// Whether two hazards are the same effect: the same source and, for a point hazard, the same spot.
@@ -385,6 +387,17 @@ namespace BotHazard
     /// is the unit the impact is meant to strike (the tank under a slam that must hit somebody): no hazard for it.
     void NotePendingImpact(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,
         ObjectGuid exempt = ObjectGuid::Empty);
+
+    /// How long before a pending impact (`NotePendingImpact`) lands `bot` has to start walking out of it: the walk from
+    /// its spot to the impact's edge at its run speed, plus IMPACT_LEAD_MARGIN_MS for the scan and the turn.
+    constexpr uint32 IMPACT_LEAD_MARGIN_MS = 1200;
+    uint32 ImpactLeadMs(Player const* bot, Hazard const& hazard);
+    /// Whether `hazard` is a pending impact that lands later than its lead (`ImpactLeadMs`): the bot standing in it
+    /// casts on and walks out once it is due.
+    bool ImpactNotDue(Player const* bot, Hazard const& hazard);
+    /// The time left before the bot has to walk out of the earliest pending impact it stands in (0 when one is due, -1
+    /// when it stands in none): a cast or channel longer than this is cut by the walk.
+    int32 ImpactDueInMs(Player* bot);
 
     /// A boss script's frontal strike shown while it winds up (a scripted cone the spell data does not carry): a front
     /// arc of `radius` and full angle `arc` from the caster along its facing now, until `landsInMs` from now. `exempt`
