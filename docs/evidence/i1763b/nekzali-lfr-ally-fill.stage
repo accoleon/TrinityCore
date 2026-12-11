@@ -1,0 +1,13 @@
+# The raid finder seats nekzali-lfr-ally.stage cannot fill: its second tank (the reference's Hornarbris, Warrior
+# Protection, is named in the header but has no block) and the three bots whose logged equipped item level is below
+# The Soulcoilers' MinGear 273 (the finder refuses them: Kraenell 263, Lelkrael 261, Thaethars 267). Each takes the
+# stage library's raid finder p25 loadout of its spec.
+include library/the-venomous-abyss/lfr/warrior-protection.p25.stage
+include library/the-venomous-abyss/lfr/druid-restoration.p25.stage
+include library/the-venomous-abyss/lfr/warrior-arms.p25.stage
+include library/the-venomous-abyss/lfr/druid-balance.p25.stage
+
+bot Hornarbris Human Male Warrior Protection 90 from warrior_protection_p25
+bot Kraenell NightElf Female Druid Restoration 90 from druid_restoration_p25
+bot Lelkrael Human Male Warrior Arms 90 from warrior_arms_p25
+bot Thaethars NightElf Male Druid Balance 90 from druid_balance_p25
