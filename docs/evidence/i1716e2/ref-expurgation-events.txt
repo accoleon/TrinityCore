@@ -1,0 +1,672 @@
+points used: 2 (3 live requests, 3 cached; 98.2 of 1000 spent this hour, resets in 1753 s)
+
+== Qd8PDF6ZC7MtLWXG#22: Nek'zali the Soulcoiler, raid-finder, 192.0 s, 665 events  (the stored reference kill)
+      t  type         source                     target                        amount       x       y  ability
+    3.0  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+    3.0  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        10647                  184575 Blade of Justice
+    3.0  applydebuff  Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+    3.1  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+    3.1  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        25853                  184575 Blade of Justice
+    3.1  applydebuff  Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+    3.6  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+    3.6  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        22989                  184575 Blade of Justice
+    3.7  applydebuff  Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+    4.9  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        19572                  184575 Blade of Justice
+    4.9  applydebuff  Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+    5.6  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1255                  383346 Expurgation
+    5.7  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1996                  383346 Expurgation
+    5.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1685                  383346 Expurgation
+    6.1  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+    6.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        42219                  184575 Blade of Justice
+    6.1  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+    6.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         8885                  383346 Expurgation
+    7.2  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        20190                  184575 Blade of Justice
+    7.2  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+    7.3  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1255                  383346 Expurgation
+    7.5  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+    7.5  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        23338                  184575 Blade of Justice
+    7.5  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+    7.7  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1995                  383346 Expurgation
+    7.8  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1685                  383346 Expurgation
+    8.0  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        20425                  184575 Blade of Justice
+    8.1  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+    8.3  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+    8.3  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        30291                  184575 Blade of Justice
+    8.3  refreshdebuff Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+    8.6  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        16539                  383346 Expurgation
+    8.6  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         3352                  383346 Expurgation
+    9.2  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1685                  383346 Expurgation
+    9.5  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2581                  383346 Expurgation
+   10.0  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1676                  383346 Expurgation
+   10.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        16539                  383346 Expurgation
+   10.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1685                  383346 Expurgation
+   10.9  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   10.9  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        13020                  184575 Blade of Justice
+   11.0  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+   11.1  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   11.1  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        45297                  184575 Blade of Justice
+   11.1  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+   11.3  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         5163                  383346 Expurgation
+   11.3  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2334                  383346 Expurgation
+   12.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        16539                  383346 Expurgation
+   12.2  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1885                  383346 Expurgation
+   12.2  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   12.2  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        20951                  184575 Blade of Justice
+   12.3  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   12.7  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2334                  383346 Expurgation
+   13.1  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2582                  383346 Expurgation
+   13.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        21116                  184575 Blade of Justice
+   13.4  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   13.6  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   13.6  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        29963                  184575 Blade of Justice
+   13.7  refreshdebuff Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+   13.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1886                  383346 Expurgation
+   13.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         8603                  383346 Expurgation
+   14.0  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2334                  383346 Expurgation
+   14.8  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   14.8  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        47806                  184575 Blade of Justice
+   14.8  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         4240                  383346 Expurgation
+   14.8  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+   15.2  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1974                  383346 Expurgation
+   15.3  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2334                  383346 Expurgation
+   15.6  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         8602                  383346 Expurgation
+   16.6  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         4665                  383346 Expurgation
+   16.6  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         2009                  383346 Expurgation
+   16.7  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   16.7  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        24712                  184575 Blade of Justice
+   16.7  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2334                  383346 Expurgation
+   16.7  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+   17.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         8603                  383346 Expurgation
+   18.1  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1808                  383346 Expurgation
+   18.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        20330                  184575 Blade of Justice
+   18.1  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   18.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1876                  383346 Expurgation
+   18.6  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2028                  383346 Expurgation
+   19.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         6624                  383346 Expurgation
+   19.3  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   19.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        36416                  184575 Blade of Justice
+   19.4  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   19.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         3753                  383346 Expurgation
+   19.8  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   19.8  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        21452                  184575 Blade of Justice
+   19.9  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+   20.0  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1990                  383346 Expurgation
+   20.1  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   20.1  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        15308                  184575 Blade of Justice
+   20.1  refreshdebuff Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+   20.7  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2064                  383346 Expurgation
+   20.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         5981                  383346 Expurgation
+   21.3  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1877                  383346 Expurgation
+   22.0  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         4140                  383346 Expurgation
+   22.6  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         5981                  383346 Expurgation
+   22.7  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         4128                  383346 Expurgation
+   22.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1877                  383346 Expurgation
+   23.5  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        41908                  184575 Blade of Justice
+   23.5  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   23.9  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         4140                  383346 Expurgation
+   24.0  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        41647                  184575 Blade of Justice
+   24.1  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   24.2  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   24.2  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        21581                  184575 Blade of Justice
+   24.3  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+   24.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        15223                  383346 Expurgation
+   24.4  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         3753                  383346 Expurgation
+   24.7  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2063                  383346 Expurgation
+   25.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        42617                  184575 Blade of Justice
+   25.2  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   25.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        23257                  184575 Blade of Justice
+   25.2  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   25.2  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+   25.7  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        43074                  184575 Blade of Justice
+   25.7  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   25.9  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1864                  383346 Expurgation
+   25.9  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1370                  383346 Expurgation
+   26.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         9677                  383346 Expurgation
+   26.7  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   26.7  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        39334                  184575 Blade of Justice
+   26.7  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+   26.8  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2064                  383346 Expurgation
+   27.2  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   27.2  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        31689                  184575 Blade of Justice
+   27.2  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   27.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2042                  383346 Expurgation
+   27.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         8647                  383346 Expurgation
+   27.9  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         3879                  383346 Expurgation
+   28.1  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   28.1  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        27094                  184575 Blade of Justice
+   28.1  refreshdebuff Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+   28.5  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   28.5  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        32446                  184575 Blade of Justice
+   28.5  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   28.8  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1673                  383346 Expurgation
+   29.6  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         8701                  383346 Expurgation
+   29.6  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2042                  383346 Expurgation
+   29.8  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1832                  383346 Expurgation
+   30.8  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1521                  383346 Expurgation
+   31.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        17750                  383346 Expurgation
+   31.5  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2042                  383346 Expurgation
+   31.8  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1833                  383346 Expurgation
+   32.9  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   32.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1521                  383346 Expurgation
+   32.9  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        11805                  184575 Blade of Justice
+   32.9  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+   33.0  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   33.0  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        20271                  184575 Blade of Justice
+   33.0  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+   33.2  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         8701                  383346 Expurgation
+   33.3  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         4150                  383346 Expurgation
+   33.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1463                  383346 Expurgation
+   34.7  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   34.7  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        18051                  184575 Blade of Justice
+   34.7  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   34.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1521                  383346 Expurgation
+   35.0  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         7619                  383346 Expurgation
+   35.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2075                  383346 Expurgation
+   35.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         3043                  383346 Expurgation
+   36.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         7618                  383346 Expurgation
+   36.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2075                  383346 Expurgation
+   36.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         4547                  383346 Expurgation
+   37.2  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   37.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        42855                  184575 Blade of Justice
+   37.2  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+   37.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1437                  383346 Expurgation
+   37.8  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1921                  383346 Expurgation
+   38.1  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   38.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        32881                  184575 Blade of Justice
+   38.1  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   38.4  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2094                  383346 Expurgation
+   38.6  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         7025                  383346 Expurgation
+   39.4  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1437                  383346 Expurgation
+   39.4  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   39.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        31804                  184575 Blade of Justice
+   39.4  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   39.4  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        28005                  184575 Blade of Justice
+   39.4  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   39.4  applydebuff  Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+   40.0  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2093                  383346 Expurgation
+   40.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        15900                  383346 Expurgation
+   40.5  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   40.5  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        21546                  184575 Blade of Justice
+   40.5  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+   41.1  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1437                  383346 Expurgation
+   41.5  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1873                  383346 Expurgation
+   41.6  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2468                  383346 Expurgation
+   42.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         7794                  383346 Expurgation
+   42.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1335                  383346 Expurgation
+   43.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2468                  383346 Expurgation
+   43.5  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         3746                  383346 Expurgation
+   43.9  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        15900                  383346 Expurgation
+   44.4  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   44.4  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        19116                  184575 Blade of Justice
+   44.4  applydebuff  Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+   45.3  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2469                  383346 Expurgation
+   45.8  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         3746                  383346 Expurgation
+   46.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        16726                  383346 Expurgation
+   46.6  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   46.6  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        38144                  184575 Blade of Justice
+   46.6  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   46.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1147                  383346 Expurgation
+   47.4  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2469                  383346 Expurgation
+   48.0  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   48.0  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        20356                  184575 Blade of Justice
+   48.1  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+   48.1  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         3583                  383346 Expurgation
+   48.5  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler          254                  383346 Expurgation
+   48.7  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3149                  383346 Expurgation
+   48.8  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   48.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        42818                  184575 Blade of Justice
+   48.8  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+   49.4  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         3228                  383346 Expurgation
+   49.5  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   49.5  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        14143                  184575 Blade of Justice
+   49.6  applydebuff  Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+   49.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1634                  383346 Expurgation
+   50.3  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   50.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        34489                  184575 Blade of Justice
+   50.4  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   51.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3993                  383346 Expurgation
+   51.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1767                  383346 Expurgation
+   52.0  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1578                  383346 Expurgation
+   52.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1634                  383346 Expurgation
+   53.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3993                  383346 Expurgation
+   54.2  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1359                  383346 Expurgation
+   54.5  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         2399                  383346 Expurgation
+   54.5  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   54.5  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        33739                  184575 Blade of Justice
+   54.6  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   54.6  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1634                  383346 Expurgation
+   55.7  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3844                  383346 Expurgation
+   56.3  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   56.3  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        27562                  184575 Blade of Justice
+   56.4  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         2398                  383346 Expurgation
+   56.4  refreshdebuff Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+   56.5  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1612                  383346 Expurgation
+   57.1  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1634                  383346 Expurgation
+   57.5  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   57.5  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        70482                  184575 Blade of Justice
+   57.5  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   58.0  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         4545                  383346 Expurgation
+   58.2  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         4907                  383346 Expurgation
+   58.4  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler          260                  383346 Expurgation
+   58.8  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1612                  383346 Expurgation
+   58.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1210                  383346 Expurgation
+   59.5  cast         Paladin-Retribution#294    Restless Amani                                        184575 Blade of Justice
+   59.5  damage       Paladin-Retribution#294    Restless Amani             0 +26169abs                  184575 Blade of Justice
+   59.6  applydebuff  Paladin-Retribution#294    Restless Amani                                        383346 Expurgation
+   59.6  applydebuff  Paladin-Retribution#294    Restless Amani                                        383346 Expurgation
+   59.6  applydebuff  Paladin-Retribution#294    Restless Amani                                        383346 Expurgation
+   60.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         4545                  383346 Expurgation
+   60.8  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   60.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        11960                  184575 Blade of Justice
+   60.9  applydebuff  Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+   61.4  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1466                  383346 Expurgation
+   61.4  damage       Paladin-Retribution#294    Restless Amani             0 +1265abs                  383346 Expurgation
+   61.4  damage       Paladin-Retribution#294    Restless Amani             0 +2632abs                  383346 Expurgation
+   61.4  damage       Paladin-Retribution#294    Restless Amani             0 +2632abs                  383346 Expurgation
+   62.7  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         4544                  383346 Expurgation
+   63.3  damage       Paladin-Retribution#294    Restless Amani             0 +1243abs                  383346 Expurgation
+   63.3  damage       Paladin-Retribution#294    Restless Amani             0 +1243abs                  383346 Expurgation
+   63.3  damage       Paladin-Retribution#294    Restless Amani             0 +1244abs                  383346 Expurgation
+   63.3  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2739                  383346 Expurgation
+   64.1  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1433                  383346 Expurgation
+   65.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        13861                  383346 Expurgation
+   65.1  damage       Paladin-Retribution#294    Restless Amani             0 +1094abs                  383346 Expurgation
+   65.1  damage       Paladin-Retribution#294    Restless Amani             0 +2278abs                  383346 Expurgation
+   65.5  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1528                  383346 Expurgation
+   65.6  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1369                  383346 Expurgation
+   65.6  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        21947                  184575 Blade of Justice
+   65.7  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   66.8  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   66.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        22084                  184575 Blade of Justice
+   66.9  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   67.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        11613                  383346 Expurgation
+   67.9  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2738                  383346 Expurgation
+   68.0  cast         Paladin-Retribution#294    Restless Amani                                        184575 Blade of Justice
+   68.0  damage       Paladin-Retribution#294    Restless Amani             0 +10290abs                  184575 Blade of Justice
+   68.1  applydebuff  Paladin-Retribution#294    Restless Amani                                        383346 Expurgation
+   68.1  applydebuff  Paladin-Retribution#294    Restless Amani                                        383346 Expurgation
+   68.2  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        41833                  184575 Blade of Justice
+   68.2  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   68.9  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   68.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        29993                  184575 Blade of Justice
+   69.0  applydebuff  Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+   69.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        41859                  184575 Blade of Justice
+   69.4  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+   69.5  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        17485                  383346 Expurgation
+   69.6  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1255                  383346 Expurgation
+   69.9  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler          380                  383346 Expurgation
+   70.0  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+   70.0  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        25812                  184575 Blade of Justice
+   70.0  applydebuff  Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+   70.6  damage       Paladin-Retribution#294    Restless Amani                  1094                  383346 Expurgation
+   70.6  damage       Paladin-Retribution#294    Restless Amani             0 +1094abs                  383346 Expurgation
+   71.6  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1807                  383346 Expurgation
+   71.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1255                  383346 Expurgation
+   71.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         8571                  383346 Expurgation
+   73.2  damage       Paladin-Retribution#294    Restless Amani                     1                  383346 Expurgation
+   73.2  damage       Paladin-Retribution#294    Restless Amani                  1095                  383346 Expurgation
+   73.5  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1255                  383346 Expurgation
+   74.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        17485                  383346 Expurgation
+   74.3  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         3614                  383346 Expurgation
+   75.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2510                  383346 Expurgation
+   75.8  cast         Paladin-Retribution#198    Echo of Jawae                                         184575 Blade of Justice
+   75.8  damage       Paladin-Retribution#198    Echo of Jawae                  22997                  184575 Blade of Justice
+   75.8  applydebuff  Paladin-Retribution#198    Echo of Jawae                                         383346 Expurgation
+   76.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         6593                  383346 Expurgation
+   76.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1988                  383346 Expurgation
+   77.0  cast         Paladin-Retribution#294    Echo of Jawae                                         184575 Blade of Justice
+   77.0  damage       Paladin-Retribution#294    Echo of Jawae                  22425                  184575 Blade of Justice
+   77.0  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1255                  383346 Expurgation
+   77.0  applydebuff  Paladin-Retribution#294    Echo of Jawae                                         383346 Expurgation
+   77.6  damage       Paladin-Retribution#198    Echo of Jawae                   2511                  383346 Expurgation
+   78.0  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1840                  383346 Expurgation
+   78.6  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        12719                  383346 Expurgation
+   78.7  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler            0                  383346 Expurgation
+   79.0  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler            0                  383346 Expurgation
+   79.1  cast         Paladin-Retribution#306    Echo of Jawae                                         184575 Blade of Justice
+   79.1  damage       Paladin-Retribution#306    Echo of Jawae                  39661                  184575 Blade of Justice
+   79.2  applydebuff  Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+   79.6  damage       Paladin-Retribution#198    Echo of Jawae                   1255                  383346 Expurgation
+   79.7  damage       Paladin-Retribution#294    Echo of Jawae                   2387                  383346 Expurgation
+   81.0  damage       Paladin-Retribution#306    Echo of Jawae                  43216                  184575 Blade of Justice
+   81.1  refreshdebuff Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+   81.3  damage       Paladin-Retribution#198    Echo of Jawae                   2510                  383346 Expurgation
+   81.4  damage       Paladin-Retribution#306    Echo of Jawae                   6675                  383346 Expurgation
+   81.9  damage       Paladin-Retribution#294    Echo of Jawae                   1167                  383346 Expurgation
+   82.1  damage       Paladin-Retribution#306    Echo of Jawae                  20253                  184575 Blade of Justice
+   82.1  refreshdebuff Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+   83.1  damage       Paladin-Retribution#198    Echo of Jawae                   1255                  383346 Expurgation
+   83.7  damage       Paladin-Retribution#306    Echo of Jawae                   4247                  383346 Expurgation
+   83.9  cast         Paladin-Retribution#306    Echo of Jawae                                         184575 Blade of Justice
+   83.9  damage       Paladin-Retribution#306    Echo of Jawae                  20766                  184575 Blade of Justice
+   84.0  refreshdebuff Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+   84.1  damage       Paladin-Retribution#294    Echo of Jawae                   1167                  383346 Expurgation
+   84.7  cast         Paladin-Retribution#294    Echo of Jawae                                         184575 Blade of Justice
+   84.7  damage       Paladin-Retribution#294    Echo of Jawae                  24973                  184575 Blade of Justice
+   84.7  refreshdebuff Paladin-Retribution#294    Echo of Jawae                                         383346 Expurgation
+   84.8  damage       Paladin-Retribution#198    Echo of Jawae                   1370                  383346 Expurgation
+   84.8  damage       Paladin-Retribution#198    Echo of Jawae                     18                  383346 Expurgation
+   85.3  cast         Paladin-Retribution#198    Echo of Jawae                                         184575 Blade of Justice
+   85.3  damage       Paladin-Retribution#198    Echo of Jawae                  27158                  184575 Blade of Justice
+   85.3  applydebuff  Paladin-Retribution#198    Echo of Jawae                                         383346 Expurgation
+   85.3  cast         Paladin-Retribution#312    Echo of Jawae                                         184575 Blade of Justice
+   85.3  damage       Paladin-Retribution#312    Echo of Jawae                  14707                  184575 Blade of Justice
+   85.4  applydebuff  Paladin-Retribution#312    Echo of Jawae                                         383346 Expurgation
+   86.0  damage       Paladin-Retribution#306    Echo of Jawae                   5024                  383346 Expurgation
+   86.4  damage       Paladin-Retribution#294    Echo of Jawae                   2749                  383346 Expurgation
+   87.1  damage       Paladin-Retribution#198    Echo of Jawae                   2381                  383346 Expurgation
+   87.7  damage       Paladin-Retribution#312    Echo of Jawae                   2719                  383346 Expurgation
+   88.3  damage       Paladin-Retribution#306    Echo of Jawae                   4369                  383346 Expurgation
+   88.6  damage       Paladin-Retribution#294    Echo of Jawae                   2702                  383346 Expurgation
+   89.2  damage       Paladin-Retribution#198    Echo of Jawae                   1191                  383346 Expurgation
+   89.2  cast         Paladin-Retribution#198    Echo of Jawae                                         184575 Blade of Justice
+   89.2  damage       Paladin-Retribution#198    Echo of Jawae                  21692                  184575 Blade of Justice
+   89.3  refreshdebuff Paladin-Retribution#198    Echo of Jawae                                         383346 Expurgation
+   90.3  damage       Paladin-Retribution#312    Echo of Jawae                   2472                  383346 Expurgation
+   90.6  cast         Paladin-Retribution#306    Echo of Jawae                                         184575 Blade of Justice
+   90.6  damage       Paladin-Retribution#306    Echo of Jawae                  67341                  184575 Blade of Justice
+   90.6  refreshdebuff Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+   90.6  damage       Paladin-Retribution#306    Echo of Jawae                   4009                  383346 Expurgation
+   90.8  damage       Paladin-Retribution#294    Echo of Jawae                   1975                  383346 Expurgation
+   91.6  damage       Paladin-Retribution#198    Echo of Jawae                   1478                  383346 Expurgation
+   91.9  cast         Paladin-Retribution#294    Echo of Jawae                                         184575 Blade of Justice
+   91.9  damage       Paladin-Retribution#294    Echo of Jawae                  13129                  184575 Blade of Justice
+   91.9  refreshdebuff Paladin-Retribution#294    Echo of Jawae                                         383346 Expurgation
+   92.0  cast         Paladin-Retribution#306    Echo of Jawae                                         184575 Blade of Justice
+   92.0  damage       Paladin-Retribution#306    Echo of Jawae                  33125                  184575 Blade of Justice
+   92.1  refreshdebuff Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+   92.6  damage       Paladin-Retribution#294    Echo of Jawae                   4065                  383346 Expurgation
+   92.9  damage       Paladin-Retribution#306    Echo of Jawae                   9389                  383346 Expurgation
+   93.0  damage       Paladin-Retribution#312    Echo of Jawae                   1236                  383346 Expurgation
+   94.0  damage       Paladin-Retribution#198    Echo of Jawae                   1478                  383346 Expurgation
+   94.4  damage       Paladin-Retribution#312    Echo of Jawae                   1318                  383346 Expurgation
+   94.5  damage       Paladin-Retribution#294    Echo of Jawae                   4065                  383346 Expurgation
+   95.3  damage       Paladin-Retribution#306    Echo of Jawae                   5983                  383346 Expurgation
+   96.3  damage       Paladin-Retribution#294    Echo of Jawae                   4136                  383346 Expurgation
+   96.4  damage       Paladin-Retribution#198    Echo of Jawae                   1479                  383346 Expurgation
+   96.6  cast         Paladin-Retribution#294    Echo of Jawae                                         184575 Blade of Justice
+   96.6  damage       Paladin-Retribution#294    Echo of Jawae                  50222                  184575 Blade of Justice
+   96.7  refreshdebuff Paladin-Retribution#294    Echo of Jawae                                         383346 Expurgation
+   97.6  damage       Paladin-Retribution#306    Echo of Jawae                   5984                  383346 Expurgation
+   98.2  damage       Paladin-Retribution#294    Echo of Jawae                   2419                  383346 Expurgation
+   98.8  damage       Paladin-Retribution#198    Echo of Jawae                   1478                  383346 Expurgation
+   99.0  cast         Paladin-Retribution#312    Echo of Jawae                                         184575 Blade of Justice
+   99.0  damage       Paladin-Retribution#312    Echo of Jawae                  16110                  184575 Blade of Justice
+   99.0  applydebuff  Paladin-Retribution#312    Echo of Jawae                                         383346 Expurgation
+   99.9  damage       Paladin-Retribution#306    Echo of Jawae                   5984                  383346 Expurgation
+  100.0  damage       Paladin-Retribution#294    Echo of Jawae                   5119                  383346 Expurgation
+  100.4  cast         Paladin-Retribution#198    Echo of Jawae                                         184575 Blade of Justice
+  100.4  damage       Paladin-Retribution#198    Echo of Jawae                  12155                  184575 Blade of Justice
+  100.5  refreshdebuff Paladin-Retribution#198    Echo of Jawae                                         383346 Expurgation
+  100.9  damage       Paladin-Retribution#198    Echo of Jawae                   1257                  383346 Expurgation
+  109.6  cast         Paladin-Retribution#198    Echo of Jawae                                         184575 Blade of Justice
+  109.6  damage       Paladin-Retribution#198    Echo of Jawae                  22396                  184575 Blade of Justice
+  109.6  applydebuff  Paladin-Retribution#198    Echo of Jawae                                         383346 Expurgation
+  110.0  cast         Paladin-Retribution#306    Echo of Jawae                                         184575 Blade of Justice
+  110.0  damage       Paladin-Retribution#306    Echo of Jawae                  17400                  184575 Blade of Justice
+  110.1  applydebuff  Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+  110.6  cast         Paladin-Retribution#294    Echo of Jawae                                         184575 Blade of Justice
+  110.6  damage       Paladin-Retribution#294    Echo of Jawae                  19361                  184575 Blade of Justice
+  110.7  applydebuff  Paladin-Retribution#294    Echo of Jawae                                         383346 Expurgation
+  111.1  cast         Paladin-Retribution#312    Echo of Jawae                                         184575 Blade of Justice
+  111.1  damage       Paladin-Retribution#312    Echo of Jawae                  50387                  184575 Blade of Justice
+  111.1  applydebuff  Paladin-Retribution#312    Echo of Jawae                                         383346 Expurgation
+  112.1  damage       Paladin-Retribution#198    Echo of Jawae                   1091                  383346 Expurgation
+  112.4  damage       Paladin-Retribution#306    Echo of Jawae                   3638                  383346 Expurgation
+  113.2  damage       Paladin-Retribution#294    Echo of Jawae                   1167                  383346 Expurgation
+  113.7  damage       Paladin-Retribution#312    Echo of Jawae                   1330                  383346 Expurgation
+  114.5  damage       Paladin-Retribution#198    Echo of Jawae                   1091                  383346 Expurgation
+  114.7  damage       Paladin-Retribution#306    Echo of Jawae                   1783                  383346 Expurgation
+  115.8  cast         Paladin-Retribution#198    Echo of Jawae                                         184575 Blade of Justice
+  115.8  damage       Paladin-Retribution#198    Echo of Jawae                  20106                  184575 Blade of Justice
+  115.9  refreshdebuff Paladin-Retribution#198    Echo of Jawae                                         383346 Expurgation
+  115.9  damage       Paladin-Retribution#294    Echo of Jawae                   1167                  383346 Expurgation
+  116.3  damage       Paladin-Retribution#312    Echo of Jawae                   1360                  383346 Expurgation
+  116.9  damage       Paladin-Retribution#198    Echo of Jawae                   1262                  383346 Expurgation
+  117.0  damage       Paladin-Retribution#306    Echo of Jawae                   3638                  383346 Expurgation
+  118.2  damage       Paladin-Retribution#294    Echo of Jawae                   1187                  383346 Expurgation
+  118.4  cast         Paladin-Retribution#306    Echo of Jawae                                         184575 Blade of Justice
+  118.4  damage       Paladin-Retribution#306    Echo of Jawae                  36004                  184575 Blade of Justice
+  118.4  refreshdebuff Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+  118.8  cast         Paladin-Retribution#294    Echo of Jawae                                         184575 Blade of Justice
+  118.8  damage       Paladin-Retribution#294    Echo of Jawae                  11885                  184575 Blade of Justice
+  118.9  refreshdebuff Paladin-Retribution#294    Echo of Jawae                                         383346 Expurgation
+  119.0  damage       Paladin-Retribution#312    Echo of Jawae                   2719                  383346 Expurgation
+  119.3  damage       Paladin-Retribution#198    Echo of Jawae                   1262                  383346 Expurgation
+  119.4  damage       Paladin-Retribution#306    Echo of Jawae                   1890                  383346 Expurgation
+  120.0  damage       Paladin-Retribution#312    Echo of Jawae                    547                  383346 Expurgation
+  120.4  damage       Paladin-Retribution#294    Echo of Jawae                   1327                  383346 Expurgation
+  120.7  cast         Paladin-Retribution#312    Echo of Jawae                                         184575 Blade of Justice
+  120.7  damage       Paladin-Retribution#312    Echo of Jawae                  28717                  184575 Blade of Justice
+  120.7  applydebuff  Paladin-Retribution#312    Echo of Jawae                                         383346 Expurgation
+  121.7  damage       Paladin-Retribution#198    Echo of Jawae                   2524                  383346 Expurgation
+  121.7  damage       Paladin-Retribution#306    Echo of Jawae                   1891                  383346 Expurgation
+  122.7  damage       Paladin-Retribution#294    Echo of Jawae                   1984                  383346 Expurgation
+  123.4  damage       Paladin-Retribution#312    Echo of Jawae                   1359                  383346 Expurgation
+  124.0  damage       Paladin-Retribution#306    Echo of Jawae                   4434                  383346 Expurgation
+  124.1  damage       Paladin-Retribution#198    Echo of Jawae                   1262                  383346 Expurgation
+  124.2  cast         Paladin-Retribution#306    Echo of Jawae                                         184575 Blade of Justice
+  124.2  damage       Paladin-Retribution#306    Echo of Jawae                  37165                  184575 Blade of Justice
+  124.2  refreshdebuff Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+  124.8  damage       Paladin-Retribution#294    Echo of Jawae                   4129                  383346 Expurgation
+  125.0  cast         Paladin-Retribution#312    Echo of Jawae                                         184575 Blade of Justice
+  125.0  damage       Paladin-Retribution#312    Echo of Jawae                  27792                  184575 Blade of Justice
+  125.0  refreshdebuff Paladin-Retribution#312    Echo of Jawae                                         383346 Expurgation
+  125.9  damage       Paladin-Retribution#198    Echo of Jawae                   1236                  383346 Expurgation
+  126.1  damage       Paladin-Retribution#312    Echo of Jawae                   3586                  383346 Expurgation
+  126.3  damage       Paladin-Retribution#306    Echo of Jawae                   2295                  383346 Expurgation
+  126.3  cast         Paladin-Retribution#294    Echo of Jawae                                         184575 Blade of Justice
+  126.3  damage       Paladin-Retribution#294    Echo of Jawae                  14095                  184575 Blade of Justice
+  126.3  damage       Paladin-Retribution#306    Echo of Jawae                  42758                  184575 Blade of Justice
+  126.3  refreshdebuff Paladin-Retribution#294    Echo of Jawae                                         383346 Expurgation
+  126.4  refreshdebuff Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+  126.7  damage       Paladin-Retribution#294    Echo of Jawae                   2174                  383346 Expurgation
+  127.5  cast         Paladin-Retribution#198    Echo of Jawae                                         184575 Blade of Justice
+  127.5  damage       Paladin-Retribution#198    Echo of Jawae                  45803                  184575 Blade of Justice
+  127.5  applydebuff  Paladin-Retribution#198    Echo of Jawae                                         383346 Expurgation
+  128.5  damage       Paladin-Retribution#294    Echo of Jawae                   2140                  383346 Expurgation
+  128.6  damage       Paladin-Retribution#306    Echo of Jawae                  21121                  184575 Blade of Justice
+  128.6  damage       Paladin-Retribution#306    Echo of Jawae                   4507                  383346 Expurgation
+  128.6  refreshdebuff Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+  128.7  damage       Paladin-Retribution#312    Echo of Jawae                   5433                  383346 Expurgation
+  129.4  damage       Paladin-Retribution#198    Echo of Jawae                   2511                  383346 Expurgation
+  130.0  damage       Paladin-Retribution#306    Echo of Jawae                  42484                  184575 Blade of Justice
+  130.0  refreshdebuff Paladin-Retribution#306    Echo of Jawae                                         383346 Expurgation
+  130.4  damage       Paladin-Retribution#294    Echo of Jawae                   4311                  383346 Expurgation
+  130.9  damage       Paladin-Retribution#306    Echo of Jawae                  16013                  383346 Expurgation
+  131.3  damage       Paladin-Retribution#198    Echo of Jawae                   1369                  383346 Expurgation
+  131.3  damage       Paladin-Retribution#312    Echo of Jawae                   4939                  383346 Expurgation
+  134.3  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  134.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        74105                  184575 Blade of Justice
+  134.3  applydebuff  Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  135.7  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        42903                  184575 Blade of Justice
+  135.7  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  135.9  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  135.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        15178                  184575 Blade of Justice
+  135.9  applydebuff  Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+  136.6  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         6675                  383346 Expurgation
+  137.6  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  137.7  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        13944                  184575 Blade of Justice
+  137.7  applydebuff  Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+  137.9  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  137.9  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        23333                  184575 Blade of Justice
+  137.9  applydebuff  Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+  138.6  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1440                  383346 Expurgation
+  138.9  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         6675                  383346 Expurgation
+  139.4  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1370                  383346 Expurgation
+  140.5  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1183                  383346 Expurgation
+  140.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1253                  383346 Expurgation
+  141.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        41300                  184575 Blade of Justice
+  141.2  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  141.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1369                  383346 Expurgation
+  141.2  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3585                  383346 Expurgation
+  142.4  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  142.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        20255                  184575 Blade of Justice
+  142.5  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  143.0  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1183                  383346 Expurgation
+  143.2  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1378                  383346 Expurgation
+  143.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1369                  383346 Expurgation
+  143.5  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         4496                  383346 Expurgation
+  144.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1029                  383346 Expurgation
+  145.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1370                  383346 Expurgation
+  145.6  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1167                  383346 Expurgation
+  145.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         9172                  383346 Expurgation
+  146.1  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  146.1  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        13997                  184575 Blade of Justice
+  146.1  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+  146.5  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  146.5  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        28578                  184575 Blade of Justice
+  146.6  applydebuff  Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+  146.7  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  146.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        11665                  184575 Blade of Justice
+  146.7  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+  146.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        20398                  184575 Blade of Justice
+  146.8  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  147.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1449                  383346 Expurgation
+  148.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3751                  383346 Expurgation
+  148.1  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1190                  383346 Expurgation
+  148.8  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  148.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        22094                  184575 Blade of Justice
+  148.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1359                  383346 Expurgation
+  148.9  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+  149.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1989                  383346 Expurgation
+  149.3  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  149.3  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        26820                  184575 Blade of Justice
+  149.4  refreshdebuff Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+  150.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         7653                  383346 Expurgation
+  150.5  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  150.5  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        18190                  184575 Blade of Justice
+  150.5  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  150.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         2434                  383346 Expurgation
+  151.5  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         3666                  383346 Expurgation
+  151.6  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1824                  383346 Expurgation
+  152.7  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         7400                  383346 Expurgation
+  153.2  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1749                  383346 Expurgation
+  154.0  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1823                  383346 Expurgation
+  154.1  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         3332                  383346 Expurgation
+  154.3  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  154.3  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        24320                  184575 Blade of Justice
+  154.3  refreshdebuff Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+  155.0  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3627                  383346 Expurgation
+  155.6  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  155.6  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        12926                  184575 Blade of Justice
+  155.6  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+  155.6  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         3489                  383346 Expurgation
+  156.4  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1989                  383346 Expurgation
+  156.8  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         3729                  383346 Expurgation
+  157.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         7400                  383346 Expurgation
+  157.5  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         3489                  383346 Expurgation
+  158.2  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1694                  383346 Expurgation
+  159.1  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2788                  383346 Expurgation
+  159.3  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  159.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        31640                  184575 Blade of Justice
+  159.3  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  159.4  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  159.4  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        23912                  184575 Blade of Justice
+  159.5  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+  159.5  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         5226                  383346 Expurgation
+  159.7  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3653                  383346 Expurgation
+  160.8  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  160.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        11784                  184575 Blade of Justice
+  160.8  applydebuff  Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+  161.4  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         5574                  383346 Expurgation
+  161.4  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         2512                  383346 Expurgation
+  162.0  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         7451                  383346 Expurgation
+  162.3  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  162.3  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        56688                  184575 Blade of Justice
+  162.4  refreshdebuff Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+  162.8  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  162.8  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        23641                  184575 Blade of Justice
+  162.9  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+  162.9  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1191                  383346 Expurgation
+  163.4  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         3031                  383346 Expurgation
+  163.7  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         5114                  383346 Expurgation
+  164.1  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  164.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        32251                  184575 Blade of Justice
+  164.1  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  164.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3994                  383346 Expurgation
+  165.0  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1191                  383346 Expurgation
+  165.3  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         2682                  383346 Expurgation
+  166.0  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2557                  383346 Expurgation
+  166.7  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3994                  383346 Expurgation
+  167.1  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1190                  383346 Expurgation
+  168.0  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         5581                  383346 Expurgation
+  168.3  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         5625                  383346 Expurgation
+  169.0  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3073                  383346 Expurgation
+  169.5  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         2381                  383346 Expurgation
+  169.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler          181                  383346 Expurgation
+  170.3  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         2063                  383346 Expurgation
+  170.5  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  170.5  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        21494                  184575 Blade of Justice
+  170.5  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+  170.6  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2813                  383346 Expurgation
+  171.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         3072                  383346 Expurgation
+  171.4  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  171.4  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        21583                  184575 Blade of Justice
+  171.5  applydebuff  Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+  172.5  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  172.5  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        37261                  184575 Blade of Justice
+  172.5  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  172.6  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         3335                  383346 Expurgation
+  172.7  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2987                  383346 Expurgation
+  173.5  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  173.5  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        21668                  184575 Blade of Justice
+  173.6  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1191                  383346 Expurgation
+  173.6  refreshdebuff Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+  173.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         2178                  383346 Expurgation
+  173.9  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  173.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        14586                  184575 Blade of Justice
+  174.0  applydebuff  Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+  174.9  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  174.9  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        65854                  184575 Blade of Justice
+  175.0  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1602                  383346 Expurgation
+  175.0  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  175.7  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1707                  383346 Expurgation
+  175.9  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  175.9  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        21658                  184575 Blade of Justice
+  176.0  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+  176.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         5942                  383346 Expurgation
+  176.6  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1359                  383346 Expurgation
+  177.3  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1543                  383346 Expurgation
+  177.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         3415                  383346 Expurgation
+  178.4  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         2913                  383346 Expurgation
+  179.2  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1236                  383346 Expurgation
+  179.8  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1708                  383346 Expurgation
+  180.0  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         3211                  383346 Expurgation
+  180.7  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         2913                  383346 Expurgation
+  181.9  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         2472                  383346 Expurgation
+  182.3  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1708                  383346 Expurgation
+  182.4  cast         Paladin-Retribution#294    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  182.4  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler        20906                  184575 Blade of Justice
+  182.4  refreshdebuff Paladin-Retribution#294    Nek'zali the Soulcoiler                               383346 Expurgation
+  182.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         3595                  383346 Expurgation
+  183.0  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler          497                  383346 Expurgation
+  183.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         2912                  383346 Expurgation
+  184.5  cast         Paladin-Retribution#312    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  184.5  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler        26476                  184575 Blade of Justice
+  184.5  applydebuff  Paladin-Retribution#312    Nek'zali the Soulcoiler                               383346 Expurgation
+  184.7  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1708                  383346 Expurgation
+  184.7  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler            6                  383346 Expurgation
+  185.1  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         2912                  383346 Expurgation
+  185.2  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1698                  383346 Expurgation
+  186.5  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        19658                  184575 Blade of Justice
+  186.6  applydebuff  Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  187.1  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         1335                  383346 Expurgation
+  187.6  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        20560                  184575 Blade of Justice
+  187.6  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  187.8  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1699                  383346 Expurgation
+  188.8  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         4254                  383346 Expurgation
+  189.5  cast         Paladin-Retribution#198    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  189.5  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler        21257                  184575 Blade of Justice
+  189.6  applydebuff  Paladin-Retribution#198    Nek'zali the Soulcoiler                               383346 Expurgation
+  189.8  damage       Paladin-Retribution#312    Nek'zali the Soulcoiler         3904                  383346 Expurgation
+  190.3  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1728                  383346 Expurgation
+  191.2  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler         8678                  383346 Expurgation
+  191.3  cast         Paladin-Retribution#306    Nek'zali the Soulcoiler                               184575 Blade of Justice
+  191.3  damage       Paladin-Retribution#306    Nek'zali the Soulcoiler        20922                  184575 Blade of Justice
+  191.3  refreshdebuff Paladin-Retribution#306    Nek'zali the Soulcoiler                               383346 Expurgation
+  191.7  damage       Paladin-Retribution#294    Nek'zali the Soulcoiler         1303                  383346 Expurgation
+  192.0  damage       Paladin-Retribution#198    Nek'zali the Soulcoiler         1370                  383346 Expurgation
+summary per ability:
+  184575 Blade of Justice: first 3.0 s; cast 100 damage 122; casts 100; volleys 119; interval 7.8 (1.3-18.0) s; targets per volley 1.0 (1-1); amount per target 23338 (10290-85691) (n 119)
+  383346 Expurgation: first 3.0 s; applydebuff 38 damage 318 refreshdebuff 87; casts -; volleys 335; interval 2.2 (1.0-12.1) s; targets per volley 1.0 (1-2); amount per target 2028 (0-30881) (n 339)
