@@ -1,0 +1,31 @@
+# Item 1686 fix check: log Sarsamgck (saved with a Starfall 191034 aura, 161 ms left, from the crashed boot) back in, then log out it and the rest of the gck roster in stage order.
+
+bot Sarsamgck nightelf male druid balance
+  level 90
+  spec balance
+  .bots logout Agdemgck
+  .bots logout Yvesgck
+  .bots logout Sarsamgck
+  .bots logout Halseygck
+  .bots logout Fanleygck
+  .bots logout Kevyngck
+  .bots logout Jaysongck
+  .bots logout Hrwarrgck
+  .bots logout Hrdruidgck
+  .bots logout Zenetgck
+  .bots logout Kozalgck
+  .bots logout Wgwarrgck
+  .bots logout Wghuntgck
+  .bots logout Wgdruidgck
+  .bots logout Wgmagegck
+  .bots logout Andersgck
+  .bots logout Argyllgck
+  .bots logout Joelgck
+  .bots logout Gunnargck
+  .bots logout Korbangck
+  .bots logout Elrondgck
+  .bots logout Keelorgck
+  .bots logout Maddoxgck
+  .bots logout Benesgck
+  .bots logout Gregorygck
+  .bots logout Hostlogoutk

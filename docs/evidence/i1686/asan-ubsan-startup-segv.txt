@@ -1,0 +1,19 @@
+# Build: BUILD_TYPE=RelWithDebInfo TRINITY_EXTRA_CMAKE_ARGS="-DASAN=1 -DUBSAN=1" ./dev-loop.sh --stack i1686 (tree 613d8169ba, BuildId 57ee16914477cc3b)
+# Result: the worldserver crash-loops at startup before any world load (12 restarts), so the raid scenario cannot run on it.
+# ==1==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000010 ... READ memory access (zero page)
+# frames symbolized with llvm-symbolizer-19 against that build's /build/bin/RelWithDebInfo/bin/worldserver (raw: RAW-WINDOWS.md)
+#0  google::protobuf::FileOptions::Clear()
+#1  google::protobuf::(anonymous namespace)::InlineParseFromCodedStream   dep/protobuf/src/google/protobuf/message_lite.cc:131
+#2  google::protobuf::MessageLite::ParseFromString                         message_lite.cc:199
+#3  google::protobuf::DescriptorBuilder::AllocateOptionsImpl<FileDescriptor> descriptor.cc:3226
+#4  google::protobuf::DescriptorBuilder::AllocateOptions                   descriptor.cc:3207
+#5  google::protobuf::DescriptorBuilder::BuildFile                         descriptor.cc:3483
+#6  google::protobuf::DescriptorPool::BuildFileFromDatabase                descriptor.cc:2710
+#7  google::protobuf::DescriptorPool::TryFindFileInFallbackDatabase        descriptor.cc:1418
+#8-#10 (BuildFile / BuildFileFromDatabase / TryFindFileInFallbackDatabase again)
+#11 google::protobuf::DescriptorPool::FindFileByName                       descriptor.cc:1038
+#12 bgs::protocol::protobuf_AssignDesc_global_5fextensions_2ffield_5foptions_2eproto()  src/server/proto/Client/global_extensions/field_options.pb.cc:80
+#13 google::protobuf::internal::FunctionClosure0::Run
+#14 google::protobuf::GoogleOnceInitImpl                                   stubs/once.cc:83
+#15 google::protobuf::GoogleOnceInit
+# The same tree built with -DASAN=1 alone (no UBSan) boots in 26 s and runs the raid; every logout trial after that ran on it.

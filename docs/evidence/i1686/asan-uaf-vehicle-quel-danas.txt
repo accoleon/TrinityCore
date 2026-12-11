@@ -1,0 +1,86 @@
+# ASan (RelWithDebInfo -DASAN=1, slice i1686 tree 613d8169ba) heap-use-after-free, 2026-12-11 14:27 PST: a questing bot (not the raid roster) in the Quel'Danas intro dragonhawk vehicle; not the logout stack. Raw: RAW-WINDOWS.md (asan-uaf-vehicle-raw.txt).
+# frames symbolized with llvm-symbolizer-19 against /build/bin/RelWithDebInfo/bin/worldserver (--no-inlines); use = READ of size 8 thread T47 (map updater)
+use   Vehicle::RemovePassenger(WorldObject*)  Vehicle.h:49:40
+use   Unit::_ExitVehicle(Position const*)  /src/src/server/game/Entities/Unit/Unit.cpp:13477:35
+use   AuraEffect::HandleAuraControlVehicle(AuraApplication const*, unsigned char, bool) const  /src/src/server/game/Spells/Auras/SpellAuraEffects.cpp:3505:21
+use   AuraEffect::HandleEffect(AuraApplication*, unsigned char, bool, AuraEffect const*)  /src/src/server/game/Spells/Auras/SpellAuraEffects.cpp:1220:9
+use   AuraApplication::_HandleEffect(unsigned char, bool)  /src/src/server/game/Spells/Auras/SpellAuras.cpp:0:0
+use   Unit::_UnapplyAura(std::_Rb_tree_iterator<std::pair<unsigned int const, AuraApplication*>>&, AuraRemoveMode)  /src/src/server/game/Entities/Unit/Unit.cpp:3912:21
+use   Unit::RemoveAura(AuraApplication*, AuraRemoveMode)  /src/src/server/game/Entities/Unit/Unit.cpp:4092:5
+use   Unit::RemoveAurasByType(AuraType, ObjectGuid, Aura*, bool, bool)  /src/src/server/game/Entities/Unit/Unit.cpp:4397:13
+use   Unit::ExitVehicle(Position const*)  /src/src/server/game/Entities/Unit/Unit.cpp:13454:23
+use   BotQuestMgr::DriveControlledVehicle(Player*, BotQuestMgr::State&, BotGuideStep const&)  /src/src/server/game/Bots/BotQuestMgrUse.cpp:0:35
+use   BotQuestMgr::UpdateBot(Player*, unsigned int)  /src/src/server/game/Bots/BotQuestMgr.cpp:2625:28
+use   BotAI::UpdateAI(unsigned int)  /src/src/server/game/Bots/BotAI.cpp:1029:27
+use   Unit::AIUpdateTick(unsigned int)  /src/src/server/game/Entities/Unit/Unit.cpp:10687:13
+use   Player::Update(unsigned int)  /src/src/server/game/Entities/Player/Player.cpp:969:11
+use   Map::Update(unsigned int)  /src/src/server/game/Maps/Map.cpp:722:17
+use   MapUpdateRequest::call()  /src/src/server/game/Maps/MapUpdater.cpp:41:19
+use   MapUpdater::WorkerThread()  /src/src/server/game/Maps/MapUpdater.cpp:113:18
+use   asan_thread_start(void*)  crtstuff.c:0:0
+free  operator delete(void*, unsigned long)  ??:0:0
+free  Unit::RemoveVehicleKit(bool)  shared_ptr_base.h:347:8
+free  Unit::RemoveFromWorld()  /src/src/server/game/Entities/Unit/Unit.cpp:10786:13
+free  Creature::RemoveFromWorld()  /src/src/server/game/Entities/Creature/Creature.cpp:374:15
+free  TempSummon::RemoveFromWorld()  /src/src/server/game/Entities/Creature/TemporarySummon.cpp:540:15
+free  Unit::CleanupBeforeRemoveFromMap(bool)  /src/src/server/game/Entities/Unit/Unit.cpp:10848:9
+free  Unit::CleanupsBeforeDelete(bool)  /src/src/server/game/Entities/Unit/Unit.cpp:10871:5
+free  Map::AddObjectToRemoveList(WorldObject*)  /src/src/server/game/Maps/Map.cpp:2685:10
+free  WorldObject::AddObjectToRemoveList()  /src/src/server/game/Entities/Object/Object.cpp:1195:10
+free  TempSummon::UnSummon(unsigned int)  /src/src/server/game/Entities/Creature/TemporarySummon.cpp:512:5
+free  AuraEffect::HandleLinkedSummon(AuraApplication const*, unsigned char, bool) const  /src/src/server/game/Spells/Auras/SpellAuraEffects.cpp:6762:31
+free  AuraEffect::HandleEffect(AuraApplication*, unsigned char, bool, AuraEffect const*)  /src/src/server/game/Spells/Auras/SpellAuraEffects.cpp:1220:9
+free  AuraApplication::_HandleEffect(unsigned char, bool)  /src/src/server/game/Spells/Auras/SpellAuras.cpp:0:0
+free  Unit::_UnapplyAura(std::_Rb_tree_iterator<std::pair<unsigned int const, AuraApplication*>>&, AuraRemoveMode)  /src/src/server/game/Entities/Unit/Unit.cpp:3912:21
+free  Unit::RemoveAurasDueToSpell(unsigned int, ObjectGuid, unsigned int, AuraRemoveMode)  /src/src/server/game/Entities/Unit/Unit.cpp:4092:5
+free  Scripts::QuelThalas::QuelDanas::npc_quel_danas_empowered_dragonhawk::EndRide(char const*, Unit*)  /src/src/server/scripts/QuelThalas/QuelDanas/quel_danas_intro.cpp:172:24
+free  Vehicle::RemovePassenger(WorldObject*)  /src/src/server/game/Entities/Vehicle/Vehicle.cpp:574:34
+free  Unit::_ExitVehicle(Position const*)  /src/src/server/game/Entities/Unit/Unit.cpp:13477:35
+free  AuraEffect::HandleAuraControlVehicle(AuraApplication const*, unsigned char, bool) const  /src/src/server/game/Spells/Auras/SpellAuraEffects.cpp:3505:21
+free  AuraEffect::HandleEffect(AuraApplication*, unsigned char, bool, AuraEffect const*)  /src/src/server/game/Spells/Auras/SpellAuraEffects.cpp:1220:9
+free  AuraApplication::_HandleEffect(unsigned char, bool)  /src/src/server/game/Spells/Auras/SpellAuras.cpp:0:0
+free  Unit::_UnapplyAura(std::_Rb_tree_iterator<std::pair<unsigned int const, AuraApplication*>>&, AuraRemoveMode)  /src/src/server/game/Entities/Unit/Unit.cpp:3912:21
+free  Unit::RemoveAura(AuraApplication*, AuraRemoveMode)  /src/src/server/game/Entities/Unit/Unit.cpp:4092:5
+free  Unit::RemoveAurasByType(AuraType, ObjectGuid, Aura*, bool, bool)  /src/src/server/game/Entities/Unit/Unit.cpp:4397:13
+free  Unit::ExitVehicle(Position const*)  /src/src/server/game/Entities/Unit/Unit.cpp:13454:23
+free  BotQuestMgr::DriveControlledVehicle(Player*, BotQuestMgr::State&, BotGuideStep const&)  /src/src/server/game/Bots/BotQuestMgrUse.cpp:0:35
+free  BotQuestMgr::UpdateBot(Player*, unsigned int)  /src/src/server/game/Bots/BotQuestMgr.cpp:2625:28
+free  BotAI::UpdateAI(unsigned int)  /src/src/server/game/Bots/BotAI.cpp:1029:27
+free  Unit::AIUpdateTick(unsigned int)  /src/src/server/game/Entities/Unit/Unit.cpp:10687:13
+free  Player::Update(unsigned int)  /src/src/server/game/Entities/Player/Player.cpp:969:11
+alloc operator new(unsigned long)  ??:0:0
+alloc std::enable_if<!std::is_array_v<Vehicle>, Trinity::unique_trackable_ptr<Vehicle>>::type Trinity::make_unique_trackable<V  new_allocator.h:151:27
+alloc Unit::CreateVehicleKit(unsigned int, unsigned int, bool)  /src/src/server/game/Entities/Unit/Unit.cpp:12669:20
+alloc Creature::CreateFromProto(unsigned long, unsigned int, CreatureData const*, unsigned int)  /src/src/server/game/Entities/Creature/Creature.cpp:1867:13
+alloc Creature::Create(unsigned long, Map*, InitialPhaseShift const&, unsigned int, Position const&, CreatureData const*, unsi  /src/src/server/game/Entities/Creature/Creature.cpp:1144:10
+alloc Map::SummonCreature(unsigned int, Position const&, SummonPropertiesEntry const*, std::chrono::duration<long, std::ratio<  /src/src/server/game/Entities/Object/Object.cpp:1281:18
+alloc Spell::EffectSummonType()  /src/src/server/game/Spells/SpellEffects.cpp:0:0
+alloc Spell::HandleLaunchPhase()  /src/src/server/game/Spells/Spell.cpp:5886:9
+alloc Spell::_cast(bool)  /src/src/server/game/Spells/Spell.cpp:4001:9
+alloc Spell::cast(bool)  /src/src/server/game/Spells/Spell.cpp:3787:5
+alloc Spell::prepare(SpellCastTargets const&, AuraEffect const*)  /src/src/server/game/Spells/Spell.cpp:3654:9
+alloc WorldObject::CastSpell(CastSpellTargetArg const&, unsigned int, CastSpellExtraArgs const&)  /src/src/server/game/Entities/Object/Object.cpp:2289:19
+alloc AuraEffect::HandleLinkedSummon(AuraApplication const*, unsigned char, bool) const  /src/src/server/game/Spells/Auras/SpellAuraEffects.cpp:6741:17
+alloc AuraEffect::HandleEffect(AuraApplication*, unsigned char, bool, AuraEffect const*)  /src/src/server/game/Spells/Auras/SpellAuraEffects.cpp:1220:9
+alloc AuraApplication::_HandleEffect(unsigned char, bool)  /src/src/server/game/Spells/Auras/SpellAuras.cpp:0:0
+alloc Unit::_ApplyAura(AuraApplication*, unsigned int)  /src/src/server/game/Entities/Unit/Unit.cpp:3829:21
+alloc Spell::TargetInfo::DoDamageAndTriggers(Spell*)  /src/src/server/game/Spells/Spell.cpp:3101:38
+alloc Spell::handle_immediate()  /src/src/server/game/Spells/Spell.cpp:4115:16
+alloc Spell::_cast(bool)  /src/src/server/game/Spells/Spell.cpp:4060:9
+alloc Spell::prepare(SpellCastTargets const&, AuraEffect const*)  /src/src/server/game/Spells/Spell.cpp:3691:13
+alloc WorldObject::CastSpell(CastSpellTargetArg const&, unsigned int, CastSpellExtraArgs const&)  /src/src/server/game/Entities/Object/Object.cpp:2289:19
+alloc Unit::HandleSpellClick(Unit*, signed char, unsigned int, TriggerCastFlags, SpellClickInfo const*)  /src/src/server/game/Entities/Unit/Unit.cpp:13348:34
+alloc BotQuestMgr::DriveVehicleLeg(Player*, BotQuestMgr::State&, BotGuideStep const&, unsigned int)  /src/src/server/game/Bots/BotQuestMgrUse.cpp:2076:29
+alloc BotQuestMgr::UpdateBot(Player*, unsigned int)  /src/src/server/game/Bots/BotQuestMgr.cpp:2644:13
+alloc BotAI::UpdateAI(unsigned int)  /src/src/server/game/Bots/BotAI.cpp:1029:27
+alloc Unit::AIUpdateTick(unsigned int)  /src/src/server/game/Entities/Unit/Unit.cpp:10687:13
+alloc Player::Update(unsigned int)  /src/src/server/game/Entities/Player/Player.cpp:969:11
+alloc Map::Update(unsigned int)  /src/src/server/game/Maps/Map.cpp:722:17
+alloc MapUpdateRequest::call()  /src/src/server/game/Maps/MapUpdater.cpp:41:19
+alloc MapUpdater::WorkerThread()  /src/src/server/game/Maps/MapUpdater.cpp:113:18
+alloc ___interceptor_pthread_create  ??:0:0
+alloc std::thread& std::vector<std::thread, std::allocator<std::thread>>::emplace_back<void (MapUpdater::*)(), MapUpdater*>(vo  vector.tcc:123:4
+alloc MapUpdater::activate(unsigned long)  /src/src/server/game/Maps/MapUpdater.cpp:55:24
+alloc World::SetInitialWorldSettings()  /src/src/server/game/World/World.cpp:2044:14
+alloc main  /src/src/server/worldserver/Main.cpp:357:18
+alloc Vehicle::RemovePassenger(WorldObject*)  Vehicle.h:49:40
