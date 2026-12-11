@@ -47,14 +47,20 @@ when knows(45438) and self_level >= 10 and ready(45438) and in_combat and self_h
 when knows(1459) and self_level >= 8 and ready(1459) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1459)) and not weapon_imbued(1459) and not poison_class_up(1459) and not heal_not_needed(1459) and not dot_still_running(1459) -> cast 1459
 
 # Item 1317: pack rows - Prismatic Barrier, Frost Nova (not with a living group tank) and Arcane Explosion when melee enemies reach the bot.
-when knows(235450) and ready(235450) and in_combat and not has_aura(235450) and (melee_attackers_within(8) >= 1 or attackers >= 2 or self_hp_pct <= 80) -> cast 235450 self
+# Prismatic Barrier is a defensive: with a living group tank only when the bot's own health is down or its projection is
+# deadly (retail Arcane mages in a raid cast it under once a minute); without one, also for melee enemies on the bot.
+when knows(235450) and ready(235450) and in_combat and not has_aura(235450) and (self_hp_pct <= 70 or self_deadly or (not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 1 or attackers >= 2))) -> cast 235450 self
 when knows(122) and ready(122) and in_combat and not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 2 or (melee_attackers_within(8) >= 1 and self_hp_pct <= 60)) -> cast 122 self
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 3 and self_mana_pct >= 15 -> cast 1449 self
 
-# Cooldowns: Arcane Surge on cooldown; Touch of the Magi at zero charges (it grants 4) inside Arcane Surge 365362 or with
-# Arcane Surge more than 30 s away (actions.cooldowns: touch_of_the_magi,if=...&(buff.arcane_surge.up|cooldown.arcane_surge.remains>30)).
-when knows(365350) and ready(365350) and in_combat and victim -> cast 365350 victim
-when knows(321507) and ready(321507) and in_combat and victim and power(16) == 0 and (has_aura(365362) or not knows(365350) or cd_remaining(365350) > 30000) -> cast 321507 victim
+# Cooldowns: Arcane Surge in a boss fight (`boss_fight`: a raid's encounter, a boss, or outside a raid a victim of ten
+# times the bot's health), so raid trash does not spend it seconds before the boss pull; Touch of the Magi at zero charges
+# (it grants 4) inside Arcane Surge 365362 or with Arcane Surge more than 30 s away (actions.cooldowns:
+# touch_of_the_magi,if=...&(buff.arcane_surge.up|cooldown.arcane_surge.remains>30)). Touch of the Magi 210824 explodes
+# only when it expires, so in a boss fight it goes on a victim with at least 10 M health left, not an add that dies
+# inside its 12 s.
+when knows(365350) and ready(365350) and in_combat and victim and boss_fight -> cast 365350 victim
+when knows(321507) and ready(321507) and in_combat and victim and power(16) == 0 and (has_aura(365362) or not knows(365350) or cd_remaining(365350) > 30000) and (not boss_fight or victim_hp >= 10000000) -> cast 321507 victim
 # Sunfury single target (SimulationCraft midnight mage_arcane.simc, actions.sunfury): Arcane Salvo 1242974 (2 stacks per
 # Arcane Blast, 1 per Arcane Orb, 4 per Prismatic Bolt, 20 at most) adds 3 percent Arcane Barrage damage per stack, a
 # 1 percent per stack chance of Prismatic Bolt, and with Glorious Incandescence one Meteorite per 8 stacks. Arcane Blast
@@ -62,16 +68,21 @@ when knows(321507) and ready(321507) and in_combat and victim and power(16) == 0
 # Arcane Soul 451038 (after Arcane Surge ends): every Arcane Barrage grants Clearcasting and Arcane Charges and keeps the
 # Salvo, so Arcane Barrage is cast for as long as it is up (actions.sunfury: arcane_barrage,if=buff.arcane_soul.up).
 when knows(44425) and ready(44425) and in_combat and victim and has_aura(451038) -> cast 44425 victim
-when knows(5143) and ready(5143) and in_combat and victim and has_aura(263725) and aura_stacks(1242974) < 12 -> cast 5143 victim
+# Arcane Missiles spends Clearcasting while its channel (about 8 waves, a stack each) still fits under the 25-stack Salvo.
+when knows(5143) and ready(5143) and in_combat and victim and has_aura(263725) and aura_stacks(1242974) < 18 -> cast 5143 victim
 # Prismatic Bolt (the Arcane Blast button while Prismatic Bolt! 1295942 is up: the cast resolves the override).
 when knows(30451) and has_aura(1295942) and ready(30451) and in_combat and victim -> cast 30451 victim
 # Arcane Barrage at the maximum Arcane Charges with a full Salvo (25 stacks with the Sunfury talents), or with Clearcasting and 12+ stacks; with 9+ stacks when
 # Touch of the Magi is ready and its own Arcane Surge condition holds (the Barrage empties the charges Touch of the Magi
 # refills; without that condition the Barrage repeats every global cooldown while Touch of the Magi waits for Arcane Surge);
 # with any charge when mana is under 15 percent.
-when knows(44425) and ready(44425) and in_combat and victim and max_power(16) > 0 and power(16) >= max_power(16) and (aura_stacks(1242974) >= 25 or (has_aura(263725) and aura_stacks(1242974) >= 12)) -> cast 44425 victim
-when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and aura_stacks(1242974) > 8 and knows(321507) and ready(321507) and (has_aura(365362) or not knows(365350) or cd_remaining(365350) > 30000) -> cast 44425 victim
-when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and self_mana_pct < 15 -> cast 44425 victim
+# Retail Arcane mages fire Arcane Barrage at the full Salvo: Intuition 1223797 (the full Salvo's +25%) is on nearly every
+# one of their Barrages, so the Clearcasting-and-12-stacks Barrage is not taken.
+when knows(44425) and ready(44425) and in_combat and victim and max_power(16) > 0 and power(16) >= max_power(16) and aura_stacks(1242974) >= 25 -> cast 44425 victim
+when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and aura_stacks(1242974) > 8 and knows(321507) and ready(321507) and (has_aura(365362) or not knows(365350) or cd_remaining(365350) > 30000) and (not boss_fight or victim_hp >= 10000000) -> cast 44425 victim
+# Low mana: not inside Arcane Surge (it spends the mana and then refills it), where the Barrage would spend the charges
+# and a short Salvo during the damage window.
+when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and self_mana_pct < 15 and not has_aura(365362) -> cast 44425 victim
 # Evocation below 10 percent mana (level 27).
 when knows(12051) and ready(12051) and in_combat and self_mana_pct < 10 -> cast 12051 self
 # Charge builders ahead of Arcane Blast: Arcane Orb below 3 charges, Arcane Explosion with 3+ enemies within 10 yards.
@@ -81,8 +92,10 @@ when knows(1449) and ready(1449) and in_combat and enemies_within(10) >= 3 and p
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
 # Arcane Blast: the builder and the filler.
 when knows(30451) and ready(30451) and in_combat and victim -> cast 30451 victim
-# Arcane Blast not castable (moving, out of mana): Arcane Barrage with any charge, else Arcane Explosion on an enemy within
+# Arcane Blast not castable (moving, out of mana): Arcane Barrage, else Arcane Explosion on an enemy within
 # 10 yards. No Fire Blast: an Arcane mage's Fire Blast 319836 resolves to Arcane Barrage, which at zero Arcane Charges
 # deals a fraction of a charged one and spends the Arcane Salvo stacks.
-when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 -> cast 44425 victim
+# While moving, Arcane Barrage only with 12+ Salvo stacks: a Barrage at a short Salvo spends 4 charges that cost four
+# Arcane Blasts at reduced damage to rebuild, for a third of a full Barrage.
+when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and aura_stacks(1242974) >= 12 -> cast 44425 victim
 when knows(1449) and ready(1449) and in_combat and enemies_within(10) >= 1 -> cast 1449 self
