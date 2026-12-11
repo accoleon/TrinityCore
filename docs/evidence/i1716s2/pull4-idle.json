@@ -1,0 +1,393 @@
+{
+ "encounter": 4,
+ "duration_s": 209.512,
+ "bots": [
+  {
+   "name": "Baehelkd",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 161.9,
+   "idle": {
+    "share_oor": 5.9,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 2.7,
+    "stand_walk": 7.7,
+    "oor_other": 2.6,
+    "other": 31.2
+   },
+   "idle_total": 50.2,
+   "oor_refusals": {
+    "amani": 24,
+    "other": 68
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Dunoubreld",
+   "kind": "healer",
+   "spec": 256,
+   "active_s": 180.0,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.7,
+    "hazard": 6.9,
+    "stand_walk": 9.7,
+    "oor_other": 0.0,
+    "other": 29.2
+   },
+   "idle_total": 46.4,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Kraenelld",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 169.8,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 14.1,
+    "hazard": 1.1,
+    "stand_walk": 5.4,
+    "oor_other": 2.4,
+    "other": 22.0
+   },
+   "idle_total": 45.1,
+   "oor_refusals": {
+    "amani": 12,
+    "other": 26
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "releases": {
+    "no_slot:Nek'zali the Soulcoiler": 1
+   },
+   "given_back": 0
+  },
+  {
+   "name": "Nahivlelnd",
+   "kind": "healer",
+   "spec": 65,
+   "active_s": 146.3,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 2.8,
+    "hazard": 2.1,
+    "stand_walk": 12.4,
+    "oor_other": 0.0,
+    "other": 10.8
+   },
+   "idle_total": 28.1,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Raereild",
+   "kind": "healer",
+   "spec": 270,
+   "active_s": 106.9,
+   "idle": {
+    "share_oor": 8.6,
+    "no_slot": 0.0,
+    "soak": 13.9,
+    "hazard": 5.9,
+    "stand_walk": 26.7,
+    "oor_other": 35.6,
+    "other": 12.9
+   },
+   "idle_total": 103.6,
+   "oor_refusals": {
+    "amani": 6,
+    "other": 51
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Brachorhoud",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 203.0,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 5.2,
+    "oor_other": 0.0,
+    "other": 3.2
+   },
+   "idle_total": 8.4,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 3
+   },
+   "shares": 7,
+   "shares_over_41yd": [
+    44.9,
+    44.1
+   ],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 3
+  },
+  {
+   "name": "Flodrard",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 201.9,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.6,
+    "hazard": 0.0,
+    "stand_walk": 1.8,
+    "oor_other": 4.2,
+    "other": 3.1
+   },
+   "idle_total": 9.7,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 5
+   },
+   "shares": 8,
+   "shares_over_41yd": [
+    41.0,
+    44.4,
+    44.8
+   ],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Fuselnd",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 205.7,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 0.6,
+    "oor_other": 0.0,
+    "other": 3.0
+   },
+   "idle_total": 3.6,
+   "oor_refusals": {
+    "amani": 2,
+    "other": 0
+   },
+   "shares": 8,
+   "shares_over_41yd": [
+    44.0,
+    44.3
+   ],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Horechaexd",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 200.2,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 0.0,
+    "oor_other": 0.0,
+    "other": 8.2
+   },
+   "idle_total": 8.2,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 7,
+   "shares_over_41yd": [
+    41.6,
+    42.8,
+    42.7
+   ],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Kriadrard",
+   "kind": "ranged",
+   "spec": 62,
+   "active_s": 177.8,
+   "idle": {
+    "share_oor": 5.0,
+    "no_slot": 3.1,
+    "soak": 7.1,
+    "hazard": 3.8,
+    "stand_walk": 18.1,
+    "oor_other": 0.0,
+    "other": 44.4
+   },
+   "idle_total": 81.4,
+   "oor_refusals": {
+    "amani": 1,
+    "other": 0
+   },
+   "shares": 9,
+   "shares_over_41yd": [
+    45.0,
+    45.0
+   ],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 2
+  },
+  {
+   "name": "Nouvialelthd",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 190.6,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 9.9,
+    "hazard": 0.0,
+    "stand_walk": 0.0,
+    "oor_other": 3.8,
+    "other": 3.8
+   },
+   "idle_total": 17.5,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 5
+   },
+   "shares": 7,
+   "shares_over_41yd": [
+    43.9,
+    41.8
+   ],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 2
+  },
+  {
+   "name": "Riahixd",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 198.9,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.6,
+    "hazard": 1.3,
+    "stand_walk": 0.0,
+    "oor_other": 0.0,
+    "other": 5.7
+   },
+   "idle_total": 7.7,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 7,
+   "shares_over_41yd": [
+    44.5,
+    43.7
+   ],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 1
+  },
+  {
+   "name": "Thaetharsd",
+   "kind": "ranged",
+   "spec": 102,
+   "active_s": 194.1,
+   "idle": {
+    "share_oor": 0.6,
+    "no_slot": 0.0,
+    "soak": 2.0,
+    "hazard": 3.3,
+    "stand_walk": 4.5,
+    "oor_other": 0.0,
+    "other": 55.1
+   },
+   "idle_total": 65.4,
+   "oor_refusals": {
+    "amani": 1,
+    "other": 0
+   },
+   "shares": 11,
+   "shares_over_41yd": [
+    44.5,
+    44.3
+   ],
+   "shares_out_of_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Zelkakorthd",
+   "kind": "ranged",
+   "spec": 1467,
+   "active_s": 188.7,
+   "idle": {
+    "share_oor": 4.6,
+    "no_slot": 4.6,
+    "soak": 1.4,
+    "hazard": 0.0,
+    "stand_walk": 16.6,
+    "oor_other": 0.0,
+    "other": 58.3
+   },
+   "idle_total": 85.5,
+   "oor_refusals": {
+    "amani": 4,
+    "other": 7
+   },
+   "shares": 5,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [
+    {
+     "at_s": 190.8,
+     "how": "share",
+     "victim_yd": 29.2,
+     "refusals": 2,
+     "distance": 28.2,
+     "max_range": 27.625
+    }
+   ],
+   "releases": {},
+   "given_back": 2
+  }
+ ]
+}

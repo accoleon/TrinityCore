@@ -23,6 +23,7 @@
    },
    "shares": 0,
    "shares_over_41yd": [],
+   "shares_out_of_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -47,6 +48,7 @@
    },
    "shares": 0,
    "shares_over_41yd": [],
+   "shares_out_of_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -71,6 +73,7 @@
    },
    "shares": 0,
    "shares_over_41yd": [],
+   "shares_out_of_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -95,6 +98,7 @@
    },
    "shares": 0,
    "shares_over_41yd": [],
+   "shares_out_of_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -119,6 +123,7 @@
    },
    "shares": 0,
    "shares_over_41yd": [],
+   "shares_out_of_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -149,6 +154,7 @@
     43.4,
     41.1
    ],
+   "shares_out_of_range": [],
    "releases": {
     "no_slot:Echo of Jawae": 6
    },
@@ -178,6 +184,7 @@
     44.2,
     43.4
    ],
+   "shares_out_of_range": [],
    "releases": {
     "no_slot:Echo of Jawae": 3
    },
@@ -207,6 +214,7 @@
     44.1,
     41.6
    ],
+   "shares_out_of_range": [],
    "releases": {
     "no_slot:Restless Amani": 2
    },
@@ -236,6 +244,7 @@
     44.2,
     42.7
    ],
+   "shares_out_of_range": [],
    "releases": {},
    "given_back": 0
   },
@@ -266,6 +275,7 @@
     43.5,
     44.3
    ],
+   "shares_out_of_range": [],
    "releases": {
     "no_slot:Echo of Jawae": 4
    },
@@ -297,6 +307,7 @@
     43.6,
     42.6
    ],
+   "shares_out_of_range": [],
    "releases": {
     "no_slot:Echo of Jawae": 2
    },
@@ -325,6 +336,7 @@
    "shares_over_41yd": [
     43.6
    ],
+   "shares_out_of_range": [],
    "releases": {
     "no_slot:Echo of Jawae": 2
    },
@@ -353,6 +365,16 @@
    "shares_over_41yd": [
     43.9
    ],
+   "shares_out_of_range": [
+    {
+     "at_s": 117.2,
+     "how": "share",
+     "victim_yd": 37.5,
+     "refusals": 2,
+     "distance": 44.2,
+     "max_range": 42.625
+    }
+   ],
    "releases": {
     "no_slot:Restless Amani": 1
    },
@@ -379,6 +401,7 @@
    },
    "shares": 11,
    "shares_over_41yd": [],
+   "shares_out_of_range": [],
    "releases": {
     "no_slot:Restless Amani": 1,
     "no_slot:Echo of Jawae": 1
