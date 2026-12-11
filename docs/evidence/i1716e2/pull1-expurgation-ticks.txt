@@ -1,0 +1,11 @@
+ours: encounter 1, 211.2 s
+  Beltranuspa                  ticks   51  per tick    5178  non-crit median    4727  first   2914  per min  14.5  total  0.26 M  k/s  1.25
+  Hizeispa                     ticks   52  per tick    6253  non-crit median    4760  first   2578  per min  14.8  total  0.33 M  k/s  1.54
+  Muvlellpa                    ticks   65  per tick    6186  non-crit median    4538  first   2131  per min  18.5  total  0.40 M  k/s  1.90
+  Shellorrpa                   ticks   60  per tick   10370  non-crit median    7631  first   3101  per min  17.0  total  0.62 M  k/s  2.95
+reference:  191.995 s
+  Paladin-Retribution#198      ticks   88  per tick    1741  non-crit median    1634  first   1255  per min  27.5  total  0.15 M  k/s  0.80
+  Paladin-Retribution#294      ticks   84  per tick    2053  non-crit median    1820  first   1685  per min  26.3  total  0.17 M  k/s  0.90
+  Paladin-Retribution#306      ticks   79  per tick    7307  non-crit median    5984  first   8885  per min  24.7  total  0.58 M  k/s  3.01
+  Paladin-Retribution#312      ticks   67  per tick    2477  non-crit median    1996  first   1996  per min  20.9  total  0.17 M  k/s  0.86
+pooled per tick: ours 7077, reference 3361, ratio 2.11

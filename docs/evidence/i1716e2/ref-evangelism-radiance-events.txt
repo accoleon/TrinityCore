@@ -1,0 +1,96 @@
+points used: 0 (21 cached responses, 0 live requests)
+
+== Qd8PDF6ZC7MtLWXG#22: 3470, raid-finder, 192.0 s, 5 events
+      t  type         source                     target                        amount       x       y  ability
+  185.8  applybuff    Priest-Discipline#274      Priest-Discipline#274                                 373183 Harsh Discipline
+  185.8  begincast    Priest-Discipline#274      Environment                                           194509 Power Word: Radiance
+  185.8  cast         Priest-Discipline#274      Priest-Discipline#274                                 194509 Power Word: Radiance
+  185.8  applybuff    Priest-Discipline#274      Priest-Discipline#274                                 472433 Evangelism
+  185.8  cast         Priest-Discipline#274      Priest-Discipline#274                                 472433 Evangelism
+summary per ability:
+  194509 Power Word: Radiance: first 185.8 s; begincast 1 cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  472433 Evangelism: first 185.8 s; applybuff 1 cast 1; casts 1; volleys 1; interval - s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 1)
+  373183 Harsh Discipline: first 185.8 s; applybuff 1; casts -; volleys 1; interval - s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 1)
+
+== D6ztC3fcP7Vm8gkG#47: 3470, raid-finder, 158.6 s, 0 events
+summary per ability:
+  194509 Power Word: Radiance: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  472433 Evangelism: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  373183 Harsh Discipline: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== H4wtVGLF7BWpdfR9#2: 3470, raid-finder, 163.3 s, 0 events
+summary per ability:
+  194509 Power Word: Radiance: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  472433 Evangelism: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  373183 Harsh Discipline: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== 9jXMR2nTZcqfwVrv#2: 3470, raid-finder, 109.0 s, 0 events
+summary per ability:
+  194509 Power Word: Radiance: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  472433 Evangelism: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  373183 Harsh Discipline: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== m29XzjhbKJ6FMALr#14: 3470, raid-finder, 148.3 s, 53 events
+      t  type         source                     target                        amount       x       y  ability
+    5.9  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+    5.9  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+    5.9  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+    5.9  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 472433 Evangelism
+    5.9  cast         Priest-Discipline#446      Priest-Discipline#446                                 472433 Evangelism
+    6.8  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+    6.8  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+    6.8  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+    6.8  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+    6.8  removebuffstack Priest-Discipline#446      Priest-Discipline#446                                 472433 Evangelism
+    7.6  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+    7.6  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+    7.6  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+    7.6  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+    7.6  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 472433 Evangelism
+    9.5  removebuffstack Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   12.5  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   28.8  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+   29.5  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   29.5  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+   32.9  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   49.1  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+   50.1  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   50.1  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+   56.8  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   67.8  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+   68.7  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   68.7  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+   73.1  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   81.9  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+   82.8  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   82.8  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+   90.5  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   96.5  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+   96.5  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+   96.5  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+   96.5  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 472433 Evangelism
+   96.5  cast         Priest-Discipline#446      Priest-Discipline#446                                 472433 Evangelism
+   99.2  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+  100.9  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+  100.9  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+  100.9  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+  101.0  removebuffstack Priest-Discipline#446      Priest-Discipline#446                                 472433 Evangelism
+  113.5  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+  116.5  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+  116.5  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+  116.5  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+  116.5  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 472433 Evangelism
+  120.7  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+  135.5  begincast    Priest-Discipline#446      Environment                                           194509 Power Word: Radiance
+  136.4  applybuff    Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+  136.4  cast         Priest-Discipline#446      Priest-Discipline#446                                 194509 Power Word: Radiance
+  141.0  removebuff   Priest-Discipline#446      Priest-Discipline#446                                 373183 Harsh Discipline
+summary per ability:
+  194509 Power Word: Radiance: first 5.9 s; begincast 11 cast 11; casts 11; volleys 0; interval 17.1 (4.5-23.6) s; targets per volley -; amount per target - (n 0)
+  472433 Evangelism: first 5.9 s; applybuff 2 cast 2 removebuffstack 2 removebuff 2; casts 2; volleys 2; interval 90.6 (90.6-90.6) s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 2)
+  373183 Harsh Discipline: first 5.9 s; applybuff 11 removebuff 11 removebuffstack 1; casts -; volleys 9; interval 17.1 (4.5-23.6) s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 9)
+
+== over 5 kills (median of each kill's value)
+  194509 Power Word: Radiance: in 2 kills; first 95.9 s; events per kill 12; interval 17.1 s; targets per volley -; amount per target -
+  472433 Evangelism: in 2 kills; first 95.9 s; events per kill 5; interval 90.6 s; targets per volley 1.0; amount per target 0
+  373183 Harsh Discipline: in 2 kills; first 95.9 s; events per kill 12; interval 17.1 s; targets per volley 1.0; amount per target 0
