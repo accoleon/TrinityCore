@@ -13,7 +13,7 @@ out_of_melee_rotation 0
 # Clearcasting 263725 (79684: 12% from Arcane Blast, Arcane Barrage, Arcane Explosion, Arcane Missiles, Touch of the
 # Magi). Touch of the Magi with Arcane Surge; Arcane Orb on its cooldown;
 # Arcane Explosion only with 3+ enemies inside its 10 yards and charges to build; Evocation below 10% mana; a Barrage
-# when mana runs under 15% or, with 12+ Salvo stacks, when Arcane Blast is not castable (moving).
+# when mana runs under 15% or Arcane Blast is not castable (moving).
 
 # The raid haste spell at a raid boss (at least 80 M maximum health; raid finder trash and adds stay under 50 M), while the
 # bot carries no exhaustion aura: Sated 57724, Exhaustion 57723, Temporal Displacement 80354, Exhaustion 390435,
@@ -94,10 +94,11 @@ when knows(1449) and ready(1449) and in_combat and enemies_within(10) >= 3 and p
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
 # Arcane Blast: the builder and the filler.
 when knows(30451) and ready(30451) and in_combat and victim -> cast 30451 victim
-# Arcane Blast not castable (moving, out of mana): Arcane Barrage, else Arcane Explosion on an enemy within
-# 10 yards. No Fire Blast: an Arcane mage's Fire Blast 319836 resolves to Arcane Barrage, which at zero Arcane Charges
-# deals a fraction of a charged one and spends the Arcane Salvo stacks.
-# While moving, Arcane Barrage only with 12+ Salvo stacks: a Barrage at a short Salvo spends 4 charges that cost four
-# Arcane Blasts at reduced damage to rebuild, for a third of a full Barrage.
-when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and aura_stacks(1242974) >= 12 -> cast 44425 victim
-when knows(1449) and ready(1449) and in_combat and enemies_within(10) >= 1 -> cast 1449 self
+# Arcane Blast not castable (moving, out of mana): Arcane Barrage with any charge (it refunds the charges it spends, so a
+# short-Salvo Barrage costs only its Salvo stacks), else Arcane Explosion with 3+ enemies within 10 yards and no
+# Clearcasting: Clearcasting makes the next Arcane Explosion free and is spent on it, and a single-target Arcane
+# Explosion is a few thousand damage against an Arcane Missiles channel's two hundred thousand. No Fire Blast: an Arcane
+# mage's Fire Blast 319836 resolves to Arcane Barrage, which at zero Arcane Charges deals a fraction of a charged one and
+# spends the Arcane Salvo stacks.
+when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 -> cast 44425 victim
+when knows(1449) and ready(1449) and in_combat and enemies_within(10) >= 3 and not has_aura(263725) -> cast 1449 self
