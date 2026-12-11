@@ -5825,7 +5825,7 @@ class spell_pal_highlords_judgment : public SpellScript
         if (highlordsWrath)
             AddPct(chance, HighlordsWrathBonus);
 
-        if (!roll_chance_f(chance))
+        if (!roll_chance(chance))
             return;
 
         caster->CastSpell(target, SPELL_PALADIN_HIGHLORDS_JUDGMENT_DAMAGE, CastSpellExtraArgsInit{
