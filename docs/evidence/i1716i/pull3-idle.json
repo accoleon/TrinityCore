@@ -1,0 +1,384 @@
+{
+ "encounter": 3,
+ "duration_s": 203.817,
+ "bots": [
+  {
+   "name": "Baehelkp",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 138.8,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 2.2,
+    "stand_walk": 4.1,
+    "oor_other": 0.7,
+    "other": 62.1
+   },
+   "idle_total": 69.1,
+   "oor_refusals": {
+    "amani": 8,
+    "other": 48
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Dunoubrelp",
+   "kind": "healer",
+   "spec": 256,
+   "active_s": 154.0,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 10.6,
+    "stand_walk": 3.0,
+    "oor_other": 0.0,
+    "other": 52.8
+   },
+   "idle_total": 66.4,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Kraenellp",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 150.1,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 6.2,
+    "stand_walk": 3.8,
+    "oor_other": 5.6,
+    "other": 45.1
+   },
+   "idle_total": 60.7,
+   "oor_refusals": {
+    "amani": 4,
+    "other": 36
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Nahivlelnp",
+   "kind": "healer",
+   "spec": 65,
+   "active_s": 157.4,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 1.9,
+    "stand_walk": 0.0,
+    "oor_other": 0.0,
+    "other": 33.1
+   },
+   "idle_total": 35.0,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Raereilp",
+   "kind": "healer",
+   "spec": 270,
+   "active_s": 94.5,
+   "idle": {
+    "share_oor": 5.1,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 3.9,
+    "stand_walk": 9.1,
+    "oor_other": 32.7,
+    "other": 57.8
+   },
+   "idle_total": 108.7,
+   "oor_refusals": {
+    "amani": 4,
+    "other": 34
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Brachorhoup",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 193.9,
+   "idle": {
+    "share_oor": 1.4,
+    "no_slot": 0.0,
+    "soak": 1.4,
+    "hazard": 0.0,
+    "stand_walk": 1.4,
+    "oor_other": 0.8,
+    "other": 2.2
+   },
+   "idle_total": 7.2,
+   "oor_refusals": {
+    "amani": 1,
+    "other": 8
+   },
+   "shares": 10,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 1
+  },
+  {
+   "name": "Flodrarp",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 200.1,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 1.2,
+    "hazard": 0.0,
+    "stand_walk": 1.3,
+    "oor_other": 0.0,
+    "other": 2.1
+   },
+   "idle_total": 4.6,
+   "oor_refusals": {
+    "amani": 3,
+    "other": 5
+   },
+   "shares": 5,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Fuselnp",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 201.8,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 0.0,
+    "oor_other": 0.0,
+    "other": 4.2
+   },
+   "idle_total": 4.2,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 4,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Horechaexp",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 199.6,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.5,
+    "hazard": 1.6,
+    "stand_walk": 0.6,
+    "oor_other": 0.0,
+    "other": 4.1
+   },
+   "idle_total": 6.9,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 5,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Kriadrarp",
+   "kind": "ranged",
+   "spec": 62,
+   "active_s": 179.9,
+   "idle": {
+    "share_oor": 2.9,
+    "no_slot": 3.2,
+    "soak": 5.6,
+    "hazard": 7.6,
+    "stand_walk": 14.5,
+    "oor_other": 0.0,
+    "other": 40.5
+   },
+   "idle_total": 74.3,
+   "oor_refusals": {
+    "amani": 2,
+    "other": 3
+   },
+   "shares": 16,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 2
+  },
+  {
+   "name": "Nouvialelthp",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 197.0,
+   "idle": {
+    "share_oor": 1.3,
+    "no_slot": 0.0,
+    "soak": 1.2,
+    "hazard": 0.0,
+    "stand_walk": 2.6,
+    "oor_other": 0.0,
+    "other": 0.7
+   },
+   "idle_total": 5.9,
+   "oor_refusals": {
+    "amani": 2,
+    "other": 4
+   },
+   "shares": 5,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Riahixp",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 187.4,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 1.3,
+    "soak": 5.4,
+    "hazard": 0.0,
+    "stand_walk": 2.7,
+    "oor_other": 0.0,
+    "other": 1.8
+   },
+   "idle_total": 11.2,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 10
+   },
+   "shares": 9,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 46.9900016784668,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 2
+  },
+  {
+   "name": "Thaetharsp",
+   "kind": "ranged",
+   "spec": 102,
+   "active_s": 189.7,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 1.0,
+    "hazard": 3.5,
+    "stand_walk": 7.1,
+    "oor_other": 0.0,
+    "other": 42.3
+   },
+   "idle_total": 53.9,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 5,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Zelkakorthp",
+   "kind": "ranged",
+   "spec": 1467,
+   "active_s": 178.0,
+   "idle": {
+    "share_oor": 1.1,
+    "no_slot": 8.0,
+    "soak": 6.5,
+    "hazard": 13.1,
+    "stand_walk": 8.3,
+    "oor_other": 0.0,
+    "other": 47.2
+   },
+   "idle_total": 84.1,
+   "oor_refusals": {
+    "amani": 2,
+    "other": 14
+   },
+   "shares": 6,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 27.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 3
+  }
+ ]
+}
