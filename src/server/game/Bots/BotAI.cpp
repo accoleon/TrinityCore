@@ -3830,8 +3830,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
             pick.Target = add;
             pick.Aided = anchor ? anchor : me;
             bool const onAdd = add->GetTypeId() == TYPEID_UNIT && BotEncounter::PriorityRank(add->GetMapId(), add->GetEntry()) >= 0;
-            pick.Reason = !onAdd ? "the boss: the encounter's walking adds have their dealers"
-                : BotEncounter::IsWalkingSpreadAdd(add) ? "its share of the encounter's walking adds" : "the shielded boss's add nearest it";
+            pick.Reason = onAdd ? "its share of the encounter's adds" : "the boss: the encounter's walking adds have their dealers";
             pick.Spread = onAdd || _spreadRelease;
         }
 
@@ -12472,7 +12471,7 @@ Unit* BotAI::EncounterSpreadPick()
     // A caster reaches an add from the spot it stands on: the add is within its cast reach now, or comes within it before
     // SpreadSoonSeconds of its walk to the boss's home have passed. A caster no add reaches that way stays on the boss: its
     // ranged stand holds its spot on the ring, and a share it cannot cast at is an idle walk across the room.
-    constexpr float SpreadSoonSeconds = 4.0f;
+    constexpr float SpreadSoonSeconds = 2.0f;
     auto const inCastReach = [&](Player* dealer, Creature* add)
     {
         float const reach = PostureReach(dealer, CombatPosture::Ranged) - 1.0f;
