@@ -59,6 +59,8 @@ enum PaladinSpells
     SPELL_PALADIN_HIGHLORDS_JUDGMENT_DAMAGE      = 383921,
     SPELL_PALADIN_BOUNDLESS_JUDGMENT             = 405278,
     SPELL_PALADIN_ZEALOUS_VINDICATION            = 431463,
+    SPELL_PALADIN_HOW_OVERRIDE_DIVINE_TOLL_SOURCE = 1241410,
+    SPELL_PALADIN_HOW_DIVINE_TOLL                = 1279408,
     SPELL_PALADIN_AVENGERS_SHIELD                = 31935,
     SPELL_PALADIN_AVENGING_WRATH                 = 31884,
     SPELL_PALADIN_LAY_ON_HANDS                   = 633,
@@ -4953,7 +4955,8 @@ class spell_pal_divine_toll : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_AVENGERS_SHIELD, SPELL_PALADIN_JUDGMENT_RET, SPELL_PALADIN_JUDGMENT_RET_DIVINE_TOLL, SPELL_PALADIN_HOLY_SHOCK });
+        return ValidateSpellInfo({ SPELL_PALADIN_AVENGERS_SHIELD, SPELL_PALADIN_JUDGMENT_RET, SPELL_PALADIN_JUDGMENT_RET_DIVINE_TOLL, SPELL_PALADIN_HOLY_SHOCK,
+            SPELL_PALADIN_HOW_OVERRIDE_DIVINE_TOLL_SOURCE, SPELL_PALADIN_HOW_DIVINE_TOLL });
     }
 
     bool Load() override
@@ -5002,7 +5005,10 @@ class spell_pal_divine_toll : public SpellScript
 
     void DispatchToll(Player* caster)
     {
-        uint32 const spellId = GetSpecSpell(caster, GetSpellInfo()->Id);
+        uint32 spellId = GetSpecSpell(caster, GetSpellInfo()->Id);
+        // the Hammer of Wrath override 1241410 (applied while wings are up) turns Divine Toll's Judgment 406957 into 1279408
+        if (spellId == SPELL_PALADIN_JUDGMENT_RET_DIVINE_TOLL && caster->HasAura(SPELL_PALADIN_HOW_OVERRIDE_DIVINE_TOLL_SOURCE))
+            spellId = SPELL_PALADIN_HOW_DIVINE_TOLL;
         bool const holy = caster->GetPrimarySpecialization() == ChrSpecialization::PaladinHoly;
         int32 cap = GetEffectInfo(EFFECT_0).CalcValue(caster);
         if (cap <= 0)
