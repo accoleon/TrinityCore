@@ -1,0 +1,32 @@
+# per hit on Nek'zali: ours (Bot.Debug.SpellHits spellhit rows, amount+absorbed) vs the reference kill (wcl-ref events --type damage, amount+absorbed)
+# pull 1 (baseline, encounter 1, Zalama)
+spell            n    nc_med      mean crit% |  refn   ref_med  ref_mean  ratio_all ratio_lowhalf
+Devour          18     82251     97637    17 |    14    169734    181335  0.54  0.71
+Consume         17     66249     80513    12 |    18     83147    116983  0.69  0.88
+Reap             9    132649    198297    33 |     7    190153    245100  0.81  0.82
+Erad(Reap)       9    178549    223625    11 |     4    347029    377089  0.59  0.73
+Erad(Cull)      16    257168    299960    12 |     9    402522    536014  0.56  0.69
+Voidblade        5     89832    144884    40 |     7    139320    138889  1.04  0.78
+HungSlash       10     75010    156916    40 |    12    126226    230292  0.68  0.65
+TheHunt         48     30488     41808    23 |    39     44671     51337  0.81  0.74
+Cull             7    212876    310622    29 |     7    343936    324927  0.96  0.72
+CollStar         7         0    712101   100 |     5    748133    805166  0.88  0.70
+VoidRayForm    554      9702     13662    27 |   168     12592     17267  0.79  0.89
+VoidRay        133      5945      7648    20 |   105      6891     10504  0.73  0.85
+Soulburst no hits ours; ref n 5
+
+# pull 2 (final code, encounter 2, Zalamb)
+spell            n    nc_med      mean crit% |  refn   ref_med  ref_mean  ratio_all ratio_lowhalf
+Devour          17     81555    108970    24 |    14    169734    181335  0.60  0.81
+Consume         20     61860     81414    15 |    18     83147    116983  0.70  0.83
+Reap             9    125862    142516     0 |     7    190153    245100  0.58  0.69
+Erad(Reap)      10    156069    233936    30 |     4    347029    377089  0.62  0.65
+Erad(Cull)      11    279091    355710    18 |     9    402522    536014  0.66  0.74
+Voidblade        7    101736    107899    14 |     7    139320    138889  0.78  0.79
+HungSlash       10     76422    132209    30 |    12    126226    230292  0.57  0.72
+TheHunt         99     30647     43387    28 |    39     44671     51337  0.85  0.75
+Cull             6    209285    375023    50 |     7    343936    324927  1.15  0.81
+CollStar         7         0    699999   100 |     5    748133    805166  0.87  0.72
+VoidRayForm    474      9779     13848    27 |   168     12592     17267  0.80  0.92
+VoidRay        143      5911      7970    25 |   105      6891     10504  0.76  0.86
+Soulburst        1     81587     81587     0 |     5     90855     92505  0.88  1.07
