@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgr.h"
+#include "BotInstanceController.h"
 #include "BotEventLog.h"
 #include "BotWalkValidator.h"
 #include "BotAI.h"
@@ -419,11 +420,6 @@ namespace
     /// How long the puller waits between pulls for its healers' `ready` (a Conjured Mana Bun takes a healer
     /// from a quarter of its mana to full in about 20 s).
     constexpr uint32 BOT_DUNGEON_HEALER_HOLD_MS = 45000;
-    /// How often the runs are checked for a party that is gone (`Update`). A run
-    /// ends when no member is still in it; the check is a map lookup per run, so
-    /// it does not need to run more often than this.
-    constexpr uint32 BOT_DUNGEON_PRUNE_INTERVAL_MS = 2000;
-
     // --- the wipe cascade ----------------------------------
     //
     // The reference's own tuning, ported as defaults (its wipe pair is hardcoded):
@@ -1357,27 +1353,23 @@ bool BotDungeonMgr::IsRefillState(Group* group, uint8 state) const
         return false;
     if (!group || !group->isLFGGroup() || !IsDrivingGroup(group->GetGUID()) || GroupHasRealPlayer(group))
         return false;
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(group->GetGUID());
-    return run != _runs.end() && !run->second.Ending && run->second.EndedBy.empty();
+    BotRunRef const run = BotRunRef::OfGroup(group->GetGUID());
+    return run && !run->Ending && run->EndedBy.empty();
 }
 
 bool BotDungeonMgr::IsRunEnding(ObjectGuid group) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(group);
-    return run != _runs.end() && (run->second.Ending || !run->second.EndedBy.empty() || run->second.EndWritten);
+    BotRunRef const run = BotRunRef::OfGroup(group);
+    return run && (run->Ending || !run->EndedBy.empty() || run->EndWritten);
 }
 
 bool BotDungeonMgr::IsDrivingGroup(ObjectGuid group) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    return !group.IsEmpty() && _runs.find(group) != _runs.end();
+    return !group.IsEmpty() && BotRunRef::OfGroup(group);
 }
 
 bool BotDungeonMgr::HoldsRunOnMap(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot || !bot->IsInWorld())
         return false;
 
@@ -1385,9 +1377,11 @@ bool BotDungeonMgr::HoldsRunOnMap(Player* bot) const
     if (!group)
         return false;
 
-    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(group->GetGUID());
-    if (run == _runs.end() || run->second.MapId != bot->GetMapId())
-        return false;
+    {
+        BotRunRef const run = BotRunRef::OfGroup(group->GetGUID());
+        if (!run || run->MapId != bot->GetMapId())
+            return false;
+    }
 
     Map const* const map = bot->GetMap();
     return map && sLFGMgr->inLfgDungeonMap(bot->GetGUID(), map->GetId(), map->GetDifficultyID());
@@ -1395,26 +1389,23 @@ bool BotDungeonMgr::HoldsRunOnMap(Player* bot) const
 
 uint32 BotDungeonMgr::GetRunInstanceId(ObjectGuid group) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(group);
-    return run == _runs.end() ? 0 : run->second.InstanceId;
+    BotRunRef const run = BotRunRef::OfGroup(group);
+    return run ? run->InstanceId : 0;
 }
 
 bool BotDungeonMgr::LatchRunEnd(ObjectGuid group, char const* endedBy, std::string const& why)
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, Run>::iterator run = _runs.find(group);
-    if (run == _runs.end())
+    BotRunRef const run = BotRunRef::OfGroup(group);
+    if (!run)
         return false;
-    if (run->second.EndedBy.empty())
-        run->second.EndedBy = endedBy;
-    WriteRunEnd(run->second, why, nullptr);
+    if (run->EndedBy.empty())
+        run->EndedBy = endedBy;
+    WriteRunEnd(*run, why, nullptr);
     return true;
 }
 
 bool BotDungeonMgr::IsDrivingRun(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot || !bot->IsInWorld())
         return false;
 
@@ -1456,7 +1447,6 @@ bool BotDungeonMgr::IsDrivingRun(Player* bot) const
 
 Player* BotDungeonMgr::ResolvePuller(Player* bot)
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!IsDrivingRun(bot))
         return nullptr;
 
@@ -1499,21 +1489,15 @@ bool BotDungeonMgr::IsMarchAnchor(Player* bot)
 
 bool BotDungeonMgr::IsWipeRecovery(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot)
         return false;
 
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const run = _botRun.find(bot->GetGUID());
-    if (run == _botRun.end())
-        return false;
-
-    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(run->second);
-    return entry != _runs.end() && entry->second.Wipe;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    return entry && entry->Wipe;
 }
 
 bool BotDungeonMgr::HumanLeashHolds(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot)
         return false;
 
@@ -1523,48 +1507,34 @@ bool BotDungeonMgr::HumanLeashHolds(Player* bot) const
     // exactly as long as the leash holds, no longer and no shorter. A bot that has
     // no run here (outside a driven run, or before its first tick in one) is not
     // suspended by anything.
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const run = _botRun.find(bot->GetGUID());
-    if (run == _botRun.end())
-        return false;
-
-    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(run->second);
-    return entry != _runs.end() && entry->second.LeashHoldSinceMs != 0;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    return entry && entry->LeashHoldSinceMs != 0;
 }
 
 bool BotDungeonMgr::IsFirstGather(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot || !bot->IsInWorld() || !bot->GetGroup())
         return false;
 
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const run = _botRun.find(bot->GetGUID());
-    if (run == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
         return false;
 
-    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(run->second);
-    if (entry == _runs.end())
-        return false;
-
-    Run const& r = entry->second;
+    Run const& r = *entry;
     return r.MapId == bot->GetMapId() && !r.Pulls && !r.Wipe && !r.Ending
         && r.ConjurePlaced.find(bot->GetGUID()) == r.ConjurePlaced.end();
 }
 
 bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())
         return false;
 
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const run = _botRun.find(bot->GetGUID());
-    if (run == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
         return false;
 
-    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(run->second);
-    if (entry == _runs.end())
-        return false;
-
-    Run const& r = entry->second;
+    Run const& r = *entry;
     if (r.EntryQuestWalks.count(bot->GetGUID()))
         return !r.Pulls && !r.Wipe && !r.Ending;
 
@@ -1580,27 +1550,8 @@ bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
     return bot->HasSpell(190336) || bot->HasSpell(29893);
 }
 
-BotDungeonMgr::Run& BotDungeonMgr::EnsureRun(Player* bot, Group* group)
-{
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    ObjectGuid const groupGuid = group->GetGUID();
-
-    std::map<ObjectGuid, Run>::iterator it = _runs.find(groupGuid);
-    if (it == _runs.end())
-    {
-        Run run;
-        run.Group = groupGuid;
-        run.StartedMs = getMSTime();
-        it = _runs.emplace(groupGuid, std::move(run)).first;
-    }
-
-    _botRun[bot->GetGUID()] = groupGuid;
-    return it->second;
-}
-
 void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden)
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot || !bot->IsInWorld())
         return;
 
@@ -1610,12 +1561,20 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     {
         // Not in a run any more (or the layer is off): give up the bot's place.
         // The run's summary line is written when the last member has left.
-        LeaveRun(bot->GetGUID(), bot);
+        BotInstanceController::LeaveRun(bot->GetGUID(), bot);
         return;
     }
 
     uint32 const now = getMSTime();
-    Run& run = EnsureRun(bot, group);
+    // The instance's controller holds the run; its lock is held for the rest of this tick, so the per-bot steps
+    // below take the run as `Run&` (a step that ends the run releases the controller from the registry; this
+    // reference keeps it alive until the tick returns).
+    std::shared_ptr<BotInstanceController> controller;
+    BotInstanceController::Lock controllerLock;
+    Run* const ensured = BotInstanceController::EnsureRun(bot, group, controller, controllerLock);
+    if (!ensured)
+        return;
+    Run& run = *ensured;
 
     // The run's own damage/threat account (Bot.Debug.CombatMetrics): a no-op
     // with the key off, and only ever ticked for a bot inside a driven run.
@@ -3243,7 +3202,8 @@ bool BotDungeonMgr::IsCrossing(Player* bot) const
 
 bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz, char const* reason, ObjectGuid targetGuid)
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    // Lock order controller -> nav: the bot's run (and its controller's lock) first.
+    BotRunRef const runRef = bot ? BotRunRef::OfBot(bot->GetGUID()) : BotRunRef();
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
@@ -3251,7 +3211,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         return false;
     if (_navHops.find(bot->GetGUID()) != _navHops.end())
         return false;
-    if (_botRun.find(bot->GetGUID()) == _botRun.end())
+    if (!runRef.Member())
         return false;
 
     std::map<uint32, std::vector<NavLink>>::const_iterator const map = _navLinks.find(bot->GetMapId());
@@ -3539,8 +3499,8 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
 
 bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, char const* reason)
 {
-    // Lock order run -> nav (BotAI calls this outside UpdateBot too).
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    // Lock order controller -> nav (BotAI calls this outside UpdateBot too).
+    BotRunRef const runRef = bot ? BotRunRef::OfBot(bot->GetGUID()) : BotRunRef();
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
@@ -3557,7 +3517,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
 
     // Links are the run's business: no run, no crossing (there is no march left
     // to hand the far mouth back to).
-    if (_botRun.find(bot->GetGUID()) == _botRun.end())
+    if (!runRef.Member())
         return false;
 
     std::map<uint32, std::vector<NavLink>>::const_iterator const map = _navLinks.find(bot->GetMapId());
@@ -3613,10 +3573,8 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // hub pyre back toward the tank, and fought in the dream alone (staged round 2, instance 2).
     if (chosen->UseType)
     {
-        std::map<ObjectGuid, ObjectGuid>::const_iterator const key = _botRun.find(bot->GetGUID());
-        std::map<ObjectGuid, Run>::const_iterator const entry = key != _botRun.end() ? _runs.find(key->second) : _runs.end();
-        if (entry != _runs.end() && entry->second.Tank != bot->GetGUID())
-            if (Player* const tank = ObjectAccessor::FindConnectedPlayer(entry->second.Tank))
+        if (runRef && runRef->Tank != bot->GetGUID())
+            if (Player* const tank = ObjectAccessor::FindConnectedPlayer(runRef->Tank))
                 if (tank->IsInWorld() && tank->IsAlive() && tank->GetMap() == bot->GetMap()
                     && tank->GetExactDist(nearX, nearY, nearZ) <= chosen->Radius + BOT_DUNGEON_USE_TANK_MOUTH_SLACK_YD)
                     return false;
@@ -3699,10 +3657,8 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // probe cadence is not spent while it holds, so the hop goes the tick the party has closed up.
     if (chosen->UseType)
     {
-        std::map<ObjectGuid, ObjectGuid>::const_iterator const key = _botRun.find(bot->GetGUID());
-        std::map<ObjectGuid, Run>::iterator const entry = key != _botRun.end() ? _runs.find(key->second) : _runs.end();
-        if (entry != _runs.end() && entry->second.Tank == bot->GetGUID()
-            && GatherHold(bot, entry->second, entry->second.LinkGather, now, /*beforeWalk=*/true, "use_link",
+        if (runRef && runRef->Tank == bot->GetGUID()
+            && GatherHold(bot, *runRef, runRef->LinkGather, now, /*beforeWalk=*/true, "use_link",
                 /*movementOverridden=*/false) == PartyHoldDecision::Hold)
         {
             probeMs = 0;
@@ -3752,12 +3708,10 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // The run's tank using a use link: its followers on the near side walk into that mouth (FollowUseLink).
     if (chosen->UseType)
     {
-        std::map<ObjectGuid, ObjectGuid>::const_iterator const key = _botRun.find(bot->GetGUID());
-        std::map<ObjectGuid, Run>::iterator const entry = key != _botRun.end() ? _runs.find(key->second) : _runs.end();
-        if (entry != _runs.end() && entry->second.Tank == bot->GetGUID())
+        if (runRef && runRef->Tank == bot->GetGUID())
         {
-            entry->second.TankUseLinkId = chosen->Id;
-            entry->second.TankUseLinkMs = now ? now : 1;
+            runRef->TankUseLinkId = chosen->Id;
+            runRef->TankUseLinkMs = now ? now : 1;
         }
     }
 
@@ -5332,13 +5286,8 @@ void BotDungeonMgr::LogPullRefusal(Player* bot, Creature const* creature, std::s
 
     // A refusal writes no row of its own (it fires per candidate per tick); it is counted per reason on the
     // bot's run and the counts go on the next `Group.pull.pull` row (`refused`).
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, ObjectGuid>::const_iterator botRun = _botRun.find(bot->GetGUID());
-    if (botRun == _botRun.end())
-        return;
-    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(botRun->second);
-    if (run != _runs.end())
-        ++run->second.PullRefused[PullRefusalKey(why)];
+    if (BotRunRef const run = BotRunRef::OfBot(bot->GetGUID()))
+        ++run->PullRefused[PullRefusalKey(why)];
 }
 
 Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& density,
@@ -6995,7 +6944,7 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
         Player* const member = reference.GetSource();
         if (!member || !member->IsInWorld() || member->GetMapId() != bot->GetMapId() || !member->IsAlive() || IsCrossing(member))
             continue;
-        if (_botRun.find(member->GetGUID()) == _botRun.end())
+        if (!BotRunRef::OfBot(member->GetGUID()).Member())
             continue;
         float const d = std::hypot(sp.X - member->GetPositionX(), sp.Y - member->GetPositionY());
         if (!user || d < best)
@@ -8119,15 +8068,13 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
 
 bool BotDungeonMgr::TankMoveAllowed(Player* tank, float x, float y, float z, char const* what)
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!tank)
         return true;
 
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(tank->GetGUID());
-    if (runIt == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
+    if (!entry.Member())
         return true;
-    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end() || entry->second.Tank != tank->GetGUID() || entry->second.MapId != tank->GetMapId())
+    if (!entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId())
         return true;
 
     return MemberMoveAllowed(tank, x, y, z, what);
@@ -8153,26 +8100,20 @@ bool BotDungeonMgr::InRunOnMap(Player const* bot) const
 {
     if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return false;
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(bot->GetGUID());
-    if (runIt == _botRun.end())
-        return false;
-    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(runIt->second);
-    return entry != _runs.end() && entry->second.MapId == bot->GetMapId();
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    return entry && entry->MapId == bot->GetMapId();
 }
 
 Creature* BotDungeonMgr::FollowNextTarget(Player* member) const
 {
     if (!member || !member->GetMap() || !member->GetMap()->IsDungeon())
         return nullptr;
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(member->GetGUID());
-    if (runIt == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(member->GetGUID());
+    if (!entry.Member())
         return nullptr;
-    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end() || entry->second.MapId != member->GetMapId() || entry->second.Pack.empty())
+    if (!entry || entry->MapId != member->GetMapId() || entry->Pack.empty())
         return nullptr;
-    Creature* const head = ObjectAccessor::GetCreature(*member, entry->second.Pack.front());
+    Creature* const head = ObjectAccessor::GetCreature(*member, entry->Pack.front());
     return head && head->IsAlive() && !head->IsInCombat() ? head : nullptr;
 }
 
@@ -8208,15 +8149,14 @@ BotDungeonMgr::UseLinkHint BotDungeonMgr::FollowUseLink(Player* member, Player* 
     UseLinkHint hint;
     if (!member || !anchor || !member->GetMap() || !member->GetMap()->IsDungeon())
         return hint;
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    // Lock order controller -> nav.
+    BotRunRef const entry = BotRunRef::OfBot(member->GetGUID());
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(member->GetGUID());
-    if (runIt == _botRun.end())
+    if (!entry.Member())
         return hint;
-    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end() || entry->second.MapId != member->GetMapId())
+    if (!entry || entry->MapId != member->GetMapId())
         return hint;
-    Run const& run = entry->second;
+    Run const& run = *entry;
     if (auto const held = _navApproach.find(member->GetGUID()); held != _navApproach.end())
     {
         hint.What = UseLinkHint::Approach;
@@ -8259,15 +8199,13 @@ bool BotDungeonMgr::MemberMoveAllowed(Player* bot, float x, float y, float z, ch
     if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return true;
 
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(bot->GetGUID());
-    if (runIt == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry.Member())
         return true;
-    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end() || entry->second.MapId != bot->GetMapId())
+    if (!entry || entry->MapId != bot->GetMapId())
         return true;
 
-    Run& run = entry->second;
+    Run& run = *entry;
     Creature* nearest = nullptr;
     float margin = 0.0f;
     if (ClearOfUnengaged(bot, run, x, y, z, nearest, margin, extraYd))
@@ -8305,14 +8243,12 @@ bool BotDungeonMgr::MemberSpotClear(Player* bot, float x, float y, float z, Crea
     if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return true;
 
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(bot->GetGUID());
-    if (runIt == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry.Member())
         return true;
-    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end() || entry->second.MapId != bot->GetMapId())
+    if (!entry || entry->MapId != bot->GetMapId())
         return true;
-    return ClearOfUnengaged(bot, entry->second, x, y, z, outNearest, outMargin);
+    return ClearOfUnengaged(bot, *entry, x, y, z, outNearest, outMargin);
 }
 
 bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)
@@ -8505,14 +8441,12 @@ void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo con
     if (!group)
         return;
 
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(owner->GetGUID());
-    if (runIt == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(owner->GetGUID());
+    if (!entry.Member())
         return;
-    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end() || entry->second.MapId != owner->GetMapId())
+    if (!entry || entry->MapId != owner->GetMapId())
         return;
-    Run& run = entry->second;
+    Run& run = *entry;
     if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || FightsParty(creature, group))
         return;
     // One row per creature per run: the hit that opens it (it fights the party from this hit on).
@@ -8537,14 +8471,12 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
     if (!bot || radius <= 0.0f || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return true;
 
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(bot->GetGUID());
-    if (runIt == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry.Member())
         return true;
-    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end() || entry->second.MapId != bot->GetMapId())
+    if (!entry || entry->MapId != bot->GetMapId())
         return true;
-    Run& run = entry->second;
+    Run& run = *entry;
     // The tank's own area spell is tested too, on the same terms: the pull's committed pack (`run.Pack`,
     // set in `Pull` before the tank engages) and whatever already fights the party are allowed - its opening Thunder
     // Clap on the pack goes - and a creature beside them that neither is refuses.
@@ -8611,15 +8543,13 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
     if (sBotLfgMgr->IsPartyTank(bot))
         return true;
 
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(bot->GetGUID());
-    if (runIt == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry.Member())
         return true;
-    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end() || entry->second.MapId != bot->GetMapId())
+    if (!entry || entry->MapId != bot->GetMapId())
         return true;
 
-    Run& run = entry->second;
+    Run& run = *entry;
     if (run.Tank.IsEmpty() || run.Tank == bot->GetGUID())
         return true;
     Player* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
@@ -8651,18 +8581,16 @@ bool BotDungeonMgr::TankHoldsSpot(Player* tank, Unit* target, bool* gateChase)
 {
     if (gateChase)
         *gateChase = false;
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!tank || !target)
         return false;
 
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(tank->GetGUID());
-    if (runIt == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
+    if (!entry.Member())
         return false;
-    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end() || entry->second.Tank != tank->GetGUID() || entry->second.MapId != tank->GetMapId())
+    if (!entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId())
         return false;
 
-    return TankHoldsSpotLocked(tank, entry->second, target, gateChase);
+    return TankHoldsSpotLocked(tank, *entry, target, gateChase);
 }
 
 bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bool* gateChase)
@@ -9296,14 +9224,12 @@ bool BotDungeonMgr::SightPullSpot(Player* member, float& x, float& y, float& z)
     if (!member || !member->GetMap() || !member->GetMap()->IsDungeon())
         return false;
 
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(member->GetGUID());
-    if (runIt == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(member->GetGUID());
+    if (!entry.Member())
         return false;
-    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end() || entry->second.MapId != member->GetMapId())
+    if (!entry || entry->MapId != member->GetMapId())
         return false;
-    Run& run = entry->second;
+    Run& run = *entry;
     if (run.SightPhase != 2 || run.Tank == member->GetGUID())
         return false;
     uint32 const now = getMSTime();
@@ -9907,24 +9833,22 @@ bool BotDungeonMgr::ShelterSeeking(Player* bot, Run const& run) const
 
 bool BotDungeonMgr::ShelterOwnsMovement(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
 
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const run = _botRun.find(bot->GetGUID());
-    if (run == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry.Member())
         return false;
-    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(run->second);
-    if (entry == _runs.end() || entry->second.Wipe || entry->second.Ending || entry->second.MapId != bot->GetMapId())
+    if (!entry || entry->Wipe || entry->Ending || entry->MapId != bot->GetMapId())
         return false;
-    if (entry->second.ShelterActive && entry->second.ShelterSeek)
+    if (entry->ShelterActive && entry->ShelterSeek)
     {
-        auto const it = entry->second.ShelterMembers.find(bot->GetGUID());
+        auto const it = entry->ShelterMembers.find(bot->GetGUID());
         // A member with no reachable shelter keeps following the tank.
-        if (it != entry->second.ShelterMembers.end() && it->second.Index == -2)
+        if (it != entry->ShelterMembers.end() && it->second.Index == -2)
             return false;
     }
-    return ShelterSeeking(bot, entry->second);
+    return ShelterSeeking(bot, *entry);
 }
 
 bool BotDungeonMgr::ShelterTankSpot(Player* tank, Run const& run, float& x, float& y, float& z) const
@@ -9942,17 +9866,15 @@ bool BotDungeonMgr::ShelterTankSpot(Player* tank, Run const& run, float& x, floa
 
 bool BotDungeonMgr::ShelterSpot(Player* member, Unit* target, float& x, float& y, float& z)
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!member || !member->IsAlive())
         return false;
 
-    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(member->GetGUID());
-    if (runIt == _botRun.end())
+    BotRunRef const entry = BotRunRef::OfBot(member->GetGUID());
+    if (!entry.Member())
         return false;
-    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
-    if (entry == _runs.end())
+    if (!entry)
         return false;
-    Run& run = entry->second;
+    Run& run = *entry;
     if (run.Wipe || run.Ending || run.MapId != member->GetMapId() || run.Tank == member->GetGUID())
         return false;
     if (!ShelterSeeking(member, run))
@@ -10720,56 +10642,10 @@ void BotDungeonMgr::ClearNavState(ObjectGuid guid)
     _navStall.erase(guid);
 }
 
-void BotDungeonMgr::LeaveRun(ObjectGuid guid, Player* bot)
+void BotDungeonMgr::EmitRunLeave(Player* bot, Run const& run) const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    // Before the `_botRun` early return on purpose: a member `EndRun` has already
-    // removed from `_botRun` still needs its nav state dropped, and its later
-    // `LeaveRun` (if any) finds nothing to do. This is the call that reaches it.
-    ClearNavState(guid);
-
-    std::map<ObjectGuid, ObjectGuid>::iterator it = _botRun.find(guid);
-    if (it == _botRun.end())
-        return;
-
-    ObjectGuid const groupGuid = it->second;
-    _botRun.erase(it);
-
-    std::map<ObjectGuid, Run>::iterator runIt = _runs.find(groupGuid);
-    if (runIt == _runs.end())
-        return;
-
-    Run& run = runIt->second;
-    run.Alive.erase(guid);
-
-    if (bot)
-        RunBlockRow("leave", bot, run.DungeonId, groupGuid, run.InstanceId).Str("result", "left_run").Str("to", "map")
-            .UInt("to_map", bot->GetMapId()).Emit();
-
-    // The run is over when no member of its group is still driving it - the LFG
-    // manager's own teardown takes the members out of the dungeon state one by
-    // one, and this is the line that closes the books. A member in the ending
-    // phase's `FINISHED_DUNGEON` is still in the run (`MemberStillInRun`): the
-    // run only closes once the party has really left.
-    Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
-    if (group)
-        for (GroupReference const& reference : group->GetMembers())
-            if (MemberStillInRun(reference.GetSource(), run))
-                return;
-
-    if (run.Ending)
-        EndRun(run, EndedReason(run), bot);
-    else if (group && sLFGMgr->GetState(groupGuid) == lfg::LFG_STATE_FINISHED_DUNGEON)
-    {
-        // A run a real player is in stands down on the finder's own completion (`IsDrivingRun`): the final
-        // encounter's killing blow flipped the group to `FINISHED_DUNGEON`, so its end is that completion.
-        if (run.EndedBy.empty())
-            run.EndedBy = "finder_complete";
-        EndRun(run, "the finder declared the dungeon complete on its last encounter's killing blow; a run a real "
-            "player is in stands down there; the player leaves through the finder's own UI", bot);
-    }
-    else
-        EndRun(run, group ? "no member of the party is in its dungeon state any more" : "the group is gone", bot);
+    RunBlockRow("leave", bot, run.DungeonId, run.Group, run.InstanceId).Str("result", "left_run").Str("to", "map")
+        .UInt("to_map", bot->GetMapId()).Emit();
 }
 
 std::string const& BotDungeonMgr::EndedReason(Run const& run)
@@ -10794,171 +10670,91 @@ void BotDungeonMgr::WriteRunEnd(Run& run, std::string const& why, Player* by)
         .UInt("wipes", run.WipeRecoveries).Emit();
 }
 
-void BotDungeonMgr::EndRun(Run& run, std::string const& why, Player* by)
-{
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    uint32 const ranSeconds = run.StartedMs ? getMSTimeDiff(run.StartedMs, getMSTime()) / 1000 : 0;
-
-    WriteRunEnd(run, why, by);
-
-    // The run's own end is the metrics report's boundary too (Bot.Debug.CombatMetrics): one summary per run, written exactly where the
-    // run's own summary is, before the book is dropped. The manager gates itself,
-    // so this call is one line with the key off.
-    sBotCombatMetrics->EndRun(run.Group, run.MapId, run.DungeonId, run.Pulls, run.Kills, run.Deaths, ranSeconds, why);
-
-    for (std::map<ObjectGuid, ObjectGuid>::iterator it = _botRun.begin(); it != _botRun.end();)
-    {
-        if (it->second == run.Group)
-        {
-            // The run ends under its members: each one keeps a `_botRun` entry
-            // only until here, so drop their nav state with it (a hop in flight
-            // when the run ended would otherwise outlive the run).
-            ClearNavState(it->first);
-            it = _botRun.erase(it);
-        }
-        else
-            ++it;
-    }
-
-    _runs.erase(run.Group);
-}
-
 void BotDungeonMgr::StopBot(ObjectGuid guid)
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     // A bot that logs out mid-hop drops its nav-link state
     // (the hop, the cooldown, the probe clock, the stall sample) with its run.
     ClearNavState(guid);
 
-    LeaveRun(guid, ObjectAccessor::FindConnectedPlayer(guid));
+    BotInstanceController::LeaveRun(guid, ObjectAccessor::FindConnectedPlayer(guid));
 }
 
 std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
     kept = 0;
     std::size_t left = 0;
-    {
-        std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-        left += _botRun.count(guid);
-    }
+    left += sBotMgr->GetInstanceRegistry().CountBot(guid);
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     left += _navHops.count(guid) + _navLinkCooldown.count(guid) + _navProbeMs.count(guid) + _navApproach.count(guid)
         + _navApproachProbeMs.count(guid) + _navStall.count(guid);
     return left;
 }
 
-void BotDungeonMgr::Update()
-{
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    if (_runs.empty())
-        return;
-
-    uint32 const now = getMSTime();
-    if (_nextPruneMs && now < _nextPruneMs)
-        return;
-
-    _nextPruneMs = now + BOT_DUNGEON_PRUNE_INTERVAL_MS;
-
-    // Close the runs that no longer hold a member. `LeaveRun` catches the normal
-    // exits - a bot that ticks outside the instance gives its place up - but a
-    // member the core took out of the world (a far teleport that never lands, the
-    // roll-out's own "Current Map X - Expected Map X" case) never ticks again, and
-    // a run whose every member is like that would otherwise sit in `.bots dungeon
-    // status` for ever and never write its summary. The question asked here is the
-    // same one `LeaveRun` asks - is any member of the group still *in this run* -
-    // just from outside the bots' own ticks.
-    std::vector<ObjectGuid> finished;
-    for (std::pair<ObjectGuid const, Run> const& entry : _runs)
-    {
-        Run const& run = entry.second;
-
-        Group* const group = sGroupMgr->GetGroupByGUID(run.Group);
-        bool anyMember = false;
-
-        if (group)
-            for (GroupReference const& reference : group->GetMembers())
-                if (MemberStillInRun(reference.GetSource(), run))
-                {
-                    anyMember = true;
-                    break;
-                }
-
-        if (!anyMember)
-            finished.push_back(run.Group);
-    }
-
-    for (ObjectGuid const& groupGuid : finished)
-    {
-        std::map<ObjectGuid, Run>::iterator run = _runs.find(groupGuid);
-        if (run == _runs.end())
-            continue;
-
-        // A run in its ending phase did not lose its party - it *finished* the
-        // dungeon and took the party out; its summary says so.
-        EndRun(run->second, run->second.Ending
-            ? EndedReason(run->second)
-            : "no member of the party is in its dungeon state any more (a member that never enters the world again cannot give its own place up)");
-    }
-}
-
 std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    // Every controller in turn, one lock at a time (world thread: GM status, the stuck watchdog), in group order
+    // as the single run map listed them.
     std::vector<RunStatus> status;
-    status.reserve(_runs.size());
-
-    for (std::pair<ObjectGuid const, Run> const& entry : _runs)
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
     {
-        Run const& run = entry.second;
-
-        RunStatus line;
-        line.Group = run.Group;
-        line.MapId = run.MapId;
-        line.DungeonId = run.DungeonId;
-        line.Pulls = run.Pulls;
-        line.Kills = run.Kills;
-        line.Deaths = run.Deaths;
-        line.Members = uint32(run.Alive.size());
-
-        Player* const tank = ObjectAccessor::FindConnectedPlayer(run.Tank);
-        if (tank)
-            line.Puller = tank->GetName();
-
-        uint32 alive = 0;
-        for (std::pair<ObjectGuid const, bool> const& member : run.PackAlive)
-            if (member.second)
-                ++alive;
-
-        if (!run.Pack.empty())
+        BotInstanceController::Lock const controllerLock(*controller);
+        if (!controllerLock.Owns())
+            continue;
+        for (std::pair<ObjectGuid const, Run> const& entry : controller->Runs)
         {
-            Creature* const head = tank ? ObjectAccessor::GetCreature(*tank, run.Pack.front()) : nullptr;
-            line.Pack = Trinity::StringFormat("{} (entry {}, {} of {} alive)",
-                head ? head->GetName() : std::string("<gone>"), head ? head->GetEntry() : 0,
-                alive, uint32(run.Pack.size()));
+            Run const& run = entry.second;
+
+            RunStatus line;
+            line.Group = run.Group;
+            line.MapId = run.MapId;
+            line.DungeonId = run.DungeonId;
+            line.Pulls = run.Pulls;
+            line.Kills = run.Kills;
+            line.Deaths = run.Deaths;
+            line.Members = uint32(run.Alive.size());
+
+            Player* const tank = ObjectAccessor::FindConnectedPlayer(run.Tank);
+            if (tank)
+                line.Puller = tank->GetName();
+
+            uint32 alive = 0;
+            for (std::pair<ObjectGuid const, bool> const& member : run.PackAlive)
+                if (member.second)
+                    ++alive;
+
+            if (!run.Pack.empty())
+            {
+                Creature* const head = tank ? ObjectAccessor::GetCreature(*tank, run.Pack.front()) : nullptr;
+                line.Pack = Trinity::StringFormat("{} (entry {}, {} of {} alive)",
+                    head ? head->GetName() : std::string("<gone>"), head ? head->GetEntry() : 0,
+                    alive, uint32(run.Pack.size()));
+            }
+
+            // The guide the run follows and the step it is on, plus what each member
+            // was last told: the run's state, readable without the log.
+            if (run.Guided && run.Guide)
+            {
+                line.Guide = run.Guide->Key;
+
+                if (BotGuideStep const* step = CurrentGuideStep(run))
+                    line.GuideStep = Trinity::StringFormat("step {}: {} '{}'{} at ({:.1f}, {:.1f}), floor {}",
+                        step->Order, step->Action == BotGuideAction::Kill ? "kill" : "objective",
+                        step->NpcName.empty() ? "-" : step->NpcName,
+                        step->NpcId ? Trinity::StringFormat(" (entry {})", step->NpcId) : std::string(),
+                        step->WorldX, step->WorldY, step->Floor);
+            }
+
+            for (std::pair<ObjectGuid const, std::string> const& tip : run.MemberTips)
+            {
+                Player* const member = ObjectAccessor::FindConnectedPlayer(tip.first);
+                line.Tips.push_back(Trinity::StringFormat("{} {}", member ? member->GetName() : tip.first.ToString(), tip.second));
+            }
+
+            status.push_back(std::move(line));
         }
-
-        // The guide the run follows and the step it is on, plus what each member
-        // was last told: the run's state, readable without the log.
-        if (run.Guided && run.Guide)
-        {
-            line.Guide = run.Guide->Key;
-
-            if (BotGuideStep const* step = CurrentGuideStep(run))
-                line.GuideStep = Trinity::StringFormat("step {}: {} '{}'{} at ({:.1f}, {:.1f}), floor {}",
-                    step->Order, step->Action == BotGuideAction::Kill ? "kill" : "objective",
-                    step->NpcName.empty() ? "-" : step->NpcName,
-                    step->NpcId ? Trinity::StringFormat(" (entry {})", step->NpcId) : std::string(),
-                    step->WorldX, step->WorldY, step->Floor);
-        }
-
-        for (std::pair<ObjectGuid const, std::string> const& tip : run.MemberTips)
-        {
-            Player* const member = ObjectAccessor::FindConnectedPlayer(tip.first);
-            line.Tips.push_back(Trinity::StringFormat("{} {}", member ? member->GetName() : tip.first.ToString(), tip.second));
-        }
-
-        status.push_back(std::move(line));
     }
+
+    std::sort(status.begin(), status.end(), [](RunStatus const& a, RunStatus const& b) { return a.Group < b.Group; });
 
     return status;
 }
