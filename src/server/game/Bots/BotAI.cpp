@@ -14016,9 +14016,10 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
 
     bool const healer = posture == CombatPosture::Healer;
     // A healer whose heals come from its damage (Discipline's Atonement) needs its target in reach as a damage dealer
-    // does: its slot reaches the enemy, a shield's add included; its heal reach stays the reach it measures by.
+    // does: its slot reaches the enemy, a shield's add included, but not a walking add (it crosses the room and is gone in
+    // seconds); its heal reach stays the reach it measures by.
     bool const reachTarget = !healer || (me->GetPrimarySpecialization() == ChrSpecialization::PriestDiscipline
-        && me->IsValidAttackTarget(target));
+        && me->IsValidAttackTarget(target) && !BotEncounter::IsWalkingSpreadAdd(target));
     float const radius = healer ? noGo.Rule->Stand.HealerYd : noGo.Rule->Stand.RangedYd;
     float const arc = healer ? noGo.Rule->Stand.HealerArc : noGo.Rule->Stand.RangedArc;
 

@@ -1,0 +1,17 @@
+encounter 12: 211.3 s
+bot            kind   active  idle  share_oor    no_slot       soak     hazard stand_walk  oor_other      other  oor(amani/other) shares far_shares releases
+Baehelkc       healer  193.5  17.3        1.1        0.0        0.0        1.5        2.0        2.2       10.5  28/104 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Dunoubrelc     healer  174.1  59.5        0.0        2.9        5.5        3.5       15.6        0.0       32.0  0/3 0 [] {'no_slot:Restless Amani': 2} gb=0 beyond=[] out_of_range_shares=[]
+Kraenellc      healer  192.3  18.8        0.8        0.0        0.0        1.6        4.1        1.5       10.7  12/54 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Nahivlelnc     healer  136.6  30.1        0.0        0.0        0.0        0.0        1.2       16.4       12.5  0/15 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Raereilc       healer   89.7 123.3        3.0        0.0        5.6       20.8       14.3       48.6       31.0  4/55 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Brachorhouc    ranged  205.1  14.0        0.0        0.0        0.7        0.0        3.7        0.0        9.6  0/3 7 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Flodrarc       ranged  206.1  10.8        0.0        0.0        0.0        0.0        1.4        0.0        9.5  0/2 5 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Fuselnc        ranged  204.8   3.6        0.0        0.0        0.0        0.0        0.0        0.0        3.6  0/0 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Horechaexc     ranged  197.2  17.1        0.0        0.0        0.0        0.0        0.0        0.0       17.1  0/0 9 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Kriadrarc      ranged  187.8  80.9        0.0        3.0        0.0        7.3        8.7        0.0       62.0  0/2 12 [] {} gb=1 beyond=[] out_of_range_shares=[]
+Nouvialelthc   ranged  208.7  11.4        0.0        0.0        0.7        0.0        1.9        0.0        8.7  0/2 9 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Riahixc        ranged  201.9  10.4        0.0        0.0        0.6        0.0        0.5        0.7        8.5  0/3 5 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Thaetharsc     ranged  186.2  60.1        0.0        0.0        0.0        4.7        4.9        0.0       50.6  0/0 11 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Zelkakorthc    ranged  167.6  93.0        0.0        5.2        0.0        5.5       28.8        0.0       53.5  0/2 5 [] {} gb=1 beyond=[] out_of_range_shares=[]
+total idle by cause: {'share_oor': 4.9, 'no_slot': 11.1, 'soak': 13.1, 'hazard': 44.9, 'stand_walk': 87.1, 'oor_other': 69.4, 'other': 319.8}
