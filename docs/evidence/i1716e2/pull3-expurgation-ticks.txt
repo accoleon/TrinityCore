@@ -1,0 +1,11 @@
+ours: encounter 4, 206.4 s
+  Beltranuspc                  ticks   48  per tick    4595  non-crit median    3214  first   4241  per min  14.0  total  0.22 M  k/s  1.07
+  Hizeispc                     ticks   57  per tick    4567  non-crit median    3242  first   5172  per min  16.6  total  0.26 M  k/s  1.26
+  Muvlellpc                    ticks   58  per tick    3789  non-crit median    2752  first   1553  per min  16.9  total  0.22 M  k/s  1.06
+  Shellorrpc                   ticks   58  per tick    6421  non-crit median    4630  first   2458  per min  16.9  total  0.37 M  k/s  1.80
+reference:  191.995 s
+  Paladin-Retribution#198      ticks   88  per tick    1741  non-crit median    1634  first   1255  per min  27.5  total  0.15 M  k/s  0.80
+  Paladin-Retribution#294      ticks   84  per tick    2053  non-crit median    1820  first   1685  per min  26.3  total  0.17 M  k/s  0.90
+  Paladin-Retribution#306      ticks   79  per tick    7307  non-crit median    5984  first   8885  per min  24.7  total  0.58 M  k/s  3.01
+  Paladin-Retribution#312      ticks   67  per tick    2477  non-crit median    1996  first   1996  per min  20.9  total  0.17 M  k/s  0.86
+pooled per tick: ours 4856, reference 3361, ratio 1.44
