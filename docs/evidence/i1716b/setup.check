@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_11_06_world_druid_lunation.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 429539 AND ScriptName = 'spell_dru_lunation'" == 1
+log "did not pass Validate\(\) function of script .spell_dru_(natures_grace|natures_grace_eclipse|lunation|shooting_stars|full_moon)" == 0
+log "Nek.zali the Soulcoiler.*closed" >= 2
+log "ASSERTION FAILED" == 0
