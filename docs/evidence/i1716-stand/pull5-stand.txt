@@ -1,0 +1,19 @@
+encounter row 7: Nek'zali the Soulcoiler, 247.7 s
+bot            spec                   kind    active% walks orders stopped hazard_dmg  walks by trigger | releases
+Baehelkh       11/105                 healer     71.9    35     52       5    3139248  {'first': 1, 'hazard': 32, 'displacement': 2} | {'no_slot': 10} | stopped by {'displacement': 2, 'hazard': 3}
+Dunoubrelh     5/256                  healer     68.6    23     40      14    3487068  {'first': 1, 'hazard': 22} | {'no_slot': 8} | stopped by {'hazard': 14}
+Kraenellh      11/105                 healer     73.9    31     59      12    2646100  {'first': 1, 'displacement': 2, 'hazard': 28} | {'no_slot': 8} | stopped by {'hazard': 11, 'displacement': 1}
+Nahivlelnh     2/65                   healer     88.2    27     42       4    2585165  {'first': 1, 'displacement': 3, 'hazard': 23} | {'no_slot': 6} | stopped by {'hazard': 4}
+Raereilh       10/270                 healer     55.1    18     78       2    3857895  {'displacement': 1, 'hazard': 17} | {'no_slot': 9} | stopped by {'hazard': 2}
+Brachorhouh    3/253                  ranged     93.2    37     50       0    1608128  {'first': 1, 'hazard': 32, 'target_reach_los': 2, 'displacement': 2} | {'no_slot': 11, 'slot_no_los': 1} | stopped by {}
+Flodrarh       3/253                  ranged     90.7    34     42       0    1917450  {'first': 1, 'hazard_slot': 1, 'hazard': 28, 'target_reach_los': 1, 'reach_los': 1, 'displacement': 2} | {'no_slot': 16} | stopped by {}
+Fuselnh        3/253                  ranged     94.3    30     44       0    1902906  {'first': 1, 'displacement': 4, 'hazard': 24, 'reach_los': 1} | {'no_slot': 12} | stopped by {}
+Horechaexh     3/253                  ranged     90.7    40     52       0    1925265  {'first': 1, 'slot_other': 1, 'hazard': 32, 'displacement': 4, 'target_reach_los': 2} | {'no_slot': 11} | stopped by {}
+Kriadrarh      8/62                   ranged     85.6    36     45      22    2097885  {'first': 1, 'hazard': 31, 'target_reach_los': 2, 'displacement': 2} | {'no_slot': 21, 'slot_no_los': 1} | stopped by {'first': 1, 'hazard': 19, 'displacement': 2}
+Nouvialelthh   3/253                  ranged     93.1    28     38       0    1675184  {'first': 1, 'displacement': 5, 'hazard': 19, 'target_reach_los': 3} | {'no_slot': 16} | stopped by {}
+Riahixh        3/253                  ranged     91.9    21     38       0    1731971  {'first': 1, 'hazard': 17, 'target_reach_los': 1, 'displacement': 2} | {'no_slot': 12} | stopped by {}
+Thaetharsh     11/102                 ranged     71.5    31     50      12    1139794  {'first': 1, 'displacement': 7, 'target_reach_los': 1, 'hazard': 21, 'reach_los': 1} | {'no_slot': 11, 'slot_no_los': 1} | stopped by {'hazard': 12}
+Zalamh         12/1480                ranged     86.0     0      0       0    1879430  {} | {} | stopped by {}
+Zelkakorthh    13/1467                ranged     85.0    14     19       1    1319526  {'target_reach_los': 1, 'displacement': 8, 'hazard': 3, 'reach_los': 2} | {'no_slot': 14} | stopped by {'displacement': 1}
+total ranged: walks 271, orders 378, stopped 35, hazard_dmg 17197539, triggers {'first': 8, 'hazard': 207, 'target_reach_los': 13, 'displacement': 36, 'hazard_slot': 1, 'reach_los': 5, 'slot_other': 1}, stopped by walk trigger {'first': 1, 'hazard': 31, 'displacement': 3}
+total healer: walks 134, orders 271, stopped 37, hazard_dmg 15715476, triggers {'first': 4, 'hazard': 122, 'displacement': 8}, stopped by walk trigger {'displacement': 3, 'hazard': 34}
