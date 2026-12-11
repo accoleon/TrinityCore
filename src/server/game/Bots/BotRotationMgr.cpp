@@ -719,7 +719,7 @@ namespace BotRotationDsl
         // of them carries an exhaustion aura, so one cast serves the whole group.
         { "lust_caster",             G_LustCaster,           false },
         // The bot fights a boss: its instance's encounter is in progress, or its victim is a boss creature or
-        // has ten times the bot's maximum health.
+        // (outside a raid) has ten times the bot's maximum health.
         { "boss_fight",              G_BossFight,            false },
         { "pet_guid",                G_PetGuid,              false },
         { "pet_hp_pct",              G_PetHpPct,             false },
@@ -2644,6 +2644,9 @@ namespace BotRotationDsl
                     if (Creature const* const creature = victim->ToCreature())
                         if (creature->IsDungeonBoss() || creature->isWorldBoss())
                             return Value::Num(1);
+                    // Raid trash has ten times a player's health too: in a raid only the encounter or a boss counts.
+                    if (bot->GetMap()->IsRaid())
+                        return Value::Num(0);
                     return Value::Num(victim->GetMaxHealth() >= uint64(bot->GetMaxHealth()) * 10 ? 1 : 0);
                 }
                 case G_PetCanBloodlust:

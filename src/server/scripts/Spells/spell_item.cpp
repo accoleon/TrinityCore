@@ -5065,7 +5065,7 @@ class spell_item_seed_of_the_devouring_wild : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_item_seed_of_the_devouring_wild::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectLaunchTarget += SpellEffectFn(spell_item_seed_of_the_devouring_wild::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         AfterCast += SpellCastFn(spell_item_seed_of_the_devouring_wild::HandleMastery);
     }
 };
@@ -5208,7 +5208,7 @@ class spell_item_latent_purifier_heal : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_item_latent_purifier_heal::HandleHeal, EFFECT_0, SPELL_EFFECT_HEAL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_item_latent_purifier_heal::HandleHeal, EFFECT_0, SPELL_EFFECT_HEAL);
     }
 };
 
