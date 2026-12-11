@@ -577,8 +577,6 @@ class spell_pri_atonement : public AuraScript
 
     std::vector<ObjectGuid> _appliedAtonements;
 
-    static constexpr std::size_t AtonementFullTargets = 11;
-
 public:
     void AddAtonementTarget(ObjectGuid const& target)
     {
@@ -623,13 +621,10 @@ public:
         if (!group || !group->isRaidGroup())
             AddPct(heal, GetEffectInfo(EFFECT_2).CalcValue());
 
-        // Past AtonementFullTargets targets the transfer of AtonementFullTargets targets is shared over all of them.
-        // The shape and the count are fitted to retail combat logs of raid Discipline priests (heal per damage hit
-        // against the number of targets carrying Atonement, per priest and damage spell): the per-target heal stays
-        // level up to 11 targets and falls as 11/N beyond. Effect 1 (5) names the count in the tooltip, but the logs
-        // show no reduction between 6 and 11 targets.
-        if (std::size_t const targets = _appliedAtonements.size(); targets > AtonementFullTargets)
-            heal = heal * AtonementFullTargets / targets;
+        // Past effect 1 targets the transfer of effect 1 targets is shared over all of them.
+        if (std::size_t const fullTargets = std::size_t(std::max(GetEffectInfo(EFFECT_1).CalcValue(), 1));
+            _appliedAtonements.size() > fullTargets)
+            heal = heal * fullTargets / _appliedAtonements.size();
 
         args.AddSpellMod(SPELLVALUE_BASE_POINT0, heal);
 
