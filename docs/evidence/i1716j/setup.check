@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_27_world_penance_bolt_position.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_11_characters_bot_rotation_discipline_raid_penance.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_pri_penance_bolt_damage','spell_pri_penance_bolt_healing','spell_pri_dark_reprimand_bolt_damage','spell_pri_dark_reprimand_bolt_healing','spell_pri_void_shield_reflect')" == 5
+db characters "SELECT INSTR(rotation,'group_members <= 5 or target_projected_hp_pct <= 35')>0 FROM bot_rotation_strategies WHERE name='native' AND spec_id=256" == 1
+log "ERROR.*spell_pri_(penance_bolt|dark_reprimand_bolt|void_shield_reflect)" == 0
