@@ -980,14 +980,14 @@ namespace
                 else if (!(args.size() == 1 && args[0] == "none"))
                     for (std::string const& arg : args)
                     {
-                        Optional<uint32> id = Trinity::StringTo<uint32>(arg);
-                        uint32 const tier = id ? BotOmniumFolio::TierOf(*id) : 0;
+                        uint32 const id = Trinity::StringTo<uint32>(arg).value_or(0);
+                        uint32 const tier = BotOmniumFolio::TierOf(id);
                         if (!tier)
                             Error(prop.No, Trinity::StringFormat("'{}' is not an Omnium Folio rune", arg));
                         else if (!tiers.insert(tier).second)
-                            Error(prop.No, Trinity::StringFormat("rune {}: Folio tier {} is named twice", *id, tier));
+                            Error(prop.No, Trinity::StringFormat("rune {}: Folio tier {} is named twice", id, tier));
                         else
-                            runes.push_back(*id);
+                            runes.push_back(id);
                     }
                 props.Runes = Val<std::vector<uint32>>{ runes, prop.No };
             }
