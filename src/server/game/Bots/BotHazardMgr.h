@@ -389,8 +389,9 @@ namespace BotHazard
         ObjectGuid exempt = ObjectGuid::Empty);
 
     /// How long before a pending impact (`NotePendingImpact`) lands `bot` has to start walking out of it: the walk from
-    /// its spot to the impact's edge at its run speed, plus IMPACT_LEAD_MARGIN_MS for the scan and the turn.
-    constexpr uint32 IMPACT_LEAD_MARGIN_MS = 1200;
+    /// its spot to the impact's edge at its run speed, plus IMPACT_LEAD_MARGIN_MS for the scan, the turn and an escape
+    /// spot round the other impacts landing beside it.
+    constexpr uint32 IMPACT_LEAD_MARGIN_MS = 2000;
     uint32 ImpactLeadMs(Player const* bot, Hazard const& hazard);
     /// Whether `hazard` is a pending impact that lands later than its lead (`ImpactLeadMs`): the bot standing in it
     /// casts on and walks out once it is due.

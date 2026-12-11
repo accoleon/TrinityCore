@@ -3750,8 +3750,13 @@ bool BotAI::HealerDamageOutOfReach(Unit* target)
     {
         _healerReachScanMs = now ? now : 1;
         _healerReachHasEnemy = false;
+        // An encounter's boss under its shield aura takes no damage: it is no enemy in the healer's reach.
+        Creature* shieldBoss = nullptr;
+        if (BotEncounter::Policy const* const encounter = BotEncounter::ActivePolicy(me, &shieldBoss);
+            !encounter || !encounter->BossShieldAura || !shieldBoss || !shieldBoss->HasAura(encounter->BossShieldAura))
+            shieldBoss = nullptr;
         for (Unit* const enemy : PartyFightEnemies(me))
-            if (enemy->IsAlive() && me->IsValidAttackTarget(enemy) && me->GetDistance(enemy) <= pickRange
+            if (enemy != shieldBoss && enemy->IsAlive() && me->IsValidAttackTarget(enemy) && me->GetDistance(enemy) <= pickRange
                 && !CarriesNoDamageMark(enemy) && me->IsWithinLOSInMap(enemy))
             {
                 _healerReachHasEnemy = true;
@@ -8516,7 +8521,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
         // A scripted impact still in flight is walked out of once it is due (`BotHazard::ImpactLeadMs`), not when it is
         // announced: until then the bot casts on where it stands. One it is already leaving stays the episode's cause.
-        if (BotHazard::ImpactNotDue(me, hazard) && !(_hazardAvoidActive && hazard.SameAs(_hazardSource, _hazardSpot)))
+        if (ResolveCombatPosture(me) != CombatPosture::Melee && BotHazard::ImpactNotDue(me, hazard)
+            && !(_hazardAvoidActive && hazard.SameAs(_hazardSource, _hazardSpot)))
             continue;
 
         // The ground effect a manoeuvre has just left counts again only from inside its own radius for a
@@ -13067,14 +13073,20 @@ bool BotAI::UpdateEncounterArena()
 
 namespace
 {
-    // A healer soaks only a circle that lands near its stand: farther out, every damage dealer is asked first, so the
-    // healer is not walked across the room and back while the raid takes the soak's damage.
-    constexpr float BOT_SOAK_HEALER_NEAR_YD = 15.0f;
-    constexpr float BOT_SOAK_HEALER_FAR_RANK_YD = 1000.0f;
+    // The soakers are the members nearest the circle, every role but the tanks', up to the rule's count; a member farther
+    // than BOT_SOAK_MAX_WALK_YD is left out (the circle is split over fewer) unless fewer than BOT_SOAK_MIN_NEAR members
+    // stand nearer.
+    constexpr float BOT_SOAK_MAX_WALK_YD = 30.0f;
+    constexpr std::size_t BOT_SOAK_MIN_NEAR = 3;
 
-    float SoakRankYd(Player* member, float yd)
+    void TrimSoakers(std::vector<std::pair<float, Player*>>& candidates, std::size_t soakers)
     {
-        return sBotRotationMgr->IsPartyHealer(member) && yd > BOT_SOAK_HEALER_NEAR_YD ? yd + BOT_SOAK_HEALER_FAR_RANK_YD : yd;
+        if (candidates.size() > soakers)
+            candidates.resize(soakers);
+        std::size_t near = 0;
+        while (near < candidates.size() && candidates[near].first <= BOT_SOAK_MAX_WALK_YD)
+            ++near;
+        candidates.resize(std::max(near, std::min(BOT_SOAK_MIN_NEAR, candidates.size())));
     }
 }
 
@@ -13130,14 +13142,13 @@ bool BotAI::UpdateEncounterSoak()
                     if (!member || !member->IsAlive() || member->GetMap() != me->GetMap() || sBotLfgMgr->IsPartyTank(member)
                         || std::find(taken.begin(), taken.end(), member) != taken.end())
                         continue;
-                    candidates.emplace_back(SoakRankYd(member, member->GetExactDist2d(caster)), member);
+                    candidates.emplace_back(member->GetExactDist2d(caster), member);
                 }
                 std::sort(candidates.begin(), candidates.end(), [](auto const& a, auto const& b)
                 {
                     return a.first != b.first ? a.first < b.first : a.second->GetGUID() < b.second->GetGUID();
                 });
-                if (candidates.size() > rule.Soakers)
-                    candidates.resize(rule.Soakers);
+                TrimSoakers(candidates, rule.Soakers);
                 for (auto const& candidate : candidates)
                     taken.push_back(candidate.second);
                 auto const it = std::find_if(candidates.begin(), candidates.end(), [this](auto const& c) { return c.second == me; });
@@ -13197,14 +13208,13 @@ bool BotAI::UpdateEncounterSoak()
                     if (!member || member == marked || !member->IsAlive() || member->GetMap() != me->GetMap()
                         || sBotLfgMgr->IsPartyTank(member))
                         continue;
-                    candidates.emplace_back(SoakRankYd(member, member->GetExactDist2d(marked)), member);
+                    candidates.emplace_back(member->GetExactDist2d(marked), member);
                 }
                 std::sort(candidates.begin(), candidates.end(), [](auto const& a, auto const& b)
                 {
                     return a.first != b.first ? a.first < b.first : a.second->GetGUID() < b.second->GetGUID();
                 });
-                if (candidates.size() > rule.Soakers)
-                    candidates.resize(rule.Soakers);
+                TrimSoakers(candidates, rule.Soakers);
                 auto const it = std::find_if(candidates.begin(), candidates.end(), [this](auto const& c) { return c.second == me; });
                 if (it == candidates.end())
                     continue;
@@ -14001,6 +14011,10 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
         return false;
 
     bool const healer = posture == CombatPosture::Healer;
+    // A healer whose heals come from its damage (Discipline's Atonement) needs its target in reach as a damage dealer
+    // does: its slot reaches the enemy, a shield's add included; its heal reach stays the reach it measures by.
+    bool const reachTarget = !healer || (me->GetPrimarySpecialization() == ChrSpecialization::PriestDiscipline
+        && me->IsValidAttackTarget(target));
     float const radius = healer ? noGo.Rule->Stand.HealerYd : noGo.Rule->Stand.RangedYd;
     float const arc = healer ? noGo.Rule->Stand.HealerArc : noGo.Rule->Stand.RangedArc;
 
@@ -14040,7 +14054,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
                 continue;
             // A damage dealer's slot reaches its target, in three dimensions (a walking add on the raised ground round
             // the hall is yards above the floor the slot is on); a healer's is on the raid's side whatever its target.
-            if (!healer && target->GetExactDist(px, py, z) - target->GetCombatReach() > reach - 1.0f)
+            if (reachTarget && target->GetExactDist(px, py, z) - target->GetCombatReach() > reach - 1.0f)
                 continue;
             x = px;
             y = py;
@@ -14054,7 +14068,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     // it and sees it, anywhere along the arc and up to EncounterStandWideOutYd out from it, becomes the bot's slot while the
     // add is its target. The ring's ends reach the adds that stand apart round the room; the bot walks along the ring to
     // one rather than leave it.
-    if (!found && !healer && BotEncounter::IsPriorityAddInCombat(target) && !BotEncounter::IsWalkingSpreadAdd(target))
+    if (!found && reachTarget && BotEncounter::IsPriorityAddInCombat(target) && !BotEncounter::IsWalkingSpreadAdd(target))
     {
         constexpr float EncounterStandWideStep = 0.06f;
         constexpr float EncounterStandWideOutYd = 12.0f;
@@ -14121,7 +14135,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     if (found)
     {
         z = EncounterSpotFloor(me, x, y);
-        slotOk = healer || target->IsWithinLOS(x, y, z + 2.0f);
+        slotOk = !reachTarget || target->IsWithinLOS(x, y, z + 2.0f);
     }
 
     // The bot holds the spot it stands on while that spot is outside the no-go disk and every ground hazard, its target
@@ -14145,8 +14159,8 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     BotHazard::Hazard const* const hereHazardAt = EncounterSpotHazardAhead(me, dueHazards, noGo.Rule, me->GetPositionX(), me->GetPositionY(),
         EncounterStandHereSweepMs);
     bool const hereHazard = hereHazardAt != nullptr;
-    bool const hereReach = healer || me->GetExactDist(target) - target->GetCombatReach() <= reach - 1.0f;
-    bool const hereLos = healer || me->IsWithinLOSInMap(target);
+    bool const hereReach = !reachTarget || me->GetExactDist(target) - target->GetCombatReach() <= reach - 1.0f;
+    bool const hereLos = !reachTarget || me->IsWithinLOSInMap(target);
     bool const hereOk = !hereNoGo && !hereHazard && hereReach && hereLos && nearSlot(me->GetPositionX(), me->GetPositionY());
     uint32 const encounterId = noGo.Rule->DungeonEncounterId;
     if (_roleStandHeld && _roleStandHeldEncounter != encounterId)
@@ -14154,7 +14168,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     bool const heldOk = _roleStandHeld
         && !BotEncounter::InsideNoGo(noGo, _roleStandHeldX, _roleStandHeldY, clearance)
         && !EncounterSpotHazardAhead(me, dueHazards, noGo.Rule, _roleStandHeldX, _roleStandHeldY, EncounterStandSweepMs)
-        && (healer || (target->GetExactDist(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ) - target->GetCombatReach() <= reach - 1.0f
+        && (!reachTarget || (target->GetExactDist(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ) - target->GetCombatReach() <= reach - 1.0f
             && target->IsWithinLOS(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ + 2.0f)))
         && nearSlot(_roleStandHeldX, _roleStandHeldY);
 
