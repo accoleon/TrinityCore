@@ -75,3 +75,16 @@
    7  stand rim spot_yd >3
    6  move why tank_stand >3 yd to go
    3  stand tank_taunt spot_yd <=3
+== i1751 pull 4
+  97  move why melee >3 yd to go
+  39  move why reach >3 yd to go
+  16  stand melee spot_yd >3
+  10  no stand/move in 3 s (chase or other layer)
+   8  move why tank_stand >3 yd to go
+   6  move why melee <=3 yd to go
+   5  stand reach spot_yd >3
+   4  move why reach <=3 yd to go
+   2  stand tank spot_yd >3
+   1  stand tank spot_yd <=3
+   1  move why walk_out >3 yd to go
+   1  stand melee spot_yd <=3
