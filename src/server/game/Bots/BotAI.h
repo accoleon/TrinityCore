@@ -689,6 +689,11 @@ private:
     /// follow anchor alone is what stops it from refusing the fight the party is
     /// already in.
     bool IsAssistTargetInReach(Unit* target);
+    /// Whether this bot holds the ranged healer posture and `target` stands beyond its rotation's damage spell range
+    /// while another enemy of the party's fight is within it: the healer keeps its stand and damages that one.
+    bool HealerDamageOutOfReach(Unit* target);
+    uint32 _healerReachScanMs = 0;            // bot-state: owner BotAI
+    bool _healerReachHasEnemy = false;        // bot-state: owner BotAI
 
     /// Whether the party is still fighting `target` (it is a member's victim, or
     /// it attacks a member - this bot included): the moment nobody is, the

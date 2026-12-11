@@ -3477,6 +3477,9 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     if (!group || target->GetMap() != me->GetMap())
         return false;
 
+    if (HealerDamageOutOfReach(target))
+        return false;
+
     // The leash: an enemy that left the party behind is dropped, not followed.
     // It is measured from the nearest party member and not
     // from the follow anchor alone, because from the anchor it refused exactly
@@ -3672,6 +3675,43 @@ void BotAI::TankPlaceSkull(Unit* target)
     group->SetTargetIcon(SKULL, target->GetGUID(), me->GetGUID());
     BotEvent("Combat", "target", "mark").Bot(me).By("bot").UInt("icon", SKULL).Bool("cleared", false)
         .UInt("entry", target->GetEntry()).Str("target", target->GetName()).Str("icon_name", AssistIconNames[SKULL]).Emit();
+}
+
+bool BotAI::HealerDamageOutOfReach(Unit* target)
+{
+    // A ranged healer stands where it heals from (its healer spot, its heal band) and never walks to an enemy; an
+    // enemy beyond its damage spells is one it only refuses casts at. A melee healer closes in like a melee dealer.
+    if (!target || ResolveCombatPosture(me) != CombatPosture::Healer)
+        return false;
+
+    float range = 0.0f;
+    ResolveEngageStandOff(me, nullptr, &range);
+    if (range <= 0.0f)
+        return false;
+
+    // The kept target is let go only once out of its spell range; a new pick has to be a few yards inside it, so an
+    // enemy at the edge does not flip the healer between two targets.
+    constexpr float BOT_HEALER_DAMAGE_PICK_MARGIN_YD = 3.0f;
+    float const pickRange = std::max(range - BOT_HEALER_DAMAGE_PICK_MARGIN_YD, 5.0f);
+    float const distance = me->GetDistance(target);
+    if (distance <= (target->GetGUID() == _assistTarget || target == me->GetVictim() ? range : pickRange))
+        return false;
+
+    // With no enemy of the party's fight in its reach, the healer keeps the party's target (its heals are its work).
+    uint32 const now = getMSTime();
+    if (!_healerReachScanMs || getMSTimeDiff(_healerReachScanMs, now) >= 500)
+    {
+        _healerReachScanMs = now ? now : 1;
+        _healerReachHasEnemy = false;
+        for (Unit* const enemy : PartyFightEnemies(me))
+            if (enemy->IsAlive() && me->IsValidAttackTarget(enemy) && me->GetDistance(enemy) <= pickRange
+                && !CarriesNoDamageMark(enemy) && me->IsWithinLOSInMap(enemy))
+            {
+                _healerReachHasEnemy = true;
+                break;
+            }
+    }
+    return _healerReachHasEnemy;
 }
 
 BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
@@ -4644,6 +4684,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     else if (!IsAssistTargetInReach(target) || !IsPartyFighting(target) || CarriesNoDamageMark(target))
     {
         StopPartyAssist(!target->IsAlive() ? "it died"
+            : HealerDamageOutOfReach(target) ? "it stands beyond the healer's damage spell range while another enemy of the fight is within it"
             : !IsAssistTargetInReach(target) ? "it left the assist's reach (leash, map or no longer attackable)"
             : !IsPartyFighting(target) ? "the party no longer fights it"
             : "it carries a no-damage mark");
