@@ -3948,6 +3948,12 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx11 |= SPELL_ATTR11_SCALES_WITH_ITEM_LEVEL;
     });
 
+    // Omnium Folio Lingering damage and heal ticks: the caster's modifiers do not apply
+    ApplySpellFix({ 1287663, 1287665 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx3 |= SPELL_ATTR3_IGNORE_CASTER_MODIFIERS;
+    });
+
     // Paralyze
     ApplySpellFix({ 48278 }, [](SpellInfo* spellInfo)
     {

@@ -130,44 +130,30 @@ bool IsRuneSpell(SpellInfo const* spellInfo)
     }
 }
 
-// The most injured living group member (or the caster) within the rune radius; with Lingering the members
-// without the caster's Lingering heal come first.
+// The ally a healing Core Rune hits: the most injured living member of the caster's first raid subgroup (all
+// members of a party, the caster alone without a group) within the rune radius, in group member order; a tie keeps
+// the first member. The caster when no member qualifies.
 Unit* MostInjuredAlly(Unit* caster)
 {
-    bool const lingering = caster->HasAura(SPELL_RUNE_LINGERING);
     Unit* best = nullptr;
     auto consider = [&](Unit* member)
     {
         if (!member || !member->IsAlive() || !member->IsInMap(caster) || !caster->IsWithinDistInMap(member, RUNE_RADIUS)
             || !caster->IsValidAssistTarget(member))
             return;
-        if (!best)
-        {
-            best = member;
-            return;
-        }
-        if (lingering)
-        {
-            bool const memberFree = !member->HasAura(SPELL_LINGERING_HEAL, caster->GetGUID());
-            bool const bestFree = !best->HasAura(SPELL_LINGERING_HEAL, caster->GetGUID());
-            if (memberFree != bestFree)
-            {
-                if (memberFree)
-                    best = member;
-                return;
-            }
-        }
-        if (member->GetHealthPct() < best->GetHealthPct())
+        if (!best || member->GetHealthPct() < best->GetHealthPct())
             best = member;
     };
 
-    consider(caster);
-    if (Player* player = caster->ToPlayer())
-        if (Group* group = player->GetGroup())
-            for (GroupReference const& ref : group->GetMembers())
-                if (ref.GetSource() != player)
-                    consider(ref.GetSource());
-    return best;
+    Player* player = caster->ToPlayer();
+    Group* group = player ? player->GetGroup() : nullptr;
+    if (!group)
+        consider(caster);
+    else
+        for (GroupReference const& ref : group->GetMembers())
+            if (!group->isRaidGroup() || group->GetMemberGroup(ref.GetSource()->GetGUID()) == 0)
+                consider(ref.GetSource());
+    return best ? best : caster;
 }
 
 // The enemy a damaging Core Rune hits: the target of the triggering spell. With Lingering the caster's own target
