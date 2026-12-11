@@ -1,0 +1,28 @@
+# kernel: segfault at e78 ip 0000563baf071398 ... in worldserver[1f63398,563bae045000+1a16000]
+# Code: ... 41 57 41 56 41 54 53 50 <4c> 8b b7 78 0e 00 00 4d 85 f6 0f 84 c4 00 00 00 48 89 d3 49 89 ff
+# file offset 0x1f63398 = vaddr 0x1f64398 in the crashed binary (coredumpctl: worldserver + 0x1f64398)
+# rebuilt 59785e503e7b, objdump vaddr 0x1f64380 (= crashed 0x1f64390):
+0000000001f64380 <Unit::GetAuraApplication(unsigned int, std::function<bool (AuraApplication const*)> const&) const>:
+ 1f64380:	41 57                	push   %r15
+ 1f64382:	41 56                	push   %r14
+ 1f64384:	41 54                	push   %r12
+ 1f64386:	53                   	push   %rbx
+ 1f64387:	50                   	push   %rax
+ 1f64388:	4c 8b b7 78 0e 00 00 	mov    0xe78(%rdi),%r14
+ 1f6438f:	4d 85 f6             	test   %r14,%r14
+ 1f64392:	0f 84 c4 00 00 00    	je     1f6445c <Unit::GetAuraApplication(unsigned int, std::function<bool (AuraApplication const*)> const&) const+0xdc>
+ 1f64398:	48 89 d3             	mov    %rdx,%rbx
+ 1f6439b:	49 89 ff             	mov    %rdi,%r15
+ 1f6439e:	49 81 c7 70 0e 00 00 	add    $0xe70,%r15
+ 1f643a5:	31 c0                	xor    %eax,%eax
+ 1f643a7:	eb 1a                	jmp    1f643c3 <Unit::GetAuraApplication(unsigned int, std::function<bool (AuraApplication const*)> const&) const+0x43>
+# readelf -lW of the crashed binary's ELF header page (from the core) vs the rebuild:
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0xf375a8 0xf375a8 R   0x1000
+  LOAD           0xf375a8 0x0000000000f385a8 0x0000000000f385a8 0x1a15584 0x1a15584 R E 0x1000
+  LOAD           0x294cb30 0x000000000294eb30 0x000000000294eb30 0x266398 0x2664d0 RW  0x1000
+  LOAD           0x2bb2ed0 0x0000000002bb5ed0 0x0000000002bb5ed0 0x00dcc8 0x266700 RW  0x1000
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0xf37598 0xf37598 R   0x1000
+  LOAD           0xf37598 0x0000000000f38598 0x0000000000f38598 0x1a15584 0x1a15584 R E 0x1000
+  LOAD           0x294cb20 0x000000000294eb20 0x000000000294eb20 0x266398 0x2664e0 RW  0x1000
+  LOAD           0x2bb2ec0 0x0000000002bb5ec0 0x0000000002bb5ec0 0x00dcc8 0x266710 RW  0x1000
+# bytes: the rebuild's 41 57 41 56 41 54 53 50 4c 8b b7 78 0e 00 00 4d 85 f6 0f 84 c4 00 00 00 48 89 d3 49 89 ff equal the Code line byte for byte; the faulting <4c> is rebuild vaddr 0x1f64388, the first instruction after the prologue of Unit::GetAuraApplication(uint32, std::function const&) const

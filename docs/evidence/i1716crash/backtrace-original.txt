@@ -1,0 +1,22 @@
+# Original crash: core 2306986 (TID 2308162), binary rev 59785e503e7b (slice/i1716h), 2026-12-10 16:36:51 PST
+# coredumpctl: /var/lib/systemd/coredump/core.worldserver.1000.5958b8f9cab344f6a7f1b145f3328b50.2306986.1796949411000000.zst
+# symbols: 59785e503e7b rebuilt in this slice; its .text sits 0x10 lower than the crashed binary's (program headers read from the core: R E LOAD at vaddr 0xf385a8, rebuild 0xf38598, same size 0x1a15584), so the rebuild is loaded at base+0x10
+# gdb -batch -c core -ex 'add-symbol-file worldserver-59785 -o 0x563bad10d010' -ex 'bt 18'
+#0  0x0000563baf071398 in Unit::GetAuraApplication(unsigned int, std::function<bool (AuraApplication const*)> const&) const ()
+#1  0x0000563baf071332 in Unit::GetAuraApplication(unsigned int, ObjectGuid, ObjectGuid, unsigned int, AuraApplication*) const ()
+#2  0x0000563baf071cfd in Unit::HasAura(unsigned int, ObjectGuid, ObjectGuid, unsigned int) const ()
+#3  0x0000563bae73dc75 in spell_pri_holy_10_1_class_set_4pc_aura::HandleOnRemove(AuraEffect const*, AuraEffectHandleModes) const ()
+#4  0x0000563baf570bbc in Aura::CallScriptEffectRemoveHandlers(AuraEffect const*, AuraApplication const*, AuraEffectHandleModes) ()
+#5  0x0000563baf56137e in AuraEffect::HandleEffect(AuraApplication*, unsigned char, bool, AuraEffect const*) ()
+#6  0x0000563baf568102 in AuraApplication::_HandleEffect(unsigned char, bool) ()
+#7  0x0000563baf06d84e in Unit::_UnapplyAura(std::_Rb_tree_iterator<std::pair<unsigned int const, AuraApplication*> >&, AuraRemoveMode) ()
+#8  0x0000563baf06db54 in Unit::_UnapplyAura(AuraApplication*, AuraRemoveMode) ()
+#9  0x0000563baf56a8ae in Aura::_Remove(AuraRemoveMode) ()
+#10 0x0000563baf06aea0 in Unit::RemoveOwnedAura(std::_Rb_tree_iterator<std::pair<unsigned int const, Aura*> >&, AuraRemoveMode) ()
+#11 0x0000563baf05ac00 in Unit::_UpdateSpells(unsigned int) ()
+#12 0x0000563baf05a3fc in Unit::Update(unsigned int) ()
+#13 0x0000563baef78bbe in Player::Update(unsigned int) ()
+#14 0x0000563baf268e38 in Map::Update(unsigned int) ()
+#15 0x0000563baf274314 in InstanceMap::Update(unsigned int) ()
+#16 0x0000563baf28bfae in MapUpdateRequest::call() ()
+#17 0x0000563baf28b9e9 in MapUpdater::WorkerThread() ()
