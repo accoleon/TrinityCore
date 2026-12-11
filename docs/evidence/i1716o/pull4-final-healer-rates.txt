@@ -1,0 +1,39 @@
+encounter 4: kill, 266.6 s; reference 192.0 s
+
+Baehelkf against Druid-Restoration 1
+   spell name                     casts   /min  ref ref/min ratio heal/cast  ref/cast overheal%
+    8936 Regrowth                    26   5.85   27    8.44  0.69     85906    125363       4.6
+     774 Rejuvenation                51  11.48   38   11.88  0.97     78000     78407      11.7
+   48438 Wild Growth                 19   4.28    9    2.81  1.52    295817    297160      15.4
+   18562 Swiftmend                   18   4.05    7    2.19  1.85     61526         -       0.0
+   33763 Lifebloom                   14   3.15    1    0.31 10.08     61592         -      61.6
+
+Kraenellf against Druid-Restoration 2
+   spell name                     casts   /min  ref ref/min ratio heal/cast  ref/cast overheal%
+    8936 Regrowth                    21   4.73   10    3.13  1.51     33944     40619       0.6
+     774 Rejuvenation                75  16.88   69   21.56  0.78     28814     16252       7.8
+   48438 Wild Growth                 18   4.05   12    3.75  1.08    151265    105467      12.2
+   18562 Swiftmend                   14   3.15    1    0.31 10.08     49548         -       0.0
+   33763 33763                       14   3.15    0    0.00     -     28681         -      58.4
+
+Raereilf against Monk-Mistweaver 1
+   spell name                     casts   /min  ref ref/min ratio heal/cast  ref/cast overheal%
+  124682 Enveloping Mist             17   3.83    3    0.94  4.08     75264    363754      27.6
+  116670 Vivify                      14   3.15    6    1.88  1.68     29157         -       0.0
+  107428 Rushing Wind Kick           45  10.13   20    6.25  1.62         -         -         -
+  116680 Thunder Focus Tea           11   2.48    5    1.56  1.58         -         -         -
+  115151 Renewing Mist               37   8.33   28    8.75  0.95     66558    100546       4.7
+  100784 Blackout Kick                1   0.23   29    9.06  0.02         -         -         -
+  100780 Tiger Palm                   8   1.80   12    3.75  0.48         -         -         -
+
+Dunoubrelf against Priest-Discipline 1
+   spell name                     casts   /min  ref ref/min ratio heal/cast  ref/cast overheal%
+  194509 Power Word: Radiance         0   0.00    1    0.31  0.00         -         -      45.8
+  472433 Evangelism                   2   0.45    1    0.31  1.44         -         -         -
+      17 Power Word: Shield          29   6.53    3    0.94  6.96     88758         -       0.0
+ 1253593 Void Shield                 13   2.93   20    6.25  0.47    274151    391908       0.0
+    2061 Shadow Mend                  4   0.90    7    2.19  0.41    183391         -       0.0
+   47540 Penance                     36   8.10   33   10.31  0.79     24431     42697       7.4
+     585 Smite                       40   9.00   51   15.94  0.56         -         -         -
+    8092 Mind Blast                   9   2.03   12    3.75  0.54         -         -         -
+   32379 Shadow Word: Death           7   1.58   16    5.00  0.32         -         -         -
