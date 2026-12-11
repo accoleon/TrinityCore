@@ -1048,7 +1048,6 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         Position linkPos = me->GetPosition();
         linkPos.SetOrientation(me->GetAbsoluteAngle(target));
         Creature* link = me->SummonCreature(NPC_ESSENCE_REND_LINK, linkPos, TEMPSUMMON_TIMED_DESPAWN, 6s);
-        bool linked = false;
         SpellCastResult result = SPELL_FAILED_DONT_REPORT;
         if (link)
         {
@@ -1058,8 +1057,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
             link->SetReactState(REACT_PASSIVE);
             link->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE);
             link->SetUninteractible(true);
+            // The link lands on the stalker's next spell update: spell_nekzali_essence_rend_link logs its hit and end.
             result = link->CastSpell(target, SPELL_ESSENCE_REND_LINE, Triggered());
-            linked = target->HasAura(SPELL_ESSENCE_REND_LINE, link->GetGUID());
         }
         float const distance = me->GetExactDist2d(target);
         float const pull = std::min(EssenceRendPullSpeed * 5.0f, std::max(distance - EssenceRendPullStop, 0.0f));
@@ -1080,8 +1079,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                 }, EVENT_ESSENCE_REND, MOTION_PRIORITY_HIGHEST, EFFECT_MOTION_TYPE);
             }
         }
-        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Essence Rend link on {}: {} (cast result {}) from {}, channel {}, {:.1f} yd from her, pulled {:.1f} yd over 5 s",
-            me->GetName(), me->GetEntry(), target->GetName(), linked ? "1287427 held" : "1287427 missing", uint32(result),
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Essence Rend link on {}: 1287427 cast result {} from {}, channel {}, {:.1f} yd from her, pulled {:.1f} yd over 5 s",
+            me->GetName(), me->GetEntry(), target->GetName(), uint32(result),
             link ? link->GetGUID().ToString() : "no stalker", link && link->GetCurrentSpell(CURRENT_CHANNELED_SPELL) ? "open" : "none", distance, pull));
     }
 
