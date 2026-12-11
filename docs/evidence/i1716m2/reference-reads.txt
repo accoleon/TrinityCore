@@ -1,0 +1,19 @@
+# Item 1716 slice i1716m2: retail reads behind the fix (wcl-ref, Nek'zali raid finder, 10 ranked kills)
+
+## Spiritfont Chi Cocoon 1260681: one activation, cocoons removed early = full amount (wcl-ref events 3470 --ability 1260681 --kills 10)
+Qd8PDF6ZC7MtLWXG#22 t=20.9 targets=1 per-target(life s, absorbed)=[(4.1, 96926)]
+Qd8PDF6ZC7MtLWXG#22 t=145.5 targets=5 per-target(life s, absorbed)=[(1.5, 28624), (1.6, 26499), (1.7, 26499), (1.8, 26499), (4.5, 26499)]
+m29XzjhbKJ6FMALr#14 t=20.5 targets=3 per-target(life s, absorbed)=[(2.6, 53597), (2.6, 53597), (4.6, 53597)]
+m29XzjhbKJ6FMALr#14 t=37.8 targets=5 per-target(life s, absorbed)=[(1.2, 32801), (3.2, 32801), (3.2, 32801), (3.2, 32801), (3.2, 32801)]
+m29XzjhbKJ6FMALr#14 t=77.5 targets=5 per-target(life s, absorbed)=[(0.3, 32163), (0.3, 32163), (0.4, 32163), (0.8, 32163), (1.0, 32163)]
+m29XzjhbKJ6FMALr#14 t=101.5 targets=5 per-target(life s, absorbed)=[(8.5, 32806), (8.5, 32806), (8.5, 42648), (8.8, 32806), (10.0, 19923)]
+m29XzjhbKJ6FMALr#14 t=121.7 targets=4 per-target(life s, absorbed)=[(2.1, 40198), (2.6, 40198), (9.7, 40198), (10.0, 29258)]
+
+3, 4 and 5 targets of one activation in m29XzjhbKJ6FMALr: 3 x 53597 = 4 x 40198 = 160791 (5 x 32163 = 160815): one cocoon split evenly.
+
+## Casts (wcl-ref casts 3470 --kills 10 --ability 124682,388615,116680,115310,322118)
+Enveloping Mist median 1.68/min (0.94-2.43, 2 Mistweavers); Restoral 388615 and Revival 115310: no player cast either in the 10 kills.
+
+## Celestial Harmony Chi Cocoon 406139 (wcl-ref events 3470 --ability 406139 --kills 10)
+Qd8PDF6ZC7MtLWXG#22 192 s: 10 applications (one Invoke Yu'lon = 5), absorbed 1031762, 322434 per minute
+m29XzjhbKJ6FMALr#14 148 s: 5 applications (one Invoke Yu'lon = 5), absorbed 832343, 336683 per minute
