@@ -41,7 +41,6 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "Unit.h"
-#include <any>
 #include <cmath>
 
 namespace OmniumFolio
@@ -84,9 +83,6 @@ constexpr int32 FOLIO_ITEM_LEVEL = 295;
 
 // The Core Rune and the Lingering spells search their targets within this radius (1286970 radius index 11).
 constexpr float RUNE_RADIUS = 45.0f;
-
-// The cast of an Echoes release: the amount is final and is neither echoed again nor an activation.
-struct EchoRelease { };
 
 double FolioValue(Unit const* unit, SpellEffIndex effIndex)
 {
@@ -382,8 +378,6 @@ class spell_omnium_folio_core_rune_hit : public SpellScript
 
     void HandleAfterHit()
     {
-        if (std::any_cast<EchoRelease>(&GetSpell()->m_customArg))
-            return;
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
         if (!caster || !target)
@@ -398,7 +392,10 @@ class spell_omnium_folio_core_rune_hit : public SpellScript
         if (m_scriptSpellId == SPELL_UNLEASHED_FIRE_HEAL)
             OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_omnium_folio_core_rune_hit::FilterTargets, EFFECT_ALL, TARGET_UNIT_SRC_AREA_ALLY);
         if (m_scriptSpellId == SPELL_VOID_ORB_DAMAGE || m_scriptSpellId == SPELL_VOID_ORB_HEAL)
+        {
+            OnEffectLaunchTarget += SpellEffectFn(spell_omnium_folio_core_rune_hit::PreventLingeringTrigger, EFFECT_2, SPELL_EFFECT_TRIGGER_SPELL);
             OnEffectHitTarget += SpellEffectFn(spell_omnium_folio_core_rune_hit::PreventLingeringTrigger, EFFECT_2, SPELL_EFFECT_TRIGGER_SPELL);
+        }
         AfterHit += SpellHitFn(spell_omnium_folio_core_rune_hit::HandleAfterHit);
     }
 };
@@ -434,10 +431,22 @@ class spell_omnium_folio_echoes_curse : public AuraScript
         if (!caster || stored <= 0 || !target->IsAlive())
             return;
 
-        uint32 const spellId = caster->IsValidAttackTarget(target) ? SPELL_UNLEASHED_FIRE_DAMAGE : SPELL_UNLEASHED_FIRE_HEAL;
-        caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
-            .AddSpellMod(SPELLVALUE_BASE_POINT0, stored)
-            .SetCustomArg(EchoRelease{}));
+        // The curse itself deals what it stored (its description: "dealt on expiration").
+        SpellInfo const* curse = GetSpellInfo();
+        if (caster->IsValidAttackTarget(target))
+        {
+            SpellNonMeleeDamage log(caster, target, curse, GetAura()->GetSpellVisual(), curse->GetSchoolMask(), GetAura()->GetCastId());
+            log.damage = uint32(stored);
+            Unit::DealDamageMods(caster, target, log.damage, &log.absorb);
+            caster->SendSpellNonMeleeDamageLog(&log);
+            caster->DealSpellDamage(&log, false);
+        }
+        else
+        {
+            HealInfo heal(caster, target, uint32(stored), curse, curse->GetSchoolMask());
+            Unit::DealHeal(heal);
+            caster->SendHealSpellLog(heal);
+        }
     }
 
     void Register() override
