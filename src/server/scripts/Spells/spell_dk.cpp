@@ -2074,8 +2074,14 @@ class spell_dk_rime : public AuraScript
         return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_DK_FROST_SCYTHE });
     }
 
+    // Obliterate 49020 hits with both 325461 and 1264084; the cast rolls once, on 325461.
+    static constexpr uint32 SPELL_DK_OBLITERATE_SECOND_HIT = 1264084;
+
     bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
+        if (eventInfo.GetSpellInfo()->Id == SPELL_DK_OBLITERATE_SECOND_HIT)
+            return false;
+
         SpellEffectValue chance = GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(GetTarget());
         if (eventInfo.GetSpellInfo()->Id == SPELL_DK_FROST_SCYTHE)
             chance /= 2.f;
@@ -2085,7 +2091,7 @@ class spell_dk_rime : public AuraScript
 
     void Register() override
     {
-        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dk_rime::CheckProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dk_rime::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 

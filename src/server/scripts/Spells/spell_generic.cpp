@@ -5779,6 +5779,43 @@ class spell_gen_abandon_vehicle : public SpellScript
     }
 };
 
+// A talent whose DB2 proc names no spell (an empty class mask or none at all) procs only from the spells its tooltip names;
+// suppressedEffects lists further effects that trigger the same spell as the proc effect and are kept from granting it a
+// second time on the same proc.
+class spell_gen_proc_from_spells : public AuraScript
+{
+public:
+    explicit spell_gen_proc_from_spells(std::vector<uint32> spells, std::vector<SpellEffIndex> suppressedEffects = {})
+        : _spells(std::move(spells)), _suppressedEffects(std::move(suppressedEffects)) { }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo(_spells);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && std::ranges::find(_spells, spellInfo->Id) != _spells.end();
+    }
+
+    void SuppressEffect(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_gen_proc_from_spells::CheckProc);
+        for (SpellEffIndex effIndex : _suppressedEffects)
+            OnEffectProc += AuraEffectProcFn(spell_gen_proc_from_spells::SuppressEffect, effIndex, SPELL_AURA_ANY);
+    }
+
+    std::vector<uint32> _spells;
+    std::vector<SpellEffIndex> _suppressedEffects;
+};
+
 void AddSC_generic_spell_scripts()
 {
     RegisterSpellScript(spell_gen_absorb0_hitlimit1);
@@ -5978,4 +6015,20 @@ void AddSC_generic_spell_scripts()
     RegisterSpellScriptWithArgs(spell_gen_no_npc_damage_below_override, "spell_gen_no_npc_damage_below_override_70", 70.0f);
     RegisterSpellScript(spell_gen_abandon_vehicle);
     RegisterSpellScriptWithArgs(spell_gen_weekly_raid_buff, "spell_gen_fury_of_the_dead", 31740, 15);
+    // 440031 Bind in Darkness: Rime 59052 (effect 3 also names 443532)
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_dk_bind_in_darkness_proc", std::vector<uint32>{ 59052 }, std::vector<SpellEffIndex>{ EFFECT_3 });
+    // 1266497 First In, Last Out: Fel Rush, Infernal Strike, Shift
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_dh_first_in_last_out_proc", std::vector<uint32>{ 195072, 189110, 1234796 });
+    // 1261564 Ascendant Eclipses: activating Solar or Lunar Eclipse
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_dru_ascendant_eclipses_proc", std::vector<uint32>{ 1233346, 1233272 });
+    // 400129 Forestwalk: Regrowth
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_dru_forestwalk_proc", std::vector<uint32>{ 8936 });
+    // 407412 Bloody Frenzy: Bestial Wrath
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_hun_bloody_frenzy_proc", std::vector<uint32>{ 19574 });
+    // 1269311 Phalanx: Thunder Clap, Thunder Blast
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_phalanx_proc", std::vector<uint32>{ 6343, 435222 });
+    // 202560 Best Served Cold: Revenge
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_best_served_cold_proc", std::vector<uint32>{ 6572 });
+    // 437118 Burst of Power: Lightning Strike
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_burst_of_power_proc", std::vector<uint32>{ 435791 });
 }
