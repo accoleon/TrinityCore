@@ -1439,8 +1439,18 @@ private:
     /// step names no entry, none is in range, or the density gate
     /// refuses it as too dense - the caller then falls back to
     /// `PickNextPack`, so a guide step never stops the run dead.
+    ///
+    /// A boss head is pulled only once its room is clear: a fightable un-engaged creature within
+    /// `Bot.Dungeon.BossRoomClearRange` of the boss, within `BOT_DUNGEON_PATH_AGGRO_HEIGHT` of its height and in its
+    /// line of sight, that is no encounter boss and no guide kill target, is returned instead with its pack (\a bossRoom set).
+    /// When the density gate refuses that pack, nullptr is returned with \a bossRoomHold set: the boss waits.
     Creature* PickGuideTarget(Player* bot, Run& run, BotGuideStep const& step, PullDensity const& density,
-        std::vector<ObjectGuid>& outPack);
+        std::vector<ObjectGuid>& outPack, bool* bossRoom = nullptr, bool* bossRoomHold = nullptr);
+
+    /// The first boss-room creature (`PickGuideTarget`'s rule) the puller reaches, with its pack in \a outPack;
+    /// nullptr when none is left. \a refused is set when the density gate refused one.
+    Creature* PickBossRoomTrash(Player* bot, Run& run, Creature* boss, std::vector<ObjectGuid> const& bossPack,
+        PullDensity const& density, std::vector<ObjectGuid>& outPack, bool& refused);
 
     /// Fill \a outPack with the fightable creatures within
     /// `Bot.Dungeon.PackRadius` of \a anchor, capped by `Bot.Dungeon.MaxPackSize`
