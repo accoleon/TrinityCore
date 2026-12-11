@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotOmniumFolio.h"
 #include "DB2Structure.h"
 #include "Vehicle.h"
 #include <mutex>
@@ -931,6 +932,9 @@ void BotAI::UpdateAI(uint32 diff)
     // a mount journal. Idempotent and cheap, and
     // this catch-all also covers login and a level-up.
     sBotTravelMgr->EnsureMountAbility(me);
+
+    // The Omnium Folio runes: the spec's default build, unless a stage file set the bot's runes.
+    BotOmniumFolio::Ensure(me);
 
     // The Dungeon Finder layer is not ticked here: it writes core finder and
     // bot-manager state that a map worker must not touch, so BotMgr::Update drives it on the
