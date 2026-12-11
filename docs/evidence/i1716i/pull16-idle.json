@@ -1,0 +1,410 @@
+{
+ "encounter": 16,
+ "duration_s": 205.847,
+ "bots": [
+  {
+   "name": "Baehelkj",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 157.0,
+   "idle": {
+    "share_oor": 4.5,
+    "no_slot": 4.7,
+    "soak": 1.3,
+    "hazard": 0.9,
+    "stand_walk": 5.6,
+    "oor_other": 4.7,
+    "other": 31.1
+   },
+   "idle_total": 52.7,
+   "oor_refusals": {
+    "amani": 16,
+    "other": 77
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 53.02000045776367,
+   "shares_assigned_beyond_range": [],
+   "releases": {
+    "no_slot:Nek'zali the Soulcoiler": 1
+   },
+   "given_back": 0
+  },
+  {
+   "name": "Dunoubrelj",
+   "kind": "healer",
+   "spec": 256,
+   "active_s": 174.8,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 3.4,
+    "stand_walk": 8.6,
+    "oor_other": 0.0,
+    "other": 38.7
+   },
+   "idle_total": 50.7,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 4
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 46.9900016784668,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Kraenellj",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 161.5,
+   "idle": {
+    "share_oor": 1.4,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 7.2,
+    "stand_walk": 0.6,
+    "oor_other": 6.8,
+    "other": 33.4
+   },
+   "idle_total": 49.3,
+   "oor_refusals": {
+    "amani": 8,
+    "other": 42
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 58.02000045776367,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Nahivlelnj",
+   "kind": "healer",
+   "spec": 65,
+   "active_s": 150.1,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 0.0,
+    "oor_other": 2.4,
+    "other": 14.2
+   },
+   "idle_total": 16.7,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 8
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 36.9900016784668,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Raereilj",
+   "kind": "healer",
+   "spec": 270,
+   "active_s": 97.4,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 22.7,
+    "stand_walk": 7.7,
+    "oor_other": 55.1,
+    "other": 21.7
+   },
+   "idle_total": 107.2,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 48
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Brachorhouj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 194.3,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 3.7,
+    "soak": 2.3,
+    "hazard": 0.0,
+    "stand_walk": 1.5,
+    "oor_other": 0.0,
+    "other": 7.1
+   },
+   "idle_total": 14.6,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 6
+   },
+   "shares": 8,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 53.02000045776367,
+   "shares_assigned_beyond_range": [],
+   "releases": {
+    "no_slot:Venomfang Juggernaut": 1
+   },
+   "given_back": 1
+  },
+  {
+   "name": "Flodrarj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 196.7,
+   "idle": {
+    "share_oor": 3.8,
+    "no_slot": 0.0,
+    "soak": 0.6,
+    "hazard": 0.0,
+    "stand_walk": 2.6,
+    "oor_other": 0.0,
+    "other": 7.4
+   },
+   "idle_total": 14.4,
+   "oor_refusals": {
+    "amani": 5,
+    "other": 6
+   },
+   "shares": 9,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [
+    {
+     "at_s": 118.7,
+     "how": "physical_share",
+     "victim_yd": 40.1,
+     "refusals": 2,
+     "distance": 52.3,
+     "max_range": 42.625
+    }
+   ],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Fuselnj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 198.8,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 2.6,
+    "oor_other": 0.0,
+    "other": 3.7
+   },
+   "idle_total": 6.2,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 4
+   },
+   "shares": 6,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 53.02000045776367,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Horechaexj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 200.6,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.5,
+    "hazard": 0.0,
+    "stand_walk": 1.8,
+    "oor_other": 0.0,
+    "other": 0.0
+   },
+   "idle_total": 2.4,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 6
+   },
+   "shares": 8,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 53.02000045776367,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Kriadrarj",
+   "kind": "ranged",
+   "spec": 62,
+   "active_s": 167.3,
+   "idle": {
+    "share_oor": 0.7,
+    "no_slot": 1.8,
+    "soak": 9.1,
+    "hazard": 11.2,
+    "stand_walk": 13.3,
+    "oor_other": 0.0,
+    "other": 43.2
+   },
+   "idle_total": 79.4,
+   "oor_refusals": {
+    "amani": 1,
+    "other": 4
+   },
+   "shares": 12,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 43.07500076293945,
+   "shares_assigned_beyond_range": [],
+   "releases": {
+    "no_slot:Nek'zali the Soulcoiler": 1
+   },
+   "given_back": 0
+  },
+  {
+   "name": "Nouvialelthj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 195.5,
+   "idle": {
+    "share_oor": 5.7,
+    "no_slot": 0.0,
+    "soak": 0.7,
+    "hazard": 0.0,
+    "stand_walk": 2.7,
+    "oor_other": 0.0,
+    "other": 7.3
+   },
+   "idle_total": 16.4,
+   "oor_refusals": {
+    "amani": 6,
+    "other": 6
+   },
+   "shares": 7,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [
+    {
+     "at_s": 118.8,
+     "how": "physical_share",
+     "victim_yd": 40.1,
+     "refusals": 2,
+     "distance": 44.6,
+     "max_range": 42.625
+    }
+   ],
+   "cast_range": 42.625,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Riahixj",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 188.6,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.9,
+    "stand_walk": 4.0,
+    "oor_other": 0.6,
+    "other": 6.9
+   },
+   "idle_total": 12.5,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 6
+   },
+   "shares": 6,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 46.9900016784668,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 1
+  },
+  {
+   "name": "Thaetharsj",
+   "kind": "ranged",
+   "spec": 102,
+   "active_s": 183.6,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 1.2,
+    "soak": 0.0,
+    "hazard": 8.2,
+    "stand_walk": 2.8,
+    "oor_other": 0.0,
+    "other": 48.0
+   },
+   "idle_total": 60.2,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 5
+   },
+   "shares": 7,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 53.02000045776367,
+   "shares_assigned_beyond_range": [],
+   "releases": {
+    "no_slot:Venomfang Juggernaut": 1
+   },
+   "given_back": 0
+  },
+  {
+   "name": "Zelkakorthj",
+   "kind": "ranged",
+   "spec": 1467,
+   "active_s": 184.4,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 1.4,
+    "hazard": 8.1,
+    "stand_walk": 12.0,
+    "oor_other": 0.0,
+    "other": 53.3
+   },
+   "idle_total": 74.8,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 7
+   },
+   "shares": 3,
+   "shares_over_41yd": [],
+   "shares_out_of_range": [],
+   "cast_range": 31.989999771118164,
+   "shares_assigned_beyond_range": [],
+   "releases": {},
+   "given_back": 0
+  }
+ ]
+}
