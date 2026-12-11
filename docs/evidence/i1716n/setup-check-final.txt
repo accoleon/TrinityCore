@@ -1,0 +1,7 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_10_32_world
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_10_13_chara
+PASS  3  db  3 == 3  SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (5302,12347
+PASS  4  db  1 == 1  SELECT INSTR(rotation,'power_pct(1) >= 90 or (power(1) >= 40
+PASS  5  db  1 == 1  SELECT INSTR(rotation,'melee_attackers_within(8) >= 1 and po
+PASS  6  log  0 == 0  Spell Id (5302|1234772|1278009) has DBC ProcFlags
+check: 6 passed, 0 failed
