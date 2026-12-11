@@ -3484,6 +3484,11 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     if (!me->IsValidAttackTarget(target))
         return false;
 
+    // A non-tank never takes a unit immune to every school (a boss under its encounter's shield, its adds the fight):
+    // every cast at it misses. The tank keeps it, so the boss stays held where it stands.
+    if (!sBotLfgMgr->IsPartyTank(me) && target->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+        return false;
+
     // A creature this bot dropped as unreachable and never engaged is left alone.
     if (HoldsUnreachable(me, target->GetGUID()))
         return false;
