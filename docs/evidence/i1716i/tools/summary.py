@@ -22,8 +22,12 @@ for arg in sys.argv[4:]:
     sw = sum(b['idle']['stand_walk'] for b in idle['bots'] if b['kind'] == 'healer')
     deaths = db.execute("select sum(deaths) from encounter_player where encounter=?", (enc,)).fetchone()[0]
     walks = []
+    firsts = []
     for name in healers:
         g = db.execute("select guid from encounter_player where encounter=? and name=?", (enc, name)).fetchone()[0]
+        firsts += [json.loads(p).get('dest_yd', 0) for (p,) in db.execute(
+            "select payload from event where guid=? and type='stand_walk' and t between ? and ? and json_extract(payload,'$.trigger')='first'",
+            (g, opened, ended))]
         walks += [json.loads(p).get('dest_yd', 0) for (p,) in db.execute(
             "select payload from event where guid=? and type='stand_walk' and t between ? and ?", (g, opened, ended))]
     casters = []
@@ -71,4 +75,4 @@ for arg in sys.argv[4:]:
     cs.append(f"soaker ranks contiguous {'yes' if contiguous else 'no'} {[sorted(r) for r in pyres.values()]}")
     cs.append(f"Anguished Echoes hits {echo}; soakers {len(soaks)} (healers {sum(1 for _, h in soaks if h)}), farthest {max([y for y, _ in soaks] or [0]):.0f} yd, over 30 yd {sum(1 for y, _ in soaks if y > 30)}")
     print(f"{label} pull {n} (enc {enc}): kill {dur:.1f} s, deaths {deaths}; healer stand_walk idle {sw:5.1f} s, healer stand walks "
-          f"{len(walks)} / {sum(walks):.0f} yd / longest {max(walks or [0]):.0f} yd; " + ', '.join(cs))
+          f"{len(walks)} / {sum(walks):.0f} yd / longest {max(walks or [0]):.0f} yd (opening walks {sum(firsts):.0f} yd); " + ', '.join(cs))
