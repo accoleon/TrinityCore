@@ -1,0 +1,41 @@
+# Item 1716 slice i1716v: reference-side reads (Nek'zali raid finder, report Qd8PDF6ZC7MtLWXG#22, Monk-Mistweaver#273, Intellect 2533)
+
+## Hotfix data
+- server hotfixes DB (slice): no spell_effect / hotfix_data rows for 137024, 343737, 116670, 124682 or their SpellEffect ids.
+- client DBCache.bin (stacks/client-template/client-70961, build 70961, 22316 entries): only two rows touch these spells:
+  SpellEffect 179708 and 191104 (137024 effects 0 and 1, push 111009): EffectBasePoints -5 -> -14, class mask word 2 0x10000
+  (every Mistweaver heal). Effect 9 (+589%) keeps class mask word 3 0x80000000 = Expel Harm 322101, 115072, 451968 only.
+- SpellMisc 343737 Attributes (Attributes1 = Attr0): Attr1 0x20000044 (channelled), Attr2 0x100, Attr5 0x2400 (spell haste affects
+  periodic), Attr8 0x1021000 (heal prediction), Attr9 0. No SPELL_ATTR2_CANT_CRIT and no SPELL_ATTR9_IGNORE_CASTER_HEALING_MODIFIERS:
+  that reading was one attribute word off. Retail logs show Soothing Breath crits (24,623 = 2 x 12,312).
+
+## Soothing Breath 343737 (source Yu'lon in Warcraft Logs)
+- 90 heal events in the kill, 40 non-zero, 485,689 effective healing over 2 summons = 243k per summon.
+- per event 12,312 non-crit; 5-6 events per 4.5 s breath per target (about 0.78 s apart; Heart of the Jade Serpent 443421/443616 is
+  up on the monk part of the time, Attr5 haste affects the period).
+- ours: 2,052-2,185 per tick (0.7 x 2531 x 1.13-1.19 x 1.04 x 1.05 x 0.95), 280k-415k per pull over 3 summons = 93k-138k per summon.
+- the trace lists every aura 107/108/218/219 modifier on the monk that matches 343737 (class mask or label): 322118 eff 7/8 +5%,
+  450426 +4%, 137024 eff 0/1 -5%. No other modifier in the DB2 or hotfix data reaches 343737.
+- Warcraft Logs' "Invoke Yu'lon" healing row (1,031,762) is the Chi Cocoon 406139 absorbs (sum of 406139 absorbed = 1,031,762),
+  not Soothing Breath.
+
+## Vivify 116670
+- reference primary heals: 82,125, 84,962, 2,184, 0, 42,457, 23,947 (6 casts, all instant from Soothing Mist).
+- ours non-crit 20,348-20,617 (2.58 x 2531 x 1.17-1.19 pctDone x 1.15 x 1.06 x 1.04 x 2.21 x 0.95).
+- QuestionablyEpic: 2.58 x 4.095 aura x 2531 = 26,740 before crit and versatility.
+
+## Rushing Wind Kick 1269159 (Mistweaver heal; 467307 effects 1/2 are dummies, no core script before this slice)
+- reference: 20 casts, 93 heal events, non-crit full heals about 33,000-34,500, crits 60,593-68,985; every cast applies 1-4
+  Renewing Mists within 0.3 s (Rapid Diffusion).
+
+## Renewing Mist 119611
+- reference: 28 casts, 291 applybuff, concurrent carriers 5-17 (max per 15 s window: 5 11 17 17 15 6 10 11 9 14 12 14 14).
+- tick median non-zero 2,424 (Mistline 1280297 +500% on the lowest carrier lifts some ticks to 10k-35k).
+
+## Casts per minute, 10 ranked kills (median, Monk-Mistweaver)
+Renewing Mist 8.82, Vivify 4.17, Enveloping Mist 1.68, Rising Sun Kick 13.48, Rushing Wind Kick 7.57, Thunder Focus Tea 1.92,
+Invoke Yu'lon 0.51, Celestial Conduit 0.50, Restoral / Revival / Mana Tea: no casts.
+
+## Chi Cocoon
+- 406139 (Celestial Harmony): reference 10 applications, 1,031,762 absorbed.
+- 1260681 (Spiritfont): reference 6 applications, 24 absorbs, about 185k absorbed; 1260670 (the channel) applied twice.

@@ -1,0 +1,6 @@
+# pull b (telemetry encounter 1): per-heal trace of Raereilb, temporary SpellHealingBonusDone log (trace.patch): post = after spell modifiers, before crit and healing taken
+  119611 dot=true  n= 1941 sp=2458 coeff=0.1966 pctDone_med=1.955 post_med=1248 min=681 max=8199 mods[450426/2:a108:4 1243155/1:a108:30 137024/1:a108:-5]
+  124682 dot=true  n=   43 sp=2458 coeff=1.4352 pctDone_med=1.089 post_med=4826 min=4751 max=5116 mods[1260677/0:a108:20 450426/2:a108:4 442743/2:a108:6 137024/1:a108:-5]
+  191894 dot=false n=   14 sp=2531 coeff=0.0010 pctDone_med=1.137 post_med=22884 min=21444 max=25659 mods[450426/1:a108:4 137024/0:a108:-5]
+  343737 dot=false n=    2 sp=2531 coeff=0.7000 pctDone_med=1.140 post_med=2095 min=2062 max=2095 mods[322118/7:a108:5 450426/1:a108:4 137024/0:a108:-5]
+  343737 dot=true  n= 1071 sp=2531 coeff=0.7000 pctDone_med=1.117 post_med=2052 min=2033 max=2095 mods[322118/8:a108:5 450426/2:a108:4 137024/1:a108:-5]
