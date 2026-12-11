@@ -1,15 +1,12 @@
-# Raw windows for item 1716 round 5 (slice i1716i)
+# i1716i raw windows
 
-Archived under `/home/accoleon/wowmidnight-runtime/stacks/evidence-archive-2026-12-10/docs/evidence/i1716i`.
-The slice's telemetry file `stacks/active/i1716i/logs/worldserver/bots-events.sqlite` holds every pull's rows
-(encounters 1, 2, 3 in `telemetry i1716i encounters`).
-
-| file | md5 | what |
-|---|---|---|
-| Server.log.pull1 | e8381aa8da69005eefe18dc07112fd6e | boot with the first build: trash windows 1-3, pull 1 boss windows 4-7 |
-| Server.log.pull3 | 4410d294a0b5d362f25e230d197e5f29 | final build: trash window 1, pull 3 boss windows 2-5 |
-| Bots.log.pull3 | b985054dd468e5f8423bc9ddf5d80b97 | final build boot |
-| Server.log.crashloop-2026-12-11_00-04-22 | 596cfa3773d017b985f490626d5e62a3 | one restart of the crash loop on a broken SQL edit; pull 2's Server.log was lost to that loop's rotation |
-
-`form-windows.py <bot> <Server.log>` prints each Void Metamorphosis window: length, souls harvested in the form and
-soul fragments by source (`form-windows-pull1.txt`, `form-windows-pull3.txt`).
+- `stacks/evidence-archive-2026-12-11/docs/evidence/i1716i/bots-events.sqlite` (md5 202a2c348f4e01b98b071003abfc852d): the
+  slice's bot event log over pulls 1-6 (encounter ids 1-6). Pull 1 ran revision 8f60212006 (role stand hold, pending
+  impacts, idle_gap event), pull 2 cc5ffc5486 (+ threat hold), pulls 3-6 2ef70d3656 (+ soak healer rank, kept-target
+  stand: the final code).
+- Readers: `tools/idle.py <file> <encounter> [--json]` (the earlier run's reader, unchanged), `tools/gaps.py <file>
+  <encounter> [--json]` (the server's idle_gap events by cause), `tools/summary.py <file> <idle dir> <label> <enc>:<n>...`;
+  `tools/telemetry/telemetry <file> encounter N --ref --players --stage nekzali.stage`.
+- Before: `stacks/evidence-archive-2026-12-11/docs/evidence/i1716s2/bots-events.sqlite` encounters 6-9 (slice/i1716s2's
+  final code), read by the same `tools/summary.py` into `summary-before.txt`; its idle.py files are
+  `docs/evidence/i1716s2/pull{6..9}-idle.json`.
