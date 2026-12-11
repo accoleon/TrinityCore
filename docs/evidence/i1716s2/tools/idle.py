@@ -83,6 +83,14 @@ for g, kind in sorted(kinds.items(), key=lambda x: (x[1], players.get(x[0], ('?'
                              refusals=len(refusals), distance=round(refusals[0].get('distance', 0), 1),
                              max_range=refusals[0].get('max_range')))
     far = [round(d['victim_yd'], 1) for d in shares if d.get('victim_yd', 0) > 41.0]
+    # A share assigned beyond cast range: the add stands farther than the bot's cast range (the least max_range of its
+    # out-of-range refusals at a Restless Amani, else of any of 20 yd or more, else 42.625) when the bot takes it.
+    ranges = [d.get('max_range') for t, f, ty, d in ev if ty == 'cast' and d.get('what') == 'not_cast'
+              and d.get('gate') == 'out_of_range' and d.get('target') == 'Restless Amani' and (d.get('max_range') or 0) >= 20]
+    ranges = ranges or [d.get('max_range') for t, f, ty, d in ev if ty == 'cast' and d.get('what') == 'not_cast'
+                        and d.get('gate') == 'out_of_range' and (d.get('max_range') or 0) >= 20]
+    cast_range = min(ranges) if ranges else 42.625
+    beyond = [round(d.get('victim_yd', 0), 1) for d in shares if d.get('victim_yd', 0) > cast_range]
     releases = {}
     for t, f, ty, d in ev:
         if ty == 'stand_release' and t >= opened:
@@ -91,7 +99,7 @@ for g, kind in sorted(kinds.items(), key=lambda x: (x[1], players.get(x[0], ('?'
     gb = sum(1 for t, f, ty, d in ev if ty == 'stand_given_back' and t >= opened)
     rows.append(dict(name=name, kind=kind, spec=spec, active_s=round(active / 1000.0, 1),
                      idle={k: round(v, 1) for k, v in idle.items()}, idle_total=round(sum(idle.values()), 1),
-                     oor_refusals=oor, shares=len(shares), shares_over_41yd=far, shares_out_of_range=late, releases=releases, given_back=gb))
+                     oor_refusals=oor, shares=len(shares), shares_over_41yd=far, shares_out_of_range=late, cast_range=cast_range, shares_assigned_beyond_range=beyond, releases=releases, given_back=gb))
 dur = (ended - opened) / 1000.0
 if '--json' in sys.argv:
     print(json.dumps(dict(encounter=enc, duration_s=dur, bots=rows), indent=1))
@@ -102,6 +110,6 @@ print(f"{'bot':14} {'kind':6} {'active':>6} {'idle':>5} " + ' '.join(f'{c:>10}' 
 for r in rows:
     print(f"{r['name']:14} {r['kind']:6} {r['active_s']:6.1f} {r['idle_total']:5.1f} "
           + ' '.join(f"{r['idle'][c]:10.1f}" for c in CAUSES)
-          + f"  {r['oor_refusals']['amani']}/{r['oor_refusals']['other']} {r['shares']} {r['shares_over_41yd']} {r['releases']} gb={r['given_back']} out_of_range_shares={r['shares_out_of_range']}")
+          + f"  {r['oor_refusals']['amani']}/{r['oor_refusals']['other']} {r['shares']} {r['shares_over_41yd']} {r['releases']} gb={r['given_back']} beyond={r['shares_assigned_beyond_range']} out_of_range_shares={r['shares_out_of_range']}")
 tot = {c: round(sum(r['idle'][c] for r in rows), 1) for c in CAUSES}
 print('total idle by cause:', tot)

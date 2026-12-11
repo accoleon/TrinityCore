@@ -27,8 +27,9 @@ for p in sys.argv[2:]:
     ranged = [b for b in idle['bots'] if b['kind'] == 'ranged']
     share = sum(b['idle']['share_oor'] + b['idle']['no_slot'] for b in ranged)
     oor = sum(len(b['shares_out_of_range']) for b in ranged)
+    beyond = sum(len(b['shares_assigned_beyond_range']) for b in ranged)
     result = 'kill' if ', kill, ' in txt.splitlines()[0] else 'not a kill'
     print(f"pull {p}: {result} {kill} s, deaths {deaths}, "
           f"raid dps ratio {raid}; dps ratio " + ' '.join(f"{s.split('-')[1]} {per.get(s, ('-', '-'))[0]}" for s in SPECS)
           + '; hps ratio ' + ' '.join(f"{s.split('-')[1]} {per.get(s, ('-', '-'))[1]}" for s in HEAL)
-          + f"; ranged share+release idle {share:.1f} s, out-of-range shares {oor}")
+          + f"; ranged share+release idle {share:.1f} s, shares assigned beyond cast range {beyond}, shares refused out of range 2.5 s on {oor}")
