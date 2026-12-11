@@ -2279,12 +2279,17 @@ void AuraEffect::HandleAuraTransform(AuraApplication const* aurApp, uint8 mode, 
                 else
                 {
                     uint32 model_id = 0;
+                    float displayScale = 0.0f;
 
                     // choose a model, based on trigger flag
-                    if (uint32 modelid = ObjectMgr::ChooseDisplayId(ci)->CreatureDisplayID)
+                    CreatureModel const* model = ObjectMgr::ChooseDisplayId(ci);
+                    if (uint32 modelid = model->CreatureDisplayID)
                         model_id = modelid;
+                    // A creature takes the scale the transform's creature gives its model, which its own template does not list.
+                    if (target->IsCreature() && !target->IsPet() && model_id)
+                        displayScale = model->DisplayScale;
 
-                    target->SetDisplayId(model_id);
+                    target->SetDisplayId(model_id, false, displayScale);
 
                     // Dragonmaw Illusion (set mount model also)
                     if (GetId() == 42016 && target->GetMountDisplayId() && !target->GetAuraEffectsByType(SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED).empty())

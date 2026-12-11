@@ -46,7 +46,7 @@ class TC_GAME_API Pet final : public Guardian
         void RemoveFromWorld() override;
 
         float GetNativeObjectScale() const override;
-        void SetDisplayId(uint32 modelId, bool setNative = false) override;
+        void SetDisplayId(uint32 modelId, bool setNative = false, float displayScale = 0.0f) override;
 
         PetType getPetType() const { return m_petType; }
         void setPetType(PetType type) { m_petType = type; }

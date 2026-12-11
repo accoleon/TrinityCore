@@ -1843,9 +1843,9 @@ float Pet::GetNativeObjectScale() const
     return Guardian::GetNativeObjectScale();
 }
 
-void Pet::SetDisplayId(uint32 modelId, bool setNative /*= false*/)
+void Pet::SetDisplayId(uint32 modelId, bool setNative /*= false*/, float displayScale /*= 0.0f*/)
 {
-    Guardian::SetDisplayId(modelId, setNative);
+    Guardian::SetDisplayId(modelId, setNative, displayScale);
 
     if (!isControlled())
         return;

@@ -1651,7 +1651,9 @@ class TC_GAME_API Unit : public WorldObject
         virtual void RecalculateObjectScale();
         uint32 GetDisplayId() const { return m_unitData->DisplayID; }
         float GetDisplayScale() const { return m_unitData->DisplayScale; }
-        virtual void SetDisplayId(uint32 displayId, bool setNative = false);
+        /// `displayScale` > 0 is the scale of the model (a transform into another creature's model carries that creature's
+        /// scale); 0 takes it from this creature's own template, or 1.
+        virtual void SetDisplayId(uint32 displayId, bool setNative = false, float displayScale = 0.0f);
         uint32 GetNativeDisplayId() const { return m_unitData->NativeDisplayID; }
         float GetNativeDisplayScale() const { return m_unitData->NativeXDisplayScale; }
         void RestoreDisplayId(bool ignorePositiveAurasPreventingMounting = false);
