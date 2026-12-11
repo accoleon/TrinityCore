@@ -1,0 +1,21 @@
+# Reproduction on bots 425b5e4fad: core 2688750 (TID 2690337), 2026-12-10 17:22:41 PST, after 'bots logout Dunoubrela' at t=254 s of the Nek'zali pull
+# coredumpctl: /var/lib/systemd/coredump/core.worldserver.1000.5958b8f9cab344f6a7f1b145f3328b50.2688750.1796952161000000.zst
+# gdb -batch worldserver(425b5e4fad deploy) core2 -ex 'bt 18'
+#0  0x00005567f7285418 in Unit::GetAuraApplication(unsigned int, std::function<bool (AuraApplication const*)> const&) const ()
+#1  0x00005567f72853b2 in Unit::GetAuraApplication(unsigned int, ObjectGuid, ObjectGuid, unsigned int, AuraApplication*) const ()
+#2  0x00005567f7285d7d in Unit::HasAura(unsigned int, ObjectGuid, ObjectGuid, unsigned int) const ()
+#3  0x00005567f694f045 in spell_pri_holy_10_1_class_set_4pc_aura::HandleOnRemove(AuraEffect const*, AuraEffectHandleModes) const ()
+#4  0x00005567f7784ddc in Aura::CallScriptEffectRemoveHandlers(AuraEffect const*, AuraApplication const*, AuraEffectHandleModes) ()
+#5  0x00005567f777555e in AuraEffect::HandleEffect(AuraApplication*, unsigned char, bool, AuraEffect const*) ()
+#6  0x00005567f777c2e2 in AuraApplication::_HandleEffect(unsigned char, bool) ()
+#7  0x00005567f72818ce in Unit::_UnapplyAura(std::_Rb_tree_iterator<std::pair<unsigned int const, AuraApplication*> >&, AuraRemoveMode) ()
+#8  0x00005567f7281bd4 in Unit::_UnapplyAura(AuraApplication*, AuraRemoveMode) ()
+#9  0x00005567f777eabe in Aura::_Remove(AuraRemoveMode) ()
+#10 0x00005567f727ef20 in Unit::RemoveOwnedAura(std::_Rb_tree_iterator<std::pair<unsigned int const, Aura*> >&, AuraRemoveMode) ()
+#11 0x00005567f726ec80 in Unit::_UpdateSpells(unsigned int) ()
+#12 0x00005567f726e47c in Unit::Update(unsigned int) ()
+#13 0x00005567f718cc3e in Player::Update(unsigned int) ()
+#14 0x00005567f747ced8 in Map::Update(unsigned int) ()
+#15 0x00005567f74883b4 in InstanceMap::Update(unsigned int) ()
+#16 0x00005567f74a004e in MapUpdateRequest::call() ()
+#17 0x00005567f749fa89 in MapUpdater::WorkerThread() ()
