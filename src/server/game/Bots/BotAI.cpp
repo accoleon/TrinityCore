@@ -13812,7 +13812,8 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     float const bearing = noGo.Rule->Stand.Bearing + offset;
 
     // A slot in a ground hazard (a Latent Cultist left on the floor), or on the way a walking hazard (a Latent Cultist
-    // circling the well with its area, a Restless Amani) takes over the next EncounterStandSweepMs, moves along the arc or out from it.
+    // circling the well with its area, a Restless Amani) takes over the next EncounterStandSweepMs, moves in or out from
+    // the arc or along it.
     constexpr uint32 EncounterStandSweepMs = 3000;
     // The bot's own spot counts as in a walking hazard EncounterStandHereSweepMs before the hazard reaches it.
     constexpr uint32 EncounterStandHereSweepMs = 1000;
@@ -13822,9 +13823,11 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     float x = 0.0f;
     float y = 0.0f;
     float z = me->GetPositionZ();
-    for (float const radial : { 0.0f, 3.0f, -3.0f, 6.0f, -6.0f })
+    // The slot keeps its bearing and steps in or out first: a hazard circling the well sweeps the ring the slot is on,
+    // and a step along the ring stays in its way.
+    for (float const turn : { 0.0f, 0.12f, -0.12f, 0.24f, -0.24f, 0.36f, -0.36f })
     {
-        for (float const turn : { 0.0f, 0.12f, -0.12f, 0.24f, -0.24f, 0.36f, -0.36f })
+        for (float const radial : { 0.0f, -3.0f, 3.0f, -6.0f, 6.0f })
         {
             float const px = noGo.X + std::cos(bearing + turn) * (radius + radial);
             float const py = noGo.Y + std::sin(bearing + turn) * (radius + radial);
