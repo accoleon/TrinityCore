@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+# Per Nek'zali pull: gap-closer, Soul Immolation and Collapsing Star casts per minute per bot against the
+# retail 10-kill spread, and Howling Blast main-target hits split by Rime (the Rime rule's cast) and secondary.
+# usage: PYTHONDONTWRITEBYTECODE=1 python3 rates.py.txt <bots-events.sqlite> <encounter id>...
+import json, sqlite3, statistics as st, sys
+SPREAD = {  # spell: (name, {spec: (median, min, max)}) per minute over the 10 ranked raid finder kills
+    100: ("Charge", {71: (1.54, 0.31, 2.30), 72: (1.56, 0.63, 2.57), 73: (1.19, 0.55, 2.20)}),
+    6544: ("Heroic Leap", {72: (0, 0, 0), 71: (0, 0, 0), 73: (0, 0, 0)}),
+    190784: ("Divine Steed", {70: (0.86, 0.40, 1.47)}),
+    48265: ("Death's Advance", {251: (0.63, 0.51, 1.54)}),
+    1241937: ("Soul Immolation", {1480: (1.64, 1.15, 2.66)}),
+    1221150: ("Collapsing Star", {1480: (2.69, 2.28, 2.87)}),
+}
+db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+for eid in map(int, sys.argv[2:]):
+    t0, t1, res = db.execute("select opened_ms, ended_ms, result from encounter where id=?", (eid,)).fetchone()
+    mins = (t1 - t0) / 60000
+    print(f"== encounter {eid} {res} {(t1 - t0) / 1000:.1f} s")
+    spec = {g: (n, s) for g, n, s in db.execute("select guid, name, spec from encounter_player where encounter=?", (eid,))}
+    casts = {}
+    # gap closers have no observable effect (cast_unverified); the Devourer's two are counted verified only
+    for g, ty, p in db.execute("select guid, type, payload from event where feature='rotation' and type in ('cast_verified','cast_unverified') and t between ? and ?", (t0, t1)):
+        sp = json.loads(p).get('spell')
+        if g in spec and sp in SPREAD and (ty == 'cast_verified' or sp not in (1241937, 1221150)):
+            casts[(g, sp)] = casts.get((g, sp), 0) + 1
+    for sp, (name, specs) in SPREAD.items():
+        for g, (n, s) in sorted(spec.items(), key=lambda x: x[1]):
+            if s not in specs:
+                continue
+            c = casts.get((g, sp), 0)
+            med, lo, hi = specs[s]
+            rate = c / mins
+            verdict = "in" if lo <= rate <= hi else ("above" if rate > hi else "below")
+            print(f"  {name:16s} {s:5d} {n:14s} {c:3d} casts {rate:5.2f}/min  retail {med:.2f} ({lo:.2f}-{hi:.2f}) {verdict}")
+    # Howling Blast: the Frost bot's casts (rotation target) and the hits of the same millisecond window
+    for g, (n, s) in spec.items():
+        if s != 251:
+            continue
+        cast = [(t, json.loads(p)) for t, p in db.execute("select t, payload from event where guid=? and feature='rotation' and type='cast_verified' and json_extract(payload,'$.spell')=49184 and t between ? and ? order by t", (g, t0, t1))]
+        hits = [(t, json.loads(p)) for t, p in db.execute("select t, payload from event where feature='metrics' and type='spellhit' and json_extract(payload,'$.caster_guid')=? and json_extract(payload,'$.spell')=49184 and t between ? and ? order by t", (g, t0, t1))]
+        main, sec = [], []
+        for t, h in hits:
+            near = [c for ct, c in cast if abs(ct - t) <= 1500]
+            amt = h['amount'] + h['absorbed']
+            (main if near and near[0].get('target') == h['victim'] else sec).append((amt, h['crit']))
+        def show(lbl, v):
+            if v:
+                a = [x for x, _ in v]
+                print(f"  Howling Blast {lbl:9s} {n}: n {len(v)} (crit {sum(c for _, c in v)}) median {st.median(a):.0f} mean {st.mean(a):.0f}")
+        show('main', main); show('secondary', sec)

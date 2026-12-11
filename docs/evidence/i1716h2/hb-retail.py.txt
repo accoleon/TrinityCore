@@ -1,0 +1,19 @@
+import json,sys,statistics as st
+d=json.load(open(sys.argv[1]))
+rows={'rime_main':[],'rime_sec':[],'norime_main':[],'norime_sec':[]}
+crit_note=[]
+for k in d['kills']:
+    ev=k['events']
+    for i,e in enumerate(ev):
+        if e['type']!='cast' or e['ability']!=49184: continue
+        src=e['source']; t=e['t_s']
+        rime=any(x['type']=='removebuff' and x['ability']==59052 and x['source']==src and 0<=x['t_s']-t<=0.3 for x in ev)
+        key='rime' if rime else 'norime'
+        for x in ev:
+            if x['type']=='damage' and x['source']==src and x['ability'] in (49184,237680) and 0<=x['t_s']-t<=0.5:
+                amt=x.get('amount',0)+x.get('absorbed',0)
+                main = x['target']==e['target']
+                rows[key+('_main' if main else '_sec')].append(amt)
+for k,v in rows.items():
+    if v: print(f"{k:12s} n={len(v):3d} median={st.median(v):8.0f} mean={st.mean(v):8.0f} min={min(v)} max={max(v)}")
+    else: print(k,'n=0')
