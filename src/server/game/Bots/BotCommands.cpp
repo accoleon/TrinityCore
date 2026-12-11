@@ -626,8 +626,14 @@ public:
             { "group", HandleBotsStuckGroupCommand, rbac::RBAC_PERM_COMMAND_BOTS_STUCK_GROUP, Console::Yes },
         };
 
+        static ChatCommandTable botsRaidCommandTable =
+        {
+            { "seat", HandleBotsRaidSeatCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+        };
+
         static ChatCommandTable botsCommandTable =
         {
+            { "raid", botsRaidCommandTable },
             { "guide", botsGuideCommandTable },
             // `.bots quest <bot> add|complete|reward|remove <questId>` - staging on a named
             // online bot's quest log through the Player quest API (`.quest`'s sequence), never a DB row.
@@ -861,6 +867,76 @@ public:
     }
 
     // .bots level <bot> <level>: `Player::GiveLevel` and the follow-ups `.character level` runs on an online target.
+    // `.bots raid seat <Name>[,<Name>...] <subgroup 1-8>` - moves the named members of one raid group into a
+    // subgroup, each swapping places with a member of that subgroup who is not named; prints the subgroup table.
+    static bool HandleBotsRaidSeatCommand(ChatHandler* handler, std::string_view names, uint8 subgroup)
+    {
+        if (subgroup < 1 || subgroup > MAX_RAID_SUBGROUPS)
+        {
+            handler->SendSysMessage("The subgroup is 1-8.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        std::vector<Player*> seats;
+        Group* group = nullptr;
+        for (std::string_view name : Trinity::Tokenize(names, ',', false))
+        {
+            Player* bot = FindStagedBot(handler, name);
+            if (!bot)
+                return false;
+            if (!bot->GetGroup() || !bot->GetGroup()->isRaidGroup() || (group && bot->GetGroup() != group))
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not in the same raid group.", bot->GetName()));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            group = bot->GetGroup();
+            seats.push_back(bot);
+        }
+        if (!group)
+            return false;
+
+        uint8 const target = uint8(subgroup - 1);
+        for (Player* bot : seats)
+        {
+            uint8 const from = group->GetMemberGroup(bot->GetGUID());
+            if (from == target)
+                continue;
+            ObjectGuid displaced;
+            for (Group::MemberSlot const& slot : group->GetMemberSlots())
+            {
+                if (slot.group != target)
+                    continue;
+                bool const named = std::any_of(seats.begin(), seats.end(), [&](Player const* seat) { return seat->GetGUID() == slot.guid; });
+                if (!named)
+                {
+                    displaced = slot.guid;
+                    break;
+                }
+            }
+            if (displaced.IsEmpty())
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Subgroup {} holds only named members; '{}' stays in subgroup {}.", subgroup, bot->GetName(), from + 1));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            group->SwapMembersGroups(bot->GetGUID(), displaced);
+            TC_LOG_INFO("bots", "Raid seat: {} moved subgroup {} -> {}, swapped with {}", bot->GetName(), from + 1, subgroup, displaced.ToString());
+        }
+
+        for (uint8 sub = 0; sub < MAX_RAID_SUBGROUPS; ++sub)
+        {
+            std::string line;
+            for (Group::MemberSlot const& slot : group->GetMemberSlots())
+                if (slot.group == sub)
+                    line += (line.empty() ? "" : ", ") + slot.name;
+            if (!line.empty())
+                handler->SendSysMessage(Trinity::StringFormat("Subgroup {}: {}", sub + 1, line));
+        }
+        return true;
+    }
+
     static bool HandleBotsLevelCommand(ChatHandler* handler, std::string_view botName, int16 level)
     {
         Player* bot = FindStagedBot(handler, botName);
