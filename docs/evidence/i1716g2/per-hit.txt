@@ -1,0 +1,114 @@
+# Per-hit medians (spellhit events, amount+absorbed), non-crit and crit separately; casts per minute over the encounter
+# pulls: enc1 pull1 (Frozen Dominion, Atmospheric Exposure, Light of Elune), enc3 pull2 (+Swift and Painful, bear talent buffs, Boundless Moonlight), enc4 pull3 (+Bind in Darkness), enc5/6 final A/B (+Galactic Guardian roll), enc7/8 final C/D (+Wild Guardian, HEAD 892d3b1725)
+Flodimaa encounter 1 (243 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  325461    10     4498     32    19962    678550
+ 1264084     9     9675     33    21242    802982
+   49184    17    20927      5    42290    573031
+casts per minute: 49020=10.4, 49184=5.4, 51271=1.5
+Vorgufenaa encounter 1 (243 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  164812    92     3535     39     7228    709036
+   77758    29    30116     19    52993   1944334
+   33917    30    25280      6    50392   1109869
+ 1308093     0        0      0        0         0
+  211545    32     2331     14     4829    144739
+  414613    31     8310     18    17934    617657
+casts per minute: 8921=25.7, 77758=10.6, 33917=8.9
+
+Flodimab encounter 3 (249 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  325461    12     4148     36    19350    714477
+ 1264084    13     9353     35    19991    843631
+   49184    19    20755      4    37643    543784
+casts per minute: 49020=11.3, 49184=5.3, 51271=1.2
+Vorgufenab encounter 3 (249 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  164812    86     4546     48     9253   1036082
+   77758    41    28094      9    74673   1921986
+   33917    34    28475     11    55701   1610632
+ 1308093     0        0      0        0         0
+  211545   102     2880     36     6612    567962
+  414613    38    10613     19    22645    868753
+casts per minute: 8921=28.7, 77758=11.6, 33917=10.6
+
+Flodimac encounter 4 (243 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  325461    16     4075     33    20150    741085
+ 1264084    16     8846     32    21393    853870
+   49184    17    32772      5    63784    876025
+casts per minute: 49020=12.1, 49184=5.2, 51271=1.2
+Vorgufenac encounter 4 (243 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  164812    87     4162     35     8568    839403
+   77758    37    32323     15    52656   1970326
+   33917    24    23895     14    55007   1398842
+ 1308093     0        0      0        0         0
+  211545    15     2988     11     6325    122258
+  414613    45     9574     13    20137    701695
+casts per minute: 8921=23.2, 77758=11.4, 33917=9.4
+
+Flodimae encounter 5 (258 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  325461     6     4459     49    19690    957314
+ 1264084     7     8934     48    21550   1107490
+   49184    25    34426      7    58764   1250247
+casts per minute: 49020=12.6, 49184=6.7, 51271=1.4
+Vorgufenae encounter 5 (258 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  164812   114     4458     51     9890   1447333
+   77758    35    24828     15    64775   1934870
+   33917    30    24548      6    51149   1079395
+ 1308093     0        0      0        0         0
+  211545    26     3527     11     6914    157816
+  414613    40     9833     19    20460    790182
+casts per minute: 8921=27.2, 77758=10.2, 33917=8.4
+
+Flodimaf encounter 6 (225 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  325461    11     4646     45    20217    943643
+ 1264084    11     9529     45    21372   1104654
+   49184    27    33548      3    68386   1085025
+casts per minute: 49020=15.0, 49184=7.2, 51271=1.3
+Vorgufenaf encounter 6 (225 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  164812   122     4461     32    10754   1193580
+   77758    37    31991     11    53366   1885179
+   33917    25    25035     14    66748   1628990
+ 1308093     0        0      0        0         0
+  211545    40     2898     16     8131    262895
+  414613    43     9962     11    21964    727410
+casts per minute: 8921=29.6, 77758=10.9, 33917=10.4
+
+Flodimag encounter 7 (227 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  325461     7     4444     37    19955    744880
+ 1264084     9     9054     35    22270    867230
+   49184    13    34898     11    68258   1199626
+casts per minute: 49020=11.4, 49184=6.4, 51271=1.3
+Vorgufenag encounter 7 (227 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  164812    91     4833     37     9205   1054666
+   77758    35    31303     18    52763   2195027
+   33917    26    25236      9    53682   1243420
+ 1308093    12    35884      8    69099    987938
+  211545    43     2510     11     5270    173140
+  414613    35    10024     19    20814    755230
+casts per minute: 8921=24.9, 77758=11.6, 33917=9.3
+
+Flodimah encounter 8 (263 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  325461    10     4006     31    21320    679983
+ 1264084     9     9650     32    21428    775916
+   49184    22    32543     10    68386   1249163
+casts per minute: 49020=9.3, 49184=5.7, 51271=1.4
+Vorgufenah encounter 8 (263 s)
+   spell n_hit  hit_med n_crit crit_med     total
+  164812   110     4169     47     8820   1244693
+   77758    27    31243     15    66918   1833826
+   33917    24    26106      7    52822   1048972
+ 1308093     3    32090      3    57966    277325
+  211545    54     3239     22     6093    310248
+  414613    45    10193     12    21156    763807
+casts per minute: 8921=24.2, 77758=8.4, 33917=7.1
+
