@@ -103,7 +103,8 @@ namespace BotRotationDsl
     // `UseItem` is a rotation verb: `use_item <category>` uses a bag consumable on the bot.
     // `CancelChannel` is a rotation verb: `cancel_channel` ends the bot's current channel
     // and stands it up from a food / drink aura.
-    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast, Engage, Rest, UseItem, CancelChannel };
+    // `UseTrinket` is a rotation verb: `use_trinket` uses the first ready on-use effect of the bot's equipped trinkets.
+    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast, Engage, Rest, UseItem, CancelChannel, UseTrinket };
 
     /// A rotation plays casts; a target block only engages, rests or holds (`noop`).
     enum class ParseMode : uint8 { Rotation, Targeting };

@@ -26,6 +26,8 @@
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "Spell.h"
+#include "SpellDefines.h"
 #include <cstring>
 #include <map>
 #include <mutex>
@@ -225,6 +227,78 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
         .Str("name", best->GetTemplate()->GetName(DEFAULT_LOCALE)).Real("hp", hpBefore).Real("mana", manaBefore)
         .Bool("in_combat", inCombat).Bool("recuperate", HasRecuperateHeal(bot)).Emit();
     return UseResult::Used;
+}
+
+UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spellId, bool& onGcd)
+{
+    onGcd = false;
+    if (!bot || bot->IsNonMeleeSpellCast(false))
+        return UseResult::Cooldown;
+
+    bool anyCooldown = false;
+    for (uint8 slot : { uint8(EQUIPMENT_SLOT_TRINKET1), uint8(EQUIPMENT_SLOT_TRINKET2) })
+    {
+        Item* const item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        if (!item || item->IsBroken())
+            continue;
+        ItemTemplate const* const proto = item->GetTemplate();
+        uint32 const spell = UseSpell(proto);
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        if (!info || info->IsPassive())
+            continue;
+        // A cast-time use (Drum of Renewed Bonds, a 4 s quest ritual) is not a combat effect; the PvP
+        // medallion only removes loss-of-control effects.
+        if (info->CalcCastTime() > 0 || info->HasAura(SPELL_AURA_MECHANIC_IMMUNITY))
+            continue;
+        if (!bot->GetSpellHistory()->IsReady(info, proto->GetId()))
+        {
+            anyCooldown = true;
+            continue;
+        }
+        if (bot->GetVehicle() && info->CheckVehicle(bot) != SPELL_CAST_OK)
+            continue;
+
+        SpellCastTargets targets;
+        Unit* target = nullptr;
+        if (info->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK)
+        {
+            if (info->IsPositive())
+                target = bot;
+            else
+            {
+                if (!victim || !victim->IsAlive() || !bot->IsValidAttackTarget(victim))
+                    continue;
+                float const range = info->GetMaxRange(false, bot);
+                if (range > 0.0f && !bot->IsWithinCombatRange(victim, range))
+                    continue;
+                if (!bot->IsWithinLOSInMap(victim))
+                    continue;
+                target = victim;
+            }
+            targets.SetUnitTarget(target);
+        }
+
+        if (bot->IsMounted())
+            bot->Dismount();
+        bot->CastItemUseSpell(item, spell, targets, ObjectGuid::Empty, {});
+
+        // The use took when its cooldown started (an instant spell) or it is the bot's current cast (a channel).
+        bool taken = !bot->GetSpellHistory()->IsReady(info, proto->GetId());
+        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; !taken && i < CURRENT_MAX_SPELL; ++i)
+            if (Spell const* current = bot->GetCurrentSpell(CurrentSpellTypes(i)))
+                taken = current->GetSpellInfo()->Id == spell;
+        BotEvent("Items", "trinket", taken ? "used" : "failed").Bot(bot).UInt("item", proto->GetId())
+            .Str("name", proto->GetName(DEFAULT_LOCALE)).UInt("spell", spell).Str("target", target ? target->GetName() : "")
+            .Bool("in_combat", bot->IsInCombat()).Emit();
+        if (!taken)
+            continue;
+
+        itemEntry = proto->GetId();
+        spellId = spell;
+        onGcd = info->StartRecoveryTime > 0;
+        return UseResult::Used;
+    }
+    return anyCooldown ? UseResult::Cooldown : UseResult::Empty;
 }
 
 uint32 RecuperateHealSpell()
