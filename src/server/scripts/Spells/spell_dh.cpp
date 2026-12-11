@@ -375,7 +375,24 @@ struct spell_dh_devourer_reap_gather
 
         TC_LOG_INFO("spells.cast", "Devourer: {} {} gathers {} of up to {} souls", caster->GetName(), reap->GetSpellInfo()->Id,
             soulFragments.size(), maxSouls);
+        RollSoulburst(caster, int32(soulFragments.size()));
         return int32(soulFragments.size());
+    }
+
+    // Devourer class set 2 piece: gathering at least its effect 0 souls has its effect 1 percent chance to ready Soulburst
+    // on the next Consume.
+    static constexpr uint32 SoulburstSetBonus = 1296615;
+    static constexpr uint32 SoulburstReady = 1297433;
+
+    static void RollSoulburst(Unit* caster, int32 souls)
+    {
+        Aura const* setBonus = caster->GetAura(SoulburstSetBonus);
+        if (!setBonus || !setBonus->GetEffect(EFFECT_0) || !setBonus->GetEffect(EFFECT_1))
+            return;
+        if (souls < setBonus->GetEffect(EFFECT_0)->GetAmountAsInt() || !roll_chance(setBonus->GetEffect(EFFECT_1)->GetAmountAsInt()))
+            return;
+        caster->CastSpell(caster, SoulburstReady, TRIGGERED_FULL_MASK);
+        TC_LOG_INFO("spells.cast", "Devourer: {} Soulburst ready after gathering {} souls", caster->GetName(), souls);
     }
 
     // Soulshaper: each gathered soul adds its effect 0 percent to the strike the gather fires.
@@ -871,6 +888,56 @@ private:
     }
 
     uint32 _energizeSpellId;
+};
+
+// 473662 - Consume, 1217610 - Devour: a readied Soulburst (Devourer class set 2 piece) explodes on the target; the 4 piece
+// adds its effect 0 soul fragments and Moment of Craving.
+class spell_dh_devourer_soulburst : public SpellScript
+{
+    static constexpr uint32 SoulburstDamage = 1297432;
+    static constexpr uint32 SetBonus4Piece = 1296616;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ spell_dh_devourer_reap_gather::SoulburstReady, SoulburstDamage, SetBonus4Piece,
+            spell_dh_devourer_reap_gather::MomentOfCravingBuff });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(spell_dh_devourer_reap_gather::SoulburstSetBonus);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(spell_dh_devourer_reap_gather::SoulburstReady))
+            return;
+        caster->RemoveAurasDueToSpell(spell_dh_devourer_reap_gather::SoulburstReady);
+        Unit* target = GetExplTargetUnit();
+        if (!target)
+            return;
+        caster->CastSpell(target, SoulburstDamage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+        int32 fragments = 0;
+        if (AuraEffect const* fourPiece = caster->GetAuraEffect(SetBonus4Piece, EFFECT_0))
+        {
+            fragments = fourPiece->GetAmountAsInt();
+            spell_dh_shattered_souls_base_lesser::CreateFragments(target, caster, fragments, "Soulburst");
+            caster->CastSpell(caster, spell_dh_devourer_reap_gather::MomentOfCravingBuff, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+        }
+        TC_LOG_INFO("spells.cast", "Devourer: {} Soulburst on {} ({} soul fragments)", caster->GetName(), target->GetName(), fragments);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_devourer_soulburst::HandleAfterCast);
+    }
 };
 
 // 203794 - Consume Soul
@@ -3605,6 +3672,8 @@ namespace DevourerVoidMetamorphosis
     static constexpr uint32 ImpendingApocalypse  = 1227338; // a stack per Collapsing Star in the form, for the next one
     static constexpr uint32 EmptinessTalent      = 1242492; // effect 0: the haste cap, a hundredth of it per soul
     static constexpr uint32 Emptiness            = 1242504; // one stack per soul harvested in the form
+    static constexpr uint32 VoidrushTalent       = 1272422; // effect 0: milliseconds Collapsing Star takes off Voidblade's charge
+    static constexpr uint32 Voidblade            = 1245412;
 
     static void GrantCollapsingStar(Unit* caster)
     {
@@ -4000,6 +4069,11 @@ class spell_dh_collapsing_star : public SpellScript
         if (AuraEffect const* starFragments = caster->GetAuraEffect(DevourerVoidMetamorphosis::StarFragments, EFFECT_0))
             if (Unit* target = GetExplTargetUnit())
                 spell_dh_shattered_souls_base_lesser::CreateFragments(target, caster, starFragments->GetAmountAsInt(), "Star Fragments");
+        // Voidrush: Collapsing Star takes its effect 0 milliseconds off Voidblade's charge (Pierce the Veil shares it)
+        if (AuraEffect const* voidrush = caster->GetAuraEffect(DevourerVoidMetamorphosis::VoidrushTalent, EFFECT_0))
+            if (SpellInfo const* voidblade = sSpellMgr->GetSpellInfo(DevourerVoidMetamorphosis::Voidblade, DIFFICULTY_NONE))
+                if (voidblade->ChargeCategoryId)
+                    caster->GetSpellHistory()->ModifyChargeRecoveryTime(voidblade->ChargeCategoryId, Milliseconds(-voidrush->GetAmountAsInt()));
         // The Hunt and Predator's Wake share one category cooldown, kept on the entry of whichever was cast last
         if (caster->HasAura(DevourerVoidMetamorphosis::VoidScarredHunt))
             if (SpellInfo const* hunt = sSpellMgr->GetSpellInfo(DevourerVoidMetamorphosis::TheHunt, DIFFICULTY_NONE))
@@ -4099,6 +4173,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_consume_soul_vengeance_lesser);
     RegisterSpellScript(spell_dh_critical_chaos);
     RegisterSpellScript(spell_dh_cull);
+    RegisterSpellScript(spell_dh_devourer_soulburst);
     RegisterSpellScript(spell_dh_cycle_of_binding);
     RegisterSpellScript(spell_dh_cycle_of_hatred);
     RegisterSpellScript(spell_dh_cycle_of_hatred_remove_stacks);

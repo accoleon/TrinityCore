@@ -19,6 +19,11 @@ when knows(198589) and self_level >= 18 and ready(198589) and in_combat and self
 when knows(198589) and self_level >= 18 and ready(198589) and in_combat and self_hp_pct <= 35 -> cast 198589 self
 # step 2: 1217605 Void Metamorphosis
 when knows(1217605) and self_level >= 10 and ready(1217605) and in_combat and not own_aura_up(1217605) and not weapon_imbued(1217605) and not poison_class_up(1217605) and not heal_not_needed(1217605) and not dot_still_running(1217605) -> cast 1217605
+# Void Metamorphosis: Reaper's Toll while the window Pierce the Veil or Predator's Wake opens (1245523) lasts, then Pierce
+# the Veil on every Voidblade charge. The Voidblade button resolves to whichever form override is up; Pierce the Veil's
+# charge puts the bot beside its target, where Reaper's Toll's slash reaches.
+when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1245523) -> cast 1245412
+when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1217607) -> cast 1245412
 # step 3: 473728 Void Ray
 when knows(473728) and self_level >= 10 and ready(473728) and in_combat and not own_aura_up(473728) and not weapon_imbued(473728) and not poison_class_up(473728) and not heal_not_needed(473728) and not dot_still_running(473728) -> cast 473728
 # step 4: 1226019 Reap

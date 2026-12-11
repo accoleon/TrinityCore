@@ -23985,6 +23985,40 @@ int32 Player::IsAffectedBySpellmod(SpellInfo const* spellInfo, SpellModifier con
     return spellInfo->IsAffectedBySpellMod(mod);
 }
 
+std::string Player::DescribeSpellMods(SpellInfo const* spellInfo, SpellModOp op) const
+{
+    std::string out;
+    if (!spellInfo || !spellInfo->IsAffectedBySpellMods())
+        return out;
+    for (SpellModifier const* mod : m_spellMods)
+    {
+        if (mod->op != op || !IsAffectedBySpellmod(spellInfo, mod))
+            continue;
+        std::string entry;
+        switch (mod->type)
+        {
+            case SPELLMOD_PCT:
+                entry = Trinity::StringFormat("{}:p{}", mod->spellId, static_cast<SpellPctModifierByClassMask const*>(mod)->value);
+                break;
+            case SPELLMOD_LABEL_PCT:
+                entry = Trinity::StringFormat("{}:l{}", mod->spellId, static_cast<SpellPctModifierByLabel const*>(mod)->value.ModifierValue);
+                break;
+            case SPELLMOD_FLAT:
+                entry = Trinity::StringFormat("{}:f{}", mod->spellId, static_cast<SpellFlatModifierByClassMask const*>(mod)->value);
+                break;
+            case SPELLMOD_LABEL_FLAT:
+                entry = Trinity::StringFormat("{}:f{}", mod->spellId, static_cast<SpellFlatModifierByLabel const*>(mod)->value.ModifierValue);
+                break;
+            default:
+                continue;
+        }
+        if (!out.empty())
+            out += ' ';
+        out += entry;
+    }
+    return out;
+}
+
 void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell* spell, double base, float* flat, float* pct) const
 {
     ASSERT(flat && pct);

@@ -27,6 +27,8 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellAuraEffects.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "StringFormat.h"
 #include "ThreatManager.h"
 #include "Timer.h"
@@ -99,7 +101,18 @@ void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, ui
     ev.Bot(casterSide ? casterSide : victim->ToPlayer());
     ev.Str("caster", caster->GetName()).UInt("caster_entry", caster->GetEntry()).UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spellId)
         .Str("victim", victim->GetName()).UInt("amount", amount).UInt("absorbed", absorbed).UInt("resisted", resisted)
-        .UInt("blocked", blocked).Bool("crit", crit).Int("sp", sp).Str("kind", type).Emit();
+        .UInt("blocked", blocked).Bool("crit", crit).Int("sp", sp).Str("kind", type);
+    // A player's own damage hit: the caster's percent damage done (versatility, school and target auras) and the spell
+    // modifiers its damage takes, so a per-hit gap reads as the modifier that is missing.
+    if (type[0] != 'h' && caster->IsPlayer())
+        if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
+        {
+            Player const* player = caster->ToPlayer();
+            ev.Int("pct_done_x1000", int64(caster->SpellDamagePctDone(victim, spellInfo, SPELL_DIRECT_DAMAGE, spellInfo->GetEffect(EFFECT_0)) * 1000.0f))
+                .Str("mods", player->DescribeSpellMods(spellInfo, type[0] == 'p' ? SpellModOp::PeriodicHealingAndDamage : SpellModOp::HealingAndDamage))
+                .Str("crit_mods", player->DescribeSpellMods(spellInfo, SpellModOp::CritDamageAndHealing));
+        }
+    ev.Emit();
 }
 
 void BotCombatMetrics::OnPowerChange(Unit* caster, Unit* victim, uint32 spellId, int32 powerType, int32 amount, int32 change, char const* kind)

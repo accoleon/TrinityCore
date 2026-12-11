@@ -2161,6 +2161,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void AddSpellMod(SpellModifier* mod, bool apply);
         static int32 IsAffectedBySpellmod(SpellInfo const* spellInfo, SpellModifier const* mod, Spell const* spell = nullptr);
         void GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell* spell, double base, float* flat, float* pct) const;
+        // `spellId:value` of each percent and flat spell modifier of `op` that affects `spellInfo` (p: class mask percent, l: label multiplier, f: flat).
+        std::string DescribeSpellMods(SpellInfo const* spellInfo, SpellModOp op) const;
         template <class T>
         void ApplySpellMod(SpellInfo const* spellInfo, SpellModOp op, T& basevalue, Spell* spell = nullptr) const;
         static void ApplyModToSpell(SpellModifier* mod, Spell* spell);
