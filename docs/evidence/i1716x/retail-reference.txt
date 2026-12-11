@@ -1,0 +1,161 @@
+Retail reference findings for item 1716 (tools/research runs, 12.1.7 guides; not checked in game)
+
+== Balance Druid (research run 20261211T065137Z) ==
+## Answer
+
+**Eclipse (12.0 / 12.1.x).** Eclipse is now a button, not something Wrath or Starfire casts build up to.
+- You press it to enter Lunar Eclipse (1233272) or Solar Eclipse (1233346). The cooldown spell is Eclipse (1239669).
+- Wrath and Starfire no longer enter Eclipse.
+- It lasts about 15 s. The cooldown is about 30–32 s, with a talent for two charges.
+- Solar Eclipse boosts Nature spells by 15% and Wrath by 40%.
+- Lunar Eclipse boosts Arcane spells by 15% and Starfire by 40%.
+- These numbers are from the launch-era design notes. I did not check them against DB2 or the live game.
+
+**Single target.**
+- *Keeper of the Grove:* Solar Eclipse, with Wrath as the filler.
+  - Enter Solar Eclipse at 2 charges, or when you can spend all Ascendant Eclipses (1261564) stacks within 3 GCDs.
+  - Starsurge (78674) is the main spender. Use all 3 Ascendant Eclipses stacks early in the Eclipse (the buff gives the first 3 Starsurges or Starfalls in an Eclipse +20% damage).
+  - Starfall (191034) is used only to spend Starweaver (393940) and Touch the Cosmos (450356) procs when Ascendant Eclipses is not up.
+- *Elune's Chosen:* Lunar Eclipse, with Starfire (194153) as the filler. It enters Solar Eclipse only for filler on up to 3 targets.
+  - Starfall for procs, or when about to cap Astral Power with 2+ targets.
+  - Starsurge when about to cap Astral Power with 1 target.
+
+**2 targets and AoE.**
+- Starfall with 2 or more targets, Starsurge with 1 target.
+- Keeper of the Grove can swap Starsurge for Starfall on 2+ targets.
+- Wrath is the filler in Solar Eclipse on up to 3 targets. Starfire is the filler on 4+ targets.
+- The SimulationCraft `aoe` list uses Wrath under Lunar Eclipse with 2 or fewer targets (Keeper of the Grove). It uses Starfire with more than 2 targets.
+
+**Cooldowns.**
+- Opener sequence: Moonfire (8921), Sunfire (93402), Fury of Elune (202770), Force of Nature (205636), then Celestial Alignment (194223).
+- Force of Nature is lined up with Celestial Alignment or Eclipse.
+  - It gives about +12% damage while active.
+  - After about 3 minutes, hold extra charges for Eclipse.
+- Whirling Stars (468743) gives Celestial Alignment 2 charges.
+- Convoke the Spirits (391528) goes with the Force of Nature and Celestial Alignment window.
+- Incarnation: Chosen of Elune (102560) is the Elune's Chosen burst cooldown. In the AoE priority it is used outside Eclipse when Fury of Elune is off cooldown.
+- Don't spend cooldowns at the end of a pull or on low-target pulls, unless charges would cap.
+
+**DoTs.**
+- Keep Moonfire and Sunfire on every target.
+- Refresh in the pandemic window (under 30% duration left), or while moving.
+- In the SimulationCraft lists, Moonfire and Sunfire refresh only when Eclipse is down.
+- Keeper of the Grove skips Moonfire while Harmony of the Grove is up.
+- I found no Stellar Flare in the Midnight priority list.
+
+**Expected casts per minute.** I found no source for these. Treat Wrath as the main filler (Keeper of the Grove) and Starfire as the main filler (Elune's Chosen). Starsurge goes first to Astral Power spending. See Open questions.
+
+## Findings
+
+- Method guide, patch 12.1.7. It gives the Eclipse spell IDs, Keeper of the Grove and Elune's Chosen entry rules, both priority lists, cooldown rules and DoT rules: https://www.method.gg/guides/balance-druid/playstyle-and-rotation
+- SimulationCraft `midnight` branch `druid_balance.simc`, read through a summarizing fetch. It has the lists `opener`, `mini`, `cooldowns`, `ec_st`, `kotg_st` and `aoe`, the Wrath/Starfire rules, and the Starsurge/Starfall conditions (for example Starfall on Starweaver's Warp procs): https://github.com/simulationcraft/simc/blob/midnight/ActionPriorityLists/default/druid_balance.simc
+- Eclipse as a button, with the 15 s duration, 30–32 s cooldown, optional 2 charges, and the 40% and 15% numbers: Blizzard Midnight Eclipse PTR notes (https://us.forums.blizzard.com/en/wow/t/2437748) and the full patch notes (https://us.forums.blizzard.com/en/wow/t/full-patch-notes/2176007).
+- Icy Veins reports that the 12.1 changes raised Starfire damage by 20%, Starsurge by 71% and Starfall by 4%, and that the Ascendant Eclipses talent gives +20% to the first 3 spenders in an Eclipse. It says Starsurge is for single or priority targets and Starfall for multiple targets: https://www.icy-veins.com/wow/balance-druid-midnight-guide
+- There were no Balance Druid changes in 12.0.7 or 12.1.5 (Icy Veins and Method).
+- The 12.2.0 "Eclipse" PTR notes rework the Keeper of the Grove signature talents and add Dreamsurge, which sometimes replaces Starsurge: https://warcraft.wiki.gg/wiki/12.2.0
+- Wowhead's rotation guide (patch 12.1.7, updated 2026-10-13) returned only page chrome, and the Icy Veins rotation page returned 403. Neither is cited above.
+- I did not search the repo or `third-party-cores/`. Bash was denied in this session, so I could not run `rg` or `wowdb2`. I found nothing about Balance in `docs/` apart from `docs/evidence/i1614/wing4-lfr.stage`.
+
+## Open questions
+
+- Casts per minute of Wrath, Starfire and Starsurge for a raid boss. No source gave them. They need Warcraft Logs data (`tools/wcl-ref/wcl-ref` or `tools/telemetry/telemetry … --ref`) or an SimulationCraft run.
+- The exact Eclipse cooldown, charge count and talent names are not confirmed against DB2 (`wowdb2`) for 12.0 or 12.1.x.
+- Whether Lunar Eclipse boosts Starsurge and Starfall, and whether Solar Eclipse boosts Wrath only. The sources only give the spell-school and filler bonuses.
+- Elune's Chosen's key procs, and Keeper of the Grove's beyond Harmony of the Grove and Ascendant Eclipses, are not settled.
+- The `aoe` list's Wrath and Starfire choices are inconsistent between my fetch and Method's text. The fetch was a summary, so the raw `.simc` file should be read directly.
+- Stellar Flare may no longer exist in the Midnight priority list. This needs a DB2 or talent-tree check.
+- The 12.2.0 changes (Dreamsurge, the Keeper of the Grove rework) may change all of this. The server targets 12.0.x, so which patch applies is unconfirmed.
+
+Sources:
+- [Method](https://www.method.gg/guides/balance-druid/playstyle-and-rotation)
+- [SimulationCraft](https://github.com/simulationcraft/simc/blob/midnight/ActionPriorityLists/default/druid_balance.simc)
+- [Blizzard PTR notes](https://us.forums.blizzard.com/en/wow/t/2437748)
+- [Blizzard patch notes](https://us.forums.blizzard.com/en/wow/t/full-patch-notes/2176007)
+- [Icy Veins](https://www.icy-veins.com/wow/balance-druid-midnight-guide)
+- [Warcraft Wiki 12.2.0](https://warcraft.wiki.gg/wiki/12.2.0)
+
+== Arcane Mage (research run 20261211T065511Z) ==
+## Answer
+
+The Midnight rotation (12.1.7) has changed a lot from The War Within. Arcane Salvo is now the main driver of Arcane Barrage damage. **Nether Precision does not appear in any Midnight source I read.** Treat it as absent until DB2 says otherwise.
+
+**Core loop**
+- Arcane Blast is the filler and fishes for Clearcasting.
+- Arcane Missiles is cast on each Clearcasting proc. Each Missiles wave grants 1 Arcane Salvo stack in Sunfury.
+- Arcane Barrage is the Salvo spender, cast at a stack threshold that depends on the hero talent.
+- Arcane Orb and Arcane Pulse generate Arcane Charges. Arcane Missiles also generates them.
+- Prismatic Bolt (the Apex talent) is a random proc that replaces Arcane Blast and scales with the Salvo your Barrage consumed.
+- Arcane Surge (90s cooldown) and Touch of the Magi (45s cooldown) are used together. Touch is never delayed.
+
+**Barrage thresholds**
+
+| | Spellslinger | Sunfury |
+|---|---|---|
+| Arcane Barrage when | Salvo reaches 20, or right after Arcane Surge | Arcane Soul is up; or Salvo reaches 25; or Clearcasting is up with 12 or more Salvo |
+| Arcane Missiles when | Clearcasting is up and Salvo is below 15 | Clearcasting is up and Salvo is below 12 |
+| Prismatic Bolt priority | at 6 Cumulative Power, or with no Clearcasting | at 8 Cumulative Power, when Arcane Soul is down |
+
+**What makes Arcane Barrage hit hard**
+- **Arcane Salvo stacks** are the main driver, per Icy Veins and Method. Barrage consumes them. The sources give no damage per stack.
+- **Cap and refunds:** the Salvo cap is 20, or 25 with Spellfire Salvo (Sunfury). Polished Focus gives +15% Barrage damage and refunds 3 stacks when Barrage is cast at 20 or more.
+- **Arcane Soul (Sunfury):** each Barrage gives Clearcasting and 4 Arcane Charges, adds 5 Salvo stacks, and does not consume Salvo.
+- **Touch of the Magi:** with the Sunfury choice node, Barrage deals 5% more damage to the target.
+- **Prismatic Bolt rank 4:** +15% Barrage damage.
+- **Arcane Charges:** the sources do not give a charge multiplier for Barrage. They only say Barrage is preferred at 4 charges, and that High Voltage returns charges when Barrage is cast with Clearcasting.
+
+**Casts per minute**
+No source states casts per minute for Arcane Missiles, Arcane Barrage or Arcane Blast.
+- **Derived from the cooldowns:** Touch of the Magi about 1.33 casts per minute, and Arcane Surge about 0.67.
+- **Missiles and Barrage:** the cadence is set by Clearcasting procs and Salvo gain, so measure it from Warcraft Logs or a simulation.
+
+## Findings
+
+- SimulationCraft (branch `midnight`) has `actions.spellslinger` and `actions.sunfury` lists, plus a shared `actions.cooldowns` list. Source: https://raw.githubusercontent.com/simulationcraft/simc/midnight/ActionPriorityLists/default/mage_arcane.simc. The fetch tool summarized the file; I did not read it raw.
+- Simc Spellslinger Prismatic Bolt fires when `buff.arcane_salvo.react>13`, or with enemies at or above `aoe_count` and Clearcasting under 3. The Season 2 4-piece set bonus condition is also in that line. Source: the same simc file.
+- Simc Spellslinger Barrage fires at `arcane_salvo.react >= 20 - orb_barrage`, or at 4 charges. It also fires right after Arcane Surge with Salvo at or above `10 + 5*orb_barrage`. Spellslinger Missiles fire on Clearcasting with Salvo under 15. Source: the same simc file.
+- Simc Sunfury Missiles fire on Clearcasting with Salvo under 12. Source: the same simc file.
+- Simc Sunfury Barrage fires with Arcane Soul up, or at Salvo 25. It also fires at 4 charges or with Clearcasting plus Salvo of 12 or more, or at Salvo above 8 with Touch of the Magi ready. Source: the same simc file.
+- Simc cooldowns: Touch of the Magi is cast off the global cooldown after Prismatic Bolt or Arcane Barrage, or when Surge has under 12s left. Surge is used on cooldown. Evocation is used only below 10% mana with Surge more than 10s away. Source: the same simc file.
+- The Method 12.1.7 single-target priorities in the table above are quoted from https://method.gg/guides/arcane-mage/playstyle-and-rotation.
+- Method on Clearcasting: procs are random and cannot be forced. They are guaranteed from Arcane Surge, Touch of the Magi, Prismatic Bolt, and Barrage during Arcane Soul. Source: the same page.
+- Method on charges: Missiles, Orb and Pulse generate Arcane Charges. Arcane Pulse is worth casting only with 3 or more enemies as of 12.0.5, per the search summary of the Method page. The Playstyle page lists Pulse as a charge source in its priority. The two are not reconciled.
+- Cooldowns: Arcane Surge is 1.5 min and Touch of the Magi is 45s. Source: https://method.gg/guides/arcane-mage/playstyle-and-rotation.
+- Method talents page: Salvo cap is 20 (25 with Spellfire Salvo). Stacks come from Infused Splinters (25% per direct Splinter hit) and Arcane Soul (+5 per Barrage). Source: https://www.method.gg/guides/arcane-mage/talents.
+- Same page: Polished Focus refunds 3 stacks at 20 or more and adds 15% Barrage damage.
+- Same page: Prismatic Bolt deals 3200% spell power to the primary target and 2500% to nearby enemies. Each Salvo stack consumed gives a 1% chance to replace the next Blast. Rank 4 adds +15% Barrage damage.
+- Same page: Splinterstorm (Spellslinger) generates 8 Splinters on Surge, with 100% extra-Splinter chance during Surge. Method says Spellslinger plays Orb Mastery and "always shoots 3 Orbs".
+- Method introduction: Touch of the Archmage was reworked into Prismatic Bolt. Arcane Pulse became a charge generator. Source: https://www.method.gg/guides/arcane-mage/introduction.
+- Spell IDs, from Method's page links:
+
+| Spell | ID |
+|---|---|
+| Arcane Surge | 365350 |
+| Touch of the Magi | 321507 |
+| Arcane Missiles | 5143 |
+| Arcane Barrage | 44425 |
+| Arcane Orb | 153626 |
+| Arcane Blast | 30451 |
+| Arcane Salvo | 384452 |
+| Arcane Soul | 451038 (1223522 also appears) |
+| Prismatic Bolt | 1295942 |
+| Cumulative Power | 1296930 |
+| Clearcasting | 79684 |
+| Arcane Pulse | 1241462 |
+| High Voltage | 461248 |
+| Orb Mastery | 1243435 |
+| Arcane Splinter | 443763 |
+| Polished Focus | 1261082 |
+
+  Source: https://method.gg/guides/arcane-mage/playstyle-and-rotation.
+- Icy Veins says Salvo massively buffs Barrage and that Blast should be used to reach the threshold without overcapping. Icy Veins also says Spellslinger revolves around generating Arcane Splinter stacks. Both claims come from search snippets only, because the Icy Veins page returned 403.
+- This repo has nothing on Arcane Mage mechanics. The only match for "Arcane Salvo" or "Nether Precision" under `docs/` is one line in `docs/reference/wcl/3470-raid-finder-nekzali.json`.
+
+## Open questions
+
+- **Nether Precision:** it is in no Midnight source I read. It may have been removed or renamed, so check it in DB2.
+- **Damage numbers:** no source gives Barrage damage per Salvo stack or per Arcane Charge. Take them from DB2 with `wowdb2`, which I did not run.
+- **Casts per minute:** no source gives them for Missiles, Barrage or Blast. They need Warcraft Logs data (`tools/telemetry/telemetry … --ref` or `tools/wcl-ref/wcl-ref`) or a simulation.
+- **Arcane Soul ID:** 451038 and 1223522 both appear. DB2 needs to say which is the buff and which is the talent.
+- **Arcane Pulse:** Method says Pulse is worth casting only against 3 or more enemies. Method's own single-target priority still lists it as a charge source.
+- **Barrage conditions:** the Icy Veins page was blocked, so I could not compare it with Method. Simc's `aoe_count` value and the exact `orb_barrage` and `charged_orb` effects were summarized, not read verbatim.
+- **Raw files:** I could not run Bash, so I did not read the simc file raw or run any DB2 query.
