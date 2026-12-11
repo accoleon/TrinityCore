@@ -2,7 +2,10 @@
 walking-add shares beyond cast range (a Restless Amani share the bot still refuses out of range 2.5 s or more after it
 took it).
 
-usage: idle.py <bots-events.sqlite> <encounter id> [--json]
+usage: idle.py <bots-events.sqlite> <encounter id> [--json] [--after S]
+
+--after S counts only the gaps that open S seconds or more into the pull (the opening walk from where the raid
+stood when the boss engaged is left out).
 
 A bot is ranged or healer when it logged an `encounter stand` event of kind ranged or healer in the pull. Idle is a
 gap of more than 2 s between two cast_verified/cast_unverified events (the pull's start and end bound the first and
@@ -21,6 +24,7 @@ import sys
 
 db = sqlite3.connect('file:' + sys.argv[1] + '?mode=ro', uri=True)
 enc = int(sys.argv[2])
+AFTER_MS = int(float(sys.argv[sys.argv.index('--after') + 1]) * 1000) if '--after' in sys.argv else 0
 opened, ended = db.execute("select opened_ms, ended_ms from encounter where id=?", (enc,)).fetchone()
 players = {g: (n, spec, active) for g, n, spec, active in
            db.execute("select guid, name, spec, active_ms from encounter_player where encounter=?", (enc,))}
@@ -46,7 +50,7 @@ for g, kind in sorted(kinds.items(), key=lambda x: (x[1], players.get(x[0], ('?'
         if ty == 'cast' and d.get('what') == 'not_cast' and d.get('gate') == 'out_of_range' and t >= opened:
             oor['amani' if d.get('target') == 'Restless Amani' else 'other'] += 1
     for a, b in zip([opened] + casts, casts + [ended]):
-        if b - a <= 2000:
+        if b - a <= 2000 or a < opened + AFTER_MS:
             continue
         inside = [(t, f, ty, d) for t, f, ty, d in ev if a - 2000 <= t <= b]
         def has(pred):

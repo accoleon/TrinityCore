@@ -1,0 +1,17 @@
+encounter 15: 217.3 s
+bot            kind   active  idle  share_oor    no_slot       soak     hazard stand_walk  oor_other      other  oor(amani/other) shares far_shares releases
+Baehelkh       healer  164.0  62.2        7.3        0.0        0.0        7.5       16.0        3.1       28.4  32/38 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Dunoubrelh     healer  178.2  47.1        0.0        0.0        5.4        5.5       13.4        0.0       22.9  0/0 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Kraenellh      healer  164.6  55.5        5.1        4.0        0.0       12.7        2.0        0.0       31.7  10/28 0 [] {"no_slot:Nek'zali the Soulcoiler": 1} gb=0 beyond=[] out_of_range_shares=[]
+Nahivlelnh     healer  137.2  51.4        1.0        0.0        1.8        5.8        4.7       27.0       11.0  2/21 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Raereilh       healer  152.0  67.1        5.7        0.0        5.3        9.8        2.0       22.4       21.9  2/37 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Brachorhouh    ranged  205.7  14.1        0.0        0.0        0.0        1.5        5.0        0.0        7.6  0/2 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Flodrarh       ranged  201.5  17.0        0.0        3.9        0.7        0.7        1.4        0.0       10.3  2/5 7 [] {} gb=1 beyond=[] out_of_range_shares=[]
+Fuselnh        ranged  213.1   3.7        0.0        0.0        0.0        0.0        0.0        0.0        3.7  3/0 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Horechaexh     ranged  206.7  14.5        0.0        0.0        0.7        1.0        5.1        0.0        7.8  1/4 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Kriadrarh      ranged  186.4  77.4        1.1        2.0        2.6        8.8       10.7        0.0       52.1  2/6 10 [] {"no_slot:Nek'zali the Soulcoiler": 1} gb=0 beyond=[] out_of_range_shares=[]
+Nouvialelthh   ranged  207.3  17.5        0.0        5.3        0.7        0.0        1.7        0.0        9.9  0/5 7 [] {"no_slot:Nek'zali the Soulcoiler": 1} gb=1 beyond=[] out_of_range_shares=[]
+Riahixh        ranged  201.4  19.9        0.0        0.8        0.0        2.7        3.0        0.0       13.5  0/4 4 [] {"no_slot:Nek'zali the Soulcoiler": 1} gb=0 beyond=[] out_of_range_shares=[]
+Thaetharsh     ranged  197.4  63.8        0.0        1.5        0.0        5.5        8.0        0.0       48.7  0/0 8 [] {} gb=1 beyond=[] out_of_range_shares=[]
+Zelkakorthh    ranged  177.2  91.6        4.5        0.0        0.0        9.6       20.7        0.7       56.0  2/4 3 [] {} gb=0 beyond=[] out_of_range_shares=[]
+total idle by cause: {'share_oor': 24.7, 'no_slot': 17.5, 'soak': 17.2, 'hazard': 71.1, 'stand_walk': 93.7, 'oor_other': 53.2, 'other': 325.5}
