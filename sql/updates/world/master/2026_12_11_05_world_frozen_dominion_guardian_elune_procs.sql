@@ -22,3 +22,12 @@ INSERT INTO `spell_proc` (`SpellId`,`SchoolMask`,`SpellFamilyName`,`SpellFamilyM
 DELETE FROM `spell_script_names` WHERE `spell_id`=5487 AND `ScriptName`='spell_dru_bear_form_talent_buffs';
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (5487,'spell_dru_bear_form_talent_buffs');
+
+-- Guardian Druid (Druid of the Claw): Wild Guardian awakens a guardian spirit from Rage spending; the spirit's Spirit's Wrath
+-- follows Thrash and Mangle while Answered Calling lasts
+DELETE FROM `spell_script_names` WHERE `spell_id`=1269614 AND `ScriptName`='spell_dru_wild_guardian';
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (77758,33917) AND `ScriptName`='spell_dru_wild_guardian_spirit_attack';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(1269614,'spell_dru_wild_guardian'),
+(77758,'spell_dru_wild_guardian_spirit_attack'),
+(33917,'spell_dru_wild_guardian_spirit_attack');
