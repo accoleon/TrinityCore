@@ -1867,7 +1867,8 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
                             return true;
                     }
                 }
-                bot->GetMotionMaster()->MovePoint(0, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+                if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_conjure"))
+                    bot->GetMotionMaster()->MovePoint(0, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
             }
             return true;
         }
@@ -2978,7 +2979,8 @@ bool BotDungeonMgr::UpdateEntryQuests(Player* bot, Run& run, uint32 now, bool mo
         if (movementOverridden)
             return false;
         if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
-            bot->GetMotionMaster()->MovePoint(0, giver->GetPositionX(), giver->GetPositionY(), giver->GetPositionZ());
+            if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_entry_quest"))
+                bot->GetMotionMaster()->MovePoint(0, giver->GetPositionX(), giver->GetPositionY(), giver->GetPositionZ());
         return true;
     }
 
@@ -3432,7 +3434,8 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         if (sameTarget && now < a.UntilMs && toMouth > a.Radius)
         {
             if (DungeonMoveNeedsIssue(bot))
-                BotSteer::MoveTo(bot, a.Px, a.Py, a.Pz, "dungeon_navlink_approach");
+                if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_navlink_approach"))
+                    BotSteer::MoveTo(bot, a.Px, a.Py, a.Pz, "dungeon_navlink_approach");
             return true;
         }
         {
@@ -3676,7 +3679,8 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         .Str("chain", approach.Chain ? chainTrail : std::string()).UInt("chain_hops", approach.Chain ? chainHops : 0u)
         .Real("point_x", approach.Px).Real("point_y", approach.Py).Real("point_z", approach.Pz).Emit();
 
-    BotSteer::MoveTo(bot, approach.Px, approach.Py, approach.Pz, "dungeon_navlink_approach");
+    if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_navlink_approach"))
+        BotSteer::MoveTo(bot, approach.Px, approach.Py, approach.Pz, "dungeon_navlink_approach");
     return true;
 }
 
@@ -3973,7 +3977,8 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // The hop ends before a closed door it would cross; a walk hop's first leg ends at the near mouth.
     float hx = viaMouth ? nearX : farX, hy = viaMouth ? nearY : farY, hz = viaMouth ? nearZ : farZ;
     if (BotDoorRows::CutBotPoint(bot, hx, hy, hz, "dungeon_nav_link") != 2)
-        bot->GetMotionMaster()->MovePoint(0, hx, hy, hz, false);
+        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_nav_link"))
+            bot->GetMotionMaster()->MovePoint(0, hx, hy, hz, false);
     return true;
 }
 
@@ -4058,7 +4063,8 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
         if (outcome == BotTravelMgr::HopOutcome::Walk)
         {
             if (DungeonMoveNeedsIssue(bot))
-                BotSteer::MoveTo(bot, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), "dungeon_navlink_use");
+                if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_navlink_use"))
+                    BotSteer::MoveTo(bot, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), "dungeon_navlink_use");
         }
         else if (outcome == BotTravelMgr::HopOutcome::Wait)
             hop.LastSummary = summary;
@@ -4118,7 +4124,8 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
         hop.ReemitMs = now ? now : 1;
         float hx = hop.ViaMouth ? hop.Nx : hop.Tx, hy = hop.ViaMouth ? hop.Ny : hop.Ty, hz = hop.ViaMouth ? hop.Nz : hop.Tz;
         if (BotDoorRows::CutBotPoint(bot, hx, hy, hz, "dungeon_nav_link") != 2)
-            bot->GetMotionMaster()->MovePoint(0, hx, hy, hz, false);
+            if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_nav_link"))
+                bot->GetMotionMaster()->MovePoint(0, hx, hy, hz, false);
     }
 
     return true;
@@ -5366,7 +5373,8 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
     {
         // The entrance's own floor (where a member stood), not the terrain's top over it.
         float const z = run.EntranceZ;
-        BotSteer::MoveTo(bot, run.EntranceX, run.EntranceY, z, "dungeon_retreat");
+        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_retreat"))
+            BotSteer::MoveTo(bot, run.EntranceX, run.EntranceY, z, "dungeon_retreat");
     }
 
     return true;
@@ -7129,7 +7137,8 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
             || !run.GateMoveMs || getMSTimeDiff(run.GateMoveMs, now) >= 2000)
         {
             run.GateMoveMs = now ? now : 1;
-            BotSteer::MoveTo(bot, sp.X, sp.Y, sp.Z, "dungeon_gate");
+            if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_gate"))
+                BotSteer::MoveTo(bot, sp.X, sp.Y, sp.Z, "dungeon_gate");
         }
         return true;
     }
@@ -7450,7 +7459,8 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
 
     if (!samePath)
     {
-        BotSteer::MoveTo(bot, target.WorldX, target.WorldY, destZ, toWaypoint ? "dungeon_guide_path" : "dungeon_guide");
+        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_guide"))
+            BotSteer::MoveTo(bot, target.WorldX, target.WorldY, destZ, toWaypoint ? "dungeon_guide_path" : "dungeon_guide");
         run.GuideMoveTarget = &target;
     }
 
@@ -7826,7 +7836,8 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     {
         run.RouteMoveKey = key;
         run.RouteMoveKeySet = true;
-        BotSteer::MoveTo(bot, anchorX, anchorY, destZ, "dungeon_route");
+        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_route"))
+            BotSteer::MoveTo(bot, anchorX, anchorY, destZ, "dungeon_route");
     }
 
     return true;
@@ -8828,13 +8839,17 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
             if (tank->GetExactDist2d(sx, sy) > 1.5f)
             {
                 if (active != POINT_MOTION_TYPE || !tank->isMoving())
-                    motion->MovePoint(0, sx, sy, sz, true);
+                    if (BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_hold_spot"))
+                        motion->MovePoint(0, sx, sy, sz, true);
                 return true;
             }
             if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
             {
-                motion->MoveIdle();
-                tank->StopMoving();
+                if (BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_hold_spot_idle"))
+                {
+                    motion->MoveIdle();
+                    tank->StopMoving();
+                }
             }
             BotAI::FaceForAction(tank, target);
             return true;
@@ -9060,7 +9075,8 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
         bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
             && tank->isMoving();
         if (!pointing)
-            motion->MovePoint(0, run.HoldX, run.HoldY, run.HoldZ, true);
+            if (BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_hold"))
+                motion->MovePoint(0, run.HoldX, run.HoldY, run.HoldZ, true);
         return true;
     }
 
@@ -9068,8 +9084,11 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
     if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
     {
-        motion->MoveIdle();
-        tank->StopMoving();
+        if (BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_hold_idle"))
+        {
+            motion->MoveIdle();
+            tank->StopMoving();
+        }
     }
     BotAI::FaceForAction(tank, target);
     return true;
@@ -9407,8 +9426,11 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
         {
             if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
             {
-                motion->MoveIdle();
-                tank->StopMoving();
+                if (BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_sight_idle"))
+                {
+                    motion->MoveIdle();
+                    tank->StopMoving();
+                }
             }
             BotAI::FaceForAction(tank, creature);
             return true;
@@ -9423,14 +9445,18 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
     {
         bool const pointing = active == POINT_MOTION_TYPE && tank->isMoving();
         if (!pointing)
-            motion->MovePoint(0, run.SightX, run.SightY, run.SightZ, true);
+            if (BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_sight_pull"))
+                motion->MovePoint(0, run.SightX, run.SightY, run.SightZ, true);
     }
     else
     {
         if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
         {
-            motion->MoveIdle();
-            tank->StopMoving();
+            if (BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_sight_idle"))
+            {
+                motion->MoveIdle();
+                tank->StopMoving();
+            }
         }
         BotAI::FaceForAction(tank, creature);
     }
@@ -10350,7 +10376,8 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
         return true;
     }
 
-    BotSteer::MoveTo(bot, member.X, member.Y, member.Z, "dungeon_shelter");
+    if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_shelter"))
+        BotSteer::MoveTo(bot, member.X, member.Y, member.Z, "dungeon_shelter");
     return true;
 }
 
@@ -10840,7 +10867,7 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
     if (chase && chase->GetTarget() == target)
         return;
 
-    if (!BotSteer::SteerBeyondHorizon(bot, target, "dungeon_chase"))
+    if (BotAI::MayMoveBot(bot, MoveOwner::Run, "OpenOn") && !BotSteer::SteerBeyondHorizon(bot, target, "dungeon_chase"))
         motion->MoveChase(target);
 }
 

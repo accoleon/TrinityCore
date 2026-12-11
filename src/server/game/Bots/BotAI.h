@@ -74,6 +74,31 @@ private:
     BotCastSite _prev;
 };
 
+/// Who moves a bot during a run. One owner holds the bot's feet at a time (`BotAI::ClaimMove`); a caller that
+/// installs a movement generator asks `BotAI::MayMove` with its own owner first. The rank is `MoveOwnerRank`.
+enum class MoveOwner : uint8
+{
+    None      = 0,
+    Liquid    = 1,   // UpdateLiquidHazard
+    Breath    = 2,   // UpdateBreath
+    Soak      = 3,   // UpdateEncounterSoak
+    Intercept = 4,   // UpdateEncounterIntercept
+    Arena     = 5,   // UpdateEncounterArena
+    WalkOut   = 6,   // UpdateEncounterWalkOut
+    Hazard    = 7,   // UpdateCombatHazardAvoidance (carried area, charge block)
+    TankSwap  = 8,   // UpdateEncounterTankSwap's walk back into taunt range
+    Kick      = 9,   // the kick step-in, kick engage and way back
+    Stand     = 10,  // the combat posture's stands, spacing
+    Assist    = 11,  // the party assist's and the rotation's engage chase
+    FaceHold  = 12,  // RestoreFaceHoldChase
+    Run       = 13,  // BotDungeonMgr's march, holds, pulls, crossings
+    Follow    = 14,  // FollowPartyAnchor
+};
+
+/// The precedence of `BotAI::UpdateInstanceParty`: a higher rank takes over a lower one and refuses it while held.
+TC_GAME_API uint8 MoveOwnerRank(MoveOwner owner);
+TC_GAME_API char const* MoveOwnerName(MoveOwner owner);
+
 /// PlayerAI-driven controller for a server-side bot.
 ///
 /// This is the per-bot AI loop: it runs from the
@@ -202,7 +227,8 @@ public:
     /// chase that only *approaches* to the stand-off (`ChaseRange(0, standOff)`,
     /// so a mob walking onto the caster does not make it back-pedal). Logs one
     /// `engages` line when the victim changes.
-    static void EngageTarget(Player* bot, Unit* target);
+    /// \a asker and \a caller name the engage to the movement owner: a refused chase keeps the `Attack`.
+    static void EngageTarget(Player* bot, Unit* target, MoveOwner asker = MoveOwner::Assist, char const* caller = "engage");
 
     /// A stealthed rogue sets its victim without starting the melee swing, so the first
     /// white hit cannot break Stealth before the opener rule (Ambush, Garrote, Shadowstrike) fires.
@@ -224,7 +250,19 @@ public:
 
     /// The posture's chase alone (no `Attack`): what the quest controller's
     /// per-tick re-issue uses. \a standOff is `ResolveEngageStandOff`'s answer.
-    static void ChaseForEngage(Player* bot, Unit* target, float standOff);
+    static void ChaseForEngage(Player* bot, Unit* target, float standOff, MoveOwner asker = MoveOwner::Assist,
+        char const* caller = "chase_for_engage");
+
+    /// The movement owner. `ClaimMove` takes the bot's feet for \a owner until \a untilMs (re-claimed every tick
+    /// the mechanic lasts) unless a higher owner holds them; `ReleaseMove` gives them back when \a owner holds them.
+    /// `MayMove` is false while a higher owner holds a live claim: the caller skips its move
+    /// (`Movement.owner.refused`, throttled per owner and caller).
+    bool ClaimMove(MoveOwner owner, char const* caller, uint32 untilMs);
+    void ReleaseMove(MoveOwner owner, char const* why = "ended");
+    bool MayMove(MoveOwner asker, char const* caller);
+    MoveOwner MoveOwnerHeld() const { return _moveOwner; }
+    /// `MayMove` for any player: true for a player that is not a bot.
+    static bool MayMoveBot(Player* bot, MoveOwner asker, char const* caller);
 
     /// The facing hold. A bot's generic cast-time spell that needs its unit target in
     /// front (`FacingCasterFlags & SPELL_FACING_FLAG_INFRONT`, the cast-end `CheckRange` arc) keeps
@@ -997,6 +1035,22 @@ private:
     uint32 _encounterInterceptMoveMs = 0;
     /// The walk-out under way: its cast, its spot, whether its aura has landed.
     bool _encounterWalkOut = false;
+    /// The movement owner (`ClaimMove`): who, since when, until when, and the throttled refusals per owner and caller.
+    MoveOwner _moveOwner = MoveOwner::None;
+    uint32 _moveOwnerSinceMs = 0;
+    uint32 _moveOwnerUntilMs = 0;
+    std::string _moveOwnerCaller;
+    uint32 _moveOwnerRefusals = 0;
+    struct MoveRefusal
+    {
+        uint32 LastEmitMs = 0;
+        uint32 Pending = 0;
+        MoveOwner Asker = MoveOwner::None;
+    };
+    std::unordered_map<std::string, MoveRefusal> _moveRefusals;
+    void FlushMoveRefusals();
+    /// Set by the tank swap's walk this tick, so the tick's claim is TankSwap only while it walks.
+    bool _tankSwapWalked = false;
     uint32 _encounterWalkOutSpell = 0;
     float _encounterWalkOutX = 0.0f;
     float _encounterWalkOutY = 0.0f;

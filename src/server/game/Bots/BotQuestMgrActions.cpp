@@ -7012,7 +7012,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
         // dismounts when the player attacks.
         // (`BotAI::EngageTarget` dismounts.) A ranged posture
         // opens from its spells' range instead of walking into melee first.
-        BotAI::EngageTarget(bot, target);
+        BotAI::EngageTarget(bot, target, MoveOwner::Assist, "quest_engage");
     }
 
     if (!isKillObjective)
@@ -7046,7 +7046,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     float const standOff = BotAI::ResolveEngageStandOff(bot);
     bool const chasing = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
     if (bot->GetDistance(target) > (standOff > 0.0f ? standOff : BOT_KILL_RANGE) && !chasing)
-        BotAI::ChaseForEngage(bot, target, standOff);
+        BotAI::ChaseForEngage(bot, target, standOff, MoveOwner::Assist, "quest_chase");
     // The chase generator does test line of sight (`PositionOkay`), but only when
     // the target moves or while its own spline runs: a caster whose path ended in
     // range behind a wall of an idle mob stays parked there and never casts. A
@@ -7054,7 +7054,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     // generator's own "too far/too close" branch with LOS in its arrival test).
     else if (standOff > 0.0f && chasing && !bot->HasUnitState(UNIT_STATE_CHASE_MOVE)
         && !bot->IsWithinLOSInMap(target))
-        BotAI::ChaseForEngage(bot, target, standOff);
+        BotAI::ChaseForEngage(bot, target, standOff, MoveOwner::Assist, "quest_chase");
 
     // A ranged posture parked in its stand-off whose spells never start the fight (each one refused: a form, the
     // mana, a lockout) walks in and swings, as a player whose spells fail does; the chase above only closes to the
@@ -7075,7 +7075,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
                 .Str("name", target->GetName()).UInt("entry", target->GetEntry()).Real("distance", distance).Real("stand_off", standOff)
                 .UInt("ms", now - state.EngageStallSinceMs).UInt("form", uint32(bot->GetShapeshiftForm()))
                 .Real("mana_pct", bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f).Emit();
-            BotAI::ChaseForEngage(bot, target, 0.0f);
+            BotAI::ChaseForEngage(bot, target, 0.0f, MoveOwner::Assist, "quest_chase");
         }
     }
     else if (bot->IsInCombatWith(target))
