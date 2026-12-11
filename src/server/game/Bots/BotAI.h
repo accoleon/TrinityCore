@@ -98,6 +98,9 @@ enum class MoveOwner : uint8
 /// The precedence of `BotAI::UpdateInstanceParty`: a higher rank takes over a lower one and refuses it while held.
 TC_GAME_API uint8 MoveOwnerRank(MoveOwner owner);
 TC_GAME_API char const* MoveOwnerName(MoveOwner owner);
+/// Whether a live claim of \a owner refuses \a asker: the rank, less the chases that today still replace the soak,
+/// intercept, arena, hazard and tank swap moves.
+TC_GAME_API bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker);
 
 /// PlayerAI-driven controller for a server-side bot.
 ///

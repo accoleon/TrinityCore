@@ -5410,6 +5410,28 @@ char const* MoveOwnerName(MoveOwner owner)
     }
 }
 
+bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker)
+{
+    if (MoveOwnerRank(asker) >= MoveOwnerRank(owner))
+        return false;
+    // The kick, the engage chase (the rotation's start_attack, its no-victim engage) and the facing hold's restored
+    // chase run outside UpdateInstanceParty's chain and still replace a soak, intercept, arena, hazard or tank swap
+    // move; only the walk-out and the liquid and breath step-outs refuse them.
+    if (asker == MoveOwner::Kick || asker == MoveOwner::Assist || asker == MoveOwner::FaceHold)
+        switch (owner)
+        {
+            case MoveOwner::Soak:
+            case MoveOwner::Intercept:
+            case MoveOwner::Arena:
+            case MoveOwner::Hazard:
+            case MoveOwner::TankSwap:
+                return false;
+            default:
+                break;
+        }
+    return true;
+}
+
 namespace
 {
     /// A refusal of one owner and caller is written at most this often; the row counts the refusals it stands for.
@@ -5476,7 +5498,7 @@ bool BotAI::MayMove(MoveOwner asker, char const* caller)
         ReleaseMove(_moveOwner, "expired");
         return true;
     }
-    if (MoveOwnerRank(asker) >= MoveOwnerRank(_moveOwner))
+    if (!MoveOwnerRefuses(_moveOwner, asker))
         return true;
     ++_moveOwnerRefusals;
     MoveRefusal& refusal = _moveRefusals[std::string(MoveOwnerName(_moveOwner)) + '|' + caller];
