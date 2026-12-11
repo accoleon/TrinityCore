@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_10_43_world_arcane_overflowing_energy_arcanoweave.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id, ScriptName) IN ((390218,'spell_mage_overflowing_energy'),(1229511,'spell_item_arcanoweave_lining'))" == 2
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId = 390218 AND SpellFamilyName = 3 AND HitMask = 3" == 1
+log "Nek.zali the Soulcoiler.*closed kill" >= 2
+log "ASSERTION FAILED" == 0
