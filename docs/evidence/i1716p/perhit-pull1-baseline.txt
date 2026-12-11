@@ -1,0 +1,15 @@
+== ours Warrior-Protection: 18 swings  outcomes {'parry': 6, 'block': 10, 'dodge': 1, 'miss': 1}
+  per landed hit: taken(amount+absorbed) median 31269 mean 32496; amount mean 26607; per swing (avoided as 0) 18053
+  blocks 10/10 landed; blocked share of the after-armor hit median 0.499 (min 0.465 max 0.850)
+  absorbed total 58894 by source {'414019': 13289, '190456': 45605}
+== ours Druid-Guardian: 18 swings  outcomes {'normal': 14, 'miss': 2, 'dodge': 2}
+  per landed hit: taken(amount+absorbed) median 82895 mean 92647; amount mean 72484; per swing (avoided as 0) 72059
+  absorbed total 282286 by source {'372505': 44446, '17': 224551, '414019': 13289}
+== retail Warrior-Protection: 12 swings, 4 avoided
+  per landed hit: taken median 65270 mean 81299; amount mean 52857; per swing (avoided as 0) 54200
+  unmitigated median 341518; taken / unmitigated median 0.256 (values [0.037, 0.247, 0.255, 0.255, 0.257, 0.282, 0.282, 0.282])
+  absorbed total 227536
+== retail Druid-Guardian: 38 swings, 12 avoided
+  per landed hit: taken median 57615 mean 55897; amount mean 43935; per swing (avoided as 0) 38245
+  unmitigated median 362508; taken / unmitigated median 0.167 (values [0.1, 0.105, 0.124, 0.129, 0.13, 0.142, 0.155, 0.157, 0.159, 0.165, 0.165, 0.166, 0.166, 0.168, 0.172, 0.174, 0.189, 0.202, 0.211, 0.212, 0.212, 0.212, 0.214, 0.236, 0.287, 0.287])
+  absorbed total 311008
