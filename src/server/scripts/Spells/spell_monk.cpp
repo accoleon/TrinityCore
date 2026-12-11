@@ -3999,13 +3999,16 @@ class spell_monk_spiritfont_buff : public AuraScript
             monk->GetName(), cocoonPct->GetAmount(), fullPct, monk->GetMaxHealth(), absorb, cocooned, targets.size());
     }
 
+    // One Enveloping Mist cast procs this aura in more than one spell phase; it consumes one stack.
     bool CheckProc(ProcEventInfo& eventInfo) const
     {
-        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_ENVELOPING_MIST;
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_ENVELOPING_MIST && procSpell && procSpell->m_castId != _consumedBy;
     }
 
-    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    void HandleProc(ProcEventInfo& eventInfo)
     {
+        _consumedBy = eventInfo.GetProcSpell()->m_castId;
         StartChannel();
         TC_LOG_INFO("spells.cast", "MonkMistweaver: Spiritfont 1260511 of {}: one 1260565 stack of {} consumed by Enveloping Mist 124682", GetTarget()->GetName(),
             uint32(GetAura()->GetStackAmount()));
@@ -4017,6 +4020,8 @@ class spell_monk_spiritfont_buff : public AuraScript
         DoCheckProc += AuraCheckProcFn(spell_monk_spiritfont_buff::CheckProc);
         OnProc += AuraProcFn(spell_monk_spiritfont_buff::HandleProc);
     }
+
+    ObjectGuid _consumedBy;
 };
 
 // 1260617 - Soothing Mist (Spiritfont's): at 1260511 EFFECT_0 (20)% effectiveness. "If Spiritfont's Soothing Mists heal a full health
