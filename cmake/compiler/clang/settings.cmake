@@ -104,7 +104,10 @@ if(UBSAN)
   target_compile_options(trinity-compile-option-interface
     INTERFACE
       -fno-omit-frame-pointer
-      -fsanitize=undefined)
+      -fsanitize=undefined
+      # protobuf computes field offsets through a fake pointer to address 16,
+      # which the vptr check dereferences; the ignorelist exempts those sources only
+      -fsanitize-ignorelist=${CMAKE_SOURCE_DIR}/cmake/compiler/clang/ubsan-ignorelist.txt)
 
   target_link_options(trinity-compile-option-interface
     INTERFACE
