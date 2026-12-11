@@ -21,6 +21,9 @@ when knows(465) and ready(465) and not has_aura(465) -> cast 465 self
 # than named here, and `role == tank` is the same test the deleted switch used.
 when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
 when knows(96231) and self_level >= 27 and ready(96231) and victim and in_combat and interruptible_caster -> cast 96231 victim
+# Divine Steed 190784 when the target is more than 15 yards away and the bot is already running to it (retail Retribution
+# rides it 2-4 times a Nek'zali kill to get back to the boss); not while a charger aura (one per race) is up.
+when in_combat and victim and knows(190784) and ready(190784) and is_moving and target_distance > 15 and not has_aura(221883) and not has_aura(221885) and not has_aura(221886) and not has_aura(221887) and not has_aura(276111) and not has_aura(276112) and not has_aura(294133) and not has_aura(363608) -> cast 190784 self
 # step 1: 403876 Divine Protection (Retribution's; 498 is Holy's)
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 # In a raid also on the encounter's raid damage event (raid_cooldown_window), as retail Retribution takes its raid damage under it.
