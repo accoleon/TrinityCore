@@ -1,0 +1,2 @@
+log Server.log "Nek'zali the Soulcoiler \(259927\) stage pull -> Stage One" == 1
+log Server.log "encounter 1 'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\) .* closed kill" == 1
