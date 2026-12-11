@@ -1003,7 +1003,9 @@ class TC_GAME_API Unit : public WorldObject
         bool CanUseAttackType(uint8 attacktype) const;
 
         // Percent (0-100) of a hit's damage the block takes off; critical = the block rolled IsBlockCritical
-        virtual float GetBlockPercent(uint8 attackerLevel, bool critical) const;
+        virtual float GetBlockPercent(Unit const* attacker, bool critical) const;
+        // The armor constant a hit of attacker at attackerLevel is reduced against (armor and block share)
+        static float GetArmorConstantOf(Unit const* attacker, uint8 attackerLevel);
 
         float GetWeaponProcChance() const;
         float GetPPMProcChance(uint32 WeaponSpeed, float PPM, SpellInfo const* spellProto) const;

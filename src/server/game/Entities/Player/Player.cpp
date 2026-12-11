@@ -28304,10 +28304,10 @@ void Player::AtExitCombat()
     m_regenInterruptTimestamp = GameTime::Now();
 }
 
-float Player::GetBlockPercent(uint8 attackerLevel, bool critical) const
+float Player::GetBlockPercent(Unit const* attacker, bool critical) const
 {
     float blockValue = float(*m_activePlayerData->ShieldBlock) * GetTotalAuraMultiplier(SPELL_AURA_MOD_BLOCK_VALUE_PCT);
-    float armorConstant = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::ArmorConstant, attackerLevel, -2, 0, CLASS_NONE, 0);
+    float armorConstant = Unit::GetArmorConstantOf(attacker, attacker ? attacker->GetLevel() : GetLevel());
 
     if (!(blockValue + armorConstant) || blockValue <= 0.0f)
         return 0;

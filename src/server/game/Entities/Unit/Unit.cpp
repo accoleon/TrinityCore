@@ -1316,7 +1316,7 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
                 if (blocked)
                 {
                     // the blocker's block share of the armor-reduced hit (critical block rolled once)
-                    float value = victim->GetBlockPercent(GetLevel(), victim->IsBlockCritical());
+                    float value = victim->GetBlockPercent(this, victim->IsBlockCritical());
 
                     damageInfo->blocked = CalculatePct(damage, value);
                     if (damage <= int32(damageInfo->blocked))
@@ -1536,7 +1536,7 @@ void Unit::CalculateMeleeDamage(Unit* victim, CalcDamageInfo* damageInfo, Weapon
             damageInfo->TargetState = VICTIMSTATE_HIT;
             damageInfo->HitInfo    |= HITINFO_BLOCK;
             // the blocker's block share of the armor-reduced hit (critical block rolled once)
-            damageInfo->Blocked = CalculatePct(damageInfo->Damage, damageInfo->Target->GetBlockPercent(GetLevel(), damageInfo->Target->IsBlockCritical()));
+            damageInfo->Blocked = CalculatePct(damageInfo->Damage, damageInfo->Target->GetBlockPercent(this, damageInfo->Target->IsBlockCritical()));
             if (damageInfo->Blocked > damageInfo->Damage)
                 damageInfo->Blocked = damageInfo->Damage;
 
@@ -1821,19 +1821,15 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
     if (G3D::fuzzyLe(armor, 0.0f))
         return damage;
 
-    Classes attackerClass = CLASS_NONE;
     Optional<float> attackerItemLevel;
     if (attacker)
     {
         attackerLevel = attacker->GetLevelForTarget(victim);
         if (Player const* ownerPlayer = attacker->GetCharmerOrOwnerPlayerOrPlayerItself())
             attackerItemLevel = ownerPlayer->m_playerData->AvgItemLevel[AsUnderlyingType(AvgItemLevelCategory::EquippedBase)];
-        else
-            attackerClass = Classes(attacker->GetClass());
     }
 
-    // Expansion and ContentTuningID necessary? Does Player get a ContentTuningID too ?
-    float armorConstant = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::ArmorConstant, attackerLevel, -2, 0, attackerClass, 0);
+    float armorConstant = Unit::GetArmorConstantOf(attacker, attackerLevel);
     if (attackerItemLevel)
     {
         uint32 maxLevelForExpansion = GetMaxLevelForExpansion(sWorld->getIntConfig(CONFIG_EXPANSION));
@@ -8553,7 +8549,23 @@ void Unit::ApplySpellImmune(uint32 spellId, SpellImmunity op, uint32 type, bool 
     }
 }
 
-float Unit::GetBlockPercent(uint8 /*attackerLevel*/, bool critical) const
+/*static*/ float Unit::GetArmorConstantOf(Unit const* attacker, uint8 attackerLevel)
+{
+    // A creature's armor constant carries its ContentTuning's expected-stat mods (ArmorConstantMod), as its
+    // health and auto attack damage do; a player's or a player-owned unit's has none.
+    uint32 contentTuningId = 0;
+    Classes attackerClass = CLASS_NONE;
+    int32 mythicPlusSeason = 0;
+    if (attacker && !attacker->GetCharmerOrOwnerPlayerOrPlayerItself())
+    {
+        contentTuningId = attacker->m_unitData->ContentTuningID;
+        attackerClass = Classes(attacker->GetClass());
+        mythicPlusSeason = sDB2Manager.GetActiveMythicPlusMilestoneSeason();
+    }
+    return sDB2Manager.EvaluateExpectedStat(ExpectedStatType::ArmorConstant, attackerLevel, -2, contentTuningId, attackerClass, mythicPlusSeason);
+}
+
+float Unit::GetBlockPercent(Unit const* /*attacker*/, bool critical) const
 {
     float percent = 30.0f;
     if (critical)

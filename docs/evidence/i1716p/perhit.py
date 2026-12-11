@@ -79,8 +79,28 @@ def report_ours(spec, rows):
               f" after-armor / pre-armor median {med(arm):.3f} (armor reduction {1-med(arm):.3f})")
         print(f"  versatility DR median {med([r['vers_dr'] for r in with_pre]):.2f}%;"
               f" damage-taken auras {collections.Counter(r['taken_auras'] for r in with_pre).most_common(6)}")
-        ratio = [(r["damage"] + r["absorbed"]) / p for r, p in zip([r for r in with_pre if r["outcome"] != "crit"], pre)]
+        nocrit = [r for r in with_pre if r["outcome"] != "crit"]
+        ratio = [(r["damage"] + r["absorbed"]) / p for r, p in zip(nocrit, pre)]
         print(f"  taken / pre-armor median {med(ratio):.3f}")
+        raw, mods = [], []
+        for r, p in zip(nocrit, pre):
+            m = 1.0 - r.get("vers_dr", 0) / 100.0
+            for part in filter(None, r.get("taken_auras", "").split(",")):
+                m *= 1.0 + int(part.split(":")[1]) / 100.0
+            mods.append(m)
+            raw.append(p / m)
+        k = [r["armor"] * a / (1 - a) for r, a in zip(nocrit, arm) if a < 1 and r["armor"]]
+        print(f"  damage-taken modifiers (auras x versatility) median {med(mods):.3f}; estimated raw swing median {med(raw):.0f}"
+              f" (sorted {sorted(int(x/1000) for x in raw)} k); armor constant from armor and reduction median {med(k):.0f}")
+        print(f"  taken / estimated raw median {med([(r['damage'] + r['absorbed']) / x for r, x in zip(nocrit, raw)]):.3f}")
+        if "block_pct" in with_pre[0]:
+            print(f"  block chance median {med([r['block_pct'] for r in with_pre]):.1f}% (min {min(r['block_pct'] for r in with_pre):.1f});"
+                  f" critical block {med([r['crit_block_pct'] for r in with_pre]):.1f}%; parry {med([r['parry_pct'] for r in with_pre]):.1f}%;"
+                  f" dodge {med([r['dodge_pct'] for r in with_pre]):.1f}%")
+            allrows = [r for r in rows if "block_pct" in r]
+            low = [r for r in allrows if r["block_pct"] < 100]
+            print(f"  swings with block chance under 100% (no Shield Block): {len(low)}/{len(allrows)},"
+                  f" outcomes {dict(collections.Counter(r['outcome'] for r in low))}")
 
 
 def report_ref(path):
