@@ -13073,20 +13073,24 @@ bool BotAI::UpdateEncounterArena()
 
 namespace
 {
-    // The soakers are the members nearest the circle, every role but the tanks', up to the rule's count; a member farther
-    // than BOT_SOAK_MAX_WALK_YD is left out (the circle is split over fewer) once BOT_SOAK_MIN_SOAKERS nearer members
-    // take it: fewer leave each soaker a share it does not survive.
+    // The soakers are the members nearest the circle, every role but the tanks', up to the rule's count, within
+    // BOT_SOAK_MAX_WALK_YD. While fewer than BOT_SOAK_MIN_SOAKERS stand that near, the nearest damage dealers beyond it
+    // fill the circle up to that many: fewer leave each soaker a share it does not survive, and a healer is not walked
+    // across the room and back for it.
     constexpr float BOT_SOAK_MAX_WALK_YD = 30.0f;
-    constexpr std::size_t BOT_SOAK_MIN_NEAR = 8;
+    constexpr std::size_t BOT_SOAK_MIN_SOAKERS = 8;
 
     void TrimSoakers(std::vector<std::pair<float, Player*>>& candidates, std::size_t soakers)
     {
-        if (candidates.size() > soakers)
-            candidates.resize(soakers);
-        std::size_t near = 0;
-        while (near < candidates.size() && candidates[near].first <= BOT_SOAK_MAX_WALK_YD)
-            ++near;
-        candidates.resize(std::max(near, std::min(BOT_SOAK_MIN_NEAR, candidates.size())));
+        std::vector<std::pair<float, Player*>> kept;
+        for (auto const& candidate : candidates)
+            if (kept.size() < soakers && candidate.first <= BOT_SOAK_MAX_WALK_YD)
+                kept.push_back(candidate);
+        for (auto const& candidate : candidates)
+            if (kept.size() < std::min(soakers, BOT_SOAK_MIN_SOAKERS) && candidate.first > BOT_SOAK_MAX_WALK_YD
+                && !sBotRotationMgr->IsPartyHealer(candidate.second))
+                kept.push_back(candidate);
+        candidates = std::move(kept);
     }
 }
 
