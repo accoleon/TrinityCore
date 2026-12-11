@@ -154,6 +154,10 @@ enum PriestSpells
     SPELL_PRIEST_HOLY_10_1_CLASS_SET_4P             = 405556,
     SPELL_PRIEST_HOLY_10_1_CLASS_SET_4P_EFFECT      = 409479,
     SPELL_PRIEST_INDEMNITY                          = 373049,
+    SPELL_PRIEST_PREEMPTIVE_CARE                    = 440671,
+    SPELL_PRIEST_GRIM_DELIVERANCE                   = 1298779,
+    SPELL_PRIEST_PROPHETS_INSIGHT                   = 1272359,
+    SPELL_PRIEST_SHADOW_MEND                        = 186263,
     SPELL_PRIEST_INESCAPABLE_TORMENT                = 373427,
     SPELL_PRIEST_INESCAPABLE_TORMENT_TELEPORT       = 373441,
     SPELL_PRIEST_INESCAPABLE_TORMENT_DAMAGE         = 373442,
@@ -660,17 +664,23 @@ class spell_pri_abyssal_reverie : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { SPELL_PRIEST_ABYSSAL_REVERIE, EFFECT_0 }  });
+        return ValidateSpellEffect({ { SPELL_PRIEST_ABYSSAL_REVERIE, EFFECT_0 }, { SPELL_PRIEST_PROPHETS_INSIGHT, EFFECT_3 } });
     }
 
     void CalculateHealingBonus(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32 const& /*healing*/, int32 const& /*flatMod*/, float& pctMod) const
     {
         spell_pri_atonement::TriggerArgs const* args = std::any_cast<spell_pri_atonement::TriggerArgs>(&GetSpell()->m_customArg);
-        if (!args || !(args->DamageSchoolMask & SPELL_SCHOOL_MASK_SHADOW))
+        if (!args)
             return;
 
-        if (AuraEffect* const abyssalReverieEffect = GetCaster()->GetAuraEffect(SPELL_PRIEST_ABYSSAL_REVERIE, EFFECT_0))
-            AddPct(pctMod, abyssalReverieEffect->GetAmount());
+        if (args->DamageSchoolMask & SPELL_SCHOOL_MASK_SHADOW)
+            if (AuraEffect* const abyssalReverieEffect = GetCaster()->GetAuraEffect(SPELL_PRIEST_ABYSSAL_REVERIE, EFFECT_0))
+                AddPct(pctMod, abyssalReverieEffect->GetAmount());
+
+        // Prophet's Insight: Atonement healing from Holy spells is increased by effect 3 percent (Discipline).
+        if (args->DamageSchoolMask & SPELL_SCHOOL_MASK_HOLY)
+            if (AuraEffect* const prophetsInsight = GetCaster()->GetAuraEffect(SPELL_PRIEST_PROPHETS_INSIGHT, EFFECT_3))
+                AddPct(pctMod, prophetsInsight->GetAmount());
     }
 
     void Register() override
@@ -698,7 +708,9 @@ class spell_pri_atonement_effect : public SpellScript
             SPELL_PRIEST_POWER_WORD_SHIELD
         }) && ValidateSpellEffect({
             { SPELL_PRIEST_POWER_WORD_RADIANCE, EFFECT_3 },
-            { SPELL_PRIEST_INDEMNITY, EFFECT_0 }
+            { SPELL_PRIEST_INDEMNITY, EFFECT_0 },
+            { SPELL_PRIEST_PREEMPTIVE_CARE, EFFECT_0 },
+            { SPELL_PRIEST_GRIM_DELIVERANCE, EFFECT_2 }
         });
     }
 
@@ -719,24 +731,32 @@ class spell_pri_atonement_effect : public SpellScript
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.SetTriggeringSpell(GetSpell());
 
+        // Atonement's duration with its modifiers, Preemptive Care's seconds (its effect 0 names only Renew's class mask,
+        // its Discipline text extends Atonement), then each source's own share or extension.
+        Milliseconds duration(Aura::CalcMaxDuration(sSpellMgr->AssertSpellInfo(_effectSpellId, GetCastDifficulty()), caster, &GetSpell()->GetPowerCost()));
+        if (AuraEffect const* preemptiveCare = caster->GetAuraEffect(SPELL_PRIEST_PREEMPTIVE_CARE, EFFECT_0))
+            duration += Milliseconds(int64(preemptiveCare->GetAmount()));
+
         switch (GetSpellInfo()->Id)
         {
             case SPELL_PRIEST_POWER_WORD_SHIELD:
             case SPELL_PRIEST_VOID_SHIELD_SHIELD: // Power Word: Shield upgraded by Master the Darkness
                 if (AuraEffect const* indemnity = caster->GetAuraEffect(SPELL_PRIEST_INDEMNITY, EFFECT_0))
-                    args.AddSpellMod(SPELLVALUE_DURATION,
-                        (FloatSeconds(indemnity->GetAmount())
-                            + Milliseconds(Aura::CalcMaxDuration(sSpellMgr->AssertSpellInfo(_effectSpellId, GetCastDifficulty()),
-                                caster, &GetSpell()->GetPowerCost()))).count());
+                    duration += Milliseconds(int64(indemnity->GetAmount() * 1000.0));
+                break;
+            case SPELL_PRIEST_SHADOW_MEND:
+                if (AuraEffect const* grimDeliverance = caster->GetAuraEffect(SPELL_PRIEST_GRIM_DELIVERANCE, EFFECT_2))
+                    duration += Milliseconds(int64(grimDeliverance->GetAmount()));
                 break;
             case SPELL_PRIEST_POWER_WORD_RADIANCE:
-                // Power Word: Radiance applies Atonement at 60 % (without modifiers) of its total duration.
-                args.AddSpellMod(SPELLVALUE_DURATION_PCT, GetEffectInfo(EFFECT_3).CalcValue(caster));
+                // Power Word: Radiance applies Atonement for effect 3 percent of its normal duration.
+                duration = Milliseconds(int64(CalculatePct(double(duration.count()), GetEffectInfo(EFFECT_3).CalcValue(caster))));
                 break;
             default:
                 break;
         }
 
+        args.AddSpellMod(SPELLVALUE_DURATION, int32(duration.count()));
         caster->CastSpell(target, _effectSpellId, args);
     }
 
