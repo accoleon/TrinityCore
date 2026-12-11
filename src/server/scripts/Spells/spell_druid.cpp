@@ -1535,6 +1535,86 @@ class spell_dru_the_light_of_elune : public AuraScript
     }
 };
 
+namespace GuardianWildGuardian
+{
+    static constexpr uint32 AnsweredCalling = 1308647;
+    static constexpr uint32 SpiritsWrath    = 1308093;
+    static constexpr uint32 SpiritsRage     = 1308125;
+    static constexpr uint32 Thrash          = 77758;
+    static constexpr uint32 Mangle          = 33917;
+}
+
+// 1269614 - Wild Guardian: spending Rage has a chance to awaken a guardian spirit (Answered Calling) that resets Thrash and
+// Mangle and empowers them while it stays
+class spell_dru_wild_guardian : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ GuardianWildGuardian::AnsweredCalling }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell)
+            return false;
+        bool const spentRage = std::ranges::any_of(spell->GetPowerCost(), [](SpellPowerCost const& cost)
+        {
+            return cost.Power == POWER_RAGE && cost.Amount > 0;
+        });
+        AuraEffect const* chance = GetEffect(EFFECT_1);
+        return spentRage && chance && roll_chance(chance->GetAmount());
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        target->CastSpell(target, GuardianWildGuardian::AnsweredCalling, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+        target->GetSpellHistory()->ResetCooldown(GuardianWildGuardian::Thrash, true);
+        target->GetSpellHistory()->ResetCooldown(GuardianWildGuardian::Mangle, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_wild_guardian::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_wild_guardian::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 77758 - Thrash, 33917 - Mangle: the awakened spirit (Answered Calling) attacks the target with Spirit's Wrath and grants Rage
+class spell_dru_wild_guardian_spirit_attack : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ GuardianWildGuardian::SpiritsWrath, GuardianWildGuardian::SpiritsRage });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(GuardianWildGuardian::AnsweredCalling, caster->GetGUID()))
+            return;
+        Unit* target = GetExplTargetUnit();
+        if (!target)
+            target = caster->GetVictim();
+        if (!target || !caster->IsValidAttackTarget(target))
+            return;
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(GetSpell());
+        caster->CastSpell(target, GuardianWildGuardian::SpiritsWrath, args);
+        caster->CastSpell(caster, GuardianWildGuardian::SpiritsRage, args);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_wild_guardian_spirit_attack::HandleAfterCast);
+    }
+};
+
 // 213708 - Galactic Guardian (attached to 164812 - Moonfire)
 class spell_dru_galactic_guardian_moonfire : public SpellScript
 {
@@ -4097,6 +4177,8 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_flower_walk_heal);
     RegisterSpellScript(spell_dru_forms_trinket);
     RegisterSpellScript(spell_dru_galactic_guardian);
+    RegisterSpellScript(spell_dru_wild_guardian);
+    RegisterSpellScript(spell_dru_wild_guardian_spirit_attack);
     RegisterSpellScript(spell_dru_atmospheric_exposure);
     RegisterSpellScript(spell_dru_the_light_of_elune);
     RegisterSpellScript(spell_dru_galactic_guardian_moonfire);

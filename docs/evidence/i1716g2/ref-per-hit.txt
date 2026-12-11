@@ -1,0 +1,107 @@
+# Reference kill Qd8PDF6ZC7MtLWXG fight 22 (Nek'zali raid finder): per-hit amounts from wcl-ref events
+# Frost: Obliterate halves 325461 (Physical, Frost under Killing Machine) and 1264084 (Frost), Howling Blast 49184; in/out = inside/outside Pillar of Frost
+pillars [(3.1, 15.1), (48.5, 60.5), (93.7, 105.7), (138.8, 150.8), (183.9, None)]
+(49184, 'in', 'hit') n 3 median amt 3195 median unmit 2841 median ratio 1.12
+(49184, 'out', 'crit') n 5 median amt 61529 median unmit 26171 median ratio 2.35
+(49184, 'out', 'hit') n 15 median amt 36511 median unmit 29165 median ratio 1.25
+(325461, 'in', 'crit') n 19 median amt 31443 median unmit 12037 median ratio 2.65
+(325461, 'in', 'hit') n 1 median amt 5073 median unmit 6321 median ratio 0.8
+(325461, 'out', 'crit') n 17 median amt 21164 median unmit 8838 median ratio 2.53
+(325461, 'out', 'hit') n 6 median amt 6355 median unmit 5630 median ratio 1.16
+(1264084, 'in', 'crit') n 19 median amt 40703 median unmit 13175 median ratio 2.99
+(1264084, 'in', 'hit') n 1 median amt 12486 median unmit 9409 median ratio 1.33
+(1264084, 'out', 'crit') n 19 median amt 26905 median unmit 9551 median ratio 2.82
+(1264084, 'out', 'hit') n 4 median amt 9774 median unmit 8393 median ratio 1.16
+
+# Frost: each 1264084 hit with the buffs up at that moment (PoF Pillar, FD Frozen Dominion, BGf Bonegrinder Frost, RuneM Rune Mastery, S&P Swift and Painful, ES Enduring Strength, KM Killing Machine stacks)
+   7.4 amt  30090 unmit  11345 ratio 2.65 KM2 PoF BGf FD KS
+   8.5 amt  30557 unmit  11941 ratio 2.56 KM PoF BGf FD KS2
+  11.6 amt  40969 unmit  13152 ratio 3.12 KM2 PoF BGf FD S&P KS3
+  13.8 amt  46544 unmit  14030 ratio 3.32 KM2 PoF BGf FD S&P KS4
+  15.9 amt  44525 unmit  13421 ratio 3.32 KM2 BGf ES FD S&P KS4
+  18.2 amt  32998 unmit  11052 ratio 2.99 KM RuneM ES S&P KS4
+  23.0 amt  22579 unmit   9018 ratio 2.50 RuneM ES KS2
+  25.3 amt  32983 unmit  11047 ratio 2.99 KM RuneM ES KS2
+  29.9 amt  27301 unmit   9692 ratio 2.82 KM RuneM KS2
+  31.0 amt  26905 unmit   9551 ratio 2.82 KM RuneM KS3
+  34.4 amt  37070 unmit  11844 ratio 3.13 KM2 RuneM BGf KS3
+  44.0 amt  13012 unmit   9805 ratio 1.33 RuneM BGf
+  50.5 amt  41234 unmit  13175 ratio 3.13 KM2 PoF BGf FD KS
+  52.2 amt  36995 unmit  13134 ratio 2.82 KM PoF BGf FD KS2
+  53.8 amt  41042 unmit  13746 ratio 2.99 KM PoF BGf FD S&P KS3
+  55.5 amt  40703 unmit  13632 ratio 2.99 KM PoF BGf FD S&P KS4
+  60.3 amt  43383 unmit  13861 ratio 3.13 KM2 PoF RuneM BGf FD KS3
+  64.7 amt  11404 unmit   9110 ratio 1.25 RuneM ES KS
+  66.1 amt  32831 unmit  10490 ratio 3.13 KM2 RuneM ES KS2
+  84.7 amt   8059 unmit   7595 ratio 1.06 
+  88.2 amt  16003 unmit   7541 ratio 2.12 
+  95.7 amt  31239 unmit  11778 ratio 2.65 KM2 PoF BGf FD KS
+  97.0 amt  32630 unmit  12751 ratio 2.56 KM PoF RuneM BGf FD KS2
+  99.7 amt  42435 unmit  14440 ratio 2.94 KM2 PoF RuneM BGf FD S&P KS3
+ 100.9 amt  47701 unmit  15241 ratio 3.13 KM2 PoF RuneM BGf FD S&P KS4
+ 113.7 amt  21858 unmit   8638 ratio 2.53 KM ES KS
+ 117.1 amt  24486 unmit   9341 ratio 2.62 KM RuneM ES KS2
+ 125.6 amt  20738 unmit   8104 ratio 2.56 KM KS
+ 130.8 amt  22841 unmit   8147 ratio 2.80 KM KS2
+ 137.3 amt   8144 unmit   7676 ratio 1.06 KS
+ 146.0 amt  30361 unmit  11447 ratio 2.65 KM2 PoF BGf FD KS
+ 147.5 amt  31713 unmit  12393 ratio 2.56 KM PoF BGf FD S&P KS2
+ 148.9 amt  34664 unmit  13106 ratio 2.64 KM PoF BGf FD S&P KS3
+ 150.3 amt  41034 unmit  13523 ratio 3.03 KM2 PoF BGf FD S&P KS4
+ 153.1 amt  43839 unmit  13214 ratio 3.32 KM2 BGf ES FD S&P KS5
+ 159.7 amt  31555 unmit  10082 ratio 3.13 KM2 RuneM ES KS2
+ 165.8 amt  25308 unmit   8985 ratio 2.82 KM KS2
+ 167.5 amt  24959 unmit   8861 ratio 2.82 KM KS3
+ 170.8 amt  29015 unmit  10300 ratio 2.82 KM BGf KS3
+ 177.8 amt  24653 unmit   9289 ratio 2.65 BGf KS
+ 184.5 amt  12486 unmit   9409 ratio 1.33 PoF FD
+ 187.6 amt  45180 unmit  13618 ratio 3.32 KM2 PoF RuneM BGf FD KS
+ 190.0 amt  39468 unmit  13218 ratio 2.99 KM PoF RuneM BGf FD KS2
+
+# Guardian: hits per ability
+(8921, 'cast') 95
+(8921, 'resourcechange') 115
+(33917, 'cast') 31
+(33917, 'damage') 31
+(33917, 'resourcechange') 31
+(77758, 'cast') 26
+(77758, 'damage') 27
+(77758, 'resourcechange') 28
+(102558, 'applybuff') 1
+(102558, 'cast') 1
+(102558, 'removebuff') 1
+(164812, 'applydebuff') 6
+(164812, 'damage') 270
+(164812, 'refreshdebuff') 113
+(164812, 'removedebuff') 6
+(192090, 'applydebuff') 4
+(192090, 'applydebuffstack') 13
+(192090, 'damage') 85
+(192090, 'refreshdebuff') 21
+(192090, 'removedebuff') 4
+(202770, 'applybuff') 5
+(202770, 'applydebuff') 5
+(202770, 'removebuff') 5
+(202770, 'removedebuff') 5
+(202770, 'resourcechange') 36
+(204066, 'applybuff') 5
+(204066, 'cast') 5
+(204066, 'removebuff') 4
+(213708, 'applybuff') 20
+(213708, 'refreshbuff') 1
+(213708, 'removebuff') 20
+(430589, 'applydebuff') 9
+(430589, 'removedebuff') 9
+(1270292, 'applydebuff') 5
+(1270292, 'cast') 5
+(1270292, 'damage') 40
+(1270292, 'removedebuff') 5
+(33917, 'direct', 'crit') n 8 median 50098 sum 476005
+(33917, 'direct', 'hit') n 23 median 24059 sum 610209
+(77758, 'direct', 'crit') n 7 median 60120 sum 453037
+(77758, 'direct', 'hit') n 20 median 38337 sum 739095
+(164812, 'direct', 'crit') n 70 median 12921 sum 1228999
+(164812, 'direct', 'hit') n 200 median 6170 sum 1490681
+(192090, 'direct', 'crit') n 21 median 17370 sum 278814
+(192090, 'direct', 'hit') n 64 median 8347 sum 455000
+(1270292, 'direct', 'hit') n 40 median 13793 sum 549913
