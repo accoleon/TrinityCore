@@ -17,5 +17,4 @@
   `f43ad0c9dc8e9f030b6c6ffbc43a0183`: encounters 7-16 of the boot on the rebased base (pull N = encounter N). Encounters
   14-16 are the final code (249f8f8f7741); 7-13 are the intermediate steps named in the commit messages.
 - `summary-after.txt` lines 7-16 and `pull{7..16}-*` read this file; `acceptance-check.txt` is `observe check
-  --since-boot` over the boot holding encounters 14-16 (its first three kills are 7-9; every kill of the boot has 0
-  deaths except encounter 7).
+  --since-boot` over the boot of the final code, which holds exactly encounters 14-16.
