@@ -1,5 +1,5 @@
 PASS  1  log  0 == 0  ASSERTION FAILED
-PASS  2  log  4 >= 3  DungeonEncounter 3470.*closed kill
+PASS  2  log  3 >= 3  DungeonEncounter 3470.*closed kill
 PASS  3  log  0 == 0  DungeonEncounter 3470.*closed (wipe|interrupted)
-PASS  4  log  4 >= 3  DungeonEncounter 3470.*closed kill.* 0 deaths
+PASS  4  log  3 >= 3  DungeonEncounter 3470.*closed kill.* 0 deaths
 check: 4 passed, 0 failed

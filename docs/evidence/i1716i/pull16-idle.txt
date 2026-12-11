@@ -1,0 +1,17 @@
+encounter 16: 205.8 s
+bot            kind   active  idle  share_oor    no_slot       soak     hazard stand_walk  oor_other      other  oor(amani/other) shares far_shares releases
+Baehelkj       healer  157.0  52.7        4.5        4.7        1.3        0.9        5.6        4.7       31.1  16/77 0 [] {"no_slot:Nek'zali the Soulcoiler": 1} gb=0 beyond=[] out_of_range_shares=[]
+Dunoubrelj     healer  174.8  50.7        0.0        0.0        0.0        3.4        8.6        0.0       38.7  0/4 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Kraenellj      healer  161.5  49.3        1.4        0.0        0.0        7.2        0.6        6.8       33.4  8/42 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Nahivlelnj     healer  150.1  16.7        0.0        0.0        0.0        0.0        0.0        2.4       14.2  0/8 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Raereilj       healer   97.4 107.2        0.0        0.0        0.0       22.7        7.7       55.1       21.7  0/48 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Brachorhouj    ranged  194.3  14.6        0.0        3.7        2.3        0.0        1.5        0.0        7.1  0/6 8 [] {'no_slot:Venomfang Juggernaut': 1} gb=1 beyond=[] out_of_range_shares=[]
+Flodrarj       ranged  196.7  14.4        3.8        0.0        0.6        0.0        2.6        0.0        7.4  5/6 9 [] {} gb=0 beyond=[] out_of_range_shares=[{'at_s': 118.7, 'how': 'physical_share', 'victim_yd': 40.1, 'refusals': 2, 'distance': 52.3, 'max_range': 42.625}]
+Fuselnj        ranged  198.8   6.2        0.0        0.0        0.0        0.0        2.6        0.0        3.7  0/4 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Horechaexj     ranged  200.6   2.4        0.0        0.0        0.5        0.0        1.8        0.0        0.0  0/6 8 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Kriadrarj      ranged  167.3  79.4        0.7        1.8        9.1       11.2       13.3        0.0       43.2  1/4 12 [] {"no_slot:Nek'zali the Soulcoiler": 1} gb=0 beyond=[] out_of_range_shares=[]
+Nouvialelthj   ranged  195.5  16.4        5.7        0.0        0.7        0.0        2.7        0.0        7.3  6/6 7 [] {} gb=0 beyond=[] out_of_range_shares=[{'at_s': 118.8, 'how': 'physical_share', 'victim_yd': 40.1, 'refusals': 2, 'distance': 44.6, 'max_range': 42.625}]
+Riahixj        ranged  188.6  12.5        0.0        0.0        0.0        0.9        4.0        0.6        6.9  0/6 6 [] {} gb=1 beyond=[] out_of_range_shares=[]
+Thaetharsj     ranged  183.6  60.2        0.0        1.2        0.0        8.2        2.8        0.0       48.0  0/5 7 [] {'no_slot:Venomfang Juggernaut': 1} gb=0 beyond=[] out_of_range_shares=[]
+Zelkakorthj    ranged  184.4  74.8        0.0        0.0        1.4        8.1       12.0        0.0       53.3  0/7 3 [] {} gb=0 beyond=[] out_of_range_shares=[]
+total idle by cause: {'share_oor': 16.1, 'no_slot': 11.4, 'soak': 15.9, 'hazard': 62.6, 'stand_walk': 65.8, 'oor_other': 69.6, 'other': 316.0}
