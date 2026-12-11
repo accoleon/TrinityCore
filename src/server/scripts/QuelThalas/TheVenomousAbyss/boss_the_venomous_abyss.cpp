@@ -1078,13 +1078,14 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         linkPos.SetOrientation(me->GetAbsoluteAngle(target));
         Creature* link = me->SummonCreature(NPC_ESSENCE_REND_LINK, linkPos, TEMPSUMMON_TIMED_DESPAWN, 6s);
         bool linked = false;
+        SpellCastResult result = SPELL_FAILED_DONT_REPORT;
         if (link)
         {
             link->SetFaction(me->GetFaction());
             link->SetReactState(REACT_PASSIVE);
             link->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE);
             link->SetUninteractible(true);
-            link->CastSpell(target, SPELL_ESSENCE_REND_LINE, Triggered());
+            result = link->CastSpell(target, SPELL_ESSENCE_REND_LINE, Triggered());
             linked = target->HasAura(SPELL_ESSENCE_REND_LINE, link->GetGUID());
         }
         float const distance = me->GetExactDist2d(target);
@@ -1106,9 +1107,9 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                 }, EVENT_ESSENCE_REND, MOTION_PRIORITY_HIGHEST, EFFECT_MOTION_TYPE);
             }
         }
-        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Essence Rend link on {}: {} from {}, {:.1f} yd from her, pulled {:.1f} yd over 5 s",
-            me->GetName(), me->GetEntry(), target->GetName(), linked ? "1287427 held" : "1287427 missing",
-            link ? link->GetGUID().ToString() : "no stalker", distance, pull));
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Essence Rend link on {}: {} (cast result {}) from {}, channel {}, {:.1f} yd from her, pulled {:.1f} yd over 5 s",
+            me->GetName(), me->GetEntry(), target->GetName(), linked ? "1287427 held" : "1287427 missing", uint32(result),
+            link ? link->GetGUID().ToString() : "no stalker", link && link->GetCurrentSpell(CURRENT_CHANNELED_SPELL) ? "open" : "none", distance, pull));
     }
 
     Position WellPosition() const { return me->GetHomePosition(); }
