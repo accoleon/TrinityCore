@@ -820,6 +820,10 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
 
             amount = caster->SpellAbsorbBonusDone(unitOwner, m_spellInfo, amount, m_effectInfo, 1, this);
             amount = unitOwner->SpellAbsorbBonusTaken(caster, m_spellInfo, amount);
+            // A player's absorb as applied, with the spell modifiers that name it, so a per-shield gap reads as the
+            // modifier that is missing.
+            if (sBotCombatMetrics->IsSpellHitsEnabled() && caster->IsPlayer())
+                sBotCombatMetrics->OnSpellHit(caster, unitOwner, GetId(), uint32(std::max<SpellEffectValue>(amount, 0)), 0, 0, 0, false, "absorb_apply");
             break;
         case SPELL_AURA_MANA_SHIELD:
             m_canBeRecalculated = false;

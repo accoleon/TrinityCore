@@ -68,6 +68,9 @@ when knows(194509) and ready(194509) and in_combat and has_aura(81749) and self_
 # In a raid Void Shield (Power Word: Shield while Master the Darkness 1253591 is up) spreads Atonement: it shields three
 # allies and applies Atonement to each, so it goes out as soon as Master the Darkness is up, on a member without Atonement.
 when knows(17) and ready(17) and in_combat and has_aura(81749) and has_aura(1253591) and group_members >= 6 -> cast 17 first(party_members, not has_aura(194384))
+# Once every member carries Atonement the upgrade is still spent at once (retail casts Void Shield whenever it is up):
+# on the lowest member, so a second upgrade is never held behind it.
+when knows(17) and ready(17) and in_combat and has_aura(1253591) and group_members >= 6 -> cast 17 lowest_ally
 when knows(17) and ready(17) and in_combat and has_aura(81749) and self_mana_pct >= 25 and group_members <= 5 and count(party_members, has_aura(194384)) < 10 -> cast 17 first(party_members, not has_aura(194384) and not has_aura(6788))
 # step 2: 17 Power Word: Shield
 # Item 1128: below 40 percent mana only on a member at 60 percent (the tank's Atonement shield above stays); in a raid
@@ -94,9 +97,10 @@ when knows(589) and self_level >= 10 and ready(589) and in_combat and not own_au
 when knows(47540) and self_level >= 11 and ready(47540) and victim and in_combat and (group_members >= 6 or count(party_members, hp_pct < 40) <= 2) and (group_members <= 1 or not has_aura(81749) or count(party_members, has_aura(194384)) >= 1 or count(party_members, hp_pct <= 90) == 0) -> cast 47540 victim
 # step 8: 8092 Mind Blast
 when knows(8092) and self_level >= 10 and ready(8092) and in_combat and not own_aura_up(8092) and not weapon_imbued(8092) and not poison_class_up(8092) and not heal_not_needed(8092) and not dot_still_running(8092) and (self_mana_pct >= 40 or (group_members >= 6 and self_mana_pct >= 10)) and (group_members >= 6 or count(party_members, hp_pct < 40) <= 2) and (group_members <= 1 or not has_aura(81749) or count(party_members, has_aura(194384)) >= 1 or count(party_members, hp_pct <= 90) == 0) -> cast 8092
-# step 9: 585 Smite
-when knows(585) and self_level >= 1 and ready(585) and in_combat and not own_aura_up(585) and not weapon_imbued(585) and not poison_class_up(585) and not heal_not_needed(585) and not dot_still_running(585) and (group_members >= 6 or count(party_members, hp_pct < 40) <= 2) and (group_members <= 1 or not has_aura(81749) or count(party_members, has_aura(194384)) >= 1 or count(party_members, hp_pct <= 90) == 0) -> cast 585
-# step 10: 32379 Shadow Word: Death
+# step 9: 32379 Shadow Word: Death - ahead of Smite: it is off its 10 s cooldown every few casts, and retail raid
+# Discipline casts it on cooldown (Smite is the filler that is always castable, so a row below it never fires).
 when knows(32379) and self_level >= 14 and ready(32379) and in_combat and not own_aura_up(32379) and not weapon_imbued(32379) and not poison_class_up(32379) and not heal_not_needed(32379) and not dot_still_running(32379) and (group_members >= 6 or count(party_members, hp_pct < 40) <= 2) and (group_members <= 1 or not has_aura(81749) or count(party_members, has_aura(194384)) >= 1 or count(party_members, hp_pct <= 90) == 0) -> cast 32379
+# step 10: 585 Smite
+when knows(585) and self_level >= 1 and ready(585) and in_combat and not own_aura_up(585) and not weapon_imbued(585) and not poison_class_up(585) and not heal_not_needed(585) and not dot_still_running(585) and (group_members >= 6 or count(party_members, hp_pct < 40) <= 2) and (group_members <= 1 or not has_aura(81749) or count(party_members, has_aura(194384)) >= 1 or count(party_members, hp_pct <= 90) == 0) -> cast 585
 # step 11: 132157 Holy Nova
 when knows(132157) and self_level >= 31 and ready(132157) and in_combat and not own_aura_up(132157) and not weapon_imbued(132157) and not poison_class_up(132157) and not heal_not_needed(132157) and not dot_still_running(132157) and (group_members >= 6 or count(party_members, hp_pct < 40) <= 2) and (group_members <= 1 or not has_aura(81749) or count(party_members, has_aura(194384)) >= 1 or count(party_members, hp_pct <= 90) == 0) -> cast 132157
