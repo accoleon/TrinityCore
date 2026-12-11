@@ -43,14 +43,17 @@ when in_combat and knows(85673) and self_hp_pct <= 50 and power(9) >= 3 and read
 # consumed Divine Purpose) or on three or more enemies, else Templar's Verdict (Final Verdict through its override).
 when knows(31884) and ready(31884) and in_combat and victim and not has_aura(31884) -> cast 31884 self
 when knows(343527) and ready(343527) and in_combat and victim -> cast 343527 victim
+# Hammer of Light 427453 (Templar): Wake of Ashes 255937 turns into it for 20 s (427441) and it costs 3 Holy Power, or none
+# under Light's Deliverance 433732; it goes ahead of the 5 Holy Power spenders, as SimulationCraft casts it before Final Verdict.
+when knows(255937) and ready(255937) and in_combat and victim and has_aura(427441) and (power(9) >= 3 or has_aura(433732)) -> cast 255937 victim
 when knows(53385) and ready(53385) and in_combat and victim and power(9) >= 5 and (aura_stacks(1296661) == 2 or target_enemies_within(8) >= 3) and affordable(53385) -> cast 53385
 when knows(85256) and ready(85256) and in_combat and victim and power(9) >= 5 and affordable(85256) -> cast 85256 victim
-when knows(255937) and ready(255937) and in_combat and victim and power(9) <= 2 -> cast 255937 victim
+when knows(255937) and ready(255937) and in_combat and victim and power(9) <= 2 and not has_aura(427441) -> cast 255937 victim
 when knows(375576) and ready(375576) and in_combat and victim and power(9) <= 2 -> cast 375576 victim
 when knows(184575) and ready(184575) and in_combat and victim and power(9) <= 3 -> cast 184575 victim
 when knows(53385) and ready(53385) and in_combat and victim and (aura_stacks(1296661) == 2 or target_enemies_within(8) >= 3) and affordable(53385) -> cast 53385
 when knows(85256) and ready(85256) and in_combat and victim and affordable(85256) -> cast 85256 victim
 when knows(184575) and ready(184575) and in_combat and victim -> cast 184575 victim
 when knows(20271) and ready(20271) and in_combat and victim -> cast 20271 victim
-when knows(255937) and ready(255937) and in_combat and victim -> cast 255937 victim
+when knows(255937) and ready(255937) and in_combat and victim and not has_aura(427441) -> cast 255937 victim
 when knows(35395) and ready(35395) and in_combat and victim -> cast 35395 victim

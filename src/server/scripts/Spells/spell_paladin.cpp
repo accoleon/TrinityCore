@@ -5827,7 +5827,7 @@ class spell_pal_blade_of_justice_art_of_war : public SpellScript
 
 // 1261160 - Light Within (the Blade of Justice wave)
 // The cone follows the paladin's facing; the Blade of Justice target (the cast's custom argument) is always hit and takes
-// Light Within 1261159 eff0 percent of the damage ("$1261160s1*$<mult>" to the primary target).
+// Light Within 1261159 eff0 percent more damage ("$1261160s1*$<mult>" to the primary target).
 class spell_pal_light_within_wave : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -5855,7 +5855,7 @@ class spell_pal_light_within_wave : public SpellScript
             return;
 
         if (AuraEffect const* talent = GetCaster()->GetAuraEffect(SPELL_PALADIN_LIGHT_WITHIN_WAVE_TALENT, EFFECT_0))
-            SetHitDamage(CalculatePct(GetHitDamage(), talent->GetAmount()));
+            SetHitDamage(GetHitDamage() + CalculatePct(GetHitDamage(), talent->GetAmount()));
     }
 
     void Register() override
