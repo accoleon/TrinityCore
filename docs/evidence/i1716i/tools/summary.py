@@ -1,7 +1,7 @@
 """One line per pull, the same for the earlier run's pulls and this run's: kill time, deaths, the healers' stand walk
 idle (idle.py's stand_walk), the healers' stand walks (count, summed and longest yards), each caster's idle (the pull's
 length less its active time from encounter_player) and its threat hold seconds (from each hold_* threat_hold line to
-the next threat_hold line of that bot).
+the next threat_hold line or cast of that bot).
 
 usage: summary.py <bots-events.sqlite> <idle.json dir> <label> <encounter>:<pull file number>...
 """
@@ -38,9 +38,12 @@ for arg in sys.argv[4:]:
                        (g, opened - 5000, ended)).fetchone() or '').lower()), None)
         holds = db.execute("select t, json_extract(payload,'$.what') from event where guid=? and type='threat_hold' and t between ? and ? "
                            "order by t", (g, opened, ended)).fetchall()
+        casts = [t for (t,) in db.execute("select t from event where guid=? and type in ('cast_verified','cast_unverified') "
+                                          "and t between ? and ? order by t", (g, opened, ended))]
         held = 0.0
         for (t0, w0), (t1, w1) in zip(holds, holds[1:] + [(ended, '')]):
             if str(w0).startswith('hold'):
+                t1 = min([t1] + [t for t in casts if t > t0][:1])
                 held += (t1 - t0) / 1000.0
         out.append((name, active / 1000.0, held))
     byname = {name: (a, h) for name, a, h in out}
