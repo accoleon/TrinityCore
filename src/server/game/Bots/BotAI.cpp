@@ -13822,9 +13822,9 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     float x = 0.0f;
     float y = 0.0f;
     float z = me->GetPositionZ();
-    for (float const radial : { 0.0f, 3.0f, -3.0f, 6.0f })
+    for (float const radial : { 0.0f, 3.0f, -3.0f, 6.0f, -6.0f })
     {
-        for (float const turn : { 0.0f, 0.12f, -0.12f, 0.24f, -0.24f })
+        for (float const turn : { 0.0f, 0.12f, -0.12f, 0.24f, -0.24f, 0.36f, -0.36f })
         {
             float const px = noGo.X + std::cos(bearing + turn) * (radius + radial);
             float const py = noGo.Y + std::sin(bearing + turn) * (radius + radial);
@@ -13935,8 +13935,9 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     }
 
     MotionMaster* const motion = me->GetMotionMaster();
-    // Out of the disk and every hazard, a walk waits for the cast or channel under way to end, as the walk would stop it.
-    if (!standHere && !_roleStandWalking && !hereHazard && !hereNoGo && me->IsMovementPreventedByCasting())
+    // Out of the disk and every hazard, a walk (or the rest of one) waits for the cast or channel under way to end, as the
+    // walk would stop it.
+    if (!standHere && !hereHazard && !hereNoGo && me->IsMovementPreventedByCasting())
     {
         if (!_roleStandDeferred)
             BotEvent("Combat", "encounter", "stand_defer").Bot(me).Str("kind", healer ? "healer" : "ranged")

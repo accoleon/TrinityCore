@@ -17,20 +17,22 @@ RANGED_SPECS = {253: "BeastMastery", 254: "Marksmanship", 62: "Arcane", 63: "Fir
                 266: "Demonology", 267: "Destruction", 1480: "Devourer"}
 players = {g: (n, cls, spec, role, act / pres if pres else 0.0) for g, n, cls, spec, role, act, pres in db.execute(
     "select guid, name, class, spec, role, active_ms, present_ms from encounter_player where encounter=?", (eid,))}
-rows = db.execute("select guid, type, feature, payload from event where t between ? and ? and subsystem='Combat'"
-                  " and type in ('stand_walk','move_interrupt','move','stand_release')", (opened, ended)).fetchall()
+rows = db.execute("select guid, type, feature, payload, t from event where t between ? and ? and subsystem='Combat'"
+                  " and type in ('stand_walk','move_interrupt','move','stand_release') order by t", (opened, ended)).fetchall()
 names = dict(db.execute("select guid, name from bot"))
 per = defaultdict(lambda: {"kind": "", "walks": Counter(), "orders": 0, "orders_cut": 0, "stopped": 0,
-                           "released": Counter(), "hazard_dmg": 0})
-for guid, typ, feat, payload in rows:
+                           "released": Counter(), "hazard_dmg": 0, "last": "", "stopped_by": Counter()})
+for guid, typ, feat, payload, t in rows:
     p = json.loads(payload or "{}")
     if typ == "taken":
         continue
     if typ == "stand_walk":
         per[guid]["kind"] = p["kind"]
         per[guid]["walks"][p["trigger"]] += 1
+        per[guid]["last"] = p["trigger"]
     elif typ == "move_interrupt" and p.get("why") in ("ranged_stand", "healer_stand"):
         per[guid]["stopped"] += 1
+        per[guid]["stopped_by"][per[guid]["last"] or "none"] += 1
         per[guid]["kind"] = per[guid]["kind"] or p["why"].split("_")[0]
     elif typ == "move" and feat == "encounter" and p.get("why") in ("ranged_stand", "healer_stand"):
         per[guid]["orders"] += 1
@@ -57,8 +59,8 @@ for guid, d in sorted(per.items(), key=lambda kv: (kv[1]["kind"], names.get(kv[0
     k = d["kind"]
     n, cls, spec, role, act = players[guid]
     tot[k]["walks"] += sum(d["walks"].values()); tot[k]["orders"] += d["orders"]; tot[k]["stopped"] += d["stopped"]
-    tot[k]["hazard_dmg"] += d["hazard_dmg"]; tot[k + " triggers"].update(d["walks"])
+    tot[k]["hazard_dmg"] += d["hazard_dmg"]; tot[k + " triggers"].update(d["walks"]); tot[k + " stopped_by"].update(d["stopped_by"])
     print(f"{n:14} {str(cls) + '/' + str(spec):22} {k:7} {100 * act:7.1f} {sum(d['walks'].values()):5} {d['orders']:6} {d['stopped']:7} {d['hazard_dmg']:10}  "
-          f"{dict(d['walks'])} | {dict(d['released'])}")
+          f"{dict(d['walks'])} | {dict(d['released'])} | stopped by {dict(d['stopped_by'])}")
 for k in ("ranged", "healer"):
-    print(f"total {k}: walks {tot[k]['walks']}, orders {tot[k]['orders']}, stopped {tot[k]['stopped']}, hazard_dmg {tot[k]['hazard_dmg']}, triggers {dict(tot[k + ' triggers'])}")
+    print(f"total {k}: walks {tot[k]['walks']}, orders {tot[k]['orders']}, stopped {tot[k]['stopped']}, hazard_dmg {tot[k]['hazard_dmg']}, triggers {dict(tot[k + ' triggers'])}, stopped by walk trigger {dict(tot[k + ' stopped_by'])}")
