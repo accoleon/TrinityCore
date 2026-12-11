@@ -4545,6 +4545,62 @@ class spell_monk_rushing_wind_kick : public SpellScript
     }
 };
 
+// 467307 - Rushing Wind Kick (Mistweaver): "Heals up to $s3 allies affected by your heal over time effects for $1269159s1." The heal
+// 1269159 goes on up to EFFECT_2 group members within its 60 yd radius that carry one of the monk's periodic heals, the injured
+// ones first, the lowest health first.
+class spell_monk_rushing_wind_kick_heal : public SpellScript
+{
+    static constexpr uint32 RushingWindKickHeal = 1269159;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { RushingWindKickHeal, EFFECT_0 } }) && ValidateSpellEffect({ { 467307, EFFECT_2 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->GetTypeId() == TYPEID_PLAYER && GetCaster()->ToPlayer()->GetPrimarySpecialization() == ChrSpecialization::MonkMistweaver;
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        int32 const maxTargets = GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(caster);
+        float const radius = sSpellMgr->AssertSpellInfo(RushingWindKickHeal, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcRadius(caster, SpellTargetIndex::TargetB).Max;
+        std::vector<Unit*> carriers;
+        for (Unit* member : MistweaverGroupMembers(caster))
+        {
+            if (!caster->IsWithinDistInMap(member, radius))
+                continue;
+            bool hasHot = false;
+            for (AuraEffect const* hot : member->GetAuraEffectsByType(SPELL_AURA_PERIODIC_HEAL))
+                if (hot->GetCasterGUID() == caster->GetGUID())
+                {
+                    hasHot = true;
+                    break;
+                }
+            if (hasHot)
+                carriers.push_back(member);
+        }
+        std::sort(carriers.begin(), carriers.end(), [](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
+        if (maxTargets >= 0 && carriers.size() > std::size_t(maxTargets))
+            carriers.resize(std::size_t(maxTargets));
+        std::string names;
+        for (Unit* target : carriers)
+        {
+            caster->CastSpell(target, RushingWindKickHeal, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() });
+            names += (names.empty() ? "" : ",") + target->GetName();
+        }
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Rushing Wind Kick 467307 of {} heals {} of at most {} allies with its heals over time [{}]",
+            caster->GetName(), carriers.size(), maxTargets, names);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_rushing_wind_kick_heal::HandleAfterCast);
+    }
+};
+
 // 107428 - Rising Sun Kick
 // 113656 - Fists of Fury
 // 467307 - Rushing Wind Kick
@@ -5021,6 +5077,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_combo_breaker_buff);
     RegisterSpellScript(spell_monk_blackout_kick_windwalker);
     RegisterSpellScript(spell_monk_rushing_wind_kick);
+    RegisterSpellScript(spell_monk_rushing_wind_kick_heal);
     RegisterSpellScript(spell_monk_whirling_dragon_punch_enabler);
     RegisterSpellScript(spell_monk_improved_touch_of_death);
     RegisterSpellScript(spell_monk_touch_of_death);
