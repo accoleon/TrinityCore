@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dru_ascendant_stars_grant','spell_dru_ascendant_stars_spend','spell_dru_ascendant_fires_spend','spell_dru_starlord','spell_dru_balance_of_all_things')" == 10
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id = 6887 AND ScriptName = 'at_dru_fury_of_elune'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_10_39_world_fury_of_elune_areatrigger.sql','2026_12_10_40_world_balance_ascendant_eclipses.sql')" == 2
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_10_21_characters_bot_rotation_arcane.sql'" == 1

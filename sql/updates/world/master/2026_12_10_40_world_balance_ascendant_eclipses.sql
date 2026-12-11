@@ -13,3 +13,9 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_dru_starlord';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (78674, 'spell_dru_starlord'),
 (191034, 'spell_dru_starlord');
+-- Balance of All Things 394048: its crit buffs 394049 (Solar) / 394050 (Lunar) start at the maximum stacks on entering
+-- an Eclipse and lose one each second.
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_dru_balance_of_all_things';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(394049, 'spell_dru_balance_of_all_things'),
+(394050, 'spell_dru_balance_of_all_things');

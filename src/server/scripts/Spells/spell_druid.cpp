@@ -3734,6 +3734,41 @@ namespace Starlord
     static constexpr uint32 Buff   = 279709;
 }
 
+namespace BalanceOfAllThings
+{
+    static constexpr uint32 Talent = 394048;
+    static constexpr uint32 Nature = 394049; // Solar Eclipse
+    static constexpr uint32 Arcane = 394050; // Lunar Eclipse
+}
+
+// 394049 / 394050 - Balance of All Things: each stack is the talent's effect 0 percent of crit chance, and effect 1's
+// one-second tick takes a stack off ("decreasing by $394048s1% every $t2 sec").
+class spell_dru_balance_of_all_things : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { BalanceOfAllThings::Talent, EFFECT_0 }, { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (Unit* caster = GetCaster())
+            if (AuraEffect const* talent = caster->GetAuraEffect(BalanceOfAllThings::Talent, EFFECT_0))
+                amount = talent->GetAmount();
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        GetAura()->ModStackAmount(-1, AURA_REMOVE_BY_EXPIRE, false);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_balance_of_all_things::CalculateAmount, EFFECT_0, SPELL_AURA_ADD_FLAT_MODIFIER);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_balance_of_all_things::HandleTick, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
 // 78674 - Starsurge, 191034 - Starfall: Starlord 202345 adds a stack of its haste buff 279709; a new stack keeps the
 // buff's remaining duration ("Gaining a stack does not refresh the duration").
 class spell_dru_starlord : public SpellScript
@@ -3784,6 +3819,15 @@ class spell_dru_ascendant_stars_grant : public AuraScript
 
         // Starlord 279709 lasts "until you enter a new Eclipse".
         target->RemoveAurasDueToSpell(Starlord::Buff);
+
+        // Balance of All Things 394048: entering the Eclipse starts its crit buff at the maximum stacks.
+        if (target->HasAura(BalanceOfAllThings::Talent))
+        {
+            uint32 const buffId = GetId() == SPELL_DRUID_ECLIPSE_LUNAR_AURA ? BalanceOfAllThings::Arcane : BalanceOfAllThings::Nature;
+            target->CastSpell(target, buffId, TRIGGERED_FULL_MASK);
+            if (Aura* buff = target->GetAura(buffId))
+                buff->SetStackAmount(buff->CalcMaxStackAmount());
+        }
 
         if (!target->HasAura(AscendantEclipses::Talent))
             return;
@@ -3916,6 +3960,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_ascendant_stars_spend);
     RegisterSpellScript(spell_dru_ascendant_fires_spend);
     RegisterSpellScript(spell_dru_starlord);
+    RegisterSpellScript(spell_dru_balance_of_all_things);
     RegisterSpellScript(spell_dru_lunar_inspiration);
     RegisterSpellScript(spell_dru_lunar_wrath);
     RegisterSpellScript(spell_dru_luxuriant_soil);
