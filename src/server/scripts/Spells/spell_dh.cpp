@@ -3728,6 +3728,8 @@ namespace DevourerVoidMetamorphosis
     static constexpr uint32 VoidrushTalent       = 1272422; // effect 0: milliseconds Collapsing Star takes off Voidblade's charge
     static constexpr uint32 Voidrush             = 1272778; // Voidblade and The Hunt in the form: the Fury drain is reduced while it lasts
     static constexpr uint32 Voidblade            = 1245412;
+    static constexpr uint32 VolatileInstinctTalent = 1272453;
+    static constexpr uint32 VolatileInstinct     = 1272462; // the next Voidsurge repeats
 
     static void GrantCollapsingStar(Unit* caster)
     {
@@ -3832,6 +3834,10 @@ class spell_dh_void_metamorphosis : public SpellScript
         if (caster->HasAura(DevourerVoidMetamorphosis::VoidScarredTalent))
             caster->CastSpell(caster, DevourerVoidMetamorphosis::Demonsurge, TRIGGERED_FULL_MASK);
 
+        // Volatile Instinct: entering the form readies a repeat of the next Voidsurge
+        if (caster->HasAura(DevourerVoidMetamorphosis::VolatileInstinctTalent))
+            caster->CastSpell(caster, DevourerVoidMetamorphosis::VolatileInstinct, TRIGGERED_FULL_MASK);
+
         // the form starts with 200 Fury (SimulationCraft's metamorphosis start())
         caster->ModifyPower(POWER_FURY, 200);
 
@@ -3895,6 +3901,19 @@ class spell_dh_voidsurge : public SpellScript
             .TriggeringSpell = GetSpell()
         });
         TC_LOG_INFO("spells.cast", "Devourer: {} Voidsurge from {} (surged mask {})", caster->GetName(), GetSpellInfo()->Id, surged);
+
+        // Volatile Instinct: the Voidsurge repeats after a short delay (0.4 s in the reference kill's log)
+        if (caster->HasAura(DevourerVoidMetamorphosis::VolatileInstinct))
+        {
+            caster->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::VolatileInstinct);
+            caster->m_Events.AddEventAtOffset([caster]()
+            {
+                if (!caster->IsAlive() || !caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
+                    return;
+                caster->CastSpell(caster, Voidsurge, TRIGGERED_FULL_MASK);
+                TC_LOG_INFO("spells.cast", "Devourer: {} Voidsurge repeats (Volatile Instinct)", caster->GetName());
+            }, 400ms);
+        }
     }
 
     void Register() override
@@ -3903,6 +3922,41 @@ class spell_dh_voidsurge : public SpellScript
     }
 
     static inline std::unordered_map<ObjectGuid, std::pair<time_t, uint8>> _surged;
+};
+
+// 1246160 - Voidsurge
+// Focused Hatred (452405): Voidsurge deals effect 0 percent more damage when it strikes a single target; each additional
+// target takes effect 1 percent off that bonus.
+class spell_dh_voidsurge_focused_hatred : public SpellScript
+{
+    static constexpr uint32 FocusedHatred = 452405;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { FocusedHatred, EFFECT_1 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(FocusedHatred);
+    }
+
+    void CalcFocusedHatred(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        AuraEffect const* bonus = GetCaster()->GetAuraEffect(FocusedHatred, EFFECT_0);
+        AuraEffect const* perTarget = GetCaster()->GetAuraEffect(FocusedHatred, EFFECT_1);
+        if (!bonus || !perTarget)
+            return;
+        int64 const targets = std::max<int64>(1, GetUnitTargetCountForEffect(EFFECT_0));
+        float const pct = bonus->GetAmount() - perTarget->GetAmount() * float(targets - 1);
+        if (pct > 0.0f)
+            AddPct(pctMod, pct);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dh_voidsurge_focused_hatred::CalcFocusedHatred);
+    }
 };
 
 // 1245414 - Voidblade
@@ -4401,6 +4455,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_consume_soul_devourer_harvest);
     RegisterSpellScript(spell_dh_void_metamorphosis);
     RegisterSpellScript(spell_dh_voidsurge);
+    RegisterSpellScript(spell_dh_voidsurge_focused_hatred);
     RegisterSpellScript(spell_dh_burning_blades_devourer);
     RegisterSpellScript(spell_dh_void_metamorphosis_buff);
     RegisterSpellScript(spell_dh_voidrush);
