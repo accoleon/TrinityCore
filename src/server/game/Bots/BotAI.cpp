@@ -2377,6 +2377,11 @@ namespace
         bool healthKnown = true;   // false: only `damage` is known (a melee kill's overkill)
         uint32 preHitHealth = 0;   // 0 = not carried by the packet
         bool beforeHit = false;    // the packet is sent before the damage is dealt (a melee swing): the victim's health is the pre-hit one
+        bool melee = false;        // a melee swing row: carries the victim's mitigation fields below
+        uint32 clean = 0;          // the swing's CleanDamage: the armor reduction plus the blocked or avoided part
+        uint32 armor = 0;          // the victim's armor at the swing
+        float versDr = 0.0f;       // the victim's versatility damage reduction, percent
+        std::string takenAuras;    // the victim's damage-taken percent auras on the swing's school: `spell:amount`
     };
 
     void EmitTaken(TakenRow const& r)
@@ -2437,6 +2442,8 @@ namespace
             .UInt("health_removed", r.avoided ? 0 : removed).UInt("overkill", overkill).UInt("absorbed", r.absorbed).Str("absorbs", text)
             .UInt("blocked", r.blocked).UInt("resisted", r.resisted).UInt("staggered", staggered)
             .UInt("hp", r.beforeHit ? (killed ? 0 : victim->GetHealth() - removed) : victim->GetHealth()).UInt("max_hp", victim->GetMaxHealth()).Bool("killed", killed);
+        if (r.melee)
+            ev.UInt("clean", r.clean).UInt("armor", r.armor).Real("vers_dr", r.versDr).Str("taken_auras", r.takenAuras);
         ev.Emit();
     }
 
@@ -2518,6 +2525,20 @@ void BotAI::NoteMeleeTaken(CalcDamageInfo const* info)
     r.victim = victim;
     r.kind = "melee";
     r.school = info->DamageSchoolMask;
+    r.melee = true;
+    r.clean = info->CleanDamage;
+    r.armor = victim->GetArmor();
+    if (Player const* const victimPlayer = victim->ToPlayer())
+        r.versDr = victimPlayer->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_TAKEN) + victimPlayer->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY) / 2.0f;
+    for (AuraType type : { SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT })
+        for (AuraEffect const* eff : victim->GetAuraEffectsByType(type))
+        {
+            if (type == SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN && !(eff->GetMiscValue() & info->DamageSchoolMask))
+                continue;
+            if (!r.takenAuras.empty())
+                r.takenAuras += ',';
+            r.takenAuras += std::to_string(eff->GetId()) + ':' + std::to_string(int32(eff->GetAmount()));
+        }
     // The outcome is read from the packet's hit flags and victim state (the second `SendAttackStateUpdate` overload
     // leaves the core's own HitOutCome unset).
     if (info->TargetState == VICTIMSTATE_IS_IMMUNE) { r.outcome = "immune"; r.avoided = true; }
