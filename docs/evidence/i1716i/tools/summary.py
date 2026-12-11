@@ -55,5 +55,10 @@ for arg in sys.argv[4:]:
             if b['name'].startswith(key):
                 a, h = byname[b['name']]
                 cs.append(f"{short} idle {dur - a:5.1f} s (threat hold {h:4.1f})")
+    echo = db.execute("select count(*) from event where type='spellhit' and t between ? and ? and json_extract(payload,'$.spell')=1294846 "
+                      "and json_extract(payload,'$.kind')='dmg'", (opened, ended)).fetchone()[0]
+    soaks = [(json.loads(p).get('distance', 0), g in [db.execute("select guid from encounter_player where encounter=? and name=?", (enc, h)).fetchone()[0] for h in healers])
+             for g, p in db.execute("select guid, payload from event where type='soak' and t between ? and ? and json_extract(payload,'$.role')='soaker'", (opened, ended))]
+    cs.append(f"Anguished Echoes hits {echo}; soakers {len(soaks)} (healers {sum(1 for _, h in soaks if h)}), farthest {max([y for y, _ in soaks] or [0]):.0f} yd, over 30 yd {sum(1 for y, _ in soaks if y > 30)}")
     print(f"{label} pull {n} (enc {enc}): kill {dur:.1f} s, deaths {deaths}; healer stand_walk idle {sw:5.1f} s, healer stand walks "
           f"{len(walks)} / {sum(walks):.0f} yd / longest {max(walks or [0]):.0f} yd; " + ', '.join(cs))

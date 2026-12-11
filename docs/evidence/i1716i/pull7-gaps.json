@@ -1,0 +1,423 @@
+{
+ "encounter": 7,
+ "duration_s": 218.565,
+ "bots": [
+  {
+   "name": "Baehelku",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 140.4,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 2.4,
+    "stand_walk": 0.0,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 17.2,
+    "none": 45.4
+   },
+   "idle_total": 65.1,
+   "gates": {},
+   "walks": 2,
+   "walk_yd": 103.8,
+   "walk_max_yd": 80.8,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 1
+   }
+  },
+  {
+   "name": "Dunoubrelu",
+   "kind": "healer",
+   "spec": 256,
+   "active_s": 182.5,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 15.9,
+    "stand_walk": 1.2,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 1.0,
+    "none": 2.2
+   },
+   "idle_total": 20.3,
+   "gates": {},
+   "walks": 3,
+   "walk_yd": 84.4,
+   "walk_max_yd": 67.3,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 1,
+    "target_reach_los": 1
+   }
+  },
+  {
+   "name": "Kraenellu",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 155.3,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 3.2,
+    "stand_walk": 5.0,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 20.4,
+    "none": 28.6
+   },
+   "idle_total": 57.3,
+   "gates": {},
+   "walks": 4,
+   "walk_yd": 95.7,
+   "walk_max_yd": 70.3,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 3
+   }
+  },
+  {
+   "name": "Nahivlelnu",
+   "kind": "healer",
+   "spec": 65,
+   "active_s": 134.2,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 1.2,
+    "stand_walk": 0.0,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 27.4,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 17.2,
+    "none": 33.1
+   },
+   "idle_total": 78.9,
+   "gates": {},
+   "walks": 2,
+   "walk_yd": 57.8,
+   "walk_max_yd": 40.7,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 1
+   }
+  },
+  {
+   "name": "Raereilu",
+   "kind": "healer",
+   "spec": 270,
+   "active_s": 104.0,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 17.3,
+    "stand_walk": 0.0,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 4.3,
+    "oor_other": 63.1,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 11.4,
+    "none": 14.4
+   },
+   "idle_total": 110.4,
+   "gates": {},
+   "walks": 6,
+   "walk_yd": 92.3,
+   "walk_max_yd": 30.4,
+   "walk_triggers": {
+    "first": 1,
+    "displacement": 2,
+    "slot_other": 1,
+    "hazard": 2
+   }
+  },
+  {
+   "name": "Brachorhouu",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 208.5,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 3.8,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 2.0
+   },
+   "idle_total": 5.9,
+   "gates": {},
+   "walks": 10,
+   "walk_yd": 297.6,
+   "walk_max_yd": 68.0,
+   "walk_triggers": {
+    "first": 1,
+    "target_reach_los": 3,
+    "hazard": 2,
+    "target_slot": 3,
+    "reach_los": 1
+   }
+  },
+  {
+   "name": "Flodraru",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 212.0,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 4.1,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 0.0
+   },
+   "idle_total": 4.1,
+   "gates": {},
+   "walks": 10,
+   "walk_yd": 181.9,
+   "walk_max_yd": 66.2,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 2,
+    "target_reach_los": 4,
+    "target_slot": 2,
+    "displacement": 1
+   }
+  },
+  {
+   "name": "Fuselnu",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 210.6,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 2.8,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 0.0
+   },
+   "idle_total": 2.8,
+   "gates": {},
+   "walks": 4,
+   "walk_yd": 116.0,
+   "walk_max_yd": 68.8,
+   "walk_triggers": {
+    "first": 1,
+    "target_reach_los": 1,
+    "displacement": 2
+   }
+  },
+  {
+   "name": "Horechaexu",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 211.9,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 2.6,
+    "follow": 0.0,
+    "threat_hold": 1.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 1.0
+   },
+   "idle_total": 4.7,
+   "gates": {},
+   "walks": 4,
+   "walk_yd": 112.7,
+   "walk_max_yd": 63.0,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 2,
+    "member_list": 1
+   }
+  },
+  {
+   "name": "Kriadraru",
+   "kind": "ranged",
+   "spec": 62,
+   "active_s": 193.2,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 3.5,
+    "stand_walk": 8.4,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 2.0
+   },
+   "idle_total": 13.9,
+   "gates": {},
+   "walks": 10,
+   "walk_yd": 269.3,
+   "walk_max_yd": 50.9,
+   "walk_triggers": {
+    "first": 1,
+    "target_reach_los": 4,
+    "displacement": 1,
+    "member_list": 1,
+    "target_slot": 2,
+    "hazard": 1
+   }
+  },
+  {
+   "name": "Nouvialelthu",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 211.5,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 2.0,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 0.0
+   },
+   "idle_total": 2.0,
+   "gates": {},
+   "walks": 12,
+   "walk_yd": 254.4,
+   "walk_max_yd": 68.0,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 2,
+    "target_reach_los": 4,
+    "target_slot": 3,
+    "member_list": 1,
+    "displacement": 1
+   }
+  },
+  {
+   "name": "Riahixu",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 209.8,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 0.0,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 2.0
+   },
+   "idle_total": 2.0,
+   "gates": {},
+   "walks": 6,
+   "walk_yd": 115.8,
+   "walk_max_yd": 58.6,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 2,
+    "target_reach_los": 2,
+    "displacement": 1
+   }
+  },
+  {
+   "name": "Thaetharsu",
+   "kind": "ranged",
+   "spec": 102,
+   "active_s": 124.4,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 2.6,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 0.0,
+    "none": 1.0
+   },
+   "idle_total": 3.6,
+   "gates": {},
+   "walks": 2,
+   "walk_yd": 82.9,
+   "walk_max_yd": 65.9,
+   "walk_triggers": {
+    "first": 1,
+    "hazard": 1
+   }
+  },
+  {
+   "name": "Zelkakorthu",
+   "kind": "ranged",
+   "spec": 1467,
+   "active_s": 194.8,
+   "idle": {
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 3.5,
+    "follow": 0.0,
+    "threat_hold": 0.0,
+    "share_oor": 0.0,
+    "oor_other": 0.0,
+    "gate": 0.0,
+    "moving": 0.0,
+    "no_target": 12.5,
+    "none": 3.7
+   },
+   "idle_total": 19.6,
+   "gates": {},
+   "walks": 14,
+   "walk_yd": 147.0,
+   "walk_max_yd": 30.5,
+   "walk_triggers": {
+    "first": 1,
+    "target_reach_los": 3,
+    "displacement": 2,
+    "hazard": 5,
+    "reach_los": 2,
+    "slot_other": 1
+   }
+  }
+ ]
+}

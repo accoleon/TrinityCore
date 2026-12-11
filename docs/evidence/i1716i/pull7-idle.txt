@@ -1,0 +1,17 @@
+encounter 7: 218.6 s
+bot            kind   active  idle  share_oor    no_slot       soak     hazard stand_walk  oor_other      other  oor(amani/other) shares far_shares releases
+Baehelku       healer  140.4  76.3        1.2        0.0        0.0        2.4        2.6        8.5       61.6  12/68 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Dunoubrelu     healer  182.5  57.3        0.0        0.0        0.0       12.9        3.6        0.0       40.8  0/2 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Kraenellu      healer  155.3  69.6        1.6        0.0        0.0        3.7        6.1        9.6       48.6  6/40 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Nahivlelnu     healer  134.2  39.6        0.0        0.0        0.0        0.0        0.7       21.2       17.7  0/14 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Raereilu       healer  104.0 123.6        4.6        0.0        0.0       25.6        0.0       67.2       26.2  2/59 0 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Brachorhouu    ranged  208.5  10.2        0.0        0.9        0.0        0.0        7.7        0.0        1.6  0/10 7 [] {'no_slot:Venomfang Juggernaut': 1} gb=1 beyond=[] out_of_range_shares=[]
+Flodraru       ranged  212.0  10.7        0.0        0.0        0.0        0.0        5.0        0.0        5.7  0/6 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Fuselnu        ranged  210.6   4.9        0.0        0.0        0.0        0.0        3.1        0.0        1.8  0/0 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Horechaexu     ranged  211.9   6.9        0.0        0.0        0.0        0.0        1.2        0.0        5.7  0/0 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Kriadraru      ranged  193.2  77.1        0.0        5.7        1.2        3.0       22.6        0.0       44.6  0/3 12 [] {} gb=2 beyond=[] out_of_range_shares=[]
+Nouvialelthu   ranged  211.5  10.7        0.0        0.8        0.0        0.0        1.8        0.0        8.2  0/3 7 [] {} gb=1 beyond=[] out_of_range_shares=[]
+Riahixu        ranged  209.8   9.4        0.0        0.0        0.0        0.0        0.0        0.0        9.4  0/0 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Thaetharsu     ranged  124.4 123.3        0.0        0.0        1.4        0.9        3.6        0.0      117.4  0/4 2 [] {} gb=0 beyond=[] out_of_range_shares=[]
+Zelkakorthu    ranged  194.8  80.4        0.0        0.0        2.5        7.3       10.7        0.0       59.9  0/3 6 [] {} gb=0 beyond=[] out_of_range_shares=[]
+total idle by cause: {'share_oor': 7.4, 'no_slot': 7.4, 'soak': 5.1, 'hazard': 55.8, 'stand_walk': 68.7, 'oor_other': 106.5, 'other': 449.2}

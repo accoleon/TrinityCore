@@ -13074,10 +13074,10 @@ bool BotAI::UpdateEncounterArena()
 namespace
 {
     // The soakers are the members nearest the circle, every role but the tanks', up to the rule's count; a member farther
-    // than BOT_SOAK_MAX_WALK_YD is left out (the circle is split over fewer) unless fewer than BOT_SOAK_MIN_NEAR members
-    // stand nearer.
+    // than BOT_SOAK_MAX_WALK_YD is left out (the circle is split over fewer) once BOT_SOAK_MIN_SOAKERS nearer members
+    // take it: fewer leave each soaker a share it does not survive.
     constexpr float BOT_SOAK_MAX_WALK_YD = 30.0f;
-    constexpr std::size_t BOT_SOAK_MIN_NEAR = 3;
+    constexpr std::size_t BOT_SOAK_MIN_NEAR = 8;
 
     void TrimSoakers(std::vector<std::pair<float, Player*>>& candidates, std::size_t soakers)
     {
