@@ -1,0 +1,182 @@
+--- pull 1 Keen-Eyed Striker
+     1.0 rotation.interrupt       Vorgufenh     what=casting_cancel
+     1.2 rotation.interrupt       Vorgufenh     what=kick spell=1239394 assigned=False rank=0 victim_entry=245752
+     1.2 rotation.interrupt       Vorgufenh     what=kick_result spell=1239394 assigned=False result=landed victim_entry=245752
+     3.5 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=245752 reason=expired
+--- pull 2 Thornclaw Gatherer
+--- pull 3 Thornclaw Gatherer
+     2.8 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Flodimh rank=4 why=in_range
+     3.0 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Vorgufenh rank=4 why=in_range
+     3.3 rotation.interrupt       Vorgufenh     what=kick spell=1241214 assigned=True rank=0 victim_entry=241814
+     3.3 rotation.interrupt       Vorgufenh     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     3.5 rotation.interrupt       Flodimh       what=kick spell=1241214 assigned=True rank=2 victim_entry=241814
+     3.5 rotation.interrupt       Flodimh       what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     4.5 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=241814 reason=expired
+     5.8 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=241814 reason=expired
+    11.5 rotation.interrupt       Brachorhouh   what=kick spell=1297696 assigned=False rank=3 victim_entry=241814
+    11.5 rotation.interrupt       Brachorhouh   what=kick_result spell=1297696 assigned=False result=landed victim_entry=241814
+    12.5 rotation.interrupt       -             what=claim_release holder=Brachorhouh victim_entry=241814 reason=expired
+    19.3 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Flodimh rank=4 why=in_range
+    21.3 rotation.interrupt       Flodimh       what=kick spell=1241214 assigned=True rank=2 victim_entry=241814
+    21.3 rotation.interrupt       Flodimh       what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    22.2 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=241814 reason=expired
+    26.3 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Vorgufenh rank=4 why=in_range
+    27.0 rotation.interrupt       Vorgufenh     what=kick spell=1241214 assigned=True rank=0 victim_entry=241814
+    27.1 rotation.interrupt       Vorgufenh     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    29.3 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=241814 reason=expired
+--- pull 4 Keen-Eyed Striker
+--- pull 5 Curious Yearling
+     3.0 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Flodimh rank=4 why=in_range
+     5.0 rotation.interrupt       Flodimh       what=kick spell=1241214 assigned=True rank=2 victim_entry=241814
+     5.0 rotation.interrupt       Flodimh       what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     6.0 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=241814 reason=expired
+--- pull 6 Keen-Eyed Striker
+--- pull 7 Spirit of Hunger
+--- pull 8 Territorial Matriarch
+--- pull 9 Spirit of Hunger
+--- pull 10 Curious Yearling
+--- pull 11 Earthwhisper Tender
+     0.6 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Brachorhouh rank=4 why=in_range
+     2.5 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Kriadrarh rank=4 why=in_range
+     2.5 rotation.interrupt       Brachorhouh   what=kick spell=1241214 assigned=True rank=3 victim_entry=241814
+     2.6 rotation.interrupt       Brachorhouh   what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     3.4 rotation.interrupt       -             what=claim_release holder=Brachorhouh victim_entry=241814 reason=expired
+     4.4 rotation.interrupt       Kriadrarh     what=kick spell=1241214 assigned=True rank=4 victim_entry=241814
+     4.4 rotation.interrupt       Kriadrarh     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     5.4 rotation.interrupt       -             what=claim_release holder=Kriadrarh victim_entry=241814 reason=expired
+    11.6 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Vorgufenh rank=4 why=in_range
+    12.0 rotation.interrupt       Vorgufenh     what=kick spell=1241214 assigned=True rank=0 victim_entry=241814
+    12.0 rotation.interrupt       Vorgufenh     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    14.4 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=241814 reason=expired
+--- pull 12 Thornclaw Gatherer
+     2.4 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Brachorhouh rank=4 why=in_range
+     4.5 rotation.interrupt       Brachorhouh   what=kick spell=1241214 assigned=True rank=3 victim_entry=241814
+     4.5 rotation.interrupt       Brachorhouh   what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     5.4 rotation.interrupt       -             what=claim_release holder=Brachorhouh victim_entry=241814 reason=expired
+--- pull 13 Spirit of Hunger
+--- pull 14 Earthwhisper Tender
+     0.3 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Brachorhouh rank=4 why=in_range
+     2.4 rotation.interrupt       Brachorhouh   what=kick spell=1241214 assigned=True rank=3 victim_entry=241814
+     2.4 rotation.interrupt       Brachorhouh   what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     3.2 rotation.interrupt       -             what=claim_release holder=Brachorhouh victim_entry=241814 reason=expired
+--- pull 15 Thornclaw Gatherer
+     2.7 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Brachorhouh rank=4 why=in_range
+     4.0 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Flodimh rank=4 why=in_range
+     4.6 rotation.interrupt       Brachorhouh   what=kick spell=1241214 assigned=True rank=3 victim_entry=241814
+     4.7 rotation.interrupt       Brachorhouh   what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     5.7 rotation.interrupt       -             what=claim_release holder=Brachorhouh victim_entry=241814 reason=expired
+     6.0 rotation.interrupt       Flodimh       what=kick spell=1241214 assigned=True rank=2 victim_entry=241814
+     6.1 rotation.interrupt       Flodimh       what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     7.1 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=241814 reason=expired
+     9.8 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Vorgufenh rank=4 why=in_range
+    10.2 rotation.interrupt       Vorgufenh     what=kick spell=1241214 assigned=True rank=0 victim_entry=241814
+    10.2 rotation.interrupt       Vorgufenh     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    11.1 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Kriadrarh rank=4 why=in_range
+    12.7 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=241814 reason=expired
+    13.0 rotation.interrupt       Kriadrarh     what=casting_cancel
+    13.0 rotation.interrupt       Kriadrarh     what=kick spell=1241214 assigned=True rank=4 victim_entry=241814
+    13.0 rotation.interrupt       Kriadrarh     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    14.1 rotation.interrupt       -             what=claim_release holder=Kriadrarh victim_entry=241814 reason=expired
+--- pull 16 Curious Yearling
+--- pull 17 Spirit of Hunger
+--- pull 18 Territorial Matriarch
+--- pull 19 Keen-Eyed Striker
+     1.0 rotation.interrupt       Vorgufenh     what=casting_cancel
+     1.0 rotation.interrupt       Vorgufenh     what=kick spell=1239394 assigned=False rank=0 victim_entry=245752
+     1.0 rotation.interrupt       Vorgufenh     what=kick_result spell=1239394 assigned=False result=landed victim_entry=245752
+--- pull 20 Territorial Matriarch
+     1.8 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=245752 reason=expired
+--- pull 21 The Hoardmonger
+--- pull 22 Thornclaw Gatherer
+--- pull 23 Thornclaw Gatherer
+--- pull 24 Earthwhisper Tender
+     2.8 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Vorgufenh rank=4 why=in_range
+     3.4 rotation.interrupt       Vorgufenh     what=kick spell=1241214 assigned=True rank=0 victim_entry=241814
+     3.4 rotation.interrupt       Vorgufenh     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     5.7 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Brachorhouh rank=4 why=in_range
+     5.8 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=241814 reason=expired
+     7.7 rotation.interrupt       Brachorhouh   what=kick spell=1241214 assigned=True rank=3 victim_entry=241814
+     7.7 rotation.interrupt       Brachorhouh   what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     8.5 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Flodimh rank=4 why=in_range
+     8.7 rotation.interrupt       -             what=claim_release holder=Brachorhouh victim_entry=241814 reason=expired
+    10.6 rotation.interrupt       Flodimh       what=kick spell=1241214 assigned=True rank=2 victim_entry=241814
+    10.6 rotation.interrupt       Flodimh       what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    11.4 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=241814 reason=expired
+    12.8 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Kriadrarh rank=4 why=in_range
+    15.7 rotation.interrupt       -             what=claim_release holder=Kriadrarh victim_entry=241814 reason=expired
+    18.2 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Kriadrarh rank=4 why=in_range
+    20.0 rotation.interrupt       Kriadrarh     what=kick spell=1241214 assigned=True rank=4 victim_entry=241814
+    20.1 rotation.interrupt       Kriadrarh     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    21.0 rotation.interrupt       -             what=claim_release holder=Kriadrarh victim_entry=241814 reason=expired
+    27.0 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Vorgufenh rank=4 why=in_range
+    27.3 rotation.interrupt       Vorgufenh     what=kick spell=1241214 assigned=True rank=0 victim_entry=241814
+    27.3 rotation.interrupt       Vorgufenh     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    29.8 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=241814 reason=expired
+--- pull 25 Earthwhisper Tender
+     0.6 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Brachorhouh rank=4 why=in_range
+     1.3 rotation.interrupt       Brachorhouh   what=kick spell=1241214 assigned=True rank=3 victim_entry=241814
+     1.3 rotation.interrupt       Brachorhouh   what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     2.3 rotation.interrupt       -             what=claim_release holder=Brachorhouh victim_entry=241814 reason=expired
+     6.1 rotation.interrupt       Flodimh       what=kick spell=1297696 assigned=False rank=2 victim_entry=241814
+     6.1 rotation.interrupt       Flodimh       what=kick_result spell=1297696 assigned=False result=landed victim_entry=241814
+     7.1 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=241814 reason=expired
+--- pull 26 Curious Yearling
+--- pull 27 Keen-Eyed Striker
+--- pull 28 Terra Rumbler
+--- pull 29 Terra Rumbler
+--- pull 30 Terra Rumbler
+--- pull 31 Frigid Mauler
+     6.7 timeline.kick_assign     -             caster=Frigid Mauler spell=1309919 spell_name=Frigid Roar assigned=Vorgufenh rank=3 why=in_range
+    10.7 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=241872 reason=expired
+--- pull 32 Terra Rumbler
+--- pull 33 Frostfang
+--- pull 34 Avatar of Determination
+--- pull 35 Glacial Revenant
+--- pull 36 Frostfang
+     5.8 timeline.kick_assign     -             caster=Frigid Mauler spell=1309919 spell_name=Frigid Roar assigned=Flodimh rank=3 why=in_range
+     8.7 rotation.interrupt       Flodimh       what=kick spell=1309919 assigned=True rank=2 victim_entry=241872
+     8.7 rotation.interrupt       Flodimh       what=kick_result spell=1309919 assigned=True result=landed victim_entry=241872
+     9.7 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=241872 reason=expired
+--- pull 37 Frigid Mauler
+--- pull 38 Terra Rumbler
+--- pull 39 Frostfang
+--- pull 40 Frigid Mauler
+     4.4 timeline.kick_assign     -             caster=Frigid Mauler spell=1309919 spell_name=Frigid Roar assigned=Flodimh rank=3 why=in_range
+     7.5 rotation.interrupt       Flodimh       what=kick spell=1309919 assigned=True rank=2 victim_entry=241872
+     7.5 rotation.interrupt       Flodimh       what=kick_result spell=1309919 assigned=True result=landed victim_entry=241872
+     8.4 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=241872 reason=expired
+--- pull 41 Terra Rumbler
+--- pull 42 The Winter Squall
+--- pull 43 Sentinel of Winter
+--- pull 44 Ruthless Totemcaller
+     2.4 timeline.kick_assign     -             caster=Stormbound Mystic spell=1246687 spell_name=Lightning Bolt assigned=Brachorhouh rank=4 why=in_range
+     4.3 timeline.kick_assign     -             caster=Stormbound Mystic spell=1246687 spell_name=Lightning Bolt assigned=Flodimh rank=4 why=in_range
+     4.3 rotation.interrupt       Brachorhouh   what=kick spell=1246687 assigned=True rank=3 victim_entry=245139
+     4.3 rotation.interrupt       Brachorhouh   what=kick_result spell=1246687 assigned=True result=landed victim_entry=245139
+     5.3 rotation.interrupt       -             what=claim_release holder=Brachorhouh victim_entry=245139 reason=expired
+     6.2 rotation.interrupt       Flodimh       what=kick spell=1246687 assigned=True rank=2 victim_entry=245139
+     6.2 rotation.interrupt       Flodimh       what=kick_result spell=1246687 assigned=True result=landed victim_entry=245139
+     7.1 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=245139 reason=expired
+     9.3 timeline.kick_assign     -             caster=Stormbound Mystic spell=1297778 spell_name=Arc Lightning assigned=Vorgufenh rank=4 why=in_range
+    13.8 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=245139 reason=expired
+--- pull 45 Loyal Saberfang
+--- pull 46 Grizzled Warbringer
+    11.1 timeline.kick_assign     -             caster=Stormbound Mystic spell=1246687 spell_name=Lightning Bolt assigned=Brachorhouh rank=4 why=in_range
+    13.0 rotation.interrupt       Brachorhouh   what=kick spell=1246687 assigned=True rank=3 victim_entry=245139
+    13.0 rotation.interrupt       Brachorhouh   what=kick_result spell=1246687 assigned=True result=landed victim_entry=245139
+--- pull 47 Stormbound Mystic
+     0.2 rotation.interrupt       -             what=claim_release holder=Brachorhouh victim_entry=245139 reason=expired
+--- pull 48 Stormbound Mystic
+     2.2 timeline.kick_assign     -             caster=Stormbound Mystic spell=1246687 spell_name=Lightning Bolt assigned=Flodimh rank=4 why=in_range
+     4.0 rotation.interrupt       Flodimh       what=kick spell=1246687 assigned=True rank=2 victim_entry=245139
+     4.0 rotation.interrupt       Flodimh       what=kick_result spell=1246687 assigned=True result=landed victim_entry=245139
+     5.1 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=245139 reason=expired
+--- pull 49 Grizzled Warbringer
+     5.4 timeline.kick_assign     -             caster=Stormbound Mystic spell=1297778 spell_name=Arc Lightning assigned=Vorgufenh rank=4 why=in_range
+     7.3 rotation.interrupt       Vorgufenh     what=kick spell=1297778 assigned=True rank=0 victim_entry=245139
+     7.3 rotation.interrupt       Vorgufenh     what=kick_result spell=1297778 assigned=True result=landed victim_entry=245139
+     9.7 rotation.interrupt       -             what=claim_release holder=Vorgufenh victim_entry=245139 reason=expired
+    12.4 timeline.kick_assign     -             caster=Stormbound Mystic spell=1246687 spell_name=Lightning Bolt assigned=Flodimh rank=4 why=in_range
+    15.4 rotation.interrupt       -             what=claim_release holder=Flodimh victim_entry=245139 reason=expired
+--- pull 50 Loa Speaker Nanea
+--- pull 51 Nalorakk
