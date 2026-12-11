@@ -29,6 +29,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Spell.h"
+#include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
@@ -829,9 +830,46 @@ void BotEncounterReport::OnCast(BotEncounterBook* book, Unit* caster, Spell cons
     }
 }
 
+namespace
+{
+    // A speed or personal defensive aura (movement speed, damage taken, maximum health): its apply and remove lines
+    // show a speed buff's or a defensive's amount, duration and expiry per pull.
+    bool IsSpeedOrDefensiveAura(Aura const* aura)
+    {
+        for (AuraEffect const* effect : aura->GetAuraEffects())
+            if (effect)
+                switch (effect->GetAuraType())
+                {
+                    case SPELL_AURA_MOD_INCREASE_SPEED:
+                    case SPELL_AURA_MOD_SPEED_ALWAYS:
+                    case SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN:
+                    case SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT:
+                        return true;
+                    default:
+                        break;
+                }
+        return false;
+    }
+
+    void EmitSpeedOrDefensiveAura(char const* what, Player* target, Aura const* aura)
+    {
+        if (!IsSpeedOrDefensiveAura(aura))
+            return;
+        BotEvent ev("Combat", "metrics", "aura");
+        ev.Bot(target).Str("what", what).UInt("spell", aura->GetId()).Str("caster", aura->GetCaster() ? aura->GetCaster()->GetName() : "")
+            .Int("max_duration_ms", aura->GetMaxDuration()).Int("remaining_ms", aura->GetDuration());
+        static char const* const AmountKeys[] = { "amount0", "amount1", "amount2", "amount3" };
+        for (AuraEffect const* effect : aura->GetAuraEffects())
+            if (effect && effect->GetEffIndex() < std::size(AmountKeys))
+                ev.Int(AmountKeys[effect->GetEffIndex()], effect->GetAmountAsInt());
+        ev.Emit();
+    }
+}
+
 void BotEncounterReport::OnAuraApply(BotEncounterBook* book, Player* target, Aura const* aura, Unit* caster)
 {
     HookTimer timer(book);
+    EmitSpeedOrDefensiveAura("apply", target, aura);
     if (ReceivedAuraRow* row = book->AuraRowOf(target, aura, caster))
     {
         bool const opened = !row->Open;
@@ -857,6 +895,7 @@ void BotEncounterReport::OnAuraRefresh(BotEncounterBook* book, Player* target, A
 void BotEncounterReport::OnAuraRemove(BotEncounterBook* book, Player* target, Aura const* aura)
 {
     HookTimer timer(book);
+    EmitSpeedOrDefensiveAura("remove", target, aura);
     if (ReceivedAuraRow* row = book->AuraRowOf(target, aura, aura->GetCaster(), false))
         book->AuraOff(*row, NowMs());
 }
