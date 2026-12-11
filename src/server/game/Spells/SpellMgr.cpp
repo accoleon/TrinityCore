@@ -3920,6 +3920,34 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->Attributes |= SPELL_ATTR0_PASSIVE;
     });
 
+    // Omnium Folio runes: the Folio trait tree keeps them on the character; a learned rune is a permanent aura.
+    ApplySpellFix({
+        1279599, // Rune of Unleashed Fire
+        1279596, // Rune of Void-Touched Orbs
+        1279603, // Rune of Self-Mending
+        1279604, // Rune of Void-Tainted Shell
+        1279605, // Rune of Lynxlike Reflexes
+        1287555, // Rune of Lingering
+        1279609, // Rune of Critical Power
+        1279610, // Rune of Burning Haste
+        1279612, // Rune of Masterful Cunning
+        1279613, // Rune of the Versatile Warrior
+        1279614, // Rune of Overload
+        1279615, // Rune of Residual Energy
+        1279616, // Rune of Echoes
+    }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->Attributes |= SPELL_ATTR0_PASSIVE;
+    });
+
+    // Omnium Folio power (linked by the Core Rune): a permanent aura whose RandPropPoints scaling classes
+    // read the Folio item level.
+    ApplySpellFix({ 1288183 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->Attributes |= SPELL_ATTR0_PASSIVE;
+        spellInfo->AttributesEx11 |= SPELL_ATTR11_SCALES_WITH_ITEM_LEVEL;
+    });
+
     // Paralyze
     ApplySpellFix({ 48278 }, [](SpellInfo* spellInfo)
     {
