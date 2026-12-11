@@ -34,3 +34,16 @@
   stand reach Venomfang Juggernaut       n= 14 spot_from_centre min/med/max 23.6/37.8/38.9 spot_from_target med/max 5.0/5.5 in_reach 13/14 melee_range [6.6, 7.7]
   melee samples on Nek'zali: n=256 centre_yd min/med 10.5/11.7; boss_yd med/max 5.5/45.6; in reach 227/256; under 9.5 yd from centre 0
   Soulcoil Well ticks taken by melee: {'Zalamc': 1, 'Hornarbrisc': 2}
+== encounter 4 kill 276.1 s
+  melee OUT_OF_RANGE by target: {'Venomfang Juggernaut': 2, 'Restless Amani': 102, "Nek'zali the Soulcoiler": 190, 'Echo of Jawae': 371}
+  per bot (Nek'zali): {'Beltranusd': 3, 'Flodimd': 23, 'Hizeisd': 10, 'Horbroumd': 37, 'Hornarbrisd': 12, 'Lelkraeld': 43, 'Muvlelld': 5, 'Shellorrd': 3, 'Vorgufend': 7, 'Zalamd': 1, 'Zeithaethd': 46}
+  stand melee Nek'zali the Soulcoiler    n=227 spot_from_centre min/med/max 10.5/11.6/57.5 spot_from_target med/max 5.0/5.0 in_reach 165/227 melee_range [13.9, 14.2, 14.4, 14.7, 14.8]
+  stand melee Echo of Jawae              n= 66 spot_from_centre min/med/max 44.3/50.7/54.3 spot_from_target med/max 5.0/5.0 in_reach 35/66 melee_range [8.3, 8.6, 8.8]
+  stand melee Restless Amani             n= 30 spot_from_centre min/med/max 10.5/21.4/46.6 spot_from_target med/max 3.2/3.2 in_reach 4/30 melee_range [5]
+  stand melee Venomfang Juggernaut       n=  4 spot_from_centre min/med/max 27.5/28.3/28.3 spot_from_target med/max 4.5/4.5 in_reach 3/4 melee_range [6.6]
+  stand reach Nek'zali the Soulcoiler    n=125 spot_from_centre min/med/max 10.0/10.3/48.5 spot_from_target med/max 8.5/10.5 in_reach 89/125 melee_range [13.9, 14.2, 14.4]
+  stand reach Echo of Jawae              n= 10 spot_from_centre min/med/max 48.1/52.2/53.6 spot_from_target med/max 5.0/7.5 in_reach 7/10 melee_range [8.3, 8.6, 8.8]
+  stand reach Restless Amani             n= 13 spot_from_centre min/med/max 10.0/10.1/35.5 spot_from_target med/max 3.7/3.7 in_reach 3/13 melee_range [5]
+  stand rim   Restless Amani             n=  4 spot_from_centre min/med/max 11.0/11.0/11.0 spot_from_target med/max 4.7/4.7 in_reach 2/4 melee_range [5]
+  melee samples on Nek'zali: n=263 centre_yd min/med 5.5/11.9; boss_yd med/max 8.0/85.8; in reach 210/263; under 9.5 yd from centre 2
+  Soulcoil Well ticks taken by melee: {'Zalamd': 5, 'Hizeisd': 3, 'Lelkraeld': 1, 'Horbroumd': 4, 'Vorgufend': 1, 'Zeithaethd': 1}
