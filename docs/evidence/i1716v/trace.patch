@@ -1,0 +1,50 @@
+diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
+index 6b03fa31b2..a61e4823fd 100644
+--- a/src/server/game/Entities/Unit/Unit.cpp
++++ b/src/server/game/Entities/Unit/Unit.cpp
+@@ -7715,11 +7715,45 @@ int32 Unit::SpellHealingBonusDone(Unit* victim, SpellInfo const* spellProto, int
+             healer->CallMasteryHealingDoneScripts(victim, spellProto, spellEffectInfo, healamount, DoneTotal, DoneTotalMod);
+ 
+     float heal = float(healamount + DoneTotal) * DoneTotalMod;
++    float const traceHealPre = heal;
+ 
+     // apply spellmod to Done amount
+     if (Player* modOwner = GetSpellModOwner())
+         modOwner->ApplySpellMod(spellProto, damagetype == DOT ? SpellModOp::PeriodicHealingAndDamage : SpellModOp::HealingAndDamage, heal);
+ 
++    switch (spellProto->Id)
++    {
++        case 343737: case 116670: case 124682: case 119611: case 425804: case 115175: case 388615: case 115310: case 406139: case 116849: case 274062: case 191894: case 1269159:
++        {
++            Player* modOwner = GetSpellModOwner();
++            TC_LOG_INFO("server.worldserver", "TRACEHEAL {} type {} spell {} eff {} dot {} base {} sp {} coeff {:.4f} doneTotal {} pctDone {:.4f} pre {:.0f} post {:.0f} mods[{}]",
++                GetName(), int32(GetTypeId()), spellProto->Id, uint32(spellEffectInfo.EffectIndex), damagetype == DOT, healamount, SpellBaseHealingBonusDone(spellProto->GetSchoolMask()),
++                spellEffectInfo.BonusCoefficient, DoneTotal, DoneTotalMod, traceHealPre, heal,
++                [&]() -> std::string
++                {
++                    if (!modOwner)
++                        return "none";
++                    int32 const op = int32(damagetype == DOT ? SpellModOp::PeriodicHealingAndDamage : SpellModOp::HealingAndDamage);
++                    std::string out;
++                    for (AuraType t : { SPELL_AURA_ADD_FLAT_MODIFIER, SPELL_AURA_ADD_PCT_MODIFIER, SPELL_AURA_ADD_FLAT_MODIFIER_BY_SPELL_LABEL, SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL })
++                    {
++                        for (AuraEffect const* e : modOwner->GetAuraEffectsByType(t))
++                        {
++                            if (e->GetMiscValue() != op)
++                                continue;
++                            bool hit = (t == SPELL_AURA_ADD_FLAT_MODIFIER || t == SPELL_AURA_ADD_PCT_MODIFIER) ? e->IsAffectingSpell(spellProto) : spellProto->HasLabel(uint32(e->GetMiscValueB()));
++                            if (hit)
++                                out += Trinity::StringFormat(" {}/{}:a{}:{}", e->GetId(), uint32(e->GetEffIndex()), int32(t), e->GetAmount());
++                        }
++                    }
++                    return out;
++                }());
++            break;
++        }
++        default:
++            break;
++    }
++
+     return int32(std::max(heal, 0.0f));
+ }
+ 

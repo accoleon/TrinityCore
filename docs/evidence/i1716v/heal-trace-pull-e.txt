@@ -1,0 +1,11 @@
+# pull e (telemetry encounter 3): per-heal trace of Raereile, temporary SpellHealingBonusDone log (trace.patch): post = after spell modifiers, before crit and healing taken
+  116670 dot=false n=   31 sp=2531 coeff=2.5800 pctDone_med=1.186 post_med=20617 min=19864 max=20932 mods[450426/1:a108:4 1243155/0:a108:15 442743/0:a108:6 137024/7:a108:121 137024/0:a108:-5]
+  119611 dot=true  n= 1656 sp=2531 coeff=0.1966 pctDone_med=1.978 post_med=1263 min=719 max=8446 mods[450426/2:a108:4 1243155/1:a108:30 137024/1:a108:-5]
+  124682 dot=false n=  101 sp=2531 coeff=8.6112 pctDone_med=1.144 post_med=31326 min=30866 max=34357 mods[1260677/1:a108:20 450426/1:a108:4 442743/0:a108:6 137024/0:a108:-5]
+  124682 dot=true  n=  146 sp=2531 coeff=1.4352 pctDone_med=1.147 post_med=5672 min=5217 max=6033 mods[1260677/0:a108:30 450426/2:a108:4 442743/2:a108:6 137024/1:a108:-5]
+  191894 dot=false n=   17 sp=2531 coeff=0.0010 pctDone_med=1.149 post_med=23128 min=20296 max=25659 mods[450426/1:a108:4 137024/0:a108:-5]
+  274062 dot=false n=    1 sp=2531 coeff=8.6112 pctDone_med=1.161 post_med=24991 min=24991 max=24991 mods[450426/1:a108:4 137024/0:a108:-5]
+  343737 dot=false n=    6 sp=2531 coeff=0.7000 pctDone_med=1.170 post_med=2149 min=2053 max=2178 mods[322118/7:a108:5 450426/1:a108:4 137024/0:a108:-5]
+  343737 dot=true  n= 3001 sp=2531 coeff=0.7000 pctDone_med=1.130 post_med=2074 min=1972 max=2192 mods[322118/8:a108:5 450426/2:a108:4 137024/1:a108:-5]
+  425804 dot=false n=   18 sp=2531 coeff=3.7166 pctDone_med=1.163 post_med=10803 min=10577 max=11062 mods[450426/1:a108:4 137024/0:a108:-5 137024/8:a218:0]
+ 1269159 dot=false n=   23 sp=2531 coeff=5.0000 pctDone_med=1.141 post_med=28519 min=28195 max=29061 mods[450426/1:a108:4 137024/0:a108:-5 1296619/1:a218:100]
