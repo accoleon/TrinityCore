@@ -4491,6 +4491,16 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             readAgainst = anchor;
     }
 
+    // An engaged encounter's boss and its priority adds (the Echoes of Jawae, the Restless Amani) are the raid's kill
+    // targets, each held by its own tank or by nobody: the pack rules - the wait for the tank's first hit and the share
+    // over several enemies at once - do not hold a damage dealer off them. The single-target ceiling still does.
+    bool encounterKill = readable && BotEncounter::IsPriorityAddInCombat(target);
+    if (!encounterKill && readable)
+        if (BotEncounter::Policy const* const encounter = BotEncounter::ActivePolicy(me))
+            if (Creature const* const creature = target->ToCreature())
+                encounterKill = std::find(encounter->BossEntries.begin(), encounter->BossEntries.end(), creature->GetEntry())
+                    != encounter->BossEntries.end();
+
     if (readAgainst)
     {
         mine = target->GetThreatManager().GetThreat(me);
@@ -4516,7 +4526,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             bool const enemyOnTheParty = IsPartyFighter(target->GetVictim());
             hold = waitMs > 0 && _assistTargetSinceMs
                 && getMSTimeDiff(_assistTargetSinceMs, getMSTime()) < waitMs
-                && !enemyOnTheParty;
+                && !enemyOnTheParty && !encounterKill;
             waiting = hold;
             ceiling = 0.0f;
         }
@@ -4600,7 +4610,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             // the reference holds a dps to 50% there whatever its share of the
             // single target is, because a mob peeled off the pull with AoE is
             // the same rip.
-            bool const overAoe = aoe > 0.0f && shared > 1 && worst >= aoe;
+            bool const overAoe = !encounterKill && aoe > 0.0f && shared > 1 && worst >= aoe;
 
             hold = overSingle || overAoe;
             if (overAoe)
