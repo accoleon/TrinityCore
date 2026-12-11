@@ -13795,13 +13795,69 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
                 .Str("target", target->GetName()).UInt("target_entry", target->GetEntry()).Real("target_yd", me->GetExactDist2d(target)).Emit();
         _roleStandReleased = true;
         _roleStandWalking = false;
+        _roleStandHeld = false;
         return false;
     };
-    if (!found)
-        return release("no_slot");
-    z = EncounterSpotFloor(me, x, y);
-    if (!healer && !target->IsWithinLOS(x, y, z + 2.0f))
-        return release("slot_no_los");
+    bool slotOk = found;
+    if (found)
+    {
+        z = EncounterSpotFloor(me, x, y);
+        slotOk = healer || target->IsWithinLOS(x, y, z + 2.0f);
+    }
+
+    // The bot holds the spot it stands on while that spot is outside the no-go disk and every ground hazard, its target
+    // is in reach and sight from it (a healer: anywhere) and it is within EncounterStandHoldYd of the slot: the slot
+    // shifts with the target, the hazards and the living members, and a walk to it stops the cast or channel under way.
+    constexpr float EncounterStandHoldYd = 12.0f;
+    float const clearance = me->GetCombatReach() + 1.0f;
+    auto nearSlot = [&](float px, float py) { return !slotOk || std::hypot(px - x, py - y) <= EncounterStandHoldYd; };
+    bool const hereNoGo = BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), clearance);
+    bool const hereHazard = EncounterSpotInHazard(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY());
+    bool const hereReach = healer || me->GetExactDist(target) - target->GetCombatReach() <= reach - 1.0f;
+    bool const hereLos = healer || me->IsWithinLOSInMap(target);
+    bool const hereOk = !hereNoGo && !hereHazard && hereReach && hereLos && nearSlot(me->GetPositionX(), me->GetPositionY());
+    uint32 const encounterId = noGo.Rule->DungeonEncounterId;
+    if (_roleStandHeld && _roleStandHeldEncounter != encounterId)
+        _roleStandHeld = false;
+    bool const heldOk = _roleStandHeld
+        && !BotEncounter::InsideNoGo(noGo, _roleStandHeldX, _roleStandHeldY, clearance)
+        && !EncounterSpotInHazard(me, hazards, noGo.Rule, _roleStandHeldX, _roleStandHeldY)
+        && (healer || (target->GetExactDist(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ) - target->GetCombatReach() <= reach - 1.0f
+            && target->IsWithinLOS(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ + 2.0f)))
+        && nearSlot(_roleStandHeldX, _roleStandHeldY);
+
+    // A walk the bot's own spot forced (a hazard, the disk, its target out of reach or sight) runs to the spot it walks
+    // to; any other walk stops where the bot first stands well enough.
+    bool const arrived = _roleStandHeld && me->GetExactDist2d(_roleStandHeldX, _roleStandHeldY) <= 2.0f;
+    bool standHere = hereOk && (!_roleStandWalking || !_roleStandWalkForced || arrived);
+    float destX = x;
+    float destY = y;
+    float destZ = z;
+    if (standHere)
+    {
+        _roleStandHeld = true;
+        _roleStandHeldEncounter = encounterId;
+        _roleStandHeldX = me->GetPositionX();
+        _roleStandHeldY = me->GetPositionY();
+        _roleStandHeldZ = me->GetPositionZ();
+    }
+    else if (heldOk)
+    {
+        destX = _roleStandHeldX;
+        destY = _roleStandHeldY;
+        destZ = _roleStandHeldZ;
+        standHere = arrived;
+    }
+    else if (slotOk)
+    {
+        _roleStandHeld = true;
+        _roleStandHeldEncounter = encounterId;
+        _roleStandHeldX = x;
+        _roleStandHeldY = y;
+        _roleStandHeldZ = z;
+    }
+    else
+        return release(found ? "slot_no_los" : "no_slot");
     _roleStandReleased = false;
 
     uint32 const now = getMSTime();
@@ -13810,24 +13866,25 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     {
         _encounterStandKind = kindKey;
         _encounterStandLogMs = now;
-        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", healer ? "healer" : "ranged").UInt("encounter", noGo.Rule->DungeonEncounterId)
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", healer ? "healer" : "ranged").UInt("encounter", encounterId)
             .Str("target", target->GetName()).UInt("rank", uint32(rank)).UInt("of", uint32(same.size())).Real("spot_x", x).Real("spot_y", y)
-            .Real("spot_yd", me->GetExactDist2d(x, y)).Real("spot_no_go_yd", std::hypot(x - noGo.X, y - noGo.Y))
-            .Real("no_go_yd", std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y)).Real("target_yd", target->GetExactDist2d(x, y)).Emit();
+            .Real("spot_yd", me->GetExactDist2d(x, y)).Real("held_x", _roleStandHeldX).Real("held_y", _roleStandHeldY)
+            .Real("held_yd", me->GetExactDist2d(_roleStandHeldX, _roleStandHeldY)).Real("spot_no_go_yd", std::hypot(x - noGo.X, y - noGo.Y))
+            .Real("no_go_yd", std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y)).Real("target_yd", target->GetExactDist2d(destX, destY)).Emit();
     }
 
     MotionMaster* const motion = me->GetMotionMaster();
-    // A bot standing within EncounterStandHoldYd of its slot, outside the no-go disk and every ground hazard, with its
-    // target in reach and sight (a healer: anywhere that close), keeps casting where it stands: the slot shifts with the
-    // target, the hazards and the living members, and a walk to it stops the cast or channel under way.
-    constexpr float EncounterStandHoldYd = 8.0f;
-    float const slotYd = me->GetExactDist2d(x, y);
-    bool const hereNoGo = BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), me->GetCombatReach() + 1.0f);
-    bool const hereHazard = EncounterSpotInHazard(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY());
-    bool const hereReach = healer || me->GetExactDist(target) - target->GetCombatReach() <= reach - 1.0f;
-    bool const hereLos = healer || me->IsWithinLOSInMap(target);
-    bool const holdHere = slotYd > 2.0f && slotYd <= EncounterStandHoldYd && !hereNoGo && !hereHazard && hereReach && hereLos;
-    if (slotYd > 2.0f && !holdHere)
+    // Out of the disk and every hazard, a walk waits for the cast or channel under way to end, as the walk would stop it.
+    if (!standHere && !_roleStandWalking && !hereHazard && !hereNoGo && me->IsMovementPreventedByCasting())
+    {
+        if (!_roleStandDeferred)
+            BotEvent("Combat", "encounter", "stand_defer").Bot(me).Str("kind", healer ? "healer" : "ranged")
+                .Bool("here_reach", hereReach).Bool("here_los", hereLos).Real("dest_yd", me->GetExactDist2d(destX, destY)).Emit();
+        _roleStandDeferred = true;
+        return true;
+    }
+    _roleStandDeferred = false;
+    if (!standHere)
     {
         if (!_roleStandWalking)
         {
@@ -13857,30 +13914,32 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
             else
                 trigger = "slot_other";
             BotEvent("Combat", "encounter", "stand_walk").Bot(me).Str("kind", healer ? "healer" : "ranged").Str("trigger", trigger)
-                .UInt("encounter", noGo.Rule->DungeonEncounterId).Str("target", target->GetName()).UInt("target_entry", target->GetEntry())
-                .Real("slot_yd", slotYd).Real("off_yd", offYd).Bool("here_hazard", hereHazard).Bool("here_no_go", hereNoGo)
+                .UInt("encounter", encounterId).Str("target", target->GetName()).UInt("target_entry", target->GetEntry())
+                .Real("slot_yd", slotOk ? me->GetExactDist2d(x, y) : -1.0f).Real("dest_yd", me->GetExactDist2d(destX, destY)).Real("off_yd", offYd)
+                .Bool("to_held", heldOk).Bool("here_hazard", hereHazard).Bool("here_no_go", hereNoGo)
                 .Bool("here_reach", hereReach).Bool("here_los", hereLos).Bool("target_changed", targetChanged)
                 .Bool("members_changed", membersChanged).Bool("hazards_changed", hazardsChanged)
                 .UInt("rank", uint32(rank)).UInt("of", uint32(same.size())).UInt("hazards", uint32(hazards.size()))
                 .Bool("casting", me->HasUnitState(UNIT_STATE_CASTING)).Emit();
             _roleStandWalking = true;
+            _roleStandWalkForced = hereHazard || hereNoGo || !hereReach || !hereLos;
         }
-        // A bot on a navmesh island (a ledge it was carried onto): the path to its slot stops short of it at the
+        // A bot on a navmesh island (a ledge it was carried onto): the path to its spot stops short of it at the
         // island's edge, and the move would hold the bot there. The stand picker (`UpdateStandSpot`) takes it off the
         // island.
         if (!me->isMoving())
         {
             PathGenerator path(me);
-            path.CalculatePath(x, y, z, false);
+            path.CalculatePath(destX, destY, destZ, false);
             Movement::PointsArray const& points = path.GetPath();
             if ((path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
-                && (points.empty() || std::hypot(points.back().x - x, points.back().y - y) > 5.0f))
-                return false;
+                && (points.empty() || std::hypot(points.back().x - destX, points.back().y - destY) > 5.0f))
+                return release("island");
         }
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
             motion->Remove(CHASE_MOTION_TYPE);
         StopFollow();
-        EncounterMoveTo(x, y, z, healer ? "healer_stand" : "ranged_stand");
+        EncounterMoveTo(destX, destY, destZ, healer ? "healer_stand" : "ranged_stand");
         return true;
     }
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);

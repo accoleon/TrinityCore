@@ -1011,6 +1011,15 @@ private:
     /// still in it (position, target, rank among its posture, member count, hazard count), read to name what starts a walk.
     bool _roleStandWalking = false;
     bool _roleStandReleased = false;
+    /// The spot the bot holds in that stand (where it last stood well enough, or the slot it walks to) and the encounter it
+    /// was taken in; whether the walk under way was forced by the bot's own spot failing.
+    bool _roleStandHeld = false;
+    bool _roleStandWalkForced = false;
+    bool _roleStandDeferred = false;
+    uint32 _roleStandHeldEncounter = 0;
+    float _roleStandHeldX = 0.0f;
+    float _roleStandHeldY = 0.0f;
+    float _roleStandHeldZ = 0.0f;
     bool _roleStandStood = false;
     float _roleStandStoodX = 0.0f;
     float _roleStandStoodY = 0.0f;
