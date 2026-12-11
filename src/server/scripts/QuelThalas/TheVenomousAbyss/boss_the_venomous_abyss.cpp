@@ -85,7 +85,6 @@ enum VenomousAbyssSpells : uint32
     SPELL_SOULCOIL_RITE_ENERGY      = 1288773, // +5% energy, a stack per Rite
     SPELL_UNCOILED_RAGE             = 1284034, // full energy: +500% damage, +150% attack and movement speed
     SPELL_SOULCOIL_WELL             = 1284032, // areatrigger 41698 at the well
-    SPELL_WELL_VISUAL               = 1293547, // [DNT] Well Visual: the necrotic pool (visual 181590) on the Soulcoil Well
     SPELL_UNCOILING_ENERGY          = 1307898, // the Stage Two energy controller aura
     SPELL_TETHER_BEAM_FIRST         = 1295196, // an Echo of Jawae's tether to Nek'zali
     SPELL_TETHER_BEAM_SECOND        = 1306178,
@@ -808,33 +807,6 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         me->SetMaxPower(POWER_ENERGY, MaxEnergy);
         me->SetPower(POWER_ENERGY, 0);
         me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
-        SpawnWell();
-    }
-
-    void JustAppeared() override
-    {
-        VenomousAbyssBossAI::JustAppeared();
-        SpawnWell();
-    }
-
-    // The Soulcoil Well's necrotic pool: a stalker at the well's centre carries [DNT] Well Visual (1293547), whose
-    // visual (181590) draws the pool. The well's areatrigger (41698) has no visual of its own.
-    void SpawnWell()
-    {
-        if (Creature* well = ObjectAccessor::GetCreature(*me, _well); well && well->IsAlive())
-            return;
-        Creature* well = me->SummonCreature(NPC_SOULCOIL_WELL, WellPosition(), TEMPSUMMON_MANUAL_DESPAWN);
-        if (!well)
-            return;
-        _well = well->GetGUID();
-        well->SetFaction(FACTION_FRIENDLY);
-        well->SetReactState(REACT_PASSIVE);
-        well->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE);
-        well->SetUninteractible(true);
-        well->CastSpell(well, SPELL_WELL_VISUAL, Triggered());
-        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470] {} ({}) Soulcoil Well {} at ({:.1f}, {:.1f}, {:.1f}): Well Visual {} {}",
-            me->GetName(), me->GetEntry(), well->GetGUID().ToString(), well->GetPositionX(), well->GetPositionY(), well->GetPositionZ(),
-            uint32(SPELL_WELL_VISUAL), well->HasAura(SPELL_WELL_VISUAL) ? "held" : "missing");
     }
 
     void JustEngagedWith(Unit* who) override
@@ -975,9 +947,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 
     void JustSummoned(Creature* summon) override
     {
-        // The well's stalker outlives a wipe (Reset summons it again only when it is gone); an Essence Rend link stalker
-        // despawns with its link.
-        if (summon->GetEntry() == NPC_SOULCOIL_WELL || summon->GetEntry() == NPC_ESSENCE_REND_LINK)
+        // An Essence Rend link stalker despawns with its link.
+        if (summon->GetEntry() == NPC_ESSENCE_REND_LINK)
             return;
         // A Latent Cultist's spirit takes no part in the fight: it carries her area (1289985 cast by her, so the area
         // strikes as hers) round the well.
@@ -1082,6 +1053,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         if (link)
         {
             link->SetFaction(me->GetFaction());
+            // The World Trigger's template is immune to players: a debuff from it would fail its attack target check.
+            link->SetImmuneToAll(false);
             link->SetReactState(REACT_PASSIVE);
             link->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE);
             link->SetUninteractible(true);
@@ -1390,7 +1363,6 @@ private:
     // Essence Rend pulls a linked player toward her at this speed (yd/s) for the link's 5 s, to no nearer than EssenceRendPullStop.
     static constexpr float EssenceRendPullSpeed = 3.0f;
     static constexpr float EssenceRendPullStop = 6.0f;
-    ObjectGuid _well;
     uint32 _meleeTimer = 0;
     uint32 _meleeSwings = 0;
     uint32 _meleeLanded = 0;

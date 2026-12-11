@@ -86,7 +86,6 @@ enum TheVenomousAbyssCreatureIds
     NPC_RESTLESS_AMANI     = 261509, // Nek'zali: summoned by 1290322
     NPC_ECHO_OF_JAWAE      = 263050, // Nek'zali: summoned by 1289902
     NPC_LATENT_CULTIST     = 261908, // Nek'zali: the spirit that rises where Essence Rend ends (1289985)
-    NPC_SOULCOIL_WELL      = 261110, // Nek'zali: the stalker at the well's centre that carries the pool (1293547)
     NPC_ESSENCE_REND_LINK  = 22517,  // Nek'zali: World Trigger (Large AOI), the caster of one Essence Rend link (1287427)
     NPC_VENOM_COAGULATION  = 260766, // Entombed Sentinels: Venom Coagulation 1284251
 
