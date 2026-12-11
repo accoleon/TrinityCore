@@ -13703,24 +13703,37 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
     // a stand at the rim of the reach falls out of it at the target's first step.
     constexpr float MeleeRimStandYd = 5.0f;
     float const standYd = std::min(reach * 0.8f, MeleeRimStandYd);
+    // A spot whose walkable surface lies more than a step above or below the target's feet is up the slope or ledge
+    // beside it (an Echo of Jawae under the ledge over Nek'zali's floor): the walk to it climbs off the fight's floor and
+    // the next chase routes over the ledge. Such spots are taken only when no spot round the target is on its floor.
+    constexpr float SpotFloorStepYd = 2.0f;
+    constexpr float SpotFloorProbeYd = 9.0f;
+    auto const offTargetFloor = [&](float px, float py)
+    {
+        float surface = target->GetPositionZ() + SpotFloorProbeYd;
+        me->UpdateAllowedPositionZ(px, py, surface);
+        return std::fabs(surface - target->GetPositionZ()) > SpotFloorStepYd;
+    };
     bool found = false;
     float x = 0.0f;
     float y = 0.0f;
-    for (uint32 step = 0; step <= 12 && !found; ++step)
-        for (float const sign : { 1.0f, -1.0f })
-        {
-            if (step == 0 && sign < 0.0f)
-                continue;
-            float const angle = base + sign * float(step) * float(M_PI) / 12.0f;
-            float const px = target->GetPositionX() + std::cos(angle) * standYd;
-            float const py = target->GetPositionY() + std::sin(angle) * standYd;
-            if (BotEncounter::InsideNoGo(noGo, px, py, clearance) || EncounterSpotInHazard(me, hazards, noGo.Rule, px, py))
-                continue;
-            x = px;
-            y = py;
-            found = true;
-            break;
-        }
+    for (uint32 pass = 0; pass < 2 && !found; ++pass)
+        for (uint32 step = 0; step <= 12 && !found; ++step)
+            for (float const sign : { 1.0f, -1.0f })
+            {
+                if (step == 0 && sign < 0.0f)
+                    continue;
+                float const angle = base + sign * float(step) * float(M_PI) / 12.0f;
+                float const px = target->GetPositionX() + std::cos(angle) * standYd;
+                float const py = target->GetPositionY() + std::sin(angle) * standYd;
+                if (BotEncounter::InsideNoGo(noGo, px, py, clearance) || EncounterSpotInHazard(me, hazards, noGo.Rule, px, py)
+                    || (pass == 0 && offTargetFloor(px, py)))
+                    continue;
+                x = px;
+                y = py;
+                found = true;
+                break;
+            }
     char const* kind = "melee";
     bool reachSpot = false;
     if (!found)
@@ -13735,25 +13748,27 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
         float const dz = target->GetPositionZ() - me->GetPositionZ();
         float const reach2d = meleeReach > std::fabs(dz) ? std::sqrt(meleeReach * meleeReach - dz * dz) : 0.0f;
         float const diskClearance = me->GetCombatReach() + HazardStandMargin;
-        for (float yd = standYd; yd <= reach2d && !found; yd += 0.5f)
-            for (uint32 step = 0; step <= 12 && !found; ++step)
-                for (float const sign : { 1.0f, -1.0f })
-                {
-                    if ((step == 0 || step == 12) && sign < 0.0f)
-                        continue;
-                    float const angle = base + sign * float(step) * float(M_PI) / 12.0f;
-                    float const px = target->GetPositionX() + std::cos(angle) * yd;
-                    float const py = target->GetPositionY() + std::sin(angle) * yd;
-                    if (BotEncounter::InsideNoGo(noGo, px, py, diskClearance)
-                        || EncounterSpotInHazard(me, hazards, noGo.Rule, px, py, HazardStandMargin))
-                        continue;
-                    x = px;
-                    y = py;
-                    found = true;
-                    reachSpot = true;
-                    kind = "reach";
-                    break;
-                }
+        for (uint32 pass = 0; pass < 2 && !found; ++pass)
+            for (float yd = standYd; yd <= reach2d && !found; yd += 0.5f)
+                for (uint32 step = 0; step <= 12 && !found; ++step)
+                    for (float const sign : { 1.0f, -1.0f })
+                    {
+                        if ((step == 0 || step == 12) && sign < 0.0f)
+                            continue;
+                        float const angle = base + sign * float(step) * float(M_PI) / 12.0f;
+                        float const px = target->GetPositionX() + std::cos(angle) * yd;
+                        float const py = target->GetPositionY() + std::sin(angle) * yd;
+                        if (BotEncounter::InsideNoGo(noGo, px, py, diskClearance)
+                            || EncounterSpotInHazard(me, hazards, noGo.Rule, px, py, HazardStandMargin)
+                            || (pass == 0 && offTargetFloor(px, py)))
+                            continue;
+                        x = px;
+                        y = py;
+                        found = true;
+                        reachSpot = true;
+                        kind = "reach";
+                        break;
+                    }
     }
     if (!found && nearDisk)
     {
