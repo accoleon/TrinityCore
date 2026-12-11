@@ -1,0 +1,46 @@
+== encounter 2: trinket uses in the pull (name | item | used | seconds into the pull)
+Dunoubrelc|Freightrunner's Flask|3|70.1 160.1 250.2
+Kriadrarc|Freightrunner's Flask|3|69.2 159.4 249.5
+Raereilc|Latent Purifier|3|8.7 128.7 248.8
+Beltranusc|Merektha's Fang|3|9.6 129.7 250.6
+Beltranusc|Seed of the Devouring Wild|3|46.9 136.9 227.3
+Hornarbrisc|Seed of the Devouring Wild|4|9.7 105.8 195.9 287.5
+Baehelkc|Soulcoiler Ritual Vessel|3|8.9 129.1 249.2
+Raereilc|Soulcoiler Ritual Vessel|2|73.4 193.6
+Horbroumc|Tattered Amani War Banner|3|68.8 158.9 248.9
+Vorgufenc|Vile Vial of Volatile Venom|3|0.1 120.2 240.4
+Zelkakorthc|Vile Vial of Volatile Venom|3|8.8 128.9 250.7
+Horechaexc|Voracious Heart of Ula'tek|3|69.0 159.0 249.2
+Nouvialelthc|Voracious Heart of Ula'tek|3|68.9 159.0 249.0
+== encounter 2: trinket/lust spell rows (player | spell | kind | amount | hits)
+Kriadrarc|80353|cast|0|1
+Beltranusc|267402|cast|0|3
+Beltranusc|267410|damage|373181|18
+Dunoubrelc|1250533|cast|0|3
+Kriadrarc|1250533|cast|0|3
+Beltranusc|1250580|cast|0|3
+Hornarbrisc|1250580|cast|0|4
+Baehelkc|1291894|cast|0|3
+Raereilc|1291894|cast|0|2
+Vorgufenc|1293316|cast|0|3
+Zelkakorthc|1293316|cast|0|3
+Horbroumc|1293326|cast|0|3
+Horechaexc|1297761|cast|0|3
+Nouvialelthc|1297761|cast|0|3
+Baehelkc|1307578|absorb|1735540|138
+Raereilc|1307578|absorb|458217|141
+Raereilc|1307641|cast|0|3
+== encounter 2: auras (spell | source | players | applications | uptime s)
+80353|Kriadrarc|25|25|999.8
+1250533|Dunoubrelc|1|3|45.0
+1250533|Kriadrarc|1|3|45.0
+1259352|Beltranusc|1|3|30.0
+1259352|Hornarbrisc|1|4|37.9
+1293316|Vorgufenc|1|3|45.0
+1293316|Zelkakorthc|1|3|45.0
+1293326|Horbroumc|1|3|45.0
+1295735|Horbroumc|1|3|45.0
+1297761|Horechaexc|1|3|60.0
+1297761|Nouvialelthc|1|3|60.0
+1307578|Baehelkc|10|11|162.1
+1307578|Raereilc|2|2|11.6
