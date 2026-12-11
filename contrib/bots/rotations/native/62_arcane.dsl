@@ -11,9 +11,9 @@ out_of_melee_rotation 0
 # level-22 Arcane Mage knows. Arcane Charges are power 16 (maximum 4); Arcane Blast builds one a cast, Arcane Barrage
 # spends them all at the maximum (each charge adds the Arcane Charge 36032 damage stack). Arcane Missiles only on
 # Clearcasting 263725 (79684: 12% from Arcane Blast, Arcane Barrage, Arcane Explosion, Arcane Missiles, Touch of the
-# Magi). Touch of the Magi (grants 4 charges) right after a Barrage at zero charges; Arcane Orb below 3 charges;
+# Magi). Touch of the Magi with Arcane Surge; Arcane Orb on its cooldown;
 # Arcane Explosion only with 3+ enemies inside its 10 yards and charges to build; Evocation below 10% mana; a Barrage
-# at any charge count when mana runs under 15% or Arcane Blast is not castable (moving, out of mana).
+# when mana runs under 15% or, with 12+ Salvo stacks, when Arcane Blast is not castable (moving).
 
 # The raid haste spell at a raid boss (at least 80 M maximum health; raid finder trash and adds stay under 50 M), while the
 # bot carries no exhaustion aura: Sated 57724, Exhaustion 57723, Temporal Displacement 80354, Exhaustion 390435,
@@ -85,8 +85,10 @@ when knows(44425) and ready(44425) and in_combat and victim and max_power(16) > 
 when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and self_mana_pct < 15 and not has_aura(365362) -> cast 44425 victim
 # Evocation below 10 percent mana (level 27).
 when knows(12051) and ready(12051) and in_combat and self_mana_pct < 10 -> cast 12051 self
-# Charge builders ahead of Arcane Blast: Arcane Orb below 3 charges, Arcane Explosion with 3+ enemies within 10 yards.
-when knows(153626) and ready(153626) and in_combat and victim and power(16) < 3 -> cast 153626 victim
+# Charge builders ahead of Arcane Blast: Arcane Orb on its cooldown (Arcane Barrage refunds the charges it spends, so a
+# below-3-charges gate kept it near 1.5 casts a minute against the reference mage's 2.5; it is instant, so it also fills
+# a moving global cooldown), Arcane Explosion with 3+ enemies within 10 yards.
+when knows(153626) and ready(153626) and in_combat and victim -> cast 153626 victim
 when knows(1449) and ready(1449) and in_combat and enemies_within(10) >= 3 and power(16) < max_power(16) -> cast 1449 self
 # Item 1317: two melee enemies on the bot with mana to spare: Arcane Explosion.
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
