@@ -92,6 +92,7 @@ GATES: dict[str, tuple[str, int]] = {
     # The bot's victim is an encounter's walking add (a spread add of a policy of its map), alive and on the move:
     # a slow, root, stun or knockback rule holds it away from where it walks.
     "victim_walking_add": ("bool", 0),
+    "victim_distance": ("int", 0),            # yards from the bot to its victim, edge to edge
     # The victim carries a movement slow from anyone (a second slow changes nothing: the strongest one holds).
     "victim_slowed": ("bool", 0),
     # The victim's stun diminishing level (0 none).
