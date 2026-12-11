@@ -291,10 +291,9 @@ class spell_omnium_folio_unleashed_fire : public AuraScript
     {
         PreventDefaultAction();
         Unit* caster = GetTarget();
-        Unit* actionTarget = eventInfo.GetActionTarget();
-        bool const heal = eventInfo.GetHealInfo() || (actionTarget && !caster->IsValidAttackTarget(actionTarget));
-
-        if (heal)
+        // A healing spell heals the most injured ally; any other spell sends the fire at an enemy: the spell's
+        // target, else the caster's.
+        if (eventInfo.GetHealInfo())
         {
             if (Unit* ally = MostInjuredAlly(caster))
             {
@@ -304,7 +303,10 @@ class spell_omnium_folio_unleashed_fire : public AuraScript
             return;
         }
 
-        if (Unit* enemy = RuneEnemy(caster, actionTarget))
+        Unit* hostile = eventInfo.GetActionTarget();
+        if (!hostile || !caster->IsValidAttackTarget(hostile))
+            hostile = caster->GetVictim();
+        if (Unit* enemy = RuneEnemy(caster, hostile))
         {
             CastCoreRune(caster, enemy, SPELL_UNLEASHED_FIRE_DAMAGE);
             Activate(caster, enemy, false);
@@ -335,9 +337,11 @@ class spell_omnium_folio_void_touched_orbs : public AuraScript
     {
         PreventDefaultAction();
         Unit* caster = GetTarget();
-        Unit* actionTarget = eventInfo.GetActionTarget();
-        bool const heal = eventInfo.GetHealInfo() || (actionTarget && !caster->IsValidAttackTarget(actionTarget));
-        Unit* target = heal ? MostInjuredAlly(caster) : RuneEnemy(caster, actionTarget);
+        bool const heal = eventInfo.GetHealInfo() != nullptr;
+        Unit* hostile = eventInfo.GetActionTarget();
+        if (!hostile || !caster->IsValidAttackTarget(hostile))
+            hostile = caster->GetVictim();
+        Unit* target = heal ? MostInjuredAlly(caster) : RuneEnemy(caster, hostile);
         if (!target)
             return;
 
@@ -491,6 +495,32 @@ class spell_omnium_folio_void_tainted_shell : public AuraScript
     }
 };
 
+// 1287955 - Rune of Void-Tainted Shell (shield and damage over time): the damage over time runs its full duration
+// after the shield is spent, so the shield's remaining amount is kept here and the aura is not removed when it is.
+class spell_omnium_folio_void_tainted_shell_buff : public AuraScript
+{
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        _remaining = uint32(std::max<SpellEffectValue>(amount, 0));
+        amount = -1;
+    }
+
+    void Absorb(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& absorbAmount)
+    {
+        absorbAmount = std::min(_remaining, dmgInfo.GetDamage());
+        _remaining -= absorbAmount;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_omnium_folio_void_tainted_shell_buff::CalcAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_omnium_folio_void_tainted_shell_buff::Absorb, EFFECT_0);
+    }
+
+    uint32 _remaining = 0;
+};
+
 void AddSC_omnium_folio_spell_scripts()
 {
     RegisterSpellScript(spell_omnium_folio_power);
@@ -500,4 +530,5 @@ void AddSC_omnium_folio_spell_scripts()
     RegisterSpellScript(spell_omnium_folio_lingering);
     RegisterSpellScript(spell_omnium_folio_echoes_curse);
     RegisterSpellScript(spell_omnium_folio_void_tainted_shell);
+    RegisterSpellScript(spell_omnium_folio_void_tainted_shell_buff);
 }
