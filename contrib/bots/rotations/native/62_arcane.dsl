@@ -66,10 +66,11 @@ when knows(5143) and ready(5143) and in_combat and victim and has_aura(263725) a
 # Prismatic Bolt (the Arcane Blast button while Prismatic Bolt! 1295942 is up: the cast resolves the override).
 when knows(30451) and has_aura(1295942) and ready(30451) and in_combat and victim -> cast 30451 victim
 # Arcane Barrage at the maximum Arcane Charges with a full Salvo (25 stacks with the Sunfury talents), or with Clearcasting and 12+ stacks; with 9+ stacks when
-# Touch of the Magi is ready (the Barrage empties the charges Touch of the Magi refills); with any charge when mana is under
-# 15 percent.
+# Touch of the Magi is ready and its own Arcane Surge condition holds (the Barrage empties the charges Touch of the Magi
+# refills; without that condition the Barrage repeats every global cooldown while Touch of the Magi waits for Arcane Surge);
+# with any charge when mana is under 15 percent.
 when knows(44425) and ready(44425) and in_combat and victim and max_power(16) > 0 and power(16) >= max_power(16) and (aura_stacks(1242974) >= 25 or (has_aura(263725) and aura_stacks(1242974) >= 12)) -> cast 44425 victim
-when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and aura_stacks(1242974) > 8 and knows(321507) and ready(321507) -> cast 44425 victim
+when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and aura_stacks(1242974) > 8 and knows(321507) and ready(321507) and (has_aura(365362) or not knows(365350) or cd_remaining(365350) > 30000) -> cast 44425 victim
 when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and self_mana_pct < 15 -> cast 44425 victim
 # Evocation below 10 percent mana (level 27).
 when knows(12051) and ready(12051) and in_combat and self_mana_pct < 10 -> cast 12051 self
@@ -80,7 +81,8 @@ when knows(1449) and ready(1449) and in_combat and enemies_within(10) >= 3 and p
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
 # Arcane Blast: the builder and the filler.
 when knows(30451) and ready(30451) and in_combat and victim -> cast 30451 victim
-# Arcane Blast not castable (moving, out of mana): Arcane Barrage with any charge, else Fire Blast, else Arcane Explosion on an enemy within 10 yards.
+# Arcane Blast not castable (moving, out of mana): Arcane Barrage with any charge, else Arcane Explosion on an enemy within
+# 10 yards. No Fire Blast: an Arcane mage's Fire Blast 319836 resolves to Arcane Barrage, which at zero Arcane Charges
+# deals a fraction of a charged one and spends the Arcane Salvo stacks.
 when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 -> cast 44425 victim
-when knows(319836) and ready(319836) and victim and in_combat -> cast 319836 victim
 when knows(1449) and ready(1449) and in_combat and enemies_within(10) >= 1 -> cast 1449 self
