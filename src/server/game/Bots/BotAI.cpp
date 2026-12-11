@@ -6017,7 +6017,7 @@ void BotAI::NoteDpsSpotContext(Unit* target, Player* tank, Position const& heale
 namespace
 {
     bool EncounterSpotInHazard(Player* bot, std::vector<BotHazard::Hazard> const& hazards, BotEncounter::Policy const* policy,
-        float x, float y);
+        float x, float y, float margin = 1.0f);
 }
 
 namespace
@@ -13081,7 +13081,7 @@ namespace
     /// Whether (x, y) stands in a ground hazard of \a hazards for \a bot (front arcs and the encounter's own bosses
     /// are not counted: a boss's periodic aura is round the target every melee spot keeps).
     bool EncounterSpotInHazard(Player* bot, std::vector<BotHazard::Hazard> const& hazards, BotEncounter::Policy const* policy,
-        float x, float y)
+        float x, float y, float margin)
     {
         for (BotHazard::Hazard const& hazard : hazards)
         {
@@ -13094,7 +13094,7 @@ namespace
             float cy = 0.0f;
             BotHazard::GetCentre(hazard, cx, cy);
             float const radius = hazard.Radius + bot->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach());
-            if (std::hypot(x - cx, y - cy) < radius + 1.0f)
+            if (std::hypot(x - cx, y - cy) < radius + margin)
                 return true;
         }
         return false;
@@ -13606,10 +13606,44 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
             break;
         }
     char const* kind = "melee";
+    bool reachSpot = false;
+    if (!found)
+    {
+        // Every spot that near the target is inside the disk or a ground hazard: the nearest spot to the target still
+        // within its melee reach (both combat reaches and 4/3, less a margin for the arrival and the target's own step),
+        // outside the disk and every ground hazard by its own radius as the core measures it for the bot (an areatrigger
+        // sphere and an area spell count the unit's combat reach) and half a yard.
+        constexpr float ReachStandMargin = 1.0f;
+        constexpr float HazardStandMargin = 0.5f;
+        float const meleeReach = me->GetMeleeRange(target) - ReachStandMargin;
+        float const dz = target->GetPositionZ() - me->GetPositionZ();
+        float const reach2d = meleeReach > std::fabs(dz) ? std::sqrt(meleeReach * meleeReach - dz * dz) : 0.0f;
+        float const diskClearance = me->GetCombatReach() + HazardStandMargin;
+        for (float yd = standYd; yd <= reach2d && !found; yd += 0.5f)
+            for (uint32 step = 0; step <= 12 && !found; ++step)
+                for (float const sign : { 1.0f, -1.0f })
+                {
+                    if ((step == 0 || step == 12) && sign < 0.0f)
+                        continue;
+                    float const angle = base + sign * float(step) * float(M_PI) / 12.0f;
+                    float const px = target->GetPositionX() + std::cos(angle) * yd;
+                    float const py = target->GetPositionY() + std::sin(angle) * yd;
+                    if (BotEncounter::InsideNoGo(noGo, px, py, diskClearance)
+                        || EncounterSpotInHazard(me, hazards, noGo.Rule, px, py, HazardStandMargin))
+                        continue;
+                    x = px;
+                    y = py;
+                    found = true;
+                    reachSpot = true;
+                    kind = "reach";
+                    break;
+                }
+    }
     if (!found && nearDisk)
     {
-        // Every melee spot is inside the disk or a ground hazard: the rim nearest the target, turned along the rim
-        // until it is outside every ground hazard (a landing Anguished Echo at her side).
+        // No spot within the target's melee reach is outside the disk and the hazards (the stand line logs kind rim): the
+        // rim nearest the target, turned along the rim until it is outside every ground hazard (a landing Anguished Echo
+        // at her side).
         float const rimBase = targetYd > 0.5f ? std::atan2(target->GetPositionY() - noGo.Y, target->GetPositionX() - noGo.X)
             : std::atan2(me->GetPositionY() - noGo.Y, me->GetPositionX() - noGo.X);
         for (uint32 step = 0; step <= 6 && !found; ++step)
@@ -13654,7 +13688,7 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
     float const z = EncounterSpotFloor(me, x, y);
 
     uint32 const now = getMSTime();
-    uint8 const kindKey = std::string_view(kind) == "melee" ? 2 : 3;
+    uint8 const kindKey = std::string_view(kind) == "melee" ? 2 : reachSpot ? 7 : 3;
     if (_encounterStandKind != kindKey || getMSTimeDiff(_encounterStandLogMs, now) >= 5000)
     {
         _encounterStandKind = kindKey;
@@ -13663,7 +13697,8 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
             .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Real("spot_x", x).Real("spot_y", y)
             .Real("spot_yd", me->GetExactDist2d(x, y)).Real("spot_no_go_yd", std::hypot(x - noGo.X, y - noGo.Y))
             .Real("no_go_yd", std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y)).Real("target_no_go_yd", targetYd)
-            .Bool("in_reach", me->IsWithinMeleeRange(target)).Emit();
+            .Real("spot_target_yd", std::hypot(x - target->GetPositionX(), y - target->GetPositionY()))
+            .Real("melee_range", me->GetMeleeRange(target)).Bool("in_reach", me->IsWithinMeleeRange(target)).Emit();
     }
 
     MotionMaster* const motion = me->GetMotionMaster();
