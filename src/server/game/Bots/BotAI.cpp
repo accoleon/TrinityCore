@@ -13065,6 +13065,19 @@ bool BotAI::UpdateEncounterArena()
     return true;
 }
 
+namespace
+{
+    // A healer soaks only a circle that lands near its stand: farther out, every damage dealer is asked first, so the
+    // healer is not walked across the room and back while the raid takes the soak's damage.
+    constexpr float BOT_SOAK_HEALER_NEAR_YD = 15.0f;
+    constexpr float BOT_SOAK_HEALER_FAR_RANK_YD = 1000.0f;
+
+    float SoakRankYd(Player* member, float yd)
+    {
+        return sBotRotationMgr->IsPartyHealer(member) && yd > BOT_SOAK_HEALER_NEAR_YD ? yd + BOT_SOAK_HEALER_FAR_RANK_YD : yd;
+    }
+}
+
 bool BotAI::UpdateEncounterSoak()
 {
     auto release = [this]()
@@ -13117,7 +13130,7 @@ bool BotAI::UpdateEncounterSoak()
                     if (!member || !member->IsAlive() || member->GetMap() != me->GetMap() || sBotLfgMgr->IsPartyTank(member)
                         || std::find(taken.begin(), taken.end(), member) != taken.end())
                         continue;
-                    candidates.emplace_back(member->GetExactDist2d(caster), member);
+                    candidates.emplace_back(SoakRankYd(member, member->GetExactDist2d(caster)), member);
                 }
                 std::sort(candidates.begin(), candidates.end(), [](auto const& a, auto const& b)
                 {
@@ -13184,7 +13197,7 @@ bool BotAI::UpdateEncounterSoak()
                     if (!member || member == marked || !member->IsAlive() || member->GetMap() != me->GetMap()
                         || sBotLfgMgr->IsPartyTank(member))
                         continue;
-                    candidates.emplace_back(member->GetExactDist2d(marked), member);
+                    candidates.emplace_back(SoakRankYd(member, member->GetExactDist2d(marked)), member);
                 }
                 std::sort(candidates.begin(), candidates.end(), [](auto const& a, auto const& b)
                 {
@@ -13970,7 +13983,10 @@ bool BotAI::HoldEncounterStandUntargeted()
     BotEncounter::NoGo noGo;
     if (!BotEncounter::ActiveNoGo(me, noGo) || !noGo.Boss || !noGo.Boss->IsAlive() || noGo.Rule->Stand.RangedYd <= 0.0f)
         return false;
-    return UpdateEncounterRoleStand(noGo.Boss, posture);
+    // The target the assist still keeps (a threat hold, a held opener) places the slot as it did while the bot fought it;
+    // with none, the boss does.
+    Unit* const kept = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
+    return UpdateEncounterRoleStand(kept && kept->IsAlive() ? kept : noGo.Boss, posture);
 }
 
 bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
