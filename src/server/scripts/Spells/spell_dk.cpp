@@ -2738,6 +2738,59 @@ class spell_dk_pillar_of_frost_frozen_dominion : public SpellScript
     }
 };
 
+// 1233152 - Remorseless Winter (Frozen Dominion): the enemies its damage has struck
+class spell_dk_frozen_dominion_winter : public AuraScript
+{
+public:
+    // True the first time an enemy is struck by this Winter.
+    bool MarkStruck(ObjectGuid const& guid) { return _struck.insert(guid).second; }
+
+private:
+    void Register() override { }
+
+    GuidUnorderedSet _struck;
+};
+
+// 196771 - Remorseless Winter (damage): each enemy the Frozen Dominion Winter 1233152 damages grants one stack of Frozen
+// Dominion's Mastery 377253, once per enemy for each Winter
+class spell_dk_remorseless_winter_frozen_dominion : public SpellScript
+{
+    static constexpr uint32 FrozenDominionTalent  = 377226;
+    static constexpr uint32 FrozenDominionWinter  = 1233152;
+    static constexpr uint32 FrozenDominionMastery = 377253;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ FrozenDominionWinter, FrozenDominionMastery });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !caster->HasAura(FrozenDominionTalent))
+            return;
+        SpellInfo const* triggering = GetTriggeringSpell();
+        if (!triggering || triggering->Id != FrozenDominionWinter)
+            return;
+        Aura* winter = caster->GetAura(FrozenDominionWinter, caster->GetGUID());
+        if (!winter)
+            return;
+        spell_dk_frozen_dominion_winter* struck = winter->GetScript<spell_dk_frozen_dominion_winter>();
+        if (!struck || !struck->MarkStruck(target->GetGUID()))
+            return;
+        caster->CastSpell(caster, FrozenDominionMastery, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dk_remorseless_winter_frozen_dominion::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 // 51271 - Pillar of Frost: with Enduring Strength its expiry grants the Strength buff, 2 sec longer for each Obliterate
 // critical strike during it (counted on the tracker 377192's dummy), up to 20 sec
 class spell_dk_pillar_of_frost_enduring_strength : public AuraScript
@@ -2922,6 +2975,8 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_killing_machine_talent);
     RegisterSpellScript(spell_dk_pillar_of_frost_frozen_dominion);
     RegisterSpellScript(spell_dk_pillar_of_frost_enduring_strength);
+    RegisterSpellScript(spell_dk_frozen_dominion_winter);
+    RegisterSpellScript(spell_dk_remorseless_winter_frozen_dominion);
     RegisterSpellScript(spell_dk_grim_reaper_killing_machine);
     RegisterSpellScript(spell_dk_obliterate_physical_frost);
     RegisterSpellScript(spell_dk_deathbringer_spec_damage);
