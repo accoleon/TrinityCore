@@ -1,0 +1,250 @@
+pulls compared (a column group per pull, in the order given):
+pull      encounter                difficulty   result      s  group
+i1748a:1  Nek'zali the Soulcoiler  Raid Finder  kill    209.3     25
+i1748a:3  Nek'zali the Soulcoiler  Raid Finder  kill    207.2     25
+
+Per spec: players, and damage / healing / damage taken per player and second
+spec                  role    n[0]  n[1]    dps[0]    dps[1]   hps[0]   hps[1]  dtps[0]  dtps[1]
+Druid-Guardian        tank       1     1   43293.1   49703.7   6770.0  11641.4  21323.3  28004.6
+Warrior-Protection    tank       1     1   24720.8   19311.4   4538.1   2660.1  19166.3  15833.7
+Druid-Restoration     healer     2     2    4099.1    6100.7  40947.2  37692.7  12850.0  11200.9
+Monk-Mistweaver       healer     1     1    9672.5   10182.8  53101.1  49437.7  12980.7  12733.4
+Paladin-Holy          healer     1     1    6547.3    7483.5  50993.1  52938.9  13651.8  13449.9
+Priest-Discipline     healer     1     1   17865.1   19121.1  99018.4  88762.2  12787.2  14678.8
+DeathKnight-Frost     dps        1     1   35254.4   36677.0  11339.0   8261.5  15523.2  13365.4
+DemonHunter-Devourer  dps        1     1  205429.5  165210.6   8344.4   7122.6  15367.9  13914.5
+Druid-Balance         dps        1     1   45749.8   34355.0    324.7    838.6  11597.4  11541.1
+Evoker-Devastation    dps        1     1   58136.4   54224.3      0.0      0.0  14288.5  10754.2
+Hunter-BeastMastery   dps        6     6  104287.8  105862.7      0.0      0.0  10080.7  10196.0
+Mage-Arcane           dps        1     1  108461.6  129157.4      0.0      0.0  11028.6  11355.0
+Paladin-Retribution   dps        4     4   64790.3   65594.6   3391.7   2968.3  12510.2  12164.6
+Warrior-Arms          dps        1     1   44142.6   37811.0   1033.1    802.7  17433.7  11959.5
+Warrior-Fury          dps        2     2  100456.8  104490.4   1874.3   1587.9  16659.2  13278.3
+
+Spells per spec (top 10 per spec and kind): casts, amount per cast and amount of the spec's players summed
+spec                  kind      spell  ability                         casts[0]  casts[1]  per_cast[0]  per_cast[1]  amount[0]  amount[1]
+Druid-Guardian        damage   164812  Moonfire                                                                        2213237    2583209
+Druid-Guardian        damage    77758  Thrash                                43        39        42584        46166    1831117    1800467
+Druid-Guardian        damage    33917  Mangle                                35        31        38032        35940    1331137    1114127
+Druid-Guardian        damage        0  Melee                                                                           1087202    1208701
+Druid-Guardian        damage   192090  Thrash                                                                           854873     980683
+Druid-Guardian        damage   414613  Lunar Beam                            44        55        11371        15082     500327     829534
+Druid-Guardian        damage  1270292  Lunar Beam                                                                       470704     805096
+Druid-Guardian        damage  1308093  Spirit's Wrath                                                                   336153     622298
+Druid-Guardian        damage   211545  Fury of Elune                         67        47         4402         4706     294963     221204
+Druid-Guardian        damage   428682  Boundless Moonlight                                                              128056     116302
+Druid-Guardian        heal     204069  Lunar Beam                            44        55         7453        15741     327952     865728
+Druid-Guardian        absorb   372505  Ursoc's Fury                          43        42        15359        17470     660421     733737
+Druid-Guardian        heal     474683  Aessina's Renewal                                                                139533     422319
+Druid-Guardian        absorb   385787  Matted Fur                                                                       288867     389881
+Warrior-Protection    damage    23922  Shield Slam                           27        26        34698        28408     936840     738612
+Warrior-Protection    damage     6572  Revenge                               46        50        19769        17680     909355     883979
+Warrior-Protection    damage   236282  Devastator                                                                       627890     555540
+Warrior-Protection    damage   435791  Lightning Strike                                                                 508808     359173
+Warrior-Protection    damage     6343  Thunder Clap                          15        17        32854        17531     492816     298023
+Warrior-Protection    damage   435222  Thunder Blast                          8         3        56358        36191     450862     108574
+Warrior-Protection    damage        0  Melee                                                                            331939     294966
+Warrior-Protection    damage   260798  Execute                                                                          304116     239037
+Warrior-Protection    damage   385954  Shield Charge                                                                    282624     278390
+Warrior-Protection    damage  1250580  Seed of the Devouring Wild             3         3        88569        61672     265708     185016
+Warrior-Protection    absorb   190456  Ignore Pain                           13         8        58781        59629     764156     477029
+Warrior-Protection    heal     382551  Pain and Gain                                                                    185544      74042
+Druid-Restoration     damage   164812  Moonfire                                                                        1045800     956978
+Druid-Restoration     damage   164815  Sunfire                                                                          515186     661836
+Druid-Restoration     damage   155722  Rake                                                                              12800     501495
+Druid-Restoration     damage     5176  Wrath                                                                            122748     196101
+Druid-Restoration     damage     1822  Rake                                   2        28         4923         5452       9846     152649
+Druid-Restoration     damage        0  Melee                                                                              9298      58632
+Druid-Restoration     heal      48438  Wild Growth                           21        19       228220       204486    4792616    3885231
+Druid-Restoration     heal        774  Rejuvenation                          39        31        63154        38998    2463001    1208925
+Druid-Restoration     heal       8936  Regrowth                              22        14       102829       127690    2262245    1787655
+Druid-Restoration     absorb  1307578  Soulcoil Barrier                                                                2057199    1948051
+Druid-Restoration     heal     157982  Tranquility                                                                     1292890    2032172
+Druid-Restoration     heal      81269  Efflorescence                        207       202         7737         9321    1601463    1882851
+Druid-Restoration     heal      33763  Lifebloom                             26        28        47136        38665    1225524    1082622
+Druid-Restoration     heal      18562  Swiftmend                             14        10        50234        97124     703270     971242
+Druid-Restoration     heal     474683  Aessina's Renewal                                                                314037     328763
+Druid-Restoration     heal     145109  Ysera's Gift                                                                     287157     328497
+Druid-Restoration     heal     145110  Ysera's Gift                                                                     138887     161076
+Monk-Mistweaver       damage   468179  Rushing Wind Kick                                                               1534594    1258524
+Monk-Mistweaver       damage   322109  Touch of Death                                   1                    214067                214067
+Monk-Mistweaver       damage   457917  Courage of the White Tiger                                                       198659     193273
+Monk-Mistweaver       damage        0  Melee                                                                            175978     177069
+Monk-Mistweaver       damage   443038  Celestial Conduit                                                                 94801     167417
+Monk-Mistweaver       damage   228649  Blackout Kick                                                                                49071
+Monk-Mistweaver       damage   100780  Tiger Palm                             3         8         6723         4540      20169      36322
+Monk-Mistweaver       damage   100784  Blackout Kick                                    2                      6880                 13759
+Monk-Mistweaver       heal    1269159  Rushing Wind Kick                                                               3245290    2259966
+Monk-Mistweaver       heal     443039  Celestial Conduit                                                                601290    1736156
+Monk-Mistweaver       heal     119611  Renewing Mist                                                                   1696236    1544557
+Monk-Mistweaver       absorb   406139  Chi Cocoon                                                                      1275173    1353477
+Monk-Mistweaver       absorb  1307578  Soulcoil Barrier                                                                1150035     575071
+Monk-Mistweaver       heal     191894  Gust of Mists                                                                    502751     385544
+Monk-Mistweaver       absorb   414143  Yu'lon's Grace                                                                   477127     458734
+Monk-Mistweaver       heal     388024  Ancient Teachings                                                                364585     316386
+Monk-Mistweaver       heal    1307767  Latent Purifier                                                                  321880     356978
+Monk-Mistweaver       heal     457917  Courage of the White Tiger                                                       230943     321824
+Monk-Mistweaver       heal     343737  Soothing Breath                                                                  213066     261209
+Monk-Mistweaver       absorb  1260681  Chi Cocoon                                                                       151937     184569
+Monk-Mistweaver       heal     425804  Invigorating Mists                                                               182067      59149
+Monk-Mistweaver       heal     124682  Enveloping Mist                        5         5        24597        20078     122983     100389
+Monk-Mistweaver       absorb   116849  Life Cocoon                            1                 114301                  114301
+Monk-Mistweaver       absorb   443113  Strength of the Black Ox                                                          59962      61272
+Paladin-Holy          damage    25912  Holy Shock                                                                       760479     724718
+Paladin-Holy          damage   275773  Judgment                              21        23        21176        27454     444690     631450
+Paladin-Holy          damage   415091  Shield of the Righteous                6         5        20054        24618     120322     123089
+Paladin-Holy          damage   431380  Dawnlight                                                                                    55264
+Paladin-Holy          damage        0  Melee                                                                             26809       2233
+Paladin-Holy          damage    81297  Consecration                          45        75          397          181      17863      13544
+Paladin-Holy          heal      85222  Light of Dawn                         16        24       156537       152100    2504591    3650399
+Paladin-Holy          heal      25914  Holy Shock                                                                      2634632    2133586
+Paladin-Holy          heal      53652  Beacon of Light                                                                 2015282    1980030
+Paladin-Holy          heal     156322  Eternal Flame                         13         6       105066        74842    1365864     449052
+Paladin-Holy          heal      19750  Flash of Light                        12        22        33240        41608     398878     915365
+Paladin-Holy          heal     431381  Dawnlight                                                                        515818     426195
+Paladin-Holy          heal    1265595  Brought to Light                                                                 384422     371229
+Paladin-Holy          absorb   414019  Greater Judgment                                                                 199884     279255
+Paladin-Holy          heal     471195  Lay on Hands                           1         1       162490       252511     162490     252511
+Paladin-Holy          absorb  1245369  Beacon of the Savior                                                             192787     185797
+Paladin-Holy          heal    1244893  Beacon of the Savior                                                             158879     149827
+Paladin-Holy          heal     469435  Selfless Healer                                                                   71177      97533
+Priest-Discipline     damage    47666  Penance                                                                         1560807    1555560
+Priest-Discipline     damage    32379  Shadow Word: Death                    12        16        40543        41218     486513     659486
+Priest-Discipline     damage      585  Smite                                 35        32        15111        17326     528897     554428
+Priest-Discipline     damage  1253828  Void Shield                          740       668          628          791     464880     528546
+Priest-Discipline     damage      589  Shadow Word: Pain                     13        12        37917        37297     492927     447566
+Priest-Discipline     damage     8092  Mind Blast                             9         8        22740        26949     204664     215590
+Priest-Discipline     heal      81751  Atonement                           9818      7733          832          888    8165693    6865838
+Priest-Discipline     absorb  1253593  Void Shield                           21        20       292552       321794    6143587    6435882
+Priest-Discipline     heal     443126  Piety                                                                           2401123    2329942
+Priest-Discipline     absorb    47753  Divine Aegis                         228       203         7392         5181    1685458    1051674
+Priest-Discipline     heal     186263  Shadow Mend                           12         7        85633        45410    1027601     317870
+Priest-Discipline     heal     194509  Power Word: Radiance                   6         5       112834       141671     677006     708357
+Priest-Discipline     absorb  1300009  Void Shield (Unfolding Vision)                                                   181691     371027
+Priest-Discipline     heal     368276  Binding Heal                                                                     271547     205328
+Priest-Discipline     heal      47750  Penance                                                                          168181
+Priest-Discipline     absorb       17  Power Word: Shield                               1                     84151                 84151
+Priest-Discipline     heal      33110  Prayer of Mending                                                                            18174
+Priest-Discipline     heal     127802  Touch of the Grave                                                                    0          0
+DeathKnight-Frost     damage        0  Melee                                                                           1678373    1567528
+DeathKnight-Frost     damage    49184  Howling Blast                         27        26        40229        42338    1086186    1100796
+DeathKnight-Frost     damage  1264084  Obliterate                                                                       981379     947743
+DeathKnight-Frost     damage   325461  Obliterate                                                                       856989     804611
+DeathKnight-Frost     damage   325464  Frost Strike                                                                     811106     753885
+DeathKnight-Frost     damage   196771  Remorseless Winter                                                               625727     652656
+DeathKnight-Frost     damage    55095  Frost Fever                           29        26        20803        21568     603294     560772
+DeathKnight-Frost     damage   439843  Reaper's Mark                          4         4        67655        53934     270620     215735
+DeathKnight-Frost     damage   441424  Exterminate                                                                      145752     239345
+DeathKnight-Frost     damage   436304  Reaper's Mark                                                                     62040     213600
+DeathKnight-Frost     absorb   207203  Frost Shield                                                                    2372942    1711477
+DeathKnight-Frost     heal     127802  Touch of the Grave                                                                    0          0
+DemonHunter-Devourer  damage  1214595  Void Ray                             695       500        13815        12769    9601268    6384460
+DemonHunter-Devourer  damage  1279200  Eradicate                                                                       6686482    3540467
+DemonHunter-Devourer  damage  1221162  Collapsing Star                                                                 3489386    2978640
+DemonHunter-Devourer  damage  1217610  Devour                                23        24       122107       118086    2808458    2834055
+DemonHunter-Devourer  damage  1225827  Eradicate                                                                       2780121    2527235
+DemonHunter-Devourer  damage   473662  Consume                               28        28        87801        93363    2458421    2614158
+DemonHunter-Devourer  damage  1225823  Reap                                                                            2486362    2238801
+DemonHunter-Devourer  damage  1246168  The Hunt                                                                        2345696    1262832
+DemonHunter-Devourer  damage  1239127  Hungering Slash                       15        13       153063       160077    2295939    2081003
+DemonHunter-Devourer  damage  1245455  Cull                                                                            2002153    1355946
+DemonHunter-Devourer  heal    1266301  Consume Soul                                                                    1296345     931129
+DemonHunter-Devourer  heal    1241937  Soul Immolation                        7         8        64273        68052     449914     544415
+Druid-Balance         damage    78674  Starsurge                             47        40        74742        64274    3512883    2570975
+Druid-Balance         damage   194153  Starfire                              55        51        49064        36964    2698498    1885167
+Druid-Balance         damage   164812  Moonfire                                                                        1080609    1003846
+Druid-Balance         damage   211545  Fury of Elune                        178       142         4403         4569     783649     648823
+Druid-Balance         damage   202497  Shooting Stars                        78        55         9603         8477     749065     466240
+Druid-Balance         damage   164815  Sunfire                                                                          533109     376527
+Druid-Balance         damage  1280212  Sunseeker Mushroom                                                               166675     162626
+Druid-Balance         damage   274283  Full Moon                                                                         28682
+Druid-Balance         damage   428682  Boundless Moonlight                                                               20349
+Druid-Balance         damage        0  Melee                                                                               673       2884
+Druid-Balance         heal     474683  Aessina's Renewal                                                                 67960     173728
+Evoker-Devastation    damage   356995  Disintegrate                          27        30       193152       171638    5215117    5149131
+Evoker-Devastation    damage   361500  Living Flame                                                                    1163129    1599423
+Evoker-Devastation    damage   359077  Eternity Surge                                                                  1259963    1405328
+Evoker-Devastation    damage  1265804  Shattering Star                                                                 1180888    1036496
+Evoker-Devastation    damage   353759  Deep Breath                                                                     1113239     325502
+Evoker-Devastation    damage   434481  Bombardments                                                                     942452     816275
+Evoker-Devastation    damage   441172  Melt Armor                                                                       631391     191997
+Evoker-Devastation    damage   357209  Fire Breath                                                                      303821     404756
+Evoker-Devastation    damage   362969  Azure Strike                           9        10        38921        30437     350291     304371
+Evoker-Devastation    damage        0  Melee                                                                              6094
+Hunter-BeastMastery   damage    83381  Kill Command                                                                   23767716   23379043
+Hunter-BeastMastery   damage   321538  Bloodshed                                                                      21341163   23686398
+Hunter-BeastMastery   damage        0  Melee                                                                          19842759   18963739
+Hunter-BeastMastery   damage   217200  Barbed Shot                          188       183       105358       107549   19807254   19681489
+Hunter-BeastMastery   damage   193455  Cobra Shot                           335       343        41248        39619   13818193   13589221
+Hunter-BeastMastery   damage       75  Auto Shot                             10        12      1106307       944393   11063066   11332718
+Hunter-BeastMastery   damage   201754  Stomp                                                                           8587442    8382814
+Hunter-BeastMastery   damage   471938  Boar Charge                                                                     2731669    2527322
+Hunter-BeastMastery   damage   344572  Bestial Wrath                                                                   2156059    2372418
+Hunter-BeastMastery   damage    17253  Bite                                 177       175        12958        12350    2293506    2161333
+Mage-Arcane           damage     7268  Arcane Missiles                                                                 6980870   10109102
+Mage-Arcane           damage  1295924  Prismatic Bolt                        17        18       324775       318638    5521177    5735475
+Mage-Arcane           damage    44425  Arcane Barrage                        36        39       121880       126854    4387688    4947290
+Mage-Arcane           damage   210833  Touch of the Magi                                                                866717    1869645
+Mage-Arcane           damage    30451  Arcane Blast                          20        15        79515        72400    1590295    1086001
+Mage-Arcane           damage   153640  Arcane Orb                                                                      1154890    1308296
+Mage-Arcane           damage  1295939  Prismatic Bolt                                                                   756123     214296
+Mage-Arcane           damage   449569  Meteorite                                                                        572105     642853
+Mage-Arcane           damage   450499  Arcane Barrage                                                                   237518     192185
+Mage-Arcane           damage   450461  Pyroblast                                                                        229166     175222
+Mage-Arcane           heal     127802  Touch of the Grave                                                                    0          0
+Paladin-Retribution   damage   383328  Final Verdict                        220       228        46224        45573   10169310   10390657
+Paladin-Retribution   damage  1261160  Light Within                                                                    4826269    4506572
+Paladin-Retribution   damage   427453  Hammer of Light                       37        36       125288       122896    4635658    4424264
+Paladin-Retribution   damage   184575  Blade of Justice                     126       127        27194        28347    3426500    3600017
+Paladin-Retribution   damage    24275  Hammer of Wrath                       77        68        44733        45499    3444453    3093945
+Paladin-Retribution   damage    20271  Judgment                              80        91        32346        33763    2587690    3072434
+Paladin-Retribution   damage  1306923  Divine Arbiter                                                                  2820107    3011473
+Paladin-Retribution   damage   408385  Crusading Strikes                                                               2917599    2909026
+Paladin-Retribution   damage        0  Melee                                                                           2589898    2305258
+Paladin-Retribution   damage   431398  Empyrean Hammer                                                                 2442342    2439541
+Paladin-Retribution   absorb   461867  Sacrosanct Crusade                                                              1896054    1257951
+Paladin-Retribution   heal    1265595  Brought to Light                                                                 547242     557323
+Paladin-Retribution   heal     461885  Sacrosanct Crusade                                                               295646     439709
+Paladin-Retribution   heal     407467  Lightforged Blessing                                                             100243     149245
+Paladin-Retribution   heal     431381  Dawnlight                                                                                    55486
+Warrior-Arms          damage   260798  Execute                                                                         1753502    1268153
+Warrior-Arms          damage   445579  Slayer's Strike                                                                 1501620    1031629
+Warrior-Arms          damage    12294  Mortal Strike                         37        35        33854        33842    1252592    1184484
+Warrior-Arms          damage        0  Melee                                                                           1008886     921623
+Warrior-Arms          damage     7384  Overpower                             29        30        30812        30948     893537     928429
+Warrior-Arms          damage  1269383  Heroic Strike                         23        18        36552        39470     840704     710462
+Warrior-Arms          damage   446005  Reap the Storm                                                                   808089     634462
+Warrior-Arms          damage    50622  Bladestorm                                                                       389333     464580
+Warrior-Arms          damage     1464  Slam                                  19        15        19059        18329     362128     274937
+Warrior-Arms          damage   262115  Deep Wounds                                                                      287808     297303
+Warrior-Arms          heal     383104  Fueled by Violence                                                               176108      75298
+Warrior-Arms          heal     202147  Second Wind                                                                                  90996
+Warrior-Arms          heal     458245  Second Wind                                                                       40091
+Warrior-Fury          damage   445579  Slayer's Strike                                                                 3920664    4941813
+Warrior-Fury          damage    23881  Bloodthirst                           45        53        79729        93212    3587823    4940216
+Warrior-Fury          damage   335096  Bloodbath                             35        32       127958       131011    4478542    4192360
+Warrior-Fury          damage        0  Melee                                                                           3309563    3165468
+Warrior-Fury          damage   280849  Execute                                                                         3304885    3181774
+Warrior-Fury          damage    96103  Raging Blow                                                                     2234421    2920055
+Warrior-Fury          damage   446005  Reap the Storm                                                                  2670927    2451484
+Warrior-Fury          damage   201363  Rampage                                                                         2402348    2157010
+Warrior-Fury          damage   201364  Rampage                                                                         2190099    1777036
+Warrior-Fury          damage   335098  Crushing Blow                                                                   2061824    1710372
+Warrior-Fury          heal     385042  Gushing Wound                         30        37        15144        10905     454322     403467
+Warrior-Fury          heal     117313  Bloodthirst Heal                                                                 302673     254447
+Warrior-Fury          heal     202147  Second Wind                                                                       27486
+
+Damage taken by ability per second (top 10)
+  spell  ability             attacker                 taken/s[0]  taken/s[1]
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler    105072.9    108558.9
+1292034  Possession Barrage  Nek'zali the Soulcoiler     44964.6     44350.3
+1288554  Latent Cultist      Nek'zali the Soulcoiler     43403.3     17629.5
+1294933  Slithering Flame    Echo of Jawae               26930.4     38341.5
+1289855  Hungering Pyre      Echo of Jawae               19494.4     23775.3
+1307939  Corpse Blight       Nek'zali the Soulcoiler     22400.9     15596.3
+1292315  Uncoiling           Nek'zali the Soulcoiler     20910.7     21228.2
+1294729  Corpse Blight       Restless Amani              11536.2     10845.5
+1294846  Anguished Echoes    Nek'zali the Soulcoiler     10574.9      8374.7
+      0  Melee               Nek'zali the Soulcoiler      5018.3      9943.1
+
+[0] = i1748a:1  [1] = i1748a:3
