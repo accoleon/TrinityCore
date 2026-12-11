@@ -18,3 +18,10 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_dk_grim_reaper_killing_machine';
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (439843,'spell_dk_grim_reaper_killing_machine');
+
+-- Obliterate's Physical hits (222024, 66198, 325461): under Killing Machine they deal Frost with the Frost hits' modifiers
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_dk_obliterate_physical_frost';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(222024,'spell_dk_obliterate_physical_frost'),
+(66198,'spell_dk_obliterate_physical_frost'),
+(325461,'spell_dk_obliterate_physical_frost');
