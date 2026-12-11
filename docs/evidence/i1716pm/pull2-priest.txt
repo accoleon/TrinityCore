@@ -1,4 +1,4 @@
-encounter 2: 203.7 s, kill in band, deaths 0, raid ratios {'DPS': 1.09, 'HPS': 0.77}
+encounter 2: 203.7 s, kill in band, deaths 0, raid ratios {'DPS': 1.09, 'HPS': 0.77, 'DTPS': 0.74}
 Dunoubrelb: ratios dps 0.87 hps 0.84 dtps 0.84, healing 18609583
 damage taken 2745128; inside Fade 0; Fade (Translucent Image) saved 0
   1288772 Nek'zali the Soulcoiler (periodic)                      771020
@@ -9,6 +9,7 @@ damage taken 2745128; inside Fade 0; Fade (Translucent Image) saved 0
   1294846 Nek'zali the Soulcoiler (spell)                         167470
   1292034 Nek'zali the Soulcoiler (spell)                         164637
   1292315 Nek'zali the Soulcoiler (spell)                         159478
-casts (possible): Fade 9 / 9, Angelic Feather 6 / 13, Desperate Prayer 2 / 3, Leap of Faith 2 / 3, Power Word: Shield 2, Holy Nova 4
+casts (possible): Fade 9 / 11, Angelic Feather 6 / 13, Desperate Prayer 2 / 3, Leap of Faith 2 / 3, Power Word: Shield 2, Holy Nova 4
+Fade shortest interval between applications: None ms
 casts while moving: none
 idle 9.8 s: stand_walk 7.7 soak 0.0 hazard 0.0 moving 0.0 (walking 7.7) other 2.1; walks 10 / 165 yd / longest 43 yd
