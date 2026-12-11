@@ -106,15 +106,10 @@ public:
     /// Forget a bot (it logged out): its membership and its alive flag go with
     /// it, so the run stops counting a bot that is gone.
     void StopBot(ObjectGuid guid);
-    /// How many teardown-tagged members still hold \a guid (`_botRun` and the nav tables); \a kept
-    /// receives the kept-tagged ones (none). `_runMutex`, then `_navMutex`, never nested.
+    /// How many teardown-tagged members still hold \a guid (its place in a run, through the instance controllers'
+    /// registry, and the nav tables); \a kept receives the kept-tagged ones (none). The registry, then `_navMutex`,
+    /// never nested.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
-
-    /// Called every world tick from `BotMgr::Update` (throttled): close the runs
-    /// whose party is gone - including a member the core took out of the world
-    /// (a far teleport that never lands), which never ticks again and so can
-    /// never give its own place up. The run's summary line is written there.
-    void Update();
 
     /// Whether `bot` is a member of a dungeon run this manager drives:
     /// `Bot.Dungeon.Goal.Enabled`, an LFG state of `dungeon`, a group, and the
@@ -492,7 +487,7 @@ private:
     };
 
     /// One dungeon run: the group, the puller, the pack being fought and the
-    /// run's own counters. Keyed by the group's guid in `_runs`.
+    /// run's own counters. Keyed by the group's guid in its `BotInstanceController`.
     struct Run
     {
         ObjectGuid Group;
@@ -1040,9 +1035,6 @@ private:
     /// driven run, or when the party has no tank at all - which is why a party
     /// with no tank advances nowhere, and says so.
     Player* ResolvePuller(Player* bot);
-
-    /// The run of `bot`'s group, started (and logged) on first sight.
-    Run& EnsureRun(Player* bot, Group* group);
 
     /// Keep the run's map/dungeon/puller and its members up to date, count the
     /// deaths the party took, and log the run's start line once.
@@ -1766,10 +1758,8 @@ private:
     /// Whether any member of the run's party is fighting a member of its pack.
     bool PartyFightingPack(Player* bot, Run& run) const;
 
-    /// Drop `bot` from its run; the run ends - and writes its summary line -
-    /// when no member of the group is still driving it.
-    void LeaveRun(ObjectGuid guid, Player* bot);
-    void EndRun(Run& run, std::string const& why, Player* by = nullptr);
+    /// The `Group.run.leave` row of \a bot giving its place in \a run up (`BotInstanceController::LeaveRun`).
+    void EmitRunLeave(Player* bot, Run const& run) const;
     /// The run's one `Group.run.end` row, written where the run's departure is started (the ending phase's
     /// end, the wipe policy's or the human leash's stand-down: the kills are final there and the members' `run.leave`
     /// rows follow), or by `EndRun` for a run that closed without one. No-op once written.
@@ -1780,17 +1770,12 @@ private:
     /// grace's bound on one), and the generic completion text otherwise.
     static std::string const& EndedReason(Run const& run);
 
-    /// BotAI::UpdateAI (-> UpdateBot) runs on MapUpdate.Threads workers, so bots on
-    /// different maps reach `_runs`/`_botRun` concurrently. One coarse recursive mutex is held
-    /// across UpdateBot and every other entry point that reads or writes them (the entry points
-    /// call each other: UpdateBot -> IsDrivingRun -> IsDrivingGroup, LeaveRun -> EndRun).
-    /// Lock order: _runMutex -> BotCombatMetrics::_mutex -> _navMutex; nothing that holds the
+    /// The runs and each bot's place in one live in the per-instance `BotInstanceController`, reached through
+    /// `BotRunRef` (the registry, then the controller's recursive mutex, held while the run is used). UpdateBot
+    /// holds its run's controller across the per-bot steps, which take the run as `Run&`.
+    /// Lock order: controller -> BotCombatMetrics::_mutex -> _navMutex; nothing that holds the
     /// metrics mutex calls back into this manager (BotCombatMetrics takes IsDrivingRun *before* its lock).
-    mutable std::recursive_mutex _runMutex;
-    // bot-state: lock _runMutex
-    std::map<ObjectGuid, Run> _runs;          // group guid -> the run
-    // bot-state: teardown BotDungeonMgr::LeaveRun
-    std::map<ObjectGuid, ObjectGuid> _botRun; // bot guid   -> its run's group guid
+    friend class BotInstanceController;
     /// The event-summoned bosses of every map that has rows in
     /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
     /// `FullClear`.
@@ -1851,7 +1836,6 @@ private:
     std::map<ObjectGuid, NavWatch> _navStall;   // bot-state: teardown BotDungeonMgr::ClearNavState
     /// Guards the per-bot nav tables above (written from map-update threads).
     mutable std::recursive_mutex _navMutex;
-    uint32 _nextPruneMs = 0;
 };
 
 #define sBotDungeonMgr BotDungeonMgr::instance()

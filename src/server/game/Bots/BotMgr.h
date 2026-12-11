@@ -37,6 +37,7 @@
 
 struct AreaTriggerEntry;
 struct SceneTemplate;
+class BotInstanceRegistry;
 class Group;
 class Player;
 class WorldSession;
@@ -650,7 +651,11 @@ public:
     /// The bot the observer's view follows (Empty when none).
     ObjectGuid GetViewedBot(ObjectGuid observer) const;
 
+    /// The per-instance controllers of the bot dungeon runs (`BotInstanceController`), by instance id. Any thread.
+    BotInstanceRegistry& GetInstanceRegistry();
+
 private:
+    std::unique_ptr<BotInstanceRegistry> _instanceRegistry;
     /// One `.bots view` observer: the bot it rides and the next time a follow teleport may be tried.
     struct BotView
     {
@@ -669,7 +674,7 @@ private:
     void BuildSceneTriggerIndex();
     std::unordered_map<uint32, std::vector<SceneTriggerEvent>> _sceneTriggerIndex;
 
-    BotMgr() = default;
+    BotMgr();
 
     /// The character half of a creation: every gate `EnsureCharacter` passes, the
     /// row queued, both commits started and left pending. \a creation already

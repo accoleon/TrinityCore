@@ -1,0 +1,559 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotInstanceController.h"
+#include "BotCombatMetrics.h"
+#include "BotMgr.h"
+#include "Group.h"
+#include "GroupMgr.h"
+#include "Log.h"
+#include "Map.h"
+#include "Player.h"
+#include "Timer.h"
+#include "LFGMgr.h"
+#include "World.h"
+#include <algorithm>
+#include <optional>
+
+namespace
+{
+    /// How often a controller asks whether its runs still hold a member (the world-thread sweep's own cadence).
+    constexpr uint32 BOT_INSTANCE_CLOSE_INTERVAL_MS = 2000;
+
+    /// The controllers this thread holds, innermost last.
+    thread_local std::vector<BotInstanceController*> tHeld;
+
+    BotInstanceRegistry& Registry()
+    {
+        return sBotMgr->GetInstanceRegistry();
+    }
+}
+
+// ---- Lock -------------------------------------------------------------------------------------------------------------
+
+BotInstanceController::Lock::Lock(BotInstanceController& controller)
+{
+    bool const holdsThis = std::find(tHeld.begin(), tHeld.end(), &controller) != tHeld.end();
+    if (holdsThis || tHeld.empty())
+        controller._mutex.lock();
+    else if (!controller._mutex.try_lock())
+    {
+        // Another map worker holds it and this thread holds a controller of its own: waiting could deadlock.
+        TC_LOG_DEBUG("bots", "BotInstanceController: instance {} busy, a lookup from inside instance {} answers no run",
+            controller._instanceId, tHeld.back()->_instanceId);
+        return;
+    }
+
+    tHeld.push_back(&controller);
+    _controller = &controller;
+}
+
+BotInstanceController::Lock::~Lock()
+{
+    Release();
+}
+
+BotInstanceController::Lock::Lock(Lock&& other) noexcept : _controller(other._controller)
+{
+    other._controller = nullptr;
+}
+
+BotInstanceController::Lock& BotInstanceController::Lock::operator=(Lock&& other) noexcept
+{
+    if (this != &other)
+    {
+        Release();
+        _controller = other._controller;
+        other._controller = nullptr;
+    }
+    return *this;
+}
+
+void BotInstanceController::Lock::Release()
+{
+    if (!_controller)
+        return;
+
+    std::vector<BotInstanceController*>::reverse_iterator const held = std::find(tHeld.rbegin(), tHeld.rend(), _controller);
+    if (held != tHeld.rend())
+        tHeld.erase(std::next(held).base());
+    _controller->_mutex.unlock();
+    _controller = nullptr;
+}
+
+// ---- BotRunRef --------------------------------------------------------------------------------------------------------
+
+BotRunRef BotRunRef::OfBot(ObjectGuid bot)
+{
+    BotRunRef ref;
+    if (bot.IsEmpty())
+        return ref;
+
+    ref._controller = Registry().FindForBot(bot);
+    if (!ref._controller)
+        return ref;
+
+    ref._lock = BotInstanceController::Lock(*ref._controller);
+    if (!ref._lock.Owns())
+        return ref;
+
+    ref._member = ref._controller->HasMember(bot);
+    ref._run = ref._controller->FindMemberRun(bot);
+    return ref;
+}
+
+BotRunRef BotRunRef::OfGroup(ObjectGuid group)
+{
+    BotRunRef ref;
+    if (group.IsEmpty())
+        return ref;
+
+    ref._controller = Registry().FindForGroup(group);
+    if (!ref._controller)
+        return ref;
+
+    ref._lock = BotInstanceController::Lock(*ref._controller);
+    if (!ref._lock.Owns())
+        return ref;
+
+    ref._run = ref._controller->FindRun(group);
+    return ref;
+}
+
+// ---- BotInstanceController ------------------------------------------------------------------------------------------
+
+BotInstanceController::BotInstanceController(uint32 instanceId, uint32 mapId) : _instanceId(instanceId), _mapId(mapId)
+{
+    TC_LOG_DEBUG("bots", "BotInstanceController: created for instance {} (map {})", _instanceId, _mapId);
+}
+
+BotInstanceController::~BotInstanceController()
+{
+    TC_LOG_DEBUG("bots", "BotInstanceController: destroyed for instance {} (map {}), {} run(s) left", _instanceId, _mapId,
+        uint32(Runs.size()));
+}
+
+BotInstanceController::Run* BotInstanceController::FindRun(ObjectGuid group)
+{
+    std::map<ObjectGuid, Run>::iterator const run = Runs.find(group);
+    return run == Runs.end() ? nullptr : &run->second;
+}
+
+bool BotInstanceController::HasMember(ObjectGuid bot) const
+{
+    return BotRun.find(bot) != BotRun.end();
+}
+
+BotInstanceController::Run* BotInstanceController::FindMemberRun(ObjectGuid bot)
+{
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const member = BotRun.find(bot);
+    return member == BotRun.end() ? nullptr : FindRun(member->second);
+}
+
+void BotInstanceController::AddMember(ObjectGuid bot, ObjectGuid group)
+{
+    BotRun[bot] = group;
+    Registry().IndexBot(bot, _instanceId);
+}
+
+ObjectGuid BotInstanceController::RemoveMember(ObjectGuid bot)
+{
+    std::map<ObjectGuid, ObjectGuid>::iterator const member = BotRun.find(bot);
+    if (member == BotRun.end())
+        return ObjectGuid::Empty;
+
+    ObjectGuid const group = member->second;
+    BotRun.erase(member);
+    Registry().UnindexBot(bot, _instanceId);
+    return group;
+}
+
+BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group* group,
+    std::shared_ptr<BotInstanceController>& controller, Lock& lock)
+{
+    Map* const map = bot->GetMap();
+    InstanceMap* const instance = map ? map->ToInstanceMap() : nullptr;
+    if (!instance)
+        return nullptr;
+
+    BotInstanceRegistry& registry = Registry();
+    uint32 const instanceId = instance->GetInstanceId();
+    ObjectGuid const groupGuid = group->GetGUID();
+    ObjectGuid const botGuid = bot->GetGUID();
+
+    // The group's run is keyed by the group, not the instance: a group whose run lives on another instance's
+    // controller (the party moved) takes its run, its members' places included, with it.
+    std::optional<Run> moved;
+    std::vector<ObjectGuid> movedMembers;
+    if (std::shared_ptr<BotInstanceController> const other = registry.FindForGroup(groupGuid);
+        other && other->_instanceId != instanceId)
+    {
+        Lock otherLock(*other);
+        if (otherLock.Owns())
+        {
+            std::map<ObjectGuid, Run>::iterator const run = other->Runs.find(groupGuid);
+            if (run != other->Runs.end())
+            {
+                moved.emplace(std::move(run->second));
+                other->Runs.erase(run);
+                registry.UnindexGroup(groupGuid, other->_instanceId);
+                for (std::map<ObjectGuid, ObjectGuid>::iterator member = other->BotRun.begin(); member != other->BotRun.end();)
+                {
+                    if (member->second == groupGuid)
+                    {
+                        movedMembers.push_back(member->first);
+                        registry.UnindexBot(member->first, other->_instanceId);
+                        member = other->BotRun.erase(member);
+                    }
+                    else
+                        ++member;
+                }
+                if (other->Runs.empty())
+                    registry.Remove(other.get());
+            }
+        }
+    }
+
+    // A bot holds one place: one in another instance's run (it changed group) is given up, as the single
+    // bot -> group map overwrote it.
+    if (std::shared_ptr<BotInstanceController> const old = registry.FindForBot(botGuid); old && old->_instanceId != instanceId)
+    {
+        Lock oldLock(*old);
+        if (oldLock.Owns())
+            old->RemoveMember(botGuid);
+    }
+
+    // Take this instance's controller and lock it; a controller released between the lookup and the lock (its
+    // last run ended on another thread) is not used: the registry hands out a new one.
+    for (uint32 attempt = 0; attempt < 4; ++attempt)
+    {
+        controller = registry.GetOrCreate(instanceId, instance->GetId());
+        lock = Lock(*controller);
+        if (!lock.Owns())
+            return nullptr;
+        if (registry.Find(instanceId) == controller)
+            break;
+        lock = Lock();
+        controller.reset();
+    }
+    if (!controller)
+        return nullptr;
+
+    if (moved)
+    {
+        controller->Runs.emplace(groupGuid, std::move(*moved));
+        registry.IndexGroup(groupGuid, instanceId);
+        for (ObjectGuid const& member : movedMembers)
+            controller->AddMember(member, groupGuid);
+    }
+
+    std::map<ObjectGuid, Run>::iterator it = controller->Runs.find(groupGuid);
+    if (it == controller->Runs.end())
+    {
+        Run run;
+        run.Group = groupGuid;
+        run.StartedMs = getMSTime();
+        it = controller->Runs.emplace(groupGuid, std::move(run)).first;
+        registry.IndexGroup(groupGuid, instanceId);
+    }
+
+    controller->AddMember(botGuid, groupGuid);
+    return &it->second;
+}
+
+void BotInstanceController::LeaveRun(ObjectGuid guid, Player* bot)
+{
+    // Before the membership early return on purpose: a member `EndRun` has already dropped still needs its nav
+    // state dropped, and its later `LeaveRun` (if any) finds nothing to do. This is the call that reaches it.
+    sBotDungeonMgr->ClearNavState(guid);
+
+    std::shared_ptr<BotInstanceController> const controller = Registry().FindForBot(guid);
+    if (!controller)
+        return;
+
+    Lock lock(*controller);
+    if (!lock.Owns())
+        return;
+
+    ObjectGuid const groupGuid = controller->RemoveMember(guid);
+    if (groupGuid.IsEmpty())
+        return;
+
+    Run* const found = controller->FindRun(groupGuid);
+    if (!found)
+        return;
+
+    Run& run = *found;
+    run.Alive.erase(guid);
+
+    if (bot)
+        sBotDungeonMgr->EmitRunLeave(bot, run);
+
+    // The run is over when no member of its group is still driving it - the LFG manager's own teardown takes the
+    // members out of the dungeon state one by one, and this is the line that closes the books. A member in the
+    // ending phase's `FINISHED_DUNGEON` is still in the run (`MemberStillInRun`): the run only closes once the party
+    // has really left.
+    Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+    if (group)
+        for (GroupReference const& reference : group->GetMembers())
+            if (sBotDungeonMgr->MemberStillInRun(reference.GetSource(), run))
+                return;
+
+    if (run.Ending)
+        controller->EndRun(run, BotDungeonMgr::EndedReason(run), bot);
+    else if (group && sLFGMgr->GetState(groupGuid) == lfg::LFG_STATE_FINISHED_DUNGEON)
+    {
+        // A run a real player is in stands down on the finder's own completion (`IsDrivingRun`): the final
+        // encounter's killing blow flipped the group to `FINISHED_DUNGEON`, so its end is that completion.
+        if (run.EndedBy.empty())
+            run.EndedBy = "finder_complete";
+        controller->EndRun(run, "the finder declared the dungeon complete on its last encounter's killing blow; a run a real "
+            "player is in stands down there; the player leaves through the finder's own UI", bot);
+    }
+    else
+        controller->EndRun(run, group ? "no member of the party is in its dungeon state any more" : "the group is gone", bot);
+}
+
+void BotInstanceController::EndRun(Run& run, std::string const& why, Player* by)
+{
+    Lock lock(*this);
+    uint32 const ranSeconds = run.StartedMs ? getMSTimeDiff(run.StartedMs, getMSTime()) / 1000 : 0;
+
+    sBotDungeonMgr->WriteRunEnd(run, why, by);
+
+    // The run's own end is the metrics report's boundary too (Bot.Debug.CombatMetrics): one summary per run, written
+    // exactly where the run's own summary is, before the book is dropped. The manager gates itself, so this call is
+    // one line with the key off.
+    sBotCombatMetrics->EndRun(run.Group, run.MapId, run.DungeonId, run.Pulls, run.Kills, run.Deaths, ranSeconds, why);
+
+    BotInstanceRegistry& registry = Registry();
+    ObjectGuid const groupGuid = run.Group;
+    for (std::map<ObjectGuid, ObjectGuid>::iterator it = BotRun.begin(); it != BotRun.end();)
+    {
+        if (it->second == groupGuid)
+        {
+            // The run ends under its members: each one keeps its place only until here, so drop their nav state
+            // with it (a hop in flight when the run ended would otherwise outlive the run).
+            sBotDungeonMgr->ClearNavState(it->first);
+            registry.UnindexBot(it->first, _instanceId);
+            it = BotRun.erase(it);
+        }
+        else
+            ++it;
+    }
+
+    Runs.erase(groupGuid);
+    registry.UnindexGroup(groupGuid, _instanceId);
+
+    // The run ended and no bot of it is left here: the controller is released (freed once no caller holds it).
+    if (Runs.empty())
+        registry.Remove(this);
+}
+
+void BotInstanceController::CloseGoneRuns(char const* gone)
+{
+    // Close the runs that no longer hold a member. `LeaveRun` catches the normal exits - a bot that ticks outside
+    // the instance gives its place up - but a member the core took out of the world (a far teleport that never
+    // lands, the roll-out's own "Current Map X - Expected Map X" case) never ticks again, and a run whose every
+    // member is like that would otherwise sit in `.bots dungeon status` for ever and never write its summary. The
+    // question asked here is the same one `LeaveRun` asks - is any member of the group still *in this run*.
+    std::vector<ObjectGuid> finished;
+    for (std::pair<ObjectGuid const, Run> const& entry : Runs)
+    {
+        Run const& run = entry.second;
+
+        Group* const group = sGroupMgr->GetGroupByGUID(run.Group);
+        bool anyMember = false;
+
+        if (group)
+            for (GroupReference const& reference : group->GetMembers())
+                if (sBotDungeonMgr->MemberStillInRun(reference.GetSource(), run))
+                {
+                    anyMember = true;
+                    break;
+                }
+
+        if (!anyMember)
+            finished.push_back(run.Group);
+    }
+
+    for (ObjectGuid const& groupGuid : finished)
+    {
+        Run* const run = FindRun(groupGuid);
+        if (!run)
+            continue;
+
+        // A run in its ending phase did not lose its party - it *finished* the dungeon and took the party out; its
+        // summary says so.
+        EndRun(*run, run->Ending ? BotDungeonMgr::EndedReason(*run) : std::string(gone));
+    }
+}
+
+void BotInstanceController::Update(uint32 /*diff*/)
+{
+    Lock lock(*this);
+    if (!lock.Owns())
+        return;
+
+    if (Runs.empty())
+    {
+        Registry().Remove(this);
+        return;
+    }
+
+    uint32 const now = getMSTime();
+    if (_nextCloseMs && now < _nextCloseMs)
+        return;
+
+    _nextCloseMs = now + BOT_INSTANCE_CLOSE_INTERVAL_MS;
+
+    CloseGoneRuns("no member of the party is in its dungeon state any more (a member that never enters the world "
+        "again cannot give its own place up)");
+}
+
+void BotInstanceController::OnInstanceMapUpdate(InstanceMap* map, uint32 diff)
+{
+    if (std::shared_ptr<BotInstanceController> const controller = Registry().Find(map->GetInstanceId()))
+        controller->Update(diff);
+}
+
+void BotInstanceController::OnInstanceMapUnload(InstanceMap* map)
+{
+    std::shared_ptr<BotInstanceController> const controller = Registry().Find(map->GetInstanceId());
+    if (!controller)
+        return;
+
+    Lock lock(*controller);
+    // The map's players are gone: a run still held here lost its party. A shutdown drops the runs unwritten.
+    if (!World::IsStopped())
+    {
+        std::vector<ObjectGuid> groups;
+        for (std::pair<ObjectGuid const, Run> const& entry : controller->Runs)
+            groups.push_back(entry.first);
+        for (ObjectGuid const& groupGuid : groups)
+            if (Run* const run = controller->FindRun(groupGuid))
+                controller->EndRun(*run, run->Ending ? BotDungeonMgr::EndedReason(*run)
+                    : std::string("the instance map unloaded with the run still open"));
+    }
+    Registry().Remove(controller.get());
+}
+
+// ---- BotInstanceRegistry --------------------------------------------------------------------------------------------
+
+std::shared_ptr<BotInstanceController> BotInstanceRegistry::Find(uint32 instanceId) const
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    auto const it = _byInstance.find(instanceId);
+    return it == _byInstance.end() ? nullptr : it->second;
+}
+
+std::shared_ptr<BotInstanceController> BotInstanceRegistry::FindForBot(ObjectGuid bot) const
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    auto const index = _botInstance.find(bot);
+    if (index == _botInstance.end())
+        return nullptr;
+    auto const it = _byInstance.find(index->second);
+    return it == _byInstance.end() ? nullptr : it->second;
+}
+
+std::shared_ptr<BotInstanceController> BotInstanceRegistry::FindForGroup(ObjectGuid group) const
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    auto const index = _groupInstance.find(group);
+    if (index == _groupInstance.end())
+        return nullptr;
+    auto const it = _byInstance.find(index->second);
+    return it == _byInstance.end() ? nullptr : it->second;
+}
+
+std::shared_ptr<BotInstanceController> BotInstanceRegistry::GetOrCreate(uint32 instanceId, uint32 mapId)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    std::shared_ptr<BotInstanceController>& slot = _byInstance[instanceId];
+    if (!slot)
+        slot = std::make_shared<BotInstanceController>(instanceId, mapId);
+    return slot;
+}
+
+void BotInstanceRegistry::Remove(BotInstanceController const* controller)
+{
+    // Every caller holds its own reference to \a controller, so it is never freed here, under its own lock; the
+    // registry's reference is still dropped outside the registry's mutex.
+    std::shared_ptr<BotInstanceController> released;
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        uint32 const instanceId = controller->GetInstanceId();
+        auto const it = _byInstance.find(instanceId);
+        if (it == _byInstance.end() || it->second.get() != controller)
+            return;
+
+        for (auto bot = _botInstance.begin(); bot != _botInstance.end();)
+            bot = bot->second == instanceId ? _botInstance.erase(bot) : std::next(bot);
+        for (auto group = _groupInstance.begin(); group != _groupInstance.end();)
+            group = group->second == instanceId ? _groupInstance.erase(group) : std::next(group);
+
+        released = std::move(it->second);
+        _byInstance.erase(it);
+    }
+    TC_LOG_DEBUG("bots", "BotInstanceController: released for instance {} (map {})", released->GetInstanceId(),
+        released->GetMapId());
+}
+
+std::vector<std::shared_ptr<BotInstanceController>> BotInstanceRegistry::All() const
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    std::vector<std::shared_ptr<BotInstanceController>> all;
+    all.reserve(_byInstance.size());
+    for (auto const& entry : _byInstance)
+        all.push_back(entry.second);
+    return all;
+}
+
+void BotInstanceRegistry::IndexBot(ObjectGuid bot, uint32 instanceId)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    _botInstance[bot] = instanceId;
+}
+
+void BotInstanceRegistry::UnindexBot(ObjectGuid bot, uint32 instanceId)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    auto const it = _botInstance.find(bot);
+    if (it != _botInstance.end() && it->second == instanceId)
+        _botInstance.erase(it);
+}
+
+void BotInstanceRegistry::IndexGroup(ObjectGuid group, uint32 instanceId)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    _groupInstance[group] = instanceId;
+}
+
+void BotInstanceRegistry::UnindexGroup(ObjectGuid group, uint32 instanceId)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    auto const it = _groupInstance.find(group);
+    if (it != _groupInstance.end() && it->second == instanceId)
+        _groupInstance.erase(it);
+}
+
+std::size_t BotInstanceRegistry::CountBot(ObjectGuid bot) const
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    return _botInstance.count(bot);
+}

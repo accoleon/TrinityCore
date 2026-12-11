@@ -31,6 +31,7 @@
 #include "GameTime.h"
 #include "BotFightMgr.h"
 #include "BotDungeonMgr.h"
+#include "BotInstanceController.h"
 #include "BotEncounter.h"
 #include "BotGearMgr.h"
 #include "BotGuideMgr.h"
@@ -194,6 +195,15 @@ BotMgr* BotMgr::instance()
 {
     static BotMgr instance;
     return &instance;
+}
+
+BotMgr::BotMgr() : _instanceRegistry(std::make_unique<BotInstanceRegistry>())
+{
+}
+
+BotInstanceRegistry& BotMgr::GetInstanceRegistry()
+{
+    return *_instanceRegistry;
 }
 
 BotMgr::~BotMgr()
@@ -511,12 +521,6 @@ void BotMgr::Update(uint32 diff)
                     lfgBots.push_back(player);
         sBotLfgMgr->WorldTick(lfgBots);
     }
-
-    // the dungeon runs' bookkeeping that cannot be done from a
-    // bot's own tick - a run whose party is gone (a logout, or a member the core
-    // took out of the world and never put back) still has to end and write its
-    // summary. Cheap and throttled, and a no-op while there are no runs.
-    sBotDungeonMgr->Update();
 
     // the read-only group stuck watchdog's scan, throttled
     // internally and a no-op while Bot.Dungeon.GroupStuck.Enabled = 0. It observes

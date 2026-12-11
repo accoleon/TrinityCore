@@ -16,6 +16,7 @@
  */
 
 #include "BotEncounterReport.h"
+#include "BotInstanceController.h"
 #include "Map.h"
 #include "Battleground.h"
 #include "BattlegroundMgr.h"
@@ -2981,6 +2982,7 @@ InstanceMap::InstanceMap(uint32 id, time_t expiry, uint32 InstanceId, Difficulty
 InstanceMap::~InstanceMap()
 {
     BotEncounterReport::OnMapUnload(this);
+    BotInstanceController::OnInstanceMapUnload(this);
 
     if (i_instanceLock)
         i_instanceLock->SetInUse(false);
@@ -3118,6 +3120,8 @@ void InstanceMap::Update(uint32 t_diff)
         Reset(InstanceResetMethod::Expire);
         i_instanceExpireEvent = sInstanceLockMgr.GetNextResetTime({ GetEntry(), GetMapDifficulty() });
     }
+
+    BotInstanceController::OnInstanceMapUpdate(this, t_diff);
 }
 
 void InstanceMap::RemovePlayerFromMap(Player* player, bool remove)
