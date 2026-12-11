@@ -96,13 +96,13 @@ struct BotKickBoard
 
     /// The interrupt rank of every member of a driven run's party (0..N-1 for the interrupt-capable, 0xFF otherwise).
     std::map<ObjectGuid, uint8> InterruptRank;                       // bot-state: owner BotKickBoard
-    /// Keyed by by bot guid.
+    /// Keyed by bot guid.
     std::map<ObjectGuid, StepInState> StepIn;                        // bot-state: owner BotKickBoard
-    /// Keyed by by bot guid.
+    /// Keyed by bot guid.
     std::map<ObjectGuid, uint32> KickEngageMs;                       // bot-state: owner BotKickBoard
-    /// Keyed by party, map.
-    std::map<std::pair<ObjectGuid, uint64>, uint32> KickPassBuilt;   // bot-state: owner BotKickBoard -> list BuiltMs
-    /// Keyed by by victim guid.
+    /// Keyed by (party, map): the BuiltMs of the list the pass last ran for.
+    std::map<std::pair<ObjectGuid, uint64>, uint32> KickPassBuilt;   // bot-state: owner BotKickBoard
+    /// Keyed by victim guid.
     std::map<ObjectGuid, InterruptClaim> InterruptClaims;            // bot-state: owner BotKickBoard
 
     /// Drop \a guid's per-bot entries (rank, step-in, engage clock).
