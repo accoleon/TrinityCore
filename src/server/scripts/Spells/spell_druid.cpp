@@ -107,6 +107,7 @@ enum DruidSpells
     SPELL_DRUID_FLOWER_WALK_HEAL               = 439902,
     SPELL_DRUID_FULL_MOON                      = 274283,
     SPELL_DRUID_FURY_OF_ELUNE_DAMAGE           = 211545,
+    SPELL_DRUID_THE_LIGHT_OF_ELUNE             = 428655,
     SPELL_DRUID_GALACTIC_GUARDIAN_AURA         = 213708,
     SPELL_DRUID_GERMINATION                    = 155675,
     SPELL_DRUID_GLYPH_OF_STARS                 = 114301,
@@ -1410,6 +1411,82 @@ class spell_dru_galactic_guardian : public AuraScript
     }
 };
 
+// 429532 - Atmospheric Exposure: enemies damaged by Lunar Beam or Fury of Elune take more damage from the druid
+class spell_dru_atmospheric_exposure : public AuraScript
+{
+    static constexpr uint32 AtmosphericExposureDebuff = 430589;
+    static constexpr uint32 LunarBeamTargetDamage     = 1270292;
+    static constexpr uint32 FuryOfEluneDamage         = 211545;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ AtmosphericExposureDebuff });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || !eventInfo.GetActionTarget())
+            return false;
+        switch (spellInfo->Id)
+        {
+            case LunarBeamTargetDamage:
+            case SPELL_DRUID_LUNAR_BEAM_DAMAGE:
+            case FuryOfEluneDamage:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        eventInfo.GetActor()->CastSpell(eventInfo.GetActionTarget(), AtmosphericExposureDebuff, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_atmospheric_exposure::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_atmospheric_exposure::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 428655 - The Light of Elune: Moonfire damage calls down Fury of Elune on its target for the talent's duration
+class spell_dru_the_light_of_elune : public AuraScript
+{
+    static constexpr uint32 FuryOfElune = 202770;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ FuryOfElune }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id == SPELL_DRUID_MOONFIRE_DAMAGE && eventInfo.GetActionTarget();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        int32 const duration = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmount() : 0;
+        CastSpellExtraArgs args(aurEff);
+        args.TriggerFlags = TRIGGERED_FULL_MASK;
+        if (duration > 0)
+            args.AddSpellMod(SPELLVALUE_DURATION, duration);
+        eventInfo.GetActor()->CastSpell(eventInfo.GetActionTarget(), FuryOfElune, args);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_the_light_of_elune::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_the_light_of_elune::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // 213708 - Galactic Guardian (attached to 164812 - Moonfire)
 class spell_dru_galactic_guardian_moonfire : public SpellScript
 {
@@ -1781,6 +1858,11 @@ struct at_dru_fury_of_elune : AreaTriggerAI
                 _targetGUID = target->GetGUID();
 
         Unit* owner = at->GetCaster();
+        // The Light of Elune's Fury of Elune lasts the talent's duration, not the spell's.
+        if (owner && creatingSpell && creatingSpell->IsTriggered())
+            if (AuraEffect const* lightOfElune = owner->GetAuraEffect(SPELL_DRUID_THE_LIGHT_OF_ELUNE, EFFECT_1))
+                if (lightOfElune->GetAmount() > 0 && lightOfElune->GetAmount() < at->GetDuration())
+                    at->SetDuration(lightOfElune->GetAmount());
         _scheduler.Schedule(owner ? TickPeriod(owner) : 500ms, [this](TaskContext& task)
         {
             Unit* caster = at->GetCaster();
@@ -3953,6 +4035,8 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_flower_walk_heal);
     RegisterSpellScript(spell_dru_forms_trinket);
     RegisterSpellScript(spell_dru_galactic_guardian);
+    RegisterSpellScript(spell_dru_atmospheric_exposure);
+    RegisterSpellScript(spell_dru_the_light_of_elune);
     RegisterSpellScript(spell_dru_galactic_guardian_moonfire);
     RegisterSpellScript(spell_dru_germination);
     RegisterSpellScript(spell_dru_glyph_of_stars);
