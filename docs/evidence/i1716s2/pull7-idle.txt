@@ -1,0 +1,17 @@
+encounter 7: 199.9 s
+bot            kind   active  idle  share_oor    no_slot       soak     hazard stand_walk  oor_other      other  oor(amani/other) shares far_shares releases
+Baehelki       healer  159.9  40.6        3.5        0.0        0.0        8.5        7.2        3.1       18.5  30/64 0 [] {} gb=0 out_of_range_shares=[]
+Dunoubreli     healer  167.9  48.0        0.0        0.0        0.8        4.5        9.8        0.0       32.9  0/4 0 [] {} gb=0 out_of_range_shares=[]
+Kraenelli      healer  174.4  26.1        4.3        0.0        0.0        6.4        5.0        0.9        9.6  14/20 0 [] {} gb=0 out_of_range_shares=[]
+Nahivlelni     healer  159.0  22.6        2.1        0.0        0.0        1.8        3.1        0.0       15.7  3/0 0 [] {} gb=0 out_of_range_shares=[]
+Raereili       healer   76.4 122.5       19.7        0.0       13.3       26.3       28.3       26.8        8.2  10/36 0 [] {} gb=0 out_of_range_shares=[]
+Brachorhoui    ranged  190.3   8.3        0.0        2.1        0.9        1.2        1.4        0.0        2.7  0/4 7 [] {} gb=3 out_of_range_shares=[]
+Flodrari       ranged  193.3  10.6        0.0        0.0        0.0        0.0        2.2        0.0        8.4  1/1 4 [] {} gb=0 out_of_range_shares=[{'at_s': 116.9, 'how': 'physical_share', 'victim_yd': 37.5, 'refusals': 1, 'distance': 46.8, 'max_range': 42.625}]
+Fuselni        ranged  180.0  15.2        0.0        0.0        0.5        0.0       13.3        0.0        1.4  0/0 4 [] {} gb=0 out_of_range_shares=[]
+Horechaexi     ranged  183.3  19.4        0.0        0.0        0.0        0.0       14.4        0.0        5.0  0/0 4 [] {} gb=0 out_of_range_shares=[]
+Kriadrari      ranged  174.1  68.1        0.0        0.0        0.9       12.9       12.6        0.0       41.7  0/3 8 [] {} gb=0 out_of_range_shares=[]
+Nouvialelthi   ranged  197.4   6.1        0.0        0.0        1.1        0.0        1.5        0.0        3.5  0/0 6 [] {} gb=0 out_of_range_shares=[]
+Riahixi        ranged  185.9  13.8        1.6        0.0        0.5        0.0        2.5        0.0        9.1  3/2 4 [] {} gb=0 out_of_range_shares=[{'at_s': 116.9, 'how': 'physical_share', 'victim_yd': 39.6, 'refusals': 3, 'distance': 45.5, 'max_range': 42.625}]
+Thaetharsi     ranged  150.8  73.1        0.0        0.0        1.0       18.0       14.8        0.0       39.3  0/0 7 [] {} gb=0 out_of_range_shares=[]
+Zelkakorthi    ranged  174.3  76.9        0.0        0.0       10.0        8.7       10.5        0.0       47.7  0/12 4 [] {} gb=0 out_of_range_shares=[]
+total idle by cause: {'share_oor': 31.2, 'no_slot': 2.1, 'soak': 29.0, 'hazard': 88.3, 'stand_walk': 126.6, 'oor_other': 30.8, 'other': 243.7}
