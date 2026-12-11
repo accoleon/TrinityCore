@@ -1,0 +1,53 @@
+# tools/observe/observe i1716j logs --grep 'Penance bolt: caster Dunoubrela' (pull 2, encounter 3; diagnostic line, now DEBUG)
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 1/6 period 273 channel 1384 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 2/6 period 273 channel 1384 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 3/6 period 273 channel 1384 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 4/6 period 273 channel 1384 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 5/6 period 273 channel 1384 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 6/6 period 273 channel 1384 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 1/6 period 248 channel 1258 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 2/6 period 248 channel 1258 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 3/6 period 248 channel 1258 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 4/6 period 248 channel 1258 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 5/6 period 248 channel 1258 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 6/6 period 248 channel 1258 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 1/4 period 414 channel 1258 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 2/4 period 414 channel 1258 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 3/4 period 414 channel 1258 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 4/4 period 414 channel 1258 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 1/4 period 497 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 2/4 period 497 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 3/4 period 497 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47750 bolt 1/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47750 bolt 2/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47750 bolt 3/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47750 bolt 4/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47750 bolt 5/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47750 bolt 6/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 1/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 2/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 3/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 4/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 5/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 6/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 1/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 2/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 3/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 4/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 5/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 6/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 1/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 2/6 period 298 channel 1509 ms
+INFO Penance bolt: caster Dunoubrela spell 47666 bolt 3/6 period 298 channel 1509 ms
+
+# bolt counts per channel (n/total) over the pull:
+     45 bolt 1/4
+     33 bolt 1/6
+     45 bolt 2/4
+     32 bolt 2/6
+     41 bolt 3/4
+     31 bolt 3/6
+     27 bolt 4/4
+     31 bolt 4/6
+     22 bolt 5/6
+     20 bolt 6/6
