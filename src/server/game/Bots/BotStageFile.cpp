@@ -2,6 +2,7 @@
 // `BotStageMgr` runs. Every name and id is resolved here; any error refuses the whole file.
 
 #include "BotStageMgr.h"
+#include "BotOmniumFolio.h"
 #include "BotPoolMgr.h"
 #include "BotTalentMgr.h"
 #include "BotGuideMgr.h"
@@ -68,6 +69,7 @@ namespace
         std::map<uint32, Val<int64>> Currencies;            // currency -> amount
         std::map<uint32, Val<std::pair<uint32, uint32>>> Skills;   // skill line -> (value, max)
         std::map<uint32, uint32> Spells;                    // spell -> line
+        Optional<Val<std::vector<uint32>>> Runes;           // the Omnium Folio runes, exactly (empty: none)
         Optional<Val<std::pair<std::string, uint32>>> Route;    // guide key, step_order
 
         void Merge(Props const& over)
@@ -94,6 +96,7 @@ namespace
                 Skills[id] = v;
             for (auto const& [id, line] : over.Spells)
                 Spells[id] = line;
+            take(Runes, over.Runes);
         }
     };
 
@@ -967,6 +970,27 @@ namespace
                 else if (!props.Skills.emplace(*id, Val<std::pair<uint32, uint32>>{ { *value, *max }, prop.No }).second)
                     Error(prop.No, Trinity::StringFormat("skill {} is named twice in one block", *id));
             }
+            else if (prop.Key == "runes")
+            {
+                // runes <spellId>... | none: the Omnium Folio runes the bot carries, one per Folio tier.
+                std::vector<uint32> runes;
+                std::set<uint32> tiers;
+                if (args.empty())
+                    Error(prop.No, "usage: runes <spellId>... | none");
+                else if (!(args.size() == 1 && args[0] == "none"))
+                    for (std::string const& arg : args)
+                    {
+                        Optional<uint32> id = Trinity::StringTo<uint32>(arg);
+                        uint32 const tier = id ? BotOmniumFolio::TierOf(*id) : 0;
+                        if (!tier)
+                            Error(prop.No, Trinity::StringFormat("'{}' is not an Omnium Folio rune", arg));
+                        else if (!tiers.insert(tier).second)
+                            Error(prop.No, Trinity::StringFormat("rune {}: Folio tier {} is named twice", *id, tier));
+                        else
+                            runes.push_back(*id);
+                    }
+                props.Runes = Val<std::vector<uint32>>{ runes, prop.No };
+            }
             else if (prop.Key == "spells")
             {
                 if (args.empty())
@@ -1277,6 +1301,11 @@ namespace
                 BotStageAction& a = state(final.Spells.begin()->second, "spells", Trinity::StringFormat("spells ({})", final.Spells.size()));
                 for (auto const& [id, line] : final.Spells)
                     a.Ids.push_back(id);
+            }
+            if (final.Runes)
+            {
+                BotStageAction& a = state(final.Runes->Line, "runes", Trinity::StringFormat("runes ({})", final.Runes->Value.size()));
+                a.Ids = final.Runes->Value;
             }
             if (!final.Skills.empty())
             {

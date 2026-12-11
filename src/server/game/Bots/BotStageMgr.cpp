@@ -1,4 +1,5 @@
 #include "BotStageMgr.h"
+#include "BotOmniumFolio.h"
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
 #include "BotTalentMgr.h"
@@ -1043,6 +1044,8 @@ bool BotStageMgr::ApplyState(Player* bot, BotStageAction const& action, std::str
         PhasingHandler::OnConditionChange(bot);
         reply = Trinity::StringFormat("{} quests rewarded ({} set now)", action.Ids.size(), changed);
     }
+    else if (action.Verb == "runes")
+        reply = BotOmniumFolio::ApplyBuild(bot, action.Ids, true);
     else if (action.Verb == "spells")
     {
         for (uint32 id : action.Ids)
