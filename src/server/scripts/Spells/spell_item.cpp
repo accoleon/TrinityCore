@@ -5027,6 +5027,56 @@ class spell_item_janthrazet_the_soul_fang : public AuraScript
     }
 };
 
+// 1297654 - Rite of the Hash'ey
+// "Granting you a random secondary stat, favors your highest secondary stat when you're above 80% health": each proc grants
+// one of the four Rites its dummy effects name (effect 0 Halazzi's Rite, Critical Strike; 3 Jan'alai's Rite, Haste;
+// 4 Akil'zon's Rite, Mastery; 5 Nalorakk's Rite, Versatility), never all of them.
+class spell_item_rite_of_the_hashey : public AuraScript
+{
+    static constexpr std::array<SpellEffIndex, 4> RiteEffects = { EFFECT_0, EFFECT_3, EFFECT_4, EFFECT_5 };
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_5 } });
+    }
+
+    void ChooseRite(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* target = GetTarget();
+        _chosen = RiteEffects[urand(0, RiteEffects.size() - 1)];
+        Player* player = target->ToPlayer();
+        if (!player || !target->HealthAbovePct(80))
+            return;
+
+        auto const& ratings = player->m_activePlayerData->CombatRatings;
+        auto best = [&](std::initializer_list<CombatRating> list)
+        {
+            int32 value = 0;
+            for (CombatRating cr : list)
+                value = std::max(value, int32(ratings[cr]));
+            return value;
+        };
+        std::array<int32, 4> const values = { best({ CR_CRIT_MELEE, CR_CRIT_RANGED, CR_CRIT_SPELL }),
+            best({ CR_HASTE_MELEE, CR_HASTE_RANGED, CR_HASTE_SPELL }), best({ CR_MASTERY }), best({ CR_VERSATILITY_DAMAGE_DONE }) };
+        _chosen = RiteEffects[std::distance(values.begin(), std::ranges::max_element(values))];
+    }
+
+    void FilterRite(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        if (aurEff->GetEffIndex() != _chosen)
+            PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_item_rite_of_the_hashey::ChooseRite);
+        for (SpellEffIndex effIndex : RiteEffects)
+            OnEffectProc += AuraEffectProcFn(spell_item_rite_of_the_hashey::FilterRite, effIndex, SPELL_AURA_DUMMY);
+    }
+
+    SpellEffIndex _chosen = EFFECT_0;
+};
+
 void AddSC_item_spell_scripts()
 {
     // 23074 Arcanite Dragonling
@@ -5195,4 +5245,5 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_venomcursed_ascendance);
     RegisterSpellScript(spell_item_twisted_horrors_tendril);
     RegisterSpellScript(spell_item_janthrazet_the_soul_fang);
+    RegisterSpellScript(spell_item_rite_of_the_hashey);
 }
