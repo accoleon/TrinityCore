@@ -70,9 +70,11 @@ NAMES = {586: 'Fade', 121536: 'Angelic Feather', 19236: 'Desperate Prayer', 7332
          194509: 'Power Word: Radiance', 8092: 'Mind Blast', 527: 'Purify', 33076: 'Prayer of Mending', 10060: 'Power Infusion',
          186263: 'Shadow Mend', 2061: 'Flash Heal', 62618: 'Power Word: Barrier', 33206: 'Pain Suppression', 472433: 'Evangelism'}
 
-# Possible casts: Fade from its shortest observed interval (25 s with Improved Fade's 5 s), Angelic Feather 3 charges
-# then one per 20 s, Desperate Prayer and Leap of Faith one per 90 s.
-fade_cd = 25.0
+# Possible casts: Fade one per 20 s (30 s less Improved Fade's 2 x 5 s; the shortest observed interval is printed),
+# Angelic Feather 3 charges then one per 20 s, Desperate Prayer and Leap of Faith one per 90 s.
+fade_cd = 20.0
+fade_starts = sorted(w['from'] for w in auras.get(586, []))
+fade_min_interval = min((b - a for a, b in zip(fade_starts, fade_starts[1:])), default=None)
 possible = {586: 1 + int(dur // fade_cd), 121536: 3 + int(dur // 20), 19236: 1 + int(dur // 90), 73325: 1 + int(dur // 90)}
 
 g = next((b for b in gaps['bots'] if b.get('name') == name), None) if isinstance(gaps.get('bots'), list) else gaps['bots'].get(name)
@@ -81,7 +83,7 @@ nums = spec_line.split()
 ratios = {'dps': float(nums[6]), 'hps': float(nums[9]), 'dtps': float(nums[12])} if len(nums) >= 13 else {}
 kill = re.search(r'kill time ([\d.]+) s against the reference ([\d.]+) s, band ([\d.]+) - ([\d.]+) s \(x1.25\): (.+)', players_txt)
 raid = {}
-for m in re.finditer(r'^(DPS|HPS|DTPS)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)$', players_txt, re.M):
+for m in re.finditer(r'^(DPS|HPS|DTPS)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)', players_txt, re.M):
     raid[m.group(1)] = float(m.group(4))
 heal = re.search(r'^%s\s+Priest-Discipline\s+healer\s+[\d.]+\s+(\d+)\s+(\d+)' % re.escape(name), players_txt, re.M)
 
@@ -89,6 +91,7 @@ out = {
     'encounter': enc, 'duration_s': round(dur, 1), 'kill': kill.group(5) if kill else '', 'deaths': deaths, 'raid_ratios': raid,
     'priest': name, 'ratios': ratios, 'healing': int(heal.group(1)) if heal else None,
     'taken': taken, 'taken_in_fade': in_fade, 'fade_saved': int(saved), 'taken_by_source': by_src.most_common(10),
+    'fade_min_interval_ms': fade_min_interval,
     'casts': {NAMES.get(s, str(s)): casts.get(s, 0) for s in (586, 121536, 19236, 73325, 17, 132157)},
     'possible': {NAMES[s]: n for s, n in possible.items()},
     'moving_casts': {NAMES.get(s, str(s)): n for s, n in moving.most_common()},
@@ -108,6 +111,7 @@ for k, v in by_src.most_common(8):
     print('  %-60s %9d' % (k, v))
 print('casts (possible): ' + ', '.join('%s %d%s' % (k, v, (' / %d' % out['possible'][k]) if k in out['possible'] else '')
                                        for k, v in out['casts'].items()))
+print('Fade shortest interval between applications: %s ms' % fade_min_interval)
 print('casts while moving: ' + (', '.join('%s %d' % kv for kv in out['moving_casts'].items()) or 'none'))
 for s, a in out['auras'].items():
     print('aura %s: n %d amounts %s max %s held %s left %s by %s' % (s, a['n'], a['amounts'], a['max_ms'], a['held_ms'], a['left_ms'], a['casters']))
