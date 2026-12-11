@@ -577,6 +577,8 @@ class spell_pri_atonement : public AuraScript
 
     std::vector<ObjectGuid> _appliedAtonements;
 
+    static constexpr std::size_t AtonementFullTargets = 11;
+
 public:
     void AddAtonementTarget(ObjectGuid const& target)
     {
@@ -614,12 +616,20 @@ public:
         // Note: atonementEffect holds the correct amount since we passed the effect in the AuraScript that calls this method.
         auto heal = CalculatePct(damageInfo->GetDamage(), atonementEffect->GetAmount());
 
-        // Effect 1 is the target count above which retail reduces the heal and effect 2 the heal increase outside a
-        // raid; the heal (81751) reaches any distance, so every target carrying Atonement is healed.
+        // Effect 2 is the heal increase outside a raid; the heal (81751) reaches any distance, so every target
+        // carrying Atonement is healed.
         Player const* player = priest->ToPlayer();
         Group const* group = player ? player->GetGroup() : nullptr;
         if (!group || !group->isRaidGroup())
             AddPct(heal, GetEffectInfo(EFFECT_2).CalcValue());
+
+        // Past AtonementFullTargets targets the transfer of AtonementFullTargets targets is shared over all of them.
+        // The shape and the count are fitted to retail combat logs of raid Discipline priests (heal per damage hit
+        // against the number of targets carrying Atonement, per priest and damage spell): the per-target heal stays
+        // level up to 11 targets and falls as 11/N beyond. Effect 1 (5) names the count in the tooltip, but the logs
+        // show no reduction between 6 and 11 targets.
+        if (std::size_t const targets = _appliedAtonements.size(); targets > AtonementFullTargets)
+            heal = heal * AtonementFullTargets / targets;
 
         args.AddSpellMod(SPELLVALUE_BASE_POINT0, heal);
 
@@ -672,6 +682,11 @@ class spell_pri_abyssal_reverie : public SpellScript
         spell_pri_atonement::TriggerArgs const* args = std::any_cast<spell_pri_atonement::TriggerArgs>(&GetSpell()->m_customArg);
         if (!args)
             return;
+
+        // The transferred damage already carries the priest's versatility and damage done modifiers, so the heal
+        // does not take the healing done percent (versatility, healing done auras) a second time; Mastery: Grace and
+        // the spell modifiers that name the Atonement heal still apply. Matches retail logs of the same gear.
+        pctMod = 1.0f;
 
         if (args->DamageSchoolMask & SPELL_SCHOOL_MASK_SHADOW)
             if (AuraEffect* const abyssalReverieEffect = GetCaster()->GetAuraEffect(SPELL_PRIEST_ABYSSAL_REVERIE, EFFECT_0))
