@@ -1,0 +1,5 @@
+pullA (encounter 1): 1303048 releases, before the Lingering-tick fix (a tick could start a curse): 5.3 releases/min against 2.8 (x1.9), amount x1.17. Unseated finder group (the seat verb ran too late); record only.
+pullB (encounter 2, final code): seated subgroup 1 = Kraenell, Flodim, Brachorhou, Flodrar, Lelkrael (pullB-seat.txt, re-run at close shows the same table). Kill 210.9 s.
+pullB-releases.txt: each Echoes release next to the hits and ticks it stored (event table Combat damage done). The release at t=0.2 on Venomfang Juggernaut is in the encounter window but stores nothing in it.
+Echoes heal releases (1303071) are not exercised: Zelkakorth casts no heal that could take a curse in this run.
+Orb stat buff: the Combat event table holds fewer orb rows than encounter_spell (15 releases against 21 hits for Fuseln); the per-release count is from the encounter_aura row (Burning Haste 12 applications + 9 refreshes = 21) against 21 orb hits.
