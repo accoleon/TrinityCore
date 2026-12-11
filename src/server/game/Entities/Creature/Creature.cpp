@@ -3726,9 +3726,9 @@ void Creature::SetObjectScale(float scale)
     }
 }
 
-void Creature::SetDisplayId(uint32 displayId, bool setNative /*= false*/)
+void Creature::SetDisplayId(uint32 displayId, bool setNative /*= false*/, float displayScale /*= 0.0f*/)
 {
-    Unit::SetDisplayId(displayId, setNative);
+    Unit::SetDisplayId(displayId, setNative, displayScale);
 
     if (CreatureModelInfo const* modelInfo = sObjectMgr->GetCreatureModelInfo(displayId))
     {

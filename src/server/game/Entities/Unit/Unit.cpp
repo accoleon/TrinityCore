@@ -11328,13 +11328,15 @@ void Unit::RecalculateObjectScale()
     SetObjectScale(std::max(scale, scaleMin));
 }
 
-void Unit::SetDisplayId(uint32 displayId, bool setNative /*= false*/)
+void Unit::SetDisplayId(uint32 displayId, bool setNative /*= false*/, float displayScale /*= 0.0f*/)
 {
-    float displayScale = DEFAULT_PLAYER_DISPLAY_SCALE;
-
-    if (IsCreature() && !IsPet())
-        if (CreatureModel const* model = ToCreature()->GetCreatureTemplate()->GetModelWithDisplayId(displayId))
-            displayScale = model->DisplayScale;
+    if (displayScale <= 0.0f)
+    {
+        displayScale = DEFAULT_PLAYER_DISPLAY_SCALE;
+        if (IsCreature() && !IsPet())
+            if (CreatureModel const* model = ToCreature()->GetCreatureTemplate()->GetModelWithDisplayId(displayId))
+                displayScale = model->DisplayScale;
+    }
 
     SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::DisplayID), displayId);
     SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::DisplayScale), displayScale);
