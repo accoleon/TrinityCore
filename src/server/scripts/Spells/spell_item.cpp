@@ -5027,6 +5027,243 @@ class spell_item_janthrazet_the_soul_fang : public AuraScript
     }
 };
 
+// On-use trinket spells whose base points are 0: the item-level scaled values sit on the trinket's equip aura.
+namespace OnUseTrinkets
+{
+    int32 EquipAmount(Unit const* unit, uint32 equipSpell, SpellEffIndex effIndex)
+    {
+        AuraEffect const* const effect = unit ? unit->GetAuraEffect(equipSpell, effIndex) : nullptr;
+        return effect ? effect->GetAmount() : 0;
+    }
+}
+
+// 1250580 - Seed of the Devouring Wild: the equip aura 1259351 holds the damage (effect 0, split among the enemies hit)
+// and the Mastery of the buff 1259352 (effect 1).
+class spell_item_seed_of_the_devouring_wild : public SpellScript
+{
+    static constexpr uint32 SPELL_SEED_EQUIP = 1259351;
+    static constexpr uint32 SPELL_SEED_MASTERY = 1259352;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SEED_EQUIP, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_SEED_MASTERY });
+    }
+
+    void HandleDamage(SpellEffIndex /*effIndex*/)
+    {
+        int64 const targets = std::max<int64>(1, GetUnitTargetCountForEffect(EFFECT_0));
+        SetEffectValue(OnUseTrinkets::EquipAmount(GetCaster(), SPELL_SEED_EQUIP, EFFECT_0) / targets);
+    }
+
+    void HandleMastery()
+    {
+        Unit* caster = GetCaster();
+        if (int32 const mastery = OnUseTrinkets::EquipAmount(caster, SPELL_SEED_EQUIP, EFFECT_1))
+            caster->CastSpell(caster, SPELL_SEED_MASTERY, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCastItem(GetCastItem())
+                .AddSpellMod(SPELLVALUE_BASE_POINT0, mastery));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_item_seed_of_the_devouring_wild::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_item_seed_of_the_devouring_wild::HandleMastery);
+    }
+};
+
+// 1297908 - Font of Venomous Rage: the equip aura 1297911 holds the channel's damage to the target (effect 0), dealt over
+// the channel's ticks.
+class spell_item_font_of_venomous_rage : public AuraScript
+{
+    static constexpr uint32 SPELL_FONT_EQUIP = 1297911;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_FONT_EQUIP, EFFECT_0 } });
+    }
+
+    void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        int32 const ticks = aurEff->GetPeriod() > 0 ? std::max(1, GetMaxDuration() / aurEff->GetPeriod()) : 1;
+        amount = OnUseTrinkets::EquipAmount(GetCaster(), SPELL_FONT_EQUIP, EFFECT_0) / ticks;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_font_of_venomous_rage::CalcAmount, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 1297761 - Voracious Heart of Ula'tek: the equip aura 1297760 holds the primary stat gain (effect 0); effect 0 of the buff
+// raises Strength, effect 1 Agility, and the bearer gets the one of its own primary stat.
+class spell_item_voracious_heart_of_ulatek : public AuraScript
+{
+    static constexpr uint32 SPELL_HEART_EQUIP = 1297760;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_HEART_EQUIP, EFFECT_0 } });
+    }
+
+    void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Player const* player = GetUnitOwner()->ToPlayer();
+        Stats const stat = Stats(aurEff->GetMiscValue());
+        amount = player && player->GetPrimaryStat() == stat ? OnUseTrinkets::EquipAmount(player, SPELL_HEART_EQUIP, EFFECT_0) : 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_voracious_heart_of_ulatek::CalcAmount, EFFECT_0, SPELL_AURA_MOD_STAT);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_voracious_heart_of_ulatek::CalcAmount, EFFECT_1, SPELL_AURA_MOD_STAT);
+    }
+};
+
+// 1293326 - Tattered Amani War Banner: while the banner stands, its planter has Battle Fervor 1295735, which raises the
+// highest of its secondary stats (effects 1-4: Critical Strike, Haste, Mastery, Versatility) by the equip aura's (1295725)
+// effect 0 amount.
+class spell_item_tattered_amani_war_banner : public AuraScript
+{
+    static constexpr uint32 SPELL_BANNER_EQUIP = 1295725;
+    static constexpr uint32 SPELL_BATTLE_FERVOR = 1295735;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_BANNER_EQUIP, EFFECT_0 }, { SPELL_BATTLE_FERVOR, EFFECT_4 } });
+    }
+
+    void AfterApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        int32 const amount = OnUseTrinkets::EquipAmount(player, SPELL_BANNER_EQUIP, EFFECT_0);
+        if (!player || !amount)
+            return;
+
+        auto const& ratings = player->m_activePlayerData->CombatRatings;
+        std::array<int32, 4> const values = { int32(ratings[CR_CRIT_MELEE]), int32(ratings[CR_HASTE_MELEE]), int32(ratings[CR_MASTERY]),
+            int32(ratings[CR_VERSATILITY_DAMAGE_DONE]) };
+        std::size_t const best = std::distance(values.begin(), std::max_element(values.begin(), values.end()));
+
+        CastSpellExtraArgs args(aurEff);
+        args.AddSpellMod(SPELLVALUE_DURATION, GetDuration());
+        for (std::size_t i = 0; i < values.size(); ++i)
+            args.AddSpellMod(SpellValueMod(SPELLVALUE_BASE_POINT1 + i), i == best ? amount : 0);
+        player->CastSpell(player, SPELL_BATTLE_FERVOR, args);
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_BATTLE_FERVOR, GetTarget()->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_item_tattered_amani_war_banner::AfterApply, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_item_tattered_amani_war_banner::AfterRemove, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1291894 - Soulcoiler Ritual Vessel: each periodic tick sacrifices one Soulcoiler Cultist spirit, giving one ally within 50
+// yards the Soulcoil Barrier 1307578 (absorbing up to the equip aura's (1291885) effect 0 amount).
+class spell_item_soulcoiler_ritual_vessel : public AuraScript
+{
+    static constexpr uint32 SPELL_VESSEL_EQUIP = 1291885;
+    static constexpr uint32 SPELL_SOULCOIL_BARRIER = 1307578;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_VESSEL_EQUIP, EFFECT_0 }, { SPELL_SOULCOIL_BARRIER, EFFECT_1 } });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        int32 const absorb = OnUseTrinkets::EquipAmount(caster, SPELL_VESSEL_EQUIP, EFFECT_0);
+        if (!absorb)
+            return;
+        caster->CastSpell(caster, SPELL_SOULCOIL_BARRIER, CastSpellExtraArgs(aurEff)
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, absorb).AddSpellMod(SPELLVALUE_MAX_TARGETS, 1));
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_item_soulcoiler_ritual_vessel::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 1307767 - Latent Purifier: the heal on nearby allies is the equip aura's (1307640) effect 0 amount.
+class spell_item_latent_purifier_heal : public SpellScript
+{
+    static constexpr uint32 SPELL_PURIFIER_EQUIP = 1307640;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_PURIFIER_EQUIP, EFFECT_0 } });
+    }
+
+    void HandleHeal(SpellEffIndex /*effIndex*/)
+    {
+        SetEffectValue(OnUseTrinkets::EquipAmount(GetCaster(), SPELL_PURIFIER_EQUIP, EFFECT_0));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_item_latent_purifier_heal::HandleHeal, EFFECT_0, SPELL_EFFECT_HEAL);
+    }
+};
+
+// 1293316 - Empowering Venom and 1295123 - Debilitating Venom (Vile Vial of Volatile Venom): each carries four rating
+// effects (Critical Strike, Versatility, Haste, Mastery) and changes one random secondary stat, so only one random effect
+// keeps its amount. Empowering Venom's expiry casts Debilitating Venom with the equip aura's (1295179) effect 1 loss.
+class spell_item_vile_vial_venom : public AuraScript
+{
+    static constexpr uint32 SPELL_EMPOWERING_VENOM = 1293316;
+    static constexpr uint32 SPELL_DEBILITATING_VENOM = 1295123;
+    static constexpr uint32 SPELL_VILE_VIAL_EQUIP = 1295179;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 }, { SPELL_DEBILITATING_VENOM, EFFECT_3 }, { SPELL_VILE_VIAL_EQUIP, EFFECT_1 } });
+    }
+
+    bool Load() override
+    {
+        _stat = SpellEffIndex(urand(EFFECT_0, EFFECT_3));
+        return true;
+    }
+
+    void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        if (aurEff->GetEffIndex() != _stat)
+            amount = 0;
+    }
+
+    void AfterRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetId() != SPELL_EMPOWERING_VENOM || GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+        Unit* target = GetTarget();
+        AuraEffect const* equip = target->GetAuraEffect(SPELL_VILE_VIAL_EQUIP, EFFECT_1);
+        if (!equip)
+            return;
+        int32 const loss = -std::abs(equip->GetAmount());
+        target->CastSpell(target, SPELL_DEBILITATING_VENOM, CastSpellExtraArgs(aurEff)
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, loss).AddSpellMod(SPELLVALUE_BASE_POINT1, loss)
+            .AddSpellMod(SPELLVALUE_BASE_POINT2, loss).AddSpellMod(SPELLVALUE_BASE_POINT3, loss));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_vile_vial_venom::CalcAmount, EFFECT_0, SPELL_AURA_MOD_RATING);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_vile_vial_venom::CalcAmount, EFFECT_1, SPELL_AURA_MOD_RATING);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_vile_vial_venom::CalcAmount, EFFECT_2, SPELL_AURA_MOD_RATING);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_vile_vial_venom::CalcAmount, EFFECT_3, SPELL_AURA_MOD_RATING);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_item_vile_vial_venom::AfterRemove, EFFECT_0, SPELL_AURA_MOD_RATING, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    SpellEffIndex _stat = EFFECT_0;
+};
+
 // 1297654 - Rite of the Hash'ey
 // "Granting you a random secondary stat, favors your highest secondary stat when you're above 80% health": each proc grants
 // one of the four Rites its dummy effects name (effect 0 Halazzi's Rite, Critical Strike; 3 Jan'alai's Rite, Haste;
@@ -5246,4 +5483,11 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_twisted_horrors_tendril);
     RegisterSpellScript(spell_item_janthrazet_the_soul_fang);
     RegisterSpellScript(spell_item_rite_of_the_hashey);
+    RegisterSpellScript(spell_item_vile_vial_venom);
+    RegisterSpellScript(spell_item_seed_of_the_devouring_wild);
+    RegisterSpellScript(spell_item_font_of_venomous_rage);
+    RegisterSpellScript(spell_item_voracious_heart_of_ulatek);
+    RegisterSpellScript(spell_item_tattered_amani_war_banner);
+    RegisterSpellScript(spell_item_soulcoiler_ritual_vessel);
+    RegisterSpellScript(spell_item_latent_purifier_heal);
 }

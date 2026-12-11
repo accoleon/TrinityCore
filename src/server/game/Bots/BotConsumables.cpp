@@ -232,10 +232,10 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
     return UseResult::Used;
 }
 
-UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spellId, bool& onGcd)
+UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spellId)
 {
-    onGcd = false;
-    if (!bot || bot->IsNonMeleeSpellCast(false))
+    // A hunter's Auto Shot is an auto-repeat cast the whole fight; it does not hold the trinket.
+    if (!bot || bot->IsNonMeleeSpellCast(false, false, true))
         return UseResult::Cooldown;
 
     bool anyCooldown = false;
@@ -283,13 +283,12 @@ UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spell
 
         if (bot->IsMounted())
             bot->Dismount();
-        bot->CastItemUseSpell(item, spell, targets, ObjectGuid::Empty, {});
-
-        // The use took when its cooldown started (an instant spell) or it is the bot's current cast (a channel).
-        bool taken = !bot->GetSpellHistory()->IsReady(info, proto->GetId());
-        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; !taken && i < CURRENT_MAX_SPELL; ++i)
-            if (Spell const* current = bot->GetCurrentSpell(CurrentSpellTypes(i)))
-                taken = current->GetSpellInfo()->Id == spell;
+        // Player::CastItemUseSpell's cast, keeping the result it drops.
+        Spell* const cast = new Spell(bot, info, TRIGGERED_NONE);
+        cast->m_fromClient = true;
+        cast->m_CastItem = item;
+        SpellCastResult const result = cast->prepare(targets);
+        bool const taken = result == SPELL_CAST_OK;
         // The auras the use put on the bot (its own spell and what it triggered), with each non-zero effect amount.
         std::string auras;
         for (auto const& [auraId, application] : bot->GetAppliedAuras())
@@ -304,13 +303,12 @@ UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spell
         }
         BotEvent("Items", "trinket", taken ? "used" : "failed").Bot(bot).UInt("item", proto->GetId())
             .Str("name", proto->GetName(DEFAULT_LOCALE)).UInt("spell", spell).Str("target", target ? target->GetName() : "")
-            .Str("auras", auras).Bool("in_combat", bot->IsInCombat()).Emit();
+            .Str("auras", auras).UInt("result", uint32(result)).Bool("in_combat", bot->IsInCombat()).Emit();
         if (!taken)
             continue;
 
         itemEntry = proto->GetId();
         spellId = spell;
-        onGcd = info->StartRecoveryTime > 0;
         return UseResult::Used;
     }
     return anyCooldown ? UseResult::Cooldown : UseResult::Empty;
