@@ -13972,7 +13972,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
         return false;
     std::size_t const rank = std::size_t(self - same.begin());
     float const offset = same.size() > 1 ? -arc + 2.0f * arc * float(rank) / float(same.size() - 1) : 0.0f;
-    float const bearing = noGo.Rule->Stand.Bearing + offset;
+    float bearing = noGo.Rule->Stand.Bearing + offset;
 
     // A slot in a ground hazard (a Latent Cultist left on the floor), or on the way a walking hazard (a Latent Cultist
     // circling the well with its area, a Restless Amani) takes over the next EncounterStandSweepMs, moves along the arc or out from it.
@@ -14005,6 +14005,39 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
         }
         if (found)
             break;
+    }
+    // A shield's add (an Echo of Jawae) no spot near the bot's own slot reaches: the ring spot nearest the bot that reaches
+    // it and sees it, anywhere along the arc and up to EncounterStandWideOutYd out from it, becomes the bot's slot while the
+    // add is its target. The ring's ends reach the adds that stand apart round the room; the bot walks along the ring to
+    // one rather than leave it.
+    if (!found && !healer && BotEncounter::IsPriorityAddInCombat(target) && !BotEncounter::IsWalkingSpreadAdd(target))
+    {
+        constexpr float EncounterStandWideStep = 0.06f;
+        constexpr float EncounterStandWideOutYd = 12.0f;
+        std::vector<std::tuple<float, float, float, float>> wide;
+        for (float turn = -arc - 0.6f; turn <= arc + 0.6f; turn += EncounterStandWideStep)
+            for (float const radial : { 0.0f, 3.0f, -3.0f, 6.0f, 9.0f, EncounterStandWideOutYd })
+            {
+                float const angle = noGo.Rule->Stand.Bearing + turn;
+                float const px = noGo.X + std::cos(angle) * (radius + radial);
+                float const py = noGo.Y + std::sin(angle) * (radius + radial);
+                if (target->GetExactDist(px, py, z) - target->GetCombatReach() > reach - 1.0f)
+                    continue;
+                wide.emplace_back(me->GetExactDist2d(px, py), px, py, angle);
+            }
+        std::sort(wide.begin(), wide.end());
+        for (auto const& [yd, px, py, angle] : wide)
+        {
+            if (BotEncounter::InsideNoGo(noGo, px, py, me->GetCombatReach() + 1.0f)
+                || EncounterSpotHazardAhead(me, hazards, noGo.Rule, px, py, EncounterStandSweepMs)
+                || !target->IsWithinLOS(px, py, EncounterSpotFloor(me, px, py) + 2.0f))
+                continue;
+            x = px;
+            y = py;
+            bearing = angle;
+            found = true;
+            break;
+        }
     }
     auto release = [&](char const* why)
     {
