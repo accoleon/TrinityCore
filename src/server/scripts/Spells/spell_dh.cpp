@@ -3673,6 +3673,7 @@ namespace DevourerVoidMetamorphosis
     static constexpr uint32 EmptinessTalent      = 1242492; // effect 0: the haste cap, a hundredth of it per soul
     static constexpr uint32 Emptiness            = 1242504; // one stack per soul harvested in the form
     static constexpr uint32 VoidrushTalent       = 1272422; // effect 0: milliseconds Collapsing Star takes off Voidblade's charge
+    static constexpr uint32 Voidrush             = 1272778; // Voidblade and The Hunt in the form: the Fury drain is reduced while it lasts
     static constexpr uint32 Voidblade            = 1245412;
 
     static void GrantCollapsingStar(Unit* caster)
@@ -3926,7 +3927,8 @@ class spell_dh_void_metamorphosis_buff : public AuraScript
     {
         _appliedMs = GameTime::GetGameTimeMS();
         AuraEffect const* masteryBonus = GetEffect(EFFECT_3);
-        TC_LOG_INFO("spells.cast", "Devourer: {} form damage bonus {:.2f}%", GetTarget()->GetName(), masteryBonus ? float(masteryBonus->GetAmount()) : 0.0f);
+        TC_LOG_INFO("spells.cast", "Devourer: {} form damage bonus {:.2f}% at {} Fury", GetTarget()->GetName(), masteryBonus ? float(masteryBonus->GetAmount()) : 0.0f,
+            GetTarget()->GetPower(POWER_FURY));
     }
 
     // The form's transform effects are its look, not crowd control: the default transform proc would end the whole
@@ -3947,9 +3949,46 @@ class spell_dh_void_metamorphosis_buff : public AuraScript
     uint32 _appliedMs = 0;
 };
 
+// 1245412 - Voidblade
+// 1245483 - Pierce the Veil
+// 1246167 - The Hunt
+// 1259431 - Predator's Wake
+// Voidrush (1272422): Voidblade and The Hunt cast in Void Metamorphosis grant Voidrush (1272778), which reduces the form's
+// Fury drain while it lasts.
+class spell_dh_voidrush : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DevourerVoidMetamorphosis::Voidrush, DevourerVoidMetamorphosis::VoidrushTalent });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(DevourerVoidMetamorphosis::VoidrushTalent);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
+            return;
+        caster->CastSpell(caster, DevourerVoidMetamorphosis::Voidrush, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        TC_LOG_INFO("spells.cast", "Devourer: {} Voidrush from {} at {} Fury", caster->GetName(), GetSpellInfo()->Id, caster->GetPower(POWER_FURY));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_voidrush::HandleAfterCast);
+    }
+};
+
 // 471306 - Void Metamorphosis (passive)
 // In the form, Fury drains at 15 + 1.4 * e^(0.0775 * seconds in the form) per second (10 per second in the first second),
-// a tenth of that while channeling Void Ray, casting Collapsing Star or out of combat, and faster by Soul Glutton's effect 1;
+// a tenth of that while channeling Void Ray, casting Collapsing Star, under Voidrush or out of combat, and faster by Soul
+// Glutton's effect 1;
 // the form ends at 0 Fury unless Void Ray or Collapsing Star is in progress. These rates are SimulationCraft's log fit
 // (sc_demon_hunter.cpp fury_state_t), not client data. Out of the form and out of combat, Entropy builds the counter up
 // to its effect 1.
@@ -3976,11 +4015,12 @@ class spell_dh_void_metamorphosis_passive : public AuraScript
             Spell const* generic = target->GetCurrentSpell(CURRENT_GENERIC_SPELL);
             bool const reducedCast = (channel && channel->GetSpellInfo()->Id == DevourerVoidMetamorphosis::VoidRay)
                 || (generic && generic->GetSpellInfo()->Id == DevourerVoidMetamorphosis::CollapsingStar);
+            bool const voidrush = target->HasAura(DevourerVoidMetamorphosis::Voidrush);
 
             float perSecond = 15.0f + 1.4f * std::exp(0.0775f * std::floor(seconds));
             if (AuraEffect const* glutton = target->GetAuraEffect(SoulGlutton, EFFECT_1))
                 perSecond /= 1.0f + float(glutton->GetAmountAsInt()) / 100.0f;
-            if (reducedCast || !target->IsInCombat() || target->HasUnitState(UNIT_STATE_STUNNED))
+            if (reducedCast || voidrush || !target->IsInCombat() || target->HasUnitState(UNIT_STATE_STUNNED))
                 perSecond *= 0.1f;
             if (seconds < 1.0f)
                 perSecond = 10.0f;
@@ -4276,6 +4316,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_voidsurge);
     RegisterSpellScript(spell_dh_burning_blades_devourer);
     RegisterSpellScript(spell_dh_void_metamorphosis_buff);
+    RegisterSpellScript(spell_dh_voidrush);
     RegisterSpellScript(spell_dh_void_metamorphosis_passive);
     RegisterSpellScript(spell_dh_entropy);
     RegisterSpellScript(spell_dh_collapsing_star);
