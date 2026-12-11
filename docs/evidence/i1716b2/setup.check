@@ -3,3 +3,4 @@ db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_11_03_characters_bot_rota
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dru_touch_the_cosmos','spell_dru_touch_the_cosmos_spend','spell_dru_star_cascade','spell_dru_star_cascade_starsurge','spell_dru_hail_of_stars','spell_dru_harmony_of_the_heavens')" == 10
 log "did not pass Validate\(\) function of script .spell_dru_(touch_the_cosmos|touch_the_cosmos_spend|star_cascade|star_cascade_starsurge|hail_of_stars|harmony_of_the_heavens)" == 0
 log "ASSERTION FAILED" == 0
+log "Nek.zali the Soulcoiler.*closed kill" >= 2
