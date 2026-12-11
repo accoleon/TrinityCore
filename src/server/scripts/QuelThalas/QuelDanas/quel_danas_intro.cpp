@@ -150,31 +150,23 @@ private:
         if (!first)
             return;
 
-        // From Unit::RemoveFromWorld (OnDespawn, or a passenger unseated by the vehicle's removal) the creature is still
-        // in the grid: removing 1224696 there would make AuraEffect::HandleLinkedSummon unsummon it a second time, so
-        // the units drop the auras on their own next update.
-        bool const deferred = me->IsDuringRemoveFromWorld();
+        // The riders drop the auras on their own next update, never inside these hooks: removing 1224696 makes
+        // AuraEffect::HandleLinkedSummon unsummon the dragonhawk at once, and its removal frees the vehicle kit while
+        // Vehicle::RemovePassenger (PassengerBoarded) still reads it, while Unit::Kill (JustDied) still runs on the
+        // creature, or unsummons it a second time from Unit::RemoveFromWorld (OnDespawn).
         for (Unit* rider : { summoner, passenger != summoner ? passenger : nullptr })
         {
             if (!rider)
                 continue;
 
-            if (deferred)
-            {
-                rider->m_Events.AddEventAtOffset([rider]()
-                {
-                    rider->RemoveAurasDueToSpell(Spells::SummonSunwellDragonhawk);
-                    rider->RemoveAurasDueToSpell(Spells::SummonSunwellDragonhawkVehicle);
-                }, 0ms);
-            }
-            else
+            rider->m_Events.AddEventAtOffset([rider]()
             {
                 rider->RemoveAurasDueToSpell(Spells::SummonSunwellDragonhawk);
                 rider->RemoveAurasDueToSpell(Spells::SummonSunwellDragonhawkVehicle);
-            }
+            }, 0ms);
         }
 
-        if (me->IsInWorld() && !deferred)
+        if (me->IsInWorld() && !me->IsDuringRemoveFromWorld())
             me->DespawnOrUnsummon(100ms);
     }
 
