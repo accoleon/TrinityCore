@@ -106,6 +106,7 @@ enum DruidSpells
     SPELL_DRUID_FLOWER_WALK                    = 439901,
     SPELL_DRUID_FLOWER_WALK_HEAL               = 439902,
     SPELL_DRUID_FULL_MOON                      = 274283,
+    SPELL_DRUID_FURY_OF_ELUNE                  = 202770,
     SPELL_DRUID_FURY_OF_ELUNE_DAMAGE           = 211545,
     SPELL_DRUID_THE_LIGHT_OF_ELUNE             = 428655,
     SPELL_DRUID_BOUNDLESS_MOONLIGHT            = 424058,
@@ -135,6 +136,7 @@ enum DruidSpells
     SPELL_DRUID_LIFETREADING                   = 1217941,
     SPELL_DRUID_LIFETREADING_EFFLORESCENCE     = 1232285,
     SPELL_DRUID_LUNAR_BEAM_HEAL                = 204069,
+    SPELL_DRUID_LUNATION                       = 429539,
     SPELL_DRUID_LUNAR_BEAM_DAMAGE              = 414613,
     SPELL_DRUID_LUNAR_INSPIRATION_OVERRIDE     = 155627,
     SPELL_DRUID_LUNAR_WRATH                    = 1253600,
@@ -150,6 +152,8 @@ enum DruidSpells
     SPELL_DRUID_NATURES_GRACE_TALENT           = 450347,
     SPELL_DRUID_NEW_MOON                       = 274281,
     SPELL_DRUID_NEW_MOON_OVERRIDE              = 274295,
+    SPELL_DRUID_ORBIT_BREAKER                  = 383197,
+    SPELL_DRUID_ORBIT_BREAKER_STACKS           = 1303480,
     SPELL_DRUID_ORBITAL_STRIKE_AREATRIGGER     = 390381,
     SPELL_DRUID_ORBITAL_STRIKE_DAMAGE          = 361237,
     SPELL_DRUID_POWER_OF_THE_ARCHDRUID         = 392302,
@@ -2063,6 +2067,53 @@ private:
     TaskScheduler _scheduler;
 };
 
+// 429539 - Lunation
+// Balance: each Arcane spell the druid casts reduces the cooldown of Fury of Elune by effect 0 and of New Moon, Half Moon
+// and Full Moon by effect 1 (negative milliseconds). A cast counts once however many targets it hits; triggered spells
+// and the damage over time ticks do not count. Guardian's Lunar Beam reduction is effect 2's spell modifier.
+class spell_dru_lunation : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
+            && ValidateSpellInfo({ SPELL_DRUID_FURY_OF_ELUNE, SPELL_DRUID_NEW_MOON, SPELL_DRUID_HALF_MOON, SPELL_DRUID_FULL_MOON });
+    }
+
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell || spell->IsTriggered() || !(spell->GetSpellInfo()->GetSchoolMask() & SPELL_SCHOOL_MASK_ARCANE))
+            return false;
+
+        Player const* player = GetTarget()->ToPlayer();
+        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::DruidBalance)
+            return false;
+
+        if (spell->m_castId == _lastCastId)
+            return false;
+
+        _lastCastId = spell->m_castId;
+        return true;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/) const
+    {
+        SpellHistory* history = GetTarget()->GetSpellHistory();
+        history->ModifyCooldown(SPELL_DRUID_FURY_OF_ELUNE, Milliseconds(int64(aurEff->GetAmount())));
+        if (AuraEffect const* moons = GetEffect(EFFECT_1))
+            for (uint32 moon : { SPELL_DRUID_NEW_MOON, SPELL_DRUID_HALF_MOON, SPELL_DRUID_FULL_MOON })
+                history->ModifyCooldown(moon, Milliseconds(int64(moons->GetAmount())));
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_lunation::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_dru_lunation::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    ObjectGuid _lastCastId;
+};
+
 // 155580 - Lunar Inspiration
 class spell_dru_lunar_inspiration : public AuraScript
 {
@@ -2391,8 +2442,23 @@ private:
             && (!_removeOverrideSpell || ValidateSpellInfo({ *_removeOverrideSpell }));
     }
 
+    // A Full Moon that Orbit Breaker calls down carries its effectiveness percent and leaves the moon cycle alone.
+    int32 const* OrbitBreakerEffectiveness() const
+    {
+        return std::any_cast<int32>(&GetSpell()->m_customArg);
+    }
+
+    void CalcEffectiveness(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (int32 const* effectiveness = OrbitBreakerEffectiveness())
+            pctMod *= float(*effectiveness) / 100.0f;
+    }
+
     void OverrideMoon() const
     {
+        if (OrbitBreakerEffectiveness())
+            return;
+
         Unit* caster = GetCaster();
         if (_newOverrideSpell)
             caster->CastSpell(caster, *_newOverrideSpell, CastSpellExtraArgs()
@@ -2406,6 +2472,7 @@ private:
     void Register() override
     {
         AfterCast += SpellCastFn(spell_dru_new_moon::OverrideMoon);
+        CalcDamage += SpellCalcDamageFn(spell_dru_new_moon::CalcEffectiveness);
     }
 
     Optional<uint32> _newOverrideSpell;
@@ -2823,8 +2890,8 @@ class spell_dru_shooting_stars : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DRUID_SHOOTING_STARS_DAMAGE, SPELL_DRUID_CRASHING_STAR_DAMAGE })
-            && ValidateSpellEffect({ { SPELL_DRUID_MOONFIRE_DAMAGE, EFFECT_1 }, { SPELL_DRUID_SUNFIRE_DAMAGE, EFFECT_1 }, { SPELL_DRUID_CRASHING_STAR_TALENT, EFFECT_0 } })
+        return ValidateSpellInfo({ SPELL_DRUID_SHOOTING_STARS_DAMAGE, SPELL_DRUID_CRASHING_STAR_DAMAGE, SPELL_DRUID_ORBIT_BREAKER_STACKS, SPELL_DRUID_FULL_MOON })
+            && ValidateSpellEffect({ { SPELL_DRUID_MOONFIRE_DAMAGE, EFFECT_1 }, { SPELL_DRUID_SUNFIRE_DAMAGE, EFFECT_1 }, { SPELL_DRUID_CRASHING_STAR_TALENT, EFFECT_0 }, { SPELL_DRUID_ORBIT_BREAKER, EFFECT_1 } })
             && sSpellMgr->AssertSpellInfo(SPELL_DRUID_MOONFIRE_DAMAGE, DIFFICULTY_NONE)->GetEffect(EFFECT_1).IsAura(SPELL_AURA_PERIODIC_DAMAGE)
             && sSpellMgr->AssertSpellInfo(SPELL_DRUID_SUNFIRE_DAMAGE, DIFFICULTY_NONE)->GetEffect(EFFECT_1).IsAura(SPELL_AURA_PERIODIC_DAMAGE);
     }
@@ -2845,16 +2912,21 @@ class spell_dru_shooting_stars : public AuraScript
         Trinity::UnitWorker worker(caster, work);
         Cell::VisitAllObjects(caster, worker, 100.0f);
 
-        ProcessDoT(aurEff, caster, moonfires);
-        ProcessDoT(aurEff, caster, sunfires);
+        ProcessDoT(aurEff, caster, moonfires, SPELL_DRUID_MOONFIRE_DAMAGE);
+        ProcessDoT(aurEff, caster, sunfires, SPELL_DRUID_SUNFIRE_DAMAGE);
     }
 
-    static void ProcessDoT(AuraEffect const* aurEff, Unit* caster, std::vector<Unit*>& targets)
+    static void ProcessDoT(AuraEffect const* aurEff, Unit* caster, std::vector<Unit*>& targets, uint32 dotSpellId)
     {
         if (targets.empty())
             return;
 
         float chance = float(aurEff->GetAmount()) * std::sqrt(float(targets.size()));
+        // Stars fall at the rate the damage over time ticks: haste and Cosmic Rapidity shorten the DoT's period below
+        // this aura's 2 s, and the chance rises by the same ratio.
+        if (AuraEffect const* dot = targets.front()->GetAuraEffect(dotSpellId, EFFECT_1, caster->GetGUID()))
+            if (dot->GetPeriod() > 0 && aurEff->GetPeriod() > 0)
+                chance *= float(aurEff->GetPeriod()) / float(dot->GetPeriod());
         // Solstice 343648: Shooting Stars fall effect 0's percent more often during its window.
         if (AuraEffect const* solstice = caster->GetAuraEffect(SPELL_DRUID_SOLSTICE_BUFF, EFFECT_0))
             chance *= 1.0f + float(solstice->GetAmount()) / 100.0f;
@@ -2876,7 +2948,32 @@ class spell_dru_shooting_stars : public AuraScript
             caster->CastSpell(target, spellId, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
             });
+            AdvanceOrbitBreaker(caster, target);
         }
+    }
+
+    // Orbit Breaker 383197: every effect 0th Shooting Star calls down a Full Moon at effect 1 percent effectiveness upon
+    // its target; 1303480 counts the stars that have fallen.
+    static void AdvanceOrbitBreaker(Unit* caster, Unit* target)
+    {
+        AuraEffect const* talent = caster->GetAuraEffect(SPELL_DRUID_ORBIT_BREAKER, EFFECT_0);
+        if (!talent || talent->GetAmount() <= 0)
+            return;
+
+        caster->CastSpell(caster, SPELL_DRUID_ORBIT_BREAKER_STACKS, TRIGGERED_FULL_MASK);
+        Aura* counter = caster->GetAura(SPELL_DRUID_ORBIT_BREAKER_STACKS);
+        if (!counter || int32(counter->GetStackAmount()) < talent->GetAmount())
+            return;
+
+        caster->RemoveAura(counter);
+        if (!target->IsAlive())
+            return;
+
+        int32 effectiveness = int32(talent->GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(caster));
+        caster->CastSpell(target, SPELL_DRUID_FULL_MOON, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .CustomArg = effectiveness
+        });
     }
 
     void Register() override
@@ -4201,6 +4298,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_starlord);
     RegisterSpellScript(spell_dru_balance_of_all_things);
     RegisterSpellScript(spell_dru_lunar_inspiration);
+    RegisterSpellScript(spell_dru_lunation);
     RegisterSpellScript(spell_dru_lunar_wrath);
     RegisterSpellScript(spell_dru_luxuriant_soil);
     RegisterSpellScript(spell_dru_maim);
