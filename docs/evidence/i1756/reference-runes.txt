@@ -1,0 +1,83 @@
+# tools/wcl-ref/wcl-ref events 3470 --difficulty raid-finder --ability 1286970,1263002,1286716,1286721,1287663,1287665,1289063,1287955,1287908 --limit 0 --json
+# per source and rune spell: hits, hits/min, amount/min, unmitigated per hit
+1263002 Unleashed Fi DemonHunter-Devourer#295     n 8 pm 2.5 tot/min 16181 um min/med/max 0 6337 13205 amt+oh med 6337
+1263002 Unleashed Fi Druid-Guardian#23            n 4 pm 1.3 tot/min 8720 um min/med/max 0 6873 14158 amt+oh med 6873
+1263002 Unleashed Fi Druid-Restoration#136        n 38 pm 11.9 tot/min 70704 um min/med/max 0 0 18893 amt+oh med 0
+1263002 Unleashed Fi Evoker-Devastation#308       n 2 pm 0.6 tot/min 1978 um min/med/max 0 3166 6332 amt+oh med 3166
+1263002 Unleashed Fi Hunter-BeastMastery#296      n 1 pm 0.3 tot/min 437 um min/med/max 1399 1399 1399 amt+oh med 1399
+1263002 Unleashed Fi Monk-Mistweaver#273          n 27 pm 8.4 tot/min 47887 um min/med/max 0 0 15559 amt+oh med 0
+1263002 Unleashed Fi Paladin-Holy#324             n 27 pm 8.4 tot/min 16360 um min/med/max 0 0 15842 amt+oh med 0
+1263002 Unleashed Fi Priest-Discipline#274        n 11 pm 3.4 tot/min 26620 um min/med/max 0 13060 15749 amt+oh med 13060
+1263002 Unleashed Fi Warrior-Fury#326             n 7 pm 2.2 tot/min 0 um min/med/max 0 0 0 amt+oh med 0
+1286716 Void-Touched Hunter-BeastMastery#327      n 18 pm 5.6 tot/min 36071 um min/med/max 6043 6043 6045 amt+oh med 6412
+1286716 Void-Touched Warrior-Arms#307             n 24 pm 7.5 tot/min 24037 um min/med/max 3020 3020 3020 amt+oh med 3205
+1286716 Void-Touched Warrior-Protection#309       n 22 pm 6.9 tot/min 21991 um min/med/max 3018 3018 3018 amt+oh med 3203
+1286970 Unleashed Fi DemonHunter-Devourer#295     n 30 pm 9.4 tot/min 60089 um min/med/max 6002 6045 6051 amt+oh med 6414
+1286970 Unleashed Fi Druid-Balance#332            n 28 pm 8.8 tot/min 57571 um min/med/max 6201 6201 6201 amt+oh med 6579
+1286970 Unleashed Fi Druid-Guardian#23            n 30 pm 9.4 tot/min 65031 um min/med/max 6500 6548 6556 amt+oh med 6947
+1286970 Unleashed Fi Evoker-Devastation#308       n 27 pm 8.4 tot/min 28047 um min/med/max 3136 3136 3136 amt+oh med 3328
+1286970 Unleashed Fi Hunter-BeastMastery#296      n 26 pm 8.1 tot/min 48692 um min/med/max 5637 5648 5652 amt+oh med 5993
+1286970 Unleashed Fi Hunter-BeastMastery#304      n 25 pm 7.8 tot/min 50141 um min/med/max 6039 6051 6051 amt+oh med 6420
+1286970 Unleashed Fi Mage-Arcane#293              n 31 pm 9.7 tot/min 62660 um min/med/max 6043 6043 6346 amt+oh med 6412
+1286970 Unleashed Fi Monk-Mistweaver#273          n 2 pm 0.6 tot/min 4336 um min/med/max 6538 6539 6540 amt+oh med 6937
+1286970 Unleashed Fi Paladin-Holy#324             n 1 pm 0.3 tot/min 2004 um min/med/max 6044 6044 6044 amt+oh med 6413
+1286970 Unleashed Fi Paladin-Retribution#294      n 31 pm 9.7 tot/min 57983 um min/med/max 5641 5641 5641 amt+oh med 5985
+1286970 Unleashed Fi Paladin-Retribution#306      n 20 pm 6.3 tot/min 40017 um min/med/max 6044 6044 6044 amt+oh med 6412
+1286970 Unleashed Fi Priest-Discipline#274        n 22 pm 6.9 tot/min 45377 um min/med/max 6218 6221 6221 amt+oh med 6600
+1286970 Unleashed Fi Warrior-Fury#326             n 26 pm 8.1 tot/min 25990 um min/med/max 3015 3019 3019 amt+oh med 3203
+1287663 Lingering DemonHunter-Devourer#295     n 137 pm 42.8 tot/min 17026 um min/med/max 0 377 378 amt+oh med 401
+1287663 Lingering Druid-Balance#332            n 141 pm 44.1 tot/min 18117 um min/med/max 387 387 387 amt+oh med 411
+1287663 Lingering Druid-Guardian#23            n 147 pm 45.9 tot/min 19935 um min/med/max 406 409 409 amt+oh med 434
+1287663 Lingering Evoker-Devastation#308       n 132 pm 41.3 tot/min 17146 um min/med/max 392 392 392 amt+oh med 416
+1287663 Lingering Hunter-BeastMastery#296      n 140 pm 43.8 tot/min 16385 um min/med/max 352 353 353 amt+oh med 375
+1287663 Lingering Hunter-BeastMastery#304      n 141 pm 44.1 tot/min 17667 um min/med/max 377 378 378 amt+oh med 401
+1287663 Lingering Hunter-BeastMastery#327      n 109 pm 34.1 tot/min 13641 um min/med/max 377 377 377 amt+oh med 400
+1287663 Lingering Mage-Arcane#293              n 142 pm 44.4 tot/min 18836 um min/med/max 384 398 420 amt+oh med 423
+1287663 Lingering Monk-Mistweaver#273          n 16 pm 5.0 tot/min 2170 um min/med/max 408 408 408 amt+oh med 434
+1287663 Lingering Paladin-Holy#324             n 8 pm 2.5 tot/min 1002 um min/med/max 377 377 377 amt+oh med 401
+1287663 Lingering Paladin-Retribution#294      n 127 pm 39.7 tot/min 15580 um min/med/max 352 352 352 amt+oh med 393
+1287663 Lingering Paladin-Retribution#306      n 121 pm 37.8 tot/min 15867 um min/med/max 377 377 377 amt+oh med 421
+1287663 Lingering Priest-Discipline#274        n 129 pm 40.3 tot/min 17629 um min/med/max 411 412 412 amt+oh med 437
+1287665 Lingering DemonHunter-Devourer#295     n 51 pm 15.9 tot/min 4497 um min/med/max 0 0 958 amt+oh med 0
+1287665 Lingering Druid-Guardian#23            n 24 pm 7.5 tot/min 1090 um min/med/max 0 0 885 amt+oh med 0
+1287665 Lingering Druid-Restoration#136        n 203 pm 63.4 tot/min 16288 um min/med/max 0 0 1181 amt+oh med 0
+1287665 Lingering Evoker-Devastation#308       n 16 pm 5.0 tot/min 2429 um min/med/max 0 791 955 amt+oh med 791
+1287665 Lingering Hunter-BeastMastery#296      n 8 pm 2.5 tot/min 118 um min/med/max 0 0 380 amt+oh med 0
+1287665 Lingering Monk-Mistweaver#273          n 153 pm 47.8 tot/min 11017 um min/med/max 0 0 975 amt+oh med 0
+1287665 Lingering Paladin-Holy#324             n 137 pm 42.8 tot/min 9445 um min/med/max 0 0 1159 amt+oh med 0
+1287665 Lingering Priest-Discipline#274        n 75 pm 23.4 tot/min 5762 um min/med/max 0 0 849 amt+oh med 0
+1287908 Self-Mending DemonHunter-Devourer#295     n 1 pm 0.3 tot/min 1980 um min/med/max 6336 6336 6336 amt+oh med 6336
+1287908 Self-Mending Hunter-BeastMastery#296      n 1 pm 0.3 tot/min 3781 um min/med/max 12102 12102 12102 amt+oh med 12102
+1287908 Self-Mending Mage-Arcane#293              n 2 pm 0.6 tot/min 5950 um min/med/max 6344 9520 12697 amt+oh med 9520
+1287908 Self-Mending Monk-Mistweaver#273          n 2 pm 0.6 tot/min 6185 um min/med/max 6591 9896 13202 amt+oh med 9896
+1287908 Self-Mending Paladin-Holy#324             n 1 pm 0.3 tot/min 2001 um min/med/max 6406 6406 6406 amt+oh med 6406
+1287955 Void-Tainted Evoker-Devastation#308       n 30 pm 9.4 tot/min 3675 um min/med/max 1058 1058 1058 amt+oh med 871
+1287955 Void-Tainted Paladin-Retribution#294      n 30 pm 9.4 tot/min 4532 um min/med/max 951 951 951 amt+oh med 849
+1287955 Void-Tainted Paladin-Retribution#306      n 40 pm 12.5 tot/min 6144 um min/med/max 1019 1019 1019 amt+oh med 934
+
+# the rune build read from each reference player's rune events and buffs
+ 295 DemonHunter-Devourer 1   334 core=Fire  hit=6045.5 Overload Lingering  SelfMending  buffs={'MasterfulCunning': (38, 11.88, 89.8)}
+ 296 Hunter-BeastMastery 1    322 core=Fire  hit=5648.5 Overload Lingering  SelfMending  buffs={'CriticalPower': (27, 8.44, 83.1)}
+ 293 Mage-Arcane 1            312 core=Fire  hit=6043 Overload Lingering  SelfMending  buffs={'CriticalPower': (31, 9.69, 87.5)}
+ 313 Hunter-BeastMastery 2    328 core=-     hit=None      buffs={}
+ 304 Hunter-BeastMastery 3    323 core=Fire  hit=6051 Overload Lingering    buffs={'MasterfulCunning': (25, 7.81, 86.5)}
+ 325 Warrior-Fury 1           305 core=-     hit=None      buffs={}
+ 227 Hunter-BeastMastery 4    283 core=-     hit=None      buffs={'LingerHealRecv': (2, 0.63, 2.3)}
+ 327 Hunter-BeastMastery 5    297 core=Orbs  hit=6043.0 Overload Lingering    buffs={'OrbsAura': (20, 6.25, 50.5), 'BurningHaste': (16, 5.0, 72.1)}
+ 308 Evoker-Devastation 1     318 core=Fire  hit=3136  Lingering Shell  Echoes buffs={'BurningHaste': (29, 9.06, 82.3), 'ShellBuff': (3, 0.94, 15.6)}
+ 306 Paladin-Retribution 1    322 core=Fire  hit=6044.0 Overload Lingering Shell   buffs={}
+ 312 Paladin-Retribution 2    288 core=-     hit=None      buffs={}
+ 332 Druid-Balance 1          267 core=Fire  hit=6201.0 Overload Lingering    buffs={'BurningHaste': (28, 8.75, 84.3)}
+ 198 Paladin-Retribution 3    277 core=-     hit=None      buffs={}
+  23 Druid-Guardian 1         330 core=Fire  hit=6548.0 Overload Lingering    buffs={'BurningHaste': (35, 10.94, 89.3)}
+ 299 Hunter-BeastMastery 6    273 core=-     hit=None      buffs={'LingerHealRecv': (5, 1.56, 8.9), 'EchoesRecv': (1, 0.31, 5.2)}
+ 326 Warrior-Fury 2           290 core=Fire  hit=3019.0      buffs={}
+ 195 DeathKnight-Frost 1      275 core=-     hit=None      buffs={'LingerHealRecv': (7, 2.19, 18.0)}
+ 294 Paladin-Retribution 4    275 core=Fire  hit=5641 Overload Lingering Shell   buffs={}
+ 309 Warrior-Protection 1     293 core=Orbs  hit=3018.0      buffs={'OrbsAura': (20, 6.25, 10.3)}
+ 274 Priest-Discipline 1      317 core=Fire  hit=6221.0 Overload Lingering    buffs={'BurningHaste': (33, 10.31, 90.4)}
+ 273 Monk-Mistweaver 1        294 core=Fire  hit=6539.0 Overload Lingering  SelfMending  buffs={'BurningHaste': (29, 9.06, 77.4), 'LingerHealRecv': (1, 0.31, 4.2)}
+ 307 Warrior-Arms 1           261 core=Orbs  hit=3020.0      buffs={'OrbsAura': (20, 6.25, 79.4), 'LingerHealRecv': (13, 4.06, 30.2)}
+ 324 Paladin-Holy 1           294 core=Fire  hit=6044 Overload Lingering  SelfMending  buffs={}
+  28 Druid-Restoration 1      328 core=-     hit=None      buffs={}
+ 136 Druid-Restoration 2      263 core=Fire  hit=None  Lingering    buffs={'LingerHealRecv': (88, 27.5, 92.0), 'CriticalPower': (38, 11.88, 88.4), 'EchoesRecv': (1, 0.31, 5.2)}

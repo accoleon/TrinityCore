@@ -8,7 +8,7 @@ for l in open(stage):
     if l.startswith('# reference-player: '): ref=l.split(': ',1)[1].strip()
     elif l.startswith('bot '): label[l.split()[1]]=ref
 R=json.load(open('/home/accoleon/wowmidnight/docs/reference/wcl/3470-raid-finder-nekzali.json'))
-E=json.load(open('/tmp/i1756s/runeevents.json'))['kills'][0]
+E=json.load(open((sys.argv[2] if len(sys.argv)>2 else '/tmp/i1756s/runeevents.json')))['kills'][0]
 rdur=E['duration_s']/60
 actor={p['name']:p['actor_id'] for p in R['players']}
 SP={1289063:'Echo release',1286970:'UF dmg',1263002:'UF heal',1286716:'Orb dmg',1286721:'Orb heal',1287663:'Ling dmg',1287665:'Ling heal',1287955:'Shell',1287908:'Mend'}
