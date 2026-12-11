@@ -13861,11 +13861,15 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     }
 
     // The bot holds the spot it stands on while that spot is outside the no-go disk and every ground hazard, its target
-    // is in reach and sight from it (a healer: anywhere) and it is within EncounterStandHoldYd of the slot: the slot
+    // is in reach and sight from it (a healer: anywhere) and it is within EncounterStandHoldYd of its slot: the slot
     // shifts with the target, the hazards and the living members, and a walk to it stops the cast or channel under way.
-    constexpr float EncounterStandHoldYd = 12.0f;
+    constexpr float EncounterStandHoldYd = 14.0f;
     float const clearance = me->GetCombatReach() + 1.0f;
-    auto nearSlot = [&](float px, float py) { return !slotOk || std::hypot(px - x, py - y) <= EncounterStandHoldYd; };
+    // The hold distance is measured from the slot's own point on the arc: the spot a hazard moves the slot to changes
+    // with every hazard.
+    float const baseX = noGo.X + std::cos(bearing) * radius;
+    float const baseY = noGo.Y + std::sin(bearing) * radius;
+    auto nearSlot = [&](float px, float py) { return std::hypot(px - baseX, py - baseY) <= EncounterStandHoldYd; };
     bool const hereNoGo = BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), clearance);
     BotHazard::Hazard const* const hereHazardAt = EncounterSpotHazardAhead(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY(),
         EncounterStandHereSweepMs);
