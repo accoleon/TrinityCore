@@ -1,4 +1,6 @@
-# Root main docs/reference/wcl/3470-raid-finder-nekzali.stage with the raid block removed and goal raiding: the raid finder forms the raid (Bot.Raid.Enabled, Bot.Raid.DungeonId 3316).
+defaults
+  goal raiding
+
 # stage-library from-report: report Qd8PDF6ZC7MtLWXG, fight 22
 # reference: 3470-raid-finder-nekzali.json
 # encounter: Nek'zali the Soulcoiler (3470), difficulty: Raid Finder, kill, 25 players
@@ -29,10 +31,6 @@
 #   Fuseln       Hunter       BeastMastery   297
 #   Thaethars    Druid        Balance        267
 # bot names are generated; no player name is in this file
-
-defaults
-  level 90
-  goal raiding
 
 # reference-player: Druid-Guardian 1
 bot Vorgufenc Troll Female Druid Guardian 90
