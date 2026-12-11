@@ -1432,9 +1432,12 @@ class spell_dru_galactic_guardian : public AuraScript
         return ValidateSpellInfo({ SPELL_DRUID_GALACTIC_GUARDIAN_AURA, SPELL_DRUID_LUNAR_WRATH, SPELL_DRUID_RED_MOON });
     }
 
-    static bool CheckEffectProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    // The chance is rolled for the whole aura: an effect-level roll on effect 0 lets the other dummy effects pass,
+    // which starts the proc cooldown on every damage event whether or not the roll succeeded.
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
     {
-        return roll_chance(aurEff->GetAmount());
+        AuraEffect const* chance = GetEffect(EFFECT_0);
+        return chance && roll_chance(chance->GetAmount());
     }
 
     static void HandleProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
@@ -1451,7 +1454,7 @@ class spell_dru_galactic_guardian : public AuraScript
 
     void Register() override
     {
-        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_galactic_guardian::CheckEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+        DoCheckProc += AuraCheckProcFn(spell_dru_galactic_guardian::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_dru_galactic_guardian::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
