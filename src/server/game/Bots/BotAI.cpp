@@ -6820,6 +6820,20 @@ bool BotAI::IsStandWalking() const
         && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
 }
 
+namespace
+{
+    /// Whether the walkable surface at (x, y) lies more than `stepYd` above or below `target`'s feet. The floor is searched
+    /// from 9 yd over the target: a search from just over its feet finds the floor under a slope or a ledge beside it and
+    /// misses the slope itself, which a chase to that side then climbs.
+    bool SpotOffTargetFloor(Player* bot, Unit const* target, float x, float y, float stepYd)
+    {
+        constexpr float SpotFloorProbeYd = 9.0f;
+        float surface = target->GetPositionZ() + SpotFloorProbeYd;
+        bot->UpdateAllowedPositionZ(x, y, surface);
+        return std::fabs(surface - target->GetPositionZ()) > stepYd;
+    }
+}
+
 void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
 {
     angle = float(M_PI);
@@ -6914,27 +6928,32 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
     int32 healerPick = -1, tankPick = -1;
     float px = 0.0f, py = 0.0f, pz = 0.0f, tx = 0.0f, ty = 0.0f, tz = 0.0f;
     uint32 considered = 0;
-    for (int32 i = 0; i < int32(std::size(spots)) && healerPick < 0; ++i)
-    {
-        float x, y, z;
-        float const bearing = Position::NormalizeOrientation(target->GetOrientation() + spots[i].Angle);
-        // Searched from the victim's height (+4, 10 yd down): a melee spot is on the victim's floor.
-        if (!picker.Ground(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), reach, bearing, x, y, z)
-            || std::fabs(z - target->GetPositionZ()) > 3.0f || !picker.Sees(target, x, y, z) || picker.InTeleportTrigger(x, y, z))
-            continue;
-        ++considered;
-        if (healerAt.GetExactDist(x, y, z) <= healRange && picker.SeesPoint(healerAt, healerEye, x, y, z)
-            && (!meleeHealer || partySeen(x, y, z) == party.size()))
+    // A spot up the slope or ledge beside the victim is taken only when no spot round it is on its floor (the first pass
+    // leaves it out).
+    constexpr float DpsSpotFloorStepYd = 1.5f;
+    for (uint32 pass = 0; pass < 2 && healerPick < 0 && tankPick < 0; ++pass)
+        for (int32 i = 0; i < int32(std::size(spots)) && healerPick < 0; ++i)
         {
-            healerPick = i;
-            px = x, py = y, pz = z;
+            float x, y, z;
+            float const bearing = Position::NormalizeOrientation(target->GetOrientation() + spots[i].Angle);
+            // Searched from the victim's height (+4, 10 yd down): a melee spot is on the victim's floor.
+            if (!picker.Ground(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), reach, bearing, x, y, z)
+                || std::fabs(z - target->GetPositionZ()) > 3.0f || !picker.Sees(target, x, y, z) || picker.InTeleportTrigger(x, y, z)
+                || (pass == 0 && SpotOffTargetFloor(me, target, x, y, DpsSpotFloorStepYd)))
+                continue;
+            ++considered;
+            if (healerAt.GetExactDist(x, y, z) <= healRange && picker.SeesPoint(healerAt, healerEye, x, y, z)
+                && (!meleeHealer || partySeen(x, y, z) == party.size()))
+            {
+                healerPick = i;
+                px = x, py = y, pz = z;
+            }
+            else if (tankPick < 0 && tank && picker.Sees(tank, x, y, z))
+            {
+                tankPick = i;
+                tx = x, ty = y, tz = z;
+            }
         }
-        else if (tankPick < 0 && tank && picker.Sees(tank, x, y, z))
-        {
-            tankPick = i;
-            tx = x, ty = y, tz = z;
-        }
-    }
 
     int32 const pick = healerPick >= 0 ? healerPick : tankPick;
     _dpsSpot.HealerSeen = healerPick >= 0;
@@ -13707,13 +13726,7 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
     // beside it (an Echo of Jawae under the ledge over Nek'zali's floor): the walk to it climbs off the fight's floor and
     // the next chase routes over the ledge. Such spots are taken only when no spot round the target is on its floor.
     constexpr float SpotFloorStepYd = 2.0f;
-    constexpr float SpotFloorProbeYd = 9.0f;
-    auto const offTargetFloor = [&](float px, float py)
-    {
-        float surface = target->GetPositionZ() + SpotFloorProbeYd;
-        me->UpdateAllowedPositionZ(px, py, surface);
-        return std::fabs(surface - target->GetPositionZ()) > SpotFloorStepYd;
-    };
+    auto const offTargetFloor = [&](float px, float py) { return SpotOffTargetFloor(me, target, px, py, SpotFloorStepYd); };
     bool found = false;
     float x = 0.0f;
     float y = 0.0f;
