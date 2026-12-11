@@ -1,0 +1,30 @@
+# Item 1686: log out the in-raid gck roster (raid-gc.stage staged with --suffix k) in stage order.
+
+bot Hostlogoutk human male warrior arms
+  level 90
+  .bots logout Agdemgck
+  .bots logout Yvesgck
+  .bots logout Sarsamgck
+  .bots logout Halseygck
+  .bots logout Fanleygck
+  .bots logout Kevyngck
+  .bots logout Jaysongck
+  .bots logout Hrwarrgck
+  .bots logout Hrdruidgck
+  .bots logout Zenetgck
+  .bots logout Kozalgck
+  .bots logout Wgwarrgck
+  .bots logout Wghuntgck
+  .bots logout Wgdruidgck
+  .bots logout Wgmagegck
+  .bots logout Andersgck
+  .bots logout Argyllgck
+  .bots logout Joelgck
+  .bots logout Gunnargck
+  .bots logout Korbangck
+  .bots logout Elrondgck
+  .bots logout Keelorgck
+  .bots logout Maddoxgck
+  .bots logout Benesgck
+  .bots logout Gregorygck
+  .bots logout Hostlogoutk

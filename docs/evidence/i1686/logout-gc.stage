@@ -1,0 +1,29 @@
+# Item 1686: log out the in-raid gc roster in stage order, as run 40's gd file did (one host bot whose escape lines are the logouts).
+
+bot Hostlogout human male warrior arms
+  level 90
+  .bots logout Agdemgc
+  .bots logout Yvesgc
+  .bots logout Sarsamgc
+  .bots logout Halseygc
+  .bots logout Fanleygc
+  .bots logout Kevyngc
+  .bots logout Jaysongc
+  .bots logout Hrwarrgc
+  .bots logout Hrdruidgc
+  .bots logout Zenetgc
+  .bots logout Kozalgc
+  .bots logout Wgwarrgc
+  .bots logout Wghuntgc
+  .bots logout Wgdruidgc
+  .bots logout Wgmagegc
+  .bots logout Andersgc
+  .bots logout Argyllgc
+  .bots logout Joelgc
+  .bots logout Gunnargc
+  .bots logout Korbangc
+  .bots logout Elrondgc
+  .bots logout Keelorgc
+  .bots logout Maddoxgc
+  .bots logout Benesgc
+  .bots logout Gregorygc

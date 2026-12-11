@@ -1,0 +1,8 @@
+# Item 1686: park the logout files' host bots (questing in the Quel'Danas intro, where the dragonhawk vehicle use-after-free fires).
+
+bot Hostlogoutj human male warrior arms
+  level 90
+  .bots logout Hostlogout
+  .bots logout Hostlogouth
+  .bots logout Hostlogouti
+  .bots logout Hostlogoutj

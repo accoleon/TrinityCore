@@ -1,0 +1,14 @@
+# Item 1686: after the staged logouts every roster is offline; each raid finder group keeps its members offline (a
+# raid finder group keeps an offline member through WorldSession::LogoutPlayer) with its leader among them and no
+# empty group; a member holds at most one lock per map. Lock rows exist only for the runs that killed a boss (gc on
+# instance 1, gch on 2, gck on 4); gci, gcj and gcl logged out before a kill and hold none.
+# The gck group holds 15 of 25: ten members left at 22:45:28 UTC through the framework's run leave (Group.stuck
+# cohered_idle -> Group.run.leave, the idle roster after the crash restart), before the fixed boot's logouts.
+db "SELECT COUNT(*) FROM characters WHERE online = 1 AND name REGEXP '^(Agdem|Yves|Sarsam|Halsey|Fanley|Kevyn|Jayson|Hrwarr|Hrdruid|Zenet|Kozal|Wgwarr|Wghunt|Wgdruid|Wgmage|Anders|Argyll|Joel|Gunnar|Korban|Elrond|Keelor|Maddox|Benes|Gregory)gc[hijkl]?$'" == 0
+db "SELECT COUNT(*) FROM `groups` g WHERE NOT EXISTS (SELECT 1 FROM group_member m WHERE m.guid = g.guid)" == 0
+db "SELECT COUNT(*) FROM `groups` g WHERE NOT EXISTS (SELECT 1 FROM group_member m WHERE m.guid = g.guid AND m.memberGuid = g.leaderGuid)" == 0
+db "SELECT COUNT(*) FROM group_member m JOIN characters c ON c.guid = m.memberGuid WHERE c.online = 1" == 0
+db "SELECT COUNT(*) FROM group_member m JOIN characters c ON c.guid = m.memberGuid WHERE c.name LIKE '%gcl'" == 25
+db "SELECT COUNT(*) FROM (SELECT l.guid FROM character_instance_lock l GROUP BY l.guid, l.mapId HAVING COUNT(*) > 1) d" == 0
+db "SELECT COUNT(*) FROM character_instance_lock l JOIN characters c ON c.guid = l.guid WHERE c.name LIKE '%gck'" == 25
+log Server.log "ERROR: AddressSanitizer" == 0

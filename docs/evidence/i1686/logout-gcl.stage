@@ -1,0 +1,30 @@
+# Item 1686: log out the in-raid gcl roster (raid-gc.stage staged with --suffix l) in stage order.
+
+bot Hostlogoutl human male warrior arms
+  level 90
+  .bots logout Agdemgcl
+  .bots logout Yvesgcl
+  .bots logout Sarsamgcl
+  .bots logout Halseygcl
+  .bots logout Fanleygcl
+  .bots logout Kevyngcl
+  .bots logout Jaysongcl
+  .bots logout Hrwarrgcl
+  .bots logout Hrdruidgcl
+  .bots logout Zenetgcl
+  .bots logout Kozalgcl
+  .bots logout Wgwarrgcl
+  .bots logout Wghuntgcl
+  .bots logout Wgdruidgcl
+  .bots logout Wgmagegcl
+  .bots logout Andersgcl
+  .bots logout Argyllgcl
+  .bots logout Joelgcl
+  .bots logout Gunnargcl
+  .bots logout Korbangcl
+  .bots logout Elrondgcl
+  .bots logout Keelorgcl
+  .bots logout Maddoxgcl
+  .bots logout Benesgcl
+  .bots logout Gregorygcl
+  .bots logout Hostlogoutl

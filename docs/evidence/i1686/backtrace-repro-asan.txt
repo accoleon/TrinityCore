@@ -1,0 +1,53 @@
+# Reproduction of the item 1686 logout crash under AddressSanitizer (RelWithDebInfo -DASAN=1, slice i1686 tree 613d8169ba = bots tip, BuildId 14bb07df8be9efe3)
+# 2026-12-11 14:41 PST: roster gck (raid-gc.stage --suffix k) in raid finder 3316 instance 3 of map 3004, docker restart of the slice worldserver mid-trash,
+# logout-gck.stage run at once after the 25 bots were online again; ASan stopped the process at the third line, .bots logout Sarsamgck (Balance druid).
+# ==1==ERROR: AddressSanitizer: heap-use-after-free on address 0x51d003336950 ... READ of size 8 thread T0 (world thread)
+# use #0 is Unit::RemoveAllAreaTriggers inlined into Unit::RemoveFromWorld: at->GetTemplate() (AreaTrigger.h:197)
+# frames: llvm-symbolizer-19 against /build/bin/RelWithDebInfo/bin/worldserver (--no-inlines); raw report: RAW-WINDOWS.md
+use   #0 Unit::RemoveFromWorld()  AreaTrigger.h:197:65 (Unit::RemoveAllAreaTriggers, inlined)
+use   #1 Player::RemoveFromWorld()  /src/src/server/game/Entities/Player/Player.cpp:1587:11
+use   #2 Unit::CleanupBeforeRemoveFromMap(bool)  /src/src/server/game/Entities/Unit/Unit.cpp:10848:9
+use   #3 Unit::CleanupsBeforeDelete(bool)  /src/src/server/game/Entities/Unit/Unit.cpp:10871:5
+use   #4 WorldSession::LogoutPlayer(bool)  /src/src/server/game/Server/WorldSession.cpp:715:18
+use   #5 BotMgr::LogoutBot(ObjectGuid, char const*, char const*, bool)  /src/src/server/game/Bots/BotMgr.cpp:2697:18
+use   #6 BotMgr::LogoutBotByName(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&,  /src/src/server/game/Bots/BotMgr.cpp:2951:5
+use   #7 bots_commandscript::HandleBotsLogoutCommand(ChatHandler*, std::basic_string_view<char, std::char_traits<char>>  /src/src/server/game/Bots/BotCommands.cpp:1231:23
+use   #8 Trinity::Impl::ChatCommands::CommandInvokerTraits<bool (ChatHandler*, std::basic_string_view<char, std::char_t  ChatCommand.h:136:20
+use   #9 Trinity::Impl::ChatCommands::ChatCommandNode::TryExecuteCommand(ChatHandler&, std::basic_string_view<char, std  ChatCommand.h:153:20
+use   #10 CliHandler::ParseCommands(std::basic_string_view<char, std::char_traits<char>>)  /src/src/server/game/Chat/Chat.cpp:168:9
+use   #11 BotStageMgr::RunCommand(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&,  /src/src/server/game/Bots/BotStageMgr.cpp:857:13
+use   #12 BotStageMgr::Execute(BotStageAction const&, BotStageMgr::Lane&)  /src/src/server/game/Bots/BotStageMgr.cpp:1367:31
+use   #13 BotStageMgr::RunLane(BotStageMgr::Lane&, unsigned int)  /src/src/server/game/Bots/BotStageMgr.cpp:664:9
+use   #14 BotStageMgr::Update(unsigned int)  /src/src/server/game/Bots/BotStageMgr.cpp:436:18
+use   #15 BotMgr::Update(unsigned int)  /src/src/server/game/Bots/BotMgr.cpp:337:19
+use   #16 World::Update(unsigned int)  /src/src/server/game/World/World.cpp:2311:14
+use   #17 WorldUpdateLoop()  /src/src/server/worldserver/Main.cpp:571:17
+use   #18 main  /src/src/server/worldserver/Main.cpp:445:5
+use   #19 _start  ??:0:0
+free  #0 operator delete(void*, unsigned long)  ??:0:0
+free  #1 void Map::RemoveFromMap<AreaTrigger>(AreaTrigger*, bool)  /src/src/server/game/Maps/Map.cpp:278:5
+free  #2 Map::RemoveAllObjectsInRemoveList()  /src/src/server/game/Maps/Map.cpp:2750:17
+free  #3 Map::DelayedUpdate(unsigned int)  /src/src/server/game/Maps/Map.cpp:2663:5
+free  #4 MapManager::Update(unsigned int)  /src/src/server/game/Maps/MapManager.cpp:388:23
+free  #5 World::Update(unsigned int)  /src/src/server/game/World/World.cpp:2371:18
+free  #6 WorldUpdateLoop()  /src/src/server/worldserver/Main.cpp:571:17
+free  #7 main  /src/src/server/worldserver/Main.cpp:445:5
+alloc #0 operator new(unsigned long)  ??:0:0
+alloc #1 AreaTrigger::CreateAreaTrigger(AreaTriggerId, Position const&, int, Unit*, Unit*, SpellCastVisual, SpellInfo c  /src/src/server/game/Entities/AreaTrigger/AreaTrigger.cpp:367:23
+alloc #2 AuraEffect::HandleCreateAreaTrigger(AuraApplication const*, unsigned char, bool) const  /src/src/server/game/Spells/Auras/SpellAuraEffects.cpp:6703:9
+alloc #3 AuraEffect::HandleEffect(AuraApplication*, unsigned char, bool, AuraEffect const*)  /src/src/server/game/Spells/Auras/SpellAuraEffects.cpp:1220:9
+alloc #4 AuraApplication::_HandleEffect(unsigned char, bool)  /src/src/server/game/Spells/Auras/SpellAuras.cpp:0:0
+alloc #5 Unit::_ApplyAura(AuraApplication*, unsigned int)  /src/src/server/game/Entities/Unit/Unit.cpp:3829:21
+alloc #6 Aura::UpdateTargetMap(Unit*, bool)  /src/src/server/game/Spells/Auras/SpellAuras.cpp:803:25
+alloc #7 Player::_LoadAuras(std::shared_ptr<PreparedResultSet>, std::shared_ptr<PreparedResultSet>, unsigned int)  SpellAuras.h:220:62
+alloc #8 Player::LoadFromDB(ObjectGuid, SQLQueryHolder<CharacterDatabaseConnection> const&)  /src/src/server/game/Entities/Player/Player.cpp:19436:5
+alloc #9 WorldSession::HandlePlayerLogin(LoginQueryHolder const&)  /src/src/server/game/Handlers/CharacterHandler.cpp:1556:21
+alloc #10 std::_Function_handler<void (SQLQueryHolderBase const&), WorldSession::HandleBotPlayerLogin(ObjectGuid)::$_0>:  /src/src/server/game/Handlers/CharacterHandler.cpp:1541:9
+alloc #11 SQLQueryHolderCallback::InvokeIfReady()  std_function.h:591:9
+alloc #12 __gnu_cxx::__normal_iterator<SQLQueryHolderCallback*, std::vector<SQLQueryHolderCallback, std::allocator<SQLQu  QueryHolder.h:82:92
+alloc #13 AsyncCallbackProcessor<SQLQueryHolderCallback>::ProcessReadyCallbacks()  stl_algobase.h:2152:14
+alloc #14 WorldSession::Update(unsigned int, PacketFilter&)  /src/src/server/game/Server/WorldSession.cpp:1270:27
+alloc #15 World::UpdateSessions(unsigned int)  /src/src/server/game/World/World.cpp:3040:24
+alloc #16 World::Update(unsigned int)  /src/src/server/game/World/World.cpp:2327:9
+alloc #17 WorldUpdateLoop()  /src/src/server/worldserver/Main.cpp:571:17
+alloc #18 main  /src/src/server/worldserver/Main.cpp:445:5

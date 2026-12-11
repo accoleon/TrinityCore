@@ -1,0 +1,9 @@
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM characters WHERE online = 1 AND name RE
+PASS  8  db  0 == 0  SELECT COUNT(*) FROM `groups` g WHERE NOT EXISTS (SELECT 1 F
+PASS  9  db  0 == 0  SELECT COUNT(*) FROM `groups` g WHERE NOT EXISTS (SELECT 1 F
+PASS  10  db  0 == 0  SELECT COUNT(*) FROM group_member m JOIN characters c ON c.g
+PASS  11  db  25 == 25  SELECT COUNT(*) FROM group_member m JOIN characters c ON c.g
+PASS  12  db  0 == 0  SELECT COUNT(*) FROM (SELECT l.guid FROM character_instance_
+PASS  13  db  25 == 25  SELECT COUNT(*) FROM character_instance_lock l JOIN characte
+PASS  14  log  0 == 0  ERROR: AddressSanitizer
+check: 8 passed, 0 failed
