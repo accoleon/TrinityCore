@@ -2315,6 +2315,35 @@ std::string NamesOf(std::vector<Unit*> const& units)
 }
 }
 
+// Celestial Harmony 343655 on Invoke Yu'lon 322118 or Invoke Chi-Ji 325197: Chi Cocoons 406139 on 406139 EFFECT_2 (5) members within
+// 406139's EFFECT_0 area radius, the injured first, each absorbing 406139 EFFECT_1 percent of the monk's maximum health.
+static void ApplyCelestialHarmonyCocoons(Unit* monk, Spell const* invoke)
+{
+    SpellInfo const* cocoon = sSpellMgr->AssertSpellInfo(SPELL_MONK_CHI_COCOON, DIFFICULTY_NONE);
+    float const radius = cocoon->GetEffect(EFFECT_0).CalcRadius(monk, SpellTargetIndex::TargetB).Max;
+    int32 const count = cocoon->GetEffect(EFFECT_2).CalcValueAsInt(monk);
+    // EFFECT_1 with the monk's modifiers (Gift of the Celestials 388212 EFFECT_4: -12 on label 4551)
+    int32 const pct = cocoon->GetEffect(EFFECT_1).CalcValueAsInt(monk);
+    int32 const basePct = int32(cocoon->GetEffect(EFFECT_1).BasePoints);
+    int32 const absorb = int32(CalculatePct(monk->GetMaxHealth(), pct));
+    uint32 injured = 0;
+    std::vector<Unit*> targets = GroupMembersNearInjuredFirst(monk, radius, &injured);
+    if (targets.size() > uint32(std::max(count, 0)))
+        targets.resize(std::max(count, 0));
+    for (Unit* target : targets)
+        monk->CastSpell(target, SPELL_MONK_CHI_COCOON, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = invoke,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, absorb } }
+        });
+    uint32 cocooned = 0;
+    for (Unit* target : targets)
+        if (target->HasAura(SPELL_MONK_CHI_COCOON, monk->GetGUID()))
+            ++cocooned;
+    TC_LOG_INFO("spells.cast", "MonkMistweaver: Celestial Harmony 343655 of {} (invoke {}): Chi Cocoon 406139 absorb {} ({}% of {} maximum health; base {}%) on {} of {} wanted within {:.0f} yd ({} injured) [{}]",
+        monk->GetName(), invoke->GetSpellInfo()->Id, absorb, pct, monk->GetMaxHealth(), basePct, cocooned, count, radius, injured, NamesOf(targets));
+}
+
 // 325197 - Invoke Chi-Ji, the Red Crane
 // "Summon an effigy of Chi-Ji for $d that kicks up $s2 Gust of Mists when you Blackout Kick, Rising Sun Kick, or Spinning Crane Kick,
 // healing up to $343818s3 allies for ${$343819s1*$s6/100}." The summon (166949, SummonProperties 3733) has no AI and nothing applies
@@ -2350,29 +2379,7 @@ class spell_monk_invoke_chi_ji : public SpellScript
         if (!monk->HasAura(SPELL_MONK_CELESTIAL_HARMONY))
             return;
 
-        SpellInfo const* cocoon = sSpellMgr->AssertSpellInfo(SPELL_MONK_CHI_COCOON, DIFFICULTY_NONE);
-        float const radius = cocoon->GetEffect(EFFECT_0).CalcRadius(monk, SpellTargetIndex::TargetB).Max;
-        int32 const count = cocoon->GetEffect(EFFECT_2).CalcValueAsInt(monk);
-        // EFFECT_1 with the monk's modifiers (Gift of the Celestials 388212 EFFECT_4: -12 on label 4551)
-        int32 const pct = cocoon->GetEffect(EFFECT_1).CalcValueAsInt(monk);
-        int32 const basePct = int32(cocoon->GetEffect(EFFECT_1).BasePoints);
-        int32 const absorb = int32(CalculatePct(monk->GetMaxHealth(), pct));
-        uint32 injured = 0;
-        std::vector<Unit*> targets = GroupMembersNearInjuredFirst(monk, radius, &injured);
-        if (targets.size() > uint32(std::max(count, 0)))
-            targets.resize(std::max(count, 0));
-        for (Unit* target : targets)
-            monk->CastSpell(target, SPELL_MONK_CHI_COCOON, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_FULL_MASK,
-                .TriggeringSpell = GetSpell(),
-                .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, absorb } }
-            });
-        uint32 cocooned = 0;
-        for (Unit* target : targets)
-            if (target->HasAura(SPELL_MONK_CHI_COCOON, monk->GetGUID()))
-                ++cocooned;
-        TC_LOG_INFO("spells.cast", "MonkMistweaver: Celestial Harmony 343655 of {}: Chi Cocoon 406139 absorb {} ({}% of {} maximum health; base {}%) on {} of {} wanted within {:.0f} yd ({} injured) [{}]",
-            monk->GetName(), absorb, pct, monk->GetMaxHealth(), basePct, cocooned, count, radius, injured, NamesOf(targets));
+        ApplyCelestialHarmonyCocoons(monk, GetSpell());
 
         AuraEffect const* stacks = monk->GetAuraEffect(SPELL_MONK_CELESTIAL_HARMONY, EFFECT_3);
         if (!stacks || stacks->GetAmountAsInt() <= 0)
@@ -2389,6 +2396,27 @@ class spell_monk_invoke_chi_ji : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_monk_invoke_chi_ji::HandleAfterCast);
+    }
+};
+
+// 322118 - Invoke Yu'lon, the Jade Serpent: Celestial Harmony 343655's Chi Cocoons when Yu'lon is invoked.
+class spell_monk_invoke_yulon_celestial_harmony : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_CHI_COCOON, EFFECT_2 } });
+    }
+
+    bool Load() override { return GetCaster()->HasAura(SPELL_MONK_CELESTIAL_HARMONY); }
+
+    void HandleAfterCast() const
+    {
+        ApplyCelestialHarmonyCocoons(GetCaster(), GetSpell());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_invoke_yulon_celestial_harmony::HandleAfterCast);
     }
 };
 
@@ -3943,8 +3971,9 @@ class spell_monk_spiritfont_proc : public AuraScript
 // 1260565 - Spiritfont (the activation): "your next Enveloping Mist's cast time is reduced by $1260565s3% and channel Soothing Mist from
 // you onto up to $s2 allies at $s1% effectiveness for $1260670d" (1260511 EFFECT_0 20, EFFECT_1 5; 1260565 EFFECT_2 -50; 1260670 8 s).
 // The activation stacks to 2; the Enveloping Mist that consumes one stack starts 1260670 and the Soothing Mists 1260617 on the injured
-// members first; with 1260680 each of them also gets a Chi Cocoon 1260681 at 1260680 EFFECT_0 (30)% of a Chi Cocoon (1260681 EFFECT_1
-// 36% of the monk's maximum health).
+// members first; with 1260680 each of them also gets a Chi Cocoon 1260681. The cocoons share one Chi Cocoon at 1260680 EFFECT_0 (30)%
+// effectiveness (1260681 EFFECT_1 36% of the monk's maximum health), split evenly: retail logs show the same total absorb on 3, 4 and 5
+// targets of one activation.
 class spell_monk_spiritfont_buff : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -3983,8 +4012,11 @@ class spell_monk_spiritfont_buff : public AuraScript
         AuraEffect const* cocoonPct = monk->GetAuraEffect(SPELL_MONK_SPIRITFONT_TFT, EFFECT_0);
         if (!cocoonPct)
             return;
+        if (targets.empty())
+            return;
         int32 const fullPct = sSpellMgr->AssertSpellInfo(SPELL_MONK_SPIRITFONT_CHI_COCOON, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValueAsInt(monk);
-        int32 const absorb = int32(CalculatePct(CalculatePct(monk->GetMaxHealth(), fullPct), cocoonPct->GetAmountAsInt()));
+        int32 const total = int32(CalculatePct(CalculatePct(monk->GetMaxHealth(), fullPct), cocoonPct->GetAmountAsInt()));
+        int32 const absorb = total / int32(targets.size());
         uint32 cocooned = 0;
         for (Unit* target : targets)
         {
@@ -3995,8 +4027,8 @@ class spell_monk_spiritfont_buff : public AuraScript
             if (target->HasAura(SPELL_MONK_SPIRITFONT_CHI_COCOON, monk->GetGUID()))
                 ++cocooned;
         }
-        TC_LOG_INFO("spells.cast", "MonkMistweaver: Spiritfont 1260680 of {}: Chi Cocoon 1260681 at {}% ({}% of {} maximum health = {}) on {} of {} Spiritfont targets",
-            monk->GetName(), cocoonPct->GetAmount(), fullPct, monk->GetMaxHealth(), absorb, cocooned, targets.size());
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Spiritfont 1260680 of {}: Chi Cocoon 1260681 at {}% ({}% of {} maximum health = {}) split {} each on {} of {} Spiritfont targets",
+            monk->GetName(), cocoonPct->GetAmount(), fullPct, monk->GetMaxHealth(), total, absorb, cocooned, targets.size());
     }
 
     // One Enveloping Mist cast procs this aura in more than one spell phase; it consumes one stack.
@@ -5166,6 +5198,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_way_of_the_crane_spinning_crane_kick);
     RegisterSpellScript(spell_monk_way_of_the_crane_tiger_palm);
     RegisterSpellScript(spell_monk_invoke_chi_ji);
+    RegisterSpellScript(spell_monk_invoke_yulon_celestial_harmony);
     RegisterSpellScript(spell_monk_invoke_chi_ji_gusts);
     RegisterSpellScript(spell_monk_invoke_chi_ji_gust_heal);
     RegisterSpellScript(spell_monk_chi_cocoon);
