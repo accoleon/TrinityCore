@@ -27,6 +27,7 @@
 #include "DB2Stores.h"
 #include "GameTime.h"
 #include "Log.h"
+#include "Map.h"
 #include "PathGenerator.h"
 #include "Player.h"
 #include "ScriptMgr.h"
@@ -4104,9 +4105,43 @@ class spell_dh_void_metamorphosis_passive : public AuraScript
         DevourerVoidMetamorphosis::HarvestSoul(target);
     }
 
+    // The start of a raid encounter removes the form, Can Metamorphosis and the counter (their StartOfRaidEncounter
+    // interrupt flag); the counter comes back at once holding Entropy's effect 1 out-of-combat souls (spell_proc row:
+    // encounter start).
+    bool CheckEncounterStart(ProcEventInfo& eventInfo)
+    {
+        return (eventInfo.GetTypeMask() & PROC_FLAG_ENCOUNTER_START) && GetTarget()->GetMap()->IsRaid();
+    }
+
+    void HandleEncounterStart(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* target = GetTarget();
+        AuraEffect const* entropy = target->GetAuraEffect(DevourerVoidMetamorphosis::Entropy, EFFECT_1);
+        if (!entropy || target->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF) || target->HasAura(DevourerVoidMetamorphosis::CanMetamorphosis))
+            return;
+
+        int32 const souls = entropy->GetAmountAsInt();
+        Aura* counter = target->GetAura(DevourerVoidMetamorphosis::Counter, target->GetGUID());
+        if (!counter)
+        {
+            target->CastSpell(target, DevourerVoidMetamorphosis::Counter, TRIGGERED_FULL_MASK);
+            counter = target->GetAura(DevourerVoidMetamorphosis::Counter, target->GetGUID());
+        }
+        if (!counter)
+            return;
+        if (counter->GetStackAmount() < souls)
+            counter->SetStackAmount(uint8(std::min<int32>(souls, counter->GetSpellInfo()->StackAmount)));
+        _formStartMs = 0;
+        _drainCarry = 0.0f;
+        TC_LOG_INFO("spells.cast", "Devourer: {} raid encounter start, Void Metamorphosis counter at {} souls", target->GetName(),
+            counter->GetStackAmount());
+    }
+
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_dh_void_metamorphosis_passive::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+        DoCheckProc += AuraCheckProcFn(spell_dh_void_metamorphosis_passive::CheckEncounterStart);
+        OnProc += AuraProcFn(spell_dh_void_metamorphosis_passive::HandleEncounterStart);
     }
 
     uint32 _formStartMs = 0;
