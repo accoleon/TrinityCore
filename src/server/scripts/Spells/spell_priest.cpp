@@ -27,6 +27,7 @@
 #include "Containers.h"
 #include "G3DPosition.hpp"
 #include "GridNotifiers.h"
+#include "Group.h"
 #include "Log.h"
 #include "MoveSplineInitArgs.h"
 #include "ObjectAccessor.h"
@@ -204,6 +205,7 @@ enum PriestSpells
     SPELL_PRIEST_POWER_INFUSION                     = 10060,
     SPELL_PRIEST_TWINS_OF_THE_SUN_PRIESTESS         = 373466,
     SPELL_PRIEST_POWER_WORD_SHIELD                  = 17,
+    SPELL_PRIEST_VOID_SHIELD_SHIELD                 = 1253593,
     SPELL_PRIEST_POWER_WORD_SOLACE_ENERGIZE         = 129253,
     SPELL_PRIEST_PRAYER_OF_HEALING                  = 596,
     SPELL_PRIEST_PRAYER_OF_MENDING                  = 33076,
@@ -550,7 +552,7 @@ class spell_pri_atonement : public AuraScript
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellInfo({ SPELL_PRIEST_ATONEMENT_HEAL, SPELL_PRIEST_SINS_OF_THE_MANY, SPELL_PRIEST_TRINITY_EFFECT })
-            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 }, { SPELL_PRIEST_SINS_OF_THE_MANY, EFFECT_2 }, { SPELL_PRIEST_TRINITY, EFFECT_0 } });
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 }, { SPELL_PRIEST_SINS_OF_THE_MANY, EFFECT_2 }, { SPELL_PRIEST_TRINITY, EFFECT_0 } });
     }
 
     static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
@@ -606,21 +608,26 @@ public:
         CastSpellExtraArgs args(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
 
         // Note: atonementEffect holds the correct amount since we passed the effect in the AuraScript that calls this method.
-        args.AddSpellMod(SPELLVALUE_BASE_POINT0, CalculatePct(damageInfo->GetDamage(), atonementEffect->GetAmount()));
+        auto heal = CalculatePct(damageInfo->GetDamage(), atonementEffect->GetAmount());
+
+        // Effect 1 is the target count above which retail reduces the heal and effect 2 the heal increase outside a
+        // raid; the heal (81751) reaches any distance, so every target carrying Atonement is healed.
+        Player const* player = priest->ToPlayer();
+        Group const* group = player ? player->GetGroup() : nullptr;
+        if (!group || !group->isRaidGroup())
+            AddPct(heal, GetEffectInfo(EFFECT_2).CalcValue());
+
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, heal);
 
         args.SetCustomArg(TriggerArgs{
             .TriggeredBy = eventInfo.GetSpellInfo(),
             .DamageSchoolMask = eventInfo.GetDamageInfo()->GetSchoolMask() });
 
-        float distanceLimit = GetEffectInfo(EFFECT_1).CalcValue();
-
-        std::erase_if(_appliedAtonements, [priest, distanceLimit, &args](ObjectGuid const& targetGuid)
+        std::erase_if(_appliedAtonements, [priest, &args](ObjectGuid const& targetGuid)
         {
             if (Unit* target = ObjectAccessor::GetUnit(*priest, targetGuid))
             {
-                if (target->IsInDist2d(priest, distanceLimit))
-                    priest->CastSpell(target, SPELL_PRIEST_ATONEMENT_HEAL, args);
-
+                priest->CastSpell(target, SPELL_PRIEST_ATONEMENT_HEAL, args);
                 return false;
             }
 
@@ -673,7 +680,9 @@ class spell_pri_abyssal_reverie : public SpellScript
 };
 
 // 17 - Power Word: Shield
+// 1253593 - Void Shield
 // 2061 - Flash Heal
+// 186263 - Shadow Mend
 // 200829 - Plea
 // 47750 - Penance
 // 194509 - Power Word: Radiance
@@ -713,6 +722,7 @@ class spell_pri_atonement_effect : public SpellScript
         switch (GetSpellInfo()->Id)
         {
             case SPELL_PRIEST_POWER_WORD_SHIELD:
+            case SPELL_PRIEST_VOID_SHIELD_SHIELD: // Power Word: Shield upgraded by Master the Darkness
                 if (AuraEffect const* indemnity = caster->GetAuraEffect(SPELL_PRIEST_INDEMNITY, EFFECT_0))
                     args.AddSpellMod(SPELLVALUE_DURATION,
                         (FloatSeconds(indemnity->GetAmount())
