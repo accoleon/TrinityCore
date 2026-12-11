@@ -32,7 +32,10 @@ when knows(1226019) and self_level >= 10 and ready(1226019) and in_combat and no
 when knows(1246167) and self_level >= 48 and ready(1246167) and in_combat and not own_aura_up(1246167) and not weapon_imbued(1246167) and not poison_class_up(1246167) and not heal_not_needed(1246167) and not dot_still_running(1246167) -> cast 1246167
 # step 6: 1245412 Voidblade
 when knows(1245412) and self_level >= 10 and ready(1245412) and in_combat and not own_aura_up(1245412) and not weapon_imbued(1245412) and not poison_class_up(1245412) and not heal_not_needed(1245412) and not dot_still_running(1245412) -> cast 1245412
-# step 7: 258920 Immolation Aura
-when knows(258920) and self_level >= 11 and ready(258920) and in_combat and not own_aura_up(258920) and not weapon_imbued(258920) and not poison_class_up(258920) and not heal_not_needed(258920) and not dot_still_running(258920) -> cast 258920
+# step 7: 258920 Immolation Aura (Soul Immolation 1241937 for the Devourer). In Void Metamorphosis 1217607 it is cast only
+# with every charge banked, so the charge Violent Transformation restores on entering the form is spent when the recharge
+# would otherwise be lost: retail Devourers on Nek'zali never cast it at form entry (cast 7-23 s later with both charges
+# back, or held until the form ends).
+when knows(258920) and self_level >= 11 and ready(258920) and in_combat and (not has_aura(1217607) or charges(1241937) >= 2) and not own_aura_up(258920) and not weapon_imbued(258920) and not poison_class_up(258920) and not heal_not_needed(258920) and not dot_still_running(258920) -> cast 258920
 # step 8: 473662 Consume
 when knows(473662) and self_level >= 10 and ready(473662) and in_combat and not own_aura_up(473662) and not weapon_imbued(473662) and not poison_class_up(473662) and not heal_not_needed(473662) and not dot_still_running(473662) -> cast 473662
