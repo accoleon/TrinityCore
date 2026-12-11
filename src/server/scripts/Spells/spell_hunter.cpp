@@ -664,10 +664,11 @@ namespace HunterBeastMastery
     static constexpr uint32 SerpentineStrikesFocus = 1282710;
     static constexpr uint32 DireSummons = 472352;
     static constexpr uint32 HowlWait = 471877;
+    static constexpr uint32 HogstriderBuff = 472640;
 }
 
 // 193455 - Cobra Shot: effect 2 shortens Kill Command's recharge by its value in seconds, Dire Summons shortens Howl of
-// the Pack Leader's wait; with Serpentine Strikes a critical Cobra Shot refunds 1282710's Focus.
+// the Pack Leader's wait; with Serpentine Strikes a critical Cobra Shot refunds 1282710's Focus; the shot spends Hogstrider.
 class spell_hun_cobra_shot : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -703,8 +704,16 @@ class spell_hun_cobra_shot : public SpellScript
             });
     }
 
+    // Hogstrider's bonus (472640, no charges in its aura options) lasts for the next Cobra Shot only.
+    void ConsumeHogstrider() const
+    {
+        if (GetHitUnit() == GetExplTargetUnit())
+            GetCaster()->RemoveAurasDueToSpell(HunterBeastMastery::HogstriderBuff);
+    }
+
     void Register() override
     {
+        AfterHit += SpellHitFn(spell_hun_cobra_shot::ConsumeHogstrider);
         OnEffectHit += SpellEffectFn(spell_hun_cobra_shot::HandleKillCommandCooldown, EFFECT_2, SPELL_EFFECT_DUMMY);
         OnEffectLaunchTarget += SpellEffectFn(spell_hun_cobra_shot::HandleSerpentineStrikes, EFFECT_1, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
