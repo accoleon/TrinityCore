@@ -4554,6 +4554,25 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             return true;
         }
 
+        // `use_trinket` uses the first ready on-use trinket effect. Nothing ready falls through like an unresolved
+        // cast; an effect off the global cooldown lets the walk go on to the next rule in the same tick.
+        if (action.Kind == BotRotationDsl::ActionKind::UseTrinket)
+        {
+            if (sittingToRecover)
+                continue;
+            uint32 itemEntry = 0, itemSpell = 0;
+            bool onGcd = false;
+            if (BotConsumables::UseTrinket(bot, ctx.UnitFor(BotRotationDsl::TargetKind::Victim), itemEntry, itemSpell, onGcd)
+                != BotConsumables::UseResult::Used)
+                continue;
+            if (debug)
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "use_trinket").Str("strategy", strategyName)
+                    .UInt("item", itemEntry).UInt("spell", itemSpell).UInt("line", rule.Line).Emit();
+            if (!onGcd)
+                continue;
+            return true;
+        }
+
         if (action.Kind == BotRotationDsl::ActionKind::StartAttack)
         {
             // `start_attack a else b else c`: the first kind that resolves wins (the grammar's own

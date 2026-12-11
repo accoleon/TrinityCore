@@ -34,9 +34,12 @@
 #include "Config.h"
 #include "DB2Stores.h"
 #include "Group.h"
+#include "Creature.h"
+#include "InstanceScript.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "Item.h"
+#include "Pet.h"
 #include "SpellAuraEffects.h"
 #include "Log.h"
 #include "ObjectAccessor.h"
@@ -443,6 +446,67 @@ namespace
     // enchants the off-hand for an Enhancement shaman and the main-hand
     // otherwise), and a weapon enchant persists on the item (3600 s in this
     // build), not on the bot.
+    // The raid haste spells, in the order a group picks its caster (Time Warp, Bloodlust, Heroism, Fury of
+    // the Aspects, the hunter pet's Primal Rage), and the exhaustion auras that refuse them.
+    constexpr uint32 LUST_SPELLS[] = { 80353, 2825, 32182, 390386 };
+    constexpr uint32 LUST_PET_SPELL = 264667;
+    constexpr uint32 EXHAUSTION_AURAS[] = { 57724, 57723, 80354, 390435, 264689, 95809 };
+
+    bool HasExhaustion(Player const* player)
+    {
+        for (uint32 aura : EXHAUSTION_AURAS)
+            if (player->HasAura(aura))
+                return true;
+        return false;
+    }
+
+    /// The rank of \a player as its group's raid haste caster (lower first), or -1 when it cannot cast one now.
+    int32 LustCasterRank(Player const* player)
+    {
+        if (!player->IsAlive())
+            return -1;
+        for (uint8 i = 0; i < std::size(LUST_SPELLS); ++i)
+        {
+            if (!player->HasSpell(LUST_SPELLS[i]))
+                continue;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(LUST_SPELLS[i], DIFFICULTY_NONE);
+            if (info && player->GetSpellHistory()->IsReady(info))
+                return i;
+        }
+        if (Pet const* const pet = player->GetPet())
+            if (pet->IsAlive() && pet->HasSpell(LUST_PET_SPELL))
+                return std::size(LUST_SPELLS);
+        return -1;
+    }
+
+    bool IsGroupLustCaster(Player* bot)
+    {
+        if (LustCasterRank(bot) < 0)
+            return false;
+        Group const* const group = bot->GetGroup();
+        if (!group)
+            return true;
+        Player const* best = nullptr;
+        int32 bestRank = 0;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player const* const member = reference.GetSource();
+            if (!member || !member->IsInWorld() || member->GetMap() != bot->GetMap())
+                continue;
+            if (member->IsAlive() && HasExhaustion(member))
+                return false;
+            int32 const rank = LustCasterRank(member);
+            if (rank < 0)
+                continue;
+            if (!best || rank < bestRank || (rank == bestRank && member->GetGUID() < best->GetGUID()))
+            {
+                best = member;
+                bestRank = rank;
+            }
+        }
+        return best == bot;
+    }
+
     bool WeaponCarriesEnchant(Player* bot, WeaponEnchants const& enchants, uint32& foundId, char const*& foundSlot)
     {
         if (enchants.Empty())
@@ -650,6 +714,13 @@ namespace BotRotationDsl
         { "carries",                 G_Carries,              false, 1 },
         { "movement_is_flying",      G_MovementIsFlying,     false },
         { "pet_can_bloodlust",       G_PetCanBloodlust,      false },
+        // This bot is its group's raid haste caster: of the members on its map that can cast a raid haste spell,
+        // the first by class (mage, shaman, evoker, hunter pet) then lowest guid; false for every member while one
+        // of them carries an exhaustion aura, so one cast serves the whole group.
+        { "lust_caster",             G_LustCaster,           false },
+        // The bot fights a boss: its instance's encounter is in progress, or its victim is a boss creature or
+        // has ten times the bot's maximum health.
+        { "boss_fight",              G_BossFight,            false },
         { "pet_guid",                G_PetGuid,              false },
         { "pet_hp_pct",              G_PetHpPct,             false },
         { "pet_has_spell",           G_PetHasSpell,          false, 1 },
@@ -1311,6 +1382,10 @@ namespace BotRotationDsl
                 // `cancel_channel` - id-less and target-less, like `cancel_cast`.
                 if (verb == "cancel_channel") { action.Kind = ActionKind::CancelChannel; return action; }
 
+                // `use_trinket` - id-less and target-less: the first ready on-use trinket effect, at the victim when it
+                // takes an enemy target.
+                if (verb == "use_trinket") { action.Kind = ActionKind::UseTrinket; return action; }
+
                 // `use_item <category>` - the strongest usable bag item of the category, on the bot.
                 if (verb == "use_item")
                 {
@@ -1341,7 +1416,7 @@ namespace BotRotationDsl
                 else if (verb == "pet_cast") action.Kind = ActionKind::PetCast;
                 else if (verb == "cast_at")  action.Kind = ActionKind::CastAt;
                 else
-                    throw ParseError{ Trinity::StringFormat("unknown action '{}' (expected cast, pet_cast, cast_at, start_attack, use_item, noop, cancel_cast or cancel_channel)", verb) };
+                    throw ParseError{ Trinity::StringFormat("unknown action '{}' (expected cast, pet_cast, cast_at, start_attack, use_item, use_trinket, noop, cancel_cast or cancel_channel)", verb) };
 
                 // The id is a number or a **derived** spell's name (`cast taunt untaunted`): the
                 // latter is stored as the kind, because its id depends on the bot and cannot be a
@@ -2554,6 +2629,22 @@ namespace BotRotationDsl
                         if (effect.IsEffect(SPELL_EFFECT_SUMMON_PET))
                             return Value::Num(effect.MiscValue != 0 && pet->GetEntry() == uint32(effect.MiscValue) ? 1 : 0);
                     return Value::Num(0);
+                }
+                case G_LustCaster:          return Value::Num(IsGroupLustCaster(bot) ? 1 : 0);
+                case G_BossFight:
+                {
+                    if (!bot->IsInCombat())
+                        return Value::Num(0);
+                    if (InstanceScript const* const instance = bot->GetInstanceScript())
+                        if (instance->IsEncounterInProgress())
+                            return Value::Num(1);
+                    Unit* const victim = ctx.UnitFor(TargetKind::Victim);
+                    if (!victim)
+                        return Value::Num(0);
+                    if (Creature const* const creature = victim->ToCreature())
+                        if (creature->IsDungeonBoss() || creature->isWorldBoss())
+                            return Value::Num(1);
+                    return Value::Num(victim->GetMaxHealth() >= uint64(bot->GetMaxHealth()) * 10 ? 1 : 0);
                 }
                 case G_PetCanBloodlust:
                 {
