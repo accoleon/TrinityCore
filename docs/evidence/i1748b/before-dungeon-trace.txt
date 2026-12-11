@@ -1,0 +1,51 @@
+--- pull 1 Thornclaw Gatherer
+--- pull 2 Keen-Eyed Striker
+--- pull 3 Thornclaw Gatherer
+--- pull 4 Earthwhisper Tender
+     0.5 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Brachorhoud rank=4 why=in_range
+     1.5 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Kriadrard rank=4 why=in_range
+     2.4 rotation.interrupt       Brachorhoud   what=kick spell=1241214 assigned=True rank=3 victim_entry=241814
+     2.4 rotation.interrupt       Brachorhoud   what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     3.4 rotation.interrupt       -             what=claim_release holder=Brachorhoud victim_entry=241814 reason=expired
+     3.4 rotation.interrupt       Kriadrard     what=casting_cancel
+     3.4 rotation.interrupt       Kriadrard     what=kick spell=1241214 assigned=True rank=4 victim_entry=241814
+     3.4 rotation.interrupt       Kriadrard     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     4.5 rotation.interrupt       -             what=claim_release holder=Kriadrard victim_entry=241814 reason=expired
+     8.6 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Vorgufend rank=4 why=in_range
+     9.1 rotation.interrupt       Vorgufend     what=kick spell=1241214 assigned=True rank=0 victim_entry=241814
+     9.1 rotation.interrupt       Vorgufend     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    10.6 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Flodimd rank=4 why=in_range
+    11.5 rotation.interrupt       -             what=claim_release holder=Vorgufend victim_entry=241814 reason=expired
+    13.5 rotation.interrupt       -             what=claim_release holder=Flodimd victim_entry=241814 reason=expired
+    14.8 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Flodimd rank=4 why=in_range
+    16.8 rotation.interrupt       Flodimd       what=kick spell=1241214 assigned=True rank=2 victim_entry=241814
+    16.8 rotation.interrupt       Flodimd       what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    17.8 rotation.interrupt       -             what=claim_release holder=Flodimd victim_entry=241814 reason=expired
+--- pull 5 Territorial Matriarch
+--- pull 6 Spirit of Hunger
+--- pull 7 Keen-Eyed Striker
+--- pull 8 Spirit of Hunger
+--- pull 9 Curious Yearling
+--- pull 10 Keen-Eyed Striker
+--- pull 11 Spirit of Hunger
+--- pull 12 Keen-Eyed Striker
+--- pull 13 Earthwhisper Tender
+     5.2 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Vorgufend rank=4 why=in_range
+     5.6 rotation.interrupt       Vorgufend     what=kick spell=1241214 assigned=True rank=0 victim_entry=241814
+     5.6 rotation.interrupt       Vorgufend     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     5.8 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Flodimd rank=4 why=in_range
+     7.7 rotation.interrupt       Flodimd       what=kick spell=1241214 assigned=True rank=2 victim_entry=241814
+     7.7 rotation.interrupt       Flodimd       what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     8.1 rotation.interrupt       -             what=claim_release holder=Vorgufend victim_entry=241814 reason=expired
+     8.6 rotation.interrupt       -             what=claim_release holder=Flodimd victim_entry=241814 reason=expired
+--- pull 14 Thornclaw Gatherer
+     4.1 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Kriadrard rank=4 why=in_range
+     6.0 rotation.interrupt       Kriadrard     what=casting_cancel
+     6.0 rotation.interrupt       Kriadrard     what=kick spell=1241214 assigned=True rank=4 victim_entry=241814
+     6.0 rotation.interrupt       Kriadrard     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+     7.0 rotation.interrupt       -             what=claim_release holder=Kriadrard victim_entry=241814 reason=expired
+    13.1 timeline.kick_assign     -             caster=Earthwhisper Tender spell=1241214 spell_name=Earth Bolt assigned=Vorgufend rank=4 why=in_range
+    13.7 rotation.interrupt       Vorgufend     what=kick spell=1241214 assigned=True rank=0 victim_entry=241814
+    13.7 rotation.interrupt       Vorgufend     what=kick_result spell=1241214 assigned=True result=landed victim_entry=241814
+    16.0 rotation.interrupt       -             what=claim_release holder=Vorgufend victim_entry=241814 reason=expired
+--- pull 15 Curious Yearling
