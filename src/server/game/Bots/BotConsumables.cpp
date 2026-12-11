@@ -23,6 +23,9 @@
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "SpellAuraDefines.h"
+#include "SpellAuraEffects.h"
+#include "SpellAuras.h"
+#include "StringFormat.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -287,9 +290,21 @@ UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spell
         for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; !taken && i < CURRENT_MAX_SPELL; ++i)
             if (Spell const* current = bot->GetCurrentSpell(CurrentSpellTypes(i)))
                 taken = current->GetSpellInfo()->Id == spell;
+        // The auras the use put on the bot (its own spell and what it triggered), with each non-zero effect amount.
+        std::string auras;
+        for (auto const& [auraId, application] : bot->GetAppliedAuras())
+        {
+            Aura const* const aura = application->GetBase();
+            if (aura->GetCastItemGUID() != item->GetGUID())
+                continue;
+            auras += Trinity::StringFormat("{}{}:", auras.empty() ? "" : " ", aura->GetId());
+            for (AuraEffect const* effect : aura->GetAuraEffects())
+                if (effect && effect->GetAmount())
+                    auras += Trinity::StringFormat("e{}={},", effect->GetEffIndex(), effect->GetAmount());
+        }
         BotEvent("Items", "trinket", taken ? "used" : "failed").Bot(bot).UInt("item", proto->GetId())
             .Str("name", proto->GetName(DEFAULT_LOCALE)).UInt("spell", spell).Str("target", target ? target->GetName() : "")
-            .Bool("in_combat", bot->IsInCombat()).Emit();
+            .Str("auras", auras).Bool("in_combat", bot->IsInCombat()).Emit();
         if (!taken)
             continue;
 
