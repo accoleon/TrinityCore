@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_ROTATION_MGR_H
 #define TRINITYCORE_BOT_ROTATION_MGR_H
 
+#include "BotInstanceController.h"
 #include "BotRotationDsl.h"
 #include "BotTimeline.h"
 #include "Define.h"
@@ -427,8 +428,8 @@ public:
 
     /// Drop per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
-    /// How many teardown-tagged members still hold \a guid (`_resurrectSpells`, `_interruptRank`,
-    /// `_stepIn`, `_kickEngageMs`, `_predictLogged`); \a kept receives the kept-tagged ones (`_storedRotation`,
+    /// How many teardown-tagged members still hold \a guid (`_resurrectSpells`, the kick boards' ranks, step-in walks
+    /// and engage clocks, `_predictLogged`); \a kept receives the kept-tagged ones (`_storedRotation`,
     /// `_storedStrategy`). Each under its own lock.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
@@ -804,7 +805,7 @@ public:
     /// tick assigned one. The ranks are the party's interrupt-capable members in
     /// a stable guid order, assigned by `RefreshInterruptRanks` at the top of
     /// `UpdateBot` whenever the bot is inside a `BotDungeonMgr`-driven run.
-    uint8 GetInterruptRank(ObjectGuid guid) const;
+    uint8 GetInterruptRank(Player const* bot) const;
 
     /// Whether \a cast - the enemy cast instance
     /// \a victim is in - is already claimed by a bot other than \a asker. A claimed
@@ -825,8 +826,9 @@ public:
     void ReleaseInterruptClaim(Unit* victim, char const* reason);
 
     /// Drop every claim whose cast outlived its own remaining time,
-    /// so the map stays bounded even when nothing asks about a victim again.
-    void ReleaseStaleInterruptClaims();
+    /// so the map stays bounded even when nothing asks about a victim again: the kick board of \a bot's map, and the
+    /// process-wide one.
+    void ReleaseStaleInterruptClaims(Player* bot);
 
     /// Record that the holder's kick on the claimed cast was actually issued
     /// (the cast was accepted), so a kick that did not stop the cast is released as `kick-missed`
@@ -842,6 +844,10 @@ public:
     /// party's fresh timeline \a list: assigns each interruptible cast bar to exactly one bot (once per list), moves a
     /// stepping-in melee bot to its caster and back, and reports the kick outcomes. No-op with Bot.Timeline.KickAssign = 0.
     void UpdateKickAssignments(Player* bot, BotTimeline::ListPtr const& list);
+    /// The party's part of the kick assignment, run by the first member to read a new \a list: ranks the kickers and
+    /// the interruptible casts and assigns each cast bar to one kicker, on the kick board of \a bot's instance (the
+    /// instance controller's when it has one).
+    void PartyKickPass(Player* bot, BotTimeline::ListPtr const& list, uint32 nowMs);
 
     /// The enemy cast \a bot is assigned to kick and has not kicked yet, or null.
     Unit* AssignedKickCaster(Player* bot) const;
@@ -878,8 +884,8 @@ private:
     // (`_strategies`, `_classDefaultSpec`, ...), cross-bot under its own narrow lock
     // (`_interruptMutex`), per-player but asked about *other* players (`_resurrectMutex`), or
     // written by operator/login paths and read on every tick (`_storedMutex`).
-    /// Guards `_interruptRank`, `_interruptClaims`, `_interruptInjected` (cross-bot by design:
-    /// one bot's tick writes its party members' ranks and claims an enemy cast for the party).
+    /// Guards the process-wide `_kickBoard` and `_interruptInjected` (cross-bot by design: one bot's tick writes its
+    /// party members' ranks and claims an enemy cast for the party). A leaf: taken after an instance controller.
     mutable std::mutex _interruptMutex;
     /// The predicted casts each healer has already logged (healer guid -> caster guid,
     /// event id and due second), so one prediction is one `Combat.heal.enemy_timer` event. Every healer's map
@@ -1242,44 +1248,15 @@ private:
     std::map<ObjectGuid, std::string> _storedStrategy;   // bot-state: kept _storedMutex the persisted strategy override (character_bot_rotation), also set offline by the GM command
     // (the per-bot throttle `_nextActionMs` is `BotRotationState::NextActionMs`.)
 
-    /// The interrupt rank of every member of a driven run's
-    /// party (0..N-1 for the interrupt-capable, 0xFF otherwise), keyed by guid.
-    /// Assigned by `RefreshInterruptRanks`, read by `IsCastingInterruptible`.
-    std::map<ObjectGuid, uint8> _interruptRank;   // bot-state: teardown BotRotationMgr::StopBot
-
-    /// One enemy cast instance a bot has committed
-    /// an interrupt to, keyed by the victim's guid. `CastId` is the enemy
-    /// `Spell::m_castId`; a different cast on the same victim releases the record, and
-    /// `ExpireMs` is when the cast's own remaining time runs out (plus a margin), so a
-    /// claim can never outlive the cast it was taken for. `SkipLogged` throttles the
-    /// `interrupt-claim-skip` line to one per (claim, bot).
-    struct InterruptClaim
-    {
-        ObjectGuid CastId;
-        uint32 VictimEntry = 0;
-        uint32 VictimGuidCounter = 0;   // the victim's guid counter (two same-entry creatures)
-        uint32 SpellId = 0;
-        ObjectGuid Holder;
-        std::string HolderName;
-        uint32 ExpireMs = 0;
-        uint32 KickIssuedMs = 0;   // getMSTime() the accepted kick was issued (0 = not yet)
-        std::set<ObjectGuid> SkipLogged;   // bot-state: owner InterruptClaim
-        // The claim was taken by the party's kick assignment, not by a bot's own cast.
-        bool Assigned = false;
-        bool StepIn = false;
-        bool OutcomeLogged = false;
-        uint8 DangerRank = 0;
-    };
-    /// A melee bot that left its victim to kick a caster and the victim it returns to.
-    struct StepInState { ObjectGuid Caster; ObjectGuid Previous; uint32 StartMs = 0; uint32 LastMoveMs = 0; };
-    // bot-state: teardown BotRotationMgr::StopBot
-    std::map<ObjectGuid, StepInState> _stepIn;               // by bot guid
-    // bot-state: teardown BotRotationMgr::StopBot
-    std::map<ObjectGuid, uint32> _kickEngageMs;              // by bot guid: the last engage of an assigned bot with no victim
-    // bot-state: lock _interruptMutex
-    std::map<std::pair<ObjectGuid, uint64>, uint32> _kickPassBuilt;   // (party, map) -> the list's BuiltMs last assigned
-    // bot-state: lock _interruptMutex
-    std::map<ObjectGuid, InterruptClaim> _interruptClaims;   // by victim guid
+    /// The kick board (interrupt ranks, interrupt claims by victim, step-in walks, the kick engage clock, the list
+    /// each party's kick assignment last ran for) is per instance: the instance controller's copy on an instance map
+    /// that has one, this process-wide copy under `_interruptMutex` otherwise (`KickBoardOf`; the rule is in
+    /// `BotInstanceController`). `StopBot` drops a bot's rank, step-in and engage clock from both.
+    using InterruptClaim = BotKickBoard::InterruptClaim;
+    using StepInState = BotKickBoard::StepInState;
+    mutable BotKickBoard _kickBoard;
+    /// The kick board of the map \a object stands on, locked.
+    BotBoardRef<BotKickBoard> KickBoardOf(WorldObject const* object) const;
 
     // Fault injection: cast ids whose first claim already simulated a miss
     // (`Bot.Debug.InterruptClaimMiss`), by cast id, value the injector's own expiry, so a later

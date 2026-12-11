@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <atomic>
 #include <functional>
 #include <map>
 #include <memory>
@@ -27,6 +28,9 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+template <class Board>
+class BotBoardRef;
 
 /// The party enemy ability timeline - one list per party (a solo bot is its own party) and map,
 /// built at most every `Bot.Timeline.RefreshMs` by the first reader and shared by every gate, projection and
@@ -36,8 +40,10 @@
 ///
 /// A list is built on the thread of the map its members stand on (it reads that map's units only), so a party
 /// that spans maps has one list per map. A built list is immutable and shared through a `shared_ptr`; the
-/// cache itself is guarded by one mutex, which is all a reader on another map's thread (or the GM command)
-/// ever takes.
+/// cache and the claims are a `Board`: the instance controller's copy for an instance map that has one, the
+/// process-wide copy (guarded by `_lock`) for every other map (`BotInstanceController` states the rule and the lock
+/// order). The heal log, the follow-up watches and the throttles stay process-wide under `_lock`, a leaf taken after a
+/// controller.
 class TC_GAME_API BotTimeline
 {
 public:
@@ -258,9 +264,7 @@ public:
     /// Throttle for an event keyed by \a key (true when it may be emitted now).
     bool Throttle(std::string const& key, uint32 nowMs, uint32 periodMs);
 
-private:
-    BotTimeline() = default;
-
+    /// The fight of one (party, map): its last list and its counters for the summary.
     struct Fight
     {
         bool Active = false;
@@ -275,7 +279,28 @@ private:
     };
     using CacheKey = std::pair<ObjectGuid, uint64>;
 
-    void EmitSummary(CacheKey const& key, Fight const& fight);
+    /// The lists and claims of the parties of one instance map (a `BotInstanceController`'s copy), or of every map no
+    /// controller holds (the process-wide copy, under `_lock`). `BoardOf` picks the copy by the map key's instance id.
+    struct Board
+    {
+        std::map<CacheKey, Fight> Fights;                                // bot-state: owner Board
+        std::vector<ExternalClaim> ExternalClaims;
+        std::vector<GroupClaim> GroupClaims;
+        std::map<std::pair<ObjectGuid, uint64>, uint32> GroupDeadlySince;   // bot-state: owner Board
+        std::map<std::pair<ObjectGuid, uint64>, uint32> GroupDeadlyLastMs;  // bot-state: owner Board
+    };
+    /// Take the fights of a controller's board that is being dropped, so `Sweep` still closes and summarises them.
+    void AdoptFights(Board& board);
+
+private:
+    BotTimeline() = default;
+
+    /// The board of \a mapKey's instance, locked (`BotBoardRef`).
+    BotBoardRef<Board> BoardOf(uint64 mapKey) const;
+    /// The quiet fights of \a board summarised and reset, stale claims and idle lists dropped (`Sweep`).
+    void SweepBoard(Board& board, uint32 nowMs) const;
+
+    void EmitSummary(CacheKey const& key, Fight const& fight) const;
 
     bool _enable = true;
     bool _periodic = true;
@@ -304,16 +329,13 @@ private:
     };
     void FinishWatches(uint32 nowMs, bool flush);
 
-    std::vector<ExternalClaim> _externalClaims;
-    std::vector<GroupClaim> _groupClaims;
-    uint64 _nextClaimId = 1;
+    std::atomic<uint64> _nextClaimId = 1;
     std::vector<Watch> _watches;
-    std::map<std::pair<ObjectGuid, uint64>, uint32> _groupDeadlySince;   // bot-state: lock _lock
-    std::map<std::pair<ObjectGuid, uint64>, uint32> _groupDeadlyLastMs;   // bot-state: lock _lock
     std::map<std::string, uint32> _throttle;
     std::map<std::string, std::pair<uint32, uint32>> _since;   // key -> (first on, last on)
     mutable std::mutex _lock;
-    std::map<CacheKey, Fight> _fights;   // bot-state: lock _lock
+    /// The process-wide board (maps with no controller), under _lock.
+    mutable Board _board;
     struct HealEvent { uint32 Ms; uint64 Amount; };
     std::map<std::pair<ObjectGuid, ObjectGuid>, std::vector<HealEvent>> _heals;   // bot-state: lock _lock
 };

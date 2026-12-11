@@ -134,6 +134,26 @@ BotRunRef BotRunRef::OfGroup(ObjectGuid group)
     return ref;
 }
 
+// ---- BotControllerRef -------------------------------------------------------------------------------------------------
+
+BotControllerRef BotControllerRef::OfInstance(uint32 instanceId)
+{
+    BotControllerRef ref;
+    if (!instanceId)
+        return ref;
+
+    ref._controller = Registry().Find(instanceId);
+    if (ref._controller)
+        ref._lock = BotInstanceController::Lock(*ref._controller);
+    return ref;
+}
+
+BotControllerRef BotControllerRef::OfObject(WorldObject const* object)
+{
+    Map const* const map = object ? object->FindMap() : nullptr;
+    return map && map->IsDungeon() ? OfInstance(map->GetInstanceId()) : BotControllerRef();
+}
+
 // ---- BotInstanceController ------------------------------------------------------------------------------------------
 
 BotInstanceController::BotInstanceController(uint32 instanceId, uint32 mapId) : _instanceId(instanceId), _mapId(mapId)
@@ -145,6 +165,10 @@ BotInstanceController::~BotInstanceController()
 {
     TC_LOG_DEBUG("bots", "BotInstanceController: destroyed for instance {} (map {}), {} run(s) left", _instanceId, _mapId,
         uint32(Runs.size()));
+    // The last owner lets go: no thread holds the lock. The fights still open go on in the process-wide board, whose
+    // sweep closes them and writes their summaries.
+    if (!World::IsStopped())
+        sBotTimeline->AdoptFights(_timelineBoard);
 }
 
 BotInstanceController::Run* BotInstanceController::FindRun(ObjectGuid group)

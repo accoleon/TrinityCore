@@ -5709,9 +5709,9 @@ BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::Exte
         }
         ObjectGuid holderGuid;
         {
-            std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-            auto const itr = _interruptClaims.find(entry.Caster);
-            if (itr == _interruptClaims.end() || !itr->second.Assigned || itr->second.KickIssuedMs != 0 || itr->second.SpellId != entry.SpellId)
+            BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(member);
+            auto const itr = kickBoard->InterruptClaims.find(entry.Caster);
+            if (itr == kickBoard->InterruptClaims.end() || !itr->second.Assigned || itr->second.KickIssuedMs != 0 || itr->second.SpellId != entry.SpellId)
                 return false;
             holderGuid = itr->second.Holder;
         }
@@ -5940,8 +5940,8 @@ Unit* BotRotationMgr::AssignedKickCaster(Player* bot) const
         return nullptr;
     ObjectGuid victimGuid;
     {
-        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-        for (auto const& [guid, claim] : _interruptClaims)
+        BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+        for (auto const& [guid, claim] : kickBoard->InterruptClaims)
             if (claim.Assigned && claim.Holder == bot->GetGUID() && claim.KickIssuedMs == 0)
             {
                 victimGuid = guid;
@@ -5968,9 +5968,9 @@ int BotRotationMgr::KickAssignVerdict(Unit* victim, Spell* cast, Unit* asker)
     if (!listed)
         return 0;
 
-    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-    auto const itr = _interruptClaims.find(victim->GetGUID());
-    if (itr == _interruptClaims.end() || itr->second.CastId != cast->m_castId)
+    BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(victim);
+    auto const itr = kickBoard->InterruptClaims.find(victim->GetGUID());
+    if (itr == kickBoard->InterruptClaims.end() || itr->second.CastId != cast->m_castId)
         return 2;
     if (!itr->second.Assigned)
         return 0;
@@ -5987,8 +5987,8 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
     struct Mine { ObjectGuid Victim; InterruptClaim Claim; };
     std::vector<Mine> mine;
     {
-        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-        for (auto const& [guid, claim] : _interruptClaims)
+        BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+        for (auto const& [guid, claim] : kickBoard->InterruptClaims)
             if (claim.Holder == bot->GetGUID())
                 mine.push_back({ guid, claim });
     }
@@ -6001,16 +6001,16 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
             bool begin = false;
             bool move = false;
             {
-                std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-                auto itr = _stepIn.find(bot->GetGUID());
-                if (itr == _stepIn.end())
+                BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+                auto itr = kickBoard->StepIn.find(bot->GetGUID());
+                if (itr == kickBoard->StepIn.end())
                 {
                     Unit const* const current = bot->GetVictim();
                     StepInState fresh;
                     fresh.Caster = m.Victim;
                     fresh.Previous = current && current != caster ? current->GetGUID() : ObjectGuid::Empty;
                     fresh.StartMs = nowMs;
-                    itr = _stepIn.emplace(bot->GetGUID(), fresh).first;
+                    itr = kickBoard->StepIn.emplace(bot->GetGUID(), fresh).first;
                     begin = true;
                 }
                 if (bot->GetVictim() != caster && (begin || GetMSTimeDiffToNow(itr->second.LastMoveMs) >= 400))
@@ -6037,8 +6037,8 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
         {
             bool engage = false;
             {
-                std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-                uint32& last = _kickEngageMs[bot->GetGUID()];
+                BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+                uint32& last = kickBoard->KickEngageMs[bot->GetGUID()];
                 if (GetMSTimeDiffToNow(last) >= 600)
                 {
                     last = nowMs;
@@ -6067,9 +6067,9 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
             {
                 bool first = false;
                 {
-                    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-                    auto const itr = _interruptClaims.find(m.Victim);
-                    if (itr != _interruptClaims.end() && itr->second.CastId == m.Claim.CastId && !itr->second.OutcomeLogged)
+                    BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+                    auto const itr = kickBoard->InterruptClaims.find(m.Victim);
+                    if (itr != kickBoard->InterruptClaims.end() && itr->second.CastId == m.Claim.CastId && !itr->second.OutcomeLogged)
                     {
                         itr->second.OutcomeLogged = true;
                         first = true;
@@ -6087,18 +6087,18 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
     StepInState back;
     bool returning = false;
     {
-        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-        auto const itr = _stepIn.find(bot->GetGUID());
-        if (itr != _stepIn.end())
+        BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+        auto const itr = kickBoard->StepIn.find(bot->GetGUID());
+        if (itr != kickBoard->StepIn.end())
         {
-            auto const claim = _interruptClaims.find(itr->second.Caster);
-            bool const open = claim != _interruptClaims.end() && claim->second.Holder == bot->GetGUID() && claim->second.KickIssuedMs == 0;
+            auto const claim = kickBoard->InterruptClaims.find(itr->second.Caster);
+            bool const open = claim != kickBoard->InterruptClaims.end() && claim->second.Holder == bot->GetGUID() && claim->second.KickIssuedMs == 0;
             Unit const* const casterUnit = ObjectAccessor::GetUnit(*bot, itr->second.Caster);
             if (!open || !casterUnit || !casterUnit->IsAlive() || GetMSTimeDiffToNow(itr->second.StartMs) > 4000)
             {
                 back = itr->second;
                 returning = true;
-                _stepIn.erase(itr);
+                kickBoard->StepIn.erase(itr);
             }
         }
     }
@@ -6112,17 +6112,22 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
             .UInt("previous_target_guid", back.Previous.GetCounter()).Bool("returned", returned).UInt("away_ms", nowMs - back.StartMs).Emit();
     }
 
-    // ---- The party's part: once per list. ----
+    PartyKickPass(bot, list, nowMs);
+}
+
+void BotRotationMgr::PartyKickPass(Player* bot, BotTimeline::ListPtr const& list, uint32 nowMs)
+{
+    // ---- The party's part: once per list, on the kick board of the bot's instance (`KickBoardOf`). ----
     if (!list)
         return;
     {
-        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-        uint32& built = _kickPassBuilt[{ list->Key, list->MapKey }];
+        BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+        uint32& built = kickBoard->KickPassBuilt[{ list->Key, list->MapKey }];
         if (built == list->BuiltMs)
             return;
         built = list->BuiltMs;
-        if (_kickPassBuilt.size() > 256)
-            _kickPassBuilt.clear();
+        if (kickBoard->KickPassBuilt.size() > 256)
+            kickBoard->KickPassBuilt.clear();
     }
 
     std::vector<Player*> kickers;
@@ -6144,11 +6149,11 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
         std::vector<Ranked> ranked;
         ranked.reserve(kickers.size());
         {
-            std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+            BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
             for (Player* kicker : kickers)
             {
-                auto const itr = _interruptRank.find(kicker->GetGUID());
-                ranked.push_back({ kicker, itr == _interruptRank.end() ? uint8(BOT_INTERRUPT_NO_RANK) : itr->second, kicker->GetGUID().GetRawValue(0) });
+                auto const itr = kickBoard->InterruptRank.find(kicker->GetGUID());
+                ranked.push_back({ kicker, itr == kickBoard->InterruptRank.end() ? uint8(BOT_INTERRUPT_NO_RANK) : itr->second, kicker->GetGUID().GetRawValue(0) });
             }
         }
         std::sort(ranked.begin(), ranked.end(), [](Ranked const& a, Ranked const& b)
@@ -6190,8 +6195,8 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
     struct BusyInfo { uint8 Rank; uint32 SpellId; std::string CasterName; };
     std::map<ObjectGuid, BusyInfo> busyInfo;   // holder -> the rank and spell of the assignment it holds from an earlier pass
     {
-        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-        for (auto const& [guid, claim] : _interruptClaims)
+        BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+        for (auto const& [guid, claim] : kickBoard->InterruptClaims)
             if (claim.Assigned && claim.KickIssuedMs == 0)
             {
                 busy[claim.Holder] = guid;
@@ -6226,9 +6231,9 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
         // An existing claim on this cast instance stays unless an assigned holder can no longer kick.
         bool keep = false;
         {
-            std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-            auto const itr = _interruptClaims.find(entry.Caster);
-            if (itr != _interruptClaims.end() && itr->second.CastId == cast->m_castId)
+            BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+            auto const itr = kickBoard->InterruptClaims.find(entry.Caster);
+            if (itr != kickBoard->InterruptClaims.end() && itr->second.CastId == cast->m_castId)
             {
                 InterruptClaim const& claim = itr->second;
                 if (!claim.Assigned || claim.KickIssuedMs != 0)
@@ -6369,8 +6374,8 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
             busy.erase(chosen->GetGUID());
         }
         {
-            std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-            InterruptClaim& claim = _interruptClaims[entry.Caster];
+            BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+            InterruptClaim& claim = kickBoard->InterruptClaims[entry.Caster];
             claim = InterruptClaim();
             claim.CastId = cast->m_castId;
             claim.VictimEntry = caster->GetEntry();
@@ -6483,7 +6488,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     RefreshInterruptRanks(bot);
     // A claim whose enemy cast outlived its own remaining time is dropped here,
     // so a claim can never sit around blocking a backup even when nothing asks about the victim.
-    ReleaseStaleInterruptClaims();
+    ReleaseStaleInterruptClaims(bot);
 
     // Resolve the post-cast ground-truth checks this bot is owed before
     // anything below can return, so a cast that landed nowhere is reported even on a tick the

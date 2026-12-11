@@ -19,18 +19,98 @@
 #define TRINITYCORE_BOT_INSTANCE_CONTROLLER_H
 
 #include "BotDungeonMgr.h"
+#include "BotTimeline.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 class Group;
 class InstanceMap;
 class Player;
+class WorldObject;
+
+/// The encounter coordination of one instance: which member answered a tactic verb on which unit, the unit each member's
+/// tactic step casts at, each member's last cast per verb, the boss each member's tactic kit was logged for, and the
+/// side each member last went round a ground hazard by. Written by `BotEncounter` (`ClaimTactic`, `SetTacticTarget`,
+/// `TacticKitDue`, the hazard detour).
+struct BotEncounterBoard
+{
+    struct TacticClaim
+    {
+        ObjectGuid Holder;
+        uint32 ExpireMs = 0;
+    };
+    /// The side (+1 counter-clockwise, -1 clockwise) a bot last went round a ground hazard by, and the hazard's centre.
+    struct HazardSide
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Sign = 0.0f;
+        uint32 Ms = 0;
+    };
+
+    std::map<std::pair<ObjectGuid, uint8>, TacticClaim> TacticClaims;   // bot-state: owner BotEncounterBoard (target, verb)
+    std::map<ObjectGuid, ObjectGuid> TacticTargets;                     // bot-state: owner BotEncounterBoard
+    std::map<std::pair<ObjectGuid, uint8>, uint32> TacticLastCast;      // bot-state: owner BotEncounterBoard (bot, verb)
+    std::map<ObjectGuid, ObjectGuid> TacticKitLogged;                   // bot-state: owner BotEncounterBoard
+    std::unordered_map<ObjectGuid, HazardSide> HazardSides;             // bot-state: owner BotEncounterBoard
+};
+
+/// The kick coordination of one instance: each member's interrupt rank, the enemy casts a member committed a kick to
+/// (by victim), the step-in walks, the kick engage clock and the list each party's kick assignment last ran for.
+/// Written by `BotRotationMgr` (`RefreshInterruptRanks`, `UpdateKickAssignments`, the claim calls of the cast site).
+struct BotKickBoard
+{
+    /// One enemy cast instance a bot has committed an interrupt to, keyed by the victim's guid. `CastId` is the enemy
+    /// `Spell::m_castId`; a different cast on the same victim releases the record, and `ExpireMs` is when the cast's own
+    /// remaining time runs out (plus a margin), so a claim never outlives the cast it was taken for. `SkipLogged`
+    /// throttles the `interrupt-claim-skip` line to one per (claim, bot).
+    struct InterruptClaim
+    {
+        ObjectGuid CastId;
+        uint32 VictimEntry = 0;
+        uint32 VictimGuidCounter = 0;   // the victim's guid counter (two same-entry creatures)
+        uint32 SpellId = 0;
+        ObjectGuid Holder;
+        std::string HolderName;
+        uint32 ExpireMs = 0;
+        uint32 KickIssuedMs = 0;   // getMSTime() the accepted kick was issued (0 = not yet)
+        std::set<ObjectGuid> SkipLogged;   // bot-state: owner InterruptClaim
+        // The claim was taken by the party's kick assignment, not by a bot's own cast.
+        bool Assigned = false;
+        bool StepIn = false;
+        bool OutcomeLogged = false;
+        uint8 DangerRank = 0;
+    };
+    /// A melee bot that left its victim to kick a caster and the victim it returns to.
+    struct StepInState { ObjectGuid Caster; ObjectGuid Previous; uint32 StartMs = 0; uint32 LastMoveMs = 0; };
+
+    /// The interrupt rank of every member of a driven run's party (0..N-1 for the interrupt-capable, 0xFF otherwise).
+    std::map<ObjectGuid, uint8> InterruptRank;                       // bot-state: owner BotKickBoard
+    std::map<ObjectGuid, StepInState> StepIn;                        // bot-state: owner BotKickBoard (by bot guid)
+    std::map<ObjectGuid, uint32> KickEngageMs;                       // bot-state: owner BotKickBoard (by bot guid)
+    std::map<std::pair<ObjectGuid, uint64>, uint32> KickPassBuilt;   // bot-state: owner BotKickBoard (party, map) -> list BuiltMs
+    std::map<ObjectGuid, InterruptClaim> InterruptClaims;            // bot-state: owner BotKickBoard (by victim guid)
+
+    /// Drop \a guid's per-bot entries (rank, step-in, engage clock).
+    void EraseBot(ObjectGuid guid)
+    {
+        InterruptRank.erase(guid);
+        StepIn.erase(guid);
+        KickEngageMs.erase(guid);
+    }
+    std::size_t CountBot(ObjectGuid guid) const
+    {
+        return InterruptRank.count(guid) + StepIn.count(guid) + KickEngageMs.count(guid);
+    }
+};
 
 /// The per-instance owner of the bot dungeon runs on one `InstanceMap`: one `BotDungeonMgr::Run` per group that
 /// runs the instance (a raid normally has one), and each member's place in its run.
@@ -45,10 +125,21 @@ class Player;
 /// runs while no map worker does. Both take the controller's recursive mutex, so every access to `Runs` and
 /// `BotRun` holds it.
 ///
+/// Besides the runs it owns the instance's coordination boards: the encounter board (`BotEncounterBoard`), the
+/// timeline board (`BotTimeline::Board`: the party lists, external and group cooldown claims) and the kick board
+/// (`BotKickBoard`). The same stores serve bots outside a controller (the open world, a battleground, an instance
+/// with no driven run), so each has a process-wide copy too. The rule: a bot, unit or list on an instance map that
+/// has a controller uses the controller's copy; every other caller uses the process-wide copy under its own mutex
+/// (`TacticMutex`, `HazardSidesLock`, `BotTimeline::_lock`, `BotRotationMgr::_interruptMutex`). `BotBoardRef`
+/// picks the copy and holds its lock. A controller's boards are dropped with it; its timeline fights still open
+/// are handed to the process-wide copy then, so the world thread's sweep still closes them.
+///
 /// Lock order: controller -> BotCombatMetrics::_mutex -> BotDungeonMgr::_navMutex. The registry's mutex is a
 /// leaf: it may be taken while a controller is held, and nothing is locked while it is held. A thread that
 /// holds one controller only try-locks another (`Lock`), so two map workers never wait on each other's
-/// controller.
+/// controller; a board lookup that cannot take its controller uses the process-wide copy. The process-wide
+/// copies' mutexes (`TacticMutex`, `HazardSidesLock`, `BotTimeline::_lock`, `BotRotationMgr::_interruptMutex`)
+/// are leaves taken after a controller, never held while a controller is taken.
 class TC_GAME_API BotInstanceController
 {
 public:
@@ -118,6 +209,11 @@ public:
     static void OnInstanceMapUpdate(InstanceMap* map, uint32 diff);
     static void OnInstanceMapUnload(InstanceMap* map);
 
+    // ---- coordination boards; every access requires the controller's lock --------------------------------------
+    BotEncounterBoard& EncounterBoard() { return _encounterBoard; }
+    BotTimeline::Board& TimelineBoard() { return _timelineBoard; }
+    BotKickBoard& KickBoard() { return _kickBoard; }
+
 private:
     friend class BotDungeonMgr;
 
@@ -136,6 +232,12 @@ private:
     // A bot's place is dropped by `LeaveRun` (`BotDungeonMgr::StopBot` at logout) and `EndRun`.
     std::map<ObjectGuid, Run> Runs;           // bot-state: lock _mutex
     std::map<ObjectGuid, ObjectGuid> BotRun;  // bot-state: lock _mutex
+
+    // The boards, under _mutex. A bot's entries are dropped with the controller and by `BotRotationMgr::StopBot`
+    // (the kick board's per-bot entries).
+    BotEncounterBoard _encounterBoard;
+    BotTimeline::Board _timelineBoard;
+    BotKickBoard _kickBoard;
 };
 
 /// The controllers by instance id, and two indexes: each bot and each group to the instance whose controller holds
@@ -198,6 +300,62 @@ private:
     BotInstanceController::Lock _lock;
     Run* _run = nullptr;
     bool _member = false;
+};
+
+/// The controller of one instance, kept alive and locked by this thread for as long as this object lives. Empty when
+/// the instance has no controller, or when this thread holds another controller and this one is busy.
+class TC_GAME_API BotControllerRef
+{
+public:
+    BotControllerRef() = default;
+    BotControllerRef(BotControllerRef&&) noexcept = default;
+    BotControllerRef& operator=(BotControllerRef&&) noexcept = default;
+
+    /// The controller of instance \a instanceId (0: none).
+    static BotControllerRef OfInstance(uint32 instanceId);
+    /// The controller of the instance map \a object stands on.
+    static BotControllerRef OfObject(WorldObject const* object);
+
+    explicit operator bool() const { return _lock.Owns(); }
+    BotInstanceController* operator->() const { return _controller.get(); }
+    BotInstanceController& operator*() const { return *_controller; }
+
+private:
+    // Declared in this order so the lock is released before the controller can be freed.
+    std::shared_ptr<BotInstanceController> _controller;
+    BotInstanceController::Lock _lock;
+};
+
+/// One coordination board, locked: the controller's copy when \a controller holds one, the process-wide \a global
+/// under \a globalMutex otherwise (the rule in `BotInstanceController`'s comment). No reference into the board may
+/// outlive this object.
+template <class Board>
+class BotBoardRef
+{
+public:
+    BotBoardRef(BotControllerRef controller, Board& (BotInstanceController::*pick)(), std::mutex& globalMutex, Board& global)
+        : _controller(std::move(controller))
+    {
+        if (_controller)
+            _board = &((*_controller).*pick)();
+        else
+        {
+            _globalLock = std::unique_lock<std::mutex>(globalMutex);
+            _board = &global;
+        }
+    }
+    BotBoardRef(BotBoardRef&&) noexcept = default;
+    BotBoardRef& operator=(BotBoardRef&&) noexcept = default;
+
+    Board* operator->() const { return _board; }
+    Board& operator*() const { return *_board; }
+    /// The controller's copy (false: the process-wide copy, whose mutex this object holds).
+    bool Controlled() const { return static_cast<bool>(_controller); }
+
+private:
+    BotControllerRef _controller;
+    std::unique_lock<std::mutex> _globalLock;
+    Board* _board = nullptr;
 };
 
 #endif // TRINITYCORE_BOT_INSTANCE_CONTROLLER_H
