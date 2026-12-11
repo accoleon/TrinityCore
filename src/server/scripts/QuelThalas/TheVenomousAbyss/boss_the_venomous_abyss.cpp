@@ -56,7 +56,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_SOULCOIL_IGNITION_DAMAGE  = 1287301,
     SPELL_SOULCOIL_RITE             = 1288772, // raid damage + stacking damage over time
     SPELL_ESSENCE_REND              = 1287426, // dummy, up to 4 players
-    SPELL_ESSENCE_REND_LINE         = 1287427, // 5 s dummy aura; on expiry 1287434 lands
+    SPELL_ESSENCE_REND_LINE         = 1287427, // 5 s channelled debuff (the link, visual 179100); on expiry 1287434 lands
     SPELL_ESSENCE_REND_DEBUFF       = 1287434, // magic damage over time
     SPELL_RESTLESS_AMANI            = 1295397, // dummy: the Restless Amani rise
     SPELL_RESTLESS_AMANI_SUMMON     = 1290322, // summons 261509 at a dest
@@ -85,6 +85,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_SOULCOIL_RITE_ENERGY      = 1288773, // +5% energy, a stack per Rite
     SPELL_UNCOILED_RAGE             = 1284034, // full energy: +500% damage, +150% attack and movement speed
     SPELL_SOULCOIL_WELL             = 1284032, // areatrigger 41698 at the well
+    SPELL_WELL_VISUAL               = 1293547, // [DNT] Well Visual: the necrotic pool (visual 181590) on the Soulcoil Well
     SPELL_UNCOILING_ENERGY          = 1307898, // the Stage Two energy controller aura
     SPELL_TETHER_BEAM_FIRST         = 1295196, // an Echo of Jawae's tether to Nek'zali
     SPELL_TETHER_BEAM_SECOND        = 1306178,
@@ -807,6 +808,33 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         me->SetMaxPower(POWER_ENERGY, MaxEnergy);
         me->SetPower(POWER_ENERGY, 0);
         me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
+        SpawnWell();
+    }
+
+    void JustAppeared() override
+    {
+        VenomousAbyssBossAI::JustAppeared();
+        SpawnWell();
+    }
+
+    // The Soulcoil Well's necrotic pool: a stalker at the well's centre carries [DNT] Well Visual (1293547), whose
+    // visual (181590) draws the pool. The well's areatrigger (41698) has no visual of its own.
+    void SpawnWell()
+    {
+        if (Creature* well = ObjectAccessor::GetCreature(*me, _well); well && well->IsAlive())
+            return;
+        Creature* well = me->SummonCreature(NPC_SOULCOIL_WELL, WellPosition(), TEMPSUMMON_MANUAL_DESPAWN);
+        if (!well)
+            return;
+        _well = well->GetGUID();
+        well->SetFaction(FACTION_FRIENDLY);
+        well->SetReactState(REACT_PASSIVE);
+        well->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE);
+        well->SetUninteractible(true);
+        well->CastSpell(well, SPELL_WELL_VISUAL, Triggered());
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470] {} ({}) Soulcoil Well {} at ({:.1f}, {:.1f}, {:.1f}): Well Visual {} {}",
+            me->GetName(), me->GetEntry(), well->GetGUID().ToString(), well->GetPositionX(), well->GetPositionY(), well->GetPositionZ(),
+            uint32(SPELL_WELL_VISUAL), well->HasAura(SPELL_WELL_VISUAL) ? "held" : "missing");
     }
 
     void JustEngagedWith(Unit* who) override
@@ -947,6 +975,10 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 
     void JustSummoned(Creature* summon) override
     {
+        // The well's stalker outlives a wipe (Reset summons it again only when it is gone); an Essence Rend link stalker
+        // despawns with its link.
+        if (summon->GetEntry() == NPC_SOULCOIL_WELL || summon->GetEntry() == NPC_ESSENCE_REND_LINK)
+            return;
         // A Latent Cultist's spirit takes no part in the fight: it carries her area (1289985 cast by her, so the area
         // strikes as hers) round the well.
         if (summon->GetEntry() == NPC_LATENT_CULTIST)
@@ -1031,11 +1063,52 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
             victim ? me->GetExactDist2d(victim) : 0.0f, me->isMoving()));
     }
 
-    // A player Essence Rend hit: its line (1287427) lasts 5 s, then the magic damage over time (1287434) lands.
+    // A player Essence Rend hit: the link (1287427, a channel) holds the player for 5 s and pulls it toward her, then
+    // the magic damage over time (1287434) lands with a knockback away from her. A unit holds one channel at a time, so
+    // each link has its own caster: a trigger stalker beside her channels it at the player.
     void SetGUID(ObjectGuid const& guid, int32 /*id*/) override
     {
+        Unit* target = ObjectAccessor::GetUnit(*me, guid);
+        if (!target || !target->IsAlive())
+            return;
         _rended.push_back(guid);
         events.ScheduleEvent(EVENT_ESSENCE_REND_DEBUFF, 5s);
+
+        Position linkPos = me->GetPosition();
+        linkPos.SetOrientation(me->GetAbsoluteAngle(target));
+        Creature* link = me->SummonCreature(NPC_ESSENCE_REND_LINK, linkPos, TEMPSUMMON_TIMED_DESPAWN, 6s);
+        bool linked = false;
+        if (link)
+        {
+            link->SetFaction(me->GetFaction());
+            link->SetReactState(REACT_PASSIVE);
+            link->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE);
+            link->SetUninteractible(true);
+            link->CastSpell(target, SPELL_ESSENCE_REND_LINE, Triggered());
+            linked = target->HasAura(SPELL_ESSENCE_REND_LINE, link->GetGUID());
+        }
+        float const distance = me->GetExactDist2d(target);
+        float const pull = std::min(EssenceRendPullSpeed * 5.0f, std::max(distance - EssenceRendPullStop, 0.0f));
+        if (pull > 0.5f)
+        {
+            if (Player* player = target->ToPlayer(); player && !player->GetSession()->IsBotSession() && player->GetPlayerMovingMe())
+                player->ApplyMovementForce(me->GetGUID(), me->GetPosition(), EssenceRendPullSpeed, MovementForceType::Gravity);
+            else
+            {
+                float const angle = target->GetAbsoluteAngle(me);
+                Position dest(target->GetPositionX() + pull * std::cos(angle), target->GetPositionY() + pull * std::sin(angle), target->GetPositionZ());
+                target->UpdateAllowedPositionZ(dest.GetPositionX(), dest.GetPositionY(), dest.m_positionZ);
+                target->GetMotionMaster()->LaunchMoveSpline([dest](Movement::MoveSplineInit& init)
+                {
+                    init.MoveTo(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), false);
+                    init.SetVelocity(EssenceRendPullSpeed);
+                    init.SetOrientationFixed(true);
+                }, EVENT_ESSENCE_REND, MOTION_PRIORITY_HIGHEST, EFFECT_MOTION_TYPE);
+            }
+        }
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Essence Rend link on {}: {} from {}, {:.1f} yd from her, pulled {:.1f} yd over 5 s",
+            me->GetName(), me->GetEntry(), target->GetName(), linked ? "1287427 held" : "1287427 missing",
+            link ? link->GetGUID().ToString() : "no stalker", distance, pull));
     }
 
     Position WellPosition() const { return me->GetHomePosition(); }
@@ -1277,12 +1350,13 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                             echo->AI()->DoAction(0);
                     break;
                 case EVENT_ESSENCE_REND_DEBUFF:
-                    // The line's 5 s end with a knockback away from the well's centre and the damage over time.
+                    // The link's 5 s end with a knockback away from her and the damage over time.
                     for (ObjectGuid const& guid : _rended)
                         if (Unit* target = ObjectAccessor::GetUnit(*me, guid); target && target->IsAlive())
                         {
+                            target->RemoveMovementForce(me->GetGUID());
                             Cast(SPELL_ESSENCE_REND_DEBUFF, target, true);
-                            target->KnockbackFrom(WellPosition(), EssenceRendKnockbackXY, EssenceRendKnockbackZ);
+                            target->KnockbackFrom(me->GetPosition(), EssenceRendKnockbackXY, EssenceRendKnockbackZ);
                         }
                     _rended.clear();
                     break;
@@ -1312,6 +1386,10 @@ private:
     static constexpr float SoulcoilWellRadius = 8.0f;
     static constexpr float EssenceRendKnockbackXY = 8.0f;
     static constexpr float EssenceRendKnockbackZ = 6.0f;
+    // Essence Rend pulls a linked player toward her at this speed (yd/s) for the link's 5 s, to no nearer than EssenceRendPullStop.
+    static constexpr float EssenceRendPullSpeed = 3.0f;
+    static constexpr float EssenceRendPullStop = 6.0f;
+    ObjectGuid _well;
     uint32 _meleeTimer = 0;
     uint32 _meleeSwings = 0;
     uint32 _meleeLanded = 0;
@@ -1423,10 +1501,18 @@ struct npc_venomous_abyss_latent_cultist : public ScriptedAI
         _well = boss ? boss->GetHomePosition() : me->GetPosition();
         me->SetReactState(REACT_PASSIVE);
         me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE);
-        // The spirit keeps the floor's height of its rise all round its circle: the ground under parts of the hall is the
-        // cavern floor far below.
-        me->SetDisableGravity(true);
+        // The spirit walks on the floor: with gravity disabled the client plays its flying animation.
+        me->SetDisableGravity(false);
+        me->SetWalk(true);
         Orbit();
+    }
+
+    // The floor at (x, y) within a few yards of the spirit's rise height: the ground under parts of the hall is the
+    // cavern floor far below, where the circle keeps the rise height.
+    float FloorAt(float x, float y, float riseZ) const
+    {
+        float const floor = me->GetMap()->GetHeight(me->GetPhaseShift(), x, y, riseZ + 3.0f, true, 10.0f);
+        return std::fabs(floor - riseZ) <= 3.0f ? floor : riseZ;
     }
 
     void Orbit()
@@ -1434,11 +1520,30 @@ struct npc_venomous_abyss_latent_cultist : public ScriptedAI
         float const radius = me->GetExactDist2d(_well);
         if (radius < 1.0f)
             return;
+        float const speed = radius * LatentCultistOrbitRadPerSec;
+        float const riseZ = me->GetPositionZ();
+        Position const center = _well;
         me->GetMotionMaster()->Clear();
-        me->GetMotionMaster()->MoveCirclePath(_well.GetPositionX(), _well.GetPositionY(), me->GetPositionZ(), radius, true, 36, {},
-            radius * LatentCultistOrbitRadPerSec);
-        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Latent Cultist {} circles the well at ({:.1f}, {:.1f}): {:.1f} yd out, {:.2f} yd/s",
-            me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), radius, radius * LatentCultistOrbitRadPerSec));
+        me->GetMotionMaster()->LaunchMoveSpline([this, center, radius, riseZ, speed](Movement::MoveSplineInit& init)
+        {
+            constexpr uint8 StepCount = 36;
+            float const step = -2.0f * float(M_PI) / StepCount; // clockwise seen from above
+            float angle = center.GetAbsoluteAngle(me->GetPositionX(), me->GetPositionY());
+            init.Path().reserve(StepCount + 1);
+            init.Path().emplace_back(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+            for (uint8 i = 0; i < StepCount; angle += step, ++i)
+            {
+                float const x = center.GetPositionX() + radius * std::cos(angle);
+                float const y = center.GetPositionY() + radius * std::sin(angle);
+                init.Path().emplace_back(x, y, FloorAt(x, y, riseZ));
+            }
+            init.SetCyclic();
+            init.SetWalk(true);
+            init.SetVelocity(speed);
+        }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Latent Cultist {} walks round the well at ({:.1f}, {:.1f}): {:.1f} yd out, {:.2f} yd/s, gravity {}, display {} scale {:.2f}",
+            me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), radius, speed, me->IsGravityDisabled() ? "off" : "on",
+            me->GetDisplayId(), me->GetDisplayScale()));
     }
 
     void SetData(uint32 id, uint32 value) override
@@ -4743,12 +4848,22 @@ class spell_nekzali_essence_rend_debuff : public AuraScript
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
-        if (removeMode != AURA_REMOVE_BY_EXPIRE && removeMode != AURA_REMOVE_BY_ENEMY_SPELL)
-            return;
         Unit* caster = GetCaster();
-        if (!caster || !caster->IsAlive())
+        // Any removal but death raises the cultist ("Upon removal"): an immunity or a cancel too, not only the expiry
+        // and the dispel.
+        if (removeMode == AURA_REMOVE_BY_DEATH || !caster || !caster->IsAlive())
+        {
+            if (caster)
+                LogEncounter(caster, DATA_NEKZALI, Trinity::StringFormat("Essence Rend on {} removed (mode {}): no Latent Cultist",
+                    GetTarget()->GetName(), uint32(removeMode)));
             return;
+        }
         Position const pos = GetTarget()->GetPosition();
+        if (removeMode != AURA_REMOVE_BY_EXPIRE && removeMode != AURA_REMOVE_BY_ENEMY_SPELL)
+            LogEncounter(caster, DATA_NEKZALI, Trinity::StringFormat("Essence Rend on {} removed (mode {}): the Latent Cultist rises all the same",
+                GetTarget()->GetName(), uint32(removeMode)));
+        // The cultist's spirit materializes there for 5 s (1287198, areatrigger 42081) before it rises.
+        caster->CastSpell(pos, SPELL_LATENT_CULTIST, Triggered());
         LogAbility(caster, DATA_NEKZALI, SPELL_LATENT_CULTIST, GetTarget(), Trinity::StringFormat("{}: a Latent Cultist rises at ({:.1f}, {:.1f}) in {} ms",
             removeMode == AURA_REMOVE_BY_EXPIRE ? "Essence Rend expires" : "Essence Rend dispelled", pos.GetPositionX(), pos.GetPositionY(),
             LatentCultistRiseDelay.count()));
@@ -4848,15 +4963,14 @@ class spell_nekzali_anguished_echoes : public SpellScript
     }
 };
 
-// 1287426 - Essence Rend: each player hit carries the 5 s line (1287427); 1287427 is a single-target aura, so the boss
-// AI lands the damage over time on every hit player when the 5 s are over.
+// 1287426 - Essence Rend: each player hit carries the 5 s link (1287427); the boss AI links and pulls the player, then
+// lands the damage over time on every hit player when the 5 s are over.
 class spell_nekzali_essence_rend : public SpellScript
 {
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
         LogAbility(GetCaster(), DATA_NEKZALI, SPELL_ESSENCE_REND_LINE, GetHitUnit());
-        GetCaster()->CastSpell(GetHitUnit(), SPELL_ESSENCE_REND_LINE, Triggered());
-        if (Creature* boss = GetCaster()->ToCreature())
+        if (Creature* boss = GetCaster()->ToCreature(); boss && boss->IsAIEnabled())
             boss->AI()->SetGUID(GetHitUnit()->GetGUID(), 0);
     }
 
@@ -5316,8 +5430,8 @@ struct at_venomous_abyss_ground : AreaTriggerAI
             start.SetOrientation(focus ? caster->GetAbsoluteAngle(focus) : caster->GetOrientation());
             at->RelocateStationaryPosition(start);
         }
-        // A Latent Cultist's area stays until the encounter ends.
-        if (_effect->CreatePropertiesId == 42081 || _effect->CreatePropertiesId == 42390)
+        // A Latent Cultist's area stays until the encounter ends; the 5 s spot it rises from (42081) keeps its spell's duration.
+        if (_effect->CreatePropertiesId == 42390)
             at->SetDuration(-1);
         LogEncounter(caster, _effect->BossId, Trinity::StringFormat("{} ({}) areatrigger {} created at ({:.1f}, {:.1f}) facing {:.2f}, duration {} ms", caster->GetName(),
             caster->GetEntry(), _effect->CreatePropertiesId, start.GetPositionX(), start.GetPositionY(), start.GetOrientation(), at->GetDuration()));
