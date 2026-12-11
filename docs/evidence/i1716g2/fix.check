@@ -1,5 +1,5 @@
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dk_frozen_dominion_winter','spell_dk_remorseless_winter_frozen_dominion','spell_dru_atmospheric_exposure','spell_dru_the_light_of_elune','spell_dru_bear_form_talent_buffs')" == 5
 db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (429532,428655) AND AttributesMask=2" == 2
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_11_03_world_frozen_dominion_guardian_elune_procs.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_11_05_world_frozen_dominion_guardian_elune_procs.sql'" == 1
 log DBErrors.log "spell_dk_frozen_dominion_winter|spell_dk_remorseless_winter_frozen_dominion|spell_dru_atmospheric_exposure|spell_dru_the_light_of_elune|spell_dru_bear_form_talent_buffs" == 0
 log Server.log "encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE" >= 1
