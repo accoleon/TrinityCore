@@ -5274,6 +5274,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         if (result == SPELL_CAST_OK)
             NoteConjureCast(bot, spellId);
+        // A cast started while the bot walks: what its walk is spent on.
+        if (result == SPELL_CAST_OK && bot->isMoving() && bot->IsInCombat())
+            FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "moving_cast").UInt("spell", castId)
+                .UInt("line", rule.Line).Emit();
         if (result == SPELL_CAST_OK && rule.Guard)
         {
             // A row that reads the projection's gates takes its claim and reports it.
