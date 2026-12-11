@@ -2666,6 +2666,62 @@ class spell_dk_killing_machine_talent : public AuraScript
     }
 };
 
+// 51271 - Pillar of Frost: with Frozen Dominion it summons the longer Remorseless Winter
+class spell_dk_pillar_of_frost_frozen_dominion : public SpellScript
+{
+    static constexpr uint32 FrozenDominion           = 377226;
+    static constexpr uint32 FrozenDominionWinter     = 1233152;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ FrozenDominionWinter });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(FrozenDominion))
+            return;
+        caster->CastSpell(caster, FrozenDominionWinter, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_pillar_of_frost_frozen_dominion::HandleAfterCast);
+    }
+};
+
+// 439843 - Reaper's Mark: with Grim Reaper the initial strike grants Killing Machine (Frost)
+class spell_dk_grim_reaper_killing_machine : public SpellScript
+{
+    static constexpr uint32 GrimReaper = 434905;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ FrostKillingMachine::KillingMachine });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        Player const* player = caster->ToPlayer();
+        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::DeathKnightFrost || !caster->HasAura(GrimReaper))
+            return;
+        caster->CastSpell(caster, FrostKillingMachine::KillingMachine, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_grim_reaper_killing_machine::HandleAfterCast);
+    }
+};
+
 void AddSC_deathknight_spell_scripts()
 {
     RegisterSpellScript(spell_dk_reapers_mark_aura);
@@ -2676,6 +2732,8 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_killing_machine_consume);
     RegisterSpellScript(spell_dk_empower_rune_weapon_killing_machine);
     RegisterSpellScript(spell_dk_killing_machine_talent);
+    RegisterSpellScript(spell_dk_pillar_of_frost_frozen_dominion);
+    RegisterSpellScript(spell_dk_grim_reaper_killing_machine);
     RegisterSpellScript(spell_dk_deathbringer_spec_damage);
     RegisterSpellScript(spell_dk_advantage_t10_4p);
     RegisterSpellScript(spell_dk_anti_magic_shell);

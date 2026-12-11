@@ -8,3 +8,13 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (47568,'spell_dk_empower_rune_weapon_killing_machine'),
 (51128,'spell_dk_killing_machine_talent');
 
+
+-- Pillar of Frost (51271): with Frozen Dominion (377226) it summons Remorseless Winter (1233152)
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_dk_pillar_of_frost_frozen_dominion';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(51271,'spell_dk_pillar_of_frost_frozen_dominion');
+
+-- Reaper's Mark (439843): with Grim Reaper (434905) a Frost Death Knight's initial strike grants Killing Machine
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_dk_grim_reaper_killing_machine';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(439843,'spell_dk_grim_reaper_killing_machine');
