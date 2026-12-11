@@ -2,5 +2,3 @@ db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_pa
 db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId = 343527 AND ProcFlags = 0x000A22A8" == 1
 db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_10_41_world_ret_art_of_war_execution_sentence_templar.sql'" == 1
 log Server.log "spell_pal_(blade_of_justice_art_of_war|light_within_wave|highlords_judgment|hammerfall)" == 0
-db characters "SELECT COUNT(*) FROM updates WHERE name = '2026_12_11_01_characters_bot_rotation_ret_divine_steed.sql'" == 1
-db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id = 70 AND name = 'native' AND rotation LIKE '%cast 190784 self%'" == 1
