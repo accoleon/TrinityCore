@@ -4814,6 +4814,36 @@ class spell_nekzali_gravebound_advance : public AuraScript
 // 1287434 - Essence Rend: when it expires or is dispelled a Latent Cultist rises where the player stood: 5.1 s later
 // a 6 yd burst (1292899) strikes whoever stands there then, and the Latent Cultist's spirit (261908) rises there, carrying
 // its area (1289985, areatrigger 42390) round the well for the rest of the fight.
+// 1287427 - Essence Rend: the link from Nek'zali to one target; its hit outcome and the link's end are logged.
+class spell_nekzali_essence_rend_link : public SpellScript
+{
+    void HandleBeforeHit(SpellMissInfo missInfo)
+    {
+        Unit* target = GetHitUnit();
+        LogEncounter(GetCaster(), DATA_NEKZALI, Trinity::StringFormat("Essence Rend link hit on {}: miss {}",
+            target ? target->GetName() : "none", uint32(missInfo)));
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_nekzali_essence_rend_link::HandleBeforeHit);
+    }
+};
+
+class spell_nekzali_essence_rend_link_aura : public AuraScript
+{
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        LogEncounter(GetTarget(), DATA_NEKZALI, Trinity::StringFormat("Essence Rend link on {} ends (mode {}) after {} ms",
+            GetTarget()->GetName(), uint32(GetTargetApplication()->GetRemoveMode()), GetMaxDuration() - GetDuration()));
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_nekzali_essence_rend_link_aura::AfterRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 class spell_nekzali_essence_rend_debuff : public AuraScript
 {
     static constexpr Milliseconds LatentCultistRiseDelay = 5100ms;
@@ -5503,6 +5533,7 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_nekzali_anguished_echo);
     RegisterSpellScript(spell_nekzali_anguished_echoes);
     RegisterSpellScript(spell_nekzali_essence_rend);
+    RegisterSpellAndAuraScriptPair(spell_nekzali_essence_rend_link, spell_nekzali_essence_rend_link_aura);
     RegisterSpellScript(spell_malacrass_dreadful_presence);
     RegisterSpellScript(spell_ulatek_necrotic_vapors);
     RegisterSpellScript(spell_gore_rattle_spectral_coil_impact);
