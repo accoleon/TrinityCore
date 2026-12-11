@@ -1,0 +1,77 @@
+== i1751 pull 1
+  44  move why melee >3 yd to go
+  42  move why reach >3 yd to go
+  14  move why rim >3 yd to go
+  12  stand rim spot_yd <=3
+   8  stand rim spot_yd >3
+   8  no stand/move in 3 s (chase or other layer)
+   6  move why rim <=3 yd to go
+   4  stand melee spot_yd <=3
+   3  move why tank_stand >3 yd to go
+   3  move why walk_out >3 yd to go
+   1  move why walk_out <=3 yd to go
+   1  move why melee <=3 yd to go
+   1  stand tank spot_yd <=3
+== i1751 pull 2
+  84  move why melee >3 yd to go
+  20  no stand/move in 3 s (chase or other layer)
+  18  move why melee <=3 yd to go
+  16  stand melee spot_yd >3
+   5  move why walk_out >3 yd to go
+   4  move why tank_stand >3 yd to go
+   2  stand melee spot_yd <=3
+   2  stand tank spot_yd >3
+   2  stand tank_taunt spot_yd <=3
+   1  move why walk_out <=3 yd to go
+   1  move why tank_stand <=3 yd to go
+   1  stand reach spot_yd >3
+== i1751 pull 3
+  58  move why melee >3 yd to go
+  41  move why reach >3 yd to go
+  18  no stand/move in 3 s (chase or other layer)
+  14  move why melee <=3 yd to go
+  11  move why tank_stand >3 yd to go
+   8  stand melee spot_yd <=3
+   1  move why tank_stand <=3 yd to go
+   1  stand tank_taunt spot_yd <=3
+   1  move why walk_out >3 yd to go
+== i1723m pull 1 (before)
+  81  move why rim >3 yd to go
+  71  stand rim spot_yd <=3
+  34  move why melee >3 yd to go
+  17  no stand/move in 3 s (chase or other layer)
+  16  move why rim <=3 yd to go
+  12  stand melee spot_yd <=3
+   8  move why tank_stand >3 yd to go
+   8  move why melee <=3 yd to go
+   7  stand melee spot_yd >3
+   2  stand tank spot_yd <=3
+   1  move why walk_out >3 yd to go
+   1  stand tank_taunt spot_yd <=3
+   1  move why tank_stand <=3 yd to go
+== i1723m pull 2 (before)
+  67  move why rim >3 yd to go
+  55  stand rim spot_yd <=3
+  28  stand rim spot_yd >3
+  23  move why melee >3 yd to go
+  18  move why rim <=3 yd to go
+  18  no stand/move in 3 s (chase or other layer)
+   8  move why melee <=3 yd to go
+   6  move why walk_out >3 yd to go
+   4  move why tank_stand >3 yd to go
+   4  stand melee spot_yd >3
+   3  stand melee spot_yd <=3
+   3  stand tank_taunt spot_yd <=3
+   1  move why taunt_return >3 yd to go
+== i1723m pull 3 (before)
+  86  move why rim >3 yd to go
+  49  stand rim spot_yd <=3
+  22  move why melee >3 yd to go
+  18  no stand/move in 3 s (chase or other layer)
+  17  move why rim <=3 yd to go
+   9  move why melee <=3 yd to go
+   8  stand melee spot_yd <=3
+   7  move why walk_out >3 yd to go
+   7  stand rim spot_yd >3
+   6  move why tank_stand >3 yd to go
+   3  stand tank_taunt spot_yd <=3

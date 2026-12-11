@@ -1,0 +1,8 @@
+Retail selection circle against the Soulcoil Well (https://youtu.be/S9gpwDAzYGE, the frames where the player targets Nek'zali)
+Horizontal widths read on 3x zoomed crops with a 60 px (20 source px) grid (z80.png, z85.png in the archive; RAW-WINDOWS.md).
+
+frame   well swirl width (zoomed px)   red selection circle width (zoomed px)   ratio
+28.0 s  240 -> 1000 = 760              95 -> 1140 = 1045                         1.375
+28.5 s  245 -> 1095 = 850              75 -> 1290 = 1215                         1.43
+mean ratio 1.40; well radius 8 yd -> selection circle radius ~11.2 yd (3.2 yd wider than the well)
+row: CombatReach 2.7 x DisplayScale 4.1 = 11.07 yd; melee reach of a player 1.5 + 11.07 + 4/3 = 13.9 yd from her centre
