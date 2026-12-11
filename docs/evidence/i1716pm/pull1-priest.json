@@ -1,0 +1,109 @@
+{
+ "encounter": 1,
+ "duration_s": 232.7,
+ "kill": "in band",
+ "deaths": 0,
+ "raid_ratios": {
+  "DPS": 1.01,
+  "HPS": 0.98,
+  "DTPS": 0.97
+ },
+ "priest": "Dunoubrela",
+ "ratios": {
+  "dps": 0.85,
+  "hps": 0.85,
+  "dtps": 1.27
+ },
+ "healing": 21397099,
+ "taken": 4745429,
+ "taken_in_fade": 0,
+ "fade_saved": 0,
+ "taken_by_source": [
+  [
+   "1288772 Nek'zali the Soulcoiler (periodic)",
+   1169083
+  ],
+  [
+   "1292034 Nek'zali the Soulcoiler (spell)",
+   717036
+  ],
+  [
+   "1294933 Echo of Jawae (periodic)",
+   543703
+  ],
+  [
+   "32409 Dunoubrela (spell)",
+   523363
+  ],
+  [
+   "1303951 Venomfang Juggernaut (spell)",
+   391815
+  ],
+  [
+   "1290138 Venomfang Juggernaut (periodic)",
+   241306
+  ],
+  [
+   "1292315 Nek'zali the Soulcoiler (spell)",
+   193961
+  ],
+  [
+   "1307939 Nek'zali the Soulcoiler (periodic)",
+   174787
+  ],
+  [
+   "1288772 Nek'zali the Soulcoiler (spell)",
+   168256
+  ],
+  [
+   "1294933 Echo of Jawae (spell)",
+   167410
+  ]
+ ],
+ "fade_min_interval_ms": null,
+ "casts": {
+  "Fade": 0,
+  "Angelic Feather": 0,
+  "Desperate Prayer": 0,
+  "Leap of Faith": 0,
+  "Power Word: Shield": 0,
+  "Holy Nova": 0
+ },
+ "possible": {
+  "Fade": 12,
+  "Angelic Feather": 14,
+  "Desperate Prayer": 3,
+  "Leap of Faith": 3
+ },
+ "moving_casts": {},
+ "auras": {},
+ "gaps": {
+  "name": "Dunoubrela",
+  "kind": "healer",
+  "spec": 256,
+  "active_s": 188.7,
+  "idle": {
+   "soak": 0.0,
+   "hazard": 0.0,
+   "stand_walk": 3.3,
+   "follow": 0.0,
+   "threat_hold": 0.0,
+   "share_oor": 0.0,
+   "oor_other": 0.0,
+   "gate": 0.0,
+   "moving": 0.0,
+   "no_target": 2.2,
+   "none": 19.9
+  },
+  "idle_total": 25.4,
+  "gates": {},
+  "walks": 3,
+  "walk_yd": 81.3,
+  "walk_max_yd": 55.8,
+  "walk_triggers": {
+   "first": 1,
+   "hazard": 1,
+   "target_reach_los": 1
+  }
+ }
+}

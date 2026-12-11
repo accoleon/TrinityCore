@@ -1,0 +1,4 @@
+log "ASSERTION FAILED" == 0
+log "DungeonEncounter 3470.*closed kill" >= 3
+log "DungeonEncounter 3470.*closed (wipe|interrupted)" == 0
+log "DungeonEncounter 3470.*closed kill.* 0 deaths" >= 3
