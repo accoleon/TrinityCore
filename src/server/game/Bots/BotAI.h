@@ -571,6 +571,8 @@ public:
     /// Whether the in-instance hazard escape is under way (a ground hazard or a held
     /// front arc this bot is leaving and has not reached its spot): the rotation starts no cast that holds it in place.
     /// A bot standing on its escape spot has no move to protect, so it casts even while the episode stays open.
+    /// The bot answers an encounter soak (`UpdateEncounterSoak` holds its caster).
+    bool IsSoaking() const { return !_encounterSoakCaster.IsEmpty(); }
     bool IsHazardEscaping() const { return (_hazardAvoidActive && !_hazardArrived) || _carriedMoving || _blockMoving; }
     /// Whether the stand's walk to a spot that reaches or sees the victim again is under way (`UpdateStandSpot`): the
     /// rotation starts no cast that holds the bot in place until it gets there.

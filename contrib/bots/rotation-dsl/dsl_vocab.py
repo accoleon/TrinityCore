@@ -37,6 +37,14 @@ GATES: dict[str, tuple[str, int]] = {
     # True while the bot's in-instance hazard escape is under way (BotAI::IsHazardEscaping): the
     # engine starts only instants then, so a rule can pick the instant worth casting on the move.
     "hazard_escaping": ("bool", 0),
+    # yards from the bot to the end of the move it is walking (0 standing still)
+    "walk_remaining": ("int", 0),
+    # the bot answers an encounter soak
+    "soaking": ("bool", 0),
+    # the bot stands in a pending boss impact
+    "in_pending_impact": ("bool", 0),
+    # damage the bot took over the last 5 s, percent of its maximum health
+    "damage_taken_pct": ("int", 0),
     # Item 471: true while BotQuestMgr's rest gate holds the bot before its next pull (a target
     # block's `rest <pct>`, item 810). Lets a recovery rule tell "mounted, holding before a fight"
     # (recover) from "mounted, travelling" (natural regen is enough).
@@ -278,6 +286,7 @@ GATES.update({
     "deadly":                      ("bool", 0),
     "deadly_by_ability":           ("bool", 0),
     "external_claimed":            ("bool", 0),
+    "impact_stuck":                ("bool", 0),   # a party member stands still in a pending impact it has to have walked out of
 })
 
 # --------------------------------------------------------------------------------------------
@@ -307,4 +316,6 @@ ELEMENT_FIELDS: frozenset[str] = frozenset((
     "distance", "pack", "is_objective", "attacking_me", "level_diff", "incoming_pct",
     # item 1033 phase C
     "deadly", "deadly_by_ability", "external_claimed",
+    # a party member stands still in a pending impact it has to have walked out of
+    "impact_stuck",
 ))

@@ -16,7 +16,22 @@ when knows(15487) and self_level >= 26 and ready(15487) and victim and in_combat
 # Power Infusion 10060 (off the global cooldown) on the group's top recent damage dealer that carries no Power Infusion
 # from any priest: retail Discipline casts it on cooldown in a raid fight.
 when knows(10060) and ready(10060) and in_combat and group_members >= 2 and top_damage_ally(10060) -> cast 10060 top_damage_ally(10060)
+# Movement and defensives. Angelic Feather 121536 on the bot itself once a walk of 10 yd or more starts (a hazard
+# escape, a soak, a stand walk, a reach walk): cast at its own feet it grants 121557 (40 percent speed, 5 s) at once,
+# so the bot is back at cast-time spells sooner; a charge is spent whenever one is ready and no speed buff is up.
+when knows(121536) and in_combat and charges(121536) >= 1 and is_moving and walk_remaining >= 10 and not has_aura(121557) and not has_aura(65081) -> cast 121536 self
+# Power Word: Shield on the bot itself on such a walk with no feather charge: Body and Soul 64129 speeds it (65081).
+when knows(17) and knows(64129) and ready(17) and in_combat and is_moving and walk_remaining >= 10 and charges(121536) == 0 and not has_aura(121557) and not has_aura(65081) and not has_aura(17) -> cast 17 self
+# Fade 586 whenever damage is coming to the bot or landing on it: with Translucent Image 373446 it takes 10 percent less
+# damage for 10 s, and an add on it drops its threat. A pending impact on its spot, a soak it answers, the encounter's
+# raid damage window, a hazard walk, a deadly projection, an enemy hitting it, or 4 percent of its health taken in 5 s.
+when knows(586) and ready(586) and in_combat and (in_pending_impact or soaking or raid_cooldown_window or hazard_escaping or self_deadly or attackers >= 1 or damage_taken_pct >= 4) -> cast 586 self
+# Leap of Faith 73325 on a member standing still in a pending impact that is due (it has not walked out).
+when knows(73325) and charges(73325) >= 1 and in_combat and group_members >= 2 -> cast 73325 first(party_members, not is_self and impact_stuck and role != tank and distance >= 8 and distance <= 40)
 # step 1: 19236 Desperate Prayer
+# Before a soak the bot answers or the encounter's raid damage window, or at half health: 25 percent more maximum
+# health for 10 s and the heal of that amount.
+when knows(19236) and ready(19236) and in_combat and not has_aura(19236) and (soaking or raid_cooldown_window or self_hp_pct <= 50) -> cast 19236 self
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_deadly and not has_aura(19236) -> cast 19236 self
 when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_hp_pct <= 35 -> cast 19236 self
@@ -102,5 +117,11 @@ when knows(8092) and self_level >= 10 and ready(8092) and in_combat and not own_
 when knows(32379) and self_level >= 14 and ready(32379) and in_combat and not own_aura_up(32379) and not weapon_imbued(32379) and not poison_class_up(32379) and not heal_not_needed(32379) and not dot_still_running(32379) and (group_members >= 6 or count(party_members, hp_pct < 40) <= 2) and (group_members <= 1 or not has_aura(81749) or count(party_members, has_aura(194384)) >= 1 or count(party_members, hp_pct <= 90) == 0) -> cast 32379
 # step 10: 585 Smite
 when knows(585) and self_level >= 1 and ready(585) and in_combat and not own_aura_up(585) and not weapon_imbued(585) and not poison_class_up(585) and not heal_not_needed(585) and not dot_still_running(585) and (group_members >= 6 or count(party_members, hp_pct < 40) <= 2) and (group_members <= 1 or not has_aura(81749) or count(party_members, has_aura(194384)) >= 1 or count(party_members, hp_pct <= 90) == 0) -> cast 585
+# While moving (the cast-time rows above wait): Power Word: Shield on an injured member without one (Body and Soul
+# speeds it), Shadow Word: Pain on an enemy within 40 yd without the bot's, Holy Nova with an enemy and injured members
+# within 12 yd. The rows below Smite are reached only while moving: standing, Smite is always castable.
+when knows(17) and ready(17) and in_combat and is_moving and group_members >= 6 -> cast 17 first(party_members, not has_aura(17) and hp_pct <= 90 and distance <= 40)
+when knows(589) and ready(589) and in_combat and is_moving and enemy_without_my_aura(589) and self_mana_pct >= 10 -> cast 589 enemy_without_my_aura(589)
+when knows(132157) and ready(132157) and in_combat and is_moving and enemies_within(12) >= 1 and count(party_members, hp_pct <= 90 and distance <= 12) >= 2 -> cast 132157
 # step 11: 132157 Holy Nova
 when knows(132157) and self_level >= 31 and ready(132157) and in_combat and not own_aura_up(132157) and not weapon_imbued(132157) and not poison_class_up(132157) and not heal_not_needed(132157) and not dot_still_running(132157) and (group_members >= 6 or count(party_members, hp_pct < 40) <= 2) and (group_members <= 1 or not has_aura(81749) or count(party_members, has_aura(194384)) >= 1 or count(party_members, hp_pct <= 90) == 0) -> cast 132157

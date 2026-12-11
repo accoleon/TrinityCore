@@ -19,6 +19,12 @@ include _shared/leaving_priest.dsl
 # (12 yd around the priest) is cast only while it escapes a hazard and only instants can start.
 # step 0: 15487 Silence
 when knows(15487) and self_level >= 26 and ready(15487) and victim and in_combat and interruptible_caster -> cast 15487 victim
+# Angelic Feather 121536 on the bot itself once a walk of 10 yd or more starts (hazard escape, soak, stand walk): its
+# 40 percent speed (121557, 5 s) lands at once; a charge is spent whenever one is ready and no speed buff is up.
+when knows(121536) and in_combat and charges(121536) >= 1 and is_moving and walk_remaining >= 10 and not has_aura(121557) and not has_aura(65081) -> cast 121536 self
+# Fade 586 whenever damage is coming to the bot or landing on it (Translucent Image 373446: 10 percent less damage
+# taken for 10 s; an add on it drops its threat).
+when knows(586) and ready(586) and in_combat and (in_pending_impact or soaking or raid_cooldown_window or hazard_escaping or self_deadly or attackers >= 1 or damage_taken_pct >= 4) -> cast 586 self
 # step 1: 19236 Desperate Prayer - the personal defensive on the bot's own deadly projection, then the HP threshold.
 when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_deadly and not has_aura(19236) -> cast 19236 self
 when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_hp_pct <= 35 -> cast 19236 self
