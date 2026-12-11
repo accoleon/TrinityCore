@@ -136,6 +136,10 @@ class TC_GAME_API AreaTrigger final : public WorldObject, public GridObject<Area
         void Update(uint32 diff) override;
         void Remove();
         bool IsRemoved() const { return _isRemoved; }
+        // The unit whose area trigger list holds this area trigger. Its removal unregisters from that unit
+        // directly: a caster the object accessor cannot resolve (not in the world, or loading) would keep a
+        // freed pointer in its list.
+        void UnbindFromRegisteredCaster() { _registeredCaster = nullptr; }
         uint32 GetSpellId() const { return m_areaTriggerData->SpellID; }
         AuraEffect const* GetAuraEffect() const { return _aurEff; }
         uint32 GetTimeSinceCreated() const;
@@ -302,6 +306,7 @@ class TC_GAME_API AreaTrigger final : public WorldObject, public GridObject<Area
         int32 _totalDuration;
         QuaternionData _verticesUpdatePreviousRotation;
         bool _isRemoved;
+        Unit* _registeredCaster = nullptr;
 
         std::vector<Position> _polygonVertices;
         std::unique_ptr<::Movement::Spline<float>> _spline;

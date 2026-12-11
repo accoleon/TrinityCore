@@ -114,7 +114,7 @@ void AreaTrigger::RemoveFromWorld()
 
         _isRemoved = true;
 
-        if (Unit* caster = GetCaster())
+        if (Unit* caster = std::exchange(_registeredCaster, nullptr))
             caster->_UnregisterAreaTrigger(this);
 
         _ai->OnRemove();
@@ -338,6 +338,7 @@ bool AreaTrigger::Create(AreaTriggerCreatePropertiesId areaTriggerCreateProperti
     if (caster)
     {
         caster->_RegisterAreaTrigger(this);
+        _registeredCaster = caster;
         if (spellInfo && GetCreateProperties()->MaxSummons)
         {
             int32 maxSummons = *GetCreateProperties()->MaxSummons;

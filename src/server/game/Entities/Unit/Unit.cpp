@@ -5783,6 +5783,7 @@ void Unit::RemoveAllAreaTriggers(AreaTriggerRemoveReason reason /*= AreaTriggerR
 {
     for (AreaTrigger* at : AreaTriggerList(std::move(m_areaTrigger)))
     {
+        at->UnbindFromRegisteredCaster();
         if (reason == AreaTriggerRemoveReason::UnitDespawn && at->GetTemplate()->ActionSetFlags.HasFlag(AreaTriggerActionSetFlag::DontDespawnWithCreator))
             continue;
 
