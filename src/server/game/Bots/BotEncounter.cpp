@@ -20,6 +20,7 @@
 #include "BotEventLog.h"
 #include "DatabaseEnv.h"
 #include "BotHazardMgr.h"
+#include "BotInstanceController.h"
 #include "BotHealPredict.h"
 #include "GameTime.h"
 #include "Creature.h"
@@ -572,16 +573,22 @@ namespace
     /// The side (+1 counter-clockwise, -1 clockwise) each bot last went round a ground hazard by, and the hazard's centre:
     /// a walk re-planned at every rim point keeps that side while the hazard is the one in its way, so a side whose next
     /// rim point another hazard blocks does not send it back to the point it came from.
-    struct HazardSide
+    /// The process-wide encounter board (bots on a map with no instance controller): its tactic part under
+    /// `TacticMutex`, its hazard sides under `HazardSidesLock`.
+    BotEncounterBoard& GlobalBoard()
     {
-        float X = 0.0f;
-        float Y = 0.0f;
-        float Sign = 0.0f;
-        uint32 Ms = 0;
-    };
+        static BotEncounterBoard board;
+        return board;
+    }
     std::mutex HazardSidesLock;
-    std::unordered_map<ObjectGuid, HazardSide> HazardSides;
     constexpr uint32 HazardSideKeepMs = 10000;
+
+    /// The hazard sides of the board `bot`'s map uses, locked.
+    BotBoardRef<BotEncounterBoard> HazardSidesOf(Player const* bot)
+    {
+        return BotBoardRef<BotEncounterBoard>(BotControllerRef::OfObject(bot), &BotInstanceController::EncounterBoard, HazardSidesLock,
+            GlobalBoard());
+    }
 
     /// The floor under a waypoint (x, y) of `bot`'s walk, within a step of the floor the bot stands on: true and its height
     /// in `z`. A point with no floor there (inside a wall or a rock, past the edge of the room's model where only the
@@ -706,9 +713,9 @@ namespace
         uint32 const now = GameTime::GetGameTimeMS();
         float keptSign = 0.0f;
         {
-            std::lock_guard<std::mutex> lock(HazardSidesLock);
-            auto const kept = HazardSides.find(bot->GetGUID());
-            if (kept != HazardSides.end() && now - kept->second.Ms <= HazardSideKeepMs
+            BotBoardRef<BotEncounterBoard> const board = HazardSidesOf(bot);
+            auto const kept = board->HazardSides.find(bot->GetGUID());
+            if (kept != board->HazardSides.end() && now - kept->second.Ms <= HazardSideKeepMs
                 && std::hypot(kept->second.X - first->X, kept->second.Y - first->Y) < 1.0f)
                 keptSign = kept->second.Sign;
         }
@@ -753,8 +760,8 @@ namespace
         }
         if (bestSign != 0.0f)
         {
-            std::lock_guard<std::mutex> lock(HazardSidesLock);
-            HazardSides[bot->GetGUID()] = { first->X, first->Y, bestSign, now };
+            BotBoardRef<BotEncounterBoard> const board = HazardSidesOf(bot);
+            board->HazardSides[bot->GetGUID()] = { first->X, first->Y, bestSign, now };
         }
         if (bestCost < 0.0f)
         {
@@ -1352,36 +1359,17 @@ namespace
         return table;
     }
 
-    struct TacticClaim
-    {
-        ObjectGuid Holder;
-        uint32 ExpireMs = 0;
-    };
-
     std::mutex& TacticMutex()
     {
         static std::mutex mutex;
         return mutex;
     }
-    std::map<std::pair<ObjectGuid, uint8>, TacticClaim>& TacticClaims()
+
+    /// The tactic part of the board the map of `unit` uses, locked.
+    BotBoardRef<BotEncounterBoard> TacticBoardOf(WorldObject const* unit)
     {
-        static std::map<std::pair<ObjectGuid, uint8>, TacticClaim> claims;
-        return claims;
-    }
-    std::map<ObjectGuid, ObjectGuid>& TacticTargets()
-    {
-        static std::map<ObjectGuid, ObjectGuid> targets;
-        return targets;
-    }
-    std::map<std::pair<ObjectGuid, uint8>, uint32>& TacticLastCast()
-    {
-        static std::map<std::pair<ObjectGuid, uint8>, uint32> last;
-        return last;
-    }
-    std::map<ObjectGuid, ObjectGuid>& TacticKitLogged()
-    {
-        static std::map<ObjectGuid, ObjectGuid> logged;
-        return logged;
+        return BotBoardRef<BotEncounterBoard>(BotControllerRef::OfObject(unit), &BotInstanceController::EncounterBoard, TacticMutex(),
+            GlobalBoard());
     }
 
     // How long a cast verb holds its target from the other members: the slow, root and knockback until their aura or
@@ -1398,9 +1386,9 @@ namespace
 
     bool TacticClaimed(Unit const* target, Tactic verb)
     {
-        std::lock_guard<std::mutex> lock(TacticMutex());
-        auto const it = TacticClaims().find({ target->GetGUID(), uint8(verb) });
-        return it != TacticClaims().end() && int32(it->second.ExpireMs - GameTime::GetGameTimeMS()) > 0;
+        BotBoardRef<BotEncounterBoard> const board = TacticBoardOf(target);
+        auto const it = board->TacticClaims.find({ target->GetGUID(), uint8(verb) });
+        return it != board->TacticClaims.end() && int32(it->second.ExpireMs - GameTime::GetGameTimeMS()) > 0;
     }
 
     /// Whether `target` still needs the verb: a stopped unit needs no slow or root, a stun waits out its diminishing.
@@ -1524,28 +1512,28 @@ Unit* TacticTargetFor(Player* bot, Policy const& policy, Creature* boss, TacticR
 
 void ClaimTactic(Player const* bot, Unit const* target, Tactic verb)
 {
-    std::lock_guard<std::mutex> lock(TacticMutex());
+    BotBoardRef<BotEncounterBoard> const board = TacticBoardOf(bot);
     uint32 const now = GameTime::GetGameTimeMS();
-    auto& claims = TacticClaims();
+    auto& claims = board->TacticClaims;
     for (auto it = claims.begin(); it != claims.end();)
         it = int32(it->second.ExpireMs - now) <= 0 ? claims.erase(it) : std::next(it);
     claims[{ target->GetGUID(), uint8(verb) }] = { bot->GetGUID(), now + TacticClaimMs(verb) };
-    TacticLastCast()[{ bot->GetGUID(), uint8(verb) }] = now;
+    board->TacticLastCast[{ bot->GetGUID(), uint8(verb) }] = now;
 }
 
 bool TacticGapHeld(Player const* bot, Tactic verb, uint32 gapMs)
 {
     if (!gapMs)
         return false;
-    std::lock_guard<std::mutex> lock(TacticMutex());
-    auto const it = TacticLastCast().find({ bot->GetGUID(), uint8(verb) });
-    return it != TacticLastCast().end() && GameTime::GetGameTimeMS() - it->second < gapMs;
+    BotBoardRef<BotEncounterBoard> const board = TacticBoardOf(bot);
+    auto const it = board->TacticLastCast.find({ bot->GetGUID(), uint8(verb) });
+    return it != board->TacticLastCast.end() && GameTime::GetGameTimeMS() - it->second < gapMs;
 }
 
 bool TacticKitDue(Player const* bot, Creature const* boss)
 {
-    std::lock_guard<std::mutex> lock(TacticMutex());
-    ObjectGuid& logged = TacticKitLogged()[bot->GetGUID()];
+    BotBoardRef<BotEncounterBoard> const board = TacticBoardOf(bot);
+    ObjectGuid& logged = board->TacticKitLogged[bot->GetGUID()];
     if (logged == boss->GetGUID())
         return false;
     logged = boss->GetGUID();
@@ -1556,9 +1544,9 @@ Unit* TacticTargetOf(Player const* bot)
 {
     ObjectGuid guid;
     {
-        std::lock_guard<std::mutex> lock(TacticMutex());
-        auto const it = TacticTargets().find(bot->GetGUID());
-        if (it == TacticTargets().end())
+        BotBoardRef<BotEncounterBoard> const board = TacticBoardOf(bot);
+        auto const it = board->TacticTargets.find(bot->GetGUID());
+        if (it == board->TacticTargets.end())
             return nullptr;
         guid = it->second;
     }
@@ -1567,10 +1555,10 @@ Unit* TacticTargetOf(Player const* bot)
 
 void SetTacticTarget(Player const* bot, Unit const* target)
 {
-    std::lock_guard<std::mutex> lock(TacticMutex());
+    BotBoardRef<BotEncounterBoard> const board = TacticBoardOf(bot);
     if (target)
-        TacticTargets()[bot->GetGUID()] = target->GetGUID();
+        board->TacticTargets[bot->GetGUID()] = target->GetGUID();
     else
-        TacticTargets().erase(bot->GetGUID());
+        board->TacticTargets.erase(bot->GetGUID());
 }
 }

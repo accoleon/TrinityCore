@@ -17,6 +17,8 @@
 
 #include "BotTimeline.h"
 #include "BotEventLog.h"
+#include "BotInstanceController.h"
+#include "BotMgr.h"
 #include "Config.h"
 #include "GameTime.h"
 #include "Log.h"
@@ -77,11 +79,16 @@ void BotTimeline::Load()
         .UInt("group_cooldown_members", _groupCooldownMembers).Emit();
 }
 
+BotBoardRef<BotTimeline::Board> BotTimeline::BoardOf(uint64 mapKey) const
+{
+    return BotBoardRef<Board>(BotControllerRef::OfInstance(uint32(mapKey >> 32)), &BotInstanceController::TimelineBoard, _lock, _board);
+}
+
 BotTimeline::ListPtr BotTimeline::Fresh(ObjectGuid key, uint64 mapKey, uint32 nowMs) const
 {
-    std::lock_guard<std::mutex> lock(_lock);
-    auto const itr = _fights.find(CacheKey(key, mapKey));
-    if (itr == _fights.end() || !itr->second.Last)
+    BotBoardRef<Board> const board = BoardOf(mapKey);
+    auto const itr = board->Fights.find(CacheKey(key, mapKey));
+    if (itr == board->Fights.end() || !itr->second.Last)
         return nullptr;
     return nowMs - itr->second.Last->BuiltMs < _refreshMs ? itr->second.Last : nullptr;
 }
@@ -131,8 +138,8 @@ void BotTimeline::Publish(ListPtr list)
     ListPtr previous;
     std::vector<uint32> emitDeadly;
     {
-        std::lock_guard<std::mutex> lock(_lock);
-        Fight& fight = _fights[key];
+        BotBoardRef<Board> const board = BoardOf(list->MapKey);
+        Fight& fight = board->Fights[key];
         previous = fight.Last;
         if (fight.Active && list->Entries.empty() && now - fight.LastLiveMs > FIGHT_QUIET_MS)
         {
@@ -177,8 +184,9 @@ void BotTimeline::Publish(ListPtr list)
     // An external claim is released when its hit has landed or its entry left the list; a group
     // claim lapses with its window; the follow-ups of the casts that read the projection finish when their window ends.
     {
-        std::lock_guard<std::mutex> lock(_lock);
-        for (auto it = _externalClaims.begin(); it != _externalClaims.end();)
+        BotBoardRef<Board> const board = BoardOf(list->MapKey);
+        std::vector<ExternalClaim>& externalClaims = board->ExternalClaims;
+        for (auto it = externalClaims.begin(); it != externalClaims.end();)
         {
             ExternalClaim const& claim = *it;
             if (claim.Party != list->Key || claim.MapKey != list->MapKey)
@@ -204,12 +212,15 @@ void BotTimeline::Publish(ListPtr list)
                 BotEvent("Combat", "timeline", "external_release").By("framework").UInt("claim", claim.Id).Str("healer", claim.HealerName)
                     .UInt("external_spell", claim.ExternalSpell).Str("target", claim.TargetName).UInt("driver_spell", claim.Spell)
                     .UInt("driver_caster_guid", claim.Caster.GetCounter()).Str("reason", reason).UInt("held_ms", now - claim.TakenMs).Emit();
-                it = _externalClaims.erase(it);
+                it = externalClaims.erase(it);
             }
             else
                 ++it;
         }
-        std::erase_if(_groupClaims, [now](GroupClaim const& claim) { return now > claim.ExpireMs + 5000; });
+        std::erase_if(board->GroupClaims, [now](GroupClaim const& claim) { return now > claim.ExpireMs + 5000; });
+    }
+    {
+        std::lock_guard<std::mutex> lock(_lock);
         FinishWatches(now, false);
     }
 
@@ -233,9 +244,9 @@ void BotTimeline::Publish(ListPtr list)
                 EmitEntryEvent("removed", *previous, entry, now);
     if (added)
     {
-        std::lock_guard<std::mutex> lock(_lock);
-        auto const itr = _fights.find(key);
-        if (itr != _fights.end())
+        BotBoardRef<Board> const board = BoardOf(list->MapKey);
+        auto const itr = board->Fights.find(key);
+        if (itr != board->Fights.end())
             itr->second.Entries += added;
     }
 
@@ -384,8 +395,8 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
 std::vector<BotTimeline::ExternalClaim> BotTimeline::ClaimsFor(ObjectGuid party, uint64 mapKey, ObjectGuid member, uint32 nowMs) const
 {
     std::vector<ExternalClaim> out;
-    std::lock_guard<std::mutex> lock(_lock);
-    for (ExternalClaim const& claim : _externalClaims)
+    BotBoardRef<Board> const board = BoardOf(mapKey);
+    for (ExternalClaim const& claim : board->ExternalClaims)
         if (claim.Party == party && claim.MapKey == mapKey && (member.IsEmpty() || claim.Target == member) && nowMs <= claim.ReleaseMs)
             out.push_back(claim);
     return out;
@@ -393,31 +404,31 @@ std::vector<BotTimeline::ExternalClaim> BotTimeline::ClaimsFor(ObjectGuid party,
 
 bool BotTimeline::TakeExternal(ExternalClaim claim)
 {
-    std::lock_guard<std::mutex> lock(_lock);
-    for (ExternalClaim const& other : _externalClaims)
+    BotBoardRef<Board> const board = BoardOf(claim.MapKey);
+    for (ExternalClaim const& other : board->ExternalClaims)
         if (other.Party == claim.Party && other.MapKey == claim.MapKey && other.Caster == claim.Caster && other.Spell == claim.Spell
             && other.Target == claim.Target)
             return false;
     claim.Id = _nextClaimId++;
-    _externalClaims.push_back(std::move(claim));
+    board->ExternalClaims.push_back(std::move(claim));
     return true;
 }
 
 bool BotTimeline::TakeGroup(GroupClaim claim)
 {
-    std::lock_guard<std::mutex> lock(_lock);
-    for (GroupClaim const& other : _groupClaims)
+    BotBoardRef<Board> const board = BoardOf(claim.MapKey);
+    for (GroupClaim const& other : board->GroupClaims)
         if (other.Party == claim.Party && other.MapKey == claim.MapKey && claim.TakenMs <= other.ExpireMs)
             return false;
-    std::erase_if(_groupClaims, [&](GroupClaim const& other) { return other.Party == claim.Party && other.MapKey == claim.MapKey; });
-    _groupClaims.push_back(std::move(claim));
+    std::erase_if(board->GroupClaims, [&](GroupClaim const& other) { return other.Party == claim.Party && other.MapKey == claim.MapKey; });
+    board->GroupClaims.push_back(std::move(claim));
     return true;
 }
 
 bool BotTimeline::GroupClaimed(ObjectGuid party, uint64 mapKey, uint32 nowMs) const
 {
-    std::lock_guard<std::mutex> lock(_lock);
-    for (GroupClaim const& claim : _groupClaims)
+    BotBoardRef<Board> const board = BoardOf(mapKey);
+    for (GroupClaim const& claim : board->GroupClaims)
         if (claim.Party == party && claim.MapKey == mapKey && nowMs <= claim.ExpireMs)
             return true;
     return false;
@@ -425,20 +436,22 @@ bool BotTimeline::GroupClaimed(ObjectGuid party, uint64 mapKey, uint32 nowMs) co
 
 uint32 BotTimeline::NoteGroupDeadly(ObjectGuid party, uint64 mapKey, bool reached, uint32 nowMs)
 {
-    std::lock_guard<std::mutex> lock(_lock);
+    BotBoardRef<Board> const board = BoardOf(mapKey);
+    std::map<CacheKey, uint32>& groupDeadlySince = board->GroupDeadlySince;
+    std::map<CacheKey, uint32>& groupDeadlyLastMs = board->GroupDeadlyLastMs;
     CacheKey const key(party, mapKey);
     if (reached)
     {
-        _groupDeadlyLastMs[key] = nowMs;
-        auto const itr = _groupDeadlySince.find(key);
-        if (itr == _groupDeadlySince.end())
-            _groupDeadlySince[key] = nowMs ? nowMs : 1;
-        return _groupDeadlySince[key];
+        groupDeadlyLastMs[key] = nowMs;
+        auto const itr = groupDeadlySince.find(key);
+        if (itr == groupDeadlySince.end())
+            groupDeadlySince[key] = nowMs ? nowMs : 1;
+        return groupDeadlySince[key];
     }
-    auto const last = _groupDeadlyLastMs.find(key);
-    if (last != _groupDeadlyLastMs.end() && nowMs - last->second < 1500)
-        return _groupDeadlySince.count(key) ? _groupDeadlySince[key] : 0;
-    _groupDeadlySince.erase(key);
+    auto const last = groupDeadlyLastMs.find(key);
+    if (last != groupDeadlyLastMs.end() && nowMs - last->second < 1500)
+        return groupDeadlySince.count(key) ? groupDeadlySince[key] : 0;
+    groupDeadlySince.erase(key);
     return 0;
 }
 
@@ -528,9 +541,9 @@ void BotTimeline::FinishWatches(uint32 nowMs, bool flush)
     }
 }
 
-void BotTimeline::EmitSummary(CacheKey const& key, Fight const& fight)
+void BotTimeline::EmitSummary(CacheKey const& key, Fight const& fight) const
 {
-    // Under _lock.
+    // Under the lock of the board that holds the fight.
     uint32 const duration = fight.LastLiveMs - fight.StartMs;
     BotEvent("Combat", "timeline", "summary").By("framework").UInt("party", key.first.GetCounter())
         .UInt("fight_ms", duration).UInt("rebuilds", fight.Rebuilds).UInt("refresh_ms", _refreshMs)
@@ -538,20 +551,25 @@ void BotTimeline::EmitSummary(CacheKey const& key, Fight const& fight)
         .Bool("within_cadence", fight.Rebuilds <= duration / std::max<uint32>(1, _refreshMs) + 1).Emit();
 }
 
+void BotTimeline::SweepBoard(Board& board, uint32 nowMs) const
+{
+    for (auto& [key, fight] : board.Fights)
+        if (fight.Active && nowMs - fight.LastLiveMs > FIGHT_QUIET_MS)
+        {
+            EmitSummary(key, fight);
+            fight = Fight();
+        }
+    std::erase_if(board.ExternalClaims, [nowMs](ExternalClaim const& claim) { return nowMs > claim.ReleaseMs + 2000; });
+    // Drop the lists of parties that left (a list nobody read for a minute).
+    std::erase_if(board.Fights, [nowMs](auto const& e) { return !e.second.Active && (!e.second.Last || nowMs - e.second.Last->BuiltMs > 60000); });
+}
+
 void BotTimeline::Sweep(uint32 nowMs)
 {
     {
         std::lock_guard<std::mutex> lock(_lock);
-        for (auto& [key, fight] : _fights)
-            if (fight.Active && nowMs - fight.LastLiveMs > FIGHT_QUIET_MS)
-            {
-                EmitSummary(key, fight);
-                fight = Fight();
-            }
+        SweepBoard(_board, nowMs);
         FinishWatches(nowMs, false);
-        std::erase_if(_externalClaims, [nowMs](ExternalClaim const& claim) { return nowMs > claim.ReleaseMs + 2000; });
-        // Drop the lists of parties that left (a list nobody read for a minute).
-        std::erase_if(_fights, [nowMs](auto const& e) { return !e.second.Active && (!e.second.Last || nowMs - e.second.Last->BuiltMs > 60000); });
         for (auto it = _heals.begin(); it != _heals.end();)
         {
             auto& events = it->second;
@@ -559,15 +577,42 @@ void BotTimeline::Sweep(uint32 nowMs)
             it = events.empty() ? _heals.erase(it) : std::next(it);
         }
     }
+    // The controllers' boards (world thread: no controller is held, each is waited for).
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+    {
+        BotInstanceController::Lock lock(*controller);
+        if (lock.Owns())
+            SweepBoard(controller->TimelineBoard(), nowMs);
+    }
+}
+
+void BotTimeline::AdoptFights(Board& board)
+{
+    std::lock_guard<std::mutex> lock(_lock);
+    for (auto& [key, fight] : board.Fights)
+        if (fight.Active)
+            _board.Fights.try_emplace(key, std::move(fight));
+    board.Fights.clear();
 }
 
 std::vector<BotTimeline::ListPtr> BotTimeline::ListsFor(ObjectGuid key) const
 {
     std::vector<ListPtr> lists;
-    std::lock_guard<std::mutex> lock(_lock);
-    for (auto const& [cacheKey, fight] : _fights)
-        if (cacheKey.first == key && fight.Last)
-            lists.push_back(fight.Last);
+    {
+        std::lock_guard<std::mutex> lock(_lock);
+        for (auto const& [cacheKey, fight] : _board.Fights)
+            if (cacheKey.first == key && fight.Last)
+                lists.push_back(fight.Last);
+    }
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+    {
+        BotInstanceController::Lock lock(*controller);
+        if (!lock.Owns())
+            continue;
+        for (auto const& [cacheKey, fight] : controller->TimelineBoard().Fights)
+            if (cacheKey.first == key && fight.Last)
+                lists.push_back(fight.Last);
+    }
     return lists;
 }
 

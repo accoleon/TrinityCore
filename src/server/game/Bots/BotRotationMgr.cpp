@@ -20,6 +20,7 @@
 // both parts use are in BotRotationMgrInternal.h.
 
 #include "BotRotationMgr.h"
+#include "BotMgr.h"
 #include "BotEncounter.h"
 #include "BotSpecMgr.h"
 #include "BotAI.h"
@@ -200,7 +201,7 @@ namespace BotRotationDetail
         {
             if (!botPlayer->InBattleground() && sBotDungeonMgr->IsDrivingRun(botPlayer))
             {
-                rank = sBotRotationMgr->GetInterruptRank(bot->GetGUID());
+                rank = sBotRotationMgr->GetInterruptRank(botPlayer);
                 scheduled = true;
                 if (rank == BOT_INTERRUPT_NO_RANK)
                     maxRemainingMs = BOT_INTERRUPT_OFF_RANK_WINDOW_MS;
@@ -3438,11 +3439,18 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
         std::lock_guard<std::mutex> lock(_predictLogMutex);
         _predictLogged.erase(guid);
     }
-    std::lock_guard<std::mutex> lock(_interruptMutex);
-    _interruptRank.erase(guid);
-    // A step-in walk and the kick engage clock end with the session.
-    _stepIn.erase(guid);
-    _kickEngageMs.erase(guid);
+    // The rank, a step-in walk and the kick engage clock end with the session: in the process-wide kick board and in
+    // every instance controller's (the bot may have left its instance already).
+    {
+        std::lock_guard<std::mutex> lock(_interruptMutex);
+        _kickBoard.EraseBot(guid);
+    }
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+    {
+        BotInstanceController::Lock lock(*controller);
+        if (lock.Owns())
+            controller->KickBoard().EraseBot(guid);
+    }
 }
 
 std::size_t BotRotationMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
@@ -3458,9 +3466,13 @@ std::size_t BotRotationMgr::CountBotState(ObjectGuid guid, std::size_t& kept) co
     }
     {
         std::lock_guard<std::mutex> lock(_interruptMutex);
-        left += _interruptRank.count(guid);
-        left += _stepIn.count(guid);
-        left += _kickEngageMs.count(guid);
+        left += _kickBoard.CountBot(guid);
+    }
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+    {
+        BotInstanceController::Lock lock(*controller);
+        if (lock.Owns())
+            left += controller->KickBoard().CountBot(guid);
     }
     {
         std::shared_lock<std::shared_mutex> lock(_storedMutex);
@@ -3625,18 +3637,24 @@ bool BotRotationMgr::InterruptKickReady(Player* bot) const
     return ReadyKickSpell(bot) != nullptr;
 }
 
+BotBoardRef<BotKickBoard> BotRotationMgr::KickBoardOf(WorldObject const* object) const
+{
+    return BotBoardRef<BotKickBoard>(BotControllerRef::OfObject(object), &BotInstanceController::KickBoard, _interruptMutex, _kickBoard);
+}
+
 void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, int64 remainingMs)
 {
-    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!bot || !victim || !cast || cast->m_castId.IsEmpty())
         return;
+    BotBoardRef<BotKickBoard> const board = KickBoardOf(victim);
+    std::map<ObjectGuid, InterruptClaim>& claims = board->InterruptClaims;
 
     // The assignment already holds this cast for this bot; keep its record.
-    if (auto const existing = _interruptClaims.find(victim->GetGUID());
-        existing != _interruptClaims.end() && existing->second.CastId == cast->m_castId && existing->second.Holder == bot->GetGUID())
+    if (auto const existing = claims.find(victim->GetGUID());
+        existing != claims.end() && existing->second.CastId == cast->m_castId && existing->second.Holder == bot->GetGUID())
         return;
 
-    InterruptClaim& claim = _interruptClaims[victim->GetGUID()];
+    InterruptClaim& claim = claims[victim->GetGUID()];
     claim = InterruptClaim();
     claim.CastId = cast->m_castId;
     claim.VictimEntry = victim->GetEntry();
@@ -3651,12 +3669,12 @@ void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, 
 
 void BotRotationMgr::MarkInterruptClaimKicked(Unit* victim)
 {
-    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!victim)
         return;
+    BotBoardRef<BotKickBoard> const board = KickBoardOf(victim);
 
-    auto itr = _interruptClaims.find(victim->GetGUID());
-    if (itr == _interruptClaims.end())
+    auto itr = board->InterruptClaims.find(victim->GetGUID());
+    if (itr == board->InterruptClaims.end())
         return;
 
     itr->second.KickIssuedMs = getMSTime();
@@ -3679,12 +3697,13 @@ bool BotRotationMgr::InterruptInjectMiss(ObjectGuid castId, int64 remainingMs)
 
 bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* asker)
 {
-    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!victim || !cast || !asker || !asker->ToPlayer())
         return false;
+    BotBoardRef<BotKickBoard> const board = KickBoardOf(victim);
+    std::map<ObjectGuid, InterruptClaim>& claims = board->InterruptClaims;
 
-    auto itr = _interruptClaims.find(victim->GetGUID());
-    if (itr == _interruptClaims.end())
+    auto itr = claims.find(victim->GetGUID());
+    if (itr == claims.end())
         return false;
 
     InterruptClaim& claim = itr->second;
@@ -3694,7 +3713,7 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
         BotEvent("Combat", "rotation", "interrupt").Str("what", "claim_release").UInt("victim_entry", claim.VictimEntry)
             .UInt("victim_guid", claim.VictimGuidCounter).UInt("cast_id", claim.CastId.GetCounter()).Str("holder", claim.HolderName)
             .Str("reason", reason).Emit();
-        _interruptClaims.erase(itr);
+        claims.erase(itr);
     };
 
     // The enemy is not casting that instance any more (it finished, was interrupted, or a new
@@ -3752,36 +3771,48 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
 
 void BotRotationMgr::ReleaseInterruptClaim(Unit* victim, char const* reason)
 {
-    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!victim)
         return;
+    BotBoardRef<BotKickBoard> const board = KickBoardOf(victim);
 
-    auto itr = _interruptClaims.find(victim->GetGUID());
-    if (itr == _interruptClaims.end())
+    auto itr = board->InterruptClaims.find(victim->GetGUID());
+    if (itr == board->InterruptClaims.end())
         return;
 
     BotEvent("Combat", "rotation", "interrupt").Str("what", "claim_release").UInt("victim_entry", itr->second.VictimEntry)
         .UInt("victim_guid", itr->second.VictimGuidCounter).UInt("cast_id", itr->second.CastId.GetCounter())
         .Str("holder", itr->second.HolderName).Str("reason", reason).Emit();
-    _interruptClaims.erase(itr);
+    board->InterruptClaims.erase(itr);
 }
 
-void BotRotationMgr::ReleaseStaleInterruptClaims()
+namespace
 {
-    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-    for (auto itr = _interruptClaims.begin(); itr != _interruptClaims.end();)
+    void ReleaseExpiredClaims(std::map<ObjectGuid, BotKickBoard::InterruptClaim>& claims)
     {
-        if (GetMSTimeDiffToNow(itr->second.ExpireMs) >= 0x7FFFFFFFu)   // still in the future
+        for (auto itr = claims.begin(); itr != claims.end();)
         {
-            ++itr;
-            continue;
-        }
+            if (GetMSTimeDiffToNow(itr->second.ExpireMs) >= 0x7FFFFFFFu)   // still in the future
+            {
+                ++itr;
+                continue;
+            }
 
-        BotEvent("Combat", "rotation", "interrupt").Str("what", "claim_release").UInt("victim_entry", itr->second.VictimEntry)
-            .UInt("victim_guid", itr->second.VictimGuidCounter).UInt("cast_id", itr->second.CastId.GetCounter())
-            .Str("holder", itr->second.HolderName).Str("reason", "expired").Emit();
-        itr = _interruptClaims.erase(itr);
+            BotEvent("Combat", "rotation", "interrupt").Str("what", "claim_release").UInt("victim_entry", itr->second.VictimEntry)
+                .UInt("victim_guid", itr->second.VictimGuidCounter).UInt("cast_id", itr->second.CastId.GetCounter())
+                .Str("holder", itr->second.HolderName).Str("reason", "expired").Emit();
+            itr = claims.erase(itr);
+        }
     }
+}
+
+void BotRotationMgr::ReleaseStaleInterruptClaims(Player* bot)
+{
+    // The board of the bot's instance, then the process-wide one (its own lock, taken after the controller's is let go).
+    if (BotControllerRef controller = BotControllerRef::OfObject(bot))
+        ReleaseExpiredClaims(controller->KickBoard().InterruptClaims);
+
+    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+    ReleaseExpiredClaims(_kickBoard.InterruptClaims);
 
     // The fault injector's one-shot book is bounded the same way.
     for (auto itr = _interruptInjected.begin(); itr != _interruptInjected.end();)
@@ -3795,11 +3826,11 @@ void BotRotationMgr::ReleaseStaleInterruptClaims()
     }
 }
 
-uint8 BotRotationMgr::GetInterruptRank(ObjectGuid guid) const
+uint8 BotRotationMgr::GetInterruptRank(Player const* bot) const
 {
-    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-    auto const itr = _interruptRank.find(guid);
-    return itr == _interruptRank.end() ? BOT_INTERRUPT_NO_RANK : itr->second;
+    BotBoardRef<BotKickBoard> const board = KickBoardOf(bot);
+    auto const itr = board->InterruptRank.find(bot->GetGUID());
+    return itr == board->InterruptRank.end() ? BOT_INTERRUPT_NO_RANK : itr->second;
 }
 
 void BotRotationMgr::RefreshInterruptRanks(Player* bot)
@@ -3807,8 +3838,7 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
     Group* const group = bot->GetGroup();
     if (!group)
     {
-        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-        _interruptRank.erase(bot->GetGUID());
+        KickBoardOf(bot)->InterruptRank.erase(bot->GetGUID());
         return;
     }
 
@@ -3831,13 +3861,14 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
     }
 
     // The ranks are cross-bot (this bot's tick writes its party members' entries), so
-    // the writes below take `_interruptMutex` - only after the rotation lookups above, which do not.
-    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+    // the writes below hold the kick board's lock - only after the rotation lookups above, which do not.
+    BotBoardRef<BotKickBoard> const board = KickBoardOf(bot);
+    std::map<ObjectGuid, uint8>& interruptRank = board->InterruptRank;
     if (!inRun)
     {
         for (Player* const member : members)
-            _interruptRank.erase(member->GetGUID());
-        _interruptRank.erase(bot->GetGUID());
+            interruptRank.erase(member->GetGUID());
+        interruptRank.erase(bot->GetGUID());
         return;
     }
 
@@ -3850,13 +3881,13 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
     std::set<ObjectGuid> ranked;
     for (size_t i = 0; i < capable.size(); ++i)
     {
-        _interruptRank[capable[i]] = uint8(i);
+        interruptRank[capable[i]] = uint8(i);
         ranked.insert(capable[i]);
     }
 
     for (Player* const member : members)
         if (!ranked.count(member->GetGUID()))
-            _interruptRank[member->GetGUID()] = BOT_INTERRUPT_NO_RANK;
+            interruptRank[member->GetGUID()] = BOT_INTERRUPT_NO_RANK;
 }
 
 void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
