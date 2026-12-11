@@ -1231,6 +1231,7 @@ class spell_dk_howling_blast : public SpellScript
 
     static constexpr uint32 Rime       = 59052;
     static constexpr uint32 Icebreaker = 392950;
+    static constexpr uint32 BindInDarkness = 440031;
 
     void HandleFrostFever(SpellEffIndex /*effIndex*/)
     {
@@ -1243,13 +1244,16 @@ class spell_dk_howling_blast : public SpellScript
         _rime = GetCaster()->HasAura(Rime);
     }
 
-    // Icebreaker: a Rime empowered Howling Blast deals more damage to its primary target
+    // Icebreaker and Bind in Darkness (Frost, effect 3): a Rime empowered Howling Blast deals more damage to its primary target
     void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
         if (!_rime || victim != GetExplTargetUnit())
             return;
         if (AuraEffect const* icebreaker = GetCaster()->GetAuraEffect(Icebreaker, EFFECT_0))
             AddPct(pctMod, icebreaker->GetAmount());
+        if (!GetCaster()->HasAura(SPELL_DK_BLOOD))
+            if (AuraEffect const* bindInDarkness = GetCaster()->GetAuraEffect(BindInDarkness, EFFECT_3))
+                AddPct(pctMod, bindInDarkness->GetAmount());
     }
 
     void Register() override
