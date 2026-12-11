@@ -4970,8 +4970,9 @@ class spell_pri_surge_of_light : public AuraScript
         if (eventInfo.GetSpellInfo()->Id == SPELL_PRIEST_SMITE)
             return true;
 
+        // Healing spells include the shields (Power Word: Shield, Void Shield): each ally a cast heals or shields rolls.
         if (eventInfo.GetSpellInfo()->SpellFamilyName == SPELLFAMILY_PRIEST)
-            return eventInfo.GetHealInfo();
+            return eventInfo.GetHealInfo() || eventInfo.GetSpellInfo()->HasAura(SPELL_AURA_SCHOOL_ABSORB);
 
         return false;
     }
