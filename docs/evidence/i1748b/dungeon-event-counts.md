@@ -1,0 +1,29 @@
+| event | before (bots 1c11bec331, instance 3, pulls 1-15, stuck after the Nalorakk guide step gave up) | after (35af673a9e, instance 6, full clear, 51 pulls) |
+|---|---|---|
+| Combat.rotation.interrupt[casting_cancel] | 2 | 3 |
+| Combat.rotation.interrupt[claim_release] | 9 | 35 |
+| Combat.rotation.interrupt[kick] | 8 | 31 |
+| Combat.rotation.interrupt[kick_result] | 8 | 31 |
+| Combat.rotation.interrupt_outcome | 15 | 54 |
+| Combat.timeline.entry | 166 | 750 |
+| Combat.timeline.followup | 95 | 55 |
+| Combat.timeline.kick_assign | 9 | 31 |
+| Combat.timeline.kick_engage | 3 | 8 |
+| Combat.timeline.summary | 10 | 34 |
+| Group.pull.add | 14 | 81 |
+| Group.pull.healer_hold | 4 | 0 |
+| Group.pull.hold_spot | 19 | 64 |
+| Group.pull.kill | 37 | 173 |
+| Group.pull.melee_gate | 0 | 7 |
+| Group.pull.move_refused | 3 | 20 |
+| Group.pull.open_refused | 0 | 2 |
+| Group.pull.patrol | 4 | 5 |
+| Group.pull.patrol_first_refused | 1 | 0 |
+| Group.pull.patrol_wait | 2 | 0 |
+| Group.pull.pull | 31 | 105 |
+| Group.pull.sight_pull | 1 | 10 |
+| Group.run.conjure | 3 | 3 |
+| Group.run.end | 0 | 1 |
+| Group.run.enter | 9 | 9 |
+| Group.run.leave | 5 | 1 |
+| Group.run.sync | 7 | 7 |
