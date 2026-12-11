@@ -46,7 +46,9 @@ when in_combat and knows(1160) and enemies_within(10) >= 1 and ready(1160) -> ca
 when in_combat and knows(107574) and enemies_within(8) >= 1 and ready(107574) -> cast 107574
 
 # 7. Ranged opener and gap closer: Charge 100 (8-25 yd), Heroic Throw 57755.
-when victim and knows(100) and target_distance > 8 and target_distance <= 25 and ready(100) -> cast 100 victim
+# In combat a Double Time 103827 build (2 charges) spends Charge only with both charges banked: one gap closer per
+# recharge, the per-player spacing retail warriors keep on Nek'zali (a charge per target swap, 30-60 s apart).
+when victim and knows(100) and target_distance > 8 and target_distance <= 25 and ready(100) and (not in_combat or not knows(103827) or charges(100) >= 2) -> cast 100 victim
 when victim and knows(57755) and target_distance > 8 and ready(57755) -> cast 57755 victim
 
 # 8. AoE threat on a pack: Thunder Clap 6343 and Revenge 6572 above Shield Slam at 3+ enemies.
