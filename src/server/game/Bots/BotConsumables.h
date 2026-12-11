@@ -53,9 +53,9 @@ namespace BotConsumables
     /// Use the first ready on-use effect of the bot's equipped trinkets (the rotation DSL's `use_trinket`): an
     /// instant on-use spell with no loss-of-control removal (the PvP medallion) and no cast time (a quest drum).
     /// A spell that takes an explicit enemy target is cast at \a victim, and is skipped while \a victim is out of its
-    /// range or sight. On Used, \a itemEntry and \a spellId name what was cast and \a onGcd says whether it started
-    /// the global cooldown. Logs `Items.trinket.used` / `Items.trinket.failed`.
-    UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spellId, bool& onGcd);
+    /// range or sight. On Used, \a itemEntry and \a spellId name what was cast. Logs `Items.trinket.used` /
+    /// `Items.trinket.failed` with the cast result.
+    UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spellId);
 
     /// How many usable items of \a category \a bot carries (stack counts summed), walking the
     /// bags as `Use` does but without its cooldown/aura checks. The rotation DSL's `carries(<category>)`.

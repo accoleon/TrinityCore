@@ -4555,21 +4555,19 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
 
         // `use_trinket` uses the first ready on-use trinket effect. Nothing ready falls through like an unresolved
-        // cast; an effect off the global cooldown lets the walk go on to the next rule in the same tick.
+        // cast. A use ends the tick even off the global cooldown: an instant cast prepared this tick executes on the
+        // spell's next update, and a cast started in the same tick would cancel it.
         if (action.Kind == BotRotationDsl::ActionKind::UseTrinket)
         {
             if (sittingToRecover)
                 continue;
             uint32 itemEntry = 0, itemSpell = 0;
-            bool onGcd = false;
-            if (BotConsumables::UseTrinket(bot, ctx.UnitFor(BotRotationDsl::TargetKind::Victim), itemEntry, itemSpell, onGcd)
+            if (BotConsumables::UseTrinket(bot, ctx.UnitFor(BotRotationDsl::TargetKind::Victim), itemEntry, itemSpell)
                 != BotConsumables::UseResult::Used)
                 continue;
             if (debug)
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "use_trinket").Str("strategy", strategyName)
                     .UInt("item", itemEntry).UInt("spell", itemSpell).UInt("line", rule.Line).Emit();
-            if (!onGcd)
-                continue;
             return true;
         }
 
