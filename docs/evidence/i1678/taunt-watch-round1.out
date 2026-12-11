@@ -1,0 +1,7 @@
+12:45:48.347 reopened Server.log
+12:48:03.097 START #1 i1 t=28.0 on Vorgufenz -> taunt in 2.5s
+12:48:06.799 TAUNT i1 barrage_t=28.0 tankA=Vorgufenz tankB=Hornarbrisz spell=355 planned_offset=2.5 console_rtt=1.20s reply=["cast 355 on Nek'zali the Soulcoiler: result 0 | before: Hornarbrisz hp 1097646/1097646 mana 0/0 holypower 0 | after: Hornarbrisz hp 1097646/1097646 mana 0/0 holypower 0"]
+12:48:39.092 START #2 i1 t=64.0 on Hornarbrisz -> taunt in 2.5s
+12:48:42.790 TAUNT i1 barrage_t=64.0 tankA=Hornarbrisz tankB=Vorgufenz spell=6795 planned_offset=2.5 console_rtt=1.20s reply=["cast 6795 on Nek'zali the Soulcoiler: result 91 | before: Vorgufenz hp 1985382/1985382 mana 250000/250000 holypower 0 | after: Vorgufenz hp 1985382/1985382 mana 250000/250000 holypower 0"]
+12:50:59.060 START #3 i1 t=204.0 on Hornarbrisz -> taunt in 2.5s
+12:51:02.759 TAUNT i1 barrage_t=204.0 tankA=Hornarbrisz tankB=Vorgufenz spell=6795 planned_offset=2.5 console_rtt=1.20s reply=["cast 6795 on Nek'zali the Soulcoiler: result 91 | before: Vorgufenz hp 1589130/1601313 mana 250000/250000 holypower 0 | after: Vorgufenz hp 1589130/1601313 mana 250000/250000 holypower 0"]
