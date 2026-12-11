@@ -4,7 +4,7 @@
  * The one owner of what an open-world questing bot attacks. Each quest-controller tick the layer
  * classifies the bot's SITUATION (travelling, objective_area, grinding), resolves the TARGET BLOCK the
  * bot's strategy maps that situation to (`characters.bot_target_strategies`, compiled from
- * `bot_rotations_dsl/`), and plays it: a first-match list of DSL rules whose verbs are `engage`,
+ * `contrib/bots/rotations/`), and plays it: a first-match list of DSL rules whose verbs are `engage`,
  * `rest` and `noop`. A block that matches nothing YIELDS - the guide step then walks, waits or
  * interacts as it always did. The quest controller only supplies hints (the step's objective
  * entries, its hunt point, the grind area) and executes the decision; the rotation's own

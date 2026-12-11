@@ -9,7 +9,7 @@ out_of_melee_rotation 0
 # id; the engine resolves it through Player::GetCastSpellInfo, so while the ready aura 1246643 (or the free
 # buff 433732) is up the cast IS Hammer of Light - the same override the player's action button gets.
 # Stacks of 433674 come from the Empyrean Hammers each Hammer of Light calls down.
-# Apply/remove: bot_rotations_dsl/_fixtures/README.md.
+# Apply/remove: contrib/bots/rotations/_fixtures/README.md.
 
 when in_combat and victim and knows(375576) and ready(375576) -> cast 375576 victim
 when in_combat and victim and knows(31935) and ready(31935) -> cast 31935 victim
