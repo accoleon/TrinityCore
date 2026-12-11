@@ -1,0 +1,396 @@
+{
+ "encounter": 2,
+ "duration_s": 226.341,
+ "bots": [
+  {
+   "name": "Baehelkb",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 166.5,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 5.6,
+    "stand_walk": 14.3,
+    "oor_other": 20.6,
+    "other": 23.2
+   },
+   "idle_total": 63.7,
+   "oor_refusals": {
+    "amani": 8,
+    "other": 64
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Dunoubrelb",
+   "kind": "healer",
+   "spec": 256,
+   "active_s": 195.0,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 8.4,
+    "stand_walk": 3.9,
+    "oor_other": 0.0,
+    "other": 42.6
+   },
+   "idle_total": 54.9,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Kraenellb",
+   "kind": "healer",
+   "spec": 105,
+   "active_s": 166.8,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 3.1,
+    "hazard": 4.1,
+    "stand_walk": 16.6,
+    "oor_other": 5.8,
+    "other": 30.6
+   },
+   "idle_total": 60.1,
+   "oor_refusals": {
+    "amani": 4,
+    "other": 34
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Nahivlelnb",
+   "kind": "healer",
+   "spec": 65,
+   "active_s": 200.5,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 3.0,
+    "stand_walk": 5.4,
+    "oor_other": 0.0,
+    "other": 29.1
+   },
+   "idle_total": 37.5,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Raereilb",
+   "kind": "healer",
+   "spec": 270,
+   "active_s": 133.3,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 1.7,
+    "soak": 12.4,
+    "hazard": 10.3,
+    "stand_walk": 2.4,
+    "oor_other": 35.3,
+    "other": 41.4
+   },
+   "idle_total": 103.4,
+   "oor_refusals": {
+    "amani": 3,
+    "other": 50
+   },
+   "shares": 0,
+   "shares_over_41yd": [],
+   "releases": {
+    "no_slot:Nek'zali the Soulcoiler": 1
+   },
+   "given_back": 0
+  },
+  {
+   "name": "Brachorhoub",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 210.8,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 9.5,
+    "soak": 0.0,
+    "hazard": 3.5,
+    "stand_walk": 1.2,
+    "oor_other": 0.0,
+    "other": 3.2
+   },
+   "idle_total": 17.3,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 12
+   },
+   "shares": 11,
+   "shares_over_41yd": [
+    49.7,
+    46.6,
+    49.9,
+    50.0,
+    50.1,
+    47.6
+   ],
+   "releases": {
+    "no_slot:Echo of Jawae": 2
+   },
+   "given_back": 4
+  },
+  {
+   "name": "Flodrarb",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 215.0,
+   "idle": {
+    "share_oor": 2.3,
+    "no_slot": 4.9,
+    "soak": 0.6,
+    "hazard": 0.0,
+    "stand_walk": 2.1,
+    "oor_other": 0.0,
+    "other": 2.1
+   },
+   "idle_total": 12.1,
+   "oor_refusals": {
+    "amani": 4,
+    "other": 9
+   },
+   "shares": 11,
+   "shares_over_41yd": [
+    49.4,
+    49.7,
+    46.5,
+    50.1,
+    49.9
+   ],
+   "releases": {
+    "no_slot:Echo of Jawae": 2
+   },
+   "given_back": 3
+  },
+  {
+   "name": "Fuselnb",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 217.0,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.0,
+    "hazard": 0.0,
+    "stand_walk": 2.7,
+    "oor_other": 0.0,
+    "other": 4.1
+   },
+   "idle_total": 6.8,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 0
+   },
+   "shares": 8,
+   "shares_over_41yd": [
+    49.4
+   ],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Horechaexb",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 215.8,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 0.0,
+    "soak": 0.7,
+    "hazard": 0.0,
+    "stand_walk": 1.9,
+    "oor_other": 0.0,
+    "other": 6.3
+   },
+   "idle_total": 8.9,
+   "oor_refusals": {
+    "amani": 2,
+    "other": 0
+   },
+   "shares": 8,
+   "shares_over_41yd": [
+    49.5,
+    44.0
+   ],
+   "releases": {},
+   "given_back": 0
+  },
+  {
+   "name": "Kriadrarb",
+   "kind": "ranged",
+   "spec": 62,
+   "active_s": 204.0,
+   "idle": {
+    "share_oor": 0.8,
+    "no_slot": 5.6,
+    "soak": 3.9,
+    "hazard": 9.4,
+    "stand_walk": 16.7,
+    "oor_other": 0.6,
+    "other": 51.3
+   },
+   "idle_total": 88.3,
+   "oor_refusals": {
+    "amani": 1,
+    "other": 6
+   },
+   "shares": 10,
+   "shares_over_41yd": [
+    49.2,
+    41.8
+   ],
+   "releases": {
+    "no_slot:Echo of Jawae": 2
+   },
+   "given_back": 3
+  },
+  {
+   "name": "Nouvialelthb",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 210.1,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 3.1,
+    "soak": 0.6,
+    "hazard": 6.5,
+    "stand_walk": 1.4,
+    "oor_other": 0.0,
+    "other": 0.6
+   },
+   "idle_total": 12.2,
+   "oor_refusals": {
+    "amani": 2,
+    "other": 14
+   },
+   "shares": 12,
+   "shares_over_41yd": [
+    49.8,
+    49.3,
+    48.1,
+    43.2,
+    41.6,
+    43.5
+   ],
+   "releases": {
+    "no_slot:Echo of Jawae": 2
+   },
+   "given_back": 5
+  },
+  {
+   "name": "Riahixb",
+   "kind": "ranged",
+   "spec": 253,
+   "active_s": 203.9,
+   "idle": {
+    "share_oor": 0.0,
+    "no_slot": 7.0,
+    "soak": 0.6,
+    "hazard": 0.9,
+    "stand_walk": 0.7,
+    "oor_other": 0.0,
+    "other": 7.5
+   },
+   "idle_total": 16.6,
+   "oor_refusals": {
+    "amani": 0,
+    "other": 7
+   },
+   "shares": 10,
+   "shares_over_41yd": [
+    43.5,
+    48.4,
+    46.0
+   ],
+   "releases": {
+    "island:Venomfang Juggernaut": 1,
+    "no_slot:Echo of Jawae": 3,
+    "no_slot:Nek'zali the Soulcoiler": 1
+   },
+   "given_back": 2
+  },
+  {
+   "name": "Thaetharsb",
+   "kind": "ranged",
+   "spec": 102,
+   "active_s": 198.6,
+   "idle": {
+    "share_oor": 1.9,
+    "no_slot": 0.0,
+    "soak": 1.2,
+    "hazard": 13.5,
+    "stand_walk": 4.7,
+    "oor_other": 0.0,
+    "other": 46.7
+   },
+   "idle_total": 68.0,
+   "oor_refusals": {
+    "amani": 2,
+    "other": 0
+   },
+   "shares": 10,
+   "shares_over_41yd": [
+    48.0,
+    50.0,
+    49.8
+   ],
+   "releases": {},
+   "given_back": 1
+  },
+  {
+   "name": "Zelkakorthb",
+   "kind": "ranged",
+   "spec": 1467,
+   "active_s": 195.1,
+   "idle": {
+    "share_oor": 2.7,
+    "no_slot": 11.0,
+    "soak": 7.5,
+    "hazard": 10.3,
+    "stand_walk": 15.4,
+    "oor_other": 1.2,
+    "other": 32.0
+   },
+   "idle_total": 80.2,
+   "oor_refusals": {
+    "amani": 3,
+    "other": 15
+   },
+   "shares": 8,
+   "shares_over_41yd": [],
+   "releases": {
+    "island:Nek'zali the Soulcoiler": 1,
+    "no_slot:Echo of Jawae": 1,
+    "no_slot:Nek'zali the Soulcoiler": 1
+   },
+   "given_back": 2
+  }
+ ]
+}

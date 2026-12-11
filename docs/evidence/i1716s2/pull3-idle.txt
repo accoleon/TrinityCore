@@ -1,0 +1,17 @@
+encounter 3: 219.9 s
+bot            kind   active  idle  share_oor    no_slot       soak     hazard stand_walk  oor_other      other  oor(amani/other) shares far_shares releases
+Baehelkc       healer  171.9  48.6       10.3        0.0        0.0        1.2        3.5       15.2       18.4  40/68 0 [] {} gb=0
+Dunoubrelc     healer  175.0  55.4        0.0        0.0        1.1        5.6       20.6        0.0       28.1  0/0 0 [] {} gb=0
+Kraenellc      healer  184.2  35.4        4.9        0.0        0.0        1.4        2.2        2.9       24.0  16/36 0 [] {} gb=0
+Nahivlelnc     healer  155.9  38.4        0.0        0.0        0.0        4.0       23.1        0.0       11.3  0/0 0 [] {} gb=0
+Raereilc       healer  120.1 108.0       25.3        0.0        5.8        6.2       26.7        7.2       36.8  25/20 0 [] {} gb=0
+Brachorhouc    ranged  203.8  15.7        0.0       12.3        0.0        0.0        2.2        0.0        1.2  0/20 9 [44.1, 43.9, 43.0, 43.4, 41.1] {'no_slot:Echo of Jawae': 6} gb=2
+Flodrarc       ranged  216.6  10.5        0.0        0.7        0.0        0.0        0.0        0.0        9.8  2/4 6 [44.2, 43.4] {'no_slot:Echo of Jawae': 3} gb=0
+Fuselnc        ranged  214.3   5.9        0.0        0.0        0.0        0.7        0.0        0.0        5.2  0/0 10 [44.1, 41.6] {'no_slot:Restless Amani': 2} gb=2
+Horechaexc     ranged  209.5  13.6        0.8        0.0        0.0        0.0        5.7        0.0        7.1  4/3 8 [44.2, 42.7] {} gb=0
+Kriadrarc      ranged  188.0  80.0        0.0        9.1        0.0        6.8       16.4        0.8       46.8  2/10 14 [41.1, 44.0, 43.9, 43.5, 44.3] {'no_slot:Echo of Jawae': 4} gb=0
+Nouvialelthc   ranged  211.5   8.8        0.0        3.3        0.0        0.0        0.5        0.0        5.0  2/5 11 [44.1, 43.8, 43.6, 42.6] {'no_slot:Echo of Jawae': 2} gb=0
+Riahixc        ranged  202.7  16.9        0.0        2.7        0.6        0.0        1.5        0.0       12.1  0/3 9 [43.6] {'no_slot:Echo of Jawae': 2} gb=0
+Thaetharsc     ranged  206.9  58.2        4.2        1.9        0.0        0.6        4.8        0.0       46.7  2/0 11 [43.9] {'no_slot:Restless Amani': 1} gb=2
+Zelkakorthc    ranged  185.9  83.1        5.8        9.4        0.0        5.6        8.3        2.8       51.1  6/10 11 [] {'no_slot:Restless Amani': 1, 'no_slot:Echo of Jawae': 1} gb=6
+total idle by cause: {'share_oor': 51.3, 'no_slot': 39.4, 'soak': 7.5, 'hazard': 32.1, 'stand_walk': 115.5, 'oor_other': 28.9, 'other': 303.6}
