@@ -110,7 +110,10 @@ void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, ui
             Player const* player = caster->ToPlayer();
             ev.Int("pct_done_x1000", int64(caster->SpellDamagePctDone(victim, spellInfo, SPELL_DIRECT_DAMAGE, spellInfo->GetEffect(EFFECT_0)) * 1000.0f))
                 .Str("mods", player->DescribeSpellMods(spellInfo, type[0] == 'p' ? SpellModOp::PeriodicHealingAndDamage : SpellModOp::HealingAndDamage))
-                .Str("crit_mods", player->DescribeSpellMods(spellInfo, SpellModOp::CritDamageAndHealing));
+                .Str("crit_mods", player->DescribeSpellMods(spellInfo, SpellModOp::CritDamageAndHealing))
+                .Str("coef_mods", player->DescribeSpellMods(spellInfo, SpellModOp::BonusCoefficient))
+                .Str("points_mods", player->DescribeSpellMods(spellInfo, SpellModOp::Points))
+                .Str("points0_mods", player->DescribeSpellMods(spellInfo, SpellModOp::PointsIndex0));
         }
     ev.Emit();
 }

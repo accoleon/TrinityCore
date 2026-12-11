@@ -2956,10 +2956,16 @@ class spell_pri_void_shield : public SpellScript
     void FilterTargets(std::list<WorldObject*>& targets) const
     {
         uint32 const maxTargets = uint32(GetEffectInfo(EFFECT_1).CalcValue(GetCaster()));
+        Unit const* explicitTarget = GetExplTargetUnit();
+
+        // Players take the shields ahead of pets and guardians: a pet's shield mostly expires unspent.
+        std::size_t const players = std::ranges::count_if(targets, [](WorldObject const* target) { return target->IsPlayer(); });
+        if (players >= maxTargets)
+            targets.remove_if([explicitTarget](WorldObject const* target) { return !target->IsPlayer() && target != explicitTarget; });
+
         if (targets.size() <= maxTargets)
             return;
 
-        Unit const* explicitTarget = GetExplTargetUnit();
         targets.sort(Trinity::Predicates::HealthPctOrderPred());
         if (explicitTarget)
         {
