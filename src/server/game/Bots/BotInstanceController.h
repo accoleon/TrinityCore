@@ -133,10 +133,9 @@ private:
     mutable std::recursive_mutex _mutex;
     uint32 _nextCloseMs = 0;
 
-    // bot-state: lock BotInstanceController::_mutex
-    std::map<ObjectGuid, Run> Runs;           // group guid -> the run
-    // bot-state: teardown BotInstanceController::LeaveRun
-    std::map<ObjectGuid, ObjectGuid> BotRun;  // bot guid   -> its run's group guid
+    // A bot's place is dropped by `LeaveRun` (`BotDungeonMgr::StopBot` at logout) and `EndRun`.
+    std::map<ObjectGuid, Run> Runs;           // bot-state: lock _mutex
+    std::map<ObjectGuid, ObjectGuid> BotRun;  // bot-state: lock _mutex
 };
 
 /// The controllers by instance id, and two indexes: each bot and each group to the instance whose controller holds
@@ -164,8 +163,8 @@ public:
 private:
     mutable std::mutex _mutex;
     std::unordered_map<uint32, std::shared_ptr<BotInstanceController>> _byInstance;
-    std::unordered_map<ObjectGuid, uint32> _botInstance;
-    std::unordered_map<ObjectGuid, uint32> _groupInstance;
+    std::unordered_map<ObjectGuid, uint32> _botInstance;     // bot-state: lock _mutex
+    std::unordered_map<ObjectGuid, uint32> _groupInstance;   // bot-state: lock _mutex
 };
 
 /// A run reached through the registry: the controller (kept alive), its lock and the run, for as long as this
