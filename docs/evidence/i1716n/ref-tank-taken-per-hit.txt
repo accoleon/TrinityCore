@@ -1,0 +1,12 @@
+# tools/wcl-ref/wcl-ref events 3470 --difficulty raid-finder --ability 1,1284109,1288554,1288772,1292034,1294846 --type damage --limit 0 --json > ref.json; python3 ref_tank_taken.py ref.json
+tank                    spell ability                   hits    amount  absorbed  per_hit per_hit+abs
+Druid-Guardian              1 Melee                       38   1142302    311008    30060       38245
+Druid-Guardian        1284109 Hollowing Strikes           36   1266454    206323    35179       40910
+Druid-Guardian        1288554 Latent Cultist               8    309765    152585    38720       57793
+Druid-Guardian        1288772 Soulcoil Rite               48    647531    228314    13490       18246
+Druid-Guardian        1292034 Possession Barrage           8    484011     10577    60501       61823
+Warrior-Protection          1 Melee                       10    342868    192879    34286       53574
+Warrior-Protection    1284109 Hollowing Strikes            5     65834     21919    13166       17550
+Warrior-Protection    1288554 Latent Cultist               6    126805    164085    21134       48481
+Warrior-Protection    1288772 Soulcoil Rite               48    567212    239959    11816       16816
+Warrior-Protection    1292034 Possession Barrage           8    405038     84026    50629       61133
