@@ -69,4 +69,10 @@ for eid in ids:
     well = [w for w in well if w is not None]
     if well:
         print(f"  Nek'zali from the well centre (stand samples): median {statistics.median(well):.1f} max {max(well):.1f} yd")
+    s2 = db.execute("select min(t_ms) from encounter_note where encounter=? and key='stage' and text like '%-> Stage Two%'", (eid,)).fetchone()[0]
+    if s2 is not None:
+        w2 = [json.loads(p).get('boss_no_go_yd') for p, in db.execute("select payload from event where feature='encounter' and type='stand_sample' and t between ? and ?", (t0 + s2, t1))]
+        w2 = [w for w in w2 if w is not None]
+        if w2:
+            print(f"  Stage Two from {s2 / 1000:.0f} s: Nek'zali from the well centre median {statistics.median(w2):.1f} max {max(w2):.1f} yd")
     print(f"  worst melee/tank: most seconds above z {LEDGE_Z:.0f} {max(r[2] for r in rows):.1f}, longest stint {max(r[3] for r in rows):.1f} s; above z {LEDGE_TOP_Z}: most {max(r[5] for r in rows):.1f} s, longest stint {max(r[6] for r in rows):.1f} s")
