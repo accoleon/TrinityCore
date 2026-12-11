@@ -1,3 +1,5 @@
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_27_world_dk_killing_machine_consume.sql'" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dk_killing_machine_consume','spell_dk_empower_rune_weapon_killing_machine','spell_dk_killing_machine_talent')" == 4
 log "Spell script spell_dk_killing_machine" == 0
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dk_pillar_of_frost_frozen_dominion','spell_dk_grim_reaper_killing_machine')" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_dk_obliterate_physical_frost'" == 3
