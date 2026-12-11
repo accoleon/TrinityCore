@@ -1,0 +1,52 @@
+== encounter 4: trinket uses in the pull (name | item | used | seconds into the pull)
+Brachorhoue|Font of Venomous Rage|2|0.1 241.2
+Dunoubrele|Freightrunner's Flask|4|0.2 91.8 181.8 273.5
+Kriadrare|Freightrunner's Flask|4|0.3 90.5 180.6 270.9
+Raereile|Latent Purifier|3|0.1 120.3 240.4
+Beltranuse|Merektha's Fang|3|0.1 120.5 240.6
+Beltranuse|Seed of the Devouring Wild|3|20.3 140.6 230.6
+Hornarbrise|Seed of the Devouring Wild|3|4.9 100.1 190.2
+Baehelke|Soulcoiler Ritual Vessel|3|25.0 145.5 266.0
+Raereile|Soulcoiler Ritual Vessel|3|20.3 140.5 260.6
+Horbroume|Tattered Amani War Banner|4|0.1 90.2 180.2 270.3
+Vorgufene|Vile Vial of Volatile Venom|3|12.0 132.0 252.2
+Zelkakorthe|Vile Vial of Volatile Venom|3|0.1 121.0 241.2
+Horechaexe|Voracious Heart of Ula'tek|4|0.1 90.2 180.2 270.4
+Nouvialelthe|Voracious Heart of Ula'tek|4|0.1 90.3 180.4 270.5
+== encounter 4: trinket/lust spell rows (player | spell | kind | amount | hits)
+Kriadrare|80353|cast|0|1
+Beltranuse|267402|cast|0|3
+Beltranuse|267410|damage|158189|6
+Dunoubrele|1250533|cast|0|4
+Kriadrare|1250533|cast|0|4
+Beltranuse|1250580|cast|0|3
+Beltranuse|1250580|damage|185967|3
+Hornarbrise|1250580|cast|0|3
+Hornarbrise|1250580|damage|199280|4
+Baehelke|1291894|cast|0|3
+Raereile|1291894|cast|0|3
+Vorgufene|1293316|cast|0|3
+Zelkakorthe|1293316|cast|0|3
+Horbroume|1293326|cast|0|4
+Horechaexe|1297761|cast|0|4
+Nouvialelthe|1297761|cast|0|4
+Brachorhoue|1297908|cast|0|2
+Brachorhoue|1297908|damage|2825281|10
+Baehelke|1307578|absorb|1671410|149
+Raereile|1307578|absorb|1433393|151
+Raereile|1307641|cast|0|3
+Raereile|1307767|heal|953600|101
+== encounter 4: auras (spell | source | players | applications | uptime s)
+80353|Kriadrare|25|25|999.8
+1250533|Dunoubrele|1|4|50.0
+1250533|Kriadrare|1|4|52.7
+1259352|Beltranuse|1|3|30.0
+1259352|Hornarbrise|1|3|30.0
+1293316|Vorgufene|1|3|45.0
+1293316|Zelkakorthe|1|3|45.0
+1293326|Horbroume|1|4|53.3
+1295735|Horbroume|1|4|53.3
+1297761|Horechaexe|1|4|68.1
+1297761|Nouvialelthe|1|4|68.0
+1307578|Baehelke|8|8|105.3
+1307578|Raereile|7|7|93.3
