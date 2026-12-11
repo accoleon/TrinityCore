@@ -211,6 +211,8 @@ enum PriestSpells
     SPELL_PRIEST_TWINS_OF_THE_SUN_PRIESTESS         = 373466,
     SPELL_PRIEST_POWER_WORD_SHIELD                  = 17,
     SPELL_PRIEST_VOID_SHIELD_SHIELD                 = 1253593,
+    SPELL_PRIEST_UNFOLDING_VISION                   = 1272363,
+    SPELL_PRIEST_UNFOLDING_VISION_SHIELD            = 1300009,
     SPELL_PRIEST_POWER_WORD_SOLACE_ENERGIZE         = 129253,
     SPELL_PRIEST_PRAYER_OF_HEALING                  = 596,
     SPELL_PRIEST_PRAYER_OF_MENDING                  = 33076,
@@ -3016,6 +3018,76 @@ class spell_pri_void_shield_reflect : public AuraScript
     void Register() override
     {
         AfterEffectAbsorb += AuraEffectAbsorbFn(spell_pri_void_shield_reflect::HandleAfterAbsorb, EFFECT_0);
+    }
+};
+
+// 17 - Power Word: Shield
+// 1253593 - Void Shield
+// 1272363 - Unfolding Vision: a shield that expires with absorption left jumps once to a nearby injured ally.
+class spell_pri_unfolding_vision : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_UNFOLDING_VISION, SPELL_PRIEST_UNFOLDING_VISION_SHIELD });
+    }
+
+    void HandleAfterRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+
+        int32 const remaining = aurEff->GetAmountAsInt();
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (remaining <= 0 || !caster || !caster->HasAura(SPELL_PRIEST_UNFOLDING_VISION))
+            return;
+
+        Player* player = caster->ToPlayer();
+        Group* group = player ? player->GetGroup() : nullptr;
+        if (!group)
+            return;
+
+        // The most injured group member within the shield spell's radius of the expiring target.
+        float const radius = sSpellMgr->AssertSpellInfo(SPELL_PRIEST_UNFOLDING_VISION_SHIELD, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcRadius(caster);
+        Player* best = nullptr;
+        for (GroupReference const& ref : group->GetMembers())
+        {
+            Player* member = ref.GetSource();
+            if (!member || member == target || !member->IsAlive() || !member->IsInMap(target) || member->IsFullHealth()
+                || !member->IsWithinDistInMap(target, radius) || !caster->IsWithinDistInMap(member, 40.0f)
+                || !caster->IsValidAssistTarget(member))
+                continue;
+            if (!best || member->GetHealthPct() < best->GetHealthPct())
+                best = member;
+        }
+
+        if (!best)
+            return;
+
+        caster->CastSpell(best, SPELL_PRIEST_UNFOLDING_VISION_SHIELD, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, remaining } }
+        });
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pri_unfolding_vision::HandleAfterRemove, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1300009 - Void Shield (Unfolding Vision): the jumped shield lands on its one ally only.
+class spell_pri_unfolding_vision_shield : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit const* explicitTarget = GetExplTargetUnit();
+        targets.remove_if([explicitTarget](WorldObject const* target) { return target != explicitTarget; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_unfolding_vision_shield::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
     }
 };
 
@@ -6052,6 +6124,8 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_master_the_darkness);
     RegisterSpellScript(spell_pri_void_shield);
     RegisterSpellScript(spell_pri_void_shield_reflect);
+    RegisterSpellScript(spell_pri_unfolding_vision);
+    RegisterSpellScript(spell_pri_unfolding_vision_shield);
     RegisterSpellScript(spell_pri_mastery_grace);
     RegisterSpellScript(spell_pri_mental_decay);
     RegisterSpellScript(spell_pri_mind_bomb);
