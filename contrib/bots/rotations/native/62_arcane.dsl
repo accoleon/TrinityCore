@@ -48,8 +48,9 @@ when knows(1459) and self_level >= 8 and ready(1459) and any(party_members, hp_p
 
 # Item 1317: pack rows - Prismatic Barrier, Frost Nova (not with a living group tank) and Arcane Explosion when melee enemies reach the bot.
 # Prismatic Barrier is a defensive: with a living group tank only when the bot's own health is down or its projection is
-# deadly (retail Arcane mages in a raid cast it under once a minute); without one, also for melee enemies on the bot.
-when knows(235450) and ready(235450) and in_combat and not has_aura(235450) and (self_hp_pct <= 70 or self_deadly or (not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 1 or attackers >= 2))) -> cast 235450 self
+# deadly (retail Arcane mages in a raid cast it under once a minute); without one, also for melee enemies on the bot. Never
+# twice in a row: a hit that breaks the first shield at once would otherwise spend the second charge on the next tick.
+when knows(235450) and ready(235450) and in_combat and not has_aura(235450) and last_cast_spell_id != 235450 and (self_hp_pct <= 60 or self_deadly or (not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 1 or attackers >= 2))) -> cast 235450 self
 when knows(122) and ready(122) and in_combat and not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 2 or (melee_attackers_within(8) >= 1 and self_hp_pct <= 60)) -> cast 122 self
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 3 and self_mana_pct >= 15 -> cast 1449 self
 
