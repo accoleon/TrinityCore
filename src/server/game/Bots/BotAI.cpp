@@ -12468,23 +12468,15 @@ Unit* BotAI::EncounterSpreadPick()
                 && !add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty())
                 adds.emplace_back(add->GetExactDist2d(home), add);
     }
-    // A caster reaches an add from the spot it stands on: the add is within its cast reach now, or comes within it before
-    // SpreadSoonSeconds of its walk to the boss's home have passed. A caster no add reaches that way stays on the boss: its
-    // ranged stand holds its spot on the ring, and a share it cannot cast at is an idle walk across the room.
-    constexpr float SpreadSoonSeconds = 2.0f;
-    auto const inCastReach = [&](Player* dealer, Creature* add)
+    // A caster reaches an add from the spot it stands on: the add is within its cast reach (the reach its ranged stand
+    // measures a slot by). A caster no add reaches stays on the boss: its ranged stand holds its spot on the ring, and a
+    // share it cannot cast at is given back by the stand (`UpdateEncounterRoleStand`) or walked to. An add it already took
+    // is kept SpreadHoldSlackYd past that reach, so an add walking along the edge of it does not turn the dealer back
+    // and forth.
+    constexpr float SpreadHoldSlackYd = 1.5f;
+    auto const inCastReach = [&](Player* dealer, Creature* add, float slack = 0.0f)
     {
-        float const reach = PostureReach(dealer, CombatPosture::Ranged) - 1.0f;
-        if (dealer->GetExactDist(add) - add->GetCombatReach() <= reach)
-            return true;
-        float const left = add->GetExactDist2d(home);
-        float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
-        if (add->movespline->Finalized() || speed <= 0.0f || left < 0.5f)
-            return false;
-        float const step = std::min(left, speed * SpreadSoonSeconds) / left;
-        float const px = add->GetPositionX() + (home.GetPositionX() - add->GetPositionX()) * step;
-        float const py = add->GetPositionY() + (home.GetPositionY() - add->GetPositionY()) * step;
-        return dealer->GetExactDist(px, py, add->GetPositionZ()) - add->GetCombatReach() <= reach;
+        return dealer->GetExactDist(add) - add->GetCombatReach() <= PostureReach(dealer, CombatPosture::Ranged) - 1.0f + slack;
     };
     // While the boss is shielded a ranged dealer no walking add takes fights the shield's add it reaches from its spot,
     // else the one nearest it: the adds stand apart round the room, and the one the marks name first is across it from
@@ -12587,10 +12579,10 @@ Unit* BotAI::EncounterSpreadPick()
     };
     float const takeYd = takeYdOf(me);
     // A dealer reaches an add: a caster or a hunter from its spot (above), a melee dealer within its short walk.
-    auto const inReach = [&](Player* dealer, Creature* add)
+    auto const inReach = [&](Player* dealer, Creature* add, float slack = 0.0f)
     {
         if (ResolveCombatPosture(dealer) != CombatPosture::Melee)
-            return inCastReach(dealer, add);
+            return inCastReach(dealer, add, slack);
         return dealer->GetExactDist(add) <= takeYdOf(dealer);
     };
     // Physical damage stops at the add's last point of health while the barrier holds: below this share of its
@@ -12607,7 +12599,7 @@ Unit* BotAI::EncounterSpreadPick()
         for (auto const& [distance, add] : adds)
             if (add->GetGUID() == _spreadHeld && IsAssistTargetInReach(add)
                 && (meCaster || add->GetHealthPct() > SpreadPhysicalFloorPct)
-                && (inReach(me, add) || (ResolveCombatPosture(me) == CombatPosture::Melee && me->GetVictim() == add && IsStandWalking())))
+                && (inReach(me, add, SpreadHoldSlackYd) || (ResolveCombatPosture(me) == CombatPosture::Melee && me->GetVictim() == add && IsStandWalking())))
                 return add;
     auto const held = [&](Unit* add, char const* how) -> Unit*
     {
