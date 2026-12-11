@@ -1,0 +1,15 @@
+Atonement heal per damage hit (bands.py: isolated damage hit, most common heal amount over the damage amount)
+band   reference(stored kill, same gear)  pooled reference(13 priests)  before p3  before p4  after p1  after p2   after/ref(stored)
+1-5    0.773 (n 2)                         0.691 (n 85)                  0.984      0.984      0.757     0.846      0.98 / 1.09
+6-8    0.739 (n 11)                        0.712 (n 98)                  0.984      0.856      0.846     0.846      1.14 / 1.14
+9+     0.739 (n 25)                        0.675 (n 138)                 0.984      0.984      0.776     0.776      1.05 / 1.05
+Same priest, same spell (reference kill / ours after): Shadow Word: Pain 0.739 / 0.735; Penance 0.850 / 0.846; damage spell 1253828 0.799 / 0.734.
+
+Discipline healing per second against the reference 108.1 k/s: before 98.6 (0.91), 101.4 (0.94); after 79.0 (0.73), 74.5 (0.69)
+Discipline damage per second against the reference 23.7 k/s:   before 13.2 (0.56), 14.5 (0.61); after 13.5 (0.57), 14.7 (0.62)
+Kill time against the reference 192.0 s (band 192.0-240.0): before 283.6, 300.7; after 273.6, 261.2 (too slow)
+
+Modifier breakdown of the heal before the fix (trace build, Shadow Word: Pain hit, damage 3093 -> base 1422 = 46%):
+healing done percent at entry 1.1627 (versatility 9.69% and a 6% healing done aura), scripts 1.0 (shadow) / 1.15 (Prophet's Insight, Holy),
+Mastery: Grace 1.4654, spell modifiers 1.0918, target healing taken 1.00-1.04 -> 0.46 x 1.1627 x 1.4654 x 1.0918 = 0.856 (Holy 0.984).
+After: the healing done percent is not applied (the damage already carries versatility) -> 0.46 x 1.4654 x 1.0918 = 0.736 (Holy 0.846).
