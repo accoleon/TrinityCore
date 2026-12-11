@@ -866,7 +866,6 @@ public:
         return true;
     }
 
-    // .bots level <bot> <level>: `Player::GiveLevel` and the follow-ups `.character level` runs on an online target.
     // `.bots raid seat <Name>[,<Name>...] <subgroup 1-8>` - moves the named members of one raid group into a
     // subgroup, each swapping places with a member of that subgroup who is not named; prints the subgroup table.
     static bool HandleBotsRaidSeatCommand(ChatHandler* handler, std::string_view names, uint8 subgroup)
@@ -937,6 +936,7 @@ public:
         return true;
     }
 
+    // .bots level <bot> <level>: `Player::GiveLevel` and the follow-ups `.character level` runs on an online target.
     static bool HandleBotsLevelCommand(ChatHandler* handler, std::string_view botName, int16 level)
     {
         Player* bot = FindStagedBot(handler, botName);
