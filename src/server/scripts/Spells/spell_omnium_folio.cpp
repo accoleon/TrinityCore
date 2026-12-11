@@ -36,6 +36,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellAuraEffects.h"
+#include "Spell.h"
 #include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -223,10 +224,13 @@ void Activate(Unit* caster, Unit* target, bool heal, bool statBuff = true)
     }
 }
 
+// The rune's chosen target travels as the cast's custom argument: the Unleashed Fire spells search an area from the
+// caster (no explicit unit target), and the cast drops the unit it is given before the search.
 void CastCoreRune(Unit* caster, Unit* target, uint32 spellId)
 {
     caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
-        .AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(1, CoreRuneAmount(caster, spellId))));
+        .AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(1, CoreRuneAmount(caster, spellId)))
+        .SetCustomArg(target->GetGUID()));
 }
 
 // Adds an Echoes share of a Core Rune or Lingering amount to the curse on the target. Only a Core Rune hit applies
@@ -364,14 +368,20 @@ class spell_omnium_folio_void_touched_orbs : public AuraScript
 // 1286970 / 1263002 - Rune of Unleashed Fire (damage, heal), 1286716 / 1286721 - Rune of Void-Touched Orbs (damage, heal)
 class spell_omnium_folio_core_rune_hit : public SpellScript
 {
-    // The Unleashed Fire spells search an area for one target: the rune picked it, so it is the explicit target.
+    // The Unleashed Fire spells search an area for one target: the rune picked it (the cast's custom argument), so
+    // the search keeps that unit alone, and an area search with no picked unit hits nothing. A random enemy of the
+    // 45 yd area would open combat on any creature in it, a boss the raid has not pulled included.
     void FilterTargets(std::list<WorldObject*>& targets)
     {
-        if (Unit* explicitTarget = GetExplTargetUnit())
-        {
-            targets.clear();
-            targets.push_back(explicitTarget);
-        }
+        Unit* picked = nullptr;
+        if (ObjectGuid const* guid = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg))
+            picked = ObjectAccessor::GetUnit(*GetCaster(), *guid);
+        if (!picked)
+            picked = GetExplTargetUnit();
+
+        targets.clear();
+        if (picked)
+            targets.push_back(picked);
     }
 
     // The orb spells' Lingering trigger: Activate applies Lingering with its amount, only for a Lingering rune.
