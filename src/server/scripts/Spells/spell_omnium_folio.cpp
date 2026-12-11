@@ -32,7 +32,6 @@
  */
 
 #include "ScriptMgr.h"
-#include "CombatManager.h"
 #include "Group.h"
 #include "Player.h"
 #include "SpellAuraEffects.h"
@@ -171,22 +170,19 @@ Unit* MostInjuredAlly(Unit* caster)
     return best;
 }
 
-// The enemy a damaging Core Rune hits: the target of the triggering hit; with Lingering an enemy the caster is
-// fighting that does not carry its Lingering is preferred over one that does.
+// The enemy a damaging Core Rune hits: the target of the triggering spell. With Lingering the caster's own target
+// is preferred over a triggering target that already carries the caster's Lingering, and no other enemy is searched:
+// in the Nek'zali raid finder reference kill the rune and its Lingering land on the players' targets (Nek'zali 192
+// and 201 times, Echo of Jawae 103 and 105) and almost never on the Restless Amani the raid fights beside them (4 and 3).
 Unit* RuneEnemy(Unit* caster, Unit* hit)
 {
     if (hit && (!hit->IsAlive() || !caster->IsValidAttackTarget(hit)))
         hit = nullptr;
-    if (!caster->HasAura(SPELL_RUNE_LINGERING) || (hit && !hit->HasAura(SPELL_LINGERING_DAMAGE, caster->GetGUID())))
-        return hit;
-
-    for (auto const& [guid, ref] : caster->GetCombatManager().GetPvECombatRefs())
-    {
-        Unit* other = ref->GetOther(caster);
-        if (other && other != hit && other->IsAlive() && other->IsInMap(caster) && caster->IsWithinDistInMap(other, RUNE_RADIUS)
-            && caster->IsValidAttackTarget(other) && !other->HasAura(SPELL_LINGERING_DAMAGE, caster->GetGUID()))
-            return other;
-    }
+    if (hit && caster->HasAura(SPELL_RUNE_LINGERING) && hit->HasAura(SPELL_LINGERING_DAMAGE, caster->GetGUID()))
+        if (Unit* victim = caster->GetVictim())
+            if (victim != hit && victim->IsAlive() && caster->IsValidAttackTarget(victim) && caster->IsWithinDistInMap(victim, RUNE_RADIUS)
+                && !victim->HasAura(SPELL_LINGERING_DAMAGE, caster->GetGUID()))
+                return victim;
     return hit;
 }
 
