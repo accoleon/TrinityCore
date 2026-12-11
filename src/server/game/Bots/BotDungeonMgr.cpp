@@ -8672,13 +8672,16 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
             for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
             {
                 SpellImplicitTargetInfo const& target = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
-                if (target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA || target.GetCheckType() != TARGET_CHECK_ENEMY)
+                // A cone (Rushing Wind Kick 468179, a 25 yd cone from the caster) reaches what stands in front of the
+                // caster within its radius; it is counted as the full circle round the caster.
+                bool const cone = target.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE;
+                if ((target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA && !cone) || target.GetCheckType() != TARGET_CHECK_ENEMY)
                     continue;
                 float const r = effect.CalcRadius(caster, index).Max;
                 if (r > radius)
                 {
                     radius = r;
-                    casterCentered = effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER
+                    casterCentered = cone || effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER
                         || effect.TargetA.GetTarget() == TARGET_DEST_CASTER;
                 }
             }
@@ -8841,7 +8844,8 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
     } check{ bot };
     std::vector<Unit*> found;
     Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
-    Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, radius + BOT_DUNGEON_AREA_OPEN_MARGIN + 10.0f);
+    // The search covers the largest combat reach a creature is checked with below (Nek'zali's is 11 yd).
+    Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, radius + BOT_DUNGEON_AREA_OPEN_MARGIN + 30.0f);
 
     Creature* hit = nullptr;
     for (Unit* unit : found)
