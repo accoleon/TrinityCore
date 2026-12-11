@@ -2578,7 +2578,7 @@ class spell_monk_lifecycles_charges : public AuraScript
     }
 };
 
-// 107428 - Rising Sun Kick, 124682 - Enveloping Mist (Rapid Diffusion 388847)
+// 107428 - Rising Sun Kick, 467307 - Rushing Wind Kick (it replaces Rising Sun Kick), 124682 - Enveloping Mist (Rapid Diffusion 388847)
 // "Rising Sun Kick and Enveloping Mist apply Renewing Mist for $s1 seconds to an ally within $r yds." EFFECT_0 (6) is the duration in
 // seconds, the talent's range (index 5, 40 yd) the reach: an injured group member without the monk's 119611 first, then one with the
 // shortest remaining 119611. The duration is set (SPELLVALUE_DURATION), so Thunder Focus Tea's +10 s does not apply to it.
