@@ -37,6 +37,8 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "TaskScheduler.h"
+#include <deque>
+#include <map>
 #include <numeric>
 #include <unordered_map>
 
@@ -1408,21 +1410,61 @@ class spell_dh_devourers_bite : public AuraScript
         return ValidateSpellInfo({ SPELL_DH_DEVOURERS_BITE });
     }
 
+    // Each application keeps its own duration: a stack drops when the application that added it runs out, and the
+    // aura itself (refreshed by every application) runs out with the newest one.
+    static void DropExpiredStacks(Unit* target, ObjectGuid casterGuid)
+    {
+        auto itr = _expiries.find({ casterGuid, target->GetGUID() });
+        if (itr == _expiries.end())
+            return;
+        Aura* bite = target->GetAura(SPELL_DH_DEVOURERS_BITE, casterGuid);
+        if (!bite)
+        {
+            _expiries.erase(itr);
+            return;
+        }
+        uint32 const nowMs = GameTime::GetGameTimeMS();
+        std::deque<uint32>& expiries = itr->second;
+        while (!expiries.empty() && int32(expiries.front() - nowMs) <= 0)
+            expiries.pop_front();
+        if (!expiries.empty() && expiries.size() < bite->GetStackAmount())
+            bite->ModStackAmount(int32(expiries.size()) - int32(bite->GetStackAmount()), AURA_REMOVE_BY_EXPIRE, false);
+    }
+
     static void HandleProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
     {
         Unit* actor = eventInfo.GetActor();
         Unit* target = eventInfo.GetActionTarget();
+        if (!target)
+            return;
+        bool const fresh = !target->HasAura(SPELL_DH_DEVOURERS_BITE, actor->GetGUID());
         actor->CastSpell(target, SPELL_DH_DEVOURERS_BITE, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
-        if (target)
-            if (Aura const* bite = target->GetAura(SPELL_DH_DEVOURERS_BITE, actor->GetGUID()))
-                TC_LOG_INFO("spells.cast", "Devourer: {} Devourer's Bite on {} stacks {} from {}", actor->GetName(), target->GetName(),
-                    bite->GetStackAmount(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
+        Aura const* bite = target->GetAura(SPELL_DH_DEVOURERS_BITE, actor->GetGUID());
+        if (!bite)
+            return;
+
+        std::deque<uint32>& expiries = _expiries[{ actor->GetGUID(), target->GetGUID() }];
+        if (fresh)
+            expiries.clear();
+        uint32 const durationMs = uint32(std::max(bite->GetMaxDuration(), 0));
+        expiries.push_back(GameTime::GetGameTimeMS() + durationMs);
+        // at the stack cap a new application takes the oldest one's place
+        while (expiries.size() > bite->GetStackAmount())
+            expiries.pop_front();
+        target->m_Events.AddEventAtOffset([target, casterGuid = actor->GetGUID()]() { DropExpiredStacks(target, casterGuid); },
+            Milliseconds(durationMs));
+
+        TC_LOG_INFO("spells.cast", "Devourer: {} Devourer's Bite on {} stacks {} from {}", actor->GetName(), target->GetName(),
+            bite->GetStackAmount(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
     }
 
     void Register() override
     {
         OnEffectProc += AuraEffectProcFn(spell_dh_devourers_bite::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
+
+    // the expiry of each live application, per caster and target
+    static inline std::map<std::pair<ObjectGuid, ObjectGuid>, std::deque<uint32>> _expiries;
 };
 
 // 452410 - Enduring Torment
@@ -3425,12 +3467,22 @@ class spell_dh_violent_transformation : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DH_SIGIL_OF_FLAME, SPELL_DH_VENGEANCE_DEMON_HUNTER, SPELL_DH_FEL_DEVASTATION, SPELL_DH_IMMOLATION_AURA });
+        return ValidateSpellInfo({ SPELL_DH_SIGIL_OF_FLAME, SPELL_DH_VENGEANCE_DEMON_HUNTER, SPELL_DH_FEL_DEVASTATION, SPELL_DH_IMMOLATION_AURA,
+            SPELL_DH_VOIDBLADE, SPELL_DH_SOUL_IMMOLATION });
     }
 
     void HandleOnProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& /*eventInfo*/) const
     {
         Unit* target = GetTarget();
+        // Devourer: entering Void Metamorphosis resets Voidblade (Pierce the Veil shares its charge) and Soul Immolation
+        if (Player const* player = target->ToPlayer(); player && player->GetPrimarySpecialization() == ChrSpecialization::DemonHunterDevourer)
+        {
+            for (uint32 spellId : { uint32(SPELL_DH_VOIDBLADE), uint32(SPELL_DH_SOUL_IMMOLATION) })
+                target->GetSpellHistory()->RestoreCharge(sSpellMgr->AssertSpellInfo(spellId, GetCastDifficulty())->ChargeCategoryId);
+            TC_LOG_INFO("spells.cast", "Devourer: {} Violent Transformation resets Voidblade and Soul Immolation", target->GetName());
+            return;
+        }
+
         target->GetSpellHistory()->RestoreCharge(sSpellMgr->AssertSpellInfo(SPELL_DH_SIGIL_OF_FLAME, GetCastDifficulty())->ChargeCategoryId);
 
         if (target->HasAura(SPELL_DH_VENGEANCE_DEMON_HUNTER))
