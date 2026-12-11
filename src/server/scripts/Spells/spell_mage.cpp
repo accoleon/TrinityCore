@@ -61,6 +61,8 @@ enum MageSpells
     SPELL_MAGE_ARCANE_ORB_DAMAGE                 = 153640,
     SPELL_MAGE_ARCANE_SALVO                      = 1242974,
     SPELL_MAGE_ARCANE_SALVO_GRANTS               = 1243557,
+    SPELL_MAGE_INTUITION_TALENT                  = 1223798,
+    SPELL_MAGE_INTUITION_BUFF                    = 1223797,
     SPELL_MAGE_OVERFLOWING_ENERGY_BUFF           = 394195,
     SPELL_MAGE_FIREBALL_OVERFLOWING              = 133,
     SPELL_MAGE_ARCANE_SOUL                       = 451038,
@@ -455,6 +457,7 @@ static void AddArcaneSalvo(Unit* caster, int32 stacks, Spell const* triggeringSp
         return;
 
     Aura* salvo = caster->GetAura(SPELL_MAGE_ARCANE_SALVO);
+    int32 const stacksBefore = salvo ? salvo->GetStackAmount() : 0;
     if (!salvo)
     {
         caster->CastSpell(caster, SPELL_MAGE_ARCANE_SALVO, CastSpellExtraArgsInit{
@@ -466,6 +469,15 @@ static void AddArcaneSalvo(Unit* caster, int32 stacks, Spell const* triggeringSp
     }
     if (salvo && stacks > 0)
         salvo->ModStackAmount(stacks);
+
+    // Intuition 1223798: the gain that brings Arcane Salvo to its maximum stacks grants 1223797, whose one charge adds
+    // its percent to the next Arcane Barrage. A gain while the stacks already sit at the maximum grants nothing.
+    if (salvo && stacksBefore < int32(salvo->CalcMaxStackAmount()) && salvo->GetStackAmount() >= salvo->CalcMaxStackAmount()
+        && caster->HasAura(SPELL_MAGE_INTUITION_TALENT))
+        caster->CastSpell(caster, SPELL_MAGE_INTUITION_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = triggeringSpell
+        });
 }
 
 // Mana Cascade 449293: each application of the haste buff 449322 lasts its own duration ("Multiple applications may
