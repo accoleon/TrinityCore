@@ -1,0 +1,23 @@
+defaults
+  goal raiding
+
+# reference-player: Monk-Mistweaver 1
+bot Raereil Tauren Male Monk Mistweaver 90
+  talents C4QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAghFbjlhNLGzMLLzYDjZYmlttZGLMjmxMgBDwyMzMDz2gBLzEAAAAAAsYZWWmlZGAAYADwMgxwYRGzA
+  gear
+    head=,id=271519,bonus_id=6652/13332/13696/13847/13692/13698/12830
+    neck=,id=268265,bonus_id=6652/13668/13332/13987/12834
+    shoulder=,id=271517,bonus_id=13332/13694/6652/13697/12836
+    back=,id=271514,bonus_id=6652/12830/1548
+    chest=,id=271522,bonus_id=6652/12833/13333/13690/13698/1545
+    wrist=,id=271515,bonus_id=6652/12833/13332/13696/1545
+    hands=,id=271520,bonus_id=13438/41/13691/13697/12830
+    waist=,id=271516,bonus_id=12830/41/13332/13695/1548
+    legs=,id=271518,bonus_id=6652/13333/12836/13693/13698/1555
+    feet=,id=271521,bonus_id=6652/12833/13332/1545
+    finger1=,id=268252,bonus_id=6652/13668/13332/12833
+    finger2=,id=268249,bonus_id=6652/13668/13332/12838
+    trinket1=,id=280091,bonus_id=6652/12830
+    trinket2=,id=270162,bonus_id=6652/13332/12830
+    main_hand=,id=268205,bonus_id=6652/13332/12827
+
