@@ -5,6 +5,7 @@ args: events.sqlite [encounter row id ...] (all Nek'zali rows when none)"""
 import json, sqlite3, statistics, sys
 
 LEDGE_Z = 527.0
+LEDGE_TOP_Z = 528.5
 SPEC = {70: 'Retribution', 71: 'Arms', 72: 'Fury', 73: 'Protection', 104: 'Guardian', 251: 'Frost DK', 66: 'Prot Paladin', 250: 'Blood DK', 581: 'Vengeance'}
 db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
 ids = [int(a) for a in sys.argv[2:]] or [r[0] for r in db.execute("select id from encounter where encounter_id=3470 order by id")]
@@ -29,15 +30,20 @@ for eid in ids:
                 wo.append((open_t, t + 2000)); open_t = None
         if open_t is not None:
             wo.append((open_t, open_t + 12000))
-        on = 0.0; stint = 0.0; longest = 0.0; prev = None
-        for t, z in evs:
-            if prev is not None:
-                dt = min((t - prev[0]) / 1000, 2.0)
-                if prev[1] > LEDGE_Z and not any(a <= prev[0] <= b for a, b in wo):
-                    on += dt; stint += dt; longest = max(longest, stint)
-                else:
-                    stint = 0.0
-            prev = (t, z)
+        def above(limit):
+            on = 0.0; stint = 0.0; longest = 0.0; prev = None
+            for t, z in evs:
+                if prev is not None:
+                    dt = min((t - prev[0]) / 1000, 2.0)
+                    if prev[1] > limit and not any(a <= prev[0] <= b for a, b in wo):
+                        on += dt; stint += dt; longest = max(longest, stint)
+                    else:
+                        stint = 0.0
+                prev = (t, z)
+            return on, longest
+        on, longest = above(LEDGE_Z)
+        # The ledge's own surface is z 530 (the slope at an Echo of Jawae's north side reaches z 527-528).
+        on_ledge, longest_ledge = above(LEDGE_TOP_Z)
         samples = db.execute("select t, z, payload from event where guid=? and feature='encounter' and type='stand_sample' and t between ? and ? order by t", (g, t0, t1)).fetchall()
         high = sum(1 for _, z, _ in samples if z is not None and z > LEDGE_Z)
         away = 0; run = 0; last_t = None
@@ -50,8 +56,8 @@ for eid in ids:
             else:
                 run = 0
             last_t = t
-        rows.append((name, high, on, longest, away / 1000))
-        print(f"  {name:14s} samples above z {LEDGE_Z:.0f}: {high:3d}  seconds above (walk-outs excluded): {on:5.1f}  longest stint: {longest:5.1f} s  longest >20 yd from Nek'zali outside the Echo phase: {away / 1000:5.1f} s")
+        rows.append((name, high, on, longest, away / 1000, on_ledge, longest_ledge))
+        print(f"  {name:14s} samples above z {LEDGE_Z:.0f}: {high:3d}  seconds above (walk-outs excluded): {on:5.1f}  longest stint: {longest:5.1f} s  above z {LEDGE_TOP_Z}: {on_ledge:5.1f} s (stint {longest_ledge:5.1f})  longest >20 yd from Nek'zali outside the Echo phase: {away / 1000:5.1f} s")
     act = {}
     for g, (n, sp, role) in players.items():
         if sp in SPEC:
@@ -63,4 +69,4 @@ for eid in ids:
     well = [w for w in well if w is not None]
     if well:
         print(f"  Nek'zali from the well centre (stand samples): median {statistics.median(well):.1f} max {max(well):.1f} yd")
-    print(f"  worst melee/tank: most seconds above z {LEDGE_Z:.0f} {max(r[2] for r in rows):.1f}, longest stint {max(r[3] for r in rows):.1f} s")
+    print(f"  worst melee/tank: most seconds above z {LEDGE_Z:.0f} {max(r[2] for r in rows):.1f}, longest stint {max(r[3] for r in rows):.1f} s; above z {LEDGE_TOP_Z}: most {max(r[5] for r in rows):.1f} s, longest stint {max(r[6] for r in rows):.1f} s")
