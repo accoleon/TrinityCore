@@ -13759,7 +13759,16 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     }
 
     MotionMaster* const motion = me->GetMotionMaster();
-    if (me->GetExactDist2d(x, y) > 2.0f)
+    // A bot standing within EncounterStandHoldYd of its slot, outside the no-go disk and every ground hazard, with its
+    // target in reach and sight (a healer: anywhere that close), keeps casting where it stands: the slot shifts with the
+    // target, the hazards and the living members, and a walk to it stops the cast or channel under way.
+    constexpr float EncounterStandHoldYd = 8.0f;
+    float const slotYd = me->GetExactDist2d(x, y);
+    bool const holdHere = slotYd > 2.0f && slotYd <= EncounterStandHoldYd
+        && !BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), me->GetCombatReach() + 1.0f)
+        && !EncounterSpotInHazard(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY())
+        && (healer || (me->GetExactDist(target) - target->GetCombatReach() <= reach - 1.0f && me->IsWithinLOSInMap(target)));
+    if (slotYd > 2.0f && !holdHere)
     {
         // A bot on a navmesh island (a ledge it was carried onto): the path to its slot stops short of it at the
         // island's edge, and the move would hold the bot there. The stand picker (`UpdateStandSpot`) takes it off the
