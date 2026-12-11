@@ -13100,6 +13100,39 @@ namespace
         return false;
     }
 
+    /// The ground hazard of \a hazards whose area holds (x, y) for \a bot now or, for one a walking unit carries, at any
+    /// half second of the way it walks on its current heading over the next \a aheadMs; null when none does.
+    BotHazard::Hazard const* EncounterSpotHazardAhead(Player* bot, std::vector<BotHazard::Hazard> const& hazards,
+        BotEncounter::Policy const* policy, float x, float y, uint32 aheadMs, float margin = 1.0f)
+    {
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!hazard.Source || hazard.Frontal)
+                continue;
+            if (Creature const* const creature = hazard.Source->ToCreature(); creature && !hazard.HasPoint && policy
+                && std::find(policy->BossEntries.begin(), policy->BossEntries.end(), creature->GetEntry()) != policy->BossEntries.end())
+                continue;
+            float cx = 0.0f;
+            float cy = 0.0f;
+            BotHazard::GetCentre(hazard, cx, cy);
+            float const radius = hazard.Radius + bot->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach()) + margin;
+            if (std::hypot(x - cx, y - cy) < radius)
+                return &hazard;
+            Unit const* const carrier = hazard.HasPoint ? nullptr : hazard.Source->ToUnit();
+            if (!carrier || !carrier->isMoving())
+                continue;
+            float const speed = carrier->GetSpeed(carrier->IsWalking() ? MOVE_WALK : MOVE_RUN);
+            float const heading = carrier->GetOrientation();
+            for (uint32 ms = 500; ms <= aheadMs; ms += 500)
+            {
+                float const yd = speed * float(ms) / 1000.0f;
+                if (std::hypot(x - (cx + std::cos(heading) * yd), y - (cy + std::sin(heading) * yd)) < radius)
+                    return &hazard;
+            }
+        }
+        return nullptr;
+    }
+
     /// A member's role word for the encounter's lines.
     char const* EncounterRole(Player* bot)
     {
@@ -13761,7 +13794,11 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     float const offset = same.size() > 1 ? -arc + 2.0f * arc * float(rank) / float(same.size() - 1) : 0.0f;
     float const bearing = noGo.Rule->Stand.Bearing + offset;
 
-    // A slot in a ground hazard (a Latent Cultist left on the floor) moves along the arc or out from it.
+    // A slot in a ground hazard (a Latent Cultist left on the floor), or on the way a walking hazard (a Latent Cultist
+    // circling the well, a Restless Amani) takes over the next EncounterStandSweepMs, moves along the arc or out from it.
+    constexpr uint32 EncounterStandSweepMs = 3000;
+    // The bot's own spot counts as in a walking hazard EncounterStandHereSweepMs before the hazard reaches it.
+    constexpr uint32 EncounterStandHereSweepMs = 1000;
     std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
     float const reach = healer ? sBotRotationMgr->HealRange(me) : PostureReach(me, CombatPosture::Ranged);
     bool found = false;
@@ -13774,7 +13811,8 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
         {
             float const px = noGo.X + std::cos(bearing + turn) * (radius + radial);
             float const py = noGo.Y + std::sin(bearing + turn) * (radius + radial);
-            if (BotEncounter::InsideNoGo(noGo, px, py, me->GetCombatReach() + 1.0f) || EncounterSpotInHazard(me, hazards, noGo.Rule, px, py))
+            if (BotEncounter::InsideNoGo(noGo, px, py, me->GetCombatReach() + 1.0f)
+                || EncounterSpotHazardAhead(me, hazards, noGo.Rule, px, py, EncounterStandSweepMs))
                 continue;
             // A damage dealer's slot reaches its target, in three dimensions (a walking add on the raised ground round
             // the hall is yards above the floor the slot is on); a healer's is on the raid's side whatever its target.
@@ -13812,7 +13850,9 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     float const clearance = me->GetCombatReach() + 1.0f;
     auto nearSlot = [&](float px, float py) { return !slotOk || std::hypot(px - x, py - y) <= EncounterStandHoldYd; };
     bool const hereNoGo = BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), clearance);
-    bool const hereHazard = EncounterSpotInHazard(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY());
+    BotHazard::Hazard const* const hereHazardAt = EncounterSpotHazardAhead(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY(),
+        EncounterStandHereSweepMs);
+    bool const hereHazard = hereHazardAt != nullptr;
     bool const hereReach = healer || me->GetExactDist(target) - target->GetCombatReach() <= reach - 1.0f;
     bool const hereLos = healer || me->IsWithinLOSInMap(target);
     bool const hereOk = !hereNoGo && !hereHazard && hereReach && hereLos && nearSlot(me->GetPositionX(), me->GetPositionY());
@@ -13821,7 +13861,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
         _roleStandHeld = false;
     bool const heldOk = _roleStandHeld
         && !BotEncounter::InsideNoGo(noGo, _roleStandHeldX, _roleStandHeldY, clearance)
-        && !EncounterSpotInHazard(me, hazards, noGo.Rule, _roleStandHeldX, _roleStandHeldY)
+        && !EncounterSpotHazardAhead(me, hazards, noGo.Rule, _roleStandHeldX, _roleStandHeldY, EncounterStandSweepMs)
         && (healer || (target->GetExactDist(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ) - target->GetCombatReach() <= reach - 1.0f
             && target->IsWithinLOS(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ + 2.0f)))
         && nearSlot(_roleStandHeldX, _roleStandHeldY);
@@ -13917,6 +13957,10 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
                 .UInt("encounter", encounterId).Str("target", target->GetName()).UInt("target_entry", target->GetEntry())
                 .Real("slot_yd", slotOk ? me->GetExactDist2d(x, y) : -1.0f).Real("dest_yd", me->GetExactDist2d(destX, destY)).Real("off_yd", offYd)
                 .Bool("to_held", heldOk).Bool("here_hazard", hereHazard).Bool("here_no_go", hereNoGo)
+                .UInt("hazard_spell", hereHazardAt ? hereHazardAt->SpellId : 0)
+                .UInt("hazard_entry", hereHazardAt && hereHazardAt->Source->ToCreature() ? hereHazardAt->Source->GetEntry() : 0)
+                .Bool("hazard_walking", hereHazardAt && !hereHazardAt->HasPoint && hereHazardAt->Source->ToUnit()
+                    && hereHazardAt->Source->ToUnit()->isMoving())
                 .Bool("here_reach", hereReach).Bool("here_los", hereLos).Bool("target_changed", targetChanged)
                 .Bool("members_changed", membersChanged).Bool("hazards_changed", hazardsChanged)
                 .UInt("rank", uint32(rank)).UInt("of", uint32(same.size())).UInt("hazards", uint32(hazards.size()))
