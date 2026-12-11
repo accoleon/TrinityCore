@@ -3344,6 +3344,10 @@ void BotAI::UpdateInstanceParty()
     // fights through the assist above.
     if (!assisting && sBotDungeonMgr->ShelterOwnsMovement(me))
         return;
+    // A ranged member or healer with no target in an engaged encounter with a role stand keeps its stand: the follow
+    // walks it after the tank across the room, and the stand walks it back the moment it takes a target again.
+    if (!assisting && HoldEncounterStandUntargeted())
+        return;
     if (!assisting)
     {
         // A follower whose anchor is far may *initiate* the
@@ -8498,6 +8502,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
         // The cloud of the target a ranged bot closes on for interference is where its casts land from.
         if (!hazard.Frontal && InterferenceCloseKeeps(hazard.Source))
+            continue;
+
+        // A scripted impact still in flight is walked out of once it is due (`BotHazard::ImpactLeadMs`), not when it is
+        // announced: until then the bot casts on where it stands. One it is already leaving stays the episode's cause.
+        if (BotHazard::ImpactNotDue(me, hazard) && !(_hazardAvoidActive && hazard.SameAs(_hazardSource, _hazardSpot)))
             continue;
 
         // The ground effect a manoeuvre has just left counts again only from inside its own radius for a
@@ -13941,6 +13950,19 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
     return true;
 }
 
+bool BotAI::HoldEncounterStandUntargeted()
+{
+    if (!me->IsAlive() || !me->IsInCombat() || sBotLfgMgr->IsPartyTank(me))
+        return false;
+    CombatPosture const posture = ResolveCombatPosture(me);
+    if (posture == CombatPosture::Melee)
+        return false;
+    BotEncounter::NoGo noGo;
+    if (!BotEncounter::ActiveNoGo(me, noGo) || !noGo.Boss || !noGo.Boss->IsAlive() || noGo.Rule->Stand.RangedYd <= 0.0f)
+        return false;
+    return UpdateEncounterRoleStand(noGo.Boss, posture);
+}
+
 bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
 {
     if (!target || posture == CombatPosture::Melee || sBotLfgMgr->IsPartyTank(me))
@@ -14087,7 +14109,14 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     float const baseY = noGo.Y + std::sin(bearing) * radius;
     auto nearSlot = [&](float px, float py) { return std::hypot(px - baseX, py - baseY) <= EncounterStandHoldYd; };
     bool const hereNoGo = BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), clearance);
-    BotHazard::Hazard const* const hereHazardAt = EncounterSpotHazardAhead(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY(),
+    // A scripted impact still in flight is no reason to leave the spot the bot stands on (the hazard escape walks it out
+    // once it is due); a new slot stays clear of it.
+    std::vector<BotHazard::Hazard> dueHazards;
+    dueHazards.reserve(hazards.size());
+    for (BotHazard::Hazard const& hazard : hazards)
+        if (!BotHazard::ImpactNotDue(me, hazard))
+            dueHazards.push_back(hazard);
+    BotHazard::Hazard const* const hereHazardAt = EncounterSpotHazardAhead(me, dueHazards, noGo.Rule, me->GetPositionX(), me->GetPositionY(),
         EncounterStandHereSweepMs);
     bool const hereHazard = hereHazardAt != nullptr;
     bool const hereReach = healer || me->GetExactDist(target) - target->GetCombatReach() <= reach - 1.0f;
@@ -14098,7 +14127,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
         _roleStandHeld = false;
     bool const heldOk = _roleStandHeld
         && !BotEncounter::InsideNoGo(noGo, _roleStandHeldX, _roleStandHeldY, clearance)
-        && !EncounterSpotHazardAhead(me, hazards, noGo.Rule, _roleStandHeldX, _roleStandHeldY, EncounterStandSweepMs)
+        && !EncounterSpotHazardAhead(me, dueHazards, noGo.Rule, _roleStandHeldX, _roleStandHeldY, EncounterStandSweepMs)
         && (healer || (target->GetExactDist(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ) - target->GetCombatReach() <= reach - 1.0f
             && target->IsWithinLOS(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ + 2.0f)))
         && nearSlot(_roleStandHeldX, _roleStandHeldY);

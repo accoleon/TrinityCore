@@ -815,6 +815,11 @@ void BotEncounterReport::OnCast(BotEncounterBook* book, Unit* caster, Spell cons
     int64 const end = now + std::max(channelMs, gcdLeftMs);
     if (end <= start)
         return;
+    // A bot's stretch of a second or more with no cast, channel or global cooldown running: its own line, so a reader
+    // finds what the bot did in it.
+    if (int64 const idleFrom = std::max(p.ActiveUntil, book->OpenedMs); p.IsBot && start - idleFrom >= 1000)
+        BotEvent("Combat", "metrics", "idle_gap").Bot(owner).Int("from_t", idleFrom).Int("to_t", start)
+            .Int("gap_ms", start - idleFrom).UInt("spell", info->Id).Emit();
     if (start < p.ActiveUntil)
         start = p.ActiveUntil;
     if (end > start)

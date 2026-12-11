@@ -1258,6 +1258,9 @@ private:
     StandSpot _stand;
     /// @return true when the stand owns the bot's movement this tick (in an instance, in a group, on a living target).
     bool UpdateStandSpot(Unit* target, CombatPosture posture);
+    /// A ranged member or healer with no target in an engaged encounter with a role stand holds that stand (the
+    /// encounter's boss stands in for the target): true when the stand moved or held it.
+    bool HoldEncounterStandUntargeted();
     /// The melee damage dealer's chase angle and tolerance on \a target (behind when no healer applies). For a melee
     /// healer the angle is the first melee spot that sees the tank and every other party member, else
     /// the first that sees the tank.

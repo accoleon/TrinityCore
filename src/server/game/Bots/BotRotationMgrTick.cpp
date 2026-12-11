@@ -23,6 +23,7 @@
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
+#include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"
@@ -4941,6 +4942,22 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             noteBlocked("hazard_escape", castId, rule.Line);
             continue;
+        }
+        // Nor a cast or channel that would still run when a scripted impact the bot stands in is due to be walked out of
+        // (`BotHazard::ImpactDueInMs`): the walk would stop it. The instants go out meanwhile.
+        if (BotAI::CastHoldsInPlace(bot, castInfo))
+        {
+            int32 const dueInMs = BotHazard::ImpactDueInMs(bot);
+            int32 const holdMs = castInfo->IsChanneled() ? std::max(castInfo->GetDuration(), 0) : int32(castInfo->CalcCastTime());
+            if (dueInMs >= 0 && holdMs > dueInMs)
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 23u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "impact_due")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Int("due_in_ms", dueInMs).Int("hold_ms", holdMs)
+                        .Str("site", BOT_ROTATION_SITE).Emit();
+                noteBlocked("impact_due", castId, rule.Line);
+                continue;
+            }
         }
         // Nor while the stand walks the bot back into casting reach or sight of its victim: the cast would stop the walk
         // where the victim is still out of reach, and the instants below it still go out on the way.
