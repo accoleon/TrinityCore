@@ -88,9 +88,10 @@ when knows(115151) and ready(115151) and in_combat and group_members > 5 and not
 when knows(115151) and ready(115151) and in_combat and group_members > 5 -> cast 115151 first(party_members, not has_aura(119611))
 # Rushing Wind Kick 467307 (replaces Rising Sun Kick 107428) on every cooldown: it heals up to 5 allies carrying the monk's heals over time.
 when knows(467307) and ready(467307) and in_combat and victim and group_members > 5 -> cast 467307 victim
-# Enveloping Mist at 2 Spiritfont 1260565 stacks, held for a damage event (5 members at or below 80 percent): retail raid Mistweaver
-# lets most Spiritfont activations expire and casts Enveloping Mist 0.9-2.4 times a minute.
-when knows(124682) and ready(124682) and group_members > 5 and aura_stacks(1260565) >= 2 and count(party_members, hp_pct <= 80) >= 5 and target_projected_hp_pct < 80 -> cast 124682 party_member
+# Enveloping Mist at 2 Spiritfont 1260565 stacks, held for a large damage event (8 members at or below 60 percent): retail raid
+# Mistweaver casts Enveloping Mist about once per Strength of the Black Ox (0.9-2.4 a minute), consumes Spiritfont with those casts
+# and lets the other activations expire.
+when knows(124682) and ready(124682) and group_members > 5 and aura_stacks(1260565) >= 2 and count(party_members, hp_pct <= 60) >= 8 and target_projected_hp_pct < 60 -> cast 124682 party_member
 # Thunder Focus Tea when a member is below 80 percent; the next row spends it on the instant Enveloping Mist.
 when knows(116680) and ready(116680) and in_combat and not has_aura(116680) and any(party_members, hp_pct <= 80) -> cast 116680 self
 # Item 1188: with Emperor's Elixir 1268807 the empowered Rising Sun Kick releases a Jadefire Stomp that heals through Ancient Teachings
