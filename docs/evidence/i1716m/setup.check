@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_10_30_world_devourer_item_procs.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (1310404,1298085)" == 2
+log "Devourer: \w+ Feast of Souls stacks" > 0
+log "Devourer: \w+ Devourer's Bite on Nek'zali" > 0
