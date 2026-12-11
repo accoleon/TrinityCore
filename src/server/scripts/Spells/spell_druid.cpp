@@ -161,6 +161,7 @@ enum DruidSpells
     SPELL_DRUID_SAVAGE_ROAR                    = 62071,
     SPELL_DRUID_SHOOTING_STARS                 = 202342,
     SPELL_DRUID_SHOOTING_STARS_DAMAGE          = 202497,
+    SPELL_DRUID_SOLSTICE_BUFF                  = 343648,
     SPELL_DRUID_SKULL_BASH_CHARGE              = 221514,
     SPELL_DRUID_SKULL_BASH_INTERRUPT           = 93985,
     SPELL_DRUID_SPRING_BLOSSOMS                = 207385,
@@ -1779,7 +1780,8 @@ struct at_dru_fury_of_elune : AreaTriggerAI
             if (Unit const* target = creatingSpell->m_targets.GetUnitTarget())
                 _targetGUID = target->GetGUID();
 
-        _scheduler.Schedule(500ms, [this](TaskContext& task)
+        Unit* owner = at->GetCaster();
+        _scheduler.Schedule(owner ? TickPeriod(owner) : 500ms, [this](TaskContext& task)
         {
             Unit* caster = at->GetCaster();
             if (!caster)
@@ -1791,13 +1793,19 @@ struct at_dru_fury_of_elune : AreaTriggerAI
                     pos = target->GetPosition();
 
             caster->CastSpell(pos, SPELL_DRUID_FURY_OF_ELUNE_DAMAGE, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
-            task.Repeat(500ms);
+            task.Repeat(TickPeriod(caster));
         });
     }
 
     void OnUpdate(uint32 diff) override
     {
         _scheduler.Update(diff);
+    }
+
+    // The beam's 500 ms damage period is hasted, like the Astral Power periods of 202770.
+    static Milliseconds TickPeriod(Unit const* caster)
+    {
+        return Milliseconds(std::max(100, int32(500.0f * caster->m_unitData->ModSpellHaste)));
     }
 
 private:
@@ -2624,6 +2632,9 @@ class spell_dru_shooting_stars : public AuraScript
             return;
 
         float chance = float(aurEff->GetAmount()) * std::sqrt(float(targets.size()));
+        // Solstice 343648: Shooting Stars fall effect 0's percent more often during its window.
+        if (AuraEffect const* solstice = caster->GetAuraEffect(SPELL_DRUID_SOLSTICE_BUFF, EFFECT_0))
+            chance *= 1.0f + float(solstice->GetAmount()) / 100.0f;
         float procs;
         if (roll_chance(std::modf(chance / 100.0f, &procs) * 100.0f))
             procs += 1.0f;

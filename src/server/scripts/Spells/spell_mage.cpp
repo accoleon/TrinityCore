@@ -61,6 +61,8 @@ enum MageSpells
     SPELL_MAGE_ARCANE_ORB_DAMAGE                 = 153640,
     SPELL_MAGE_ARCANE_SALVO                      = 1242974,
     SPELL_MAGE_ARCANE_SALVO_GRANTS               = 1243557,
+    SPELL_MAGE_OVERFLOWING_ENERGY_BUFF           = 394195,
+    SPELL_MAGE_FIREBALL_OVERFLOWING              = 133,
     SPELL_MAGE_ARCANE_SOUL                       = 451038,
     SPELL_MAGE_GLORIOUS_INCANDESCENCE            = 449394,
     SPELL_MAGE_METEORITE_DAMAGE                  = 449569,
@@ -371,12 +373,15 @@ struct ArcaneChargeRead
 {
     int32 Charges = -1;
     int32 Stacks = -1;
+    int32 Salvo = -1;
 
     void Take(Unit const* caster)
     {
         Charges = caster->GetPower(POWER_ARCANE_CHARGES);
         Aura const* charge = caster->GetAura(SPELL_MAGE_ARCANE_CHARGE);
         Stacks = charge ? charge->GetStackAmount() : 0;
+        Aura const* salvo = caster->GetAura(SPELL_MAGE_ARCANE_SALVO);
+        Salvo = salvo ? salvo->GetStackAmount() : 0;
     }
 
     static bool Wanted(Unit const* caster)
@@ -388,7 +393,7 @@ struct ArcaneChargeRead
     {
         BotEvent("Combat", "metrics", "arcane_read").Bot(caster->ToPlayer()).UInt("spell", spellId)
             .Str("victim", victim ? victim->GetName() : std::string()).Int("charges", Charges).Int("stacks", Stacks)
-            .Int("damage", damage).Bool("primary", primary).Emit();
+            .Int("salvo", Salvo)            .Int("damage", damage).Bool("primary", primary).Emit();
     }
 };
 
@@ -2045,6 +2050,52 @@ class spell_mage_hot_streak : public AuraScript
     }
 };
 
+// 390218 - Overflowing Energy
+// A primary-target hit of Arcane Barrage, Fireball or Frostbolt that does not crit adds a stack of 394195 (critical strike
+// chance of that spell); a crit removes the stacks.
+class spell_mage_overflowing_energy : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_OVERFLOWING_ENERGY_BUFF });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spellInfo || !spell || !eventInfo.GetActionTarget())
+            return false;
+
+        switch (spellInfo->Id)
+        {
+            case SPELL_MAGE_ARCANE_BARRAGE:
+            case SPELL_MAGE_FIREBALL_OVERFLOWING:
+            case SPELL_MAGE_FROSTBOLT:
+                break;
+            default:
+                return false;
+        }
+
+        return eventInfo.GetActionTarget()->GetGUID() == spell->m_targets.GetObjectTargetGUID();
+    }
+
+    void HandleProc(ProcEventInfo const& eventInfo) const
+    {
+        Unit* caster = GetTarget();
+        if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
+            caster->RemoveAurasDueToSpell(SPELL_MAGE_OVERFLOWING_ENERGY_BUFF);
+        else
+            caster->CastSpell(caster, SPELL_MAGE_OVERFLOWING_ENERGY_BUFF, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_mage_overflowing_energy::CheckProc);
+        OnProc += AuraProcFn(spell_mage_overflowing_energy::HandleProc);
+    }
+};
+
 // 48108 - Hot Streak! (attached to 11366 - Pyroblast and 2120 - Flamestrike)
 class spell_mage_hot_streak_ignite_marker : public SpellScript
 {
@@ -3490,6 +3541,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_heat_shimmer);
     RegisterSpellScript(spell_mage_heat_shimmer_remove);
     RegisterSpellScript(spell_mage_hot_streak);
+    RegisterSpellScript(spell_mage_overflowing_energy);
     RegisterSpellScript(spell_mage_hot_streak_ignite_marker);
     RegisterSpellScript(spell_mage_hyper_impact);
     RegisterSpellScript(spell_mage_ice_barrier);
