@@ -4653,7 +4653,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 continue;
 
             // The posture's engage (dismount, attack, chase).
-            BotAI::EngageTarget(bot, target);
+            BotAI::EngageTarget(bot, target, MoveOwner::Assist, "start_attack");
             if (debug)
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "start_attack").Str("strategy", strategyName)
                     .Str("target", target->GetName()).UInt("line", rule.Line).Emit();
@@ -6026,7 +6026,7 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
                     BotEvent("Combat", "timeline", "kick_step_in").Bot(bot).Str("caster", caster->GetName()).UInt("caster_guid", caster->GetGUID().GetCounter())
                         .UInt("spell", m.Claim.SpellId).Real("distance", bot->GetDistance(caster)).UInt("previous_target_guid", state.Previous.GetCounter())
                         .Emit();
-                BotAI::EngageTarget(bot, caster);
+                BotAI::EngageTarget(bot, caster, MoveOwner::Kick, "kick_step_in");
             }
         }
 
@@ -6049,7 +6049,7 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
             {
                 BotEvent("Combat", "timeline", "kick_engage").Bot(bot).Str("caster", caster->GetName()).UInt("caster_guid", caster->GetGUID().GetCounter())
                     .UInt("spell", m.Claim.SpellId).Bool("had_victim", bot->GetVictim() != nullptr).Bool("in_combat", bot->IsInCombat()).Emit();
-                BotAI::EngageTarget(bot, caster);
+                BotAI::EngageTarget(bot, caster, MoveOwner::Kick, "kick_engage");
             }
         }
 
@@ -6107,7 +6107,7 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
         Unit* const previous = back.Previous.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*bot, back.Previous);
         bool const returned = previous && previous->IsAlive() && bot->IsValidAttackTarget(previous);
         if (returned)
-            BotAI::EngageTarget(bot, previous);
+            BotAI::EngageTarget(bot, previous, MoveOwner::Kick, "kick_way_back");
         BotEvent("Combat", "timeline", "kick_step_in_return").Bot(bot).UInt("caster_guid", back.Caster.GetCounter())
             .UInt("previous_target_guid", back.Previous.GetCounter()).Bool("returned", returned).UInt("away_ms", nowMs - back.StartMs).Emit();
     }
@@ -6656,7 +6656,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // refuses a mounted player, so a bot attacked while riding could never
             // retaliate (the travel layer keeps a questing bot mounted).
             // (`BotAI::EngageTarget` dismounts: from range for a ranged posture.)
-            BotAI::EngageTarget(bot, victim);
+            BotAI::EngageTarget(bot, victim, MoveOwner::Assist, "no_victim_engage");
         }
     }
 

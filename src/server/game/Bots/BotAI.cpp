@@ -101,6 +101,9 @@ namespace
     /// The follow and melee chase gates re-test their point this often; the follow gate tests at most this
     /// many alternative points per test; a `resume` follow row is written at most this often.
     constexpr uint32 BOT_FOLLOW_GATE_TEST_MS = 500;
+    // A per-bot mechanic's movement claim outlives the tick that took it by this much: it is re-taken every tick the
+    // mechanic lasts and released the tick it ends, so the hold only bounds a claim whose layer stopped being ticked.
+    constexpr uint32 MOVE_CLAIM_HOLD_MS = 1500;
     // The longest a bot out of combat waits on a talent change before it goes on without it.
     constexpr uint32 TALENT_HOLD_MAX_MS = 15000;
     // The pet catch-up (`UpdateAI`'s pet block): the owner distance it starts at, how long a pet that has not moved
@@ -944,12 +947,20 @@ void BotAI::UpdateAI(uint32 diff)
     // goal, in or out of combat, retreating or resting: the step-out consumes the tick, so no rotation cast or chase
     // holds it in the liquid.
     if (UpdateLiquidHazard(now))
+    {
+        ClaimMove(MoveOwner::Liquid, "UpdateLiquidHazard", now + MOVE_CLAIM_HOLD_MS);
         return;
+    }
+    ReleaseMove(MoveOwner::Liquid);
 
     // A bot whose breath runs low under water swims up for air before any layer acts, whatever its goal, in or out of
     // combat: the surfacing consumes the tick, so no hold, wait or rotation cast keeps it under.
     if (UpdateBreath(now))
+    {
+        ClaimMove(MoveOwner::Breath, "UpdateBreath", now + MOVE_CLAIM_HOLD_MS);
         return;
+    }
+    ReleaseMove(MoveOwner::Breath);
 
     // The de-stack / caster-kite sweep, before the goal dispatch so it
     // also reaches a bot standing idle at a camp (the `Questing`/`Leveling` paths below return).
@@ -1199,7 +1210,8 @@ Player* BotAI::FollowPartyAnchor()
                     .Emit();
                 _followNudges = 0;
                 _followUnstickUntilMs = now + BOT_FOLLOW_UNSTICK_MS;
-                BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow_unstick");
+                if (MayMove(MoveOwner::Follow, "follow_unstick"))
+                    BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow_unstick");
                 return anchor;
             }
             StartFollow(anchor, "repath");
@@ -1279,7 +1291,7 @@ bool BotAI::FollowGateHolds(Player* anchor, float slotAngle)
         motion->Remove(FOLLOW_MOTION_TYPE);
     if (found)
     {
-        if (me->GetExactDist2d(pick.X, pick.Y) > 1.5f)
+        if (me->GetExactDist2d(pick.X, pick.Y) > 1.5f && MayMove(MoveOwner::Follow, "follow_pick"))
             motion->MovePoint(0, pick.X, pick.Y, pick.Z);
     }
     else if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
@@ -1620,7 +1632,8 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     if (me->GetExactDist2d(anchor) > BotSteer::STEER_HORIZON_YD)
     {
         _stop.Has = false;
-        BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow");
+        if (MayMove(MoveOwner::Follow, "follow"))
+            BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow");
         return;
     }
 
@@ -2027,7 +2040,8 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     {
         _stop = FollowStop();
         _stop.LastMs = now ? now : 1;
-        BotSteer::MoveTo(me, ax, ay, az, "follow_stop_anchor", nullptr, 0.5f, /*straightPath=*/true);
+        if (MayMove(MoveOwner::Follow, "follow_stop_anchor"))
+            BotSteer::MoveTo(me, ax, ay, az, "follow_stop_anchor", nullptr, 0.5f, /*straightPath=*/true);
     }
     else if (me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
     {
@@ -2107,6 +2121,8 @@ void BotAI::WalkToStop(Player* anchor, uint32 now)
     _stop.Issued = true;
     _stop.IssueX = me->GetPositionX();
     _stop.IssueY = me->GetPositionY();
+    if (!MayMove(MoveOwner::Follow, "follow_stop"))
+        return;
     BotSteer::Issue issue;
     BotSteer::MoveTo(me, _stop.X, _stop.Y, _stop.Z, "follow_stop", &issue, 0.2f, /*straightPath=*/true);
     MovementGenerator const* const now_active = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
@@ -2203,8 +2219,9 @@ void BotAI::StopUnstick(Player* anchor, uint32 now, char const* why)
     _stop = FollowStop();
     _stop.LastMs = now ? now : 1;
     _followUnstickUntilMs = now + BOT_FOLLOW_UNSTICK_MS;
-    BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow_unstick", nullptr, 0.5f,
-        /*straightPath=*/true);
+    if (MayMove(MoveOwner::Follow, "follow_unstick"))
+        BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow_unstick", nullptr, 0.5f,
+            /*straightPath=*/true);
 }
 
 namespace
@@ -3004,7 +3021,7 @@ void BotAI::UpdateSpacing(uint32 now)
             // file is relative too (`BOT_FOLLOW_ANGLE`).
             float const bearing = victim->GetRelativeAngle(me) + std::cos(SpacingAngleForGuid(me->GetGUID())) * 0.6f;
 
-            if (!BotSteer::SteerBeyondHorizon(me, victim, "chase"))
+            if (MayMove(MoveOwner::Stand, "spacing_chase") && !BotSteer::SteerBeyondHorizon(me, victim, "chase"))
                 me->GetMotionMaster()->MoveChase(victim, ChaseRange(minRange, maxRange), ChaseAngle(bearing, float(M_PI_4)));
             _nextBandRetryMs = now + BOT_COMBAT_BAND_RETRY_MS;
 
@@ -3149,7 +3166,8 @@ void BotAI::UpdateSpacing(uint32 now)
                 .Str("phase", "flipped").UInt("other_entry", other->GetEntry()).Str("other_guid", other->GetGUID().ToString())
                 .Real("floor_z", myFloor).Real("point_z", refusedZ).Real("x", x).Real("y", y).Real("z", z).Emit();
         }
-        BotSteer::MoveTo(me, x, y, z, "spacing");
+        if (MayMove(MoveOwner::Stand, "spacing"))
+            BotSteer::MoveTo(me, x, y, z, "spacing");
 
         // One start row per pair per stint, then one end row with the step-aside count.
         if (_stintCount && _stintOther != other->GetGUID())
@@ -3292,21 +3310,33 @@ void BotAI::UpdateInstanceParty()
     // hazard is gone the assist resumes at once - the bot is never told to stop
     // fighting, only to stand somewhere else for as long as the mechanic lasts.
     // A soak of an encounter outranks the hazard escape: the soak's own cast is the area the member stands in.
-    if (UpdateEncounterSoak())
+    // Each per-bot mechanic holds the bot's feet (the movement owner) for every tick it lasts and gives them back the
+    // tick it ends; a claim outlives its tick by MOVE_CLAIM_HOLD_MS, so the layers that run before it on the next tick
+    // (the facing hold's restored chase) and after it on this one (the rotation's engage, the kick) are refused.
+    uint32 const claimNow = getMSTime();
+    auto mechanic = [&](MoveOwner owner, char const* caller, bool active)
+    {
+        if (active)
+            ClaimMove(owner, caller, claimNow + MOVE_CLAIM_HOLD_MS);
+        else
+            ReleaseMove(owner);
+        return active;
+    };
+    if (mechanic(MoveOwner::Soak, "UpdateEncounterSoak", UpdateEncounterSoak()))
         return;
 
-    if (UpdateEncounterIntercept())
+    if (mechanic(MoveOwner::Intercept, "UpdateEncounterIntercept", UpdateEncounterIntercept()))
         return;
 
-    if (UpdateEncounterArena())
+    if (mechanic(MoveOwner::Arena, "UpdateEncounterArena", UpdateEncounterArena()))
         return;
 
     SampleEncounterStand();
     // The target of an encounter's walk-out cast leaves the raid before any other layer moves it.
-    if (UpdateEncounterWalkOut())
+    if (mechanic(MoveOwner::WalkOut, "UpdateEncounterWalkOut", UpdateEncounterWalkOut()))
         return;
 
-    if (UpdateCombatHazardAvoidance())
+    if (mechanic(MoveOwner::Hazard, "UpdateCombatHazardAvoidance", UpdateCombatHazardAvoidance()))
         return;
 
     // A run in wipe recovery has already told the party
@@ -3336,7 +3366,11 @@ void BotAI::UpdateInstanceParty()
         return;
 
     UpdateEncounterMarks();
-    if (UpdateEncounterTankSwap())
+    // The tank swap holds the feet only while it walks back into taunt range; the taunt itself moves nothing.
+    _tankSwapWalked = false;
+    bool const tankSwap = UpdateEncounterTankSwap();
+    mechanic(MoveOwner::TankSwap, "UpdateEncounterTankSwap", tankSwap && _tankSwapWalked);
+    if (tankSwap)
         return;
 
     bool const assisting = UpdatePartyAssist(anchor);
@@ -5332,10 +5366,147 @@ bool BotAI::PartyAssistHoldsTarget(Player* bot)
     return target && target->IsAlive();
 }
 
-void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
+uint8 MoveOwnerRank(MoveOwner owner)
+{
+    switch (owner)
+    {
+        case MoveOwner::Liquid:    return 13;
+        case MoveOwner::Breath:    return 12;
+        case MoveOwner::Soak:      return 11;
+        case MoveOwner::Intercept: return 10;
+        case MoveOwner::Arena:     return 9;
+        case MoveOwner::WalkOut:   return 8;
+        case MoveOwner::Hazard:    return 7;
+        case MoveOwner::TankSwap:  return 6;
+        case MoveOwner::Kick:      return 5;
+        case MoveOwner::Stand:     return 4;
+        case MoveOwner::Assist:    return 3;
+        case MoveOwner::FaceHold:  return 3;
+        case MoveOwner::Run:       return 2;
+        case MoveOwner::Follow:    return 1;
+        default:                   return 0;
+    }
+}
+
+char const* MoveOwnerName(MoveOwner owner)
+{
+    switch (owner)
+    {
+        case MoveOwner::Liquid:    return "liquid";
+        case MoveOwner::Breath:    return "breath";
+        case MoveOwner::Soak:      return "soak";
+        case MoveOwner::Intercept: return "intercept";
+        case MoveOwner::Arena:     return "arena";
+        case MoveOwner::WalkOut:   return "walk_out";
+        case MoveOwner::Hazard:    return "hazard";
+        case MoveOwner::TankSwap:  return "tank_swap";
+        case MoveOwner::Kick:      return "kick";
+        case MoveOwner::Stand:     return "stand";
+        case MoveOwner::Assist:    return "assist";
+        case MoveOwner::FaceHold:  return "face_hold";
+        case MoveOwner::Run:       return "run";
+        case MoveOwner::Follow:    return "follow";
+        default:                   return "none";
+    }
+}
+
+namespace
+{
+    /// A refusal of one owner and caller is written at most this often; the row counts the refusals it stands for.
+    constexpr uint32 MOVE_REFUSAL_EMIT_MS = 2000;
+}
+
+void BotAI::FlushMoveRefusals()
+{
+    for (auto& [key, refusal] : _moveRefusals)
+        if (refusal.Pending)
+        {
+            std::size_t const bar = key.find('|');
+            BotEvent("Movement", "owner", "refused").Bot(me).Str("owner", key.substr(0, bar)).Str("asker", MoveOwnerName(refusal.Asker))
+                .Str("caller", key.substr(bar + 1)).UInt("count", refusal.Pending).Bool("flush", true).Emit();
+            refusal.Pending = 0;
+        }
+    _moveRefusals.clear();
+}
+
+bool BotAI::ClaimMove(MoveOwner owner, char const* caller, uint32 untilMs)
+{
+    uint32 const now = getMSTime();
+    bool const live = _moveOwner != MoveOwner::None && int32(_moveOwnerUntilMs - now) > 0;
+    if (live && _moveOwner == owner)
+    {
+        _moveOwnerUntilMs = untilMs;
+        return true;
+    }
+    if (live && MoveOwnerRank(_moveOwner) > MoveOwnerRank(owner))
+        return false;
+    if (_moveOwner != MoveOwner::None)
+        ReleaseMove(_moveOwner, live ? "taken_over" : "expired");
+    _moveOwner = owner;
+    _moveOwnerSinceMs = now ? now : 1;
+    _moveOwnerUntilMs = untilMs;
+    _moveOwnerCaller = caller;
+    _moveOwnerRefusals = 0;
+    BotEvent("Movement", "owner", "claim").Bot(me).Str("owner", MoveOwnerName(owner)).Str("caller", caller)
+        .UInt("until_ms", getMSTimeDiff(now, untilMs)).Bool("in_combat", me->IsInCombat()).Emit();
+    return true;
+}
+
+void BotAI::ReleaseMove(MoveOwner owner, char const* why)
+{
+    if (owner == MoveOwner::None || _moveOwner != owner)
+        return;
+    FlushMoveRefusals();
+    BotEvent("Movement", "owner", "release").Bot(me).Str("owner", MoveOwnerName(owner)).Str("caller", _moveOwnerCaller)
+        .Str("why", why).UInt("held_ms", getMSTimeDiff(_moveOwnerSinceMs, getMSTime())).UInt("refused", _moveOwnerRefusals).Emit();
+    _moveOwner = MoveOwner::None;
+    _moveOwnerSinceMs = 0;
+    _moveOwnerUntilMs = 0;
+    _moveOwnerCaller.clear();
+    _moveOwnerRefusals = 0;
+}
+
+bool BotAI::MayMove(MoveOwner asker, char const* caller)
+{
+    if (_moveOwner == MoveOwner::None)
+        return true;
+    uint32 const now = getMSTime();
+    if (int32(_moveOwnerUntilMs - now) <= 0)
+    {
+        ReleaseMove(_moveOwner, "expired");
+        return true;
+    }
+    if (MoveOwnerRank(asker) >= MoveOwnerRank(_moveOwner))
+        return true;
+    ++_moveOwnerRefusals;
+    MoveRefusal& refusal = _moveRefusals[std::string(MoveOwnerName(_moveOwner)) + '|' + caller];
+    refusal.Asker = asker;
+    ++refusal.Pending;
+    if (!refusal.LastEmitMs || getMSTimeDiff(refusal.LastEmitMs, now) >= MOVE_REFUSAL_EMIT_MS)
+    {
+        refusal.LastEmitMs = now ? now : 1;
+        MovementGeneratorType const active = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        BotEvent("Movement", "owner", "refused").Bot(me).Str("owner", MoveOwnerName(_moveOwner)).Str("asker", MoveOwnerName(asker))
+            .Str("caller", caller).UInt("count", refusal.Pending).Bool("flush", false).Str("owner_caller", _moveOwnerCaller)
+            .UInt("held_ms", getMSTimeDiff(_moveOwnerSinceMs, now)).UInt("active_type", uint32(active)).Emit();
+        refusal.Pending = 0;
+    }
+    return false;
+}
+
+bool BotAI::MayMoveBot(Player* bot, MoveOwner asker, char const* caller)
+{
+    BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    return !ai || ai->MayMove(asker, caller);
+}
+
+void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff, MoveOwner asker, char const* caller)
 {
     // A chase toward a target is the bot's own engage (`Combat.rotation.engage` started_by).
     NoteBotEngage(bot, target);
+    // A higher movement owner holds the bot's feet: the engage keeps its attack and skips the chase.
+    if (!MayMoveBot(bot, asker, caller))
+        return;
     // A facing cast on this target holds the bot's movement (its strafe or its stop) until
     // the cast ends; the quest controller's per-tick re-issue must not put the back-off chase back.
     if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()); ai && ai->_faceHold.Active && ai->_faceHold.Target == target->GetGUID())
@@ -5461,7 +5632,7 @@ void BotAI::LeaveGhostWolf(Player* bot)
         bot->RemoveAurasDueToSpell(BOT_SPELL_GHOST_WOLF);
 }
 
-void BotAI::EngageTarget(Player* bot, Unit* target)
+void BotAI::EngageTarget(Player* bot, Unit* target, MoveOwner asker, char const* caller)
 {
     // A passenger whose seat cannot attack (VEHICLE_SEAT_FLAG_CAN_ATTACK unset: Crowley's Horse seat 5106)
     // has only the vehicle's spells, as a player there has; `Unit::Attack` does not check the seat, and the melee
@@ -5502,14 +5673,14 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
     // without attacking until the next rotation tick has cast Stealth (bounded, once per target).
     if (HoldsEngageForStealth(bot, target))
     {
-        ChaseForEngage(bot, target, 0.0f);
+        ChaseForEngage(bot, target, 0.0f, asker, caller);
         return;
     }
 
     float const standOff = ResolveEngageStandOff(bot);
 
     bot->Attack(target, !StealthHoldsMelee(bot, target));
-    ChaseForEngage(bot, target, standOff);
+    ChaseForEngage(bot, target, standOff, asker, caller);
 }
 
 void BotAI::ResolvePartySightRoles(Player*& healer, Player*& tank) const
@@ -5635,7 +5806,8 @@ bool BotAI::TakeBandLineOfSight(Unit* target, float maxRange)
     {
         float dx = stand.x, dy = stand.y, dz = stand.z;
         BotEncounter::DetourFor(me, dx, dy, dz);
-        me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
+        if (MayMove(MoveOwner::Stand, "interference_stand"))
+            me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
     }
     return true;
 }
@@ -5744,7 +5916,7 @@ bool BotAI::UpdateInterferenceClose(Unit* target)
     if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING) && now >= _nextInterferenceMoveMs
         && (!chasingTarget || stuck))
     {
-        if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
+        if (MayMove(MoveOwner::Assist, "interference_close") && !BotSteer::SteerBeyondHorizon(me, target, "chase"))
             motion->MoveChase(target, ChaseRange(0.0f, BOT_INTERFERENCE_CLOSE_YARDS));
         _nextInterferenceMoveMs = now + BOT_COMBAT_BAND_RETRY_MS;
     }
@@ -5992,6 +6164,8 @@ bool BotAI::UpdateHealerSpot(Unit* target)
         return true;
     if (off > BOT_HEALER_SPOT_ARRIVED_YARDS)
     {
+        if (!MayMove(MoveOwner::Stand, "healer_spot"))
+            return true;
         motion->MovePoint(0, _healerSpot);
         _healerSpotMove = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
     }
@@ -6138,7 +6312,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         {
             float dx = _stand.MoveX, dy = _stand.MoveY, dz = _stand.MoveZ;
             StandWalkDest(me, dx, dy, dz);
-            motion->MovePoint(0, dx, dy, dz);
+            if (MayMove(MoveOwner::Stand, "stand_spot"))
+                motion->MovePoint(0, dx, dy, dz);
             _stand.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
             _stand.MoveStartMs = getMSTime();
             _stand.IslandExit = false;
@@ -6808,6 +6983,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     _stand.NextPickMs = now + BOT_HEALER_SPOT_REPICK_MS;
     _stand.MissSinceMs = 0;
     ClaimSpot(pick.X, pick.Y);
+    if (!MayMove(MoveOwner::Stand, "stand_pick"))
+        return true;
     // The hazard rule's cast cut (cancel unless 500 ms or less is left) for a boss encounter's band walk.
     if (bossMiss && me->IsMovementPreventedByCasting())
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
@@ -7274,7 +7451,8 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
             {
                 float gx = _meleeGateSpot.GetPositionX(), gy = _meleeGateSpot.GetPositionY(), gz = _meleeGateSpot.GetPositionZ();
                 BotEncounter::DetourFor(me, gx, gy, gz);
-                motion->MovePoint(0, gx, gy, gz);
+                if (MayMove(MoveOwner::Stand, "melee_gate"))
+                    motion->MovePoint(0, gx, gy, gz);
             }
         else
         {
@@ -7375,7 +7553,8 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
             {
                 float dx = px, dy = py, dz = pz;
                 BotEncounter::DetourFor(me, dx, dy, dz);
-                motion->MovePoint(0, dx, dy, dz);
+                if (MayMove(MoveOwner::Stand, "melee_spot"))
+                    motion->MovePoint(0, dx, dy, dz);
             }
         else if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
         {
@@ -7484,7 +7663,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
             if (me->GetExactDist(sx, sy, sz) > 1.0f)
             {
-                if (active != POINT_MOTION_TYPE || !me->isMoving())
+                if ((active != POINT_MOTION_TYPE || !me->isMoving()) && MayMove(MoveOwner::Stand, "posture_stand"))
                     motion->MovePoint(0, sx, sy, sz, true);
             }
             else
@@ -7614,7 +7793,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 // at a distance. Retry at most every two seconds while stuck.
                 // A chase whose navmesh path ends short of the target (a tank on a ledge over its enemy, the corridor down longer than the
                 // 74-polygon search) is steered along the wider search's way instead.
-                bool const steered = BotSteer::SteerBeyondHorizon(me, target, "chase");
+                bool const steered = !MayMove(MoveOwner::Assist, "posture_chase") || BotSteer::SteerBeyondHorizon(me, target, "chase");
                 if (!steered && !inReach && ChaseFallsShort(target))
                     BotSteer::MoveTo(me, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase_short", nullptr, 5.0f);
                 else if (!steered)
@@ -7706,7 +7885,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING)
                 && ((tooClose && (!chasing || nowMs >= _nextBandRetryMs)) || (range > maxRange && !chasing)))
             {
-                if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
+                if (MayMove(MoveOwner::Assist, "posture_band") && !BotSteer::SteerBeyondHorizon(me, target, "chase"))
                     motion->MoveChase(target, ChaseRange(minRange, maxRange), bearing);
                 _nextBandRetryMs = nowMs + BOT_COMBAT_BAND_RETRY_MS;
             }
@@ -7857,7 +8036,8 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     {
         float dx = x, dy = y, dz = z;
         BotEncounter::DetourFor(me, dx, dy, dz);
-        me->GetMotionMaster()->MovePoint(0, dx, dy, dz, true, face);
+        if (MayMove(MoveOwner::Stand, "tank_step_back"))
+            me->GetMotionMaster()->MovePoint(0, dx, dy, dz, true, face);
     }
     _tankStepActive = true;
 
@@ -9939,6 +10119,8 @@ void BotAI::StartFollow(Unit* target, char const* why)
     }
     EmitFollow("following", target, slot.Index, slot.Followers, why);
 
+    if (!MayMove(MoveOwner::Follow, "StartFollow"))
+        return;
     if (!BotSteer::SteerBeyondHorizon(me, target, "follow"))
         me->GetMotionMaster()->MoveFollow(target, distance, ChaseAngle(slot.Angle, slot.Tolerance));
 }
@@ -11228,6 +11410,8 @@ void BotAI::RestoreFaceHoldChase()
     Optional<ChaseAngle> angle;
     if (_faceHold.RestoreHasAngle)
         angle.emplace(_faceHold.RestoreAngle, _faceHold.RestoreAngleTol);
+    if (!MayMove(MoveOwner::FaceHold, "RestoreFaceHoldChase"))
+        return;
     if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
         motion->MoveChase(target, range, angle);
     _nextBandRetryMs = 0;
@@ -12854,6 +13038,7 @@ bool BotAI::UpdateEncounterTankSwap()
                 .Str("boss", boss->GetName()).UInt("spell", spell->GetSpellInfo()->Id).Str("target", castTarget->GetName())
                 .Real("boss_yd", me->GetExactDist2d(boss)).Real("cast_left_ms", float(std::max(spell->GetTimer(), 0))).Emit();
         _encounterTauntReturn = true;
+        _tankSwapWalked = true;
         EncounterMoveTo(x, y, boss->GetPositionZ(), "taunt_return");
         return true;
     }
@@ -13359,6 +13544,11 @@ namespace
 
 void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool hazards)
 {
+    // The owner of the encounter's move, by its kind.
+    MoveOwner const owner = !strcmp(why, "walk_out") ? MoveOwner::WalkOut : !strcmp(why, "arena") ? MoveOwner::Arena
+        : !strcmp(why, "taunt_return") ? MoveOwner::TankSwap : MoveOwner::Stand;
+    if (!MayMove(owner, why))
+        return;
     uint32 const now = getMSTime();
     float tx = x;
     float ty = y;
