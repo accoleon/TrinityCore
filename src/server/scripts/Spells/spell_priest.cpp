@@ -3048,7 +3048,7 @@ class spell_pri_unfolding_vision : public AuraScript
             return;
 
         // The most injured group member within the shield spell's radius of the expiring target.
-        float const radius = sSpellMgr->AssertSpellInfo(SPELL_PRIEST_UNFOLDING_VISION_SHIELD, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcRadius(caster);
+        float const radius = sSpellMgr->AssertSpellInfo(SPELL_PRIEST_UNFOLDING_VISION_SHIELD, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcRadius(caster).Max;
         Player* best = nullptr;
         for (GroupReference const& ref : group->GetMembers())
         {
