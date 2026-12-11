@@ -1,0 +1,26 @@
+import sqlite3, json, sys, collections, re, statistics
+S=sys.argv[1]; enc=int(sys.argv[2]); who=sys.argv[3]
+db=sqlite3.connect('file:%s?mode=ro'%S, uri=True)
+o,e=db.execute("select opened_ms, ended_ms from encounter where id=?",(enc,)).fetchone()
+ours=collections.defaultdict(lambda:{'n':[], 'c':[], 'mods':collections.Counter()})
+for (p,) in db.execute("select payload from event where type='spellhit' and t between ? and ? and payload like ?", (o,e,'%"caster":"'+who+'%')):
+    d=json.loads(p)
+    if d['kind']=='heal': continue
+    if not d['victim'].startswith("Nek'zali"): continue
+    a=d['amount']+d['absorbed']
+    r=ours[d['spell']]
+    (r['c'] if d['crit'] else r['n']).append(a)
+    for tok in d.get('mods','').split(): r['mods'][tok.split(':')[0]]+=1
+ref=collections.defaultdict(list)
+for l in open('/tmp/i1716d/ref-events.txt'):
+    m=re.match(r'\s+([\d.]+)\s+damage\s+\S+\s+(.+?)\s{2,}(\d+)(?: \+(\d+)abs)?\s+(\d+) (.*)$',l)
+    if m and m.group(2).startswith("Nek'zali"): ref[int(m.group(5))].append(int(m.group(3))+int(m.group(4) or 0))
+names={1217610:'Devour',473662:'Consume',1225823:'Reap',1225827:'Erad(Reap)',1279200:'Erad(Cull)',1245414:'Voidblade',1239127:'HungSlash',1246168:'TheHunt',1245455:'Cull',1221162:'CollStar',1214595:'VoidRayForm',1213649:'VoidRay',1297432:'Soulburst'}
+print('%-12s %5s %9s %9s %5s | %5s %9s %9s  ratio_all ratio_lowhalf'%('spell','n','nc_med','mean','crit%','refn','ref_med','ref_mean'))
+for sp,nm in names.items():
+    r=ours.get(sp); rv=sorted(ref.get(sp,[]))
+    if not r: print(nm,'no hits ours; ref n',len(rv)); continue
+    allv=sorted(r['n']+r['c'])
+    mean=sum(allv)/len(allv); rmean=sum(rv)/len(rv) if rv else 0
+    lo=lambda v: statistics.median(v[:max(1,len(v)//2)]) if v else 0
+    print('%-12s %5d %9d %9d %5.0f | %5d %9d %9d  %.2f  %.2f'%(nm,len(allv),statistics.median(r['n']) if r['n'] else 0,mean,100*len(r['c'])/len(allv),len(rv),statistics.median(rv) if rv else 0,rmean, mean/rmean if rmean else 0, lo(allv)/lo(rv) if rv else 0))
