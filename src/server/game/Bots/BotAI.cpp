@@ -3493,6 +3493,11 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     if (ResolveCombatPosture(me) == CombatPosture::Melee && BotEncounter::MeleeUnreachableInNoGo(me, target))
         return false;
 
+    // Nor a unit on a ledge over (or a floor under) the boss's that no walkable way joins to the boss's floor: the chase
+    // to it climbs a slope the navmesh does not walk, and the way back to the boss detours round the ledge.
+    if (ResolveCombatPosture(me) == CombatPosture::Melee && EncounterUnitOffBossFloor(target))
+        return false;
+
     // So is a victim it left out of sight for another enemy, for a while.
     if (auto const blocked = _sightBlocked.find(target->GetGUID());
         blocked != _sightBlocked.end() && getMSTimeDiff(blocked->second, getMSTime()) < BOT_SIGHT_BLOCKED_FORGET_MS)
@@ -12347,6 +12352,56 @@ namespace
     std::unordered_map<ObjectGuid, uint32> g_spreadArrival;
 }
 
+bool BotAI::EncounterUnitOffBossFloor(Unit* target)
+{
+    // A unit within this height of the boss stands on the boss's floor (a step or a slope the boss's spot reaches).
+    constexpr float BossFloorStepYd = 4.0f;
+    // The navmesh path from the boss's spot that ends farther than this from the unit does not reach it.
+    constexpr float BossFloorPathEndYd = 5.0f;
+    // A path longer than this many times the straight distance (plus the slack) is a detour round a ledge, not a way up.
+    constexpr float BossFloorDetourFactor = 2.0f;
+    constexpr float BossFloorDetourSlackYd = 15.0f;
+    constexpr uint32 BossFloorReadMs = 1000;
+
+    Creature* const creature = target ? target->ToCreature() : nullptr;
+    if (!creature)
+        return false;
+    Creature* boss = nullptr;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
+    if (!policy || !boss || creature == boss || creature->GetMap() != boss->GetMap()
+        || std::find(policy->BossEntries.begin(), policy->BossEntries.end(), creature->GetEntry()) != policy->BossEntries.end())
+        return false;
+    float const dz = creature->GetPositionZ() - boss->GetPositionZ();
+    if (std::fabs(dz) <= BossFloorStepYd)
+        return false;
+
+    uint32 const now = getMSTime();
+    if (_offBossFloor.size() > 64)
+        _offBossFloor.clear();
+    OffFloorRead& read = _offBossFloor[creature->GetGUID()];
+    if (read.Ms && getMSTimeDiff(read.Ms, now) < BossFloorReadMs)
+        return read.Off;
+
+    PathGenerator path(me);
+    bool const ok = path.CalculatePath(boss->GetPositionX(), boss->GetPositionY(), boss->GetPositionZ(),
+        creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), false);
+    G3D::Vector3 const end = path.GetPath().empty() ? path.GetActualEndPosition() : path.GetPath().back();
+    float const endGap = creature->GetExactDist(end.x, end.y, end.z);
+    uint32 const type = uint32(path.GetPathType());
+    float const straight = boss->GetExactDist(creature);
+    float const length = path.GetPathLength();
+    bool const off = !ok || ((type & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH)) && endGap > BossFloorPathEndYd)
+        || length > straight * BossFloorDetourFactor + BossFloorDetourSlackYd;
+    if (off != read.Off || !read.Ms)
+        BotEvent("Combat", "target", "off_boss_floor").Bot(me).Str("unit", creature->GetName()).UInt("entry", creature->GetEntry())
+            .Str("unit_guid", creature->GetGUID().ToString()).Bool("off", off).Real("dz", dz).Real("boss_yd", straight)
+            .UInt("path_type", type).Real("path_yd", length).Real("end_gap", endGap)
+            .Real("unit_x", creature->GetPositionX()).Real("unit_y", creature->GetPositionY()).Real("unit_z", creature->GetPositionZ()).Emit();
+    read.Ms = now ? now : 1;
+    read.Off = off;
+    return off;
+}
+
 Unit* BotAI::EncounterSpreadPick()
 {
     // The time an add is given to die before it reaches the boss's home: the dealers turn, walk and cast first.
@@ -12521,9 +12576,13 @@ Unit* BotAI::EncounterSpreadPick()
                 continue;
             uint32 const need = std::clamp<uint32>(uint32(std::ceil(float(add->GetHealth()) * SpreadRateMargin
                 / (dealerRate * secondsLeft(distance, add)))), 1, SpreadMaxPhysicalPerAdd);
+            // An add on a ledge no walkable way joins to the boss's floor is the casters' and the hunters' until it comes
+            // down: no melee dealer is counted for it.
+            bool const offFloor = EncounterUnitOffBossFloor(add);
             std::vector<std::pair<float, std::size_t>> nearest;
             for (std::size_t d = 0; d < physical.size(); ++d)
-                if (float const yd = physical[d]->GetExactDist(add); !taken[d] && yd <= takeYdOf(physical[d]))
+                if (float const yd = physical[d]->GetExactDist(add); !taken[d] && yd <= takeYdOf(physical[d])
+                    && !(offFloor && ResolveCombatPosture(physical[d]) == CombatPosture::Melee))
                     nearest.emplace_back(yd, d);
             std::sort(nearest.begin(), nearest.end());
             for (std::size_t k = 0; k < nearest.size() && k < need; ++k)
