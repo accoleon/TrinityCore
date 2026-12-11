@@ -254,6 +254,71 @@ namespace
         return true;
     }
 
+    // Where a charge at a unit puts the caster: `Spell::CheckCast` shortens the charge path to the target's combat reach
+    // (`ShortenPathUntilDist`), on the caster's side of the target. Charge 100 (whose script casts Charge Effect 198337),
+    // Felblade 232893 (its script casts 213243) and a SPELL_EFFECT_CHARGE spell with an explicit unit target land there;
+    // a jump or leap lands at the target's own point.
+    bool ChargeLandsAtReach(SpellInfo const* info)
+    {
+        if (info->Id == 100 || info->Id == 232893)
+            return true;
+        return info->HasEffect(SPELL_EFFECT_CHARGE) && info->NeedsExplicitUnitTarget();
+    }
+
+    void ChargeLandingPoint(Player const* bot, Unit const* target, SpellInfo const* info, float& x, float& y)
+    {
+        x = target->GetPositionX();
+        y = target->GetPositionY();
+        if (!ChargeLandsAtReach(info))
+            return;
+        float const dx = bot->GetPositionX() - x;
+        float const dy = bot->GetPositionY() - y;
+        float const length = std::hypot(dx, dy);
+        float const reach = std::min(target->GetCombatReach(), length);
+        if (length <= 0.01f)
+            return;
+        x += dx / length * reach;
+        y += dy / length * reach;
+    }
+
+    // Whether the core would refuse the cast at `target` with SPELL_FAILED_OUT_OF_RANGE: the range `Spell::CheckRange`
+    // reads at the cast's start (`Spell::GetMinMaxRange(true)`): a melee-range spell reaches `Unit::GetMeleeRange`, any
+    // other spell its SpellRange row widened by both combat reaches, 8/3 yd more when both units run, and the range spell
+    // modifiers. `maxOut` and `distOut` carry the range and the centre-to-centre distance for the refusal line.
+    bool CastOutOfRange(Player* bot, Unit* target, SpellInfo const* info, float& maxOut, float& distOut)
+    {
+        maxOut = 0.0f;
+        distOut = 0.0f;
+        if (!info->RangeEntry || !target || target == bot || info->IsNextMeleeSwingSpell())
+            return false;
+        float rangeMod = 0.0f;
+        SpellRange range;
+        if (info->RangeEntry->Flags & SPELL_RANGE_MELEE)
+            rangeMod = bot->GetMeleeRange(target);
+        else
+        {
+            float const meleeRange = (info->RangeEntry->Flags & SPELL_RANGE_RANGED) ? bot->GetMeleeRange(target) : 0.0f;
+            range = bot->GetSpellMinMaxRangeForTarget(target, info);
+            range.Min += meleeRange;
+            rangeMod = bot->GetCombatReach() + target->GetCombatReach();
+            if (range.Min > 0.0f && !(info->RangeEntry->Flags & SPELL_RANGE_RANGED))
+                range.Min += rangeMod;
+        }
+        if (Spell::CanIncreaseRangeByMovement(target) && Spell::CanIncreaseRangeByMovement(bot)
+            && ((info->RangeEntry->Flags & SPELL_RANGE_MELEE) || target->GetTypeId() == TYPEID_PLAYER))
+            rangeMod += 8.0f / 3.0f;
+        if (info->HasAttribute(SPELL_ATTR0_USES_RANGED_SLOT))
+            if (Item* ranged = bot->GetWeaponForAttack(RANGED_ATTACK, true))
+                range.Max *= ranged->GetTemplate()->GetRangedModRange() * 0.01f;
+        bot->ApplySpellMod(info, SpellModOp::Range, range.Max);
+        range.Max += rangeMod;
+
+        float const distSq = bot->GetExactDistSq(target);
+        maxOut = range.Max;
+        distOut = std::sqrt(distSq);
+        return distSq > range.Max * range.Max || (range.Min > 0.0f && distSq < range.Min * range.Min);
+    }
+
     // A cast whose effects are scripted dummies or triggers aimed at an ally (Renewing Mist 115151: two dummies on
     // TARGET_UNIT_TARGET_ALLY, its script casts 119611) has no effect of its own to read; what it does is the aura its
     // triggered spell applies to that ally, matched to this cast by the triggered spell's original cast id.
@@ -4765,6 +4830,25 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
 
+        // A spell at a hostile unit outside its range is not started: the core refuses it with SPELL_FAILED_OUT_OF_RANGE
+        // (`Spell::CheckRange`). A melee step while the bot is still on its way to its victim falls through to the next
+        // rule (a gap closer, a ranged filler); the walk brings the victim into reach.
+        if (action.Kind == BotRotationDsl::ActionKind::Cast && castTarget && castTarget != bot && !bot->IsFriendlyTo(castTarget)
+            && (castInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_CORPSE_MASK)))
+        {
+            float maxRange = 0.0f, distance = 0.0f;
+            if (CastOutOfRange(bot, castTarget, castInfo, maxRange, distance))
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 18u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "out_of_range")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                        .Str("target", castTarget->GetName()).Real("distance", distance).Real("max_range", maxRange)
+                        .Bool("moving", bot->isMoving()).Emit();
+                noteBlocked("out_of_range", castId, rule.Line);
+                continue;
+            }
+        }
+
         // In a dungeon run a charge or leap at a unit lands where the bot's own walk there would be refused (an
         // un-engaged creature's aggro radius reaches the unit's point: a Shadowy Attendant 12 yd from Baron Silverlaine),
         // so it is not started; a `Group.pull.move_refused` row (kind gap_closer) says so, and the walk goes on.
@@ -4794,18 +4878,22 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
 
         // A charge or leap that lands inside an engaged encounter's no-go disk (a well that hurts whoever stands in it)
-        // is not started: the core lands it at the target's point, and the walk goes on to the next rule.
+        // is not started, and the walk goes on to the next rule. A leap lands at the target's point, a charge at the
+        // target's combat reach on the bot's side (`ChargeLandingPoint`).
         if (SpellLandsCaster(castInfo) && castTarget && castTarget != bot)
         {
             BotEncounter::NoGo noGo;
+            float landX = 0.0f, landY = 0.0f;
+            ChargeLandingPoint(bot, castTarget, castInfo, landX, landY);
             if (BotEncounter::ActiveNoGo(bot, noGo)
-                && BotEncounter::InsideNoGo(noGo, castTarget->GetPositionX(), castTarget->GetPositionY(), bot->GetCombatReach() + 1.0f))
+                && BotEncounter::InsideNoGo(noGo, landX, landY, bot->GetCombatReach() + 1.0f))
             {
                 if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 15u))
                     FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_no_go")
                         .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
                         .Str("target", castTarget->GetName())
-                        .Real("target_no_go_yd", std::hypot(castTarget->GetPositionX() - noGo.X, castTarget->GetPositionY() - noGo.Y)).Emit();
+                        .Real("target_no_go_yd", std::hypot(castTarget->GetPositionX() - noGo.X, castTarget->GetPositionY() - noGo.Y))
+                        .Real("land_no_go_yd", std::hypot(landX - noGo.X, landY - noGo.Y)).Emit();
                 noteBlocked("lands_in_no_go", castId, rule.Line);
                 continue;
             }
