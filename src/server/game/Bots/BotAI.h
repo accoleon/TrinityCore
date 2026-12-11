@@ -681,6 +681,17 @@ private:
     /// `EncounterSpreadPick` gave this melee or hunter dealer no add while it fights a walking add whose barrier holds:
     /// the boss it returned replaces that add.
     bool _spreadRelease = false;
+    /// Whether `target`, a non-boss unit of the engaged encounter, stands on another floor than the boss's that the
+    /// navmesh does not join to it: more than a step above or below the boss, and the path from the boss's spot ends short
+    /// of it or detours far around. A tank or melee member leaves such a unit (a walking add on a ledge over the room) to
+    /// the ranged and meets it when it comes down. Read once a second per unit.
+    bool EncounterUnitOffBossFloor(Unit* target);
+    struct OffFloorRead
+    {
+        uint32 Ms = 0;
+        bool Off = false;
+    };
+    std::unordered_map<ObjectGuid, OffFloorRead> _offBossFloor;   // bot-state: owner BotAI
 
     /// Whether `target` is an enemy the assist may keep: alive, attackable for
     /// this bot, and within `Bot.Assist.Leash` of *some* member of the party on
