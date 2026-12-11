@@ -2722,6 +2722,48 @@ class spell_dk_grim_reaper_killing_machine : public SpellScript
     }
 };
 
+// 222024, 66198, 325461 - Obliterate (Physical hits): while Killing Machine turns them to Frost they take the matching
+// Frost hit's damage modifiers (Mastery: Frozen Heart, Chosen of Frostbrood) in place of their own
+class spell_dk_obliterate_physical_frost : public SpellScript
+{
+    static uint32 FrostCounterpart(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case 222024: return 1264082;
+            case 66198:  return 1264083;
+            case 325461: return 1264084;
+            default:     return 0;
+        }
+    }
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ FrostCounterpart(spellInfo->Id) });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAuraTypeWithAffectMask(SPELL_AURA_MOD_ABILITY_SCHOOL_MASK, GetSpellInfo()))
+            return;
+        Player* modOwner = caster->GetSpellModOwner();
+        SpellInfo const* frost = sSpellMgr->GetSpellInfo(FrostCounterpart(GetSpellInfo()->Id), GetCastDifficulty());
+        if (!modOwner || !frost)
+            return;
+        float frostFlat = 0.0f, frostPct = 1.0f, ownFlat = 0.0f, ownPct = 1.0f;
+        modOwner->GetSpellModValues(frost, SpellModOp::HealingAndDamage, nullptr, 100.0, &frostFlat, &frostPct);
+        modOwner->GetSpellModValues(GetSpellInfo(), SpellModOp::HealingAndDamage, nullptr, 100.0, &ownFlat, &ownPct);
+        if (ownPct > 0.0f)
+            pctMod *= frostPct / ownPct;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dk_obliterate_physical_frost::CalculateDamage);
+    }
+};
+
 void AddSC_deathknight_spell_scripts()
 {
     RegisterSpellScript(spell_dk_reapers_mark_aura);
@@ -2734,6 +2776,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_killing_machine_talent);
     RegisterSpellScript(spell_dk_pillar_of_frost_frozen_dominion);
     RegisterSpellScript(spell_dk_grim_reaper_killing_machine);
+    RegisterSpellScript(spell_dk_obliterate_physical_frost);
     RegisterSpellScript(spell_dk_deathbringer_spec_damage);
     RegisterSpellScript(spell_dk_advantage_t10_4p);
     RegisterSpellScript(spell_dk_anti_magic_shell);
