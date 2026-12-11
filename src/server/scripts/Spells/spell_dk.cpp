@@ -1229,15 +1229,37 @@ class spell_dk_howling_blast : public SpellScript
         return ValidateSpellInfo({ SPELL_DK_FROST_FEVER });
     }
 
+    static constexpr uint32 Rime       = 59052;
+    static constexpr uint32 Icebreaker = 392950;
+
     void HandleFrostFever(SpellEffIndex /*effIndex*/)
     {
         GetCaster()->CastSpell(GetHitUnit(), SPELL_DK_FROST_FEVER);
     }
 
+    // Rime is consumed by the cast-phase proc, after this
+    void CheckRime()
+    {
+        _rime = GetCaster()->HasAura(Rime);
+    }
+
+    // Icebreaker: a Rime empowered Howling Blast deals more damage to its primary target
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (!_rime || victim != GetExplTargetUnit())
+            return;
+        if (AuraEffect const* icebreaker = GetCaster()->GetAuraEffect(Icebreaker, EFFECT_0))
+            AddPct(pctMod, icebreaker->GetAmount());
+    }
+
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_dk_howling_blast::CheckRime);
+        CalcDamage += SpellCalcDamageFn(spell_dk_howling_blast::CalculateDamage);
         OnEffectHitTarget += SpellEffectFn(spell_dk_howling_blast::HandleFrostFever, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
+
+    bool _rime = false;
 };
 
 // Called by 45524 - Chains of Ice
