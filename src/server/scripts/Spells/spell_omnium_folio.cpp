@@ -74,6 +74,8 @@ enum Spells : uint32
     SPELL_RUNE_RESIDUAL_ENERGY       = 1279615,
     SPELL_RUNE_ECHOES                = 1279616,
     SPELL_ECHOES_CURSE               = 1289063,
+    SPELL_ECHOES_DAMAGE              = 1303048,
+    SPELL_ECHOES_HEAL                = 1303071,
 };
 
 // The item level the Folio power aura scales at. The client data gives the scaling (RandPropPoints
@@ -125,6 +127,8 @@ bool IsRuneSpell(SpellInfo const* spellInfo)
         case SPELL_LINGERING_DAMAGE:
         case SPELL_LINGERING_HEAL:
         case SPELL_ECHOES_CURSE:
+        case SPELL_ECHOES_DAMAGE:
+        case SPELL_ECHOES_HEAL:
             return true;
         default:
             return false;
@@ -173,8 +177,8 @@ Unit* RuneEnemy(Unit* caster, Unit* hit)
     return hit;
 }
 
-// What one Core Rune activation adds beside its own hit: the stat rune buff, Self-Mending and Lingering.
-void Activate(Unit* caster, Unit* target, bool heal)
+// The stat rune buffs a Core Rune activation casts on the caster.
+void CastStatRunes(Unit* caster)
 {
     static constexpr std::pair<uint32, uint32> StatRunes[] =
     {
@@ -184,7 +188,6 @@ void Activate(Unit* caster, Unit* target, bool heal)
         { SPELL_RUNE_VERSATILE_WARRIOR, SPELL_VERSATILE_WARRIOR },
     };
 
-    double const basePoints = FolioValue(caster, EFFECT_0);
     for (auto const& [rune, buff] : StatRunes)
     {
         if (!caster->HasAura(rune))
@@ -192,7 +195,16 @@ void Activate(Unit* caster, Unit* target, bool heal)
         int32 const rating = int32(std::lround(FolioValue(caster, EFFECT_2) * SpellPoints(buff, EFFECT_1)));
         caster->CastSpell(caster, buff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(rating, 1)));
     }
+}
 
+// What one Core Rune activation adds beside its own hit: the stat rune buff (unless statBuff is false),
+// Self-Mending and Lingering.
+void Activate(Unit* caster, Unit* target, bool heal, bool statBuff = true)
+{
+    if (statBuff)
+        CastStatRunes(caster);
+
+    double const basePoints = FolioValue(caster, EFFECT_0);
     if (caster->HasAura(SPELL_RUNE_SELF_MENDING) && caster->HealthBelowPct(75))
         caster->CastSpell(caster, SPELL_SELF_MENDING_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
             .AddSpellMod(SPELLVALUE_BASE_POINT0, int32(std::lround(basePoints * SpellPoints(SPELL_SELF_MENDING_HEAL, EFFECT_1)))));
@@ -217,8 +229,9 @@ void CastCoreRune(Unit* caster, Unit* target, uint32 spellId)
         .AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(1, CoreRuneAmount(caster, spellId))));
 }
 
-// Adds an Echoes share of a Core Rune or Lingering amount to the curse on the target (applied on first use).
-void Echo(Unit* caster, Unit* target, int32 amount)
+// Adds an Echoes share of a Core Rune or Lingering amount to the curse on the target. Only a Core Rune hit applies
+// a new curse; a Lingering tick adds to a running one.
+void Echo(Unit* caster, Unit* target, int32 amount, bool startsCurse)
 {
     AuraEffect const* echoes = caster->GetAuraEffect(SPELL_RUNE_ECHOES, EFFECT_0);
     if (!echoes || !target || amount <= 0 || !target->IsAlive())
@@ -229,6 +242,8 @@ void Echo(Unit* caster, Unit* target, int32 amount)
         return;
 
     Aura* curse = target->GetAura(SPELL_ECHOES_CURSE, caster->GetGUID());
+    if (!curse && !startsCurse)
+        return;
     if (!curse)
     {
         caster->CastSpell(target, SPELL_ECHOES_CURSE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, 0));
@@ -328,12 +343,14 @@ class spell_omnium_folio_void_touched_orbs : public AuraScript
         if (!target)
             return;
 
+        // One release: each orb hits and adds Self-Mending and Lingering; the stat rune buff is cast once.
         uint8 const orbs = GetStackAmount();
         for (uint8 i = 0; i < orbs; ++i)
         {
             CastCoreRune(caster, target, heal ? SPELL_VOID_ORB_HEAL : SPELL_VOID_ORB_DAMAGE);
-            Activate(caster, target, heal);
+            Activate(caster, target, heal, false);
         }
+        CastStatRunes(caster);
         Remove();
     }
 
@@ -369,7 +386,7 @@ class spell_omnium_folio_core_rune_hit : public SpellScript
         Unit* target = GetHitUnit();
         if (!caster || !target)
             return;
-        Echo(caster, target, GetHitDamage() > 0 ? GetHitDamage() : GetHitHeal());
+        Echo(caster, target, GetHitDamage() > 0 ? GetHitDamage() : GetHitHeal(), true);
     }
 
     void Register() override
@@ -393,7 +410,7 @@ class spell_omnium_folio_lingering : public AuraScript
     void HandlePeriodic(AuraEffect const* aurEff)
     {
         if (Unit* caster = GetCaster())
-            Echo(caster, GetTarget(), aurEff->GetAmount());
+            Echo(caster, GetTarget(), aurEff->GetAmount(), false);
     }
 
     void Register() override
@@ -408,6 +425,11 @@ class spell_omnium_folio_lingering : public AuraScript
 // 1289063 - Rune of Echoes (curse): deals what it stored when it expires.
 class spell_omnium_folio_echoes_curse : public AuraScript
 {
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_ECHOES_DAMAGE, SPELL_ECHOES_HEAL });
+    }
+
     void HandleRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
     {
         if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
@@ -418,11 +440,12 @@ class spell_omnium_folio_echoes_curse : public AuraScript
         if (!caster || stored <= 0 || !target->IsAlive())
             return;
 
-        // The curse itself deals what it stored (its description: "dealt on expiration").
-        SpellInfo const* curse = GetSpellInfo();
-        if (caster->IsValidAttackTarget(target))
+        // The release is its own spell: 1303048 on an enemy, 1303071 on an ally.
+        bool const hostile = caster->IsValidAttackTarget(target);
+        SpellInfo const* curse = sSpellMgr->AssertSpellInfo(hostile ? SPELL_ECHOES_DAMAGE : SPELL_ECHOES_HEAL, DIFFICULTY_NONE);
+        if (hostile)
         {
-            SpellNonMeleeDamage log(caster, target, curse, GetAura()->GetSpellVisual(), curse->GetSchoolMask(), GetAura()->GetCastId());
+            SpellNonMeleeDamage log(caster, target, curse, SpellCastVisual{ curse->GetSpellVisual(caster), 0 }, curse->GetSchoolMask(), GetAura()->GetCastId());
             log.damage = uint32(stored);
             Unit::DealDamageMods(caster, target, log.damage, &log.absorb);
             caster->SendSpellNonMeleeDamageLog(&log);
