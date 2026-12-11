@@ -1,2 +1,2 @@
-db "SELECT COUNT(*) FROM updates WHERE name='2026_12_11_05_characters_bot_rotation_arcane_salvo_gates.sql' AND hash='1BE661C4922CA70B1B83F8A90829F4367E38CE23'" == 1
-db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=62 AND rotation LIKE '%cast 153626 victim%' AND rotation LIKE '%last_cast_spell_id != 235450%'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_11_05_characters_bot_rotation_arcane_salvo_gates.sql' AND hash='6922B2E8D7117EAD10DB29A73898BF78121E74D2'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=62 AND rotation LIKE '%cast 153626 victim%' AND rotation LIKE '%last_cast_spell_id != 235450%' AND rotation LIKE '%enemies_within(10) >= 3 and not has_aura(263725) -> cast 1449%'" == 1
