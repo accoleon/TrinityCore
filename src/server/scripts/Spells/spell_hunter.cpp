@@ -2217,6 +2217,7 @@ namespace HunterCompanion
 {
     static constexpr uint32 AnimalCompanionTalent = 267116;
     static constexpr uint32 AnimalCompanionSummon = 273277;
+    static constexpr uint32 NaturesAllyTalent     = 1273043;
     static constexpr uint32 NaturesAlly           = 1282474;
     static constexpr uint32 BeastEntry            = 271298;
     static constexpr uint32 SummonPropertiesId    = 3236;
@@ -2514,12 +2515,14 @@ class spell_hun_bestial_wrath : public SpellScript
         if (!target || !caster->IsValidAttackTarget(target))
             return;
 
+        bool const hasNaturesAlly = caster->HasAura(HunterCompanion::NaturesAllyTalent) ||
+            (caster->ToPlayer() && caster->ToPlayer()->HasSpell(HunterCompanion::NaturesAllyTalent));
         TC_LOG_INFO("spells.cast", "Hunter companion: {} casts Bestial Wrath, Animal Companion {}, Nature's Ally {}, companions {}",
             caster->GetName(), caster->HasAura(HunterCompanion::AnimalCompanionTalent),
-            caster->ToPlayer() && caster->ToPlayer()->HasSpell(HunterCompanion::NaturesAlly), HunterCompanion::All(caster).size());
+            hasNaturesAlly, HunterCompanion::All(caster).size());
 
         // Nature's Ally: an Animal Companion from the stable for the spell's duration.
-        if (caster->ToPlayer() && caster->ToPlayer()->HasSpell(HunterCompanion::NaturesAlly))
+        if (hasNaturesAlly)
             if (SpellInfo const* ally = sSpellMgr->GetSpellInfo(HunterCompanion::NaturesAlly, DIFFICULTY_NONE))
                 if (Creature* companion = HunterCompanion::Summon(caster, pet, HunterCompanion::NaturesAlly, Milliseconds(ally->GetDuration())))
                     if (companion->IsAIEnabled())
