@@ -239,8 +239,8 @@ private:
     std::map<ObjectGuid, Run> Runs;           // bot-state: lock _mutex
     std::map<ObjectGuid, ObjectGuid> BotRun;  // bot-state: lock _mutex
 
-    // The boards, under _mutex. A bot's entries are dropped with the controller and by `BotRotationMgr::StopBot`
-    // (the kick board's per-bot entries).
+    // The boards, under _mutex. They are dropped with the controller (its last run ended, or the instance unloaded);
+    // a bot's kick board entries (rank, step-in walk, engage clock) also by `LeaveRun` and `BotRotationMgr::StopBot`.
     BotEncounterBoard _encounterBoard;
     BotTimeline::Board _timelineBoard;
     BotKickBoard _kickBoard;

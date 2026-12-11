@@ -317,6 +317,9 @@ void BotInstanceController::LeaveRun(ObjectGuid guid, Player* bot)
     if (groupGuid.IsEmpty())
         return;
 
+    // The bot's rank, step-in walk and kick engage clock on this instance's kick board go with its place.
+    controller->_kickBoard.EraseBot(guid);
+
     Run* const found = controller->FindRun(groupGuid);
     if (!found)
         return;
