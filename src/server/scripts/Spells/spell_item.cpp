@@ -28,6 +28,7 @@
 #include "Creature.h"
 #include "CreatureAIImpl.h"
 #include "DB2Stores.h"
+#include "Group.h"
 #include "Item.h"
 #include "Log.h"
 #include "LootMgr.h"
@@ -5191,6 +5192,56 @@ class spell_item_soulcoiler_ritual_vessel : public AuraScript
     }
 };
 
+// 1229511 - Arcanoweave Lining (linked from the embellishment's equip aura 1283697): a proc grants Arcanoweave Insight 1229746
+// to the wearer at effect 1's percent of the equip aura's effect 0 amount and to one ally within 40 yards at effect 2's
+// percent.
+class spell_item_arcanoweave_lining : public AuraScript
+{
+    static constexpr uint32 SPELL_LINING_EQUIP = 1283697;
+    static constexpr uint32 SPELL_ARCANOWEAVE_INSIGHT = 1229746;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { SPELL_LINING_EQUIP, EFFECT_0 }, { spellInfo->Id, EFFECT_2 } })
+            && ValidateSpellInfo({ SPELL_ARCANOWEAVE_INSIGHT });
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* wearer = GetTarget();
+        int32 const amount = OnUseTrinkets::EquipAmount(wearer, SPELL_LINING_EQUIP, EFFECT_0);
+        if (!amount)
+            return;
+
+        int32 const self = CalculatePct(amount, GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(wearer));
+        wearer->CastSpell(wearer, SPELL_ARCANOWEAVE_INSIGHT, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, self));
+
+        Player* player = wearer->ToPlayer();
+        Group* group = player ? player->GetGroup() : nullptr;
+        if (!group)
+            return;
+
+        std::vector<Unit*> allies;
+        for (GroupReference const& ref : group->GetMembers())
+            if (Player* member = ref.GetSource())
+                if (member != wearer && member->IsAlive() && member->IsInMap(wearer) && wearer->IsWithinDist(member, 40.0f))
+                    allies.push_back(member);
+        if (allies.empty())
+            return;
+
+        int32 const ally = CalculatePct(amount, GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(wearer));
+        wearer->CastSpell(Trinity::Containers::SelectRandomContainerElement(allies), SPELL_ARCANOWEAVE_INSIGHT,
+            CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, ally));
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_item_arcanoweave_lining::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 // 1307767 - Latent Purifier: the heal on nearby allies is the equip aura's (1307640) effect 0 amount.
 class spell_item_latent_purifier_heal : public SpellScript
 {
@@ -5490,4 +5541,5 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_tattered_amani_war_banner);
     RegisterSpellScript(spell_item_soulcoiler_ritual_vessel);
     RegisterSpellScript(spell_item_latent_purifier_heal);
+    RegisterSpellScript(spell_item_arcanoweave_lining);
 }
