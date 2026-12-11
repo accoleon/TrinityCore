@@ -1,3 +1,3 @@
 db world "SELECT COUNT(*) FROM creature_model_info WHERE DisplayID IN (142077,143843) AND ROUND(CombatReach, 2) = 2.70" == 2
-db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_10_45_world_nekzali_model_info.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_11_02_world_nekzali_model_info.sql'" == 1
 log Server.log "DungeonEncounter 3470\) IN_PROGRESS -> DONE" >= 1
