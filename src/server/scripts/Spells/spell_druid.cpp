@@ -4267,6 +4267,22 @@ class spell_dru_touch_the_cosmos : public SpellScript
     }
 };
 
+// 78674 - Starsurge, 191034 - Starfall: the Starsurge or Starfall the druid casts spends Touch the Cosmos 450360 ("your
+// next Starsurge or Starfall"); the core leaves the buff on for its full 15 s otherwise.
+class spell_dru_touch_the_cosmos_spend : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        if (!GetSpell()->IsTriggered())
+            GetCaster()->RemoveAurasDueToSpell(BalanceStarTalents::TouchTheCosmosBuff);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_touch_the_cosmos_spend::HandleAfterCast);
+    }
+};
+
 // 194153 - Starfire: Star Cascade 1271206 gives Starfire, which always gains Astral Power, its effect 0 chance to launch
 // a Starsurge at the Starfire's target at effect 2 percent effectiveness.
 class spell_dru_star_cascade : public SpellScript
@@ -4518,6 +4534,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_ascendant_fires_spend);
     RegisterSpellScript(spell_dru_starlord);
     RegisterSpellScript(spell_dru_touch_the_cosmos);
+    RegisterSpellScript(spell_dru_touch_the_cosmos_spend);
     RegisterSpellScript(spell_dru_star_cascade);
     RegisterSpellScript(spell_dru_star_cascade_starsurge);
     RegisterSpellScript(spell_dru_hail_of_stars);
