@@ -2499,10 +2499,38 @@ class spell_dk_reapers_mark_explosion : public SpellScript
             SetHitDamage(GetHitDamage() * std::max(1, *stacks));
     }
 
+    // Swift and Painful: when Soul Rupture strikes no enemy (none near the marked target), the explosion grants Strength
+    void HandleSwiftAndPainful() const
+    {
+        static constexpr uint32 SoulRupture          = 437161;
+        static constexpr uint32 SwiftAndPainful      = 443560;
+        static constexpr uint32 SwiftAndPainfulBuff  = 469169;
+        static constexpr float SoulRuptureRadius     = 8.0f;
+
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!caster || !target || !caster->HasAura(SoulRupture) || !caster->HasAura(SwiftAndPainful))
+            return;
+
+        std::list<Unit*> nearby;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(target, caster, SoulRuptureRadius);
+        Trinity::UnitListSearcher searcher(target, nearby, check);
+        Cell::VisitAllObjects(target, searcher, SoulRuptureRadius);
+        nearby.remove_if([target](Unit const* unit) { return unit == target || !unit->IsAlive() || !unit->IsInCombat(); });
+        if (!nearby.empty())
+            return;
+
+        caster->CastSpell(caster, SwiftAndPainfulBuff, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
     void Register() override
     {
         OnEffectLaunchTarget += SpellEffectFn(spell_dk_reapers_mark_explosion::FilterEffect, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
         OnEffectHitTarget += SpellEffectFn(spell_dk_reapers_mark_explosion::ScaleDamage, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_dk_reapers_mark_explosion::HandleSwiftAndPainful);
     }
 };
 

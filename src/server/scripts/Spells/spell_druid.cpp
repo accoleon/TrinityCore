@@ -108,6 +108,9 @@ enum DruidSpells
     SPELL_DRUID_FULL_MOON                      = 274283,
     SPELL_DRUID_FURY_OF_ELUNE_DAMAGE           = 211545,
     SPELL_DRUID_THE_LIGHT_OF_ELUNE             = 428655,
+    SPELL_DRUID_BOUNDLESS_MOONLIGHT            = 424058,
+    SPELL_DRUID_BOUNDLESS_MOONLIGHT_FLASH      = 428682,
+    SPELL_DRUID_GUARDIAN_PASSIVE               = 137010,
     SPELL_DRUID_GALACTIC_GUARDIAN_AURA         = 213708,
     SPELL_DRUID_GERMINATION                    = 155675,
     SPELL_DRUID_GLYPH_OF_STARS                 = 114301,
@@ -1034,6 +1037,48 @@ class spell_dru_elunes_favored : public AuraScript
     }
 };
 
+// 5487 - Bear Form: Fury of Nature's Arcane damage buff and Lycara's Teachings' Versatility while in the form
+class spell_dru_bear_form_talent_buffs : public AuraScript
+{
+    static constexpr uint32 FuryOfNatureTalent      = 370695;
+    static constexpr uint32 FuryOfNatureBuff        = 370701;
+    static constexpr uint32 LycarasTeachingsTalent  = 378988;
+    static constexpr uint32 LycarasTeachingsBear    = 378991;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ FuryOfNatureBuff, LycarasTeachingsBear });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        if (target->HasAura(FuryOfNatureTalent))
+            target->CastSpell(target, FuryOfNatureBuff, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .OriginalCastId = GetAura()->GetCastId()
+            });
+        if (AuraEffect const* teachings = target->GetAuraEffect(LycarasTeachingsTalent, EFFECT_0))
+        {
+            CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+            args.AddSpellBP0(teachings->GetAmount());
+            target->CastSpell(target, LycarasTeachingsBear, args);
+        }
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->RemoveAurasDueToSpell(FuryOfNatureBuff);
+        GetTarget()->RemoveAurasDueToSpell(LycarasTeachingsBear);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_bear_form_talent_buffs::HandleApply, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dru_bear_form_talent_buffs::HandleRemove, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 370588 - Elune's Favored (Proc)
 class spell_dru_elunes_favored_proc : public AuraScript
 {
@@ -1877,6 +1922,19 @@ struct at_dru_fury_of_elune : AreaTriggerAI
             caster->CastSpell(pos, SPELL_DRUID_FURY_OF_ELUNE_DAMAGE, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
             task.Repeat(TickPeriod(caster));
         });
+    }
+
+    // Boundless Moonlight (Guardian): the beam ends with a flash that blasts the enemies around it.
+    void OnRemove() override
+    {
+        Unit* caster = at->GetCaster();
+        if (!caster || !caster->HasAura(SPELL_DRUID_BOUNDLESS_MOONLIGHT) || !caster->HasAura(SPELL_DRUID_GUARDIAN_PASSIVE))
+            return;
+        Position pos = at->GetPosition();
+        if (Unit* target = ObjectAccessor::GetUnit(*at, _targetGUID))
+            if (target->IsAlive())
+                pos = target->GetPosition();
+        caster->CastSpell(pos, SPELL_DRUID_BOUNDLESS_MOONLIGHT_FLASH, TRIGGERED_FULL_MASK);
     }
 
     void OnUpdate(uint32 diff) override
@@ -4026,6 +4084,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_efflorescence_dummy);
     RegisterSpellScript(spell_dru_efflorescence_heal);
     RegisterSpellScript(spell_dru_elunes_favored);
+    RegisterSpellScript(spell_dru_bear_form_talent_buffs);
     RegisterSpellScript(spell_dru_elunes_favored_proc);
     RegisterSpellScript(spell_dru_embrace_of_the_dream);
     RegisterSpellScript(spell_dru_embrace_of_the_dream_effect);
