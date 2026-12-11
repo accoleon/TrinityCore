@@ -40,6 +40,7 @@
 #include "TaskScheduler.h"
 #include "TemporarySummon.h"
 #include "CommonPredicates.h"
+#include <cmath>
 #include <queue>
 
 enum PriestSpells
@@ -621,10 +622,11 @@ public:
         if (!group || !group->isRaidGroup())
             AddPct(heal, GetEffectInfo(EFFECT_2).CalcValue());
 
-        // Past effect 1 targets the transfer of effect 1 targets is shared over all of them.
-        if (std::size_t const fullTargets = std::size_t(std::max(GetEffectInfo(EFFECT_1).CalcValue(), 1));
-            _appliedAtonements.size() > fullTargets)
-            heal = heal * fullTargets / _appliedAtonements.size();
+        // Past effect 1 targets each target's heal falls as (effect 1 / targets)^0.75, so the total grows as the fourth
+        // root of the count: the Warcraft Priests community measurement for 12.1 (+4.66% total at 6 targets, +41.45% at 20).
+        int32 const fullTargets = std::max(GetEffectInfo(EFFECT_1).CalcValueAsInt(), 1);
+        if (int32 const targets = int32(_appliedAtonements.size()); targets > fullTargets)
+            heal = decltype(heal)(heal * std::pow(float(fullTargets) / float(targets), 0.75f));
 
         args.AddSpellMod(SPELLVALUE_BASE_POINT0, heal);
 
