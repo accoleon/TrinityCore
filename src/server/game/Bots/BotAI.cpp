@@ -5429,6 +5429,11 @@ bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker)
             default:
                 break;
         }
+    // The run's own moves stand down through BotDungeonMgr's movementOverridden (hazard, walk-out); a move the run
+    // issues outside it (the tank's hold-spot stop) still replaces the mechanic's move, as only the liquid and breath
+    // step-outs, which end the tick before the run, refuse it.
+    if (asker == MoveOwner::Run)
+        return owner == MoveOwner::Liquid || owner == MoveOwner::Breath;
     return true;
 }
 

@@ -99,7 +99,7 @@ enum class MoveOwner : uint8
 TC_GAME_API uint8 MoveOwnerRank(MoveOwner owner);
 TC_GAME_API char const* MoveOwnerName(MoveOwner owner);
 /// Whether a live claim of \a owner refuses \a asker: the rank, less the chases that today still replace the soak,
-/// intercept, arena, hazard and tank swap moves.
+/// intercept, arena, hazard and tank swap moves, and the run's moves, which stand down through BotDungeonMgr's movementOverridden.
 TC_GAME_API bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker);
 
 /// PlayerAI-driven controller for a server-side bot.
