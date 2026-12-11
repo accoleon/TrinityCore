@@ -38,6 +38,7 @@
 #include "SpellScript.h"
 #include "TaskScheduler.h"
 #include <numeric>
+#include <unordered_map>
 
 enum DemonHunterSpells
 {
@@ -3720,6 +3721,67 @@ class spell_dh_void_metamorphosis : public SpellScript
     }
 };
 
+// 1245470 - Reaper's Toll
+// 1245483 - Pierce the Veil
+// 1259431 - Predator's Wake
+// Demonsurge (Void-Scarred): while the form's Demonsurge aura is up, the first cast of each empowered ability in the
+// form induces a Voidsurge, the caster's explosion of Void energy at nearby enemies.
+class spell_dh_voidsurge : public SpellScript
+{
+    static constexpr uint32 Voidsurge = 1246160;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Voidsurge, DevourerVoidMetamorphosis::Demonsurge });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(DevourerVoidMetamorphosis::Demonsurge);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        Aura const* demonsurge = caster->GetAura(DevourerVoidMetamorphosis::Demonsurge, caster->GetGUID());
+        if (!demonsurge)
+            return;
+
+        uint8 bit = 0;
+        switch (GetSpellInfo()->Id)
+        {
+            case SPELL_DH_REAPERS_TOLL:                    bit = 1; break;
+            case 1245483:                                  bit = 2; break;
+            case DevourerVoidMetamorphosis::PredatorsWake: bit = 4; break;
+            default: return;
+        }
+
+        // one record per caster: the form's Demonsurge application and the abilities that surged in it
+        auto& [formApplied, surged] = _surged[caster->GetGUID()];
+        if (formApplied != demonsurge->GetApplyTime())
+        {
+            formApplied = demonsurge->GetApplyTime();
+            surged = 0;
+        }
+        if (surged & bit)
+            return;
+        surged |= bit;
+
+        caster->CastSpell(caster, Voidsurge, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        TC_LOG_INFO("spells.cast", "Devourer: {} Voidsurge from {} (surged mask {})", caster->GetName(), GetSpellInfo()->Id, surged);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_voidsurge::HandleAfterCast);
+    }
+
+    static inline std::unordered_map<ObjectGuid, std::pair<time_t, uint8>> _surged;
+};
+
 // 1217607 - Void Metamorphosis (the form): leaving it takes the form's overrides
 class spell_dh_void_metamorphosis_buff : public AuraScript
 {
@@ -4089,6 +4151,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_voidblade);
     RegisterSpellScript(spell_dh_consume_soul_devourer_harvest);
     RegisterSpellScript(spell_dh_void_metamorphosis);
+    RegisterSpellScript(spell_dh_voidsurge);
     RegisterSpellScript(spell_dh_void_metamorphosis_buff);
     RegisterSpellScript(spell_dh_void_metamorphosis_passive);
     RegisterSpellScript(spell_dh_entropy);

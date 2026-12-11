@@ -2537,11 +2537,19 @@ class spell_hun_bestial_wrath : public SpellScript
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
+        // Bloodshed: every pet tears into the target, the pet and each Animal Companion with its own bleed.
         if (caster->HasAura(SPELL_HUNTER_BLOODSHED_TALENT))
+        {
             pet->CastSpell(target, SPELL_HUNTER_BLOODSHED_PET, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringSpell = GetSpell()
             });
+            for (Creature* companion : HunterCompanion::All(caster))
+                companion->CastSpell(target, SPELL_HUNTER_BLOODSHED_PET, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
+        }
     }
 
     void Register() override
