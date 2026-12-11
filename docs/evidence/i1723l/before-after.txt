@@ -1,0 +1,80 @@
+# Nek'zali ledge time per pull: worst melee or tank (walk-outs excluded), from ledge.py
+# before: i1716w2 (archive), i1751 (archive); this slice: encounters 1-2 off-floor rule only, 3-4 + spot floor rule, 5-6 + dps spot floor rule, 7-9 rebased onto bots 227794a311 with the caster share and island hold (final)
+## before-i1716w2-ledge.txt
+== encounter 1 kill 251.6 s; Echo phase 92-186 s
+  active % per spec: Arms 85.7 (86), Frost DK 35.7 (36), Fury 87.8 (90 86), Guardian 88.6 (89), Protection 86.3 (86), Retribution 77.7 (81 79 77 74)
+  worst melee/tank: most seconds above z 527 118.7, longest stint 115.6 s; above z 528.5: most 117.8 s, longest stint 115.4 s
+== encounter 2 kill 244.4 s; Echo phase 70-175 s
+  active % per spec: Arms 86.7 (87), Frost DK 55.0 (55), Fury 82.7 (87 78), Guardian 87.3 (87), Protection 81.9 (82), Retribution 80.6 (84 80 78 81)
+  worst melee/tank: most seconds above z 527 89.5, longest stint 89.5 s; above z 528.5: most 86.7 s, longest stint 81.6 s
+== encounter 3 kill 257.1 s; Echo phase 84-192 s
+  active % per spec: Arms 83.8 (84), Frost DK 64.8 (65), Fury 86.3 (88 85), Guardian 94.6 (95), Protection 84.4 (84), Retribution 75.8 (70 85 77 71)
+  worst melee/tank: most seconds above z 527 58.0, longest stint 58.0 s; above z 528.5: most 57.0 s, longest stint 52.6 s
+== encounter 4 kill 212.6 s; Echo phase 67-159 s
+  active % per spec: Arms 72.8 (73), Frost DK 54.9 (55), Fury 77.0 (78 77), Guardian 96.2 (96), Protection 79.0 (79), Retribution 82.9 (76 89 82 85)
+  worst melee/tank: most seconds above z 527 3.7, longest stint 1.6 s; above z 528.5: most 3.2 s, longest stint 1.3 s
+## before-i1751-ledge.txt
+== encounter 1 kill 262.8 s; Echo phase 82-189 s
+  active % per spec: Arms 87.7 (88), Frost DK 68.3 (68), Fury 85.0 (85 85), Guardian 81.1 (81), Protection 88.5 (89), Retribution 81.7 (80 84 78 85)
+  worst melee/tank: most seconds above z 527 25.9, longest stint 25.9 s; above z 528.5: most 25.8 s, longest stint 25.8 s
+== encounter 2 wipe 368.3 s; Echo phase 97-210 s
+  active % per spec: Arms 62.0 (62), Frost DK 46.0 (46), Fury 58.9 (58 60), Guardian 57.5 (58), Protection 65.9 (66), Retribution 55.5 (60 56 36 70)
+  worst melee/tank: most seconds above z 527 162.8, longest stint 63.6 s; above z 528.5: most 157.5 s, longest stint 63.6 s
+== encounter 3 kill 264.2 s; Echo phase 99-198 s
+  active % per spec: Arms 86.2 (86), Frost DK 73.2 (73), Fury 85.7 (83 89), Guardian 45.4 (45), Protection 85.3 (85), Retribution 86.2 (90 85 81 88)
+  worst melee/tank: most seconds above z 527 122.2, longest stint 111.4 s; above z 528.5: most 102.3 s, longest stint 90.1 s
+== encounter 4 kill 276.1 s; Echo phase 85-203 s
+  active % per spec: Arms 74.9 (75), Frost DK 61.4 (61), Fury 74.2 (76 73), Guardian 86.3 (86), Protection 73.4 (73), Retribution 73.1 (81 68 65 78)
+  worst melee/tank: most seconds above z 527 136.4, longest stint 136.4 s; above z 528.5: most 127.9 s, longest stint 127.9 s
+## pull1-ledge.txt
+== encounter 1 kill 213.4 s; Echo phase 72-162 s
+  active % per spec: Arms 88.6 (89), Frost DK 60.8 (61), Fury 82.3 (86 79), Guardian 97.8 (98), Protection 81.2 (81), Retribution 88.3 (89 90 86 88)
+  worst melee/tank: most seconds above z 527 0.5, longest stint 0.4 s; above z 528.5: most 0.0 s, longest stint 0.0 s
+## pull2-ledge.txt
+== encounter 2 kill 218.8 s; Echo phase 71-155 s
+  active % per spec: Arms 92.8 (93), Frost DK 42.6 (43), Fury 91.6 (93 91), Guardian 98.8 (99), Protection 86.9 (87), Retribution 88.7 (90 93 86 87)
+  worst melee/tank: most seconds above z 527 99.2, longest stint 99.2 s; above z 528.5: most 99.2 s, longest stint 99.2 s
+## final-pull1-ledge.txt
+== encounter 3 kill 223.8 s; Echo phase 76-171 s
+  active % per spec: Arms 85.5 (85), Frost DK 61.4 (61), Fury 95.6 (97 94), Guardian 95.9 (96), Protection 81.1 (81), Retribution 86.6 (94 83 82 87)
+  worst melee/tank: most seconds above z 527 27.0, longest stint 24.9 s; above z 528.5: most 2.7 s, longest stint 1.8 s
+## final-pull2-ledge.txt
+== encounter 4 kill 244.9 s; Echo phase 76-189 s
+  active % per spec: Arms 75.0 (75), Frost DK 45.8 (46), Fury 78.5 (79 78), Guardian 98.2 (98), Protection 93.9 (94), Retribution 74.8 (74 84 64 77)
+  Stage Two from 189 s: Nek'zali from the well centre median 16.4 max 24.1 yd
+  worst melee/tank: most seconds above z 527 16.0, longest stint 16.0 s; above z 528.5: most 16.0 s, longest stint 16.0 s
+## final3-pull1-ledge.txt
+== encounter 5 kill 209.7 s; Echo phase 78-166 s
+  active % per spec: Arms 85.4 (85), Frost DK 71.4 (71), Fury 90.5 (92 89), Guardian 99.0 (99), Protection 90.2 (90), Retribution 90.1 (93 88 90 89)
+  Stage Two from 166 s: Nek'zali from the well centre median 9.6 max 9.6 yd
+  worst melee/tank: most seconds above z 527 0.7, longest stint 0.4 s; above z 528.5: most 0.0 s, longest stint 0.0 s
+## final3-pull2-ledge.txt
+== encounter 6 kill 234.3 s; Echo phase 69-170 s
+  active % per spec: Arms 84.5 (84), Frost DK 58.6 (59), Fury 73.5 (80 67), Guardian 93.3 (93), Protection 86.9 (87), Retribution 83.2 (76 84 79 94)
+  Stage Two from 170 s: Nek'zali from the well centre median 11.1 max 31.9 yd
+  worst melee/tank: most seconds above z 527 22.3, longest stint 11.8 s; above z 528.5: most 21.6 s, longest stint 11.0 s
+## rebased-pull1-ledge.txt
+== encounter 7 kill 219.2 s; Echo phase 70-173 s
+  active % per spec: Arms 92.2 (92), Frost DK 63.5 (64), Fury 82.1 (87 77), Guardian 97.6 (98), Protection 78.6 (79), Retribution 86.5 (88 91 84 83)
+  Stage Two from 173 s: Nek'zali from the well centre median 8.9 max 8.9 yd
+  worst melee/tank: most seconds above z 527 7.5, longest stint 6.2 s; above z 528.5: most 7.0 s, longest stint 4.0 s
+## rebased-pull2-ledge.txt
+== encounter 8 kill 206.6 s; Echo phase 76-156 s
+  active % per spec: Arms 80.9 (81), Frost DK 65.7 (66), Fury 89.8 (92 88), Guardian 98.6 (99), Protection 89.9 (90), Retribution 86.4 (89 81 88 87)
+  Stage Two from 156 s: Nek'zali from the well centre median 8.7 max 8.7 yd
+  worst melee/tank: most seconds above z 527 1.7, longest stint 1.1 s; above z 528.5: most 1.3 s, longest stint 1.1 s
+## rebased-pull3-ledge.txt
+== encounter 9 kill 215.1 s; Echo phase 71-155 s
+  active % per spec: Arms 88.4 (88), Frost DK 60.9 (61), Fury 89.9 (89 91), Guardian 96.8 (97), Protection 90.0 (90), Retribution 88.3 (93 90 87 83)
+  Stage Two from 155 s: Nek'zali from the well centre median 8.0 max 20.5 yd
+  worst melee/tank: most seconds above z 527 0.3, longest stint 0.3 s; above z 528.5: most 0.0 s, longest stint 0.0 s
+## kill time and raid damage ratio (telemetry --ref)
+pull1: kill time 213.4 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): in band | Raid damage done 1598.5 k/s against the reference 1721.2 k/s: ratio 0.93
+pull2: kill time 218.8 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): in band | Raid damage done 1648.7 k/s against the reference 1721.2 k/s: ratio 0.96
+final-pull1: kill time 223.8 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): in band | Raid damage done 1592.2 k/s against the reference 1721.2 k/s: ratio 0.93
+final-pull2: kill time 244.9 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): too slow | Raid damage done 1426.2 k/s against the reference 1721.2 k/s: ratio 0.83
+final3-pull1: kill time 209.7 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): in band | Raid damage done 1622.2 k/s against the reference 1721.2 k/s: ratio 0.94
+final3-pull2: kill time 234.3 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): in band | Raid damage done 1496.4 k/s against the reference 1721.2 k/s: ratio 0.87
+rebased-pull1: kill time 219.2 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): in band | Raid damage done 1558.0 k/s against the reference 1721.2 k/s: ratio 0.91
+rebased-pull2: kill time 206.6 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): in band | Raid damage done 1655.5 k/s against the reference 1721.2 k/s: ratio 0.96
+rebased-pull3: kill time 215.1 s against the reference 192.0 s, band 192.0 - 240.0 s (x1.25): in band | Raid damage done 1666.4 k/s against the reference 1721.2 k/s: ratio 0.97
