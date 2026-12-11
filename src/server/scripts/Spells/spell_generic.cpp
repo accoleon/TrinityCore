@@ -5794,10 +5794,19 @@ private:
         return ValidateSpellInfo(_spells);
     }
 
-    bool CheckProc(ProcEventInfo& eventInfo) const
+    // One proc per cast: an area spell's hits on several targets proc once.
+    bool CheckProc(ProcEventInfo& eventInfo)
     {
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        return spellInfo && std::ranges::find(_spells, spellInfo->Id) != _spells.end();
+        if (!spellInfo || std::ranges::find(_spells, spellInfo->Id) == _spells.end())
+            return false;
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell)
+            return true;
+        if (spell->m_castId == _lastCastId)
+            return false;
+        _lastCastId = spell->m_castId;
+        return true;
     }
 
     void SuppressEffect(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
@@ -5814,6 +5823,7 @@ private:
 
     std::vector<uint32> _spells;
     std::vector<SpellEffIndex> _suppressedEffects;
+    ObjectGuid _lastCastId;
 };
 
 void AddSC_generic_spell_scripts()

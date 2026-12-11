@@ -12,3 +12,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (202560, 'spell_warr_best_served_cold_proc'),
 (437118, 'spell_warr_burst_of_power_proc'),
 (1297654, 'spell_item_rite_of_the_hashey');
+-- Bloody Frenzy 407412 procs on the Bestial Wrath cast (the DB2 helpful-ability flags never see a self-cast)
+DELETE FROM `spell_proc` WHERE `SpellId` = 407412;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `SpellFamilyMask3`, `ProcFlags`, `ProcFlags2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(407412, 0, 9, 0, 0, 0, 0, 0x0, 0x4, 0x0, 0x1, 0x0, 0x0, 0, 0, 0, 0, 0);
