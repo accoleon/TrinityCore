@@ -3782,6 +3782,53 @@ class spell_dh_voidsurge : public SpellScript
     static inline std::unordered_map<ObjectGuid, std::pair<time_t, uint8>> _surged;
 };
 
+// 1245414 - Voidblade
+// 1239127 - Hungering Slash
+// Burning Blades (Void-Scarred): the hit deals the talent's effect 1 percent of its damage again as Cosmic damage over
+// 1245654's duration; the rest of a running burn rolls into the new one.
+class spell_dh_burning_blades_devourer : public SpellScript
+{
+    static constexpr uint32 Talent = 452408;
+    static constexpr uint32 Burn   = 1245654;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { Talent, EFFECT_1 }, { Burn, EFFECT_0 } })
+            && sSpellMgr->AssertSpellInfo(Burn, DIFFICULTY_NONE)->GetEffect(EFFECT_0).GetPeriodicTickCount() > 0;
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(Talent);
+    }
+
+    void HandleBurn() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        AuraEffect const* talent = caster->GetAuraEffect(Talent, EFFECT_1);
+        if (!talent || !target || GetHitDamage() <= 0)
+            return;
+
+        SpellEffectInfo const& burnEffect = sSpellMgr->AssertSpellInfo(Burn, GetCastDifficulty())->GetEffect(EFFECT_0);
+        uint32 const ticks = burnEffect.GetPeriodicTickCount();
+        SpellEffectValue total = CalculatePct(SpellEffectValue(GetHitDamage()), talent->GetAmount());
+        if (AuraEffect const* running = target->GetAuraEffect(Burn, EFFECT_0, caster->GetGUID()))
+            if (running->GetTotalTicks() > running->GetTickNumber())
+                total += running->GetAmount() * (running->GetTotalTicks() - running->GetTickNumber());
+
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.TriggeringSpell = GetSpell();
+        args.AddSpellBP0(total / ticks);
+        caster->CastSpell(target, Burn, args);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_dh_burning_blades_devourer::HandleBurn);
+    }
+};
+
 // 1217607 - Void Metamorphosis (the form): leaving it takes the form's overrides
 class spell_dh_void_metamorphosis_buff : public AuraScript
 {
@@ -4152,6 +4199,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_consume_soul_devourer_harvest);
     RegisterSpellScript(spell_dh_void_metamorphosis);
     RegisterSpellScript(spell_dh_voidsurge);
+    RegisterSpellScript(spell_dh_burning_blades_devourer);
     RegisterSpellScript(spell_dh_void_metamorphosis_buff);
     RegisterSpellScript(spell_dh_void_metamorphosis_passive);
     RegisterSpellScript(spell_dh_entropy);
