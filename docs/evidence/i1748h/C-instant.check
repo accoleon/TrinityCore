@@ -1,0 +1,7 @@
+# item 1748 run C (ba285a23d0, this boot): five staged raids enter wing 3316 at once, the refusals report their reason
+log Bots.log "Staged group Party-[0-9A-F-]+ \(leader [A-Za-z]+c\): entered finder dungeon 3316 \(The Soulcoilers\) as LFG group" == 5
+log Bots.log "Staged group \(leader Tankrefa, 4 members\): finder entry refused: its roles \(4 tank, 0 healer, 0 damage by spec\) do not fit dungeon 3316's 2/5/18" == 1
+log Bots.log "Staged group \(leader Sizerefa, 26 members\): finder entry refused: no Bot.Raid.DungeonId raid finder wing takes 26 members" == 1
+log Server.log "Player: .*New state: None, Previous: In dungeon" == 0
+log Server.log "LFG group .* made for dungeon 3316 \(The Soulcoilers\): 25 members, raid yes, raid difficulty 17" >= 5
+db "SELECT COUNT(*) FROM `groups` g JOIN characters c ON c.guid=g.leaderGuid JOIN lfg_data l ON l.guid=g.guid WHERE c.name IN ('Dardreliamc','Fetrusc','Doukrathc','Giacharlosc','Seikeifothc') AND l.dungeon=3316 AND l.state=5 AND g.raidDifficulty=17 AND (g.groupType & 8)=8" == 5

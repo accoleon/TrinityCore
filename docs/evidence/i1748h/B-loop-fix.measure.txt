@@ -57,18 +57,18 @@ Party-0-00000000000C       1     0         1
 
      lfg_group        pull_rows
 --------------------  ---------
-Party-0-000000000008         13
-Party-0-000000000009         17
-Party-0-00000000000A         19
-Party-0-00000000000B         11
-Party-0-00000000000C         12
+Party-0-000000000008         14
+Party-0-000000000009         18
+Party-0-00000000000A         20
+Party-0-00000000000B         12
+Party-0-00000000000C         13
 
-id  run_id  map   instance_id  difficulty  encounter_id           name            lfg_dungeon  group_size    opened_ms      ended_ms       result
---  ------  ----  -----------  ----------  ------------  -----------------------  -----------  ----------  -------------  -------------  -----------
- 1       2  3004            5          17          3470  Nek'zali the Soulcoiler         3316          25  1797116870355  1797117076064  interrupted
- 2       2  3004            6          17          3470  Nek'zali the Soulcoiler         3316          25  1797116881920  1797117070349  kill
+id  run_id  map   instance_id  difficulty  encounter_id           name            lfg_dungeon  group_size    opened_ms      ended_ms     result
+--  ------  ----  -----------  ----------  ------------  -----------------------  -----------  ----------  -------------  -------------  ------
  3       3  3004            3          17          3470  Nek'zali the Soulcoiler         3316          25  1797117254993  1797117399984  kill
+ 4       3  3004            1          17          3470  Nek'zali the Soulcoiler         3316          25  1797117255234  1797117474069  kill
  5       3  3004            2          17          3470  Nek'zali the Soulcoiler         3316          25  1797117258365  1797117452993  kill
+ 6       3  3004            4          17          3470  Nek'zali the Soulcoiler         3316          25  1797117267370  1797117473506  kill
 
 == first boss pull per LFG group (Encounter.pull.stats rows of its members), s after the stage end
      lfg_group        encounter_row  players  boss_pull_s
@@ -82,5 +82,9 @@ Party-0-00000000000C              7       25        162.2
 == span of this run's rows after the stage end (s)
 last_row_s
 ----------
-     351.3
+     357.7
+
+== instant entry to inside, per LFG group: the finder.instant row (the join, ms after its raid block's end) to the group's first run.enter
+lfg_group  block_to_join_ms  join_to_first_enter_s  block_to_first_enter_s
+---------  ----------------  ---------------------  ----------------------
 

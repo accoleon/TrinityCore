@@ -1,0 +1,10 @@
+# item 1748: a raid whose spec roles do not fit the wing (4 tanks for raid finder wing 3316's 2/5/18) asks for
+# the instant entry; the stage line reports the refusal and its reason
+defaults
+  level 90
+  goal none
+
+bot Tankrefa,Tankrefb,Tankrefc,Tankrefd human male warrior protection
+
+raid Tankrefa,Tankrefb,Tankrefc,Tankrefd
+  finder 3316

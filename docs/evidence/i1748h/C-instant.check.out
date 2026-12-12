@@ -1,0 +1,7 @@
+PASS  2  log  5 == 5  Staged group Party-[0-9A-F-]+ \(leader [A-Za-z]+c\): entered
+PASS  3  log  1 == 1  Staged group \(leader Tankrefa, 4 members\): finder entry re
+PASS  4  log  1 == 1  Staged group \(leader Sizerefa, 26 members\): finder entry r
+PASS  5  log  0 == 0  Player: .*New state: None, Previous: In dungeon
+PASS  6  log  10 >= 5  LFG group .* made for dungeon 3316 \(The Soulcoilers\): 25 m
+PASS  7  db  5 == 5  SELECT COUNT(*) FROM `groups` g JOIN characters c ON c.guid=
+check: 6 passed, 0 failed

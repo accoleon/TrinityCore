@@ -1,0 +1,10 @@
+# item 1748: a raid of 26 asks for the instant entry with no dungeon id (the first Bot.Raid.DungeonId wing that
+# takes its size); no wing takes 26, so the stage line reports the refusal and its reason
+defaults
+  level 90
+  goal none
+
+bot Sizerefa,Sizerefb,Sizerefc,Sizerefd,Sizerefe,Sizereff,Sizerefg,Sizerefh,Sizerefi,Sizerefj,Sizerefk,Sizerefl,Sizerefm,Sizerefn,Sizerefo,Sizerefp,Sizerefq,Sizerefr,Sizerefs,Sizereft,Sizerefu,Sizerefv,Sizerefw,Sizerefx,Sizerefy,Sizerefz human male warrior arms
+
+raid Sizerefa,Sizerefb,Sizerefc,Sizerefd,Sizerefe,Sizereff,Sizerefg,Sizerefh,Sizerefi,Sizerefj,Sizerefk,Sizerefl,Sizerefm,Sizerefn,Sizerefo,Sizerefp,Sizerefq,Sizerefr,Sizerefs,Sizereft,Sizerefu,Sizerefv,Sizerefw,Sizerefx,Sizerefy,Sizerefz
+  finder

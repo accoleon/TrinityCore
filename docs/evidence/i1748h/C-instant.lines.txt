@@ -1,0 +1,38 @@
+--- LFG groups made (Server.log)
+INFO LFG group Party-0-000000000009 made for dungeon 3316 (The Soulcoilers): 25 members, raid yes, raid difficulty 17, dungeon difficulty 1, 25 to teleport.
+INFO LFG group Party-0-00000000000B made for dungeon 3316 (The Soulcoilers): 25 members, raid yes, raid difficulty 17, dungeon difficulty 1, 25 to teleport.
+INFO LFG group Party-0-00000000000D made for dungeon 3316 (The Soulcoilers): 25 members, raid yes, raid difficulty 17, dungeon difficulty 1, 25 to teleport.
+INFO LFG group Party-0-00000000000F made for dungeon 3316 (The Soulcoilers): 25 members, raid yes, raid difficulty 17, dungeon difficulty 1, 25 to teleport.
+INFO LFG group Party-0-000000000011 made for dungeon 3316 (The Soulcoilers): 25 members, raid yes, raid difficulty 17, dungeon difficulty 1, 25 to teleport.
+--- counts
+0	Player: .*New state: None, Previous: In dungeon
+125	Player: .*New state: Proposal, Previous: None
+5	Proposal [0-9]+ is complete
+5	LFG group .* made
+5	Group: Party-0-0000000000(08|0A|0C|0E|10), New state: Proposal
+--- the instant-entry and refusal lines (Bots.log)
+INFO Staged group Party-0-000000000008 (leader Dardreliamc): entered finder dungeon 3316 (The Soulcoilers) as LFG group Party-0-000000000009: 25 members, 43 ms after the block
+INFO Staged group Party-0-00000000000A (leader Fetrusc): entered finder dungeon 3316 (The Soulcoilers) as LFG group Party-0-00000000000B: 25 members, 43 ms after the block
+INFO Staged group Party-0-00000000000C (leader Doukrathc): entered finder dungeon 3316 (The Soulcoilers) as LFG group Party-0-00000000000D: 25 members, 43 ms after the block
+INFO Staged group Party-0-00000000000E (leader Giacharlosc): entered finder dungeon 3316 (The Soulcoilers) as LFG group Party-0-00000000000F: 25 members, 43 ms after the block
+INFO Staged group Party-0-000000000010 (leader Seikeifothc): entered finder dungeon 3316 (The Soulcoilers) as LFG group Party-0-000000000011: 25 members, 43 ms after the block
+INFO Staged group (leader Tankrefa, 4 members): finder entry refused: its roles (4 tank, 0 healer, 0 damage by spec) do not fit dungeon 3316's 2/5/18
+INFO Staged group (leader Sizerefa, 26 members): finder entry refused: no Bot.Raid.DungeonId raid finder wing takes 26 members
+--- stage lines of the raid blocks and refusals
+L9 fail 1 raid Tankrefa,... finder 3316 | raid led by 'Tankrefa': 4 members (3 invited, 0 already in it); finder entry refused: its roles (4 tank, 0 healer, 0 damage by spec) do not fit dungeon 3316's 2/5/18
+L9 fail 20 raid Sizerefa,... finder | raid led by 'Sizerefa': 26 members (25 invited, 0 already in it); finder entry refused: no Bot.Raid.DungeonId raid finder wing takes 26 members
+L584 ok 51 raid Dardreliamc,... finder 3316 | raid led by 'Dardreliamc': 25 members (24 invited, 0 already in it); entered finder dungeon 3316 (The Soulcoilers) as LFG group Party-0-000000000009: 25 members, 43 ms after the block
+L1160 ok 48 raid Fetrusc,... finder 3316 | raid led by 'Fetrusc': 25 members (24 invited, 0 already in it); entered finder dungeon 3316 (The Soulcoilers) as LFG group Party-0-00000000000B: 25 members, 43 ms after the block
+L1750 ok 48 raid Doukrathc,... finder 3316 | raid led by 'Doukrathc': 25 members (24 invited, 0 already in it); entered finder dungeon 3316 (The Soulcoilers) as LFG group Party-0-00000000000D: 25 members, 43 ms after the block
+L2336 ok 49 raid Giacharlosc,... finder 3316 | raid led by 'Giacharlosc': 25 members (24 invited, 0 already in it); entered finder dungeon 3316 (The Soulcoilers) as LFG group Party-0-00000000000F: 25 members, 43 ms after the block
+L2920 ok 48 raid Seikeifothc,... finder 3316 | raid led by 'Seikeifothc': 25 members (24 invited, 0 already in it); entered finder dungeon 3316 (The Soulcoilers) as LFG group Party-0-000000000011: 25 members, 43 ms after the block
+Liatraec: created, Horde, level 90, Frost, talents 82/82, gear 15/15 ilvl 315.9 (equipped average 316.9), raid of 25, goal raiding
+Lunudaec: created, Horde, level 90, Beast Mastery, talents 82/82, gear 15/15 ilvl 302.7 (equipped average 303.0), raid of 25, goal raiding
+Leiboc: created, Alliance, level 90, Restoration, talents 82/82, gear 15/16 ilvl 276.0 (equipped average 277.8), raid of 25, goal raiding
+--- saved groups (characters: groups, lfg_data, group_member)
+guid	leader	dungeon	lfg_state	groupType	raidDifficulty
+9	Dardreliamc	3316	5	14	17
+10	Fetrusc	3316	5	14	17
+11	Doukrathc	3316	5	14	17
+12	Giacharlosc	3316	5	14	17
+13	Seikeifothc	3316	5	14	17
