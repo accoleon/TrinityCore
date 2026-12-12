@@ -4295,7 +4295,7 @@ class spell_dh_collapsing_star_damage : public SpellScript
     }
 };
 
-// 1242504 - Emptiness: each stack is a hundredth of Emptiness's effect 0 haste
+// 1242504 - Emptiness: each stack is a hundredth of Emptiness's effect 0 haste; the aura multiplies the amount by its stacks
 class spell_dh_emptiness : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4309,7 +4309,7 @@ class spell_dh_emptiness : public AuraScript
         amount = 0;
         if (Unit* caster = GetCaster())
             if (AuraEffect const* talent = caster->GetAuraEffect(DevourerVoidMetamorphosis::EmptinessTalent, EFFECT_0))
-                amount = talent->GetAmount() / 100.0f * GetStackAmount();
+                amount = talent->GetAmount() / 100.0f;
     }
 
     void Register() override
