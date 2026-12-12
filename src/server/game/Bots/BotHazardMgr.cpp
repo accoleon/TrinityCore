@@ -2522,6 +2522,25 @@ void BotHazard::NotePendingImpact(WorldObject const* caster, float x, float y, f
     g_pendingImpacts.push_back(entry);
 }
 
+bool BotHazard::PendingImpactWindow(ObjectGuid exempt, int64& nextInMs, int64& lastInMs)
+{
+    int64 const now = GameTime::GetGameTimeMS();
+    bool found = false;
+    nextInMs = 0;
+    lastInMs = 0;
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    for (PendingImpact const& entry : g_pendingImpacts)
+    {
+        if (entry.Exempt != exempt || entry.LandsAtMs < now)
+            continue;
+        int64 const left = entry.LandsAtMs - now;
+        nextInMs = found ? std::min(nextInMs, left) : left;
+        lastInMs = found ? std::max(lastInMs, left) : left;
+        found = true;
+    }
+    return found;
+}
+
 void BotHazard::NotePendingLine(Unit const* caster, float length, float halfWidth, float facing, uint32 spellId, uint32 landsInMs,
     ObjectGuid exempt)
 {

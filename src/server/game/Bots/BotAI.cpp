@@ -13862,6 +13862,8 @@ bool BotAI::UpdateEncounterWalkOut()
         _encounterWalkOutSpell = 0;
         _encounterWalkOutLanded = false;
         _encounterWalkOutRefusedLogged = false;
+        _encounterWalkOutHoldUntilMs = 0;
+        _encounterWalkOutRepickMs = 0;
         return false;
     };
 
@@ -13900,8 +13902,36 @@ bool BotAI::UpdateEncounterWalkOut()
         if (rule)
             break;
     }
+    // An edge walk keeps its spot until the cast's last echo has landed: the echoes are still in flight when the aura
+    // ends, and they land at the target's position at landing time. The hold runs to the last echo announced for this
+    // bot (`BotHazard::PendingImpactWindow`) plus a margin.
+    constexpr uint32 EchoHoldMarginMs = 500;
+    int64 impactNextMs = 0;
+    int64 impactLastMs = 0;
+    bool const impactsPending = _encounterWalkOut && _encounterWalkOutEdge
+        && BotHazard::PendingImpactWindow(me->GetGUID(), impactNextMs, impactLastMs);
+    uint32 const holdNow = getMSTime();
+    if (impactsPending)
+    {
+        uint32 const until = holdNow + uint32(impactLastMs) + EchoHoldMarginMs;
+        if (!_encounterWalkOutHoldUntilMs || int32(until - _encounterWalkOutHoldUntilMs) > 0)
+            _encounterWalkOutHoldUntilMs = until ? until : 1;
+    }
+    bool holding = false;
+    if (!rule && _encounterWalkOut && _encounterWalkOutEdge && _encounterWalkOutHoldUntilMs
+        && int32(_encounterWalkOutHoldUntilMs - holdNow) > 0)
+    {
+        for (BotEncounter::WalkOutRule const& candidate : policy->WalkOuts)
+            if (candidate.CastSpell == _encounterWalkOutSpell)
+                rule = &candidate;
+        if (rule)
+        {
+            holding = true;
+            caster = boss;
+        }
+    }
     if (!rule)
-        return release("resolved");
+        return release(_encounterWalkOutHoldUntilMs ? "echoes_landed" : "resolved");
 
     bool const landed = me->HasAura(rule->CastSpell);
     // The other members' centre, and the nearest of them.
@@ -13969,7 +13999,23 @@ bool BotAI::UpdateEncounterWalkOut()
             .Real("spot_no_go_yd", std::hypot(_encounterWalkOutX - noGo.X, _encounterWalkOutY - noGo.Y))
             .Real("nearest_member_yd", nearestMember(_encounterWalkOutX, _encounterWalkOutY)).Emit();
     }
-    if (!_encounterWalkOut || _encounterWalkOutSpell != rule->CastSpell)
+    // An edge spot another member has come within KeepClearYards of, while echoes are in flight, is picked again.
+    constexpr float KeepClearYards = 12.0f;
+    constexpr uint32 RepickGapMs = 500;
+    bool repick = false;
+    float repickBaseYd = -1.0f;
+    if (_encounterWalkOut && _encounterWalkOutEdge && _encounterWalkOutSpell == rule->CastSpell && (holding || landed) && impactsPending
+        && getMSTimeDiff(_encounterWalkOutRepickMs, holdNow) >= RepickGapMs)
+    {
+        float const spotClear = nearestMember(_encounterWalkOutX, _encounterWalkOutY);
+        if (spotClear >= 0.0f && spotClear < KeepClearYards)
+        {
+            repick = true;
+            repickBaseYd = spotClear;
+            _encounterWalkOutRepickMs = holdNow ? holdNow : 1;
+        }
+    }
+    if (!_encounterWalkOut || _encounterWalkOutSpell != rule->CastSpell || repick)
     {
         float sumX = 0.0f;
         float sumY = 0.0f;
@@ -14014,6 +14060,9 @@ bool BotAI::UpdateEncounterWalkOut()
         if (edgeWalk && casting && caster)
             if (Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL))
                 maxTravel = std::max(maxTravel, speed * (float(std::max(spell->GetTimer(), 0)) / 1000.0f + 1.0f));
+        // A re-pick walks only as far as the time before the next echo lands allows.
+        if (repick)
+            maxTravel = speed * (float(std::max<int64>(impactNextMs, 0)) / 1000.0f);
         bool edgeCandidate = false;
         auto consider = [&](float x, float y)
         {
@@ -14039,9 +14088,13 @@ bool BotAI::UpdateEncounterWalkOut()
                 // An edge spot farther from every member wins; the walk breaks a tie. Every edge spot ranks before the
                 // rings round the bot, which stay as the fallback.
                 float const clear = nearestMember(x, y);
+                if (repick && clear <= repickBaseYd + 1.0f)
+                    return;
                 candidates.push_back({ x, y, -1000.0f - clear + 0.1f * travel, clear, travel });
                 return;
             }
+            if (repick)
+                return;
             float const clear = std::min(nearestMember(x, y), rule->Yards);
             candidates.push_back({ x, y, travel + 3.0f * (rule->Yards - clear), clear, travel });
         };
@@ -14080,7 +14133,11 @@ bool BotAI::UpdateEncounterWalkOut()
             found = true;
             break;
         }
-        if (!found)
+        if (!found && repick)
+        {
+            // No edge spot is clearer and reachable in time: the bot keeps the spot it has.
+        }
+        else if (!found)
         {
             if (!_encounterWalkOutRefusedLogged)
             {
@@ -14090,18 +14147,23 @@ bool BotAI::UpdateEncounterWalkOut()
             }
             return false;
         }
+        if (found)
+        {
         _encounterWalkOut = true;
         _encounterWalkOutSpell = rule->CastSpell;
-        _encounterWalkOutLanded = landed;
+        if (!repick)
+            _encounterWalkOutLanded = landed;
         BotEvent("Combat", "encounter", "walk_out").Bot(me).UInt("encounter", policy->DungeonEncounterId).UInt("spell", rule->CastSpell)
-            .Str("result", edgeWalk && _encounterWalkOutEdge ? "edge" : "spot").Str("caster", caster ? caster->GetName() : std::string()).Bool("casting", casting)
+            .Str("result", repick ? "edge_repick" : edgeWalk && _encounterWalkOutEdge ? "edge" : "spot").Str("caster", caster ? caster->GetName() : std::string()).Bool("casting", casting)
             .Real("spot_boss_yd", caster ? caster->GetExactDist2d(_encounterWalkOutX, _encounterWalkOutY) : -1.0f)
             .Bool("boss_on_me", caster && ThreatVictimOf(caster) == me)
             .Real("spot_x", _encounterWalkOutX).Real("spot_y", _encounterWalkOutY)
             .Real("travel_yd", std::hypot(_encounterWalkOutX - me->GetPositionX(), _encounterWalkOutY - me->GetPositionY()))
             .Real("centre_yd", std::hypot(_encounterWalkOutX - centreX, _encounterWalkOutY - centreY))
             .Real("nearest_member_yd", nearestMember(_encounterWalkOutX, _encounterWalkOutY))
-            .Real("nearest_member_now_yd", nearestMember(me->GetPositionX(), me->GetPositionY())).UInt("tried", tried).Emit();
+            .Real("nearest_member_now_yd", nearestMember(me->GetPositionX(), me->GetPositionY())).UInt("tried", tried)
+            .Bool("holding", holding).Real("was_clear_yd", repickBaseYd).Emit();
+        }
     }
 
     float const z = _encounterWalkOutZ;
