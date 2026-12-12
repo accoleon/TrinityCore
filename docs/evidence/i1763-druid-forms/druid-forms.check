@@ -1,0 +1,7 @@
+# Each staged druid's form display, from AuraEffect::HandleAuraModShapeshift's debug line (Logger.spells.aura.effect=2)
+log "HandleAuraModShapeshift: Vorgufen spell 5487 form 5 display 29414 \(apply\)" >= 1
+log "HandleAuraModShapeshift: Grelwynd spell 5487 form 5 display 33650 \(apply\)" >= 1
+log "HandleAuraModShapeshift: Feralith spell 768 form 1 display 892 \(apply\)" >= 1
+log "HandleAuraModShapeshift: Moonvale spell 24858 form 31 display 15374 \(apply\)" >= 1
+# no druid gets a Haranir form model (SpellShapeshiftForm.CreatureDisplayID fallback) any more
+log "HandleAuraModShapeshift: (Vorgufen|Grelwynd|Feralith|Moonvale) .* display (115602|115603|115604|115605|115606|115607)" == 0
