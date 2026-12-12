@@ -13347,7 +13347,20 @@ bool BotAI::UpdateEncounterArena()
 {
     BotEncounter::Policy const* const policy = me->IsAlive() && me->IsInCombat() && me->GetGroup() ? BotEncounter::ActiveArena(me) : nullptr;
     float const yd = policy ? std::hypot(me->GetPositionX() - policy->Arena.X, me->GetPositionY() - policy->Arena.Y) : 0.0f;
-    if (!policy || yd <= policy->Arena.Radius)
+    // A bot fighting an add that stands inside the rim (an Echo of Jawae, 49 yd out on the 50 yd floor) stands where it
+    // reaches it: its spot round the add lies up to the add's reach and its own past the add, a few yards past the rim.
+    constexpr float ArenaAddReachSlackYd = 2.0f;
+    constexpr float ArenaAddReachMaxYd = 6.0f;
+    float limit = policy ? policy->Arena.Radius : 0.0f;
+    if (Unit* const victim = policy ? me->GetVictim() : nullptr; victim && BotEncounter::IsPriorityAddInCombat(victim)
+        && !BotEncounter::IsWalkingSpreadAdd(victim))
+    {
+        float const victimYd = std::hypot(victim->GetPositionX() - policy->Arena.X, victim->GetPositionY() - policy->Arena.Y);
+        if (victimYd <= policy->Arena.Radius)
+            limit = std::min(std::max(limit, victimYd + victim->GetCombatReach() + me->GetCombatReach() + ArenaAddReachSlackYd),
+                policy->Arena.Radius + ArenaAddReachMaxYd);
+    }
+    if (!policy || yd <= limit)
     {
         if (_encounterArenaOut)
             BotEvent("Combat", "encounter", "arena_in").Bot(me).Real("centre_yd", yd).Emit();
