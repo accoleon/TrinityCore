@@ -1,0 +1,14 @@
+# GM Rayna hovering over the arena floor in front of each diagonal wall, looking at its candle shelf from above
+type ".gm fly on"
+type ".go xyz 183 -25 532 3004 4.12"
+sleep 4
+shot ours-high-se
+type ".go xyz 228.65 -25 532 3004 5.305"
+sleep 4
+shot ours-high-ne
+type ".go xyz 183 24.64 532 3004 2.163"
+sleep 4
+shot ours-high-sw
+type ".go xyz 228.65 24.64 532 3004 0.979"
+sleep 4
+shot ours-high-nw

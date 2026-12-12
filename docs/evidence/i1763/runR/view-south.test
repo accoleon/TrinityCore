@@ -1,0 +1,6 @@
+# GM Rayna (.gm on, unseen) at run O's floor viewpoint (205.8, -30) facing south
+type ".gm on"
+type ".gm visible off"
+type ".go xyz 205.8 -30 522.5 3004 4.71"
+sleep 6
+shot view-south

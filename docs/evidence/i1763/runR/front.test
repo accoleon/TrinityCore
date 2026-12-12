@@ -1,0 +1,17 @@
+# GM Rayna hovering 16 yd in front of the middle sarcophagus of each diagonal wall, 8 yd up, facing the wall
+type ".gm fly on"
+type ".go xyz 176.87 -24.16 534 3004 4.031"
+sleep 4
+shot ours-front-south-east
+type ".gm fly on"
+type ".go xyz 235.68 -24.97 534 3004 5.382"
+sleep 4
+shot ours-front-north-east
+type ".gm fly on"
+type ".go xyz 176.40 24.19 534 3004 2.246"
+sleep 4
+shot ours-front-south-west
+type ".gm fly on"
+type ".go xyz 236.13 25.01 534 3004 0.907"
+sleep 4
+shot ours-front-north-west

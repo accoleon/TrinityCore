@@ -1,0 +1,9 @@
+# close the chat box and every open window
+key Escape
+key Escape
+key Escape
+key Escape
+sleep 1
+type ".gps"
+sleep 2
+shot clear

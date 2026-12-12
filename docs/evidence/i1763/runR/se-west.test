@@ -1,0 +1,7 @@
+# GM Rayna hovering over the floor, looking at the south-west half of the south-east wall
+type ".go xyz 178 -16 531 3004 3.86"
+sleep 4
+shot ours-se-west
+type ".go xyz 150 -10 540 3004 4.6"
+sleep 4
+shot ours-se-corner

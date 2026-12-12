@@ -1,0 +1,9 @@
+# GM Rayna hovering 9 yd in front of the north-east and north-west walls, 13 yd up, facing the wall
+type ".gm fly on"
+type ".go xyz 240.03 -30.46 539 3004 5.382"
+sleep 4
+shot ours-close-north-east
+type ".gm fly on"
+type ".go xyz 240.44 30.52 539 3004 0.907"
+sleep 4
+shot ours-close-north-west

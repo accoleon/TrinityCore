@@ -1,0 +1,16 @@
+# temporary Profaned Sarcophagi along the south-east shelf line, 5, 10 and 15 yd from the first one, to find the candle gaps and the shelf end
+type ".go xyz 173.36 -43.72 528.0 3004 0.8891"
+sleep 3
+type ".npc add temp 261542"
+sleep 1
+type ".go xyz 169.48 -40.57 528.0 3004 0.8891"
+sleep 3
+type ".npc add temp 261542"
+sleep 1
+type ".go xyz 165.59 -37.42 528.0 3004 0.8891"
+sleep 3
+type ".npc add temp 261542"
+sleep 1
+type ".go xyz 183 -25 532 3004 4.12"
+sleep 4
+shot se-line-markers

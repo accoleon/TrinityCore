@@ -1,0 +1,6 @@
+# GM Rayna on the arena floor 18 yd in front of the south-east shelf centre, facing it
+type ".gm fly off"
+sleep 1
+type ".go xyz 186.39 -28.69 523 3004 4.136"
+sleep 4
+shot se-view
