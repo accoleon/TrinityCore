@@ -1,0 +1,283 @@
+== encounter 1 instance 3 party 3 pull 21.9 s
+  wasted at +-744.18 s Brachorhoub: {"victim_entry": 241814, "victim_guid": 68, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-744.18 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4289, "spell": 1241214, "rank": 3, "remaining_ms": 480, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-744.18 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4289, "spell": 1241214, "after_ms": 9, "assigned": false}
+  wasted at +-544.28 s Brachorhoub: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-544.28 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 12400, "spell": 1241214, "rank": 3, "remaining_ms": 471, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-544.27 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 12400, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-538.44 s Vorgufenb: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-538.47 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 12641, "spell": 1241214, "rank": 0, "remaining_ms": 1696, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-538.46 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 12641, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-520.27 s Vorgufenb: {"victim_entry": 241814, "victim_guid": 115, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-520.41 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 115, "cast_id": 13225, "spell": 1241214, "rank": 0, "remaining_ms": 1860, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-520.40 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 115, "cast_id": 13225, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-362.54 s Vorgufenb: {"victim_entry": 241872, "victim_guid": 273, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-362.60 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 273, "cast_id": 20547, "spell": 1309919, "rank": 0, "remaining_ms": 1830, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-362.59 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 273, "cast_id": 20547, "spell": 1309919, "after_ms": 10, "assigned": true}
+  wasted at +-115.44 s Vorgufenb: {"victim_entry": 241872, "victim_guid": 304, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-115.53 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 304, "cast_id": 29654, "spell": 1309919, "rank": 0, "remaining_ms": 1821, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-115.53 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 304, "cast_id": 29654, "spell": 1309919, "after_ms": 10, "assigned": true}
+== encounter 2 instance 5 party 5 pull 25.9 s
+  wasted at +-721.12 s Vorgufend: {"victim_entry": 241814, "victim_guid": 71, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-721.19 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4794, "spell": 1241214, "rank": 0, "remaining_ms": 1826, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-721.18 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4794, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-472.76 s Vorgufend: {"victim_entry": 241814, "victim_guid": 141, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-472.88 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 141, "cast_id": 14511, "spell": 1241214, "rank": 0, "remaining_ms": 439, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-472.87 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 141, "cast_id": 14511, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-311.68 s Vorgufend: {"victim_entry": 241872, "victim_guid": 272, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-311.68 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 272, "cast_id": 22375, "spell": 1309919, "rank": 0, "remaining_ms": 1766, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-311.67 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 272, "cast_id": 22375, "spell": 1309919, "after_ms": 9, "assigned": true}
+== encounter 3 instance 2 party 2 pull 17.9 s
+  wasted at +-766.87 s Vorgufena: {"victim_entry": 241814, "victim_guid": 71, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-766.87 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4528, "spell": 1241214, "rank": 0, "remaining_ms": 1329, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-766.86 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4528, "spell": 1241214, "after_ms": 15, "assigned": true}
+  wasted at +-766.65 s Brachorhoua: {"victim_entry": 241814, "victim_guid": 68, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-766.65 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4371, "spell": 1241214, "rank": 3, "remaining_ms": 429, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-766.64 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4371, "spell": 1241214, "after_ms": 12, "assigned": true}
+  wasted at +-766.55 s Vorgufena: {"victim_entry": 241814, "victim_guid": 71, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-766.87 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4528, "spell": 1241214, "rank": 0, "remaining_ms": 1329, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-766.86 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4528, "spell": 1241214, "after_ms": 15, "assigned": true}
+  wasted at +-543.50 s Brachorhoua: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-543.50 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14265, "spell": 1241214, "rank": 3, "remaining_ms": 499, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-543.49 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14265, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-535.28 s Vorgufena: {"victim_entry": 241814, "victim_guid": 115, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-535.35 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 115, "cast_id": 14529, "spell": 1241214, "rank": 0, "remaining_ms": 1413, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-535.34 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 115, "cast_id": 14529, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-519.57 s Vorgufena: {"victim_entry": 241814, "victim_guid": 115, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-519.69 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 115, "cast_id": 14973, "spell": 1241214, "rank": 0, "remaining_ms": 1326, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-519.68 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 115, "cast_id": 14973, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-344.27 s Vorgufena: {"victim_entry": 241872, "victim_guid": 278, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-344.27 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 278, "cast_id": 23317, "spell": 1309919, "rank": 0, "remaining_ms": 1280, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-344.26 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 278, "cast_id": 23317, "spell": 1309919, "after_ms": 11, "assigned": true}
+  wasted at +-344.19 s Vorgufena: {"victim_entry": 241872, "victim_guid": 278, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-344.27 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 278, "cast_id": 23317, "spell": 1309919, "rank": 0, "remaining_ms": 1280, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-344.26 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 278, "cast_id": 23317, "spell": 1309919, "after_ms": 11, "assigned": true}
+  wasted at +-115.21 s Vorgufena: {"victim_entry": 241872, "victim_guid": 304, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-115.26 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 304, "cast_id": 30211, "spell": 1309919, "rank": 0, "remaining_ms": 1429, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-115.25 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 304, "cast_id": 30211, "spell": 1309919, "after_ms": 9, "assigned": true}
+== encounter 4 instance 4 party 4 pull 30.7 s
+  Winter's Shroud bar at +29.1 s caster 410 land 3930 ms: NOT interrupted
+  Winter's Shroud bar at +29.1 s caster 411 land 3930 ms: NOT interrupted
+  wasted at +-769.40 s Vorgufenc: {"victim_entry": 241814, "victim_guid": 71, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-769.71 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4257, "spell": 1241214, "rank": 0, "remaining_ms": 1330, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-769.70 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4257, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-766.10 s Brachorhouc: {"victim_entry": 241814, "victim_guid": 68, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-766.10 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4360, "spell": 1241214, "rank": 3, "remaining_ms": 362, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-766.09 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4360, "spell": 1241214, "after_ms": 11, "assigned": true}
+  wasted at +-537.57 s Brachorhouc: {"victim_entry": 241814, "victim_guid": 115, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-537.57 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 115, "cast_id": 13854, "spell": 1241214, "rank": 3, "remaining_ms": 477, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-537.56 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 115, "cast_id": 13854, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-531.39 s Vorgufenc: {"victim_entry": 241814, "victim_guid": 115, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-531.39 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 115, "cast_id": 14082, "spell": 1241214, "rank": 0, "remaining_ms": 1325, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-531.38 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 115, "cast_id": 14082, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-531.22 s Vorgufenc: {"victim_entry": 241814, "victim_guid": 115, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-531.39 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 115, "cast_id": 14082, "spell": 1241214, "rank": 0, "remaining_ms": 1325, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-531.38 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 115, "cast_id": 14082, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-358.21 s Vorgufenc: {"victim_entry": 241872, "victim_guid": 272, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-358.50 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 272, "cast_id": 22318, "spell": 1309919, "rank": 0, "remaining_ms": 1354, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-358.49 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 272, "cast_id": 22318, "spell": 1309919, "after_ms": 9, "assigned": true}
+  wasted at +-170.43 s Vorgufenc: {"victim_entry": 241872, "victim_guid": 292, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-170.54 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 292, "cast_id": 28535, "spell": 1309919, "rank": 0, "remaining_ms": 1283, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-170.53 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 292, "cast_id": 28535, "spell": 1309919, "after_ms": 10, "assigned": true}
+  wasted at +-97.61 s Vorgufenc: {"victim_entry": 241872, "victim_guid": 302, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-97.82 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 302, "cast_id": 33269, "spell": 1309919, "rank": 0, "remaining_ms": 1287, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-97.81 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 302, "cast_id": 33269, "spell": 1309919, "after_ms": 10, "assigned": true}
+== encounter 9 instance 13 party 13 pull 23.3 s
+  wasted at +-681.79 s Vorgufeni: {"victim_entry": 241814, "victim_guid": 71, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-681.90 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4276, "spell": 1241214, "rank": 0, "remaining_ms": 1443, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-681.89 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4276, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-470.89 s Vorgufeni: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-471.01 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14108, "spell": 1241214, "rank": 0, "remaining_ms": 1313, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-471.00 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14108, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-455.43 s Vorgufeni: {"victim_entry": 241814, "victim_guid": 116, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-455.43 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 116, "cast_id": 14571, "spell": 1241214, "rank": 0, "remaining_ms": 1439, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-455.42 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 116, "cast_id": 14571, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-455.37 s Vorgufeni: {"victim_entry": 241814, "victim_guid": 116, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-455.43 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 116, "cast_id": 14571, "spell": 1241214, "rank": 0, "remaining_ms": 1439, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-455.42 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 116, "cast_id": 14571, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-164.16 s Vorgufeni: {"victim_entry": 241872, "victim_guid": 293, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-164.16 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 293, "cast_id": 25238, "spell": 1309919, "rank": 0, "remaining_ms": 1444, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-164.16 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 293, "cast_id": 25238, "spell": 1309919, "after_ms": 10, "assigned": true}
+  wasted at +-96.08 s Vorgufeni: {"victim_entry": 241872, "victim_guid": 304, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-96.08 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 304, "cast_id": 28555, "spell": 1309919, "rank": 0, "remaining_ms": 1464, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-96.07 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 304, "cast_id": 28555, "spell": 1309919, "after_ms": 10, "assigned": true}
+  wasted at +-95.73 s Vorgufeni: {"victim_entry": 241872, "victim_guid": 304, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-96.08 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 304, "cast_id": 28555, "spell": 1309919, "rank": 0, "remaining_ms": 1464, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-96.07 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 304, "cast_id": 28555, "spell": 1309919, "after_ms": 10, "assigned": true}
+== encounter 10 instance 7 party 7 pull 16.9 s
+  wasted at +-706.18 s Vorgufenf: {"victim_entry": 241814, "victim_guid": 68, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-706.18 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4591, "spell": 1241214, "rank": 0, "remaining_ms": 1854, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-706.17 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4591, "spell": 1241214, "after_ms": 7, "assigned": true}
+  wasted at +-706.08 s Vorgufenf: {"victim_entry": 241814, "victim_guid": 68, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-706.18 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4591, "spell": 1241214, "rank": 0, "remaining_ms": 1854, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-706.17 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4591, "spell": 1241214, "after_ms": 7, "assigned": true}
+  wasted at +-483.80 s Vorgufenf: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-483.86 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14407, "spell": 1297696, "rank": 0, "remaining_ms": 1697, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-483.85 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14407, "spell": 1297696, "after_ms": 9, "assigned": false}
+  wasted at +-170.71 s Vorgufenf: {"victim_entry": 241872, "victim_guid": 293, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-170.71 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 293, "cast_id": 26789, "spell": 1309919, "rank": 0, "remaining_ms": 1735, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-170.71 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 293, "cast_id": 26789, "spell": 1309919, "after_ms": 9, "assigned": true}
+  wasted at +-170.61 s Vorgufenf: {"victim_entry": 241872, "victim_guid": 293, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-170.71 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 293, "cast_id": 26789, "spell": 1309919, "rank": 0, "remaining_ms": 1735, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-170.71 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 293, "cast_id": 26789, "spell": 1309919, "after_ms": 9, "assigned": true}
+  wasted at +-109.85 s Vorgufenf: {"victim_entry": 241872, "victim_guid": 304, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-110.06 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 304, "cast_id": 28356, "spell": 1309919, "rank": 0, "remaining_ms": 1720, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-110.05 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 304, "cast_id": 28356, "spell": 1309919, "after_ms": 10, "assigned": true}
+== encounter 11 instance 6 party 6 pull 20.8 s
+  wasted at +-733.45 s Vorgufene: {"victim_entry": 241814, "victim_guid": 71, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-733.59 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4111, "spell": 1241214, "rank": 0, "remaining_ms": 1286, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-733.58 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4111, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-511.92 s Brachorhoue: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-511.92 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14381, "spell": 1241214, "rank": 3, "remaining_ms": 435, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-511.91 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14381, "spell": 1241214, "after_ms": 10, "assigned": true}
+== encounter 12 instance 10 party 10 pull 19.8 s
+  wasted at +-529.65 s Vorgufeng: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-529.65 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 13877, "spell": 1241214, "rank": 0, "remaining_ms": 1352, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-529.64 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 13877, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-529.57 s Vorgufeng: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-529.65 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 13877, "spell": 1241214, "rank": 0, "remaining_ms": 1352, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-529.64 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 13877, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-351.86 s Vorgufeng: {"victim_entry": 241872, "victim_guid": 278, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-351.86 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 278, "cast_id": 23018, "spell": 1309919, "rank": 0, "remaining_ms": 1351, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-351.85 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 278, "cast_id": 23018, "spell": 1309919, "after_ms": 10, "assigned": true}
+  wasted at +-351.77 s Vorgufeng: {"victim_entry": 241872, "victim_guid": 278, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-351.86 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 278, "cast_id": 23018, "spell": 1309919, "rank": 0, "remaining_ms": 1351, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-351.85 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 278, "cast_id": 23018, "spell": 1309919, "after_ms": 10, "assigned": true}
+  wasted at +-114.01 s Vorgufeng: {"victim_entry": 241872, "victim_guid": 304, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-114.22 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 304, "cast_id": 29645, "spell": 1309919, "rank": 0, "remaining_ms": 1086, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-114.21 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 304, "cast_id": 29645, "spell": 1309919, "after_ms": 9, "assigned": true}
+== encounter 13 instance 12 party 12 pull 22.3 s
+  wasted at +-760.63 s Vorgufenh: {"victim_entry": 241814, "victim_guid": 71, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-760.65 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 71, "cast_id": 3718, "spell": 1241214, "rank": 0, "remaining_ms": 1777, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-760.64 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 71, "cast_id": 3718, "spell": 1241214, "after_ms": 8, "assigned": true}
+  wasted at +-538.46 s Vorgufenh: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-538.57 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 13061, "spell": 1241214, "rank": 0, "remaining_ms": 1815, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-538.56 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 13061, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-522.26 s Vorgufenh: {"victim_entry": 241814, "victim_guid": 116, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-522.26 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 116, "cast_id": 13515, "spell": 1241214, "rank": 0, "remaining_ms": 675, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-522.25 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 116, "cast_id": 13515, "spell": 1241214, "after_ms": 10, "assigned": false}
+  wasted at +-522.21 s Vorgufenh: {"victim_entry": 241814, "victim_guid": 116, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-522.26 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 116, "cast_id": 13515, "spell": 1241214, "rank": 0, "remaining_ms": 675, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-522.25 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 116, "cast_id": 13515, "spell": 1241214, "after_ms": 10, "assigned": false}
+  wasted at +-105.78 s Vorgufenh: {"victim_entry": 241872, "victim_guid": 304, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-105.88 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 304, "cast_id": 27800, "spell": 1309919, "rank": 0, "remaining_ms": 1800, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-105.87 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 304, "cast_id": 27800, "spell": 1309919, "after_ms": 10, "assigned": true}
+== encounter 14 instance 14 party 14 pull 16.4 s
+  wasted at +-534.89 s Vorgufenj: {"victim_entry": 241814, "victim_guid": 141, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-534.92 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 141, "cast_id": 14506, "spell": 1241214, "rank": 0, "remaining_ms": 1497, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-534.92 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 141, "cast_id": 14506, "spell": 1241214, "after_ms": 5, "assigned": true}
+  wasted at +-348.87 s Vorgufenj: {"victim_entry": 241872, "victim_guid": 277, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-349.09 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 277, "cast_id": 24171, "spell": 1309919, "rank": 0, "remaining_ms": 1811, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-349.08 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 277, "cast_id": 24171, "spell": 1309919, "after_ms": 10, "assigned": true}
+  wasted at +-174.58 s Vorgufenj: {"victim_entry": 241872, "victim_guid": 292, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-174.69 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 292, "cast_id": 28904, "spell": 1309919, "rank": 0, "remaining_ms": 1849, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-174.67 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 292, "cast_id": 28904, "spell": 1309919, "after_ms": 10, "assigned": true}
+  wasted at +-109.38 s Vorgufenj: {"victim_entry": 241872, "victim_guid": 302, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-109.63 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 302, "cast_id": 33270, "spell": 1309919, "rank": 0, "remaining_ms": 1820, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-109.62 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 302, "cast_id": 33270, "spell": 1309919, "after_ms": 10, "assigned": true}
+== encounter 15 instance 15 party 15 pull 17.3 s
+  wasted at +-755.13 s Vorgufenk: {"victim_entry": 241814, "victim_guid": 68, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-755.21 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4629, "spell": 1241214, "rank": 0, "remaining_ms": 1346, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-755.20 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 68, "cast_id": 4629, "spell": 1241214, "after_ms": 12, "assigned": true}
+  wasted at +-529.63 s Vorgufenk: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-529.63 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14350, "spell": 1241214, "rank": 0, "remaining_ms": 1465, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-529.62 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14350, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-529.55 s Vorgufenk: {"victim_entry": 241814, "victim_guid": 142, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-529.63 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14350, "spell": 1241214, "rank": 0, "remaining_ms": 1465, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-529.62 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 142, "cast_id": 14350, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-512.82 s Vorgufenk: {"victim_entry": 241814, "victim_guid": 115, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-512.89 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 115, "cast_id": 14827, "spell": 1241214, "rank": 0, "remaining_ms": 778, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-512.88 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 115, "cast_id": 14827, "spell": 1241214, "after_ms": 10, "assigned": false}
+  wasted at +-361.42 s Vorgufenk: {"victim_entry": 241872, "victim_guid": 273, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-361.42 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 273, "cast_id": 21921, "spell": 1309919, "rank": 0, "remaining_ms": 1415, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-361.40 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 273, "cast_id": 21921, "spell": 1309919, "after_ms": 10, "assigned": true}
+  wasted at +-361.35 s Vorgufenk: {"victim_entry": 241872, "victim_guid": 273, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-361.42 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 273, "cast_id": 21921, "spell": 1309919, "rank": 0, "remaining_ms": 1415, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-361.40 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 273, "cast_id": 21921, "spell": 1309919, "after_ms": 10, "assigned": true}
+== encounter 16 instance 16 party 16 pull 22.4 s
+  wasted at +-769.06 s Vorgufenl: {"victim_entry": 241814, "victim_guid": 71, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-769.37 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4096, "spell": 1241214, "rank": 0, "remaining_ms": 1856, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-769.36 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 71, "cast_id": 4096, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-585.79 s Vorgufenl: {"victim_entry": 241814, "victim_guid": 130, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-586.14 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 130, "cast_id": 11995, "spell": 1241214, "rank": 0, "remaining_ms": 1837, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-586.13 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 130, "cast_id": 11995, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-567.69 s Vorgufenl: {"victim_entry": 241814, "victim_guid": 134, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-567.69 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 134, "cast_id": 12626, "spell": 1241214, "rank": 0, "remaining_ms": 1886, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-567.68 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 134, "cast_id": 12626, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-537.52 s Vorgufenl: {"victim_entry": 241814, "victim_guid": 115, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-537.60 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 115, "cast_id": 13579, "spell": 1241214, "rank": 0, "remaining_ms": 1888, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-537.59 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 115, "cast_id": 13579, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-522.49 s Vorgufenl: {"victim_entry": 241814, "victim_guid": 116, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-522.52 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 116, "cast_id": 14003, "spell": 1297696, "rank": 0, "remaining_ms": 1598, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-522.51 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 116, "cast_id": 14003, "spell": 1297696, "after_ms": 9, "assigned": false}
+  wasted at +-349.54 s Vorgufenl: {"victim_entry": 241872, "victim_guid": 278, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-349.83 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 278, "cast_id": 22559, "spell": 1309919, "rank": 0, "remaining_ms": 1747, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-349.83 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 278, "cast_id": 22559, "spell": 1309919, "after_ms": 9, "assigned": true}
+  wasted at +-111.14 s Vorgufenl: {"victim_entry": 241872, "victim_guid": 304, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-111.17 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 304, "cast_id": 30016, "spell": 1309919, "rank": 0, "remaining_ms": 1740, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-111.16 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 304, "cast_id": 30016, "spell": 1309919, "after_ms": 10, "assigned": true}
+== encounter 17 instance 8 party 8 pull 28.3 s
+  wasted at +-891.42 s Vorgufend: {"victim_entry": 245752, "victim_guid": 328, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-891.63 interrupt {"what": "casting_cancel"}
+    +-891.42 interrupt {"what": "kick", "victim_entry": 245752, "victim_guid": 328, "cast_id": 8431, "spell": 1239394, "rank": 0, "remaining_ms": 1662, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-891.42 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 245752, "victim_guid": 328, "cast_id": 8431, "spell": 1239394, "after_ms": 10, "assigned": false}
+  wasted at +-729.68 s Brachorhoud: {"victim_entry": 241814, "victim_guid": 99, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-729.68 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 99, "cast_id": 15159, "spell": 1241214, "rank": 3, "remaining_ms": 374, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-729.68 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 99, "cast_id": 15159, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-720.41 s Vorgufend: {"victim_entry": 241814, "victim_guid": 99, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-720.47 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 99, "cast_id": 16090, "spell": 1241214, "rank": 0, "remaining_ms": 1806, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-720.46 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 99, "cast_id": 16090, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-471.08 s Vorgufend: {"victim_entry": 241814, "victim_guid": 141, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-471.08 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 141, "cast_id": 23331, "spell": 1241214, "rank": 0, "remaining_ms": 1757, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-471.07 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 141, "cast_id": 23331, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-470.98 s Vorgufend: {"victim_entry": 241814, "victim_guid": 141, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-471.08 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 141, "cast_id": 23331, "spell": 1241214, "rank": 0, "remaining_ms": 1757, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-471.07 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 141, "cast_id": 23331, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-468.11 s Brachorhoud: {"victim_entry": 241814, "victim_guid": 115, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-468.11 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 115, "cast_id": 23385, "spell": 1241214, "rank": 3, "remaining_ms": 414, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-468.11 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 115, "cast_id": 23385, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-296.05 s Vorgufend: {"victim_entry": 241872, "victim_guid": 277, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-296.11 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 277, "cast_id": 31570, "spell": 1309919, "rank": 0, "remaining_ms": 1749, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-296.10 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 277, "cast_id": 31570, "spell": 1309919, "after_ms": 10, "assigned": true}
+  wasted at +-171.46 s Vorgufend: {"victim_entry": 241872, "victim_guid": 292, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-171.55 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 292, "cast_id": 35627, "spell": 1309919, "rank": 0, "remaining_ms": 1714, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-171.54 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 292, "cast_id": 35627, "spell": 1309919, "after_ms": 8, "assigned": true}
+== encounter 18 instance 17 party 17 pull 20.5 s
+  wasted at +-744.27 s Vorgufenc: {"victim_entry": 241814, "victim_guid": 100, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-744.27 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 100, "cast_id": 14550, "spell": 1241214, "rank": 0, "remaining_ms": 1246, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-744.26 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 100, "cast_id": 14550, "spell": 1241214, "after_ms": 9, "assigned": false}
+  wasted at +-744.20 s Vorgufenc: {"victim_entry": 241814, "victim_guid": 100, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-744.27 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 100, "cast_id": 14550, "spell": 1241214, "rank": 0, "remaining_ms": 1246, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-744.26 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 100, "cast_id": 14550, "spell": 1241214, "after_ms": 9, "assigned": false}
+  wasted at +-711.47 s Vorgufenc: {"victim_entry": 241814, "victim_guid": 86, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-711.55 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 86, "cast_id": 15886, "spell": 1241214, "rank": 0, "remaining_ms": 1444, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-711.54 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 86, "cast_id": 15886, "spell": 1241214, "after_ms": 9, "assigned": false}
+  wasted at +-477.41 s Vorgufenc: {"victim_entry": 241814, "victim_guid": 114, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-477.47 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 114, "cast_id": 21999, "spell": 1241214, "rank": 0, "remaining_ms": 1433, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-477.46 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 114, "cast_id": 21999, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-460.79 s Vorgufenc: {"victim_entry": 241814, "victim_guid": 115, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-460.85 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 115, "cast_id": 22506, "spell": 1241214, "rank": 0, "remaining_ms": 1342, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-460.84 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 115, "cast_id": 22506, "spell": 1241214, "after_ms": 9, "assigned": true}
+  wasted at +-178.95 s Brachorhouc: {"victim_entry": 241872, "victim_guid": 292, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-178.95 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 292, "cast_id": 33103, "spell": 1309919, "rank": 3, "remaining_ms": 514, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-178.94 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 292, "cast_id": 33103, "spell": 1309919, "after_ms": 9, "assigned": true}
+== encounter 22 instance 9 party 9 pull 25.3 s
+  wasted at +-1058.51 s Vorgufenb: {"victim_entry": 245752, "victim_guid": 317, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-1058.71 interrupt {"what": "casting_cancel"}
+    +-1058.51 interrupt {"what": "kick", "victim_entry": 245752, "victim_guid": 317, "cast_id": 262, "spell": 1239394, "rank": 0, "remaining_ms": 1652, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-1058.50 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 245752, "victim_guid": 317, "cast_id": 262, "spell": 1239394, "after_ms": 10, "assigned": false}
+  wasted at +-909.44 s Vorgufenb: {"victim_entry": 241814, "victim_guid": 175, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-909.72 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 175, "cast_id": 11863, "spell": 1241214, "rank": 0, "remaining_ms": 1706, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-909.71 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 175, "cast_id": 11863, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-763.75 s Vorgufenb: {"victim_entry": 241814, "victim_guid": 86, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-763.82 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 86, "cast_id": 17937, "spell": 1297696, "rank": 0, "remaining_ms": 1145, "claim": "claimed", "assigned": false, "own_victim": true}
+    +-763.81 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 86, "cast_id": 17937, "spell": 1297696, "after_ms": 10, "assigned": false}
+  wasted at +-536.88 s Brachorhoub: {"victim_entry": 241814, "victim_guid": 114, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-536.88 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 114, "cast_id": 24490, "spell": 1241214, "rank": 3, "remaining_ms": 456, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-536.87 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 114, "cast_id": 24490, "spell": 1241214, "after_ms": 11, "assigned": true}
+  wasted at +-527.71 s Vorgufenb: {"victim_entry": 241814, "victim_guid": 141, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-527.76 interrupt {"what": "kick", "victim_entry": 241814, "victim_guid": 141, "cast_id": 24778, "spell": 1241214, "rank": 0, "remaining_ms": 1857, "claim": "claimed", "assigned": true, "own_victim": false}
+    +-527.75 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241814, "victim_guid": 141, "cast_id": 24778, "spell": 1241214, "after_ms": 10, "assigned": true}
+  wasted at +-363.35 s Vorgufenb: {"victim_entry": 241872, "victim_guid": 272, "cast": 0, "spell": 0, "result": "not-casting"}
+    +-363.55 interrupt {"what": "kick", "victim_entry": 241872, "victim_guid": 272, "cast_id": 33170, "spell": 1309919, "rank": 0, "remaining_ms": 1740, "claim": "claimed", "assigned": true, "own_victim": true}
+    +-363.54 interrupt {"what": "kick_result", "result": "landed", "victim_entry": 241872, "victim_guid": 272, "cast_id": 33170, "spell": 1309919, "after_ms": 9, "assigned": true}
