@@ -1635,6 +1635,107 @@ class spell_dru_wild_guardian_spirit_attack : public SpellScript
     }
 };
 
+namespace GuardianAfterTheWildfire
+{
+    static constexpr uint32 Tracker = 400734; // effect 0: the Rage still to spend before the next burst
+    static constexpr uint32 Heal    = 371982;
+}
+
+// 371905 - After the Wildfire: every effect 1 Rage spent heals up to effect 2 allies near the druid
+class spell_dru_after_the_wildfire : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ GuardianAfterTheWildfire::Heal }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell)
+            return false;
+        _spent = 0;
+        for (SpellPowerCost const& cost : spell->GetPowerCost())
+            if (cost.Power == POWER_RAGE && cost.Amount > 0)
+                _spent += cost.Amount / 10; // Rage costs are stored as ten times the Rage shown
+        return _spent > 0;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        int32 const threshold = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmountAsInt() : 0;
+        if (threshold <= 0)
+            return;
+
+        _accumulated += _spent;
+        Unit* target = GetTarget();
+        while (_accumulated >= threshold)
+        {
+            _accumulated -= threshold;
+            CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+            args.SetTriggeringAura(aurEff);
+            if (AuraEffect const* targets = GetEffect(EFFECT_2))
+                args.AddSpellMod(SPELLVALUE_MAX_TARGETS, targets->GetAmountAsInt());
+            target->CastSpell(target, GuardianAfterTheWildfire::Heal, args);
+        }
+
+        if (AuraEffect* tracker = target->GetAuraEffect(GuardianAfterTheWildfire::Tracker, EFFECT_0, target->GetGUID()))
+            tracker->ChangeAmount(threshold - _accumulated);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_after_the_wildfire::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_after_the_wildfire::HandleProc, EFFECT_0, SPELL_AURA_LINKED_2);
+    }
+
+    int32 _spent = 0;
+    int32 _accumulated = 0;
+};
+
+namespace GuardianNaturesGuardian
+{
+    static constexpr uint32 Heal = 227034;
+}
+
+// 155783 - Mastery: Nature's Guardian: healing the druid receives is raised by the mastery percent, as a separate heal
+class spell_dru_natures_guardian : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ GuardianNaturesGuardian::Heal });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        if (!heal || heal->GetHeal() == 0)
+            return false;
+        SpellInfo const* spell = heal->GetSpellInfo();
+        return !spell || spell->Id != GuardianNaturesGuardian::Heal;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        int32 const amount = int32(CalculatePct(float(eventInfo.GetHealInfo()->GetHeal()), aurEff->GetAmount()));
+        if (amount <= 0)
+            return;
+        Unit* target = GetTarget();
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringAura(aurEff);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, amount);
+        target->CastSpell(target, GuardianNaturesGuardian::Heal, args);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_natures_guardian::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_natures_guardian::HandleProc, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT);
+    }
+};
+
 // 213708 - Galactic Guardian (attached to 164812 - Moonfire)
 class spell_dru_galactic_guardian_moonfire : public SpellScript
 {
@@ -4513,6 +4614,8 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_galactic_guardian);
     RegisterSpellScript(spell_dru_wild_guardian);
     RegisterSpellScript(spell_dru_wild_guardian_spirit_attack);
+    RegisterSpellScript(spell_dru_after_the_wildfire);
+    RegisterSpellScript(spell_dru_natures_guardian);
     RegisterSpellScript(spell_dru_atmospheric_exposure);
     RegisterSpellScript(spell_dru_the_light_of_elune);
     RegisterSpellScript(spell_dru_galactic_guardian_moonfire);
