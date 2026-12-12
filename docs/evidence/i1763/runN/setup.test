@@ -1,0 +1,8 @@
+# GM Rayna at the arena's west edge, 25 yd from Nek'zali (259927, at the Soulcoil Well 205.8 -0.2), Nek'zali targeted
+type .cheat god
+type ".go xyz 181 -4 522.5 3004"
+sleep 3
+type "/target Nek'zali"
+sleep 1
+expect "UnitName('target')" . ~= Nek
+shot setup
