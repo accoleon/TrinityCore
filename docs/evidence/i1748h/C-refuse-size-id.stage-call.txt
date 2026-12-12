@@ -1,0 +1,6 @@
+/home/accoleon/wowmidnight-runtime/stacks/active/i1748h/tree/docs/evidence/i1748h/stages/refuse-size-id.stage:9: raid: role: a raid of 26 needs 2 tank(s) and 5 healer(s), has 0 and 0
+/home/accoleon/wowmidnight-runtime/stacks/active/i1748h/tree/docs/evidence/i1748h/stages/refuse-size-id.stage: 1 finding(s), 0 acknowledged (role 1)
+Stage 'refuse-size-id.stage' refused: 1 error(s)
+L10: dungeon 3316 (The Soulcoilers) takes 25 members, the raid lists 26
+error: the worldserver did not start 'bots stage refuse-size-id.stage'
+exit 1

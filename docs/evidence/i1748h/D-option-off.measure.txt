@@ -1,0 +1,96 @@
+stage end (ms epoch) 1797118040724  (../../../../logs/worldserver/stage/five-raids-d.stage.out)
+
+== finder.proposal rows: proposal, result, the member's LFG state on the row
+proposal   result    state    n
+--------  --------  --------  --
+       7  accepted  dungeon    1
+       7  accepted  proposal  24
+       7  sent      proposal  25
+       8  accepted  dungeon    1
+       8  accepted  proposal  24
+       8  sent      proposal  25
+       9  accepted  dungeon    1
+       9  accepted  proposal  24
+       9  sent      proposal  25
+      10  accepted  dungeon    1
+      10  accepted  proposal  24
+      10  sent      proposal  25
+      11  accepted  dungeon    1
+      11  accepted  proposal  24
+      11  sent      proposal  25
+
+== per LFG group: first run.enter (s after the stage end), run.enter what=member rows, what=start, run.end ended_by
+     lfg_group        first_enter_s  members  start_rows  ended_by
+--------------------  -------------  -------  ----------  --------
+Party-0-000000000019           4.17       25           1
+Party-0-00000000001A           4.18       25           1
+Party-0-00000000001C           4.19       25           1
+Party-0-00000000001D           4.22       25           1
+Party-0-00000000001B           4.22       25           1
+
+== run.end rows by ended_by
+ended_by  n
+--------  -
+
+== finder.stale rows by result
+result  n
+------  -
+
+== finder.queue rows by result (queued = a bot the pool queue QueueRaids seated)
+  result     n
+----------  ---
+role_check  120
+
+== finder.instant rows (the stage raid block's instant entry)
+t  s_after_stage_end  payload
+-  -----------------  -------
+
+== dungeon guide progress per LFG group: Guide.step rows (open/done), the highest step order, pulls, encounters
+     lfg_group        opened  done  max_step
+--------------------  ------  ----  --------
+Party-0-000000000009       0     0         2
+Party-0-00000000000B       0     0         2
+Party-0-00000000000D       0     0         2
+Party-0-00000000000F       1     1         2
+Party-0-000000000011       1     1         2
+Party-0-000000000019       1     0         1
+Party-0-00000000001A       1     0         1
+Party-0-00000000001B       1     0         1
+Party-0-00000000001C       1     0         1
+Party-0-00000000001D       1     0         1
+
+     lfg_group        pull_rows
+--------------------  ---------
+Party-0-000000000009         25
+Party-0-00000000000B         25
+Party-0-00000000000D         19
+Party-0-00000000000F         25
+Party-0-000000000011         11
+Party-0-000000000019         17
+Party-0-00000000001A         11
+Party-0-00000000001B         15
+Party-0-00000000001C         13
+Party-0-00000000001D          9
+
+id  run_id  map   instance_id  difficulty  encounter_id       name       lfg_dungeon  group_size    opened_ms      ended_ms     result
+--  ------  ----  -----------  ----------  ------------  --------------  -----------  ----------  -------------  -------------  ------
+21       5  3004           11          17          3421  The Twin Fangs         3316          25  1797118357402  1797118361930  wipe
+
+== first boss pull per LFG group (Encounter.pull.stats rows of its members), s after the stage end
+     lfg_group        encounter_row  players  boss_pull_s
+--------------------  -------------  -------  -----------
+Party-0-000000000019             14       25        180.7
+Party-0-00000000001A             15       25        201.0
+Party-0-00000000001C             17       25        213.3
+Party-0-00000000001B             18       25        217.9
+Party-0-00000000001D             19       25        227.8
+
+== span of this run's rows after the stage end (s)
+last_row_s
+----------
+     369.6
+
+== instant entry to inside, per LFG group: the finder.instant row (the join, ms after its raid block's end) to the group's first run.enter
+lfg_group  block_to_join_ms  join_to_first_enter_s  block_to_first_enter_s
+---------  ----------------  ---------------------  ----------------------
+

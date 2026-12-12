@@ -71,3 +71,7 @@ last_row_s
 ----------
      370.3
 
+== instant entry to inside, per LFG group: the finder.instant row (the join, ms after its raid block's end) to the group's first run.enter
+lfg_group  block_to_join_ms  join_to_first_enter_s  block_to_first_enter_s
+---------  ----------------  ---------------------  ----------------------
+
