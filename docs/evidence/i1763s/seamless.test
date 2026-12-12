@@ -1,0 +1,8 @@
+# GM Rayna leaves to Stormwind, enters her own Normal instance of map 3004, then rides Vorgufen's viewpoint into the raid finder instance (same map id: a seamless teleport)
+type ".bots view off"
+type ".tele stormwind"
+sleep 12
+type ".go xyz 205 -35 522.5 3004 1.57"
+sleep 15
+type ".bots view Vorgufen"
+sleep 15

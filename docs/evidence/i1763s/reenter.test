@@ -1,0 +1,6 @@
+# GM Rayna leaves the wing and comes back through the Guardian tank Vorgufen's bot viewpoint
+type ".bots view off"
+type ".tele stormwind"
+sleep 12
+type ".bots view Vorgufen"
+sleep 15
