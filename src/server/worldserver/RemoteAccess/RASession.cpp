@@ -169,8 +169,7 @@ bool RASession::ProcessCommand(std::string& command)
     }
 
     // Obtain a new promise per command
-    delete _commandExecuting;
-    _commandExecuting = new std::promise<void>();
+    _commandExecuting = std::make_unique<std::promise<void>>();
 
     CliCommandHolder* cmd = new CliCommandHolder(this, command.c_str(), &RASession::CommandPrint, &RASession::CommandFinished);
     sWorld->QueueCliCommand(cmd);

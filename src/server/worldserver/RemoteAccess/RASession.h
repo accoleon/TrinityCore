@@ -30,7 +30,7 @@ const size_t bufferSize = 4096;
 class RASession : public std::enable_shared_from_this <RASession>
 {
 public:
-    RASession(Trinity::Net::IoContextTcpSocket&& socket) : _socket(std::move(socket)), _commandExecuting(nullptr)
+    RASession(Trinity::Net::IoContextTcpSocket&& socket) : _socket(std::move(socket))
     {
     }
 
@@ -51,7 +51,7 @@ private:
     Trinity::Net::IoContextTcpSocket _socket;
     boost::asio::streambuf _readBuffer;
     boost::asio::streambuf _writeBuffer;
-    std::promise<void>* _commandExecuting;
+    std::unique_ptr<std::promise<void>> _commandExecuting;
 };
 
 #endif
