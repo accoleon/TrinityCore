@@ -254,6 +254,19 @@ def main():
         print(f'TOTAL pulls {len(out)}: amani {tot("amani")} floor {tot("floor")} well {tot("well")} died {tot("died")} | '
               f'covered rise->end {tot("rise_covered_ms")/max(1,tot("rise_ms")):.3f} floor->end {tot("floor_covered_ms")/max(1,tot("floor_ms")):.3f} '
               f'| overlap hold {tot("overlap_hold")} (>=250 ms {tot("overlap_250")}) immune {tot("immune")} dr_immune {tot("dr_immune")}')
+    if out:
+        agg = defaultdict(lambda: defaultdict(int))
+        rs = defaultdict(int)
+        for r in out:
+            for v, st in r["orders"].items():
+                for k, n in st.items():
+                    agg[v][k] += n
+            for k, n in r["order_reasons"].items():
+                rs[k] += n
+        if agg:
+            print("TOTAL orders " + "; ".join(f"{v}: " + ", ".join(f"{k} {agg[v][k]}" for k in
+                  ("issued", "accepted", "refused", "fired", "landed", "missed", "expired", "cancelled") if agg[v][k]) for v in sorted(agg)))
+            print("TOTAL reasons " + ", ".join(f"{k} {n}" for k, n in sorted(rs.items())))
     if args.json:
         json.dump(out, open(args.json, "w"), indent=1)
 
