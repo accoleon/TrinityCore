@@ -12781,9 +12781,10 @@ Unit* BotAI::EncounterSpreadPick()
             && std::find(policy->PriorityAdds.begin(), policy->PriorityAdds.end(), unit->GetEntry()) != policy->PriorityAdds.end()
             && std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), unit->GetEntry()) == policy->SpreadAdds.end();
     };
-    // Before the shield lands a melee dealer no walking add takes goes to the shield's add that dies first (the one summoned
-    // first, which the Skull takes when the shield lands): its walk across the room is done by then. The ranged dealers
-    // keep on the boss from a stand that also reaches that add (`UpdateEncounterRoleStand`).
+    // Once the shield's adds fight, a dealer no walking add takes goes to the one that dies first (the one summoned first,
+    // which the Skull takes when the shield lands), before the shield lands: the melee's walk across the room is done by
+    // then, and the ranged cast from a stand that reaches both it and the boss (`UpdateEncounterRoleStand`). The first add
+    // dies before the second's Soul Transfer and before the Intermission's Restless Amani rise.
     auto const firstShieldAdd = [&]() -> Unit*
     {
         Creature* first = nullptr;
@@ -12803,7 +12804,7 @@ Unit* BotAI::EncounterSpreadPick()
     };
     auto const shieldAdd = [&]() -> Unit*
     {
-        if (!shielded && policy->BossShieldAura && ResolveCombatPosture(me) == CombatPosture::Melee)
+        if (!shielded && policy->BossShieldAura)
             return firstShieldAdd();
         if (!shielded || ResolveCombatPosture(me) == CombatPosture::Melee)
             return nullptr;
