@@ -1,7 +1,5 @@
 # GM viewpoint camera on a ranged bot of the raid (.gm on already sent)
-key Escape
 sleep 1
 type .bots view Kriadrar
-key Return
 sleep 8
 shot camera-attached

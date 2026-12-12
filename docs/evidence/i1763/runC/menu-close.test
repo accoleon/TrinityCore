@@ -1,0 +1,4 @@
+# close the game menu with its Return to Game button
+click 638 530
+sleep 1
+shot menu-closed

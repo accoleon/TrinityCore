@@ -1,7 +1,0 @@
-# GM vantage: the -y row's eastern Profaned Sarcophagi (99830004/5) on the lowest ledge
-key Escape
-sleep 1
-type .go xyz 214 -20 526 3004 5.41
-key Return
-sleep 3
-shot sarcophagi-neg-y-east
