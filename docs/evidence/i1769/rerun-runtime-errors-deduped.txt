@@ -1,2 +1,10 @@
-# rerun 1469d799df (fixes 1-7; plus the uncommitted print_stacktrace default and immunity debug log), two boots + stage 3420-raid-finder-sszorak + 300 s
-# 'runtime error:' lines: 0
+# 'runtime error:' lines after the fixes (container stderr, clang-19 ASan+UBSan RelWithDebInfo)
+
+## rerun 1469d799df (alignment, enums, immunity shifts, liquid cast, scene delay, ClearChangesMask, m_isTempWorldObject, Guardian max health)
+# window: boot, RASession::Send crash + restart, stage 3420-raid-finder-sszorak.stage, 300 s idle: 0 lines
+# its graceful shutdown (the next deploy) then reported, from Metric::~Metric (static destructor):
+/usr/include/boost/asio/detail/io_object_impl.hpp:97:15: runtime error: member call on address ADDR which does not point to an object of type 'boost::asio::detail::deadline_timer_service<boos
+/usr/include/boost/asio/detail/deadline_timer_service.hpp:100:5: runtime error: member call on address ADDR which does not point to an object of type 'boost::asio::detail::deadline_timer_service<boost
+
+## final 6d6d3f1821 (plus RASession::Send, Metric::Unload, RealmList::Close)
+# window: 3 boots, stage 3420-raid-finder-sszorak.stage, 300 s idle, 2 graceful shutdowns ('server shutdown 1'): 0 lines
