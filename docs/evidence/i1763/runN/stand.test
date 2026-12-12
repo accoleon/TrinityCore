@@ -1,0 +1,10 @@
+# GM Rayna, dead at login, revived from the client chat; out of the fight (.gm on), 25 yd west of Nek'zali facing north, Nek'zali targeted
+type "/1 .revive"
+sleep 2
+wait-db "SELECT COUNT(*) FROM characters WHERE name='Rayna' AND online=1" == 1 10
+type ".gm on"
+type ".go xyz 181 -0.2 522.5 3004 1.57"
+sleep 4
+type "/target Nek'zali"
+sleep 1
+shot stand

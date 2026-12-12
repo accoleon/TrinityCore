@@ -1,0 +1,12 @@
+# GM Rayna inside the Soulcoil Well arena (instance of the last raid finder kill), looking at the outer ledge rows of Profaned Sarcophagi (261542, r 62 from the well 205.8 -0.2)
+type ".bots view off"
+sleep 3
+type ".go xyz 215 -20 522.5 3004 1.2"
+sleep 5
+shot sarc-north-east
+type ".go xyz 215 20 522.5 3004 5.1"
+sleep 5
+shot sarc-south-east
+type ".go xyz 185 0 522.5 3004 3.14"
+sleep 5
+shot sarc-west
