@@ -4987,6 +4987,18 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("interference", castId, rule.Line);
             continue;
         }
+        // A stun or root at a spread add that a hold covers, or that another bot's tactic order holds, is left to the
+        // tactic orders (an area one by its main target: the cast target, or the victim of a spell cast round the bot).
+        if (uint32 heldMs = 0; char const* const why = BotEncounter::RotationHoldRefusal(bot,
+                castTarget && castTarget != bot ? castTarget : bot->GetVictim(), castInfo, heldMs))
+        {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 29u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "tactic_hold")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("reason", why).UInt("held_ms", heldMs)
+                    .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+            noteBlocked("tactic_hold", castId, rule.Line);
+            continue;
+        }
         if (!bot->GetSpellHistory()->IsReady(castInfo))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 1u))
