@@ -2004,6 +2004,8 @@ void AuraEffect::HandleAuraModShapeshift(AuraApplication const* aurApp, uint8 mo
 
     ShapeshiftForm form = ShapeshiftForm(GetMiscValue());
     uint32 modelid = target->GetModelForForm(form, GetId());
+    TC_LOG_DEBUG("spells.aura.effect", "AuraEffect::HandleAuraModShapeshift: {} spell {} form {} display {} ({})",
+        target->GetName(), GetId(), uint32(form), modelid, apply ? "apply" : "remove");
 
     if (apply)
     {
