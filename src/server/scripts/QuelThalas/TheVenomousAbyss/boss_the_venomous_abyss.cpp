@@ -728,12 +728,45 @@ enum NekzaliActions : int32
 // circle it rose on: the fit of the retail Latent Cultist (1288554) tick positions to the spawn points of their spirits.
 constexpr float LatentCultistOrbitRadPerSec = 8.5f * float(M_PI) / 180.0f;
 
-// The Restless Amani rise from the Profaned Sarcophagi (261542) on the lowest ledge round the arena, five on each side of
-// the well: a wave of six takes its sarcophagi from one side, two for each of its three rises.
-// The sarcophagi stand about 53 yd from the well; the search is centred on Nek'zali, whom the tanks move off the well.
+// The Restless Amani rise from the Profaned Sarcophagi (261542) on two rings round the arena: ten on the lowest ledge
+// about 53 yd from the well, eleven on the outer ledge 71-77 yd out and about 8 yd higher. A wave of six takes its
+// sarcophagi from one side of the well, two for each of its three rises; the search is centred on Nek'zali, whom the
+// tanks move off the well.
 constexpr float NekzaliSarcophagusSearchRange = 120.0f;
 constexpr uint32 NekzaliAmaniPerRise = 2;
 constexpr uint32 NekzaliAmaniRises = 3;
+
+// Restless Amani rises per sarcophagus in 12 Warcraft Logs raid finder kills (90 rises, 50 of them from the outer ring):
+// a sarcophagus is chosen with this weight among those of its wave's side.
+struct NekzaliRiseCount { float X, Y; uint32 Rises; bool Outer; };
+NekzaliRiseCount const NekzaliAmaniRiseCounts[] =
+{
+    { 158.43f, -25.60f, 7, false }, { 163.50f, -32.00f, 8, false }, { 178.76f, -44.99f, 4, false }, { 232.51f, -46.26f, 6, false },
+    { 238.62f, -41.28f, 6, false }, { 158.44f, 25.52f, 2, false }, { 163.60f, 32.46f, 1, false }, { 178.73f, 45.16f, 1, false },
+    { 231.95f, 46.41f, 2, false }, { 238.51f, 41.50f, 3, false },
+    { 149.18f, -49.46f, 6, true }, { 196.58f, -74.79f, 6, true }, { 214.59f, -75.27f, 4, true }, { 222.53f, -75.34f, 6, true },
+    { 247.14f, -63.02f, 7, true }, { 148.96f, 49.45f, 2, true }, { 198.34f, 70.81f, 4, true }, { 213.49f, 70.81f, 3, true },
+    { 219.17f, 69.98f, 5, true }, { 244.62f, 60.48f, 4, true }, { 141.88f, 43.80f, 3, true },
+};
+
+NekzaliRiseCount const* NekzaliRiseCountAt(Position const& pos)
+{
+    for (NekzaliRiseCount const& count : NekzaliAmaniRiseCounts)
+        if (pos.GetExactDist2d(count.X, count.Y) < 2.0f)
+            return &count;
+    return nullptr;
+}
+
+// A Restless Amani that rises this far above the well stands on the outer ledge: it walks to the ledge's edge on the
+// line to the well, drops to the arena floor, then walks the navigation mesh to the well.
+constexpr float NekzaliOuterLedgeAboveWell = 4.0f;
+constexpr float NekzaliLedgeProbeStep = 0.5f;
+constexpr float NekzaliLedgeProbeRange = 30.0f;
+constexpr float NekzaliLedgeDropMin = 4.0f;       // a ground step this deep is the ledge's edge
+constexpr float NekzaliLedgeEdgeBackoff = 1.0f;   // the drop starts this far back from the last ledge sample
+constexpr float NekzaliLedgeLandingFrom = 2.0f;   // the landing is searched from this far past the edge ...
+constexpr float NekzaliLedgeLandingTo = 8.0f;     // ... to this far, for a floor point whose path reaches the well
+constexpr float NekzaliLedgeDropSpeed = 8.0f;
 
 // The Echoes of Jawae (x, y offset from the well's axis): on the outer floor on both sides of the well.
 Position const NekzaliEchoPoints[] = { { 206.8f, 49.2f }, { 207.0f, -49.3f } };
@@ -1222,21 +1255,42 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
             return;
         }
         std::string chosen;
+        uint32 outer = 0;
         for (uint32 rise = 0; rise < NekzaliAmaniRises; ++rise)
         {
-            Trinity::Containers::RandomShuffle(pool);
-            for (uint32 i = 0; i < NekzaliAmaniPerRise; ++i)
+            // Two different sarcophagi per rise, each drawn with its Warcraft Logs rise count as its weight.
+            std::vector<Creature*> left = pool;
+            for (uint32 i = 0; i < NekzaliAmaniPerRise && !left.empty(); ++i)
             {
-                Creature* sarcophagus = pool[i];
+                auto weight = [](Creature const* c) { NekzaliRiseCount const* count = NekzaliRiseCountAt(c->GetPosition()); return count ? count->Rises : 1u; };
+                uint32 total = 0;
+                for (Creature const* c : left)
+                    total += weight(c);
+                uint32 roll = urand(0, total - 1);
+                auto pick = left.begin();
+                for (; pick != left.end(); ++pick)
+                {
+                    if (roll < weight(*pick))
+                        break;
+                    roll -= weight(*pick);
+                }
+                if (pick == left.end())
+                    --pick;
+                Creature* sarcophagus = *pick;
+                left.erase(pick);
+                NekzaliRiseCount const* count = NekzaliRiseCountAt(sarcophagus->GetPosition());
+                bool const isOuter = count ? count->Outer : sarcophagus->GetPositionZ() - WellPosition().GetPositionZ() > NekzaliOuterLedgeAboveWell;
+                outer += isOuter ? 1 : 0;
                 _amaniRises.push_back(sarcophagus->GetGUID());
                 if (!sarcophagus->HasAura(SPELL_PROFANED_SARCOPHAGUS))
                     sarcophagus->CastSpell(sarcophagus, SPELL_PROFANED_SARCOPHAGUS, Triggered());
-                chosen += Trinity::StringFormat(" {}({:.1f}, {:.1f}, {:.1f}){}", sarcophagus->GetSpawnId(), sarcophagus->GetPositionX(),
-                    sarcophagus->GetPositionY(), sarcophagus->GetPositionZ(), sarcophagus->HasAura(SPELL_PROFANED_SARCOPHAGUS) ? " glows" : " no glow");
+                chosen += Trinity::StringFormat(" {}({:.1f}, {:.1f}, {:.1f}) {}{}", sarcophagus->GetSpawnId(), sarcophagus->GetPositionX(),
+                    sarcophagus->GetPositionY(), sarcophagus->GetPositionZ(), isOuter ? "outer" : "inner",
+                    sarcophagus->HasAura(SPELL_PROFANED_SARCOPHAGUS) ? " glows" : " no glow");
             }
         }
-        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) wave {}: {} of {} Profaned Sarcophagi on the {} side, rises from:{}",
-            me->GetName(), me->GetEntry(), _amaniWave, pool.size(), all.size(), side > 0.0f ? "+y" : "-y", chosen));
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) wave {}: {} of {} Profaned Sarcophagi on the {} side, {} of {} rises from the outer ring, rises from:{}",
+            me->GetName(), me->GetEntry(), _amaniWave, pool.size(), all.size(), side > 0.0f ? "+y" : "-y", outer, _amaniRises.size(), chosen));
     }
 
     void DimSarcophagi()
@@ -1456,6 +1510,13 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
 {
     npc_venomous_abyss_restless_amani(Creature* creature) : ScriptedAI(creature) { }
 
+    enum AmaniPoint : uint32
+    {
+        POINT_WELL = 1,
+        POINT_LEDGE_EDGE = 2,
+        POINT_LEDGE_DROP = 3,
+    };
+
     void IsSummonedBy(WorldObject* summoner) override
     {
         Creature* boss = summoner->ToCreature();
@@ -1466,18 +1527,54 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
         me->CastSpell(me, SPELL_GRAVEBOUND_ADVANCE, Triggered());
         DoZoneInCombat();
         me->SetWalk(true);
-        // From its sarcophagus on the lowest ledge the floor leads down to the well: the spirit walks the navigation mesh.
-        PathGenerator path(me);
-        bool const built = path.CalculatePath(_well.GetPositionX(), _well.GetPositionY(), _well.GetPositionZ());
-        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} rises at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well: path {} type {} over {} points, {:.1f} yd",
-            me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetExactDist2d(_well), built ? "built" : "failed",
-            uint32(path.GetPathType()), path.GetPath().size(), path.GetPathLength()));
-        me->GetMotionMaster()->MovePoint(1, _well, true);
+        if (me->GetPositionZ() - _well.GetPositionZ() > NekzaliOuterLedgeAboveWell)
+        {
+            if (FindLedgeCrossing())
+            {
+                _descending = true;
+                PathGenerator path(me);
+                bool const built = path.CalculatePath(_edge.GetPositionX(), _edge.GetPositionY(), _edge.GetPositionZ());
+                LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} rises on the outer ledge at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well: "
+                    "walks to the edge at ({:.1f}, {:.1f}, {:.1f}) (path {} type {} over {} points, {:.1f} yd), drops {:.1f} yd to ({:.1f}, {:.1f}, {:.1f})",
+                    me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetExactDist2d(_well),
+                    _edge.GetPositionX(), _edge.GetPositionY(), _edge.GetPositionZ(), built ? "built" : "failed", uint32(path.GetPathType()),
+                    path.GetPath().size(), path.GetPathLength(), _edge.GetPositionZ() - _landing.GetPositionZ(),
+                    _landing.GetPositionX(), _landing.GetPositionY(), _landing.GetPositionZ()));
+                me->GetMotionMaster()->MovePoint(POINT_LEDGE_EDGE, _edge, true);
+                return;
+            }
+            LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} rises on the outer ledge at ({:.1f}, {:.1f}, {:.1f}): no edge with a floor below it within {:.0f} yd toward the well",
+                me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), NekzaliLedgeProbeRange));
+        }
+        WalkToWell("rises");
     }
 
     void MovementInform(uint32 type, uint32 id) override
     {
-        if (type != POINT_MOTION_TYPE || id != 1 || !me->IsAlive())
+        if (!me->IsAlive())
+            return;
+
+        if (type == POINT_MOTION_TYPE && id == POINT_LEDGE_EDGE)
+        {
+            me->GetMotionMaster()->MoveJump(POINT_LEDGE_DROP, _landing, NekzaliLedgeDropSpeed, 1.0f);
+            return;
+        }
+
+        if (type == EFFECT_MOTION_TYPE && id == POINT_LEDGE_DROP)
+        {
+            _descending = false;
+            if (_broken)
+            {
+                LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} lands on the floor at ({:.1f}, {:.1f}, {:.1f}) with its barrier broken: it fights",
+                    me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ()));
+                Fight();
+                return;
+            }
+            WalkToWell("lands from the outer ledge");
+            return;
+        }
+
+        if (type != POINT_MOTION_TYPE || id != POINT_WELL)
             return;
 
         LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} reached the Soulcoil Well at {:.1f}% health", me->GetGUID().ToString(),
@@ -1489,8 +1586,8 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
 
     void JustDied(Unit* killer) override
     {
-        LogAbility(me, DATA_NEKZALI, SPELL_CORPSE_BLIGHT, nullptr, Trinity::StringFormat("Restless Amani dies ({}), {:.1f} yd from the well",
-            killer && killer != me ? killer->GetName() : "sacrificed", me->GetExactDist2d(_well)));
+        LogAbility(me, DATA_NEKZALI, SPELL_CORPSE_BLIGHT, nullptr, Trinity::StringFormat("Restless Amani dies ({}), {:.1f} yd from the well{}",
+            killer && killer != me ? killer->GetName() : "sacrificed", me->GetExactDist2d(_well), _descending ? ", on the outer ledge" : ""));
         me->CastSpell(me->GetPosition(), SPELL_CORPSE_BLIGHT, Triggered());
         me->DespawnOrUnsummon(5s);
     }
@@ -1502,29 +1599,97 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
             damage = me->GetHealth() > 1 ? uint32(me->GetHealth() - 1) : 0;
     }
 
-    // Once its barrier breaks the spirit stops walking and fights the players around it.
+    // Once its barrier breaks the spirit stops walking and fights the players around it; on the outer ledge it first
+    // finishes its drop to the floor.
     void UpdateAI(uint32 /*diff*/) override
     {
         if (!_broken && !me->HasAura(SPELL_GRAVEBOUND_ADVANCE) && me->IsAlive())
         {
             _broken = true;
-            me->GetMotionMaster()->Clear();
-            me->StopMoving();
-            me->SetWalk(false);
-            me->SetReactState(REACT_AGGRESSIVE);
-            LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} Gravebound Advance breaks {:.1f} yd from the well at {:.1f}% health: it stops walking",
-                me->GetGUID().ToString(), me->GetExactDist2d(_well), me->GetHealthPct()));
-            if (Player* target = me->SelectNearestPlayer(40.0f))
-                AttackStart(target);
+            LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} Gravebound Advance breaks {:.1f} yd from the well at {:.1f}% health: {}",
+                me->GetGUID().ToString(), me->GetExactDist2d(_well), me->GetHealthPct(), _descending ? "on the outer ledge, it drops to the floor first" : "it stops walking"));
+            if (!_descending)
+                Fight();
         }
-        if (_broken)
+        if (_broken && !_descending)
             UpdateVictim();
     }
 
 private:
+    void WalkToWell(char const* how)
+    {
+        PathGenerator path(me);
+        bool const built = path.CalculatePath(_well.GetPositionX(), _well.GetPositionY(), _well.GetPositionZ());
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well: path {} type {} over {} points, {:.1f} yd",
+            me->GetGUID().ToString(), how, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetExactDist2d(_well), built ? "built" : "failed",
+            uint32(path.GetPathType()), path.GetPath().size(), path.GetPathLength()));
+        me->GetMotionMaster()->MovePoint(POINT_WELL, _well, true);
+    }
+
+    void Fight()
+    {
+        me->GetMotionMaster()->Clear();
+        me->StopMoving();
+        me->SetWalk(false);
+        me->SetReactState(REACT_AGGRESSIVE);
+        if (Player* target = me->SelectNearestPlayer(40.0f))
+            AttackStart(target);
+    }
+
+    // The ledge's edge on the line to the well (the last ground sample before the ground falls NekzaliLedgeDropMin or
+    // more) and the first floor point past it whose navigation-mesh path reaches the well.
+    bool FindLedgeCrossing()
+    {
+        Map* map = me->GetMap();
+        float const dist = me->GetExactDist2d(_well);
+        if (dist < 1.0f)
+            return false;
+        float const ux = (_well.GetPositionX() - me->GetPositionX()) / dist;
+        float const uy = (_well.GetPositionY() - me->GetPositionY()) / dist;
+        float const angle = me->GetAbsoluteAngle(_well);
+        float lastZ = me->GetPositionZ();
+        float edgeAt = -1.0f;
+        for (float t = NekzaliLedgeProbeStep; t <= NekzaliLedgeProbeRange && t < dist; t += NekzaliLedgeProbeStep)
+        {
+            float const x = me->GetPositionX() + ux * t;
+            float const y = me->GetPositionY() + uy * t;
+            float const z = map->GetHeight(me->GetPhaseShift(), x, y, lastZ + 2.0f, true, 30.0f);
+            if (z <= INVALID_HEIGHT || z < lastZ - NekzaliLedgeDropMin)
+            {
+                edgeAt = t - NekzaliLedgeProbeStep;
+                break;
+            }
+            lastZ = z;
+        }
+        if (edgeAt < 0.0f)
+            return false;
+        float const back = std::max(0.0f, edgeAt - NekzaliLedgeEdgeBackoff);
+        float const ex = me->GetPositionX() + ux * back;
+        float const ey = me->GetPositionY() + uy * back;
+        _edge.Relocate(ex, ey, map->GetHeight(me->GetPhaseShift(), ex, ey, lastZ + 2.0f, true, 30.0f), angle);
+        for (float t = edgeAt + NekzaliLedgeLandingFrom; t <= edgeAt + NekzaliLedgeLandingTo && t < dist; t += NekzaliLedgeProbeStep)
+        {
+            float const x = me->GetPositionX() + ux * t;
+            float const y = me->GetPositionY() + uy * t;
+            float const z = map->GetHeight(me->GetPhaseShift(), x, y, lastZ - 1.0f, true, 30.0f);
+            if (z <= INVALID_HEIGHT || z > lastZ - NekzaliLedgeDropMin)
+                continue;
+            PathGenerator path(me);
+            path.CalculatePath(x, y, z, _well.GetPositionX(), _well.GetPositionY(), _well.GetPositionZ());
+            if (path.GetPathType() != PATHFIND_NORMAL)
+                continue;
+            _landing.Relocate(x, y, z, angle);
+            return true;
+        }
+        return false;
+    }
+
     ObjectGuid _boss;
     Position _well;
+    Position _edge;
+    Position _landing;
     bool _broken = false;
+    bool _descending = false;
 };
 
 // 261908 - Latent Cultist: the spirit carries Nek'zali's area (1289985) clockwise round the Soulcoil Well on the circle it rose
