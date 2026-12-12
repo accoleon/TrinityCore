@@ -13867,12 +13867,27 @@ bool BotAI::UpdateEncounterWalkOut()
         return false;
     };
 
+    // The fight can end (the boss dies) with echoes of an edge walk's cast still in flight: the bot keeps its spot until
+    // they have landed.
+    auto holdForEchoes = [this]()
+    {
+        int64 next = 0;
+        int64 last = 0;
+        if (!me->IsAlive() || !_encounterWalkOut || !_encounterWalkOutEdge || !BotHazard::PendingImpactWindow(me->GetGUID(), next, last))
+            return false;
+        if (me->GetExactDist2d(_encounterWalkOutX, _encounterWalkOutY) > 1.5f)
+            EncounterMoveTo(_encounterWalkOutX, _encounterWalkOutY, _encounterWalkOutZ, "walk_out", /*hazards=*/false);
+        else if (me->isMoving())
+            me->StopMoving();
+        return true;
+    };
+
     if (!me->IsAlive() || !me->IsInCombat() || !me->GetGroup())
-        return release("not_fighting");
+        return holdForEchoes() ? true : release("not_fighting");
     Creature* boss = nullptr;
     BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
     if (!policy || policy->WalkOuts.empty())
-        return release("no_rule");
+        return holdForEchoes() ? true : release("no_rule");
 
     BotEncounter::WalkOutRule const* rule = nullptr;
     Unit* caster = nullptr;
