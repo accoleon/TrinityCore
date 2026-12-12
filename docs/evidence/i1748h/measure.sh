@@ -30,3 +30,9 @@ q "select json_extract(payload,'$.group') lfg_group, sum(type='open') opened, su
 q "select json_extract(payload,'$.group') lfg_group, count(*) pull_rows from event where run_id=$run and subsystem='Group' and feature='pull' and type='pull'
    group by 1 order by 1"
 q "select * from encounter" 2>/dev/null || true
+echo "== first boss pull per LFG group (Encounter.pull.stats rows of its members), s after the stage end"
+q "with m as (select guid, json_extract(payload,'$.group') g from event where run_id=$run and subsystem='Group' and feature='run' and type='enter' and json_extract(payload,'$.what')='member')
+   select m.g lfg_group, json_extract(e.payload,'$.encounter') encounter_row, count(*) players, round((min(e.t)-$end_ms)/1000.0,1) boss_pull_s
+   from event e join m on m.guid=e.guid where e.run_id=$run and e.subsystem='Encounter' and e.feature='pull' and e.type='stats' group by 1,2 order by 4"
+echo "== span of this run's rows after the stage end (s)"
+q "select round((max(t)-$end_ms)/1000.0,1) last_row_s from event where run_id=$run"

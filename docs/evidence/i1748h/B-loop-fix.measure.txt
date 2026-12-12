@@ -1,0 +1,86 @@
+stage end (ms epoch) 1797117116898  (../../../../logs/worldserver/stage/five-raids-b.stage.out)
+
+== finder.proposal rows: proposal, result, the member's LFG state on the row
+proposal   result    state    n
+--------  --------  --------  --
+       2  accepted  dungeon    1
+       2  accepted  proposal  24
+       2  sent      proposal  25
+       3  accepted  dungeon    1
+       3  accepted  proposal  24
+       3  sent      proposal  25
+       4  accepted  dungeon    1
+       4  accepted  proposal  24
+       4  sent      proposal  25
+       5  accepted  dungeon    1
+       5  accepted  proposal  24
+       5  sent      proposal  25
+       6  accepted  dungeon    1
+       6  accepted  proposal  24
+       6  sent      proposal  25
+
+== per LFG group: first run.enter (s after the stage end), run.enter what=member rows, what=start, run.end ended_by
+     lfg_group        first_enter_s  members  start_rows  ended_by
+--------------------  -------------  -------  ----------  --------
+Party-0-000000000008           3.55       25           1
+Party-0-000000000009           3.75       25           1
+Party-0-00000000000B           3.75       25           1
+Party-0-00000000000C           3.77       25           1
+Party-0-00000000000A           3.79       25           1
+
+== run.end rows by ended_by
+ended_by  n
+--------  -
+
+== finder.stale rows by result
+result  n
+------  -
+
+== finder.queue rows by result (queued = a bot the pool queue QueueRaids seated)
+  result     n
+----------  ---
+role_check  120
+short         1
+
+== finder.instant rows (the stage raid block's instant entry)
+t  s_after_stage_end  payload
+-  -----------------  -------
+
+== dungeon guide progress per LFG group: Guide.step rows (open/done), the highest step order, pulls, encounters
+     lfg_group        opened  done  max_step
+--------------------  ------  ----  --------
+Party-0-000000000008       1     0         1
+Party-0-000000000009       2     1         2
+Party-0-00000000000A       2     1         2
+Party-0-00000000000B       1     0         1
+Party-0-00000000000C       1     0         1
+
+     lfg_group        pull_rows
+--------------------  ---------
+Party-0-000000000008         13
+Party-0-000000000009         17
+Party-0-00000000000A         19
+Party-0-00000000000B         11
+Party-0-00000000000C         12
+
+id  run_id  map   instance_id  difficulty  encounter_id           name            lfg_dungeon  group_size    opened_ms      ended_ms       result
+--  ------  ----  -----------  ----------  ------------  -----------------------  -----------  ----------  -------------  -------------  -----------
+ 1       2  3004            5          17          3470  Nek'zali the Soulcoiler         3316          25  1797116870355  1797117076064  interrupted
+ 2       2  3004            6          17          3470  Nek'zali the Soulcoiler         3316          25  1797116881920  1797117070349  kill
+ 3       3  3004            3          17          3470  Nek'zali the Soulcoiler         3316          25  1797117254993  1797117399984  kill
+ 5       3  3004            2          17          3470  Nek'zali the Soulcoiler         3316          25  1797117258365  1797117452993  kill
+
+== first boss pull per LFG group (Encounter.pull.stats rows of its members), s after the stage end
+     lfg_group        encounter_row  players  boss_pull_s
+--------------------  -------------  -------  -----------
+Party-0-00000000000A              3       25        138.1
+Party-0-000000000008              4       25        138.3
+Party-0-000000000009              5       25        141.5
+Party-0-00000000000B              6       25        150.5
+Party-0-00000000000C              7       25        162.2
+
+== span of this run's rows after the stage end (s)
+last_row_s
+----------
+     351.3
+
