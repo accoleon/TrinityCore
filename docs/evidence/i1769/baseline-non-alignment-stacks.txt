@@ -1,0 +1,497 @@
+== /src/src/server/game/Spells/SpellInfo.cpp:3603:41: runtime error: shift exponent -1 is negative
+   #0 SpellInfo::_LoadImmunityInfo() /src/src/server/game/Spells/SpellInfo.cpp:3603:41
+   #1 SpellMgr::LoadSpellInfoImmunities() /src/src/server/game/Spells/SpellMgr.cpp:5597:43
+   #2 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1403:16
+   #3 main /src/src/server/worldserver/Main.cpp:357:18
+   #4 _start ??:0:0
+== /src/src/server/game/Spells/SpellInfo.cpp:3566:60: runtime error: shift exponent 2078 is too large for 64-bit type 'unsigned long'
+   #0 SpellInfo::_LoadImmunityInfo() /src/src/server/game/Spells/SpellInfo.cpp:3566:60
+   #1 SpellMgr::LoadSpellInfoImmunities() /src/src/server/game/Spells/SpellMgr.cpp:5597:43
+   #2 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1403:16
+   #3 main /src/src/server/worldserver/Main.cpp:357:18
+   #4 _start ??:0:0
+== /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_pair.h:444:10: runtime error: load of value 1001, which is not a valid value for type 'SpellGroup'
+   #0 std::__detail::_Hash_node<std::pair<SpellGroup const, int>, false>* std::__detail::_Hashtable_alloc<std::alloc /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_pair.h:444:10
+   #1 std::__detail::_Node_iterator<std::pair<SpellGroup const, int>, false, false> std::_Hashtable<SpellGroup, std: /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:312:19
+   #2 SpellMgr::LoadSpellGroups() /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:911:11
+   #3 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1478:16
+   #4 main /src/src/server/worldserver/Main.cpp:357:18
+   #5 _start ??:0:0
+== /src/src/server/game/Spells/SpellMgr.h:328:42: runtime error: load of value 1001, which is not a valid value for type 'const SpellGroup'
+   #0 std::_Hashtable<SpellGroup, std::pair<SpellGroup const, int>, std::allocator<std::pair<SpellGroup const, int>> /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:0:0
+   #1 std::__detail::_Node_iterator<std::pair<SpellGroup const, int>, false, false> std::_Hashtable<SpellGroup, std: /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:2187:21
+   #2 SpellMgr::LoadSpellGroups() /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:911:11
+   #3 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1478:16
+   #4 main /src/src/server/worldserver/Main.cpp:357:18
+   #5 _start ??:0:0
+== /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_function.h:375:16: runtime error: load of value 1001, which is not a valid value for type 'const SpellGroup'
+   #0 std::_Hashtable<SpellGroup, std::pair<SpellGroup const, int>, std::allocator<std::pair<SpellGroup const, int>> /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_function.h:375:16
+   #1 std::_Hashtable<SpellGroup, std::pair<SpellGroup const, int>, std::allocator<std::pair<SpellGroup const, int>> /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:2283:8
+   #2 std::__detail::_Node_iterator<std::pair<SpellGroup const, int>, false, false> std::_Hashtable<SpellGroup, std: /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:2189:6
+   #3 SpellMgr::LoadSpellGroups() /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:911:11
+   #4 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1478:16
+   #5 main /src/src/server/worldserver/Main.cpp:357:18
+   #6 _start ??:0:0
+== /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_function.h:375:23: runtime error: load of value 1001, which is not a valid value for type 'const SpellGroup'
+   #0 std::_Hashtable<SpellGroup, std::pair<SpellGroup const, int>, std::allocator<std::pair<SpellGroup const, int>> /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_function.h:375:23
+   #1 std::_Hashtable<SpellGroup, std::pair<SpellGroup const, int>, std::allocator<std::pair<SpellGroup const, int>> /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:2283:8
+   #2 std::__detail::_Node_iterator<std::pair<SpellGroup const, int>, false, false> std::_Hashtable<SpellGroup, std: /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:2189:6
+   #3 SpellMgr::LoadSpellGroups() /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:911:11
+   #4 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1478:16
+   #5 main /src/src/server/worldserver/Main.cpp:357:18
+   #6 _start ??:0:0
+== /src/src/server/game/Spells/SpellMgr.cpp:430:32: runtime error: load of value 1001, which is not a valid value for type 'SpellGroup'
+   #0 SpellMgr::GetSetOfSpellsInSpellGroup(SpellGroup, std::set<unsigned int, std::less<unsigned int>, std::allocato /src/src/server/game/Spells/SpellMgr.cpp:430:32
+   #1 SpellMgr::LoadSpellGroups() /src/src/server/game/Spells/SpellMgr.cpp:1374:9
+   #2 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1478:16
+   #3 main /src/src/server/worldserver/Main.cpp:357:18
+   #4 _start ??:0:0
+== /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_construct.h:97:43: runtime error: load of value 1001, which is not a valid value for type 'const SpellGroup'
+   #0 std::_Rb_tree_node<SpellGroup>* std::_Rb_tree<SpellGroup, SpellGroup, std::_Identity<SpellGroup>, std::less<Sp /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_construct.h:97:43
+   #1 std::_Rb_tree_iterator<SpellGroup> std::_Rb_tree<SpellGroup, SpellGroup, std::_Identity<SpellGroup>, std::less /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_tree.h:1827:19
+   #2 SpellMgr::GetSetOfSpellsInSpellGroup(SpellGroup, std::set<unsigned int, std::less<unsigned int>, std::allocato /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_tree.h:2174:16
+   #3 SpellMgr::GetSetOfSpellsInSpellGroup(SpellGroup, std::set<unsigned int, std::less<unsigned int>, std::allocato /src/src/server/game/Spells/SpellMgr.cpp:430:5
+   #4 SpellMgr::LoadSpellGroups() /src/src/server/game/Spells/SpellMgr.cpp:1374:9
+   #5 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1478:16
+   #6 main /src/src/server/worldserver/Main.cpp:357:18
+   #7 _start ??:0:0
+== /src/src/server/game/Spells/SpellMgr.cpp:439:71: runtime error: load of value 1001, which is not a valid value for type 'SpellGroup'
+   #0 SpellMgr::GetSetOfSpellsInSpellGroup(SpellGroup, std::set<unsigned int, std::less<unsigned int>, std::allocato /src/src/server/game/Spells/SpellMgr.cpp:439:71
+   #1 SpellMgr::GetSetOfSpellsInSpellGroup(SpellGroup, std::set<unsigned int, std::less<unsigned int>, std::allocato /src/src/server/game/Spells/SpellMgr.cpp:430:5
+   #2 SpellMgr::LoadSpellGroups() /src/src/server/game/Spells/SpellMgr.cpp:1374:9
+   #3 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1478:16
+   #4 main /src/src/server/worldserver/Main.cpp:357:18
+   #5 _start ??:0:0
+== /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_pair.h:444:42: runtime error: load of value 1001, which is not a valid value for type 'SpellGroup'
+   #0 std::__detail::_Hash_node<std::pair<unsigned int const, SpellGroup>, false>* std::__detail::_Hashtable_alloc<s /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_pair.h:444:42
+   #1 std::__detail::_Node_iterator<std::pair<unsigned int const, SpellGroup>, false, false> std::_Hashtable<unsigne /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:312:19
+   #2 SpellMgr::LoadSpellGroups() /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:911:11
+   #3 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1478:16
+   #4 main /src/src/server/worldserver/Main.cpp:357:18
+   #5 _start ??:0:0
+== /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_pair.h:444:10: runtime error: load of value 1001, which is not a valid value for type 'SpellGroup'
+   #0 std::__detail::_Hash_node<std::pair<SpellGroup const, SpellGroupStackRule>, false>* std::__detail::_Hashtable_ /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_pair.h:444:10
+   #1 std::pair<std::__detail::_Node_iterator<std::pair<SpellGroup const, SpellGroupStackRule>, false, false>, bool> /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:312:19
+   #2 SpellMgr::LoadSpellGroupStackRules() /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:1004:11
+   #3 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:1496:16
+   #4 main /src/src/server/worldserver/Main.cpp:357:18
+   #5 _start ??:0:0
+== /src/src/server/game/Bots/BotMgr.cpp:1001:53: runtime error: 5e+09 is outside the range of representable values of type 'unsigned int'
+   #0 BotMgr::BuildSceneTriggerIndex() /src/src/server/game/Bots/BotMgr.cpp:1001:53
+   #1 BotMgr::Initialize() /src/src/server/game/Bots/BotMgr.cpp:228:5
+   #2 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:2057:14
+   #3 main /src/src/server/worldserver/Main.cpp:357:18
+   #4 _start ??:0:0
+== /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable_policy.h:1337:19: runtime error: load of value 304, which is not a valid value for type 'const BattlePets::BattlePetState'
+   #0 std::__detail::_Map_base<BattlePets::BattlePetState, std::pair<BattlePets::BattlePetState const, int>, std::al /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable_policy.h:1337:19
+   #1 BattlePets::BattlePetMgr::Initialize() /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/unordered_map.h:992:16
+   #2 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:2120:5
+   #3 main /src/src/server/worldserver/Main.cpp:357:18
+   #4 _start ??:0:0
+== /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/functional_hash.h:95:50: runtime error: load of value 304, which is not a valid value for type 'BattlePets::BattlePetState'
+   #0 std::__detail::_Map_base<BattlePets::BattlePetState, std::pair<BattlePets::BattlePetState const, int>, std::al /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/functional_hash.h:95:50
+   #1 BattlePets::BattlePetMgr::Initialize() /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/unordered_map.h:992:16
+   #2 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:2120:5
+   #3 main /src/src/server/worldserver/Main.cpp:357:18
+   #4 _start ??:0:0
+== /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_function.h:375:16: runtime error: load of value 304, which is not a valid value for type 'const BattlePets::BattlePetState'
+   #0 std::_Hashtable<BattlePets::BattlePetState, std::pair<BattlePets::BattlePetState const, int>, std::allocator<s /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_function.h:375:16
+   #1 std::__detail::_Map_base<BattlePets::BattlePetState, std::pair<BattlePets::BattlePetState const, int>, std::al /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:822:31
+   #2 BattlePets::BattlePetMgr::Initialize() /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/unordered_map.h:992:16
+   #3 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:2120:5
+   #4 main /src/src/server/worldserver/Main.cpp:357:18
+   #5 _start ??:0:0
+== /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/tuple:2889:15: runtime error: load of value 304, which is not a valid value for type 'BattlePets::BattlePetState'
+   #0 std::__detail::_Hash_node<std::pair<BattlePets::BattlePetState const, int>, false>* std::__detail::_Hashtable_ /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/tuple:2889:15
+   #1 std::__detail::_Map_base<BattlePets::BattlePetState, std::pair<BattlePets::BattlePetState const, int>, std::al /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable.h:312:19
+   #2 BattlePets::BattlePetMgr::Initialize() /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/unordered_map.h:992:16
+   #3 World::SetInitialWorldSettings() /src/src/server/game/World/World.cpp:2120:5
+   #4 main /src/src/server/worldserver/Main.cpp:357:18
+   #5 _start ??:0:0
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::GameObjectData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 GameObject::ClearValuesChangesMask() /src/src/server/game/Entities/GameObject/GameObject.cpp:4253:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 GameObject::AddToWorld() /src/src/server/game/Entities/GameObject/GameObject.cpp:963:22
+   #7 bool Map::AddToMap<Transport>(Transport*) /src/src/server/game/Maps/Map.cpp:605:14
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::UnitData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Unit::ClearValuesChangesMask() /src/src/server/game/Entities/Unit/Unit.cpp:14919:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Creature::AddToWorld() /src/src/server/game/Entities/Creature/Creature.cpp:351:15
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::UnitData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Unit::ClearValuesChangesMask() /src/src/server/game/Entities/Unit/Unit.cpp:14919:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Creature::AddToWorld() /src/src/server/game/Entities/Creature/Creature.cpp:351:15
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::PlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3753:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::PlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3753:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::PlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3753:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::PlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3753:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 void UF::HasChangesMask<398ul>::ClearChangesMask<UF::CraftingOrder>(UF::DynamicUpdateFieldBase<UF::CraftingOrd /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateFields.cpp:7030:5
+   #2 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #3 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #4 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #5 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #6 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #7 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ResearchHistory::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:789:30
+   #2 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #3 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #4 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #5 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #6 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #7 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 void UF::HasChangesMask<398ul>::ClearChangesMask<int, UF::TraitConfig>(UF::MapUpdateFieldBase<int, UF::TraitCo /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateFields.cpp:7129:5
+   #2 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #3 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #4 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #5 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #6 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #7 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::TransmogOutfitData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:789:30
+   #2 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #3 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #4 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #5 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #6 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #7 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ItemData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Item::ClearValuesChangesMask() /src/src/server/game/Entities/Item/Item.cpp:1933:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1552:25
+   #6 Map::AddPlayerToMap(Player*, bool) /src/src/server/game/Maps/Map.cpp:419:13
+   #7 WorldSession::HandlePlayerLogin(LoginQueryHolder const&) /src/src/server/game/Handlers/CharacterHandler.cpp:1699:31
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ItemData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Item::ClearValuesChangesMask() /src/src/server/game/Entities/Item/Item.cpp:1933:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1552:25
+   #6 Map::AddPlayerToMap(Player*, bool) /src/src/server/game/Maps/Map.cpp:419:13
+   #7 WorldSession::HandlePlayerLogin(LoginQueryHolder const&) /src/src/server/game/Handlers/CharacterHandler.cpp:1699:31
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ItemData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Item::ClearValuesChangesMask() /src/src/server/game/Entities/Item/Item.cpp:1933:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1552:25
+   #6 Map::AddPlayerToMap(Player*, bool) /src/src/server/game/Maps/Map.cpp:419:13
+   #7 WorldSession::HandlePlayerLogin(LoginQueryHolder const&) /src/src/server/game/Handlers/CharacterHandler.cpp:1699:31
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #2 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #3 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #4 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #5 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #6 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+   #7 Player::AddToWorld() /src/src/server/game/Entities/Player/Player.cpp:1548:11
+== /src/src/common/Collision/Models/WorldModel.cpp:162:28: runtime error: -6.4616 is outside the range of representable values of type 'unsigned int'
+   #0 VMAP::WmoLiquid::GetLiquidHeight(G3D::Vector3 const&, float&) const /src/src/common/Collision/Models/WorldModel.cpp:162:28
+   #1 VMAP::ModelInstance::GetLiquidLevel(G3D::Vector3 const&, VMAP::GroupModel const*, float&) const /src/src/common/Collision/Models/ModelInstance.cpp:110:20
+   #2 VMAP::VMapManager::getAreaAndLiquidData(unsigned int, float, float, float, std::optional<unsigned char>, VMAP: /src/src/common/Collision/Management/VMapManager.cpp:257:47
+   #3 TerrainInfo::GetFullTerrainStatusForPosition(PhaseShift const&, unsigned int, float, float, float, PositionFul /src/src/server/game/Maps/TerrainMgr.cpp:508:11
+   #4 WorldObject::UpdatePositionData() /src/src/server/game/Entities/Object/Object.cpp:347:15
+   #5 GameObject::Create(unsigned int, Map*, InitialPhaseShift const&, Position const&, QuaternionData const&, unsig /src/src/server/game/Entities/GameObject/GameObject.cpp:1011:5
+   #6 GameObject::LoadFromDB(unsigned long, Map*, bool, bool) /src/src/server/game/Entities/GameObject/GameObject.cpp:2034:10
+   #7 void LoadHelper<GameObject>(Trinity::Containers::FlatSet<unsigned long, std::less<unsigned long>, std::vector< /src/src/server/game/Grids/ObjectGridLoader.cpp:88:19
+== /src/src/server/game/Entities/Object/Object.cpp:268:39: runtime error: member access within address 0x526004428100 which does not point to an object of type 'const Creature'
+   #0 WorldObject::IsStoredInWorldObjectGridContainer() const /src/src/server/game/Entities/Object/Object.cpp:268:39
+   #1 WorldObject::~WorldObject() /src/src/server/game/Entities/Object/Object.cpp:231:9
+   #2 Unit::~Unit() /src/src/server/game/Entities/Unit/Unit.cpp:435:1
+   #3 TempSummon::~TempSummon() /src/src/server/game/Entities/Creature/TemporarySummon.cpp:49:25
+   #4 Map::RemoveAllObjectsInRemoveList() /src/src/server/game/Maps/Map.cpp:2768:17
+   #5 Map::DelayedUpdate(unsigned int) /src/src/server/game/Maps/Map.cpp:2663:5
+   #6 MapManager::Update(unsigned int) /src/src/server/game/Maps/MapManager.cpp:388:23
+   #7 World::Update(unsigned int) /src/src/server/game/World/World.cpp:2371:18
+== /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:25: runtime error: null pointer passed as argument 1, which is declared to never be null
+   #0 void UF::HasChangesMask<398ul>::ClearChangesMask<int, UF::TraitConfig>(UF::MapUpdateFieldBase<int, UF::TraitCo /src/src/server/game/Entities/Object/Updates/UpdateField.h:1086:13
+   #1 UF::ActivePlayerData::ClearChangesMask() /src/src/server/game/Entities/Object/Updates/UpdateFields.cpp:7129:5
+   #2 Player::ClearValuesChangesMask() /src/src/server/game/Entities/Player/Player.cpp:3754:14
+   #3 BaseEntity::ClearUpdateMask(bool) /src/src/server/game/Entities/Object/BaseEntity.cpp:668:9
+   #4 BaseEntity::AddToWorld() /src/src/server/game/Entities/Object/BaseEntity.cpp:80:5
+   #5 Object::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:85:17
+   #6 WorldObject::AddToWorld() /src/src/server/game/Entities/Object/Object.cpp:365:13
+   #7 Unit::AddToWorld() /src/src/server/game/Entities/Unit/Unit.cpp:10763:18
+== /src/src/common/Utilities/EnumFlag.h:43:26: runtime error: load of value 4294967167, which is not a valid value for type 'TeleportToOptions'
+   #0 TeleportToOptions& operator&=<TeleportToOptions, nullptr>(TeleportToOptions&, TeleportToOptions) /src/src/common/Utilities/EnumFlag.h:43:26
+   #1 Player::TeleportTo(TeleportLocation const&, TeleportToOptions, unsigned int) /src/src/server/game/Entities/Player/Player.cpp:1385:21
+   #2 Player::TeleportTo(WorldLocation const&, TeleportToOptions, std::optional<unsigned int>, unsigned int) /src/src/server/game/Entities/Player/Player.cpp:1228:12
+   #3 BotQuestMgr::TryStartFastForward(Player*, BotQuestMgr::State&, unsigned int) /src/src/server/game/Bots/BotQuestMgr.cpp:681:10
+   #4 BotQuestMgr::UpdateBot(Player*, unsigned int) /src/src/server/game/Bots/BotQuestMgr.cpp:1898:9
+   #5 BotAI::UpdateAI(unsigned int) /src/src/server/game/Bots/BotAI.cpp:1029:27
+   #6 Unit::AIUpdateTick(unsigned int) /src/src/server/game/Entities/Unit/Unit.cpp:10688:13
+   #7 Player::Update(unsigned int) /src/src/server/game/Entities/Player/Player.cpp:969:11
+== /src/src/common/Utilities/EnumFlag.h:37:113: runtime error: load of value 4294967167, which is not a valid value for type 'TeleportToOptions'
+   #0 TeleportToOptions& operator&=<TeleportToOptions, nullptr>(TeleportToOptions&, TeleportToOptions) /src/src/common/Utilities/EnumFlag.h:37:113
+   #1 Player::TeleportTo(TeleportLocation const&, TeleportToOptions, unsigned int) /src/src/server/game/Entities/Player/Player.cpp:1385:21
+   #2 Player::TeleportTo(WorldLocation const&, TeleportToOptions, std::optional<unsigned int>, unsigned int) /src/src/server/game/Entities/Player/Player.cpp:1228:12
+   #3 BotQuestMgr::TryStartFastForward(Player*, BotQuestMgr::State&, unsigned int) /src/src/server/game/Bots/BotQuestMgr.cpp:681:10
+   #4 BotQuestMgr::UpdateBot(Player*, unsigned int) /src/src/server/game/Bots/BotQuestMgr.cpp:1898:9
+   #5 BotAI::UpdateAI(unsigned int) /src/src/server/game/Bots/BotAI.cpp:1029:27
+   #6 Unit::AIUpdateTick(unsigned int) /src/src/server/game/Entities/Unit/Unit.cpp:10688:13
+   #7 Player::Update(unsigned int) /src/src/server/game/Entities/Player/Player.cpp:969:11
+== /src/src/common/Collision/Models/WorldModel.cpp:166:28: runtime error: -1.17454 is outside the range of representable values of type 'unsigned int'
+   #0 VMAP::WmoLiquid::GetLiquidHeight(G3D::Vector3 const&, float&) const /src/src/common/Collision/Models/WorldModel.cpp:166:28
+   #1 VMAP::ModelInstance::GetLiquidLevel(G3D::Vector3 const&, VMAP::GroupModel const*, float&) const /src/src/common/Collision/Models/ModelInstance.cpp:110:20
+   #2 VMAP::VMapManager::getAreaAndLiquidData(unsigned int, float, float, float, std::optional<unsigned char>, VMAP: /src/src/common/Collision/Management/VMapManager.cpp:257:47
+   #3 TerrainInfo::GetFullTerrainStatusForPosition(PhaseShift const&, unsigned int, float, float, float, PositionFul /src/src/server/game/Maps/TerrainMgr.cpp:508:11
+   #4 Creature::Create(unsigned long, Map*, InitialPhaseShift const&, unsigned int, Position const&, CreatureData co /src/src/server/game/Entities/Creature/Creature.cpp:1136:19
+   #5 Creature::LoadFromDB(unsigned long, Map*, bool, bool) /src/src/server/game/Entities/Creature/Creature.cpp:1923:10
+   #6 void LoadHelper<Creature>(Trinity::Containers::FlatSet<unsigned long, std::less<unsigned long>, std::vector<un /src/src/server/game/Grids/ObjectGridLoader.cpp:88:19
+   #7 ObjectGridLoader::LoadN() /src/src/server/game/Grids/ObjectGridLoader.cpp:112:9
+== /src/src/server/game/Entities/Unit/StatSystem.cpp:1350:26: runtime error: -9 is outside the range of representable values of type 'unsigned int'
+   #0 Guardian::UpdateMaxHealth() /src/src/server/game/Entities/Unit/StatSystem.cpp:1350:26
+   #1 Guardian::UpdateAllStats() /src/src/server/game/Entities/Unit/StatSystem.cpp:1272:5
+   #2 Guardian::InitStatsForLevel(unsigned char) /src/src/server/game/Entities/Pet/Pet.cpp:1094:5
+   #3 Unit::InitTamedPet(Pet*, unsigned char, unsigned int) /src/src/server/game/Entities/Unit/Unit.cpp:11701:15
+   #4 Unit::CreateTamedPetFrom(unsigned int, unsigned int) /src/src/server/game/Entities/Unit/Unit.cpp:11675:64
+   #5 Spell::EffectCreateTamedPet() /src/src/server/game/Spells/SpellEffects.cpp:5044:28
+   #6 Spell::DoSpellEffectHit(Unit*, SpellEffectInfo const&, Spell::TargetInfo&) /src/src/server/game/Spells/Spell.cpp:3379:5
+   #7 Spell::TargetInfo::DoTargetSpellHit(Spell*, SpellEffectInfo const&) /src/src/server/game/Spells/Spell.cpp:2875:16
+== /src/src/server/game/Entities/GameObject/GameObject.h:286:168: runtime error: load of value 545259520, which is not a valid value for type 'GameObjectFlags'
+   #0 GameObject::ReplaceAllFlags(GameObjectFlags) /src/src/server/game/Entities/GameObject/GameObject.h:286:168
+   #1 GameObject::Create(unsigned int, Map*, InitialPhaseShift const&, Position const&, QuaternionData const&, unsig /src/src/server/game/Entities/GameObject/GameObject.cpp:1069:9
+   #2 GameObject::LoadFromDB(unsigned long, Map*, bool, bool) /src/src/server/game/Entities/GameObject/GameObject.cpp:2034:10
+   #3 void LoadHelper<GameObject>(Trinity::Containers::FlatSet<unsigned long, std::less<unsigned long>, std::vector< /src/src/server/game/Grids/ObjectGridLoader.cpp:88:19
+   #4 ObjectGridLoader::LoadN() /src/src/server/game/Grids/ObjectGridLoader.cpp:111:9
+   #5 Map::LoadGridObjects(NGrid<8u, TypeListContainer<GridRefManagerContainer, Player, Creature, Corpse, DynamicObj /src/src/server/game/Maps/Map.cpp:358:12
+   #6 Map::EnsureGridLoaded(CoordPair<64u> const&) /src/src/server/game/Maps/Map.cpp:346:9
+   #7 Map::LoadGridsInRange(float, float, float) /src/src/server/game/Maps/Map.cpp:400:13
