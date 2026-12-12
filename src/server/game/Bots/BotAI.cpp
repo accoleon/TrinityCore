@@ -12756,8 +12756,30 @@ Unit* BotAI::EncounterSpreadPick()
             && std::find(policy->PriorityAdds.begin(), policy->PriorityAdds.end(), unit->GetEntry()) != policy->PriorityAdds.end()
             && std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), unit->GetEntry()) == policy->SpreadAdds.end();
     };
+    // Before the shield lands a melee dealer no walking add takes goes to the shield's add that dies first (the one summoned
+    // first, which the Skull takes when the shield lands): its walk across the room is done by then. The ranged dealers
+    // keep on the boss from a stand that also reaches that add (`UpdateEncounterRoleStand`).
+    auto const firstShieldAdd = [&]() -> Unit*
+    {
+        Creature* first = nullptr;
+        for (uint32 entry : policy->PriorityAdds)
+        {
+            if (std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), entry) != policy->SpreadAdds.end())
+                continue;
+            std::list<Creature*> found;
+            me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards);
+            for (Creature* add : found)
+                if (BotEncounter::IsPriorityAddInCombat(add) && (!first || add->GetGUID().GetCounter() < first->GetGUID().GetCounter()))
+                    first = add;
+            if (first)
+                break;
+        }
+        return first && IsAssistTargetInReach(first) && !CarriesNoDamageMark(first) ? first : nullptr;
+    };
     auto const shieldAdd = [&]() -> Unit*
     {
+        if (!shielded && policy->BossShieldAura && ResolveCombatPosture(me) == CombatPosture::Melee)
+            return firstShieldAdd();
         if (!shielded || ResolveCombatPosture(me) == CombatPosture::Melee)
             return nullptr;
         if (Unit* const skull = ObjectAccessor::GetUnit(*me, group->GetTargetIcon(EncounterSkull)); isShieldAdd(skull)
@@ -14287,8 +14309,39 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     // nor a pack left over from before the pull; its heal reach stays the reach it measures by.
     bool const reachTarget = !healer || (me->GetPrimarySpecialization() == ChrSpecialization::PriestDiscipline
         && (target == noGo.Boss || (BotEncounter::IsPriorityAddInCombat(target) && !BotEncounter::IsWalkingSpreadAdd(target))));
+    float const reach = healer ? sBotRotationMgr->HealRange(me) : PostureReach(me, CombatPosture::Ranged);
     float const radius = healer ? noGo.Rule->Stand.HealerYd : noGo.Rule->Stand.RangedYd;
     float const arc = healer ? noGo.Rule->Stand.HealerArc : noGo.Rule->Stand.RangedArc;
+
+    // A ranged damage dealer on a boss whose shield comes from adds that already fight (the Echoes of Jawae before the
+    // Tether of Awakening lands) stands where it also reaches the shield's add that dies first (the one summoned first,
+    // which the Skull takes when the shield lands): the dealer keeps on the boss until then and turns to the add without
+    // a walk.
+    Unit* next = nullptr;
+    if (reachTarget && !healer && target == noGo.Boss)
+    {
+        Creature* boss = nullptr;
+        BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
+        if (policy && policy->BossShieldAura && boss == target && !boss->HasAura(policy->BossShieldAura))
+            for (uint32 entry : policy->PriorityAdds)
+            {
+                if (std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), entry) != policy->SpreadAdds.end())
+                    continue;
+                std::list<Creature*> found;
+                me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards);
+                for (Creature* add : found)
+                    if (BotEncounter::IsPriorityAddInCombat(add) && me->IsValidAttackTarget(add)
+                        && (!next || add->GetGUID().GetCounter() < next->GetGUID().GetCounter()))
+                        next = add;
+                if (next)
+                    break;
+            }
+    }
+    auto const reaches = [&](float px, float py, float pz)
+    {
+        return target->GetExactDist(px, py, pz) - target->GetCombatReach() <= reach - 1.0f
+            && (!next || next->GetExactDist(px, py, pz) - next->GetCombatReach() <= reach - 1.0f);
+    };
 
     // The slot: the members of this posture in guid order over the arc centred on the stand's bearing.
     std::vector<ObjectGuid> same;
@@ -14310,7 +14363,6 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     // The bot's own spot counts as in a walking hazard EncounterStandHereSweepMs before the hazard reaches it.
     constexpr uint32 EncounterStandHereSweepMs = 1000;
     std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
-    float const reach = healer ? sBotRotationMgr->HealRange(me) : PostureReach(me, CombatPosture::Ranged);
     bool found = false;
     float x = 0.0f;
     float y = 0.0f;
@@ -14326,7 +14378,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
                 continue;
             // A damage dealer's slot reaches its target, in three dimensions (a walking add on the raised ground round
             // the hall is yards above the floor the slot is on); a healer's is on the raid's side whatever its target.
-            if (reachTarget && target->GetExactDist(px, py, z) - target->GetCombatReach() > reach - 1.0f)
+            if (reachTarget && !reaches(px, py, z))
                 continue;
             x = px;
             y = py;
@@ -14340,7 +14392,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     // it and sees it, anywhere along the arc and up to EncounterStandWideOutYd out from it, becomes the bot's slot while the
     // add is its target. The ring's ends reach the adds that stand apart round the room; the bot walks along the ring to
     // one rather than leave it.
-    if (!found && reachTarget && BotEncounter::IsPriorityAddInCombat(target) && !BotEncounter::IsWalkingSpreadAdd(target))
+    if (!found && reachTarget && (next || (BotEncounter::IsPriorityAddInCombat(target) && !BotEncounter::IsWalkingSpreadAdd(target))))
     {
         constexpr float EncounterStandWideStep = 0.06f;
         constexpr float EncounterStandWideOutYd = 12.0f;
@@ -14351,7 +14403,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
                 float const angle = noGo.Rule->Stand.Bearing + turn;
                 float const px = noGo.X + std::cos(angle) * (radius + radial);
                 float const py = noGo.Y + std::sin(angle) * (radius + radial);
-                if (target->GetExactDist(px, py, z) - target->GetCombatReach() > reach - 1.0f)
+                if (!reaches(px, py, z))
                     continue;
                 wide.emplace_back(me->GetExactDist2d(px, py), px, py, angle);
             }
@@ -14431,7 +14483,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     BotHazard::Hazard const* const hereHazardAt = EncounterSpotHazardAhead(me, dueHazards, noGo.Rule, me->GetPositionX(), me->GetPositionY(),
         EncounterStandHereSweepMs);
     bool const hereHazard = hereHazardAt != nullptr;
-    bool const hereReach = !reachTarget || me->GetExactDist(target) - target->GetCombatReach() <= reach - 1.0f;
+    bool const hereReach = !reachTarget || reaches(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
     bool const hereLos = !reachTarget || me->IsWithinLOSInMap(target);
     bool const hereOk = !hereNoGo && !hereHazard && hereReach && hereLos && nearSlot(me->GetPositionX(), me->GetPositionY());
     uint32 const encounterId = noGo.Rule->DungeonEncounterId;
@@ -14440,7 +14492,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     bool const heldOk = _roleStandHeld
         && !BotEncounter::InsideNoGo(noGo, _roleStandHeldX, _roleStandHeldY, clearance)
         && !EncounterSpotHazardAhead(me, dueHazards, noGo.Rule, _roleStandHeldX, _roleStandHeldY, EncounterStandSweepMs)
-        && (!reachTarget || (target->GetExactDist(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ) - target->GetCombatReach() <= reach - 1.0f
+        && (!reachTarget || (reaches(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ)
             && target->IsWithinLOS(_roleStandHeldX, _roleStandHeldY, _roleStandHeldZ + 2.0f)))
         && nearSlot(_roleStandHeldX, _roleStandHeldY);
 
