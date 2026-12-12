@@ -1,0 +1,62 @@
+stage end (ms epoch) 1797116646401  (../../../../logs/worldserver/stage/five-raids-a.stage.out)
+
+== finder.proposal rows: proposal, result, the member's LFG state on the row
+proposal   result    state    n
+--------  --------  --------  --
+       2  accepted  none       1
+       2  accepted  queued    24
+       3  accepted  none       1
+       3  accepted  queued    24
+       4  accepted  none       1
+       4  accepted  queued    24
+       5  accepted  none       1
+       5  accepted  queued    24
+       6  accepted  dungeon    1
+       6  accepted  proposal  24
+       6  sent      proposal  25
+       7  accepted  dungeon    1
+       7  accepted  proposal  24
+       7  sent      proposal  25
+
+== per LFG group: first run.enter (s after the stage end), run.enter what=member rows, what=start, run.end ended_by
+     lfg_group        first_enter_s  members  start_rows  ended_by
+--------------------  -------------  -------  ----------  --------
+Party-0-00000000000A           3.59       25           1
+Party-0-00000000000B          68.21       25           1
+
+== run.end rows by ended_by
+ended_by  n
+--------  -
+stale     4
+
+== finder.stale rows by result
+ result   n
+--------  -
+watching  6
+
+== finder.queue rows by result (queued = a bot the pool queue QueueRaids seated)
+  result     n
+----------  ---
+kept         25
+queued       25
+role_check  120
+short         1
+
+== finder.instant rows (the stage raid block's instant entry)
+t  s_after_stage_end  payload
+-  -----------------  -------
+
+== dungeon guide progress per LFG group: Guide.step rows (open/done), the highest step order, pulls, encounters
+     lfg_group        opened  done  max_step
+--------------------  ------  ----  --------
+Party-0-00000000000A       1     0         1
+Party-0-00000000000B       1     0         1
+
+     lfg_group        pull_rows
+--------------------  ---------
+Party-0-00000000000A         11
+Party-0-00000000000B         15
+
+id  run_id  map  instance_id  difficulty  encounter_id  name  lfg_dungeon  group_size  opened_ms  ended_ms  result
+--  ------  ---  -----------  ----------  ------------  ----  -----------  ----------  ---------  --------  ------
+
