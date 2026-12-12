@@ -1997,14 +1997,18 @@ class spell_warr_storm_bolt : public SpellScript
         return ValidateSpellInfo({ SPELL_WARRIOR_STORM_BOLT_STUN });
     }
 
-    void HandleOnHit(SpellEffIndex /*effIndex*/) const
+    // The stun is a missile of its own: launched with the bolt, it lands with the bolt's damage.
+    void HandleLaunch(SpellEffIndex /*effIndex*/) const
     {
-        GetCaster()->CastSpell(GetHitUnit(), SPELL_WARRIOR_STORM_BOLT_STUN, true);
+        GetCaster()->CastSpell(GetHitUnit(), SPELL_WARRIOR_STORM_BOLT_STUN, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
     }
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_warr_storm_bolt::HandleOnHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectLaunchTarget += SpellEffectFn(spell_warr_storm_bolt::HandleLaunch, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
