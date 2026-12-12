@@ -1,0 +1,430 @@
+# baseline e8d8613659 (ASan+UBSan RelWithDebInfo), two boots + stage 3420-raid-finder-sszorak + 300 s: 517 'runtime error:' lines; count, location, message (addresses masked)
+      1 [?2004hTC> /src/src/server/game/Achievements/AchievementMgr.cpp:1455:55: runtime error: reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:127:24	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:127:42	load of misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:133:20	store to misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:133:2	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:366:25	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:366:40	load of misaligned address ADDR for type 'dtPolyRef' (aka 'unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:369:23	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:369:38	load of misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:373:22	store to misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:373:6	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:381:24	load of misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:381:9	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:422:12	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:422:12	store to misaligned address ADDR for type 'dtPolyRef' (aka 'unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:423:12	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:424:12	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:426:12	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:426:12	store to misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:436:13	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:437:13	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:445:13	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:446:13	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:549:11	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:549:11	store to misaligned address ADDR for type 'dtPolyRef' (aka 'unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:550:11	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:551:11	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:552:11	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:552:24	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:554:11	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:554:11	store to misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:997:2	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:997:38	store to misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:999:18	store to misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMesh.cpp:999:3	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:1023:69	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:1023:88	load of misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:1025:29	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:1025:48	load of misaligned address ADDR for type 'dtPolyRef' (aka 'unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:1042:8	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:1043:17	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2105:70	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2105:88	load of misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2108:16	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2110:17	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2110:17	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2114:47	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2114:47	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2115:37	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2115:37	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2118:32	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2118:32	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2248:68	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2248:87	load of misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2250:26	load of misaligned address ADDR for type 'dtPolyRef' (aka 'unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2250:7	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2292:39	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2293:40	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2299:12	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2302:13	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2302:32	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2305:29	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2306:29	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2534:65	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2534:80	load of misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2539:19	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2545:43	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2545:43	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2552:34	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2552:34	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2556:14	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2558:21	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2558:21	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2565:14	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2565:33	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2567:21	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2567:21	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2572:37	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2573:38	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2578:14	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2578:33	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2582:56	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2583:56	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2590:22	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2590:22	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2594:19	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2594:38	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2598:56	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2599:56	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2606:22	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2606:22	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2770:69	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2770:88	load of misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2773:35	load of misaligned address ADDR for type 'const dtPolyRef' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 dep/recastnavigation/Detour/Source/DetourNavMeshQuery.cpp:2773:35	member access within misaligned address ADDR for type 'const dtLink', which requires 8 byte alignment
+      1 src/common/Collision/Models/WorldModel.cpp:162:28	-6.4616 is outside the range of representable values of type 'unsigned int'
+      1 src/common/Collision/Models/WorldModel.cpp:166:28	-1.17454 is outside the range of representable values of type 'unsigned int'
+     13 src/common/Common.h:109:16	member call on misaligned address ADDR for type 'std::array<const char *, 12>', which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1096:17	store to misaligned address ADDR for type 'uint32' (aka 'unsigned int'), which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1108:29	store to misaligned address ADDR for type 'float', which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1112:29	store to misaligned address ADDR for type 'uint32' (aka 'unsigned int'), which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1120:29	store to misaligned address ADDR for type 'uint16' (aka 'unsigned short'), which requires 2 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1128:115	reference binding to misaligned address ADDR for type 'std::array<const char *, TOTAL_LOCALES>', which requires 8 byte alignment
+      2 src/common/DataStores/DB2FileLoader.cpp:1128:57	member call on misaligned address ADDR for type 'std::array<const char *, 12>', which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1128:57	reference binding to misaligned address ADDR for type 'value_type' (aka 'const char *'), which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1134:29	store to misaligned address ADDR for type 'const char *', which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1268:29	member call on misaligned address ADDR for type 'std::array<const char *, 12>', which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1277:29	store to misaligned address ADDR for type 'const char *', which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1313:13	store to misaligned address ADDR for type 'uint32' (aka 'unsigned int'), which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1453:18	load of misaligned address ADDR for type 'const uint16' (aka 'const unsigned short'), which requires 2 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:1479:17	load of misaligned address ADDR for type 'const float', which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:430:17	store to misaligned address ADDR for type 'uint32' (aka 'unsigned int'), which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:442:29	store to misaligned address ADDR for type 'float', which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:446:29	store to misaligned address ADDR for type 'uint32' (aka 'unsigned int'), which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:454:29	store to misaligned address ADDR for type 'uint16' (aka 'unsigned short'), which requires 2 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:458:29	store to misaligned address ADDR for type 'uint64' (aka 'unsigned long'), which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:462:115	reference binding to misaligned address ADDR for type 'std::array<const char *, TOTAL_LOCALES>', which requires 8 byte alignment
+      2 src/common/DataStores/DB2FileLoader.cpp:462:57	member call on misaligned address ADDR for type 'std::array<const char *, 12>', which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:462:57	reference binding to misaligned address ADDR for type 'value_type' (aka 'const char *'), which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:468:29	store to misaligned address ADDR for type 'const char *', which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:487:29	store to misaligned address ADDR for type 'uint32' (aka 'unsigned int'), which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:589:33	member call on misaligned address ADDR for type 'std::array<const char *, 12>', which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:595:33	store to misaligned address ADDR for type 'char *', which requires 8 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:629:13	store to misaligned address ADDR for type 'uint32' (aka 'unsigned int'), which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:665:29	store to misaligned address ADDR for type 'uint16' (aka 'unsigned short'), which requires 2 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:674:29	store to misaligned address ADDR for type 'uint32' (aka 'unsigned int'), which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:686:25	store to misaligned address ADDR for type 'uint32' (aka 'unsigned int'), which requires 4 byte alignment
+      1 src/common/DataStores/DB2FileLoader.cpp:886:12	load of misaligned address ADDR for type 'const uint64' (aka 'const unsigned long'), which requires 8 byte alignment
+      1 src/common/Utilities/EnumFlag.h:37:113	load of value 4294967167, which is not a valid value for type 'TeleportToOptions'
+      1 src/common/Utilities/EnumFlag.h:43:26	load of value 4294967167, which is not a valid value for type 'TeleportToOptions'
+      1 src/server/database/Database/FieldValueConverters.h:47:16	load of misaligned address ADDR for type 'const double', which requires 8 byte alignment
+      1 src/server/database/Database/FieldValueConverters.h:47:16	load of misaligned address ADDR for type 'const float', which requires 4 byte alignment
+      1 src/server/database/Database/FieldValueConverters.h:47:16	load of misaligned address ADDR for type 'const int', which requires 4 byte alignment
+      1 src/server/database/Database/FieldValueConverters.h:47:16	load of misaligned address ADDR for type 'const long', which requires 8 byte alignment
+      1 src/server/database/Database/FieldValueConverters.h:47:16	load of misaligned address ADDR for type 'const short', which requires 2 byte alignment
+      1 src/server/database/Database/FieldValueConverters.h:47:16	load of misaligned address ADDR for type 'const unsigned int', which requires 4 byte alignment
+      1 src/server/database/Database/FieldValueConverters.h:47:16	load of misaligned address ADDR for type 'const unsigned long', which requires 8 byte alignment
+      1 src/server/database/Database/FieldValueConverters.h:47:16	load of misaligned address ADDR for type 'const unsigned short', which requires 2 byte alignment
+      1 src/server/game/Achievements/AchievementMgr.cpp:1467:60	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/AchievementMgr.cpp:1571:52	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/AchievementMgr.cpp:869:72	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4722:59	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4728:124	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4779:53	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4784:51	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4841:68	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4845:55	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4881:105	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4924:102	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4924:75	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4927:100	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Achievements/CriteriaHandler.cpp:4927:74	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/BattlePets/BattlePetMgr.cpp:106:56	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Bots/BotMgr.cpp:1001:53	5e+09 is outside the range of representable values of type 'unsigned int'
+      1 src/server/game/Bots/BotMgr.cpp:1203:49	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Bots/BotRotationMgrTick.cpp:3184:49	reference binding to misaligned address ADDR for type 'const uint16' (aka 'const unsigned short'), which requires 2 byte alignment
+      1 src/server/game/Bots/BotRotationMgrTick.cpp:3192:76	reference binding to misaligned address ADDR for type 'const uint16' (aka 'const unsigned short'), which requires 2 byte alignment
+      1 src/server/game/Bots/BotSpecMgr.cpp:266:31	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Bots/BotStageFile.cpp:268:30	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Bots/BotTalentMgr.cpp:184:50	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Bots/BotTalentMgr.cpp:422:80	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Chat/LanguageMgr.cpp:95:45	reference binding to misaligned address ADDR for type 'const char *const', which requires 8 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3104:30	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3104:64	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3135:40	reference binding to misaligned address ADDR for type 'const std::array<uint16, 4>' (aka 'const array<unsigned short, 4>'), which requires 2 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3144:31	reference binding to misaligned address ADDR for type 'const std::array<uint16, 4>' (aka 'const array<unsigned short, 4>'), which requires 2 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3144:51	reference binding to misaligned address ADDR for type 'const std::array<uint16, 4>' (aka 'const array<unsigned short, 4>'), which requires 2 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3144:72	reference binding to misaligned address ADDR for type 'const std::array<uint16, 4>' (aka 'const array<unsigned short, 4>'), which requires 2 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3168:39	member call on misaligned address ADDR for type 'std::array<unsigned int, 3>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3168:69	member call on misaligned address ADDR for type 'std::array<unsigned int, 3>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3168:9	member call on misaligned address ADDR for type 'std::array<unsigned int, 3>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3250:9	member call on misaligned address ADDR for type 'std::array<int, 4>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3255:31	reference binding to misaligned address ADDR for type 'const std::array<int32, 4>' (aka 'const array<int, 4>'), which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3261:9	member call on misaligned address ADDR for type 'std::array<int, 4>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3272:9	member call on misaligned address ADDR for type 'std::array<int, 4>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3283:9	member call on misaligned address ADDR for type 'std::array<int, 4>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3288:31	reference binding to misaligned address ADDR for type 'const std::array<int32, 4>' (aka 'const array<int, 4>'), which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3294:9	member call on misaligned address ADDR for type 'std::array<int, 4>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3337:9	member call on misaligned address ADDR for type 'std::array<unsigned int, 4>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3356:9	member call on misaligned address ADDR for type 'std::array<int, 4>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3367:31	reference binding to misaligned address ADDR for type 'const std::array<int32, 4>' (aka 'const array<int, 4>'), which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3373:9	member call on misaligned address ADDR for type 'std::array<unsigned int, 2>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3404:9	member call on misaligned address ADDR for type 'std::array<unsigned int, 4>', which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3414:31	reference binding to misaligned address ADDR for type 'const std::array<uint32, 4>' (aka 'const array<unsigned int, 4>'), which requires 4 byte alignment
+      1 src/server/game/Conditions/ConditionMgr.cpp:3498:40	reference binding to misaligned address ADDR for type 'const std::array<int32, 4>' (aka 'const array<int, 4>'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1150:44	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1190:56	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1193:74	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1199:90	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1222:51	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1225:85	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1287:120	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1287:72	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1294:58	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1331:175	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1344:168	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1397:56	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1415:77	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1422:72	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1447:48	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1466:44	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1469:38	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1472:46	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1502:38	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1580:35	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1627:49	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1634:94	reference binding to misaligned address ADDR for type 'const uint16' (aka 'const unsigned short'), which requires 2 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1783:52	reference binding to misaligned address ADDR for type 'const uint16' (aka 'const unsigned short'), which requires 2 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:1783:84	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:3218:42	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Stores.cpp:3218:85	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      5 src/server/game/DataStores/DB2Structure.h:153:74	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Structure.h:154:77	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Structure.h:1842:21	member call on misaligned address ADDR for type 'std::array<unsigned short, 8>', which requires 2 byte alignment
+      1 src/server/game/DataStores/DB2Structure.h:1845:21	member call on misaligned address ADDR for type 'std::array<unsigned short, 8>', which requires 2 byte alignment
+      1 src/server/game/DataStores/DB2Structure.h:1857:21	member call on misaligned address ADDR for type 'std::array<unsigned short, 8>', which requires 2 byte alignment
+      1 src/server/game/DataStores/DB2Structure.h:1860:21	member call on misaligned address ADDR for type 'std::array<unsigned short, 8>', which requires 2 byte alignment
+      1 src/server/game/DataStores/DB2Structure.h:1869:17	member call on misaligned address ADDR for type 'std::array<unsigned short, 8>', which requires 2 byte alignment
+      5 src/server/game/DataStores/DB2Structure.h:3138:72	member call on misaligned address ADDR for type 'std::array<int, 3>', which requires 4 byte alignment
+      1 src/server/game/DataStores/DB2Structure.h:3139:75	member call on misaligned address ADDR for type 'std::array<int, 3>', which requires 4 byte alignment
+      1 src/server/game/DungeonFinding/LFGMgr.cpp:100:56	reference binding to misaligned address ADDR for type 'const float', which requires 4 byte alignment
+      1 src/server/game/DungeonFinding/LFGMgr.cpp:287:42	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/DungeonFinding/LFGMgr.cpp:99:15	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Entities/Conversation/Conversation.cpp:225:66	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Entities/GameObject/GameObject.h:286:168	load of value 545259520, which is not a valid value for type 'GameObjectFlags'
+      1 src/server/game/Entities/Item/ItemBonusMgr.cpp:109:50	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemBonusMgr.cpp:112:70	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemBonusMgr.cpp:115:40	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemBonusMgr.cpp:118:60	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.cpp:204:19	member call on misaligned address ADDR for type 'std::array<float, 7>', which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.cpp:221:23	member call on misaligned address ADDR for type 'std::array<float, 7>', which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.cpp:223:23	member call on misaligned address ADDR for type 'std::array<float, 7>', which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.cpp:231:27	member call on misaligned address ADDR for type 'std::array<float, 7>', which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.cpp:239:31	member call on misaligned address ADDR for type 'std::array<float, 7>', which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.cpp:249:23	member call on misaligned address ADDR for type 'std::array<float, 7>', which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.cpp:251:23	member call on misaligned address ADDR for type 'std::array<float, 7>', which requires 4 byte alignment
+      2 src/server/game/Entities/Item/ItemTemplate.h:858:72	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.h:873:103	member call on misaligned address ADDR for type 'std::array<int, 10>', which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.h:874:99	member call on misaligned address ADDR for type 'std::array<int, 10>', which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.h:875:104	member call on misaligned address ADDR for type 'std::array<float, 10>', which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.h:890:87	member call on misaligned address ADDR for type 'std::array<unsigned short, 2>', which requires 2 byte alignment
+      7 src/server/game/Entities/Item/ItemTemplate.h:958:57	member call on misaligned address ADDR for type 'std::array<int, 5>', which requires 4 byte alignment
+      7 src/server/game/Entities/Item/ItemTemplate.h:959:58	member call on misaligned address ADDR for type 'std::array<int, 5>', which requires 4 byte alignment
+      2 src/server/game/Entities/Item/ItemTemplate.h:960:58	member call on misaligned address ADDR for type 'std::array<int, 5>', which requires 4 byte alignment
+      1 src/server/game/Entities/Item/ItemTemplate.h:961:58	member call on misaligned address ADDR for type 'std::array<int, 5>', which requires 4 byte alignment
+      1 src/server/game/Entities/Object/Object.cpp:268:39	member access within address ADDR which does not point to an object of type 'const Creature'
+     36 src/server/game/Entities/Object/Updates/UpdateField.h:1086:25	null pointer passed as argument 1, which is declared to never be null
+      1 src/server/game/Entities/Player/CollectionMgr.cpp:801:83	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Player/CollectionMgr.cpp:81:58	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:18540:72	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:26359:60	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:26880:32	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:26880:64	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:2740:69	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:2756:94	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:29510:57	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:29515:59	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:31125:34	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:32711:25	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:32711:65	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:32850:38	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:32928:31	load of misaligned address ADDR for type 'const value_type' (aka 'const int'), which requires 4 byte alignment
+      2 src/server/game/Entities/Player/Player.cpp:32928:31	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:32928:42	reference binding to misaligned address ADDR for type 'const std::array<int32, 2>' (aka 'const array<int, 2>'), which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:32972:56	member call on misaligned address ADDR for type 'std::array<int, 3>', which requires 4 byte alignment
+      1 src/server/game/Entities/Player/Player.cpp:5774:49	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Unit/StatSystem.cpp:1350:26	-9 is outside the range of representable values of type 'unsigned int'
+      1 src/server/game/Entities/Unit/StatSystem.cpp:972:129	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Unit/StatSystem.cpp:976:146	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Entities/Vehicle/Vehicle.cpp:1026:43	reference binding to misaligned address ADDR for type 'const float', which requires 4 byte alignment
+      1 src/server/game/Entities/Vehicle/Vehicle.cpp:1026:67	reference binding to misaligned address ADDR for type 'const float', which requires 4 byte alignment
+      1 src/server/game/Events/GameEventMgr.cpp:1688:10	member call on misaligned address ADDR for type 'std::array<unsigned int, 26>', which requires 4 byte alignment
+      1 src/server/game/Events/GameEventMgr.cpp:1688:31	member call on misaligned address ADDR for type 'std::array<unsigned short, 10>', which requires 2 byte alignment
+      1 src/server/game/Events/GameEventMgr.cpp:1695:20	member call on misaligned address ADDR for type 'std::array<unsigned short, 10>', which requires 2 byte alignment
+      1 src/server/game/Events/GameEventMgr.cpp:1723:48	member call on misaligned address ADDR for type 'std::array<unsigned int, 26>', which requires 4 byte alignment
+      1 src/server/game/Events/GameEventMgr.cpp:1726:28	member call on misaligned address ADDR for type 'std::array<unsigned int, 26>', which requires 4 byte alignment
+      1 src/server/game/Garrison/GarrisonMgr.cpp:45:40	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Garrison/GarrisonMgr.cpp:45:49	member call on misaligned address ADDR for type 'std::array<int, 8>', which requires 4 byte alignment
+      1 src/server/game/Garrison/GarrisonMgr.cpp:51:107	reference binding to misaligned address ADDR for type 'const uint16' (aka 'const unsigned short'), which requires 2 byte alignment
+      1 src/server/game/Globals/ConversationDataStore.cpp:263:173	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      2 src/server/game/Globals/ConversationDataStore.cpp:266:21	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:10517:62	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:3302:17	member call on misaligned address ADDR for type 'std::array<int, 10>', which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:3303:28	member call on misaligned address ADDR for type 'std::array<int, 10>', which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:3383:65	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:4084:140	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:4090:49	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:4205:42	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:4205:72	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:7336:73	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:7735:66	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:7742:34	reference binding to misaligned address ADDR for type 'const std::array<int32, 8>' (aka 'const array<int, 8>'), which requires 4 byte alignment
+      1 src/server/game/Globals/ObjectMgr.cpp:9772:38	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Loot/LootMgr.cpp:1210:36	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Maps/MapManager.cpp:531:113	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Movement/MovementGenerators/FlightPathMovementGenerator.cpp:95:48	reference binding to misaligned address ADDR for type 'const float', which requires 4 byte alignment
+      1 src/server/game/Movement/MovementGenerators/FlightPathMovementGenerator.cpp:95:65	reference binding to misaligned address ADDR for type 'const float', which requires 4 byte alignment
+      1 src/server/game/Movement/MovementGenerators/FlightPathMovementGenerator.cpp:95:82	reference binding to misaligned address ADDR for type 'const float', which requires 4 byte alignment
+      1 src/server/game/Movement/PathGenerator.cpp:1958:71	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 src/server/game/Movement/PathGenerator.cpp:1958:86	load of misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 src/server/game/Movement/PathGenerator.cpp:1960:36	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 src/server/game/Movement/PathGenerator.cpp:1960:51	load of misaligned address ADDR for type 'dtPolyRef' (aka 'unsigned long'), which requires 8 byte alignment
+      1 src/server/game/Movement/PathGenerator.cpp:1984:75	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 src/server/game/Movement/PathGenerator.cpp:1984:90	load of misaligned address ADDR for type 'unsigned int', which requires 8 byte alignment
+      1 src/server/game/Movement/PathGenerator.cpp:1985:21	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 src/server/game/Movement/PathGenerator.cpp:2115:25	member access within misaligned address ADDR for type 'dtLink', which requires 8 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:751:55	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:754:100	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:761:102	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:773:73	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:774:64	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:777:71	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:778:51	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:782:67	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:783:42	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:807:100	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:807:139	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/MythicPlus/WeeklyRewards.cpp:807:161	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Reputation/ReputationMgr.cpp:139:12	member call on misaligned address ADDR for type 'std::array<int, 4>', which requires 4 byte alignment
+      1 src/server/game/Reputation/ReputationMgr.cpp:183:16	member call on misaligned address ADDR for type 'std::array<int, 4>', which requires 4 byte alignment
+      1 src/server/game/Reputation/ReputationMgr.cpp:327:47	member call on misaligned address ADDR for type 'std::array<unsigned short, 4>', which requires 2 byte alignment
+      1 src/server/game/Reputation/ReputationMgr.cpp:855:37	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Reputation/ReputationMgr.cpp:855:73	member call on misaligned address ADDR for type 'Trinity::RaceMask<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Reputation/ReputationMgr.cpp:856:17	member call on misaligned address ADDR for type 'std::array<short, 4>', which requires 2 byte alignment
+      1 src/server/game/Reputation/ReputationMgr.cpp:856:62	member call on misaligned address ADDR for type 'std::array<short, 4>', which requires 2 byte alignment
+      1 src/server/game/Scenarios/ScenarioMgr.cpp:145:54	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Scenarios/ScenarioMgr.cpp:147:56	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1356:22	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1357:24	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1358:25	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1359:25	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1360:25	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1361:25	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1362:25	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1363:25	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1364:25	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1365:25	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1366:26	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1367:26	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1368:26	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1369:26	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1370:26	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1371:26	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1372:26	member call on misaligned address ADDR for type 'std::array<int, 17>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1396:31	reference binding to misaligned address ADDR for type 'const std::array<int32, 2>' (aka 'const array<int, 2>'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1478:54	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1479:56	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1480:57	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1481:59	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1510:31	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1510:63	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1511:34	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:1511:69	member call on misaligned address ADDR for type 'std::array<int, 2>', which requires 4 byte alignment
+      1 src/server/game/Spells/SpellInfo.cpp:3566:60	shift exponent 2078 is too large for 64-bit type 'unsigned long'
+      1 src/server/game/Spells/SpellInfo.cpp:3603:41	shift exponent -1 is negative
+      1 src/server/game/Spells/SpellMgr.cpp:134:44	reference binding to misaligned address ADDR for type 'std::array<const char *, TOTAL_LOCALES>', which requires 8 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:134:69	reference binding to misaligned address ADDR for type 'std::array<const char *, TOTAL_LOCALES>', which requires 8 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2019:56	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2229:18	member call on misaligned address ADDR for type 'std::array<short, 2>', which requires 2 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2232:124	member call on misaligned address ADDR for type 'std::array<short, 2>', which requires 2 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2567:58	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2606:33	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2609:38	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2612:41	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2615:32	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2621:31	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2639:32	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2645:28	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2648:26	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2660:27	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2667:38	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2673:32	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2676:40	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2683:57	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2685:79	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2685:97	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2686:101	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:2686:84	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:3089:45	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:430:32	load of value 1001, which is not a valid value for type 'SpellGroup'
+      1 src/server/game/Spells/SpellMgr.cpp:439:71	load of value 1001, which is not a valid value for type 'SpellGroup'
+      1 src/server/game/Spells/SpellMgr.cpp:5787:35	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:5803:45	member call on misaligned address ADDR for type 'std::array<short, 2>', which requires 2 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:5803:94	member call on misaligned address ADDR for type 'std::array<short, 2>', which requires 2 byte alignment
+      1 src/server/game/Spells/SpellMgr.cpp:5809:48	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/SpellMgr.h:328:42	load of value 1001, which is not a valid value for type 'const SpellGroup'
+      1 src/server/game/Spells/TraitMgr.cpp:1041:79	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Spells/TraitMgr.cpp:199:102	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/TraitMgr.cpp:204:139	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/TraitMgr.cpp:207:129	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/TraitMgr.cpp:221:125	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/TraitMgr.cpp:224:115	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Spells/TraitMgr.cpp:227:95	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Spells/TraitMgr.cpp:255:88	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Spells/TraitMgr.cpp:944:38	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Spells/TraitMgr.cpp:947:34	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/Texts/ChatTextBuilder.cpp:102:31	member call on misaligned address ADDR for type 'std::array<unsigned int, 2>', which requires 4 byte alignment
+      1 src/server/game/Texts/CreatureTextMgr.cpp:223:43	member call on misaligned address ADDR for type 'std::array<unsigned int, 2>', which requires 4 byte alignment
+      1 src/server/game/Transmog/TransmogMgr.cpp:147:56	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/Transmog/TransmogMgr.cpp:147:79	reference binding to misaligned address ADDR for type 'const int32' (aka 'const int'), which requires 4 byte alignment
+      1 src/server/game/World/World.cpp:1358:83	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/World/World.cpp:1365:64	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/game/World/World.cpp:1368:72	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/scripts/Spells/spell_generic.cpp:485:51	reference binding to misaligned address ADDR for type 'const uint32' (aka 'const unsigned int'), which requires 4 byte alignment
+      1 src/server/shared/DataStores/DB2DatabaseLoader.cpp:102:25	store to misaligned address ADDR for type 'float', which requires 4 byte alignment
+      1 src/server/shared/DataStores/DB2DatabaseLoader.cpp:106:25	store to misaligned address ADDR for type 'int32' (aka 'int'), which requires 4 byte alignment
+      1 src/server/shared/DataStores/DB2DatabaseLoader.cpp:114:25	store to misaligned address ADDR for type 'int16' (aka 'short'), which requires 2 byte alignment
+      1 src/server/shared/DataStores/DB2DatabaseLoader.cpp:118:25	store to misaligned address ADDR for type 'int64' (aka 'long'), which requires 8 byte alignment
+      2 src/server/shared/DataStores/DB2DatabaseLoader.cpp:125:57	member call on misaligned address ADDR for type 'std::array<const char *, 12>', which requires 8 byte alignment
+      1 src/server/shared/DataStores/DB2DatabaseLoader.cpp:125:57	reference binding to misaligned address ADDR for type 'value_type' (aka 'const char *'), which requires 8 byte alignment
+      1 src/server/shared/DataStores/DB2DatabaseLoader.cpp:125:65	reference binding to misaligned address ADDR for type 'std::array<const char *, TOTAL_LOCALES>', which requires 8 byte alignment
+      1 src/server/shared/DataStores/DB2DatabaseLoader.cpp:129:52	member call on misaligned address ADDR for type 'std::array<const char *, 12>', which requires 8 byte alignment
+      1 src/server/shared/DataStores/DB2DatabaseLoader.cpp:282:9	store to misaligned address ADDR for type 'const char *', which requires 8 byte alignment
+      1 src/server/shared/DataStores/DB2DatabaseLoader.cpp:90:13	store to misaligned address ADDR for type 'uint32' (aka 'unsigned int'), which requires 4 byte alignment
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/functional_hash.h:95:50	load of value 304, which is not a valid value for type 'BattlePets::BattlePetState'
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/hashtable_policy.h:1337:19	load of value 304, which is not a valid value for type 'const BattlePets::BattlePetState'
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:85:39	reference binding to misaligned address ADDR for type 'const int', which requires 4 byte alignment
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:85:39	reference binding to misaligned address ADDR for type 'const unsigned int', which requires 4 byte alignment
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/ranges_algobase.h:281:15	load of misaligned address ADDR for type 'const int', which requires 4 byte alignment
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_algobase.h:952:2	store to misaligned address ADDR for type 'const char *', which requires 8 byte alignment
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_construct.h:97:43	load of value 1001, which is not a valid value for type 'const SpellGroup'
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_function.h:375:16	load of value 1001, which is not a valid value for type 'const SpellGroup'
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_function.h:375:16	load of value 304, which is not a valid value for type 'const BattlePets::BattlePetState'
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_function.h:375:23	load of value 1001, which is not a valid value for type 'const SpellGroup'
+      2 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_pair.h:444:10	load of value 1001, which is not a valid value for type 'SpellGroup'
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/stl_pair.h:444:42	load of value 1001, which is not a valid value for type 'SpellGroup'
+      2 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/tuple:243:54	reference binding to misaligned address ADDR for type 'const int', which requires 4 byte alignment
+     13 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/tuple:243:54	reference binding to misaligned address ADDR for type 'const unsigned int', which requires 4 byte alignment
+      1 /usr/lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/tuple:2889:15	load of value 304, which is not a valid value for type 'BattlePets::BattlePetState'
