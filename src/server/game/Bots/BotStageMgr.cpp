@@ -1,4 +1,5 @@
 #include "BotStageMgr.h"
+#include "BotLfgMgr.h"
 #include "BotOmniumFolio.h"
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
@@ -1356,6 +1357,14 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
             bool ok = false;
             std::string reply;
             ApplyGroup(action, ok, reply);
+            if (ok && action.Finder)
+            {
+                uint32 const blockEndMs = getMSTime();
+                std::string entry = "finder entry refused: the leader is not online";
+                Player* leader = ObjectAccessor::FindConnectedPlayerByName(action.Members.front());
+                ok = leader && sBotLfgMgr->EnterStagedGroup(leader, action.FinderDungeon, blockEndMs, entry);
+                reply += "; " + entry;
+            }
             Report(action, ok ? Result::Ok : Result::Fail, getMSTimeDiff(reached, getMSTime()), reply);
             return;
         }

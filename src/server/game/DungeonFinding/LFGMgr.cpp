@@ -1463,6 +1463,123 @@ uint32 LFGMgr::AddProposal(LfgProposal& proposal)
     return m_lfgProposalId;
 }
 
+ObjectGuid LFGMgr::MakeGroupFromPremade(Group* group, uint32 dungeonId, LfgRolesMap roles, std::string& error)
+{
+    if (!isOptionEnabled(LFG_OPTION_ENABLE_DUNGEON_FINDER | LFG_OPTION_ENABLE_RAID_BROWSER))
+    {
+        error = "the dungeon finder is disabled";
+        return ObjectGuid::Empty;
+    }
+
+    LFGDungeonData const* dungeon = GetLFGDungeon(dungeonId);
+    if (!dungeon || (!dungeon->IsRaidFinder() && (dungeon->raid || (dungeon->type != LFG_TYPE_DUNGEON && dungeon->type != LFG_TYPE_HEROIC))))
+    {
+        error = Trinity::StringFormat("{} is not a raid finder wing or an LFG dungeon", dungeonId);
+        return ObjectGuid::Empty;
+    }
+
+    ObjectGuid const gguid = group->GetGUID();
+    ObjectGuid const leader = group->GetLeaderGUID();
+    if (group->isLFGGroup() || GetState(gguid) != LFG_STATE_NONE)
+    {
+        error = Trinity::StringFormat("the group is in the finder already (lfg group {}, state {})", group->isLFGGroup() ? "yes" : "no",
+            GetStateString(GetState(gguid)));
+        return ObjectGuid::Empty;
+    }
+
+    uint32 const maxMembers = dungeon->IsRaidFinder() ? dungeon->GroupSize() : uint32(MAX_GROUP_SIZE);
+    if (group->GetMembersCount() > maxMembers)
+    {
+        error = Trinity::StringFormat("dungeon {} takes {} members, the group has {}", dungeonId, maxMembers, group->GetMembersCount());
+        return ObjectGuid::Empty;
+    }
+
+    GuidSet players;
+    for (GroupReference const& ref : group->GetMembers())
+    {
+        Player* member = ref.GetSource();
+        if (!member || !member->IsInWorld())
+            continue;
+        if (GetState(member->GetGUID()) != LFG_STATE_NONE)
+        {
+            error = Trinity::StringFormat("member {} is in the finder already (state {})", member->GetName(), GetStateString(GetState(member->GetGUID())));
+            return ObjectGuid::Empty;
+        }
+        if (!roles.contains(member->GetGUID()))
+        {
+            error = Trinity::StringFormat("member {} has no role", member->GetName());
+            return ObjectGuid::Empty;
+        }
+        players.insert(member->GetGUID());
+    }
+    if (players.size() != group->GetMembersCount() || roles.size() != players.size())
+    {
+        error = Trinity::StringFormat("{} of {} members are in world with a role", uint32(players.size()), group->GetMembersCount());
+        return ObjectGuid::Empty;
+    }
+
+    uint8 tanks = 0, healers = 0, damage = 0;
+    GetDungeonRoleCounts(dungeonId, tanks, healers, damage);
+    if (!CheckRaidRoles(roles, tanks, healers, damage, true))
+    {
+        error = Trinity::StringFormat("the roles do not fit dungeon {}'s {}/{}/{}", dungeonId, tanks, healers, damage);
+        return ObjectGuid::Empty;
+    }
+
+    LfgDungeonSet dungeons = { dungeonId };
+    LfgLockPartyMap lockMap;
+    std::vector<std::string_view> missing;
+    GetCompatibleDungeons(&dungeons, players, &lockMap, &missing, false);
+    if (dungeons.empty())
+    {
+        error = Trinity::StringFormat("dungeon {} is locked for {}", dungeonId, missing.empty() ? std::string("a member") : std::string(missing.front()));
+        return ObjectGuid::Empty;
+    }
+
+    time_t const now = GameTime::GetGameTime();
+    WorldPackets::LFG::RideTicket ticket;
+    ticket.RequesterGuid = leader;
+    ticket.Id = GetQueueId(gguid);
+    ticket.Type = WorldPackets::LFG::RideType::Lfg;
+    ticket.Time = int32(now);
+
+    LfgProposal proposal;
+    proposal.dungeonId = dungeonId;
+    proposal.leader = leader;
+    proposal.isNew = true;
+    proposal.cancelTime = now + LFG_TIME_PROPOSAL;
+    proposal.state = LFG_PROPOSAL_INITIATING;
+    proposal.queues.push_back(gguid);
+
+    SetState(gguid, LFG_STATE_PROPOSAL);
+    for (LfgRolesMap::const_iterator it = roles.begin(); it != roles.end(); ++it)
+    {
+        uint8 const role = it->first == leader ? uint8(it->second | PLAYER_ROLE_LEADER) : uint8(it->second & ~PLAYER_ROLE_LEADER);
+        LfgProposalPlayer& data = proposal.players[it->first];
+        data.role = role;
+        data.group = gguid;
+        data.accept = LFG_ANSWER_AGREE;
+        SetTicket(it->first, ticket);
+        SetSelectedDungeons(it->first, dungeons);
+        SetRoles(it->first, role);
+        SetState(it->first, LFG_STATE_PROPOSAL);
+    }
+
+    // The group joins and is matched at once: its queue entry carries the join time the wait books read.
+    GetQueue(gguid).AddQueueData(gguid, now, dungeons, roles);
+    uint32 const proposalId = AddProposal(proposal);
+    UpdateProposal(proposalId, leader, true);
+
+    Player* leaderPlayer = ObjectAccessor::FindConnectedPlayer(leader);
+    Group* made = leaderPlayer ? leaderPlayer->GetGroup() : nullptr;
+    if (!made || !made->isLFGGroup())
+    {
+        error = "the proposal completed without an LFG group for its leader";
+        return ObjectGuid::Empty;
+    }
+    return made->GetGUID();
+}
+
 uint32 LFGMgr::GetActiveProposalIdForPlayer(ObjectGuid guid) const
 {
     // A proposal is answered with CMSG_LFG_PROPOSAL_RESPONSE, which a caller with

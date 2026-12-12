@@ -301,6 +301,13 @@ public:
     /// never answers here: the proposal table is mid-iteration. Only a bot's guid is
     /// recorded; a real player's own client answers for them.
     void OnProposalReceived(ObjectGuid guid, uint32 proposalId);
+    /// A stage file's `finder` group: the group `leader` leads enters finder dungeon `dungeonId` at once, made
+    /// into the finder's LFG group with every member accepted (`LFGMgr::MakeGroupFromPremade`), without the queue
+    /// or a proposal wait. 0 = the first `Bot.Raid.DungeonId` raid finder wing that takes a raid's size, or the
+    /// first `Bot.Dungeon.DungeonId` for a party. The roles are the members' specs, checked against the
+    /// dungeon's role counts. Writes one `Group.finder.instant` row (`ms` from `blockEndMs` to the join) and
+    /// the outcome or the refusal's reason to `reply`. World thread only.
+    bool EnterStagedGroup(Player* leader, uint32 dungeonId, uint32 blockEndMs, std::string& reply);
 
     /// `LFGMgr::TeleportPlayer` refused the teleport into \a groupGuid's run to bot \a guid for a
     /// state of the bot's own that ends by itself, and kept it in the group: its own teleport was

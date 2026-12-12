@@ -502,6 +502,10 @@ class TC_GAME_API LFGMgr
         void JoinLfg(Player* player, uint8 roles, LfgDungeonSet& dungeons);
         /// Leaves lfg
         void LeaveLfg(ObjectGuid guid, bool disconnected = false);
+        /// Makes the LFG group of a premade group that is not in the finder for `dungeonId`, every member accepted with
+        /// its role in `roles` (one per member), through the completion of a proposal (`UpdateProposal`). Returns the
+        /// new group's guid, or an empty guid with `error` set when the group, a member or the dungeon refuses it.
+        ObjectGuid MakeGroupFromPremade(Group* group, uint32 dungeonId, LfgRolesMap roles, std::string& error);
         /// Gets unique join queue data
         WorldPackets::LFG::RideTicket const* GetTicket(ObjectGuid guid) const;
 
