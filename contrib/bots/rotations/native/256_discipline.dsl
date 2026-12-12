@@ -36,7 +36,9 @@ when knows(19236) and ready(19236) and in_combat and not has_aura(19236) and (so
 when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_deadly and not has_aura(19236) -> cast 19236 self
 when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_hp_pct <= 35 -> cast 19236 self
 # Item 1033: Pain Suppression on the first member a specific timeline ability (a boss ability, or a hit that alone crosses the floor) makes deadly and no claim covers; melee attrition never earns one. The low-HP row below stays as the emergency.
-when knows(33206) and ready(33206) -> cast 33206 first(party_members, deadly and deadly_by_ability)
+# the instance controller's external order: the member it names, with the spell it names
+when assigned_external_spell == 33206 and ready(33206) -> cast 33206 assigned_external_target
+when knows(33206) and ready(33206) -> cast 33206 first(party_members, deadly and deadly_by_ability and not external_claimed)
 # Item 1033: Power Word: Barrier when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 when knows(62618) and ready(62618) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 62618
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
@@ -51,7 +53,7 @@ when knows(472433) and ready(472433) and in_combat and group_members >= 5 and ra
 when knows(527) and ready(527) and in_combat and dispel_candidate(1) -> cast 527 dispel_candidate(1)
 # step 1b: 33206 Pain Suppression
 # Item 766: the emergency external on a falling projection - the member whose health 2.5 s ahead is at or below 30 percent.
-when knows(33206) and ready(33206) and in_combat and target_projected_hp_pct <= 30 -> cast 33206 party_member
+when knows(33206) and ready(33206) and in_combat and target_projected_hp_pct <= 30 and not target_external_claimed -> cast 33206 party_member
 # step 1c: 17 Power Word: Shield before a predicted hit
 # Item 1033: no `in_combat` guard - a healer whose tank alone is engaged is not itself in combat. Item 995: the first party member, shield not up, with enemy casts landing within Bot.Heal.LeadMs.Absorb worth 15 percent of its health - the tank about to take a Shadow Bolt, not only the lowest member.
 # In a raid (more than five members) only as Void Shield (Master the Darkness 1253591 up): a raid member always has a

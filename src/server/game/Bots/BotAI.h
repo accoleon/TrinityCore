@@ -306,6 +306,11 @@ public:
     /// The group cooldown \a spellId this bot's accepted order asks for (0: none); the cast of it the bot prepares next is
     /// the one whose hits are the order's outcome.
     void SetGroupCooldownOrder(uint32 spellId);
+    /// A spell of \a caster applied its aura on \a target: when \a caster is a bot holding an external order of \a spellId,
+    /// the order's outcome. A non-bot caster or a bot with no order returns at once.
+    static void NoteExternalHit(WorldObject const* caster, uint32 spellId, Unit const* target);
+    /// The external \a spellId this bot's accepted or fired order asks for (0: none).
+    void SetExternalOrder(uint32 spellId) { _externalOrderSpell = spellId; }
     /// Turns \a bot toward \a target for an action (a cast, the assist's swing): the
     /// `SetInFront` the bot code used, past the combat facing controller's UNIT_STATE_FOCUSING. Still
     /// refused under LOST_CONTROL / ROTATING and, while a facing hold runs, toward any unit but the
@@ -1411,6 +1416,8 @@ private:
     /// The accepted group cooldown order's spell and the cast of it (`SetGroupCooldownOrder`, `NoteCastPrepared`).
     uint32 _groupOrderSpell = 0;
     ObjectGuid _groupOrderCastId;
+    /// The accepted or fired external order's spell (`SetExternalOrder`).
+    uint32 _externalOrderSpell = 0;
     BotCastSite _castSite = BotCastSite::Other;
     BotCastSite _autoRepeatSite = BotCastSite::Other;
 

@@ -32,8 +32,10 @@ when knows(351338) and self_level >= 10 and ready(351338) and victim and in_comb
 when knows(363916) and self_level >= 60 and ready(363916) and in_combat and self_deadly and not has_aura(363916) -> cast 363916 self
 when knows(363916) and self_level >= 60 and ready(363916) and in_combat and self_hp_pct <= 35 -> cast 363916 self
 # Item 1033: Time Dilation on the first member a specific timeline ability makes deadly and no claim covers.
-when knows(357170) and ready(357170) -> cast 357170 first(party_members, deadly and deadly_by_ability)
-when knows(357170) and ready(357170) and group_tank and group_tank_hp > 0 and target_projected_hp_pct <= 45 -> cast 357170 group_tank
+# the instance controller's external order: the member it names, with the spell it names
+when assigned_external_spell == 357170 and ready(357170) -> cast 357170 assigned_external_target
+when knows(357170) and ready(357170) -> cast 357170 first(party_members, deadly and deadly_by_ability and not external_claimed)
+when knows(357170) and ready(357170) and group_tank and group_tank_hp > 0 and target_projected_hp_pct <= 45 and not target_external_claimed -> cast 357170 group_tank
 # Item 1033: Rewind / Zephyr when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim).
 when knows(363534) and ready(363534) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 363534
 when knows(374227) and ready(374227) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 374227
