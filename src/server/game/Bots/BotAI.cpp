@@ -60,6 +60,7 @@
 #include "ObjectAccessor.h"
 #include "CharmInfo.h"
 #include "Pet.h"
+#include "PetAI.h"
 #include "Player.h"
 #include "PathGenerator.h"
 #include "Random.h"
@@ -883,6 +884,33 @@ void BotAI::UpdateAI(uint32 diff)
                     }
                 }
             }
+            // In an encounter the pet fights its owner's victim. A defensive pet keeps a living victim when its owner
+            // attacks another (`PetAI::OwnerAttacked`), so after a kill it stays on whatever it picked next (an Echo of
+            // Jawae across the room while its owner shoots the marked one): the owner commands the attack, as the pet
+            // bar's Attack does.
+            if (Unit* const ownerVictim = me->GetVictim(); ownerVictim && pet->IsAlive() && me->IsInCombat()
+                && !sBotLfgMgr->IsPartyTank(me) && pet->GetVictim() != ownerVictim && ownerVictim->IsAlive()
+                && pet->IsInMap(ownerVictim) && me->IsValidAttackTarget(ownerVictim) && pet->IsAIEnabled()
+                && BotEncounter::ActivePolicy(me))
+                if (PetAI* const petAI = dynamic_cast<PetAI*>(pet->AI()))
+                {
+                    Unit* const was = pet->GetVictim();
+                    BotEvent("Combat", "pet", "assist").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry())
+                        .Str("from", was ? was->GetName() : std::string("none")).Str("from_guid", was ? was->GetGUID().ToString() : std::string())
+                        .Str("to", ownerVictim->GetName()).Str("to_guid", ownerVictim->GetGUID().ToString())
+                        .Real("pet_to_yd", pet->GetExactDist(ownerVictim)).Emit();
+                    if (was)
+                        pet->AttackStop();
+                    if (CharmInfo* const charm = pet->GetCharmInfo())
+                    {
+                        charm->SetIsCommandAttack(true);
+                        charm->SetIsAtStay(false);
+                        charm->SetIsFollowing(false);
+                        charm->SetIsCommandFollow(false);
+                        charm->SetIsReturning(false);
+                    }
+                    petAI->_AttackStart(ownerVictim);
+                }
             if (Unit* const petVictim = pet->GetVictim(); petVictim && pet->IsAlive()
                 && !sBotDungeonMgr->OpenAllowed(me, petVictim, "pet"))
             {
