@@ -82,6 +82,7 @@ enum TheVenomousAbyssCreatureIds
     BOSS_ULATEK            = 268956,
     BOSS_GORE_RATTLE       = 259555, // Ula'tek's tail: the second creature of DungeonEncounter 3492
     NPC_ZULJARRA           = 259319, // portal hall: announces the wing gates
+    NPC_VENOMFANG_JUGGERNAUT = 261477, // the first trash pack stands before the entrance arch
 
     NPC_RESTLESS_AMANI     = 261509, // Nek'zali: summoned by 1290322
     NPC_PROFANED_SARCOPHAGUS = 261542, // Nek'zali: the sarcophagi a Restless Amani rises from
@@ -131,7 +132,11 @@ enum TheVenomousAbyssCreatureIds
 enum VenomousAbyssGameObjects
 {
     GO_TOMB_BRIDGE         = 99138501, // east and north
-    GO_TOMB_BRIDGE_WEST    = 99138503
+    GO_TOMB_BRIDGE_WEST    = 99138503,
+    // The north gate of The Soulcoil Well stays shut until Nek'zali is defeated. The entrance arch beyond the entry
+    // corridor stays shut until both Venomfang Juggernauts in front of it are dead.
+    GO_SOULCOIL_WELL_NORTH_GATE = 99138505,
+    GO_SOULCOILERS_ENTRANCE_DOOR = 99138506
 };
 
 // InstanceScript actions sent to the encounter adds the instance places.

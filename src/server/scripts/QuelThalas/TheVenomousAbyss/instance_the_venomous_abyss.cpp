@@ -54,6 +54,11 @@ static constexpr ObjectData creatureData[] =
     { 0,                        0                             }
 };
 
+static constexpr DoorData doorData[] =
+{
+    { GO_SOULCOIL_WELL_NORTH_GATE, DATA_NEKZALI, EncounterDoorBehavior::OpenWhenDone },
+};
+
 static constexpr DungeonEncounterData const encounters[] =
 {
     { DATA_NEKZALI,            {{ 3470 }} },
@@ -161,6 +166,7 @@ public:
             SetHeaders(VADataHeader);
             SetBossNumber(EncounterCount);
             LoadObjectData(creatureData, {});
+            LoadDoorData(doorData);
             LoadDungeonEncounterData(encounters);
             // Normal and Heroic are flex: the creature health rows hold the 10-player value, scaled by the players inside.
             SetGroupSizeHealthScaling(true);
@@ -196,6 +202,7 @@ public:
             if (_wing)
             {
                 RefreshAllGates();
+                UpdateEntranceDoor();
                 std::vector<Creature*> removed;
                 for (auto const& [spawnId, creature] : instance->GetCreatureBySpawnIdStore())
                     if (!KeepsTrash(creature))
@@ -426,6 +433,12 @@ public:
         void OnGameObjectCreate(GameObject* go) override
         {
             InstanceScript::OnGameObjectCreate(go);
+            if (go->GetEntry() == GO_SOULCOILERS_ENTRANCE_DOOR)
+            {
+                _entranceDoor = go->GetGUID();
+                UpdateEntranceDoor();
+                return;
+            }
             if (go->GetEntry() != GO_TOMB_BRIDGE && go->GetEntry() != GO_TOMB_BRIDGE_WEST)
                 return;
             _tombBridges.push_back(go->GetGUID());
@@ -436,6 +449,55 @@ public:
         {
             InstanceScript::OnGameObjectRemove(go);
             std::erase(_tombBridges, go->GetGUID());
+            if (go->GetGUID() == _entranceDoor)
+                _entranceDoor.Clear();
+        }
+
+        // The Venomfang Juggernauts of the first trash pack: the ones spawned in the entry corridor, before the arch.
+        static bool IsEntrancePackJuggernaut(Creature const* creature)
+        {
+            if (creature->GetEntry() != NPC_VENOMFANG_JUGGERNAUT || !creature->GetSpawnId())
+                return false;
+            CreatureData const* data = creature->GetCreatureData();
+            return data && data->spawnPoint.GetPositionX() < EntranceArchX;
+        }
+
+        // The entrance arch opens when the pack before it is dead. A raid finder instance of another wing holds no such
+        // pack (its trash is removed), so its arch stands open.
+        bool EntranceDoorOpens() const
+        {
+            return _entranceDoorOpen != 0 || (_wing && _wing->LfgDungeonsId != 3316);
+        }
+
+        void UpdateEntranceDoor()
+        {
+            GameObject* go = _entranceDoor.IsEmpty() ? nullptr : instance->GetGameObject(_entranceDoor);
+            if (!go)
+                return;
+            bool const open = EntranceDoorOpens();
+            GOState const goState = open ? GO_STATE_ACTIVE : GO_STATE_READY;
+            if (go->GetGoState() == goState)
+                return;
+            go->SetGoState(goState);
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) at ({:.1f}, {:.1f}) in instance {} {}", go->GetName(), go->GetEntry(),
+                go->GetPositionX(), go->GetPositionY(), instance->GetInstanceId(), open ? "opens" : "is shut");
+        }
+
+        void OnUnitDeath(Unit* unit) override
+        {
+            Creature* creature = unit->ToCreature();
+            if (!creature || _entranceDoorOpen != 0 || !IsEntrancePackJuggernaut(creature))
+                return;
+            uint32 alive = 0;
+            for (auto const& [spawnId, other] : instance->GetCreatureBySpawnIdStore())
+                if (other != creature && other->IsAlive() && IsEntrancePackJuggernaut(other))
+                    ++alive;
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) spawn {} of the entrance pack died in instance {}, {} of the pack alive",
+                creature->GetName(), creature->GetEntry(), creature->GetSpawnId(), instance->GetInstanceId(), alive);
+            if (alive)
+                return;
+            _entranceDoorOpen = 1;
+            UpdateEntranceDoor();
         }
 
         // A bridge is extended and walkable in GO_STATE_READY (its collision is on) and withdrawn in GO_STATE_ACTIVE.
@@ -475,11 +537,12 @@ public:
 
         void AfterDataLoad() override
         {
-            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: saved lock loaded, bosses {}",
-                GetSaveStateSummary());
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: saved lock loaded, bosses {}, entrance arch {}",
+                GetSaveStateSummary(), _entranceDoorOpen != 0 ? "open" : "shut");
             for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
                 if (Creature* creature = GetCreature(boss.Slot))
                     ApplyGate(creature, true);
+            UpdateEntranceDoor();
         }
 
         std::string GetSaveStateSummary() const
@@ -679,6 +742,9 @@ public:
         bool _greeted = false;
         uint32 _secondLineTimer = 0;
         VenomousAbyssRaidFinderWing const* _wing = nullptr;
+        ObjectGuid _entranceDoor;
+        PersistentInstanceScriptValue<uint32> _entranceDoorOpen{ *this, "EntranceDoorOpen", 0 };
+        static constexpr float EntranceArchX = 100.0f;
     };
 
     InstanceScript* GetInstanceScript(InstanceMap* map) const override
