@@ -1,0 +1,10 @@
+# Nek'zali the Soulcoiler (3470), item 1763 run C: the Restless Amani rise from the Profaned Sarcophagi on the lowest ledge.
+db world "SELECT state FROM updates WHERE name='2026_12_11_21_world_nekzali_profaned_sarcophagi.sql'" == RELEASED
+db world "SELECT COUNT(*) FROM creature WHERE id=261542 AND map=3004" == 10
+db world "SELECT COUNT(*) FROM creature WHERE id=261542 AND map=3004 AND SQRT(POW(position_x-205.824,2)+POW(position_y+0.182379,2)) BETWEEN 52 AND 55" == 10
+db world "SELECT unit_flags FROM creature_template WHERE entry=261542" == 33555202
+log "wave [0-9]+: 5 of 10 Profaned Sarcophagi on the [+-]y side, rises from:( [0-9]+\([^)]*\) glows){6}" >= 1
+log "rises from Profaned Sarcophagus 998300(0[1-9]|10) at" >= 6
+log "Restless Amani .* rises at .*, 5[2-4]\.[0-9] yd from the well: path built type 1 " >= 6
+log "Restless Amani .* rises at .* path (failed|built type ([02-9]|1[0-9]))" == 0
+log "wave [0-9]+ rises at \(" == 0

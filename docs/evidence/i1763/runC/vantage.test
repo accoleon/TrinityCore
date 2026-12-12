@@ -1,0 +1,7 @@
+# GM vantage over the arena: west end, facing the well and both rows of Profaned Sarcophagi
+key Escape
+sleep 1
+type .go xyz 140 0 540 3004 0
+key Return
+sleep 3
+shot vantage-west
