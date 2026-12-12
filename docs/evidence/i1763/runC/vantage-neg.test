@@ -1,0 +1,7 @@
+# GM vantage beside the Soulcoil Well, facing the -y row of Profaned Sarcophagi
+key Escape
+sleep 1
+type .go xyz 205 8 528 3004 4.712
+key Return
+sleep 3
+shot vantage-neg-y
