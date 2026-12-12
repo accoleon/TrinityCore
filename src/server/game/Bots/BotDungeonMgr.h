@@ -1639,6 +1639,8 @@ private:
     /// the party has not placed or a gathered member has not taken; logs once
     /// when `Bot.Dungeon.ConjureHoldSeconds` is spent and the pull opens.
     bool ConjureHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    // Restarts a guided run's step give-up clocks while a between-fights hold holds it.
+    static void KeepGuideClocks(Run& run, uint32 now);
     /// The bounded between-pulls hold for the healers: true while no member is in combat and a living
     /// healer on the run's map is not at its rotation row's `ready` condition (drinking back to its mana
     /// line); one hold per pull, bounded by BOT_DUNGEON_HEALER_HOLD_MS.

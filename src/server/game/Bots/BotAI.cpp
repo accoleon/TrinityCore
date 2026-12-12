@@ -2230,6 +2230,32 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
     path.CalculatePath(ax, ay, az, false);
     G3D::Vector3 const end = path.GetActualEndPosition();
     float const fx = me->GetPositionX(), fy = me->GetPositionY(), fz = me->GetPositionZ();
+
+    // An anchor with no navmesh polygon within UNDERWORLD_POLY_YD stands off the mesh (fallen below an instance's
+    // floor, stranded over a void): a follower put beside it is stranded with it. The follower holds where it stands
+    // and the stall window starts over, so the teleport is asked again once the anchor is back on the mesh; one row per
+    // window.
+    {
+        BotSteer::PolyHit const atAnchor = BotSteer::NearestPoly(BotSteer::NavQuery(me->GetMap(), me->GetPhaseShift(), ax, ay),
+            ax, ay, az, { BotSteer::UNDERWORLD_POLY_YD }, BotSteer::UNDERWORLD_POLY_YD);
+        if (!atAnchor.Found || atAnchor.Dist > BotSteer::UNDERWORLD_POLY_YD)
+        {
+            Group const* group = me->GetGroup();
+            BotEvent ev("Group", "follow", "unstick");
+            ev.Bot(me);
+            GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+            ev.Str("anchor", anchor->GetName()).Real("anchor_yd", std::sqrt((fx - ax) * (fx - ax) + (fy - ay) * (fy - ay) + (fz - az) * (fz - az)))
+                .Str("why", "stalled").Str("mode", "hold").Str("reason", "anchor_off_mesh").Bool("teleported", false)
+                .UInt("hold_ms", stalledMs).Real("anchor_poly_yd", atAnchor.Found ? atAnchor.Dist : -1.0f)
+                .Real("from_x", fx).Real("from_y", fy).Real("from_z", fz)
+                .UInt("anchor_path_type", uint32(path.GetPathType()))
+                .Real("anchor_x", ax).Real("anchor_y", ay).Real("anchor_z", az).Emit();
+            _stallBestMs = now ? now : 1;
+            _stallBestYd = goalYd;
+            return false;
+        }
+    }
+
     bool const ok = BotSteer::TeleportToSafeSpot(me, WorldLocation(me->GetMapId(), ax, ay, az, anchor->GetOrientation()));
     Group const* group = me->GetGroup();
     BotEvent ev("Group", "follow", "unstick");

@@ -1985,6 +1985,17 @@ std::vector<std::string> BotDungeonMgr::ConjurePending(Player* bot, Run const& r
     return pending;
 }
 
+// A between-fights hold (conjure, entry quest, healer ready) keeps the party standing by choice: the guide step it
+// holds is not a walk that got nowhere nor a target that stayed absent, so both of the step's give-up clocks
+// (`Bot.Dungeon.GuideWalkTimeoutSeconds`) restart while it holds, as `UpdateWipe` and the leash hold do.
+void BotDungeonMgr::KeepGuideClocks(Run& run, uint32 now)
+{
+    if (!run.Guided)
+        return;
+    run.GuideStepMs = now;
+    run.GuideProgressMs = now;
+}
+
 bool BotDungeonMgr::ConjureHolds(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
     if (run.Pulls || run.Wipe || run.Entry || run.ConjureTimedOut)
@@ -2003,6 +2014,7 @@ bool BotDungeonMgr::ConjureHolds(Player* bot, Run& run, uint32 now, bool movemen
 
     if (getMSTimeDiff(run.ConjureHoldSinceMs, now) < boundMs)
     {
+        KeepGuideClocks(run, now);
         HoldAnchor(bot, movementOverridden);
         return true;
     }
@@ -2128,6 +2140,7 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
 
     if (getMSTimeDiff(run.HealerHoldSinceMs, now) < BOT_DUNGEON_HEALER_HOLD_MS)
     {
+        KeepGuideClocks(run, now);
         HoldAnchor(bot, movementOverridden);
         return true;
     }
@@ -3028,6 +3041,7 @@ bool BotDungeonMgr::EntryQuestHolds(Player* bot, Run& run, uint32 now, bool move
 
     if (getMSTimeDiff(run.EntryQuestHoldSinceMs, now) < BOT_DUNGEON_ENTRY_QUEST_HOLD_MS)
     {
+        KeepGuideClocks(run, now);
         HoldAnchor(bot, movementOverridden);
         return true;
     }
