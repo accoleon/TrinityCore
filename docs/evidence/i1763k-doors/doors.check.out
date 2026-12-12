@@ -1,0 +1,8 @@
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_12_01_world
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM gameobject_template WHERE entry IN (991
+PASS  5  db  2 == 2  SELECT COUNT(*) FROM gameobject WHERE guid IN (99401608,9940
+PASS  6  log  1 >= 1  Venomfang Juggernaut \(261477\) spawn 9940172[89] of the ent
+PASS  7  log  1 >= 1  Soulcoilers Entrance Door \(99138506\) at \(74.0, 0.0\) in i
+PASS  8  log  1 >= 1  encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE
+PASS  9  db  47 >= 25  SELECT COUNT(*) FROM character_instance_lock WHERE mapId=300
+check: 7 passed, 0 failed

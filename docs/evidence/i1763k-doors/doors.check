@@ -1,0 +1,9 @@
+# The Soulcoilers doors: the migration's rows, the entrance arch trigger, the Nek'zali kill and the saved lock value.
+# The run lines are in the log the second config reload rolled (09:38:14 UTC): instances 2 and 4 (the fresh party).
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_12_01_world_venomous_abyss_soulcoilers_doors.sql'" == 1
+db world "SELECT COUNT(*) FROM gameobject_template WHERE entry IN (99138505,99138506) AND type=0 AND displayId=127159" == 2
+db world "SELECT COUNT(*) FROM gameobject WHERE guid IN (99401608,99401609) AND map=3004 AND state=1 AND spawnDifficulties='14,15,16,17'" == 2
+log Server.log.2026-12-12_09-38-14 "Venomfang Juggernaut \(261477\) spawn 9940172[89] of the entrance pack died in instance [0-9]+, 0 of the pack alive" >= 1
+log Server.log.2026-12-12_09-38-14 "Soulcoilers Entrance Door \(99138506\) at \(74.0, 0.0\) in instance [0-9]+ opens" >= 1
+log Server.log.2026-12-12_09-38-14 "encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE" >= 1
+db "SELECT COUNT(*) FROM character_instance_lock WHERE mapId=3004 AND difficulty=17 AND data LIKE '%\"EntranceDoorOpen\":1%'" >= 25
