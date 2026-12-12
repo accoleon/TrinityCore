@@ -728,17 +728,19 @@ enum NekzaliActions : int32
 // circle it rose on: the rate a retail raid finder kill's video shows, a spirit 15 yd from the well covering 5 yd in 4 s.
 constexpr float LatentCultistOrbitRadPerSec = 4.5f * float(M_PI) / 180.0f;
 
-// The Restless Amani rise on two rings round the arena: ten points at the foot of the outer ledge about 53 yd from the
-// well, eleven on the outer ledge 71-77 yd out and about 8 yd higher. A wave of six takes its rise points from one side
-// of the well, two for each of its three rises; the Profaned Sarcophagus (261542) nearest each point glows until its
-// Amani rise. The sarcophagi lie in rows on the candle ledge 77 yd out; the search for them is centred on Nek'zali, whom
-// the tanks move off the well.
+// The Profaned Sarcophagi (261542) lie three to a wall on the low candle shelf of the arena's four diagonal walls, about
+// 55 yd from the well. A wave of six Restless Amani draws six of the Warcraft Logs rise points below from one side of the
+// well, two for each of its three rises; the sarcophagus nearest each point glows, and its Amani rise on the arena floor
+// at the foot of the shelf in front of it. The search for the sarcophagi is centred on Nek'zali, whom the tanks move off
+// the well.
 constexpr float NekzaliSarcophagusSearchRange = 120.0f;
+constexpr float NekzaliRiseBeforeSarcophagus = 4.0f; // a rise is this far from its sarcophagus, toward the well
 constexpr uint32 NekzaliAmaniPerRise = 2;
 constexpr uint32 NekzaliAmaniRises = 3;
 
-// Restless Amani rise points (x, y and the ground's z) and their rises in 12 Warcraft Logs raid finder kills (90 rises,
-// 50 of them from the outer ring): a point is chosen with this weight among those of its wave's side.
+// Restless Amani positions (x, y and the ground's z) and their counts in 12 Warcraft Logs raid finder kills (90 rises,
+// 50 of them on the outer ring 71-77 yd out): a point is chosen with this weight among those of its wave's side and
+// names the sarcophagus nearest it.
 struct NekzaliRiseCount { float X, Y, Z; uint32 Rises; bool Outer; };
 NekzaliRiseCount const NekzaliAmaniRiseCounts[] =
 {
@@ -752,8 +754,8 @@ NekzaliRiseCount const NekzaliAmaniRiseCounts[] =
     { 244.62f, 60.48f, 529.97f, 4, true }, { 141.88f, 43.80f, 532.66f, 3, true },
 };
 
-// A Restless Amani that rises this far above the well stands on the outer ledge: it walks to the ledge's edge on the
-// line to the well, drops to the arena floor, then walks the navigation mesh to the well.
+// A Restless Amani that stands this far above the well is on a ledge: it walks to the ledge's edge on the line to the
+// well, drops to the arena floor, then walks the navigation mesh to the well.
 constexpr float NekzaliOuterLedgeAboveWell = 4.0f;
 constexpr float NekzaliLedgeProbeStep = 0.5f;
 constexpr float NekzaliLedgeProbeRange = 30.0f;
@@ -1317,16 +1319,21 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         {
             auto const [point, guid] = _amaniRises.front();
             _amaniRises.erase(_amaniRises.begin());
-            // The summon's destination is put on the ground below it (TARGET_DEST_DEST_GROUND searches from 0.5 yd above
-            // the point): from a little higher, a point a hair below its floor's surface still finds it.
-            Position pos(point->X, point->Y, point->Z + NekzaliRiseLift);
-            pos.SetOrientation(pos.GetAbsoluteAngle(WellPosition()));
+            Creature* sarcophagus = ObjectAccessor::GetCreature(*me, guid);
+            if (!sarcophagus)
+                continue;
+            // The Amani rise on the floor at the foot of the shelf, in front of their sarcophagus. The summon's
+            // destination is put on the ground below it (TARGET_DEST_DEST_GROUND searches from 0.5 yd above the point):
+            // from the sarcophagus's height it finds the floor below the shelf.
+            float const toWell = sarcophagus->GetAbsoluteAngle(WellPosition());
+            Position pos(sarcophagus->GetPositionX() + NekzaliRiseBeforeSarcophagus * std::cos(toWell),
+                sarcophagus->GetPositionY() + NekzaliRiseBeforeSarcophagus * std::sin(toWell), sarcophagus->GetPositionZ() + NekzaliRiseLift);
+            pos.SetOrientation(toWell);
             CastAt(SPELL_RESTLESS_AMANI_SUMMON, pos, Trinity::StringFormat("wave {} rises by Profaned Sarcophagus {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well",
                 _amaniWave, guid.GetCounter(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), pos.GetExactDist2d(WellPosition())));
             bool const needed = std::any_of(_amaniRises.begin(), _amaniRises.end(), [guid](auto const& later) { return later.second == guid; });
             if (!needed)
-                if (Creature* sarcophagus = ObjectAccessor::GetCreature(*me, guid))
-                    sarcophagus->RemoveAurasDueToSpell(SPELL_PROFANED_SARCOPHAGUS);
+                sarcophagus->RemoveAurasDueToSpell(SPELL_PROFANED_SARCOPHAGUS);
         }
     }
 
