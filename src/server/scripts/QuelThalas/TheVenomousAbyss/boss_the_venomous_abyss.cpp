@@ -5313,7 +5313,7 @@ class spell_nekzali_possession_barrage : public SpellScript
     }
 };
 
-// 1284103 - Possession Barrage: as the aura lands and every 500 ms of its 2 s a spectral echo of Nek'zali runs from her
+// 1284103 - Possession Barrage: on each tick of the aura (as it lands, then every 500 ms of its 2 s) a spectral echo of Nek'zali runs from her
 // to the target, five echoes. The client draws an echo from the unlinked missile visual 187203: the spectral Amani
 // (creature display 143697, the state kit 256168 of Nek'zali's own display) that SpellVisualKit 257711 of this cast
 // stands round her during the 6 s cast. An echo bursts (1292034, whose visual 180933 is the soul nova) where it lands;
@@ -5352,11 +5352,6 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
         }, flight);
     }
 
-    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-    {
-        LaunchEcho();
-    }
-
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
     {
         LaunchEcho();
@@ -5366,7 +5361,6 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
 
     void Register() override
     {
-        AfterEffectApply += AuraEffectApplyFn(spell_nekzali_possession_barrage_aura::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_nekzali_possession_barrage_aura::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
