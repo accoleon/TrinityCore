@@ -19253,10 +19253,15 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
                 if (uint32 dungeonId = sLFGMgr->GetDungeon(lfgGroup->GetGUID()))
                     if (lfg::LFGDungeonData const* dungeonData = sLFGMgr->GetLFGDungeonData(dungeonId))
                     {
-                        Difficulty groupDifficulty = lfgGroup->GetDifficultyID(mapEntry);
-                        if (dungeonData->map == mapId
-                            && (groupDifficulty == DIFFICULTY_LFR || groupDifficulty == DIFFICULTY_LFR_NEW || groupDifficulty == DIFFICULTY_LFR_15TH_ANNIVERSARY))
+                        Difficulty wingDifficulty = Difficulty(dungeonData->difficulty);
+                        if (dungeonData->map == mapId && dungeonData->raid
+                            && (wingDifficulty == DIFFICULTY_LFR || wingDifficulty == DIFFICULTY_LFR_NEW || wingDifficulty == DIFFICULTY_LFR_15TH_ANNIVERSARY))
+                        {
+                            // the group's stored raid difficulty is reset on load to a selectable one: the wing's own is restored
+                            if (lfgGroup->GetRaidDifficultyID() != wingDifficulty)
+                                lfgGroup->SetRaidDifficultyID(wingDifficulty);
                             loginRaidFinderDungeon = dungeonId;
+                        }
                     }
 
         // try finding instance by id first

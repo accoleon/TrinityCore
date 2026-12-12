@@ -1,0 +1,5 @@
+# i1745 after the second restart (boot log): 25 raid finder logins into one instance, one saved row, no hang
+log "Login: player \w+ rejoins raid finder group Party-0-000000000001 instance 2 of map 3004" == 25
+log "World Thread hangs" == 0
+db "SELECT COUNT(DISTINCT instance_id) FROM characters WHERE map = 3004" == 1
+db "SELECT COUNT(*) FROM characters WHERE map = 3004 AND instance_id = 2" == 25
