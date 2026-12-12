@@ -1,0 +1,7 @@
+# GM Rayna on the arena floor facing the east wall (stair block between the brazier pillars), then the south wall
+type ".go xyz 207 -30 523 3004 4.71"
+sleep 4
+shot e-wall
+type ".go xyz 172 0 523 3004 3.14"
+sleep 4
+shot s-wall

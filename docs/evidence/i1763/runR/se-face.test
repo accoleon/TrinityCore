@@ -1,0 +1,9 @@
+# GM Rayna on the terrace facing the south-east wall section square on
+type ".gm fly off"
+sleep 1
+type ".go xyz 172.1 -41.94 531 3004 4.215"
+sleep 4
+shot se-face-near
+type ".go xyz 179.73 -27.88 523 3004 4.215"
+sleep 4
+shot se-face-far
