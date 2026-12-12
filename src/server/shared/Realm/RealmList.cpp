@@ -76,7 +76,8 @@ void RealmList::Initialize(Trinity::Asio::IoContext& ioContext, uint32 updateInt
 void RealmList::Close()
 {
     _updateInterval = 0;
-    _updateTimer->cancel();
+    // the timer is destroyed here, while its io_context still exists; the RealmList singleton outlives it
+    _updateTimer.reset();
 }
 
 void RealmList::UpdateRealm(Realm& realm, Battlenet::RealmHandle const& id, uint32 build, std::string const& name,
