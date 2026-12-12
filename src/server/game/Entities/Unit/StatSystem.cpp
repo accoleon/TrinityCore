@@ -329,6 +329,10 @@ void Player::UpdateMaxHealth()
     value *= GetPctModifierValue(unitMod, TOTAL_PCT);
 
     SetMaxHealth((uint32)value);
+
+    if (Pet* pet = GetPet())
+        if (pet->IsHunterPet())
+            pet->UpdateMaxHealth();
 }
 
 uint32 Player::GetPowerIndex(Powers power) const
@@ -1311,10 +1315,17 @@ void Guardian::UpdateArmor()
     float bonus_armor = 0.0f;
     UnitMods unitMod = UNIT_MOD_ARMOR;
 
-    // hunter pets gain 35% of owner's armor value, warlock pets gain 100% of owner's armor
-    if (IsHunterPet())
-        bonus_armor = float(CalculatePct(m_owner->GetArmor(), 70));
-    else if (IsPet())
+    if (IsHunterPet() && m_owner)
+    {
+        float hunterArmor = 2.0f * m_owner->GetArmor();
+        hunterArmor *= GetPctModifierValue(unitMod, BASE_PCT);
+        hunterArmor += GetFlatModifierValue(unitMod, TOTAL_VALUE);
+        hunterArmor *= GetPctModifierValue(unitMod, TOTAL_PCT);
+        SetArmor(int32(hunterArmor), 0);
+        return;
+    }
+
+    if (IsPet())
         bonus_armor = m_owner->GetArmor();
 
     value  = GetFlatModifierValue(unitMod, BASE_VALUE);
@@ -1329,6 +1340,17 @@ void Guardian::UpdateArmor()
 void Guardian::UpdateMaxHealth()
 {
     UnitMods unitMod = UNIT_MOD_HEALTH;
+
+    if (IsHunterPet() && m_owner && m_owner->GetTypeId() == TYPEID_PLAYER)
+    {
+        float hunterValue = m_owner->GetMaxHealth() * (2.0f / 3.0f);
+        hunterValue *= GetPctModifierValue(unitMod, BASE_PCT);
+        hunterValue += GetFlatModifierValue(unitMod, TOTAL_VALUE);
+        hunterValue *= GetPctModifierValue(unitMod, TOTAL_PCT);
+        SetMaxHealth(uint32(hunterValue));
+        return;
+    }
+
     float stamina = GetStat(STAT_STAMINA) - GetCreateStat(STAT_STAMINA);
 
     float multiplicator;
