@@ -1,0 +1,75 @@
+encounter 4 Nek'zali the Soulcoiler kill: 179.7 s, 28 players hit by anything
+
+== 1284109: {'periodic': 32}
+  original 6298-6383: 2 events, 1 players, per player median 2 (min 2, max 2); taken+absorbed per event median 6340; interval <4 s median 3.0 (n 1); t 146.4-149.4
+  original 8387-9787: 4 events, 2 players, per player median 2.0 (min 1, max 3); taken+absorbed per event median 9435; interval <4 s median 2.99 (n 1); t 10.0-53.8
+  original 12597-19763: 7 events, 2 players, per player median 3.5 (min 3, max 4); taken+absorbed per event median 16395; interval <4 s median 3.0 (n 3); t 13.0-155.4
+  original 29057-48935: 16 events, 2 players, per player median 8.0 (min 6, max 10); taken+absorbed per event median 39148; interval <4 s median 3.0 (n 13); t 16.0-170.4
+  original 63590-70094: 3 events, 1 players, per player median 3 (min 3, max 3); taken+absorbed per event median 65902; interval <4 s median 3.0 (n 2); t 173.4-179.4
+  total per player (taken+absorbed): median 474716, min 333529, max 615904, players hit 2
+
+== 1287434: {'spell': 4, 'periodic': 10}
+  original 19973-23901: 10 events, 4 players, per player median 2.0 (min 2, max 4); taken+absorbed per event median 23232; interval <4 s median 1.0 (n 6); t 21.5-24.5
+  original 49933-59754: 4 events, 4 players, per player median 1.0 (min 1, max 1); taken+absorbed per event median 57711; interval <4 s median - (n 0); t 20.5-20.5
+  total per player (taken+absorbed): median 105388, min 89879, max 151007, players hit 4
+
+== 1288554: {'periodic': 43, 'spell': 2}
+  original 0-0: 2 events, 2 players, per player median 1.0 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 81.2-86.6
+  original 18214-18214: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 18214; interval <4 s median - (n 0); t 104.2-104.2
+  original 42669-105108: 42 events, 17 players, per player median 2 (min 1, max 7); taken+absorbed per event median 81004; interval <4 s median 1.0 (n 9); t 24.1-152.5
+  total per player (taken+absorbed): median 171498, min 0, max 495811, players hit 18
+
+== 1288772: {'spell': 150, 'periodic': 921}
+  original 0-0: 7 events, 7 players, per player median 1 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 6.0-149.4
+  original 3064-7551: 345 events, 23 players, per player median 15 (min 15, max 15); taken+absorbed per event median 6671; interval <4 s median 2.0 (n 322); t 151.4-179.4
+  original 11068-37137: 719 events, 25 players, per player median 29 (min 28, max 30); taken+absorbed per event median 28124; interval <4 s median 2.0 (n 671); t 3.0-149.4
+  total per player (taken+absorbed): median 861751, min 708152, max 1086672, players hit 25
+
+== 1289855: {'spell': 33}
+  original 104781-163095: 33 events, 20 players, per player median 2.0 (min 1, max 2); taken+absorbed per event median 148043; interval <4 s median - (n 0); t 84.3-118.9
+  total per player (taken+absorbed): median 286781, min 115187, max 311619, players hit 20
+
+== 1290390: {'spell': 25}
+  original 0-0: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 109.0-109.0
+  original 20743-47302: 24 events, 7 players, per player median 3 (min 2, max 5); taken+absorbed per event median 41337; interval <4 s median 1.0 (n 14); t 8.0-148.0
+  total per player (taken+absorbed): median 126279, min 86562, max 166265, players hit 7
+
+== 1292034: {'spell': 100}
+  original 0-0: 4 events, 4 players, per player median 1.0 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 36.3-37.8
+  original 24223-86563: 96 events, 25 players, per player median 4 (min 3, max 4); taken+absorbed per event median 51060; interval <4 s median 0.5 (n 71); t 36.3-37.8
+  total per player (taken+absorbed): median 174789, min 72948, max 318463, players hit 25
+
+== 1292315: {'spell': 1550}
+  original 0-0: 62 events, 24 players, per player median 3.0 (min 1, max 7); taken+absorbed per event median 0; interval <4 s median 1.7 (n 7); t 132.2-179.0
+  original 1225-3063: 1488 events, 25 players, per player median 59 (min 55, max 62); taken+absorbed per event median 2695; interval <4 s median 0.85 (n 1463); t 132.2-179.0
+  total per player (taken+absorbed): median 158479, min 128018, max 174209, players hit 25
+
+== 1294729: {'spell': 150}
+  original 0-0: 7 events, 7 players, per player median 1 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 103.4-109.2
+  original 3763-4053: 6 events, 1 players, per player median 6 (min 6, max 6); taken+absorbed per event median 3946; interval <4 s median 1.63 (n 4); t 67.7-109.2
+  original 5611-8003: 137 events, 24 players, per player median 6.0 (min 5, max 6); taken+absorbed per event median 7073; interval <4 s median 2.0 (n 89); t 67.7-109.2
+  total per player (taken+absorbed): median 41178, min 23600, max 46204, players hit 25
+
+== 1294846: {'spell': 19}
+  original 0-0: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 11.0-11.0
+  original 60822-60822: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 60822; interval <4 s median - (n 0); t 11.0-11.0
+  original 82978-176293: 17 events, 12 players, per player median 1.0 (min 1, max 2); taken+absorbed per event median 114474; interval <4 s median 1.0 (n 3); t 7.0-145.4
+  total per player (taken+absorbed): median 143174, min 0, max 330178, players hit 14
+
+== 1294933: {'spell': 17, 'periodic': 340}
+  original 7603-7603: 3 events, 1 players, per player median 3 (min 3, max 3); taken+absorbed per event median 7603; interval <4 s median 1.0 (n 2); t 102.3-104.3
+  original 9515-15695: 337 events, 12 players, per player median 20.0 (min 17, max 40); taken+absorbed per event median 14627; interval <4 s median 1.0 (n 320); t 85.3-138.9
+  original 49875-49875: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 49875; interval <4 s median - (n 0); t 84.3-84.3
+  original 64628-94307: 16 events, 12 players, per player median 1.0 (min 1, max 2); taken+absorbed per event median 84041; interval <4 s median - (n 0); t 84.3-118.9
+  total per player (taken+absorbed): median 383580, min 314227, max 801274, players hit 12
+
+== 1295085: {'spell': 6}
+  original 160206-160206: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 160206; interval <4 s median - (n 0); t 108.3-108.3
+  original 228604-238241: 5 events, 4 players, per player median 1.0 (min 1, max 2); taken+absorbed per event median 234305; interval <4 s median - (n 0); t 73.7-108.3
+  total per player (taken+absorbed): median 234305, min 160206, max 472007, players hit 5
+
+== 1307939: {'spell': 11, 'periodic': 871}
+  original 0-0: 11 events, 9 players, per player median 1 (min 1, max 2); taken+absorbed per event median 0; interval <4 s median 3.57 (n 1); t 67.7-109.2
+  original 153-153: 2 events, 1 players, per player median 2 (min 2, max 2); taken+absorbed per event median 153; interval <4 s median 0.99 (n 1); t 103.4-104.4
+  original 199-3189: 869 events, 25 players, per player median 37 (min 19, max 37); taken+absorbed per event median 1347; interval <4 s median 1.0 (n 822); t 67.7-123.4
+  total per player (taken+absorbed): median 60295, min 29552, max 66542, players hit 25
