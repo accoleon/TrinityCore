@@ -97,6 +97,13 @@ WorldPacket const* RaidGroupOnly::Write()
     return &_worldPacket;
 }
 
+WorldPacket const* InstanceGroupSizeChanged::Write()
+{
+    _worldPacket << uint32(GroupSize);
+
+    return &_worldPacket;
+}
+
 WorldPacket const* PendingRaidLock::Write()
 {
     _worldPacket << int32(TimeUntilLock);

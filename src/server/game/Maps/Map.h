@@ -977,6 +977,11 @@ class TC_GAME_API InstanceMap : public Map
         uint32 _groupSizeHealthPlayers = 0;
         bool _groupSizeHealthPending = false;
         uint32 _groupSizeHealthTimer = 0;
+
+        // Sends SMSG_INSTANCE_GROUP_SIZE_CHANGED on a flexible difficulty (Difficulty MinPlayers below MaxPlayers):
+        // to every player in the instance when its player count changed, else to the entering player only.
+        void UpdateInstanceGroupSize(Player* entering, Player const* leaving);
+        uint32 i_instanceGroupSize = 0;
 };
 
 class TC_GAME_API BattlegroundMap : public Map
