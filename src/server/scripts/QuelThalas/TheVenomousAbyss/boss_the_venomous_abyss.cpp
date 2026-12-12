@@ -728,34 +728,29 @@ enum NekzaliActions : int32
 // circle it rose on: the fit of the retail Latent Cultist (1288554) tick positions to the spawn points of their spirits.
 constexpr float LatentCultistOrbitRadPerSec = 8.5f * float(M_PI) / 180.0f;
 
-// The Restless Amani rise from the Profaned Sarcophagi (261542) on two rings round the arena: ten on the lowest ledge
-// about 53 yd from the well, eleven on the outer ledge 71-77 yd out and about 8 yd higher. A wave of six takes its
-// sarcophagi from one side of the well, two for each of its three rises; the search is centred on Nek'zali, whom the
-// tanks move off the well.
+// The Restless Amani rise on two rings round the arena: ten points at the foot of the outer ledge about 53 yd from the
+// well, eleven on the outer ledge 71-77 yd out and about 8 yd higher. A wave of six takes its rise points from one side
+// of the well, two for each of its three rises; the Profaned Sarcophagus (261542) nearest each point glows until its
+// Amani rise. The sarcophagi lie in rows on the outer ledge; the search for them is centred on Nek'zali, whom the tanks
+// move off the well.
 constexpr float NekzaliSarcophagusSearchRange = 120.0f;
 constexpr uint32 NekzaliAmaniPerRise = 2;
 constexpr uint32 NekzaliAmaniRises = 3;
 
-// Restless Amani rises per sarcophagus in 12 Warcraft Logs raid finder kills (90 rises, 50 of them from the outer ring):
-// a sarcophagus is chosen with this weight among those of its wave's side.
-struct NekzaliRiseCount { float X, Y; uint32 Rises; bool Outer; };
+// Restless Amani rise points (x, y and the ground's z) and their rises in 12 Warcraft Logs raid finder kills (90 rises,
+// 50 of them from the outer ring): a point is chosen with this weight among those of its wave's side.
+struct NekzaliRiseCount { float X, Y, Z; uint32 Rises; bool Outer; };
 NekzaliRiseCount const NekzaliAmaniRiseCounts[] =
 {
-    { 158.43f, -25.60f, 7, false }, { 163.50f, -32.00f, 8, false }, { 178.76f, -44.99f, 4, false }, { 232.51f, -46.26f, 6, false },
-    { 238.62f, -41.28f, 6, false }, { 158.44f, 25.52f, 2, false }, { 163.60f, 32.46f, 1, false }, { 178.73f, 45.16f, 1, false },
-    { 231.95f, 46.41f, 2, false }, { 238.51f, 41.50f, 3, false },
-    { 149.18f, -49.46f, 6, true }, { 196.58f, -74.79f, 6, true }, { 214.59f, -75.27f, 4, true }, { 222.53f, -75.34f, 6, true },
-    { 247.14f, -63.02f, 7, true }, { 148.96f, 49.45f, 2, true }, { 198.34f, 70.81f, 4, true }, { 213.49f, 70.81f, 3, true },
-    { 219.17f, 69.98f, 5, true }, { 244.62f, 60.48f, 4, true }, { 141.88f, 43.80f, 3, true },
+    { 158.43f, -25.60f, 522.51f, 7, false }, { 163.50f, -32.00f, 522.78f, 8, false }, { 178.76f, -44.99f, 523.56f, 4, false },
+    { 232.51f, -46.26f, 523.30f, 6, false }, { 238.62f, -41.28f, 522.75f, 6, false }, { 158.44f, 25.52f, 522.42f, 2, false },
+    { 163.60f, 32.46f, 522.76f, 1, false }, { 178.73f, 45.16f, 523.12f, 1, false }, { 231.95f, 46.41f, 522.78f, 2, false },
+    { 238.51f, 41.50f, 522.71f, 3, false },
+    { 149.18f, -49.46f, 532.66f, 6, true }, { 196.58f, -74.79f, 532.60f, 6, true }, { 214.59f, -75.27f, 532.69f, 4, true },
+    { 222.53f, -75.34f, 532.69f, 6, true }, { 247.14f, -63.02f, 532.68f, 7, true }, { 148.96f, 49.45f, 532.66f, 2, true },
+    { 198.34f, 70.81f, 529.97f, 4, true }, { 213.49f, 70.81f, 529.97f, 3, true }, { 219.17f, 69.98f, 529.97f, 5, true },
+    { 244.62f, 60.48f, 529.97f, 4, true }, { 141.88f, 43.80f, 532.66f, 3, true },
 };
-
-NekzaliRiseCount const* NekzaliRiseCountAt(Position const& pos)
-{
-    for (NekzaliRiseCount const& count : NekzaliAmaniRiseCounts)
-        if (pos.GetExactDist2d(count.X, count.Y) < 2.0f)
-            return &count;
-    return nullptr;
-}
 
 // A Restless Amani that rises this far above the well stands on the outer ledge: it walks to the ledge's edge on the
 // line to the well, drops to the arena floor, then walks the navigation mesh to the well.
@@ -772,7 +767,7 @@ constexpr float NekzaliAmaniAtWell = 10.0f;       // a walk to the well that end
 // The flat floor round the well: the guide's arena disc for Nek'zali (bot_encounter_arena), where the raid meets a
 // Restless Amani; the navigation mesh's floor ends 48-54 yd from the well, where the slopes to the ledges start.
 constexpr float NekzaliArenaFloorYd = 50.0f;
-constexpr float NekzaliRiseLift = 1.5f;           // a rise's summon point is this far above its sarcophagus
+constexpr float NekzaliRiseLift = 1.5f;           // a rise's summon point is this far above its ground
 constexpr float NekzaliLandingReach = 2.0f;       // a drop that ends farther from its landing is made again ...
 constexpr uint32 NekzaliDropTries = 3;            // ... at most this many times
 constexpr float NekzaliLedgeDropSpeed = 8.0f;
@@ -1245,61 +1240,67 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         return found;
     }
 
-    // Restless Amani: the six sarcophagi of the wave glow green until their Amani rise.
+    // The Profaned Sarcophagus nearest a rise point: it glows until the Amani of that point rise.
+    static Creature* NearestSarcophagus(std::vector<Creature*> const& sarcophagi, NekzaliRiseCount const& point)
+    {
+        Creature* nearest = nullptr;
+        for (Creature* sarcophagus : sarcophagi)
+            if (!nearest || sarcophagus->GetExactDist2dSq(point.X, point.Y) < nearest->GetExactDist2dSq(point.X, point.Y))
+                nearest = sarcophagus;
+        return nearest;
+    }
+
+    // Restless Amani: the six rise points of the wave are drawn; the sarcophagi nearest them glow green until their Amani
+    // rise.
     void ChooseAmaniSarcophagi()
     {
         _amaniRises.clear();
         std::vector<Creature*> all = Sarcophagi();
-        float const side = urand(0, 1) ? 1.0f : -1.0f;
-        std::vector<Creature*> pool;
-        for (Creature* sarcophagus : all)
-            if ((sarcophagus->GetPositionY() - WellPosition().GetPositionY()) * side > 0.0f)
-                pool.push_back(sarcophagus);
-        if (pool.size() < NekzaliAmaniPerRise)
-            pool = all;
-        if (pool.size() < NekzaliAmaniPerRise)
+        if (all.empty())
         {
-            LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) wave {}: {} Profaned Sarcophagus(i) within {:.0f} yd, no Restless Amani rise",
-                me->GetName(), me->GetEntry(), _amaniWave, all.size(), NekzaliSarcophagusSearchRange));
+            LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) wave {}: no Profaned Sarcophagus within {:.0f} yd, no Restless Amani rise",
+                me->GetName(), me->GetEntry(), _amaniWave, NekzaliSarcophagusSearchRange));
             return;
         }
+        float const side = urand(0, 1) ? 1.0f : -1.0f;
+        std::vector<NekzaliRiseCount const*> pool;
+        for (NekzaliRiseCount const& point : NekzaliAmaniRiseCounts)
+            if ((point.Y - WellPosition().GetPositionY()) * side > 0.0f)
+                pool.push_back(&point);
         std::string chosen;
         uint32 outer = 0;
         for (uint32 rise = 0; rise < NekzaliAmaniRises; ++rise)
         {
-            // Two different sarcophagi per rise, each drawn with its Warcraft Logs rise count as its weight.
-            std::vector<Creature*> left = pool;
+            // Two different points per rise, each drawn with its Warcraft Logs rise count as its weight.
+            std::vector<NekzaliRiseCount const*> left = pool;
             for (uint32 i = 0; i < NekzaliAmaniPerRise && !left.empty(); ++i)
             {
-                auto weight = [](Creature const* c) { NekzaliRiseCount const* count = NekzaliRiseCountAt(c->GetPosition()); return count ? count->Rises : 1u; };
                 uint32 total = 0;
-                for (Creature const* c : left)
-                    total += weight(c);
+                for (NekzaliRiseCount const* point : left)
+                    total += point->Rises;
                 uint32 roll = urand(0, total - 1);
                 auto pick = left.begin();
                 for (; pick != left.end(); ++pick)
                 {
-                    if (roll < weight(*pick))
+                    if (roll < (*pick)->Rises)
                         break;
-                    roll -= weight(*pick);
+                    roll -= (*pick)->Rises;
                 }
                 if (pick == left.end())
                     --pick;
-                Creature* sarcophagus = *pick;
+                NekzaliRiseCount const* point = *pick;
                 left.erase(pick);
-                NekzaliRiseCount const* count = NekzaliRiseCountAt(sarcophagus->GetPosition());
-                bool const isOuter = count ? count->Outer : sarcophagus->GetPositionZ() - WellPosition().GetPositionZ() > NekzaliOuterLedgeAboveWell;
-                outer += isOuter ? 1 : 0;
-                _amaniRises.push_back(sarcophagus->GetGUID());
+                outer += point->Outer ? 1 : 0;
+                Creature* sarcophagus = NearestSarcophagus(all, *point);
+                _amaniRises.emplace_back(point, sarcophagus->GetGUID());
                 if (!sarcophagus->HasAura(SPELL_PROFANED_SARCOPHAGUS))
                     sarcophagus->CastSpell(sarcophagus, SPELL_PROFANED_SARCOPHAGUS, Triggered());
-                chosen += Trinity::StringFormat(" {}({:.1f}, {:.1f}, {:.1f}) {}{}", sarcophagus->GetSpawnId(), sarcophagus->GetPositionX(),
-                    sarcophagus->GetPositionY(), sarcophagus->GetPositionZ(), isOuter ? "outer" : "inner",
-                    sarcophagus->HasAura(SPELL_PROFANED_SARCOPHAGUS) ? " glows" : " no glow");
+                chosen += Trinity::StringFormat(" ({:.1f}, {:.1f}, {:.1f}) {} by sarcophagus {}{}", point->X, point->Y, point->Z,
+                    point->Outer ? "outer" : "inner", sarcophagus->GetSpawnId(), sarcophagus->HasAura(SPELL_PROFANED_SARCOPHAGUS) ? " glows" : " no glow");
             }
         }
-        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) wave {}: {} of {} Profaned Sarcophagi on the {} side, {} of {} rises from the outer ring, rises from:{}",
-            me->GetName(), me->GetEntry(), _amaniWave, pool.size(), all.size(), side > 0.0f ? "+y" : "-y", outer, _amaniRises.size(), chosen));
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) wave {}: {} rise points on the {} side, {} Profaned Sarcophagi, {} of {} rises from the outer ring, rises from:{}",
+            me->GetName(), me->GetEntry(), _amaniWave, pool.size(), side > 0.0f ? "+y" : "-y", all.size(), outer, _amaniRises.size(), chosen));
     }
 
     void DimSarcophagi()
@@ -1311,23 +1312,21 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 
     void RaiseAmani()
     {
-        // A pair of Restless Amani rises from two of the wave's glowing sarcophagi; a sarcophagus no later rise needs goes dark.
+        // A pair of Restless Amani rises at two of the wave's points; a sarcophagus no later rise needs goes dark.
         for (uint32 i = 0; i < NekzaliAmaniPerRise && !_amaniRises.empty(); ++i)
         {
-            ObjectGuid const guid = _amaniRises.front();
+            auto const [point, guid] = _amaniRises.front();
             _amaniRises.erase(_amaniRises.begin());
-            Creature* sarcophagus = ObjectAccessor::GetCreature(*me, guid);
-            if (!sarcophagus)
-                continue;
             // The summon's destination is put on the ground below it (TARGET_DEST_DEST_GROUND searches from 0.5 yd above
-            // the point): from a little higher, a sarcophagus standing a hair below its plinth's surface still finds it.
-            Position pos = sarcophagus->GetPosition();
-            pos.m_positionZ += NekzaliRiseLift;
+            // the point): from a little higher, a point a hair below its floor's surface still finds it.
+            Position pos(point->X, point->Y, point->Z + NekzaliRiseLift);
             pos.SetOrientation(pos.GetAbsoluteAngle(WellPosition()));
-            CastAt(SPELL_RESTLESS_AMANI_SUMMON, pos, Trinity::StringFormat("wave {} rises from Profaned Sarcophagus {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well",
-                _amaniWave, sarcophagus->GetSpawnId(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), pos.GetExactDist2d(WellPosition())));
-            if (std::find(_amaniRises.begin(), _amaniRises.end(), guid) == _amaniRises.end())
-                sarcophagus->RemoveAurasDueToSpell(SPELL_PROFANED_SARCOPHAGUS);
+            CastAt(SPELL_RESTLESS_AMANI_SUMMON, pos, Trinity::StringFormat("wave {} rises by Profaned Sarcophagus {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well",
+                _amaniWave, guid.GetCounter(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), pos.GetExactDist2d(WellPosition())));
+            bool const needed = std::any_of(_amaniRises.begin(), _amaniRises.end(), [guid](auto const& later) { return later.second == guid; });
+            if (!needed)
+                if (Creature* sarcophagus = ObjectAccessor::GetCreature(*me, guid))
+                    sarcophagus->RemoveAurasDueToSpell(SPELL_PROFANED_SARCOPHAGUS);
         }
     }
 
@@ -1513,7 +1512,7 @@ private:
     std::vector<ObjectGuid> _echoes;
     std::vector<ObjectGuid> _rended;
     std::vector<ObjectGuid> _sarcophagi;
-    std::vector<ObjectGuid> _amaniRises;
+    std::vector<std::pair<NekzaliRiseCount const*, ObjectGuid>> _amaniRises;
 };
 
 // 261509 - Restless Amani: walks to the Soulcoil Well under Gravebound Advance; a spirit that reaches it sacrifices
@@ -5314,28 +5313,60 @@ class spell_nekzali_possession_barrage : public SpellScript
     }
 };
 
-// 1284103 - Possession Barrage: every 500 ms of its 2 s an echo (1292034) lands at the target: four echoes, as the
-// four volleys of every retail raid finder cast. The aura also ticks as it lands on this server, a fifth.
+// 1284103 - Possession Barrage: as the aura lands and every 500 ms of its 2 s a spectral echo of Nek'zali runs from her
+// to the target, five echoes. The client draws an echo from the unlinked missile visual 187203: the spectral Amani
+// (creature display 143697, the state kit 256168 of Nek'zali's own display) that SpellVisualKit 257711 of this cast
+// stands round her during the 6 s cast. An echo bursts (1292034, whose visual 180933 is the soul nova) where it lands;
+// the first four burst for damage, as the four volleys of every retail raid finder cast, and the fifth only shows its
+// burst. Retail echoes land 0.1 s after their launch beside her and 2.8 s after it from the arena's edge.
 class spell_nekzali_possession_barrage_aura : public AuraScript
 {
-    static constexpr uint32 EchoesPerCast = 4;
+    static constexpr uint32 EchoesPerCast = 5;
+    static constexpr uint32 BurstsPerCast = 4;
+    static constexpr float EchoSpeed = 18.0f;      // yards a second
+    static constexpr uint32 SpellVisualEcho = 187203;
+    static constexpr uint32 SpellVisualBurst = 180933;
+
+    void LaunchEcho()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || !target || _echoes >= EchoesPerCast)
+            return;
+        uint32 const echo = ++_echoes;
+        float const distance = caster->GetExactDist(target);
+        Milliseconds const flight(uint32(distance / EchoSpeed * 1000.0f));
+        caster->SendPlaySpellVisual(target, SpellVisualEcho, 0, 0, EchoSpeed);
+        LogEncounter(caster, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Possession Barrage echo {} at {}: {:.1f} yd from her, lands in {} ms",
+            caster->GetName(), caster->GetEntry(), echo, target->GetName(), distance, flight.count()));
+        ObjectGuid const targetGuid = target->GetGUID();
+        caster->m_Events.AddEventAtOffset([caster, targetGuid, echo]()
+        {
+            Unit* landed = ObjectAccessor::GetUnit(*caster, targetGuid);
+            if (!landed || !caster->IsInMap(landed))
+                return;
+            if (echo <= BurstsPerCast)
+                caster->CastSpell(landed->GetPosition(), SPELL_POSSESSION_BARRAGE_BOLT, Triggered());
+            else
+                caster->SendPlayOrphanSpellVisual(landed->GetPosition(), landed->GetPosition(), SpellVisualBurst, 0.0f);
+        }, flight);
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        LaunchEcho();
+    }
 
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
     {
-        Unit* caster = GetCaster();
-        if (!caster || _echoes >= EchoesPerCast)
-            return;
-        ++_echoes;
-        Unit* target = GetTarget();
-        LogEncounter(caster, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Possession Barrage echo {} at {}: {:.1f} yd from her",
-            caster->GetName(), caster->GetEntry(), _echoes, target->GetName(), caster->GetExactDist2d(target)));
-        caster->CastSpell(target->GetPosition(), SPELL_POSSESSION_BARRAGE_BOLT, Triggered());
+        LaunchEcho();
     }
 
     uint32 _echoes = 0;
 
     void Register() override
     {
+        AfterEffectApply += AuraEffectApplyFn(spell_nekzali_possession_barrage_aura::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_nekzali_possession_barrage_aura::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
