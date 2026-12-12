@@ -1,0 +1,20 @@
+enc 104 party 4 orders {'issued': 3, 'accepted': 3, 'cancelled not_cast': 1, 'fired': 2, 'landed': 2}
+enc 105 party 7 orders {'issued': 6, 'accepted': 6, 'cancelled not_cast': 2, 'cancelled caster_dead': 1, 'fired': 3, 'landed': 3}
+enc 106 party 2 orders {'issued': 9, 'accepted': 9, 'refused range': 1, 'cancelled not_cast': 3, 'cancelled caster_dead': 2, 'fired': 3, 'landed': 3}
+enc 107 party 13 orders {'issued': 6, 'accepted': 6, 'cancelled caster_dead': 1, 'cancelled not_cast': 1, 'fired': 3, 'landed': 3, 'refused range': 1}
+enc 108 party 6 orders {'issued': 6, 'accepted': 5, 'refused range': 1, 'cancelled not_cast': 1, 'fired': 3, 'landed': 3, 'refused silenced': 1}
+enc 109 party 16 orders {'issued': 7, 'accepted': 7, 'fired': 2, 'landed': 2, 'cancelled caster_dead': 2, 'cancelled not_cast': 2, 'refused range': 1}
+enc 110 party 8 orders {'issued': 4, 'accepted': 4, 'fired': 2, 'landed': 2, 'cancelled not_cast': 1, 'refused range': 1}
+enc 111 party 3 orders {'issued': 5, 'accepted': 5, 'refused range': 1, 'cancelled not_cast': 2, 'fired': 2, 'landed': 2}
+enc 112 party 12 orders {'issued': 3, 'accepted': 3, 'fired': 2, 'landed': 2, 'cancelled not_cast': 1}
+enc 113 party 17 orders {'issued': 5, 'accepted': 5, 'fired': 4, 'landed': 4, 'cancelled not_cast': 1}
+enc 114 party 5 orders {'issued': 2, 'accepted': 2, 'fired': 1, 'landed': 1, 'cancelled caster_dead': 1}
+enc 115 party 11 orders {'issued': 8, 'accepted': 8, 'refused range': 1, 'cancelled not_cast': 2, 'cancelled caster_dead': 2, 'fired': 3, 'landed': 3}
+enc 116 party 15 orders {'issued': 5, 'accepted': 5, 'refused range': 1, 'cancelled not_cast': 1, 'cancelled caster_dead': 1, 'fired': 2, 'landed': 2}
+enc 117 party 14 orders {'issued': 7, 'accepted': 7, 'refused range': 1, 'cancelled not_cast': 2, 'cancelled caster_dead': 2, 'fired': 2, 'landed': 2}
+enc 118 party 9 orders {'issued': 7, 'accepted': 7, 'refused range': 1, 'cancelled not_cast': 2, 'fired': 4, 'landed': 4}
+enc 119 party 10 orders {'issued': 7, 'accepted': 7, 'refused range': 1, 'cancelled not_cast': 2, 'fired': 3, 'landed': 3, 'cancelled caster_dead': 1}
+spell    begun interrupted kicks
+1235829     51          41    41
+all         51          41    41  fraction 0.80
+orders in pulls: {'issued': 90, 'accepted': 89, 'cancelled not_cast': 24, 'fired': 41, 'landed': 41, 'cancelled caster_dead': 13, 'refused range': 11, 'refused silenced': 1}
