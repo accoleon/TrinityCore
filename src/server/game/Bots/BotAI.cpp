@@ -13920,6 +13920,7 @@ bool BotAI::UpdateEncounterWalkOut()
         _encounterWalkOutLanded = true;
         BotEvent("Combat", "encounter", "walk_out_landed").Bot(me).UInt("spell", rule->CastSpell)
             .Real("nearest_member_yd", nearestMember(me->GetPositionX(), me->GetPositionY()))
+            .Real("boss_yd", caster ? me->GetExactDist2d(caster) : -1.0f)
             .Real("spot_yd", std::hypot(me->GetPositionX() - _encounterWalkOutX, me->GetPositionY() - _encounterWalkOutY)).Emit();
     }
 
@@ -14005,7 +14006,15 @@ bool BotAI::UpdateEncounterWalkOut()
         std::vector<Candidate> candidates;
         uint32 tried = 0;
         float const speed = me->GetSpeed(MOVE_RUN);
-        float const maxTravel = std::max(15.0f, speed * 5.0f);
+        float maxTravel = std::max(15.0f, speed * 5.0f);
+        // A cast whose damage falls with the distance (rule of 30 yd or more) in an encounter with an arena: its target
+        // runs to the arena's edge on the far side from the raid, as far as the rest of the cast lets it.
+        bool const edgeWalk = rule->Yards >= FullWalkOutYards && policy->Arena.Radius > 0.0f;
+        constexpr float EdgeMarginYards = 5.0f;
+        if (edgeWalk && casting && caster)
+            if (Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                maxTravel = std::max(maxTravel, speed * (float(std::max(spell->GetTimer(), 0)) / 1000.0f + 1.0f));
+        bool edgeCandidate = false;
         auto consider = [&](float x, float y)
         {
             ++tried;
@@ -14025,9 +14034,28 @@ bool BotAI::UpdateEncounterWalkOut()
                 travel = me->GetExactDist2d(wx, wy) + std::hypot(x - wx, y - wy) + noGo.Radius;
             if (travel > maxTravel)
                 return;
+            if (edgeCandidate)
+            {
+                // An edge spot farther from every member wins; the walk breaks a tie. Every edge spot ranks before the
+                // rings round the bot, which stay as the fallback.
+                float const clear = nearestMember(x, y);
+                candidates.push_back({ x, y, -1000.0f - clear + 0.1f * travel, clear, travel });
+                return;
+            }
             float const clear = std::min(nearestMember(x, y), rule->Yards);
             candidates.push_back({ x, y, travel + 3.0f * (rule->Yards - clear), clear, travel });
         };
+        if (edgeWalk)
+        {
+            edgeCandidate = true;
+            float const edge = policy->Arena.Radius - EdgeMarginYards;
+            for (uint32 i = 0; i < 72; ++i)
+            {
+                float const angle = float(2.0 * M_PI) * float(i) / 72.0f;
+                consider(policy->Arena.X + std::cos(angle) * edge, policy->Arena.Y + std::sin(angle) * edge);
+            }
+            edgeCandidate = false;
+        }
         for (float const distance : { rule->Yards * 0.6f, rule->Yards, rule->Yards * 1.3f })
             for (uint32 i = 0; i < 24; ++i)
             {
@@ -14048,6 +14076,7 @@ bool BotAI::UpdateEncounterWalkOut()
             _encounterWalkOutX = candidate.X;
             _encounterWalkOutY = candidate.Y;
             _encounterWalkOutZ = z;
+            _encounterWalkOutEdge = candidate.Score < -500.0f;
             found = true;
             break;
         }
@@ -14065,7 +14094,8 @@ bool BotAI::UpdateEncounterWalkOut()
         _encounterWalkOutSpell = rule->CastSpell;
         _encounterWalkOutLanded = landed;
         BotEvent("Combat", "encounter", "walk_out").Bot(me).UInt("encounter", policy->DungeonEncounterId).UInt("spell", rule->CastSpell)
-            .Str("result", "spot").Str("caster", caster ? caster->GetName() : std::string()).Bool("casting", casting)
+            .Str("result", edgeWalk && _encounterWalkOutEdge ? "edge" : "spot").Str("caster", caster ? caster->GetName() : std::string()).Bool("casting", casting)
+            .Real("spot_boss_yd", caster ? caster->GetExactDist2d(_encounterWalkOutX, _encounterWalkOutY) : -1.0f)
             .Bool("boss_on_me", caster && ThreatVictimOf(caster) == me)
             .Real("spot_x", _encounterWalkOutX).Real("spot_y", _encounterWalkOutY)
             .Real("travel_yd", std::hypot(_encounterWalkOutX - me->GetPositionX(), _encounterWalkOutY - me->GetPositionY()))
