@@ -102,7 +102,7 @@ enum FlagsControlType
 // taken from BattlePetState.db2 - it seems to store some initial values for battle pets
 // there are only values used in BattlePetSpeciesState.db2 and BattlePetBreedState.db2
 // TODO: expand this enum if needed
-enum BattlePetState
+enum BattlePetState : uint32
 {
     STATE_MAX_HEALTH_BONUS          = 2,
     STATE_INTERNAL_INITIAL_LEVEL    = 17,
