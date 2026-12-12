@@ -1,0 +1,21 @@
+# Staged: .bots place Hizeis 3004 200 -64 530.4 (outer ledge, -y) at pull 7 t~62 s; its events for 12 s (bots-events.sqlite)
+0.0|Travel.teleport.teleported|195.2|1.2|522.4|{"source":"place","to_map":3004,"to_x":200,"to_y":-64,"to_z":530.4000244140625,"offline":false,"flight_ended":false}
+0.3|Combat.target.off_boss_floor|201.0|-61.1|530.0|{"unit":"Restless Amani","entry":261509,"unit_guid":"Creature-0-1-3004-0-261509-000000014C","off":false,"dz":4.531005859375,"boss_yd":50.2165412902832,"path_typ
+0.3|Combat.target.spread|201.0|-61.1|530.0|{"how":"physical_share","target":"Restless Amani","target_guid":"Creature-0-1-3004-0-261509-000000014C","victim_yd":15.866460800170898,"take_yd":30,"dealers":18
+0.3|Combat.target.assist|201.0|-61.1|530.0|{"what":"drop","target":"Nek'zali the Soulcoiler","entry":259927,"reason":"it switches to 'Restless Amani' (entry 261509)"}
+0.3|Combat.target.assist|201.0|-61.1|530.0|{"what":"attack","aided":"Vorgufen","target":"Restless Amani","entry":261509,"reason":"its share of the encounter's adds"}
+2.4|Movement.owner.claim|210.3|-51.3|527.8|{"owner":"arena","caller":"UpdateEncounterArena","until_ms":1500,"in_combat":true}
+2.4|Movement.owner.release|210.3|-51.4|527.9|{"owner":"arena","caller":"UpdateEncounterArena","why":"ended","held_ms":22,"refused":0}
+3.7|Movement.owner.claim|209.9|-51.3|527.8|{"owner":"arena","caller":"UpdateEncounterArena","until_ms":1500,"in_combat":true}
+3.9|Movement.owner.release|209.3|-50.0|524.0|{"owner":"arena","caller":"UpdateEncounterArena","why":"ended","held_ms":262,"refused":0}
+4.8|Travel.steer.leg|209.2|-49.6|522.5|{"caller":"hazard","surface_leg":"path","surface_added":0,"dst_x":207.49871826171875,"dst_y":-50.17113494873047,"dst_z":524.3441162109375,"leg_x":207.4987182617
+4.8|Movement.owner.claim|209.2|-49.6|522.5|{"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1499,"in_combat":true}
+4.9|Travel.steer.leg|208.5|-49.6|522.6|{"caller":"hazard","surface_leg":"surface","surface_added":3,"dst_x":206.1427459716797,"dst_y":-48.90416717529297,"dst_z":522.5739135742188,"leg_x":206.14274597
+4.9|Travel.steer.leg|208.4|-49.6|522.6|{"caller":"hazard","surface_leg":"path","surface_added":0,"dst_x":206.86424255371094,"dst_y":-50.18867111206055,"dst_z":524.3972778320312,"leg_x":206.8642425537
+5.0|Travel.steer.leg|207.6|-49.7|522.9|{"caller":"hazard","surface_leg":"path","surface_added":0,"dst_x":205.05908203125,"dst_y":-50.19451141357422,"dst_z":524.4149780273438,"leg_x":205.05908203125,"
+5.0|Movement.owner.release|207.5|-49.7|522.9|{"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":221,"refused":0}
+5.2|Travel.steer.leg|206.4|-49.6|522.6|{"caller":"hazard","surface_leg":"path","surface_added":0,"dst_x":204.93739318847656,"dst_y":-50.19255828857422,"dst_z":524.4090576171875,"leg_x":204.9373931884
+5.2|Movement.owner.claim|206.4|-49.6|522.6|{"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1499,"in_combat":true}
+5.2|Travel.steer.leg|206.1|-49.7|523.0|{"caller":"hazard","surface_leg":"surface","surface_added":4,"dst_x":203.47840881347656,"dst_y":-48.23538589477539,"dst_z":523.0282592773438,"leg_x":203.4784088
+5.3|Travel.steer.leg|206.0|-49.7|522.8|{"caller":"hazard","surface_leg":"path","surface_added":0,"dst_x":198.07626342773438,"dst_y":-49.59983825683594,"dst_z":522.1320190429688,"leg_x":198.0762634277
+5.7|Movement.owner.release|201.9|-49.3|522.1|{"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":592,"refused":0}
