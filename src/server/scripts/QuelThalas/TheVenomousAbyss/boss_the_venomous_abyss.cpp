@@ -1317,7 +1317,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         // A pair of Restless Amani rises at two of the wave's points; a sarcophagus no later rise needs goes dark.
         for (uint32 i = 0; i < NekzaliAmaniPerRise && !_amaniRises.empty(); ++i)
         {
-            auto const [point, guid] = _amaniRises.front();
+            ObjectGuid const guid = _amaniRises.front().second;
             _amaniRises.erase(_amaniRises.begin());
             Creature* sarcophagus = ObjectAccessor::GetCreature(*me, guid);
             if (!sarcophagus)
