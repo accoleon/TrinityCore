@@ -419,10 +419,22 @@ int PriorityRank(uint32 mapId, uint32 entry)
     return -1;
 }
 
+bool OnArenaFloor(Unit const* unit)
+{
+    Creature const* const creature = unit ? unit->ToCreature() : nullptr;
+    if (!creature)
+        return true;
+    for (Policy const& policy : Policies())
+        if (policy.MapId == creature->GetMapId() && policy.Arena.Radius > 0.0f
+            && std::find(policy.SpreadAdds.begin(), policy.SpreadAdds.end(), creature->GetEntry()) != policy.SpreadAdds.end())
+            return std::hypot(creature->GetPositionX() - policy.Arena.X, creature->GetPositionY() - policy.Arena.Y) <= policy.Arena.Radius;
+    return true;
+}
+
 bool IsWalkingSpreadAdd(Unit const* unit)
 {
     Creature const* const creature = unit ? unit->ToCreature() : nullptr;
-    if (!creature || !creature->IsAlive() || !creature->GetMap() || creature->movespline->Finalized())
+    if (!creature || !creature->IsAlive() || !creature->GetMap() || creature->movespline->Finalized() || !OnArenaFloor(creature))
         return false;
     for (Policy const& policy : Policies())
         if (policy.MapId == creature->GetMapId()
@@ -435,7 +447,7 @@ bool IsPriorityAddInCombat(Unit const* unit)
 {
     Creature const* const creature = unit ? unit->ToCreature() : nullptr;
     return creature && creature->IsAlive() && creature->IsInCombat() && creature->GetMap()
-        && PriorityRank(creature->GetMapId(), creature->GetEntry()) >= 0;
+        && PriorityRank(creature->GetMapId(), creature->GetEntry()) >= 0 && OnArenaFloor(creature);
 }
 
 bool ActiveNoGo(Player const* bot, NoGo& noGo)
