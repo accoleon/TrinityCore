@@ -60,3 +60,14 @@ Party-0-00000000000B         15
 id  run_id  map  instance_id  difficulty  encounter_id  name  lfg_dungeon  group_size  opened_ms  ended_ms  result
 --  ------  ---  -----------  ----------  ------------  ----  -----------  ----------  ---------  --------  ------
 
+== first boss pull per LFG group (Encounter.pull.stats rows of its members), s after the stage end
+     lfg_group        encounter_row  players  boss_pull_s
+--------------------  -------------  -------  -----------
+Party-0-00000000000A              1       25        224.0
+Party-0-00000000000B              2       25        235.5
+
+== span of this run's rows after the stage end (s)
+last_row_s
+----------
+     370.3
+
