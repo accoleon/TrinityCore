@@ -5335,7 +5335,11 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
         if (!caster || !target || _echoes >= EchoesPerCast)
             return;
         uint32 const echo = ++_echoes;
-        float const distance = caster->GetExactDist(target);
+        // Every echo of the cast leaves from where Nek'zali stood as the cast completed (retail: the four volleys of one
+        // cast strike each player for the same amount).
+        if (echo == 1)
+            _launch = caster->GetPosition();
+        float const distance = _launch.GetExactDist(target);
         Milliseconds const flight(uint32(distance / EchoSpeed * 1000.0f));
         // The client runs this missile from the packet's target to its source, so the target sends it with
         // Nek'zali as its target: the echo runs from her to the target.
@@ -5347,13 +5351,13 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
             BotHazard::NotePendingImpact(caster, target->GetPositionX(), target->GetPositionY(), KeepClearYd, SPELL_POSSESSION_BARRAGE_BOLT,
                 uint32(flight.count()) + 100, target->GetGUID());
         ObjectGuid const targetGuid = target->GetGUID();
-        Position const launch = caster->GetPosition();
+        Position const launch = _launch;
         caster->m_Events.AddEventAtOffset([caster, targetGuid, echo, launch]()
         {
             Unit* landed = ObjectAccessor::GetUnit(*caster, targetGuid);
             if (!landed || !caster->IsInMap(landed))
                 return;
-            // The burst's flight is measured from where Nek'zali stood when the echo left her.
+            // The burst's flight is measured from where the echo left Nek'zali.
             if (echo <= BurstsPerCast)
                 caster->CastSpell(landed->GetPosition(), SPELL_POSSESSION_BARRAGE_BOLT, Triggered().SetCustomArg(launch));
             else
@@ -5367,6 +5371,7 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
     }
 
     uint32 _echoes = 0;
+    Position _launch;
 
     void Register() override
     {
