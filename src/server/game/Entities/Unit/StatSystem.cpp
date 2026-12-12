@@ -1271,8 +1271,7 @@ bool Guardian::UpdateStats(Stats stat)
 
 bool Guardian::UpdateAllStats()
 {
-    UpdateMaxHealth();
-
+    // UpdateStats(STAT_STAMINA) sets max health once the stamina stat is computed
     for (uint8 i = STAT_STRENGTH; i < MAX_STATS; ++i)
         UpdateStats(Stats(i));
 
