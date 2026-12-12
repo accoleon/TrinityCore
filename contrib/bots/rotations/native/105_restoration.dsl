@@ -65,6 +65,11 @@ when knows(774) and ready(774) and self_mana_pct >= 40 -> cast 774 first(party_m
 when knows(8936) and ready(8936) and target_projected_hp_pct <= 49 -> cast 8936 party_member
 # Item 1130: Swiftmend on cooldown on a member at or below 75 percent.
 when knows(18562) and ready(18562) and target_hp_pct <= 75 -> cast 18562 party_member
+# In a raid (more than five members) Rejuvenation is kept rolling on the raid and Regrowth goes on a member at or below
+# 75 percent, as retail raid Restoration does (a Rejuvenation every five seconds, a Regrowth every seven), ahead of the
+# damage rows that otherwise take the free global cooldowns.
+when knows(774) and ready(774) and in_combat and group_members > 5 and self_mana_pct >= 30 -> cast 774 first(party_members, hp_pct <= 95 and not has_aura(774))
+when knows(8936) and ready(8936) and in_combat and group_members > 5 and self_mana_pct >= 30 and target_hp_pct <= 75 -> cast 8936 party_member
 # Rejuvenation spread to hurt members, only while mana holds above 40 percent.
 when knows(774) and ready(774) and in_combat and self_mana_pct >= 40 -> cast 774 first(party_members, hp_pct <= 85 and not has_aura(774))
 # Item 1130: Regrowth is the filler on a member projected at or below 85 percent. In a raid (more than five members) a
