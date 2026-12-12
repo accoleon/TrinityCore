@@ -998,7 +998,9 @@ namespace
                 {
                     BotMgr::SceneTriggerEvent& event = list.emplace_back();
                     event.Name = arg;
-                    event.DelayMs = std::min(uint32(delaySeconds * 1000.0f), maxDelayMs);
+                    // capped in float: a delay beyond uint32's range has no integer value
+                    float const delayMs = delaySeconds * 1000.0f;
+                    event.DelayMs = delayMs >= float(maxDelayMs) ? maxDelayMs : delayMs > 0.0f ? uint32(delayMs) : 0;
                     event.WaitFor = waitFor;
                     waitFor.clear();
                 }
