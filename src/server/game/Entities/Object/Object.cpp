@@ -265,7 +265,7 @@ bool WorldObject::IsStoredInWorldObjectGridContainer() const
     if (m_isStoredInWorldObjectGridContainer)
         return true;
 
-    if (ToCreature() && ToCreature()->m_isTempWorldObject)
+    if (m_isTempWorldObject)
         return true;
 
     return false;
