@@ -5336,7 +5336,9 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
         uint32 const echo = ++_echoes;
         float const distance = caster->GetExactDist(target);
         Milliseconds const flight(uint32(distance / EchoSpeed * 1000.0f));
-        caster->SendPlaySpellVisual(target, SpellVisualEcho, 0, 0, EchoSpeed);
+        // The client runs this missile from the packet's target to its source, so the target sends it with
+        // Nek'zali as its target: the echo runs from her to the target.
+        target->SendPlaySpellVisual(caster, SpellVisualEcho, 0, 0, EchoSpeed);
         LogEncounter(caster, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Possession Barrage echo {} at {}: {:.1f} yd from her, lands in {} ms",
             caster->GetName(), caster->GetEntry(), echo, target->GetName(), distance, flight.count()));
         ObjectGuid const targetGuid = target->GetGUID();
