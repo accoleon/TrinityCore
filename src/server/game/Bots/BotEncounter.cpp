@@ -531,7 +531,7 @@ bool RaidCooldownWindow(Player const* bot)
     uint32 const now = GameTime::GetGameTimeMS();
     for (Creature const* boss : EngagedBosses(bot, *policy))
         for (RaidCooldownRule const& rule : policy->RaidCooldowns)
-            if (uint32 const last = sBotHealPredict->LastCastMs(boss->GetGUID(), rule.CastSpell))
+            if (uint32 const last = sBotHealPredict->LastCastMs(boss, rule.CastSpell))
                 if (now - last >= rule.FromMs && now - last <= rule.ToMs)
                     return true;
     return false;
@@ -546,7 +546,7 @@ std::vector<OpenRaidCooldown> RaidCooldownWindows(Player const* bot)
     uint32 const now = GameTime::GetGameTimeMS();
     for (Creature const* boss : EngagedBosses(bot, *policy))
         for (RaidCooldownRule const& rule : policy->RaidCooldowns)
-            if (uint32 const last = sBotHealPredict->LastCastMs(boss->GetGUID(), rule.CastSpell))
+            if (uint32 const last = sBotHealPredict->LastCastMs(boss, rule.CastSpell))
                 if (now - last >= rule.FromMs && now - last <= rule.ToMs)
                     out.push_back({ boss->GetGUID(), rule.CastSpell, last, last + rule.FromMs, last + rule.ToMs });
     return out;

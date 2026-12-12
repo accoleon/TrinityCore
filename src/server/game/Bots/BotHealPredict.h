@@ -128,8 +128,9 @@ public:
     /// A creature's cast starting (`Spell::cast`): remembers the cast's root spell so a spell it triggers
     /// is credited to it, and when the creature last cast that spell.
     void NoteCast(Spell const* spell);
-    /// Game time (ms) of \a caster's last `Spell::cast` of \a spellId within the last 10 minutes; 0 when none.
-    uint32 LastCastMs(ObjectGuid caster, uint32 spellId) const;
+    /// Game time (ms) of \a caster's last `Spell::cast` of \a spellId within the last 10 minutes; 0 when none. Keyed by the
+    /// caster's instance too: a creature's guid repeats in every copy of its instance.
+    uint32 LastCastMs(WorldObject const* caster, uint32 spellId) const;
     /// The spell whose hit is being dealt on this thread (`Spell::DoDamageAndTriggers`), null outside it.
     static void SetHitSpell(Spell const* spell);
     /// Close the cast instances that have been idle (world thread, once a second).
@@ -215,7 +216,7 @@ private:
     // bot-state: lock _rootLock
     std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> _roots;   // cast id -> (root spell, ms)
     // bot-state: lock _rootLock
-    std::map<std::pair<ObjectGuid, uint32>, uint32> _lastCasts;         // (caster, spell) -> ms of its last cast
+    std::map<std::tuple<ObjectGuid, uint32, uint32>, uint32> _lastCasts; // (caster, instance id, spell) -> ms of its last cast
     // bot-state: lock _learnedLock
     std::map<InstanceKey, CastInstance> _instances;                     // under _learnedLock
     using LearnedKey = std::tuple<uint32, uint32, uint8>;

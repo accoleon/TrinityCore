@@ -994,7 +994,7 @@ namespace
             std::vector<Kept> kept;
             for (BotHealPredict::BossCast const& boss : *casts)
             {
-                uint32 const last = sBotHealPredict->LastCastMs(creature->GetGUID(), boss.SpellId);
+                uint32 const last = sBotHealPredict->LastCastMs(creature, boss.SpellId);
                 auto const site = std::find_if(kept.begin(), kept.end(), [&boss](Kept const& k) { return k.Cast->Site == boss.Site; });
                 if (site == kept.end())
                     kept.push_back({ &boss, last });

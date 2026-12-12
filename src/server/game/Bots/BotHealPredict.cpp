@@ -137,13 +137,15 @@ void BotHealPredict::NoteCast(Spell const* spell)
     _roots[spell->m_castId] = { root, now };
     if (_lastCasts.size() > 1024)
         std::erase_if(_lastCasts, [now](auto const& e) { return now - e.second > LAST_CAST_KEEP_MS; });
-    _lastCasts[{ caster->GetGUID(), spell->GetSpellInfo()->Id }] = now;
+    _lastCasts[{ caster->GetGUID(), caster->GetInstanceId(), spell->GetSpellInfo()->Id }] = now;
 }
 
-uint32 BotHealPredict::LastCastMs(ObjectGuid caster, uint32 spellId) const
+uint32 BotHealPredict::LastCastMs(WorldObject const* caster, uint32 spellId) const
 {
+    if (!caster)
+        return 0;
     std::lock_guard<std::mutex> lock(_rootLock);
-    auto const found = _lastCasts.find({ caster, spellId });
+    auto const found = _lastCasts.find({ caster->GetGUID(), caster->GetInstanceId(), spellId });
     if (found == _lastCasts.end() || GameTime::GetGameTimeMS() - found->second > LAST_CAST_KEEP_MS)
         return 0;
     return found->second;
