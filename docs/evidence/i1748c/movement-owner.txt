@@ -1,0 +1,72 @@
+== run 2 enc 1 encounter 3470 instance 1 kill 199.0 s
+  claims: {}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 1 at a walk's first order (the chase it starts from), 7 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {'none named': 7}
+== run 2 enc 2 encounter 3421 instance 1 kill 482.0 s
+  claims: {}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 0 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 2 enc 3 encounter 3470 instance 2 kill 199.7 s
+  claims: {}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 1 at a walk's first order (the chase it starts from), 4 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {'none named': 4}
+== run 2 enc 4 encounter 3470 instance 3 kill 201.8 s
+  claims: {}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 1 at a walk's first order (the chase it starts from), 4 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {'none named': 4}
+== run 2 enc 5 encounter 3470 instance 4 kill 195.6 s
+  claims: {}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 1 at a walk's first order (the chase it starts from), 2 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {'none named': 2}
+== run 2 enc 6 encounter 3470 instance 5 kill 235.6 s
+  claims: {}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 3 at a walk's first order (the chase it starts from), 8 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {'none named': 8}
+== run 2 enc 7 encounter 3421 instance 2 kill 276.3 s
+  claims: {}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 0 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 2 enc 8 encounter 3421 instance 3 interrupted 247.3 s
+  claims: {}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 0 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 2 enc 9 encounter 3421 instance 4 interrupted 244.7 s
+  claims: {}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 0 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 2 enc 10 encounter 3421 instance 5 interrupted 174.1 s
+  claims: {}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 0 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 5 enc 21 encounter 3470 instance 13 kill 216.4 s
+  claims: {'hazard': 269, 'walk_out': 2, 'soak': 23}
+  refused (owner, asker, caller) -> refusals: ('walk_out', 'assist', 'start_attack'): 66
+  walk-out moves that found a chase: 2 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 5 enc 22 encounter 3470 instance 10 kill 196.1 s
+  claims: {'hazard': 292, 'walk_out': 1, 'soak': 20}
+  refused (owner, asker, caller) -> refusals: ('walk_out', 'assist', 'start_attack'): 33
+  walk-out moves that found a chase: 0 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 5 enc 23 encounter 3470 instance 11 kill 223.2 s
+  claims: {'hazard': 308, 'walk_out': 3, 'soak': 29}
+  refused (owner, asker, caller) -> refusals: ('walk_out', 'assist', 'start_attack'): 83
+  walk-out moves that found a chase: 3 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 5 enc 24 encounter 3470 instance 12 kill 197.7 s
+  claims: {'hazard': 226, 'walk_out': 2, 'soak': 22}
+  refused (owner, asker, caller) -> refusals: ('walk_out', 'assist', 'start_attack'): 41
+  walk-out moves that found a chase: 2 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 5 enc 25 encounter 3470 instance 9 kill 214.7 s
+  claims: {'hazard': 379, 'walk_out': 3, 'soak': 22}
+  refused (owner, asker, caller) -> refusals: ('walk_out', 'assist', 'start_attack'): 71
+  walk-out moves that found a chase: 3 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 5 enc 27 encounter 3421 instance 13 kill 336.1 s
+  claims: {'hazard': 487}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 0 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 5 enc 28 encounter 3421 instance 10 kill 250.7 s
+  claims: {'hazard': 346}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 0 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
+== run 5 enc 29 encounter 3421 instance 9 kill 328.2 s
+  claims: {'hazard': 470}
+  refused (owner, asker, caller) -> refusals: none
+  walk-out moves that found a chase: 0 at a walk's first order (the chase it starts from), 0 mid-walk (a chase installed over the walk-out's own order); events of the bot in the 600 ms before: {}
