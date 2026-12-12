@@ -13225,6 +13225,8 @@ uint32 Unit::GetModelForForm(ShapeshiftForm form, uint32 spellId) const
                         if (ChrCustomizationDisplayInfoEntry const* displayInfo = formModelData->Displays[std::distance(formModelData->Choices->begin(), choiceItr)])
                             return displayInfo->DisplayID;
                 }
+                else if (uint32 defaultDisplayId = player->GetDefaultShapeshiftFormDisplayId(*formModelData))
+                    return defaultDisplayId;
             }
         }
         switch (form)
