@@ -308,7 +308,7 @@ struct SpellEnchantProcEntry
 
 typedef std::unordered_map<uint32, SpellEnchantProcEntry> SpellEnchantProcEventMap;
 
-enum SpellGroup
+enum SpellGroup : uint32
 {
     SPELL_GROUP_NONE             = 0,
     SPELL_GROUP_ELIXIR_BATTLE    = 1,

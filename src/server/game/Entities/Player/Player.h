@@ -940,7 +940,7 @@ enum class TeleportState
     WaitingForWorldPortAck
 };
 
-enum TeleportToOptions
+enum TeleportToOptions : uint32
 {
     TELE_TO_NONE                = 0x00,
     TELE_TO_GM_MODE             = 0x01,

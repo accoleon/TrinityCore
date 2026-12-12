@@ -3233,7 +3233,7 @@ enum GameobjectTypes : uint8
 #define MAX_GAMEOBJECT_TYPE                  67             // sending to client this or greater value can crash client.
 #define MAX_GAMEOBJECT_DATA                  35             // Max number of uint32 vars in gameobject_template data field
 
-enum GameObjectFlags
+enum GameObjectFlags : uint32
 {
     GO_FLAG_IN_USE                                  = 0x00000001, // disables interaction while animated
     GO_FLAG_LOCKED                                  = 0x00000002, // require key, spell, event, etc to be opened. Makes "Locked" appear in tooltip
