@@ -1,7 +1,7 @@
 --
 -- Player bots (local): validated instance/dungeon traversal links (`bot_nav_link`).
 --
--- Roadmap item 224's authoring half: emitted by dev-tools/nav-links, which
+-- Emitted by dev-tools/nav-links, which
 -- validated every pair below offline against the shipped navmeshes before it
 -- wrote anything. The file exists only because the whole set validated.
 --
