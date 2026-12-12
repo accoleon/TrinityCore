@@ -53,6 +53,8 @@ namespace
     constexpr float BOT_EXTERNAL_DEFAULT_RANGE = 40.0f;
     /// The recovery an external with none in its spell data is ranked by.
     constexpr uint32 BOT_EXTERNAL_DEFAULT_RECOVERY_MS = 120000;
+    /// The longest global cooldown: a recovery up to this is not an external's own.
+    constexpr uint32 BOT_EXTERNAL_GCD_MS = 1500;
 
     struct ExternalRow
     {
@@ -144,10 +146,18 @@ namespace
         return range > 0.0f ? range : BOT_EXTERNAL_DEFAULT_RANGE;
     }
 
-    uint32 RecoveryMsOf(SpellInfo const* info)
+    /// The time \a info takes to come back once spent: its cooldown, or the recovery of a charge for a spell with
+    /// charges (Pain Suppression, Life Cocoon). A value no longer than a global cooldown is the category's, not the
+    /// external's own.
+    uint32 RecoveryMsOf(SpellInfo const* info, Player const* bot)
     {
-        uint32 const recovery = info ? std::max<uint32>(info->RecoveryTime, info->CategoryRecoveryTime) : 0;
-        return recovery ? recovery : BOT_EXTERNAL_DEFAULT_RECOVERY_MS;
+        if (!info)
+            return BOT_EXTERNAL_DEFAULT_RECOVERY_MS;
+        uint32 recovery = std::max<uint32>(info->RecoveryTime, info->CategoryRecoveryTime);
+        if (info->ChargeCategoryId)
+            if (int32 const charge = bot->GetSpellHistory()->GetChargeRecoveryTime(info->ChargeCategoryId); charge > 0)
+                recovery = std::max<uint32>(recovery, uint32(charge));
+        return recovery > BOT_EXTERNAL_GCD_MS ? recovery : BOT_EXTERNAL_DEFAULT_RECOVERY_MS;
     }
 
     BotExternalPlan::Reason ExternalOrderRefusal(Player* bot, uint32 spell, Unit* target)
@@ -275,7 +285,7 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                     BotExternalPlan::External external;
                     external.Spell = row.Spell;
                     external.SelfOk = row.SelfOk;
-                    external.RecoveryMs = RecoveryMsOf(info);
+                    external.RecoveryMs = RecoveryMsOf(info, member);
                     if (!member->GetSpellHistory()->IsReady(info))
                         external.ReadyInMs = uint32(std::max<int64>(1,
                             std::chrono::duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
