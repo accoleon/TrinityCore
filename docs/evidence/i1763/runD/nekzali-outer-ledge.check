@@ -1,0 +1,10 @@
+# item 1763 run D: Restless Amani rise from both rings; every outer-ledge Amani drops to the floor and builds a path to the well
+log Server.log "\[3470 .*wave [0-9]+: .* [1-6] of 6 rises from the outer ring" > 0
+log Server.log "\[3470 .*Restless Amani \S+ rises on the outer ledge at .* walks to the edge" > 0
+log Server.log "\[3470 .*Restless Amani \S+ rises at \(" > 0
+log Server.log "\[3470 .*rises on the outer ledge at .*no edge with a floor" == 0
+log Server.log "\[3470 .*Restless Amani \S+ lands from the outer ledge at .*path built type 1 " > 0
+log Server.log "\[3470 .*Restless Amani \S+ lands from the outer ledge at .*path (failed|built type ([02-9]|[1-9][0-9]+) )" == 0
+log Server.log "\[3470 .*stopped short of the Soulcoil Well" == 0
+db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id = 3004 AND kind = 'drop' AND verified = 1 AND created_by = 'slice-i1763rd'" == 15
+db world "SELECT COUNT(*) FROM creature WHERE id = 261542 AND map = 3004" == 21

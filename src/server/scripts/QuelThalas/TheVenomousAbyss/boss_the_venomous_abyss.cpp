@@ -769,6 +769,9 @@ constexpr float NekzaliLedgeLevelStep = 0.2f;     // a floor sample this level w
 constexpr float NekzaliLedgeEdgeBackoff = 0.5f;   // the drop starts this far back from the edge
 constexpr float NekzaliLedgeLandingPast = 1.0f;   // the landing is this far past the foot of the slope
 constexpr float NekzaliAmaniAtWell = 10.0f;       // a walk to the well that ends farther out stopped short
+constexpr float NekzaliRiseLift = 1.5f;           // a rise's summon point is this far above its sarcophagus
+constexpr float NekzaliLandingReach = 2.0f;       // a drop that ends farther from its landing is made again ...
+constexpr uint32 NekzaliDropTries = 3;            // ... at most this many times
 constexpr float NekzaliLedgeDropSpeed = 8.0f;
 
 // The Echoes of Jawae (x, y offset from the well's axis): on the outer floor on both sides of the well.
@@ -1313,7 +1316,10 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
             Creature* sarcophagus = ObjectAccessor::GetCreature(*me, guid);
             if (!sarcophagus)
                 continue;
+            // The summon's destination is put on the ground below it (TARGET_DEST_DEST_GROUND searches from 0.5 yd above
+            // the point): from a little higher, a sarcophagus standing a hair below its plinth's surface still finds it.
             Position pos = sarcophagus->GetPosition();
+            pos.m_positionZ += NekzaliRiseLift;
             pos.SetOrientation(pos.GetAbsoluteAngle(WellPosition()));
             CastAt(SPELL_RESTLESS_AMANI_SUMMON, pos, Trinity::StringFormat("wave {} rises from Profaned Sarcophagus {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well",
                 _amaniWave, sarcophagus->GetSpawnId(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), pos.GetExactDist2d(WellPosition())));
@@ -1559,12 +1565,22 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
 
         if (type == POINT_MOTION_TYPE && id == POINT_LEDGE_EDGE)
         {
+            _atEdge = true;
             me->GetMotionMaster()->MoveJump(POINT_LEDGE_DROP, _landing, NekzaliLedgeDropSpeed, 1.0f);
             return;
         }
 
         if (type == EFFECT_MOTION_TYPE && id == POINT_LEDGE_DROP)
         {
+            // A drop cut short (a stun or a knockback mid-air) is made again from where the spirit stands.
+            if (me->GetExactDist(_landing) > NekzaliLandingReach && _dropTries < NekzaliDropTries)
+            {
+                ++_dropTries;
+                LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} drop ended at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from its landing: drops again",
+                    me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetExactDist(_landing)));
+                _descentCheckMs = 0;
+                return;
+            }
             _descending = false;
             if (_broken)
             {
@@ -1614,8 +1630,29 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
 
     // Once its barrier breaks the spirit stops walking and fights the players around it; on the outer ledge it first
     // finishes its drop to the floor.
-    void UpdateAI(uint32 /*diff*/) override
+    void UpdateAI(uint32 diff) override
     {
+        // On the outer ledge the descent is driven from here too: a leg a stun or a knockback cleared is issued again.
+        if (_descending && me->IsAlive())
+        {
+            _descentCheckMs = _descentCheckMs > diff ? _descentCheckMs - diff : 0;
+            if (!_descentCheckMs)
+            {
+                _descentCheckMs = 1000;
+                MovementGeneratorType const motion = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+                if (motion != POINT_MOTION_TYPE && motion != EFFECT_MOTION_TYPE && !me->HasUnitState(UNIT_STATE_CONTROLLED))
+                {
+                    if (_atEdge)
+                        me->GetMotionMaster()->MoveJump(POINT_LEDGE_DROP, _landing, NekzaliLedgeDropSpeed, 1.0f);
+                    else
+                        me->GetMotionMaster()->MovePoint(POINT_LEDGE_EDGE, _edge, true);
+                    LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} at ({:.1f}, {:.1f}, {:.1f}) resumes its descent ({}, motion {})",
+                        me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), _atEdge ? "the drop" : "the walk to the edge",
+                        uint32(motion)));
+                }
+            }
+        }
+
         if (!_broken && !me->HasAura(SPELL_GRAVEBOUND_ADVANCE) && me->IsAlive())
         {
             _broken = true;
@@ -1719,6 +1756,9 @@ private:
     Position _landing;
     bool _broken = false;
     bool _descending = false;
+    bool _atEdge = false;
+    uint32 _dropTries = 0;
+    uint32 _descentCheckMs = 1000;
     uint32 _wellRetries = 0;
 };
 
