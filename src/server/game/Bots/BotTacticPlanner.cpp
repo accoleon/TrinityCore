@@ -110,8 +110,26 @@ namespace BotTacticPlan
         return nullptr;
     }
 
+    bool Board::SpellDead(uint32 spell) const
+    {
+        for (auto const& [id, result] : _spellResults)
+            if (id == spell)
+                return result.first == 0 && result.second >= DeadSpellFires;
+        return false;
+    }
+
     void Board::SetState(Order& order, OrderState state, Reason why, uint32 nowMs)
     {
+        if (state == OrderState::Landed || (state == OrderState::Missed && why == Reason::NoOutcome))
+        {
+            auto it = std::find_if(_spellResults.begin(), _spellResults.end(), [&](auto const& entry) { return entry.first == order.Spell; });
+            if (it == _spellResults.end())
+            {
+                _spellResults.push_back({ order.Spell, { 0, 0 } });
+                it = std::prev(_spellResults.end());
+            }
+            ++(state == OrderState::Landed ? it->second.first : it->second.second);
+        }
         order.State = state;
         order.Why = why;
         order.StateMs = nowMs;
@@ -271,6 +289,15 @@ namespace BotTacticPlan
                     return true;
             return false;
         };
+        // An ability that was fired and landed nothing (a pet command whose pet never cast, an immune target).
+        auto const missedRecently = [&](ObjectGuid bot, uint32 spell)
+        {
+            for (Order const& order : board.Orders())
+                if (order.Bot == bot && order.Spell == spell && order.State == OrderState::Missed
+                    && Diff(now, order.StateMs) < int64(config.MissHoldMs))
+                    return true;
+            return false;
+        };
         // The open order (board or planned) of one of \a kinds on \a target.
         auto const open = [&](ObjectGuid target, std::initializer_list<Verb> kinds)
         {
@@ -312,7 +339,8 @@ namespace BotTacticPlan
                     continue;
                 Ability const* ability = nullptr;
                 for (Ability const& candidate : agent.Abilities)
-                    if (candidate.Kind == kind && int64(candidate.CooldownLeftMs) <= fireIn && snapshot.InRange(agent.Bot, add.Guid, candidate.Spell))
+                    if (candidate.Kind == kind && int64(candidate.CooldownLeftMs) <= fireIn && snapshot.InRange(agent.Bot, add.Guid, candidate.Spell)
+                        && !missedRecently(agent.Bot, candidate.Spell) && !board.SpellDead(candidate.Spell))
                     {
                         ability = &candidate;
                         break;

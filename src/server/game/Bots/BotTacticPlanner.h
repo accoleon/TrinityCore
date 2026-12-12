@@ -159,7 +159,8 @@ namespace BotTacticPlan
         uint32 KnockbackHoldMs = 3000;  // a knocked-back unit is not knocked back again for this long
         uint32 GripHoldMs = 5000;       // a gripped unit is not gripped again for this long
         uint32 RetryHoldMs = 4000;      // a bot whose order on a unit failed is not ordered on it again for this long
-        uint32 KeepMs = 15000;          // a closed record stays this long
+        uint32 MissHoldMs = 20000;      // an ability whose order missed (fired, nothing landed) is not ordered for this long
+        uint32 KeepMs = 25000;          // a closed record stays this long (past MissHoldMs)
     };
 
     using Change = Order;
@@ -187,7 +188,12 @@ namespace BotTacticPlan
 
         std::vector<Change> TakeChanges();
         bool HasChanges() const { return !_changes.empty(); }
-        void Clear() { _orders.clear(); _changes.clear(); _links.clear(); }
+        void Clear() { _orders.clear(); _changes.clear(); _links.clear(); _spellResults.clear(); }
+
+        /// An ability whose orders on this board were fired `DeadSpellFires` times with no outcome and never landed
+        /// (a spell the core carries out with no effect on the unit): the planner orders it no more.
+        bool SpellDead(uint32 spell) const;
+        static constexpr uint32 DeadSpellFires = 3;
 
     private:
         void SetState(Order& order, OrderState state, Reason why, uint32 nowMs);
@@ -196,12 +202,15 @@ namespace BotTacticPlan
         std::vector<Change> _changes;
         uint64 _nextId = 1;
         std::vector<std::pair<ObjectGuid, uint8>> _links;   // bot-state: owner Board
+        /// Keyed by ability: (landed, missed with no outcome).
+        std::vector<std::pair<uint32, std::pair<uint32, uint32>>> _spellResults;
     };
 
     /// The new orders: for each walking add by its arrival, the next hold (a stun while its diminishing allows, else a
     /// root) timed to the end of the hold on it; with no hold to give, a grip or a knockback while it walks free; and a
     /// slow last, when no hold follows. Each link goes to a bot of a role its rule asks for, with no other open order,
-    /// whose ability is back by the fire time and reaches the add now; among those the one ordered least recently.
+    /// whose ability is back by the fire time, reaches the add now and has not missed lately; among those the one ordered
+    /// least recently.
     std::vector<Order> PlanTactics(Snapshot const& snapshot, Board const& board, Config const& config);
 }
 
