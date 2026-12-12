@@ -84,6 +84,7 @@ enum TheVenomousAbyssCreatureIds
     NPC_ZULJARRA           = 259319, // portal hall: announces the wing gates
 
     NPC_RESTLESS_AMANI     = 261509, // Nek'zali: summoned by 1290322
+    NPC_PROFANED_SARCOPHAGUS = 261542, // Nek'zali: the sarcophagi a Restless Amani rises from
     NPC_ECHO_OF_JAWAE      = 263050, // Nek'zali: summoned by 1289902
     NPC_LATENT_CULTIST     = 261908, // Nek'zali: the spirit that rises where Essence Rend ends (1289985)
     NPC_ESSENCE_REND_LINK  = 22517,  // Nek'zali: World Trigger (Large AOI), the caster of one Essence Rend link (1287427)
