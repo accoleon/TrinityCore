@@ -213,8 +213,11 @@ namespace
     /// The spot wait holds only while the target comes to the spot: a target that has not come this many yards
     /// closer to it within `BOT_DUNGEON_HOLD_SPOT_COME_MS` (it fights a member where it stands, casts from range or
     /// is held by something else) ends the wait, and the tank goes to it.
+    /// A target whose victim is another unit (a member it fights where it stands, the second tank) is not coming:
+    /// the wait ends for it once `BOT_DUNGEON_HOLD_SPOT_ON_OTHER_MS` of the wait have passed (the opener's threat lands).
     constexpr float BOT_DUNGEON_HOLD_SPOT_COME_YD = 2.0f;
     constexpr uint32 BOT_DUNGEON_HOLD_SPOT_COME_MS = 2000;
+    constexpr uint32 BOT_DUNGEON_HOLD_SPOT_ON_OTHER_MS = 1000;
     constexpr uint32 BOT_DUNGEON_MOVE_REFUSED_RELOG_MS = 3000;
     /// The party's melee spread round a target the tank fights: the yards the chase test adds to every
     /// un-engaged hostile's aggro radius around the target's point.
@@ -9022,8 +9025,12 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
         // stands: standing on the spot then only keeps the tank out of melee, its threat on the ranged opener alone.
         if (waiting && !targetAtSpot)
         {
+            Unit const* const targetVictim = target->GetVictim();
+            char const* notComing = nullptr;
             if (run.HoldNotComingTarget == target->GetGUID())
                 waiting = false;
+            else if (targetVictim && targetVictim != tank && getMSTimeDiff(run.HoldOpenedMs, now) >= BOT_DUNGEON_HOLD_SPOT_ON_OTHER_MS)
+                notComing = "on_other";
             else if (run.HoldComeTarget != target->GetGUID())
             {
                 run.HoldComeTarget = target->GetGUID();
@@ -9036,14 +9043,15 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
                 run.HoldComeSinceMs = now ? now : 1;
             }
             else if (getMSTimeDiff(run.HoldComeSinceMs, now) >= BOT_DUNGEON_HOLD_SPOT_COME_MS)
+                notComing = "still";
+            if (notComing)
             {
                 run.HoldNotComingTarget = target->GetGUID();
                 waiting = false;
-                Unit const* const targetVictim = target->GetVictim();
-                RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId).Str("result", "not_coming").UInt("pull_n", run.Pulls)
+                RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId).Str("result", "not_coming").Str("why", notComing).UInt("pull_n", run.Pulls)
                     .Str("target", target->GetName()).UInt("entry", target->GetEntry())
                     .Real("spot_yd", targetSpotYd).Real("tank_yd", tank->GetExactDist2d(target))
-                    .UInt("held_ms", getMSTimeDiff(run.HoldOpenedMs, now)).UInt("still_ms", getMSTimeDiff(run.HoldComeSinceMs, now))
+                    .UInt("held_ms", getMSTimeDiff(run.HoldOpenedMs, now)).UInt("still_ms", run.HoldComeTarget == target->GetGUID() ? getMSTimeDiff(run.HoldComeSinceMs, now) : 0)
                     .Str("target_victim", targetVictim ? targetVictim->GetName() : "").Bool("target_moving", target->isMoving())
                     .Bool("target_clear", safeTarget).Emit();
             }
