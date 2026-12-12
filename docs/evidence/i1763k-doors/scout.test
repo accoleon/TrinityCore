@@ -1,0 +1,15 @@
+sleep 1
+type .gm on
+sleep 1
+type .go xyz 35 0 553.5 3004 0
+sleep 3
+type .gobject near 60
+sleep 8
+key alt+z
+shot entrance-scout
+key alt+z
+type .go xyz 215 0 522.5 3004 0
+sleep 6
+key alt+z
+shot gate-scout
+key alt+z

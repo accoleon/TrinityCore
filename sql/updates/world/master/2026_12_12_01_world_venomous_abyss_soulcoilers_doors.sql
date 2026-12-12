@@ -10,7 +10,7 @@
 DELETE FROM `gameobject_template` WHERE `entry` IN (99138505, 99138506);
 INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `ScriptName`, `VerifiedBuild`) VALUES
 (99138505, 0, 127159, 'Soulcoil Well Gate', 1, '', 0),
-(99138506, 0, 127061, 'Soulcoilers Entrance Door', 1, '', 0);
+(99138506, 0, 127159, 'Soulcoilers Entrance Door', 1, '', 0);
 DELETE FROM `gameobject_template_addon` WHERE `entry` IN (99138505, 99138506);
 INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`) VALUES
 (99138505, 0, 48),

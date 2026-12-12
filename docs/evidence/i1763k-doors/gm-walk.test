@@ -1,0 +1,25 @@
+# GM walk test: Rayna (GM on) autoruns north into each door; .gps logs her position before and after (GM.log).
+type .gm on
+sleep 1
+type .go xyz 245 0 522.5 3004 0
+sleep 4
+type .gps
+key Num_Lock
+sleep 6
+key Num_Lock
+sleep 1
+type .gps
+key alt+z
+shot gate-walk
+key alt+z
+type .go xyz 45 0 553.5 3004 0
+sleep 4
+type .gps
+key Num_Lock
+sleep 6
+key Num_Lock
+sleep 1
+type .gps
+key alt+z
+shot entrance-walk
+key alt+z
