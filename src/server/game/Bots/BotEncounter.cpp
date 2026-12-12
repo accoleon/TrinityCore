@@ -1221,6 +1221,15 @@ bool IsCarriedAura(uint32 auraId)
     return false;
 }
 
+bool IsRaidCooldownCast(uint32 spellId)
+{
+    for (Policy const& policy : Policies())
+        for (RaidCooldownRule const& rule : policy.RaidCooldowns)
+            if (rule.CastSpell == spellId)
+                return true;
+    return false;
+}
+
 void NoteCarriedEnd(Player* bearer, uint32 auraId)
 {
     if (!bearer || !bearer->IsAlive() || !bearer->IsInWorld() || !auraId)

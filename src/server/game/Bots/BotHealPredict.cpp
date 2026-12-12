@@ -15,6 +15,7 @@
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
 #include "BotLfgMgr.h"
@@ -122,6 +123,11 @@ void BotHealPredict::NoteCast(Spell const* spell)
     uint32 root = spell->GetSpellInfo()->Id;
     if (SpellInfo const* const aura = spell->GetTriggeredByAuraSpell())
         root = aura->Id;
+    // The cast a raid cooldown window counts from (`BotEncounter::RaidCooldownWindow` reads this stamp).
+    if (BotEncounter::IsRaidCooldownCast(spell->GetSpellInfo()->Id))
+        BotEvent("Combat", "encounter", "raid_cooldown_cast").By("framework").UInt("caster_entry", caster->GetEntry())
+            .UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spell->GetSpellInfo()->Id)
+            .UInt("map", caster->GetMapId()).UInt("instance_id", caster->GetInstanceId()).Bool("triggered", spell->IsTriggered()).Emit();
     std::lock_guard<std::mutex> lock(_rootLock);
     if (!spell->m_originalCastId.IsEmpty() && spell->m_originalCastId != spell->m_castId)
         if (auto const parent = _roots.find(spell->m_originalCastId); parent != _roots.end())
