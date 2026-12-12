@@ -468,8 +468,8 @@ private:
         float Fx = 0.0f;
         float Fy = 0.0f;
         float Fz = 0.0f;
-        // A `walk` hop first walks to the near mouth (the lip of a ramp), then down/up the link to the far
-        // mouth; ViaMouth holds while the first leg is in flight.
+        // A `walk` or `drop` hop first walks to the near mouth (the lip of a ramp, the edge of a drop), then along
+        // the link to the far mouth; ViaMouth holds while the first leg is in flight.
         bool ViaMouth = false;
         float Nx = 0.0f;
         float Ny = 0.0f;

@@ -3876,8 +3876,12 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // its own floor, then along the link to the far mouth, judged by the client's ground rules like any walked leg. The
     // jump line straight from the bot to the far mouth ran into the loft floor before the ramp's lip (a bot 3 yd behind
     // the near mouth on the level loft: the line's knee height falls below the floor within 1.5 yd, knee_hit).
+    // A `drop` hop also walks to its near mouth first: the mouth is the edge, and the straight line from a bot standing
+    // a few yards back on the ledge dives into a steep slope's face before the edge (the outer ledge of the Soulcoil
+    // Well arena: knee_hit from every point of a 4 yd mouth but its edge).
     bool const walkLink = chosen->Kind == "walk";
-    bool const viaMouth = chosen->UseType == 0 && walkLink && std::hypot(bx - nearX, by - nearY) > 0.5f;
+    bool const dropLink = chosen->Kind == "drop";
+    bool const viaMouth = chosen->UseType == 0 && (walkLink || dropLink) && std::hypot(bx - nearX, by - nearY) > 0.5f;
 
     // The hop is a deliberate jump/drop along a straight spline: its line must clear geometry at knee
     // and head height (BotWalkValidator, Jump). A refused link is not launched; its cooldown still applies.

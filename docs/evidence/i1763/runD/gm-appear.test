@@ -1,0 +1,8 @@
+# GM camera: Rayna (GM, invisible) joins the raid's instance at Kriadrar
+type .gm on
+sleep 1
+type .gm visible off
+sleep 1
+type .appear Kriadrar
+sleep 6
+shot appear
