@@ -250,8 +250,9 @@ void Metric::Unload()
         SendBatch();
     }
 
-    _batchTimer->cancel();
-    _overallStatusTimer->cancel();
+    // the timers are destroyed here, while their io_context still exists; the Metric singleton outlives it
+    _batchTimer.reset();
+    _overallStatusTimer.reset();
 }
 
 void Metric::ScheduleOverallStatusLog()
