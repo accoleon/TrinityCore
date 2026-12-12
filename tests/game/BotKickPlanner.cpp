@@ -286,3 +286,41 @@ TEST_CASE("Kick board: a kick with no order is recorded fired, own; a landed int
             sawOwnFired = true;
     REQUIRE(sawOwnFired);
 }
+
+TEST_CASE("Kick board: a kick's second interrupt effect after it landed opens no record", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
+    snapshot.OpenCasts = { Guid(11) };
+    Board board;
+    board.Commit(PlanKicks(snapshot, board, Config()), Now);
+    uint64 const id = board.Orders()[0].Id;
+    board.Ack(id, OrderReason::None, Now + 10);
+    board.Outcome(Guid(1), "k1", Shivercore, 244759, Guid(11), Shroud, 47528, OrderReason::None, Now + 20);
+    board.Outcome(Guid(1), "k1", Shivercore, 244759, ObjectGuid(), 0, 47528, OrderReason::NotCasting, Now + 20);
+    board.Fire(Guid(1), "k1", Shivercore, 244759, Guid(11), Shroud, 47528, Now + 20);
+    REQUIRE(board.Orders().size() == 1);
+    REQUIRE(board.Find(id)->State == OrderState::Landed);
+}
+
+TEST_CASE("Kick board: a kick at a cast that already ended is one record, fired then missed", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
+    snapshot.OpenCasts = { Guid(11) };
+    Board board;
+    board.Commit(PlanKicks(snapshot, board, Config()), Now);
+    uint64 const id = board.Orders()[0].Id;
+    board.Ack(id, OrderReason::None, Now + 10);
+    board.Outcome(Guid(1), "k1", Shivercore, 244759, ObjectGuid(), 0, 47528, OrderReason::NotCasting, Now + 30);
+    board.Fire(Guid(1), "k1", Shivercore, 244759, Guid(11), Shroud, 47528, Now + 30);
+    REQUIRE(board.Orders().size() == 1);
+    REQUIRE(board.Find(id)->State == OrderState::Missed);
+    REQUIRE(board.Find(id)->Reason == OrderReason::NotCasting);
+
+    Board own;
+    own.Outcome(Guid(3), "k3", Shivercore, 244759, ObjectGuid(), 0, 2139, OrderReason::NotCasting, Now + 40);
+    own.Fire(Guid(3), "k3", Shivercore, 244759, Guid(11), Shroud, 2139, Now + 40);
+    REQUIRE(own.Orders().size() == 1);
+    REQUIRE(own.Orders()[0].State == OrderState::Missed);
+}
