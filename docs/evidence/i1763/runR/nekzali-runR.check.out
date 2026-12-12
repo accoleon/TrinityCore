@@ -1,0 +1,16 @@
+PASS  2  db  12 == 12  SELECT COUNT(*) FROM creature WHERE id=261542 AND map=3004
+PASS  3  db  12 == 12  SELECT COUNT(*) FROM creature WHERE id=261542 AND map=3004 A
+PASS  4  db  12 == 12  SELECT COUNT(*) FROM creature WHERE id=261542 AND SQRT(POW(p
+PASS  5  db  3 == 3  SELECT COUNT(*) FROM creature WHERE id=261542 AND position_x
+PASS  6  db  3 == 3  SELECT COUNT(*) FROM creature WHERE id=261542 AND position_x
+PASS  7  db  3 == 3  SELECT COUNT(*) FROM creature WHERE id=261542 AND position_x
+PASS  8  db  3 == 3  SELECT COUNT(*) FROM creature WHERE id=261542 AND position_x
+PASS  9  db  256 == 256  SELECT StaticFlags1 & 0x100 FROM creature_template_difficult
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_12_02_world
+PASS  11  log  1 == 1  Nek'zali the Soulcoiler \(259927\) dies
+PASS  12  log  2 >= 2  wave [0-9]+: .* 12 Profaned Sarcophagi
+PASS  13  log  12 >= 12  Restless Amani Creature-\S+ rises at \([0-9.-]+, [0-9.-]+, 5
+PASS  14  log  0 == 0  Restless Amani Creature-\S+ rises at \([0-9.-]+, [0-9.-]+, 5
+PASS  15  log  12 >= 12  Restless Amani Creature-\S+ steps onto the arena floor
+PASS  16  log  0 == 0  on the outer ledge|lands from the outer ledge
+check: 15 passed, 0 failed
