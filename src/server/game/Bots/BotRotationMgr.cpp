@@ -262,7 +262,9 @@ namespace BotRotationDetail
         int const verdict = sBotRotationMgr->KickAssignVerdict(victim, cast, bot);
         if (verdict == 2)
             return false;
+        // An instance with a controller has no claims: its order board answered the verdict.
         if (verdict == 0 && sConfigMgr->GetBoolDefault("Bot.Rotation.InterruptClaim", true)
+            && !sBotRotationMgr->KickOrdersControlled(victim)
             && sBotRotationMgr->InterruptCastIsClaimed(victim, cast, bot))
             return false;
 
@@ -663,6 +665,9 @@ namespace BotRotationDsl
         { "target_dispellable",      G_TargetDispellable,    false, 1 },
         { "interruptible_caster",    G_InterruptibleCaster,  false },
         { "kick_target",             G_KickTarget,           false, 1 },
+        // The instance controller's kick order this bot holds, accepted and not fired, whose cast is open: 1 / the caster.
+        { "assigned_kick",           G_AssignedKick,         false },
+        { "assigned_kick_target",    G_AssignedKickTarget,   false },
         { "untaunted_enemy",         G_UntauntedEnemy,       false },
         // The tank's threat view - the victim is hitting another party member (and carries no taunt
         // of the bot's); how many enemies within the radius are hitting another party member.
@@ -890,6 +895,7 @@ namespace BotRotationDsl
         { "untaunted_enemy",         TargetKind::PointerGate },
         { "interruptible_caster",    TargetKind::PointerGate },
         { "kick_target",             TargetKind::PointerGate },
+        { "assigned_kick_target",    TargetKind::PointerGate },
         { "lowest_hp_on_map",        TargetKind::PointerGate },
         { "dead_member",             TargetKind::PointerGate },
         { "dead_member_priority",    TargetKind::PointerGate },
@@ -2823,6 +2829,8 @@ namespace BotRotationDsl
                 case G_HamstringTarget:     return Value::Unit_(HamstringTarget(ctx));
                 case G_WalkingAddGripTarget: return Value::Unit_(BotEncounter::WalkingAddGripTarget(bot));
                 case G_TacticTarget:         return Value::Unit_(BotEncounter::TacticTargetOf(bot));
+                case G_AssignedKick:         return Value::Num(sBotRotationMgr->AssignedKickCaster(bot) ? 1 : 0);
+                case G_AssignedKickTarget:   return Value::Unit_(sBotRotationMgr->AssignedKickCaster(bot));
                 case G_HamstringTargetHp:
                 {
                     Unit* const target = HamstringTarget(ctx);
@@ -3630,6 +3638,35 @@ SpellInfo const* BotRotationMgr::ReadyKickSpell(Player* bot) const
             return info;
     }
     return nullptr;
+}
+
+SpellInfo const* BotRotationMgr::KickSpellOf(Player* bot, uint32& cooldownLeftMs, uint32& cooldownMs) const
+{
+    cooldownLeftMs = 0;
+    cooldownMs = 0;
+    uint32 const spec = GetRotationSpec(bot);
+    if (!spec)
+        return nullptr;
+    BotRotationDsl::Program const* const program = ResolveRotationProgram(bot, spec);
+    if (!program)
+        return nullptr;
+    SpellInfo const* best = nullptr;
+    for (BotRotationDsl::Rule const& rule : program->Rules())
+    {
+        if (!RuleIsInterruptAction(rule) || !rule.Action.SpellId)
+            continue;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(rule.Action.SpellId, DIFFICULTY_NONE);
+        if (!info || !bot->HasSpell(info->Id))
+            continue;
+        uint32 const left = uint32(std::max<int64>(0, bot->GetSpellHistory()->GetRemainingCooldown(info).count()));
+        if (!best || left < cooldownLeftMs)
+        {
+            best = info;
+            cooldownLeftMs = left;
+            cooldownMs = std::max<uint32>({ info->RecoveryTime, info->CategoryRecoveryTime, 1000u });
+        }
+    }
+    return best;
 }
 
 bool BotRotationMgr::InterruptKickReady(Player* bot) const

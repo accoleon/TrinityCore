@@ -18,6 +18,7 @@
 #include "BotInstanceController.h"
 #include "BotCombatMetrics.h"
 #include "BotMgr.h"
+#include "BotRotationMgr.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "Log.h"
@@ -33,6 +34,9 @@ namespace
 {
     /// How often a controller asks whether its runs still hold a member (the world-thread sweep's own cadence).
     constexpr uint32 BOT_INSTANCE_CLOSE_INTERVAL_MS = 2000;
+    /// How often a controller plans its kick orders (a bot ticks every 100-200 ms; a plan between two of its ticks is
+    /// read once).
+    constexpr uint32 BOT_INSTANCE_KICK_PLAN_INTERVAL_MS = 100;
 
     /// The controllers this thread holds, innermost last.
     thread_local std::vector<BotInstanceController*> tHeld;
@@ -430,7 +434,7 @@ void BotInstanceController::CloseGoneRuns(char const* gone)
     }
 }
 
-void BotInstanceController::Update(uint32 /*diff*/)
+void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
 {
     Lock lock(*this);
     if (!lock.Owns())
@@ -443,6 +447,11 @@ void BotInstanceController::Update(uint32 /*diff*/)
     }
 
     uint32 const now = getMSTime();
+    if (map && getMSTimeDiff(_kickBoard.LastPlanMs, now) >= BOT_INSTANCE_KICK_PLAN_INTERVAL_MS)
+    {
+        _kickBoard.LastPlanMs = now;
+        sBotRotationMgr->PlanKickOrders(*this, map);
+    }
     if (_nextCloseMs && now < _nextCloseMs)
         return;
 
@@ -455,7 +464,7 @@ void BotInstanceController::Update(uint32 /*diff*/)
 void BotInstanceController::OnInstanceMapUpdate(InstanceMap* map, uint32 diff)
 {
     if (std::shared_ptr<BotInstanceController> const controller = Registry().Find(map->GetInstanceId()))
-        controller->Update(diff);
+        controller->Update(map, diff);
 }
 
 void BotInstanceController::OnInstanceMapUnload(InstanceMap* map)

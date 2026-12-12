@@ -143,7 +143,9 @@ namespace BotRotationDsl
         G_SelfDeadly, G_TargetDeadly, G_TargetDeadlyByAbility, G_TargetExternalClaimed, G_GroupCooldownClaimed, G_DeadlyCount,
         G_GroupCooldownMembers, G_ElemDeadly, G_ElemDeadlyByAbility, G_ElemExternalClaimed,
         // An encounter's raid damage event the healers' raid cooldowns answer (BotEncounter::RaidCooldownWindow)
-        G_RaidCooldownWindow
+        G_RaidCooldownWindow,
+        // The controller's kick order the bot holds (accepted, unfired, its cast open) and that order's caster
+        G_AssignedKick, G_AssignedKickTarget
     };
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not
