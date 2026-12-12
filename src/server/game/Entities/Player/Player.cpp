@@ -19079,6 +19079,7 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
     GetSession()->SetPlayer(this);
     MapEntry const* mapEntry = sMapStore.LookupEntry(mapId);
     Map* map = nullptr;
+    Optional<uint32> loginRaidFinderDungeon;
     bool player_at_bg = false;
     if (!mapEntry || !IsPositionValid())
     {
@@ -19246,20 +19247,35 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
     }
     else if (mapEntry->IsDungeon() && instanceId)
     {
+        // A member of a raid finder group rejoins the group's one instance of the wing
+        if (Group* lfgGroup = GetGroup())
+            if (lfgGroup->isLFGGroup())
+                if (uint32 dungeonId = sLFGMgr->GetDungeon(lfgGroup->GetGUID()))
+                    if (lfg::LFGDungeonData const* dungeonData = sLFGMgr->GetLFGDungeonData(dungeonId))
+                    {
+                        Difficulty groupDifficulty = lfgGroup->GetDifficultyID(mapEntry);
+                        if (dungeonData->map == mapId
+                            && (groupDifficulty == DIFFICULTY_LFR || groupDifficulty == DIFFICULTY_LFR_NEW || groupDifficulty == DIFFICULTY_LFR_15TH_ANNIVERSARY))
+                            loginRaidFinderDungeon = dungeonId;
+                    }
+
         // try finding instance by id first
         map = sMapMgr->FindMap(mapId, instanceId);
 
         // Instance ids restart from 1 at boot, so the saved id may name another group's instance.
-        // Drop it so CreateMap routes this player to its own group's instance.
+        // Drop it so CreateMap routes this player to its own group's instance. A raid finder member
+        // keeps only an instance its own group owns.
         if (map)
             if (InstanceMap const* foundInstance = map->ToInstanceMap())
-                if (Group* owner = foundInstance->GetOwningGroup())
-                    if (!IsInGroup(owner->GetGUID()))
-                    {
-                        TC_LOG_DEBUG("lfg.teleport", "Player::LoadFromDB: player '{}' saved instance {} of map {} is owned by group {} which it is not in; choosing its own instance instead",
-                            GetName(), instanceId, mapId, owner->GetGUID().ToString());
-                        map = nullptr;
-                    }
+            {
+                Group* owner = foundInstance->GetOwningGroup();
+                if (owner ? !IsInGroup(owner->GetGUID()) : loginRaidFinderDungeon.has_value())
+                {
+                    TC_LOG_DEBUG("lfg.teleport", "Player::LoadFromDB: player '{}' saved instance {} of map {} is owned by group {} which it is not in; choosing its own instance instead",
+                        GetName(), instanceId, mapId, owner ? owner->GetGUID().ToString() : std::string("none"));
+                    map = nullptr;
+                }
+            }
     }
 
     // Map could be changed before
@@ -19280,9 +19296,13 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
     bool isNewMap = false;
     if (!map)
     {
-        map = sMapMgr->CreateMap(mapId, this);
+        map = sMapMgr->CreateMap(mapId, this, loginRaidFinderDungeon);
         isNewMap = true;
     }
+
+    if (loginRaidFinderDungeon && map)
+        TC_LOG_INFO("lfg.teleport", "Login: player {} rejoins raid finder group {} instance {} of map {} (LFGDungeons {})",
+            GetName(), GetGroup()->GetGUID().ToString(), map->GetInstanceId(), mapId, *loginRaidFinderDungeon);
 
     AreaTriggerTeleport const* areaTrigger = nullptr;
     bool check = false;
