@@ -3832,6 +3832,9 @@ void Unit::_ApplyAura(AuraApplication* aurApp, uint32 effMask)
         }
     }
 
+    if (GetTypeId() == TYPEID_UNIT)
+        BotEncounter::NoteControlAura(this, aura, true, AURA_REMOVE_NONE);
+
     if (Player* player = ToPlayer())
     {
         if (Map* map = FindMap(); map && map->GetEncounterBook())
@@ -3869,8 +3872,12 @@ void Unit::_UnapplyAura(AuraApplicationMap::iterator& i, AuraRemoveMode removeMo
         BotEncounter::NoteCarriedEnd(ToPlayer(), aura->GetId());
 
     if (Player* player = ToPlayer())
+    {
         if (Map* map = FindMap(); map && map->GetEncounterBook())
             BotEncounterReport::OnAuraRemove(map->GetEncounterBook(), player, aura);
+    }
+    else if (GetTypeId() == TYPEID_UNIT)
+        BotEncounter::NoteControlAura(this, aura, false, uint8(removeMode));
 
     Unit* caster = aura->GetCaster();
 
