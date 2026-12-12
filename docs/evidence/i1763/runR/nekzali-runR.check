@@ -1,0 +1,16 @@
+# Nek'zali the Soulcoiler (3470): Profaned Sarcophagi three to each diagonal wall on the low candle shelf; Restless Amani rise on the floor in front of them
+db world "SELECT COUNT(*) FROM creature WHERE id=261542 AND map=3004" == 12
+db world "SELECT COUNT(*) FROM creature WHERE id=261542 AND map=3004 AND ABS(position_z-526.3)<0.01" == 12
+db world "SELECT COUNT(*) FROM creature WHERE id=261542 AND SQRT(POW(position_x-205.824,2)+POW(position_y+0.182,2)) BETWEEN 51 AND 61" == 12
+db world "SELECT COUNT(*) FROM creature WHERE id=261542 AND position_x<205.824 AND position_y<-0.182" == 3
+db world "SELECT COUNT(*) FROM creature WHERE id=261542 AND position_x>205.824 AND position_y<-0.182" == 3
+db world "SELECT COUNT(*) FROM creature WHERE id=261542 AND position_x<205.824 AND position_y>-0.182" == 3
+db world "SELECT COUNT(*) FROM creature WHERE id=261542 AND position_x>205.824 AND position_y>-0.182" == 3
+db world "SELECT StaticFlags1 & 0x100 FROM creature_template_difficulty WHERE Entry=261542 AND DifficultyID=0" == 256
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_12_02_world_nekzali_sarcophagi_on_ledge.sql'" == 1
+log Server.log.2026-12-12_22-01-48 "Nek'zali the Soulcoiler \(259927\) dies" == 1
+log Server.log.2026-12-12_22-01-48 "wave [0-9]+: .* 12 Profaned Sarcophagi" >= 2
+log Server.log.2026-12-12_22-01-48 "Restless Amani Creature-\S+ rises at \([0-9.-]+, [0-9.-]+, 522\.1\), (49|5[0-4])\.[0-9] yd from the well" >= 12
+log Server.log.2026-12-12_22-01-48 "Restless Amani Creature-\S+ rises at \([0-9.-]+, [0-9.-]+, 5(2[3-9]|3[0-9])\." == 0
+log Server.log.2026-12-12_22-01-48 "Restless Amani Creature-\S+ steps onto the arena floor" >= 12
+log Server.log.2026-12-12_22-01-48 "on the outer ledge|lands from the outer ledge" == 0

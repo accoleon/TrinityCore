@@ -1,0 +1,13 @@
+# acceptance stills, 4k at the seeded full zoom-out: the run O floor viewpoint, the retail guide frames' viewpoints
+# (above the floor by the east wall's brazier pillar looking along the north-east wall), and one overview per quadrant
+# from above the Soulcoil Well
+type ".gm fly on"
+type ".go xyz 205.8 -30 522.5 3004 4.71"
+sleep 5
+shot acc-runO-view
+type ".go xyz 210 -28 542 3004 5.18"
+sleep 4
+shot acc-retail-013-view
+type ".go xyz 196 -30 540 3004 4.30"
+sleep 4
+shot acc-retail-050-view

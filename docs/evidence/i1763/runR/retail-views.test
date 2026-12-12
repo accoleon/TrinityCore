@@ -1,0 +1,12 @@
+# our views matched to the retail guide frames: looking along a diagonal wall's candle shelf toward its brazier pillar
+# from the shelf's far end (frames b-013 and b-060), and a front view of a wall from above the floor (frame b-050)
+type ".gm fly on"
+type ".go xyz 168 -20 538 3004 5.187"
+sleep 4
+shot acc-along-south-east
+type ".go xyz 243 -20 538 3004 4.25"
+sleep 4
+shot acc-along-north-east
+type ".go xyz 189 -24 536 3004 4.03"
+sleep 4
+shot acc-front-south-east

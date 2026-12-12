@@ -1,0 +1,14 @@
+# one overview per quadrant, 4k at the seeded full zoom-out: GM Rayna hovering 20 yd out from the well toward the quadrant, 20 yd up, facing its diagonal wall
+type ".gm fly on"
+type ".go xyz 191.68 -14.32 542 3004 3.927"
+sleep 4
+shot acc-overview-south-east
+type ".go xyz 219.97 -14.32 542 3004 5.498"
+sleep 4
+shot acc-overview-north-east
+type ".go xyz 191.68 13.96 542 3004 2.356"
+sleep 4
+shot acc-overview-south-west
+type ".go xyz 219.97 13.96 542 3004 0.785"
+sleep 4
+shot acc-overview-north-west
