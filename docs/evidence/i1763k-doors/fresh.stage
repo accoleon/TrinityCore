@@ -1,0 +1,19 @@
+# A second raid finder party for The Soulcoilers with fresh characters, so its instance starts with the entrance arch shut.
+bots 2 Human Male Paladin Protection 90
+  gear provision tank raid
+bots 2 Human Female Priest Holy 90
+  gear provision healer raid
+bots 2 Dwarf Male Paladin Holy 90
+  gear provision healer raid
+bots 1 NightElf Female Druid Restoration 90
+  gear provision healer raid
+bots 4 Human Male Mage Fire 90
+  gear provision dps raid
+bots 4 NightElf Female Hunter BeastMastery 90
+  gear provision dps raid
+bots 4 Human Male Paladin Retribution 90
+  gear provision dps raid
+bots 3 Dwarf Male Warrior Fury 90
+  gear provision dps raid
+bots 3 Human Female Warlock Destruction 90
+  gear provision dps raid

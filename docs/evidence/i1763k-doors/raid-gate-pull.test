@@ -1,0 +1,22 @@
+# Rayna (already in the bots' raid finder instance at the gate) films the north gate during the Nek'zali pull and
+# open after the kill, then autoruns through it (.gps before and after, GM.log).
+sleep 1
+key alt+z
+shot north-gate-shut-during-pull
+key alt+z
+wait-log 'encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE' 1 900
+sleep 6
+key alt+z
+shot north-gate-open-after-kill
+key alt+z
+type .go xyz 245 0 522.5 3004 0
+sleep 4
+type .gps
+key Num_Lock
+sleep 6
+key Num_Lock
+sleep 1
+type .gps
+key alt+z
+shot north-gate-walked-through
+key alt+z

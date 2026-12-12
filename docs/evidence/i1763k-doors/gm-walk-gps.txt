@@ -1,0 +1,12 @@
+# GM.log: Rayna (GM on) autoruns north for 6 s from each .gps start; the logged position is where the command ran.
+# 08:57 UTC: normal-difficulty instance, both doors shut (stopped at X 263.2 by the gate at 265, X 72.2 by the arch at 74).
+# 09:14-09:15 UTC: raid finder instance 1 after Nek'zali's kill, gate open (245 -> 287.7).
+2026-12-12_08:57:08 go xyz 245 0 522.5 3004 0  -> at X=215 Y=0 Z=522.48267 map 3004
+2026-12-12_08:57:13 gps  -> at X=245 Y=0 Z=522.132 map 3004
+2026-12-12_08:57:21 gps  -> at X=263.2318 Y=0 Z=522.30273 map 3004
+2026-12-12_08:57:25 go xyz 45 0 553.5 3004 0  -> at X=263.2318 Y=0 Z=522.30273 map 3004
+2026-12-12_08:57:30 gps  -> at X=45 Y=0 Z=553.3539 map 3004
+2026-12-12_08:57:38 gps  -> at X=72.23181 Y=0 Z=553.28894 map 3004
+2026-12-12_09:14:54 go xyz 245 0 522.5 3004 0  -> at X=238 Y=0 Z=522.132 map 3004
+2026-12-12_09:14:59 gps  -> at X=245 Y=0 Z=522.132 map 3004
+2026-12-12_09:15:07 gps  -> at X=287.7 Y=0 Z=522.21387 map 3004

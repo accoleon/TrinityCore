@@ -1,0 +1,45 @@
+# GM camera in the raid finder instance of The Soulcoilers: Rayna (GM, invisible) joins the bots' instance and
+# films the entrance arch shut, then open after the Venomfang Juggernauts die; the north gate shut before and during
+# the Nek'zali pull and open after the kill; then she autoruns through the open gate (.gps before and after, GM.log).
+type .gm on
+sleep 1
+type .gm visible off
+sleep 1
+type .appear Hornarbris
+sleep 8
+type .go xyz 35 0 553.5 3004 0
+sleep 6
+key alt+z
+shot entrance-arch-shut
+key alt+z
+wait-log 'Soulcoilers Entrance Door \(99138506\) .* opens' 1 900
+sleep 4
+key alt+z
+shot entrance-arch-open
+key alt+z
+type .go xyz 238 0 522.5 3004 0
+sleep 6
+key alt+z
+shot north-gate-shut-before-pull
+key alt+z
+wait-log 'encounter 0 \(DungeonEncounter 3470\) .* -> IN_PROGRESS' 1 900
+sleep 20
+key alt+z
+shot north-gate-shut-during-pull
+key alt+z
+wait-log 'encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE' 1 900
+sleep 6
+key alt+z
+shot north-gate-open-after-kill
+key alt+z
+type .go xyz 245 0 522.5 3004 0
+sleep 4
+type .gps
+key Num_Lock
+sleep 6
+key Num_Lock
+sleep 1
+type .gps
+key alt+z
+shot north-gate-walked-through
+key alt+z

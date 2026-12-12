@@ -1,0 +1,25 @@
+# GM camera in a fresh raid finder instance of The Soulcoilers (a fresh party, staged by fresh.stage): Rayna (GM,
+# invisible) joins the instance as soon as the finder creates it and films the entrance arch shut on entry, then open
+# when the two Venomfang Juggernauts die; then the north gate shut before the Nek'zali pull.
+type .gm on
+sleep 1
+type .gm visible off
+wait-log 'Venomous Abyss: instance [0-9]+ difficulty 17 created for LFGDungeons 3316' 1 900
+sleep 10
+type .appear Davin
+sleep 8
+type .go xyz 35 0 553.5 3004 0
+sleep 6
+key alt+z
+shot entrance-arch-shut-on-entry
+key alt+z
+wait-log 'Soulcoilers Entrance Door \(99138506\) .* opens' 1 900
+sleep 3
+key alt+z
+shot entrance-arch-open-after-juggernauts
+key alt+z
+type .go xyz 238 0 522.5 3004 0
+sleep 6
+key alt+z
+shot north-gate-shut-before-pull
+key alt+z
