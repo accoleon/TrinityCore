@@ -911,6 +911,31 @@ void BotAI::UpdateAI(uint32 diff)
                     }
                     petAI->_AttackStart(ownerVictim);
                 }
+            // The owner's fighting guardians (a hunter's Animal Companion) attack a new target only when they have none,
+            // so they take the owner's victim the same way.
+            if (Unit* const ownerVictim = me->GetVictim(); ownerVictim && me->IsInCombat() && !sBotLfgMgr->IsPartyTank(me)
+                && ownerVictim->IsAlive() && me->IsValidAttackTarget(ownerVictim) && BotEncounter::ActivePolicy(me))
+            {
+                std::vector<Creature*> guardians;
+                for (Unit* const controlled : me->m_Controlled)
+                    if (controlled && controlled != pet && controlled->IsGuardian() && controlled->IsAlive()
+                        && controlled->IsInMap(ownerVictim) && controlled->GetVictim() && controlled->GetVictim() != ownerVictim)
+                        if (Creature* const guardian = controlled->ToCreature(); guardian && guardian->IsAIEnabled())
+                            guardians.push_back(guardian);
+                for (Creature* const guardian : guardians)
+                {
+                    Unit* const was = guardian->GetVictim();
+                    BotEvent("Combat", "pet", "assist").Bot(me).Str("pet", guardian->GetName()).UInt("pet_entry", guardian->GetEntry())
+                        .Str("from", was->GetName()).Str("from_guid", was->GetGUID().ToString())
+                        .Str("to", ownerVictim->GetName()).Str("to_guid", ownerVictim->GetGUID().ToString())
+                        .Real("pet_to_yd", guardian->GetExactDist(ownerVictim)).Emit();
+                    guardian->AttackStop();
+                    if (PetAI* const guardianAI = dynamic_cast<PetAI*>(guardian->AI()))
+                        guardianAI->_AttackStart(ownerVictim);
+                    else
+                        guardian->AI()->AttackStart(ownerVictim);
+                }
+            }
             if (Unit* const petVictim = pet->GetVictim(); petVictim && pet->IsAlive()
                 && !sBotDungeonMgr->OpenAllowed(me, petVictim, "pet"))
             {
