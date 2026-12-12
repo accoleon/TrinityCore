@@ -762,10 +762,13 @@ NekzaliRiseCount const* NekzaliRiseCountAt(Position const& pos)
 constexpr float NekzaliOuterLedgeAboveWell = 4.0f;
 constexpr float NekzaliLedgeProbeStep = 0.5f;
 constexpr float NekzaliLedgeProbeRange = 30.0f;
-constexpr float NekzaliLedgeDropMin = 4.0f;       // a ground step this deep is the ledge's edge
-constexpr float NekzaliLedgeEdgeBackoff = 1.0f;   // the drop starts this far back from the last ledge sample
-constexpr float NekzaliLedgeLandingFrom = 2.0f;   // the landing is searched from this far past the edge ...
-constexpr float NekzaliLedgeLandingTo = 8.0f;     // ... to this far, for a floor point whose path reaches the well
+constexpr float NekzaliLedgeDropMin = 4.0f;       // the ground falls this far ...
+constexpr float NekzaliLedgeDropWindow = 4.0f;    // ... within this many yards past the ledge's edge
+constexpr float NekzaliLedgeFallStep = 0.3f;      // a sample this much below the one before starts the fall
+constexpr float NekzaliLedgeLevelStep = 0.2f;     // a floor sample this level with the next ends it
+constexpr float NekzaliLedgeEdgeBackoff = 0.5f;   // the drop starts this far back from the edge
+constexpr float NekzaliLedgeLandingPast = 1.0f;   // the landing is this far past the foot of the slope
+constexpr float NekzaliAmaniAtWell = 10.0f;       // a walk to the well that ends farther out stopped short
 constexpr float NekzaliLedgeDropSpeed = 8.0f;
 
 // The Echoes of Jawae (x, y offset from the well's axis): on the outer floor on both sides of the well.
@@ -1577,6 +1580,16 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
         if (type != POINT_MOTION_TYPE || id != POINT_WELL)
             return;
 
+        if (me->GetExactDist2d(_well) > NekzaliAmaniAtWell)
+        {
+            LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} stopped short of the Soulcoil Well at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd out{}",
+                me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetExactDist2d(_well),
+                _wellRetries < 3 ? ": walks on" : ": stands"));
+            if (_wellRetries++ < 3)
+                WalkToWell("walks on");
+            return;
+        }
+
         LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} reached the Soulcoil Well at {:.1f}% health", me->GetGUID().ToString(),
             me->GetHealthPct()));
         if (Creature* boss = ObjectAccessor::GetCreature(*me, _boss); boss && boss->IsAIEnabled())
@@ -1636,8 +1649,9 @@ private:
             AttackStart(target);
     }
 
-    // The ledge's edge on the line to the well (the last ground sample before the ground falls NekzaliLedgeDropMin or
-    // more) and the first floor point past it whose navigation-mesh path reaches the well.
+    // The ledge's edge on the line to the well and the first floor point past it whose navigation-mesh path reaches the
+    // well. The outer ledge meets the floor in a slope of about 70 degrees, 7-8 yd high over 3 yd, which no walk takes:
+    // the edge is the last ground sample before the ground falls NekzaliLedgeDropMin within NekzaliLedgeDropWindow yd.
     bool FindLedgeCrossing()
     {
         Map* map = me->GetMap();
@@ -1647,32 +1661,47 @@ private:
         float const ux = (_well.GetPositionX() - me->GetPositionX()) / dist;
         float const uy = (_well.GetPositionY() - me->GetPositionY()) / dist;
         float const angle = me->GetAbsoluteAngle(_well);
-        float lastZ = me->GetPositionZ();
-        float edgeAt = -1.0f;
-        for (float t = NekzaliLedgeProbeStep; t <= NekzaliLedgeProbeRange && t < dist; t += NekzaliLedgeProbeStep)
+        std::vector<float> ground;
+        float probeZ = me->GetPositionZ();
+        for (float t = 0.0f; t <= NekzaliLedgeProbeRange && t < dist; t += NekzaliLedgeProbeStep)
         {
-            float const x = me->GetPositionX() + ux * t;
-            float const y = me->GetPositionY() + uy * t;
-            float const z = map->GetHeight(me->GetPhaseShift(), x, y, lastZ + 2.0f, true, 30.0f);
-            if (z <= INVALID_HEIGHT || z < lastZ - NekzaliLedgeDropMin)
-            {
-                edgeAt = t - NekzaliLedgeProbeStep;
-                break;
-            }
-            lastZ = z;
+            float z = map->GetHeight(me->GetPhaseShift(), me->GetPositionX() + ux * t, me->GetPositionY() + uy * t, probeZ + 2.0f, true, 30.0f);
+            if (z <= INVALID_HEIGHT)
+                z = probeZ;
+            ground.push_back(z);
+            probeZ = z;
         }
-        if (edgeAt < 0.0f)
+        size_t const window = size_t(NekzaliLedgeDropWindow / NekzaliLedgeProbeStep);
+        size_t edge = ground.size();
+        for (size_t i = 0; i + 1 < ground.size() && edge == ground.size(); ++i)
+            for (size_t j = i + 1; j < ground.size() && j <= i + window; ++j)
+                if (ground[i] - ground[j] >= NekzaliLedgeDropMin)
+                {
+                    edge = i;
+                    break;
+                }
+        if (edge == ground.size())
             return false;
-        float const back = std::max(0.0f, edgeAt - NekzaliLedgeEdgeBackoff);
+        // From the first sample that sees the drop ahead, on to where the ground starts to fall.
+        while (edge + 1 < ground.size() && ground[edge] - ground[edge + 1] < NekzaliLedgeFallStep)
+            ++edge;
+        float const edgeZ = ground[edge];
+        float const back = std::max(0.0f, float(edge) * NekzaliLedgeProbeStep - NekzaliLedgeEdgeBackoff);
         float const ex = me->GetPositionX() + ux * back;
         float const ey = me->GetPositionY() + uy * back;
-        _edge.Relocate(ex, ey, map->GetHeight(me->GetPhaseShift(), ex, ey, lastZ + 2.0f, true, 30.0f), angle);
-        for (float t = edgeAt + NekzaliLedgeLandingFrom; t <= edgeAt + NekzaliLedgeLandingTo && t < dist; t += NekzaliLedgeProbeStep)
+        _edge.Relocate(ex, ey, map->GetHeight(me->GetPhaseShift(), ex, ey, edgeZ + 2.0f, true, 30.0f), angle);
+        // The landing: the first level floor sample NekzaliLedgeDropMin below the edge, NekzaliLedgeLandingPast on.
+        for (size_t k = edge + 1; k + 1 < ground.size(); ++k)
         {
+            if (edgeZ - ground[k] < NekzaliLedgeDropMin || std::fabs(ground[k] - ground[k + 1]) > NekzaliLedgeLevelStep)
+                continue;
+            float const t = float(k) * NekzaliLedgeProbeStep + NekzaliLedgeLandingPast;
+            if (t >= dist)
+                break;
             float const x = me->GetPositionX() + ux * t;
             float const y = me->GetPositionY() + uy * t;
-            float const z = map->GetHeight(me->GetPhaseShift(), x, y, lastZ - 1.0f, true, 30.0f);
-            if (z <= INVALID_HEIGHT || z > lastZ - NekzaliLedgeDropMin)
+            float const z = map->GetHeight(me->GetPhaseShift(), x, y, ground[k] + 2.0f, true, 10.0f);
+            if (z <= INVALID_HEIGHT)
                 continue;
             PathGenerator path(me);
             path.CalculatePath(x, y, z, _well.GetPositionX(), _well.GetPositionY(), _well.GetPositionZ());
@@ -1690,6 +1719,7 @@ private:
     Position _landing;
     bool _broken = false;
     bool _descending = false;
+    uint32 _wellRetries = 0;
 };
 
 // 261908 - Latent Cultist: the spirit carries Nek'zali's area (1289985) clockwise round the Soulcoil Well on the circle it rose
