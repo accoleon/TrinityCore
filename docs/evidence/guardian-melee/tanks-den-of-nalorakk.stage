@@ -1,0 +1,61 @@
+# One Den of Nalorakk normal party per tank spec: four tanks, four healers, twelve damage, seated by the all-bot finder in guid order (the file order).
+bot Tkpalad Human Male Paladin Protection 90
+  gear provision tank raid
+  goal none
+bot Tkblood Human Male DeathKnight Blood 90
+  gear provision tank raid
+  goal none
+bot Tkvengea NightElf Male DemonHunter Vengeance 90
+  gear provision tank raid
+  goal none
+bot Tkbrewm Human Male Monk Brewmaster 90
+  gear provision tank raid
+  goal none
+bot Hlpria Human Female Priest Holy 90
+  gear provision healer raid
+  goal none
+bot Hlprib Human Female Priest Holy 90
+  gear provision healer raid
+  goal none
+bot Hlpric Human Female Priest Holy 90
+  gear provision healer raid
+  goal none
+bot Hlprid Human Female Priest Holy 90
+  gear provision healer raid
+  goal none
+bot Dphua NightElf Female Hunter BeastMastery 90
+  gear provision dps raid
+  goal none
+bot Dphub NightElf Female Hunter BeastMastery 90
+  gear provision dps raid
+  goal none
+bot Dphuc NightElf Female Hunter BeastMastery 90
+  gear provision dps raid
+  goal none
+bot Dphud NightElf Female Hunter BeastMastery 90
+  gear provision dps raid
+  goal none
+bot Dphue NightElf Female Hunter BeastMastery 90
+  gear provision dps raid
+  goal none
+bot Dphuf NightElf Female Hunter BeastMastery 90
+  gear provision dps raid
+  goal none
+bot Dpmaa Human Male Mage Frost 90
+  gear provision dps raid
+  goal none
+bot Dpmab Human Male Mage Frost 90
+  gear provision dps raid
+  goal none
+bot Dpmac Human Male Mage Frost 90
+  gear provision dps raid
+  goal none
+bot Dpmad Human Male Mage Frost 90
+  gear provision dps raid
+  goal none
+bot Dpmae Human Male Mage Frost 90
+  gear provision dps raid
+  goal none
+bot Dpmaf Human Male Mage Frost 90
+  gear provision dps raid
+  goal none
