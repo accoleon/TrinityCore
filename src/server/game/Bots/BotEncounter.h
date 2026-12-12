@@ -248,6 +248,8 @@ namespace BotEncounter
     bool MeleeUnreachableInNoGo(Player const* bot, Unit const* target);
     /// Whether `auraId` is a policy's carried aura with a burst.
     bool IsCarriedAura(uint32 auraId);
+    /// Whether `spellId` is the cast of a policy's raid cooldown rule (`bot_encounter_raid_cooldown`).
+    bool IsRaidCooldownCast(uint32 spellId);
     /// The policy's carried aura expired or was dispelled on a living `bearer` (`Unit::_UnapplyAura`): its burst spot is a
     /// ground hazard until the burst lands.
     void NoteCarriedEnd(Player* bearer, uint32 auraId);
