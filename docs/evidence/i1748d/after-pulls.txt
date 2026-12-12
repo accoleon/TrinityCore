@@ -1,0 +1,18 @@
+enc|run|inst|party|result|dur_s|deaths|PULL shroud begun|interrupted|frac|kicks|doubled|wasted|RUN castbars begun|interrupted|frac|kicks|doubled|wasted|orders by state|refused by reason|reassigned
+28|4|2|8|kill|18.7|0|0|0|-|0|0|0|23|18|0.78|18|0|7 (raw 15)|{'fired': 18, 'landed': 18, 'issued': 36, 'accepted': 36, 'cancelled': 19, 'refused': 1}|{'cooldown': 1}|0
+29|4|7|11|kill|24.8|0|0|0|-|0|0|0|19|19|1.00|19|0|4 (raw 16)|{'fired': 19, 'landed': 19, 'issued': 32, 'accepted': 32, 'cancelled': 14, 'refused': 1}|{'range': 1}|1
+30|4|6|4|kill|23.1|0|0|0|-|0|0|0|22|19|0.86|19|0|2 (raw 12)|{'fired': 19, 'landed': 19, 'issued': 34, 'accepted': 34, 'cancelled': 14, 'refused': 3}|{'range': 2, 'cooldown': 1}|2
+31|4|10|12|kill|21.9|0|0|0|-|0|0|0|19|16|0.84|16|0|4 (raw 12)|{'fired': 17, 'landed': 16, 'issued': 31, 'accepted': 31, 'cancelled': 14, 'missed': 1, 'refused': 3}|{'cooldown': 3}|0
+32|4|14|16|kill|21.0|0|0|0|-|0|0|0|22|20|0.91|20|0|3 (raw 13)|{'fired': 20, 'landed': 20, 'issued': 39, 'accepted': 38, 'cancelled': 19, 'refused': 2}|{'cooldown': 1, 'range': 1}|1
+33|4|5|10|kill|22.8|0|0|0|-|0|0|0|23|20|0.87|20|0|8 (raw 20)|{'fired': 21, 'landed': 20, 'issued': 28, 'accepted': 28, 'cancelled': 10, 'missed': 1}|{}|0
+34|4|15|9|kill|21.4|0|0|0|-|0|0|0|21|18|0.86|18|0|4 (raw 16)|{'fired': 18, 'landed': 18, 'issued': 29, 'accepted': 29, 'cancelled': 11, 'refused': 2}|{'cooldown': 1, 'range': 1}|1
+35|4|16|6|kill|15.8|0|0|0|-|0|0|0|20|18|0.90|18|0|3 (raw 14)|{'fired': 18, 'landed': 18, 'issued': 31, 'accepted': 31, 'cancelled': 15}|{}|0
+36|4|12|14|kill|21.4|0|0|0|-|0|0|0|15|16|1.07|16|0|5 (raw 13)|{'fired': 16, 'landed': 16, 'issued': 37, 'accepted': 37, 'cancelled': 20, 'refused': 4}|{'cooldown': 2, 'range': 2}|1
+37|4|1|2|kill|24.6|0|0|0|-|0|0|0|26|17|0.65|17|0|3 (raw 13)|{'fired': 17, 'landed': 17, 'issued': 32, 'accepted': 32, 'cancelled': 14, 'refused': 3}|{'cooldown': 3}|0
+38|4|3|1|kill|23.1|0|0|0|-|0|0|0|20|20|1.00|20|0|7 (raw 19)|{'fired': 21, 'landed': 20, 'issued': 34, 'accepted': 34, 'cancelled': 15, 'missed': 1, 'refused': 1}|{'cooldown': 1}|0
+39|4|9|5|kill|19.7|0|0|0|-|0|0|0|22|18|0.82|18|0|2 (raw 11)|{'fired': 18, 'landed': 18, 'issued': 36, 'accepted': 36, 'cancelled': 20}|{}|0
+40|4|8|3|kill|18.5|0|0|0|-|0|0|0|23|18|0.78|18|0|4 (raw 14)|{'fired': 19, 'landed': 18, 'issued': 37, 'accepted': 36, 'refused': 1, 'missed': 1, 'cancelled': 21}|{'cooldown': 1}|0
+41|4|11|13|kill|28.8|0|0|0|-|0|0|0|21|19|0.90|19|0|4 (raw 14)|{'fired': 20, 'landed': 19, 'issued': 34, 'accepted': 34, 'missed': 1, 'cancelled': 17}|{}|0
+43|4|4|7|kill|16.3|0|0|0|-|0|0|0|22|20|0.91|20|0|4 (raw 15)|{'fired': 20, 'landed': 20, 'issued': 32, 'accepted': 32, 'cancelled': 13, 'refused': 1}|{'range': 1}|1
+49|4|13|15|kill|19.0|0|0|0|-|0|0|0|24|17|0.71|17|0|6 (raw 15)|{'fired': 17, 'landed': 17, 'issued': 31, 'accepted': 31, 'cancelled': 15, 'refused': 1}|{'range': 1}|1
+TOTAL pulls 16, mean duration 21.3 s, deaths 0; Winter's Shroud begun 0 interrupted 0 kicks 0; run cast bars 342 interrupted 293 (0.86) kicks 293 doubled 0 wasted 70 (raw outcome rows 232)
