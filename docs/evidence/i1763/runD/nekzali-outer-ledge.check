@@ -8,3 +8,4 @@ log Server.log "\[3470 .*Restless Amani \S+ lands from the outer ledge at .*path
 log Server.log "\[3470 .*stopped short of the Soulcoil Well" == 0
 db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id = 3004 AND kind = 'drop' AND verified = 1 AND created_by = 'slice-i1763rd'" == 15
 db world "SELECT COUNT(*) FROM creature WHERE id = 261542 AND map = 3004" == 21
+db "SELECT COUNT(*) FROM bot_encounter_arena WHERE dungeon_encounter_id = 3470 AND radius = 50" == 1
