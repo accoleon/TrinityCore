@@ -5326,6 +5326,7 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
     static constexpr float EchoSpeed = 18.0f;      // yards a second
     static constexpr uint32 SpellVisualEcho = 187203;
     static constexpr uint32 SpellVisualBurst = 180933;
+    static constexpr float KeepClearYd = 12.0f;
 
     void LaunchEcho()
     {
@@ -5341,6 +5342,10 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
         target->SendPlaySpellVisual(caster, SpellVisualEcho, 0, 0, EchoSpeed);
         LogEncounter(caster, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Possession Barrage echo {} at {}: {:.1f} yd from her, lands in {} ms",
             caster->GetName(), caster->GetEntry(), echo, target->GetName(), distance, flight.count()));
+        // The burst hurts most beside its impact: everyone but the target keeps clear of the target's spot.
+        if (echo <= BurstsPerCast)
+            BotHazard::NotePendingImpact(caster, target->GetPositionX(), target->GetPositionY(), KeepClearYd, SPELL_POSSESSION_BARRAGE_BOLT,
+                uint32(flight.count()) + 100, target->GetGUID());
         ObjectGuid const targetGuid = target->GetGUID();
         caster->m_Events.AddEventAtOffset([caster, targetGuid, echo]()
         {
@@ -5367,27 +5372,39 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
     }
 };
 
-// 1292034 - Possession Barrage (the echo's burst): every player takes it, less the farther the echo flew from Nek'zali to
-// its impact point. Retail raid finder hits are full within 5 yd and fall linearly to 52% at 15 yd and beyond.
+// 1292034 - Possession Barrage (the echo's burst): every player takes it. The burst is weaker the farther the echo flew
+// from Nek'zali to its impact point (the target's spot), and weaker the farther a player stands from that impact, never
+// below 45% of the full amount. Retail raid finder hits (unmitigated, base points 45): a player beside an echo that flew a
+// few yards takes 94%, a barrage target 30 yd out takes 75%, the ranged 25 yd from the impact 65-80%, and every player
+// 40 yd or more from it 45%.
 class spell_nekzali_possession_barrage_bolt : public SpellScript
 {
-    static constexpr float FullYd = 5.0f;
-    static constexpr float FloorYd = 15.0f;
-    static constexpr float FloorPct = 52.0f;
+    static constexpr float FullTravelYd = 5.0f;
+    static constexpr float TravelLossPerYd = 0.01f;   // 75% at 30 yd of flight
+    static constexpr float FloorYd = 40.0f;           // from the impact: the floor from here on
+    static constexpr float FloorPct = 0.45f;
 
-    void ScaleByTravel(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    void ScaleByDistance(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod)
     {
         WorldLocation const* dest = GetExplTargetDest();
-        if (!dest)
+        if (!dest || !victim)
             return;
         float const travel = GetCaster()->GetExactDist2d(dest);
-        float const t = std::clamp((travel - FullYd) / (FloorYd - FullYd), 0.0f, 1.0f);
-        pctMod *= 1.0f - t * (1.0f - FloorPct / 100.0f);
+        float const fromImpact = victim->GetExactDist2d(dest);
+        float const travelPct = std::clamp(1.0f - TravelLossPerYd * (travel - FullTravelYd), FloorPct, 1.0f);
+        float const impactPct = 1.0f - (1.0f - FloorPct) * std::min(fromImpact / FloorYd, 1.0f);
+        float const pct = std::max(FloorPct, travelPct * impactPct);
+        pctMod *= pct;
+        if (_logged.insert(victim->GetGUID()).second && (fromImpact < 2.0f || _logged.size() <= 2))
+            LogEncounter(GetCaster(), DATA_NEKZALI, Trinity::StringFormat("Possession Barrage burst on {}: echo flew {:.1f} yd, {:.1f} yd from the impact, {:.0f}%",
+                victim->GetName(), travel, fromImpact, pct * 100.0f));
     }
+
+    std::set<ObjectGuid> _logged;
 
     void Register() override
     {
-        CalcDamage += SpellCalcDamageFn(spell_nekzali_possession_barrage_bolt::ScaleByTravel);
+        CalcDamage += SpellCalcDamageFn(spell_nekzali_possession_barrage_bolt::ScaleByDistance);
     }
 };
 
