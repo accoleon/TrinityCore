@@ -43,6 +43,8 @@ namespace
     constexpr uint32 BOT_COOLDOWN_DEADLY_HOLD_MS = 1500;
     /// The effect length a cooldown with no duration of its own (an instant heal) covers its party for.
     constexpr uint32 BOT_COOLDOWN_DEFAULT_EFFECT_MS = 6000;
+    /// With no member within reach of an engaged boss, the party's members are searched again this often.
+    constexpr uint32 BOT_COOLDOWN_POLICY_SCAN_MS = 500;
     /// The recovery a cooldown with none in its spell data is ranked by.
     constexpr uint32 BOT_COOLDOWN_DEFAULT_RECOVERY_MS = 180000;
 
@@ -164,10 +166,33 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 continue;
             snapshot.Parties.push_back(groupGuid);
 
-            // The party's windows open now: the engaged encounter's raid damage events and the group-deadly window.
+            // The party's windows open now: the engaged encounter's raid damage events (read from a member within reach of
+            // the engaged boss: the last one that was, else the first found) and the group-deadly window.
+            Player* policyAnchor = nullptr;
             if (anchor)
             {
-                for (BotEncounter::OpenRaidCooldown const& open : BotEncounter::RaidCooldownWindows(anchor))
+                auto const cached = cooldowns.PolicyAnchor.find(groupGuid);
+                for (Player* const member : members)
+                    if (cached != cooldowns.PolicyAnchor.end() && member->GetGUID() == cached->second && member->IsAlive()
+                        && member->IsInCombat() && BotEncounter::ActivePolicy(member))
+                        policyAnchor = member;
+                auto const nextScan = cooldowns.PolicyScanMs.find(groupGuid);
+                if (!policyAnchor && (nextScan == cooldowns.PolicyScanMs.end() || !BotCooldownPlan::After(nextScan->second, now)))
+                {
+                    for (Player* const member : members)
+                        if (member->IsAlive() && member->IsInCombat() && BotEncounter::ActivePolicy(member))
+                        {
+                            policyAnchor = member;
+                            break;
+                        }
+                    cooldowns.PolicyScanMs[groupGuid] = now + BOT_COOLDOWN_POLICY_SCAN_MS;
+                }
+                if (policyAnchor)
+                    cooldowns.PolicyAnchor[groupGuid] = policyAnchor->GetGUID();
+            }
+            if (policyAnchor)
+            {
+                for (BotEncounter::OpenRaidCooldown const& open : BotEncounter::RaidCooldownWindows(policyAnchor))
                 {
                     BotCooldownPlan::Window window;
                     window.Key = (uint64(open.CastMs) << 24) | (open.CastSpell & 0xFFFFFF);

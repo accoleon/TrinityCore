@@ -142,6 +142,10 @@ struct BotCooldownBoard
     /// Keyed by party: GameTime ms.
     std::map<ObjectGuid, uint32> DeadlySince;     // bot-state: owner BotCooldownBoard
     std::map<ObjectGuid, uint32> DeadlyLastMs;    // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the member the engaged encounter was last read from, and when the members are searched again
+    /// while none is within reach of an engaged boss.
+    std::map<ObjectGuid, ObjectGuid> PolicyAnchor;  // bot-state: owner BotCooldownBoard
+    std::map<ObjectGuid, uint32> PolicyScanMs;      // bot-state: owner BotCooldownBoard
 };
 
 /// The per-instance owner of the bot dungeon runs on one `InstanceMap`: one `BotDungeonMgr::Run` per group that
