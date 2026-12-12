@@ -1,0 +1,76 @@
+kill Qd8PDF6ZC7MtLWXG#22 192.0 s, 25 players
+
+== 1284103 Possession Barrage: {'cast': 2, 'applydebuff': 2, 'removedebuff': 2}
+
+== 1284109 Hollowing Strikes: {'applydebuff': 3, 'applydebuffstack': 41, 'damage': 43, 'refreshdebuff': 38, 'removedebuff': 2}
+  unmitigated 5778-5778: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 4231; interval <4 s median - (n 0); t 68.6-68.6
+  unmitigated 11087-11950: 3 events, 2 players, per player median 1.5 (min 1, max 2); taken+absorbed per event median 7513; interval <4 s median - (n 0); t 11.4-171.6
+  unmitigated 17162-17162: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 13493; interval <4 s median - (n 0); t 143.0-143.0
+  unmitigated 22175-95248: 38 events, 2 players, per player median 19.0 (min 6, max 32); taken+absorbed per event median 39238; interval <4 s median 3.0 (n 35); t 14.4-189.6
+  total per player (taken+absorbed): median 803606, min 134435, max 1472777, players hit 2
+
+== 1287427 Essence Rend: {'applydebuff': 12, 'removedebuff': 12}
+
+== 1287434 Essence Rend: {'damage': 52, 'applydebuff': 12, 'removedebuff': 8}
+  unmitigated 26808-26808: 40 events, 8 players, per player median 3.5 (min 1, max 13); taken+absorbed per event median 23622; interval <4 s median 1.0 (n 32); t 21.0-72.0
+  unmitigated 58976-67019: 12 events, 12 players, per player median 1.0 (min 1, max 1); taken+absorbed per event median 55175; interval <4 s median - (n 0); t 20.0-192.0
+  total per player (taken+absorbed): median 97651, min 38805, max 364994, players hit 12
+
+== 1288554 Latent Cultist: {'applydebuff': 120, 'removedebuff': 118, 'damage': 129}
+  unmitigated 0-0: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 162.0-162.0
+  unmitigated 82715-110582: 128 events, 20 players, per player median 6.0 (min 1, max 15); taken+absorbed per event median 90845; interval <4 s median 1.0 (n 68); t 31.5-191.5
+  total per player (taken+absorbed): median 442317, min 87076, max 1441985, players hit 20
+
+== 1288772 Soulcoil Rite: {'damage': 1275, 'applydebuff': 50, 'applydebuffstack': 100, 'refreshdebuff': 75, 'removedebuff': 25}
+  unmitigated 0-0: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 161.9-161.9
+  unmitigated 8377-8637: 524 events, 25 players, per player median 21 (min 20, max 21); taken+absorbed per event median 6637; interval <4 s median 2.0 (n 499); t 151.9-192.0
+  unmitigated 25131-27638: 175 events, 25 players, per player median 7 (min 7, max 7); taken+absorbed per event median 21243; interval <4 s median 1.0 (n 125); t 3.0-150.0
+  unmitigated 41822-43181: 575 events, 25 players, per player median 23 (min 23, max 23); taken+absorbed per event median 32725; interval <4 s median 2.0 (n 550); t 7.0-51.1
+  total per player (taken+absorbed): median 1034991, min 822585, max 1101645, players hit 25
+
+== 1289855 Hungering Pyre: {'damage': 33}
+  unmitigated 125786-157076: 33 events, 18 players, per player median 2.0 (min 1, max 2); taken+absorbed per event median 115200; interval <4 s median - (n 0); t 93.2-127.8
+  total per player (taken+absorbed): median 219329, min 72742, max 252994, players hit 18
+
+== 1290390 Soulcoil Well: {'damage': 9}
+  unmitigated 47750-50264: 9 events, 2 players, per player median 4.5 (min 1, max 8); taken+absorbed per event median 41326; interval <4 s median 1.0 (n 5); t 4.8-183.5
+  total per player (taken+absorbed): median 188819, min 45348, max 332291, players hit 2
+
+== 1292034 Possession Barrage: {'damage': 200}
+  unmitigated 56636-142095: 200 events, 25 players, per player median 8 (min 8, max 8); taken+absorbed per event median 57357; interval <4 s median 0.525 (n 150); t 36.8-184.5
+  total per player (taken+absorbed): median 540189, min 429337, max 665218, players hit 25
+
+== 1292315 Uncoiling: {'damage': 1675}
+  unmitigated 0-0: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 161.6-161.6
+  unmitigated 3351-3455: 1674 events, 25 players, per player median 67 (min 66, max 67); taken+absorbed per event median 2655; interval <4 s median 0.85 (n 1649); t 135.3-191.4
+  total per player (taken+absorbed): median 177025, min 143307, max 188083, players hit 25
+
+== 1292899 Latent Cultist: {'damage': 2}
+  unmitigated 200388-217813: 2 events, 2 players, per player median 1.0 (min 1, max 1); taken+absorbed per event median 155513; interval <4 s median - (n 0); t 26.8-39.0
+  total per player (taken+absorbed): median 155513, min 130464, max 180562, players hit 2
+
+== 1294729 Corpse Blight: {'damage': 200}
+  unmitigated 8377-8377: 200 events, 25 players, per player median 8 (min 8, max 8); taken+absorbed per event median 6563; interval <4 s median 0.7 (n 125); t 64.1-189.6
+  total per player (taken+absorbed): median 52336, min 44804, max 57565, players hit 25
+
+== 1294846 Anguished Echoes: {'damage': 14}
+  unmitigated 0-0: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 16.1-16.1
+  unmitigated 191005-201058: 13 events, 9 players, per player median 1 (min 1, max 3); taken+absorbed per event median 152397; interval <4 s median 1.95 (n 2); t 8.0-142.3
+  total per player (taken+absorbed): median 153950, min 0, max 464391, players hit 10
+
+== 1294933 Slithering Flame: {'applydebuff': 17, 'damage': 357, 'removedebuff': 17}
+  unmitigated 16755-16755: 340 events, 10 players, per player median 40.0 (min 20, max 40); taken+absorbed per event median 13871; interval <4 s median 1.0 (n 323); t 94.2-149.0
+  unmitigated 100529-100529: 17 events, 10 players, per player median 2.0 (min 1, max 2); taken+absorbed per event median 82759; interval <4 s median - (n 0); t 93.2-129.0
+  total per player (taken+absorbed): median 676374, min 342944, max 807269, players hit 10
+
+== 1295085 Soul Transfer: {'damage': 14}
+  unmitigated 228830-268077: 14 events, 8 players, per player median 2.0 (min 1, max 2); taken+absorbed per event median 220408; interval <4 s median - (n 0); t 82.6-117.2
+  total per player (taken+absorbed): median 423826, min 229763, max 464538, players hit 8
+
+== 1307939 Corpse Blight: {'applydebuff': 50, 'damage': 800, 'applydebuffstack': 150, 'refreshdebuff': 100, 'removedebuff': 25}
+  unmitigated 0-0: 1 events, 1 players, per player median 1 (min 1, max 1); taken+absorbed per event median 0; interval <4 s median - (n 0); t 88.0-88.0
+  unmitigated 670-735: 150 events, 25 players, per player median 6 (min 6, max 6); taken+absorbed per event median 567; interval <4 s median 1.0 (n 75); t 64.1-189.5
+  unmitigated 1340-1382: 75 events, 25 players, per player median 3 (min 3, max 3); taken+absorbed per event median 1030; interval <4 s median 1.0 (n 25); t 66.0-191.5
+  unmitigated 2010-2010: 175 events, 25 players, per player median 7 (min 7, max 7); taken+absorbed per event median 1691; interval <4 s median 1.0 (n 150); t 67.0-73.1
+  unmitigated 3350-4020: 399 events, 25 players, per player median 16 (min 15, max 16); taken+absorbed per event median 3385; interval <4 s median 1.0 (n 374); t 74.0-89.0
+  total per player (taken+absorbed): median 72558, min 48356, max 77945, players hit 25
