@@ -210,6 +210,11 @@ namespace
     constexpr uint32 BOT_DUNGEON_HOLD_SPOT_WAIT_MS = 8000;
     constexpr float BOT_DUNGEON_HOLD_SPOT_AT_YD = 2.5f;
     constexpr float BOT_DUNGEON_HOLD_SPOT_REACH_YD = 6.0f;
+    /// The spot wait holds only while the target comes to the spot: a target that has not come this many yards
+    /// closer to it within `BOT_DUNGEON_HOLD_SPOT_COME_MS` (it fights a member where it stands, casts from range or
+    /// is held by something else) ends the wait, and the tank goes to it.
+    constexpr float BOT_DUNGEON_HOLD_SPOT_COME_YD = 2.0f;
+    constexpr uint32 BOT_DUNGEON_HOLD_SPOT_COME_MS = 2000;
     constexpr uint32 BOT_DUNGEON_MOVE_REFUSED_RELOG_MS = 3000;
     /// The party's melee spread round a target the tank fights: the yards the chase test adds to every
     /// un-engaged hostile's aggro radius around the target's point.
@@ -8238,6 +8243,10 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
     run.HoldSpotSet = false;
     run.HoldOpenedMs = 0;
     run.HoldReturnLogged = false;
+    run.HoldComeTarget = ObjectGuid::Empty;
+    run.HoldComeSinceMs = 0;
+    run.HoldComeBestYd = 0.0f;
+    run.HoldNotComingTarget = ObjectGuid::Empty;
     run.HoldTarget = ObjectGuid::Empty;
     run.HoldTargetSinceMs = 0;
     run.HoldReleasedTarget = ObjectGuid::Empty;
@@ -9006,8 +9015,39 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     bool hold = false;
     if (run.HoldSpotSet && !run.Pack.empty() && opened)
     {
-        bool const targetAtSpot = target->GetExactDist2d(run.HoldX, run.HoldY) <= BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach();
-        bool const waiting = getMSTimeDiff(run.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS;
+        float const targetSpotYd = target->GetExactDist2d(run.HoldX, run.HoldY);
+        bool const targetAtSpot = targetSpotYd <= BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach();
+        bool waiting = getMSTimeDiff(run.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS;
+        // The wait is for a pack that walks to the spot. A target that does not come closer is fought where it
+        // stands: standing on the spot then only keeps the tank out of melee, its threat on the ranged opener alone.
+        if (waiting && !targetAtSpot)
+        {
+            if (run.HoldNotComingTarget == target->GetGUID())
+                waiting = false;
+            else if (run.HoldComeTarget != target->GetGUID())
+            {
+                run.HoldComeTarget = target->GetGUID();
+                run.HoldComeSinceMs = now ? now : 1;
+                run.HoldComeBestYd = targetSpotYd;
+            }
+            else if (targetSpotYd < run.HoldComeBestYd - BOT_DUNGEON_HOLD_SPOT_COME_YD)
+            {
+                run.HoldComeBestYd = targetSpotYd;
+                run.HoldComeSinceMs = now ? now : 1;
+            }
+            else if (getMSTimeDiff(run.HoldComeSinceMs, now) >= BOT_DUNGEON_HOLD_SPOT_COME_MS)
+            {
+                run.HoldNotComingTarget = target->GetGUID();
+                waiting = false;
+                Unit const* const targetVictim = target->GetVictim();
+                RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId).Str("result", "not_coming").UInt("pull_n", run.Pulls)
+                    .Str("target", target->GetName()).UInt("entry", target->GetEntry())
+                    .Real("spot_yd", targetSpotYd).Real("tank_yd", tank->GetExactDist2d(target))
+                    .UInt("held_ms", getMSTimeDiff(run.HoldOpenedMs, now)).UInt("still_ms", getMSTimeDiff(run.HoldComeSinceMs, now))
+                    .Str("target_victim", targetVictim ? targetVictim->GetName() : "").Bool("target_moving", target->isMoving())
+                    .Bool("target_clear", safeTarget).Emit();
+            }
+        }
         hold = !targetAtSpot && (waiting || !safeTarget);
     }
     else if (!safeTarget && opened)
