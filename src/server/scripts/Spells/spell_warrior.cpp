@@ -1074,6 +1074,26 @@ class spell_warr_powerful_enrage : public SpellScript
     }
 };
 
+// 444779 - Slayer's Malice: effect 0 (Overpower and Execute) is the Arms value and effect 1 (Raging Blow and Execute) the
+// Fury value; both masks name Execute, so each specialization keeps only its own effect.
+class spell_warr_slayers_malice : public AuraScript
+{
+    template <bool ArmsEffect>
+    static void CalcAmount(AuraScript const& script, AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Player const* player = script.GetUnitOwner()->ToPlayer();
+        bool const arms = player && player->GetPrimarySpecialization() == ChrSpecialization::WarriorArms;
+        if (arms != ArmsEffect)
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_slayers_malice::CalcAmount<true>, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_slayers_malice::CalcAmount<false>, EFFECT_1, SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
 // 383852 - Spite: effects 0 (Bloodthirst and Raging Blow damage) and 1 (their critical strike damage) carry tenths of a
 // percent; the tooltip shows ${$s1/10}.1% and SimulationCraft reads base_value() / 10.
 class spell_warr_spite : public AuraScript
@@ -3260,6 +3280,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_pain_and_gain_heal);
     RegisterSpellScript(spell_warr_powerful_enrage);
     RegisterSpellScript(spell_warr_spite);
+    RegisterSpellScript(spell_warr_slayers_malice);
     RegisterSpellScript(spell_warr_raging_blow_cooldown_reset);
     RegisterSpellScript(spell_warr_rallying_cry);
     RegisterSpellScript(spell_warr_rampaging_ruin);
