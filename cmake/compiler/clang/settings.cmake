@@ -105,6 +105,8 @@ if(UBSAN)
     INTERFACE
       -fno-omit-frame-pointer
       -fsanitize=undefined
+      # DB2 records and Detour tile data are packed by design
+      -fno-sanitize=alignment
       # protobuf computes field offsets through a fake pointer to address 16,
       # which the vptr check dereferences; the ignorelist exempts those sources only
       -fsanitize-ignorelist=${CMAKE_SOURCE_DIR}/cmake/compiler/clang/ubsan-ignorelist.txt)
@@ -112,7 +114,8 @@ if(UBSAN)
   target_link_options(trinity-compile-option-interface
     INTERFACE
       -fno-omit-frame-pointer
-      -fsanitize=undefined)
+      -fsanitize=undefined
+      -fno-sanitize=alignment)
 
   message(STATUS "Clang: Enabled Undefined Behavior Sanitizer UBSan")
 endif()
