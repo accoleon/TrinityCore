@@ -1083,7 +1083,7 @@ namespace UF
 
         void ClearChangesMask()
         {
-            std::memset(_updateMask.data(), 0, _updateMask.size() * sizeof(uint32));
+            std::ranges::fill(_updateMask, 0u);
         }
 
         std::vector<T> _values;
