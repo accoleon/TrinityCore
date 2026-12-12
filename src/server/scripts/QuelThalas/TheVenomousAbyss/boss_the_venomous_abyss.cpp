@@ -5347,13 +5347,15 @@ class spell_nekzali_possession_barrage_aura : public AuraScript
             BotHazard::NotePendingImpact(caster, target->GetPositionX(), target->GetPositionY(), KeepClearYd, SPELL_POSSESSION_BARRAGE_BOLT,
                 uint32(flight.count()) + 100, target->GetGUID());
         ObjectGuid const targetGuid = target->GetGUID();
-        caster->m_Events.AddEventAtOffset([caster, targetGuid, echo]()
+        Position const launch = caster->GetPosition();
+        caster->m_Events.AddEventAtOffset([caster, targetGuid, echo, launch]()
         {
             Unit* landed = ObjectAccessor::GetUnit(*caster, targetGuid);
             if (!landed || !caster->IsInMap(landed))
                 return;
+            // The burst's flight is measured from where Nek'zali stood when the echo left her.
             if (echo <= BurstsPerCast)
-                caster->CastSpell(landed->GetPosition(), SPELL_POSSESSION_BARRAGE_BOLT, Triggered());
+                caster->CastSpell(landed->GetPosition(), SPELL_POSSESSION_BARRAGE_BOLT, Triggered().SetCustomArg(launch));
             else
                 caster->SendPlayOrphanSpellVisual(landed->GetPosition(), landed->GetPosition(), SpellVisualBurst, 0.0f);
         }, flight);
@@ -5384,20 +5386,21 @@ class spell_nekzali_possession_barrage_bolt : public SpellScript
     static constexpr float FloorYd = 40.0f;           // from the impact: the floor from here on
     static constexpr float FloorPct = 0.45f;
 
-    void ScaleByDistance(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod)
+    void ScaleByDistance(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& damage, int32& /*flatMod*/, float& pctMod)
     {
         WorldLocation const* dest = GetExplTargetDest();
         if (!dest || !victim)
             return;
-        float const travel = GetCaster()->GetExactDist2d(dest);
+        Position const* launch = std::any_cast<Position>(&GetSpell()->m_customArg);
+        float const travel = launch ? launch->GetExactDist2d(dest) : GetCaster()->GetExactDist2d(dest);
         float const fromImpact = victim->GetExactDist2d(dest);
         float const travelPct = std::clamp(1.0f - TravelLossPerYd * (travel - FullTravelYd), FloorPct, 1.0f);
         float const impactPct = 1.0f - (1.0f - FloorPct) * std::min(fromImpact / FloorYd, 1.0f);
         float const pct = std::max(FloorPct, travelPct * impactPct);
         pctMod *= pct;
         if (_logged.insert(victim->GetGUID()).second && (fromImpact < 2.0f || _logged.size() <= 2))
-            LogEncounter(GetCaster(), DATA_NEKZALI, Trinity::StringFormat("Possession Barrage burst on {}: echo flew {:.1f} yd, {:.1f} yd from the impact, {:.0f}%",
-                victim->GetName(), travel, fromImpact, pct * 100.0f));
+            LogEncounter(GetCaster(), DATA_NEKZALI, Trinity::StringFormat("Possession Barrage burst on {}: echo flew {:.1f} yd, {:.1f} yd from the impact, {:.0f}% of {} (done modifier {:.2f})",
+                victim->GetName(), travel, fromImpact, pct * 100.0f, damage, pctMod / pct));
     }
 
     std::set<ObjectGuid> _logged;
