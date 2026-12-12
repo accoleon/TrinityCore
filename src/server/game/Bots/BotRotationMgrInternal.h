@@ -145,7 +145,9 @@ namespace BotRotationDsl
         // An encounter's raid damage event the healers' raid cooldowns answer (BotEncounter::RaidCooldownWindow)
         G_RaidCooldownWindow,
         // The controller's kick order the bot holds (accepted, unfired, its cast open) and that order's caster
-        G_AssignedKick, G_AssignedKickTarget
+        G_AssignedKick, G_AssignedKickTarget,
+        // The controller's external order the bot holds (accepted, unfired): 1, its spell and the member to protect
+        G_AssignedExternal, G_AssignedExternalSpell, G_AssignedExternalTarget
     };
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not
@@ -184,6 +186,10 @@ namespace BotRotationDetail
 {
     bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate);
     bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule);
+    /// The kind of an external row (a cast at a party member that reads the external board): "assigned" (its target is
+    /// `assigned_external_target`), "reserve" (`first(party_members, ... deadly_by_ability ...)`), "threshold" (its
+    /// guard reads `target_external_claimed`); null for any other row.
+    char const* ExternalRowKind(BotRotationDsl::Rule const& rule);
     // True when a targeting-interference aura (SPELL_AURA_INTERFERE_ENEMY_TARGETING / _ALL_TARGETING) on \a bot or
     // on \a target refuses \a bot's non-melee casts at \a target (`BotAI::InterferenceRefuses`): a friendly
     // heal or buff selector skips such a member like one out of range or line of sight.

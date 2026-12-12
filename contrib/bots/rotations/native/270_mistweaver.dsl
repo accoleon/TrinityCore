@@ -45,11 +45,13 @@ when knows(116705) and self_level >= 18 and ready(116705) and victim and in_comb
 when knows(115203) and self_level >= 28 and ready(115203) and in_combat and self_deadly and not has_aura(115203) -> cast 115203 self
 when knows(115203) and self_level >= 28 and ready(115203) and in_combat and self_hp_pct <= 35 -> cast 115203 self
 # Item 1033: Life Cocoon on the first member a specific timeline ability makes deadly and no claim covers.
-when knows(116849) and ready(116849) -> cast 116849 first(party_members, deadly and deadly_by_ability)
+# the instance controller's external order: the member it names, with the spell it names
+when assigned_external_spell == 116849 and ready(116849) -> cast 116849 assigned_external_target
+when knows(116849) and ready(116849) -> cast 116849 first(party_members, deadly and deadly_by_ability and not external_claimed)
 # step 2: 116849 Life Cocoon on the projected health 2.5 s ahead (item 766): the tank at or below 35 percent, anyone else
 # (the monk included) only at or below 20 percent.
-when knows(116849) and self_level >= 10 and ready(116849) and group_tank and target_projected_hp_pct <= 35 -> cast 116849 group_tank
-when knows(116849) and self_level >= 10 and ready(116849) and target_projected_hp_pct <= 20 -> cast 116849 party_member
+when knows(116849) and self_level >= 10 and ready(116849) and group_tank and target_projected_hp_pct <= 35 and not target_external_claimed -> cast 116849 group_tank
+when knows(116849) and self_level >= 10 and ready(116849) and target_projected_hp_pct <= 20 and not target_external_claimed -> cast 116849 party_member
 # Item 1033: Revival when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim).
 when knows(115310) and ready(115310) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 115310
 # Item 1188: Restoral 388615 (the Revival choice node: "Heals all party and raid members within 40 yds" and clears Poison and Disease)

@@ -920,6 +920,34 @@ public:
     /// Returns the order id (0: no controller).
     uint64 FireCooldownOrder(Player* bot, SpellInfo const* info);
 
+    // ---- External orders (an instance with a controller; the order board is `BotExternalBoard`) ---------------------
+
+    /// The controller's tick: reads each run party's members (deadly by ability on the timeline, projected health, the
+    /// externals and tank walls standing on them, the external rows' asks) and its healers' externals (the spells of
+    /// their reservation rows, `first(party_members, deadly and deadly_by_ability ...)`), their readiness and reach,
+    /// sweeps the board, plans one order per need (`BotExternalPlan::PlanExternals`) and logs every state change
+    /// (`Group.controller.order`, kind external). Requires the controller's lock.
+    void PlanExternalOrders(BotInstanceController& controller, Map* map);
+    /// The executor, every engaged tick: \a bot accepts its issued external order or refuses it with the reason, and
+    /// refuses an accepted one it can no longer cast or its row has not cast in time.
+    void RunExternalOrders(Player* bot);
+    /// `external_claimed` / `target_external_claimed` on a map with a controller, for \a bot's external row on \a target:
+    /// blocked while an external's aura or the tank's own wall stands on \a target, while an order on it belongs to
+    /// another bot or an external fired at it is in flight, and for a short grace while the planner has not ordered
+    /// the need yet (the ask is recorded as a need). Not blocked for the bot holding the order. No answer (the
+    /// timeline's claim decides) where the planner does not cover \a bot's party.
+    std::optional<bool> ExternalOrderGate(Player* bot, Unit* target);
+    /// The accepted, unfired external order \a bot holds: its spell and the member (0 and null: none).
+    std::pair<uint32, Unit*> AssignedExternal(Player* bot) const;
+    /// The cast site: \a bot's external row cast \a info at \a target (SPELL_CAST_OK). Fires its order, or records an
+    /// own cast. Returns the order id (0: no controller).
+    uint64 FireExternalOrder(Player* bot, Unit* target, SpellInfo const* info);
+    /// The aura hook: \a bot's ordered external \a spellId landed on \a target.
+    void NoteExternalOutcome(Player* bot, uint32 spellId, Unit const* target);
+    /// Whether \a bot is a tank whose party the external planner covers (its wall answers its own deadly projection
+    /// first, with no hold for an external).
+    bool ExternalWallFirst(Player* bot) const;
+
     /// The `skipped_for_external` trace of the `self_deadly` gate.
     void NoteDefensiveSkippedForExternal(Player* bot, BotTimeline::View const& view);
 

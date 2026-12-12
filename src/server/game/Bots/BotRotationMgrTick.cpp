@@ -5296,6 +5296,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (result == SPELL_CAST_OK && bot->isMoving() && bot->IsInCombat())
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "moving_cast").UInt("spell", castId)
                 .UInt("line", rule.Line).Emit();
+        if (result == SPELL_CAST_OK && castTarget->IsPlayer())
+            if (char const* const externalRow = ExternalRowKind(rule))
+            {
+                // An external row's cast fires its order on the controller's board (or is recorded as the bot's own).
+                uint64 const orderId = FireExternalOrder(bot, castTarget, castInfo);
+                FightSpan(BotEvent("Combat", "rotation", "external_cast").Bot(bot), bot).UInt("spell", castId)
+                    .Str("target", castTarget->GetName()).UInt("target_guid", castTarget->GetGUID().GetCounter()).UInt("line", rule.Line)
+                    .Str("row", externalRow).UInt("order_id", orderId).Real("target_hp_pct", castTarget->GetHealthPct()).Emit();
+            }
         if (result == SPELL_CAST_OK && rule.Guard)
         {
             // A row that reads the projection's gates takes its claim and reports it.
@@ -6997,6 +7006,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             UpdateKickAssignments(bot, AcquireTimeline(bot));
             // Every tick, casting or not: the group cooldown orders are acknowledged before the rotation reads its gate.
             RunCooldownOrders(bot);
+            // Every tick, casting or not: the external orders are acknowledged before the rotation reads its gates.
+            RunExternalOrders(bot);
             // Every tick, casting or not: the tactic orders are acknowledged and a due link stops the bot's cast.
             bool cast = false;
             RunTacticOrders(bot, nullptr, false, cast, true);

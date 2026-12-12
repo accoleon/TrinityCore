@@ -3332,7 +3332,10 @@ void Spell::DoSpellEffectHit(Unit* unit, SpellEffectInfo const& spellEffectInfo,
 
                     // A bot's ordered group cooldown lands with its aura, or the aura of a spell its cast triggered.
                     if (caster->GetTypeId() == TYPEID_PLAYER)
+                    {
                         BotAI::NoteGroupCooldownHit(caster, m_castId, m_originalCastId, m_spellInfo->Id, unit);
+                        BotAI::NoteExternalHit(caster, m_spellInfo->Id, unit);
+                    }
 
                     hitInfo.HitAura->SetDiminishGroup(hitInfo.DRGroup);
 

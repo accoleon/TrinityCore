@@ -11781,6 +11781,19 @@ void BotAI::NoteGroupCooldownHit(WorldObject const* caster, ObjectGuid castId, O
         sBotRotationMgr->NoteGroupCooldownOutcome(bot, target);
 }
 
+void BotAI::NoteExternalHit(WorldObject const* caster, uint32 spellId, Unit const* target)
+{
+    if (!caster || !target || caster->GetTypeId() != TYPEID_PLAYER)
+        return;
+    Player* const bot = const_cast<Player*>(caster->ToPlayer());
+    if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
+        return;
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    if (!ai || !ai->_externalOrderSpell || ai->_externalOrderSpell != spellId)
+        return;
+    sBotRotationMgr->NoteExternalOutcome(bot, spellId, target);
+}
+
 void BotAI::NoteFacingRefusal(Spell const* spell, uint32 result, char const* phase)
 {
     if (result != SPELL_FAILED_UNIT_NOT_INFRONT && result != SPELL_FAILED_NOT_INFRONT)

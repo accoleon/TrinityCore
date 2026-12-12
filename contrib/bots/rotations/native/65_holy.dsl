@@ -27,7 +27,9 @@ when knows(96231) and self_level >= 27 and ready(96231) and victim and in_combat
 when knows(498) and self_level >= 26 and ready(498) and in_combat and self_deadly and not has_aura(498) -> cast 498 self
 when knows(498) and self_level >= 26 and ready(498) and in_combat and self_hp_pct <= 35 -> cast 498 self
 # Item 1033: Blessing of Sacrifice on the first member a specific timeline ability (a boss ability, or a hit that alone crosses the floor) makes deadly and no claim covers; melee attrition never earns one. The low-HP row below stays as the emergency.
-when knows(6940) and ready(6940) -> cast 6940 first(party_members, deadly and deadly_by_ability and not is_self)
+# the instance controller's external order: the member it names, with the spell it names
+when assigned_external_spell == 6940 and ready(6940) -> cast 6940 assigned_external_target
+when knows(6940) and ready(6940) -> cast 6940 first(party_members, deadly and deadly_by_ability and not external_claimed and not is_self)
 # Item 1033: Aura Mastery when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 when knows(31821) and ready(31821) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 31821
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
@@ -40,7 +42,7 @@ when knows(4987) and ready(4987) and in_combat and dispel_magic_disease_poison -
 # step 1b: 6940 Blessing of Sacrifice
 # Item 766: on the tank (the blessing cannot be cast on the paladin itself), when the tank's health
 # 2.5 s ahead is at or below 30 percent and the paladin is above 80 percent.
-when knows(6940) and ready(6940) and in_combat and self_hp_pct > 80 and group_tank and target_projected_hp_pct <= 30 -> cast 6940 group_tank
+when knows(6940) and ready(6940) and in_combat and self_hp_pct > 80 and group_tank and target_projected_hp_pct <= 30 and not target_external_claimed -> cast 6940 group_tank
 # step 2: 633 Lay on Hands
 when knows(633) and self_level >= 14 and ready(633) and in_combat and target_hp_pct <= 25 -> cast 633 party_member
 # step 5: 31884 Avenging Wrath / 216331 Avenging Crusader, on cooldown in combat (retail Holy casts Avenging Wrath

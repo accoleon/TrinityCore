@@ -1,0 +1,480 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotRotationMgr.h"
+#include "BotAI.h"
+#include "BotEventLog.h"
+#include "BotExternalPlanner.h"
+#include "BotInstanceController.h"
+#include "BotLfgMgr.h"
+#include "BotMgr.h"
+#include "BotTimeline.h"
+#include "GameTime.h"
+#include "Group.h"
+#include "GroupMgr.h"
+#include "Map.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "SpellAuras.h"
+#include "SpellHistory.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "BotRotationMgrInternal.h"
+#include <algorithm>
+#include <array>
+
+using namespace BotRotationDetail;
+
+namespace
+{
+    /// The externals whose aura covers a member whoever cast them (a human's included), beside the spells of the party
+    /// healers' external rows: Pain Suppression, Ironbark, Life Cocoon, Blessing of Sacrifice, Guardian Spirit, Time
+    /// Dilation, Blessing of Protection, Blessing of Spellwarding.
+    constexpr std::array<uint32, 8> BOT_EXTERNAL_AURAS = { 33206, 102342, 116849, 6940, 47788, 357170, 1022, 204018 };
+    /// The tank walls whose aura, cast by the tank on itself, covers it, beside the spells of its own `self_deadly` rows:
+    /// Shield Wall, Last Stand, Survival Instincts, Barkskin, Guardian of Ancient Kings, Ardent Defender, Icebound
+    /// Fortitude, Vampiric Blood, Fortifying Brew, Metamorphosis, Fiery Brand.
+    constexpr std::array<uint32, 11> BOT_TANK_WALLS = { 871, 12975, 61336, 22812, 86659, 31850, 48792, 55233, 115203, 187827, 204021 };
+    /// The reach an external with no range in its spell data is given.
+    constexpr float BOT_EXTERNAL_DEFAULT_RANGE = 40.0f;
+    /// The recovery an external with none in its spell data is ranked by.
+    constexpr uint32 BOT_EXTERNAL_DEFAULT_RECOVERY_MS = 120000;
+
+    struct ExternalRow
+    {
+        uint32 Spell = 0;
+        bool SelfOk = true;
+    };
+
+    /// The externals \a program casts: the spells of its reservation rows (`first(party_members, deadly and
+    /// deadly_by_ability ...)`), and whether those rows let the healer pick itself.
+    std::vector<ExternalRow> ExternalRowsOf(BotRotationDsl::Program const& program)
+    {
+        std::vector<ExternalRow> out;
+        for (BotRotationDsl::Rule const& rule : program.Rules())
+        {
+            if (!rule.Action.SpellId || !rule.Action.TargetExpr
+                || !ExprReferencesGate(*rule.Action.TargetExpr, BotRotationDsl::G_ElemDeadlyByAbility))
+                continue;
+            if (std::any_of(out.begin(), out.end(), [&](ExternalRow const& row) { return row.Spell == rule.Action.SpellId; }))
+                continue;
+            out.push_back({ rule.Action.SpellId, !ExprReferencesGate(*rule.Action.TargetExpr, BotRotationDsl::G_ElemIsSelf) });
+        }
+        return out;
+    }
+
+    /// The walls \a program casts on the bot from its `self_deadly` rows.
+    std::vector<uint32> WallSpellsOf(BotRotationDsl::Program const& program)
+    {
+        std::vector<uint32> out;
+        for (BotRotationDsl::Rule const& rule : program.Rules())
+            if (rule.Guard && rule.Action.SpellId && !rule.Action.TargetExpr
+                && (rule.Action.Target == BotRotationDsl::TargetKind::None || rule.Action.Target == BotRotationDsl::TargetKind::Self)
+                && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_SelfDeadly)
+                && std::find(out.begin(), out.end(), rule.Action.SpellId) == out.end())
+                out.push_back(rule.Action.SpellId);
+        return out;
+    }
+
+    BotRotationDsl::Program const* ProgramOf(Player* player)
+    {
+        if (!player || !sBotMgr->IsBotLoggedIn(player->GetGUID()))
+            return nullptr;
+        uint32 const spec = sBotRotationMgr->GetRotationSpec(player);
+        return spec ? sBotRotationMgr->ResolveRotationProgram(player, spec) : nullptr;
+    }
+
+    struct Cover
+    {
+        uint32 EndMs = 0;
+        uint32 Spell = 0;
+        ObjectGuid Caster;
+    };
+
+    /// The external or (for a tank) own wall standing on \a member longest.
+    Cover CoverOf(Unit const* member, bool tank, std::vector<uint32> const& externals, std::vector<uint32> const& walls, uint32 nowMs)
+    {
+        Cover cover;
+        auto const consider = [&](uint32 spell, bool own)
+        {
+            for (auto [itr, end] = member->GetAppliedAuras().equal_range(spell); itr != end; ++itr)
+            {
+                Aura const* const aura = itr->second->GetBase();
+                if (own && aura->GetCasterGUID() != member->GetGUID())
+                    continue;
+                int32 const left = aura->GetDuration();
+                uint32 const endMs = nowMs + uint32(left > 0 ? left : 10000);
+                if (!cover.EndMs || BotKickPlan::After(endMs, cover.EndMs))
+                    cover = { endMs, spell, aura->GetCasterGUID() };
+            }
+        };
+        for (uint32 spell : BOT_EXTERNAL_AURAS)
+            consider(spell, false);
+        for (uint32 spell : externals)
+            if (std::find(BOT_EXTERNAL_AURAS.begin(), BOT_EXTERNAL_AURAS.end(), spell) == BOT_EXTERNAL_AURAS.end())
+                consider(spell, false);
+        if (tank)
+        {
+            for (uint32 spell : BOT_TANK_WALLS)
+                consider(spell, true);
+            for (uint32 spell : walls)
+                if (std::find(BOT_TANK_WALLS.begin(), BOT_TANK_WALLS.end(), spell) == BOT_TANK_WALLS.end())
+                    consider(spell, true);
+        }
+        return cover;
+    }
+
+    float ReachOf(SpellInfo const* info, Player* bot)
+    {
+        float const range = info ? info->GetMaxRange(true, bot) : 0.0f;
+        return range > 0.0f ? range : BOT_EXTERNAL_DEFAULT_RANGE;
+    }
+
+    uint32 RecoveryMsOf(SpellInfo const* info)
+    {
+        uint32 const recovery = info ? std::max<uint32>(info->RecoveryTime, info->CategoryRecoveryTime) : 0;
+        return recovery ? recovery : BOT_EXTERNAL_DEFAULT_RECOVERY_MS;
+    }
+
+    BotExternalPlan::Reason ExternalOrderRefusal(Player* bot, uint32 spell, Unit* target)
+    {
+        using Reason = BotExternalPlan::Reason;
+        if (!bot->IsAlive())
+            return Reason::Dead;
+        if (bot->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            return Reason::Stunned;
+        if (bot->HasAuraType(SPELL_AURA_MOD_SILENCE))
+            return Reason::Silenced;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        if (!info || !bot->HasSpell(spell))
+            return Reason::NotKnown;
+        if (!bot->GetSpellHistory()->IsReady(info))
+            return Reason::Cooldown;
+        if (!target || !target->IsAlive() || !target->IsInWorld() || target->GetMap() != bot->GetMap())
+            return Reason::TargetDead;
+        if (target != bot && (!bot->IsWithinDistInMap(target, ReachOf(info, bot)) || !bot->IsWithinLOSInMap(target)))
+            return Reason::Range;
+        return Reason::None;
+    }
+
+    void EmitExternalOrderChanges(BotExternalPlan::Board& board, Map const* map)
+    {
+        if (!board.HasChanges())
+            return;
+        for (BotExternalPlan::Change const& order : board.TakeChanges())
+        {
+            BotEvent event("Group", "controller", "order");
+            if (Player const* const player = map ? ObjectAccessor::GetPlayer(map, order.Bot) : nullptr)
+                event.Bot(player);
+            else
+                event.Guid(order.Bot);
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE);
+            bool const own = order.Why == BotExternalPlan::Reason::Own;
+            event.By("framework").UInt("order_id", order.Id).Str("kind", "external").Str("bot", order.BotName)
+                .UInt("party", order.Party.GetCounter()).UInt("spell", order.Spell)
+                .Str("spell_name", info ? (*info->SpellName)[LOCALE_enUS] : "")
+                .Str("target", order.TargetName).UInt("target_guid", order.Target.GetCounter())
+                .Str("state", BotKickPlan::StateName(order.State)).Str("reason", BotExternalPlan::ReasonName(order.Why))
+                .UInt("attempt", order.Attempt).UInt("replaces", order.Replaces)
+                .Str("need", own ? "" : BotExternalPlan::NeedName(order.Need))
+                .Int("need_age_ms", own ? 0 : BotExternalPlan::Diff(order.StateMs, order.NeedSinceMs))
+                .Real("projected_pct", order.ProjectedPct).UInt("recovery_ms", order.RecoveryMs).UInt("candidates", order.Candidates)
+                .Emit();
+        }
+    }
+}
+
+namespace BotRotationDetail
+{
+    char const* ExternalRowKind(BotRotationDsl::Rule const& rule)
+    {
+        if (!rule.Action.SpellId)
+            return nullptr;
+        if (rule.Action.TargetExpr)
+        {
+            if (ExprReferencesGate(*rule.Action.TargetExpr, BotRotationDsl::G_AssignedExternalTarget))
+                return "assigned";
+            if (ExprReferencesGate(*rule.Action.TargetExpr, BotRotationDsl::G_ElemDeadlyByAbility))
+                return "reserve";
+        }
+        if (rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_TargetExternalClaimed))
+            return "threshold";
+        return nullptr;
+    }
+}
+
+void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* map)
+{
+    BotExternalPlan::Board& board = controller.ExternalBoard().Orders;
+    BotExternalPlan::Config const config;
+    uint32 const now = GameTime::GetGameTimeMS();
+    BotExternalPlan::Snapshot snapshot;
+    snapshot.NowMs = now;
+
+    if (sBotTimeline->ExternalReserve())
+    {
+        for (ObjectGuid const& groupGuid : controller.RunGroups())
+        {
+            Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+            if (!group)
+                continue;
+            std::vector<Player*> members;
+            bool engaged = false;
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource())
+                    if (member->IsInWorld() && member->GetMap() == map)
+                    {
+                        members.push_back(member);
+                        if (member->IsAlive() && member->IsInCombat())
+                            engaged = true;
+                    }
+            if (members.empty() || !engaged)
+                continue;
+            snapshot.Parties.push_back(groupGuid);
+
+            // The healers and their externals; their spells are covers too.
+            std::vector<uint32> externalSpells;
+            Player* projector = nullptr;
+            for (Player* const member : members)
+            {
+                BotRotationDsl::Program const* const program = ProgramOf(member);
+                if (!program)
+                    continue;
+                std::vector<ExternalRow> const rows = ExternalRowsOf(*program);
+                if (rows.empty())
+                    continue;
+                BotExternalPlan::Agent agent;
+                agent.Bot = member->GetGUID();
+                agent.Name = member->GetName();
+                agent.Party = groupGuid;
+                agent.Alive = member->IsAlive();
+                agent.CanAct = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
+                    && !member->HasAuraType(SPELL_AURA_MOD_SILENCE);
+                float reach = 0.0f;
+                for (ExternalRow const& row : rows)
+                {
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE);
+                    if (std::find(externalSpells.begin(), externalSpells.end(), row.Spell) == externalSpells.end())
+                        externalSpells.push_back(row.Spell);
+                    if (!info || !member->HasSpell(row.Spell))
+                        continue;
+                    BotExternalPlan::External external;
+                    external.Spell = row.Spell;
+                    external.SelfOk = row.SelfOk;
+                    external.RecoveryMs = RecoveryMsOf(info);
+                    if (!member->GetSpellHistory()->IsReady(info))
+                        external.ReadyInMs = uint32(std::max<int64>(1,
+                            std::chrono::duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+                    reach = std::max(reach, ReachOf(info, member));
+                    agent.Externals.push_back(external);
+                }
+                if (agent.Alive && reach > 0.0f)
+                    for (Player* const target : members)
+                        if (target->IsAlive() && (target == member
+                            || (member->IsWithinDistInMap(target, reach) && member->IsWithinLOSInMap(target))))
+                            agent.InReach.push_back(target->GetGUID());
+                if (!projector && agent.Alive)
+                    projector = member;
+                snapshot.Agents.push_back(std::move(agent));
+            }
+
+            for (Player* const player : members)
+            {
+                BotExternalPlan::Member member;
+                member.Guid = player->GetGUID();
+                member.Name = player->GetName();
+                member.Party = groupGuid;
+                member.Alive = player->IsAlive();
+                member.Tank = sBotLfgMgr->IsPartyTank(player);
+                if (member.Alive)
+                {
+                    BotTimeline::View const view = TimelineViewOf(player);
+                    member.Deadly = view.Present && view.DeadlyClaimed && view.ByAbility;
+                    member.DeadlyAny = view.Present && view.DeadlyClaimed;
+                    member.ProjectedPct = ProjectedHealthPct(projector ? projector : player, player);
+                    std::vector<uint32> walls;
+                    if (member.Tank)
+                        if (BotRotationDsl::Program const* const program = ProgramOf(player))
+                            walls = WallSpellsOf(*program);
+                    Cover const cover = CoverOf(player, member.Tank, externalSpells, walls, now);
+                    member.CoverEndMs = cover.EndMs;
+                    member.CoverSpell = cover.Spell;
+                    member.CoverCaster = cover.Caster;
+                    if (member.Tank)
+                        for (uint32 spell : walls)
+                        {
+                            SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+                            if (info && player->HasSpell(spell) && player->GetSpellHistory()->IsReady(info) && !player->HasAura(spell))
+                                member.WallReady = true;
+                        }
+                    member.AskedMs = board.AskedMs(member.Guid, now, config.AskHoldMs, &member.AskedBy);
+                }
+                snapshot.Members.push_back(std::move(member));
+            }
+        }
+    }
+
+    board.Sweep(snapshot, config);
+    std::vector<BotExternalPlan::Need> needs = BotExternalPlan::FindNeeds(snapshot, board, config);
+    std::vector<BotExternalPlan::Order> orders = BotExternalPlan::PlanExternals(snapshot, board, config, needs);
+    board.Commit(snapshot, std::move(orders), std::move(needs));
+    EmitExternalOrderChanges(board, map);
+}
+
+void BotRotationMgr::RunExternalOrders(Player* bot)
+{
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    BotExternalPlan::Config const config;
+    uint32 const now = GameTime::GetGameTimeMS();
+    struct Mine { uint64 Id; BotExternalPlan::OrderState State; uint32 Spell; ObjectGuid Target; uint32 StateMs; };
+    std::vector<Mine> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+        {
+            if (ai)
+                ai->SetExternalOrder(0);
+            return;
+        }
+        for (BotExternalPlan::Order const& order : controller->ExternalBoard().Orders.Orders())
+            if (order.Bot == bot->GetGUID() && order.Why != BotExternalPlan::Reason::Own && BotExternalPlan::IsUnfired(order.State))
+                mine.push_back({ order.Id, order.State, order.Spell, order.Target, order.StateMs });
+    }
+
+    std::vector<std::pair<uint64, BotExternalPlan::Reason>> answers;
+    for (Mine const& order : mine)
+    {
+        Unit* const target = ObjectAccessor::GetUnit(*bot, order.Target);
+        BotExternalPlan::Reason refusal = ExternalOrderRefusal(bot, order.Spell, target);
+        if (refusal == BotExternalPlan::Reason::None && order.State == BotExternalPlan::OrderState::Accepted
+            && BotExternalPlan::Diff(now, order.StateMs) > int64(config.FireTimeoutMs))
+            refusal = BotExternalPlan::Reason::Busy;
+        if (order.State == BotExternalPlan::OrderState::Issued || refusal != BotExternalPlan::Reason::None)
+            answers.emplace_back(order.Id, refusal);
+    }
+
+    uint32 holdSpell = 0;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return;
+        BotExternalPlan::Board& board = controller->ExternalBoard().Orders;
+        for (auto const& [id, refusal] : answers)
+            board.Ack(id, refusal, now);
+        EmitExternalOrderChanges(board, bot->GetMap());
+        for (BotExternalPlan::Order const& order : board.Orders())
+            if (order.Bot == bot->GetGUID() && order.Why != BotExternalPlan::Reason::Own
+                && (order.State == BotExternalPlan::OrderState::Accepted || order.State == BotExternalPlan::OrderState::Fired))
+                holdSpell = order.Spell;
+    }
+    if (ai)
+        ai->SetExternalOrder(holdSpell);
+}
+
+std::optional<bool> BotRotationMgr::ExternalOrderGate(Player* bot, Unit* target)
+{
+    if (!bot || !target || !target->IsPlayer())
+        return std::nullopt;
+    Group const* const group = bot->GetGroup();
+    if (!group)
+        return std::nullopt;
+    ObjectGuid const party = group->GetGUID();
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return std::nullopt;
+    BotExternalPlan::Board& board = controller->ExternalBoard().Orders;
+    if (!board.Planned(party))
+        return std::nullopt;
+    BotExternalPlan::Config const config;
+    uint32 const now = GameTime::GetGameTimeMS();
+
+    // An external or the tank's own wall standing on the member covers it, whoever cast it.
+    std::vector<uint32> externals;
+    if (BotRotationDsl::Program const* const program = ProgramOf(bot))
+        for (ExternalRow const& row : ExternalRowsOf(*program))
+            externals.push_back(row.Spell);
+    Player* const member = target->ToPlayer();
+    bool const tank = sBotLfgMgr->IsPartyTank(member);
+    std::vector<uint32> walls;
+    if (tank)
+        if (BotRotationDsl::Program const* const program = ProgramOf(member))
+            walls = WallSpellsOf(*program);
+    if (CoverOf(member, tank, externals, walls, now).EndMs)
+        return true;
+
+    board.Ask(party, target->GetGUID(), bot->GetGUID(), now);
+    if (BotExternalPlan::Order const* const open = board.OpenOrderOn(target->GetGUID(), now, config.OutcomeMs))
+        return !(open->Bot == bot->GetGUID() && open->Why != BotExternalPlan::Reason::Own && BotExternalPlan::IsUnfired(open->State));
+    // The planner found no healer for the need: the row's own cast answers it.
+    if (BotExternalPlan::Need const* const need = board.NeedOf(target->GetGUID()); need && need->NoCandidate)
+        return false;
+    // The planner orders the need on its next tick; a need it has not ordered after the grace falls back to the row.
+    uint32 const first = board.FirstAskMs(target->GetGUID());
+    return !(first && BotExternalPlan::Diff(now, first) >= int64(config.AskGraceMs));
+}
+
+std::pair<uint32, Unit*> BotRotationMgr::AssignedExternal(Player* bot) const
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return { 0, nullptr };
+    BotExternalPlan::Order const* const order = controller->ExternalBoard().Orders.AcceptedOrderOf(bot->GetGUID());
+    if (!order)
+        return { 0, nullptr };
+    Unit* const target = ObjectAccessor::GetUnit(*bot, order->Target);
+    if (!target || !target->IsAlive())
+        return { 0, nullptr };
+    return { order->Spell, target };
+}
+
+uint64 BotRotationMgr::FireExternalOrder(Player* bot, Unit* target, SpellInfo const* info)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || !info || !target)
+        return 0;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return 0;
+    BotExternalPlan::Board& board = controller->ExternalBoard().Orders;
+    uint64 const id = board.Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), target->GetGUID(), target->GetName(), info->Id,
+        GameTime::GetGameTimeMS());
+    EmitExternalOrderChanges(board, bot->GetMap());
+    return id;
+}
+
+void BotRotationMgr::NoteExternalOutcome(Player* bot, uint32 spellId, Unit const* target)
+{
+    if (!bot || !target)
+        return;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return;
+    BotExternalPlan::Board& board = controller->ExternalBoard().Orders;
+    board.Outcome(bot->GetGUID(), spellId, target->GetGUID(), GameTime::GetGameTimeMS());
+    EmitExternalOrderChanges(board, bot->GetMap());
+}
+
+bool BotRotationMgr::ExternalWallFirst(Player* bot) const
+{
+    if (!bot || !sBotLfgMgr->IsPartyTank(bot))
+        return false;
+    Group const* const group = bot->GetGroup();
+    if (!group)
+        return false;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    return controller && controller->ExternalBoard().Orders.Planned(group->GetGUID());
+}

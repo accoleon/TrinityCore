@@ -668,6 +668,9 @@ namespace BotRotationDsl
         // The instance controller's kick order this bot holds, accepted and not fired, whose cast is open: 1 / the caster.
         { "assigned_kick",           G_AssignedKick,         false },
         { "assigned_kick_target",    G_AssignedKickTarget,   false },
+        { "assigned_external",       G_AssignedExternal,     false },
+        { "assigned_external_spell", G_AssignedExternalSpell, false },
+        { "assigned_external_target", G_AssignedExternalTarget, false },
         { "untaunted_enemy",         G_UntauntedEnemy,       false },
         // The tank's threat view - the victim is hitting another party member (and carries no taunt
         // of the bot's); how many enemies within the radius are hitting another party member.
@@ -896,6 +899,7 @@ namespace BotRotationDsl
         { "interruptible_caster",    TargetKind::PointerGate },
         { "kick_target",             TargetKind::PointerGate },
         { "assigned_kick_target",    TargetKind::PointerGate },
+        { "assigned_external_target", TargetKind::PointerGate },
         { "lowest_hp_on_map",        TargetKind::PointerGate },
         { "dead_member",             TargetKind::PointerGate },
         { "dead_member_priority",    TargetKind::PointerGate },
@@ -1984,7 +1988,11 @@ namespace BotRotationDsl
                 case G_ElemDurationMs:   return Value::Num(aura ? int64(aura->GetMaxDuration()) : 0);
                 case G_ElemDeadly:
                 case G_ElemDeadlyByAbility:
+                    return Value::Num(unit ? TimelineGate(gate, unit) : 0);
                 case G_ElemExternalClaimed:
+                    if (unit && ctx.Bot)
+                        if (std::optional<bool> const blocked = sBotRotationMgr->ExternalOrderGate(ctx.Bot, unit))
+                            return Value::Num(*blocked ? 1 : 0);
                     return Value::Num(unit ? TimelineGate(gate, unit) : 0);
                 case G_ElemDistance:
                     // A party member is not a target-block candidate: its distance is read off the bot.
@@ -2564,12 +2572,13 @@ namespace BotRotationDsl
                     if (view.Present && view.Deadly && !view.DeadlyClaimed)
                         sBotRotationMgr->NoteDefensiveSkippedForExternal(bot, view);
                     // A party healer has the first 500 ms of a deadly-by-ability window for an external, which lifts the
-                    // projection for the bot's own defensive too; with no other healer the defensive does not wait.
+                    // projection for the bot's own defensive too; with no other healer the defensive does not wait, nor does
+                    // a tank's wall where the external planner covers the party (the wall is planned before an external).
                     if (view.Present && view.DeadlyClaimed && view.ByAbility && sBotTimeline->ExternalReserve())
                     {
                         uint32 const now = GameTime::GetGameTimeMS();
                         uint32 const since = sBotTimeline->NoteSince(Trinity::StringFormat("sd:{}", bot->GetGUID().GetCounter()), true, now);
-                        if (now - since < 500 && sBotRotationMgr->HasOtherPartyHealer(bot))
+                        if (now - since < 500 && sBotRotationMgr->HasOtherPartyHealer(bot) && !sBotRotationMgr->ExternalWallFirst(bot))
                             return Value::Num(0);
                     }
                     else
@@ -2580,11 +2589,20 @@ namespace BotRotationDsl
                 case G_TargetDeadlyByAbility:
                     return Value::Num(stepTarget ? TimelineGate(gate, stepTarget) : 0);
                 case G_TargetExternalClaimed:
+                    if (stepTarget)
+                        if (std::optional<bool> const blocked = sBotRotationMgr->ExternalOrderGate(bot, stepTarget))
+                            return Value::Num(*blocked ? 1 : 0);
                     return Value::Num(stepTarget ? TimelineGate(G_ElemExternalClaimed, stepTarget) : 0);
                 case G_ElemDeadly:
                 case G_ElemDeadlyByAbility:
                 case G_ElemExternalClaimed:
-                    return Value::Num(TimelineGate(gate, element && element->Unit ? element->Unit : static_cast<Unit*>(bot)));
+                {
+                    Unit* const unit = element && element->Unit ? element->Unit : static_cast<Unit*>(bot);
+                    if (gate == G_ElemExternalClaimed)
+                        if (std::optional<bool> const blocked = sBotRotationMgr->ExternalOrderGate(bot, unit))
+                            return Value::Num(*blocked ? 1 : 0);
+                    return Value::Num(TimelineGate(gate, unit));
+                }
                 case G_GroupCooldownClaimed:
                     return Value::Num(sBotRotationMgr->GroupCooldownBlocked(bot) ? 1 : 0);
                 case G_DeadlyCount:
@@ -2831,6 +2849,9 @@ namespace BotRotationDsl
                 case G_TacticTarget:         return Value::Unit_(BotEncounter::TacticTargetOf(bot));
                 case G_AssignedKick:         return Value::Num(sBotRotationMgr->AssignedKickCaster(bot) ? 1 : 0);
                 case G_AssignedKickTarget:   return Value::Unit_(sBotRotationMgr->AssignedKickCaster(bot));
+                case G_AssignedExternal:     return Value::Num(sBotRotationMgr->AssignedExternal(bot).first ? 1 : 0);
+                case G_AssignedExternalSpell: return Value::Num(int64(sBotRotationMgr->AssignedExternal(bot).first));
+                case G_AssignedExternalTarget: return Value::Unit_(sBotRotationMgr->AssignedExternal(bot).second);
                 case G_HamstringTargetHp:
                 {
                     Unit* const target = HamstringTarget(ctx);

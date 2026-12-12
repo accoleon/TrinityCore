@@ -22,10 +22,12 @@ when knows(106839) and self_level >= 26 and ready(106839) and victim and in_comb
 when knows(22812) and self_level >= 10 and ready(22812) and in_combat and self_deadly and not has_aura(22812) -> cast 22812 self
 when knows(22812) and self_level >= 10 and ready(22812) and in_combat and self_hp_pct <= 35 -> cast 22812 self
 # Item 1033: Ironbark on the first member a specific timeline ability (a boss ability, or a hit that alone crosses the floor) makes deadly and no claim covers; melee attrition never earns one. The low-HP row below stays as the emergency.
-when knows(102342) and ready(102342) -> cast 102342 first(party_members, deadly and deadly_by_ability)
+# the instance controller's external order: the member it names, with the spell it names
+when assigned_external_spell == 102342 and ready(102342) -> cast 102342 assigned_external_target
+when knows(102342) and ready(102342) -> cast 102342 first(party_members, deadly and deadly_by_ability and not external_claimed)
 # step 1b: 102342 Ironbark
 # Item 766: the emergency external on a falling projection - the member whose health 2.5 s ahead is at or below 50 percent.
-when knows(102342) and ready(102342) and in_combat and target_projected_hp_pct <= 50 -> cast 102342 party_member
+when knows(102342) and ready(102342) and in_combat and target_projected_hp_pct <= 50 and not target_external_claimed -> cast 102342 party_member
 # Item 1033: Tranquility when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 when knows(740) and ready(740) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 740
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss

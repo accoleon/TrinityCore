@@ -29,8 +29,10 @@ when knows(586) and ready(586) and in_combat and (in_pending_impact or soaking o
 when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_deadly and not has_aura(19236) -> cast 19236 self
 when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_hp_pct <= 35 -> cast 19236 self
 # step 2: 47788 Guardian Spirit on the first member a specific timeline ability makes deadly and no claim covers; then on a member projected at or below 25 percent.
-when knows(47788) and ready(47788) -> cast 47788 first(party_members, deadly and deadly_by_ability)
-when knows(47788) and ready(47788) and in_combat and target_projected_hp_pct <= 25 -> cast 47788 party_member
+# the instance controller's external order: the member it names, with the spell it names
+when assigned_external_spell == 47788 and ready(47788) -> cast 47788 assigned_external_target
+when knows(47788) and ready(47788) -> cast 47788 first(party_members, deadly and deadly_by_ability and not external_claimed)
+when knows(47788) and ready(47788) and in_combat and target_projected_hp_pct <= 25 and not target_external_claimed -> cast 47788 party_member
 # step 3: 64843 Divine Hymn when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim).
 when knows(64843) and ready(64843) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 64843
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
