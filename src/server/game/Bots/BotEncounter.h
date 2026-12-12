@@ -309,6 +309,12 @@ namespace BotEncounter
 
     /// Whether `unit` is a creature whose entry is a spread add of a policy of its map (walking or not).
     bool IsSpreadAddEntry(Unit const* unit);
+    /// Why a spec rotation's cast of `info` at `target` is not made on a map with an instance controller: the spell
+    /// stuns or roots (by its spell data or the hold its script applies), `target` is a spread add, and a stun or root
+    /// already holds it past the cast ("held", `leftMs` the hold's time left) or another bot holds an open stun or root
+    /// tactic order on it ("ordered"). nullptr: no reason (no controller, another spell or unit, the tactic step's own
+    /// cast).
+    char const* RotationHoldRefusal(Player const* bot, Unit const* target, SpellInfo const* info, uint32& leftMs);
     /// A stun, root or slow aura of a player (or a player's pet) applied to or removed from a spread add: one
     /// `Combat.encounter.control` row (`what` apply / remove).
     void NoteControlAura(Unit* target, Aura const* aura, bool applied, uint8 removeMode);

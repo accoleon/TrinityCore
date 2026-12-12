@@ -29,6 +29,7 @@
 #include "MoveSpline.h"
 #include "Group.h"
 #include "Player.h"
+#include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "BotAI.h"
 #include "BotLfgMgr.h"
@@ -1588,6 +1589,65 @@ bool IsSpreadAddEntry(Unit const* unit)
             && std::find(policy.SpreadAdds.begin(), policy.SpreadAdds.end(), creature->GetEntry()) != policy.SpreadAdds.end())
             return true;
     return false;
+}
+
+namespace
+{
+    /// Spells whose stun or root is an aura their script casts, not their own data: the cast spell and the aura.
+    struct ScriptedHold { uint32 Spell; uint32 Aura; };
+    constexpr ScriptedHold ScriptedHolds[] =
+    {
+        { 100, 105771 },        // Charge (its effect 198337 roots with 105771)
+        { 107570, 132169 },     // Storm Bolt
+        { 19577, 24394 },       // Intimidation (the pet's stun)
+        { 255937, 255941 },     // Wake of Ashes
+        { 385952, 385954 },     // Shield Charge
+    };
+
+    /// Whether `info` (or the aura its script applies) stuns or roots its target. Read once per spell.
+    bool SpellHolds(SpellInfo const* info)
+    {
+        static std::mutex lock;
+        static std::unordered_map<uint32, bool> known;
+        std::lock_guard<std::mutex> guard(lock);
+        auto const it = known.find(info->Id);
+        if (it != known.end())
+            return it->second;
+        bool holds = SpellDoesTactic(info, Tactic::Stun) || SpellDoesTactic(info, Tactic::Root);
+        for (ScriptedHold const& scripted : ScriptedHolds)
+            if (!holds && scripted.Spell == info->Id)
+            {
+                SpellInfo const* const aura = sSpellMgr->GetSpellInfo(scripted.Aura, DIFFICULTY_NONE);
+                holds = SpellDoesTactic(aura, Tactic::Stun) || SpellDoesTactic(aura, Tactic::Root);
+            }
+        known.emplace(info->Id, holds);
+        return holds;
+    }
+}
+
+char const* RotationHoldRefusal(Player const* bot, Unit const* target, SpellInfo const* info, uint32& leftMs)
+{
+    leftMs = 0;
+    if (!bot || !target || !info || target == bot || !IsSpreadAddEntry(target))
+        return nullptr;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller || !SpellHolds(info) || TacticTargetOf(bot))
+        return nullptr;
+    // A hold that outlasts the cast and a quarter second more: this one would land on it.
+    int32 left = 0;
+    for (AuraType type : { SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_STUN_DISABLE_GRAVITY, SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 })
+        for (AuraEffect const* effect : target->GetAuraEffectsByType(type))
+            left = std::max(left, effect->GetBase()->GetDuration() < 0 ? 60000 : effect->GetBase()->GetDuration());
+    if (left > int32(info->CalcCastTime()) + 250)
+    {
+        leftMs = uint32(left);
+        return "held";
+    }
+    for (BotTacticPlan::Order const& order : controller->EncounterBoard().TacticOrders.Orders())
+        if (order.Target == target->GetGUID() && order.Bot != bot->GetGUID() && BotTacticPlan::IsHold(order.Kind)
+            && BotTacticPlan::IsOpen(order.State))
+            return "ordered";
+    return nullptr;
 }
 
 namespace
