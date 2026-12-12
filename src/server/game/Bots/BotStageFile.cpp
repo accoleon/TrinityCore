@@ -12,6 +12,7 @@
 #include "ItemBonusMgr.h"
 #include "Item.h"
 #include "ItemTemplate.h"
+#include "LFGMgr.h"
 #include "Log.h"
 #include "MapManager.h"
 #include "ObjectMgr.h"
@@ -1786,8 +1787,39 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         size_t const max = raid ? MAX_RAID_SIZE : MAX_GROUP_SIZE;
         if (members.size() < 2 || members.size() > max)
             c.Error(block->No, Trinity::StringFormat("a {} takes 2-{} bots, not {}", block->Kind, max, members.size()));
-        if (!block->Props.empty())
-            c.Error(block->No, Trinity::StringFormat("a {} block takes no properties", block->Kind));
+        // `finder [<dungeonId>]`: the group enters a raid finder wing (a raid) or an LFG dungeon at once when formed.
+        bool finder = false;
+        uint32 finderDungeon = 0;
+        for (Prop const& prop : block->Props)
+        {
+            if (prop.Key != "finder" || !prop.Nested.empty())
+            {
+                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`", block->Kind));
+                continue;
+            }
+            if (finder)
+            {
+                c.Error(prop.No, "`finder` is given twice");
+                continue;
+            }
+            finder = true;
+            if (prop.Rest.empty())
+                continue;
+            Optional<uint32> id = Trinity::StringTo<uint32>(prop.Rest);
+            lfg::LFGDungeonData const* dungeon = id ? sLFGMgr->GetLFGDungeon(*id) : nullptr;
+            if (!id || !*id)
+                c.Error(prop.No, "usage: finder [<LFGDungeons id>]");
+            else if (!dungeon)
+                c.Error(prop.No, Trinity::StringFormat("{} is not an LFG dungeon", *id));
+            else if (raid && !dungeon->IsRaidFinder())
+                c.Error(prop.No, Trinity::StringFormat("a raid enters a raid finder wing; dungeon {} ({}) is not one", *id, dungeon->name));
+            else if (!dungeon->IsRaidFinder() && (dungeon->raid || (dungeon->type != lfg::LFG_TYPE_DUNGEON && dungeon->type != lfg::LFG_TYPE_HEROIC)))
+                c.Error(prop.No, Trinity::StringFormat("dungeon {} ({}) is not a raid finder wing or an LFG dungeon", *id, dungeon->name));
+            else if (size_t const size = dungeon->IsRaidFinder() ? dungeon->GroupSize() : size_t(MAX_GROUP_SIZE); members.size() > size)
+                c.Error(prop.No, Trinity::StringFormat("dungeon {} ({}) takes {} members, the {} lists {}", *id, dungeon->name, size, block->Kind, members.size()));
+            else
+                finderDungeon = *id;
+        }
 
         BotStageAction& a = plan.Actions.emplace_back();
         a.Type = BotStageAction::Kind::Group;
@@ -1795,10 +1827,14 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         a.Verb = block->Kind;
         a.Raid = raid;
         a.Members = members;
+        a.Finder = finder;
+        a.FinderDungeon = finderDungeon;
         std::string list;
         for (std::string const& m : members)
             list += (list.empty() ? "" : ",") + m;
         a.Text = Trinity::StringFormat("{} {}", block->Kind, list);
+        if (finder)
+            a.Text += finderDungeon ? Trinity::StringFormat(" finder {}", finderDungeon) : std::string(" finder");
     }
 
     if (plan.Bots.empty() && errors.empty())

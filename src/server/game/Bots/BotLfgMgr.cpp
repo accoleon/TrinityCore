@@ -2648,6 +2648,83 @@ void BotLfgMgr::QueuePremadeRaids(std::vector<Player*> const& bots)
         it = seen.count(it->first) ? std::next(it) : _premadeRaids.erase(it);
 }
 
+bool BotLfgMgr::EnterStagedGroup(Player* leader, uint32 dungeonId, uint32 blockEndMs, std::string& reply)
+{
+    Group* group = leader->GetGroup();
+    uint32 const members = group ? group->GetMembersCount() : 1;
+    auto refuse = [&](std::string const& why)
+    {
+        reply = "finder entry refused: " + why;
+        GroupRow("finder", "instant", leader, dungeonId).Str("result", "refused").Str("why", why).UInt("dungeon", dungeonId)
+            .UInt("members", members).Emit();
+        TC_LOG_INFO("bots", "Staged group (leader {}, {} members): {}", leader->GetName(), members, reply);
+        return false;
+    };
+
+    if (!group || group->GetLeaderGUID() != leader->GetGUID())
+        return refuse("the leader leads no group");
+
+    bool const raid = group->isRaidGroup();
+    if (!dungeonId)
+    {
+        std::vector<uint32> const ids = raid ? ConfiguredDungeonIds("Bot.Raid.DungeonId", "3316") : ConfiguredDungeonIds();
+        for (uint32 id : ids)
+            if (lfg::LFGDungeonData const* wing = sLFGMgr->GetLFGDungeon(id); wing && (!raid || (wing->IsRaidFinder() && members <= wing->GroupSize())))
+            {
+                dungeonId = id;
+                break;
+            }
+        if (!dungeonId)
+            return refuse(raid ? Trinity::StringFormat("no Bot.Raid.DungeonId raid finder wing takes {} members", members)
+                : std::string("Bot.Dungeon.DungeonId names no dungeon"));
+    }
+
+    lfg::LFGDungeonData const* dungeon = sLFGMgr->GetLFGDungeon(dungeonId);
+    if (!dungeon)
+        return refuse(Trinity::StringFormat("{} is not an LFG dungeon", dungeonId));
+    if (raid && !dungeon->IsRaidFinder())
+        return refuse(Trinity::StringFormat("dungeon {} is not a raid finder wing", dungeonId));
+    uint32 const size = dungeon->IsRaidFinder() ? dungeon->GroupSize() : uint32(MAX_GROUP_SIZE);
+    if (members > size)
+        return refuse(Trinity::StringFormat("dungeon {} takes {} members, the group has {}", dungeonId, size, members));
+
+    lfg::LfgRolesMap roles;
+    for (GroupReference const& ref : group->GetMembers())
+    {
+        Player* member = ref.GetSource();
+        if (!member || !member->IsInWorld() || member->GetTeleportState() != TeleportState::NotTeleporting)
+            return refuse(Trinity::StringFormat("member {} is not in world", member ? member->GetName() : std::string("?")));
+        uint8 const role = SpecLfgRole(member);
+        roles[member->GetGUID()] = role ? role : uint8(AllowedLfgRoles(member) & ~lfg::PLAYER_ROLE_LEADER);
+    }
+
+    uint8 tanks = 0, healers = 0, damage = 0;
+    sLFGMgr->GetDungeonRoleCounts(dungeonId, tanks, healers, damage);
+    lfg::LfgRolesMap check = roles;
+    if (!lfg::LFGMgr::CheckRaidRoles(check, tanks, healers, damage, false))
+    {
+        uint32 t = 0, h = 0, d = 0;
+        CountDeclaredRoles(roles, t, h, d);
+        return refuse(Trinity::StringFormat("its roles ({} tank, {} healer, {} damage by spec) do not fit dungeon {}'s {}/{}/{}",
+            t, h, d, dungeonId, tanks, healers, damage));
+    }
+
+    ObjectGuid const premade = group->GetGUID();
+    std::string error;
+    // `group` may be disbanded by the call: its members move into the finder's own group.
+    ObjectGuid const made = sLFGMgr->MakeGroupFromPremade(group, dungeonId, roles, error);
+    if (made.IsEmpty())
+        return refuse(error);
+
+    uint32 const ms = getMSTimeDiff(blockEndMs, getMSTime());
+    reply = Trinity::StringFormat("entered finder dungeon {} ({}) as LFG group {}: {} members, {} ms after the block", dungeonId, dungeon->name,
+        made.ToString(), members, ms);
+    GroupRow("finder", "instant", leader, dungeonId).Str("result", "joined").UInt("dungeon", dungeonId).UInt("members", members)
+        .UInt("ms", ms).Str("premade", premade.ToString()).Str("lfg_state", LfgStateName(uint8(sLFGMgr->GetState(made)))).Emit();
+    TC_LOG_INFO("bots", "Staged group {} (leader {}): {}", premade.ToString(), leader->GetName(), reply);
+    return true;
+}
+
 void BotLfgMgr::QueueRaids()
 {
     uint32 const now = getMSTime();

@@ -88,6 +88,10 @@ struct BotStageAction
     /// Group: a raid (else a party), leader first.
     bool Raid = false;
     std::vector<std::string> Members;
+    /// Group: `finder [<dungeonId>]` - the formed group enters that finder dungeon at once
+    /// (`BotLfgMgr::EnterStagedGroup`); 0 = the configured one.
+    bool Finder = false;
+    uint32 FinderDungeon = 0;
     /// State: quest or spell ids (rewarded, spells); (id, value) pairs (reputation, currency); (skill, value, max)
     /// (skills); the bags block; the money; the orientation (facing).
     std::vector<uint32> Ids;
