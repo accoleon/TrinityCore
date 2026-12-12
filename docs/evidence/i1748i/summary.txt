@@ -1,0 +1,24 @@
+Externals on raid finder Nek'zali (3470), five kills per side (scripts/externals.py; RAW-WINDOWS.md)
+
+side    kills  deaths  externals  defect (on another external / on own wall)  no deadly row, hp>50%  lowest tank hp per pull (min, spread)
+before  5/5    0       25         5 (5 / 0)                                   19                     74.0 77.0 80.3 70.6 74.0 (70.6, 9.7)
+after1  5/5    0       20         0 (0 / 0)                                   20                     77.7 70.0 69.5 77.6 68.1 (68.1, 9.6)
+after2  5/5    0       22         0 (0 / 0)                                   22                     77.7 84.1 78.5 81.2 81.3 (77.7, 6.4)
+
+by spell   before: Ironbark 19, Pain Suppression 4, Life Cocoon 2
+           after1: Pain Suppression 8, Life Cocoon 6, Ironbark 6
+           after2: Ironbark 15, Life Cocoon 6, Blessing of Sacrifice 1
+by row     before: threshold 24 (no claim 21, claim 3), reservation 1 (claim reservation_row=true)
+           after1: assigned 20;  after2: assigned 22
+orders     after1: issued 26, accepted 26, refused 4 (busy 4), fired 20, landed 20, cancelled 2 (need_gone), expired 0, unacknowledged 0
+           after2: issued 25, accepted 25, refused 2 (busy 2), fired 22, landed 22, cancelled 1 (need_gone), expired 0, unacknowledged 0
+           ranked recovery after1: Life Cocoon 750 ms, Pain Suppression 1500 ms (the global cooldown category: fixed in 538d6089fd);
+           after2: Life Cocoon 42857/75000 ms (charge), Ironbark 90000, Blessing of Sacrifice 120000
+
+Before-side defects (trace): five casts, each by a second healer 0.1-1.0 s after the first on the same member, all from a
+threshold row (`target_projected_hp_pct <= N -> cast S party_member`) with no claim (no timeline driver): Ironbark on
+Ironbark x4 (two Restoration druids), Life Cocoon on Pain Suppression x1. Same caster 0.
+
+Warcraft Logs reference (not a bound): the encounter's default reference vNkXcCVTYx2p8BZD#3 (141.2 s) has no external
+of these spells; the staged roster's kill Qd8PDF6ZC7MtLWXG#22 (192.0 s) has one, a Retribution Paladin's Blessing of
+Protection on itself at 74.2 s. No healer external in either.
