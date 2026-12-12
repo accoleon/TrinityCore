@@ -260,6 +260,17 @@ namespace BotEncounter
     /// Whether an engaged boss of the policy active near `bot` completed one of its raid cooldown casts within that
     /// rule's window.
     bool RaidCooldownWindow(Player const* bot);
+    /// One open raid cooldown window: the boss, its cast and when (GameTime ms), and the window it opens.
+    struct OpenRaidCooldown
+    {
+        ObjectGuid Boss;
+        uint32 CastSpell = 0;
+        uint32 CastMs = 0;
+        uint32 StartMs = 0;
+        uint32 EndMs = 0;
+    };
+    /// Every window `RaidCooldownWindow` answers true for, open now.
+    std::vector<OpenRaidCooldown> RaidCooldownWindows(Player const* bot);
 
     /// The policy whose boss is engaged (alive and in combat) near `bot` on its map, and the nearest such boss;
     /// nullptr when none.

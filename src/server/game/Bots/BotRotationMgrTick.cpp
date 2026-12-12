@@ -5811,6 +5811,9 @@ bool BotRotationMgr::GroupCooldownBlocked(Player* bot) const
 {
     if (!sBotTimeline->GroupCooldown() || !bot->GetMap())
         return true;
+    // On a map with a controller the group cooldown board answers (its planner ranks the healers first).
+    if (std::optional<bool> const planned = CooldownOrderGate(bot))
+        return *planned;
     uint32 const now = GameTime::GetGameTimeMS();
     auto const [partyKey, mapKey] = PartyKeyOf(bot);
     if (sBotTimeline->GroupClaimed(partyKey, mapKey, now))
@@ -5936,6 +5939,7 @@ void BotRotationMgr::OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* i
 {
     if (!sBotTimeline->GroupCooldown() || !info || !bot->GetMap())
         return;
+    uint64 const orderId = FireCooldownOrder(bot, info);
     uint32 const now = GameTime::GetGameTimeMS();
     auto const [partyKey, mapKey] = PartyKeyOf(bot);
     BotTimeline::GroupClaim claim;
@@ -5960,7 +5964,7 @@ void BotRotationMgr::OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* i
         return;
     BotEvent("Combat", "timeline", "group_cooldown").Bot(bot).UInt("spell", info->Id).Str("spell_name", (*info->SpellName)[LOCALE_enUS])
         .UInt("members_deadly", uint32(deadly.size())).Str("members", names).UInt("threshold", sBotTimeline->GroupCooldownMembers())
-        .Bool("healer", IsPartyHealer(bot)).UInt("window_ms", sBotTimeline->HorizonMs()).Emit();
+        .Bool("healer", IsPartyHealer(bot)).UInt("window_ms", sBotTimeline->HorizonMs()).UInt("order_id", orderId).Emit();
     if (!deadly.empty())
         sBotTimeline->AddWatch("group_cooldown", std::move(deadly), bot->GetName(), info->Id, now, names);
 }
@@ -6991,6 +6995,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (engaged)
         {
             UpdateKickAssignments(bot, AcquireTimeline(bot));
+            // Every tick, casting or not: the group cooldown orders are acknowledged before the rotation reads its gate.
+            RunCooldownOrders(bot);
             // Every tick, casting or not: the tactic orders are acknowledged and a due link stops the bot's cast.
             bool cast = false;
             RunTacticOrders(bot, nullptr, false, cast, true);

@@ -2396,7 +2396,10 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
     {
         Player* const healerPlayer = healInfo.GetHealer()->ToPlayer();
         if (healerPlayer->GetSession() && healerPlayer->GetSession()->IsBotSession())
+        {
             sBotRotationMgr->NoteHealLanded(healerPlayer, healInfo.GetSpellInfo()->Id, healInfo.GetTarget());
+            NoteGroupCooldownHit(healerPlayer, ObjectGuid::Empty, ObjectGuid::Empty, healInfo.GetSpellInfo()->Id, healInfo.GetTarget());
+        }
     }
     if (!sBotEventLog->HealAmountsEnabled())
         return;
@@ -11748,8 +11751,34 @@ void BotAI::NoteCastPrepared(Spell const* spell)
         ai->_castSiteCastId = spell->m_castId;
         ai->_castSite = site;
     }
+    if (ai->_groupOrderSpell && spell->GetSpellInfo()->Id == ai->_groupOrderSpell && !spell->IsTriggered())
+        ai->_groupOrderCastId = spell->m_castId;
     if (spell->GetCastTime() > 0)
         NoteFacingCastStart(spell);
+}
+
+void BotAI::SetGroupCooldownOrder(uint32 spellId)
+{
+    if (_groupOrderSpell == spellId)
+        return;
+    _groupOrderSpell = spellId;
+    _groupOrderCastId.Clear();
+}
+
+void BotAI::NoteGroupCooldownHit(WorldObject const* caster, ObjectGuid castId, ObjectGuid originalCastId, uint32 spellId, Unit const* target)
+{
+    if (!caster || !target || caster->GetTypeId() != TYPEID_PLAYER)
+        return;
+    Player* const bot = const_cast<Player*>(caster->ToPlayer());
+    if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
+        return;
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    if (!ai || !ai->_groupOrderSpell)
+        return;
+    bool const ours = spellId == ai->_groupOrderSpell
+        || (!ai->_groupOrderCastId.IsEmpty() && (castId == ai->_groupOrderCastId || originalCastId == ai->_groupOrderCastId));
+    if (ours)
+        sBotRotationMgr->NoteGroupCooldownOutcome(bot, target);
 }
 
 void BotAI::NoteFacingRefusal(Spell const* spell, uint32 result, char const* phase)

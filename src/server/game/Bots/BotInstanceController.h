@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_INSTANCE_CONTROLLER_H
 #define TRINITYCORE_BOT_INSTANCE_CONTROLLER_H
 
+#include "BotCooldownPlanner.h"
 #include "BotDungeonMgr.h"
 #include "BotKickPlanner.h"
 #include "BotTacticPlanner.h"
@@ -130,6 +131,19 @@ struct BotKickBoard
     }
 };
 
+/// The group cooldown coordination of one instance: the order board (`BotCooldownPlan`) and, per party, when its
+/// group-deadly window opened and when the deadly count was last reached. Written by `BotRotationMgr`
+/// (`PlanCooldownOrders`, the executor, the cast and outcome hooks).
+struct BotCooldownBoard
+{
+    BotCooldownPlan::Board Orders;
+    /// When the controller last planned (`BotRotationMgr::PlanCooldownOrders`), getMSTime().
+    uint32 LastPlanMs = 0;
+    /// Keyed by party: GameTime ms.
+    std::map<ObjectGuid, uint32> DeadlySince;     // bot-state: owner BotCooldownBoard
+    std::map<ObjectGuid, uint32> DeadlyLastMs;    // bot-state: owner BotCooldownBoard
+};
+
 /// The per-instance owner of the bot dungeon runs on one `InstanceMap`: one `BotDungeonMgr::Run` per group that
 /// runs the instance (a raid normally has one), and each member's place in its run.
 ///
@@ -144,8 +158,9 @@ struct BotKickBoard
 /// `BotRun` holds it.
 ///
 /// Besides the runs it owns the instance's coordination boards: the encounter board (`BotEncounterBoard`), the
-/// timeline board (`BotTimeline::Board`: the party lists, external and group cooldown claims) and the kick board
-/// (`BotKickBoard`). The same stores serve bots outside a controller (the open world, a battleground, an instance
+/// timeline board (`BotTimeline::Board`: the party lists, external and group cooldown claims), the kick board
+/// (`BotKickBoard`) and the group cooldown board (`BotCooldownBoard`, which has no process-wide copy: off a controller
+/// the group cooldown rows keep the timeline's claim). The same stores serve bots outside a controller (the open world, a battleground, an instance
 /// with no driven run), so each has a process-wide copy too. The rule: a bot, unit or list on an instance map that
 /// has a controller uses the controller's copy; every other caller uses the process-wide copy under its own mutex
 /// (`TacticMutex`, `HazardSidesLock`, `BotTimeline::_lock`, `BotRotationMgr::_interruptMutex`). `BotBoardRef`
@@ -228,7 +243,8 @@ public:
     void EndRun(Run& run, std::string const& why, Player* by = nullptr);
 
     /// The instance map's tick (its worker, end of `InstanceMap::Update`): plans the kick orders of the runs' parties
-    /// (`BotRotationMgr::PlanKickOrders`) and their tactic orders (`BotRotationMgr::PlanTacticOrders`), and closes the runs whose party is gone, throttled to one check every two seconds.
+    /// (`BotRotationMgr::PlanKickOrders`), their tactic orders (`BotRotationMgr::PlanTacticOrders`) and their group cooldown
+    /// orders (`BotRotationMgr::PlanCooldownOrders`), and closes the runs whose party is gone, throttled to one check every two seconds.
     void Update(InstanceMap* map, uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------
@@ -239,6 +255,7 @@ public:
     BotEncounterBoard& EncounterBoard() { return _encounterBoard; }
     BotTimeline::Board& TimelineBoard() { return _timelineBoard; }
     BotKickBoard& KickBoard() { return _kickBoard; }
+    BotCooldownBoard& CooldownBoard() { return _cooldownBoard; }
 
 private:
     friend class BotDungeonMgr;
@@ -264,6 +281,7 @@ private:
     BotEncounterBoard _encounterBoard;
     BotTimeline::Board _timelineBoard;
     BotKickBoard _kickBoard;
+    BotCooldownBoard _cooldownBoard;
 };
 
 /// The controllers by instance id, and two indexes: each bot and each group to the instance whose controller holds
