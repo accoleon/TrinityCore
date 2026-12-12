@@ -1788,6 +1788,9 @@ struct npc_venomous_abyss_latent_cultist : public ScriptedAI
         // The spirit walks on the floor: with gravity disabled the client plays its flying animation.
         me->SetDisableGravity(false);
         me->SetWalk(true);
+        // Its area (42390) draws the spirit itself, a translucent cultist dancing in a necrotic pool: the unit's own
+        // model is not shown.
+        me->SetDisplayId(me->GetCreatureTemplate()->GetFirstInvisibleModel()->CreatureDisplayID);
         Orbit();
     }
 
@@ -5719,6 +5722,9 @@ constexpr GroundEffect GroundEffects[] =
     { 42390, DATA_NEKZALI,      1288554,       0,       0,       0, false, true,  true  },
 };
 
+// Latent Cultist (1289180, 1289182, 1289183, 1289184): one spirit visual each (SpellVisual 179349, 179343, 178932, 178958).
+constexpr std::array<uint32, 4> LatentCultistSpiritVisualSpells = { 1289180, 1289182, 1289183, 1289184 };
+
 struct at_venomous_abyss_ground : AreaTriggerAI
 {
     explicit at_venomous_abyss_ground(AreaTrigger* areatrigger) : AreaTriggerAI(areatrigger)
@@ -5745,8 +5751,14 @@ struct at_venomous_abyss_ground : AreaTriggerAI
             at->RelocateStationaryPosition(start);
         }
         // A Latent Cultist's area stays until the encounter ends; the 5 s spot it rises from (42081) keeps its spell's duration.
+        // It draws one of the four Latent Cultist spirit visuals (the cultist dancing in its necrotic pool).
         if (_effect->CreatePropertiesId == 42390)
+        {
             at->SetDuration(-1);
+            uint32 const visualSpellId = Trinity::Containers::SelectRandomContainerElement(LatentCultistSpiritVisualSpells);
+            if (SpellInfo const* visualSpell = sSpellMgr->GetSpellInfo(visualSpellId, at->GetMap()->GetDifficultyID()))
+                at->SetSpellVisual({ caster->GetCastSpellXSpellVisualId(visualSpell), 0 });
+        }
         LogEncounter(caster, _effect->BossId, Trinity::StringFormat("{} ({}) areatrigger {} created at ({:.1f}, {:.1f}) facing {:.2f}, duration {} ms", caster->GetName(),
             caster->GetEntry(), _effect->CreatePropertiesId, start.GetPositionX(), start.GetPositionY(), start.GetOrientation(), at->GetDuration()));
     }
