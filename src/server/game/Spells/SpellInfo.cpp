@@ -3562,7 +3562,8 @@ void SpellInfo::_LoadImmunityInfo()
                         mechanicImmunityMask |= (1 << MECHANIC_SNARE) | (1 << MECHANIC_ROOT) | (1 << MECHANIC_STUN);
                         break;
                     default:
-                        if (miscVal < 1)
+                        // a value outside the mechanic range names no mechanic bit
+                        if (miscVal < 1 || miscVal >= int32(MAX_MECHANIC))
                             break;
 
                         mechanicImmunityMask |= UI64LIT(1) << miscVal;
@@ -3602,7 +3603,9 @@ void SpellInfo::_LoadImmunityInfo()
             }
             case SPELL_AURA_DISPEL_IMMUNITY:
             {
-                dispelImmunityMask = 1u << miscVal;
+                // a negative or too large value names no dispel type bit
+                if (miscVal >= 0 && miscVal < 32)
+                    dispelImmunityMask = 1u << miscVal;
                 break;
             }
             default:
