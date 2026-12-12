@@ -1,0 +1,617 @@
+[
+ {
+  "encounter": 1,
+  "instance": 3,
+  "duration_s": 209.9,
+  "result": "kill",
+  "deaths": 0,
+  "casts": [
+   {
+    "t": 8464,
+    "caster": "Kraenellic",
+    "caster_guid": 144,
+    "spell": 102342,
+    "target": "Flodraric",
+    "target_guid": 155,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 70.65782928466797,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 8504,
+    "caster": "Baehelkic",
+    "caster_guid": 143,
+    "spell": 102342,
+    "target": "Flodraric",
+    "target_guid": 155,
+    "on_external": [
+     "Kraenellic:Ironbark@8.5s"
+    ],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": true,
+    "deadly_row": false,
+    "target_hp_pct": 70.65782928466797,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 38310,
+    "caster": "Dunoubrelic",
+    "caster_guid": 146,
+    "spell": 33206,
+    "target": "Lelkraelic",
+    "target_guid": 158,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 87.96160888671875,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 79661,
+    "caster": "Baehelkic",
+    "caster_guid": 143,
+    "spell": 102342,
+    "target": "Hizeisic",
+    "target_guid": 152,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": true,
+    "target_hp_pct": 100.0,
+    "no_need": false,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "claim"
+   },
+   {
+    "t": 91161,
+    "caster": "Dunoubrelic",
+    "caster_guid": 146,
+    "spell": 33206,
+    "target": "Zeithaethic",
+    "target_guid": 163,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 43.35242870749062,
+    "no_need": false,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 134601,
+    "caster": "Raereilic",
+    "caster_guid": 145,
+    "spell": 116849,
+    "target": "Fuselnic",
+    "target_guid": 164,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 79.75193786621094,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 134610,
+    "caster": "Kraenellic",
+    "caster_guid": 144,
+    "spell": 102342,
+    "target": "Nouvialeltic",
+    "target_guid": 154,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 73.4543685913086,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 150626,
+    "caster": "Baehelkic",
+    "caster_guid": 143,
+    "spell": 102342,
+    "target": "Muvlellic",
+    "target_guid": 149,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 63.37431335449219,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   }
+  ],
+  "walls": [
+   {
+    "t": 70091,
+    "tank": 141,
+    "spell": 22812
+   },
+   {
+    "t": 104467,
+    "tank": 141,
+    "spell": 22812
+   },
+   {
+    "t": 143786,
+    "tank": 142,
+    "spell": 871
+   }
+  ],
+  "tank_low": {
+   "Vorgufenic": 74.0,
+   "Hornarbrisic": 84.2
+  },
+  "orders": {}
+ },
+ {
+  "encounter": 2,
+  "instance": 2,
+  "duration_s": 198.4,
+  "result": "kill",
+  "deaths": 0,
+  "casts": [
+   {
+    "t": 7342,
+    "caster": "Baehelkib",
+    "caster_guid": 118,
+    "spell": 102342,
+    "target": "Lelkraelib",
+    "target_guid": 133,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 60.415000915527344,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 64361,
+    "caster": "Kraenellib",
+    "caster_guid": 119,
+    "spell": 102342,
+    "target": "Muvlellib",
+    "target_guid": 124,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": true,
+    "target_hp_pct": 100.0,
+    "no_need": false,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "claim"
+   },
+   {
+    "t": 81525,
+    "caster": "Baehelkib",
+    "caster_guid": 118,
+    "spell": 102342,
+    "target": "Hornarbrisib",
+    "target_guid": 117,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": true,
+    "target_hp_pct": 100.0,
+    "no_need": false,
+    "row": "reserve",
+    "line": null,
+    "order_id": null,
+    "row_source": "claim"
+   },
+   {
+    "t": 152463,
+    "caster": "Dunoubrelib",
+    "caster_guid": 121,
+    "spell": 33206,
+    "target": "Hizeisib",
+    "target_guid": 127,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 41.911460876464844,
+    "no_need": false,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 152915,
+    "caster": "Baehelkib",
+    "caster_guid": 118,
+    "spell": 102342,
+    "target": "Raereilib",
+    "target_guid": 120,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 76.70432621562408,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 194904,
+    "caster": "Kraenellib",
+    "caster_guid": 119,
+    "spell": 102342,
+    "target": "Thaetharsib",
+    "target_guid": 140,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 84.44920349121094,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   }
+  ],
+  "walls": [
+   {
+    "t": 82069,
+    "tank": 117,
+    "spell": 871
+   },
+   {
+    "t": 192348,
+    "tank": 116,
+    "spell": 22812
+   }
+  ],
+  "tank_low": {
+   "Vorgufenib": 86.8,
+   "Hornarbrisib": 77.0
+  },
+  "orders": {}
+ },
+ {
+  "encounter": 3,
+  "instance": 1,
+  "duration_s": 195.3,
+  "result": "kill",
+  "deaths": 0,
+  "casts": [
+   {
+    "t": 39070,
+    "caster": "Baehelkia",
+    "caster_guid": 93,
+    "spell": 102342,
+    "target": "Lelkraelia",
+    "target_guid": 108,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 100.0,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 68090,
+    "caster": "Kraenellia",
+    "caster_guid": 94,
+    "spell": 102342,
+    "target": "Hizeisia",
+    "target_guid": 102,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": true,
+    "target_hp_pct": 100.0,
+    "no_need": false,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "claim"
+   }
+  ],
+  "walls": [
+   {
+    "t": 68303,
+    "tank": 91,
+    "spell": 22812
+   },
+   {
+    "t": 174796,
+    "tank": 91,
+    "spell": 22812
+   }
+  ],
+  "tank_low": {
+   "Vorgufenia": 84.5,
+   "Hornarbrisia": 80.3
+  },
+  "orders": {}
+ },
+ {
+  "encounter": 4,
+  "instance": 5,
+  "duration_s": 198.3,
+  "result": "kill",
+  "deaths": 0,
+  "casts": [
+   {
+    "t": 8350,
+    "caster": "Kraenellie",
+    "caster_guid": 194,
+    "spell": 102342,
+    "target": "Lelkraelie",
+    "target_guid": 208,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 75.12165069580078,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 8470,
+    "caster": "Baehelkie",
+    "caster_guid": 193,
+    "spell": 102342,
+    "target": "Lelkraelie",
+    "target_guid": 208,
+    "on_external": [
+     "Kraenellie:Ironbark@8.3s"
+    ],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": true,
+    "deadly_row": false,
+    "target_hp_pct": 75.57621765136719,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 85722,
+    "caster": "Baehelkie",
+    "caster_guid": 193,
+    "spell": 102342,
+    "target": "Lelkraelie",
+    "target_guid": 208,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 81.09387969970703,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 186795,
+    "caster": "Kraenellie",
+    "caster_guid": 194,
+    "spell": 102342,
+    "target": "Zeithaethie",
+    "target_guid": 213,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 83.96953582763672,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 186909,
+    "caster": "Baehelkie",
+    "caster_guid": 193,
+    "spell": 102342,
+    "target": "Zeithaethie",
+    "target_guid": 213,
+    "on_external": [
+     "Kraenellie:Ironbark@186.8s"
+    ],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": true,
+    "deadly_row": false,
+    "target_hp_pct": 83.96953582763672,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   }
+  ],
+  "walls": [
+   {
+    "t": 68059,
+    "tank": 191,
+    "spell": 22812
+   },
+   {
+    "t": 185205,
+    "tank": 191,
+    "spell": 22812
+   }
+  ],
+  "tank_low": {
+   "Hornarbrisie": 70.6,
+   "Vorgufenie": 78.6
+  },
+  "orders": {}
+ },
+ {
+  "encounter": 5,
+  "instance": 4,
+  "duration_s": 194.3,
+  "result": "kill",
+  "deaths": 0,
+  "casts": [
+   {
+    "t": 89744,
+    "caster": "Baehelkid",
+    "caster_guid": 168,
+    "spell": 102342,
+    "target": "Brachorhouid",
+    "target_guid": 175,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 82.1470947265625,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 89793,
+    "caster": "Kraenellid",
+    "caster_guid": 169,
+    "spell": 102342,
+    "target": "Brachorhouid",
+    "target_guid": 175,
+    "on_external": [
+     "Baehelkid:Ironbark@89.7s"
+    ],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": true,
+    "deadly_row": false,
+    "target_hp_pct": 82.1470947265625,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 187296,
+    "caster": "Dunoubrelid",
+    "caster_guid": 171,
+    "spell": 33206,
+    "target": "Lelkraelid",
+    "target_guid": 183,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 69.96241760253906,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   },
+   {
+    "t": 188271,
+    "caster": "Raereilid",
+    "caster_guid": 170,
+    "spell": 116849,
+    "target": "Lelkraelid",
+    "target_guid": 183,
+    "on_external": [
+     "Dunoubrelid:Pain Suppression@187.3s"
+    ],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": true,
+    "deadly_row": false,
+    "target_hp_pct": 80.50895690917969,
+    "no_need": true,
+    "row": "threshold",
+    "line": null,
+    "order_id": null,
+    "row_source": "no_claim"
+   }
+  ],
+  "walls": [
+   {
+    "t": 68341,
+    "tank": 166,
+    "spell": 22812
+   }
+  ],
+  "tank_low": {
+   "Vorgufenid": 75.4,
+   "Hornarbrisid": 74.0
+  },
+  "orders": {}
+ }
+]

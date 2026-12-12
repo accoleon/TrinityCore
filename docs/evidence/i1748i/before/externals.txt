@@ -1,0 +1,20 @@
+== before: 5 pulls, kills 5/5
+pull  inst  result  dur_s  deaths  externals  defect(on_ext/on_wall)  no_need  lowest tank hp %
+   1  i3   kill    209.9       0          8       1 (1/0)                 6  Hornarbrisic 84.2, Vorgufenic 74.0
+   2  i2   kill    198.4       0          6       0 (0/0)                 3  Hornarbrisib 77.0, Vorgufenib 86.8
+   3  i1   kill    195.3       0          2       0 (0/0)                 1  Hornarbrisia 80.3, Vorgufenia 84.5
+   4  i5   kill    198.3       0          5       2 (2/0)                 5  Hornarbrisie 70.6, Vorgufenie 78.6
+   5  i4   kill    194.3       0          4       2 (2/0)                 4  Hornarbrisid 74.0, Vorgufenid 75.4
+total externals 25; defect 5 (on another external 5, of them same caster 0; on own wall 0); no need 19; deaths 0; lowest tank hp per pull [74.0, 77.0, 80.3, 70.6, 74.0] (min 70.6, spread 9.7)
+by spell: Ironbark 19, Pain Suppression 4, Life Cocoon 2
+by caster: Baehelkic 3, Baehelkib 3, Baehelkie 3, Kraenellic 2, Dunoubrelic 2, Kraenellib 2, Kraenellie 2, Raereilic 1, Dunoubrelib 1, Baehelkia 1, Kraenellia 1, Baehelkid 1, Kraenellid 1, Dunoubrelid 1, Raereilid 1
+by target: Lelkraelie 3, Flodraric 2, Zeithaethie 2, Brachorhouid 2, Lelkraelid 2, Lelkraelic 1, Hizeisic 1, Zeithaethic 1, Fuselnic 1, Nouvialeltic 1, Muvlellic 1, Lelkraelib 1, Muvlellib 1, Hornarbrisib 1, Hizeisib 1, Raereilib 1, Thaetharsib 1, Lelkraelia 1, Hizeisia 1
+by row: threshold 24, reserve 1  (source: no_claim 21, claim 4)
+defects by row: threshold 5
+orders: {"issued": 0, "acknowledged": 0, "unacknowledged": 0, "final": {}, "refused": {}, "cancelled": {}, "own_records": 0}
+defect casts:
+  e1 t=   8.5s Baehelkic     Ironbark           -> Flodraric     row=threshold(no_claim) hp=70.7 deadly_row=False on=['Kraenellic:Ironbark@8.5s']
+  e4 t=   8.5s Baehelkie     Ironbark           -> Lelkraelie    row=threshold(no_claim) hp=75.6 deadly_row=False on=['Kraenellie:Ironbark@8.3s']
+  e4 t= 186.9s Baehelkie     Ironbark           -> Zeithaethie   row=threshold(no_claim) hp=84.0 deadly_row=False on=['Kraenellie:Ironbark@186.8s']
+  e5 t=  89.8s Kraenellid    Ironbark           -> Brachorhouid  row=threshold(no_claim) hp=82.1 deadly_row=False on=['Baehelkid:Ironbark@89.7s']
+  e5 t= 188.3s Raereilid     Life Cocoon        -> Lelkraelid    row=threshold(no_claim) hp=80.5 deadly_row=False on=['Dunoubrelid:Pain Suppression@187.3s']
