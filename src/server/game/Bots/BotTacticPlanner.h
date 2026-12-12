@@ -73,6 +73,8 @@ namespace BotTacticPlan
         uint32 TargetEntry = 0;
         Verb Kind = Verb::Max;
         uint32 Spell = 0;               // the bot's ability
+        uint32 CastMs = 0;              // from the fire to the effect: the cast time and the missile's flight (the order fires this
+                                        // much before the hold it follows ends, and its outcome comes this much later)
         uint32 IssuedMs = 0;
         uint32 FireAtMs = 0;            // fire no earlier: the end of the hold already on the target (now when none)
         uint32 DeadlineMs = 0;          // fire by
@@ -91,6 +93,7 @@ namespace BotTacticPlan
         Verb Kind = Verb::Max;
         uint32 Spell = 0;
         uint32 CooldownLeftMs = 0;
+        uint32 CastMs = 0;
     };
 
     /// One member that may be ordered: its role bits (`BotEncounter::TacticRole`) and its abilities.
@@ -125,6 +128,7 @@ namespace BotTacticPlan
         ObjectGuid Target;
         uint32 Spell = 0;
         bool InRange = false;
+        uint32 LeadMs = 0;              // from the fire to the effect on the target: the cast time and the missile's flight
     };
 
     /// A tactic rule of the engaged policy: the verb, the roles asked for it and its conditions
@@ -147,6 +151,7 @@ namespace BotTacticPlan
         Agent const* FindAgent(ObjectGuid bot) const;
         Add const* FindAdd(ObjectGuid guid) const;
         bool InRange(ObjectGuid bot, ObjectGuid target, uint32 spell) const;
+        uint32 LeadMs(ObjectGuid bot, ObjectGuid target, uint32 spell) const;
         Rule const* FindRule(Verb kind) const;
     };
 
@@ -155,7 +160,7 @@ namespace BotTacticPlan
         uint32 PlanLeadMs = 2000;       // the next link is planned once the hold has this little left
         uint32 FireWindowMs = 2500;     // an order not fired this long after its fire time: expired
         uint32 AckTimeoutMs = 400;      // an order not acknowledged within this (two bot ticks): refused{unknown}
-        uint32 OutcomeMs = 1500;        // a fired order with no aura or hit on its target this long after: missed{no_outcome}
+        uint32 OutcomeMs = 1500;        // a fired order with no aura or hit on its target this long after its cast: missed{no_outcome}
         uint32 KnockbackHoldMs = 3000;  // a knocked-back unit is not knocked back again for this long
         uint32 GripHoldMs = 5000;       // a gripped unit is not gripped again for this long
         uint32 RetryHoldMs = 4000;      // a bot whose order on a unit failed is not ordered on it again for this long

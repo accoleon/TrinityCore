@@ -92,6 +92,14 @@ namespace BotTacticPlan
         return false;
     }
 
+    uint32 Snapshot::LeadMs(ObjectGuid bot, ObjectGuid target, uint32 spell) const
+    {
+        for (Reach const& reach : Reaches)
+            if (reach.Bot == bot && reach.Target == target && reach.Spell == spell)
+                return reach.LeadMs;
+        return 0;
+    }
+
     Rule const* Snapshot::FindRule(Verb kind) const
     {
         for (Rule const& rule : Rules)
@@ -203,10 +211,11 @@ namespace BotTacticPlan
                     for (uint32 end : { add->StunEndMs, add->RootEndMs })
                         if (end && (!holdEnd || After(end, holdEnd)))
                             holdEnd = end;
-                    if (holdEnd && After(holdEnd, order.FireAtMs))
+                    if (holdEnd && After(holdEnd - order.CastMs, order.FireAtMs))
                     {
-                        order.FireAtMs = holdEnd;
-                        order.DeadlineMs = holdEnd + config.FireWindowMs;
+                        order.FireAtMs = holdEnd - order.CastMs;
+                        order.DeadlineMs = order.FireAtMs + config.FireWindowMs;
+                        order.CoverEndMs = holdEnd;
                     }
                 }
                 if (order.State == OrderState::Issued && Diff(now, order.IssuedMs) >= int64(config.AckTimeoutMs))
@@ -217,7 +226,7 @@ namespace BotTacticPlan
                 if (After(now, order.DeadlineMs))
                     SetState(order, OrderState::Expired, Reason::Deadline, now);
             }
-            else if (order.State == OrderState::Fired && Diff(now, order.StateMs) >= int64(config.OutcomeMs))
+            else if (order.State == OrderState::Fired && Diff(now, order.StateMs) >= int64(config.OutcomeMs + order.CastMs))
                 SetState(order, OrderState::Missed, Reason::NoOutcome, now);
         }
 
@@ -376,6 +385,7 @@ namespace BotTacticPlan
             order.TargetEntry = add.Entry;
             order.Kind = kind;
             order.Spell = bestAbility->Spell;
+            order.CastMs = bestAbility->CastMs;
             order.FireAtMs = fireAt;
             order.DeadlineMs = fireAt + config.FireWindowMs;
             order.CoverEndMs = coverEnd;

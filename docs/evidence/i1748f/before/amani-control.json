@@ -27,6 +27,13 @@
    "stun": 13
   },
   "overlap_hold": 1,
+  "overlaps": [
+   865
+  ],
+  "overlap_250": 1,
+  "overlap_250_by": {
+   "rotation": 1
+  },
   "overlap_stun": 0,
   "immune": 1,
   "dr_immune": 0,
@@ -261,6 +268,15 @@
    "stun": 11
   },
   "overlap_hold": 3,
+  "overlaps": [
+   3762,
+   1507,
+   1002
+  ],
+  "overlap_250": 3,
+  "overlap_250_by": {
+   "rotation": 3
+  },
   "overlap_stun": 1,
   "immune": 0,
   "dr_immune": 0,
@@ -497,6 +513,13 @@
    "stun": 10
   },
   "overlap_hold": 1,
+  "overlaps": [
+   3423
+  ],
+  "overlap_250": 1,
+  "overlap_250_by": {
+   "rotation": 1
+  },
   "overlap_stun": 1,
   "immune": 0,
   "dr_immune": 0,
@@ -733,6 +756,9 @@
    "stun": 6
   },
   "overlap_hold": 0,
+  "overlaps": [],
+  "overlap_250": 0,
+  "overlap_250_by": {},
   "overlap_stun": 0,
   "immune": 0,
   "dr_immune": 0,
@@ -970,6 +996,14 @@
    "root": 8
   },
   "overlap_hold": 2,
+  "overlaps": [
+   1000,
+   1002
+  ],
+  "overlap_250": 2,
+  "overlap_250_by": {
+   "rotation": 2
+  },
   "overlap_stun": 0,
   "immune": 0,
   "dr_immune": 0,

@@ -7241,6 +7241,9 @@ namespace
 
 namespace
 {
+    /// A hold with this little left is ending: the next link fires.
+    constexpr uint32 BOT_TACTIC_HELD_SLACK_MS = 150;
+
     /// The reach of \a info cast by \a bot: the area round the bot for a spell whose area is round it, else its range.
     float TacticReachYd(SpellInfo const* info, Player* bot, bool& self)
     {
@@ -7382,6 +7385,7 @@ void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* ma
                     BotTacticPlan::Ability ability;
                     ability.Kind = BotTacticPlan::Verb(rule.Verb);
                     ability.Spell = spellId;
+                    ability.CastMs = uint32(std::max<int32>(0, info->CalcCastTime()));
                     if (!member->GetSpellHistory()->IsReady(info))
                         ability.CooldownLeftMs = uint32(std::max<int64>(1000,
                             std::chrono::duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
@@ -7411,7 +7415,14 @@ void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* ma
                         if (los < 0)
                             los = member->IsWithinLOSInMap(add) ? 1 : 0;
                         if (los)
-                            snapshot.Reaches.push_back({ member->GetGUID(), add->GetGUID(), ability.Spell, true });
+                        {
+                            float flightMs = 0.0f;
+                            if (info->Speed > 0.0f)
+                                flightMs = info->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC)
+                                    ? info->Speed * 1000.0f : member->GetExactDist(add) / info->Speed * 1000.0f;
+                            uint32 const leadMs = ability.CastMs + uint32(flightMs + info->LaunchDelay * 1000.0f);
+                            snapshot.Reaches.push_back({ member->GetGUID(), add->GetGUID(), ability.Spell, true, leadMs });
+                        }
                     }
                 }
             }
@@ -7436,7 +7447,7 @@ void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* ma
 bool BotRotationMgr::RunTacticOrders(Player* bot, Creature* boss, bool debug, bool& cast, bool ackOnly)
 {
     cast = false;
-    struct Mine { uint64 Id; BotTacticPlan::OrderState State; ObjectGuid Target; BotTacticPlan::Verb Kind; uint32 Spell; uint32 FireAtMs; };
+    struct Mine { uint64 Id; BotTacticPlan::OrderState State; ObjectGuid Target; BotTacticPlan::Verb Kind; uint32 Spell; uint32 FireAtMs; uint32 LeadMs; };
     std::vector<Mine> mine;
     {
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
@@ -7444,7 +7455,7 @@ bool BotRotationMgr::RunTacticOrders(Player* bot, Creature* boss, bool debug, bo
             return false;
         for (BotTacticPlan::Order const& order : controller->EncounterBoard().TacticOrders.Orders())
             if (order.Bot == bot->GetGUID() && BotTacticPlan::IsUnfired(order.State))
-                mine.push_back({ order.Id, order.State, order.Target, order.Kind, order.Spell, order.FireAtMs });
+                mine.push_back({ order.Id, order.State, order.Target, order.Kind, order.Spell, order.FireAtMs, order.CastMs });
     }
     if (mine.empty())
         return true;
@@ -7460,7 +7471,11 @@ bool BotRotationMgr::RunTacticOrders(Player* bot, Creature* boss, bool debug, bo
         BotTacticPlan::Reason const refusal = TacticOrderRefusal(bot, target, boss, order.Kind, order.Spell, order.FireAtMs, now, atFire);
         if (order.State == BotTacticPlan::OrderState::Issued || refusal != BotTacticPlan::Reason::None)
             answers.emplace_back(order.Id, refusal);
-        if (refusal == BotTacticPlan::Reason::None && atFire && !due)
+        // A hold that outlasts the link's lead (another unit put it on the target meanwhile): the link waits for its end
+        // (the controller's sweep moves the fire time there).
+        bool const held = target && ControlLeftMs(target, { SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_STUN_DISABLE_GRAVITY,
+            SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 }, false) > order.LeadMs + BOT_TACTIC_HELD_SLACK_MS;
+        if (refusal == BotTacticPlan::Reason::None && atFire && !held && !due)
         {
             due = &order;
             dueTarget = target;
