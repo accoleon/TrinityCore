@@ -724,9 +724,9 @@ enum NekzaliActions : int32
     ACTION_LATENT_CULTIST_STEP = 11     // Entwined Step: a Latent Cultist moves to its new place round the well
 };
 
-// The Latent Cultists' spirits circle the Soulcoil Well clockwise (seen from above) at 8.5 degrees a second, each on the
-// circle it rose on: the fit of the retail Latent Cultist (1288554) tick positions to the spawn points of their spirits.
-constexpr float LatentCultistOrbitRadPerSec = 8.5f * float(M_PI) / 180.0f;
+// The Latent Cultists' spirits circle the Soulcoil Well clockwise (seen from above) at 4.5 degrees a second, each on the
+// circle it rose on: the rate a retail raid finder kill's video shows, a spirit 15 yd from the well covering 5 yd in 4 s.
+constexpr float LatentCultistOrbitRadPerSec = 4.5f * float(M_PI) / 180.0f;
 
 // The Restless Amani rise on two rings round the arena: ten points at the foot of the outer ledge about 53 yd from the
 // well, eleven on the outer ledge 71-77 yd out and about 8 yd higher. A wave of six takes its rise points from one side
@@ -5316,7 +5316,8 @@ class spell_nekzali_possession_barrage : public SpellScript
 // 1284103 - Possession Barrage: on each tick of the aura (as it lands, then every 500 ms of its 2 s) a spectral echo of Nek'zali runs from her
 // to the target, five echoes. The client draws an echo from the unlinked missile visual 187203: the spectral Amani
 // (creature display 143697, the state kit 256168 of Nek'zali's own display) that SpellVisualKit 257711 of this cast
-// stands round her during the 6 s cast. An echo bursts (1292034, whose visual 180933 is the soul nova) where it lands;
+// stands round her during the 6 s cast, drawn at that kit's alpha 0.33 by the hotfixes row of its SpellVisualEffectName
+// 57087. An echo bursts (1292034, whose visual 180933 is the soul nova) where it lands;
 // the first four burst for damage, as the four volleys of every retail raid finder cast, and the fifth only shows its
 // burst. Retail echoes land 0.1 s after their launch beside her and 2.8 s after it from the arena's edge.
 class spell_nekzali_possession_barrage_aura : public AuraScript
