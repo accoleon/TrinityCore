@@ -1,0 +1,18 @@
+id  start                     map  encounter                       difficulty   result  duration  players  raid_dps
+ 1  2026-12-11 19:59:31 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    3:08      25/0      1855030
+ 2  2026-12-11 19:59:40 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    3:05      25/0      1827233
+ 3  2026-12-11 19:59:47 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:55      25/0      1924102
+ 4  2026-12-11 20:09:48 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:47      25/0      2013319
+ 5  2026-12-11 20:11:44 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    3:05      25/0      1823442
+ 6  2026-12-11 20:11:51 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:48      25/0      1993583
+ 7  2026-12-11 20:19:09 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    3:01      25/0      1860356
+ 8  2026-12-11 20:19:15 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:59      25/0      1825864
+ 9  2026-12-11 20:19:58 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    3:12      25/0      1875232
+10  2026-12-11 20:26:19 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    3:16      25/0      1745288
+11  2026-12-11 20:26:27 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:58      25/0      1820031
+12  2026-12-11 20:26:30 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    3:01      25/0      1918076
+13  2026-12-11 20:33:08 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    3:11      25/0      1808453
+14  2026-12-11 20:33:13 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    3:11      25/0      1794561
+15  2026-12-11 20:33:21 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:57      25/0      1891606
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1763e encounter <id>
