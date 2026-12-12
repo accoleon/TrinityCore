@@ -533,6 +533,10 @@ class TC_GAME_API WorldObject : public Object, public WorldLocation
 
         uint32  LastUsedScriptID;
 
+        // true while a possessed creature is kept in the world object grid container; a WorldObject member so
+        // ~WorldObject reads it after the derived parts are destroyed
+        bool m_isTempWorldObject = false;
+
         // Transports
         TransportBase* GetTransport() const { return m_transport; }
         float GetTransOffsetX() const { return m_movementInfo.transport.pos.GetPositionX(); }
