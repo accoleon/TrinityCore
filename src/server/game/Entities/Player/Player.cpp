@@ -1298,6 +1298,10 @@ bool Player::TeleportTo(TeleportLocation const& teleportLocation, TeleportToOpti
     m_movementInfo.ResetJump();
     DisableSpline();
     GetMotionMaster()->InterruptOnTeleport();
+    // A bot's interrupted movement would resume on arrival (PointMovementGenerator::Reset) toward the same coordinates
+    // on the new map, a point that belongs to the map it left. Its own layers issue its movement on the new map.
+    if (GetSession()->IsBotSession() && teleportLocation.Location.GetMapId() != GetMapId())
+        GetMotionMaster()->Clear(MOTION_PRIORITY_NORMAL);
 
     if (TransportBase* transport = GetTransport())
         if (!teleportLocation.TransportGuid || teleportLocation.TransportGuid != transport->GetTransportGUID())
