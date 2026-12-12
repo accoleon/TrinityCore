@@ -12440,7 +12440,7 @@ void BotAI::UpdateEncounterMarks()
         me->GetCreatureListWithEntryInGrid(found, policy->PriorityAdds[rank], EncounterSearchYards);
         for (Creature* add : found)
             if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add) && !broken(add)
-                && std::fabs(add->GetPositionZ() - home.GetPositionZ()) <= EncounterMarkFloorYards)
+                && std::fabs(add->GetPositionZ() - home.GetPositionZ()) <= EncounterMarkFloorYards && BotEncounter::OnArenaFloor(add))
             {
                 if (bossBeforeShield && !walking(add))
                 {
@@ -12705,7 +12705,7 @@ Unit* BotAI::EncounterSpreadPick()
         me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards);
         for (Creature* add : found)
             if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add)
-                && !add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty())
+                && !add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty() && BotEncounter::OnArenaFloor(add))
                 adds.emplace_back(add->GetExactDist2d(home), add);
     }
     // A caster reaches an add from the spot it stands on: the add is within its cast reach (the reach its ranged stand

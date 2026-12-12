@@ -769,6 +769,9 @@ constexpr float NekzaliLedgeLevelStep = 0.2f;     // a floor sample this level w
 constexpr float NekzaliLedgeEdgeBackoff = 0.5f;   // the drop starts this far back from the edge
 constexpr float NekzaliLedgeLandingPast = 1.0f;   // the landing is this far past the foot of the slope
 constexpr float NekzaliAmaniAtWell = 10.0f;       // a walk to the well that ends farther out stopped short
+// The flat floor round the well: the guide's arena disc for Nek'zali (bot_encounter_arena), where the raid meets a
+// Restless Amani; the navigation mesh's floor ends 48-54 yd from the well, where the slopes to the ledges start.
+constexpr float NekzaliArenaFloorYd = 50.0f;
 constexpr float NekzaliRiseLift = 1.5f;           // a rise's summon point is this far above its sarcophagus
 constexpr float NekzaliLandingReach = 2.0f;       // a drop that ends farther from its landing is made again ...
 constexpr uint32 NekzaliDropTries = 3;            // ... at most this many times
@@ -1653,6 +1656,13 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
             }
         }
 
+        if (!_onFloor && me->IsAlive() && me->GetExactDist2d(_well) <= NekzaliArenaFloorYd)
+        {
+            _onFloor = true;
+            LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} steps onto the arena floor at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well, at {:.1f}% health",
+                me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetExactDist2d(_well), me->GetHealthPct()));
+        }
+
         if (!_broken && !me->HasAura(SPELL_GRAVEBOUND_ADVANCE) && me->IsAlive())
         {
             _broken = true;
@@ -1757,6 +1767,7 @@ private:
     bool _broken = false;
     bool _descending = false;
     bool _atEdge = false;
+    bool _onFloor = false;
     uint32 _dropTries = 0;
     uint32 _descentCheckMs = 1000;
     uint32 _wellRetries = 0;

@@ -263,6 +263,10 @@ namespace BotEncounter
     bool IsPriorityAddInCombat(Unit const* unit);
     /// Whether `unit` is an encounter's walking add (a spread add of a policy of its map), alive and on the move.
     bool IsWalkingSpreadAdd(Unit const* unit);
+    /// Whether a spread add of an encounter that has an arena stands on the arena's floor (inside its disc); true for
+    /// every other unit. A walking add outside the disc (a Restless Amani on a ledge round the Soulcoil Well) is not
+    /// the party's fight yet: nobody leaves the boss or the floor for it.
+    bool OnArenaFloor(Unit const* unit);
 
     /// The walking add of the encounter engaged near `bot` (its barrier up, still walking) that a grip (30 yd) pulls at
     /// least 5 yd further from the boss's home: the one nearest the home among those arriving within 8 s. None while a
