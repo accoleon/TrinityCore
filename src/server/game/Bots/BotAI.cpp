@@ -12689,7 +12689,7 @@ Unit* BotAI::EncounterSpreadPick()
     if (!policy || policy->SpreadAdds.empty())
         return nullptr;
     // While the boss is shielded the dealers not needed on a walking add take the shield's adds, not the boss: a ranged
-    // dealer the one it reaches (`shieldAdd`), a melee dealer the marked one.
+    // dealer the one the Skull marks (`shieldAdd`), a melee dealer the marked one.
     bool const shielded = policy->BossShieldAura && boss->HasAura(policy->BossShieldAura);
     Unit* const rest = shielded ? nullptr : boss;
 
@@ -12718,13 +12718,23 @@ Unit* BotAI::EncounterSpreadPick()
     {
         return dealer->GetExactDist(add) - add->GetCombatReach() <= PostureReach(dealer, CombatPosture::Ranged) - 1.0f + slack;
     };
-    // While the boss is shielded a ranged dealer no walking add takes fights the shield's add it reaches from its spot,
-    // else the one nearest it: the adds stand apart round the room, and the one the marks name first is across it from
-    // half the ring.
+    // While the boss is shielded a ranged dealer no walking add takes fights the shield's add the Skull marks (the Echo of
+    // Jawae whose Soul Transfer runs first): the shield's adds die one at a time, and the dealer's stand walks it along the
+    // ring to a spot that reaches the marked one. With no shield's add under Skull it fights the one it reaches from its
+    // spot, else the one nearest it.
+    auto const isShieldAdd = [&](Unit const* unit)
+    {
+        return unit && unit->IsCreature()
+            && std::find(policy->PriorityAdds.begin(), policy->PriorityAdds.end(), unit->GetEntry()) != policy->PriorityAdds.end()
+            && std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), unit->GetEntry()) == policy->SpreadAdds.end();
+    };
     auto const shieldAdd = [&]() -> Unit*
     {
         if (!shielded || ResolveCombatPosture(me) == CombatPosture::Melee)
             return nullptr;
+        if (Unit* const skull = ObjectAccessor::GetUnit(*me, group->GetTargetIcon(EncounterSkull)); isShieldAdd(skull)
+            && BotEncounter::IsPriorityAddInCombat(skull) && IsAssistTargetInReach(skull) && !CarriesNoDamageMark(skull))
+            return skull;
         Creature* best = nullptr;
         bool bestReach = false;
         float bestYd = 0.0f;
@@ -13285,21 +13295,33 @@ bool BotAI::UpdateEncounterArena()
 
 namespace
 {
-    // The soakers are the members nearest the circle, every role but the tanks', up to the rule's count, within
-    // BOT_SOAK_MAX_WALK_YD. While fewer than BOT_SOAK_MIN_SOAKERS stand that near, the nearest damage dealers beyond it
-    // fill the circle up to that many: fewer leave each soaker a share it does not survive, and a healer is not walked
-    // across the room and back for it.
+    // The soakers are the members nearest the circle, every role but the tanks', up to the rule's count, that reach it
+    // before the cast lands: a damage dealer within the circle's radius plus the run it makes in the cast time left (less
+    // BOT_SOAK_REACTION_MS to turn and start), and never less than BOT_SOAK_MAX_WALK_YD; a healer within
+    // BOT_SOAK_MAX_WALK_YD, as it is not walked across the room and back for it. While fewer than BOT_SOAK_MIN_SOAKERS
+    // stand that near, the nearest damage dealers beyond it fill the circle up to that many: fewer leave each soaker a
+    // share it does not survive.
     constexpr float BOT_SOAK_MAX_WALK_YD = 30.0f;
     constexpr std::size_t BOT_SOAK_MIN_SOAKERS = 8;
+    constexpr int32 BOT_SOAK_REACTION_MS = 1500;
 
-    void TrimSoakers(std::vector<std::pair<float, Player*>>& candidates, std::size_t soakers)
+    void TrimSoakers(std::vector<std::pair<float, Player*>>& candidates, std::size_t soakers, int32 remainingMs, float radius)
     {
+        float const runSeconds = float(std::max(remainingMs - BOT_SOAK_REACTION_MS, 0)) / 1000.0f;
+        auto const reaches = [&](std::pair<float, Player*> const& candidate)
+        {
+            if (candidate.first <= BOT_SOAK_MAX_WALK_YD)
+                return true;
+            if (sBotRotationMgr->IsPartyHealer(candidate.second))
+                return false;
+            return candidate.first <= radius + candidate.second->GetSpeed(MOVE_RUN) * runSeconds;
+        };
         std::vector<std::pair<float, Player*>> kept;
         for (auto const& candidate : candidates)
-            if (kept.size() < soakers && candidate.first <= BOT_SOAK_MAX_WALK_YD)
+            if (kept.size() < soakers && reaches(candidate))
                 kept.push_back(candidate);
         for (auto const& candidate : candidates)
-            if (kept.size() < std::min(soakers, BOT_SOAK_MIN_SOAKERS) && candidate.first > BOT_SOAK_MAX_WALK_YD
+            if (kept.size() < std::min(soakers, BOT_SOAK_MIN_SOAKERS) && !reaches(candidate)
                 && !sBotRotationMgr->IsPartyHealer(candidate.second))
                 kept.push_back(candidate);
         candidates = std::move(kept);
@@ -13364,7 +13386,7 @@ bool BotAI::UpdateEncounterSoak()
                 {
                     return a.first != b.first ? a.first < b.first : a.second->GetGUID() < b.second->GetGUID();
                 });
-                TrimSoakers(candidates, rule.Soakers);
+                TrimSoakers(candidates, rule.Soakers, remainingMs, rule.Radius);
                 for (auto const& candidate : candidates)
                     taken.push_back(candidate.second);
                 auto const it = std::find_if(candidates.begin(), candidates.end(), [this](auto const& c) { return c.second == me; });
@@ -13430,7 +13452,7 @@ bool BotAI::UpdateEncounterSoak()
                 {
                     return a.first != b.first ? a.first < b.first : a.second->GetGUID() < b.second->GetGUID();
                 });
-                TrimSoakers(candidates, rule.Soakers);
+                TrimSoakers(candidates, rule.Soakers, remainingMs, rule.Radius);
                 auto const it = std::find_if(candidates.begin(), candidates.end(), [this](auto const& c) { return c.second == me; });
                 if (it == candidates.end())
                     continue;
