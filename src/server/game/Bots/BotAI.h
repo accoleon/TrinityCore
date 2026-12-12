@@ -1067,6 +1067,8 @@ private:
     float _encounterWalkOutZ = 0.0f;
     bool _encounterWalkOutLanded = false;
     bool _encounterWalkOutEdge = false;      // the walk-out spot is on the arena edge
+    uint32 _encounterWalkOutHoldUntilMs = 0;  // an edge walk keeps its spot until then: the cast's last echo has landed
+    uint32 _encounterWalkOutRepickMs = 0;     // the last time the edge spot was re-checked
     bool _encounterWalkOutRefusedLogged = false;
     /// The other tank walks back into taunt range of a boss casting a walk-out cast at the tank that holds it.
     bool _encounterTauntReturn = false;

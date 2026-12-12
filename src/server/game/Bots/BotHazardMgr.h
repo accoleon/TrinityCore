@@ -388,6 +388,10 @@ namespace BotHazard
     void NotePendingImpact(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,
         ObjectGuid exempt = ObjectGuid::Empty);
 
+    /// The pending impacts (`NotePendingImpact`) announced for `exempt` (the unit they are meant to strike): when the
+    /// first still to land does, and the last, in ms from now. False when none is pending.
+    bool PendingImpactWindow(ObjectGuid exempt, int64& nextInMs, int64& lastInMs);
+
     /// How long before a pending impact (`NotePendingImpact`) lands `bot` has to start walking out of it: the walk from
     /// its spot to the impact's edge at its run speed, plus IMPACT_LEAD_MARGIN_MS for the scan, the turn and an escape
     /// spot round the other impacts landing beside it.
