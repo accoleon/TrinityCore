@@ -95,8 +95,10 @@ int RASession::Send(std::string_view data)
 {
     std::ostream os(&_writeBuffer);
     os << data;
-    size_t written = _socket.send(_writeBuffer.data());
-    _writeBuffer.consume(written);
+    // the error_code overload: a client that has gone away must not throw through the noexcept chat output path
+    boost::system::error_code error;
+    size_t written = _socket.send(_writeBuffer.data(), 0, error);
+    _writeBuffer.consume(error ? _writeBuffer.size() : written);
     return written;
 }
 
