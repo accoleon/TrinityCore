@@ -1,0 +1,15 @@
+# GM Rayna (.gm on, unseen) on the arena floor looking at the Profaned Sarcophagi (261542) on the candle ledges, 77 yd from the well
+type ".gm on"
+type ".gm visible off"
+type ".go xyz 215 -20 522.5 3004 1.2"
+sleep 6
+shot sarc-north-east
+type ".go xyz 215 20 522.5 3004 5.1"
+sleep 5
+shot sarc-south-east
+type ".go xyz 205.8 -30 522.5 3004 4.71"
+sleep 5
+shot sarc-south
+type ".go xyz 205.8 30 522.5 3004 1.57"
+sleep 5
+shot sarc-north

@@ -1,0 +1,7 @@
+# GM Rayna, outside the group and unseen, watches the Guardian tank Vorgufen's raid finder run (bot viewpoint camera)
+type ".gm on"
+type ".gm visible off"
+type ".bots view Vorgufen"
+wait-log "Viewing bot|bots view" 1 30
+sleep 10
+shot view

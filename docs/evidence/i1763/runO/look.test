@@ -1,0 +1,9 @@
+# GM Rayna (.gm on, unseen) looks at the ledges round the Soulcoil Well (205.8, -0.2) from the arena floor
+type ".gm on"
+type ".gm visible off"
+type ".go xyz 205 -35 522.5 3004 1.57"
+sleep 6
+shot look-north-from-south
+type ".go xyz 205 35 522.5 3004 4.71"
+sleep 5
+shot look-south-from-north
