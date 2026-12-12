@@ -1694,6 +1694,23 @@ class spell_dru_after_the_wildfire : public AuraScript
     int32 _accumulated = 0;
 };
 
+// 371982 - After the Wildfire (heal): the burst goes to the injured allies in reach first
+class spell_dru_after_the_wildfire_heal : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        uint32 maxTargets = 5;
+        if (AuraEffect const* talent = GetCaster()->GetAuraEffect(371905, EFFECT_2))
+            maxTargets = std::max(1, talent->GetAmountAsInt());
+        Trinity::SelectRandomInjuredTargets(targets, maxTargets, true, GetCaster());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dru_after_the_wildfire_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
 namespace GuardianNaturesGuardian
 {
     static constexpr uint32 Heal = 227034;
@@ -4615,6 +4632,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_wild_guardian);
     RegisterSpellScript(spell_dru_wild_guardian_spirit_attack);
     RegisterSpellScript(spell_dru_after_the_wildfire);
+    RegisterSpellScript(spell_dru_after_the_wildfire_heal);
     RegisterSpellScript(spell_dru_natures_guardian);
     RegisterSpellScript(spell_dru_atmospheric_exposure);
     RegisterSpellScript(spell_dru_the_light_of_elune);
