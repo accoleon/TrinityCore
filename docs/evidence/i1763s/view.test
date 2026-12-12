@@ -1,0 +1,5 @@
+# GM Rayna (.gm on, unseen, outside the group) joins the raid finder instance of The Soulcoilers through the Guardian tank Vorgufen's bot viewpoint
+type ".gm on"
+type ".gm visible off"
+type ".bots view Vorgufen"
+sleep 12

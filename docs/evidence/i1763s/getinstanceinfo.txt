@@ -1,0 +1,7 @@
+# GM Rayna (.gm on, outside the group) inside the raid finder instance of The Soulcoilers (map 3004, difficulty 17), 25 bots of the raid finder group inside.
+# observe i1763s wth eval Rayna 'local t={GetInstanceInfo()}; ... return table.concat(t," | ")'
+# fields: name | instanceType | difficultyID | difficultyName | maxPlayers | dynamicDifficulty | isDynamic | instanceID | instanceGroupSize | lfgDungeonID | ?
+before (58318b26f558): {"results":["The Venomous Abyss | raid | 17 | Looking For Raid | 30 | 0 | false | 3004 | 30 | nil | false",0,false]}
+after  (7c79f6bbb7c9): {"results":["The Venomous Abyss | raid | 17 | Looking For Raid | 30 | 0 | false | 3004 | 25 | nil | false"]}
+after, bots logout Thaethars (24 inside): {"results":["The Venomous Abyss | raid | 17 | Looking For Raid | 30 | 0 | false | 3004 | 24 | nil | false"]}
+after, Rayna alone in her own Normal instance of map 3004 (clamped to Difficulty 14 MinPlayers 10): {"results":["The Venomous Abyss | raid | 14 | Normal | 30 | 0 | false | 3004 | 10 | nil | false",0,"The Venomous Abyss"]}
