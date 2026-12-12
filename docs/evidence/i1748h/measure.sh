@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Per-raid rows of one stage run from the slice's event DB: measure.sh <events.sqlite> <run_id> <stage .out>
+# The stage's end is the .out file's mtime (BotStageMgr::Finish closes it as the run ends).
+set -euo pipefail
+db=$1 run=$2 out=$3
+end_ms=$(python3 -c "import os,sys; print(int(os.stat(sys.argv[1]).st_mtime*1000))" "$out")
+q() { sqlite3 -readonly -header -column "$db" "$1"; echo; }
+echo "stage end (ms epoch) $end_ms  ($out)"; echo
+echo "== finder.proposal rows: proposal, result, the member's LFG state on the row"
+q "select json_extract(payload,'$.proposal') proposal, json_extract(payload,'$.result') result, json_extract(payload,'$.state') state, count(*) n
+   from event where run_id=$run and subsystem='Group' and feature='finder' and type='proposal' group by 1,2,3 order by 1,2,3"
+echo "== per LFG group: first run.enter (s after the stage end), run.enter what=member rows, what=start, run.end ended_by"
+q "with e as (select json_extract(payload,'$.group') g, t, json_extract(payload,'$.what') w from event
+              where run_id=$run and subsystem='Group' and feature='run' and type='enter'),
+        x as (select json_extract(payload,'$.group') g, group_concat(json_extract(payload,'$.ended_by')) ended_by, count(*) n from event
+              where run_id=$run and subsystem='Group' and feature='run' and type='end' group by 1)
+   select e.g lfg_group, round((min(e.t)-$end_ms)/1000.0,2) first_enter_s, sum(e.w='member') members, sum(e.w='start') start_rows,
+          coalesce(x.ended_by,'') ended_by from e left join x on x.g=e.g group by e.g order by min(e.t)"
+echo "== run.end rows by ended_by"
+q "select json_extract(payload,'$.ended_by') ended_by, count(*) n from event where run_id=$run and subsystem='Group' and feature='run' and type='end' group by 1"
+echo "== finder.stale rows by result"
+q "select json_extract(payload,'$.result') result, count(*) n from event where run_id=$run and subsystem='Group' and feature='finder' and type='stale' group by 1"
+echo "== finder.queue rows by result (queued = a bot the pool queue QueueRaids seated)"
+q "select json_extract(payload,'$.result') result, count(*) n from event where run_id=$run and subsystem='Group' and feature='finder' and type='queue' group by 1"
+echo "== finder.instant rows (the stage raid block's instant entry)"
+q "select t, round((t-$end_ms)/1000.0,2) s_after_stage_end, payload from event where run_id=$run and subsystem='Group' and feature='finder' and type='instant' order by t"
+echo "== dungeon guide progress per LFG group: Guide.step rows (open/done), the highest step order, pulls, encounters"
+q "select json_extract(payload,'$.group') lfg_group, sum(type='open') opened, sum(type='done') done, max(json_extract(payload,'$.step')) max_step
+   from event where run_id=$run and subsystem='Guide' and feature='step' and json_extract(payload,'$.group') like 'Party%' group by 1 order by 1"
+q "select json_extract(payload,'$.group') lfg_group, count(*) pull_rows from event where run_id=$run and subsystem='Group' and feature='pull' and type='pull'
+   group by 1 order by 1"
+q "select * from encounter" 2>/dev/null || true

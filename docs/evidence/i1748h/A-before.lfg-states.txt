@@ -1,0 +1,55 @@
+35	Group: Party-0-00000000000[1-5], New state
+--- group state transitions
+TRACEGroup: Party-0-000000000001, New state: Role check, Previous: None, Old state: None
+TRACEGroup: Party-0-000000000002, New state: Role check, Previous: None, Old state: None
+TRACEGroup: Party-0-000000000003, New state: Role check, Previous: None, Old state: None
+TRACEGroup: Party-0-000000000004, New state: Role check, Previous: None, Old state: None
+TRACEGroup: Party-0-000000000005, New state: Role check, Previous: None, Old state: None
+TRACEGroup: Party-0-000000000001, New state: Queued, Previous: Role check, Old state: None
+TRACEGroup: Party-0-000000000002, New state: Queued, Previous: Role check, Old state: None
+TRACEGroup: Party-0-000000000003, New state: Queued, Previous: Role check, Old state: None
+TRACEGroup: Party-0-000000000004, New state: Queued, Previous: Role check, Old state: None
+TRACEGroup: Party-0-000000000005, New state: Queued, Previous: Role check, Old state: None
+TRACEGroup: Party-0-000000000005, New state: Proposal, Previous: Queued, Old state: None
+TRACEGroup: Party-0-000000000006, New state: In dungeon, Previous: Proposal, Old state: None
+TRACEGroup: Party-0-000000000007, New state: In dungeon, Previous: Proposal, Old state: None
+TRACEGroup: Party-0-000000000008, New state: In dungeon, Previous: Proposal, Old state: None
+TRACEGroup: Party-0-000000000009, New state: In dungeon, Previous: Proposal, Old state: None
+TRACEGroup: Party-0-00000000000A, New state: In dungeon, Previous: Proposal, Old state: None
+TRACEGroup: Party-0-00000000000B, New state: In dungeon, Previous: Proposal, Old state: None
+--- proposal 2 (premade Party-0-000000000001) completion, first members
+DEBUGPlayer-1-0000005C left (player)
+TRACEPlayer: Player-1-0000005E, New state: Role check, Previous: None, OldState: None
+TRACEPlayer: Player-1-0000005D, New state: Role check, Previous: None, OldState: None
+TRACEPlayer: Player-1-0000005C, New state: Role check, Previous: None, OldState: None
+TRACEPlayer: Player-1-0000005C, New state: Queued, Previous: Role check, OldState: None
+TRACEPlayer: Player-1-0000005D, New state: Queued, Previous: Role check, OldState: None
+TRACEPlayer: Player-1-0000005E, New state: Queued, Previous: Role check, OldState: None
+DEBUGProposal 2 is complete (dungeon 3316): 25 member(s) accepted, the group is made.
+TRACEPlayer: Player-1-0000005C, New state: In dungeon, Previous: Queued, OldState: None
+TRACEPlayer: Player-1-0000005D, New state: In dungeon, Previous: Queued, OldState: None
+TRACEPlayer: Player-1-0000005E, New state: In dungeon, Previous: Queued, OldState: None
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-0000005C] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGPlayer-1-0000005C left (player)
+TRACEPlayer: Player-1-0000005C, New state: None, Previous: In dungeon, OldState: In dungeon
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-0000005E] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGPlayer-1-0000005E left (player)
+TRACEPlayer: Player-1-0000005E, New state: None, Previous: In dungeon, OldState: In dungeon
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-0000005F] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-00000060] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-00000061] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-00000062] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-00000063] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-0000005D] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGPlayer-1-0000005D left (player)
+TRACEPlayer: Player-1-0000005D, New state: None, Previous: In dungeon, OldState: In dungeon
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-00000064] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-00000065] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-00000066] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-00000067] Method: 0 Kicker: [0000000000000000] Reason: 
+DEBUGLFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-00000068] Method: 0 Kicker: [0000000000000000] Reason: 
+--- counts
+100	Player: .*New state: None, Previous: In dungeon
+50	Player: .*New state: Proposal, Previous: Queued
+6	Proposal [0-9]+ is complete
+6	LFG group .* made
