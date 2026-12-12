@@ -204,6 +204,13 @@ namespace BotKickPlan
                     order = &candidate;
                     break;
                 }
+        // The interrupt effect ran inside this cast call and closed the kick's record already (its cast was over: the
+        // record carries no cast instance).
+        if (!order)
+            for (Order& candidate : _orders)
+                if (candidate.Bot == bot && candidate.Target == caster && (candidate.State == OrderState::Landed
+                    || candidate.State == OrderState::Missed) && Diff(nowMs, candidate.StateMs) < 50 && (!order || candidate.Id > order->Id))
+                    order = &candidate;
         if (order)
         {
             if (IsUnfired(order->State))
@@ -240,6 +247,25 @@ namespace BotKickPlan
     {
         bool const landed = reason == OrderReason::None;
         uint64 mine = 0;
+        if (!bot.IsEmpty() && castId.IsEmpty())
+        {
+            // No cast to stop: the kick's open order on this caster missed; a second interrupt effect of a kick that
+            // resolved this moment changes nothing; any other kick is recorded fired (own) and missed.
+            Order* latest = nullptr;
+            for (Order& candidate : _orders)
+                if (candidate.Bot == bot && candidate.Target == caster && (!latest || candidate.Id > latest->Id))
+                    latest = &candidate;
+            if (latest && (latest->State == OrderState::Landed || latest->State == OrderState::Missed)
+                && Diff(nowMs, latest->StateMs) < 200)
+                return;
+            Order* const order = latest && IsOpen(latest->State) ? latest
+                : Fire(bot, botName, caster, casterEntry, castId, spell, kickSpell, nowMs);
+            if (IsUnfired(order->State))
+                SetState(*order, OrderState::Fired, OrderReason::None, nowMs);
+            if (order->State == OrderState::Fired)
+                SetState(*order, OrderState::Missed, reason, nowMs);
+            return;
+        }
         if (!bot.IsEmpty())
         {
             Order* const order = Fire(bot, botName, caster, casterEntry, castId, spell, kickSpell, nowMs);
