@@ -66,6 +66,7 @@ struct MapEntry;
 struct PvpTalentEntry;
 struct QuestPackageItemEntry;
 struct RewardPackEntry;
+struct ShapeshiftFormModelData;
 struct SkillRaceClassInfoEntry;
 struct SpellCastRequest;
 struct TalentEntry;
@@ -3173,6 +3174,10 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
 
             return 0;
         }
+
+        // Display of a druid form for a character with no choice for the form's customization option: the first
+        // choice made for the character's race, else the first choice the character may use that has a display.
+        uint32 GetDefaultShapeshiftFormDisplayId(ShapeshiftFormModelData const& formModelData) const;
 
         template<typename Iter>
         void SetCustomizations(Trinity::IteratorPair<Iter> customizations, bool markChanged = true)

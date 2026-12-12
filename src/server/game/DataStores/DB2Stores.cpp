@@ -1359,6 +1359,39 @@ void DB2Manager::IndexLoadedStores()
         }
     }
 
+    // Druid form options live on form-only models (Bear Form on its own ChrModel) that no ChrRaceXChrModel row
+    // names; every race and sex shares them, each choice's ChrCustomizationReq limits it to its races.
+    {
+        std::unordered_set<uint32> raceModelIds;
+        for (ChrRaceXChrModelEntry const* raceModel : sChrRaceXChrModelStore)
+            raceModelIds.insert(raceModel->ChrModelID);
+
+        for (std::pair<uint32 const, std::pair<uint32, uint8>> const& shapeshiftOptionsForModel : shapeshiftFormByModel)
+        {
+            uint8 const form = shapeshiftOptionsForModel.second.second;
+            if (!form || raceModelIds.contains(shapeshiftOptionsForModel.first))
+                continue;
+
+            std::vector<ChrCustomizationChoiceEntry const*> const* choices = Trinity::Containers::MapGetValuePtr(_chrCustomizationChoicesByOption, shapeshiftOptionsForModel.second.first);
+            if (!choices)
+                continue;
+
+            for (auto const& [raceAndGender, model] : _chrModelsByRaceAndGender)
+            {
+                auto [itr, inserted] = _chrCustomizationChoicesForShapeshifts.try_emplace({ raceAndGender.first, raceAndGender.second, form });
+                if (!inserted)
+                    continue;
+
+                ShapeshiftFormModelData& data = itr->second;
+                data.OptionID = shapeshiftOptionsForModel.second.first;
+                data.Choices = choices;
+                data.Displays.resize(choices->size());
+                for (std::size_t i = 0; i < choices->size(); ++i)
+                    data.Displays[i] = Trinity::Containers::MapGetValuePtr(displayInfoByCustomizationChoice, (*choices)[i]->ID);
+            }
+        }
+    }
+
     memset(_chrSpecializationsByIndex, 0, sizeof(_chrSpecializationsByIndex));
     for (ChrSpecializationEntry const* chrSpec : sChrSpecializationStore)
     {

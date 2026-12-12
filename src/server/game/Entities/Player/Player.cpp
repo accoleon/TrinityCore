@@ -32973,6 +32973,44 @@ void Player::RemoveSocial()
     m_social = nullptr;
 }
 
+uint32 Player::GetDefaultShapeshiftFormDisplayId(ShapeshiftFormModelData const& formModelData) const
+{
+    if (!formModelData.Choices)
+        return 0;
+
+    auto customizations = MakeChrCustomizationChoiceRange(m_playerData->Customizations);
+    Races const race = Races(GetRace());
+
+    for (std::size_t i = 0; i < formModelData.Choices->size(); ++i)
+    {
+        ChrCustomizationReqEntry const* choiceReq = sChrCustomizationReqStore.LookupEntry((*formModelData.Choices)[i]->ChrCustomizationReqID);
+        if (!choiceReq || choiceReq->RaceMask.IsEmpty() || choiceReq->RaceMask == RACEMASK_ALL_v<int32, 2> || !choiceReq->RaceMask.HasRace(race))
+            continue;
+
+        if (!GetSession()->MeetsChrCustomizationReq(choiceReq, race, Classes(GetClass()), false, customizations))
+            continue;
+
+        // the race's own form model is the form's base display, customized client-side
+        ChrCustomizationDisplayInfoEntry const* displayInfo = formModelData.Displays[i];
+        return displayInfo ? displayInfo->DisplayID : 0;
+    }
+
+    for (std::size_t i = 0; i < formModelData.Choices->size(); ++i)
+    {
+        ChrCustomizationDisplayInfoEntry const* displayInfo = formModelData.Displays[i];
+        if (!displayInfo)
+            continue;
+
+        ChrCustomizationReqEntry const* choiceReq = sChrCustomizationReqStore.LookupEntry((*formModelData.Choices)[i]->ChrCustomizationReqID);
+        if (choiceReq && !GetSession()->MeetsChrCustomizationReq(choiceReq, race, Classes(GetClass()), false, customizations))
+            continue;
+
+        return displayInfo->DisplayID;
+    }
+
+    return 0;
+}
+
 uint32 Player::GetDefaultSpecId() const
 {
     return ASSERT_NOTNULL(sDB2Manager.GetDefaultChrSpecializationForClass(GetClass()))->ID;
