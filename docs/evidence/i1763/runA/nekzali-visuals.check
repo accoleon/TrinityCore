@@ -1,0 +1,10 @@
+# Nek'zali the Soulcoiler (3470), item 1763 run A: the well pool, the Essence Rend links, the Latent Cultists.
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id IN (41698,42390) AND IsCustom=0 AND SpellForVisuals=1293547" == 2
+db world "SELECT DisplayScale FROM creature_template_model WHERE CreatureID=261908 GROUP BY DisplayScale" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1287427 AND ScriptName='spell_nekzali_essence_rend_link'" == 1
+db world "SELECT state FROM updates WHERE name='2026_12_11_19_world_nekzali_well_cultist_visuals.sql'" == RELEASED
+log "Essence Rend link hit on .*: miss 0" >= 4
+log "Essence Rend link on .* ends \(mode 5\) after 5000 ms" >= 4
+log "Essence Rend link on .* cast result 0 from Creature-0-1-3004-0-22517-.*pulled" >= 4
+log "1287427.*(failed|interrupted)" == 0
+log "Latent Cultist .* walks round the well .* gravity on, display [0-9]+ scale 1.00" >= 2
