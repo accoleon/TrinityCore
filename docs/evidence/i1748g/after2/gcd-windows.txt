@@ -1,0 +1,114 @@
+## encounter 23 instance i17 kill 188.1 s deaths 0
+boss raid casts (s, rows): 3.0 Soulcoil Ignition, 48.4 Ritual of Awakening, 156.6 Invoke
+| window | driver | start-end s | group cooldowns | n | lowest member hp % | ready unused |
+|---|---|---|---|---|---|---|
+| raid_cooldown | Soulcoil Ignition | 31.0-43.0 | 31.9 Baehelkjb Tranquility | 1 | 56.8 | - |
+| raid_cooldown | Ritual of Awakening | 76.4-88.4 | 77.4 Dunoubreljb Power Word: Barrier | 1 | 66.4 | - |
+| hp70 | hp70 | 119.1-120.2 | - | 0 | 59.1 | Nahivlelnjb:Aura Mastery |
+| hp70 | hp70 | 141.9-142.8 | - | 0 | 29.5 | - |
+| hp70 | hp70 | 150.6-188.1 | - | 0 | 13.0 | - |
+| raid_cooldown | Invoke | 184.6-188.1 | - | 0 | 47.1 | - |
+outside any window: 89.1 Kraenelljb Tranquility; 127.3 Nahivlelnjb Aura Mastery
+trace (cast -> gate):
+    31.9 s Baehelkjb      Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=None expired=True
+    77.4 s Dunoubreljb    Power Word: Barrier  gate=window deadly=0 le70=0 claim_row=True since_prev=45.5 expired=True
+    89.1 s Kraenelljb     Tranquility          gate=?      deadly=0 le70=0 claim_row=True since_prev=11.7 expired=True
+   127.3 s Nahivlelnjb    Aura Mastery         gate=?      deadly=0 le70=0 claim_row=True since_prev=38.1 expired=True
+orders: {"accepted": 4, "fired": 4, "issued": 4, "landed": 4}
+lowest member hp in pull: 13.0
+
+## encounter 24 instance i16 kill 180.7 s deaths 0
+boss raid casts (s, rows): 3.0 Soulcoil Ignition, 50.3 Ritual of Awakening, 158.1 Invoke
+| window | driver | start-end s | group cooldowns | n | lowest member hp % | ready unused |
+|---|---|---|---|---|---|---|
+| hp70 | hp70 | 9.0-10.4 | - | 0 | 46.6 | Baehelkja:Tranquility, Kraenellja:Tranquility, Dunoubrelja:Power Word: Barrier, Nahivlelnja:Aura Mastery |
+| raid_cooldown | Soulcoil Ignition | 31.0-43.0 | 34.8 Baehelkja Tranquility | 1 | 58.1 | - |
+| raid_cooldown | Ritual of Awakening | 78.3-90.3 | 81.1 Dunoubrelja Power Word: Barrier | 1 | 41.0 | - |
+| hp70 | hp70 | 86.4-88.0 | - | 0 | 55.8 | Kraenellja:Tranquility |
+| hp70 | hp70 | 90.1-93.3 | - | 0 | 42.3 | Kraenellja:Tranquility |
+outside any window: 10.6 Nahivlelnja Aura Mastery
+trace (cast -> gate):
+    10.6 s Nahivlelnja    Aura Mastery         gate=?      deadly=0 le70=1 claim_row=True since_prev=None expired=True
+    34.8 s Baehelkja      Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=24.2 expired=True
+    81.1 s Dunoubrelja    Power Word: Barrier  gate=window deadly=0 le70=1 claim_row=True since_prev=46.3 expired=True
+orders: {"accepted": 2, "fired": 2, "fired{own}": 1, "issued": 2, "landed": 2}
+lowest member hp in pull: 41.0
+
+## encounter 25 instance i19 kill 186.7 s deaths 0
+boss raid casts (s, rows): 3.1 Soulcoil Ignition, 49.2 Ritual of Awakening, 160.7 Invoke
+| window | driver | start-end s | group cooldowns | n | lowest member hp % | ready unused |
+|---|---|---|---|---|---|---|
+| hp70 | hp70 | 7.1-8.6 | 8.0 Nahivlelnjd Aura Mastery | 1 | 49.9 | - |
+| raid_cooldown | Soulcoil Ignition | 31.1-43.1 | 32.1 Baehelkje Tranquility | 1 | 54.3 | - |
+| hp70 | hp70 | 35.0-36.3 | - | 0 | 54.3 | Kraenelljd:Tranquility, Dunoubreljd:Power Word: Barrier |
+| raid_cooldown | Ritual of Awakening | 77.2-89.2 | 78.2 Dunoubreljd Power Word: Barrier; 88.6 Kraenelljd Tranquility | 2 | 8.7 | - |
+| hp70 | hp70 | 85.3-100.4 | 88.6 Kraenelljd Tranquility | 1 | 8.7 | - |
+| hp70 | hp70 | 119.9-121.1 | - | 0 | 37.0 | - |
+| hp70 | hp70 | 122.6-123.9 | - | 0 | 28.8 | - |
+outside any window: -
+trace (cast -> gate):
+     8.0 s Nahivlelnjd    Aura Mastery         gate=?      deadly=0 le70=4 claim_row=True since_prev=None expired=True
+    32.1 s Baehelkje      Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=24.1 expired=True
+    78.2 s Dunoubreljd    Power Word: Barrier  gate=window deadly=0 le70=0 claim_row=True since_prev=46.1 expired=True
+    88.6 s Kraenelljd     Tranquility          gate=window deadly=None le70=11 claim_row=False since_prev=10.4 expired=True
+orders: {"accepted": 2, "fired": 2, "fired{own}": 1, "issued": 2, "landed": 2}
+lowest member hp in pull: 8.7
+
+## encounter 26 instance i20 kill 177.4 s deaths 0
+boss raid casts (s, rows): 3.0 Soulcoil Ignition, 48.6 Ritual of Awakening, 147.3 Invoke
+| window | driver | start-end s | group cooldowns | n | lowest member hp % | ready unused |
+|---|---|---|---|---|---|---|
+| raid_cooldown | Soulcoil Ignition | 31.0-43.0 | 35.1 Dunoubrelje Power Word: Barrier | 1 | 53.8 | - |
+| hp70 | hp70 | 35.0-35.8 | 35.1 Dunoubrelje Power Word: Barrier | 1 | 53.8 | - |
+| raid_cooldown | Ritual of Awakening | 76.6-88.6 | 77.1 Kraenellje Tranquility | 1 | 34.3 | - |
+| hp70 | hp70 | 84.7-96.5 | 89.0 Nahivlelnje Aura Mastery | 1 | 34.3 | - |
+| raid_cooldown | Invoke | 175.3-177.4 | - | 0 | 81.7 | - |
+outside any window: 28.6 Baehelkjf Tranquility
+trace (cast -> gate):
+    28.6 s Baehelkjf      Tranquility          gate=?      deadly=0 le70=0 claim_row=True since_prev=None expired=True
+    35.1 s Dunoubrelje    Power Word: Barrier  gate=window deadly=0 le70=5 claim_row=True since_prev=6.5 expired=True
+    77.1 s Kraenellje     Tranquility          gate=window deadly=0 le70=2 claim_row=True since_prev=42.1 expired=True
+    89.0 s Nahivlelnje    Aura Mastery         gate=hp70   deadly=0 le70=9 claim_row=True since_prev=11.8 expired=True
+orders: {"accepted": 3, "fired": 3, "fired{own}": 1, "issued": 3, "landed": 3}
+lowest member hp in pull: 34.3
+
+## encounter 27 instance i21 kill 188.6 s deaths 0
+boss raid casts (s, rows): 3.0 Soulcoil Ignition, 44.1 Ritual of Awakening, 153.7 Invoke
+| window | driver | start-end s | group cooldowns | n | lowest member hp % | ready unused |
+|---|---|---|---|---|---|---|
+| raid_cooldown | Soulcoil Ignition | 31.0-43.0 | 31.3 Baehelkjd Tranquility; 37.1 Dunoubreljf Power Word: Barrier | 2 | 55.5 | - |
+| hp70 | hp70 | 35.0-36.8 | - | 0 | 56.0 | Kraenelljf:Tranquility, Dunoubreljf:Power Word: Barrier, Nahivlelnjf:Aura Mastery |
+| raid_cooldown | Ritual of Awakening | 72.1-84.1 | 72.6 Kraenelljf Tranquility | 1 | 51.3 | - |
+| hp70 | hp70 | 80.2-85.0 | - | 0 | 51.0 | Nahivlelnjf:Aura Mastery |
+| hp70 | hp70 | 90.8-96.8 | - | 0 | 22.4 | - |
+| hp70 | hp70 | 115.5-121.4 | - | 0 | 49.4 | - |
+| raid_cooldown | Invoke | 181.7-188.6 | - | 0 | 68.0 | - |
+outside any window: 85.5 Nahivlelnjf Aura Mastery
+trace (cast -> gate):
+    31.3 s Baehelkjd      Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=None expired=True
+    37.1 s Dunoubreljf    Power Word: Barrier  gate=window deadly=0 le70=1 claim_row=True since_prev=5.8 expired=False
+    72.6 s Kraenelljf     Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=35.6 expired=True
+    85.5 s Nahivlelnjf    Aura Mastery         gate=?      deadly=0 le70=4 claim_row=True since_prev=12.8 expired=True
+orders: {"accepted": 3, "fired": 3, "fired{own}": 1, "issued": 3, "landed": 3}
+lowest member hp in pull: 11.9
+
+## totals
+  cast.gate.?: 6
+  cast.gate.hp70: 1
+  cast.gate.window: 12
+  deaths: 0
+  hp70.n0: 13
+  hp70.n1: 4
+  hp70.none_while_ready: 7
+  hp70.windows: 17
+  kills: 5
+  order.accepted: 14
+  order.fired: 14
+  order.fired{own}: 4
+  order.issued: 14
+  order.landed: 14
+  outside: 5
+  raid_cooldown.n0: 3
+  raid_cooldown.n1: 8
+  raid_cooldown.n2: 2
+  raid_cooldown.windows: 13
