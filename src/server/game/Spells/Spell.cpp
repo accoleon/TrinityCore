@@ -18,6 +18,7 @@
 #include "BotEventLog.h"
 #include "BotCombatMetrics.h"
 #include "BotEncounterReport.h"
+#include "BotEncounter.h"
 #include "BotDungeonMgr.h"
 #include "Spell.h"
 #include "AzeriteEmpoweredItem.h"
@@ -2818,6 +2819,11 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
     // nothing on the normal path pays for it.
     if (SpellMissInfo const coreMiss = missInfo != SPELL_MISS_NONE ? missInfo : MissCondition; coreMiss != SPELL_MISS_NONE)
         sBotRotationMgr->NoteSpellMiss(spell->m_caster, TargetGUID, spell->m_spellInfo->Id, coreMiss);
+
+    // A player's control spell on an encounter's spread add, hit or missed (`Combat.encounter.control`).
+    if (unit->GetTypeId() == TYPEID_UNIT && unit != spell->m_caster)
+        BotEncounter::NoteControlHit(spell->m_caster, unit, spell->m_spellInfo,
+            uint8(missInfo != SPELL_MISS_NONE ? missInfo : MissCondition));
 
     // A harmful spell that does not land on a bot (miss / dodge / parry / resist / immune / evade / a
     // complete block / a reflect) is its `Combat.damage.taken` row with the outcome and zero amounts; a landed

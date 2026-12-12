@@ -1573,4 +1573,81 @@ void SetTacticTarget(Player const* bot, Unit const* target)
     else
         board->TacticTargets.erase(bot->GetGUID());
 }
+
+bool IsSpreadAddEntry(Unit const* unit)
+{
+    Creature const* const creature = unit ? unit->ToCreature() : nullptr;
+    if (!creature)
+        return false;
+    for (Policy const& policy : Policies())
+        if (policy.MapId == creature->GetMapId()
+            && std::find(policy.SpreadAdds.begin(), policy.SpreadAdds.end(), creature->GetEntry()) != policy.SpreadAdds.end())
+            return true;
+    return false;
+}
+
+namespace
+{
+    /// The verb a control aura does on its target by its aura types (stun first), or Tactic::Max.
+    Tactic ControlAuraVerb(SpellInfo const* info)
+    {
+        if (info->HasAura(SPELL_AURA_MOD_STUN) || info->HasAura(SPELL_AURA_MOD_STUN_DISABLE_GRAVITY))
+            return Tactic::Stun;
+        if (info->HasAura(SPELL_AURA_MOD_ROOT) || info->HasAura(SPELL_AURA_MOD_ROOT_2))
+            return Tactic::Root;
+        if (info->HasAura(SPELL_AURA_MOD_DECREASE_SPEED))
+            return Tactic::Slow;
+        return Tactic::Max;
+    }
+
+    void ControlRow(BotEvent& event, Player const* player, Unit const* target, uint32 spellId, Tactic verb, char const* what)
+    {
+        if (player)
+            event.Bot(player);
+        event.Str("what", what).Str("verb", TacticName(verb)).UInt("spell", spellId)
+            .UInt("target_guid", target->GetGUID().GetCounter()).UInt("target_entry", target->GetEntry())
+            .UInt("dr_stun", uint32(target->GetDiminishing(DIMINISHING_STUN))).UInt("dr_root", uint32(target->GetDiminishing(DIMINISHING_ROOT)))
+            .Bool("on_floor", OnArenaFloor(target)).Bool("moving", !target->movespline->Finalized())
+            .Real("target_x", target->GetPositionX()).Real("target_y", target->GetPositionY());
+    }
+}
+
+void NoteControlAura(Unit* target, Aura const* aura, bool applied, uint8 removeMode)
+{
+    if (!target || !aura || !IsSpreadAddEntry(target))
+        return;
+    Tactic const verb = ControlAuraVerb(aura->GetSpellInfo());
+    if (verb == Tactic::Max)
+        return;
+    Unit* const caster = aura->GetCaster();
+    Player const* const player = caster ? caster->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+    if (!player)
+        return;
+    BotEvent event("Combat", "encounter", "control");
+    ControlRow(event, player, target, aura->GetId(), verb, applied ? "apply" : "remove");
+    event.Int("duration_ms", aura->GetDuration()).Int("max_duration_ms", aura->GetMaxDuration()).UInt("remove_mode", removeMode)
+        .Bool("pet", caster != player).Emit();
+}
+
+void NoteControlHit(WorldObject const* caster, Unit* target, SpellInfo const* info, uint8 miss)
+{
+    if (!caster || !target || !info || !IsSpreadAddEntry(target))
+        return;
+    Unit const* const unit = caster->ToUnit();
+    Player const* const player = unit ? unit->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+    if (!player)
+        return;
+    Tactic verb = Tactic::Max;
+    for (Tactic candidate : { Tactic::Stun, Tactic::Root, Tactic::Knockback, Tactic::Grip, Tactic::Slow })
+        if (SpellDoesTactic(info, candidate))
+        {
+            verb = candidate;
+            break;
+        }
+    if (verb == Tactic::Max)
+        return;
+    BotEvent event("Combat", "encounter", "control");
+    ControlRow(event, player, target, info->Id, verb, miss ? "miss" : "hit");
+    event.UInt("miss", miss).Bool("pet", unit != player).Emit();
+}
 }

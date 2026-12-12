@@ -22,9 +22,12 @@
 #include <string>
 #include <vector>
 
+class Aura;
 class Creature;
 class Player;
+class SpellInfo;
 class Unit;
+class WorldObject;
 
 /// Per-encounter rules for a bot raid or party: one policy per encounter, keyed by its DungeonEncounter and the boss
 /// creature entries (an encounter of several bosses lists each). The policies are the `encounter` blocks of the guide
@@ -293,6 +296,15 @@ namespace BotEncounter
     /// The unit the tactic step is casting at (the `tactic_target` gate); nullptr outside it.
     Unit* TacticTargetOf(Player const* bot);
     void SetTacticTarget(Player const* bot, Unit const* target);
+
+    /// Whether `unit` is a creature whose entry is a spread add of a policy of its map (walking or not).
+    bool IsSpreadAddEntry(Unit const* unit);
+    /// A stun, root or slow aura of a player (or a player's pet) applied to or removed from a spread add: one
+    /// `Combat.encounter.control` row (`what` apply / remove).
+    void NoteControlAura(Unit* target, Aura const* aura, bool applied, uint8 removeMode);
+    /// A player's (or a player's pet's) spell that stuns, roots, slows, knocks back or grips, resolved on a spread
+    /// add: one `Combat.encounter.control` row (`what` hit, or miss with the core's result).
+    void NoteControlHit(WorldObject const* caster, Unit* target, SpellInfo const* info, uint8 miss);
 }
 
 #endif
