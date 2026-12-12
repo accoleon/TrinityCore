@@ -1,0 +1,4 @@
+# end the GM viewpoint on the bot
+sleep 1
+type .bots view off
+sleep 2
