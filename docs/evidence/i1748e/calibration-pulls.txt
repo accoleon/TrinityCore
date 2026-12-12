@@ -1,0 +1,4 @@
+enc|inst|party|tank|result|dur_s|deaths|server_begun|bars|interrupted|completed|stopped|frac|kicks|doubled|orders issued|refused|reassigned|missed|expired
+99|1|2|Vorgufena|kill|50.5|0|4|4|3|0|1|0.75|3|0|8|{'silenced': 1, 'range': 1}|2|0|0
+103|9|5|Vorgufenb|kill|44.5|0|2|2|1|0|1|0.50|1|0|2|{}|0|0|0
+TOTAL pulls 2, kill time mean 47.5 s median 50.5 s range 44.5-50.5 s, deaths 0; Winter's Shroud server lines 6, bars 6, interrupted 4 (0.67), completed 0, stopped 2, kicks 4, doubled 0; orders issued 10 refused 2 reassigned 2 missed 0 expired 0

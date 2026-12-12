@@ -1,0 +1,245 @@
+enc|inst|party|tank|result|dur_s|deaths|server_begun|bars|interrupted|completed|stopped|frac|kicks|doubled|orders issued|refused|reassigned|missed|expired
+  enc 121 bar +29.2 s caster 483 cast 3830 ms: interrupted
+      + 32.48 Brachorhoum: outcome interrupted cast 57431
+      + 32.48 Brachorhoum: outcome not-casting cast 0
+      + 32.48 Brachorhoum: kick fired cast_id 57431 remaining 515 ms claimed
+      + 32.49 Brachorhoum: kick fired cast_id 57431 remaining None ms None
+  enc 121 bar +29.2 s caster 482 cast 3830 ms: completed (bar removed with 15 ms left)
+  enc 121 bar +37.0 s caster 482 cast 4000 ms: interrupted
+      + 40.47 Flodimm: outcome interrupted cast 57658
+      + 40.47 Flodimm: kick fired cast_id 57658 remaining 522 ms claimed
+      + 40.48 Flodimm: kick fired cast_id 57658 remaining None ms None
+  enc 121 bar +45.0 s caster 483 cast 3970 ms: stopped (bar removed with 2163 ms left)
+121|15|14|Vorgufenm|kill|51.5|0|4|4|2|1|1|0.50|2|0|0|{}|0|0|0
+  enc 122 bar +29.2 s caster 479 cast 3849 ms: interrupted
+      + 31.59 Vorgufeni: outcome interrupted cast 59854
+      + 31.59 Vorgufeni: outcome not-casting cast 0
+      + 31.59 Vorgufeni: kick fired cast_id 59854 remaining 1417 ms claimed
+      + 31.60 Vorgufeni: kick fired cast_id 59854 remaining None ms None
+      + 31.69 Vorgufeni: outcome not-casting cast 0
+  enc 122 bar +29.2 s caster 478 cast 3849 ms: interrupted
+      + 32.47 Brachorhoui: outcome interrupted cast 59855
+      + 32.48 Brachorhoui: outcome not-casting cast 0
+      + 32.48 Brachorhoui: kick fired cast_id 59855 remaining 544 ms claimed
+      + 32.48 Brachorhoui: kick fired cast_id 59855 remaining None ms None
+  enc 122 bar +37.2 s caster 479 cast 3839 ms: completed (bar removed with 188 ms left)
+      + 31.59 Vorgufeni: outcome interrupted cast 59854
+      + 31.59 Vorgufeni: outcome not-casting cast 0
+      + 31.59 Vorgufeni: kick fired cast_id 59854 remaining 1417 ms claimed
+      + 31.60 Vorgufeni: kick fired cast_id 59854 remaining None ms None
+      + 31.69 Vorgufeni: outcome not-casting cast 0
+122|6|10|Vorgufeni|kill|65.4|2|3|3|2|1|0|0.67|2|0|0|{}|0|0|0
+  enc 123 bar +29.1 s caster 483 cast 3910 ms: interrupted
+      + 31.65 Vorgufene: outcome interrupted cast 58842
+      + 31.65 Vorgufene: outcome not-casting cast 0
+      + 31.65 Vorgufene: kick fired cast_id 58842 remaining 1361 ms claimed
+      + 31.66 Vorgufene: kick fired cast_id 58842 remaining None ms None
+      + 31.77 Vorgufene: outcome not-casting cast 0
+  enc 123 bar +29.1 s caster 484 cast 3910 ms: interrupted
+      + 32.48 Flodime: outcome interrupted cast 58841
+      + 32.48 Flodime: kick fired cast_id 58841 remaining 519 ms claimed
+      + 32.49 Flodime: kick fired cast_id 58841 remaining None ms None
+  enc 123 bar +37.2 s caster 483 cast 3850 ms: stopped (bar removed with 1646 ms left)
+      + 31.65 Vorgufene: outcome interrupted cast 58842
+      + 31.65 Vorgufene: outcome not-casting cast 0
+      + 31.65 Vorgufene: kick fired cast_id 58842 remaining 1361 ms claimed
+      + 31.66 Vorgufene: kick fired cast_id 58842 remaining None ms None
+      + 31.77 Vorgufene: outcome not-casting cast 0
+123|9|6|Vorgufene|kill|54.4|0|3|3|2|0|1|0.67|2|0|0|{}|0|0|0
+  enc 124 bar +29.2 s caster 482 cast 3870 ms: interrupted
+      + 32.67 Brachorhouf: outcome interrupted cast 59767
+      + 32.67 Brachorhouf: outcome not-casting cast 0
+      + 32.67 Brachorhouf: kick fired cast_id 59767 remaining 351 ms claimed
+      + 32.68 Brachorhouf: kick fired cast_id 59767 remaining None ms None
+  enc 124 bar +29.2 s caster 481 cast 3870 ms: completed (bar removed with 60 ms left)
+  enc 124 bar +37.2 s caster 481 cast 3849 ms: interrupted
+      + 40.51 Flodimf: outcome interrupted cast 60004
+      + 40.51 Flodimf: kick fired cast_id 60004 remaining 511 ms claimed
+      + 40.52 Flodimf: kick fired cast_id 60004 remaining None ms None
+  enc 124 bar +45.2 s caster 482 cast 3820 ms: stopped (bar removed with 3820 ms left)
+  enc 124 bar +53.0 s caster 481 cast 4000 ms: stopped (bar removed with 3592 ms left)
+124|4|15|Vorgufenf|kill|53.4|0|5|5|2|1|2|0.40|2|0|0|{}|0|0|0
+  enc 125 bar +29.0 s caster 477 cast 4000 ms: interrupted
+      + 32.49 Brachorhoug: outcome interrupted cast 60075
+      + 32.49 Brachorhoug: outcome not-casting cast 0
+      + 32.49 Brachorhoug: kick fired cast_id 60075 remaining 522 ms claimed
+      + 32.50 Brachorhoug: kick fired cast_id 60075 remaining None ms None
+  enc 125 bar +29.0 s caster 478 cast 4000 ms: completed (bar removed with 191 ms left)
+  enc 125 bar +37.0 s caster 478 cast 3980 ms: interrupted
+      + 40.57 Flodimg: outcome interrupted cast 60339
+      + 40.57 Flodimg: kick fired cast_id 60339 remaining 445 ms claimed
+      + 40.58 Flodimg: kick fired cast_id 60339 remaining None ms None
+125|7|11|Vorgufeng|kill|54.1|0|3|3|2|1|0|0.67|2|0|0|{}|0|0|0
+  enc 126 bar +29.1 s caster 483 cast 3889 ms: interrupted
+      + 31.19 Vorgufenb: outcome interrupted cast 58346
+      + 31.19 Vorgufenb: outcome not-casting cast 0
+      + 31.19 Vorgufenb: kick fired cast_id 58346 remaining 1823 ms claimed
+      + 31.20 Vorgufenb: kick fired cast_id 58346 remaining None ms None
+      + 31.27 Vorgufenb: outcome not-casting cast 0
+  enc 126 bar +29.1 s caster 484 cast 3889 ms: interrupted
+      + 32.60 Brachorhoub: outcome interrupted cast 58345
+      + 32.60 Brachorhoub: outcome not-casting cast 0
+      + 32.60 Brachorhoub: kick fired cast_id 58345 remaining 409 ms claimed
+      + 32.61 Brachorhoub: kick fired cast_id 58345 remaining None ms None
+  enc 126 bar +45.2 s caster 484 cast 3840 ms: completed (bar removed with 27 ms left)
+  enc 126 bar +53.2 s caster 484 cast 3810 ms: completed (bar removed with 198 ms left)
+  enc 126 bar +61.0 s caster 484 cast 3990 ms: interrupted
+      + 64.56 Brachorhoub: outcome interrupted cast 59362
+      + 64.56 Brachorhoub: outcome not-casting cast 0
+      + 64.56 Brachorhoub: kick fired cast_id 59362 remaining 451 ms claimed
+      + 64.57 Brachorhoub: kick fired cast_id 59362 remaining None ms None
+126|3|5|Vorgufenb|kill|65.3|1|5|5|3|2|0|0.60|3|0|0|{}|0|0|0
+  enc 127 bar +29.1 s caster 484 cast 3880 ms: interrupted
+      + 32.62 Vorgufenn: outcome interrupted cast 60601
+      + 32.62 Vorgufenn: outcome not-casting cast 0
+      + 32.62 Vorgufenn: kick fired cast_id 60601 remaining 396 ms claimed
+      + 32.62 Vorgufenn: kick fired cast_id 60601 remaining None ms None
+  enc 127 bar +29.1 s caster 485 cast 3880 ms: interrupted
+      + 32.62 Brachorhoun: outcome interrupted cast 60600
+      + 32.62 Brachorhoun: outcome not-casting cast 0
+      + 32.62 Brachorhoun: kick fired cast_id 60600 remaining 376 ms claimed
+      + 32.64 Brachorhoun: kick fired cast_id 60600 remaining None ms None
+  enc 127 bar +45.2 s caster 485 cast 3830 ms: interrupted
+      + 48.48 Flodimn: outcome interrupted cast 61104
+      + 48.48 Flodimn: kick fired cast_id 61104 remaining 531 ms claimed
+      + 48.48 Flodimn: kick fired cast_id 61104 remaining None ms None
+127|14|8|Vorgufenn|kill|53.3|0|3|3|3|0|0|1.00|3|0|0|{}|0|0|0
+  enc 128 bar +29.0 s caster 486 cast 3960 ms: interrupted
+      + 32.47 Brachorhoup: outcome interrupted cast 63326
+      + 32.47 Brachorhoup: outcome not-casting cast 0
+      + 32.47 Brachorhoup: kick fired cast_id 63326 remaining 534 ms claimed
+      + 32.48 Brachorhoup: kick fired cast_id 63326 remaining None ms None
+  enc 128 bar +29.0 s caster 485 cast 3960 ms: completed (bar removed with 143 ms left)
+  enc 128 bar +37.1 s caster 485 cast 3930 ms: completed (bar removed with 113 ms left)
+128|12|7|Vorgufenp|kill|41.8|0|3|3|1|2|0|0.33|1|0|0|{}|0|0|0
+  enc 129 bar +29.1 s caster 485 cast 3929 ms: interrupted
+      + 32.45 Brachorhoul: outcome interrupted cast 59919
+      + 32.45 Brachorhoul: outcome not-casting cast 0
+      + 32.45 Brachorhoul: kick fired cast_id 59919 remaining 549 ms claimed
+      + 32.46 Brachorhoul: kick fired cast_id 59919 remaining None ms None
+  enc 129 bar +29.1 s caster 484 cast 3929 ms: interrupted
+      + 32.61 Kriadrarl: outcome interrupted cast 59920
+      + 32.61 Kriadrarl: kick fired cast_id 59920 remaining 387 ms claimed
+      + 32.62 Kriadrarl: kick fired cast_id 59920 remaining None ms None
+  enc 129 bar +45.1 s caster 485 cast 3870 ms: completed (bar removed with 56 ms left)
+  enc 129 bar +53.2 s caster 485 cast 3840 ms: completed (bar removed with 30 ms left)
+  enc 129 bar +61.0 s caster 485 cast 3980 ms: completed (bar removed with 169 ms left)
+129|16|17|Vorgufenl|kill|65.3|0|5|5|2|3|0|0.40|2|0|0|{}|0|0|0
+  enc 130 bar +29.1 s caster 495 cast 3950 ms: interrupted
+      + 32.51 Brachorhouh: outcome interrupted cast 58824
+      + 32.51 Brachorhouh: outcome not-casting cast 0
+      + 32.51 Brachorhouh: kick fired cast_id 58824 remaining 514 ms claimed
+      + 32.52 Brachorhouh: kick fired cast_id 58824 remaining None ms None
+  enc 130 bar +29.1 s caster 496 cast 3940 ms: interrupted
+      + 32.53 Kriadrarh: outcome interrupted cast 58823
+      + 32.53 Kriadrarh: kick fired cast_id 58823 remaining 494 ms claimed
+      + 32.54 Kriadrarh: kick fired cast_id 58823 remaining None ms None
+  enc 130 bar +45.2 s caster 496 cast 3849 ms: completed (bar removed with 41 ms left)
+  enc 130 bar +53.2 s caster 496 cast 3830 ms: interrupted
+      + 56.52 Kriadrarh: outcome interrupted cast 59593
+      + 56.52 Kriadrarh: kick fired cast_id 59593 remaining 503 ms claimed
+      + 56.53 Kriadrarh: kick fired cast_id 59593 remaining None ms None
+130|10|9|Vorgufenh|kill|60.9|0|4|4|3|1|0|0.75|3|0|0|{}|0|0|0
+  enc 131 bar +29.0 s caster 482 cast 4000 ms: interrupted
+      + 31.64 Vorgufeno: outcome interrupted cast 59957
+      + 31.64 Vorgufeno: outcome not-casting cast 0
+      + 31.64 Vorgufeno: kick fired cast_id 59957 remaining 1382 ms claimed
+      + 31.64 Vorgufeno: kick fired cast_id 59957 remaining None ms None
+      + 31.71 Vorgufeno: outcome not-casting cast 0
+  enc 131 bar +29.0 s caster 483 cast 4000 ms: interrupted
+      + 32.59 Brachorhouo: outcome interrupted cast 59956
+      + 32.59 Brachorhouo: outcome not-casting cast 0
+      + 32.59 Brachorhouo: kick fired cast_id 59956 remaining 421 ms claimed
+      + 32.60 Brachorhouo: kick fired cast_id 59956 remaining None ms None
+  enc 131 bar +45.1 s caster 483 cast 3950 ms: interrupted
+      + 48.46 Kriadraro: outcome interrupted cast 60473
+      + 48.46 Kriadraro: kick fired cast_id 60473 remaining 550 ms claimed
+      + 48.47 Kriadraro: kick fired cast_id 60473 remaining None ms None
+131|13|13|Vorgufeno|kill|54.8|0|3|3|3|0|0|1.00|3|0|0|{}|0|0|0
+  enc 132 bar +29.1 s caster 499 cast 3940 ms: interrupted
+      + 32.55 Brachorhouj: outcome interrupted cast 62412
+      + 32.55 Brachorhouj: outcome not-casting cast 0
+      + 32.55 Brachorhouj: kick fired cast_id 62412 remaining 451 ms claimed
+      + 32.56 Brachorhouj: kick fired cast_id 62412 remaining None ms None
+  enc 132 bar +29.1 s caster 500 cast 3940 ms: completed (bar removed with 120 ms left)
+  enc 132 bar +37.1 s caster 500 cast 3908 ms: completed (bar removed with 97 ms left)
+  enc 132 bar +45.1 s caster 499 cast 3880 ms: stopped (bar removed with 3277 ms left)
+  enc 132 bar +45.1 s caster 500 cast 3880 ms: interrupted
+      + 48.64 Kriadrarj: outcome interrupted cast 62958
+      + 48.64 Kriadrarj: kick fired cast_id 62958 remaining 375 ms claimed
+      + 48.65 Kriadrarj: kick fired cast_id 62958 remaining None ms None
+132|5|12|Vorgufenj|kill|60.5|0|5|5|2|2|1|0.40|2|0|0|{}|0|0|0
+  enc 133 bar +29.1 s caster 482 cast 3900 ms: interrupted
+      + 32.47 Brachorhoua: outcome interrupted cast 59303
+      + 32.47 Brachorhoua: outcome not-casting cast 0
+      + 32.47 Brachorhoua: kick fired cast_id 59303 remaining 538 ms claimed
+      + 32.48 Brachorhoua: kick fired cast_id 59303 remaining None ms None
+  enc 133 bar +29.1 s caster 483 cast 3900 ms: completed (bar removed with 87 ms left)
+  enc 133 bar +37.1 s caster 483 cast 3880 ms: interrupted
+      + 40.65 Flodima: outcome interrupted cast 59555
+      + 40.65 Flodima: kick fired cast_id 59555 remaining 365 ms claimed
+      + 40.66 Flodima: kick fired cast_id 59555 remaining None ms None
+  enc 133 bar +45.2 s caster 482 cast 3850 ms: stopped (bar removed with 2847 ms left)
+133|8|2|Vorgufena|kill|50.6|0|4|4|2|1|1|0.50|2|0|0|{}|0|0|0
+  enc 134 bar +29.2 s caster 481 cast 3859 ms: interrupted
+      + 32.51 Brachorhouc: outcome interrupted cast 60141
+      + 32.51 Brachorhouc: outcome not-casting cast 0
+      + 32.51 Brachorhouc: kick fired cast_id 60141 remaining 502 ms claimed
+      + 32.52 Brachorhouc: kick fired cast_id 60141 remaining None ms None
+  enc 134 bar +29.2 s caster 480 cast 3859 ms: completed (bar removed with 50 ms left)
+  enc 134 bar +37.2 s caster 480 cast 3839 ms: completed (bar removed with 20 ms left)
+  enc 134 bar +45.0 s caster 481 cast 4000 ms: interrupted
+      + 47.72 Vorgufenc: outcome interrupted cast 60635
+      + 47.72 Vorgufenc: outcome not-casting cast 0
+      + 47.72 Vorgufenc: kick fired cast_id 60635 remaining 1290 ms claimed
+      + 47.73 Vorgufenc: kick fired cast_id 60635 remaining None ms None
+      + 47.80 Vorgufenc: outcome not-casting cast 0
+  enc 134 bar +45.0 s caster 480 cast 4000 ms: interrupted
+      + 48.48 Kriadrarc: outcome interrupted cast 60636
+      + 48.48 Kriadrarc: kick fired cast_id 60636 remaining 533 ms claimed
+      + 48.49 Kriadrarc: kick fired cast_id 60636 remaining None ms None
+  enc 134 bar +61.1 s caster 480 cast 3900 ms: completed (bar removed with 81 ms left)
+134|2|3|Vorgufenc|kill|67.3|1|6|6|3|3|0|0.50|3|0|0|{}|0|0|0
+  enc 135 bar +29.2 s caster 493 cast 3860 ms: interrupted
+      + 31.32 Vorgufend: outcome interrupted cast 59390
+      + 31.32 Vorgufend: outcome not-casting cast 0
+      + 31.32 Vorgufend: kick fired cast_id 59390 remaining 1686 ms claimed
+      + 31.33 Vorgufend: kick fired cast_id 59390 remaining None ms None
+      + 31.40 Vorgufend: outcome not-casting cast 0
+  enc 135 bar +29.2 s caster 494 cast 3860 ms: interrupted
+      + 32.54 Brachorhoud: outcome interrupted cast 59389
+      + 32.54 Brachorhoud: outcome not-casting cast 0
+      + 32.54 Brachorhoud: kick fired cast_id 59389 remaining 472 ms claimed
+      + 32.55 Brachorhoud: kick fired cast_id 59389 remaining None ms None
+  enc 135 bar +37.2 s caster 493 cast 3830 ms: stopped (bar removed with 3629 ms left)
+      + 31.32 Vorgufend: outcome interrupted cast 59390
+      + 31.32 Vorgufend: outcome not-casting cast 0
+      + 31.32 Vorgufend: kick fired cast_id 59390 remaining 1686 ms claimed
+      + 31.33 Vorgufend: kick fired cast_id 59390 remaining None ms None
+      + 31.40 Vorgufend: outcome not-casting cast 0
+  enc 135 bar +45.0 s caster 494 cast 4000 ms: stopped (bar removed with 4000 ms left)
+135|1|4|Vorgufend|kill|45.1|0|4|4|2|0|2|0.50|2|0|0|{}|0|0|0
+  enc 136 bar +29.2 s caster 497 cast 3840 ms: interrupted
+      + 31.71 Vorgufenk: outcome interrupted cast 62623
+      + 31.71 Vorgufenk: outcome not-casting cast 0
+      + 31.71 Vorgufenk: kick fired cast_id 62623 remaining 1306 ms claimed
+      + 31.72 Vorgufenk: kick fired cast_id 62623 remaining None ms None
+      + 31.90 Vorgufenk: outcome not-casting cast 0
+  enc 136 bar +29.2 s caster 498 cast 3840 ms: interrupted
+      + 32.55 Brachorhouk: outcome interrupted cast 62622
+      + 32.55 Brachorhouk: outcome not-casting cast 0
+      + 32.55 Brachorhouk: kick fired cast_id 62622 remaining 463 ms claimed
+      + 32.56 Brachorhouk: kick fired cast_id 62622 remaining None ms None
+  enc 136 bar +37.2 s caster 497 cast 3810 ms: interrupted
+      + 31.71 Vorgufenk: outcome interrupted cast 62623
+      + 31.71 Vorgufenk: outcome not-casting cast 0
+      + 31.71 Vorgufenk: kick fired cast_id 62623 remaining 1306 ms claimed
+      + 31.72 Vorgufenk: kick fired cast_id 62623 remaining None ms None
+      + 31.90 Vorgufenk: outcome not-casting cast 0
+      + 40.57 Flodimk: outcome interrupted cast 62845
+      + 40.57 Flodimk: kick fired cast_id 62845 remaining 444 ms claimed
+      + 40.58 Flodimk: kick fired cast_id 62845 remaining None ms None
+  enc 136 bar +45.1 s caster 498 cast 4000 ms: completed (bar removed with 147 ms left)
+  enc 136 bar +53.1 s caster 498 cast 3929 ms: stopped (bar removed with 719 ms left)
+136|11|16|Vorgufenk|kill|56.4|0|5|5|3|1|1|0.60|3|0|0|{}|0|0|0
+TOTAL pulls 16, kill time mean 56.3 s median 54.8 s range 41.8-67.3 s, deaths 4; Winter's Shroud server lines 65, bars 65, interrupted 37 (0.57), completed 19, stopped 9, kicks 37, doubled 0; orders issued 0 refused 0 reassigned 0 missed 0 expired 0
