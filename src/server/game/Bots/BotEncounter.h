@@ -315,6 +315,8 @@ namespace BotEncounter
     /// tactic order on it ("ordered"). nullptr: no reason (no controller, another spell or unit, the tactic step's own
     /// cast).
     char const* RotationHoldRefusal(Player const* bot, Unit const* target, SpellInfo const* info, uint32& leftMs);
+    /// The stun or root aura the script of `spell` casts (Storm Bolt's 132169, Intimidation's 24394), or 0.
+    uint32 ScriptedHoldAura(uint32 spell);
     /// A stun, root or slow aura of a player (or a player's pet) applied to or removed from a spread add: one
     /// `Combat.encounter.control` row (`what` apply / remove).
     void NoteControlAura(Unit* target, Aura const* aura, bool applied, uint8 removeMode);

@@ -7432,6 +7432,11 @@ void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* ma
                             if (info->Speed > 0.0f)
                                 flightMs = info->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC)
                                     ? info->Speed * 1000.0f : member->GetExactDist(add) / info->Speed * 1000.0f;
+                            // A hold its script casts as a missile of its own (Storm Bolt's stun) lands with that missile.
+                            if (uint32 const auraId = BotEncounter::ScriptedHoldAura(ability.Spell))
+                                if (SpellInfo const* const aura = sSpellMgr->GetSpellInfo(auraId, DIFFICULTY_NONE); aura && aura->Speed > 0.0f
+                                    && !aura->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC))
+                                    flightMs = std::max(flightMs, std::max(member->GetExactDist(add), 5.0f) / aura->Speed * 1000.0f);
                             uint32 const leadMs = ability.CastMs + uint32(flightMs + info->LaunchDelay * 1000.0f);
                             snapshot.Reaches.push_back({ member->GetGUID(), add->GetGUID(), ability.Spell, true, leadMs });
                         }
