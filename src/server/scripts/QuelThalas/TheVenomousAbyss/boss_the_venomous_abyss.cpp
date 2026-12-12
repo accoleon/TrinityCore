@@ -731,8 +731,8 @@ constexpr float LatentCultistOrbitRadPerSec = 4.5f * float(M_PI) / 180.0f;
 // The Restless Amani rise on two rings round the arena: ten points at the foot of the outer ledge about 53 yd from the
 // well, eleven on the outer ledge 71-77 yd out and about 8 yd higher. A wave of six takes its rise points from one side
 // of the well, two for each of its three rises; the Profaned Sarcophagus (261542) nearest each point glows until its
-// Amani rise. The sarcophagi lie in rows on the outer ledge; the search for them is centred on Nek'zali, whom the tanks
-// move off the well.
+// Amani rise. The sarcophagi lie in rows on the candle ledge 77 yd out; the search for them is centred on Nek'zali, whom
+// the tanks move off the well.
 constexpr float NekzaliSarcophagusSearchRange = 120.0f;
 constexpr uint32 NekzaliAmaniPerRise = 2;
 constexpr uint32 NekzaliAmaniRises = 3;
