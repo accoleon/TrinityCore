@@ -1,0 +1,76 @@
+retail: reference kill 192.0 s, players per spec {'Warrior-Fury': 2, 'DemonHunter-Devourer': 1}
+
+ours: stacks/active/i1763r/logs/worldserver/bots-events.sqlite encounters [1]; player-kills per spec {'DemonHunter-Devourer': 1, 'Warrior-Fury': 2}
+
+Warrior-Fury: per player and kill on Nek'zali (retail 2 players, ours 2 player-kills)
+   spell  r hits  o hits    r avg    o avg  ratio  r nc med    o med  r dmg M  o dmg M
+   23881    17.5    13.0    50348    95976   1.91     36200    72392     0.88     1.25
+  335096     7.5    11.5    62830   126822   2.02     37713   152297     0.47     1.46
+  280849    18.0    18.0    34613    61753   1.78     28680    46764     0.62     1.11
+  163558    18.0    17.5    18665    29799   1.60     14222    23039     0.34     0.52
+  446005    13.0    10.5    56052    79541   1.42     46568    62225     0.73     0.84
+  184707    26.0    38.5    10695    12599   1.18      7748    10143     0.28     0.49
+  184709    26.0    38.5    12773    15225   1.19      8926    11606     0.33     0.59
+  201363    26.0    37.0    15816    19906   1.26     11762    15784     0.41     0.74
+  201364    26.0    37.0    14391    18351   1.28     10155    14160     0.37     0.68
+   85384    13.0    13.0    14278    26952   1.89     10038    18105     0.19     0.35
+   96103    13.0    13.0    25617    48431   1.89     20535    37736     0.33     0.63
+   50622    17.5     6.5    28094    25322   0.90     21767    24918     0.49     0.16
+   95738    18.0     6.5    15623    17786   1.14     10698    14946     0.28     0.12
+  casts per minute (ours, per player): 23881 6.20, 85288 5.22, 184367 19.75, 1719 1.31, 280735 8.98
+
+DemonHunter-Devourer: per player and kill on Nek'zali (retail 1 players, ours 1 player-kills)
+   spell  r hits  o hits    r avg    o avg  ratio  r nc med    o med  r dmg M  o dmg M
+ 1214595   168.0   437.0    17268    15775   0.91     10867    12541     2.90     6.89
+ 1213649   105.0   140.0    10504     7252   0.69      6714     6001     1.10     1.02
+  casts per minute (ours, per player): 473728 12.40, 1217605 0.98, 1221150 2.61, 1225826 6.53, 1217610 5.87
+
+ours: stacks/active/i1763u/logs/worldserver/bots-events.sqlite encounters [1, 2]; player-kills per spec {'Warrior-Fury': 4, 'DemonHunter-Devourer': 2}
+
+Warrior-Fury: per player and kill on Nek'zali (retail 2 players, ours 4 player-kills)
+   spell  r hits  o hits    r avg    o avg  ratio  r nc med    o med  r dmg M  o dmg M
+   23881    17.5    18.2    50348    49890   0.99     36200    44768     0.88     0.91
+  335096     7.5    10.5    62830    61038   0.97     37713    46333     0.47     0.64
+  280849    18.0    21.0    34613    49904   1.44     28680    38585     0.62     1.05
+  163558    18.0    20.2    18665    25379   1.36     14222    19749     0.34     0.51
+  446005    13.0    13.0    56052    64563   1.15     46568    54048     0.73     0.84
+  184707    26.0    38.8    10695    11012   1.03      7748     8822     0.28     0.43
+  184709    26.0    38.2    12773    12933   1.01      8926    10165     0.33     0.49
+  201363    26.0    37.2    15816    16822   1.06     11762    13373     0.41     0.63
+  201364    26.0    37.2    14391    14542   1.01     10155    11630     0.37     0.54
+   85384    13.0    17.8    14278    14097   0.99     10038    13610     0.19     0.25
+   96103    13.0    17.8    25617    32346   1.26     20535    27681     0.33     0.57
+   50622    17.5     9.8    28094    29057   1.03     21767    26798     0.49     0.28
+   95738    18.0     9.8    15623    13010   0.83     10698    11402     0.28     0.13
+  casts per minute (ours, per player): 23881 7.66, 85288 6.99, 184367 18.11, 1719 1.20, 280735 9.17
+
+DemonHunter-Devourer: per player and kill on Nek'zali (retail 1 players, ours 2 player-kills)
+   spell  r hits  o hits    r avg    o avg  ratio  r nc med    o med  r dmg M  o dmg M
+ 1214595   168.0   134.0    17268    13243   0.77     10867     9627     2.90     1.77
+ 1213649   105.0    70.0    10504     8605   0.82      6714     5754     1.10     0.60
+  casts per minute (ours, per player): 473728 5.11, 1217605 0.75, 1221150 2.40, 1225826 4.66, 1217610 8.56
+
+ours: stacks/active/i1763u/logs/worldserver/bots-events.sqlite encounters [3, 4]; player-kills per spec {'Warrior-Fury': 4, 'DemonHunter-Devourer': 2}
+
+Warrior-Fury: per player and kill on Nek'zali (retail 2 players, ours 4 player-kills)
+   spell  r hits  o hits    r avg    o avg  ratio  r nc med    o med  r dmg M  o dmg M
+   23881    17.5    15.5    50348    50135   1.00     36200    43814     0.88     0.78
+  335096     7.5    12.5    62830    61141   0.97     37713    49993     0.47     0.76
+  280849    18.0    22.0    34613    47171   1.36     28680    36008     0.62     1.04
+  163558    18.0    21.2    18665    22223   1.19     14222    16603     0.34     0.47
+  446005    13.0    11.0    56052    68157   1.22     46568    54520     0.73     0.75
+  184707    26.0    46.8    10695    11721   1.10      7748     9432     0.28     0.55
+  184709    26.0    46.5    12773    13016   1.02      8926    10658     0.33     0.61
+  201363    26.0    45.2    15816    17579   1.11     11762    14218     0.41     0.80
+  201364    26.0    45.5    14391    14676   1.02     10155    12297     0.37     0.67
+   85384    13.0    14.8    14278    14781   1.04     10038    13777     0.19     0.22
+   96103    13.0    14.8    25617    29593   1.16     20535    27577     0.33     0.44
+   50622    17.5    16.2    28094    29747   1.06     21767    23508     0.49     0.48
+   95738    18.0    16.2    15623    13004   0.83     10698    11322     0.28     0.21
+  casts per minute (ours, per player): 23881 6.92, 85288 6.19, 184367 18.80, 1719 1.31, 280735 8.96
+
+DemonHunter-Devourer: per player and kill on Nek'zali (retail 1 players, ours 2 player-kills)
+   spell  r hits  o hits    r avg    o avg  ratio  r nc med    o med  r dmg M  o dmg M
+ 1214595   168.0   160.0    17268    12880   0.75     10867     9984     2.90     2.06
+ 1213649   105.0    73.5    10504     7142   0.68      6714     5701     1.10     0.52
+  casts per minute (ours, per player): 473728 4.95, 1217605 0.73, 1221150 2.04, 1225826 4.52, 1217610 9.33
