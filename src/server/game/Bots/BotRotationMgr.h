@@ -899,6 +899,27 @@ public:
     void OnTimelineExternalCast(Player* healer, Unit* target, SpellInfo const* info, bool reservationRow);
     void OnTimelineDefensiveCast(Player* bot, SpellInfo const* info);
     void OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* info);
+
+    // ---- Group cooldown orders (an instance with a controller; the order board is `BotCooldownBoard`) ------------------
+
+    /// The controller's tick: reads each run party's open raid cooldown windows and its group-deadly window, the members'
+    /// group cooldowns (the rotation rows gated by `group_cooldown_claimed`) and their readiness, sweeps the board, plans
+    /// one order per window (`BotCooldownPlan::PlanCooldowns`) and logs every state change (`Group.controller.order`,
+    /// kind group_cooldown). Requires the controller's lock.
+    void PlanCooldownOrders(BotInstanceController& controller, Map* map);
+    /// The executor, every engaged tick: \a bot accepts its issued group cooldown order or refuses it with the reason,
+    /// and refuses an accepted one it can no longer cast or its row has not cast in time.
+    void RunCooldownOrders(Player* bot);
+    /// `group_cooldown_claimed` on a map with a controller: blocked unless \a bot holds the accepted order of its party's
+    /// open window. No answer (the timeline's claim decides) where the planner does not cover the party, where every
+    /// window it has open found no candidate, and outside a window (a window the planner has yet to open blocks).
+    std::optional<bool> CooldownOrderGate(Player* bot) const;
+    /// The aura and heal hooks: \a bot's ordered group cooldown landed on \a target.
+    void NoteGroupCooldownOutcome(Player* bot, Unit const* target);
+    /// The cast site: \a bot's group cooldown row cast \a info (SPELL_CAST_OK). Fires its order, or records an own cast.
+    /// Returns the order id (0: no controller).
+    uint64 FireCooldownOrder(Player* bot, SpellInfo const* info);
+
     /// The `skipped_for_external` trace of the `self_deadly` gate.
     void NoteDefensiveSkippedForExternal(Player* bot, BotTimeline::View const& view);
 

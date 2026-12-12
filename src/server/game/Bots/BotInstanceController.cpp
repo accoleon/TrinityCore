@@ -38,6 +38,7 @@ namespace
     /// read once).
     constexpr uint32 BOT_INSTANCE_KICK_PLAN_INTERVAL_MS = 100;
     constexpr uint32 BOT_INSTANCE_TACTIC_PLAN_INTERVAL_MS = 100;
+    constexpr uint32 BOT_INSTANCE_COOLDOWN_PLAN_INTERVAL_MS = 100;
 
     /// The controllers this thread holds, innermost last.
     thread_local std::vector<BotInstanceController*> tHeld;
@@ -457,6 +458,11 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _encounterBoard.TacticLastPlanMs = now;
         sBotRotationMgr->PlanTacticOrders(*this, map);
+    }
+    if (map && getMSTimeDiff(_cooldownBoard.LastPlanMs, now) >= BOT_INSTANCE_COOLDOWN_PLAN_INTERVAL_MS)
+    {
+        _cooldownBoard.LastPlanMs = now;
+        sBotRotationMgr->PlanCooldownOrders(*this, map);
     }
     if (_nextCloseMs && now < _nextCloseMs)
         return;

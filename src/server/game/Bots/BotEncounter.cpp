@@ -537,6 +537,21 @@ bool RaidCooldownWindow(Player const* bot)
     return false;
 }
 
+std::vector<OpenRaidCooldown> RaidCooldownWindows(Player const* bot)
+{
+    std::vector<OpenRaidCooldown> out;
+    Policy const* const policy = ActivePolicy(bot);
+    if (!policy || policy->RaidCooldowns.empty())
+        return out;
+    uint32 const now = GameTime::GetGameTimeMS();
+    for (Creature const* boss : EngagedBosses(bot, *policy))
+        for (RaidCooldownRule const& rule : policy->RaidCooldowns)
+            if (uint32 const last = sBotHealPredict->LastCastMs(boss->GetGUID(), rule.CastSpell))
+                if (now - last >= rule.FromMs && now - last <= rule.ToMs)
+                    out.push_back({ boss->GetGUID(), rule.CastSpell, last, last + rule.FromMs, last + rule.ToMs });
+    return out;
+}
+
 bool DispelHeld(Unit const* unit, uint32 auraId)
 {
     Player const* const bearer = unit ? unit->ToPlayer() : nullptr;

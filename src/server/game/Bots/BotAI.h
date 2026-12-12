@@ -299,6 +299,13 @@ public:
     /// `Spell::prepare` started a bot's cast: records the cast site the cast-end check and
     /// the autorepeat shots name, then runs `NoteFacingCastStart`.
     static void NoteCastPrepared(Spell const* spell);
+    /// A spell of \a caster hit \a target (an aura applied, or a heal): when \a caster is a bot holding a group cooldown
+    /// order and the spell is that cooldown, or was cast by it (\a castId or \a originalCastId is the cooldown's cast),
+    /// the order's outcome. A non-bot caster or a bot with no order returns at once.
+    static void NoteGroupCooldownHit(WorldObject const* caster, ObjectGuid castId, ObjectGuid originalCastId, uint32 spellId, Unit const* target);
+    /// The group cooldown \a spellId this bot's accepted order asks for (0: none); the cast of it the bot prepares next is
+    /// the one whose hits are the order's outcome.
+    void SetGroupCooldownOrder(uint32 spellId);
     /// Turns \a bot toward \a target for an action (a cast, the assist's swing): the
     /// `SetInFront` the bot code used, past the combat facing controller's UNIT_STATE_FOCUSING. Still
     /// refused under LOST_CONTROL / ROTATING and, while a facing hold runs, toward any unit but the
@@ -1398,6 +1405,9 @@ private:
     void EndSwingFacing(char const* outcome);
     /// The cast site of the bot's last prepared generic cast, and of its autorepeat spell.
     ObjectGuid _castSiteCastId;
+    /// The accepted group cooldown order's spell and the cast of it (`SetGroupCooldownOrder`, `NoteCastPrepared`).
+    uint32 _groupOrderSpell = 0;
+    ObjectGuid _groupOrderCastId;
     BotCastSite _castSite = BotCastSite::Other;
     BotCastSite _autoRepeatSite = BotCastSite::Other;
 
