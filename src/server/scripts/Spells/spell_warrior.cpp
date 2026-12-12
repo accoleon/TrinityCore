@@ -1046,14 +1046,15 @@ class spell_warr_pain_and_gain_heal : public SpellScript
 };
 
 // 440277 - Powerful Enrage (attached to 184362 - Enrage)
+// Enrage's mastery (effect 4) and Leech (effect 5) apply only with the Powerful Enrage talent.
 class spell_warr_powerful_enrage : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellInfo({ SPELL_WARRIOR_POWERFUL_ENRAGE })
-            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 } })
-            && spellInfo->GetEffect(EFFECT_3).IsAura(SPELL_AURA_ADD_PCT_MODIFIER) && spellInfo->GetEffect(EFFECT_3).MiscValue == int32(SpellModOp::HealingAndDamage)
-            && spellInfo->GetEffect(EFFECT_4).IsAura(SPELL_AURA_ADD_PCT_MODIFIER) && spellInfo->GetEffect(EFFECT_4).MiscValue == int32(SpellModOp::PeriodicHealingAndDamage);
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_5 } })
+            && spellInfo->GetEffect(EFFECT_4).IsAura(SPELL_AURA_MASTERY)
+            && spellInfo->GetEffect(EFFECT_5).IsAura(SPELL_AURA_MOD_LEECH);
     }
 
     bool Load() override
@@ -1068,8 +1069,24 @@ class spell_warr_powerful_enrage : public SpellScript
 
     void Register() override
     {
-        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_warr_powerful_enrage::HandlePowerfulEnrage, EFFECT_3, TARGET_UNIT_CASTER);
         OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_warr_powerful_enrage::HandlePowerfulEnrage, EFFECT_4, TARGET_UNIT_CASTER);
+        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_warr_powerful_enrage::HandlePowerfulEnrage, EFFECT_5, TARGET_UNIT_CASTER);
+    }
+};
+
+// 383852 - Spite: effects 0 (Bloodthirst and Raging Blow damage) and 1 (their critical strike damage) carry tenths of a
+// percent; the tooltip shows ${$s1/10}.1% and SimulationCraft reads base_value() / 10.
+class spell_warr_spite : public AuraScript
+{
+    static void CalcAmount(AuraScript const&, AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        amount /= 10.0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_spite::CalcAmount, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_spite::CalcAmount, EFFECT_1, SPELL_AURA_ADD_PCT_MODIFIER);
     }
 };
 
@@ -3242,6 +3259,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_overpowering_finish);
     RegisterSpellScript(spell_warr_pain_and_gain_heal);
     RegisterSpellScript(spell_warr_powerful_enrage);
+    RegisterSpellScript(spell_warr_spite);
     RegisterSpellScript(spell_warr_raging_blow_cooldown_reset);
     RegisterSpellScript(spell_warr_rallying_cry);
     RegisterSpellScript(spell_warr_rampaging_ruin);
