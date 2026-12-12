@@ -37,6 +37,7 @@
 #include <unordered_map>
 #include <vector>
 
+class Creature;
 class Group;
 class Player;
 class Spell;
@@ -874,6 +875,12 @@ public:
     void ExecuteKickOrders(Player* bot, uint32 nowMs);
     /// The cast site: \a bot's kick at \a caster's cast \a castId was accepted by the core (SPELL_CAST_OK).
     void FireKickOrder(Player* bot, Unit* caster, ObjectGuid castId, uint32 spellId, uint32 kickSpellId);
+    // ---- Tactic orders (an instance with a controller; the order board is `BotEncounterBoard::TacticOrders`) ----------
+
+    /// The controller's tick: reads the walking adds of the policy engaged by a run's party on \a map, the members' control
+    /// abilities and their reach, sweeps the board, plans the next links (`BotTacticPlan::PlanTactics`) and logs every
+    /// state change (`Group.controller.order`, kind tactic). Requires the controller's lock.
+    void PlanTacticOrders(BotInstanceController& controller, Map* map);
     /// `Spell::EffectInterruptCast`: \a kicker's interrupt \a kickSpellId resolved on \a victim's cast \a castId
     /// (\a result: interrupted, not-casting, not-interruptible).
     void NoteKickOutcome(Unit* kicker, Unit* victim, ObjectGuid castId, uint32 spellId, uint32 kickSpellId, char const* result);
@@ -1030,6 +1037,11 @@ private:
     /// (one rule, `cast <id> tactic_target` or `self` for an area round the bot), so it meets the rotation's gates.
     /// `true` when one was cast.
     bool RunEncounterTactics(Player* bot, bool debug);
+    /// The tactic executor on a map with a controller: \a bot acknowledges its tactic orders and fires the accepted one
+    /// whose time has come (`cast`: it cast). With \a ackOnly (every tick, before the casting check) it only acknowledges
+    /// and stops its own cast or channel for a link that is due. `false` when the map has no controller (the bot picks
+    /// its own targets).
+    bool RunTacticOrders(Player* bot, Creature* boss, bool debug, bool& cast, bool ackOnly = false);
     /// The `Combat.rotation.idle` event of an in-combat tick that cast nothing.
     void NoteRotationIdle(Player* bot, uint32 now);
 

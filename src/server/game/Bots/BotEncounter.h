@@ -24,6 +24,7 @@
 
 class Aura;
 class Creature;
+class Map;
 class Player;
 class SpellInfo;
 class Unit;
@@ -69,6 +70,11 @@ class WorldObject;
 ///     target selector and the roles asked for it. Each bot answers with the first ready ability of its class and spec
 ///     for the verb (`TacticAbilities`); a bot with none skips the rule. The executor (`BotRotationMgr::RunEncounterTactics`)
 ///     runs before the spec rotation.
+namespace BotTacticPlan
+{
+    class Board;
+}
+
 namespace BotEncounter
 {
     /// What a tactic does to its target. An ability belongs to a verb by its spell data (`SpellDoesTactic`).
@@ -276,6 +282,10 @@ namespace BotEncounter
     /// ranged or healer member stands within 10 yd of the bot (the grip lands the add at the bot).
     Unit* WalkingAddGripTarget(Player* bot);
 
+    /// Whether a knockback `bot` casts pushes `unit` out, away from the boss's home (`bot` stands nearer the home than
+    /// the unit, on its way in): a knockback never pushes a walking add toward the home.
+    bool KnockbackPushesOut(Player const* bot, Unit const* unit, Creature const* boss);
+
     /// The verb's name in the `tactic` field of a cast event.
     char const* TacticName(Tactic verb);
     /// The selector's name.
@@ -305,6 +315,8 @@ namespace BotEncounter
     /// A player's (or a player's pet's) spell that stuns, roots, slows, knocks back or grips, resolved on a spread
     /// add: one `Combat.encounter.control` row (`what` hit, or miss with the core's result).
     void NoteControlHit(WorldObject const* caster, Unit* target, SpellInfo const* info, uint8 miss);
+    /// One `Group.controller.order` row (kind tactic) per state change the tactic board recorded since the last call.
+    void EmitTacticOrderChanges(BotTacticPlan::Board& board, Map const* map);
 }
 
 #endif

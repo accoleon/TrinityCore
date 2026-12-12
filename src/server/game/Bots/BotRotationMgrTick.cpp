@@ -23,6 +23,9 @@
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
+#include "BotInstanceController.h"
+#include "BotTacticPlanner.h"
+#include "SpellAuras.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "BotConsumables.h"
@@ -6974,7 +6977,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                             break;
                         }
         if (engaged)
+        {
             UpdateKickAssignments(bot, AcquireTimeline(bot));
+            // Every tick, casting or not: the tactic orders are acknowledged and a due link stops the bot's cast.
+            bool cast = false;
+            RunTacticOrders(bot, nullptr, false, cast, true);
+        }
     }
 
     // Before the rotation asks who is interruptible, make sure
@@ -7231,6 +7239,290 @@ namespace
     }
 }
 
+namespace
+{
+    /// The reach of \a info cast by \a bot: the area round the bot for a spell whose area is round it, else its range.
+    float TacticReachYd(SpellInfo const* info, Player* bot, bool& self)
+    {
+        float const areaYd = CasterAreaRadius(info, bot);
+        self = areaYd > 0.0f;
+        return self ? areaYd : info->GetMaxRange(false, bot);
+    }
+
+    /// The longest time left on \a unit's auras of \a types (0: none; a permanent one counts a minute); with
+    /// \a playerOnly only auras a player or a player's pet cast.
+    uint32 ControlLeftMs(Unit const* unit, std::initializer_list<AuraType> types, bool playerOnly)
+    {
+        int32 left = 0;
+        for (AuraType type : types)
+            for (AuraEffect const* effect : unit->GetAuraEffectsByType(type))
+            {
+                Aura const* const aura = effect->GetBase();
+                if (playerOnly)
+                {
+                    Unit const* const caster = aura->GetCaster();
+                    if (!caster || !caster->GetCharmerOrOwnerPlayerOrPlayerItself())
+                        continue;
+                }
+                int32 const duration = aura->GetDuration() < 0 ? 60000 : aura->GetDuration();
+                left = std::max(left, duration);
+            }
+        return uint32(left);
+    }
+
+    /// Why \a bot cannot carry out its tactic \a spell on \a target fired at \a fireAtMs, or None. \a atFire: the fire
+    /// time has come (the reach is checked exactly, the cooldown must be back now).
+    BotTacticPlan::Reason TacticOrderRefusal(Player* bot, Unit* target, Creature* boss, BotTacticPlan::Verb kind, uint32 spell,
+        uint32 fireAtMs, uint32 nowMs, bool atFire)
+    {
+        using Reason = BotTacticPlan::Reason;
+        if (!bot->IsAlive())
+            return Reason::Dead;
+        if (bot->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            return Reason::Stunned;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        if (!info || !bot->HasSpell(spell))
+            return Reason::NotKnown;
+        if (!bot->GetSpellHistory()->IsReady(info))
+        {
+            int64 const left = std::chrono::duration_cast<Milliseconds>(bot->GetSpellHistory()->GetRemainingCooldown(info)).count();
+            if (atFire || left <= 0 || left > BotTacticPlan::Diff(fireAtMs, nowMs))
+                return Reason::Cooldown;
+        }
+        if (!target || !target->IsAlive() || !bot->IsValidAttackTarget(target))
+            return Reason::Unknown;
+        bool self = false;
+        float const reachYd = TacticReachYd(info, bot, self);
+        if (bot->GetDistance(target) > reachYd + (atFire ? 0.0f : 2.0f))
+            return Reason::Range;
+        if (!bot->IsWithinLOSInMap(target))
+            return Reason::LineOfSight;
+        if (kind == BotTacticPlan::Verb::Knockback && boss && !BotEncounter::KnockbackPushesOut(bot, target, boss))
+            return Reason::Direction;
+        if (kind == BotTacticPlan::Verb::Grip && atFire && BotEncounter::WalkingAddGripTarget(bot) != target)
+            return Reason::Direction;
+        return Reason::None;
+    }
+}
+
+void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* map)
+{
+    BotTacticPlan::Board& board = controller.EncounterBoard().TacticOrders;
+    BotTacticPlan::Config const config;
+    uint32 const now = getMSTime();
+    BotTacticPlan::Snapshot snapshot;
+    snapshot.NowMs = now;
+
+    std::vector<Player*> members;
+    for (ObjectGuid const& groupGuid : controller.RunGroups())
+        if (Group* const group = sGroupMgr->GetGroupByGUID(groupGuid))
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource())
+                    if (member->IsInWorld() && member->GetMap() == map && sBotMgr->IsBotLoggedIn(member->GetGUID()))
+                        members.push_back(member);
+
+    BotEncounter::Policy const* policy = nullptr;
+    Creature* boss = nullptr;
+    for (Player* const member : members)
+        if (member->IsAlive() && member->IsInCombat())
+            if ((policy = BotEncounter::ActivePolicy(member, &boss)))
+                break;
+    if (policy && boss && !policy->Tactics.empty())
+    {
+        for (BotEncounter::TacticRule const& rule : policy->Tactics)
+            snapshot.Rules.push_back({ BotTacticPlan::Verb(rule.Verb), rule.Roles, rule.Conditions });
+
+        // The walking adds on the arena floor: walking, or held where they stand.
+        Position const home = boss->GetHomePosition();
+        std::vector<Creature*> adds;
+        for (uint32 entry : policy->SpreadAdds)
+        {
+            std::list<Creature*> found;
+            boss->GetCreatureListWithEntryInGrid(found, entry, 150.0f);
+            for (Creature* const add : found)
+            {
+                if (!add->IsAlive() || !BotEncounter::OnArenaFloor(add)
+                    || !(BotEncounter::IsWalkingSpreadAdd(add) || add->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT)))
+                    continue;
+                BotTacticPlan::Add row;
+                row.Guid = add->GetGUID();
+                row.Entry = add->GetEntry();
+                if (uint32 const left = ControlLeftMs(add, { SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_STUN_DISABLE_GRAVITY }, false))
+                    row.StunEndMs = now + left;
+                if (uint32 const left = ControlLeftMs(add, { SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 }, false))
+                    row.RootEndMs = now + left;
+                if (uint32 const left = ControlLeftMs(add, { SPELL_AURA_MOD_DECREASE_SPEED }, true))
+                    row.SlowEndMs = now + left;
+                row.DrStun = uint8(add->GetDiminishing(DIMINISHING_STUN));
+                row.DrRoot = uint8(add->GetDiminishing(DIMINISHING_ROOT));
+                float const speed = std::max(0.5f, add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN));
+                row.EtaMs = uint32(add->GetExactDist2d(home) / speed * 1000.0f);
+                snapshot.Adds.push_back(row);
+                adds.push_back(add);
+            }
+        }
+
+        for (Player* const member : members)
+        {
+            BotTacticPlan::Agent agent;
+            agent.Bot = member->GetGUID();
+            agent.Name = member->GetName();
+            agent.Roles = BotEncounter::TacticRoleOf(member);
+            agent.Alive = member->IsAlive();
+            agent.CanAct = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
+            for (BotEncounter::TacticRule const& rule : policy->Tactics)
+            {
+                if (!(rule.Roles & agent.Roles))
+                    continue;
+                for (uint32 spellId : BotEncounter::TacticAbilities(member, rule.Verb))
+                {
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                    if (!info || !member->HasSpell(spellId))
+                        continue;
+                    BotTacticPlan::Ability ability;
+                    ability.Kind = BotTacticPlan::Verb(rule.Verb);
+                    ability.Spell = spellId;
+                    if (!member->GetSpellHistory()->IsReady(info))
+                        ability.CooldownLeftMs = uint32(std::max<int64>(1000,
+                            std::chrono::duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+                    agent.Abilities.push_back(ability);
+                }
+            }
+            if (agent.Alive && agent.CanAct && !agent.Abilities.empty() && !adds.empty())
+            {
+                Unit const* const gripTarget = std::any_of(agent.Abilities.begin(), agent.Abilities.end(),
+                    [](BotTacticPlan::Ability const& a) { return a.Kind == BotTacticPlan::Verb::Grip; }) ? BotEncounter::WalkingAddGripTarget(member) : nullptr;
+                for (Creature* const add : adds)
+                {
+                    if (!member->IsValidAttackTarget(add))
+                        continue;
+                    float const distance = member->GetDistance(add);
+                    int8 los = -1;
+                    for (BotTacticPlan::Ability const& ability : agent.Abilities)
+                    {
+                        SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
+                        bool self = false;
+                        if (distance > TacticReachYd(info, member, self))
+                            continue;
+                        if (ability.Kind == BotTacticPlan::Verb::Knockback && !BotEncounter::KnockbackPushesOut(member, add, boss))
+                            continue;
+                        if (ability.Kind == BotTacticPlan::Verb::Grip && gripTarget != add)
+                            continue;
+                        if (los < 0)
+                            los = member->IsWithinLOSInMap(add) ? 1 : 0;
+                        if (los)
+                            snapshot.Reaches.push_back({ member->GetGUID(), add->GetGUID(), ability.Spell, true });
+                    }
+                }
+            }
+            snapshot.Agents.push_back(std::move(agent));
+        }
+    }
+    else
+        for (Player* const member : members)
+        {
+            BotTacticPlan::Agent agent;
+            agent.Bot = member->GetGUID();
+            agent.Name = member->GetName();
+            agent.Alive = member->IsAlive();
+            snapshot.Agents.push_back(std::move(agent));
+        }
+
+    board.Sweep(snapshot, config);
+    board.Commit(BotTacticPlan::PlanTactics(snapshot, board, config), now);
+    BotEncounter::EmitTacticOrderChanges(board, map);
+}
+
+bool BotRotationMgr::RunTacticOrders(Player* bot, Creature* boss, bool debug, bool& cast, bool ackOnly)
+{
+    cast = false;
+    struct Mine { uint64 Id; BotTacticPlan::OrderState State; ObjectGuid Target; BotTacticPlan::Verb Kind; uint32 Spell; uint32 FireAtMs; };
+    std::vector<Mine> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return false;
+        for (BotTacticPlan::Order const& order : controller->EncounterBoard().TacticOrders.Orders())
+            if (order.Bot == bot->GetGUID() && BotTacticPlan::IsUnfired(order.State))
+                mine.push_back({ order.Id, order.State, order.Target, order.Kind, order.Spell, order.FireAtMs });
+    }
+    if (mine.empty())
+        return true;
+
+    uint32 const now = getMSTime();
+    std::vector<std::pair<uint64, BotTacticPlan::Reason>> answers;
+    Mine const* due = nullptr;
+    Unit* dueTarget = nullptr;
+    for (Mine const& order : mine)
+    {
+        Unit* const target = ObjectAccessor::GetUnit(*bot, order.Target);
+        bool const atFire = !BotTacticPlan::After(order.FireAtMs, now);
+        BotTacticPlan::Reason const refusal = TacticOrderRefusal(bot, target, boss, order.Kind, order.Spell, order.FireAtMs, now, atFire);
+        if (order.State == BotTacticPlan::OrderState::Issued || refusal != BotTacticPlan::Reason::None)
+            answers.emplace_back(order.Id, refusal);
+        if (refusal == BotTacticPlan::Reason::None && atFire && !due)
+        {
+            due = &order;
+            dueTarget = target;
+        }
+    }
+    if (!answers.empty())
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return false;
+        BotTacticPlan::Board& board = controller->EncounterBoard().TacticOrders;
+        for (auto const& [id, refusal] : answers)
+            board.Ack(id, refusal, now);
+        BotEncounter::EmitTacticOrderChanges(board, bot->GetMap());
+    }
+    if (!due)
+        return true;
+    if (ackOnly)
+    {
+        // The link is due while the bot casts: the cast gives way, so the rotation step fires the link this tick.
+        if (bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+            bot->InterruptSpell(CURRENT_GENERIC_SPELL, false);
+        if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+            bot->InterruptSpell(CURRENT_CHANNELED_SPELL, true);
+        return true;
+    }
+
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(due->Spell, DIFFICULTY_NONE);
+    bool self = false;
+    TacticReachYd(info, bot, self);
+    BotRotationDsl::Program const* const program = TacticProgram(due->Spell, self);
+    if (!program)
+        return true;
+    BotEncounter::SetTacticTarget(bot, dueTarget);
+    bool const fired = RunDslRotation(bot, *program, debug);
+    BotEncounter::SetTacticTarget(bot, nullptr);
+    if (!fired)
+    {
+        // Held by the global cooldown: the rotation casts nothing that would hold the link longer.
+        cast = bot->GetSpellHistory()->HasGlobalCooldown(info);
+        return true;
+    }
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (controller)
+        {
+            BotTacticPlan::Board& board = controller->EncounterBoard().TacticOrders;
+            board.Fire(due->Id, now);
+            BotEncounter::EmitTacticOrderChanges(board, bot->GetMap());
+        }
+    }
+    cast = true;
+    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "tactic")
+        .Str("tactic", BotTacticPlan::VerbName(due->Kind)).UInt("spell", due->Spell).Str("target", dueTarget->GetName())
+        .UInt("target_entry", dueTarget->GetEntry()).UInt("target_guid", dueTarget->GetGUID().GetCounter())
+        .Real("target_distance", bot->GetDistance(dueTarget))
+        .Real("target_home_yd", boss ? dueTarget->GetExactDist2d(boss->GetHomePosition()) : 0.0f)
+        .Bool("victim", dueTarget == bot->GetVictim()).UInt("order_id", due->Id)
+        .Int("late_ms", BotTacticPlan::Diff(now, due->FireAtMs)).Emit();
+    return true;
+}
+
 bool BotRotationMgr::RunEncounterTactics(Player* bot, bool debug)
 {
     Creature* boss = nullptr;
@@ -7255,6 +7547,9 @@ bool BotRotationMgr::RunEncounterTactics(Player* bot, bool debug)
         FightSpan(BotEvent("Combat", "rotation", "tactic_kit").Bot(bot), bot).UInt("boss_entry", boss->GetEntry())
             .UInt("spec", uint32(bot->GetPrimarySpecialization())).UInt("role", role).Str("kit", kit.empty() ? "no rule for the role" : kit).Emit();
     }
+    // On a map with a controller the bot carries out its tactic orders; elsewhere it picks its own targets.
+    if (bool cast = false; RunTacticOrders(bot, boss, debug, cast))
+        return cast;
     for (BotEncounter::TacticRule const& rule : policy->Tactics)
     {
         if (!(rule.Roles & role) || BotEncounter::TacticGapHeld(bot, rule.Verb, rule.BotGapMs))
