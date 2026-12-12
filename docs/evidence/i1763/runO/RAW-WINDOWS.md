@@ -1,0 +1,22 @@
+# Raw windows of this set (archived outside the tree)
+Root: /home/accoleon/wowmidnight-runtime/evidence/i1763/runO/ (CAPTIONS.txt names each still; MD5.txt lists every file)
+- videos/20261212-121900-nekzali-kill-runO.mp4 md5 cee119ce306724f576cb15f14fb9a377
+- stills/20261212-121255-sarc-north-east.png md5 db08016b3bebbed79fbfd179995fa7e2
+- stills/20261212-121304-sarc-south-east.png md5 81e06131f66f2540c05bdec33be7142a
+- stills/20261212-121313-sarc-south.png md5 d4af8d26420ecfa1a70b6040ee6fdc51
+- stills/20261212-121322-sarc-north.png md5 30387509f69120574becd896e5f8f150
+- stills/amani-descent-video-121.0.png md5 c2bffb4411a2b15587b6cd9719961603
+- stills/amani-descent-video-122.5.png md5 f648295cd299ed133c5177e5649c0713
+- stills/barrage-echoes-video-95.5.png md5 34cd6f3199172671b1af35baf76ca67f
+- stills/barrage-echoes-video-96.0.png md5 34504755702c64ff45d1675430f9e467
+- stills/barrage-echoes-video-97.0.png md5 d09b4f927c9d5d3a16639ebc6416acfd
+- stills/latent-cultist-video-100.0.png md5 d863b6c3308615b2787dcc2593016d8f
+- stills/latent-cultist-video-99.0.png md5 2f12e08321b8b73635879029ebdd92bc
+- stills/sarcophagi-retail-vs-ours.png md5 e113c89d3fd7c32caa39793f0038babc
+- before/20261212-113625-look-north-from-south.png md5 029a80db981bfee84acde11f4ec20246
+- before/20261212-113634-look-south-from-north.png md5 51c4883f72369515bd0f09ab0c4580a7
+- before/20261212-113702-ledgeB-r74-b80-west.png md5 bbf29fcc8183196d22a24061c1e40ab3
+- before/20261212-114325-ledgeB-b270-west.png md5 60c7fdd5489bc6adf276c8d6e355693d
+- retail-cultist/retail-108.0-vs-111.5.jpg md5 95d273662169a3646cc3fd87f0aea362
+- retail-cultist/retail-163.6-vs-167.4.jpg md5 5a39f7592001954c1910a25e469a8a13
+- Server-3470-i2.log md5 4185b00b87aa387440c08f29983ed937

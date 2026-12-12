@@ -1,0 +1,10 @@
+# GM Rayna on the candle ledge 75 yd from the well (bearing 270 and 90), facing along it, and from the floor at 40 yd
+type ".go xyz 205.8 -75.2 533 3004 3.14"
+sleep 5
+shot ledgeB-b270-west
+type ".go xyz 205.8 75 533 3004 0"
+sleep 5
+shot ledgeB-b90-east
+type ".go xyz 205.8 -30 522.5 3004 4.71"
+sleep 5
+shot floor-south-look-south

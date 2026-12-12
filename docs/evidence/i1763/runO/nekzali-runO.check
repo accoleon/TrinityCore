@@ -1,0 +1,12 @@
+# Nek'zali the Soulcoiler (3470), run O: candle-ledge sarcophagi, translucent Possession Barrage echoes, Latent Cultist orbit rate
+db world "SELECT COUNT(*) FROM creature WHERE id=261542 AND map=3004 AND ABS(position_z-532.69)<0.01" == 18
+db world "SELECT ROUND(MIN(SQRT(POW(position_x-205.824,2)+POW(position_y+0.182,2))),1) FROM creature WHERE id=261542" == 77
+db hotfixes "SELECT ROUND(Alpha,2) FROM spell_visual_effect_name WHERE ID=57087" == 0.33
+db hotfixes "SELECT COUNT(*) FROM hotfix_data WHERE Id=1763001 AND TableHash=48336690 AND RecordId=57087 AND Status=1" == 1
+db hotfixes "SELECT COUNT(*) FROM updates WHERE name='2026_12_12_01_hotfixes_nekzali_possession_barrage_echo_alpha.sql'" == 1
+log Server.log.2026-12-12_20-18-58 "Latent Cultist .* walks round the well .* 3\.[0-9]+ yd/s" >= 4
+log Server.log.2026-12-12_20-18-58 "Latent Cultist .* walks round the well .* [5-9]\.[0-9]+ yd/s" == 0
+log Server.log.2026-12-12_20-18-58 "Possession Barrage echo [1-5] at" >= 5
+log Server.log.2026-12-12_20-18-58 "Restless Amani .* rises on the outer ledge at \([0-9.-]+, [0-9.-]+, 532\.7\)" >= 1
+log Server.log.2026-12-12_20-18-58 "Restless Amani .* lands from the outer ledge" >= 6
+log Server.log.2026-12-12_20-18-58 "Restless Amani .* steps onto the arena floor" >= 6

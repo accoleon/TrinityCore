@@ -1,0 +1,10 @@
+# GM Rayna stands on the north ledge (bearing 80-100 from the well) at r 62 and r 75 and looks along it
+type ".go xyz 215 62 530.3 3004 3.14"
+sleep 5
+shot ledgeA-r62-b80-west
+type ".go xyz 215 74 532.5 3004 3.14"
+sleep 5
+shot ledgeB-r74-b80-west
+type ".go xyz 205 40 522.5 3004 1.57"
+sleep 5
+shot floor-r40-north
