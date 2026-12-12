@@ -1,0 +1,46 @@
+# Guardian druid run tank (Vorgufen), Soulcoilers raid finder, same roster and pulls
+# before: slice i1763j (bots 2cd3079cd7), telemetry i1763j timeline Vorgufen; boss = encounter 1
+$ python3 tankcmp.py vorg-i1763j.json Vorgufen "12-12 00:10:05.0" "12-12 00:13:26.5"
+pull 1 Venomfang Juggernaut        combat   16.7s out_of_melee  10.0s ( 60%) standing_at_range   6.9s moonfire_range   8/  9 swings/min  14.4 mangle/min  7.2 thrash/min 10.8 loose_mobs/min  0.0 not_coming 0
+pull 2 Venomfang Assassin          combat   21.7s out_of_melee  11.5s ( 53%) standing_at_range   4.5s moonfire_range   9/ 10 swings/min  19.3 mangle/min  2.8 thrash/min 11.1 loose_mobs/min  8.3 not_coming 0
+pull 3 Venomfang Juggernaut        combat   25.3s out_of_melee  10.0s ( 40%) standing_at_range   3.9s moonfire_range   6/ 13 swings/min  28.4 mangle/min  7.1 thrash/min 11.8 loose_mobs/min  7.1 not_coming 0
+pull 4 Venomfang Juggernaut        combat    9.3s out_of_melee   1.5s ( 16%) standing_at_range   0.0s moonfire_range   0/  1 swings/min  12.9 mangle/min  6.4 thrash/min  6.4 loose_mobs/min  0.0 not_coming 0
+BOSS Nek'zali                      combat  201.0s out_of_melee  87.9s ( 44%) standing_at_range  30.5s moonfire_range  64/116 swings/min  20.6 mangle/min  8.7 thrash/min  9.3 loose_mobs/min  0.0 not_coming 0
+pull 8 Venomfang Juggernaut        combat   17.4s out_of_melee   9.6s ( 55%) standing_at_range   7.1s moonfire_range   5/  5 swings/min  17.2 mangle/min  6.9 thrash/min 17.2 loose_mobs/min  6.9 not_coming 0
+pull 9 Writhing Behemoth           combat   12.8s out_of_melee  10.0s ( 78%) standing_at_range   7.7s moonfire_range  10/ 11 swings/min   9.4 mangle/min  4.7 thrash/min  4.7 loose_mobs/min  9.4 not_coming 0
+ALL TRASH                          combat  103.3s out_of_melee  52.6s ( 51%) standing_at_range  30.1s moonfire_range  38/ 49 swings/min  18.6 mangle/min  5.8 thrash/min 11.0 loose_mobs/min  5.8 not_coming 0
+ALL BOSS                           combat  201.0s out_of_melee  87.9s ( 44%) standing_at_range  30.5s moonfire_range  64/116 swings/min  20.6 mangle/min  8.7 thrash/min  9.3 loose_mobs/min  0.0 not_coming 0
+
+# after: slice i1763l df2df12c10, third run (instance 1 after the 01:18 restart), Vorgufen the run's puller; boss = encounter 4
+$ python3 tankcmp.py vorg-i1763l-run3.json Vorgufen "12-12 01:21:28.0" "12-12 01:24:54.5"
+pull 1 Venomfang Juggernaut        combat   14.6s out_of_melee   3.1s ( 21%) standing_at_range   0.2s moonfire_range   2/  7 swings/min  28.7 mangle/min  8.2 thrash/min 12.3 loose_mobs/min  4.1 not_coming 1
+pull 2 Venomfang Assassin          combat   15.3s out_of_melee  11.1s ( 72%) standing_at_range   2.3s moonfire_range   7/  8 swings/min  15.6 mangle/min  3.9 thrash/min  7.8 loose_mobs/min 15.6 not_coming 4
+pull 3 Venomfang Juggernaut        combat   24.6s out_of_melee   4.6s ( 19%) standing_at_range   0.0s moonfire_range   2/  6 swings/min  29.3 mangle/min 12.2 thrash/min 21.9 loose_mobs/min  0.0 not_coming 0
+pull 4 Venomfang Juggernaut        combat    0.0s out_of_melee   0.0s (  0%) standing_at_range   0.0s moonfire_range   1/  1 swings/min   0.0 mangle/min  0.0 thrash/min  0.0 loose_mobs/min  0.0 not_coming 0
+BOSS Nek'zali                      combat  207.6s out_of_melee  81.2s ( 39%) standing_at_range   3.4s moonfire_range  32/ 86 swings/min  20.8 mangle/min  9.0 thrash/min 11.0 loose_mobs/min  1.7 not_coming 3
+pull 9 Venomfang Juggernaut        combat   18.4s out_of_melee   7.2s ( 39%) standing_at_range   1.1s moonfire_range   4/  4 swings/min  22.8 mangle/min  9.8 thrash/min 19.6 loose_mobs/min  9.8 not_coming 3
+pull 10 Writhing Behemoth          combat   11.3s out_of_melee   6.2s ( 55%) standing_at_range   2.3s moonfire_range   3/  7 swings/min  16.0 mangle/min  5.3 thrash/min 10.7 loose_mobs/min  0.0 not_coming 1
+pull 11 Venomfang Juggernaut       combat   12.8s out_of_melee   7.0s ( 55%) standing_at_range   0.2s moonfire_range   4/  4 swings/min  18.8 mangle/min  4.7 thrash/min 14.1 loose_mobs/min  4.7 not_coming 2
+ALL TRASH                          combat   97.0s out_of_melee  39.1s ( 40%) standing_at_range   6.1s moonfire_range  23/ 37 swings/min  22.9 mangle/min  8.0 thrash/min 15.5 loose_mobs/min  5.6 not_coming 11
+ALL BOSS                           combat  207.6s out_of_melee  81.2s ( 39%) standing_at_range   3.4s moonfire_range  32/ 86 swings/min  20.8 mangle/min  9.0 thrash/min 11.0 loose_mobs/min  1.7 not_coming 3
+
+# Protection warrior run tank (Hornarbris), trash pulls only
+# before: slice i1763a (instances 2 and 4, run tank Hornarbris)
+pull 1 Venomfang Juggernaut        combat   33.5s out_of_melee  19.8s ( 59%) standing_at_range  14.8s moonfire_range   0/  0 swings/min  17.9 mangle/min  0.0 thrash/min  0.0 loose_mobs/min  3.6 not_coming 0
+pull 2 Venomfang Assassin          combat   40.9s out_of_melee  19.7s ( 48%) standing_at_range   2.6s moonfire_range   0/  0 swings/min  26.4 mangle/min  0.0 thrash/min  0.0 loose_mobs/min 16.1 not_coming 0
+pull 3 Venomfang Juggernaut        combat   13.2s out_of_melee  13.2s (100%) standing_at_range   7.6s moonfire_range   0/  0 swings/min 113.7 mangle/min  0.0 thrash/min  0.0 loose_mobs/min 45.5 not_coming 0
+pull 8 Venomfang Juggernaut        combat    2.2s out_of_melee   2.2s (100%) standing_at_range   5.2s moonfire_range   0/  0 swings/min   0.0 mangle/min  0.0 thrash/min  0.0 loose_mobs/min 54.9 not_coming 0
+ALL TRASH                          combat   89.8s out_of_melee  54.9s ( 61%) standing_at_range  30.1s moonfire_range   0/  0 swings/min  35.4 mangle/min  0.0 thrash/min  0.0 loose_mobs/min 16.7 not_coming 0
+
+# after: slice i1763l df2df12c10, second run (instance 2), run tank Hornarbris
+pull 1 Venomfang Juggernaut        combat   17.6s out_of_melee   2.6s ( 15%) standing_at_range   0.2s moonfire_range   0/  0 swings/min  27.3 mangle/min  0.0 thrash/min  0.0 loose_mobs/min  3.4 not_coming 1
+pull 2 Venomfang Assassin          combat   17.9s out_of_melee   5.1s ( 28%) standing_at_range   0.0s moonfire_range   0/  0 swings/min  30.1 mangle/min  0.0 thrash/min  0.0 loose_mobs/min 13.4 not_coming 2
+pull 3 Venomfang Juggernaut        combat   25.3s out_of_melee   4.4s ( 17%) standing_at_range   0.0s moonfire_range   0/  0 swings/min  35.5 mangle/min  0.0 thrash/min  0.0 loose_mobs/min  4.7 not_coming 1
+pull 4 Venomfang Juggernaut        combat   10.5s out_of_melee   1.1s ( 11%) standing_at_range   0.0s moonfire_range   0/  0 swings/min  11.4 mangle/min  0.0 thrash/min  0.0 loose_mobs/min  0.0 not_coming 0
+pull 8 Venomfang Juggernaut        combat   17.1s out_of_melee   8.2s ( 48%) standing_at_range   2.6s moonfire_range   0/  0 swings/min  17.6 mangle/min  0.0 thrash/min  0.0 loose_mobs/min  7.0 not_coming 2
+pull 9 Writhing Behemoth           combat   13.2s out_of_melee   8.8s ( 67%) standing_at_range   1.4s moonfire_range   0/  0 swings/min  27.3 mangle/min  0.0 thrash/min  0.0 loose_mobs/min 13.7 not_coming 2
+pull 10 Venomfang Assassin         combat   18.2s out_of_melee   3.8s ( 21%) standing_at_range   0.0s moonfire_range   0/  0 swings/min  16.5 mangle/min  0.0 thrash/min  0.0 loose_mobs/min  0.0 not_coming 0
+pull 11 Venomfang Juggernaut       combat   13.3s out_of_melee   3.3s ( 25%) standing_at_range   0.0s moonfire_range   0/  0 swings/min  27.1 mangle/min  0.0 thrash/min  0.0 loose_mobs/min  4.5 not_coming 2
+pull 12 Gorefang the Reaver        combat   18.4s out_of_melee   3.9s ( 21%) standing_at_range   0.0s moonfire_range   0/  0 swings/min  26.1 mangle/min  0.0 thrash/min  0.0 loose_mobs/min  0.0 not_coming 1
+pull 13 Hatchling of Vexhul        combat    3.4s out_of_melee   3.4s (100%) standing_at_range   0.7s moonfire_range   0/  0 swings/min   0.0 mangle/min  0.0 thrash/min  0.0 loose_mobs/min 17.6 not_coming 2
+ALL TRASH                          combat  154.8s out_of_melee  44.6s ( 29%) standing_at_range   4.9s moonfire_range   0/  0 swings/min  24.8 mangle/min  0.0 thrash/min  0.0 loose_mobs/min  5.4 not_coming 13
