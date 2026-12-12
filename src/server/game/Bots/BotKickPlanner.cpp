@@ -249,14 +249,15 @@ namespace BotKickPlan
         uint64 mine = 0;
         if (!bot.IsEmpty() && castId.IsEmpty())
         {
-            // No cast to stop: the kick's open order on this caster missed; a second interrupt effect of a kick that
-            // resolved this moment changes nothing; any other kick is recorded fired (own) and missed.
+            // No cast to stop: the kick's open order on this caster missed; a trailing interrupt effect of a kick that
+            // resolved within the last second (Skull Bash's charge lands, its 32747 effect follows ~250 ms later)
+            // changes nothing; any other kick is recorded fired (own) and missed.
             Order* latest = nullptr;
             for (Order& candidate : _orders)
                 if (candidate.Bot == bot && candidate.Target == caster && (!latest || candidate.Id > latest->Id))
                     latest = &candidate;
             if (latest && (latest->State == OrderState::Landed || latest->State == OrderState::Missed)
-                && Diff(nowMs, latest->StateMs) < 200)
+                && Diff(nowMs, latest->StateMs) < 1000)
                 return;
             Order* const order = latest && IsOpen(latest->State) ? latest
                 : Fire(bot, botName, caster, casterEntry, castId, spell, kickSpell, nowMs);

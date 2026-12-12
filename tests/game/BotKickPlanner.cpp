@@ -299,6 +299,7 @@ TEST_CASE("Kick board: a kick's second interrupt effect after it landed opens no
     board.Outcome(Guid(1), "k1", Shivercore, 244759, Guid(11), Shroud, 47528, OrderReason::None, Now + 20);
     board.Outcome(Guid(1), "k1", Shivercore, 244759, ObjectGuid(), 0, 47528, OrderReason::NotCasting, Now + 20);
     board.Fire(Guid(1), "k1", Shivercore, 244759, Guid(11), Shroud, 47528, Now + 20);
+    board.Outcome(Guid(1), "k1", Shivercore, 244759, ObjectGuid(), 0, 32747, OrderReason::NotCasting, Now + 280);
     REQUIRE(board.Orders().size() == 1);
     REQUIRE(board.Find(id)->State == OrderState::Landed);
 }
