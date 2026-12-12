@@ -82,6 +82,7 @@ enum HunterSpells
     SPELL_HUNTER_IMPLOSIVE_TRAP_DAMAGE              = 462033,
     SPELL_HUNTER_INTIMIDATION                       = 19577,
     SPELL_HUNTER_INTIMIDATION_MARKSMANSHIP          = 474421,
+    SPELL_HUNTER_INTIMIDATION_STUN                  = 24394,
     SPELL_HUNTER_KILL_COMMAND_DAMAGE                = 83381,
     SPELL_HUNTER_KILL_COMMAND_SURVIVAL_DAMAGE       = 259277,
     SPELL_HUNTER_KINDLING_FLARE                     = 459506,
@@ -1005,6 +1006,54 @@ struct areatrigger_hun_high_explosive_trap : AreaTriggerAI
                 at->Remove();
             }
         }
+    }
+};
+
+// 19577 - Intimidation
+// 474421 - Intimidation (Marksmanship)
+class spell_hun_intimidation : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HUNTER_INTIMIDATION_STUN });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->GetTypeId() == TYPEID_PLAYER;
+    }
+
+    SpellCastResult CheckPet() const
+    {
+        if (GetSpellInfo()->Id != SPELL_HUNTER_INTIMIDATION)
+            return SPELL_CAST_OK;
+        Pet* pet = GetCaster()->ToPlayer()->GetPet();
+        if (!pet || !pet->IsAlive())
+            return SPELL_FAILED_NO_PET;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        // The Beast Mastery spell has the pet stun the target; the Marksmanship one is the hunter's own.
+        Unit* stunner = GetCaster();
+        if (GetSpellInfo()->Id == SPELL_HUNTER_INTIMIDATION)
+        {
+            Pet* pet = GetCaster()->ToPlayer()->GetPet();
+            if (!pet || !pet->IsAlive())
+                return;
+            stunner = pet;
+        }
+        stunner->CastSpell(GetHitUnit(), SPELL_HUNTER_INTIMIDATION_STUN, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_hun_intimidation::CheckPet);
+        OnEffectHitTarget += SpellEffectFn(spell_hun_intimidation::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -2935,6 +2984,7 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScript(spell_hun_focused_aim);
     RegisterAreaTriggerAI(areatrigger_hun_high_explosive_trap);
     RegisterSpellScript(spell_hun_hunting_party);
+    RegisterSpellScript(spell_hun_intimidation);
     RegisterAreaTriggerAI(areatrigger_hun_implosive_trap);
     RegisterSpellScript(spell_hun_kindling_flare);
     RegisterSpellScriptWithArgs(spell_hun_kill_command, "spell_hun_kill_command", SPELL_HUNTER_KILL_COMMAND_DAMAGE);
