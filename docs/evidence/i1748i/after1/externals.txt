@@ -1,0 +1,15 @@
+== after1: 5 pulls, kills 5/5
+pull  inst  result  dur_s  deaths  externals  defect(on_ext/on_wall)  no_need  lowest tank hp %
+  11  i8   kill    213.9       0          4       0 (0/0)                 4  Hornarbrisjc 77.7, Vorgufenjc 86.1
+  12  i6   kill    210.8       0          3       0 (0/0)                 3  Hornarbrisja 81.0, Vorgufenja 70.0
+  13  i9   kill    192.0       0          1       0 (0/0)                 1  Hornarbrisjd 82.5, Vorgufenjd 69.5
+  14  i7   kill    191.2       0          5       0 (0/0)                 5  Hornarbrisjb 82.8, Vorgufenjb 77.6
+  15  i10  kill    197.6       0          7       0 (0/0)                 7  Hornarbrisje 68.1, Vorgufenje 85.1
+total externals 20; defect 0 (on another external 0, of them same caster 0; on own wall 0); no need 20; deaths 0; lowest tank hp per pull [77.7, 70.0, 69.5, 77.6, 68.1] (min 68.1, spread 9.6)
+by spell: Pain Suppression 8, Life Cocoon 6, Ironbark 6
+by caster: Dunoubreljc 2, Dunoubrelja 2, Dunoubreljb 2, Dunoubrelje 2, Kraenellje 2, Raereilje 2, Raereiljc 1, Baehelkjc 1, Raereilja 1, Raereiljd 1, Raereiljb 1, Kraenelljb 1, Baehelkjb 1, Baehelkje 1
+by target: Lelkraeljc 2, Lelkraeljb 2, Kraenellje 2, Hizeisjc 1, Muvlelljc 1, Raereilja 1, Lelkraelja 1, Muvlellja 1, Zeithaethjd 1, Hizeisjb 1, Zeithaethjb 1, Nahivlelnjb 1, Raereilje 1, Lelkraelje 1, Nahivlelnje 1, Hizeisje 1, Horbroumje 1
+by row: assigned 20  (source: external_cast 20)
+defects by row: 
+orders: {"issued": 26, "acknowledged": 26, "unacknowledged": 0, "final": {"landed": 20, "cancelled": 2, "refused": 4}, "refused": {"busy": 4}, "cancelled": {"need_gone": 2}, "own_records": 0}
+defect casts:
