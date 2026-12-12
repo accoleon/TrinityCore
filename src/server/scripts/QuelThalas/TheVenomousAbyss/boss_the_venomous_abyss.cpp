@@ -27,6 +27,7 @@
 #include "Loot.h"
 #include "Map.h"
 #include "MotionMaster.h"
+#include "PathGenerator.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "StringFormat.h"
@@ -60,6 +61,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_ESSENCE_REND_DEBUFF       = 1287434, // magic damage over time
     SPELL_RESTLESS_AMANI            = 1295397, // dummy: the Restless Amani rise
     SPELL_RESTLESS_AMANI_SUMMON     = 1290322, // summons 261509 at a dest
+    SPELL_PROFANED_SARCOPHAGUS      = 1286429, // [DNT] Profaned Sarcophagus Aura: the green glow of a sarcophagus about to raise
     SPELL_GRAVEBOUND_ADVANCE        = 1287533, // the Restless Amani's own aura
     SPELL_POSSESSION_BARRAGE        = 1292036, // dummy, 1 player
     SPELL_POSSESSION_BARRAGE_CAST   = 1284103, // 6 s cast, then 2 s aura ticking every 500 ms
@@ -726,12 +728,11 @@ enum NekzaliActions : int32
 // circle it rose on: the fit of the retail Latent Cultist (1288554) tick positions to the spawn points of their spirits.
 constexpr float LatentCultistOrbitRadPerSec = 8.5f * float(M_PI) / 180.0f;
 
-// The Restless Amani rise points (x, y offset from the well's axis): each sarcophagus has its mirror across the well.
-Position const NekzaliAmaniRisePoints[] =
-{
-    { 142.0f, 44.0f }, { 149.0f, 49.0f }, { 158.0f, 26.0f }, { 164.0f, 32.0f }, { 179.0f, 45.0f }, { 197.5f, 73.0f },
-    { 214.0f, 73.0f }, { 221.0f, 72.5f }, { 232.5f, 46.0f }, { 239.0f, 41.5f }, { 246.0f, 61.5f }
-};
+// The Restless Amani rise from the Profaned Sarcophagi (261542) on the lowest ledge round the arena, five on each side of
+// the well: a wave of six takes its sarcophagi from one side, two for each of its three rises.
+constexpr float NekzaliSarcophagusSearchRange = 70.0f;
+constexpr uint32 NekzaliAmaniPerRise = 2;
+constexpr uint32 NekzaliAmaniRises = 3;
 
 // The Echoes of Jawae (x, y offset from the well's axis): on the outer floor on both sides of the well.
 Position const NekzaliEchoPoints[] = { { 206.8f, 49.2f }, { 207.0f, -49.3f } };
@@ -799,6 +800,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         _rites.clear();
         _echoes.clear();
         _rended.clear();
+        DimSarcophagi();
         me->SetReactState(REACT_AGGRESSIVE);
         me->SetControlled(false, UNIT_STATE_ROOT);
         // Her energy is the Soulcoil Rite count: it does not regenerate.
@@ -943,6 +945,12 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         events.ScheduleEvent(EVENT_RESTLESS_AMANI, 22500ms);
         events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, 45s);
         events.ScheduleEvent(EVENT_ESSENCE_REND, 54500ms);
+    }
+
+    void JustDied(Unit* killer) override
+    {
+        DimSarcophagi();
+        VenomousAbyssBossAI::JustDied(killer);
     }
 
     void JustSummoned(Creature* summon) override
@@ -1177,26 +1185,82 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         }
     }
 
-    // The floor of the hall at (x, y): the model floor within a few yards of the well's height. The terrain far under the
-    // hall answers where the model has no floor below the search start; a spirit raised there walks to the well through
-    // the ground, out of every player's sight. Without a model floor the well's height is kept.
-    float FloorNearWell(float x, float y) const
+    // The Profaned Sarcophagi round the arena; found once, they are world spawns.
+    std::vector<Creature*> Sarcophagi()
     {
-        float const wellZ = WellPosition().GetPositionZ();
-        float const floor = me->GetMap()->GetHeight(me->GetPhaseShift(), x, y, wellZ + 15.0f, true, 30.0f);
-        return std::fabs(floor - wellZ) <= 15.0f ? floor : wellZ;
+        std::vector<Creature*> found;
+        if (_sarcophagi.empty())
+        {
+            std::list<Creature*> near;
+            GetCreatureListWithEntryInGrid(near, me, NPC_PROFANED_SARCOPHAGUS, NekzaliSarcophagusSearchRange);
+            for (Creature* sarcophagus : near)
+                _sarcophagi.push_back(sarcophagus->GetGUID());
+        }
+        for (ObjectGuid const& guid : _sarcophagi)
+            if (Creature* sarcophagus = ObjectAccessor::GetCreature(*me, guid))
+                found.push_back(sarcophagus);
+        return found;
+    }
+
+    // Restless Amani: the six sarcophagi of the wave glow green until their Amani rise.
+    void ChooseAmaniSarcophagi()
+    {
+        _amaniRises.clear();
+        std::vector<Creature*> all = Sarcophagi();
+        float const side = urand(0, 1) ? 1.0f : -1.0f;
+        std::vector<Creature*> pool;
+        for (Creature* sarcophagus : all)
+            if ((sarcophagus->GetPositionY() - WellPosition().GetPositionY()) * side > 0.0f)
+                pool.push_back(sarcophagus);
+        if (pool.size() < NekzaliAmaniPerRise)
+            pool = all;
+        if (pool.size() < NekzaliAmaniPerRise)
+        {
+            LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) wave {}: {} Profaned Sarcophagus(i) within {:.0f} yd, no Restless Amani rise",
+                me->GetName(), me->GetEntry(), _amaniWave, all.size(), NekzaliSarcophagusSearchRange));
+            return;
+        }
+        std::string chosen;
+        for (uint32 rise = 0; rise < NekzaliAmaniRises; ++rise)
+        {
+            Trinity::Containers::RandomShuffle(pool);
+            for (uint32 i = 0; i < NekzaliAmaniPerRise; ++i)
+            {
+                Creature* sarcophagus = pool[i];
+                _amaniRises.push_back(sarcophagus->GetGUID());
+                if (!sarcophagus->HasAura(SPELL_PROFANED_SARCOPHAGUS))
+                    sarcophagus->CastSpell(sarcophagus, SPELL_PROFANED_SARCOPHAGUS, Triggered());
+                chosen += Trinity::StringFormat(" {}({:.1f}, {:.1f}, {:.1f}){}", sarcophagus->GetSpawnId(), sarcophagus->GetPositionX(),
+                    sarcophagus->GetPositionY(), sarcophagus->GetPositionZ(), sarcophagus->HasAura(SPELL_PROFANED_SARCOPHAGUS) ? " glows" : " no glow");
+            }
+        }
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) wave {}: {} of {} Profaned Sarcophagi on the {} side, rises from:{}",
+            me->GetName(), me->GetEntry(), _amaniWave, pool.size(), all.size(), side > 0.0f ? "+y" : "-y", chosen));
+    }
+
+    void DimSarcophagi()
+    {
+        _amaniRises.clear();
+        for (Creature* sarcophagus : Sarcophagi())
+            sarcophagus->RemoveAurasDueToSpell(SPELL_PROFANED_SARCOPHAGUS);
     }
 
     void RaiseAmani()
     {
-        // A pair of Restless Amani rises from a sarcophagus on the outer floor and from its mirror across the well.
-        Position const& point = NekzaliAmaniRisePoints[urand(0, std::size(NekzaliAmaniRisePoints) - 1)];
-        for (float side : { 1.0f, -1.0f })
+        // A pair of Restless Amani rises from two of the wave's glowing sarcophagi; a sarcophagus no later rise needs goes dark.
+        for (uint32 i = 0; i < NekzaliAmaniPerRise && !_amaniRises.empty(); ++i)
         {
-            Position pos(point.GetPositionX(), WellPosition().GetPositionY() + side * point.GetPositionY(), WellPosition().GetPositionZ());
-            pos.m_positionZ = FloorNearWell(pos.GetPositionX(), pos.GetPositionY());
-            CastAt(SPELL_RESTLESS_AMANI_SUMMON, pos, Trinity::StringFormat("wave {} rises at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well", _amaniWave,
-                pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), pos.GetExactDist2d(WellPosition())));
+            ObjectGuid const guid = _amaniRises.front();
+            _amaniRises.erase(_amaniRises.begin());
+            Creature* sarcophagus = ObjectAccessor::GetCreature(*me, guid);
+            if (!sarcophagus)
+                continue;
+            Position pos = sarcophagus->GetPosition();
+            pos.SetOrientation(pos.GetAbsoluteAngle(WellPosition()));
+            CastAt(SPELL_RESTLESS_AMANI_SUMMON, pos, Trinity::StringFormat("wave {} rises from Profaned Sarcophagus {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well",
+                _amaniWave, sarcophagus->GetSpawnId(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), pos.GetExactDist2d(WellPosition())));
+            if (std::find(_amaniRises.begin(), _amaniRises.end(), guid) == _amaniRises.end())
+                sarcophagus->RemoveAurasDueToSpell(SPELL_PROFANED_SARCOPHAGUS);
         }
     }
 
@@ -1243,6 +1307,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                 case EVENT_RESTLESS_AMANI:
                     Cast(SPELL_RESTLESS_AMANI, me, true, StageName(_stage));
                     ++_amaniWave;
+                    ChooseAmaniSarcophagi();
                     // Three pairs rise 12.7, 13.9 and 15.2 s after Restless Amani.
                     events.ScheduleEvent(EVENT_AMANI_RISE, 12700ms);
                     events.ScheduleEvent(EVENT_AMANI_RISE, 13900ms);
@@ -1263,6 +1328,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                     }
                     Cast(SPELL_RESTLESS_AMANI, me, true, "Intermission, both Echoes of Jawae alive");
                     ++_amaniWave;
+                    ChooseAmaniSarcophagi();
                     events.ScheduleEvent(EVENT_AMANI_RISE, 10000ms);
                     events.ScheduleEvent(EVENT_AMANI_RISE, 11300ms);
                     events.ScheduleEvent(EVENT_AMANI_RISE, 12600ms);
@@ -1379,6 +1445,8 @@ private:
     std::map<std::string, uint32> _rites;
     std::vector<ObjectGuid> _echoes;
     std::vector<ObjectGuid> _rended;
+    std::vector<ObjectGuid> _sarcophagi;
+    std::vector<ObjectGuid> _amaniRises;
 };
 
 // 261509 - Restless Amani: walks to the Soulcoil Well under Gravebound Advance; a spirit that reaches it sacrifices
@@ -1397,16 +1465,13 @@ struct npc_venomous_abyss_restless_amani : public ScriptedAI
         me->CastSpell(me, SPELL_GRAVEBOUND_ADVANCE, Triggered());
         DoZoneInCombat();
         me->SetWalk(true);
-        // The summon spell's destination is projected to the ground (TARGET_DEST_DEST_GROUND), and the ground under
-        // the outer sarcophagi is the cavern floor some 500 yd below the well: from there the spirit would walk up
-        // through the air out of every player's sight. It rises at the well's height and walks level to it.
-        if (me->GetPositionZ() < _well.GetPositionZ() - 5.0f)
-        {
-            me->SetDisableGravity(true);
-            me->NearTeleportTo(me->GetPositionX(), me->GetPositionY(), _well.GetPositionZ(), me->GetOrientation());
-        }
-        // Straight at the well: the navigation mesh holds no path from the outer sarcophagi.
-        me->GetMotionMaster()->MovePoint(1, _well, false);
+        // From its sarcophagus on the lowest ledge the floor leads down to the well: the spirit walks the navigation mesh.
+        PathGenerator path(me);
+        bool const built = path.CalculatePath(_well.GetPositionX(), _well.GetPositionY(), _well.GetPositionZ());
+        LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("Restless Amani {} rises at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well: path {} type {} over {} points, {:.1f} yd",
+            me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetExactDist2d(_well), built ? "built" : "failed",
+            uint32(path.GetPathType()), path.GetPath().size(), path.GetPathLength()));
+        me->GetMotionMaster()->MovePoint(1, _well, true);
     }
 
     void MovementInform(uint32 type, uint32 id) override
