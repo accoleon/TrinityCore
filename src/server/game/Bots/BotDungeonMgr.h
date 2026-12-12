@@ -579,6 +579,13 @@ private:
         float HoldZ = 0.0f;
         uint32 HoldOpenedMs = 0;
         bool HoldReturnLogged = false;
+        /// The spot wait's approach test: the target it watches, when that target last came
+        /// `BOT_DUNGEON_HOLD_SPOT_COME_YD` closer to the spot, its closest distance to the spot so far, and the
+        /// target the wait was given up for because it was not coming.
+        ObjectGuid HoldComeTarget;
+        uint32 HoldComeSinceMs = 0;
+        float HoldComeBestYd = 0.0f;
+        ObjectGuid HoldNotComingTarget;
         /// The unsafe-target hold's bound: the target held against, when the hold on it began, its
         /// closest distance to the tank so far, and the target the hold was released for.
         ObjectGuid HoldTarget;
