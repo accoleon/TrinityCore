@@ -20,6 +20,7 @@
 
 #include "BotDungeonMgr.h"
 #include "BotKickPlanner.h"
+#include "BotTacticPlanner.h"
 #include "BotTimeline.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -64,6 +65,11 @@ struct BotEncounterBoard
     std::map<std::pair<ObjectGuid, uint8>, uint32> TacticLastCast;      // bot-state: owner BotEncounterBoard
     std::map<ObjectGuid, ObjectGuid> TacticKitLogged;                   // bot-state: owner BotEncounterBoard
     std::unordered_map<ObjectGuid, HazardSide> HazardSides;             // bot-state: owner BotEncounterBoard
+    /// The tactic orders (`BotTacticPlan`): on a controller's board they replace the claims, the targets each bot picks
+    /// and the per-bot gap of the tactic step; the process-wide board has none.
+    BotTacticPlan::Board TacticOrders;
+    /// When the controller last planned them (`BotRotationMgr::PlanTacticOrders`).
+    uint32 TacticLastPlanMs = 0;
 };
 
 /// The kick coordination of one instance: each member's interrupt rank, the enemy casts a member committed a kick to
@@ -222,7 +228,7 @@ public:
     void EndRun(Run& run, std::string const& why, Player* by = nullptr);
 
     /// The instance map's tick (its worker, end of `InstanceMap::Update`): plans the kick orders of the runs' parties
-    /// (`BotRotationMgr::PlanKickOrders`) and closes the runs whose party is gone, throttled to one check every two seconds.
+    /// (`BotRotationMgr::PlanKickOrders`) and their tactic orders (`BotRotationMgr::PlanTacticOrders`), and closes the runs whose party is gone, throttled to one check every two seconds.
     void Update(InstanceMap* map, uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------

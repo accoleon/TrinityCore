@@ -37,6 +37,7 @@ namespace
     /// How often a controller plans its kick orders (a bot ticks every 100-200 ms; a plan between two of its ticks is
     /// read once).
     constexpr uint32 BOT_INSTANCE_KICK_PLAN_INTERVAL_MS = 100;
+    constexpr uint32 BOT_INSTANCE_TACTIC_PLAN_INTERVAL_MS = 100;
 
     /// The controllers this thread holds, innermost last.
     thread_local std::vector<BotInstanceController*> tHeld;
@@ -451,6 +452,11 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _kickBoard.LastPlanMs = now;
         sBotRotationMgr->PlanKickOrders(*this, map);
+    }
+    if (map && getMSTimeDiff(_encounterBoard.TacticLastPlanMs, now) >= BOT_INSTANCE_TACTIC_PLAN_INTERVAL_MS)
+    {
+        _encounterBoard.TacticLastPlanMs = now;
+        sBotRotationMgr->PlanTacticOrders(*this, map);
     }
     if (_nextCloseMs && now < _nextCloseMs)
         return;

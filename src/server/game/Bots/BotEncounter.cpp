@@ -21,6 +21,7 @@
 #include "DatabaseEnv.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
+#include "BotTacticPlanner.h"
 #include "BotHealPredict.h"
 #include "GameTime.h"
 #include "Creature.h"
@@ -1460,22 +1461,25 @@ std::vector<uint32> TacticAbilities(Player const* bot, Tactic verb)
     return spells;
 }
 
+bool KnockbackPushesOut(Player const* bot, Unit const* unit, Creature const* boss)
+{
+    // A knockback pushes the unit straight away from the bot: only a bot nearer the boss's home than the unit, on its
+    // way in, pushes it back out.
+    Position const home = boss->GetHomePosition();
+    float const pushX = unit->GetPositionX() - bot->GetPositionX();
+    float const pushY = unit->GetPositionY() - bot->GetPositionY();
+    float const outX = unit->GetPositionX() - home.GetPositionX();
+    float const outY = unit->GetPositionY() - home.GetPositionY();
+    float const pushLen = std::hypot(pushX, pushY);
+    float const outLen = std::hypot(outX, outY);
+    return pushLen > 0.1f && outLen > 0.1f && (pushX * outX + pushY * outY) / (pushLen * outLen) >= 0.5f;
+}
+
 Unit* TacticTargetFor(Player* bot, Policy const& policy, Creature* boss, TacticRule const& rule, float reachYd)
 {
-    // A knockback pushes the add straight away from the bot: only a bot nearer the boss's home than the add, on its way
-    // in, pushes it back out, never toward the home.
     auto const pushesOut = [&](Unit* unit)
     {
-        if (rule.Verb != Tactic::Knockback || !boss)
-            return true;
-        Position const home = boss->GetHomePosition();
-        float const pushX = unit->GetPositionX() - bot->GetPositionX();
-        float const pushY = unit->GetPositionY() - bot->GetPositionY();
-        float const outX = unit->GetPositionX() - home.GetPositionX();
-        float const outY = unit->GetPositionY() - home.GetPositionY();
-        float const pushLen = std::hypot(pushX, pushY);
-        float const outLen = std::hypot(outX, outY);
-        return pushLen > 0.1f && outLen > 0.1f && (pushX * outX + pushY * outY) / (pushLen * outLen) >= 0.5f;
+        return rule.Verb != Tactic::Knockback || !boss || KnockbackPushesOut(bot, unit, boss);
     };
     auto const usable = [&](Unit* unit)
     {
@@ -1612,6 +1616,24 @@ namespace
     }
 }
 
+namespace
+{
+    /// The tactic order of `player` on `target` for `verb` takes the outcome (`missReason` 1 immune, 2 diminishing
+    /// immune, 3 another miss).
+    void TacticOutcome(Player const* player, Unit* target, Tactic verb, bool landed, uint8 missReason)
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(target);
+        if (!controller)
+            return;
+        BotTacticPlan::Reason const reason = landed ? BotTacticPlan::Reason::None
+            : missReason == 1 ? BotTacticPlan::Reason::Immune
+            : missReason == 2 ? BotTacticPlan::Reason::DiminishImmune : BotTacticPlan::Reason::Miss;
+        BotTacticPlan::Board& board = controller->EncounterBoard().TacticOrders;
+        board.Outcome(player->GetGUID(), target->GetGUID(), BotTacticPlan::Verb(verb), landed, reason, getMSTime());
+        EmitTacticOrderChanges(board, target->GetMap());
+    }
+}
+
 void NoteControlAura(Unit* target, Aura const* aura, bool applied, uint8 removeMode)
 {
     if (!target || !aura || !IsSpreadAddEntry(target))
@@ -1626,7 +1648,8 @@ void NoteControlAura(Unit* target, Aura const* aura, bool applied, uint8 removeM
     BotEvent event("Combat", "encounter", "control");
     ControlRow(event, player, target, aura->GetId(), verb, applied ? "apply" : "remove");
     event.Int("duration_ms", aura->GetDuration()).Int("max_duration_ms", aura->GetMaxDuration()).UInt("remove_mode", removeMode)
-        .Bool("pet", caster != player).Emit();
+        .Bool("pet", caster != player).Emit();    if (applied)
+        TacticOutcome(player, target, verb, true, 0);
 }
 
 void NoteControlHit(WorldObject const* caster, Unit* target, SpellInfo const* info, uint8 miss)
@@ -1646,8 +1669,40 @@ void NoteControlHit(WorldObject const* caster, Unit* target, SpellInfo const* in
         }
     if (verb == Tactic::Max)
         return;
+    // An immune result on a unit whose diminishing for the spell's group is spent is the diminishing's immunity.
+    bool drImmune = false;
+    if (miss == SPELL_MISS_IMMUNE || miss == SPELL_MISS_IMMUNE2)
+        if (DiminishingGroup const group = info->GetDiminishingReturnsGroupForSpell())
+            drImmune = target->GetDiminishing(group) >= DIMINISHING_LEVEL_IMMUNE;
     BotEvent event("Combat", "encounter", "control");
     ControlRow(event, player, target, info->Id, verb, miss ? "miss" : "hit");
-    event.UInt("miss", miss).Bool("pet", unit != player).Emit();
+    event.UInt("miss", miss).Bool("dr_immune", drImmune).Bool("pet", unit != player).Emit();
+    // A hold or slow lands with its aura (`NoteControlAura`); a knockback or grip with its hit.
+    if (miss)
+        TacticOutcome(player, target, verb, false, drImmune ? 2 : (miss == SPELL_MISS_IMMUNE || miss == SPELL_MISS_IMMUNE2) ? 1 : 3);
+    else if (verb == Tactic::Knockback || verb == Tactic::Grip)
+        TacticOutcome(player, target, verb, true, 0);
+}
+
+void EmitTacticOrderChanges(BotTacticPlan::Board& board, Map const* map)
+{
+    if (!board.HasChanges())
+        return;
+    for (BotTacticPlan::Change const& order : board.TakeChanges())
+    {
+        BotEvent event("Group", "controller", "order");
+        if (Player const* const player = map ? ObjectAccessor::GetPlayer(map, order.Bot) : nullptr)
+            event.Bot(player);
+        else
+            event.Guid(order.Bot);
+        event.By("framework").UInt("order_id", order.Id).Str("kind", "tactic").Str("verb", BotTacticPlan::VerbName(order.Kind))
+            .Str("bot", order.BotName).UInt("target_guid", order.Target.GetCounter()).UInt("target_entry", order.TargetEntry)
+            .UInt("spell", order.Spell).Str("state", BotKickPlan::StateName(order.State)).Str("reason", BotTacticPlan::ReasonName(order.Why))
+            .UInt("attempt", order.Attempt).UInt("replaces", order.Replaces).UInt("link", order.Link)
+            .Int("fire_in_ms", BotTacticPlan::Diff(order.FireAtMs, order.StateMs))
+            .Int("deadline_in_ms", BotTacticPlan::Diff(order.DeadlineMs, order.StateMs))
+            .Int("cover_end_in_ms", order.CoverEndMs ? BotTacticPlan::Diff(order.CoverEndMs, order.StateMs) : 0)
+            .Emit();
+    }
 }
 }
