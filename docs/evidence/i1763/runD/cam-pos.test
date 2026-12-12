@@ -1,4 +1,5 @@
-# GM camera on the floor south of the well, facing the +y outer ledge (sarcophagi 99830017-20 at y 60..71)
-type .go xyz 210 12 523 3004 1.571
+# GM camera on the floor below the +y outer ledge, facing it (outer sarcophagi 99830018-20 at x 213-245, y 60-71), interface hidden
+type .go xyz 216 40 522.5 3004 1.571
 sleep 3
-shot cam-pos
+key alt+z
+sleep 1
