@@ -19,6 +19,9 @@ import statistics
 from collections import defaultdict
 
 AMANI = 261509
+# the stun and root auras the tactic step's abilities apply (BotEncounter's tactic table): Hammer of Justice, Storm Bolt's
+# stun, Mighty Bash, Asphyxiate, Chaos Nova, Intimidation's pet stun, Leg Sweep, Mass Entanglement, Entangling Roots, Frost Nova
+TACTIC_SPELLS = {853, 132169, 5211, 221562, 179057, 24394, 119381, 102359, 339, 122}
 LINE = re.compile(r"\[3470 t=([\d.]+)s i(\d+)\] (.*)$")
 GUID = re.compile(r"Restless Amani (Creature-\S+-261509-([0-9A-F]+))")
 
@@ -143,7 +146,7 @@ def main():
         res = {"instance": inst, "origin_pairs": res_pairs, "deaths_logged": len(p["deaths"]), "pull_seconds": round(p["last_t"] - p["first_t"], 1), "amani": 0, "floor": 0, "well": 0,
                "died": 0, "rites_amani": p["rites_amani"], "rise_ms": 0, "rise_covered_ms": 0, "floor_ms": 0,
                "floor_covered_ms": 0, "by_verb_floor_ms": defaultdict(int), "displace_hits": defaultdict(int),
-               "applies": defaultdict(int), "overlap_hold": 0, "overlap_stun": 0, "immune": 0, "dr_immune": 0,
+               "applies": defaultdict(int), "overlap_hold": 0, "overlaps": [], "overlap_250": 0, "overlap_250_by": defaultdict(int), "overlap_stun": 0, "immune": 0, "dr_immune": 0,
                "per_amani": []}
         for guid, a in p["amani"].items():
             if a["rise"] is None:
@@ -186,6 +189,21 @@ def main():
                         res["immune"] += 1
             for key, (t0, v0) in open_.items():
                 ivs[v0].append((t0, end))
+            # a hold (stun or root) that starts while another still runs: how long the two overlap, and whose spell it was
+            holds = []
+            for t, what, verb, spell, bot, d in rows:
+                if what == "apply" and verb in ("stun", "root"):
+                    stop = next((r[0] for r in rows if r[0] >= t and r[1] == "remove" and r[3] == spell and r[4] == bot), end)
+                    holds.append((t, stop, spell))
+            for i, (t0, t1, spell) in enumerate(holds):
+                prior = [b for (a, b, _) in holds[:i] if a <= t0 < b]
+                if prior:
+                    ov = min(t1, max(prior)) - t0
+                    kind = "tactic" if spell in TACTIC_SPELLS else "rotation"
+                    res["overlaps"].append(int(ov))
+                    if ov >= 250:
+                        res["overlap_250"] += 1
+                        res["overlap_250_by"][kind] += 1
             allv = [iv for v in ivs.values() for iv in v]
             rc = union(clip(allv, rise, end))
             res["rise_ms"] += max(0, end - rise)
@@ -218,13 +236,15 @@ def main():
         res["by_verb_floor_ms"] = dict(res["by_verb_floor_ms"])
         res["displace_hits"] = dict(res["displace_hits"])
         res["applies"] = dict(res["applies"])
+        res["overlap_250_by"] = dict(res["overlap_250_by"])
         out.append(res)
 
     for r in out:
         print(f'pull i{r["instance"]} ({r["pull_seconds"]}s): amani {r["amani"]} floor {r["floor"]} well {r["well"]} died {r["died"]} '
               f'rites_from_amani {r["rites_amani"]} | covered rise->end {r["covered_rise"]} floor->end {r["covered_floor"]} '
               f'| by verb on floor (s) {{{", ".join(f"{k}: {v/1000:.1f}" for k, v in r["by_verb_floor_ms"].items())}}} '
-              f'| applies {r["applies"]} displace hits {r["displace_hits"]} | overlap hold {r["overlap_hold"]} (stun on stun {r["overlap_stun"]}) '
+              f'| applies {r["applies"]} displace hits {r["displace_hits"]} | overlap hold {r["overlap_hold"]} (stun on stun {r["overlap_stun"]}; '
+              f'overlap ms {sorted(r["overlaps"])}; >=250 ms {r["overlap_250"]} {r["overlap_250_by"]}) '
               f'immune {r["immune"]} dr_immune {r["dr_immune"]}')
         if r["orders"]:
             print(f'   orders {r["orders"]}')
@@ -233,7 +253,7 @@ def main():
         tot = lambda k: sum(r[k] for r in out)
         print(f'TOTAL pulls {len(out)}: amani {tot("amani")} floor {tot("floor")} well {tot("well")} died {tot("died")} | '
               f'covered rise->end {tot("rise_covered_ms")/max(1,tot("rise_ms")):.3f} floor->end {tot("floor_covered_ms")/max(1,tot("floor_ms")):.3f} '
-              f'| overlap hold {tot("overlap_hold")} immune {tot("immune")} dr_immune {tot("dr_immune")}')
+              f'| overlap hold {tot("overlap_hold")} (>=250 ms {tot("overlap_250")}) immune {tot("immune")} dr_immune {tot("dr_immune")}')
     if args.json:
         json.dump(out, open(args.json, "w"), indent=1)
 
