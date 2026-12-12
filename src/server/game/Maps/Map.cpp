@@ -3091,6 +3091,8 @@ bool InstanceMap::AddPlayerToMap(Player* player, bool initPlayer /*= true*/)
     if (IsGroupSizeHealthScaled())
         _groupSizeHealthPending = true;
 
+    UpdateInstanceGroupSize(player, nullptr);
+
     return true;
 }
 
@@ -3144,6 +3146,8 @@ void InstanceMap::RemovePlayerFromMap(Player* player, bool remove)
     if (BotEncounterBook* book = GetEncounterBook())
         BotEncounterReport::OnPlayerLeave(book, player);
 
+    UpdateInstanceGroupSize(nullptr, player);
+
     Map::RemovePlayerFromMap(player, remove);
 
     if (IsGroupSizeHealthScaled())
@@ -3176,6 +3180,40 @@ double InstanceMap::GetGroupSizeHealthFactor(uint32 players) const
 
     DifficultyEntry const* difficulty = sDifficultyStore.AssertEntry(GetDifficultyID());
     return 1.0 + 0.105 * (double(players) - double(difficulty->MinPlayers));
+}
+
+void InstanceMap::UpdateInstanceGroupSize(Player* entering, Player const* leaving)
+{
+    DifficultyEntry const* difficulty = sDifficultyStore.LookupEntry(GetDifficultyID());
+    if (!difficulty || difficulty->MinPlayers >= difficulty->MaxPlayers)
+        return;
+
+    uint32 players = 0;
+    DoOnPlayers([&](Player const* player)
+    {
+        if (player != leaving && !player->IsGameMaster())
+            ++players;
+    });
+
+    uint32 const groupSize = std::clamp<uint32>(players, difficulty->MinPlayers, difficulty->MaxPlayers);
+
+    WorldPackets::Instance::InstanceGroupSizeChanged instanceGroupSizeChanged;
+    instanceGroupSizeChanged.GroupSize = groupSize;
+    WorldPacket const* data = instanceGroupSizeChanged.Write();
+
+    if (groupSize == i_instanceGroupSize)
+    {
+        if (entering)
+            entering->SendDirectMessage(data);
+        return;
+    }
+
+    i_instanceGroupSize = groupSize;
+    DoOnPlayers([&](Player* player)
+    {
+        if (player != leaving)
+            player->SendDirectMessage(data);
+    });
 }
 
 void InstanceMap::UpdateGroupSizeHealth(uint32 diff)

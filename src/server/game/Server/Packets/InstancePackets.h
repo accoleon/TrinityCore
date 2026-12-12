@@ -151,6 +151,16 @@ namespace WorldPackets
             bool WarningOnly = false;
         };
 
+        class InstanceGroupSizeChanged final : public ServerPacket
+        {
+        public:
+            explicit InstanceGroupSizeChanged() : ServerPacket(SMSG_INSTANCE_GROUP_SIZE_CHANGED, 4) { }
+
+            WorldPacket const* Write() override;
+
+            uint32 GroupSize = 0;
+        };
+
         class RaidInstanceMessage final : public ServerPacket
         {
         public:
