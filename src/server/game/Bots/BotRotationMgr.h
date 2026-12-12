@@ -858,6 +858,25 @@ public:
 
     /// The ready interrupt spell of \a bot's rotation, or null.
     SpellInfo const* ReadyKickSpell(Player* bot) const;
+    /// The interrupt spell of \a bot's rotation it knows, ready or not (the one back soonest), its cooldown left and its
+    /// full cooldown, or null.
+    SpellInfo const* KickSpellOf(Player* bot, uint32& cooldownLeftMs, uint32& cooldownMs) const;
+
+    // ---- Kick orders (an instance with a controller; the order board is `BotKickBoard::Orders`) ----------------------
+
+    /// \a object's map has a controller and the kick assignment is on: the order board governs its kicks.
+    bool KickOrdersControlled(WorldObject const* object) const;
+    /// The controller's tick: reads the snapshot of every run's party on \a map, sweeps the board, plans the kicks no
+    /// open order covers and logs every state change (`Group.controller.order`). Requires the controller's lock.
+    void PlanKickOrders(BotInstanceController& controller, Map* map);
+    /// The executor: \a bot acknowledges its open orders (Accepted or Refused{reason}, the checks it would make to
+    /// carry them out), walks in to an accepted step-in order's caster and back.
+    void ExecuteKickOrders(Player* bot, uint32 nowMs);
+    /// The cast site: \a bot's kick at \a caster's cast \a castId was accepted by the core (SPELL_CAST_OK).
+    void FireKickOrder(Player* bot, Unit* caster, ObjectGuid castId, uint32 spellId, uint32 kickSpellId);
+    /// `Spell::EffectInterruptCast`: \a kicker's interrupt \a kickSpellId resolved on \a victim's cast \a castId
+    /// (\a result: interrupted, not-casting, not-interruptible).
+    void NoteKickOutcome(Unit* kicker, Unit* victim, ObjectGuid castId, uint32 spellId, uint32 kickSpellId, char const* result);
 
     /// \a member's survival projection as the externals, personal defensives and group cooldowns read it:
     /// a kickable cast counts 0 while it holds an open kick assignment whose kicker is ready and in range, full damage

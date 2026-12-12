@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_INSTANCE_CONTROLLER_H
 
 #include "BotDungeonMgr.h"
+#include "BotKickPlanner.h"
 #include "BotTimeline.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -104,6 +105,11 @@ struct BotKickBoard
     std::map<std::pair<ObjectGuid, uint64>, uint32> KickPassBuilt;   // bot-state: owner BotKickBoard
     /// Keyed by victim guid.
     std::map<ObjectGuid, InterruptClaim> InterruptClaims;            // bot-state: owner BotKickBoard
+    /// The kick orders (`BotKickPlan`): on a controller's board they replace `InterruptClaims` (which then stays empty);
+    /// the process-wide board keeps the claims and has no orders.
+    BotKickPlan::Board Orders;
+    /// When the controller last planned (`BotRotationMgr::PlanKickOrders`).
+    uint32 LastPlanMs = 0;
 
     /// Drop \a guid's per-bot entries (rank, step-in, engage clock).
     void EraseBot(ObjectGuid guid)
@@ -189,6 +195,14 @@ public:
     /// The run \a bot holds a place in, or null (no place, or its run is gone).
     Run* FindMemberRun(ObjectGuid bot);
     bool Empty() const { return Runs.empty(); }
+    /// The groups that hold a run here.
+    std::vector<ObjectGuid> RunGroups() const
+    {
+        std::vector<ObjectGuid> groups;
+        for (std::pair<ObjectGuid const, Run> const& run : Runs)
+            groups.push_back(run.first);
+        return groups;
+    }
 
     // ---- the run lifecycle ------------------------------------------------------------------------------------
 
@@ -207,9 +221,9 @@ public:
     /// Releases the controller from the registry once it holds no run. \a run must not be used after this call.
     void EndRun(Run& run, std::string const& why, Player* by = nullptr);
 
-    /// The instance map's tick (its worker, end of `InstanceMap::Update`): closes the runs whose party is gone,
-    /// throttled to one check every two seconds.
-    void Update(uint32 diff);
+    /// The instance map's tick (its worker, end of `InstanceMap::Update`): plans the kick orders of the runs' parties
+    /// (`BotRotationMgr::PlanKickOrders`) and closes the runs whose party is gone, throttled to one check every two seconds.
+    void Update(InstanceMap* map, uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------
     static void OnInstanceMapUpdate(InstanceMap* map, uint32 diff);

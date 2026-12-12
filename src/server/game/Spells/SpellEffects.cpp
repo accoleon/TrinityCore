@@ -17,6 +17,7 @@
 
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
+#include "BotRotationMgr.h"
 #include "Spell.h"
 #include "AccountMgr.h"
 #include "AreaTrigger.h"
@@ -3141,10 +3142,15 @@ void Spell::EffectInterruptCast()
         }
     }
 
+    char const* const outcome = interrupted ? "interrupted" : (sawCast ? "not-interruptible" : "not-casting");
     if (botKicker)
         BotEvent("Combat", "rotation", "interrupt_outcome").Bot(botKicker).UInt("victim_entry", unitTarget->GetEntry())
             .UInt("victim_guid", unitTarget->GetGUID().GetCounter()).UInt("cast", enemyCastId.GetCounter()).UInt("spell", enemySpellId)
-            .Str("result", interrupted ? "interrupted" : (sawCast ? "not-interruptible" : "not-casting")).Emit();
+            .Str("result", outcome).Emit();
+    // The kick order board of a bot instance takes the outcome: a bot's kick lands or misses, anyone's landed
+    // interrupt closes the orders on that cast.
+    if (Unit* const kicker = m_caster ? m_caster->ToUnit() : nullptr; kicker && (botKicker || interrupted))
+        sBotRotationMgr->NoteKickOutcome(kicker, unitTarget, enemyCastId, enemySpellId, m_spellInfo->Id, outcome);
 }
 
 void Spell::EffectSummonObjectWild()

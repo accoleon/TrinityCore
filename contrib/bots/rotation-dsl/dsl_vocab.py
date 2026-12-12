@@ -239,6 +239,9 @@ GATES.update({
     "walking_add_grip_target":     ("ptr",  0),
     # The unit the encounter tactic step casts at (BotRotationMgr::RunEncounterTactics); none outside that step.
     "tactic_target":               ("ptr",  0),
+    # The instance controller's kick order the bot holds (accepted, unfired, its cast open): 1, and its caster.
+    "assigned_kick":               ("bool", 0),
+    "assigned_kick_target":        ("ptr",  0),
     "dispel_target":               ("ptr",  0),
     "dispel_curse_poison":         ("ptr",  0),
     "dispel_disease_poison":       ("ptr",  0),
