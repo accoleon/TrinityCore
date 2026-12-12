@@ -385,7 +385,7 @@ namespace BotTacticPlan
             order.TargetEntry = add.Entry;
             order.Kind = kind;
             order.Spell = bestAbility->Spell;
-            order.CastMs = bestAbility->CastMs;
+            order.CastMs = std::max(bestAbility->CastMs, snapshot.LeadMs(best->Bot, add.Guid, bestAbility->Spell));
             order.FireAtMs = fireAt;
             order.DeadlineMs = fireAt + config.FireWindowMs;
             order.CoverEndMs = coverEnd;

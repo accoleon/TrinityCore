@@ -1625,6 +1625,14 @@ namespace
     }
 }
 
+uint32 ScriptedHoldAura(uint32 spell)
+{
+    for (ScriptedHold const& scripted : ScriptedHolds)
+        if (scripted.Spell == spell)
+            return scripted.Aura;
+    return 0;
+}
+
 char const* RotationHoldRefusal(Player const* bot, Unit const* target, SpellInfo const* info, uint32& leftMs)
 {
     leftMs = 0;
