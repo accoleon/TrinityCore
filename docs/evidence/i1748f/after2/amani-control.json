@@ -38,8 +38,11 @@
    "tactic": 1
   },
   "overlap_stun": 3,
-  "immune": 1,
+  "immune": 0,
   "dr_immune": 0,
+  "miss_other": {
+   "5": 1
+  },
   "per_amani": [
    {
     "guid": "Creature-0-1-3004-0-261509-0000000151",
@@ -218,6 +221,53 @@
     "covered_floor": null
    }
   ],
+  "overlap_250_detail": [
+   {
+    "ms": 4776,
+    "spell": 255941,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Muvlellda",
+    "amani": 337
+   },
+   {
+    "ms": 1432,
+    "spell": 255941,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Beltranusda",
+    "amani": 340
+   },
+   {
+    "ms": 474,
+    "spell": 385954,
+    "on": 132169,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Hornarbrisda",
+    "amani": 368
+   },
+   {
+    "ms": 284,
+    "spell": 132169,
+    "on": 105771,
+    "kind": "tactic",
+    "order": true,
+    "bot": "Zeithaethda",
+    "amani": 374
+   },
+   {
+    "ms": 646,
+    "spell": 105771,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Hornarbrisda",
+    "amani": 374
+   }
+  ],
   "covered_rise": 0.533,
   "covered_floor": 0.744,
   "orders": {
@@ -301,6 +351,7 @@
   "overlap_stun": 1,
   "immune": 0,
   "dr_immune": 0,
+  "miss_other": {},
   "per_amani": [
    {
     "guid": "Creature-0-1-3004-0-261509-000000014C",
@@ -501,6 +552,26 @@
     "covered_floor": 0.0
    }
   ],
+  "overlap_250_detail": [
+   {
+    "ms": 330,
+    "spell": 105771,
+    "on": 339,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Lelkraeldd",
+    "amani": 337
+   },
+   {
+    "ms": 1009,
+    "spell": 105771,
+    "on": 132169,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Horbroumdd",
+    "amani": 362
+   }
+  ],
   "covered_rise": 0.652,
   "covered_floor": 0.881,
   "orders": {
@@ -583,6 +654,7 @@
   "overlap_stun": 3,
   "immune": 0,
   "dr_immune": 0,
+  "miss_other": {},
   "per_amani": [
    {
     "guid": "Creature-0-1-3004-0-261509-0000000150",
@@ -783,6 +855,44 @@
     "covered_floor": 0.999
    }
   ],
+  "overlap_250_detail": [
+   {
+    "ms": 2413,
+    "spell": 255941,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Beltranusdc",
+    "amani": 336
+   },
+   {
+    "ms": 3071,
+    "spell": 255941,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Muvlelldc",
+    "amani": 340
+   },
+   {
+    "ms": 689,
+    "spell": 255941,
+    "on": 339,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Beltranusdc",
+    "amani": 523
+   },
+   {
+    "ms": 646,
+    "spell": 255941,
+    "on": 132169,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Shellorrdc",
+    "amani": 525
+   }
+  ],
   "covered_rise": 0.642,
   "covered_floor": 0.848,
   "orders": {
@@ -873,6 +983,7 @@
   "overlap_stun": 3,
   "immune": 0,
   "dr_immune": 0,
+  "miss_other": {},
   "per_amani": [
    {
     "guid": "Creature-0-1-3004-0-261509-0000000152",
@@ -1073,6 +1184,53 @@
     "covered_floor": 0.893
    }
   ],
+  "overlap_250_detail": [
+   {
+    "ms": 313,
+    "spell": 132169,
+    "on": 105771,
+    "kind": "tactic",
+    "order": true,
+    "bot": "Lelkraelde",
+    "amani": 339
+   },
+   {
+    "ms": 929,
+    "spell": 255941,
+    "on": 339,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Beltranusde",
+    "amani": 342
+   },
+   {
+    "ms": 1769,
+    "spell": 255941,
+    "on": 132169,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Muvlellde",
+    "amani": 555
+   },
+   {
+    "ms": 5001,
+    "spell": 255941,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Muvlellde",
+    "amani": 557
+   },
+   {
+    "ms": 4251,
+    "spell": 255941,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Muvlellde",
+    "amani": 558
+   }
+  ],
   "covered_rise": 0.542,
   "covered_floor": 0.768,
   "orders": {
@@ -1163,6 +1321,7 @@
   "overlap_stun": 3,
   "immune": 0,
   "dr_immune": 0,
+  "miss_other": {},
   "per_amani": [
    {
     "guid": "Creature-0-1-3004-0-261509-0000000154",
@@ -1361,6 +1520,53 @@
     "floor_walk_s": 0.0,
     "covered_rise": 0.0,
     "covered_floor": null
+   }
+  ],
+  "overlap_250_detail": [
+   {
+    "ms": 649,
+    "spell": 255941,
+    "on": 132169,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Beltranusdb",
+    "amani": 342
+   },
+   {
+    "ms": 4005,
+    "spell": 385954,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Hornarbrisdb",
+    "amani": 342
+   },
+   {
+    "ms": 889,
+    "spell": 105771,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Zeithaethdb",
+    "amani": 343
+   },
+   {
+    "ms": 1007,
+    "spell": 105771,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Lelkraeldb",
+    "amani": 343
+   },
+   {
+    "ms": 2894,
+    "spell": 255941,
+    "on": 853,
+    "kind": "rotation",
+    "order": false,
+    "bot": "Beltranusdb",
+    "amani": 558
    }
   ],
   "covered_rise": 0.599,
