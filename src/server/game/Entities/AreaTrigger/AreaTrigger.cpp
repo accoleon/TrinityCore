@@ -19,6 +19,7 @@
 #include "AreaTriggerAI.h"
 #include "AreaTriggerDataStore.h"
 #include "AreaTriggerPackets.h"
+#include "BotAI.h"
 #include "CellImpl.h"
 #include "Chat.h"
 #include "Containers.h"
@@ -1313,6 +1314,9 @@ void AreaTrigger::DoActions(Unit* unit)
                         break;
                     case AREATRIGGER_ACTION_ADDAURA:
                         caster->AddAura(action.Param, unit);
+                        // A bot's ordered group cooldown (Power Word: Barrier) lands with the aura its area adds.
+                        if (caster->GetTypeId() == TYPEID_PLAYER)
+                            BotAI::NoteGroupCooldownHit(caster, ObjectGuid::Empty, *m_areaTriggerData->CreatingEffectGUID, action.Param, unit);
                         break;
                     case AREATRIGGER_ACTION_TELEPORT:
                     {
