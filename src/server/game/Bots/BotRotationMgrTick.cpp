@@ -627,8 +627,11 @@ namespace
     /// creature's entry, spell and difficulty once it has seen the spell land, else the SpellInfo
     /// estimate: the school-damage effects as `Spell::EffectSchoolDMG` computes them for this caster
     /// (the cast's own `Spell` when there is one), the weapon effects from the caster's weapon
-    /// damage, scaled like `Unit::DealDamageMods`.
-    float EstimateHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, bool skipLearned = false)
+    /// damage, scaled like `Unit::DealDamageMods`. A share-damage spell's school-damage effect is divided by
+    /// \a damageSplit, the members inside its radius, as `Spell::EffectSchoolDMG` divides it by its target count;
+    /// the learned store's hits are already per target.
+    float EstimateHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, bool skipLearned = false,
+        uint32 damageSplit = 1)
     {
         learned = false;
         if (!skipLearned && caster->IsCreature() && caster->GetMap() && sBotHealPredict->IsIncomingEnabled())
@@ -652,7 +655,9 @@ namespace
                 continue;
             if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_HEALTH_LEECH))
             {
-                int32 const base = int32(spell ? spell->CalculateDamage(effect, member) : effect.CalcValue(caster, nullptr, member));
+                int32 base = int32(spell ? spell->CalculateDamage(effect, member) : effect.CalcValue(caster, nullptr, member));
+                if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) && damageSplit > 1 && info->HasAttribute(SPELL_ATTR0_CU_SHARE_DAMAGE))
+                    base /= int32(damageSplit);
                 damage += float(caster->SpellDamageBonusDone(member, info, base, SPELL_DIRECT_DAMAGE, effect, 1, spell)) * levelScale;
             }
             else if (effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE))
@@ -679,11 +684,14 @@ namespace
     /// single target is the cast bar's unit target, or, before the cast, the SmartAI target: the
     /// caster's victim (PT_VICTIM) in full, a random hostile (PT_RANDOM,
     /// _NOT_TOP) split over the members in range. \a smartTarget == PT_CAST_BAR is a cast bar. \a splitOver
-    /// receives the split's member count.
+    /// receives the split's member count. A share-damage area spell's damage is divided over the members
+    /// inside its radius: \a damageSplit receives their count (1 otherwise) while the share stays 1.
     float IncomingShare(Unit* caster, SpellInfo const* info, Unit* member, Group const* group,
-        ObjectGuid unitTarget, WorldLocation const* dest, int32 smartTarget, float smartMaxDist, uint32& splitOver)
+        ObjectGuid unitTarget, WorldLocation const* dest, int32 smartTarget, float smartMaxDist, uint32& splitOver,
+        uint32& damageSplit)
     {
         splitOver = 1;
+        damageSplit = 1;
         bool area = false;
         for (SpellEffectInfo const& effect : info->GetEffects())
         {
@@ -728,7 +736,28 @@ namespace
                 area = true;
                 float const distance = centre ? member->GetExactDist(centre) : member->GetExactDist(centreUnit);
                 if (distance <= radius)
+                {
+                    if (info->HasAttribute(SPELL_ATTR0_CU_SHARE_DAMAGE))
+                    {
+                        uint32 inside = 0;
+                        auto const count = [&](Unit const* unit)
+                        {
+                            if (!unit || !unit->IsAlive() || unit->GetMap() != caster->GetMap())
+                                return;
+                            if ((centre ? unit->GetExactDist(centre) : unit->GetExactDist(centreUnit)) <= radius)
+                                ++inside;
+                        };
+                        if (group)
+                        {
+                            for (GroupReference const& reference : group->GetMembers())
+                                count(reference.GetSource());
+                        }
+                        else
+                            count(member);
+                        damageSplit = splitOver = std::max<uint32>(1, inside);
+                    }
                     return 1.0f;
+                }
             }
         }
         if (area)
@@ -1656,10 +1685,10 @@ namespace
             bool const area = SpellHasAreaHit(enemy, info);
             for (Player* const member : members)
             {
-                uint32 splitOver = 1;
+                uint32 splitOver = 1, damageSplit = 1;
                 float const share = IncomingShare(enemy, info, member, group,
                     spell ? spell->m_targets.GetUnitTargetGUID() : ObjectGuid::Empty,
-                    spell && spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr, smartTarget, maxDist, splitOver);
+                    spell && spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr, smartTarget, maxDist, splitOver, damageSplit);
                 if (share <= 0.0f)
                     continue;
                 TL::Target target;
@@ -1672,7 +1701,7 @@ namespace
                 if (target.ImpactMs > horizonMs && !periodMs)
                     continue;
                 bool learned = false;
-                float const raw = EstimateHitDamage(enemy, info, member, spell, learned);
+                float const raw = EstimateHitDamage(enemy, info, member, spell, learned, false, damageSplit);
                 float const factor = share * (chance < 100 ? float(chance) / 100.0f : 1.0f);
                 target.Halved = predict && castTime && info->CanBeInterrupted(member, enemy) && partyInterruptReady();
                 float const half = target.Halved ? 0.5f : 1.0f;
@@ -2325,12 +2354,12 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
             uint32 const hitMs = uint32(remainingMs) + SpellHitDelayMs(enemy, info, member, dest);
             if (hitMs > horizonMs)
                 continue;
-            uint32 splitOver = 1;
-            float const share = IncomingShare(enemy, info, member, group, spell->m_targets.GetUnitTargetGUID(), dest, -1, 0.0f, splitOver);
+            uint32 splitOver = 1, damageSplit = 1;
+            float const share = IncomingShare(enemy, info, member, group, spell->m_targets.GetUnitTargetGUID(), dest, -1, 0.0f, splitOver, damageSplit);
             if (share <= 0.0f)
                 continue;
             bool learned = false;
-            float damage = EstimateHitDamage(enemy, info, member, spell, learned) * share;
+            float damage = EstimateHitDamage(enemy, info, member, spell, learned, false, damageSplit) * share;
             bool const halved = halve(enemy, info);
             if (halved)
                 damage *= 0.5f;
@@ -2361,15 +2390,15 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
         CollectPredictedCasts(enemy, horizonMs, predicted);
         for (PredictedCast const& p : predicted)
         {
-            uint32 splitOver = 1;
-            float const share = IncomingShare(enemy, p.Info, member, group, ObjectGuid::Empty, nullptr, p.Target, p.MaxDist, splitOver);
+            uint32 splitOver = 1, damageSplit = 1;
+            float const share = IncomingShare(enemy, p.Info, member, group, ObjectGuid::Empty, nullptr, p.Target, p.MaxDist, splitOver, damageSplit);
             if (bot && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
                 LogPredictedCast(bot, enemy, p.Info->Id, p.Source, p.EventId, p.Target, p.DueMs, p.LandMs,
                     p.HpPct, p.BandPct, p.DrainPctPerSec, group, p.MaxDist);
             if (share <= 0.0f)
                 continue;
             bool learned = false;
-            float damage = EstimateHitDamage(enemy, p.Info, member, nullptr, learned) * share;
+            float damage = EstimateHitDamage(enemy, p.Info, member, nullptr, learned, false, damageSplit) * share;
             if (p.Chance < 100)
                 damage *= float(p.Chance) / 100.0f;
             bool const halved = halve(enemy, p.Info);
@@ -2430,12 +2459,12 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
             Player* const partyMember = reference.GetSource();
             if (!partyMember || !partyMember->IsAlive() || partyMember->GetMap() != caster->GetMap())
                 continue;
-            uint32 splitOver = 1;
-            float const share = IncomingShare(caster, info, partyMember, group, ObjectGuid::Empty, nullptr, smartTarget, maxDist, splitOver);
+            uint32 splitOver = 1, damageSplit = 1;
+            float const share = IncomingShare(caster, info, partyMember, group, ObjectGuid::Empty, nullptr, smartTarget, maxDist, splitOver, damageSplit);
             if (share <= 0.0f)
                 continue;
             bool learned = false;
-            float const damage = EstimateHitDamage(caster, info, partyMember, nullptr, learned) * share;
+            float const damage = EstimateHitDamage(caster, info, partyMember, nullptr, learned, false, damageSplit) * share;
             // The absolute amounts behind the percentage: the learned store's average and hit count,
             // and the SpellInfo estimate (the store skipped), both before the victim share.
             float average = 0.0f;
@@ -2443,7 +2472,7 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
             bool const seen = caster->IsCreature() && sBotHealPredict->Learned(caster->GetEntry(), spellId,
                 uint8(caster->GetMap()->GetDifficultyID()), average, hits);
             bool unused = false;
-            float const estimate = EstimateHitDamage(caster, info, partyMember, nullptr, unused, true);
+            float const estimate = EstimateHitDamage(caster, info, partyMember, nullptr, unused, true, damageSplit);
             victims += Trinity::StringFormat("{}'{}' {:.1f}%{} [damage {:.0f}; store {}; SpellInfo estimate {:.0f}]",
                 victims.empty() ? "" : ", ", partyMember->GetName(),
                 damage * maxHealthScale / float(std::max<uint64>(1, partyMember->GetMaxHealth())), learned ? " learned" : "",
