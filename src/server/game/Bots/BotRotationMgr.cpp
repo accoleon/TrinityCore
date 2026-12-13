@@ -1764,6 +1764,17 @@ namespace BotRotationDsl
 
         /// Whether \a unit carries a harmful aura of \a type (the `dispel_candidate(DispelType::X)`
         /// step of a dispel walk).
+        /// Whether \a aura is harmful as its bearer carries it. A friendly dispeller is offered the auras whose application is
+        /// not positive (`Unit::GetDispellableAuraList`), not the ones whose spell is flagged harmful: a harmful-flagged spell
+        /// applied as a buff (Fury of Elune on its druid) cannot be removed.
+        bool AuraHarmfulOnBearer(Aura const* aura)
+        {
+            if (!aura || !aura->GetOwner())
+                return false;
+            AuraApplication const* const app = aura->GetApplicationOfTarget(aura->GetOwner()->GetGUID());
+            return app && !app->IsPositive();
+        }
+
         bool HasDebuffOfType(Unit* unit, DispelType type)
         {
             if (!unit || DoNotDispelAuraOn(unit, type))
@@ -1772,7 +1783,7 @@ namespace BotRotationDsl
             for (auto const& entry : unit->GetAppliedAuras())
             {
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
-                if (info && !info->IsPositive() && info->Dispel == type)
+                if (info && !entry.second->IsPositive() && info->Dispel == type)
                     return true;
             }
             return false;
@@ -2904,7 +2915,7 @@ namespace BotRotationDsl
                     if (element && element->Aura)
                     {
                         SpellInfo const* const info = element->Aura->GetSpellInfo();
-                        return Value::Num(info && !info->IsPositive() && uint32(info->Dispel) == type && !DoNotDispelAuras.count(info->Id)
+                        return Value::Num(info && AuraHarmfulOnBearer(element->Aura) && uint32(info->Dispel) == type && !DoNotDispelAuras.count(info->Id)
                             && !BotEncounter::DispelHeld(element->Aura->GetOwner()->ToUnit(), info->Id) ? 1 : 0);
                     }
                     Unit* const holder = (element && element->Unit) ? element->Unit : bot;

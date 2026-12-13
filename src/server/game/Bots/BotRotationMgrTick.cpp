@@ -598,7 +598,7 @@ namespace BotRotationDsl
             for (auto const& entry : unit->GetAppliedAuras())
             {
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
-                if (info && !info->IsPositive() && info->Dispel != DISPEL_NONE)
+                if (info && !entry.second->IsPositive() && info->Dispel != DISPEL_NONE)
                     return true;
             }
 
