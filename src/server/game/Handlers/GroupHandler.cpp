@@ -123,7 +123,8 @@ void WorldSession::HandlePartyInviteOpcode(WorldPackets::Party::PartyInviteClien
     {
         SendPartyResult(PARTY_OP_INVITE, invitedPlayer->GetName(), ERR_ALREADY_IN_GROUP_S);
 
-        if (group2)
+        // A bot session's client (a self-bot's) is not told: BotMgr answers its invites.
+        if (group2 && !invitedPlayer->GetSession()->IsBotSession())
         {
             // tell the player that they were invited but it failed as they were already in a group
             WorldPackets::Party::PartyInvite partyInvite;
@@ -179,12 +180,16 @@ void WorldSession::HandlePartyInviteOpcode(WorldPackets::Party::PartyInviteClien
         }
     }
 
-    WorldPackets::Party::PartyInvite partyInvite;
-    partyInvite.Initialize(invitingPlayer, 0, true);
-    invitedPlayer->SendDirectMessage(partyInvite.Write());
+    // A bot session gets no invite packet: BotMgr answers the invite on its behalf according to
+    // Bot.AcceptInvites. A self-bot's session still holds the client's socket, and the client would show
+    // the invite popup (Accept/Decline) after the server has already seated it in the group.
+    if (!invitedPlayer->GetSession()->IsBotSession())
+    {
+        WorldPackets::Party::PartyInvite partyInvite;
+        partyInvite.Initialize(invitingPlayer, 0, true);
+        invitedPlayer->SendDirectMessage(partyInvite.Write());
+    }
 
-    // Socket-less bots never receive the invite packet; let BotMgr answer it
-    // on their behalf according to the Bot.AcceptInvites config option.
     sBotMgr->HandleBotGroupInvite(invitedPlayer, packet.PartyIndex);
 
     SendPartyResult(PARTY_OP_INVITE, invitedPlayer->GetName(), ERR_PARTY_RESULT_OK);
