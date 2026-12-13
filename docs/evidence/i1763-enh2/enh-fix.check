@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_12_02_characters_bot_rotation_enhancement_lava_lash.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_12_07_world_stormsurge_ashen_catalyst_procs.sql'" == 1
+db world "SELECT SpellFamilyMask0 + SpellFamilyMask2 FROM spell_proc WHERE SpellId=201845" == 0
+db world "SELECT SpellFamilyMask2 FROM spell_proc WHERE SpellId=390370" == 4
+db "SELECT INSTR(rotation, 'aura_stacks(344179) >= 5 or not knows(187880)') > 0 FROM bot_rotation_strategies WHERE name='native' AND spec_id=263" == 1
+log "spell_sha_ashen_catalyst` did not match dbc effect data" == 0
