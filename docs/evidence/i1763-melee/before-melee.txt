@@ -1,0 +1,66 @@
+# take 9 (slice i1763t9, rev 63c925f98c, before the rim fix)
+encounter 1 kill 227.7 s
+  bot            spec    echo_s stall_s  white white/min walk_in_reach_s detour_in_reach_s
+  Muchaefux      Feral     78.0      40      9       6.9               7                 3
+  Nirelglek      Ret       79.7      30     23      17.3               7                 4
+  Vaehel         Ret       79.1      30     23      17.5              18                14
+  Gigun          Ret       83.7      45      5       3.6               4                 2
+  Vehousork      Ret       98.7      30     22      13.4               5                 2
+  Dotraemeln     FrostDK    98.7      25     61      37.1              32                27
+  Vlaeleln       Ret       92.7      30     22      14.2               6                 5
+  Taekaeveik     Arms      82.8      10     19      13.8               9                 5
+  total                   693.3     240    184      15.9              88                62
+
+# before: run W after set (slice i1763wa, rev 996120c1ba: rim fix, not this fix)
+encounter 1 kill 162.0 s
+  bot            spec    echo_s stall_s  white white/min walk_in_reach_s detour_in_reach_s
+  Gedorzeix      Ret       61.7       0     26      25.3              22                14
+  Kiatox         Fury      59.7       0     44      44.2              29                20
+  Brebroularx    Enh       61.9       0     44      42.7              22                15
+  Tharmax        Ret       57.3       0     24      25.2              22                13
+  Saeleitou      Arms      55.7       0     24      25.8              20                 9
+  Butei          Ret       51.7      10     11      12.8              27                17
+  total                   348.0      10    173      29.8             142                88
+encounter 3 kill 150.8 s
+  bot            spec    echo_s stall_s  white white/min walk_in_reach_s detour_in_reach_s
+  Gedorzeixa     Ret       61.3      15     15      14.7              16                 8
+  Kiatoxa        Fury      61.3      15     28      27.4              29                15
+  Brebroularxa   Enh       61.3      10     24      23.5              25                13
+  Tharmaxa       Ret       61.3       5     25      24.5              17                 7
+  Saeleitoua     Arms      61.3      15     15      14.7              20                 8
+  Buteia         Ret       61.3       5     23      22.5              24                11
+  total                   367.6      65    130      21.2             131                62
+encounter 4 kill 167.0 s
+  bot            spec    echo_s stall_s  white white/min walk_in_reach_s detour_in_reach_s
+  Gedorzeixb     Ret       53.3       0     21      23.7              27                 5
+  Kiatoxb        Fury      53.4       0     43      48.3              28                13
+  Brebroularxb   Enh       53.3       0     36      40.6              39                22
+  Tharmaxb       Ret       53.4       0     25      28.1               8                 2
+  Saeleitoub     Arms      53.4       0     22      24.7              14                 1
+  Buteib         Ret       53.3       0      9      10.1              22                11
+  total                   320.0       0    156      29.2             138                54
+
+# run W before set (rev ef2dd566ea)
+encounter 1 kill 277.8 s
+  bot            spec    echo_s stall_s  white white/min walk_in_reach_s detour_in_reach_s
+  Kiatoxb        Fury      71.6      10     25      20.9              39                13
+  Saeleitoub     Arms      92.0       5     31      20.2              35                12
+  Buteib         Ret       92.0       0     38      24.8              36                14
+  total                   255.6      15     94      22.1             110                39
+encounter 2 kill 146.6 s
+  bot            spec    echo_s stall_s  white white/min walk_in_reach_s detour_in_reach_s
+  Gedorzeixa     Ret       62.0       0     27      26.1               4                 3
+  Kiatoxa        Fury      62.0       5     32      31.0               4                 3
+  Brebroularxa   Enh       62.0       0     29      28.1               3                 2
+  Tharmaxa       Ret       62.0       0     26      25.2               4                 2
+  Saeleitoua     Arms      62.0       5     20      19.4               4                 2
+  Buteia         Ret       62.0       0     20      19.4               5                 3
+  total                   371.7      10    154      24.9              24                15
+encounter 3 kill 237.4 s
+  bot            spec    echo_s stall_s  white white/min walk_in_reach_s detour_in_reach_s
+  Gedorzeix      Ret       71.4       0     30      25.2              30                11
+  Kiatox         Fury      71.4       0     56      47.1              36                15
+  Tharmax        Ret       71.4       0     34      28.6              33                15
+  Saeleitou      Arms      71.4       0     24      20.2              32                14
+  Butei          Ret       71.4       0     33      27.7              35                 8
+  total                   356.9       0    177      29.8             166                63
