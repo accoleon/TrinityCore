@@ -25,6 +25,8 @@ from collections import Counter, defaultdict
 
 REND, POISON_BOLT, BURST = 1287434, 1290147, 1292899
 LATE_MS = 3000
+# Casts of the before arm carry no `triggered` field; its one passive removal is Soul Cleanse, which Immolation Aura triggers.
+PASSIVE_PROCS = {1266617}
 SAME_CAST_MS = 5    # a multi-effect dispel (Nature's Cure has three) closes its order with its last effect, a few ms after the first removed the aura
 OPEN = {"issued", "accepted", "fired"}
 
@@ -56,6 +58,7 @@ def analyse_pull(db, enc, run_id, inst, opened, ended, result):
     apps, ends, casts = {}, {}, defaultdict(list)
     late = []
     all_casts = 0
+    nothing = Counter()     # (rotation|triggered, result) -> casts
     for t, typ, p in db.execute(
             "select t, type, payload from event where run_id=? and subsystem='Combat' and feature='dispel' and t between ? and ? order by id",
             (run_id, opened - 5000, end)):
@@ -65,12 +68,19 @@ def analyse_pull(db, enc, run_id, inst, opened, ended, result):
         elif typ == "ended" and d["app"] in apps:
             ends[d["app"]] = dict(d, t=t)
         elif typ == "cast" and d["target_guid"] in players:
+            triggered = bool(d["triggered"]) if "triggered" in d else d["spell"] in PASSIVE_PROCS
+            nothing[("triggered" if triggered else "rotation", d["result"])] += 1
+            if triggered:
+                continue
             all_casts += 1
             if d["app"]:
                 casts[d["app"]].append(dict(d, t=t))
             elif d.get("last_end_why") == "dispel" and d.get("last_end_ago_ms", 1 << 30) <= LATE_MS:
                 late.append(dict(d, t=t))
-    out["dispel_casts_all"] = all_casts
+    out["dispel_casts_all"] = all_casts      # rotation casts: triggered ones are counted apart
+    out["rotation_casts_nothing"] = nothing[("rotation", "nothing")]
+    out["triggered_casts_nothing"] = nothing[("triggered", "nothing")]
+    out["triggered_casts"] = sum(v for (k, _), v in nothing.items() if k == "triggered")
 
     def aura_stats(aura):
         mine = [a for a, d in apps.items() if d["aura"] == aura]
@@ -207,7 +217,9 @@ def render(label, pulls):
                  f"median {med(pages)} ms range {span(pages)}; casts per removed {round(pb('casts_reaching') / pb('dispel'), 2) if pb('dispel') else None}; doubled {pb('doubled')}")
     lines.append(f"All dispellable applications: {sum(p['all_apps'] for p in pulls)}, removed by dispel {sum(p['all_removed_by_dispel'] for p in pulls)}, "
                  f"casts reaching {sum(p['all_casts_reaching'] for p in pulls)}, doubled {sum(p['all_doubled'] for p in pulls)}; "
-                 f"every dispel cast on a pull player {sum(p['dispel_casts_all'] for p in pulls)}")
+                 f"rotation dispel casts on a pull player {sum(p['dispel_casts_all'] for p in pulls)}, of which removed nothing "
+                 f"{sum(p['rotation_casts_nothing'] for p in pulls)}; triggered dispels {sum(p['triggered_casts'] for p in pulls)}, "
+                 f"of which removed nothing {sum(p['triggered_casts_nothing'] for p in pulls)}")
     o = Counter()
     for p in pulls:
         for k, v in p["orders"].items():
