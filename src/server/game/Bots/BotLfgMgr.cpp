@@ -1126,6 +1126,25 @@ void BotLfgMgr::DropSavedSeat(ObjectGuid guid)
     CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM bot_lfg_seat_restore WHERE guid = {}", guid.GetCounter()).c_str());
 }
 
+void BotLfgMgr::OnBotStaged(ObjectGuid guid)
+{
+    _stagedRunDone.erase(guid);
+
+    // Read the rows first, or a bot staged before the first world tick with online bots would keep a row the
+    // load then adopts.
+    if (!_savedSeatsLoaded)
+        LoadSavedSeats();
+    std::map<ObjectGuid, Assignment>::const_iterator saved = _savedSeats.find(guid);
+    if (saved == _savedSeats.end() && !_seatRows.count(guid))
+        return;
+
+    if (saved != _savedSeats.end())
+        BotEvent("Group", "finder", "queue").By("framework").Str("result", "seat_dropped").Str("why", "staged")
+            .UInt("bot_guid", uint32(guid.GetCounter())).UInt("lfg_dungeon", saved->second.DungeonId)
+            .Bool("self_queue", saved->second.SelfQueue).Emit();
+    DropSavedSeat(guid);
+}
+
 void BotLfgMgr::UpdateBot(Player* bot)
 {
     if (!bot || !bot->IsInWorld())
@@ -2165,6 +2184,8 @@ void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const&
         RestoreAfterLfg(ObjectAccessor::FindConnectedPlayer(guid), guid, why);
         _assignment.erase(guid);
         _staleDungeonSinceMs.erase(guid);
+        if (sBotPoolMgr->IsBotStaged(guid))
+            _stagedRunDone.insert(guid);
 
         // A member of the run may still be booked as one of a wait's fill bots;
         // the run it was placed in is gone, so no fill may claim it any more.
@@ -2868,6 +2889,13 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
         if (bot->GetGroup())
         {
             EmitCandidate(bot, dungeonId, "not_candidate", "in_group");
+            continue;
+        }
+
+        // A staged bot plays the run its stage file set up; once it has left a run it waits for the next staging.
+        if (_stagedRunDone.count(info.Guid))
+        {
+            EmitCandidate(bot, dungeonId, "not_candidate", "staged_run_done");
             continue;
         }
 
@@ -5470,7 +5498,7 @@ void BotLfgMgr::StopBot(ObjectGuid guid, bool shutdown)
 
 std::size_t BotLfgMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
-    kept = _savedSeats.count(guid) + _seatRows.count(guid);
+    kept = _savedSeats.count(guid) + _seatRows.count(guid) + _stagedRunDone.count(guid);
     return _deferredSpecRestore.count(guid) + _assignment.count(guid) + _waitKeptLogged.count(guid)
         + _refusedUntilMs.count(guid) + _seenProposals.count(guid) + _staleDungeonSinceMs.count(guid)
         + _staleReturnTried.count(guid) + _refusedLfgTeleports.count(guid) + _botsToSendOut.count(guid)
