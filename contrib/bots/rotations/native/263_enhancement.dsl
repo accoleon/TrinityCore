@@ -26,8 +26,8 @@ when knows(57994) and self_level >= 12 and ready(57994) and victim and in_combat
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 when knows(108271) and self_level >= 42 and ready(108271) and in_combat and self_deadly and not has_aura(108271) -> cast 108271 self
 when knows(108271) and self_level >= 42 and ready(108271) and in_combat and self_hp_pct <= 35 -> cast 108271 self
-# step 2: 470057 Voltaic Blaze while Flame Shock is not active (Icy Veins Totemic, single target and AoE rule 1), and when Flame Shock is about to end
-when knows(470057) and self_level >= 10 and ready(470057) and victim and in_combat and (not target_aura(188389) or target_aura_remaining(188389) <= 6000) -> cast 470057 victim
+# step 2: 470057 Voltaic Blaze on cooldown (Wowhead Totemic rule 1: it keeps Flame Shock applied; with the 12.1 2-piece also on cooldown)
+when knows(470057) and self_level >= 10 and ready(470057) and victim and in_combat -> cast 470057 victim
 # step 3: 470411 Flame Shock
 when knows(470411) and self_level >= 10 and ready(470411) and victim and in_combat and not target_aura(188389) -> cast 470411 victim
 # step 4: 462854 Skyfury
@@ -49,35 +49,35 @@ when knows(444995) and self_level >= 10 and ready(444995) and victim and in_comb
 # step 8b: 1221348 Surging Totem recall (summons the totem nearby, 6 s cooldown): the totem is out and the victim is beyond its
 # Tremor radius (455622, 8 yd); own_summon_distance is -1 with no totem out, so the rule never summons one by itself
 when knows(1221348) and ready(1221348) and victim and in_combat and own_summon_distance(225409) > 7 -> cast 1221348 victim
-# Steps 9 on follow Icy Veins' Totemic raid priority (12.1.7; docs/evidence/i1763-enh9/icy-veins-totemic.txt), which wins over
-# Wowhead's and Method's Stormbringer text and SimulationCraft's `actions.single_totemic` / `actions.aoe`. Single target:
-# Voltaic Blaze (step 2, no Flame Shock) - Surging Totem - Sundering - Lava Lash on Hot Hand 215785 or Whirling Fire 453405 -
-# Voltaic Blaze - Doom Winds - Primordial Storm at 10 Maelstrom Weapon 344179 (5 when its 1218125 window ends) - Crash
-# Lightning - Stormstrike in Doom Winds 466772 - Lightning Bolt at 10 (5+ when Elemental Tempo 1250364 brings Lava Lash
-# back) - Lava Lash - Stormstrike - Lightning Bolt at 5+. Two or more enemies within 10 yd of the victim (Chain Lightning from
-# the second target): Doom Winds ahead of Lava Lash, Chain Lightning in place of Lightning Bolt. Ascendance is off in this build.
-# Opener steps that cannot run: the pre-cast Crash Lightning and the pre-pot Potion of Recklessness (no pre-pull hook);
-# Voltaic Blaze, Surging Totem, Sundering, Lava Lash, Doom Winds, Primordial Storm run in the opener's order below.
-# step 9: 197214 Sundering right after Surging Totem, outside the Primordial Storm window (inside it, Sundering resolves to Primordial Storm)
-when knows(197214) and self_level >= 10 and ready(197214) and victim and in_combat and not has_aura(1218125) -> cast 197214 victim
+# Steps 9 on follow Wowhead's Totemic raid priority (12.1.7; sources and hover notes in docs/evidence/i1763-enh9/totemic-sources.md),
+# which agrees with Icy Veins' Totemic list except the Sundering position, and wins over Method's Stormbringer text and
+# SimulationCraft's `actions.single_totemic` / `actions.aoe`. Single target: Voltaic Blaze (step 2) - Surging Totem - Lava Lash on
+# Hot Hand 215785 or Whirling Fire 453405 - Sundering - Doom Winds - Primordial Storm at 10 Maelstrom Weapon 344179 (5 when
+# its 1218125 window ends) - Crash Lightning - Stormstrike in Doom Winds 466772 - Lightning Bolt at 10 (5+ when Elemental
+# Tempo 1250364 brings Lava Lash back, or when the spend extends Hot Hand) - Lava Lash - Stormstrike - Lightning Bolt at 5+.
+# Two or more enemies within 10 yd of the victim (Chain Lightning from the second target): Sundering and Doom Winds ahead of
+# the Hot Hand Lava Lash, Chain Lightning in place of Lightning Bolt. Ascendance is off in this build. Opener steps that cannot
+# run: the pre-cast Crash Lightning and the pre-pot Potion of Recklessness (no pre-pull hook); the rest run in the opener's order below.
+# step 9: 197214 Sundering ahead of the Hot Hand Lava Lash with two or more enemies (AoE rule 3), outside the Primordial Storm window
+when knows(197214) and self_level >= 10 and ready(197214) and victim and in_combat and target_enemies_within(10) >= 2 and not has_aura(1218125) -> cast 197214 victim
 # step 10: 384352 Doom Winds ahead of Lava Lash with two or more enemies (AoE rule 4)
 when knows(384352) and self_level >= 10 and ready(384352) and victim and in_combat and target_enemies_within(10) >= 2 and not own_aura_up(384352) -> cast 384352
 # step 11: 60103 Lava Lash with Hot Hand or Whirling Fire
 when knows(60103) and self_level >= 11 and ready(60103) and victim and in_combat and (has_aura(215785) or has_aura(453405)) -> cast 60103 victim
-# step 12: 470057 Voltaic Blaze on cooldown
-when knows(470057) and self_level >= 10 and ready(470057) and victim and in_combat -> cast 470057 victim
-# step 13: 384352 Doom Winds (single target: after the Hot Hand Lava Lash and Voltaic Blaze)
+# step 12: 197214 Sundering on cooldown after the Hot Hand Lava Lash, outside the Primordial Storm window (inside it, Sundering resolves to Primordial Storm)
+when knows(197214) and self_level >= 10 and ready(197214) and victim and in_combat and not has_aura(1218125) -> cast 197214 victim
+# step 13: 384352 Doom Winds
 when knows(384352) and self_level >= 10 and ready(384352) and in_combat and not own_aura_up(384352) -> cast 384352
 # step 14: 1218090 Primordial Storm (cast through Sundering 197214) at 10 Maelstrom Weapon, or 5 when the window ends
 when knows(197214) and ready(197214) and victim and in_combat and has_aura(1218125) and (aura_stacks(344179) >= 10 or (self_aura_remaining(1218125) < 3500 and aura_stacks(344179) >= 5)) -> cast 197214 victim
-# step 15: 187874 Crash Lightning whenever available (Storm Unleashed: overlapping applications)
+# step 15: 187874 Crash Lightning on cooldown (Storm Unleashed: overlapping applications)
 when knows(187874) and self_level >= 10 and ready(187874) and victim and in_combat and (knows(1262713) or not has_aura(1252415) or has_aura(466772)) -> cast 187874 victim
 # step 16: 17364 Stormstrike during Doom Winds (Thorim's Invocation discharges Lightning Bolt)
 when knows(17364) and self_level >= 10 and ready(17364) and victim and in_combat and knows(384444) and has_aura(466772) -> cast 17364 victim
-# step 17: 188443 Chain Lightning at 10 Maelstrom Weapon with two or more enemies near the victim
-when knows(188443) and ready(188443) and victim and in_combat and aura_stacks(344179) >= 10 and target_enemies_within(10) >= 2 -> cast 188443 victim
-# step 18: 188196 Lightning Bolt at 10 Maelstrom Weapon, or at 5+ when Elemental Tempo brings Lava Lash back before the spend ends
-when knows(188196) and knows(187880) and ready(188196) and victim and in_combat and (aura_stacks(344179) >= 10 or (knows(1250364) and aura_stacks(344179) >= 5 and cd_remaining(60103) > 1500 and cd_remaining(60103) <= aura_stacks(344179) * 300)) -> cast 188196 victim
+# step 17: 188443 Chain Lightning at 10 Maelstrom Weapon, or 5+ under the two Lightning Bolt conditions below, with two or more enemies near the victim
+when knows(188443) and ready(188443) and victim and in_combat and target_enemies_within(10) >= 2 and (aura_stacks(344179) >= 10 or (aura_stacks(344179) >= 5 and ((knows(1250364) and cd_remaining(60103) > 1500 and cd_remaining(60103) <= aura_stacks(344179) * 300) or (has_aura(215785) and self_aura_remaining(215785) <= 3000)))) -> cast 188443 victim
+# step 18: 188196 Lightning Bolt at 10 Maelstrom Weapon, or at 5+ when Elemental Tempo brings Lava Lash back before the spend ends or the spend extends Hot Hand for another cast
+when knows(188196) and knows(187880) and ready(188196) and victim and in_combat and (aura_stacks(344179) >= 10 or (aura_stacks(344179) >= 5 and ((knows(1250364) and cd_remaining(60103) > 1500 and cd_remaining(60103) <= aura_stacks(344179) * 300) or (has_aura(215785) and self_aura_remaining(215785) <= 3000)))) -> cast 188196 victim
 # step 19: 60103 Lava Lash
 when knows(60103) and self_level >= 11 and ready(60103) and victim and in_combat -> cast 60103 victim
 # step 20: 17364 Stormstrike
