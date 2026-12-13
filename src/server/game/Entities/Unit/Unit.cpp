@@ -7280,6 +7280,22 @@ float Unit::SpellDamagePctDone(Unit* victim, SpellInfo const* spellProto, Damage
     if (AuraEffect const* giantkiller = GetAuraEffect(362980, EFFECT_0, GetGUID()))
         AddPct(DoneTotalMod, float(giantkiller->GetAmount()) * victim->GetHealthPct() / 100.0f);
 
+    // Mastery: Shadow Weaving 343690 (Shadow): priest damage rises by the mastery effect's percent for each of the
+    // priest's Vampiric Touch 34914, Shadow Word: Pain 589 and Shadow Word: Madness 335467 on the target; during
+    // Voidform 194249 every target counts all three.
+    if (spellProto->SpellFamilyName == SPELLFAMILY_PRIEST)
+    {
+        if (AuraEffect const* shadowWeaving = GetAuraEffect(343690, EFFECT_0, GetGUID()))
+        {
+            uint32 dots = 3;
+            if (!HasAura(194249))
+                dots = uint32(victim->HasAura(34914, GetGUID())) + uint32(victim->HasAura(589, GetGUID()))
+                    + uint32(victim->HasAura(335467, GetGUID()));
+            if (dots)
+                AddPct(DoneTotalMod, float(shadowWeaving->GetAmount()) * float(dots));
+        }
+    }
+
     // Custom scripted damage
     switch (spellProto->SpellFamilyName)
     {

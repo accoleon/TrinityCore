@@ -29,23 +29,28 @@ when knows(32379) and self_level >= 14 and ready(32379) and victim and in_combat
 when knows(21562) and self_level >= 6 and ready(21562) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(21562)) and not weapon_imbued(21562) and not poison_class_up(21562) and not heal_not_needed(21562) and not dot_still_running(21562) -> cast 21562
 # step 4: 232698 Shadowform
 when knows(232698) and self_level >= 10 and ready(232698) and in_combat and not own_aura_up(232698) and not weapon_imbued(232698) and not poison_class_up(232698) and not heal_not_needed(232698) and not dot_still_running(232698) -> cast 232698
-# step 5: 1227280 Tentacle Slam
-when knows(1227280) and self_level >= 10 and ready(1227280) and in_combat and not own_aura_up(1227280) and not weapon_imbued(1227280) and not poison_class_up(1227280) and not heal_not_needed(1227280) and not dot_still_running(1227280) -> cast 1227280
-# step 6: 34914 Vampiric Touch
-when knows(34914) and self_level >= 10 and ready(34914) and in_combat and not own_aura_up(34914) and not weapon_imbued(34914) and not poison_class_up(34914) and not heal_not_needed(34914) and not dot_still_running(34914) -> cast 34914
-# step 7: 589 Shadow Word: Pain
-when knows(589) and self_level >= 10 and ready(589) and in_combat and not own_aura_up(589) and not weapon_imbued(589) and not poison_class_up(589) and not heal_not_needed(589) and not dot_still_running(589) -> cast 589
-# step 8: 228260 Voidform
-when knows(228260) and self_level >= 10 and ready(228260) and in_combat and not own_aura_up(228260) and not weapon_imbued(228260) and not poison_class_up(228260) and not heal_not_needed(228260) and not dot_still_running(228260) -> cast 228260
-# step 9: 10060 Power Infusion
-when knows(10060) and self_level >= 58 and ready(10060) and in_combat and not own_aura_up(10060) and not weapon_imbued(10060) and not poison_class_up(10060) and not heal_not_needed(10060) and not dot_still_running(10060) -> cast 10060
-# step 10: 335467 Shadow Word: Madness
-when knows(335467) and self_level >= 10 and ready(335467) and in_combat and not own_aura_up(335467) and not weapon_imbued(335467) and not poison_class_up(335467) and not heal_not_needed(335467) and not dot_still_running(335467) -> cast 335467
-# step 11: 120644 Halo
-when knows(120644) and self_level >= 10 and ready(120644) and in_combat and not own_aura_up(120644) and not weapon_imbued(120644) and not poison_class_up(120644) and not heal_not_needed(120644) and not dot_still_running(120644) -> cast 120644
-# step 12: 8092 Mind Blast
-when knows(8092) and self_level >= 10 and ready(8092) and in_combat and not own_aura_up(8092) and not weapon_imbued(8092) and not poison_class_up(8092) and not heal_not_needed(8092) and not dot_still_running(8092) -> cast 8092
-# step 13: 263165 Void Torrent
-when knows(263165) and self_level >= 10 and ready(263165) and in_combat and not own_aura_up(263165) and not weapon_imbued(263165) and not poison_class_up(263165) and not heal_not_needed(263165) and not dot_still_running(263165) -> cast 263165
-# step 14: 15407 Mind Flay
-when knows(15407) and self_level >= 10 and ready(15407) and in_combat and not own_aura_up(15407) and not weapon_imbued(15407) and not poison_class_up(15407) and not heal_not_needed(15407) and not dot_still_running(15407) -> cast 15407
+# Single-target priority: Wowhead's Archon list (Midnight), with SimulationCraft's priest_shadow.simc for the lines Wowhead
+# leaves to cooldowns (Voidform, Void Volley). docs/evidence/i1716/shadow/source-priority.txt holds both lists.
+# 1. Keep Vampiric Touch up: Tentacle Slam applies it, a hard cast when Tentacle Slam has no charge.
+when knows(1227280) and ready(1227280) and victim and in_combat and target_aura_remaining(34914) == 0 -> cast 1227280 victim
+when knows(34914) and ready(34914) and victim and in_combat and target_aura_remaining(34914) <= 4000 and not ready(1227280) -> cast 34914 victim
+# 2. Halo. 3. Power Infusion.
+when knows(120644) and ready(120644) and in_combat and victim -> cast 120644
+when knows(10060) and self_level >= 58 and ready(10060) and in_combat and victim and not own_aura_up(10060) -> cast 10060
+# Voidform once Vampiric Touch and Shadow Word: Pain are up (SimulationCraft cds: voidform,if=dots up); while a Void
+# Volley charge is up (Voidform 1242171, Crushing Void 1279437) this button is Void Volley, spent at once.
+when knows(228260) and ready(228260) and in_combat and victim and (has_aura(1242171) or has_aura(1279437) or (target_aura_remaining(34914) > 0 and target_aura_remaining(589) > 0)) -> cast 228260 victim
+# 4. Shadow Word: Madness when it is not on the target or about to fall off, when Insanity is about to cap (raw power,
+# 100 per point: 65 of 100), and during Voidform.
+when knows(335467) and ready(335467) and affordable(335467) and in_combat and victim and (target_aura_remaining(335467) <= 3000 or power(13) >= 6500 or has_aura(194249)) -> cast 335467 victim
+# 5. Mind Blast.
+when knows(8092) and ready(8092) and in_combat and victim -> cast 8092 victim
+# 6. Mind Flay: Insanity (Mind Flay's button while 391401 is up) when Shadow Word: Madness is on the target.
+when knows(15407) and ready(15407) and in_combat and victim and has_aura(391401) and target_aura_remaining(335467) > 0 -> cast 15407 victim
+# 8. Tentacle Slam on its charges (the class set 4pc turns each into a Void Volley).
+when knows(1227280) and ready(1227280) and in_combat and victim -> cast 1227280 victim
+# Shadow Word: Pain kept up for Shadow Weaving and Invoked Nightmare.
+when knows(589) and ready(589) and in_combat and victim and target_aura_remaining(589) <= 4000 -> cast 589 victim
+when knows(263165) and self_level >= 10 and ready(263165) and in_combat and victim -> cast 263165 victim
+# 10. Mind Flay, the filler (Mind Flay: Insanity while its buff is up).
+when knows(15407) and self_level >= 10 and ready(15407) and in_combat and victim -> cast 15407 victim
