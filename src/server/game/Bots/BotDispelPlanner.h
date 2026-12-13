@@ -184,7 +184,7 @@ namespace BotDispelPlan
         /// or not among the removed; with no order an `Own` record takes the outcome. Returns the order id (0: no
         /// record).
         uint64 Outcome(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, ObjectGuid bearer,
-            std::string const& bearerName, std::vector<Attempt> const& attempts, uint32 nowMs);
+            std::string const& bearerName, std::vector<Attempt> const& attempts, uint32 nowMs, bool triggered = false);
         /// \a aura of \a caster ended on \a bearer (dispelled by anyone, expired, the bearer died): its open orders close.
         void AuraEnded(ObjectGuid bearer, uint32 aura, ObjectGuid caster, bool bearerDied, uint32 nowMs);
 

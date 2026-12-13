@@ -317,7 +317,7 @@ uint64 BotRotationMgr::FireDispelOrder(Player* bot, Unit* target, SpellInfo cons
     return id;
 }
 
-uint64 BotRotationMgr::NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* target, std::vector<BotDispelPlan::Attempt> const& attempts)
+uint64 BotRotationMgr::NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* target, std::vector<BotDispelPlan::Attempt> const& attempts, bool triggered)
 {
     Player* const bot = dispeller ? dispeller->ToPlayer() : nullptr;
     if (!bot || !target || !sBotMgr->IsBotLoggedIn(bot->GetGUID()))
@@ -329,7 +329,7 @@ uint64 BotRotationMgr::NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* 
     if (!controller)
         return 0;
     uint64 const id = controller->DispelLane().Outcome(bot->GetGUID(), bot->GetName(), group->GetGUID(), spellId, target->GetGUID(),
-        target->GetName(), attempts, GameTime::GetGameTimeMS());
+        target->GetName(), attempts, GameTime::GetGameTimeMS(), triggered);
     BotOrder::EmitChanges(controller->OrderBoard(), target->GetMap());
     return id;
 }

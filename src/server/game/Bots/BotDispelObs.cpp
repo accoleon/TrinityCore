@@ -167,7 +167,7 @@ namespace BotDispelObs
             .Int("age_ms", int32(now - app.AppliedMs)).Emit();
     }
 
-    void OnDispel(Unit* dispeller, uint32 spell, Unit* target, std::vector<Attempt> const& attempts, ObjectGuid castId, bool lastEffect)
+    void OnDispel(Unit* dispeller, uint32 spell, Unit* target, std::vector<Attempt> const& attempts, ObjectGuid castId, bool lastEffect, bool triggered)
     {
         Player* const bearer = target ? target->ToPlayer() : nullptr;
         Player* const caster = dispeller ? dispeller->ToPlayer() : nullptr;
@@ -200,14 +200,14 @@ namespace BotDispelObs
         std::vector<BotDispelPlan::Attempt> aimed;
         for (Attempt const& attempt : tried)
             aimed.push_back({ attempt.Aura, attempt.AuraCaster, attempt.Removed });
-        uint64 const orderId = sBotRotationMgr->NoteDispelOutcome(dispeller, spell, target, aimed);
+        uint64 const orderId = sBotRotationMgr->NoteDispelOutcome(dispeller, spell, target, aimed, triggered);
         auto const emit = [&](uint64 appId, uint32 appliedMs, Attempt const* attempt, Ended const* last)
         {
             BotEvent event = Event("cast", bearer);
             event.By(IsBot(caster) ? "bot" : "framework").UInt("app", appId).Str("dispeller", caster->GetName())
                 .UInt("dispeller_guid", caster->GetGUID().GetCounter()).UInt("spell", spell).Str("target", bearer->GetName())
                 .UInt("target_guid", bearer->GetGUID().GetCounter()).UInt("aura", attempt ? attempt->Aura : 0)
-                .Str("result", !attempt ? "nothing" : attempt->Removed ? "removed" : "resisted").UInt("order_id", orderId)
+                .Str("result", !attempt ? "nothing" : attempt->Removed ? "removed" : "resisted").UInt("order_id", orderId).UInt("triggered", triggered ? 1 : 0)
                 .Int("since_applied_ms", appId ? int32(now - appliedMs) : -1);
             if (last)
                 event.UInt("last_end_app", last->App).UInt("last_end_aura", last->Aura).Str("last_end_why", last->Why)
