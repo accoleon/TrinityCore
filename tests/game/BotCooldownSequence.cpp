@@ -165,7 +165,7 @@ TEST_CASE("Sequence plan: never two cooldowns in one window", "[botcooldownplan]
         Healer(5, "Paladin", 31821, 180000),
     };
     // More healers than windows, and a window already held by a fixed row.
-    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 10000), Window(2, 12000) };
+    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 10000), Window(2, 30000) };
     auto const rows = BotCooldownPlan::PlanSequence(windows, agents, Now, Lead);
     CHECK(rows.size() == 2);
     ByWindow(rows);
@@ -237,4 +237,36 @@ TEST_CASE("Sequence plan: a bot holding two accepted orders of one spell lands t
     lane.Sweep(snapshot, BotCooldownPlan::Config{});
     for (BotCooldownPlan::Order const& order : lane.Orders())
         REQUIRE(order.State != BotCooldownPlan::OrderState::Missed);
+}
+
+TEST_CASE("Sequence plan: overlapping windows take one cooldown", "[botcooldownplan]")
+{
+    std::vector<BotCooldownPlan::Agent> agents = {
+        Healer(1, "Druid", Tranquility, 180000),
+        Healer(3, "Disc", Barrier, 180000),
+    };
+    // A guide rule's window 28-40 s and a follow-up hit 34-40 s of the same boss event: one row, on the heavier.
+    BotCooldownPlan::UpcomingWindow rule = Window(1, 28000, 1.0f);
+    rule.EndMs = Now + 40000;
+    BotCooldownPlan::UpcomingWindow hit = Window(2, 34000, 3.0f);
+    hit.EndMs = Now + 40000;
+    auto const rows = BotCooldownPlan::PlanSequence({ rule, hit }, agents, Now, Lead);
+    REQUIRE(rows.size() == 1);
+    CHECK(rows[0].WindowKey == 2);
+
+    // A window that starts inside a fixed row's cooldown effect (fired at 26 s, 8 s) gets no row; a later one does.
+    BotCooldownPlan::UpcomingWindow inEffect = Window(3, 33000);
+    BotCooldownPlan::UpcomingWindow later = Window(4, 60000);
+    BotCooldownPlan::PlanRow fixedRow;
+    fixedRow.WindowKey = 9;
+    fixedRow.Party = Raid;
+    fixedRow.StartMs = Now + 28000;
+    fixedRow.EndMs = Now + 30000;
+    fixedRow.Bot = Guid(1);
+    fixedRow.Spell = Tranquility;
+    fixedRow.RecoveryMs = 180000;
+    fixedRow.EffectMs = 8000;
+    auto const next = BotCooldownPlan::PlanSequence({ inEffect, later }, agents, Now, Lead, { fixedRow });
+    REQUIRE(next.size() == 1);
+    CHECK(next[0].WindowKey == 4);
 }
