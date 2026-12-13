@@ -1,0 +1,7 @@
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_13_09_world
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM spell_script_names WHERE spell_id=32680
+PASS  5  db  2 == 2  SELECT COUNT(*) FROM characters c JOIN character_skills s ON
+PASS  6  log  75 >= 75  teleported in to map 3004 .*Result: 0
+PASS  7  log  0 == 0  World Thread hangs
+PASS  8  log  0 == 0  Possible infinite proc loop
+check: 6 passed, 0 failed
