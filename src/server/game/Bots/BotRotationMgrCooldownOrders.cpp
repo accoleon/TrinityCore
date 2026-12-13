@@ -733,10 +733,14 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot) const
             return std::nullopt;
         if (board.AcceptedOrderOf(bot->GetGUID()))
             return false;
-        // A planned window is due (from its order's lead to its end): its planned order answers it, no own cast in it.
-        // Damage the plan does not hold keeps the own rows and the reactive windows outside that span.
         uint32 const now = GameTime::GetGameTimeMS();
         auto const sequence = controller->CooldownBoard().Sequence.find(party);
+        // The bot's own planned row keeps its cooldown for its window: no own cast that would leave it recovering then.
+        if (sequence != controller->CooldownBoard().Sequence.end()
+            && BotCooldownPlan::HoldsOwnCooldowns(sequence->second, bot->GetGUID(), now, BOT_COOLDOWN_PLAN_LEAD_MS))
+            return true;
+        // A planned window is due (from its order's lead to its end): its planned order answers it, no own cast in it.
+        // Damage the plan does not hold keeps the own rows and the reactive windows outside that span.
         if (sequence != controller->CooldownBoard().Sequence.end())
             for (BotCooldownPlan::PlanEntry const& entry : sequence->second)
                 if (LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS)

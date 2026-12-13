@@ -341,6 +341,15 @@ namespace BotCooldownPlan
         return damage;
     }
 
+    bool HoldsOwnCooldowns(std::vector<PlanEntry> const& sequence, ObjectGuid bot, uint32 nowMs, uint32 leadMs)
+    {
+        return std::any_of(sequence.begin(), sequence.end(), [&](PlanEntry const& entry)
+        {
+            return entry.Status == PlanStatus::Planned && entry.Row.Bot == bot
+                && After(nowMs + entry.Row.RecoveryMs, entry.Row.StartMs - leadMs);
+        });
+    }
+
     std::vector<PlanRow> PlanSequence(std::vector<UpcomingWindow> const& windows, std::vector<Agent> const& agents, uint32 nowMs,
         uint32 leadMs, std::vector<PlanRow> const& fixed)
     {
