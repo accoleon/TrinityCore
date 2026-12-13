@@ -3302,6 +3302,18 @@ bool BotMgr::SetBotStrategyByName(std::string const& name, std::string const& st
 
 void BotMgr::LoadBotGoal(ObjectGuid guid)
 {
+    // A goal set in memory before the login (a stage file's `goal none` ahead of the first login) wins over the row,
+    // which the asynchronous save may not have committed yet.
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        if (auto itr = _botGoals.find(guid); itr != _botGoals.end())
+        {
+            BotEvent("Guide", "selection", "goal_applied").Guid(guid).Str("result", "memory").Str("goal", GetBotGoalName(itr->second)).Emit();
+            SaveBotGoal(guid, itr->second);
+            return;
+        }
+    }
+
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_GOAL);
     stmt->setUInt64(0, guid.GetCounter());
 
