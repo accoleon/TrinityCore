@@ -4948,7 +4948,7 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
     // damage, and a damage-seated bot specced into a healer is not this run's
     // healer. `PLAYER_ROLE_LEADER` is queue bookkeeping, not a role, so it is
     // masked out before the role is asked whether it says anything at all.
-    uint8 const role = uint8(sBotLfgMgr->GetRole(bot->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER));
+    uint8 const role = sBotLfgMgr->GetRole(bot);
     if (role)
         return (role & lfg::PLAYER_ROLE_HEALER) != 0;
 

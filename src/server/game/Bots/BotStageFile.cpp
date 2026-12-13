@@ -6,6 +6,7 @@
 #include "BotPoolMgr.h"
 #include "BotTalentMgr.h"
 #include "BotGuideMgr.h"
+#include "BotLfgMgr.h"
 #include "CharacterCache.h"
 #include "DB2Stores.h"
 #include "Group.h"
@@ -60,6 +61,7 @@ namespace
         Optional<Val<std::vector<BotStageGearSlot>>> Gear;
         Optional<Val<std::string>> Provision;
         Optional<Val<std::string>> Goal, ChromieTime;
+        Optional<Val<uint8>> FinderRole;        // the `lfg::LfgRoles` bit the bot queues as, apart from its spec
         Optional<Val<std::vector<std::string>>> At;
         std::vector<QuestReq> Quests;
         std::vector<Val<std::string>> Escapes;
@@ -78,7 +80,7 @@ namespace
             auto take = [](auto& dst, auto const& src) { if (src) dst = src; };
             take(Race, over.Race); take(Class, over.Class); take(Gender, over.Gender); take(Level, over.Level);
             take(Spec, over.Spec); take(Talents, over.Talents); take(Goal, over.Goal); take(ChromieTime, over.ChromieTime);
-            take(At, over.At); take(Faction, over.Faction);
+            take(At, over.At); take(Faction, over.Faction); take(FinderRole, over.FinderRole);
             if (over.Gear) { Gear = over.Gear; Provision.reset(); }
             if (over.Provision) { Provision = over.Provision; Gear.reset(); }
             // Per quest id the higher layer's state replaces the lower one's.
@@ -882,6 +884,20 @@ namespace
                 else
                     props.Goal = Val<std::string>{ args[0], prop.No };
             }
+            else if (prop.Key == "finder_role")
+            {
+                // The role the bot queues as in the finder, apart from its specialization (checked against the
+                // class in `Validate`).
+                std::string const role = args.size() == 1 ? Lower(args[0]) : std::string();
+                if (role == "tank")
+                    props.FinderRole = Val<uint8>{ uint8(lfg::PLAYER_ROLE_TANK), prop.No };
+                else if (role == "healer")
+                    props.FinderRole = Val<uint8>{ uint8(lfg::PLAYER_ROLE_HEALER), prop.No };
+                else if (role == "dps")
+                    props.FinderRole = Val<uint8>{ uint8(lfg::PLAYER_ROLE_DAMAGE), prop.No };
+                else
+                    Error(prop.No, Trinity::StringFormat("finder_role '{}' is not tank|healer|dps (usage: finder_role tank|healer|dps)", prop.Rest));
+            }
             else if (prop.Key == "chromietime")
             {
                 if (args.size() != 1)
@@ -1337,6 +1353,12 @@ namespace
                 a.Money = final.Money->Value;
             }
 
+            if (final.FinderRole)
+            {
+                BotStageAction& a = state(final.FinderRole->Line, "finder_role", "finder_role " + lfg::GetRolesString(final.FinderRole->Value));
+                a.Ids = { uint32(final.FinderRole->Value) };
+            }
+
             if (final.ChromieTime)
                 command(final.ChromieTime->Line, "chromietime", final.ChromieTime->Value);
             if (final.At)
@@ -1414,6 +1436,9 @@ namespace
             }
             if (final.Gear)
                 ValidateGear(name, final, spec);
+            if (final.FinderRole && !(BotLfgMgr::ClassFinderRoles(final.Class->Value) & final.FinderRole->Value))
+                Error(final.FinderRole->Line, Trinity::StringFormat("bot '{}': class {} cannot queue as {} (it has no {} specialization)", name,
+                    uint32(final.Class->Value), lfg::GetRolesString(final.FinderRole->Value), lfg::GetRolesString(final.FinderRole->Value)));
             for (auto const& [skill, v] : final.Skills)
                 if (!sDB2Manager.GetSkillRaceClassInfo(skill, final.Race->Value, final.Class->Value))
                     Error(v.Line, Trinity::StringFormat("bot '{}': skill {} has no SkillRaceClassInfo for race {} class {}", name, skill,

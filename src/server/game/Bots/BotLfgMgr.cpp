@@ -525,10 +525,15 @@ namespace
         // A raid's role check is the raid finder's: each member answers with its spec's role and
         // LFGMgr::CheckRaidRoles seats the round. The 5-player fit below never runs on it: its
         // CheckGroupRoles backtracks over every hybrid of the whole raid.
+        // A stage file's `finder_role` is the bot's answer whatever the party's composition: the stage put it
+        // in that seat on purpose.
+        if (uint8 const staged = sBotLfgMgr->GetStagedFinderRole(bot->GetGUID()))
+            return staged;
+
         if (group->GetMembersCount() > MAX_GROUP_SIZE)
         {
-            if (uint8 const spec = SpecLfgRole(bot))
-                return spec;
+            if (uint8 const queued = sBotLfgMgr->QueuedRole(bot))
+                return queued;
             return uint8(AllowedLfgRoles(bot) & ~lfg::PLAYER_ROLE_LEADER);
         }
 
@@ -557,7 +562,7 @@ namespace
         for (std::pair<ObjectGuid const, uint8> const& member : members)
         {
             Player const* memberPlayer = ObjectAccessor::FindConnectedPlayer(member.first);
-            seats.push_back({ member.second, memberPlayer ? SpecLfgRole(memberPlayer) : uint8(lfg::PLAYER_ROLE_NONE),
+            seats.push_back({ member.second, memberPlayer ? sBotLfgMgr->QueuedRole(memberPlayer) : uint8(lfg::PLAYER_ROLE_NONE),
                 TakePartySlot(tanks, healers, damage, partySize, member.second) });
         }
 
@@ -1129,6 +1134,8 @@ void BotLfgMgr::DropSavedSeat(ObjectGuid guid)
 void BotLfgMgr::OnBotStaged(ObjectGuid guid)
 {
     _stagedRunDone.erase(guid);
+    // The stage's own `finder_role` line, which runs after this, sets the role again; a stage without it leaves none.
+    _stagedFinderRole.erase(guid);
 
     // Read the rows first, or a bot staged before the first world tick with online bots would keep a row the
     // load then adopts.
@@ -2292,6 +2299,11 @@ void BotLfgMgr::ApplyQueuedRoleSpec(Player* bot)
 {
     ObjectGuid const guid = bot->GetGUID();
 
+    // A bot a stage file seated in a role apart from its specialization keeps its spec, talents and rotation:
+    // it plays its own spec in the seat it queued for, as a player who queues off-role does.
+    if (GetStagedFinderRole(guid))
+        return;
+
     // The role this manager queued the bot with is exact: the composition (queue
     // slice) or the fill decided it, one bit per member.
     uint8 role = lfg::PLAYER_ROLE_NONE;
@@ -2609,7 +2621,7 @@ void BotLfgMgr::QueuePremadeRaids(std::vector<Player*> const& bots)
                 allOnline = false;
                 break;
             }
-            uint8 role = SpecLfgRole(member);
+            uint8 role = QueuedRole(member);
             roles[member->GetGUID()] = role ? role : uint8(AllowedLfgRoles(member) & ~lfg::PLAYER_ROLE_LEADER);
         }
         if (!allOnline || members != watch.Members)
@@ -2645,7 +2657,7 @@ void BotLfgMgr::QueuePremadeRaids(std::vector<Player*> const& bots)
             uint32 t = 0, h = 0, d = 0;
             for (std::pair<ObjectGuid const, uint8> const& member : roles)
                 CountDeclaredRole(member.second, t, h, d);
-            TC_LOG_INFO("bots", "Premade raid {} (leader {}, {} members): not queued for raid finder wing {}, its roles ({} tank, {} healer, {} damage by spec) do not fit the wing's {}/{}/{}",
+            TC_LOG_INFO("bots", "Premade raid {} (leader {}, {} members): not queued for raid finder wing {}, its roles ({} tank, {} healer, {} damage queued) do not fit the wing's {}/{}/{}",
                 gguid.ToString(), leader->GetName(), members, wingId, t, h, d, tanks, healers, damage);
             continue;
         }
@@ -2715,7 +2727,7 @@ bool BotLfgMgr::EnterStagedGroup(Player* leader, uint32 dungeonId, uint32 blockE
         Player* member = ref.GetSource();
         if (!member || !member->IsInWorld() || member->GetTeleportState() != TeleportState::NotTeleporting)
             return refuse(Trinity::StringFormat("member {} is not in world", member ? member->GetName() : std::string("?")));
-        uint8 const role = SpecLfgRole(member);
+        uint8 const role = QueuedRole(member);
         roles[member->GetGUID()] = role ? role : uint8(AllowedLfgRoles(member) & ~lfg::PLAYER_ROLE_LEADER);
     }
 
@@ -2726,7 +2738,7 @@ bool BotLfgMgr::EnterStagedGroup(Player* leader, uint32 dungeonId, uint32 blockE
     {
         uint32 t = 0, h = 0, d = 0;
         CountDeclaredRoles(roles, t, h, d);
-        return refuse(Trinity::StringFormat("its roles ({} tank, {} healer, {} damage by spec) do not fit dungeon {}'s {}/{}/{}",
+        return refuse(Trinity::StringFormat("its roles ({} tank, {} healer, {} damage queued) do not fit dungeon {}'s {}/{}/{}",
             t, h, d, dungeonId, tanks, healers, damage));
     }
 
@@ -3079,6 +3091,8 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
     // (a bot respecced for its last run that left it in combat still holds the run's spec).
     auto specRoleOf = [this](Player const* bot) -> uint8
     {
+        if (uint8 const staged = GetStagedFinderRole(bot->GetGUID()))
+            return staged;
         if (uint32 const pending = GetPendingRestoreSpec(bot->GetGUID()))
             return SpecLfgRole(bot->GetClass(), bot->GetLevel(), pending);
         return SpecLfgRole(bot);
@@ -5498,7 +5512,7 @@ void BotLfgMgr::StopBot(ObjectGuid guid, bool shutdown)
 
 std::size_t BotLfgMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
-    kept = _savedSeats.count(guid) + _seatRows.count(guid) + _stagedRunDone.count(guid);
+    kept = _savedSeats.count(guid) + _seatRows.count(guid) + _stagedRunDone.count(guid) + _stagedFinderRole.count(guid);
     return _deferredSpecRestore.count(guid) + _assignment.count(guid) + _waitKeptLogged.count(guid)
         + _refusedUntilMs.count(guid) + _seenProposals.count(guid) + _staleDungeonSinceMs.count(guid)
         + _staleReturnTried.count(guid) + _refusedLfgTeleports.count(guid) + _botsToSendOut.count(guid)
@@ -5514,6 +5528,46 @@ uint8 BotLfgMgr::GetRole(ObjectGuid guid) const
 
     std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
     return assigned == _assignment.end() ? 0 : assigned->second.Role;
+}
+
+uint8 BotLfgMgr::GetRole(Player const* member) const
+{
+    if (!member)
+        return 0;
+
+    // The finder's group holds the role each member was seated in when it made the group (`LFGMgr::MakeNewGroup`);
+    // it is the run's own record and is read first.
+    if (Group const* group = member->GetGroup(); group && group->isLFGGroup())
+        if (uint8 const seated = uint8(group->GetLfgRoles(member->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER)))
+            return seated;
+
+    return uint8(GetRole(member->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER));
+}
+
+uint8 BotLfgMgr::GetStagedFinderRole(ObjectGuid guid) const
+{
+    std::map<ObjectGuid, uint8>::const_iterator staged = _stagedFinderRole.find(guid);
+    return staged == _stagedFinderRole.end() ? 0 : staged->second;
+}
+
+void BotLfgMgr::SetStagedFinderRole(ObjectGuid guid, uint8 role)
+{
+    if (role)
+        _stagedFinderRole[guid] = role;
+    else
+        _stagedFinderRole.erase(guid);
+}
+
+uint8 BotLfgMgr::QueuedRole(Player const* bot) const
+{
+    if (uint8 const staged = GetStagedFinderRole(bot->GetGUID()))
+        return staged;
+    return SpecLfgRole(bot);
+}
+
+uint8 BotLfgMgr::ClassFinderRoles(uint8 charClass)
+{
+    return ClassLfgRoles(charClass);
 }
 
 bool BotLfgMgr::ClassCanFillHealer(Player const* bot)
@@ -5538,7 +5592,7 @@ bool BotLfgMgr::IsPartyTank(Player const* member) const
     // and a damage-seated member specced into tank is not this run's tank.
     // `PLAYER_ROLE_LEADER` is queue bookkeeping, not a role, so it is masked out
     // before the role is asked whether it says anything at all.
-    uint8 const role = uint8(GetRole(member->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER));
+    uint8 const role = GetRole(member);
     if (role)
         return (role & lfg::PLAYER_ROLE_TANK) != 0;
 

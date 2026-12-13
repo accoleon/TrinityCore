@@ -1197,6 +1197,14 @@ bool BotStageMgr::ApplyState(Player* bot, BotStageAction const& action, std::str
         reply = Trinity::StringFormat("money {}", bot->GetMoney());
         return bot->GetMoney() == action.Money;
     }
+    else if (action.Verb == "finder_role")
+    {
+        uint8 const role = action.Ids.empty() ? uint8(0) : uint8(action.Ids.front());
+        sBotLfgMgr->SetStagedFinderRole(bot->GetGUID(), role);
+        reply = Trinity::StringFormat("finder role {} (spec {})", lfg::GetRolesString(sBotLfgMgr->GetStagedFinderRole(bot->GetGUID())),
+            uint32(bot->GetPrimarySpecialization()));
+        return sBotLfgMgr->GetStagedFinderRole(bot->GetGUID()) == role;
+    }
     else if (action.Verb == "facing")
     {
         bot->SetFacingTo(action.Orientation, true);
