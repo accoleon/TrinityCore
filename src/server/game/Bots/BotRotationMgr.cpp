@@ -2687,7 +2687,7 @@ namespace BotRotationDsl
                     return Value::Num(TimelineGate(gate, unit));
                 }
                 case G_GroupCooldownClaimed:
-                    return Value::Num(sBotRotationMgr->GroupCooldownBlocked(bot) ? 1 : 0);
+                    return Value::Num(sBotRotationMgr->GroupCooldownBlocked(bot, ctx.StepSpell) ? 1 : 0);
                 case G_DeadlyCount:
                 {
                     if (!sBotTimeline->GroupCooldown())

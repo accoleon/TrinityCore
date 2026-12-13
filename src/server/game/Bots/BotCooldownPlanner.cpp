@@ -341,11 +341,11 @@ namespace BotCooldownPlan
         return damage;
     }
 
-    bool HoldsOwnCooldowns(std::vector<PlanEntry> const& sequence, ObjectGuid bot, uint32 nowMs, uint32 leadMs)
+    bool HoldsOwnCooldowns(std::vector<PlanEntry> const& sequence, ObjectGuid bot, uint32 spell, uint32 nowMs, uint32 leadMs)
     {
         return std::any_of(sequence.begin(), sequence.end(), [&](PlanEntry const& entry)
         {
-            return entry.Status == PlanStatus::Planned && entry.Row.Bot == bot
+            return entry.Status == PlanStatus::Planned && entry.Row.Bot == bot && (!spell || entry.Row.Spell == spell)
                 && After(nowMs + entry.Row.RecoveryMs, entry.Row.StartMs - leadMs);
         });
     }

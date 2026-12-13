@@ -339,6 +339,9 @@ namespace BotRotationDsl
         /// : Victim`). Null for an action with no explicit target (`cast <id>`),
         /// whose target-side gates then read the victim.
         Unit* StepTarget = nullptr;
+        /// The spell the rule's action casts (0 outside the rotation walk's own match): `group_cooldown_claimed`
+        /// reads it, so a healer's planned row holds only its own planned cooldown.
+        uint32 StepSpell = 0;
         /// The `party_member` selection's band, taken from the rule's own
         /// `target_hp_pct <= N` gate when it has one (native's healer rotations carry
         /// their band there) and handed to `ResolvePartyHealTarget` as the health
