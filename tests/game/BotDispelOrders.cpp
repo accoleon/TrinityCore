@@ -468,13 +468,13 @@ TEST_CASE("Dispel lane: a triggered dispel takes no record and still closes anot
     Fixture fixture;
     BotDispelPlan::Snapshot snapshot = Raid25();
     Plan(fixture, snapshot);
-    size_t const before = fixture.Orders.Of(BotOrder::OrderKind::Dispel).size();
+    size_t const before = Count(fixture);
     // A passive proc (Soul Cleanse) by a bot that holds no order: no own record, no order id.
     REQUIRE(fixture.Lane.Outcome(HealerB, "healerb", Raid, 1266617, Bearer, "bearer", {}, Now + 30, true) == 0);
-    REQUIRE(fixture.Orders.Of(BotOrder::OrderKind::Dispel).size() == before);
+    REQUIRE(Count(fixture) == before);
     // It removes an application another bot holds an open order on: that order closes without a cast of its own.
     REQUIRE(fixture.Lane.Outcome(HealerB, "healerb", Raid, 1266617, Bearer, "bearer", { { EssenceRend, Boss, true } }, Now + 40, true) == 0);
-    REQUIRE(fixture.Orders.Of(BotOrder::OrderKind::Dispel).size() == before);
+    REQUIRE(Count(fixture) == before);
     REQUIRE(Only(fixture).State == BotOrder::OrderState::Cancelled);
     REQUIRE(Only(fixture).Why == BotOrder::Reason::NeedGone);
 }
