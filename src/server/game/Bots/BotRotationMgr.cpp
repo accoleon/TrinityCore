@@ -1762,8 +1762,6 @@ namespace BotRotationDsl
         // Each mirrors one Voidspark picker (mapper spec §1.2). They reuse the same group walk
         // `UnitFor`/`CollectSet` use, so a pointer gate and the row engine cannot pick differently.
 
-        /// Whether \a unit carries a harmful aura of \a type (the `dispel_candidate(DispelType::X)`
-        /// step of a dispel walk).
         /// Whether \a aura is harmful as its bearer carries it. A friendly dispeller is offered the auras whose application is
         /// not positive (`Unit::GetDispellableAuraList`), not the ones whose spell is flagged harmful: a harmful-flagged spell
         /// applied as a buff (Fury of Elune on its druid) cannot be removed.
@@ -1775,6 +1773,8 @@ namespace BotRotationDsl
             return app && !app->IsPositive();
         }
 
+        /// Whether \a unit carries a harmful aura of \a type (the `dispel_candidate(DispelType::X)`
+        /// step of a dispel walk).
         bool HasDebuffOfType(Unit* unit, DispelType type)
         {
             if (!unit || DoNotDispelAuraOn(unit, type))
