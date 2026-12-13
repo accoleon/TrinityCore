@@ -2423,7 +2423,12 @@ class spell_dk_reapers_mark_aura : public AuraScript
         if (_exploded || eventInfo.GetActor()->GetGUID() != GetCasterGUID())
             return false;
         DamageInfo const* damage = eventInfo.GetDamageInfo();
-        return damage && damage->GetDamage() && (damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FROST));
+        if (!damage || !damage->GetDamage() || !(damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FROST)))
+            return false;
+        // The off-hand Obliterate hits, Hyperpyrexia and Icy Death Torrent add no stack
+        static constexpr uint32 NoStack[] = { 66198, 1264083, 458169, 439539 };
+        SpellInfo const* spell = damage->GetSpellInfo();
+        return !spell || std::find(std::begin(NoStack), std::end(NoStack), spell->Id) == std::end(NoStack);
     }
 
     int32 StacksFor(ProcEventInfo const& eventInfo) const
