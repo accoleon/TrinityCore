@@ -3,3 +3,6 @@ db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_13_06_world_mage_pyro
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_mage_from_the_ashes','spell_mage_glorious_incandescence_fire','spell_mage_fireball_pyrocosm') OR (spell_id=1254851 AND ScriptName='spell_mage_hot_streak_ignite_marker')" == 4
 log "Spell 3423(44|4)|Spell 45107[3]|Spell 126067[3].*does not exist" == 0
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_mage_burn_it_all'" == 7
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_mage_scald_execute'" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_mage_scald'" == 0
+log "spell_mage_scald" == 0
