@@ -60,6 +60,8 @@ enum ShamanSpells
     SPELL_SHAMAN_CRASH_LIGHTNING                = 187874,
     SPELL_SHAMAN_CRASH_LIGHTNING_CLEAVE         = 187878,
     SPELL_SHAMAN_CRASH_LIGHTNING_DAMAGE_BUFF    = 333964,
+    SPELL_SHAMAN_STORM_UNLEASHED_TALENT         = 1262713,
+    SPELL_SHAMAN_STORM_UNLEASHED_BUFF           = 1262830,
     SPELL_SHAMAN_DELUGE_AURA                    = 200075,
     SPELL_SHAMAN_DELUGE_TALENT                  = 200076,
     SPELL_SHAMAN_DOOM_WINDS_BUFF                = 466772,
@@ -637,7 +639,6 @@ enum ShamanEnhancementWeaponSpells
 {
     SPELL_SHAMAN_CRASH_LIGHTNING_WEAPON         = 1252415,
     SPELL_SHAMAN_CRASH_LIGHTNING_DISCHARGE      = 195592,
-    SPELL_SHAMAN_STORM_UNLEASHED_OVERLAP        = 1262713,
 };
 
 // 1252415 - Crash Lightning (weapon enhancement)
@@ -740,7 +741,7 @@ class spell_sha_crash_lightning : public SpellScript
 
         if (Aura* weapon = caster->GetAura(SPELL_SHAMAN_CRASH_LIGHTNING_WEAPON, caster->GetGUID()))
             if (spell_sha_crash_lightning_weapon* script = weapon->GetScript<spell_sha_crash_lightning_weapon>())
-                script->AddApplication(caster->HasAura(SPELL_SHAMAN_STORM_UNLEASHED_OVERLAP));
+                script->AddApplication(caster->HasAura(SPELL_SHAMAN_STORM_UNLEASHED_TALENT));
     }
 
     void Register() override
@@ -2202,6 +2203,7 @@ bool spell_sha_maelstrom_weapon_base::Validate()
         SPELL_SHAMAN_STORMWEAVER_PVP_TALENT_BUFF,
         SPELL_SHAMAN_ICE_STRIKE_PROC,
         SPELL_SHAMAN_HAILSTORM_BUFF,
+        SPELL_SHAMAN_STORM_UNLEASHED_BUFF,
         SPELL_SHAMAN_HAILSTORM_TALENT
     }) && SpellScriptBase::ValidateSpellEffect
     ({
@@ -2279,6 +2281,16 @@ void spell_sha_maelstrom_weapon_base::ConsumeMaelstromWeapon(Unit* shaman, Aura*
             hotHand->SetMaxDuration(std::max(hotHand->GetMaxDuration(), duration));
             hotHand->SetDuration(duration);
         }
+
+    // Storm Unleashed: each consumed stack has effect 0's tenths of a percent chance to make the next Crash Lightning
+    // ignore its cooldown (1262830)
+    if (AuraEffect const* stormUnleashed = shaman->GetAuraEffect(SPELL_SHAMAN_STORM_UNLEASHED_TALENT, EFFECT_0))
+        for (int32 i = 0; i < consumedStacks; ++i)
+            if (roll_chance(stormUnleashed->GetAmount() / 10.0f))
+                shaman->CastSpell(shaman, SPELL_SHAMAN_STORM_UNLEASHED_BUFF, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = consumingSpell
+                });
 
     if (maelstromWeaponVisibleAura->ModStackAmount(-stacks))
         return;
@@ -4599,6 +4611,7 @@ enum ShamanEnhancementTotemicSpells
     SPELL_SHAMAN_MOLTEN_WEAPON                  = 224125,
     SPELL_SHAMAN_CRACKLING_SURGE                = 224127,
     SPELL_SHAMAN_DOOM_WINDS_TALENT              = 384352,
+    SPELL_SHAMAN_RIDE_THE_LIGHTNING_CHAIN       = 211094,
 };
 
 constexpr uint32 NPC_SHAMAN_SURGING_TOTEM = 225409;
@@ -4817,6 +4830,36 @@ class spell_sha_feral_spirit_elemental : public AuraScript
     {
         DoCheckProc += AuraCheckProcFn(spell_sha_feral_spirit_elemental::CheckProc);
         OnProc += AuraProcFn(spell_sha_feral_spirit_elemental::HandleProc);
+    }
+};
+
+// 289874 - Ride the Lightning
+// Stormstrike and Lava Lash unleash a Chain Lightning (211094) at the struck enemy; its jumps lose the client data's
+// chain amplitude (20% per jump).
+class spell_sha_ride_the_lightning : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_RIDE_THE_LIGHTNING_CHAIN });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        return eventInfo.GetActionTarget() && eventInfo.GetActionTarget() != eventInfo.GetActor();
+    }
+
+    static void HandleProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        eventInfo.GetActor()->CastSpell(eventInfo.GetActionTarget(), SPELL_SHAMAN_RIDE_THE_LIGHTNING_CHAIN, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_ride_the_lightning::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_sha_ride_the_lightning::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -5290,6 +5333,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_burning_core);
     RegisterSpellScript(spell_sha_totemic_rebound);
     RegisterSpellScript(spell_sha_feral_spirit_elemental);
+    RegisterSpellScript(spell_sha_ride_the_lightning);
     RegisterSpellScript(spell_sha_surging_totem_whirling_elements);
     RegisterSpellScript(spell_sha_whirling_air);
     RegisterSpellScript(spell_sha_skyfury);
