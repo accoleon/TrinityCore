@@ -197,6 +197,56 @@ enum ShamanSpellLabels
     SPELL_LABEL_SHAMAN_WINDFURY_TOTEM           = 1038,
 };
 
+enum ShamanEnhancementTotemicEffects
+{
+    SPELL_SHAMAN_SURGING_TOTEM_PERIODIC         = 455593,
+    SPELL_SHAMAN_TREMOR                         = 455622,
+    SPELL_SHAMAN_EARTHSURGE                     = 455590,
+    SPELL_SHAMAN_SPLITSTREAM                    = 445035,
+    SPELL_SHAMAN_SPLITSTREAM_SUNDERING          = 467283,
+    SPELL_SHAMAN_HOT_HAND_BUFF                  = 215785,
+    SPELL_SHAMAN_WHIRLING_FIRE                  = 453405,
+    SPELL_SHAMAN_WHIRLING_EARTH                 = 453406,
+    SPELL_SHAMAN_LIVELY_TOTEMS                  = 445034,
+    SPELL_SHAMAN_LIVELY_TOTEMS_SUMMON           = 458101,
+    SPELL_SHAMAN_SEARING_VOLLEY                 = 458147,
+    SPELL_SHAMAN_TOTEMIC_MOMENTUM               = 1260644,
+    SPELL_SHAMAN_PRIMAL_CATALYST                = 1260874,
+    SPELL_SHAMAN_PRIMAL_CATALYST_BUFF           = 1260880,
+    SPELL_SHAMAN_ELEMENTAL_ASSAULT              = 210853,
+    SPELL_SHAMAN_SURGING_ELEMENTS               = 382042,
+    SPELL_SHAMAN_SURGING_ELEMENTS_HASTE         = 382043,
+    SPELL_SHAMAN_STATIC_ACCUMULATION            = 384411,
+    SPELL_SHAMAN_PRIMORDIAL_FIRE                = 1218113,
+    SPELL_SHAMAN_PRIMORDIAL_FROST               = 1218116,
+    SPELL_SHAMAN_PRIMORDIAL_LIGHTNING           = 1218118,
+    SPELL_SHAMAN_ENHANCEMENT_12_1_SET_4PC       = 1296628,
+    SPELL_SHAMAN_SHORT_CIRCUIT                  = 1299991,
+    SPELL_SHAMAN_SUNDERING_TALENT               = 197214,
+    SPELL_SHAMAN_TOTEMIC_REBOUND                = 445025,
+};
+
+constexpr uint32 NPC_SHAMAN_SEARING_TOTEM = 2523;
+
+// The effectiveness (percent) a script passes to a spell it casts as a reduced or increased copy (Earthsurge's Tremor,
+// Splitstream's Sundering, Primal Catalyst's Lava Lash); read by the copy's damage calculation.
+struct ShamanCastEffectiveness
+{
+    float Pct = 100.0f;
+};
+
+static void ApplyCastEffectiveness(Spell const* spell, float& pctMod)
+{
+    if (ShamanCastEffectiveness const* effectiveness = std::any_cast<ShamanCastEffectiveness>(&spell->m_customArg))
+        pctMod *= effectiveness->Pct / 100.0f;
+}
+
+static bool IsEnhancementShaman(Unit const* unit)
+{
+    Player const* player = unit ? unit->ToPlayer() : nullptr;
+    return player && player->GetPrimarySpecialization() == ChrSpecialization::ShamanEnhancement;
+}
+
 struct spell_sha_maelstrom_weapon_base
 {
     static bool Validate();
@@ -795,6 +845,10 @@ class spell_sha_doom_winds : public AuraScript
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringAura = aurEff
         });
+
+        // Static Accumulation: effect 0's Maelstrom Weapon stacks every second of Doom Winds
+        if (AuraEffect const* staticAccumulation = GetTarget()->GetAuraEffect(SPELL_SHAMAN_STATIC_ACCUMULATION, EFFECT_0))
+            spell_sha_maelstrom_weapon_base::GenerateMaelstromWeapon(GetTarget(), staticAccumulation->GetAmountAsInt());
     }
 
     void Register() override
@@ -1518,6 +1572,12 @@ class spell_sha_surging_totem : public SpellScript
         return ValidateSpellInfo({ SPELL_SHAMAN_HEALING_RAIN });
     }
 
+    // the Enhancement totem creates Tremors instead (spell_sha_surging_totem_tremor)
+    bool Load() override
+    {
+        return !IsEnhancementShaman(GetCaster());
+    }
+
     void HandleSummon(SpellEffIndex /*effIndex*/) const
     {
         WorldLocation const* dest = GetHitDest();
@@ -2189,6 +2249,15 @@ void spell_sha_maelstrom_weapon_base::ConsumeMaelstromWeapon(Unit* shaman, Aura*
     if (AuraEffect const* tempoLavaLash = shaman->GetAuraEffect(SPELL_SHAMAN_ELEMENTAL_TEMPO, EFFECT_3))
         shaman->GetSpellHistory()->ModifyCooldown(SPELL_SHAMAN_LAVA_LASH, -Milliseconds(tempoLavaLash->GetAmountAsInt() * consumedStacks));
 
+    // Totemic Momentum: each consumed stack lengthens an active Hot Hand (effect 0, milliseconds per stack)
+    if (AuraEffect const* momentum = shaman->GetAuraEffect(SPELL_SHAMAN_TOTEMIC_MOMENTUM, EFFECT_0))
+        if (Aura* hotHand = shaman->GetAura(SPELL_SHAMAN_HOT_HAND_BUFF, shaman->GetGUID()))
+        {
+            int32 const duration = hotHand->GetDuration() + momentum->GetAmountAsInt() * consumedStacks;
+            hotHand->SetMaxDuration(std::max(hotHand->GetMaxDuration(), duration));
+            hotHand->SetDuration(duration);
+        }
+
     if (maelstromWeaponVisibleAura->ModStackAmount(-stacks))
         return;
 
@@ -2250,6 +2319,18 @@ class spell_sha_maelstrom_weapon_proc : public AuraScript
         Spell const* procSpell = procEvent.GetProcSpell();
         if (!procSpell)
             return false;
+
+        // Primordial Storm's three strikes land 300 ms apart and each gains the stacks; the Lightning strike's script
+        // consumes them once all three have landed
+        switch (procSpell->GetSpellInfo()->Id)
+        {
+            case SPELL_SHAMAN_PRIMORDIAL_FIRE:
+            case SPELL_SHAMAN_PRIMORDIAL_FROST:
+            case SPELL_SHAMAN_PRIMORDIAL_LIGHTNING:
+                return false;
+            default:
+                break;
+        }
 
         Aura* maelstromSpellMod = GetTarget()->GetAura(SPELL_SHAMAN_MAELSTROM_WEAPON_MOD_AURA);
         if (!maelstromSpellMod)
@@ -4476,12 +4557,58 @@ static bool IsLightningBoltChainLightningOrElementalBlast(SpellInfo const* spell
     }
 }
 
+static Creature* GetSurgingTotem(Unit const* shaman)
+{
+    for (uint8 slot = SUMMON_SLOT_TOTEM; slot < MAX_TOTEM_SLOT; ++slot)
+        if (!shaman->m_SummonSlot[slot].IsEmpty())
+            if (Creature* totem = ObjectAccessor::GetCreature(*shaman, shaman->m_SummonSlot[slot]))
+                if (totem->GetEntry() == NPC_SHAMAN_SURGING_TOTEM && totem->IsAlive())
+                    return totem;
+    return nullptr;
+}
+
+// Each Surging Bolt strikes the Surging Totem first: it adds a Totemic Rebound stack (458269, Surging Totem damage, the
+// Tremor and Surging Bolt labels) before the bolt rebounds at the target.
 static void CastSurgingBolts(Unit* shaman, Unit* target, int32 count)
 {
     for (int32 i = 0; i < count; ++i)
+    {
+        if (shaman->HasAura(SPELL_SHAMAN_TOTEMIC_REBOUND))
+            shaman->CastSpell(shaman, SPELL_SHAMAN_TOTEMIC_REBOUND_BUFF, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
+            });
         shaman->CastSpell(target, SPELL_SHAMAN_SURGING_BOLT, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR | TRIGGERED_IGNORE_GCD
         });
+    }
+}
+
+// Lively Totems: Lava Lash and Voltaic Blaze make every Searing Totem of the shaman shoot a Searing Volley.
+static void CastSearingVolleys(Unit* shaman)
+{
+    if (!shaman->HasAura(SPELL_SHAMAN_LIVELY_TOTEMS))
+        return;
+
+    std::list<TempSummon*> totems;
+    shaman->GetAllMinionsByEntry(totems, NPC_SHAMAN_SEARING_TOTEM);
+    for (TempSummon* totem : totems)
+        if (totem->IsAlive())
+            totem->CastSpell(totem, SPELL_SHAMAN_SEARING_VOLLEY, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK
+            });
+}
+
+// Enhancement 12.1 class set 4pc: a Fire Nova shortens Crash Lightning's cooldown (effect 0) and adds a Short Circuit stack.
+static void HandleShortCircuit(Unit* shaman)
+{
+    AuraEffect const* setBonus = shaman->GetAuraEffect(SPELL_SHAMAN_ENHANCEMENT_12_1_SET_4PC, EFFECT_0);
+    if (!setBonus)
+        return;
+
+    shaman->GetSpellHistory()->ModifyCooldown(SPELL_SHAMAN_CRASH_LIGHTNING, -Milliseconds(setBonus->GetAmountAsInt()));
+    shaman->CastSpell(shaman, SPELL_SHAMAN_SHORT_CIRCUIT, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK
+    });
 }
 
 // 1218047 - Primordial Storm
@@ -4531,6 +4658,8 @@ class spell_sha_voltaic_blaze_fire_nova : public SpellScript
         if (!target || target != GetExplTargetUnit())
             return;
 
+        CastSearingVolleys(shaman);
+
         if (shaman->HasAura(SPELL_SHAMAN_ENHANCEMENT_12_1_SET_2PC))
             shaman->CastSpell(target, SPELL_SHAMAN_BURNING_CORE, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -4562,10 +4691,13 @@ class spell_sha_burning_core : public AuraScript
     void HandlePeriodic(AuraEffect const* aurEff) const
     {
         if (Unit* shaman = GetCaster())
+        {
             shaman->CastSpell(GetTarget(), SPELL_SHAMAN_FIRE_NOVA_DAMAGE, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
                 .TriggeringAura = aurEff
             });
+            HandleShortCircuit(shaman);
+        }
     }
 
     void Register() override
@@ -4594,11 +4726,7 @@ class spell_sha_totemic_rebound : public AuraScript
 
     static void HandleProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
     {
-        Unit* shaman = eventInfo.GetActor();
-        shaman->CastSpell(shaman, SPELL_SHAMAN_TOTEMIC_REBOUND_BUFF, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
-        });
-        CastSurgingBolts(shaman, eventInfo.GetActionTarget(), 1);
+        CastSurgingBolts(eventInfo.GetActor(), eventInfo.GetActionTarget(), 1);
     }
 
     void Register() override
@@ -4673,8 +4801,364 @@ class spell_sha_whirling_air : public AuraScript
     }
 };
 
+// 444995 - Surging Totem (Enhancement)
+// The totem creates a Tremor at once and every 6 sec (455593); Whirling Elements adds the Earth and Fire motes beside
+// the Air mote (spell_sha_surging_totem_whirling_elements); Primal Catalyst readies a repeated Lava Lash.
+class spell_sha_surging_totem_tremor : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_SURGING_TOTEM_PERIODIC, SPELL_SHAMAN_TREMOR, SPELL_SHAMAN_WHIRLING_EARTH,
+            SPELL_SHAMAN_WHIRLING_FIRE, SPELL_SHAMAN_PRIMAL_CATALYST_BUFF });
+    }
+
+    bool Load() override
+    {
+        return IsEnhancementShaman(GetCaster());
+    }
+
+    void HandleTotem() const
+    {
+        Unit* shaman = GetCaster();
+        if (Creature* totem = GetSurgingTotem(shaman))
+        {
+            totem->CastSpell(totem, SPELL_SHAMAN_TREMOR, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            totem->CastSpell(totem, SPELL_SHAMAN_SURGING_TOTEM_PERIODIC, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        }
+
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(GetSpell());
+        if (shaman->HasAura(SPELL_SHAMAN_WHIRLING_ELEMENTS))
+        {
+            shaman->CastSpell(shaman, SPELL_SHAMAN_WHIRLING_EARTH, args);
+            shaman->CastSpell(shaman, SPELL_SHAMAN_WHIRLING_FIRE, args);
+        }
+        if (shaman->HasAura(SPELL_SHAMAN_PRIMAL_CATALYST))
+            shaman->CastSpell(shaman, SPELL_SHAMAN_PRIMAL_CATALYST_BUFF, args);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_surging_totem_tremor::HandleTotem);
+    }
+};
+
+// 455593 - Surging Totem: the totem's periodic Tremor
+class spell_sha_surging_totem_periodic : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_TREMOR });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff) const
+    {
+        Unit* totem = GetTarget();
+        totem->CastSpell(totem, SPELL_SHAMAN_TREMOR, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_sha_surging_totem_periodic::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 455622 - Tremor, 467283 - Sundering (Splitstream), 60103 - Lava Lash: a scripted copy's effectiveness
+class spell_sha_cast_effectiveness : public SpellScript
+{
+    void ApplyEffectiveness(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        ApplyCastEffectiveness(GetSpell(), pctMod);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_sha_cast_effectiveness::ApplyEffectiveness);
+    }
+};
+
+// 197214 - Sundering, 467283 - Sundering (Splitstream)
+// Earthsurge: a Sundering within effect 1's yards of the Surging Totem makes the totem create a Tremor at effect 0's
+// effectiveness at the target area. The talent's own Sundering also gains Surging Elements (5 Maelstrom Weapon, the
+// haste 382043) and spends Whirling Earth (its damage spell modifier, and a Searing Totem).
+class spell_sha_sundering_totemic : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_TREMOR, SPELL_SHAMAN_SURGING_ELEMENTS_HASTE, SPELL_SHAMAN_LIVELY_TOTEMS_SUMMON })
+            && ValidateSpellEffect({ { SPELL_SHAMAN_EARTHSURGE, EFFECT_1 }, { SPELL_SHAMAN_SURGING_ELEMENTS, EFFECT_2 } });
+    }
+
+    bool Load() override
+    {
+        return IsEnhancementShaman(GetCaster());
+    }
+
+    void HandleCast() const
+    {
+        Unit* shaman = GetCaster();
+        Unit* target = shaman->GetVictim();
+        if (!target)
+            target = GetExplTargetUnit();
+
+        if (Aura const* earthsurge = shaman->GetAura(SPELL_SHAMAN_EARTHSURGE))
+            if (Creature* totem = GetSurgingTotem(shaman))
+                if (shaman->IsWithinDist(totem, float(earthsurge->GetEffect(EFFECT_1)->GetAmount())))
+                {
+                    SpellCastTargets targets;
+                    targets.SetSrc(target ? target->GetPosition() : shaman->GetPosition());
+                    CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+                    args.SetCustomArg(ShamanCastEffectiveness{ .Pct = float(earthsurge->GetEffect(EFFECT_0)->GetAmount()) });
+                    totem->CastSpell(std::move(targets), SPELL_SHAMAN_TREMOR, args);
+                }
+
+        if (GetSpellInfo()->Id != SPELL_SHAMAN_SUNDERING_TALENT)
+            return;
+
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(GetSpell());
+        if (AuraEffect const* surgingElements = shaman->GetAuraEffect(SPELL_SHAMAN_SURGING_ELEMENTS, EFFECT_2))
+        {
+            shaman->CastSpell(shaman, SPELL_SHAMAN_SURGING_ELEMENTS_HASTE, args);
+            spell_sha_maelstrom_weapon_base::GenerateMaelstromWeapon(shaman, surgingElements->GetAmountAsInt());
+        }
+
+        if (shaman->HasAura(SPELL_SHAMAN_WHIRLING_EARTH))
+        {
+            shaman->RemoveAurasDueToSpell(SPELL_SHAMAN_WHIRLING_EARTH);
+            shaman->CastSpell(shaman, SPELL_SHAMAN_LIVELY_TOTEMS_SUMMON, args);
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_sundering_totemic::HandleCast);
+    }
+};
+
+// 60103 - Lava Lash (Enhancement totemic and Maelstrom Weapon effects)
+// Whirling Fire grants Hot Hand for its effect 0 milliseconds; Splitstream casts a Sundering at its effect 0
+// effectiveness while Hot Hand is active; Elemental Assault generates effect 1 stacks of Maelstrom Weapon at effect 2's
+// chance; Lively Totems' Searing Totems shoot a Searing Volley; Primal Catalyst repeats the Lava Lash at its effect 0
+// effectiveness. A repeated Lava Lash (it carries its effectiveness) only rolls Splitstream and the volley.
+class spell_sha_lava_lash_totemic : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_HOT_HAND_BUFF, SPELL_SHAMAN_SPLITSTREAM_SUNDERING, SPELL_SHAMAN_SEARING_VOLLEY })
+            && ValidateSpellEffect({ { SPELL_SHAMAN_ELEMENTAL_ASSAULT, EFFECT_2 }, { SPELL_SHAMAN_WHIRLING_FIRE, EFFECT_0 } });
+    }
+
+    bool Load() override
+    {
+        return IsEnhancementShaman(GetCaster());
+    }
+
+    void HandleCast() const
+    {
+        Unit* shaman = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        bool const repeated = GetSpell()->m_customArg.has_value();
+
+        if (!repeated)
+            if (AuraEffect const* whirlingFire = shaman->GetAuraEffect(SPELL_SHAMAN_WHIRLING_FIRE, EFFECT_0))
+            {
+                int32 const duration = whirlingFire->GetAmountAsInt();
+                shaman->RemoveAurasDueToSpell(SPELL_SHAMAN_WHIRLING_FIRE);
+                shaman->CastSpell(shaman, SPELL_SHAMAN_HOT_HAND_BUFF, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
+                if (Aura* hotHand = shaman->GetAura(SPELL_SHAMAN_HOT_HAND_BUFF, shaman->GetGUID()))
+                    if (hotHand->GetDuration() < duration)
+                    {
+                        hotHand->SetMaxDuration(duration);
+                        hotHand->SetDuration(duration);
+                    }
+            }
+
+        if (AuraEffect const* splitstream = shaman->GetAuraEffect(SPELL_SHAMAN_SPLITSTREAM, EFFECT_0))
+            if (shaman->HasAura(SPELL_SHAMAN_HOT_HAND_BUFF, shaman->GetGUID()))
+            {
+                CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+                args.SetTriggeringSpell(GetSpell());
+                args.SetCustomArg(ShamanCastEffectiveness{ .Pct = float(splitstream->GetAmount()) });
+                shaman->CastSpell(shaman, SPELL_SHAMAN_SPLITSTREAM_SUNDERING, args);
+            }
+
+        CastSearingVolleys(shaman);
+
+        if (repeated)
+            return;
+
+        if (Aura const* elementalAssault = shaman->GetAura(SPELL_SHAMAN_ELEMENTAL_ASSAULT))
+            if (roll_chance(elementalAssault->GetEffect(EFFECT_2)->GetAmount()))
+                spell_sha_maelstrom_weapon_base::GenerateMaelstromWeapon(shaman, elementalAssault->GetEffect(EFFECT_1)->GetAmountAsInt());
+
+        if (AuraEffect const* primalCatalyst = shaman->GetAuraEffect(SPELL_SHAMAN_PRIMAL_CATALYST, EFFECT_0))
+            if (target && shaman->HasAura(SPELL_SHAMAN_PRIMAL_CATALYST_BUFF))
+            {
+                shaman->RemoveAurasDueToSpell(SPELL_SHAMAN_PRIMAL_CATALYST_BUFF);
+                float const pct = float(primalCatalyst->GetAmount());
+                shaman->m_Events.AddEventAtOffset([shaman, targetGuid = target->GetGUID(), pct]()
+                {
+                    Unit* lashTarget = ObjectAccessor::GetUnit(*shaman, targetGuid);
+                    if (!lashTarget || !lashTarget->IsAlive())
+                        return;
+                    CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+                    args.SetCustomArg(ShamanCastEffectiveness{ .Pct = pct });
+                    shaman->CastSpell(lashTarget, SPELL_SHAMAN_LAVA_LASH, args);
+                }, 500ms);
+            }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_lava_lash_totemic::HandleCast);
+    }
+};
+
+// 17364 - Stormstrike: Elemental Assault generates effect 1 stacks of Maelstrom Weapon at effect 2's chance
+class spell_sha_stormstrike_elemental_assault : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SHAMAN_ELEMENTAL_ASSAULT, EFFECT_2 } }) && spell_sha_maelstrom_weapon_base::Validate();
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_ELEMENTAL_ASSAULT);
+    }
+
+    void HandleCast() const
+    {
+        Unit* shaman = GetCaster();
+        if (Aura const* elementalAssault = shaman->GetAura(SPELL_SHAMAN_ELEMENTAL_ASSAULT))
+            if (roll_chance(elementalAssault->GetEffect(EFFECT_2)->GetAmount()))
+                spell_sha_maelstrom_weapon_base::GenerateMaelstromWeapon(shaman, elementalAssault->GetEffect(EFFECT_1)->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_stormstrike_elemental_assault::HandleCast);
+    }
+};
+
+// 458147 - Searing Volley: up to Lively Totems' effect 2 enemies
+class spell_sha_searing_volley : public SpellScript
+{
+    void SelectTargets(std::list<WorldObject*>& targets) const
+    {
+        uint32 maxTargets = 5;
+        if (Unit* owner = GetCaster()->GetOwner())
+            if (AuraEffect const* livelyTotems = owner->GetAuraEffect(SPELL_SHAMAN_LIVELY_TOTEMS, EFFECT_2))
+                maxTargets = uint32(std::max<int32>(1, livelyTotems->GetAmountAsInt()));
+        Trinity::Containers::RandomResize(targets, maxTargets);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sha_searing_volley::SelectTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+    }
+};
+
+// 333974 - Fire Nova: the 12.1 class set 4pc's Short Circuit
+class spell_sha_fire_nova_short_circuit : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_ENHANCEMENT_12_1_SET_4PC);
+    }
+
+    void HandleCast() const
+    {
+        HandleShortCircuit(GetCaster());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_fire_nova_short_circuit::HandleCast);
+    }
+};
+
+// 187874 - Crash Lightning: Short Circuit raises its damage by effect 0 per stack and is spent by it
+class spell_sha_crash_lightning_short_circuit : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_SHORT_CIRCUIT);
+    }
+
+    void AddShortCircuitDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (Aura const* shortCircuit = GetCaster()->GetAura(SPELL_SHAMAN_SHORT_CIRCUIT))
+            AddPct(pctMod, shortCircuit->GetEffect(EFFECT_0)->GetAmount() * shortCircuit->GetStackAmount());
+    }
+
+    void Spend() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_SHAMAN_SHORT_CIRCUIT);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_sha_crash_lightning_short_circuit::AddShortCircuitDamage);
+        AfterCast += SpellCastFn(spell_sha_crash_lightning_short_circuit::Spend);
+    }
+};
+
+// 1218118 - Primordial Lightning: the last strike of Primordial Storm unleashes a Lightning Bolt (a Chain Lightning on
+// several targets) and then consumes the Maelstrom Weapon all three strikes gained.
+class spell_sha_primordial_lightning : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_LIGHTNING_BOLT, SPELL_SHAMAN_CHAIN_LIGHTNING }) && spell_sha_maelstrom_weapon_base::Validate();
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        if (_handled)
+            return;
+        _handled = true;
+
+        Unit* shaman = GetCaster();
+        uint32 const spellId = GetUnitTargetCountForEffect(EFFECT_0) > 1 ? SPELL_SHAMAN_CHAIN_LIGHTNING : SPELL_SHAMAN_LIGHTNING_BOLT;
+        shaman->CastSpell(GetHitUnit(), spellId, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_CAST_TIME | TRIGGERED_IGNORE_POWER_COST
+                | TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+
+        if (Aura* maelstromWeapon = shaman->GetAura(SPELL_SHAMAN_MAELSTROM_WEAPON_VISIBLE_AURA))
+            spell_sha_maelstrom_weapon_base::ConsumeMaelstromWeapon(shaman, maelstromWeapon,
+                shaman->HasAura(SPELL_SHAMAN_OVERFLOWING_MAELSTROM_TALENT) ? 10 : 5, GetSpell());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_sha_primordial_lightning::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+
+    bool _handled = false;
+};
+
 void AddSC_shaman_spell_scripts()
 {
+    RegisterSpellScript(spell_sha_surging_totem_tremor);
+    RegisterSpellScript(spell_sha_surging_totem_periodic);
+    RegisterSpellScript(spell_sha_cast_effectiveness);
+    RegisterSpellScript(spell_sha_sundering_totemic);
+    RegisterSpellScript(spell_sha_lava_lash_totemic);
+    RegisterSpellScript(spell_sha_stormstrike_elemental_assault);
+    RegisterSpellScript(spell_sha_searing_volley);
+    RegisterSpellScript(spell_sha_fire_nova_short_circuit);
+    RegisterSpellScript(spell_sha_crash_lightning_short_circuit);
+    RegisterSpellScript(spell_sha_primordial_lightning);
     RegisterSpellScript(spell_sha_primordial_storm_talent);
     RegisterSpellScript(spell_sha_primordial_storm);
     RegisterSpellScript(spell_sha_voltaic_blaze_fire_nova);
