@@ -675,36 +675,89 @@ class spell_dk_crimson_scourge : public AuraScript
     }
 };
 
+// The buffs one Dancing Rune Weapon gives its death knight: the parry buff 81256 and, with Dance of Midnight rank 2 (1264405, whose trait
+// rank sets the values), one stack of 1264407 per rune weapon alive, refreshed to the weapon's duration.
+static uint32 CountDancingRuneWeapons(Unit const* owner)
+{
+    uint32 count = 0;
+    for (Unit const* controlled : owner->m_Controlled)
+        if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON && controlled->IsAlive())
+            ++count;
+    return count;
+}
+
+static void DancingRuneWeaponBuffs(Unit* target, int32 duration)
+{
+    target->CastSpell(target, 81256, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    if (!target->HasAura(1264405))
+        return;
+
+    target->CastSpell(target, 1264407, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    if (Aura* dance = target->GetAura(1264407))
+    {
+        uint32 const maxStacks = dance->GetSpellInfo()->StackAmount ? dance->GetSpellInfo()->StackAmount : 1;
+        dance->SetStackAmount(uint8(std::clamp<uint32>(CountDancingRuneWeapons(target), 1, maxStacks)));
+        int32 const remaining = std::max(dance->GetDuration(), duration);
+        dance->SetMaxDuration(remaining);
+        dance->SetDuration(remaining);
+        TC_LOG_DEBUG("spells.dk", "Dance of Midnight: {} 1264407 x{}, effect 0 amount {}", target->GetName(), dance->GetStackAmount(),
+            dance->GetEffect(EFFECT_0) ? dance->GetEffect(EFFECT_0)->GetAmount() : 0);
+    }
+}
+
 // 49028 - Dancing Rune Weapon
-/// 7.1.5
+// 1264353 - Dancing Rune Weapon (summoned by Dance of Midnight 1264351)
+// Both put the same proc aura on the death knight. Each one mirrors the damage of the death knight's abilities through the rune
+// weapons its own spell summoned, so overlapping Dance of Midnight weapons each strike. The cast Dancing Rune Weapon also grants
+// the rune weapon buffs (DancingRuneWeaponBuffs) and Gift of the San'layn 434153 (Vampiric Strike replaces Heart Strike) for its duration.
 class spell_dk_dancing_rune_weapon : public AuraScript
 {
+    static constexpr uint32 SPELL_DANCING_RUNE_WEAPON = 49028;
+    static constexpr uint32 SPELL_GIFT_OF_THE_SANLAYN_TALENT = 434152;
+    static constexpr uint32 SPELL_GIFT_OF_THE_SANLAYN = 434153;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         if (!sObjectMgr->GetCreatureTemplate(NPC_DK_DANCING_RUNE_WEAPON))
             return false;
-        return true;
+        return ValidateSpellInfo({ 81256, 1264407, SPELL_GIFT_OF_THE_SANLAYN });
     }
 
-    // This is a port of the old switch hack in Unit.cpp, it's not correct
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        // a second Dance of Midnight weapon refreshes the 1264353 aura without applying it again: spell_dk_dance_of_midnight_summon
+        // grants those buffs per summon
+        if (GetId() != SPELL_DANCING_RUNE_WEAPON)
+            return;
+        Unit* target = GetTarget();
+        int32 const duration = GetDuration();
+        DancingRuneWeaponBuffs(target, duration);
+
+        if (target->HasAura(SPELL_GIFT_OF_THE_SANLAYN_TALENT))
+        {
+            target->RemoveAurasDueToSpell(SPELL_GIFT_OF_THE_SANLAYN);
+            target->CastSpell(target, SPELL_GIFT_OF_THE_SANLAYN, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            if (Aura* gift = target->GetAura(SPELL_GIFT_OF_THE_SANLAYN))
+            {
+                gift->SetMaxDuration(duration);
+                gift->SetDuration(duration);
+            }
+            TC_LOG_DEBUG("spells.dk", "Gift of the San'layn: {} 434153 applied for {} ms (Dancing Rune Weapon)", target->GetName(), duration);
+        }
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetId() == SPELL_DANCING_RUNE_WEAPON)
+            GetTarget()->RemoveAurasDueToSpell(SPELL_GIFT_OF_THE_SANLAYN);
+    }
+
+    // The mirrored hit is a port of the old switch hack in Unit.cpp: half the death knight's damage, dealt by each rune weapon.
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
         Unit* caster = GetCaster();
         if (!caster)
-            return;
-
-        Unit* drw = nullptr;
-        for (Unit* controlled : caster->m_Controlled)
-        {
-            if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON)
-            {
-                drw = controlled;
-                break;
-            }
-        }
-
-        if (!drw || !drw->GetVictim())
             return;
 
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
@@ -716,15 +769,106 @@ class spell_dk_dancing_rune_weapon : public AuraScript
             return;
 
         int32 amount = static_cast<int32>(damageInfo->GetDamage()) / 2;
-        SpellNonMeleeDamage log(drw, drw->GetVictim(), spellInfo, { spellInfo->GetSpellXSpellVisualId(drw), 0 }, spellInfo->GetSchoolMask());
-        log.damage = amount;
-        Unit::DealDamage(drw, drw->GetVictim(), amount, nullptr, SPELL_DIRECT_DAMAGE, spellInfo->GetSchoolMask(), spellInfo, true);
-        drw->SendSpellNonMeleeDamageLog(&log);
+        std::vector<Unit*> weapons;
+        for (Unit* controlled : caster->m_Controlled)
+            if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON && controlled->IsAlive() && uint32(*controlled->m_unitData->CreatedBySpell) == GetId())
+                weapons.push_back(controlled);
+
+        for (Unit* drw : weapons)
+        {
+            Unit* victim = drw->GetVictim();
+            if (!victim)
+                victim = damageInfo->GetVictim();
+            if (!victim || !victim->IsAlive())
+                continue;
+
+            SpellNonMeleeDamage log(drw, victim, spellInfo, { spellInfo->GetSpellXSpellVisualId(drw), 0 }, spellInfo->GetSchoolMask());
+            log.damage = amount;
+            Unit::DealDamage(drw, victim, amount, nullptr, SPELL_DIRECT_DAMAGE, spellInfo->GetSchoolMask(), spellInfo, true);
+            drw->SendSpellNonMeleeDamageLog(&log);
+        }
     }
 
     void Register() override
     {
+        AfterEffectApply += AuraEffectApplyFn(spell_dk_dancing_rune_weapon::HandleApply, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_dancing_rune_weapon::HandleRemove, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
         OnEffectProc += AuraEffectProcFn(spell_dk_dancing_rune_weapon::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1264351 - Dance of Midnight (rank 3): "When you consume a Rune you have a chance to call a Dancing Rune Weapon to your aid." The chance is
+// not in the spell data; SimulationCraft uses 12.5% per Rune spent. Rolled once per Rune a cast actually pays (a free Heart Strike or a
+// Crimson Scourge Death and Decay pays none); proc on cast successful (spell_proc).
+class spell_dk_dance_of_midnight_summon : public AuraScript
+{
+    static constexpr uint32 SPELL_DANCE_OF_MIDNIGHT_SUMMON = 1264353;
+    static constexpr float CHANCE_PER_RUNE = 12.5f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DANCE_OF_MIDNIGHT_SUMMON });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell || spell->IsTriggered())
+            return false;
+        _runes = spell->GetPowerTypeCostAmount(POWER_RUNES).value_or(0);
+        return _runes > 0;
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        for (int32 i = 0; i < _runes; ++i)
+        {
+            if (!roll_chance(CHANCE_PER_RUNE))
+                continue;
+            target->CastSpell(target, SPELL_DANCE_OF_MIDNIGHT_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            DancingRuneWeaponBuffs(target, sSpellMgr->AssertSpellInfo(SPELL_DANCE_OF_MIDNIGHT_SUMMON, DIFFICULTY_NONE)->GetDuration());
+            TC_LOG_DEBUG("spells.dk", "Dance of Midnight: {} summoned a rune weapon ({} rune(s) spent by {})", target->GetName(), _runes, eventInfo.GetSpellInfo()->Id);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_dance_of_midnight_summon::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_dance_of_midnight_summon::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    int32 _runes = 0;
+};
+
+// 1264506 - Dance of Midnight (rank 1): while Dancing Rune Weapon 81256 is up, a parried attack grants 1264568 (the next Heart Strike is
+// free and deals 150% more damage). The 3 sec internal cooldown is the DB2 ProcCategoryRecovery.
+class spell_dk_dance_of_midnight_parry : public AuraScript
+{
+    static constexpr uint32 SPELL_DANCING_RUNE_WEAPON_PARRY = 81256;
+    static constexpr uint32 SPELL_DANCE_OF_MIDNIGHT_HEART_STRIKE = 1264568;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DANCING_RUNE_WEAPON_PARRY, SPELL_DANCE_OF_MIDNIGHT_HEART_STRIKE });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return (eventInfo.GetHitMask() & PROC_HIT_PARRY) && GetTarget()->HasAura(SPELL_DANCING_RUNE_WEAPON_PARRY);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), SPELL_DANCE_OF_MIDNIGHT_HEART_STRIKE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_dance_of_midnight_parry::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_dance_of_midnight_parry::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -3279,6 +3423,8 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_blightfall);
     RegisterSpellScript(spell_dk_crimson_scourge);
     RegisterSpellScript(spell_dk_dancing_rune_weapon);
+    RegisterSpellScript(spell_dk_dance_of_midnight_summon);
+    RegisterSpellScript(spell_dk_dance_of_midnight_parry);
     RegisterSpellScript(spell_dk_dark_simulacrum);
     RegisterSpellScript(spell_dk_dark_simulacrum_buff);
     RegisterSpellScript(spell_dk_death_and_decay);
