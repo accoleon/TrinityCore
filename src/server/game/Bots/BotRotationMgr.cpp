@@ -2396,7 +2396,7 @@ namespace BotRotationDsl
                         std::vector<Unit*> units;
                         BotRotationDetail::EnemyCountCheck check{ summon, bot, range };
                         Trinity::UnitListSearcher searcher(summon, units, check);
-                        Cell::VisitGridObjects(summon, searcher, range);
+                        Cell::VisitGridObjects(summon, searcher, range + 20.0f);
                         int64 n = 0;
                         for (Unit* const unit : units)
                             if (unit->IsInCombat())

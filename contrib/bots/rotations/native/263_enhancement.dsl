@@ -43,14 +43,14 @@ when knows(33757) and self_level >= 10 and ready(33757) and in_combat and not ow
 # step 7: 318038 Flametongue Weapon
 # 334294 = SPELL_SHAMAN_FLAMETONGUE_WEAPON_ENCHANT, same reason as Windfury above.
 when knows(318038) and self_level >= 10 and ready(318038) and in_combat and not own_aura_up(318038) and not weapon_imbued(334294) and not poison_class_up(318038) and not heal_not_needed(318038) and not dot_still_running(318038) -> cast 318038
-# step 8: 444995 Surging Totem, at the victim's location (the spell summons it at its target location; the totem's Tremor
+# step 8: 444995 Surging Totem, not while its override aura 1221347 stands (the button then casts the recall 1221348, step 8b's rule), at the victim's location (the spell summons it at its target location; the totem's Tremor
 # reaches enemies within 8 yd of the totem, so one left where the bot stood when the fight opened hits nothing)
-when knows(444995) and self_level >= 10 and ready(444995) and victim and in_combat and not own_aura_up(444995) and not weapon_imbued(444995) and not poison_class_up(444995) and not heal_not_needed(444995) and not dot_still_running(444995) -> cast 444995 victim
+when knows(444995) and self_level >= 10 and ready(444995) and victim and in_combat and not has_aura(1221347) and not own_aura_up(444995) and not weapon_imbued(444995) and not poison_class_up(444995) and not heal_not_needed(444995) and not dot_still_running(444995) -> cast 444995 victim
 # step 8b: 1221348 Surging Totem recall: cast as 444995, which the engine resolves to its override 1221348 (6 s cooldown) while the totem is out; the rule fires when the victim is beyond the totem's
-# Tremor radius (455622, 8 yd) and no hostile in-combat unit stands inside it (a target switch to an add elsewhere leaves the totem);
+# Tremor radius (455622, 8 yd; the totem lands beside the caster, so 12 yd leaves room for it) and no hostile in-combat unit stands inside it (a target switch to an add elsewhere leaves the totem);
 # and the bot stands in melee of the victim (1221348 summons the totem beside the caster, so a recall from range lands it as far from the victim);
 # own_summon_distance and own_summon_enemies are -1 with no totem out, so the rule never summons one by itself
-when knows(444995) and ready(444995) and victim and in_combat and victim_distance <= 5 and own_summon_distance(225409) > 7 and own_summon_enemies(225409, 8) == 0 -> cast 444995 victim
+when knows(444995) and ready(444995) and victim and in_combat and victim_distance <= 5 and own_summon_distance(225409) > 12 and own_summon_enemies(225409, 8) == 0 -> cast 444995 victim
 # Steps 9 on follow Wowhead's Totemic raid priority (12.1.7; sources and hover notes in docs/evidence/i1763-enh9/totemic-sources.md),
 # which agrees with Icy Veins' Totemic list except the Sundering position, and wins over Method's Stormbringer text and
 # SimulationCraft's `actions.single_totemic` / `actions.aoe`. Single target: Voltaic Blaze (step 2) - Surging Totem - Lava Lash on
