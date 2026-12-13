@@ -1600,6 +1600,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // whole guide-driven branch hangs on it, and a map without one keeps the
     // proximity pack finder.
     ResolveGuide(bot, run);
+    SeedGuideFromBosses(bot, run);
 
     if (!bot->IsAlive())
     {
@@ -6380,6 +6381,80 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
         .Str("source", run.Guide->Source).UInt("raid_finder_wing", raidFinderWing)
         .UInt("steps", run.Guide->Steps.size()).UInt("faction", faction).UInt("only_false", uint32(run.GuideOnlyFalse.size()))
         .Bool("heroic", bot->GetMap() && bot->GetMap()->IsHeroic()).Emit();
+}
+
+void BotDungeonMgr::SeedGuideFromBosses(Player* bot, Run& run)
+{
+    if (!run.Guided || !run.Guide || run.GuideOrder == UINT32_MAX)
+        return;
+    Map* map = bot->GetMap();
+    InstanceMap* instanceMap = map && map->GetId() == run.MapId ? map->ToInstanceMap() : nullptr;
+    InstanceScript* instance = instanceMap ? instanceMap->GetInstanceScript() : nullptr;
+    if (!instance)
+        return;
+
+    uint32 done = 0;
+    for (uint32 id = 0; id < instance->GetEncounterCount(); ++id)
+        if (instance->GetBossState(id) == DONE)
+            ++done;
+    if (done == run.GuideSeedDone)
+        return;
+    run.GuideSeedDone = done;
+    if (!done)
+        return;
+
+    // Per order: whether it names a boss of the instance, and whether all of them are DONE.
+    std::map<uint32, bool> bossOrders;
+    for (BotGuideStep const& step : run.Guide->Steps)
+    {
+        if (step.Action != BotGuideAction::Kill || run.GuideOnlyFalse.count(step.StepId))
+            continue;
+        std::vector<uint32> entries = step.NpcEntries();
+        if (step.NpcId)
+            entries.push_back(step.NpcId);
+        bool named = false, allDone = true;
+        for (uint32 entry : entries)
+            if (Optional<uint32> const boss = instance->GetEncounterBossIdOfCreatureEntry(entry))
+            {
+                named = true;
+                allDone = allDone && instance->GetBossState(*boss) == DONE;
+            }
+        if (!named)
+        {
+            InstanceScript* linkedScript = nullptr;
+            uint32 bossIndex = 0;
+            if (GuideLinkedEncounter(bot, run, step, linkedScript, bossIndex))
+            {
+                named = true;
+                allDone = linkedScript->GetBossState(bossIndex) == DONE;
+            }
+        }
+        if (!named)
+            continue;
+        auto [itr, added] = bossOrders.emplace(step.Order, allDone);
+        if (!added)
+            itr->second = itr->second && allDone;
+    }
+
+    uint32 seed = 0;
+    bool any = false;
+    for (auto const& [order, orderDone] : bossOrders)
+    {
+        if (!orderDone)
+            break;
+        seed = order;
+        any = true;
+    }
+    if (!any || seed <= run.GuideOrder)
+        return;
+
+    RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "guide_seed").Str("guide", run.Guide->Key)
+        .UInt("from", run.GuideOrder).UInt("to", seed).UInt("bosses_done", done).Emit();
+    run.GuideOrder = seed;
+    run.GuideInPlaceMs = 0;
+    run.GuideMoveLogOrder = UINT32_MAX;
+    run.GuideMoveTarget = nullptr;
+    run.GuideClockOrder = UINT32_MAX;
 }
 
 BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const

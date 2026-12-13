@@ -92,6 +92,13 @@ struct BotStageAction
     /// (`BotLfgMgr::EnterStagedGroup`); 0 = the configured one.
     bool Finder = false;
     uint32 FinderDungeon = 0;
+    /// Group: `instance <mapId> <difficulty>` - the group's difficulty is set and its members enter the map at its
+    /// entrance (the alternative to `finder`).
+    bool Instance = false;
+    uint32 InstanceMap = 0;
+    uint8 InstanceDifficulty = 0;
+    /// Group: `cleared <DungeonEncounter id>[,...]` - those bosses are done once the group is on the instance map.
+    std::vector<uint32> Cleared;
     /// State: quest or spell ids (rewarded, spells); (id, value) pairs (reputation, currency); (skill, value, max)
     /// (skills); the bags block; the money; the orientation (facing).
     std::vector<uint32> Ids;
@@ -184,6 +191,17 @@ private:
         bool BuildWaitTimedOut = false; // that wait timed out once: the lane goes on without it
         bool Created = false;           // the lane's create made a new character (else reused)
         bool Aborted = false;           // the create failed: the lane's other lines are skipped
+        /// A Group action with `instance` or `cleared` waits for the group to stand on the instance map and clears
+        /// its bosses there. Stage: 1 the leader enters, 2 the members are on the map (then the bosses are cleared),
+        /// 3 the members reach the placement.
+        bool Clearing = false;
+        uint8 ClearStage = 0;
+        uint32 ClearSinceMs = 0;
+        bool ClearOk = true;
+        std::string ClearReply;
+        uint32 ClearMap = 0;
+        bool ClearPlaced = false;
+        float ClearX = 0.0f, ClearY = 0.0f, ClearZ = 0.0f, ClearO = 0.0f;
     };
 
     /// The lanes between two barriers, then the barrier (if any) that closes them.
@@ -240,6 +258,11 @@ private:
     std::string RunCommand(std::string const& command, bool& ok) const;
     bool ApplyGear(Player* bot, BotStageAction const& action, std::string& reply);
     void ApplyGroup(BotStageAction const& action, bool& ok, std::string& reply) const;
+    /// The group of a `instance`/`cleared` block: advances `lane.ClearStage` and reports the action when it ends;
+    /// false while it waits.
+    bool StepClear(Lane& lane, BotStageAction const& action, uint32 nowMs);
+    /// Kills (else sets DONE) each listed encounter on the leader's instance map, in order; names each in `reply`.
+    void ClearEncounters(Lane& lane, BotStageAction const& action, class Player* leader, std::string& reply) const;
     /// A `State` action (the saved character state) on the online bot; false with the failures in `reply`.
     bool ApplyState(Player* bot, BotStageAction const& action, std::string& reply);
     std::string Summary(BotStageBot const& bot) const;

@@ -336,6 +336,10 @@ class TC_GAME_API InstanceScript : public ZoneScript
         // The boss id a creature entry fights for, for a script that maps its boss creatures (none by default).
         virtual Optional<uint32> GetBossIdOfCreatureEntry(uint32 /*entry*/) const { return {}; }
 
+        // The boss id a creature entry fights for: the script's own mapping, else the object data (LoadObjectData) and
+        // the encounter creature data (LoadEncounterCreatureData).
+        Optional<uint32> GetEncounterBossIdOfCreatureEntry(uint32 entry) const;
+
         bool IsEncounterCompleted(uint32 dungeonEncounterId) const;
         bool IsEncounterCompletedInMaskByBossId(uint32 completedEncountersMask, uint32 bossId) const;
 
