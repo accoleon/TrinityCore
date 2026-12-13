@@ -4566,7 +4566,7 @@ private:
 // 61029 - Primal Fire Elemental, 95061 - Greater Fire Elemental, 77942 - Primal Storm Elemental,
 // 77936 - Greater Storm Elemental: attack the shaman's target with their spells, in SimulationCraft's priority.
 // Fire: Meteor, Immolate when not on the target, Fire Blast. Storm: Stormfury while Call Lightning has 10+ sec left,
-// Call Lightning, Wind Gust. A Primal elemental's spell power is the shaman's times Primal Elementalist (effect 0).
+// Call Lightning, Wind Gust.
 struct npc_sha_elemental_guardian : public ScriptedAI
 {
     npc_sha_elemental_guardian(Creature* creature) : ScriptedAI(creature) { }
@@ -4590,6 +4590,8 @@ struct npc_sha_elemental_guardian : public ScriptedAI
         return nullptr;
     }
 
+    // The elemental casts at the shaman's spell power (times Primal Elementalist) and the shaman's casting speed, as a
+    // guardian inherits its owner's haste (SimulationCraft pets use the owner's composite spell haste).
     void Sync(Unit* owner)
     {
         float pct = 100.0f;
@@ -4597,6 +4599,7 @@ struct npc_sha_elemental_guardian : public ScriptedAI
             if (AuraEffect const* primal = owner->GetAuraEffect(SPELL_SHAMAN_PRIMAL_ELEMENTALIST, EFFECT_0))
                 pct += float(primal->GetAmount());
         ShamanSummons::SyncSpellPower(me, owner, pct);
+        me->SetModCastingSpeed(*owner->m_unitData->ModCastingSpeed);
     }
 
     void IsSummonedBy(WorldObject* summoner) override
