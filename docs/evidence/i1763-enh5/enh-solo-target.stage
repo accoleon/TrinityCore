@@ -1,0 +1,24 @@
+# item 1763: the reference Enhancement bot alone, a summoned hostile target
+bot Brebroularx Dwarf Male Shaman Enhancement 90
+  runes 1279599 1287555 1279612 1279614
+  talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMjZmZmZmZmZGzYGAAAAAAAAAsAbwMW0YbAMDYDgZZGzYssMjNmZMz2MzMDDjZAAGwYMjYmBYwYA
+  gear
+    head=,id=271483,bonus_id=6652/13440/13695/13692/13698/12846,enchant_id=8017,gem_id=240967
+    neck=,id=266314,bonus_id=13657/12846,gem_id=240900
+    shoulder=,id=271481,bonus_id=13334/13694/40/13697/12846,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12852
+    chest=,id=272247,bonus_id=6652/13662/12845,enchant_id=7987
+    wrist=,id=251200,bonus_id=13440/6652/13696/13662/12699/12854
+    hands=,id=271484,bonus_id=6652/12843/13440/13691/13697/1564
+    waist=,id=251228,bonus_id=12843/13440/6652/13696/13662/12699
+    legs=,id=271482,bonus_id=6652/13440/13693/13698/12846,enchant_id=8159
+    feet=,id=159388,bonus_id=13440/6652/13662/12699/12846,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8793/13836,enchant_id=7967,gem_id=240900
+    finger2=,id=252258,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240900
+    trinket1=,id=273796,bonus_id=13440/6652/12699/12846
+    trinket2=,id=270175,bonus_id=6652/13334/12854
+    main_hand=,id=251143,bonus_id=13440/6652/12701/12854,enchant_id=8689
+    off_hand=,id=237845,bonus_id=12214/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  at Dornogal
+  goal none
+  .bots summon Brebroularx 248605 1 0.01
