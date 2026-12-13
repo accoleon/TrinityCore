@@ -4325,23 +4325,23 @@ class spell_dh_collapsing_star_damage : public SpellScript
 
     // Midnight (1250088) effect 2: the critical strike bonus of Collapsing Star grows by that percent of the caster's spell
     // critical strike chance (SimulationCraft composite_crit_damage_bonus_multiplier; the client effect 0 it scripts has no
-    // spell class mask)
-    void ApplyMidnightCritBonus()
+    // spell class mask). Midnight's first rank (1242486) makes every Collapsing Star a critical strike, so the bonus is
+    // applied to the damage with that rank known.
+    void ApplyMidnightCritBonus(SpellEffectInfo const& /*effectInfo*/, Unit const* victim, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
     {
         Player const* player = GetCaster()->ToPlayer();
         AuraEffect const* midnight = GetCaster()->GetAuraEffect(MidnightCritTalent, EFFECT_2);
-        if (!player || !midnight || !IsHitCrit())
+        if (!player || !midnight || !GetCaster()->HasAura(MidnightAlwaysCrit))
             return;
-        float const multiplier = float(Unit::SpellCriticalDamageBonus(GetCaster(), GetSpellInfo(), 1000, GetHitUnit())) / 1000.0f;
+        float const multiplier = float(Unit::SpellCriticalDamageBonus(GetCaster(), GetSpellInfo(), 1000, const_cast<Unit*>(victim))) / 1000.0f;
         if (multiplier <= 1.0f)
             return;
         float const bonus = (multiplier - 1.0f) * (1.0f + float(midnight->GetAmount()) / 100.0f * *player->m_activePlayerData->SpellCritPercentage / 100.0f);
-        SetHitDamage(int32(float(GetHitDamage()) * (1.0f + bonus) / multiplier));
+        pctMod *= (1.0f + bonus) / multiplier;
     }
 
     void HandleHit(SpellEffIndex /*effIndex*/)
     {
-        ApplyMidnightCritBonus();
         ObjectGuid const* primary = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg);
         if (primary && GetHitUnit()->GetGUID() == *primary)
             return;
@@ -4350,10 +4350,12 @@ class spell_dh_collapsing_star_damage : public SpellScript
     }
 
     static constexpr uint32 MidnightCritTalent = 1250088;
+    static constexpr uint32 MidnightAlwaysCrit = 1242486;
 
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_dh_collapsing_star_damage::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        CalcDamage += SpellCalcDamageFn(spell_dh_collapsing_star_damage::ApplyMidnightCritBonus);
     }
 };
 
