@@ -4850,8 +4850,9 @@ class spell_sha_ride_the_lightning : public AuraScript
 
     static void HandleProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
     {
+        // no proc events: Chain Lightning's class mask would spend Maelstrom Weapon (the Maelstrom Weapon consumer)
         eventInfo.GetActor()->CastSpell(eventInfo.GetActionTarget(), SPELL_SHAMAN_RIDE_THE_LIGHTNING_CHAIN, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_DISALLOW_PROC_EVENTS,
             .TriggeringAura = aurEff
         });
     }
@@ -4860,6 +4861,25 @@ class spell_sha_ride_the_lightning : public AuraScript
     {
         DoCheckProc += AuraCheckProcFn(spell_sha_ride_the_lightning::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_sha_ride_the_lightning::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 211094 - Chain Lightning (Ride the Lightning)
+// Shares Chain Lightning's class mask, so the Maelstrom Weapon damage modifier 187881 matches it; Warcraft Logs show its
+// hits flat whatever the Maelstrom Weapon stacks (YrXcwT3CxzbGtPQg#1: 12.6-14.1 k per hit), so that modifier is undone.
+class spell_sha_ride_the_lightning_chain : public SpellScript
+{
+    void RemoveMaelstromWeaponModifier(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        for (AuraEffect const* mod : GetCaster()->GetAuraEffectsByType(SPELL_AURA_ADD_PCT_MODIFIER))
+            if (mod->GetId() == SPELL_SHAMAN_MAELSTROM_WEAPON_MOD_AURA && SpellModOp(mod->GetMiscValue()) == SpellModOp::HealingAndDamage
+                && mod->IsAffectingSpell(GetSpellInfo()) && mod->GetAmount() > -100)
+                pctMod /= 1.0f + mod->GetAmount() / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_sha_ride_the_lightning_chain::RemoveMaelstromWeaponModifier);
     }
 };
 
@@ -5334,6 +5354,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_totemic_rebound);
     RegisterSpellScript(spell_sha_feral_spirit_elemental);
     RegisterSpellScript(spell_sha_ride_the_lightning);
+    RegisterSpellScript(spell_sha_ride_the_lightning_chain);
     RegisterSpellScript(spell_sha_surging_totem_whirling_elements);
     RegisterSpellScript(spell_sha_whirling_air);
     RegisterSpellScript(spell_sha_skyfury);

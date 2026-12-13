@@ -1,7 +1,7 @@
 """Retail Crash Lightning discharge 195592: pre-crit damage per attack power, per weapon enhancement stack count (1252415) at the hit."""
 import json,bisect,statistics as st,collections
 D='/home/accoleon/wowmidnight/stacks/evidence-archive-2026-12-13/docs/evidence/i1763-enh6/'
-d=json.load(open(D+'retail-enh-damage-resources.json')); c=json.load(open(D+'retail-enh-casts-resources.json')); b=json.load(open('/tmp/i1763e7/wcl/retail-buff-1252415.json'))
+d=json.load(open(D+'retail-enh-damage-resources.json')); c=json.load(open(D+'retail-enh-casts-resources.json')); b=json.load(open('/home/accoleon/wowmidnight/stacks/evidence-archive-2026-12-13/docs/evidence/i1763-enh7/retail-buff-1252415.json'))
 cs=sorted((x['timestamp'],x['attackPower']) for x in c if x.get('resourceActor')==1 and x.get('attackPower')); ts=[a for a,_ in cs]
 ev=[];cur=0
 for e in sorted(b,key=lambda e:e['timestamp']):

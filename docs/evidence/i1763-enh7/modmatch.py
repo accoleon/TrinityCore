@@ -12,7 +12,7 @@ for t in targets:
     m=[co[0].get(f'SpellClassMask{i}',0)&0xffffffff for i in range(1,5)] if co else [0]*4
     labels={r['LabelID'] for r in j('find','SpellLabel','--where',f'SpellID={t}')}
     tinfo[t]=(m,labels)
-spells=[int(l.split()[0]) for l in open('/tmp/i1763e7/talents.txt') if l.split()]+extra
+spells=[int(l.split()[0]) for l in open('talents.txt') if l.split()]+extra
 for s in spells:
     for e in j('find','SpellEffect','--where',f'SpellID={s}'):
         if e['EffectAura'] not in (107,108,218,219): continue
