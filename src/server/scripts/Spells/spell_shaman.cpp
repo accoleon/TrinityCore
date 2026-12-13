@@ -208,6 +208,7 @@ enum ShamanSpellLabels
 enum ShamanEnhancementTotemicEffects
 {
     SPELL_SHAMAN_SURGING_TOTEM_PERIODIC         = 455593,
+    SPELL_SHAMAN_SURGING_TOTEM_RECALL_OVERRIDE  = 1221347,
     SPELL_SHAMAN_TREMOR                         = 455622,
     SPELL_SHAMAN_EARTHSURGE                     = 455590,
     SPELL_SHAMAN_SPLITSTREAM                    = 445035,
@@ -5129,7 +5130,8 @@ class spell_sha_surging_totem_tremor : public SpellScript
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_SHAMAN_SURGING_TOTEM_PERIODIC, SPELL_SHAMAN_TREMOR, SPELL_SHAMAN_WHIRLING_EARTH,
-            SPELL_SHAMAN_WHIRLING_FIRE, SPELL_SHAMAN_PRIMAL_CATALYST_BUFF, SPELL_SHAMAN_AMPLIFICATION_CORE_BUFF });
+            SPELL_SHAMAN_WHIRLING_FIRE, SPELL_SHAMAN_PRIMAL_CATALYST_BUFF, SPELL_SHAMAN_AMPLIFICATION_CORE_BUFF,
+            SPELL_SHAMAN_SURGING_TOTEM_RECALL_OVERRIDE });
     }
 
     bool Load() override
@@ -5148,6 +5150,8 @@ class spell_sha_surging_totem_tremor : public SpellScript
 
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.SetTriggeringSpell(GetSpell());
+        // while the totem stands the button casts Summon your Surging Totem nearby (1221348), the totem's recall
+        shaman->CastSpell(shaman, SPELL_SHAMAN_SURGING_TOTEM_RECALL_OVERRIDE, args);
         if (shaman->HasAura(SPELL_SHAMAN_AMPLIFICATION_CORE))
         {
             // the buff lasts as long as the totem (its permanent duration otherwise outlives it)
@@ -5168,6 +5172,36 @@ class spell_sha_surging_totem_tremor : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_sha_surging_totem_tremor::HandleTotem);
+    }
+};
+
+// 1221348 - Summon your Surging Totem nearby: the standing totem moves to the spell's target (the target unit, else the
+// target location, else the shaman)
+class spell_sha_surging_totem_recall : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->GetTypeId() == TYPEID_PLAYER;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* shaman = GetCaster();
+        Creature* totem = GetSurgingTotem(shaman);
+        if (!totem)
+            return;
+
+        Position pos = shaman->GetPosition();
+        if (Unit* target = GetExplTargetUnit())
+            pos = target->GetPosition();
+        else if (WorldLocation const* dest = GetExplTargetDest())
+            pos = dest->GetPosition();
+        totem->NearTeleportTo(pos);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_sha_surging_totem_recall::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -5478,6 +5512,7 @@ class spell_sha_primordial_lightning : public SpellScript
 void AddSC_shaman_spell_scripts()
 {
     RegisterSpellScript(spell_sha_surging_totem_tremor);
+    RegisterSpellScript(spell_sha_surging_totem_recall);
     RegisterSpellScript(spell_sha_surging_totem_periodic);
     RegisterSpellScript(spell_sha_cast_effectiveness);
     RegisterSpellScript(spell_sha_sundering_totemic);
