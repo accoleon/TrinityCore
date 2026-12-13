@@ -1,4 +1,5 @@
 #include "BotStageMgr.h"
+#include "BotGearMgr.h"
 #include "BotLfgMgr.h"
 #include "BotOmniumFolio.h"
 #include "BotPoolMgr.h"
@@ -802,6 +803,13 @@ namespace
                         why = Trinity::StringFormat("the cast of spell {} (EQUIP_ERR_CLIENT_LOCKED_OUT)", spell->GetSpellInfo()->Id);
                         return false;
                     }
+            // The provision's own refusal (`BotGearMgr::GearChangeBlocker`), so the line waits rather than reports it.
+            if (verb == "gear")
+                if (char const* blocker = BotGearMgr::GearChangeBlocker(bot))
+                {
+                    why = Trinity::StringFormat("the gear change ({})", blocker);
+                    return false;
+                }
         }
         return true;
     }

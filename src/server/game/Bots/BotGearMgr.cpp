@@ -37,6 +37,8 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "QuestDef.h"
+#include "Spell.h"
+#include "SpellInfo.h"
 #include "StringFormat.h"
 #include "Timer.h"
 #include "World.h"
@@ -1720,9 +1722,12 @@ char const* BotGearMgr::GearChangeBlocker(Player* bot)
         return "stunned";
     if (bot->IsCharmed())
         return "charmed";
-    if (bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+    // `Player::CanEquipItem`'s cast test: a spell that allows equipping while it is cast does not hold the gear.
+    if (Spell const* spell = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        spell && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR6_ALLOW_EQUIP_WHILE_CASTING))
         return "casting";
-    if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+    if (Spell const* spell = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        spell && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR6_ALLOW_EQUIP_WHILE_CASTING))
         return "channeling";
     return nullptr;
 }
