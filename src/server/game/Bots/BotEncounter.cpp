@@ -1161,8 +1161,22 @@ bool NoGoDetourFor(Player* bot, float& x, float& y, float& z, bool hazards)
         {
             float const angle = botYd > 0.5f ? std::atan2(bot->GetPositionY() - noGo.Y, bot->GetPositionX() - noGo.X)
                 : noGo.Rule->Stand.Bearing;
-            x = noGo.X + std::cos(angle) * (rim + 0.5f);
-            y = noGo.Y + std::sin(angle) * (rim + 0.5f);
+            float const leaveX = noGo.X + std::cos(angle) * (rim + 0.5f);
+            float const leaveY = noGo.Y + std::sin(angle) * (rim + 0.5f);
+            // A bot at the rim (its way out under a yard, which `StandWalkDest` takes as no walk) whose walk crosses the
+            // disk to a point beyond it goes round from the rim: the straight walk runs into the hazard, whose avoidance
+            // steps the bot back out to the rim, and the next walk starts there again.
+            float wx = 0.0f;
+            float wy = 0.0f;
+            if (std::hypot(x - noGo.X, y - noGo.Y) >= rim && bot->GetExactDist2d(leaveX, leaveY) < 1.0f
+                && NoGoDetour(noGo, clearance, leaveX, leaveY, x, y, wx, wy))
+            {
+                x = wx;
+                y = wy;
+                return settle(false);
+            }
+            x = leaveX;
+            y = leaveY;
             return settle(true);
         }
         return false;
