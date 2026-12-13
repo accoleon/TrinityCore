@@ -2540,6 +2540,7 @@ public:
             }
         }
 
+        uint32 refused = 0;
         for (Player* bot : bots)
         {
             // The operator replaces the gear: a stage file's pin on its exact set no longer holds (a stage line's own
@@ -2551,6 +2552,7 @@ public:
             if (!error.empty())
             {
                 handler->SendSysMessage(error);
+                ++refused;
                 continue;
             }
 
@@ -2558,6 +2560,12 @@ public:
             handler->PSendSysMessage("%s provisioned %u item(s); equipped: %u slot(s), avg ilvl %.1f, lowest %s %u (%s), bot level %u",
                 bot->GetName().c_str(), equipped, g.Slots, g.Avg, g.LowestSlot, g.LowestIlvl, g.LowestItem.c_str(),
                 uint32(bot->GetLevel()));
+        }
+        // A bot the provision refused is an error of the command: a stage line reports it as failed, not as done.
+        if (refused)
+        {
+            handler->SetSentErrorMessage(true);
+            return false;
         }
         return true;
     }
