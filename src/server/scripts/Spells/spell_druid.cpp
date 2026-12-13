@@ -3067,6 +3067,12 @@ class spell_dru_shooting_stars : public AuraScript
         if (roll_chance(std::modf(chance / 100.0f, &procs) * 100.0f))
             procs += 1.0f;
 
+        TC_LOG_DEBUG("spells.druid", "ShootingStars: {} dot {} targets {} amount {} solstice {} dotPeriod {} chance {:.1f} procs {}",
+            caster->GetName(), dotSpellId, targets.size(), aurEff->GetAmount(),
+            caster->GetAuraEffect(SPELL_DRUID_SOLSTICE_BUFF, EFFECT_0) ? caster->GetAuraEffect(SPELL_DRUID_SOLSTICE_BUFF, EFFECT_0)->GetAmount() : -1.0,
+            targets.front()->GetAuraEffect(dotSpellId, EFFECT_1, caster->GetGUID()) ? targets.front()->GetAuraEffect(dotSpellId, EFFECT_1, caster->GetGUID())->GetPeriod() : 0,
+            chance, procs);
+
         if (procs <= 0.0f)
             return;
 
@@ -4190,6 +4196,12 @@ namespace AscendantEclipses
     static constexpr uint32 Fires        = 1263363; // the next Wrath or Starfire is instant
     static constexpr uint32 Stars        = 1263382; // Starsurge and Starfall deal more damage
     static constexpr uint8  StarsCharges = 3;       // "The first 3 Starsurges or Starfalls you cast during each Eclipse"
+    static constexpr uint32 Smolder      = 1261565; // crits during an Eclipse add effect 0 percent of their damage over time
+    static constexpr uint32 SmolderDot   = 1263250; // Astral Smolder
+    static constexpr uint32 Bolts        = 1261566; // entering an Eclipse launches Solar or Lunar Bolts
+    static constexpr uint32 SolarBolt    = 1261573;
+    static constexpr uint32 LunarBolt    = 1261700; // launches 1263137 at its target
+    static constexpr uint32 LunarBoltHit = 1263137;
 }
 
 namespace Starlord
@@ -4274,7 +4286,7 @@ class spell_dru_ascendant_stars_grant : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ AscendantEclipses::Stars });
+        return ValidateSpellInfo({ AscendantEclipses::Stars, AscendantEclipses::SolarBolt, AscendantEclipses::LunarBolt, AscendantEclipses::LunarBoltHit });
     }
 
     void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
@@ -4293,12 +4305,50 @@ class spell_dru_ascendant_stars_grant : public AuraScript
                 buff->SetStackAmount(buff->CalcMaxStackAmount());
         }
 
+        LaunchBolts(target, GetId() == SPELL_DRUID_ECLIPSE_LUNAR_AURA);
+
         if (!target->HasAura(AscendantEclipses::Talent))
             return;
 
         target->CastSpell(target, AscendantEclipses::Stars, TRIGGERED_FULL_MASK);
         if (Aura* stars = target->GetAura(AscendantEclipses::Stars))
             stars->SetCharges(AscendantEclipses::StarsCharges);
+    }
+
+    // Ascendant Eclipses 1261566: entering Solar Eclipse launches effect 1 Solar Bolts at the druid's target, entering Lunar
+    // Eclipse effect 2 Lunar Bolts at random enemies within effect 0 yards that are in combat with the druid.
+    static void LaunchBolts(Unit* druid, bool lunar)
+    {
+        AuraEffect const* range = druid->GetAuraEffect(AscendantEclipses::Bolts, EFFECT_0);
+        if (!range)
+            return;
+
+        float const yards = float(range->GetAmount());
+        std::vector<Unit*> enemies;
+        auto work = [&](Unit* unit)
+        {
+            if (unit->IsAlive() && druid->IsInCombatWith(unit) && druid->IsValidAttackTarget(unit) && druid->IsWithinDistInMap(unit, yards))
+                enemies.push_back(unit);
+        };
+        Trinity::UnitWorker worker(druid, work);
+        Cell::VisitAllObjects(druid, worker, yards);
+        if (enemies.empty())
+            return;
+
+        if (!lunar)
+        {
+            Unit* victim = druid->GetVictim();
+            if (!victim || std::find(enemies.begin(), enemies.end(), victim) == enemies.end())
+                victim = Trinity::Containers::SelectRandomContainerElement(enemies);
+            int32 const count = druid->GetAuraEffect(AscendantEclipses::Bolts, EFFECT_1) ? druid->GetAuraEffect(AscendantEclipses::Bolts, EFFECT_1)->GetAmount() : 1;
+            for (int32 i = 0; i < count; ++i)
+                druid->CastSpell(victim, AscendantEclipses::SolarBolt, TRIGGERED_FULL_MASK);
+            return;
+        }
+
+        int32 const count = druid->GetAuraEffect(AscendantEclipses::Bolts, EFFECT_2) ? druid->GetAuraEffect(AscendantEclipses::Bolts, EFFECT_2)->GetAmount() : 0;
+        for (int32 i = 0; i < count; ++i)
+            druid->CastSpell(Trinity::Containers::SelectRandomContainerElement(enemies), AscendantEclipses::LunarBolt, TRIGGERED_FULL_MASK);
     }
 
     void Register() override
@@ -4338,11 +4388,74 @@ class spell_dru_ascendant_fires_spend : public SpellScript
     }
 };
 
+// 1261573 - Solar Bolt, 1263137 - Lunar Bolt: Ascendant Eclipses' bolts always critically strike.
+class spell_dru_ascendant_eclipses_bolt : public SpellScript
+{
+    void CalcCritChance(Unit const* /*victim*/, float& critChance) const
+    {
+        critChance = 100.0f;
+    }
+
+    void Register() override
+    {
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_dru_ascendant_eclipses_bolt::CalcCritChance);
+    }
+};
+
+// 1261565 - Ascendant Eclipses: a critical strike the druid deals during an Eclipse makes its victim take effect 0 percent
+// of the damage again over Astral Smolder 1263250's duration; a new crit adds to the damage the running one has left.
+class spell_dru_ascendant_eclipses_smolder : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { AscendantEclipses::Smolder, EFFECT_0 }, { AscendantEclipses::SmolderDot, EFFECT_0 } })
+            && sSpellMgr->AssertSpellInfo(AscendantEclipses::SmolderDot, DIFFICULTY_NONE)->GetEffect(EFFECT_0).GetPeriodicTickCount() > 0;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        if (!(eventInfo.GetHitMask() & PROC_HIT_CRITICAL))
+            return false;
+        DamageInfo* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetDamage() || !eventInfo.GetActionTarget())
+            return false;
+        if (damageInfo->GetSpellInfo() && damageInfo->GetSpellInfo()->Id == AscendantEclipses::SmolderDot)
+            return false;
+        Unit* druid = GetTarget();
+        return druid->HasAura(SPELL_DRUID_ECLIPSE_LUNAR_AURA) || druid->HasAura(SPELL_DRUID_ECLIPSE_SOLAR_AURA);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* druid = GetTarget();
+        Unit* victim = eventInfo.GetActionTarget();
+        SpellEffectInfo const& dot = sSpellMgr->AssertSpellInfo(AscendantEclipses::SmolderDot, GetCastDifficulty())->GetEffect(EFFECT_0);
+        uint32 const ticks = dot.GetPeriodicTickCount();
+
+        double total = double(eventInfo.GetDamageInfo()->GetDamage()) * aurEff->GetAmount() / 100.0;
+        if (AuraEffect const* running = victim->GetAuraEffect(AscendantEclipses::SmolderDot, EFFECT_0, druid->GetGUID()))
+            total += running->GetAmount() * double(running->GetRemainingTicks());
+
+        CastSpellExtraArgs args(aurEff);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, total / double(ticks));
+        druid->CastSpell(victim, AscendantEclipses::SmolderDot, args);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_ascendant_eclipses_smolder::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_ascendant_eclipses_smolder::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 namespace BalanceStarTalents
 {
     static constexpr uint32 Starsurge           = 78674;
     static constexpr uint32 Wrath               = 190984;
     static constexpr uint32 Solstice            = 343648;
+    static constexpr uint32 SolsticeTalent      = 343647;
     static constexpr uint32 HailOfStars         = 469004;
     static constexpr uint32 TouchTheCosmos      = 450356;
     static constexpr uint32 TouchTheCosmosBuff  = 450360; // the next Starsurge or Starfall costs no Astral Power
@@ -4501,12 +4614,20 @@ class spell_dru_hail_of_stars : public SpellScript
             }
             return;
         }
+        // The Solstice Hail of Stars grants is the talent's: Shooting Stars fall Solstice 343647 effect 0 percent more often
+        // (the aura's own effect 0 is 0 in the spell data; the Eclipse proc passes the talent's value the same way).
         caster->CastSpell(caster, BalanceStarTalents::Solstice, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell(),
-            .SpellValueOverrides = { { SPELLVALUE_DURATION, duration } }
+            .SpellValueOverrides = { { SPELLVALUE_DURATION, duration }, { SPELLVALUE_BASE_POINT0, SolsticeValue() } }
         });
         TC_LOG_DEBUG("spells", "Hail of Stars: {} free {} grants Solstice for {} ms", caster->GetName(), GetSpellInfo()->Id, duration);
+    }
+
+    static SpellEffectValue SolsticeValue()
+    {
+        SpellInfo const* talent = sSpellMgr->GetSpellInfo(BalanceStarTalents::SolsticeTalent, DIFFICULTY_NONE);
+        return talent && talent->GetEffects().size() > EFFECT_0 ? SpellEffectValue(talent->GetEffect(EFFECT_0).BasePoints) : SpellEffectValue(0);
     }
 
     void Register() override
@@ -4653,6 +4774,8 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_ascendant_stars_grant);
     RegisterSpellScript(spell_dru_ascendant_stars_spend);
     RegisterSpellScript(spell_dru_ascendant_fires_spend);
+    RegisterSpellScript(spell_dru_ascendant_eclipses_bolt);
+    RegisterSpellScript(spell_dru_ascendant_eclipses_smolder);
     RegisterSpellScript(spell_dru_starlord);
     RegisterSpellScript(spell_dru_touch_the_cosmos);
     RegisterSpellScript(spell_dru_touch_the_cosmos_spend);

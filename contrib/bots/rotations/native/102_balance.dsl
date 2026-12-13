@@ -47,6 +47,10 @@ when knows(274281) and ready(274281) and in_combat and not own_aura_up(274281) a
 # Starweaver: Starweaver's Warp 393942 makes the next Starfall free - it is spent on Starfall ahead of Starsurge
 # (the proc is the single-target Starfall's reason to be cast at all).
 when knows(191034) and ready(191034) and in_combat and has_aura(393942) -> cast 191034
+# Touch the Cosmos 450360 (a free Starsurge or Starfall) is spent on Starfall outside an Eclipse with Meteorites 1240907
+# and Aetherial Kindling 327541 (SimulationCraft midnight druid_balance.simc ec_st: starfall,if=variable.starfall_cosmos,
+# ahead of Starsurge): the meteorites and the Moonfire/Sunfire extension are worth more than one Starsurge there.
+when knows(191034) and ready(191034) and in_combat and has_aura(450360) and knows(1240907) and knows(327541) and not has_aura(48518) and not has_aura(48517) -> cast 191034
 when knows(78674) and ready(78674) and in_combat and affordable(78674) -> cast 78674
 when knows(194153) and ready(194153) and in_combat and target_enemies_within(8) >= 3 -> cast 194153
 # Lunar Calling 429523 (Elune's Chosen): Starfire is the filler on any number of targets.
