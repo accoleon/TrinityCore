@@ -658,6 +658,8 @@ namespace BotRotationDsl
         { "victim_distance",         G_VictimDistance,       false },
         // Yards from the bot's own live summon of the given creature entry to its victim; -1 with no such summon or no victim.
         { "own_summon_distance",     G_OwnSummonDistance,    false, 1 },
+        // Hostile in-combat units within the second argument's yards of the bot's own live summon of the given creature entry; -1 with no such summon.
+        { "own_summon_enemies",      G_OwnSummonEnemies,     false, 2 },
         // The victim carries a movement slow from anyone: a second slow on it changes nothing (the strongest one holds).
         { "victim_slowed",           G_VictimSlowed,         false },
         // The victim's stun diminishing level (0 none): a stun on a diminished victim lasts half as long or less.
@@ -2377,6 +2379,31 @@ namespace BotRotationDsl
                             best = d;
                     }
                     return Value::Num(int64(best));
+                }
+                case G_OwnSummonEnemies:
+                {
+                    if (node.Args.size() < 2)
+                        return Value::Num(-1);
+
+                    std::list<Creature*> summons;
+                    bot->GetCreatureListWithEntryInGrid(summons, uint32(EvalNumber(*node.Args[0], ctx, element)), 100.0f);
+                    float const range = float(EvalNumber(*node.Args[1], ctx, element));
+                    int64 count = -1;
+                    for (Creature* const summon : summons)
+                    {
+                        if (!summon->IsAlive() || summon->GetOwnerGUID() != bot->GetGUID())
+                            continue;
+                        std::vector<Unit*> units;
+                        BotRotationDetail::EnemyCountCheck check{ summon, bot, range };
+                        Trinity::UnitListSearcher searcher(summon, units, check);
+                        Cell::VisitGridObjects(summon, searcher, range);
+                        int64 n = 0;
+                        for (Unit* const unit : units)
+                            if (unit->IsInCombat())
+                                ++n;
+                        count = std::max(count, n);
+                    }
+                    return Value::Num(count);
                 }
                 case G_VictimSlowed:        return Value::Num(victim && victim->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED) ? 1 : 0);
                 case G_VictimStunDr:        return Value::Num(victim ? int64(victim->GetDiminishing(DIMINISHING_STUN)) : 0);
