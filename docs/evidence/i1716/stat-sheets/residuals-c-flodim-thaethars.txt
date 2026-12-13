@@ -1,0 +1,87 @@
+Vorgufenc      total bot 2891 ref 2895 (+4) | ref-bot Crit +13 Hast +146 Mast -44 Vers -111
+Hornarbrisc    total bot 2268 ref 2268 (+0) | ref-bot Crit -60 Hast +92 Mast +20 Vers -52
+Baehelkc       total bot 2993 ref 2996 (+3) | ref-bot Crit +89 Hast +111 Mast -91 Vers -106
+Kraenellc      total bot 2003 ref 2003 (+0) | ref-bot Crit +0 Hast +0 Mast +0 Vers +0
+Raereilc       total bot 2343 ref 2344 (+1) | ref-bot Crit -143 Hast +159 Mast -27 Vers +12
+Dunoubrelc     total bot 2809 ref 2843 (+34) | ref-bot Crit -118 Hast +117 Mast +35 Vers +0
+Nahivlelnc     total bot 2430 ref 2430 (+0) | ref-bot Crit -125 Hast +189 Mast -64 Vers +0
+Flodimc        total bot 1771 ref 1803 (+32) | ref-bot Crit +80 Hast +15 Mast -195 Vers +132
+    stage ('head', '109987', ',bonus_id=6652/8812/7756/13696/12818')
+    stage ('neck', '251173', ',bonus_id=13441/13436/13668')
+    stage ('shoulder', '239051', ',bonus_id=12820/13438/6652/13663/12698')
+    stage ('back', '193763', ',bonus_id=12820/13438/6652/13663/12698')
+    stage ('chest', '271477', ',bonus_id=12828/6652/13690/13698/1542')
+    stage ('wrist', '109877', ',bonus_id=6652/8812/7756/13695/12818')
+    stage ('hands', '271475', ',bonus_id=6652/12827/13691/13697/1538')
+    stage ('waist', '159442', ',bonus_id=12820/13438/6652/13696/13663/12698')
+    stage ('legs', '251182', ',bonus_id=12820/13438/6652/13663/12698')
+    stage ('feet', '109803', ',bonus_id=6652/7756/12818')
+    stage ('finger1', '109774', ',bonus_id=6652/8811/12817/7756/13668')
+    stage ('finger2', '251148', ',bonus_id=12820/13438/6652/13668/12698')
+    stage ('trinket1', '280123', ',bonus_id=12833/6652')
+    stage ('trinket2', '281215', ',bonus_id=6652/13332/12827')
+    stage ('main_hand', '280799', ',bonus_id=6652/13333/12836,enchant_id=7981')
+     item slot 0 109987 ilvl 269 quality 3 inv 1 squish 2 offsetcurve 88583 bonus 6652/7756/8812/12818/13696 | 74=103(pct 5259) 7=1832(pct 7889) 32=74(pct 3506) 40=74(pct 3506)
+     item slot 1 251173 ilvl 207 quality 3 inv 2 squish 2 offsetcurve 92772 bonus 13436/13441/13668 | 7=478(pct 7889) 36=102(pct 11500) 32=53(pct 6000)
+     item slot 2 239051 ilvl 276 quality 3 inv 3 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13663 | 74=82(pct 5259) 7=1481(pct 7889) 40=65(pct 3950) 49=50(pct 3050)
+     item slot 4 271477 ilvl 289 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 1542/6652/12828/13690/13698 | 74=124(pct 5259) 7=2326(pct 7889) 49=116(pct 4957) 32=48(pct 2043)
+     item slot 5 159442 ilvl 276 quality 3 inv 6 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13663/13696 | 74=82(pct 5259) 7=1481(pct 7889) 40=73(pct 4400) 49=43(pct 2600)
+     item slot 6 251182 ilvl 276 quality 3 inv 7 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13663 | 74=110(pct 5259) 7=1975(pct 7889) 32=93(pct 4250) 40=60(pct 2750)
+     item slot 7 109803 ilvl 269 quality 3 inv 8 squish 2 offsetcurve 88583 bonus 6652/7756/12818 | 74=77(pct 5259) 7=1374(pct 7889) 32=57(pct 3610) 49=53(pct 3332)
+     item slot 8 109877 ilvl 269 quality 3 inv 9 squish 2 offsetcurve 88583 bonus 6652/7756/8812/12818/13695 | 74=58(pct 5259) 7=1030(pct 7889) 32=48(pct 3997) 49=32(pct 2664)
+     item slot 9 271475 ilvl 285 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 1538/6652/12827/13691/13697 | 74=90(pct 5259) 7=1664(pct 7889) 49=79(pct 4593) 32=42(pct 2407)
+     item slot 10 109774 ilvl 266 quality 3 inv 11 squish 2 offsetcurve 88583 bonus 6652/7756/8811/12817/13668 | 7=994(pct 7889) 40=100(pct 7000) 32=150(pct 10500)
+     item slot 11 251148 ilvl 276 quality 3 inv 11 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13668 | 7=1111(pct 7889) 40=164(pct 10500) 32=109(pct 7000)
+     item slot 12 280123 ilvl 292 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12833 | 71=121(pct 6666)
+     item slot 13 281215 ilvl 285 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12827/13332 | 71=114(pct 6666)
+     item slot 14 193763 ilvl 276 quality 3 inv 16 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13663 | 71=62(pct 5259) 7=1111(pct 7889) 36=54(pct 4400) 32=32(pct 2600)
+     item slot 15 280799 ilvl 302 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 6652/12836/13333 | 4=140(pct 5259) 7=2699(pct 7889)
+Muvlellc       total bot 2276 ref 2287 (+11) | ref-bot Crit -18 Hast +16 Mast +35 Vers -22
+Brachorhouc    total bot 2299 ref 2302 (+3) | ref-bot Crit +58 Hast +115 Mast -170 Vers +0
+Kriadrarc      total bot 2716 ref 2932 (+216) | ref-bot Crit +170 Hast +44 Mast +66 Vers -64
+Hizeisc        total bot 2279 ref 2327 (+48) | ref-bot Crit +15 Hast +12 Mast +11 Vers +10
+Zalamc         total bot 2916 ref 3147 (+231) | ref-bot Crit +71 Hast +344 Mast -24 Vers -160
+Nouvialelthc   total bot 2936 ref 2947 (+11) | ref-bot Crit +194 Hast -322 Mast +188 Vers -49
+Flodrarc       total bot 2129 ref 2137 (+8) | ref-bot Crit +224 Hast -173 Mast -165 Vers +122
+Riahixc        total bot 2808 ref 2820 (+12) | ref-bot Crit +200 Hast -159 Mast +61 Vers -90
+Shellorrc      total bot 2798 ref 2797 (-1) | ref-bot Crit -174 Hast -25 Mast +6 Vers +192
+Lelkraelc      total bot 1885 ref 1886 (+1) | ref-bot Crit +0 Hast +1 Mast +0 Vers +0
+Zelkakorthc    total bot 2674 ref 2773 (+99) | ref-bot Crit +33 Hast -4 Mast +57 Vers +13
+Beltranusc     total bot 2200 ref 2245 (+45) | ref-bot Crit -17 Hast -76 Mast -60 Vers +198
+Horechaexc     total bot 2983 ref 3147 (+164) | ref-bot Crit +237 Hast -223 Mast +179 Vers -29
+Horbroumc      total bot 2645 ref 2645 (+0) | ref-bot Crit +60 Hast -27 Mast -65 Vers +32
+Zeithaethc     total bot 2387 ref 2434 (+47) | ref-bot Crit +22 Hast +10 Mast +61 Vers -46
+Fuselnc        total bot 2441 ref 2444 (+3) | ref-bot Crit -5 Hast -103 Mast +111 Vers +0
+Thaetharsc     total bot 2185 ref 2185 (+0) | ref-bot Crit +0 Hast +0 Mast +0 Vers +0
+    stage ('head', '258923', ',bonus_id=12817/6652/13696/13663')
+    stage ('neck', '268250', ',bonus_id=6652/13668/13333/12834')
+    stage ('shoulder', '258925', ',bonus_id=12817/6652/13663')
+    stage ('back', '280718', ',bonus_id=12817/6652/13663/11311')
+    stage ('chest', '109886', ',bonus_id=6652/12817/7756')
+    stage ('wrist', '258927', ',bonus_id=12817/6652/13696/13663')
+    stage ('hands', '276178', ',bonus_id=12817/6652/13663/11311')
+    stage ('waist', '258926', ',bonus_id=12817/6652/13696/13663')
+    stage ('legs', '258924', ',bonus_id=12817/6652/13663')
+    stage ('feet', '272240', ',bonus_id=12826/6652/11215/13662')
+    stage ('finger1', '280715', ',bonus_id=12817/6652/13668/11311')
+    stage ('finger2', '258910', ',bonus_id=13900/13668')
+    stage ('trinket1', '110000', ',bonus_id=6652/12817/7756')
+    stage ('trinket2', '245752', ',bonus_id=12245/13760/12497/13763/13762')
+    stage ('main_hand', '272266', ',bonus_id=12826/6652/11215')
+    stage ('off_hand', '110043', ',bonus_id=6652/12817/7756')
+     item slot 0 258923 ilvl 266 quality 3 inv 1 squish 2 offsetcurve 88583 bonus 6652/12817/13663/13696 | 73=100(pct 5259) 7=1767(pct 7889) 36=76(pct 3650) 49=70(pct 3350)
+     item slot 1 268250 ilvl 295 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12834/13333/13668 | 7=1402(pct 7889) 36=242(pct 13400) 32=74(pct 4100)
+     item slot 2 258925 ilvl 266 quality 3 inv 3 squish 2 offsetcurve 88583 bonus 6652/12817/13663 | 73=75(pct 5259) 7=1325(pct 7889) 36=57(pct 3650) 32=52(pct 3350)
+     item slot 4 109886 ilvl 266 quality 3 inv 5 squish 2 offsetcurve 88583 bonus 6652/7756/12817 | 73=100(pct 5259) 7=1767(pct 7889) 36=87(pct 4150) 49=59(pct 2850)
+     item slot 5 258926 ilvl 266 quality 3 inv 6 squish 2 offsetcurve 88583 bonus 6652/12817/13663/13696 | 73=75(pct 5259) 7=1325(pct 7889) 32=57(pct 3650) 40=52(pct 3350)
+     item slot 6 258924 ilvl 266 quality 3 inv 7 squish 2 offsetcurve 88583 bonus 6652/12817/13663 | 73=100(pct 5259) 7=1767(pct 7889) 49=76(pct 3650) 40=70(pct 3350)
+     item slot 7 272240 ilvl 282 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/11215/12826/13662 | 73=87(pct 5259) 7=1606(pct 7889) 40=75(pct 4390) 32=44(pct 2610)
+     item slot 8 258927 ilvl 266 quality 3 inv 9 squish 2 offsetcurve 88583 bonus 6652/12817/13663/13696 | 73=56(pct 5259) 7=994(pct 7889) 49=45(pct 3800) 40=38(pct 3200)
+     item slot 9 276178 ilvl 266 quality 3 inv 10 squish 2 offsetcurve 88583 bonus 6652/11311/12817/13663 | 73=75(pct 5259) 7=1325(pct 7889) 40=57(pct 3650) 32=52(pct 3350)
+     item slot 10 280715 ilvl 266 quality 3 inv 11 squish 2 offsetcurve 88583 bonus 6652/11311/12817/13668 | 7=994(pct 7889) 32=129(pct 9000) 36=122(pct 8500)
+     item slot 11 258910 ilvl 253 quality 2 inv 11 squish 2 offsetcurve 109495 bonus 13668/13900 | 7=852(pct 7889) 36=117(pct 9250) 40=104(pct 8250)
+     item slot 12 110000 ilvl 266 quality 3 inv 12 squish 2 offsetcurve 88583 bonus 6652/7756/12817 | 5=95(pct 6666) 32=104(pct 6666)
+     item slot 13 245752 ilvl 243 quality 2 inv 12 squish 2 offsetcurve 88583 bonus 12245/12497/13760/13762/13763 | 36=91(pct 6666)
+     item slot 14 280718 ilvl 266 quality 3 inv 16 squish 2 offsetcurve 88583 bonus 6652/11311/12817/13663 | 71=56(pct 5259) 7=994(pct 7889) 49=45(pct 3800) 36=38(pct 3200)
+     item slot 15 272266 ilvl 282 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/11215/12826 | 5=58(pct 5259) 7=1071(pct 7889) 32=48(pct 4270) 36=31(pct 2730) 5=280(pct 25370)
+     item slot 16 110043 ilvl 266 quality 3 inv 23 squish 2 offsetcurve 88583 bonus 6652/7756/12817 | 7=884(pct 7889) 49=40(pct 3800) 40=33(pct 3200) 5=153(pct 16132)

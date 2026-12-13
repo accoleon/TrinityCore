@@ -1,0 +1,627 @@
+Doukrath level 90 spec 104 ilvl 320.2 | str 265 agi 1965 sta 57253 int 620 | ap 4026 sp 3865 | health 1489374
+  rating crit 548 (21.91% spell, 21.91% melee) haste 850 (19.32%, spell haste mult 0.8381) mastery 1332 (42.96 points) vers 394 (7.30%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 6
+  aura 1178 'Bear Form Passive' eff 1 type 137 misc 2 amount 40
+  aura 86096 'Leather Specialization' eff 2 type 137 misc 0 amount 5
+  aura 86096 'Leather Specialization' eff 1 type 137 misc 0 amount 0
+  aura 86096 'Leather Specialization' eff 0 type 137 misc 0 amount 0
+  aura 449182 'Ursoc's Spirit' eff 0 type 137 misc 0 amount 4
+  aura 378991 'Lycara's Teachings' eff 0 type 471 misc 0 amount 6
+  aura 1307922 'Venomcursed Mastery' eff 1 type 189 misc 1879967488 amount -60
+  aura 1307922 'Venomcursed Mastery' eff 0 type 189 misc 33554432 amount 363
+  aura 1297663 'Halazzi's Rite' eff 0 type 189 misc 1792 amount 0
+  aura 1297664 'Akil'zon's Rite' eff 0 type 189 misc 33554432 amount 0
+  aura 159195 'Mastery: Nature's Guardian' eff 0 type 166 misc 0 amount 42.956520080566406
+  item slot 0 271875 ilvl 334 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13662/13696/13847 | 73=189(pct 5259) 7=3910(pct 7889) 36=201(pct 7000)
+  item slot 1 268265 ilvl 321 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12846/13334/13668/13987 | 7=1895(pct 7889) 32=94(pct 4375) 49=94(pct 4375) 36=94(pct 4375) 40=94(pct 4375)
+  item slot 2 271526 ilvl 321 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12846/13334/13694/13697 | 73=125(pct 5259) 7=2527(pct 7889) 32=99(pct 4836) 49=44(pct 2164)
+  item slot 3 38 ilvl 1 quality 2 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 271531 ilvl 321 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13690/13698 | 73=167(pct 5259) 7=3369(pct 7889) 32=124(pct 4565) 36=66(pct 2435)
+  item slot 5 268256 ilvl 321 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 40/12846/13334/13662/13696 | 73=125(pct 5259) 7=2527(pct 7889) 49=98(pct 4803) 36=45(pct 2197) 63=61(pct 3000)
+  item slot 6 271527 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12846/13334/13693/13698 | 73=167(pct 5259) 7=3369(pct 7889) 36=127(pct 4673) 32=63(pct 2327)
+  item slot 7 272240 ilvl 295 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/12834/13662 | 73=98(pct 5259) 7=1869(pct 7889) 40=80(pct 4390) 32=47(pct 2610)
+  item slot 8 275512 ilvl 292 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12833/13662/13696 | 73=72(pct 5259) 7=1353(pct 7889) 36=55(pct 4100) 40=39(pct 2900)
+  item slot 9 271529 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13691/13697 | 73=125(pct 5259) 7=2527(pct 7889) 40=101(pct 4936) 49=42(pct 2064)
+  item slot 10 162544 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 49=236(pct 11000) 40=140(pct 6500)
+  item slot 11 272147 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12846/13668 | 7=1895(pct 7889) 36=258(pct 12000) 49=118(pct 5500)
+  item slot 12 270168 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12846/13334 | 49=136(pct 6666)
+  item slot 13 270175 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 32=143(pct 6666)
+  item slot 14 272225 ilvl 311 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12843/13662 | 71=86(pct 5259) 7=1689(pct 7889) 36=64(pct 4400) 32=38(pct 2600)
+  item slot 15 268215 ilvl 334 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 43/12854/13334/13846 | 3=189(pct 5259) 7=3910(pct 7889) 49=201(pct 7000) 64=86(pct 3000)
+Thaedrelx level 90 spec 250 ilvl 327.8 | str 2292 agi 513 sta 71905 int 334 | ap 3854 sp 0 | health 1438100
+  rating crit 1251 (32.20% spell, 32.20% melee) haste 965 (21.93%, spell haste mult 0.7886) mastery 672 (22.61 points) vers 96 (1.78%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86537 'Plate Specialization' eff 0 type 137 misc 0 amount 5
+  aura 48263 'Veteran of the Third War' eff 0 type 137 misc 2 amount 20
+  aura 374721 'Blood Fortification' eff 0 type 137 misc 2 amount 40
+  aura 1229746 'Arcanoweave Insight' eff 0 type 29 misc -2 amount 67
+  aura 77513 'Mastery: Blood Shield' eff 1 type 166 misc 0 amount 22.60869598388672
+  aura 374265 'Unholy Momentum' eff 0 type 193 misc 0 amount 4
+  item slot 0 271474 ilvl 321 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 40/1574/12846/13440/13692/13696/13698 | 74=167(pct 5259) 7=3369(pct 7889) 32=132(pct 4856) 49=58(pct 2144) 63=82(pct 3000)
+  item slot 1 273781 ilvl 334 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12699/12854/13440/13668 | 7=2199(pct 7889) 32=230(pct 9950) 36=175(pct 7550)
+  item slot 2 271472 ilvl 321 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13694/13697 | 74=125(pct 5259) 7=2527(pct 7889) 40=96(pct 4692) 36=47(pct 2308)
+  item slot 4 271477 ilvl 334 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 6652/12854/13440/13690/13698 | 74=189(pct 5259) 7=3910(pct 7889) 49=142(pct 4957) 32=59(pct 2043)
+  item slot 5 237830 ilvl 331 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 8790/8960/12214/12384/12497/13667/13696/13751/13836/14001 | 74=138(pct 5259) 7=2832(pct 7889) 32=74(pct 3500) 36=74(pct 3500)
+  item slot 6 271473 ilvl 334 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13693/13698/13708 | 74=189(pct 5259) 7=3910(pct 7889) 49=142(pct 4945) 32=59(pct 2055)
+  item slot 7 272256 ilvl 321 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/12846/13662 | 74=125(pct 5259) 7=2527(pct 7889) 32=84(pct 4100) 36=59(pct 2900)
+  item slot 8 237834 ilvl 331 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 8790/8960/12214/12384/12497/13667/13696/13751/13836/14001 | 74=103(pct 5259) 7=2124(pct 7889) 32=56(pct 3500) 36=56(pct 3500)
+  item slot 9 271475 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 43/12846/13440/13691/13697 | 74=125(pct 5259) 7=2527(pct 7889) 49=94(pct 4593) 32=49(pct 2407) 64=61(pct 3000)
+  item slot 10 272150 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12846/13668 | 7=1895(pct 7889) 49=236(pct 11000) 36=140(pct 6500)
+  item slot 11 240949 ilvl 331 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 8790/12214/12497/13667/13751/13836/14001 | 7=2124(pct 7889) 32=199(pct 8750) 36=199(pct 8750)
+  item slot 12 270175 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 32=143(pct 6666)
+  item slot 13 270165 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12846/13334 | 72=159(pct 6666)
+  item slot 14 193763 ilvl 321 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13662 | 71=94(pct 5259) 7=1895(pct 7889) 36=67(pct 4400) 32=40(pct 2600)
+  item slot 15 193755 ilvl 334 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 6652/12701/12854/13440 | 4=189(pct 5259) 7=3910(pct 7889) 36=126(pct 4400) 32=75(pct 2600)
+Flolarsiar level 90 spec 257 ilvl 326.1 | str 361 agi 512 sta 42635 int 3121 | ap 284 sp 3121 | health 852700
+  rating crit 708 (20.39% spell, 20.39% melee) haste 972 (22.09%, spell haste mult 0.7952) mastery 1373 (37.85 points) vers 146 (2.70%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 89745 'Mysticism' eff 0 type 137 misc 0 amount 5
+  aura 1250820 'Strength of Resolve' eff 0 type 137 misc 0 amount 6
+  aura 1250818 'Spiritual Guidance' eff 0 type 137 misc 0 amount 3
+  aura 1229746 'Arcanoweave Insight' eff 0 type 29 misc -2 amount 67
+  aura 6562 'Heroic Presence' eff 2 type 29 misc 3 amount 1
+  aura 6562 'Heroic Presence' eff 1 type 29 misc 1 amount 1
+  aura 6562 'Heroic Presence' eff 0 type 29 misc 0 amount 1
+  aura 1307922 'Venomcursed Mastery' eff 1 type 189 misc 1879967488 amount -60
+  aura 1307922 'Venomcursed Mastery' eff 0 type 189 misc 33554432 amount 363
+  aura 1250835 'Dark Enlightenment' eff 0 type 193 misc 0 amount 3
+  item slot 0 271555 ilvl 334 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13692/13696/13698/13846 | 5=189(pct 5259) 7=3910(pct 7889) 32=141(pct 4904) 49=60(pct 2096)
+  item slot 1 268265 ilvl 334 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13668/13987 | 7=2199(pct 7889) 32=101(pct 4375) 49=101(pct 4375) 36=101(pct 4375) 40=101(pct 4375)
+  item slot 2 271553 ilvl 321 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13694/13697 | 5=125(pct 5259) 7=2527(pct 7889) 32=96(pct 4701) 36=47(pct 2299)
+  item slot 4 271558 ilvl 321 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 6652/12846/13334/13690/13698 | 5=167(pct 5259) 7=3369(pct 7889) 49=131(pct 4833) 32=59(pct 2167)
+  item slot 5 239649 ilvl 331 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 8791/8960/12214/12384/12497/13667/13696/13751/13836/14001 | 5=138(pct 5259) 7=2832(pct 7889) 32=74(pct 3500) 49=74(pct 3500)
+  item slot 6 271554 ilvl 334 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 40/1587/12854/13440/13693/13698 | 5=189(pct 5259) 7=3910(pct 7889) 36=143(pct 4966) 40=58(pct 2034) 63=86(pct 3000)
+  item slot 7 271557 ilvl 321 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13440 | 5=125(pct 5259) 7=2527(pct 7889) 36=96(pct 4699) 40=47(pct 2301)
+  item slot 8 239648 ilvl 331 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 8793/8960/12214/12384/12497/13667/13695/13696/13751/13836/14001 | 5=103(pct 5259) 7=2124(pct 7889) 49=56(pct 3500) 36=56(pct 3500)
+  item slot 9 271556 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12846/13691/13697 | 5=125(pct 5259) 7=2527(pct 7889) 49=93(pct 4552) 32=50(pct 2448)
+  item slot 10 240949 ilvl 331 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 8793/12214/12497/13667/13751/13836/14001 | 7=2124(pct 7889) 49=199(pct 8750) 36=199(pct 8750)
+  item slot 11 251136 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 40/12699/12846/13440/13668 | 63=64(pct 3000) 7=1895(pct 7889) 32=231(pct 10750) 49=145(pct 6750)
+  item slot 12 270167 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 36=143(pct 6666)
+  item slot 13 270162 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12846/13334 | 5=159(pct 6666)
+  item slot 14 271550 ilvl 321 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13440 | 71=94(pct 5259) 7=1895(pct 7889) 49=71(pct 4652) 36=36(pct 2348)
+  item slot 15 271092 ilvl 321 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12850/13334 | 5=84(pct 5259) 7=1684(pct 7889) 36=95(pct 7000) 5=403(pct 25370)
+  item slot 16 251191 ilvl 321 quality 4 inv 23 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440 | 7=1684(pct 7889) 49=56(pct 4100) 36=39(pct 2900) 5=256(pct 16132)
+Getelsith level 90 spec 65 ilvl 275.7 | str 646 agi 215 sta 26182 int 2284 | ap 2567 sp 2284 | health 523640
+  rating crit 811 (26.63% spell, 26.63% melee) haste 99 (2.25%, spell haste mult 0.9314) mastery 918 (36.96 points) vers 305 (5.65%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86103 'Plate Specialization' eff 0 type 137 misc 0 amount 5
+  aura 385450 'Seal of Might' eff 0 type 137 misc 0 amount 4
+  aura 402964 'Sanctified Plates' eff 0 type 137 misc 0 amount 6.000000238418579
+  aura 1229746 'Arcanoweave Insight' eff 0 type 29 misc -2 amount 16
+  aura 431404 'Solar Grace' eff 0 type 193 misc 0 amount 5
+  item slot 0 271465 ilvl 289 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 1542/6652/12828/13692/13695/13698 | 74=124(pct 5259) 7=2326(pct 7889) 32=116(pct 4916) 49=49(pct 2084)
+  item slot 1 272228 ilvl 269 quality 3 inv 2 squish 2 offsetcurve 88583 bonus 6652/12818/13668 | 7=1030(pct 7889) 49=151(pct 10250) 40=107(pct 7250)
+  item slot 2 271463 ilvl 305 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12841/13440/13694/13697 | 74=108(pct 5259) 7=2096(pct 7889) 32=93(pct 4885) 49=40(pct 2115)
+  item slot 4 258936 ilvl 266 quality 3 inv 5 squish 2 offsetcurve 88583 bonus 6652/12817/13663 | 74=100(pct 5259) 7=1767(pct 7889) 40=76(pct 3650) 32=70(pct 3350)
+  item slot 5 144116 ilvl 266 quality 3 inv 6 squish 2 offsetcurve 88583 bonus 6652/7756/8812/12817/13696 | 74=75(pct 5259) 7=1325(pct 7889) 49=55(pct 3500) 32=55(pct 3500)
+  item slot 6 226072 ilvl 266 quality 3 inv 7 squish 2 offsetcurve 88583 bonus 40/7756/12817 | 74=100(pct 5259) 7=1767(pct 7889) 32=88(pct 4200) 49=58(pct 2800) 63=63(pct 3000)
+  item slot 7 258937 ilvl 266 quality 3 inv 8 squish 2 offsetcurve 88583 bonus 6652/12817/13663 | 74=75(pct 5259) 7=1325(pct 7889) 49=57(pct 3650) 40=52(pct 3350)
+  item slot 8 144138 ilvl 266 quality 3 inv 9 squish 2 offsetcurve 88583 bonus 6652/7756/8811/12817/13696 | 74=56(pct 5259) 7=994(pct 7889) 49=62(pct 5259) 32=31(pct 2664)
+  item slot 9 251221 ilvl 276 quality 3 inv 10 squish 2 offsetcurve 88583 bonus 40/12698/12820/13438/13663 | 74=82(pct 5259) 7=1481(pct 7889) 40=70(pct 4250) 49=45(pct 2750) 63=49(pct 3000)
+  item slot 10 251136 ilvl 298 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12835/13439/13668 | 7=1451(pct 7889) 32=199(pct 10750) 49=125(pct 6750)
+  item slot 11 256971 ilvl 282 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12826/13668 | 7=1205(pct 7889) 49=164(pct 10000) 32=123(pct 7500)
+  item slot 12 144159 ilvl 266 quality 3 inv 12 squish 2 offsetcurve 88583 bonus 6652/7756/12817 | 5=95(pct 6666)
+  item slot 13 280377 ilvl 256 quality 2 inv 12 squish 2 offsetcurve 88583 bonus 13844 | 71=87(pct 6666)
+  item slot 14 251190 ilvl 295 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12699/12834/13440/13662 | 71=74(pct 5259) 7=1402(pct 7889) 36=62(pct 4550) 49=33(pct 2450)
+  item slot 15 257014 ilvl 279 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12825 | 5=56(pct 5259) 7=1030(pct 7889) 49=42(pct 3800) 32=36(pct 3200) 5=272(pct 25370)
+  item slot 16 144207 ilvl 266 quality 3 inv 14 squish 2 offsetcurve 88583 bonus 6652/7756/12817 | 4=50(pct 5259) 7=884(pct 7889) 49=37(pct 3506) 36=37(pct 3506) 5=153(pct 16132)
+Hahorx level 90 spec 264 ilvl 330.0 | str 268 agi 617 sta 48073 int 3361 | ap 938 sp 3361 | health 961460
+  rating crit 999 (26.72% spell, 26.72% melee) haste 696 (15.82%, spell haste mult 0.8634) mastery 956 (33.78 points) vers 225 (4.17%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86100 'Mail Specialization' eff 0 type 137 misc 0 amount 5
+  aura 381689 'Brimming with Life' eff 0 type 137 misc 0 amount 15
+  aura 1229746 'Arcanoweave Insight' eff 0 type 29 misc -2 amount 67
+  aura 6562 'Heroic Presence' eff 2 type 29 misc 3 amount 1
+  aura 6562 'Heroic Presence' eff 1 type 29 misc 1 amount 1
+  aura 6562 'Heroic Presence' eff 0 type 29 misc 0 amount 1
+  item slot 0 271483 ilvl 334 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12854/13335/13692/13696/13698 | 73=189(pct 5259) 7=3910(pct 7889) 36=140(pct 4874) 32=61(pct 2126)
+  item slot 1 268265 ilvl 334 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13668/13987 | 7=2199(pct 7889) 32=101(pct 4375) 49=101(pct 4375) 36=101(pct 4375) 40=101(pct 4375)
+  item slot 2 271481 ilvl 334 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13694/13696/13697 | 73=141(pct 5259) 7=2932(pct 7889) 49=99(pct 4598) 32=52(pct 2402)
+  item slot 4 271876 ilvl 334 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13662/13846 | 73=189(pct 5259) 7=3910(pct 7889) 49=201(pct 7000)
+  item slot 5 244581 ilvl 331 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 8793/8960/12214/12384/12497/13667/13696/13751/13836/14001 | 73=138(pct 5259) 7=2832(pct 7889) 49=74(pct 3500) 36=74(pct 3500)
+  item slot 6 271482 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13693/13698 | 73=167(pct 5259) 7=3369(pct 7889) 40=124(pct 4553) 36=67(pct 2447)
+  item slot 7 271440 ilvl 334 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/10844/12854/13335/13662 | 73=141(pct 5259) 7=2932(pct 7889) 32=106(pct 4908) 36=45(pct 2092)
+  item slot 8 244584 ilvl 331 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 8790/8960/12214/12384/12497/13667/13695/13696/13751/13836/14001 | 73=103(pct 5259) 7=2124(pct 7889) 32=56(pct 3500) 36=56(pct 3500)
+  item slot 9 271484 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 1574/6652/12850/13335/13691/13697 | 73=125(pct 5259) 7=2527(pct 7889) 49=99(pct 4877) 32=43(pct 2123)
+  item slot 10 158366 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 32=215(pct 10000) 49=161(pct 7500)
+  item slot 11 251136 ilvl 331 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12853/13440/13668 | 7=2124(pct 7889) 32=245(pct 10750) 49=154(pct 6750)
+  item slot 12 273796 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440 | 71=159(pct 6666)
+  item slot 13 270164 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 71=179(pct 6666)
+  item slot 14 239656 ilvl 331 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 8790/12214/12497/13667/13751/13836/14001 | 71=103(pct 5259) 7=2124(pct 7889) 32=56(pct 3500) 36=56(pct 3500)
+  item slot 15 271092 ilvl 334 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 5=94(pct 5259) 7=1955(pct 7889) 36=100(pct 7000) 5=455(pct 25370)
+  item slot 16 268262 ilvl 334 quality 4 inv 14 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 4=94(pct 5259) 7=1955(pct 7889) 49=67(pct 4696) 36=33(pct 2304) 5=289(pct 16132)
+Vlishougels level 90 spec 65 ilvl 302.6 | str 646 agi 215 sta 33072 int 2708 | ap 3039 sp 2708 | health 661440
+  rating crit 1062 (32.09% spell, 32.09% melee) haste 1151 (26.16%, spell haste mult 0.7927) mastery 498 (27.83 points) vers 204 (3.78%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86103 'Plate Specialization' eff 0 type 137 misc 0 amount 5
+  aura 385450 'Seal of Might' eff 0 type 137 misc 0 amount 4
+  aura 402964 'Sanctified Plates' eff 0 type 137 misc 0 amount 6.000000238418579
+  aura 1247577 'Akil'zon's Clarity' eff 0 type 189 misc 1792 amount 467
+  item slot 0 268229 ilvl 308 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12838/13333/13662/13696 | 74=148(pct 5259) 7=2896(pct 7889) 36=126(pct 4885) 32=54(pct 2115)
+  item slot 1 266314 ilvl 305 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 12841/13657 | 7=1572(pct 7889) 49=252(pct 13000) 36=87(pct 4500)
+  item slot 2 271463 ilvl 305 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12841/13694/13697 | 74=108(pct 5259) 7=2096(pct 7889) 32=93(pct 4885) 49=40(pct 2115)
+  item slot 4 275488 ilvl 305 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 6652/12841/13662 | 74=144(pct 5259) 7=2794(pct 7889) 36=108(pct 4250) 49=70(pct 2750)
+  item slot 5 272261 ilvl 305 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12841/13662/13695 | 74=108(pct 5259) 7=2096(pct 7889) 40=83(pct 4350) 32=50(pct 2650)
+  item slot 6 271464 ilvl 295 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12830/13332/13693/13698 | 74=131(pct 5259) 7=2492(pct 7889) 36=113(pct 4668) 32=56(pct 2332)
+  item slot 7 171696 ilvl 292 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 7756/12833/13662 | 74=96(pct 5259) 7=1805(pct 7889) 32=63(pct 3500) 36=63(pct 3500)
+  item slot 8 159409 ilvl 311 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12699/12843/13440/13662/13696 | 74=86(pct 5259) 7=1689(pct 7889) 32=62(pct 4250) 36=40(pct 2750)
+  item slot 9 272257 ilvl 305 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12841/13662 | 74=108(pct 5259) 7=2096(pct 7889) 36=85(pct 4490) 49=48(pct 2510)
+  item slot 10 171654 ilvl 305 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 7756/8902/12699/12841/13668 | 7=1572(pct 7889) 32=184(pct 9500) 36=155(pct 8000)
+  item slot 11 159459 ilvl 311 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12843/13440/13668 | 7=1689(pct 7889) 36=232(pct 11500) 40=121(pct 6000)
+  item slot 12 250254 ilvl 311 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 40/12699/12843/13440 | 5=145(pct 6666) 63=59(pct 3000)
+  item slot 13 248583 ilvl 305 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12841/13183 | 71=137(pct 6666)
+  item slot 14 275523 ilvl 292 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12833/13662 | 71=72(pct 5259) 7=1353(pct 7889) 36=55(pct 4100) 49=39(pct 2900)
+  item slot 15 272270 ilvl 295 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12834 | 5=66(pct 5259) 7=1246(pct 7889) 36=52(pct 4260) 32=33(pct 2740) 5=316(pct 25370)
+  item slot 16 275548 ilvl 292 quality 4 inv 14 squish 2 offsetcurve 88583 bonus 6652/12833 | 4=64(pct 5259) 7=1203(pct 7889) 49=49(pct 4100) 36=35(pct 2900) 5=196(pct 16132)
+Breltok level 90 spec 105 ilvl 310.6 | str 269 agi 621 sta 35869 int 2643 | ap 3032 sp 2643 | health 717380
+  rating crit 1183 (30.72% spell, 30.72% melee) haste 682 (15.50%, spell haste mult 0.8168) mastery 533 (19.59 points) vers 346 (6.41%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86093 'Leather Specialization' eff 2 type 137 misc 0 amount 0
+  aura 86093 'Leather Specialization' eff 1 type 137 misc 0 amount 5
+  aura 86093 'Leather Specialization' eff 0 type 137 misc 0 amount 0
+  aura 449182 'Ursoc's Spirit' eff 0 type 137 misc 0 amount 4
+  aura 455801 'Cenarius' Might' eff 0 type 193 misc 0 amount 6
+  item slot 0 271528 ilvl 321 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13692/13696/13698 | 73=167(pct 5259) 7=3369(pct 7889) 36=134(pct 4939) 40=56(pct 2061)
+  item slot 1 251234 ilvl 321 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 32=242(pct 11250) 49=134(pct 6250)
+  item slot 2 271526 ilvl 321 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 42/12846/13333/13694/13697 | 73=125(pct 5259) 7=2527(pct 7889) 32=99(pct 4836) 49=44(pct 2164) 61=61(pct 3000)
+  item slot 4 271531 ilvl 321 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 40/12846/13440/13690/13698 | 73=167(pct 5259) 7=3369(pct 7889) 32=124(pct 4565) 36=66(pct 2435) 63=82(pct 3000)
+  item slot 5 272245 ilvl 305 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12841/13662/13696 | 73=108(pct 5259) 7=2096(pct 7889) 32=78(pct 4100) 40=55(pct 2900)
+  item slot 6 277783 ilvl 295 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12830/13662 | 73=131(pct 5259) 7=2492(pct 7889) 32=96(pct 3950) 36=74(pct 3050)
+  item slot 7 272240 ilvl 321 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/12846/13662 | 73=125(pct 5259) 7=2527(pct 7889) 40=90(pct 4390) 32=53(pct 2610)
+  item slot 8 272246 ilvl 308 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12838/13662/13696 | 73=83(pct 5259) 7=1629(pct 7889) 32=65(pct 4510) 49=36(pct 2490)
+  item slot 9 271529 ilvl 298 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 1551/6652/12835/13440/13691/13697 | 73=101(pct 5259) 7=1935(pct 7889) 40=91(pct 4936) 49=38(pct 2064)
+  item slot 10 273792 ilvl 311 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12843/13440/13668 | 7=1689(pct 7889) 36=225(pct 11150) 32=128(pct 6350)
+  item slot 11 251136 ilvl 308 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12838/13439/13668 | 7=1629(pct 7889) 32=213(pct 10750) 49=134(pct 6750)
+  item slot 12 270162 ilvl 295 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12830/13332 | 5=125(pct 6666)
+  item slot 13 270167 ilvl 324 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12851/13334 | 36=138(pct 6666)
+  item slot 14 159288 ilvl 305 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12699/12841/13440/13662 | 71=81(pct 5259) 7=1572(pct 7889) 40=54(pct 3800) 49=46(pct 3200)
+  item slot 15 268203 ilvl 321 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12850/13334 | 5=84(pct 5259) 7=1684(pct 7889) 49=67(pct 4911) 32=28(pct 2089) 5=403(pct 25370)
+  item slot 16 268263 ilvl 295 quality 4 inv 23 squish 2 offsetcurve 88583 bonus 6652/12834/13332 | 7=1246(pct 7889) 32=57(pct 4710) 49=28(pct 2290) 5=201(pct 16132)
+Bezeik level 90 spec 105 ilvl 325.8 | str 265 agi 622 sta 41874 int 3094 | ap 3501 sp 3094 | health 963102
+  rating crit 285 (11.20% spell, 11.20% melee) haste 1175 (26.70%, spell haste mult 0.7892) mastery 993 (29.59 points) vers 522 (9.67%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86093 'Leather Specialization' eff 2 type 137 misc 0 amount 0
+  aura 86093 'Leather Specialization' eff 1 type 137 misc 0 amount 5
+  aura 86093 'Leather Specialization' eff 0 type 137 misc 0 amount 0
+  aura 449182 'Ursoc's Spirit' eff 0 type 137 misc 0 amount 4
+  aura 1250527 'Lightspire Core' eff 1 type 189 misc 33554432 amount 109
+  item slot 0 271438 ilvl 328 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/10844/12852/13335/13662/13696 | 73=178(pct 5259) 7=3649(pct 7889) 36=136(pct 4868) 32=60(pct 2132)
+  item slot 1 251142 ilvl 321 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 40/12699/12846/13440/13668 | 63=64(pct 3000) 7=1895(pct 7889) 49=258(pct 12000) 36=118(pct 5500)
+  item slot 2 251223 ilvl 321 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12699/12850/13440/13662 | 73=125(pct 5259) 7=2527(pct 7889) 32=90(pct 4400) 36=53(pct 2600)
+  item slot 3 138385 ilvl 1 quality 2 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 272239 ilvl 321 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 6652/12846/13662 | 73=167(pct 5259) 7=3369(pct 7889) 49=112(pct 4110) 32=79(pct 2890)
+  item slot 5 159317 ilvl 321 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13662/13696 | 73=125(pct 5259) 7=2527(pct 7889) 49=87(pct 4250) 36=56(pct 2750)
+  item slot 6 159313 ilvl 331 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12853/13662 | 73=183(pct 5259) 7=3777(pct 7889) 40=116(pct 4100) 36=82(pct 2900)
+  item slot 7 271530 ilvl 334 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 1587/6652/12854/13440 | 73=141(pct 5259) 7=2932(pct 7889) 49=101(pct 4710) 40=49(pct 2290)
+  item slot 8 244576 ilvl 331 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 8792/8960/12214/12384/12497/13667/13696/13751/13836/14001 | 73=103(pct 5259) 7=2124(pct 7889) 36=56(pct 3500) 40=56(pct 3500)
+  item slot 9 271529 ilvl 334 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 1587/6652/12854/13440/13691/13697 | 73=141(pct 5259) 7=2932(pct 7889) 40=106(pct 4936) 49=44(pct 2064)
+  item slot 10 252258 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 36=258(pct 12000) 49=118(pct 5500)
+  item slot 11 159459 ilvl 334 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12854/13440/13668 | 7=2199(pct 7889) 36=266(pct 11500) 40=139(pct 6000)
+  item slot 12 270164 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12846/13333/13696 | 71=159(pct 6666)
+  item slot 13 250214 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440 | 73=159(pct 6666)
+  item slot 14 239656 ilvl 331 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 8792/8960/12214/12384/12497/13667/13751/13836/14001 | 71=103(pct 5259) 7=2124(pct 7889) 36=56(pct 3500) 40=56(pct 3500)
+  item slot 15 268203 ilvl 321 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12846/13334 | 5=84(pct 5259) 7=1684(pct 7889) 49=67(pct 4911) 32=28(pct 2089) 5=403(pct 25370)
+  item slot 16 268197 ilvl 321 quality 4 inv 23 squish 2 offsetcurve 88583 bonus 6652/12846/13334 | 7=1684(pct 7889) 49=65(pct 4773) 36=30(pct 2227) 5=256(pct 16132)
+Reglae level 90 spec 256 ilvl 273.6 | str 360 agi 515 sta 25240 int 2307 | ap 223 sp 2307 | health 504800
+  rating crit 693 (20.07% spell, 20.07% melee) haste 486 (11.05%, spell haste mult 0.8743) mastery 924 (28.09 points) vers 156 (2.89%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.060 arcane 1.000 | aura vers 0
+  aura 89745 'Mysticism' eff 0 type 137 misc 0 amount 5
+  aura 1250820 'Strength of Resolve' eff 0 type 137 misc 0 amount 6
+  aura 1250818 'Spiritual Guidance' eff 0 type 137 misc 0 amount 3
+  aura 1253845 'Master the Darkness' eff 1 type 79 misc 32 amount 6
+  aura 1307922 'Venomcursed Mastery' eff 1 type 189 misc 1879967488 amount -53
+  aura 1307922 'Venomcursed Mastery' eff 0 type 189 misc 33554432 amount 316
+  aura 1250835 'Dark Enlightenment' eff 0 type 193 misc 0 amount 3
+  item slot 0 271555 ilvl 302 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 1555/6652/12836/13333/13692/13696/13698/13846 | 5=140(pct 5259) 7=2699(pct 7889) 32=123(pct 4904) 49=52(pct 2096)
+  item slot 1 251142 ilvl 276 quality 3 inv 2 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13668 | 7=1111(pct 7889) 49=187(pct 12000) 36=86(pct 5500)
+  item slot 2 143991 ilvl 266 quality 3 inv 3 squish 2 offsetcurve 88583 bonus 6652/7756/12817 | 5=75(pct 5259) 7=1325(pct 7889) 32=55(pct 3506) 36=55(pct 3506)
+  item slot 3 10056 ilvl 1 quality 2 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 251139 ilvl 276 quality 3 inv 5 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13663 | 5=110(pct 5259) 7=1975(pct 7889) 36=100(pct 4550) 32=54(pct 2450)
+  item slot 5 272237 ilvl 256 quality 2 inv 6 squish 2 offsetcurve 109508 bonus 13663/13935 | 5=68(pct 5259) 7=1179(pct 7889) 49=63(pct 4260) 40=40(pct 2740)
+  item slot 6 144014 ilvl 266 quality 3 inv 7 squish 2 offsetcurve 88583 bonus 6652/7756/12817 | 5=100(pct 5259) 7=1767(pct 7889) 32=82(pct 3951) 36=57(pct 2745)
+  item slot 7 270529 ilvl 263 quality 3 inv 8 squish 2 offsetcurve 88583 bonus 13650/13657 | 5=73(pct 5259) 7=1271(pct 7889) 40=61(pct 4000) 32=46(pct 3000)
+  item slot 8 251127 ilvl 276 quality 3 inv 9 squish 2 offsetcurve 88583 bonus 43/12698/12820/13438/13663/13696 | 5=62(pct 5259) 7=1111(pct 7889) 36=53(pct 4250) 32=34(pct 2750) 64=37(pct 3000)
+  item slot 9 144137 ilvl 266 quality 3 inv 10 squish 2 offsetcurve 88583 bonus 6652/7756/12817 | 5=75(pct 5259) 7=1325(pct 7889) 32=60(pct 3858) 36=45(pct 2909)
+  item slot 10 162544 ilvl 276 quality 3 inv 11 squish 2 offsetcurve 88583 bonus 42/12698/12820/13438/13668 | 7=1111(pct 7889) 49=172(pct 11000) 40=102(pct 6500) 61=47(pct 3000)
+  item slot 11 144152 ilvl 266 quality 3 inv 11 squish 2 offsetcurve 88583 bonus 6652/7756/8812/12817/13668 | 7=994(pct 7889) 32=143(pct 10000) 36=102(pct 7100)
+  item slot 12 250215 ilvl 282 quality 3 inv 12 squish 2 offsetcurve 88583 bonus 6652/12698/12822/13438 | 73=110(pct 6666)
+  item slot 13 280118 ilvl 259 quality 3 inv 12 squish 2 offsetcurve 0 bonus 13657 | 71=89(pct 6666)
+  item slot 14 251132 ilvl 276 quality 3 inv 16 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13663 | 71=62(pct 5259) 7=1111(pct 7889) 32=51(pct 4100) 49=36(pct 2900)
+  item slot 15 275536 ilvl 295 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12834 | 5=66(pct 5259) 7=1246(pct 7889) 32=50(pct 4100) 49=35(pct 2900) 5=316(pct 25370)
+  item slot 16 251191 ilvl 276 quality 3 inv 23 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438 | 7=987(pct 7889) 49=45(pct 4100) 36=32(pct 2900) 5=168(pct 16132)
+Briafaes level 90 spec 258 ilvl 323.1 | str 362 agi 513 sta 40940 int 3244 | ap 284 sp 3244 | health 818800
+  rating crit 916 (24.91% spell, 24.91% melee) haste 342 (7.77%, spell haste mult 0.9009) mastery 760 (24.52 points) vers 762 (14.11%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 89745 'Mysticism' eff 0 type 137 misc 0 amount 5
+  aura 1250820 'Strength of Resolve' eff 0 type 137 misc 0 amount 6
+  aura 1250818 'Spiritual Guidance' eff 0 type 137 misc 0 amount 3
+  aura 1241764 'Nature's Tenacity' eff 0 type 189 misc 1879048192 amount 0
+  aura 1250835 'Dark Enlightenment' eff 0 type 193 misc 0 amount 3
+  item slot 0 272234 ilvl 321 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12846/13662/13696 | 5=167(pct 5259) 7=3369(pct 7889) 49=119(pct 4390) 36=71(pct 2610)
+  item slot 1 240950 ilvl 331 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 8795/8960/12214/12497/13454/13667/13751/13836/14001 | 7=2124(pct 7889) 32=199(pct 8750) 40=199(pct 8750)
+  item slot 2 271553 ilvl 321 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13694/13697 | 5=125(pct 5259) 7=2527(pct 7889) 32=96(pct 4701) 36=47(pct 2299)
+  item slot 4 271558 ilvl 334 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 6652/12854/13440/13690/13698 | 5=189(pct 5259) 7=3910(pct 7889) 49=139(pct 4833) 32=62(pct 2167)
+  item slot 5 272237 ilvl 321 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12846/13662/13696 | 5=125(pct 5259) 7=2527(pct 7889) 49=87(pct 4260) 40=56(pct 2740)
+  item slot 6 271554 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13693/13698 | 5=167(pct 5259) 7=3369(pct 7889) 36=135(pct 4966) 40=55(pct 2034)
+  item slot 7 271435 ilvl 321 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/10844/12846/13334/13662 | 5=125(pct 5259) 7=2527(pct 7889) 40=95(pct 4643) 49=48(pct 2357)
+  item slot 8 244747 ilvl 331 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 8960/11136/12214/12497/13588/13667/13696/13751/13836/14001 | 5=103(pct 5259) 7=2124(pct 7889) 32=112(pct 7000)
+  item slot 9 271556 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13440/13691/13697 | 5=125(pct 5259) 7=2527(pct 7889) 49=93(pct 4552) 32=50(pct 2448)
+  item slot 10 158366 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 32=215(pct 10000) 49=161(pct 7500)
+  item slot 11 275528 ilvl 308 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12838/13668 | 7=1629(pct 7889) 40=223(pct 11250) 32=124(pct 6250)
+  item slot 12 251785 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12846 | 73=159(pct 6666)
+  item slot 13 273796 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12699/12854/13440 | 71=179(pct 6666)
+  item slot 14 271550 ilvl 321 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13440 | 71=94(pct 5259) 7=1895(pct 7889) 49=71(pct 4652) 36=36(pct 2348)
+  item slot 15 273778 ilvl 321 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 41/12701/12846/13440 | 5=84(pct 5259) 7=1684(pct 7889) 36=53(pct 3900) 49=42(pct 3100) 62=41(pct 3000) 5=403(pct 25370)
+  item slot 16 272275 ilvl 321 quality 4 inv 23 squish 2 offsetcurve 88583 bonus 6652/12846 | 7=1684(pct 7889) 40=59(pct 4330) 32=36(pct 2670) 5=256(pct 16132)
+Sithelrir level 90 spec 64 ilvl 283.2 | str 270 agi 423 sta 25616 int 2307 | ap 324 sp 2307 | health 512320
+  rating crit 920 (27.00% spell, 27.00% melee) haste 560 (12.73%, spell haste mult 0.8196) mastery 222 (15.83 points) vers 528 (9.78%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 89744 'Wizardry' eff 0 type 137 misc 0 amount 5
+  aura 417489 'Winter's Blessing' eff 0 type 193 misc 0 amount 3
+  aura 1262845 'Elemental Conduit' eff 1 type 193 misc 0 amount 2
+  aura 382490 'Tome of Antonidas' eff 0 type 193 misc 0 amount 2
+  aura 92680 'Nimble Fingers' eff 0 type 193 misc 0 amount 1
+  item slot 0 276172 ilvl 289 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/11311/12828/13662/13696 | 5=124(pct 5259) 7=2326(pct 7889) 40=89(pct 3800) 32=75(pct 3200)
+  item slot 1 265739 ilvl 279 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12825/13668 | 7=1159(pct 7889) 36=148(pct 9250) 32=132(pct 8250)
+  item slot 2 271434 ilvl 282 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/10844/12826/13332/13662 | 5=87(pct 5259) 7=1606(pct 7889) 32=78(pct 4580) 49=41(pct 2420)
+  item slot 3 3427 ilvl 1 quality 2 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 271567 ilvl 285 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 6652/12827/13332/13690/13698 | 5=119(pct 5259) 7=2219(pct 7889) 32=105(pct 4538) 36=57(pct 2462)
+  item slot 5 268232 ilvl 279 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 43/11215/12825/13332/13662/13695 | 5=85(pct 5259) 7=1545(pct 7889) 32=83(pct 4951) 40=34(pct 2049) 64=50(pct 3000)
+  item slot 6 258916 ilvl 260 quality 3 inv 7 squish 2 offsetcurve 109495 bonus 6652/13663/13901 | 5=95(pct 5259) 7=1634(pct 7889) 36=74(pct 3650) 32=68(pct 3350)
+  item slot 7 271435 ilvl 285 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 43/10844/12827/13332/13662 | 5=90(pct 5259) 7=1664(pct 7889) 32=80(pct 4643) 49=41(pct 2357) 64=52(pct 3000)
+  item slot 8 276534 ilvl 292 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 12833/13662/13696 | 5=72(pct 5259) 7=1353(pct 7889) 49=51(pct 3800) 40=43(pct 3200)
+  item slot 9 276011 ilvl 276 quality 3 inv 10 squish 2 offsetcurve 88583 bonus 6652/12820/13663 | 5=82(pct 5259) 7=1481(pct 7889) 32=63(pct 3800) 40=53(pct 3200)
+  item slot 10 276036 ilvl 266 quality 3 inv 11 squish 2 offsetcurve 88583 bonus 6652/11311/12817/13668 | 7=994(pct 7889) 36=136(pct 9500) 40=115(pct 8000)
+  item slot 11 264598 ilvl 266 quality 3 inv 11 squish 2 offsetcurve 88583 bonus 6652/11311/12817/13668 | 7=994(pct 7889) 40=143(pct 10000) 32=107(pct 7500)
+  item slot 12 280377 ilvl 285 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12827 | 71=114(pct 6666)
+  item slot 13 274497 ilvl 292 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12833 | 36=119(pct 6666)
+  item slot 14 259359 ilvl 285 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12827/13662 | 71=67(pct 5259) 7=1248(pct 7889) 40=51(pct 3950) 32=40(pct 3050)
+  item slot 15 245770 ilvl 305 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 12214/12497/13667/13751/14004 | 5=144(pct 5259) 7=2794(pct 7889) 32=89(pct 3500) 49=89(pct 3500) 5=496(pct 18121)
+Gedorzeix level 90 spec 70 ilvl 327.9 | str 2453 agi 215 sta 45190 int 643 | ap 3281 sp 3150 | health 903800
+  rating crit 979 (30.28% spell, 30.28% melee) haste 792 (18.00%, spell haste mult 0.8475) mastery 997 (33.67 points) vers 250 (4.63%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86539 'Plate Specialization' eff 0 type 137 misc 0 amount 5
+  aura 385450 'Seal of Might' eff 0 type 137 misc 0 amount 4
+  aura 402964 'Sanctified Plates' eff 0 type 137 misc 0 amount 10
+  aura 403509 'Zealot's Fervor' eff 0 type 319 misc 0 amount 40
+  item slot 0 271465 ilvl 334 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 1587/6652/12854/13335/13692/13696/13698 | 74=189(pct 5259) 7=3910(pct 7889) 32=141(pct 4916) 49=60(pct 2084)
+  item slot 1 268265 ilvl 334 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13668/13987 | 7=2199(pct 7889) 32=101(pct 4375) 49=101(pct 4375) 36=101(pct 4375) 40=101(pct 4375)
+  item slot 2 271463 ilvl 334 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 1587/6652/12854/13335/13694/13697 | 74=141(pct 5259) 7=2932(pct 7889) 32=105(pct 4885) 49=46(pct 2115)
+  item slot 3 89195 ilvl 1 quality 4 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 271468 ilvl 321 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 40/12846/13440/13690/13698 | 74=167(pct 5259) 7=3369(pct 7889) 49=130(pct 4775) 36=61(pct 2225) 63=82(pct 3000)
+  item slot 5 271445 ilvl 334 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/10844/12854/13335/13662/13696 | 74=141(pct 5259) 7=2932(pct 7889) 40=98(pct 4551) 36=53(pct 2449)
+  item slot 6 271464 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13334/13693/13698/13708 | 74=167(pct 5259) 7=3369(pct 7889) 36=127(pct 4668) 32=63(pct 2332)
+  item slot 7 268245 ilvl 334 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13662 | 74=141(pct 5259) 7=2932(pct 7889) 32=105(pct 4883) 36=46(pct 2117)
+  item slot 8 268239 ilvl 334 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13662/13696 | 74=106(pct 5259) 7=2199(pct 7889) 49=79(pct 4869) 32=34(pct 2131)
+  item slot 9 271466 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13691/13697 | 74=125(pct 5259) 7=2527(pct 7889) 49=96(pct 4712) 32=47(pct 2288)
+  item slot 10 272150 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12846/13668 | 7=1895(pct 7889) 49=236(pct 11000) 36=140(pct 6500)
+  item slot 11 252258 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 36=258(pct 12000) 49=118(pct 5500)
+  item slot 12 270175 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 42/12846/13334 | 32=136(pct 6666) 61=61(pct 3000)
+  item slot 13 270165 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12846/13334 | 72=159(pct 6666)
+  item slot 14 268248 ilvl 334 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12854/13335/13662 | 71=106(pct 5259) 7=2199(pct 7889) 32=78(pct 4857) 40=35(pct 2143)
+  item slot 15 237846 ilvl 331 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 8791/8960/12214/12497/13751/13771/13836/14004 | 4=183(pct 5259) 7=3777(pct 7889) 32=99(pct 3500) 49=99(pct 3500)
+Kiatox level 90 spec 72 ilvl 291.8 | str 2088 agi 428 sta 33487 int 422 | ap 2814 sp 0 | health 669740
+  rating crit 1094 (30.78% spell, 30.78% melee) haste 520 (11.82%, spell haste mult 0.8768) mastery 744 (24.17 points) vers 364 (6.74%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 6673 'Battle Shout' eff 2 type 137 misc 0 amount 0
+  aura 86110 'Plate Specialization' eff 0 type 137 misc 0 amount 5
+  aura 382939 'Reinforced Plates' eff 0 type 137 misc 0 amount 10
+  aura 384124 'Armored to the Teeth' eff 0 type 29 misc 0 amount 208
+  aura 6673 'Battle Shout' eff 0 type 166 misc 0 amount 5
+  aura 382946 'Wild Strikes' eff 0 type 193 misc 0 amount 2
+  aura 386196 'Berserker Stance' eff 5 type 319 misc 0 amount 3
+  item slot 0 277768 ilvl 292 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12833/13662/13696 | 74=128(pct 5259) 7=2406(pct 7889) 32=87(pct 3650) 36=80(pct 3350)
+  item slot 1 268250 ilvl 282 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12826/13332/13668 | 7=1205(pct 7889) 36=220(pct 13400) 32=67(pct 4100)
+  item slot 2 268226 ilvl 295 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12830/13332/13662 | 74=98(pct 5259) 7=1869(pct 7889) 32=90(pct 4949) 49=37(pct 2051)
+  item slot 4 143955 ilvl 282 quality 3 inv 5 squish 2 offsetcurve 88583 bonus 6652/7756/12822 | 74=116(pct 5259) 7=2142(pct 7889) 32=82(pct 3610) 49=76(pct 3332)
+  item slot 5 268259 ilvl 295 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12830/13332/13662/13696 | 74=98(pct 5259) 7=1869(pct 7889) 32=89(pct 4932) 49=38(pct 2068)
+  item slot 6 271455 ilvl 285 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12827/13332/13693/13698 | 74=119(pct 5259) 7=2219(pct 7889) 40=108(pct 4708) 49=53(pct 2292)
+  item slot 7 268260 ilvl 285 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 40/12827/13332/13662 | 74=90(pct 5259) 7=1664(pct 7889) 49=83(pct 4818) 36=38(pct 2182) 63=52(pct 3000)
+  item slot 8 268239 ilvl 295 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12830/13332/13662/13696 | 74=74(pct 5259) 7=1402(pct 7889) 49=66(pct 4869) 32=29(pct 2131)
+  item slot 9 271457 ilvl 308 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12838/13333/13691/13697 | 74=111(pct 5259) 7=2172(pct 7889) 32=90(pct 4687) 36=45(pct 2313)
+  item slot 10 275526 ilvl 292 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 40/12833/13668 | 63=53(pct 3000) 7=1353(pct 7889) 32=177(pct 10000) 49=133(pct 7500)
+  item slot 11 275528 ilvl 292 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12833/13668 | 7=1353(pct 7889) 40=199(pct 11250) 32=111(pct 6250)
+  item slot 12 270168 ilvl 289 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12828/13332 | 49=117(pct 6666)
+  item slot 13 274497 ilvl 305 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12841 | 36=127(pct 6666)
+  item slot 14 259359 ilvl 282 quality 3 inv 16 squish 2 offsetcurve 88583 bonus 6652/12822/13663 | 71=65(pct 5259) 7=1205(pct 7889) 40=50(pct 3950) 32=39(pct 3050)
+  item slot 15 259358 ilvl 295 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 6652/12830 | 4=131(pct 5259) 7=2492(pct 7889) 32=92(pct 3800) 49=77(pct 3200)
+  item slot 16 273873 ilvl 295 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 6652/12830 | 4=131(pct 5259) 7=2492(pct 7889) 32=120(pct 4950) 49=50(pct 2050)
+Brebroularx level 90 spec 263 ilvl 324.5 | str 269 agi 2250 sta 44631 int 619 | ap 2893 sp 2922 | health 892620
+  rating crit 395 (18.59% spell, 18.59% melee) haste 1161 (26.39%, spell haste mult 0.6880) mastery 1219 (39.50 points) vers 166 (3.07%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86099 'Mail Specialization' eff 0 type 137 misc 0 amount 5
+  aura 381689 'Brimming with Life' eff 0 type 137 misc 0 amount 15
+  aura 1297664 'Akil'zon's Rite' eff 0 type 189 misc 33554432 amount 0
+  aura 382043 'Surging Elements' eff 0 type 193 misc 0 amount 15
+  item slot 0 271483 ilvl 321 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13692/13695/13698 | 73=167(pct 5259) 7=3369(pct 7889) 36=133(pct 4874) 32=58(pct 2126)
+  item slot 1 266314 ilvl 321 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 12846/13657 | 7=1895(pct 7889) 49=279(pct 13000) 36=97(pct 4500)
+  item slot 2 271481 ilvl 321 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 40/12846/13334/13694/13697 | 73=125(pct 5259) 7=2527(pct 7889) 49=94(pct 4598) 32=49(pct 2402) 63=61(pct 3000)
+  item slot 4 272247 ilvl 318 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 6652/12845/13662 | 73=162(pct 5259) 7=3254(pct 7889) 49=114(pct 4230) 36=74(pct 2770)
+  item slot 5 251228 ilvl 311 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12699/12843/13440/13662/13696 | 73=114(pct 5259) 7=2252(pct 7889) 36=83(pct 4250) 49=54(pct 2750)
+  item slot 6 271482 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13693/13698 | 73=167(pct 5259) 7=3369(pct 7889) 40=124(pct 4553) 36=67(pct 2447)
+  item slot 7 159388 ilvl 321 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13662 | 73=125(pct 5259) 7=2527(pct 7889) 49=81(pct 3950) 32=62(pct 3050)
+  item slot 8 251200 ilvl 334 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12699/12854/13440/13662/13696 | 73=106(pct 5259) 7=2199(pct 7889) 36=71(pct 4400) 32=42(pct 2600)
+  item slot 9 271484 ilvl 311 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 1564/6652/12843/13440/13691/13697 | 73=114(pct 5259) 7=2252(pct 7889) 49=95(pct 4877) 32=41(pct 2123)
+  item slot 10 240949 ilvl 331 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 8793/12214/12497/13667/13751/13836/14001 | 7=2124(pct 7889) 49=199(pct 8750) 36=199(pct 8750)
+  item slot 11 252258 ilvl 334 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12854/13440/13668 | 7=2199(pct 7889) 36=278(pct 12000) 49=127(pct 5500)
+  item slot 12 273796 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440 | 71=159(pct 6666)
+  item slot 13 270175 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 32=143(pct 6666)
+  item slot 14 268253 ilvl 328 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12852/13334/13662 | 71=100(pct 5259) 7=2053(pct 7889) 49=78(pct 4941) 36=32(pct 2059)
+  item slot 15 251143 ilvl 334 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12701/12854/13440 | 3=94(pct 5259) 7=1955(pct 7889) 36=59(pct 4100) 40=42(pct 2900)
+  item slot 16 237845 ilvl 331 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 8793/8960/12214/12497/13751/13771/13836/14001 | 72=92(pct 5259) 7=1888(pct 7889) 49=50(pct 3500) 36=50(pct 3500)
+Shasuhiath level 90 spec 102 ilvl 321.6 | str 265 agi 622 sta 39404 int 3151 | ap 3598 sp 3151 | health 788080
+  rating crit 943 (25.50% spell, 25.50% melee) haste 937 (21.30%, spell haste mult 0.8244) mastery 783 (25.02 points) vers 150 (2.78%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86104 'Leather Specialization' eff 2 type 137 misc 0 amount 0
+  aura 86104 'Leather Specialization' eff 1 type 137 misc 0 amount 5
+  aura 86104 'Leather Specialization' eff 0 type 137 misc 0 amount 0
+  aura 449182 'Ursoc's Spirit' eff 0 type 137 misc 0 amount 4
+  item slot 0 271528 ilvl 321 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13692/13696/13698 | 73=167(pct 5259) 7=3369(pct 7889) 36=134(pct 4939) 40=56(pct 2061)
+  item slot 1 273781 ilvl 334 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 42/12699/12854/13440/13668 | 61=69(pct 3000) 7=2199(pct 7889) 32=230(pct 9950) 36=175(pct 7550)
+  item slot 2 271526 ilvl 318 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 1571/6652/12849/13694/13697 | 73=122(pct 5259) 7=2440(pct 7889) 32=97(pct 4836) 49=44(pct 2164)
+  item slot 4 271531 ilvl 315 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 12844/13690/13698 | 73=158(pct 5259) 7=3143(pct 7889) 32=121(pct 4565) 36=65(pct 2435)
+  item slot 5 271525 ilvl 318 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12845/13696 | 73=122(pct 5259) 7=2440(pct 7889) 32=96(pct 4758) 36=45(pct 2242)
+  item slot 6 271527 ilvl 331 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12853/13440/13693/13698 | 73=183(pct 5259) 7=3777(pct 7889) 36=132(pct 4673) 32=66(pct 2327)
+  item slot 7 159327 ilvl 318 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/12699/12849/13440/13662 | 73=122(pct 5259) 7=2440(pct 7889) 32=83(pct 4100) 49=58(pct 2900)
+  item slot 8 272246 ilvl 321 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12846/13662/13695 | 73=94(pct 5259) 7=1895(pct 7889) 32=69(pct 4510) 49=38(pct 2490)
+  item slot 9 271529 ilvl 305 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12841/13691/13697 | 73=108(pct 5259) 7=2096(pct 7889) 40=94(pct 4936) 49=39(pct 2064)
+  item slot 10 268249 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12846/13334/13668 | 7=1895(pct 7889) 49=308(pct 14350) 32=68(pct 3150)
+  item slot 11 272150 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12846/13668 | 7=1895(pct 7889) 49=236(pct 11000) 36=140(pct 6500)
+  item slot 12 274493 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 41/12846 | 71=159(pct 6666) 62=61(pct 3000)
+  item slot 13 273796 ilvl 328 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12699/12852/13440 | 71=170(pct 6666)
+  item slot 14 239656 ilvl 318 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 8790/8960/12214/12384/12497/13667/13751/13835/14001 | 71=91(pct 5259) 7=1830(pct 7889) 32=53(pct 3500) 36=53(pct 3500)
+  item slot 15 273778 ilvl 334 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12854 | 5=94(pct 5259) 7=1955(pct 7889) 36=56(pct 3900) 49=44(pct 3100) 5=455(pct 25370)
+  item slot 16 273779 ilvl 321 quality 4 inv 23 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440 | 7=1684(pct 7889) 32=54(pct 3950) 36=41(pct 3050) 5=256(pct 16132)
+Tharmax level 90 spec 70 ilvl 327.4 | str 2446 agi 215 sta 44250 int 643 | ap 3274 sp 3143 | health 885000
+  rating crit 1025 (31.28% spell, 31.28% melee) haste 888 (20.18%, spell haste mult 0.8158) mastery 983 (33.37 points) vers 98 (1.81%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86539 'Plate Specialization' eff 0 type 137 misc 0 amount 5
+  aura 385450 'Seal of Might' eff 0 type 137 misc 0 amount 4
+  aura 402964 'Sanctified Plates' eff 0 type 137 misc 0 amount 10
+  aura 431404 'Solar Grace' eff 0 type 193 misc 0 amount 2
+  aura 403509 'Zealot's Fervor' eff 0 type 319 misc 0 amount 40
+  item slot 0 271465 ilvl 334 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12854/13440/13692/13695/13696/13698 | 74=189(pct 5259) 7=3910(pct 7889) 32=141(pct 4916) 49=60(pct 2084)
+  item slot 1 268265 ilvl 328 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12852/13334/13668/13987 | 7=2053(pct 7889) 32=98(pct 4375) 49=98(pct 4375) 36=98(pct 4375) 40=98(pct 4375)
+  item slot 2 271463 ilvl 334 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13694/13697 | 74=141(pct 5259) 7=2932(pct 7889) 32=105(pct 4885) 49=46(pct 2115)
+  item slot 3 98082 ilvl 1 quality 3 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 271468 ilvl 321 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 6652/12846/13334/13690/13698 | 74=167(pct 5259) 7=3369(pct 7889) 49=130(pct 4775) 36=61(pct 2225)
+  item slot 5 268259 ilvl 334 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13662/13696 | 74=141(pct 5259) 7=2932(pct 7889) 32=106(pct 4932) 49=45(pct 2068)
+  item slot 6 271464 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13693/13698 | 74=167(pct 5259) 7=3369(pct 7889) 36=127(pct 4668) 32=63(pct 2332)
+  item slot 7 237828 ilvl 331 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 8791/8960/12214/12384/12497/13667/13751/13836/14001 | 74=138(pct 5259) 7=2832(pct 7889) 32=74(pct 3500) 49=74(pct 3500)
+  item slot 8 268239 ilvl 321 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12850/13334/13662/13696 | 74=94(pct 5259) 7=1895(pct 7889) 49=74(pct 4869) 32=33(pct 2131)
+  item slot 9 271466 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12846/13691/13697 | 74=125(pct 5259) 7=2527(pct 7889) 49=96(pct 4712) 32=47(pct 2288)
+  item slot 10 252258 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 36=258(pct 12000) 49=118(pct 5500)
+  item slot 11 273792 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 36=239(pct 11150) 32=136(pct 6350)
+  item slot 12 270175 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 32=143(pct 6666)
+  item slot 13 270164 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 71=179(pct 6666)
+  item slot 14 251132 ilvl 321 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13662 | 71=94(pct 5259) 7=1895(pct 7889) 32=63(pct 4100) 49=44(pct 2900)
+  item slot 15 237846 ilvl 331 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 8793/8960/12214/12497/13667/13751/13771/13836/14004 | 4=183(pct 5259) 7=3777(pct 7889) 49=99(pct 3500) 36=99(pct 3500)
+Thaenor level 90 spec 62 ilvl 314.1 | str 273 agi 422 sta 35417 int 3079 | ap 414 sp 3079 | health 708340
+  rating crit 712 (22.48% spell, 22.48% melee) haste 980 (22.27%, spell haste mult 0.7861) mastery 501 (21.89 points) vers 514 (9.52%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 89744 'Wizardry' eff 0 type 137 misc 0 amount 5
+  aura 1459 'Arcane Intellect' eff 0 type 137 misc 0 amount 3
+  aura 1459 'Arcane Intellect' eff 1 type 79 misc 0 amount 0
+  aura 383980 'Arcane Tempo' eff 0 type 193 misc 0 amount 2
+  aura 382490 'Tome of Antonidas' eff 0 type 193 misc 0 amount 2
+  item slot 0 271564 ilvl 295 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 12830/13692/13696/13698 | 5=131(pct 5259) 7=2492(pct 7889) 36=116(pct 4788) 49=54(pct 2212)
+  item slot 1 251173 ilvl 321 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 36=247(pct 11500) 32=129(pct 6000)
+  item slot 2 271562 ilvl 308 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12838/13694/13697 | 5=111(pct 5259) 7=2172(pct 7889) 32=92(pct 4757) 36=43(pct 2243)
+  item slot 3 167177 ilvl 1 quality 2 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 271567 ilvl 295 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 40/12830/13690/13698 | 5=131(pct 5259) 7=2492(pct 7889) 32=110(pct 4538) 36=60(pct 2462) 63=73(pct 3000)
+  item slot 5 272237 ilvl 321 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12846/13662/13696 | 5=125(pct 5259) 7=2527(pct 7889) 49=87(pct 4260) 40=56(pct 2740)
+  item slot 6 271563 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 42/12846/13440/13693/13698 | 5=167(pct 5259) 7=3369(pct 7889) 40=131(pct 4834) 32=59(pct 2166) 61=82(pct 3000)
+  item slot 7 159243 ilvl 308 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 40/12699/12838/13440/13662 | 5=111(pct 5259) 7=2172(pct 7889) 40=88(pct 4550) 36=47(pct 2450) 63=58(pct 3000)
+  item slot 8 251127 ilvl 321 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12846/13662/13696 | 5=94(pct 5259) 7=1895(pct 7889) 36=65(pct 4250) 32=42(pct 2750)
+  item slot 9 159247 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13662 | 5=125(pct 5259) 7=2527(pct 7889) 32=96(pct 4700) 36=47(pct 2300)
+  item slot 10 272149 ilvl 308 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12838/13668 | 7=1629(pct 7889) 49=242(pct 12250) 32=104(pct 5250)
+  item slot 11 272147 ilvl 308 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/11215/12838/13668 | 7=1629(pct 7889) 36=237(pct 12000) 49=109(pct 5500)
+  item slot 12 250215 ilvl 308 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12699/12838/13440 | 73=141(pct 6666)
+  item slot 13 274493 ilvl 308 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12838 | 71=141(pct 6666)
+  item slot 14 272226 ilvl 321 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 41/12846/13662 | 71=94(pct 5259) 7=1895(pct 7889) 32=67(pct 4400) 40=40(pct 2600) 62=46(pct 3000)
+  item slot 15 245770 ilvl 331 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 8792/8960/12214/12497/13667/13751/13771/13836/14004 | 5=183(pct 5259) 7=3777(pct 7889) 36=99(pct 3500) 40=99(pct 3500) 5=632(pct 18121)
+Zeflarm level 90 spec 262 ilvl 326.9 | str 268 agi 617 sta 46539 int 3320 | ap 938 sp 3320 | health 930780
+  rating crit 833 (23.11% spell, 23.11% melee) haste 798 (18.14%, spell haste mult 0.8218) mastery 902 (32.61 points) vers 277 (5.13%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86108 'Mail Specialization' eff 0 type 137 misc 0 amount 5
+  aura 1269364 'Path of the Seer' eff 0 type 137 misc 0 amount 3
+  aura 381689 'Brimming with Life' eff 0 type 137 misc 0 amount 15
+  aura 6562 'Heroic Presence' eff 2 type 29 misc 3 amount 1
+  aura 6562 'Heroic Presence' eff 1 type 29 misc 1 amount 1
+  aura 6562 'Heroic Presence' eff 0 type 29 misc 0 amount 1
+  aura 1269360 'Amped Up' eff 0 type 193 misc 0 amount 3
+  item slot 0 271483 ilvl 334 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12854/13335/13692/13696/13698 | 73=189(pct 5259) 7=3910(pct 7889) 36=140(pct 4874) 32=61(pct 2126)
+  item slot 1 268265 ilvl 334 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13668/13987 | 7=2199(pct 7889) 32=101(pct 4375) 49=101(pct 4375) 36=101(pct 4375) 40=101(pct 4375)
+  item slot 2 271481 ilvl 321 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13694/13697 | 73=125(pct 5259) 7=2527(pct 7889) 49=94(pct 4598) 32=49(pct 2402)
+  item slot 3 4330 ilvl 1 quality 2 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 244578 ilvl 331 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 8791/12214/12497/13667/13751/13836/14001 | 73=183(pct 5259) 7=3777(pct 7889) 32=99(pct 3500) 49=99(pct 3500)
+  item slot 5 244581 ilvl 331 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 8790/8960/12214/12384/12497/13667/13696/13751/13836/14001 | 73=138(pct 5259) 7=2832(pct 7889) 32=74(pct 3500) 36=74(pct 3500)
+  item slot 6 271482 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13693/13698 | 73=167(pct 5259) 7=3369(pct 7889) 40=124(pct 4553) 36=67(pct 2447)
+  item slot 7 271485 ilvl 334 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 1587/6652/12854/13334/13696 | 73=141(pct 5259) 7=2932(pct 7889) 32=103(pct 4794) 36=47(pct 2206)
+  item slot 8 244584 ilvl 331 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 8793/8960/12214/12384/12497/13667/13696/13751/13836/14001 | 73=103(pct 5259) 7=2124(pct 7889) 49=56(pct 3500) 36=56(pct 3500)
+  item slot 9 271484 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 40/12846/13440/13691/13697 | 73=125(pct 5259) 7=2527(pct 7889) 49=99(pct 4877) 32=43(pct 2123) 63=61(pct 3000)
+  item slot 10 272150 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12846/13668 | 7=1895(pct 7889) 49=236(pct 11000) 36=140(pct 6500)
+  item slot 11 251136 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 32=231(pct 10750) 49=145(pct 6750)
+  item slot 12 270164 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 71=179(pct 6666)
+  item slot 13 273796 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440 | 71=159(pct 6666)
+  item slot 14 271478 ilvl 321 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13440 | 71=94(pct 5259) 7=1895(pct 7889) 36=73(pct 4776) 49=34(pct 2224)
+  item slot 15 271092 ilvl 334 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 5=94(pct 5259) 7=1955(pct 7889) 36=100(pct 7000) 5=455(pct 25370)
+  item slot 16 159664 ilvl 321 quality 4 inv 14 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440 | 4=84(pct 5259) 7=1684(pct 7889) 40=52(pct 3800) 32=44(pct 3200) 5=256(pct 16132)
+Batregler level 90 spec 62 ilvl 328.8 | str 273 agi 422 sta 41221 int 3360 | ap 321 sp 3360 | health 824420
+  rating crit 657 (21.28% spell, 21.28% melee) haste 1016 (23.09%, spell haste mult 0.7809) mastery 572 (23.43 points) vers 695 (12.87%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 89744 'Wizardry' eff 0 type 137 misc 0 amount 5
+  aura 1459 'Arcane Intellect' eff 0 type 137 misc 0 amount 3
+  aura 1459 'Arcane Intellect' eff 1 type 79 misc 0 amount 0
+  aura 383980 'Arcane Tempo' eff 0 type 193 misc 0 amount 2
+  aura 382490 'Tome of Antonidas' eff 0 type 193 misc 0 amount 2
+  item slot 0 271564 ilvl 334 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 42/1587/12854/13334/13692/13695/13698/13846 | 5=189(pct 5259) 7=3910(pct 7889) 36=137(pct 4788) 49=63(pct 2212) 61=86(pct 3000)
+  item slot 1 268265 ilvl 334 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13668/13987 | 7=2199(pct 7889) 32=101(pct 4375) 49=101(pct 4375) 36=101(pct 4375) 40=101(pct 4375)
+  item slot 2 271562 ilvl 334 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13694/13697 | 5=141(pct 5259) 7=2932(pct 7889) 32=102(pct 4757) 36=48(pct 2243)
+  item slot 4 271567 ilvl 321 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 40/12846/13334/13690/13698 | 5=167(pct 5259) 7=3369(pct 7889) 32=123(pct 4538) 36=67(pct 2462) 63=82(pct 3000)
+  item slot 5 271561 ilvl 321 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13440/13695 | 5=125(pct 5259) 7=2527(pct 7889) 49=94(pct 4620) 40=49(pct 2380)
+  item slot 6 268236 ilvl 334 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13662 | 5=189(pct 5259) 7=3910(pct 7889) 49=136(pct 4755) 40=64(pct 2245)
+  item slot 7 271566 ilvl 334 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 1587/6652/12854/13335 | 5=141(pct 5259) 7=2932(pct 7889) 36=97(pct 4529) 32=53(pct 2471)
+  item slot 8 239648 ilvl 331 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 8792/8960/12214/12384/12497/13667/13695/13696/13751/13836/14001 | 5=103(pct 5259) 7=2124(pct 7889) 36=56(pct 3500) 40=56(pct 3500)
+  item slot 9 271565 ilvl 324 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 1577/6652/12851/13334/13691/13697 | 5=129(pct 5259) 7=2615(pct 7889) 49=97(pct 4683) 36=48(pct 2317)
+  item slot 10 268266 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12846/13334/13668 | 7=1895(pct 7889) 36=293(pct 13650) 40=83(pct 3850)
+  item slot 11 240949 ilvl 331 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 8795/12214/12497/13667/13751/13836/14001 | 7=2124(pct 7889) 32=199(pct 8750) 40=199(pct 8750)
+  item slot 12 250215 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440 | 73=159(pct 6666)
+  item slot 13 270164 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 40/12854/13334 | 71=179(pct 6666) 63=65(pct 3000)
+  item slot 14 271559 ilvl 321 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13440 | 71=94(pct 5259) 7=1895(pct 7889) 49=70(pct 4579) 32=37(pct 2421)
+  item slot 15 271092 ilvl 334 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 5=94(pct 5259) 7=1955(pct 7889) 36=100(pct 7000) 5=455(pct 25370)
+  item slot 16 245769 ilvl 331 quality 4 inv 23 squish 2 offsetcurve 88583 bonus 8792/8960/12214/12497/13667/13751/13771/13836/14001 | 7=1888(pct 7889) 36=50(pct 3500) 40=50(pct 3500) 5=281(pct 16132)
+Saeleitou level 90 spec 71 ilvl 284.0 | str 2500 agi 426 sta 35670 int 421 | ap 3494 sp 0 | health 713400
+  rating crit 687 (21.93% spell, 21.93% melee) haste 836 (19.00%, spell haste mult 0.8239) mastery 457 (17.93 points) vers 212 (3.93%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 6673 'Battle Shout' eff 2 type 137 misc 0 amount 0
+  aura 86101 'Plate Specialization' eff 0 type 137 misc 0 amount 5
+  aura 382939 'Reinforced Plates' eff 0 type 137 misc 0 amount 10
+  aura 384124 'Armored to the Teeth' eff 0 type 29 misc 0 amount 232
+  aura 6673 'Battle Shout' eff 0 type 166 misc 0 amount 5
+  aura 382946 'Wild Strikes' eff 0 type 193 misc 0 amount 2
+  item slot 0 271456 ilvl 321 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13692/13696/13698 | 74=167(pct 5259) 7=3369(pct 7889) 32=133(pct 4881) 36=58(pct 2119)
+  item slot 1 158075 ilvl 34 quality 6 inv 2 squish 0 offsetcurve 0 bonus 1552/4932/4933/6316 | 36=7(pct 6000) 32=7(pct 6000) 49=7(pct 6000) 7=6(pct 7889)
+  item slot 2 271454 ilvl 308 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12842/13694/13697 | 74=111(pct 5259) 7=2172(pct 7889) 49=94(pct 4858) 32=41(pct 2142)
+  item slot 4 275488 ilvl 308 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 6652/12838/13662 | 74=148(pct 5259) 7=2896(pct 7889) 36=109(pct 4250) 49=71(pct 2750)
+  item slot 5 272261 ilvl 308 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12842/13662/13696 | 74=111(pct 5259) 7=2172(pct 7889) 40=84(pct 4350) 32=51(pct 2650)
+  item slot 6 271455 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 42/12846/13440/13693/13698 | 74=167(pct 5259) 7=3369(pct 7889) 40=128(pct 4708) 49=62(pct 2292) 61=82(pct 3000)
+  item slot 7 272256 ilvl 308 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/12842/13662 | 74=111(pct 5259) 7=2172(pct 7889) 32=79(pct 4100) 36=56(pct 2900)
+  item slot 8 272262 ilvl 308 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12842/13662/13696 | 74=83(pct 5259) 7=1629(pct 7889) 36=60(pct 4160) 32=41(pct 2840)
+  item slot 9 271457 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12846/13691/13697 | 74=125(pct 5259) 7=2527(pct 7889) 32=96(pct 4687) 36=47(pct 2313)
+  item slot 10 273792 ilvl 318 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12849/13668 | 7=1830(pct 7889) 36=235(pct 11150) 32=134(pct 6350)
+  item slot 11 272147 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12846/13668 | 7=1895(pct 7889) 36=258(pct 12000) 49=118(pct 5500)
+  item slot 12 248583 ilvl 318 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12845/13183 | 71=154(pct 6666)
+  item slot 13 265657 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12846 | 72=159(pct 6666)
+  item slot 14 169223 ilvl 67 quality 5 inv 16 squish 0 offsetcurve 6243 bonus 6275 | 71=8(pct 5259) 7=13(pct 7889) 32=6(pct 2500) 36=6(pct 2500) 49=6(pct 2500) 23=30(pct 20)
+  item slot 15 237842 ilvl 331 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 8791/8960/12214/12497/12685/13751/13836/14004 | 72=183(pct 5259) 7=3777(pct 7889) 32=99(pct 3500) 49=99(pct 3500)
+Bogil level 90 spec 62 ilvl 326.1 | str 270 agi 423 sta 39942 int 3308 | ap 414 sp 3308 | health 798840
+  rating crit 876 (26.04% spell, 26.04% melee) haste 649 (14.75%, spell haste mult 0.8293) mastery 606 (24.17 points) vers 685 (12.69%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 89744 'Wizardry' eff 0 type 137 misc 0 amount 5
+  aura 1459 'Arcane Intellect' eff 0 type 137 misc 0 amount 3
+  aura 1459 'Arcane Intellect' eff 1 type 79 misc 0 amount 0
+  aura 383980 'Arcane Tempo' eff 0 type 193 misc 0 amount 2
+  aura 382490 'Tome of Antonidas' eff 0 type 193 misc 0 amount 2
+  aura 92680 'Nimble Fingers' eff 0 type 193 misc 0 amount 1
+  item slot 0 268242 ilvl 328 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12852/13334/13662/13695 | 5=178(pct 5259) 7=3649(pct 7889) 36=140(pct 4997) 32=56(pct 2003)
+  item slot 1 266314 ilvl 321 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 12846/13657 | 7=1895(pct 7889) 49=279(pct 13000) 36=97(pct 4500)
+  item slot 2 271562 ilvl 321 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 41/12846/13440/13694/13697 | 5=125(pct 5259) 7=2527(pct 7889) 32=97(pct 4757) 36=46(pct 2243) 62=61(pct 3000)
+  item slot 4 271567 ilvl 334 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 6652/12854/13440/13690/13698 | 5=189(pct 5259) 7=3910(pct 7889) 32=130(pct 4538) 36=71(pct 2462)
+  item slot 5 251222 ilvl 321 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13662/13696 | 5=125(pct 5259) 7=2527(pct 7889) 36=90(pct 4400) 32=53(pct 2600)
+  item slot 6 271563 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12846/13693/13698 | 5=167(pct 5259) 7=3369(pct 7889) 40=131(pct 4834) 32=59(pct 2166)
+  item slot 7 159243 ilvl 334 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/12699/12854/13440/13662 | 5=141(pct 5259) 7=2932(pct 7889) 40=98(pct 4550) 36=53(pct 2450)
+  item slot 8 268228 ilvl 321 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12846/13334/13662/13696 | 5=94(pct 5259) 7=1895(pct 7889) 49=70(pct 4574) 32=37(pct 2426)
+  item slot 9 271565 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13691/13697 | 5=125(pct 5259) 7=2527(pct 7889) 49=96(pct 4683) 36=47(pct 2317)
+  item slot 10 251148 ilvl 334 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12854/13440/13668 | 7=2199(pct 7889) 40=243(pct 10500) 32=162(pct 7000)
+  item slot 11 158366 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 32=215(pct 10000) 49=161(pct 7500)
+  item slot 12 250215 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12699/12854/13440 | 73=179(pct 6666)
+  item slot 13 270164 ilvl 324 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12851/13334 | 71=163(pct 6666)
+  item slot 14 272226 ilvl 321 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12846/13662 | 71=94(pct 5259) 7=1895(pct 7889) 32=67(pct 4400) 40=40(pct 2600)
+  item slot 15 245770 ilvl 331 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 8792/8960/12214/12497/13667/13751/13771/13836/14004 | 5=183(pct 5259) 7=3777(pct 7889) 36=99(pct 3500) 40=99(pct 3500) 5=632(pct 18121)
+Keiheivlorl level 90 spec 63 ilvl 278.2 | str 274 agi 419 sta 25093 int 2137 | ap 304 sp 2137 | health 501860
+  rating crit 499 (30.85% spell, 17.85% melee) haste 634 (14.41%, spell haste mult 0.8569) mastery 743 (27.15 points) vers 430 (7.96%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.133 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 89744 'Wizardry' eff 0 type 137 misc 0 amount 5
+  aura 6562 'Heroic Presence' eff 2 type 29 misc 3 amount 1
+  aura 6562 'Heroic Presence' eff 1 type 29 misc 1 amount 1
+  aura 6562 'Heroic Presence' eff 0 type 29 misc 0 amount 1
+  aura 1257349 'Fired Up' eff 1 type 79 misc 4 amount 10
+  aura 343230 'Mote of Flame' eff 0 type 79 misc 4 amount 3
+  aura 382490 'Tome of Antonidas' eff 0 type 193 misc 0 amount 2
+  item slot 0 271564 ilvl 295 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 1548/6652/12830/13332/13692/13696/13698 | 5=131(pct 5259) 7=2492(pct 7889) 36=116(pct 4788) 49=54(pct 2212)
+  item slot 1 144180 ilvl 266 quality 3 inv 2 squish 2 offsetcurve 88583 bonus 6652/7756/8811/12817/13668 | 7=994(pct 7889) 32=103(pct 7200) 49=138(pct 9600)
+  item slot 2 258917 ilvl 276 quality 3 inv 3 squish 2 offsetcurve 88583 bonus 6652/12820/13663 | 5=82(pct 5259) 7=1481(pct 7889) 32=60(pct 3650) 36=55(pct 3350)
+  item slot 3 3342 ilvl 1 quality 2 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 251147 ilvl 276 quality 3 inv 5 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13663 | 5=110(pct 5259) 7=1975(pct 7889) 49=93(pct 4250) 40=60(pct 2750)
+  item slot 5 251222 ilvl 276 quality 3 inv 6 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13663/13695 | 5=82(pct 5259) 7=1481(pct 7889) 36=73(pct 4400) 32=43(pct 2600)
+  item slot 6 271563 ilvl 289 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 1542/6652/12828/13332/13693/13698 | 5=124(pct 5259) 7=2326(pct 7889) 40=114(pct 4834) 32=51(pct 2166)
+  item slot 7 258913 ilvl 266 quality 3 inv 8 squish 2 offsetcurve 88583 bonus 6652/12817/13663 | 5=75(pct 5259) 7=1325(pct 7889) 32=59(pct 3800) 49=50(pct 3200)
+  item slot 8 251154 ilvl 276 quality 3 inv 9 squish 2 offsetcurve 88583 bonus 6652/12698/12820/13438/13663/13696 | 5=62(pct 5259) 7=1111(pct 7889) 32=54(pct 4400) 49=32(pct 2600)
+  item slot 9 271565 ilvl 289 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12828/13438/13691/13697 | 5=93(pct 5259) 7=1745(pct 7889) 49=83(pct 4683) 36=41(pct 2317)
+  item slot 10 144133 ilvl 266 quality 3 inv 11 squish 2 offsetcurve 88583 bonus 6652/7756/8812/12817/13668 | 7=994(pct 7889) 36=100(pct 7000) 49=143(pct 10000)
+  item slot 11 144139 ilvl 266 quality 3 inv 11 squish 2 offsetcurve 88583 bonus 6652/7756/8812/12817/13668 | 7=994(pct 7889) 40=129(pct 9000) 36=104(pct 7250)
+  item slot 12 241340 ilvl 305 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 8960/12214/12497/13667/13751/14001 | 40=127(pct 6666)
+  item slot 13 245752 ilvl 243 quality 2 inv 12 squish 2 offsetcurve 88583 bonus 12245/12497/13760/13762/13763 | 36=91(pct 6666)
+  item slot 14 144147 ilvl 266 quality 3 inv 16 squish 2 offsetcurve 88583 bonus 6652/7756/12817 | 71=56(pct 5259) 7=994(pct 7889) 32=46(pct 3951) 49=32(pct 2745)
+  item slot 15 268205 ilvl 298 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 6652/12835/13333 | 5=135(pct 5259) 7=2579(pct 7889) 49=118(pct 4801) 36=54(pct 2199) 5=465(pct 18121)
+Serakrur level 90 spec 262 ilvl 329.6 | str 268 agi 617 sta 48012 int 3469 | ap 938 sp 3469 | health 960240
+  rating crit 1124 (29.43% spell, 29.43% melee) haste 902 (20.50%, spell haste mult 0.8057) mastery 958 (31.83 points) vers 165 (3.06%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86108 'Mail Specialization' eff 0 type 137 misc 0 amount 5
+  aura 1269364 'Path of the Seer' eff 0 type 137 misc 0 amount 3
+  aura 381689 'Brimming with Life' eff 0 type 137 misc 0 amount 15
+  aura 1229746 'Arcanoweave Insight' eff 0 type 29 misc -2 amount 67
+  aura 6562 'Heroic Presence' eff 2 type 29 misc 3 amount 1
+  aura 6562 'Heroic Presence' eff 1 type 29 misc 1 amount 1
+  aura 6562 'Heroic Presence' eff 0 type 29 misc 0 amount 1
+  aura 1307922 'Venomcursed Mastery' eff 1 type 189 misc 1879967488 amount -60
+  aura 1307922 'Venomcursed Mastery' eff 0 type 189 misc 33554432 amount 363
+  aura 1305360 'Soul Fang Alacrity' eff 0 type 189 misc 917504 amount 133
+  aura 1297663 'Halazzi's Rite' eff 0 type 189 misc 1792 amount 0
+  aura 1269360 'Amped Up' eff 0 type 193 misc 0 amount 3
+  item slot 0 271483 ilvl 334 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 1587/6652/12854/13335/13692/13696/13698 | 73=189(pct 5259) 7=3910(pct 7889) 36=140(pct 4874) 32=61(pct 2126)
+  item slot 1 268265 ilvl 334 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13668/13987 | 7=2199(pct 7889) 32=101(pct 4375) 49=101(pct 4375) 36=101(pct 4375) 40=101(pct 4375)
+  item slot 2 271481 ilvl 334 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13694/13697 | 73=141(pct 5259) 7=2932(pct 7889) 49=99(pct 4598) 32=52(pct 2402)
+  item slot 4 271486 ilvl 334 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 40/12854/13334/13690/13698/13846 | 73=189(pct 5259) 7=3910(pct 7889) 32=141(pct 4901) 36=60(pct 2099) 63=86(pct 3000)
+  item slot 5 244581 ilvl 331 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 8790/8960/12214/12384/12497/13667/13696/13751/13836/14001 | 73=138(pct 5259) 7=2832(pct 7889) 32=74(pct 3500) 36=74(pct 3500)
+  item slot 6 271482 ilvl 321 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13693/13698 | 73=167(pct 5259) 7=3369(pct 7889) 40=124(pct 4553) 36=67(pct 2447)
+  item slot 7 271485 ilvl 334 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 1587/6652/12854/13335 | 73=141(pct 5259) 7=2932(pct 7889) 32=103(pct 4794) 36=47(pct 2206)
+  item slot 8 244584 ilvl 331 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 8790/8960/12214/12384/12497/13667/13696/13751/13836/14001 | 73=103(pct 5259) 7=2124(pct 7889) 32=56(pct 3500) 36=56(pct 3500)
+  item slot 9 271484 ilvl 334 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 1587/6652/12854/13335/13691/13697 | 73=141(pct 5259) 7=2932(pct 7889) 49=105(pct 4877) 32=46(pct 2123)
+  item slot 10 158366 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13668 | 7=1895(pct 7889) 32=215(pct 10000) 49=161(pct 7500)
+  item slot 11 268252 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12850/13334/13668 | 7=1895(pct 7889) 32=313(pct 14600) 36=62(pct 2900)
+  item slot 12 273796 ilvl 321 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 40/12699/12846/13440 | 71=159(pct 6666) 63=61(pct 3000)
+  item slot 13 270164 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 71=179(pct 6666)
+  item slot 14 271478 ilvl 321 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 1574/6652/12850/13334 | 71=94(pct 5259) 7=1895(pct 7889) 36=73(pct 4776) 49=34(pct 2224)
+  item slot 15 271092 ilvl 334 quality 4 inv 13 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 5=94(pct 5259) 7=1955(pct 7889) 36=100(pct 7000) 5=455(pct 25370)
+  item slot 16 268262 ilvl 334 quality 4 inv 14 squish 2 offsetcurve 88583 bonus 6652/12854/13335 | 4=94(pct 5259) 7=1955(pct 7889) 49=67(pct 4696) 36=33(pct 2304) 5=289(pct 16132)
+Butei level 90 spec 70 ilvl 328.8 | str 2475 agi 215 sta 45014 int 643 | ap 3303 sp 3171 | health 900280
+  rating crit 934 (29.30% spell, 29.30% melee) haste 845 (19.20%, spell haste mult 0.8224) mastery 1079 (35.46 points) vers 98 (1.81%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86539 'Plate Specialization' eff 0 type 137 misc 0 amount 5
+  aura 385450 'Seal of Might' eff 0 type 137 misc 0 amount 4
+  aura 402964 'Sanctified Plates' eff 0 type 137 misc 0 amount 10
+  aura 431404 'Solar Grace' eff 0 type 193 misc 0 amount 2
+  aura 403509 'Zealot's Fervor' eff 0 type 319 misc 0 amount 40
+  item slot 0 271465 ilvl 334 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 6652/12854/13440/13692/13696/13698 | 74=189(pct 5259) 7=3910(pct 7889) 32=141(pct 4916) 49=60(pct 2084)
+  item slot 1 268265 ilvl 328 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 42/12852/13334/13668/13987 | 61=67(pct 3000) 7=2053(pct 7889) 32=98(pct 4375) 49=98(pct 4375) 36=98(pct 4375) 40=98(pct 4375)
+  item slot 2 271463 ilvl 334 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12854/13440/13694/13697 | 74=141(pct 5259) 7=2932(pct 7889) 32=105(pct 4885) 49=46(pct 2115)
+  item slot 3 138385 ilvl 1 quality 2 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 271468 ilvl 321 quality 4 inv 5 squish 2 offsetcurve 88583 bonus 6652/12846/13440/13690/13698 | 74=167(pct 5259) 7=3369(pct 7889) 49=130(pct 4775) 36=61(pct 2225)
+  item slot 5 159418 ilvl 334 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12699/12854/13440/13662/13696 | 74=141(pct 5259) 7=2932(pct 7889) 36=95(pct 4400) 49=56(pct 2600)
+  item slot 6 271878 ilvl 334 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12854/13334/13662/13708 | 74=189(pct 5259) 7=3910(pct 7889) 32=201(pct 7000)
+  item slot 7 272256 ilvl 321 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 40/12846/13662 | 74=125(pct 5259) 7=2527(pct 7889) 32=84(pct 4100) 36=59(pct 2900) 63=61(pct 3000)
+  item slot 8 237834 ilvl 331 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 8793/8960/12214/12384/12497/13667/13696/13751/13836/14001 | 74=103(pct 5259) 7=2124(pct 7889) 49=56(pct 3500) 36=56(pct 3500)
+  item slot 9 271466 ilvl 321 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 1574/6652/12846/13440/13691/13697 | 74=125(pct 5259) 7=2527(pct 7889) 49=96(pct 4712) 32=47(pct 2288)
+  item slot 10 272150 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12846/13668 | 7=1895(pct 7889) 49=236(pct 11000) 36=140(pct 6500)
+  item slot 11 272147 ilvl 321 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12846/13668 | 7=1895(pct 7889) 36=258(pct 12000) 49=118(pct 5500)
+  item slot 12 270173 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 72=179(pct 6666)
+  item slot 13 270175 ilvl 334 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/12854/13334 | 32=143(pct 6666)
+  item slot 14 239656 ilvl 331 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 8793/8960/12214/12384/12497/13667/13751/13836/14001 | 71=103(pct 5259) 7=2124(pct 7889) 49=56(pct 3500) 36=56(pct 3500)
+  item slot 15 237846 ilvl 331 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 8791/12214/12497/13667/13751/13836/14004 | 4=183(pct 5259) 7=3777(pct 7889) 32=99(pct 3500) 49=99(pct 3500)
+Mellezel level 90 spec 102 ilvl 314.4 | str 269 agi 621 sta 38378 int 2733 | ap 3256 sp 2733 | health 767560
+  rating crit 355 (12.72% spell, 12.72% melee) haste 1255 (28.52%, spell haste mult 0.7340) mastery 1068 (31.22 points) vers 281 (5.20%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 0
+  aura 86104 'Leather Specialization' eff 2 type 137 misc 0 amount 0
+  aura 86104 'Leather Specialization' eff 1 type 137 misc 0 amount 5
+  aura 86104 'Leather Specialization' eff 0 type 137 misc 0 amount 0
+  aura 449182 'Ursoc's Spirit' eff 0 type 137 misc 0 amount 4
+  aura 1241715 'Might of the Void' eff 0 type 29 misc -2 amount 0
+  aura 455801 'Cenarius' Might' eff 0 type 193 misc 0 amount 6
+  item slot 0 271528 ilvl 321 quality 4 inv 1 squish 2 offsetcurve 88583 bonus 43/1574/12846/13440/13692/13696/13698 | 73=167(pct 5259) 7=3369(pct 7889) 36=134(pct 4939) 40=56(pct 2061) 64=82(pct 3000)
+  item slot 1 266314 ilvl 321 quality 4 inv 2 squish 2 offsetcurve 88583 bonus 12846/13657 | 7=1895(pct 7889) 49=279(pct 13000) 36=97(pct 4500)
+  item slot 2 250022 ilvl 289 quality 4 inv 3 squish 2 offsetcurve 88583 bonus 6652/12806/13340/13440/13574 | 73=93(pct 5259) 7=1745(pct 7889) 49=82(pct 4667) 32=41(pct 2333)
+  item slot 3 52019 ilvl 1 quality 2 inv 4 squish 0 offsetcurve 0 bonus  |
+  item slot 4 271531 ilvl 334 quality 4 inv 20 squish 2 offsetcurve 88583 bonus 6652/12854/13440/13690/13698 | 73=189(pct 5259) 7=3910(pct 7889) 32=131(pct 4565) 36=70(pct 2435)
+  item slot 5 272245 ilvl 305 quality 4 inv 6 squish 2 offsetcurve 88583 bonus 6652/12841/13662/13696 | 73=108(pct 5259) 7=2096(pct 7889) 32=78(pct 4100) 40=55(pct 2900)
+  item slot 6 271527 ilvl 334 quality 4 inv 7 squish 2 offsetcurve 88583 bonus 6652/12854/13440/13693/13698 | 73=189(pct 5259) 7=3910(pct 7889) 36=134(pct 4673) 32=67(pct 2327)
+  item slot 7 251210 ilvl 289 quality 4 inv 8 squish 2 offsetcurve 88583 bonus 6652/12699/12806/13440/13577 | 73=93(pct 5259) 7=1745(pct 7889) 40=75(pct 4250) 36=48(pct 2750)
+  item slot 8 251135 ilvl 311 quality 4 inv 9 squish 2 offsetcurve 88583 bonus 6652/12699/12843/13440/13662/13695 | 73=86(pct 5259) 7=1689(pct 7889) 36=64(pct 4400) 32=38(pct 2600)
+  item slot 9 271529 ilvl 308 quality 4 inv 10 squish 2 offsetcurve 88583 bonus 6652/12838/13333/13691/13697 | 73=111(pct 5259) 7=2172(pct 7889) 40=95(pct 4936) 49=40(pct 2064)
+  item slot 10 240949 ilvl 331 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 8793/12214/12497/13667/13751/13836/14001 | 7=2124(pct 7889) 49=199(pct 8750) 36=199(pct 8750)
+  item slot 11 279010 ilvl 308 quality 4 inv 11 squish 2 offsetcurve 88583 bonus 6652/12838/13668 | 7=1629(pct 7889) 49=198(pct 10000) 36=148(pct 7500)
+  item slot 12 249341 ilvl 298 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/13335/13654 | 36=123(pct 6666)
+  item slot 13 249343 ilvl 298 quality 4 inv 12 squish 2 offsetcurve 88583 bonus 6652/13335/13654 | 49=123(pct 6666)
+  item slot 14 251190 ilvl 321 quality 4 inv 16 squish 2 offsetcurve 88583 bonus 6652/12699/12846/13440/13662 | 71=94(pct 5259) 7=1895(pct 7889) 36=70(pct 4550) 49=37(pct 2450)
+  item slot 15 245770 ilvl 331 quality 4 inv 17 squish 2 offsetcurve 88583 bonus 8793/8960/12214/12497/12693/13751/13836/14004 | 5=183(pct 5259) 7=3777(pct 7889) 49=99(pct 3500) 36=99(pct 3500) 5=632(pct 18121)
