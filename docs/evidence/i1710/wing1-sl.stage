@@ -2,7 +2,7 @@
 
 defaults
   level 90
-  goal none
+  goal raiding  # intended: the raid finder forms the raid (Bot.Raid.Enabled, Bot.Raid.DungeonId 3316), no party block
 
 bot Agdemsl dwarf male shaman restoration  # gear: jTg9HYWNzDkPqMc2 fight 4, item level 328
   spec restoration
