@@ -1310,8 +1310,10 @@ namespace
     }
 }
 
-bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 nowMs)
+bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*tickMs*/)
 {
+    // The tick's own time can precede the moment the action began in the same update.
+    uint32 const nowMs = getMSTime();
     BotStageAction const& a = action;
     auto const finish = [&](Result result, std::string const& tail)
     {
