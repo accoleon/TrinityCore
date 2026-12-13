@@ -2455,13 +2455,24 @@ class spell_dk_reapers_mark_aura : public AuraScript
         return !spell || std::find(std::begin(NoStack), std::end(NoStack), spell->Id) == std::end(NoStack);
     }
 
+    // Dark Talons: Runic Power spending abilities (the Frost Strike hits) count as Shadowfrost while Icy Talons is active
+    static bool CountsAsShadowfrost(Unit const* caster, SpellInfo const* spell)
+    {
+        static constexpr uint32 DarkTalons = 436687;
+        static constexpr uint32 IcyTalonsBuff = 194879;
+        static constexpr uint32 FrostStrikeHits[] = { 222026, 66196, 325464 };
+        return spell && std::find(std::begin(FrostStrikeHits), std::end(FrostStrikeHits), spell->Id) != std::end(FrostStrikeHits)
+            && caster->HasAura(DarkTalons) && caster->HasAura(IcyTalonsBuff, caster->GetGUID());
+    }
+
     int32 StacksFor(ProcEventInfo const& eventInfo) const
     {
         DamageInfo const* damage = eventInfo.GetDamageInfo();
         uint32 const shadowfrost = SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FROST;
         Unit* caster = GetCaster();
-        if (!damage || (damage->GetSchoolMask() & shadowfrost) != shadowfrost || !caster
-            || !caster->HasAura(DeathbringerReapersMark::BindInDarkness))
+        if (!damage || !caster || !caster->HasAura(DeathbringerReapersMark::BindInDarkness))
+            return 1;
+        if ((damage->GetSchoolMask() & shadowfrost) != shadowfrost && !CountsAsShadowfrost(caster, damage->GetSpellInfo()))
             return 1;
         return (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) ? 4 : 2;
     }
