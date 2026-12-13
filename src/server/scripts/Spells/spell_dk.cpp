@@ -2110,7 +2110,8 @@ class spell_dk_vampiric_strike_buff : public AuraScript
     }
 };
 
-// 433895 - Vampiric Strike: the cast spends the 433899 proc buff. A script rather than a spell_proc Charges entry because 433895's class mask
+// 433895 - Vampiric Strike: the cast spends the 433899 proc buff, except while Gift of the San'layn 434153 already turns every
+// Heart Strike / Scourge Strike into Vampiric Strike. A script rather than a spell_proc Charges entry because 433895's class mask
 // (mask2 0x08000800, mask4 0x80000000) overlaps Death Strike and Necrotic Coil, which would spend the buff they grant.
 class spell_dk_vampiric_strike : public SpellScript
 {
@@ -2119,7 +2120,7 @@ class spell_dk_vampiric_strike : public SpellScript
         Unit* caster = GetCaster();
         TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} cast 433895, 433899 {}, 434153 {}", caster->GetName(),
             caster->HasAura(433899) ? "present" : "absent", caster->HasAura(434153) ? "present" : "absent");
-        if (caster->HasAura(433899))
+        if (caster->HasAura(433899) && !caster->HasAura(434153))
         {
             caster->RemoveAurasDueToSpell(433899);
             TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} 433895 cast consumed 433899", caster->GetName());
