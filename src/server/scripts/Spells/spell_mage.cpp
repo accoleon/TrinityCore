@@ -127,6 +127,9 @@ enum MageSpells
     SPELL_MAGE_PHOENIX_FLAMES                    = 257541,
     SPELL_MAGE_PHOENIX_FLAMES_DAMAGE             = 257542,
     SPELL_MAGE_PYROBLAST                         = 11366,
+    SPELL_MAGE_PYROCLASM_TALENT                  = 269650,
+    SPELL_MAGE_PYROCLASM_BUFF                    = 269651,
+    SPELL_MAGE_FROM_THE_ASHES                    = 342344,
     SPELL_MAGE_PYROTECHNICS                      = 157644,
     SPELL_MAGE_RADIANT_SPARK_PROC_BLOCKER        = 376105,
     SPELL_MAGE_RAY_OF_FROST_BONUS                = 208141,
@@ -2114,25 +2117,55 @@ class spell_mage_overflowing_energy : public AuraScript
     }
 };
 
-// 48108 - Hot Streak! (attached to 11366 - Pyroblast and 2120 - Flamestrike)
+// 48108 - Hot Streak! (attached to 11366 - Pyroblast, 2120 - Flamestrike and 1254851 - Flamestrike)
+// Consuming Hot Streak! rolls Pyroclasm 269650; a cast-time Pyroblast or Flamestrike spends one Pyroclasm 269651 stack
+// for its damage bonus (269651 effect 0).
 class spell_mage_hot_streak_ignite_marker : public SpellScript
 {
     bool Validate(SpellInfo const* /*spell*/) override
     {
-        return ValidateSpellInfo({ SPELL_MAGE_HOT_STREAK });
+        return ValidateSpellInfo({ SPELL_MAGE_HOT_STREAK, SPELL_MAGE_PYROCLASM_BUFF })
+            && ValidateSpellEffect({ { SPELL_MAGE_PYROCLASM_BUFF, EFFECT_0 } });
     }
 
     int32 CalcCastTime(int32 castTime) override
     {
-        _affectedByHotStreak = GetSpell()->m_appliedMods.contains(GetCaster()->GetAura(SPELL_MAGE_HOT_STREAK));
+        Unit* caster = GetCaster();
+        _affectedByHotStreak = GetSpell()->m_appliedMods.contains(caster->GetAura(SPELL_MAGE_HOT_STREAK));
+        _pyroclasmPct = 0.0f;
+        if (!_affectedByHotStreak && castTime > 0)
+            if (AuraEffect const* pyroclasm = caster->GetAuraEffect(SPELL_MAGE_PYROCLASM_BUFF, EFFECT_0))
+                _pyroclasmPct = float(pyroclasm->GetAmount());
         return castTime;
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (_pyroclasmPct > 0.0f)
+            AddPct(pctMod, _pyroclasmPct);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (_pyroclasmPct > 0.0f)
+            if (Aura* pyroclasm = caster->GetAura(SPELL_MAGE_PYROCLASM_BUFF))
+                pyroclasm->ModStackAmount(-1);
+
+        if (_affectedByHotStreak)
+            if (AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_PYROCLASM_TALENT, EFFECT_0))
+                if (roll_chance(talent->GetAmount()))
+                    caster->CastSpell(caster, SPELL_MAGE_PYROCLASM_BUFF, GetSpell());
     }
 
     void Register() override
     {
+        CalcDamage += SpellCalcDamageFn(spell_mage_hot_streak_ignite_marker::CalculateDamage);
+        AfterCast += SpellCastFn(spell_mage_hot_streak_ignite_marker::HandleAfterCast);
     }
 
     bool _affectedByHotStreak = false;
+    float _pyroclasmPct = 0.0f;
 
 public:
     static bool IsActive(Spell const* spell)
@@ -2141,6 +2174,35 @@ public:
             if (spell_mage_hot_streak_ignite_marker const* script = spell->GetScript<spell_mage_hot_streak_ignite_marker>())
                 return script->_affectedByHotStreak;
         return false;
+    }
+};
+
+// 342344 - From the Ashes
+// Each direct damage spell shortens the Fire Blast recharge by effect 0 (milliseconds, negative).
+class spell_mage_from_the_ashes : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_FIRE_BLAST })
+            && sSpellCategoryStore.HasRecord(sSpellMgr->AssertSpellInfo(SPELL_MAGE_FIRE_BLAST, DIFFICULTY_NONE)->ChargeCategoryId);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) && eventInfo.GetDamageInfo();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/) const
+    {
+        GetTarget()->GetSpellHistory()->ModifyChargeRecoveryTime(sSpellMgr->AssertSpellInfo(SPELL_MAGE_FIRE_BLAST, DIFFICULTY_NONE)->ChargeCategoryId,
+            Milliseconds(int32(aurEff->GetAmount())));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_mage_from_the_ashes::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_mage_from_the_ashes::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -3561,6 +3623,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_hot_streak);
     RegisterSpellScript(spell_mage_overflowing_energy);
     RegisterSpellScript(spell_mage_hot_streak_ignite_marker);
+    RegisterSpellScript(spell_mage_from_the_ashes);
     RegisterSpellScript(spell_mage_hyper_impact);
     RegisterSpellScript(spell_mage_ice_barrier);
     RegisterSpellScript(spell_mage_ice_block);
