@@ -185,7 +185,8 @@ void BotCombatMetrics::OnDamage(Unit* attacker, Unit* victim, uint32 damage, Dam
     if (!_enabled)
         return;
 
-    ObjectGuid const attackerGuid = TrackedBot(attacker);
+    // A pet, guardian or totem's damage is its owning bot's dealt damage, as in the encounter report.
+    ObjectGuid const attackerGuid = TrackedBot(attacker ? attacker->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr);
     ObjectGuid const victimGuid = TrackedBot(victim);
 
     if (attackerGuid.IsEmpty() && victimGuid.IsEmpty())

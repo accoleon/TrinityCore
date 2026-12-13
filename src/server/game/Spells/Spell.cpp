@@ -4079,7 +4079,7 @@ void Spell::_cast(bool skipCheck)
     CallScriptAfterCastHandlers();
 
     // a successful cast of a player or its pet/guardian, for the open boss encounter's report
-    if (Unit* unitCaster = m_caster->ToUnit(); unitCaster && !IsTriggered())
+    if (Unit* unitCaster = m_caster->ToUnit(); unitCaster && !IsTriggered() && (m_fromClient || !m_fromScript))
         if (Map* map = unitCaster->FindMap(); map && map->GetEncounterBook() && unitCaster->IsControlledByPlayer())
             BotEncounterReport::OnCast(map->GetEncounterBook(), unitCaster, this);
 
@@ -8528,6 +8528,11 @@ bool Spell::CheckEffectTarget(Item const* /*target*/, SpellEffectInfo const& /*s
 {
     return true;
 }
+
+static thread_local uint32 scriptScopeDepth = 0;
+void SpellScriptScope::Enter() { ++scriptScopeDepth; }
+void SpellScriptScope::Leave() { if (scriptScopeDepth) --scriptScopeDepth; }
+bool SpellScriptScope::Active() { return scriptScopeDepth != 0; }
 
 bool Spell::IsTriggered() const
 {

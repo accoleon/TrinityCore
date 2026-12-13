@@ -296,6 +296,18 @@ typedef std::vector<std::pair<uint32, ObjectGuid>> DispelList;
 
 static const uint32 SPELL_INTERRUPT_NONPLAYER = 32747;
 
+// Depth of the spell/aura/AreaTrigger script hooks running on this thread: a spell constructed inside one is a script's cast.
+struct TC_GAME_API SpellScriptScope
+{
+    SpellScriptScope() { Enter(); }
+    ~SpellScriptScope() { Leave(); }
+    SpellScriptScope(SpellScriptScope const&) = delete;
+    SpellScriptScope& operator=(SpellScriptScope const&) = delete;
+    static void Enter();
+    static void Leave();
+    static bool Active();
+};
+
 class TC_GAME_API Spell
 {
     friend class SpellScript;
@@ -634,6 +646,7 @@ class TC_GAME_API Spell
         ObjectGuid m_castId;
         ObjectGuid m_originalCastId;
         bool m_fromClient;
+        bool m_fromScript = SpellScriptScope::Active(); // constructed inside a spell, aura or AreaTrigger script hook
         ObjectGuid m_craftingNpcGuid;               // CraftingNPC of the client cast request
         std::vector<SpellCraftingReagent> m_craftingReagents; // CraftingReagents of the client cast request (modified crafting reagent slots)
         // Resolves the provided reagents of a SPELL_EFFECT_CRAFT_ITEM against the spell's ModifiedCraftingSpellSlot rows

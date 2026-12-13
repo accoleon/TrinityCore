@@ -37,6 +37,7 @@
 #include "PhasingHandler.h"
 #include "Player.h"
 #include "RestMgr.h"
+#include "Spell.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "Spline.h"
@@ -118,7 +119,7 @@ void AreaTrigger::RemoveFromWorld()
         if (Unit* caster = std::exchange(_registeredCaster, nullptr))
             caster->_UnregisterAreaTrigger(this);
 
-        _ai->OnRemove();
+        { SpellScriptScope scriptScope; _ai->OnRemove(); }
 
         // Handle removal of all units, calling OnUnitExit & deleting auras if needed
         HandleUnitEnterExit({}, AreaTriggerExitReason::ByExpire);
@@ -359,7 +360,7 @@ bool AreaTrigger::Create(AreaTriggerCreatePropertiesId areaTriggerCreateProperti
         }
     }
 
-    _ai->OnCreate(spell);
+    { SpellScriptScope scriptScope; _ai->OnCreate(spell); }
 
     return true;
 }
@@ -414,7 +415,7 @@ void AreaTrigger::Update(uint32 diff)
         }
     }
 
-    _ai->OnUpdate(diff);
+    { SpellScriptScope scriptScope; _ai->OnUpdate(diff); }
 
     UpdateTargetList();
 }
@@ -1050,7 +1051,7 @@ void AreaTrigger::HandleUnitEnter(Unit* unit)
 
     DoActions(unit);
 
-    _ai->OnUnitEnter(unit);
+    { SpellScriptScope scriptScope; _ai->OnUnitEnter(unit); }
 
     // OnUnitEnter script can despawn this areatrigger or teleport player to a different map
     if (!IsInWorld() || !IsInMap(unit))
@@ -1086,7 +1087,7 @@ void AreaTrigger::HandleUnitExitInternal(Unit* unit, AreaTriggerExitReason exitM
     unit->ExitAreaTrigger(this);
 
     if (canTriggerOnExit)
-        _ai->OnUnitExit(unit, exitMode);
+        { SpellScriptScope scriptScope; _ai->OnUnitExit(unit, exitMode); }
 }
 
 void AreaTrigger::HandleUnitExit(Unit* unit)
@@ -1403,7 +1404,7 @@ void AreaTrigger::UpdatePositionAndRotation()
     if (movementUpdateResult == MovementUpdateResult::Arrived)
     {
         if (!_reachedDestination)
-            _ai->OnDestinationReached();
+            { SpellScriptScope scriptScope; _ai->OnDestinationReached(); }
 
         _reachedDestination = true;
     }
@@ -1808,7 +1809,7 @@ void AreaTrigger::AI_Initialize()
 {
     AI_Destroy();
     _ai.reset(FactorySelector::SelectAreaTriggerAI(this));
-    _ai->OnInitialize();
+    { SpellScriptScope scriptScope; _ai->OnInitialize(); }
 }
 
 void AreaTrigger::AI_Destroy()
