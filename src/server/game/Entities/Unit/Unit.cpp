@@ -7188,10 +7188,19 @@ int32 Unit::SpellDamageBonusDone(Unit* victim, SpellInfo const* spellProto, int3
     callDamageScript(pdamage, DoneTotal, DoneTotalMod);
 
     float tmpDamage = float(pdamage + DoneTotal) * DoneTotalMod;
+    float const preSpellModDamage = tmpDamage;
 
     // apply spellmod to Done damage (flat and pct)
     if (Player* modOwner = GetSpellModOwner())
+    {
         modOwner->ApplySpellMod(spellProto, damagetype == DOT ? SpellModOp::PeriodicHealingAndDamage : SpellModOp::HealingAndDamage, tmpDamage);
+        if (sLog->ShouldLog("spells.dmgcalc", LOG_LEVEL_DEBUG))
+            TC_LOG_DEBUG("spells.dmgcalc", "DmgDone caster {} owner {} spell {} eff {} type {} school {} base {} sp {} spcoef {:.3f} ap {:.0f} apcoef {:.3f} flat {} pctDone {:.4f} pre {:.0f} post {:.0f} spellmodMul {:.4f} mods[{}]",
+                GetEntry(), modOwner->GetName(), spellProto->Id, uint32(spellEffectInfo.EffectIndex), uint32(damagetype), uint32(spellProto->GetSchoolMask()),
+                pdamage, DoneAdvertisedBenefit, spellEffectInfo.BonusCoefficient, GetTotalAttackPowerValue(BASE_ATTACK), spellEffectInfo.BonusCoefficientFromAP,
+                DoneTotal, DoneTotalMod, preSpellModDamage, tmpDamage, preSpellModDamage > 0.0f ? tmpDamage / preSpellModDamage : 0.0f,
+                modOwner->DescribeSpellMods(spellProto, damagetype == DOT ? SpellModOp::PeriodicHealingAndDamage : SpellModOp::HealingAndDamage));
+    }
 
     return int32(std::max(tmpDamage, 0.0f));
 }
@@ -7383,6 +7392,8 @@ int32 Unit::SpellDamageBonusTaken(Unit* caster, SpellInfo const* spellProto, int
     }
 
     float tmpDamage = pdamage * TakenTotalMod;
+    if (caster && caster->GetSpellModOwner() && sLog->ShouldLog("spells.dmgcalc", LOG_LEVEL_DEBUG))
+        TC_LOG_DEBUG("spells.dmgcalc", "DmgTaken victim {} spell {} type {} in {} takenMod {:.4f} out {:.0f}", GetEntry(), spellProto->Id, uint32(damagetype), pdamage, TakenTotalMod, tmpDamage);
     return int32(std::max(tmpDamage, 0.0f));
 }
 
