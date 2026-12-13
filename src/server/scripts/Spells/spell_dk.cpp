@@ -3112,10 +3112,14 @@ class spell_dk_grim_reaper_killing_machine : public SpellScript
     }
 };
 
-// 222024, 66198, 325461 - Obliterate (Physical hits): while Killing Machine turns them to Frost they take the matching
-// Frost hit's damage modifiers (Mastery: Frozen Heart, Chosen of Frostbrood) in place of their own
+// 222024, 66198, 325461 - Obliterate (Physical hits): while Killing Machine turns them to Frost they take Mastery: Frozen
+// Heart, whose class mask holds only the Frost hits (SimulationCraft obliterate_strike_t::composite_da_multiplier). The other
+// Frost-hit modifiers (Chosen of Frostbrood, Razorice) stay off them: in the reference log the Frost hit 1264084 deals 10%
+// more than 325461 before target modifiers, and only 1264084's target factor rises with the Razorice stacks.
 class spell_dk_obliterate_physical_frost : public SpellScript
 {
+    static constexpr uint32 MasteryFrozenHeart = 77514;
+
     static uint32 FrostCounterpart(uint32 spellId)
     {
         switch (spellId)
@@ -3132,26 +3136,16 @@ class spell_dk_obliterate_physical_frost : public SpellScript
         return ValidateSpellInfo({ FrostCounterpart(spellInfo->Id) });
     }
 
-    static constexpr uint32 Razorice = 51714;
-
-    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
         Unit* caster = GetCaster();
         if (!caster->HasAuraTypeWithAffectMask(SPELL_AURA_MOD_ABILITY_SCHOOL_MASK, GetSpellInfo()))
             return;
-        Player* modOwner = caster->GetSpellModOwner();
         SpellInfo const* frost = sSpellMgr->GetSpellInfo(FrostCounterpart(GetSpellInfo()->Id), GetCastDifficulty());
-        if (!modOwner || !frost)
+        AuraEffect const* mastery = caster->GetAuraEffect(MasteryFrozenHeart, EFFECT_0);
+        if (!frost || !mastery || mastery->IsAffectingSpell(GetSpellInfo()) || !mastery->IsAffectingSpell(frost))
             return;
-        float frostFlat = 0.0f, frostPct = 1.0f, ownFlat = 0.0f, ownPct = 1.0f;
-        modOwner->GetSpellModValues(frost, SpellModOp::HealingAndDamage, nullptr, 100.0, &frostFlat, &frostPct);
-        modOwner->GetSpellModValues(GetSpellInfo(), SpellModOp::HealingAndDamage, nullptr, 100.0, &ownFlat, &ownPct);
-        if (ownPct > 0.0f)
-            pctMod *= frostPct / ownPct;
-        // Razorice raises the Frost damage the target takes from the Death Knight; its class mask holds the Frost hit only
-        if (victim)
-            if (AuraEffect const* razorice = victim->GetAuraEffect(Razorice, EFFECT_0, caster->GetGUID()))
-                AddPct(pctMod, razorice->GetAmount());
+        AddPct(pctMod, mastery->GetAmount());
     }
 
     void Register() override
