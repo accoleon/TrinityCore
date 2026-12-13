@@ -3653,11 +3653,20 @@ class spell_sha_windfury_weapon_proc : public AuraScript
         });
     }
 
-    // "Each main-hand attack": an off-hand swing or an off-hand ability (Stormstrike's off-hand strike, Lava Lash) does not roll.
+    // "Each main-hand attack" rolls once: a main-hand swing or a main-hand strike that deals damage. An off-hand swing or
+    // ability (Stormstrike's off-hand strike, Lava Lash) does not roll, nor does Stormstrike's own hit (no damage; its
+    // main-hand strike 32175 rolls), nor a hit an aura triggered (Crash Lightning's discharge, Doom Winds' pulses).
     static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
     {
         DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
-        return damageInfo && damageInfo->GetAttackType() == BASE_ATTACK;
+        if (!damageInfo || damageInfo->GetAttackType() != BASE_ATTACK)
+            return false;
+        if (!eventInfo.GetSpellInfo())
+            return true;
+        if (!(eventInfo.GetSpellTypeMask() & PROC_SPELL_TYPE_DAMAGE))
+            return false;
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        return !procSpell || !procSpell->GetTriggeredByAuraSpell();
     }
 
     void HandleEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
