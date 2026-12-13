@@ -3,3 +3,5 @@ db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_13_10_characters
 db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (1264353,1264351,1264506)" == 3
 db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (1264351,1264506,1264568)" == 3
 log "spell_dk_dance|1264351|1264506|1264568" == 0
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=433895 AND ScriptName='spell_dk_infliction_of_sorrow'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=250 AND rotation LIKE '%434153%'" == 1
