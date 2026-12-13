@@ -1,0 +1,30 @@
+# item 1763 run W variant: a template's exact gear layer (Thaethars' 267.6 set) under a bot's own 'gear provision' line
+template DruidGear
+  goal none
+  gear
+    head=,id=258923,bonus_id=12817/6652/13696/13663
+    neck=,id=268250,bonus_id=6652/13668/13333/12834
+    shoulder=,id=258925,bonus_id=12817/6652/13663
+    back=,id=280718,bonus_id=12817/6652/13663/11311
+    chest=,id=109886,bonus_id=6652/12817/7756
+    wrist=,id=258927,bonus_id=12817/6652/13696/13663
+    hands=,id=276178,bonus_id=12817/6652/13663/11311
+    waist=,id=258926,bonus_id=12817/6652/13696/13663
+    legs=,id=258924,bonus_id=12817/6652/13663
+    feet=,id=272240,bonus_id=12826/6652/11215/13662
+    finger1=,id=280715,bonus_id=12817/6652/13668/11311
+    finger2=,id=258910,bonus_id=13900/13668
+    trinket1=,id=110000,bonus_id=6652/12817/7756
+    trinket2=,id=245752,bonus_id=12245/13760/12497/13763/13762
+    main_hand=,id=272266,bonus_id=12826/6652/11215
+    off_hand=,id=110043,bonus_id=6652/12817/7756
+
+bot Vartpa Tauren Male Druid Balance 90 from DruidGear
+  gear provision dps raid
+bot Vartpb Tauren Male Druid Guardian 90 from DruidGear
+  gear provision tank raid
+bot Vartpc Tauren Female Druid Restoration 90 from DruidGear
+  gear provision healer raid
+bot Vartpd Tauren Female Druid Feral 90 from DruidGear
+  gear provision dps raid
+bot Vartce Tauren Male Druid Balance 90 from DruidGear

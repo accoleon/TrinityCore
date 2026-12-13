@@ -1,0 +1,36 @@
+L22 exists 0 Vartpa create 6 11 0 | Bot 'Vartpa' already exists (guid Player-1-0000008E, race 6, class 11), mode staged.
+L22 exists 1 Vartpa login | Bot 'Vartpa' is online.
+L22 ok 1 Vartpa level 90 | Bot 'Vartpa' level 90 -> 90.
+L22 ok 1 Vartpa spec 102 | Bot 'Vartpa' specialization: balance.
+L24 exists 1 Vartpb create 6 11 0 | Bot 'Vartpb' already exists (guid Player-1-0000008F, race 6, class 11), mode staged.
+L24 exists 1 Vartpb login | Bot 'Vartpb' is online.
+L24 ok 1 Vartpb level 90 | Bot 'Vartpb' level 90 -> 90.
+L24 ok 1 Vartpb spec 104 | Bot 'Vartpb' specialization: guardian.
+L25 ok 41 Vartpb gear provision tank raid | Vartpb provisioned 0 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Helm of Cheated Fate), bot level 90
+L3 ok 0 Vartpb goal none | Bot 'Vartpb' goal set to 'none'.
+L26 exists 0 Vartpc create 6 11 1 | Bot 'Vartpc' already exists (guid Player-1-00000090, race 6, class 11), mode staged.
+L26 exists 0 Vartpc login | Bot 'Vartpc' is online.
+L26 ok 0 Vartpc level 90 | Bot 'Vartpc' level 90 -> 90.
+L26 ok 0 Vartpc spec 105 | Bot 'Vartpc' specialization: restoration.
+L28 exists 0 Vartpd create 6 11 1 | Bot 'Vartpd' already exists (guid Player-1-00000091, race 6, class 11), mode staged.
+L28 exists 0 Vartpd login | Bot 'Vartpd' is online.
+L28 ok 1 Vartpd level 90 | Bot 'Vartpd' level 90 -> 90.
+L28 ok 1 Vartpd spec 103 | Bot 'Vartpd' specialization: feral.
+L29 ok 41 Vartpd gear provision dps raid | Vartpd provisioned 0 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Ophidian General's Headgear), bot level 90
+L3 ok 0 Vartpd goal none | Bot 'Vartpd' goal set to 'none'.
+L30 exists 1 Vartce create 6 11 0 | Bot 'Vartce' already exists (guid Player-1-00000092, race 6, class 11), mode staged.
+L30 exists 1 Vartce login | Bot 'Vartce' is online.
+L30 ok 1 Vartce level 90 | Bot 'Vartce' level 90 -> 90.
+L30 ok 1 Vartce spec 102 | Bot 'Vartce' specialization: balance.
+L4 ok 1 Vartce gear 16 slots | gear 16/16: 16 kept, 0 equipped, 0 emptied, ilvl 267.6, equipped average 267.6 [head 266 neck 295 shoulder 266 back 266 chest 266 wrist 266 hands 266 waist 266 legs 266 feet 282 finger1 266 finger2 253 trinket1 266 trinket2 243 main_hand 282 off_hand 266]
+L3 ok 1 Vartce goal none | Bot 'Vartce' goal set to 'none'.
+L27 ok 8934 Vartpc gear provision healer raid | Vartpc provisioned 0 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Helm of Cheated Fate), bot level 90
+L3 ok 0 Vartpc goal none | Bot 'Vartpc' goal set to 'none'.
+L23 ok 9024 Vartpa gear provision dps raid | Vartpa provisioned 0 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Helm of Cheated Fate), bot level 90
+L3 ok 0 Vartpa goal none | Bot 'Vartpa' goal set to 'none'.
+Vartpa: reused, Horde, level 90, Balance, talent build applied, gear 15/15 ilvl 292.0 (equipped average 292.0), goal none
+Vartpb: reused, Horde, level 90, Guardian, talent build applied, gear 15/15 ilvl 292.0 (equipped average 292.0), goal none
+Vartpc: reused, Horde, level 90, Restoration, talent build applied, gear 15/15 ilvl 292.0 (equipped average 292.0), goal none
+Vartpd: reused, Horde, level 90, Feral, talent build applied, gear 15/15 ilvl 292.0 (equipped average 292.0), goal none
+Vartce: reused, Horde, level 90, Balance, talent build applied, gear 16/16 ilvl 267.6 (equipped average 267.6), goal none
+Stage 'variant-template.stage' done: 30 lines, 30 ok, 0 failed, 0 refused, 0 timed out, 9025 ms

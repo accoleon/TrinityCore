@@ -1,0 +1,202 @@
+L38 ok 74 Vorgufenw create 8 11 1 | Created bot 'Vorgufenw' (guid Player-1-0000005C) on game account 2#36, mode staged.
+L38 ok 1 Vorgufenw login | Bot 'Vorgufenw' is logging in (roster: enabled).
+L43 ok 78 Hornarbrisw create 8 1 0 | Created bot 'Hornarbrisw' (guid Player-1-0000005D) on game account 2#37, mode staged.
+L43 ok 1 Hornarbrisw login | Bot 'Hornarbrisw' is logging in (roster: enabled).
+L38 ok 20 Vorgufenw level 90 | Bot 'Vorgufenw' level 1 -> 90.
+L38 ok 2 Vorgufenw spec 104 | Bot 'Vorgufenw' specialization: guardian.
+L48 ok 96 Baehelkw create 6 11 1 | Created bot 'Baehelkw' (guid Player-1-0000005E) on game account 2#38, mode staged.
+L48 ok 3 Baehelkw login | Bot 'Baehelkw' is logging in (roster: enabled).
+L53 ok 97 Kraenellw create 6 11 1 | Created bot 'Kraenellw' (guid Player-1-0000005F) on game account 2#39, mode staged.
+L53 ok 4 Kraenellw login | Bot 'Kraenellw' is logging in (roster: enabled).
+L58 ok 97 Raereilw create 6 10 0 | Created bot 'Raereilw' (guid Player-1-00000060) on game account 2#40, mode staged.
+L43 ok 30 Hornarbrisw level 90 | Bot 'Hornarbrisw' level 1 -> 90.
+L43 ok 1 Hornarbrisw spec 73 | Bot 'Hornarbrisw' specialization: protection.
+L58 ok 15 Raereilw login | Bot 'Raereilw' is logging in (roster: enabled).
+L40 ok 121 Vorgufenw talents | talents 82/82 applied (spec 104)
+L39 ok 0 Vorgufenw gear provision tank raid | Vorgufenw cannot change its gear now: casting.
+L4 ok 0 Vorgufenw goal raiding | Bot 'Vorgufenw' goal set to 'raiding'.
+L48 ok 122 Baehelkw level 90 | Bot 'Baehelkw' level 1 -> 90.
+L48 ok 2 Baehelkw spec 105 | Bot 'Baehelkw' specialization: restoration.
+L53 ok 124 Kraenellw level 90 | Bot 'Kraenellw' level 1 -> 90.
+L53 ok 3 Kraenellw spec 105 | Bot 'Kraenellw' specialization: restoration.
+L58 ok 112 Raereilw level 90 | Bot 'Raereilw' level 1 -> 90.
+L58 ok 4 Raereilw spec 270 | Bot 'Raereilw' specialization: mistweaver.
+L63 ok 219 Dunoubrelw create 5 5 1 | Created bot 'Dunoubrelw' (guid Player-1-00000061) on game account 2#41, mode staged.
+L63 ok 5 Dunoubrelw login | Bot 'Dunoubrelw' is logging in (roster: enabled).
+L45 ok 129 Hornarbrisw talents | talents 82/82 applied (spec 73)
+L44 ok 67 Hornarbrisw gear provision tank raid | Hornarbrisw provisioned 16 item(s); equipped: 16 slot(s), avg ilvl 292.0, lowest head 292 (Brazen Offender's Helm), bot level 90
+L4 ok 0 Hornarbrisw goal raiding | Bot 'Hornarbrisw' goal set to 'raiding'.
+L50 ok 142 Baehelkw talents | talents 82/82 applied (spec 105)
+L49 ok 0 Baehelkw gear provision healer raid | Baehelkw cannot change its gear now: casting.
+L4 ok 0 Baehelkw goal raiding | Bot 'Baehelkw' goal set to 'raiding'.
+L55 ok 142 Kraenellw talents | talents 82/82 applied (spec 105)
+L54 ok 27 Kraenellw gear provision healer raid | Kraenellw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Helm of Cheated Fate), bot level 90
+L4 ok 0 Kraenellw goal raiding | Bot 'Kraenellw' goal set to 'raiding'.
+L60 ok 170 Raereilw talents | talents 82/82 applied (spec 270)
+L59 ok 0 Raereilw gear provision healer raid | Raereilw cannot change its gear now: casting.
+L4 ok 0 Raereilw goal raiding | Bot 'Raereilw' goal set to 'raiding'.
+L63 ok 171 Dunoubrelw level 90 | Bot 'Dunoubrelw' level 1 -> 90.
+L63 ok 1 Dunoubrelw spec 256 | Bot 'Dunoubrelw' specialization: discipline.
+L68 ok 386 Nahivlelnw create 10 2 1 | Created bot 'Nahivlelnw' (guid Player-1-00000062) on game account 2#42, mode staged.
+L68 ok 2 Nahivlelnw login | Bot 'Nahivlelnw' is logging in (roster: enabled).
+L68 ok 22 Nahivlelnw level 90 | Bot 'Nahivlelnw' level 1 -> 90.
+L68 ok 1 Nahivlelnw spec 65 | Bot 'Nahivlelnw' specialization: holy.
+L73 ok 407 Flodimw create 5 6 0 | Created bot 'Flodimw' (guid Player-1-00000063) on game account 2#43, mode staged.
+L73 ok 2 Flodimw login | Bot 'Flodimw' is logging in (roster: enabled).
+L78 ok 408 Muvlellw create 6 2 1 | Created bot 'Muvlellw' (guid Player-1-00000064) on game account 2#44, mode staged.
+L78 ok 2 Muvlellw login | Bot 'Muvlellw' is logging in (roster: enabled).
+L65 ok 26 Dunoubrelw talents | talents 82/82 applied (spec 256)
+L64 ok 27 Dunoubrelw gear provision healer raid | Dunoubrelw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Zanchuli Crest), bot level 90
+L4 ok 0 Dunoubrelw goal raiding | Bot 'Dunoubrelw' goal set to 'raiding'.
+L73 ok 53 Flodimw level 90 | Bot 'Flodimw' level 8 -> 90.
+L73 ok 1 Flodimw spec 251 | Bot 'Flodimw' specialization: frost.
+L78 ok 55 Muvlellw level 90 | Bot 'Muvlellw' level 1 -> 90.
+L78 ok 2 Muvlellw spec 70 | Bot 'Muvlellw' specialization: retribution.
+L70 ok 61 Nahivlelnw talents | talents 82/82 applied (spec 65)
+L83 ok 472 Brachorhouw create 6 3 1 | Created bot 'Brachorhouw' (guid Player-1-00000065) on game account 2#45, mode staged.
+L83 ok 0 Brachorhouw login | Bot 'Brachorhouw' is logging in (roster: enabled).
+L88 ok 473 Kriadrarw create 5 8 1 | Created bot 'Kriadrarw' (guid Player-1-00000066) on game account 2#46, mode staged.
+L88 ok 1 Kriadrarw login | Bot 'Kriadrarw' is logging in (roster: enabled).
+L69 ok 73 Nahivlelnw gear provision healer raid | Nahivlelnw provisioned 16 item(s); equipped: 16 slot(s), avg ilvl 292.0, lowest head 292 (Arcane-Shielded Helm), bot level 90
+L4 ok 0 Nahivlelnw goal raiding | Bot 'Nahivlelnw' goal set to 'raiding'.
+L75 ok 96 Flodimw talents | talents 82/82 applied (spec 251)
+L80 ok 96 Muvlellw talents | talents 82/82 applied (spec 70)
+L83 ok 83 Brachorhouw level 90 | Bot 'Brachorhouw' level 1 -> 90.
+L83 ok 1 Brachorhouw spec 253 | Bot 'Brachorhouw' specialization: beast mastery.
+L88 ok 84 Kriadrarw level 90 | Bot 'Kriadrarw' level 1 -> 90.
+L88 ok 2 Kriadrarw spec 62 | Bot 'Kriadrarw' specialization: arcane.
+L93 ok 571 Hizeisw create 6 2 0 | Created bot 'Hizeisw' (guid Player-1-00000067) on game account 2#47, mode staged.
+L93 ok 0 Hizeisw login | Bot 'Hizeisw' is logging in (roster: enabled).
+L74 ok 58 Flodimw gear provision dps raid | Flodimw provisioned 16 item(s); equipped: 16 slot(s), avg ilvl 292.0, lowest head 292 (Crown of Forgotten Kings), bot level 90
+L4 ok 0 Flodimw goal raiding | Bot 'Flodimw' goal set to 'raiding'.
+L79 ok 94 Muvlellw gear provision dps raid | Muvlellw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Headcover of Fog), bot level 90
+L4 ok 0 Muvlellw goal raiding | Bot 'Muvlellw' goal set to 'raiding'.
+L85 ok 148 Brachorhouw talents | talents 82/82 applied (spec 253)
+L84 ok 27 Brachorhouw gear provision dps raid | Brachorhouw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Timely Tourist's Coif), bot level 90
+L4 ok 0 Brachorhouw goal raiding | Bot 'Brachorhouw' goal set to 'raiding'.
+L90 ok 196 Kriadrarw talents | talents 82/82 applied (spec 62)
+L89 ok 27 Kriadrarw gear provision dps raid | Kriadrarw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Zanchuli Crest), bot level 90
+L4 ok 0 Kriadrarw goal raiding | Bot 'Kriadrarw' goal set to 'raiding'.
+L93 ok 512 Hizeisw level 90 | Bot 'Hizeisw' level 1 -> 90.
+L93 ok 2 Hizeisw spec 70 | Bot 'Hizeisw' specialization: retribution.
+L98 ok 1084 Zalamw create 10 12 0 | Created bot 'Zalamw' (guid Player-1-00000068) on game account 2#48, mode staged.
+L98 ok 3 Zalamw login | Bot 'Zalamw' is logging in (roster: enabled).
+L103 ok 1195 Nouvialelthw create 10 3 0 | Created bot 'Nouvialelthw' (guid Player-1-00000069) on game account 2#49, mode staged.
+L103 ok 1 Nouvialelthw login | Bot 'Nouvialelthw' is logging in (roster: enabled).
+L108 ok 1195 Flodrarw create 8 3 0 | Created bot 'Flodrarw' (guid Player-1-0000006A) on game account 2#50, mode staged.
+L108 ok 2 Flodrarw login | Bot 'Flodrarw' is logging in (roster: enabled).
+L95 ok 138 Hizeisw talents | talents 82/82 applied (spec 70)
+L98 ok 139 Zalamw level 90 | Bot 'Zalamw' level 8 -> 90.
+L98 ok 1 Zalamw spec 1480 | Bot 'Zalamw' specialization: devourer.
+L113 ok 1222 Riahixw create 6 3 1 | Created bot 'Riahixw' (guid Player-1-0000006B) on game account 2#51, mode staged.
+L113 ok 2 Riahixw login | Bot 'Riahixw' is logging in (roster: enabled).
+L94 ok 44 Hizeisw gear provision dps raid | Hizeisw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Headcover of Fog), bot level 90
+L4 ok 0 Hizeisw goal raiding | Bot 'Hizeisw' goal set to 'raiding'.
+L100 ok 156 Zalamw talents | talents 82/82 applied (spec 1480)
+L99 ok 27 Zalamw gear provision dps raid | Zalamw provisioned 16 item(s); equipped: 16 slot(s), avg ilvl 292.0, lowest head 292 (Ophidian General's Headgear), bot level 90
+L4 ok 0 Zalamw goal raiding | Bot 'Zalamw' goal set to 'raiding'.
+L103 ok 237 Nouvialelthw level 90 | Bot 'Nouvialelthw' level 1 -> 90.
+L103 ok 2 Nouvialelthw spec 253 | Bot 'Nouvialelthw' specialization: beast mastery.
+L108 ok 239 Flodrarw level 90 | Bot 'Flodrarw' level 1 -> 90.
+L108 ok 3 Flodrarw spec 253 | Bot 'Flodrarw' specialization: beast mastery.
+L113 ok 214 Riahixw level 90 | Bot 'Riahixw' level 1 -> 90.
+L113 ok 4 Riahixw spec 253 | Bot 'Riahixw' specialization: beast mastery.
+L118 ok 1444 Shellorrw create 6 2 0 | Created bot 'Shellorrw' (guid Player-1-0000006C) on game account 2#52, mode staged.
+L118 ok 1 Shellorrw login | Bot 'Shellorrw' is logging in (roster: enabled).
+L123 ok 1444 Lelkraelw create 10 1 0 | Created bot 'Lelkraelw' (guid Player-1-0000006D) on game account 2#53, mode staged.
+L123 ok 1 Lelkraelw login | Bot 'Lelkraelw' is logging in (roster: enabled).
+L105 ok 18 Nouvialelthw talents | talents 82/82 applied (spec 253)
+L104 ok 26 Nouvialelthw gear provision dps raid | Nouvialelthw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Timely Tourist's Coif), bot level 90
+L4 ok 0 Nouvialelthw goal raiding | Bot 'Nouvialelthw' goal set to 'raiding'.
+L110 ok 59 Flodrarw talents | talents 82/82 applied (spec 253)
+L109 ok 26 Flodrarw gear provision dps raid | Flodrarw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Timely Tourist's Coif), bot level 90
+L4 ok 0 Flodrarw goal raiding | Bot 'Flodrarw' goal set to 'raiding'.
+L115 ok 140 Riahixw talents | talents 82/82 applied (spec 253)
+L114 ok 26 Riahixw gear provision dps raid | Riahixw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Timely Tourist's Coif), bot level 90
+L4 ok 0 Riahixw goal raiding | Bot 'Riahixw' goal set to 'raiding'.
+L118 ok 156 Shellorrw level 90 | Bot 'Shellorrw' level 1 -> 90.
+L118 ok 2 Shellorrw spec 70 | Bot 'Shellorrw' specialization: retribution.
+L123 ok 158 Lelkraelw level 90 | Bot 'Lelkraelw' level 1 -> 90.
+L123 ok 3 Lelkraelw spec 71 | Bot 'Lelkraelw' specialization: arms.
+L128 ok 1601 Zelkakorthw create 70 13 0 | Created bot 'Zelkakorthw' (guid Player-1-0000006E) on game account 2#54, mode staged.
+L128 ok 4 Zelkakorthw login | Bot 'Zelkakorthw' is logging in (roster: enabled).
+L133 ok 1665 Beltranusw create 6 2 1 | Created bot 'Beltranusw' (guid Player-1-0000006F) on game account 2#55, mode staged.
+L133 ok 1 Beltranusw login | Bot 'Beltranusw' is logging in (roster: enabled).
+L138 ok 1666 Horechaexw create 10 3 0 | Created bot 'Horechaexw' (guid Player-1-00000070) on game account 2#56, mode staged.
+L138 ok 1 Horechaexw login | Bot 'Horechaexw' is logging in (roster: enabled).
+L120 ok 74 Shellorrw talents | talents 82/82 applied (spec 70)
+L119 ok 28 Shellorrw gear provision dps raid | Shellorrw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Headcover of Fog), bot level 90
+L4 ok 0 Shellorrw goal raiding | Bot 'Shellorrw' goal set to 'raiding'.
+L125 ok 117 Lelkraelw talents | talents 82/82 applied (spec 71)
+L124 ok 27 Lelkraelw gear provision dps raid | Lelkraelw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Headcover of Fog), bot level 90
+L4 ok 0 Lelkraelw goal raiding | Bot 'Lelkraelw' goal set to 'raiding'.
+L128 ok 246 Zelkakorthw level 90 | Bot 'Zelkakorthw' level 10 -> 90.
+L128 ok 1 Zelkakorthw spec 1467 | Bot 'Zelkakorthw' specialization: devastation.
+L133 ok 180 Beltranusw level 90 | Bot 'Beltranusw' level 1 -> 90.
+L133 ok 2 Beltranusw spec 70 | Bot 'Beltranusw' specialization: retribution.
+L138 ok 181 Horechaexw level 90 | Bot 'Horechaexw' level 1 -> 90.
+L138 ok 3 Horechaexw spec 253 | Bot 'Horechaexw' specialization: beast mastery.
+L143 ok 1847 Horbroumw create 6 1 0 | Created bot 'Horbroumw' (guid Player-1-00000071) on game account 2#57, mode staged.
+L143 ok 4 Horbroumw login | Bot 'Horbroumw' is logging in (roster: enabled).
+L130 ok 11 Zelkakorthw talents | talents 82/82 applied (spec 1467)
+L148 ok 1854 Zeithaethw create 2 1 1 | Created bot 'Zeithaethw' (guid Player-1-00000072) on game account 2#58, mode staged.
+L148 ok 0 Zeithaethw login | Bot 'Zeithaethw' is logging in (roster: enabled).
+L135 ok 25 Beltranusw talents | talents 82/82 applied (spec 70)
+L134 ok 28 Beltranusw gear provision dps raid | Beltranusw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Headcover of Fog), bot level 90
+L4 ok 0 Beltranusw goal raiding | Bot 'Beltranusw' goal set to 'raiding'.
+L140 ok 81 Horechaexw talents | talents 82/82 applied (spec 253)
+L139 ok 27 Horechaexw gear provision dps raid | Horechaexw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Timely Tourist's Coif), bot level 90
+L4 ok 0 Horechaexw goal raiding | Bot 'Horechaexw' goal set to 'raiding'.
+L143 ok 144 Horbroumw level 90 | Bot 'Horbroumw' level 1 -> 90.
+L143 ok 1 Horbroumw spec 72 | Bot 'Horbroumw' specialization: fury.
+L148 ok 135 Zeithaethw level 90 | Bot 'Zeithaethw' level 1 -> 90.
+L148 ok 2 Zeithaethw spec 72 | Bot 'Zeithaethw' specialization: fury.
+L153 ok 1990 Fuselnw create 2 3 1 | Created bot 'Fuselnw' (guid Player-1-00000073) on game account 2#59, mode staged.
+L153 ok 3 Fuselnw login | Bot 'Fuselnw' is logging in (roster: enabled).
+L158 ok 1997 Thaetharsw create 6 11 0 | Created bot 'Thaetharsw' (guid Player-1-00000074) on game account 2#60, mode staged.
+L158 ok 1 Thaetharsw login | Bot 'Thaetharsw' is logging in (roster: enabled).
+L153 ok 18 Fuselnw level 90 | Bot 'Fuselnw' level 1 -> 90.
+L153 ok 1 Fuselnw spec 253 | Bot 'Fuselnw' specialization: beast mastery.
+L145 ok 28 Horbroumw talents | talents 82/82 applied (spec 72)
+L144 ok 28 Horbroumw gear provision dps raid | Horbroumw provisioned 16 item(s); equipped: 16 slot(s), avg ilvl 292.0, lowest head 292 (Corroded Hulk's Skullcap), bot level 90
+L4 ok 0 Horbroumw goal raiding | Bot 'Horbroumw' goal set to 'raiding'.
+L150 ok 70 Zeithaethw talents | talents 82/82 applied (spec 72)
+L149 ok 29 Zeithaethw gear provision dps raid | Zeithaethw provisioned 16 item(s); equipped: 16 slot(s), avg ilvl 292.0, lowest head 292 (Corroded Hulk's Skullcap), bot level 90
+L4 ok 0 Zeithaethw goal raiding | Bot 'Zeithaethw' goal set to 'raiding'.
+L155 ok 88 Fuselnw talents | talents 82/82 applied (spec 253)
+L154 ok 27 Fuselnw gear provision dps raid | Fuselnw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Timely Tourist's Coif), bot level 90
+L4 ok 0 Fuselnw goal raiding | Bot 'Fuselnw' goal set to 'raiding'.
+L158 ok 125 Thaetharsw level 90 | Bot 'Thaetharsw' level 1 -> 90.
+L158 ok 1 Thaetharsw spec 102 | Bot 'Thaetharsw' specialization: balance.
+L160 ok 11 Thaetharsw talents | talents 82/82 applied (spec 102)
+L159 ok 29 Thaetharsw gear provision dps raid | Thaetharsw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Helm of Cheated Fate), bot level 90
+L4 ok 0 Thaetharsw goal raiding | Bot 'Thaetharsw' goal set to 'raiding'.
+L129 ok 2279 Zelkakorthw gear provision dps raid | Zelkakorthw provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 292.0, lowest head 292 (Echoing Headguard), bot level 90
+L4 ok 0 Zelkakorthw goal raiding | Bot 'Zelkakorthw' goal set to 'raiding'.
+L162 fail 44 raid Vorgufenw,Hornarbrisw,Baehelkw,Kraenellw,Raereilw,Dunoubrelw,Nahivlelnw,Flodimw,Muvlellw,Brachorhouw,Kriadrarw,Hizeisw,Zalamw,Nouvialelthw,Flodrarw,Riahixw,Shellorrw,Lelkraelw,Zelkakorthw,Beltranusw,Horechaexw,Horbroumw,Zeithaethw,Fuselnw,Thaetharsw finder 3316 | raid led by 'Vorgufenw': 25 members (24 invited, 0 already in it); finder entry refused: dungeon 3316 is locked for Vorgufenw
+Vorgufenw: created, Horde, level 90, Guardian, talents 82/82, gear 6/6 ilvl 1.0 (equipped average 0.4), raid of 25, goal raiding
+Hornarbrisw: created, Horde, level 90, Protection, talents 82/82, gear 16/16 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Baehelkw: created, Horde, level 90, Restoration, talents 82/82, gear 6/6 ilvl 1.0 (equipped average 0.4), raid of 25, goal raiding
+Kraenellw: created, Horde, level 90, Restoration, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Raereilw: created, Horde, level 90, Mistweaver, talents 82/82, gear 5/5 ilvl 1.0 (equipped average 0.4), raid of 25, goal raiding
+Dunoubrelw: created, Horde, level 90, Discipline, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Nahivlelnw: created, Horde, level 90, Holy, talents 82/82, gear 16/16 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Flodimw: created, Horde, level 90, Frost, talents 82/82, gear 16/16 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Muvlellw: created, Horde, level 90, Retribution, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Brachorhouw: created, Horde, level 90, Beast Mastery, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Kriadrarw: created, Horde, level 90, Arcane, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Hizeisw: created, Horde, level 90, Retribution, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Zalamw: created, Horde, level 90, Devourer, talents 82/82, gear 16/16 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Nouvialelthw: created, Horde, level 90, Beast Mastery, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Flodrarw: created, Horde, level 90, Beast Mastery, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Riahixw: created, Horde, level 90, Beast Mastery, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Shellorrw: created, Horde, level 90, Retribution, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Lelkraelw: created, Horde, level 90, Arms, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Zelkakorthw: created, Horde, level 90, Devastation, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Beltranusw: created, Horde, level 90, Retribution, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Horechaexw: created, Horde, level 90, Beast Mastery, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Horbroumw: created, Horde, level 90, Fury, talents 82/82, gear 16/16 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Zeithaethw: created, Horde, level 90, Fury, talents 82/82, gear 16/16 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Fuselnw: created, Horde, level 90, Beast Mastery, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Thaetharsw: created, Horde, level 90, Balance, talents 82/82, gear 15/15 ilvl 292.0 (equipped average 292.0), raid of 25, goal raiding
+Stage 'nekzali-provision-w.stage' done: 176 lines, 175 ok, 1 failed, 0 refused, 0 timed out, 4178 ms
