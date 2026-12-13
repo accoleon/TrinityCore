@@ -3788,6 +3788,13 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx3 |= SPELL_ATTR3_DOT_STACKING_RULE;
     });
 
+    // Sunfire: its damage over time targets an area (enemies within 8 yards of the target), which the stacking rule
+    // reads as one aura per target; every druid's Sunfire ticks on the same enemy side by side.
+    ApplySpellFix({ 164815 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx3 |= SPELL_ATTR3_DOT_STACKING_RULE;
+    });
+
     // Crafty's Ultra-Advanced Proto-Typical Shortening Blaster
     ApplySpellFix({ 51912 }, [](SpellInfo* spellInfo)
     {
