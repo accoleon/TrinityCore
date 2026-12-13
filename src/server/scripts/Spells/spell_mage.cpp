@@ -40,6 +40,7 @@
 #include "TemporarySummon.h"
 #include "WorldSession.h"
 #include <array>
+#include <mutex>
 #include <unordered_map>
 
 enum MageSpells
@@ -2307,7 +2308,7 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
             if (roll_chance(FiredUpChance(caster, firedUp->GetAmount())))
             {
                 if (Aura const* combustion = caster->GetAura(SPELL_MAGE_COMBUSTION); combustion && caster->HasAura(SPELL_MAGE_FIRED_UP_COMBUSTION))
-                    ++CombustionFiredUp(caster, combustion);
+                    CombustionFiredUp(caster, combustion, 1);
                 caster->CastSpell(caster, SPELL_MAGE_FIRED_UP_BUFF, GetSpell());
                 if (AuraEffect const* fireBlast = caster->GetAuraEffect(SPELL_MAGE_FIRED_UP_FIRE_BLAST, EFFECT_0))
                     caster->GetSpellHistory()->ModifyChargeRecoveryTime(sSpellMgr->AssertSpellInfo(SPELL_MAGE_FIRE_BLAST, DIFFICULTY_NONE)->ChargeCategoryId,
@@ -2343,18 +2344,25 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
     // Fired Up 1257348: "Combustion significantly increases your chance of gaining Fired Up, reducing each time you gain
     // Fired Up". The per-gain chances inside one Combustion are SimulationCraft midnight sc_mage.cpp trigger_fired_up's
     // (logged on target dummies); DB2 carries no table.
-    static std::pair<ObjectGuid, std::pair<time_t, int32>>& CombustionState(Unit const* caster)
+    // Fired Up gains per caster inside the running Combustion (its cast id and apply time). Spells of different maps run on
+    // different map update threads, so the shared table is read and written under its mutex.
+    struct CombustionGains
     {
-        static std::unordered_map<ObjectGuid, std::pair<ObjectGuid, std::pair<time_t, int32>>> states;
-        return states[caster->GetGUID()];
-    }
+        ObjectGuid CastId;
+        time_t ApplyTime = 0;
+        int32 Gained = 0;
+    };
 
-    static int32& CombustionFiredUp(Unit const* caster, Aura const* combustion)
+    static int32 CombustionFiredUp(Unit const* caster, Aura const* combustion, int32 add = 0)
     {
-        auto& state = CombustionState(caster);
-        if (state.first != combustion->GetCastId() || state.second.first != combustion->GetApplyTime())
-            state = { combustion->GetCastId(), { combustion->GetApplyTime(), 0 } };
-        return state.second.second;
+        static std::mutex lock;
+        static std::unordered_map<ObjectGuid, CombustionGains> states;
+        std::scoped_lock guard(lock);
+        CombustionGains& state = states[caster->GetGUID()];
+        if (state.CastId != combustion->GetCastId() || state.ApplyTime != combustion->GetApplyTime())
+            state = { combustion->GetCastId(), combustion->GetApplyTime(), 0 };
+        state.Gained += add;
+        return state.Gained;
     }
 
     static float FiredUpChance(Unit const* caster, SpellEffectValue baseChance)
