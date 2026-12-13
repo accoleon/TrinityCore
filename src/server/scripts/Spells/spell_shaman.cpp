@@ -186,6 +186,7 @@ enum ShamanSpells
     SPELL_SHAMAN_UNRULY_WINDS                   = 390288,
     SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE           = 470057,
     SPELL_SHAMAN_VOLTAIC_BLAZE_OVERRIDE         = 470058,
+    SPELL_SHAMAN_VOLTAIC_BLAZE_NATURE_DAMAGE    = 1259101,
     SPELL_SHAMAN_WINDFURY_ATTACK                = 25504,
     SPELL_SHAMAN_WINDFURY_AURA                  = 319773,
     SPELL_SHAMAN_WINDFURY_ENCHANTMENT           = 334302,
@@ -239,6 +240,12 @@ constexpr uint32 NPC_SHAMAN_SEARING_TOTEM = 2523;
 struct ShamanCastEffectiveness
 {
     float Pct = 100.0f;
+};
+
+// The damage a script passes to a spell whose hit is a share of another spell's hit (Storm Unleashed's electrocute).
+struct ShamanDamageShare
+{
+    int32 Damage = 0;
 };
 
 static void ApplyCastEffectiveness(Spell const* spell, float& pctMod)
@@ -727,7 +734,7 @@ class spell_sha_crash_lightning_discharge : public SpellScript
 
 // 187874 - Crash Lightning
 // Every cast enhances the weapons (1252415), whatever number of enemies it hit. Storm Unleashed 1252373 electrocutes
-// each struck enemy effect 1 more times (1252431, half the hit's coefficient in the client data). The area trigger
+// each struck enemy effect 1 more times for effect 0's percent of the hit's damage (1252431). The area trigger
 // 1252433 carries no tick timing the server reads: the ticks land 1.3 s and 2.3 s after the hit, as on Warcraft Logs
 // (YrXcwT3CxzbGtPQg#1: 41460 -> 42805, 43778; 48025 -> 49337, 50349).
 class spell_sha_crash_lightning : public SpellScript
@@ -743,18 +750,24 @@ class spell_sha_crash_lightning : public SpellScript
         Unit* shaman = GetCaster();
         Unit* target = GetHitUnit();
         AuraEffect const* stormUnleashed = shaman->GetAuraEffect(SPELL_SHAMAN_STORM_UNLEASHED_ELECTROCUTE, EFFECT_1);
-        if (!target || !stormUnleashed)
+        AuraEffect const* share = shaman->GetAuraEffect(SPELL_SHAMAN_STORM_UNLEASHED_ELECTROCUTE, EFFECT_0);
+        if (!target || !stormUnleashed || !share)
+            return;
+
+        // effect 0's percent of this hit's damage on this target (its done and taken bonuses, before the critical roll)
+        int32 const damage = CalculatePct(GetHitDamage(), share->GetAmount());
+        if (damage <= 0)
             return;
 
         for (int32 i = 0; i < stormUnleashed->GetAmount(); ++i)
-            shaman->m_Events.AddEventAtOffset([shaman, targetGuid = target->GetGUID()]()
+            shaman->m_Events.AddEventAtOffset([shaman, targetGuid = target->GetGUID(), damage]()
             {
                 Unit* struck = ObjectAccessor::GetUnit(*shaman, targetGuid);
                 if (!struck || !struck->IsAlive())
                     return;
-                shaman->CastSpell(struck, SPELL_SHAMAN_CRASH_LIGHTNING_UNLEASHED, CastSpellExtraArgsInit{
-                    .TriggerFlags = TRIGGERED_FULL_MASK
-                });
+                CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+                args.SetCustomArg(ShamanDamageShare{ .Damage = damage });
+                shaman->CastSpell(struck, SPELL_SHAMAN_CRASH_LIGHTNING_UNLEASHED, args);
             }, 1300ms + i * 1000ms);
     }
 
@@ -775,6 +788,21 @@ class spell_sha_crash_lightning : public SpellScript
     {
         AfterCast += SpellCastFn(spell_sha_crash_lightning::ApplyWeaponEnhancement);
         OnEffectHitTarget += SpellEffectFn(spell_sha_crash_lightning::Electrocute, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 1252431 - Crash Lightning (Unleashed): the electrocute deals the share of the Crash Lightning hit it was cast with
+class spell_sha_crash_lightning_unleashed : public SpellScript
+{
+    void SetShare(SpellEffIndex /*effIndex*/)
+    {
+        if (ShamanDamageShare const* share = std::any_cast<ShamanDamageShare>(&GetSpell()->m_customArg))
+            SetHitDamage(share->Damage);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_sha_crash_lightning_unleashed::SetShare, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -3667,12 +3695,30 @@ class spell_sha_voltaic_blaze : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return spell_sha_maelstrom_weapon_base::Validate();
+        return spell_sha_maelstrom_weapon_base::Validate() && ValidateSpellInfo({ SPELL_SHAMAN_VOLTAIC_BLAZE_NATURE_DAMAGE })
+            && ValidateSpellEffect({ { SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE, EFFECT_3 } });
     }
 
+    // The target and effect 3's number of other enemies in the area.
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit* explicitTarget = GetExplTargetUnit();
+        size_t const others = size_t(std::max<int32>(0, int32(GetEffectInfo(EFFECT_3).CalcValue(GetCaster()))));
+        targets.remove(explicitTarget);
+        if (targets.size() > others)
+            Trinity::Containers::RandomResize(targets, others);
+        if (explicitTarget)
+            targets.push_back(explicitTarget);
+    }
+
+    // Each enemy struck takes the Nature damage of 1259101 and gets Flame Shock.
     void ApplyFlameShock(SpellEffIndex /*effIndex*/) const
     {
         Unit* caster = GetCaster();
+        caster->CastSpell(GetHitUnit(), SPELL_SHAMAN_VOLTAIC_BLAZE_NATURE_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
         caster->m_Events.AddEventAtOffset([caster, targets = CastSpellTargetArg(GetHitUnit())]() mutable
         {
             if (!targets.Targets)
@@ -3705,8 +3751,23 @@ class spell_sha_voltaic_blaze : public SpellScript
         // Dummy and 2 is Energize. Effect 1 is the Dummy whose value is the
         // Maelstrom Weapon stack count (tooltip: "Generates 1 stack of Maelstrom
         // Weapon").
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sha_voltaic_blaze::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_sha_voltaic_blaze::ApplyFlameShock, EFFECT_0, SPELL_EFFECT_DUMMY);
         OnEffectHitTarget += SpellEffectFn(spell_sha_voltaic_blaze::EnergizeMaelstrom, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1259101 - Voltaic Blaze: always a critical strike
+class spell_sha_voltaic_blaze_nature_damage : public SpellScript
+{
+    void CalcCritChance(Unit const* /*victim*/, float& critChance) const
+    {
+        critChance = 100.0f;
+    }
+
+    void Register() override
+    {
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_sha_voltaic_blaze_nature_damage::CalcCritChance);
     }
 };
 
@@ -5403,6 +5464,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScriptWithArgs(spell_sha_delayed_stormstrike_mod_charge_drop_proc, "spell_sha_converging_storms_buff");
     RegisterSpellScript(spell_sha_crash_lightning);
     RegisterSpellScript(spell_sha_crash_lightning_weapon);
+    RegisterSpellScript(spell_sha_crash_lightning_unleashed);
     RegisterSpellScript(spell_sha_deeply_rooted_elements);
     RegisterSpellScript(spell_sha_deluge);
     RegisterSpellScript(spell_sha_doom_winds);
@@ -5493,6 +5555,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_unrelenting_storms);
     RegisterSpellScript(spell_sha_voltaic_blaze);
     RegisterSpellScript(spell_sha_voltaic_blaze_aura);
+    RegisterSpellScript(spell_sha_voltaic_blaze_nature_damage);
     RegisterSpellScript(spell_sha_voltaic_blaze_talent);
     RegisterSpellScript(spell_sha_windfury_weapon);
     RegisterSpellScript(spell_sha_windfury_weapon_proc);
