@@ -1,0 +1,46 @@
+== encounters (per instance) ==
+instance_id         name         result  fight_s
+-----------  ------------------  ------  -------
+          1  The Hoardmonger     kill         26
+          1  Sentinel of Winter  kill         20
+          1  Nalorakk            kill         34
+          2  The Hoardmonger     kill         18
+          2  Sentinel of Winter  kill         26
+          2  Nalorakk            kill         33
+          3  The Hoardmonger     kill         23
+          3  Sentinel of Winter  kill         21
+          3  Nalorakk            kill         27
+          4  The Hoardmonger     kill         19
+          4  Sentinel of Winter  kill         17
+          4  Nalorakk            kill         30
+== run.end ==
+inst  ended_by  pulls  killed  deaths  wipes  seconds  bosses
+----  --------  -----  ------  ------  -----  -------  ------
+   1  finished     49     139       0      0     1375  3/3
+   2  finished     49     136       0      0     1472  3/3
+   3  finished     51     139       0      0     1340  3/3
+   4  finished     50     138       0      0     1457  3/3
+== Guide.step.failed (map 2825) ==
+inst  step        npc          reason     idle_s   then_
+----  ----  ---------------  -----------  ------  -------
+   4     1  The Hoardmonger  no_progress  60.004  gave_up
+   2     1  The Hoardmonger  no_progress      60  gave_up
+== Guide.step.failed reason no_progress, count ==
+no_progress
+-----------
+          2
+== dungeon_guide steer rows near the lip (4205..4245, -5205..-5170), by kind ==
+  name        type      candidate  reason   far_plan  n
+---------  -----------  ---------  -------  --------  --
+Vorgufena  blocked                                     1
+Vorgufena  leg                                         3
+Vorgufena  walk_escape  direct     step_up             1
+Vorgufena  walk_reject  direct     step_up             5
+Vorgufenb  blocked                                     7
+Vorgufenb  walk_reject  direct     step_up            62
+Vorgufenc  leg                                         2
+Vorgufend  blocked                                     6
+Vorgufend  walk_reject  direct     step_up            59
+== avoid_path legs (any caller) ==
+name  caller  legs  min_x  max_x
+----  ------  ----  -----  -----
