@@ -640,9 +640,10 @@ enum ShamanEnhancementWeaponSpells
 };
 
 // 1252415 - Crash Lightning (weapon enhancement)
-// Stormstrike and Lava Lash discharge Crash Lightning 195592 once per application still running. Without Storm Unleashed
-// 1262713 a new Crash Lightning replaces the running application; with it every application keeps its own duration
-// ("Multiple applications may overlap"), and the aura's stack count is the number of running applications.
+// Stormstrike and Lava Lash discharge Crash Lightning 195592 once per hit, its damage multiplied by the number of
+// applications still running. Without Storm Unleashed 1262713 a new Crash Lightning replaces the running application;
+// with it every application keeps its own duration ("Multiple applications may overlap"), and the aura's stack count
+// is the number of running applications.
 class spell_sha_crash_lightning_weapon : public AuraScript
 {
 public:
@@ -682,12 +683,12 @@ private:
 
         Unit* shaman = eventInfo.GetActor();
         Unit* target = eventInfo.GetActionTarget();
-        std::size_t applications = SyncStacks();
-        for (std::size_t i = 0; i < applications; ++i)
-            shaman->CastSpell(target, SPELL_SHAMAN_CRASH_LIGHTNING_DISCHARGE, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-                .TriggeringAura = aurEff
-            });
+        int32 applications = int32(SyncStacks());
+        shaman->CastSpell(target, SPELL_SHAMAN_CRASH_LIGHTNING_DISCHARGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringAura = aurEff,
+            .CustomArg = applications
+        });
     }
 
     void Register() override
@@ -697,6 +698,26 @@ private:
     }
 
     std::vector<TimePoint> _expiries;
+};
+
+// 195592 - Crash Lightning (discharge)
+// One discharge carries the damage of every running weapon enhancement application.
+class spell_sha_crash_lightning_discharge : public SpellScript
+{
+    bool Load() override
+    {
+        return GetSpell()->m_customArg.type() == typeid(int32);
+    }
+
+    void ScaleByApplications(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= float(std::max(*std::any_cast<int32>(&GetSpell()->m_customArg), 1));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_sha_crash_lightning_discharge::ScaleByApplications);
+    }
 };
 
 // 187874 - Crash Lightning
@@ -5264,6 +5285,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_t9_elemental_4p_bonus);
     RegisterSpellScript(spell_sha_t10_elemental_4p_bonus);
     RegisterSpellScript(spell_sha_t10_restoration_4p_bonus);
+    RegisterSpellScript(spell_sha_crash_lightning_discharge);
     RegisterSpellScript(spell_sha_thorims_invocation);
     RegisterSpellScript(spell_sha_thorims_invocation_primer);
     RegisterSpellScript(spell_sha_thorims_invocation_trigger);
