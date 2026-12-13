@@ -191,6 +191,8 @@ enum VenomousAbyssSpells : uint32
     SPELL_DIG_IN                    = 1286033, // 25 s, +30% damage taken
 
     // The Twin Fangs: Vexhul
+    SPELL_TOXIC_FUMES               = 1294975, // self aura without duration: raid damage (1294976) every 2 s, carried by one twin
+    SPELL_TOXIC_FUMES_TICK          = 1294976,
     SPELL_CAUSTIC_DELUGE            = 1289192, // 1 s cast, 5 s aura on the target: a periodic dummy every 500 ms
     SPELL_CAUSTIC_DELUGE_TICK       = 1289237,
     SPELL_CAUSTIC_DELUGE_SPLASH     = 1289994,
@@ -3126,6 +3128,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     {
         VenomousAbyssBossAI::JustEngagedWith(who);
         LogStage(me, DATA_TWIN_FANGS, "pull", "Stage One");
+        if (IsVexhul())
+            Cast(SPELL_TOXIC_FUMES, me, true);
         ScheduleSet(0ms, 2);
         events.ScheduleEvent(EVENT_SUBMERGE, 162500ms);
         if (IsVexhul())
@@ -3170,6 +3174,24 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     {
         VenomousAbyssBossAI::JustDied(killer);
         RemovePlayerAuras();
+
+        for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
+        {
+            if (boss.BossId != BossId() || boss.Entry == me->GetEntry())
+                continue;
+
+            Creature* partner = instance->GetCreature(boss.Slot);
+            if (partner && partner->IsAlive() && partner->IsEngaged() && partner->IsAIEnabled())
+                if (boss_twin_fangs* partnerAI = dynamic_cast<boss_twin_fangs*>(partner->AI()))
+                    partnerAI->CarryToxicFumes();
+        }
+    }
+
+    // The fumes run until the encounter ends: the surviving twin carries them on.
+    void CarryToxicFumes()
+    {
+        if (!me->HasAura(SPELL_TOXIC_FUMES))
+            Cast(SPELL_TOXIC_FUMES, me, true, "partner died");
     }
 
     Unit* TankTarget()
