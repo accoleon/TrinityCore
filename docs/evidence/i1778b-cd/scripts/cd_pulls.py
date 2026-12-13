@@ -68,7 +68,7 @@ def main():
         for t, pl in db.execute("select t, payload from event where run_id=? and subsystem='Group' and feature='controller' and type='order' "
                                 "and t between ? and ? and payload like '%group_cooldown%' and payload like '%\"fired\"%'", (run, opened - 2000, ended + 2000)):
             d = json.loads(pl)
-            if d.get("kind") == "group_cooldown" and d.get("state") == "fired":
+            if d.get("kind") == "group_cooldown" and d.get("state") == "fired" and d.get("reason") != "own":
                 fired.append((t, d["bot"], d["spell"], d.get("window_id")))
         for c in p["cooldowns"]:
             if c["how"] == "own" and c["lane"] == "group" and any(b == c["caster"] and s == c["spell"] and abs(t - (opened + c["t_ms"])) <= 1500 for t, b, s, _ in fired):
@@ -112,6 +112,19 @@ def main():
         p["plan_reasons"] = dict(reasons)
         p["plan_outcomes"] = dict(Counter(f"{e['last']['status']}:{e['last']['reason']}" for e in entries.values() if e["last"]))
         p["plan_no_outcome"] = [eid for eid, e in entries.items() if e["last"] and e["last"]["status"] in ("planned", "issued")]
+        # Each order a pull's players held in its span (every kind): its last state, by kind and driver.
+        guids = set(players)
+        last = {}
+        for t, g, pl in db.execute("select t, guid, payload from event where run_id=? and subsystem='Group' and feature='controller' and type='order' "
+                                   "and t between ? and ? order by id", (run, opened - 2000, ended + 5000)):
+            if g not in guids:
+                continue
+            d = json.loads(pl)
+            last[(d.get("kind"), d.get("order_id"))] = d
+        p["order_states"] = dict(Counter(f"{d.get('kind')}|{d.get('driver') or '-'}|{d.get('state')}{'{' + d['reason'] + '}' if d.get('reason') else ''}"
+                                         for d in last.values()))
+        p["no_outcome_orders"] = [{k: d.get(k) for k in ("order_id", "bot", "spell", "spell_name", "driver", "driver_spell", "window_id")}
+                                  for d in last.values() if d.get("kind") == "group_cooldown" and d.get("state") == "missed" and d.get("reason") == "no_outcome"]
         out.append(p)
 
     lines = [f"# {a.label}: {len(out)} pull(s)"]
@@ -127,12 +140,20 @@ def main():
         lines.append(f"windows {len(wins)}; covered by >=1 group raid cooldown {sum(1 for w in wins if w['group_cooldowns'] >= 1)}"
                      f" ({round(100.0 * sum(1 for w in wins if w['group_cooldowns'] >= 1) / len(wins), 1) if wins else 0}%);"
                      f" with >=2 {sum(1 for w in wins if w['group_cooldowns'] >= 2)}; lowest health median over windows {med([w['low_pct'] for w in wins])}")
+        nvf = [w for w in wins if w["driver"] != VILE_FLOOD]
+        lines.append(f"windows without Vile Flood {len(nvf)}; covered >=1 {sum(1 for w in nvf if w['group_cooldowns'] >= 1)}; lowest health median {med([w['low_pct'] for w in nvf])}")
         lines.append(f"deaths (not Vile Flood) {sum(p['deaths'] for p in ps)}; Vile Flood deaths {sum(p['deaths_vile_flood'] for p in ps)}")
         lines.append(f"lowest tank health per pull {[p['tank_low_pct'] for p in ps]} median {med([p['tank_low_pct'] for p in ps if p['tank_low_pct'] is not None])};"
                      f" lowest non-tank {[p['nontank_low_pct'] for p in ps]} median {med([p['nontank_low_pct'] for p in ps if p['nontank_low_pct'] is not None])}")
         lines.append(f"cooldowns per kill (lane, spell: total over {len(kills)} kills): " + "; ".join(f"{l} {n}: {c}" for (l, n), c in sorted(cds.items())))
         lines.append(f"plan rows {sum(len(p['plan_rows']) for p in ps)}; reasons {dict(sum((Counter(p['plan_reasons']) for p in ps), Counter()))};"
                      f" outcomes {dict(sum((Counter(p['plan_outcomes']) for p in ps), Counter()))}; entries with no outcome {sum(len(p['plan_no_outcome']) for p in ps)}")
+        own = Counter(c["spell_name"] for p in kills for c in p["cooldowns"] if c["lane"] == "group" and c["how"] == "own")
+        lines.append(f"own (unordered) group raid cooldown casts {sum(own.values())} {dict(own)}; ordered {sum(1 for p in kills for c in p['cooldowns'] if c['lane'] == 'group' and c['how'] == 'ordered')}")
+        states = sum((Counter(p["order_states"]) for p in ps), Counter())
+        lines.append("order states (kind|driver|state{reason}: count): " + "; ".join(f"{k}: {v}" for k, v in sorted(states.items())))
+        lines.append(f"group cooldown missed{{no_outcome}} orders {sum(len(p['no_outcome_orders']) for p in ps)}: "
+                     + "; ".join(f"{o['bot']} {o['spell_name']} ({o['driver']} {o['driver_spell']})" for p in ps for o in p["no_outcome_orders"]))
         for p in ps:
             lines.append(f"- pull {p['encounter']} {p['suffix']} i{p['instance']} {p['result']} {p['duration_s']} s; tank low {p['tank_low_pct']}, non-tank low {p['nontank_low_pct']},"
                          f" deaths {p['deaths']} (+{p['deaths_vile_flood']} Vile Flood)")
