@@ -283,7 +283,14 @@ enum PriestSpells
     SPELL_PRIEST_UNFURLING_DARKNESS_DEBUFF          = 341291,
     SPELL_PRIEST_VAMPIRIC_EMBRACE_HEAL              = 15290,
     SPELL_PRIEST_VAMPIRIC_TOUCH                     = 34914,
+    SPELL_PRIEST_VOID_VOLLEY                        = 1242173,
+    SPELL_PRIEST_VOID_VOLLEY_CHARGES                = 1242171,
     SPELL_PRIEST_VOID_VOLLEY_DAMAGE                 = 1242189,
+    SPELL_PRIEST_VOIDFORM                           = 228260,
+    SPELL_PRIEST_VOIDFORM_BUFF                      = 194249,
+    SPELL_PRIEST_CRUSHING_VOID_TALENT               = 1279354,
+    SPELL_PRIEST_CRUSHING_VOID                      = 1279437,
+    SPELL_PRIEST_SHADOW_MID1_CLASS_SET_4P           = 1296580,
     SPELL_PRIEST_VOID_SHIELD                        = 199144,
     SPELL_PRIEST_VOID_SHIELD_EFFECT                 = 199145,
     SPELL_PRIEST_VOICE_OF_HARMONY                   = 390994,
@@ -3746,9 +3753,17 @@ class spell_pri_power_surge : public AuraScript
         caster->CastSpell(caster, spellId, args);
     }
 
+    static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        // The Halo the periodic aura casts is triggered: it does not start another Power Surge.
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        return procSpell && !procSpell->IsTriggered();
+    }
+
     void Register() override
     {
-        OnEffectProc += AuraEffectProcFn(spell_pri_power_surge::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pri_power_surge::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pri_power_surge::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -5917,9 +5932,124 @@ class spell_pri_void_volley : public SpellScript
             caster->m_Events.AddEventAtOffset(new BoltEvent(caster, target->GetGUID(), GetSpell()->m_originalCastId, bolts - 1), BoltEvent::Period);
     }
 
+    // A Void Volley cast from the button spends one Voidform charge (1242171), else one Crushing Void charge
+    // (1279437); the volley Voidform fires on its own cast is triggered and spends none.
+    void ConsumeCharge() const
+    {
+        if (GetSpell()->IsTriggered())
+            return;
+
+        Unit* caster = GetCaster();
+        if (Aura* charges = caster->GetAura(SPELL_PRIEST_VOID_VOLLEY_CHARGES))
+            charges->ModStackAmount(-1);
+        else if (Aura* crushingVoid = caster->GetAura(SPELL_PRIEST_CRUSHING_VOID))
+            crushingVoid->ModStackAmount(-1);
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_pri_void_volley::HandleEffectHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_pri_void_volley::ConsumeCharge);
+    }
+};
+
+// 228260 - Voidform
+class spell_pri_voidform : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_VOIDFORM_BUFF, SPELL_PRIEST_VOID_VOLLEY, SPELL_PRIEST_VOID_VOLLEY_CHARGES })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    // Bombards the target with a Void Volley.
+    void HandleVolley(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetHitUnit(), SPELL_PRIEST_VOID_VOLLEY, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    // Twists Shadowform into Voidform, and Void Volley replaces Voidform for EFFECT_2 casts.
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        CastSpellExtraArgs args = CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        };
+        caster->CastSpell(caster, SPELL_PRIEST_VOIDFORM_BUFF, args);
+
+        int32 charges = GetEffectInfo(EFFECT_2).CalcValueAsInt(caster);
+        if (charges > 0)
+        {
+            args.AddSpellMod(SPELLVALUE_AURA_STACK, charges);
+            caster->CastSpell(caster, SPELL_PRIEST_VOID_VOLLEY_CHARGES, args);
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pri_voidform::HandleVolley, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_pri_voidform::HandleAfterCast);
+    }
+};
+
+// 194249 - Voidform
+class spell_pri_voidform_buff : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_CRUSHING_VOID })
+            && ValidateSpellEffect({ { SPELL_PRIEST_CRUSHING_VOID_TALENT, EFFECT_2 } });
+    }
+
+    // Crushing Void: when Voidform ends, Void Volley can be cast its EFFECT_2 more times.
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        AuraEffect const* talent = target->GetAuraEffect(SPELL_PRIEST_CRUSHING_VOID_TALENT, EFFECT_2);
+        if (!talent || talent->GetAmount() <= 0)
+            return;
+
+        target->CastSpell(target, SPELL_PRIEST_CRUSHING_VOID, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_AURA_STACK, talent->GetAmount() } }
+        });
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pri_voidform_buff::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1227280 - Tentacle Slam
+class spell_pri_tentacle_slam_class_set : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_VOID_VOLLEY_CHARGES, SPELL_PRIEST_CRUSHING_VOID, SPELL_PRIEST_VOIDFORM_BUFF })
+            && ValidateSpellEffect({ { SPELL_PRIEST_SHADOW_MID1_CLASS_SET_4P, EFFECT_0 } });
+    }
+
+    // Priest Shadow 12.1 Class Set 4pc: Tentacle Slam has an EFFECT_0 percent chance to grant a free Void Volley:
+    // a Voidform charge during Voidform, else a Crushing Void charge.
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* setBonus = caster->GetAuraEffect(SPELL_PRIEST_SHADOW_MID1_CLASS_SET_4P, EFFECT_0);
+        if (!setBonus || !roll_chance(setBonus->GetAmount()))
+            return;
+
+        caster->CastSpell(caster, caster->HasAura(SPELL_PRIEST_VOIDFORM_BUFF) ? SPELL_PRIEST_VOID_VOLLEY_CHARGES : SPELL_PRIEST_CRUSHING_VOID,
+            CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pri_tentacle_slam_class_set::HandleAfterCast);
     }
 };
 
@@ -6223,6 +6353,9 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_vampiric_touch);
     RegisterSpellScript(spell_pri_voice_of_harmony);
     RegisterSpellScript(spell_pri_void_volley);
+    RegisterSpellScript(spell_pri_voidform);
+    RegisterSpellScript(spell_pri_voidform_buff);
+    RegisterSpellScript(spell_pri_tentacle_slam_class_set);
     RegisterSpellScript(spell_pri_whispering_shadows);
     RegisterSpellScript(spell_pri_whispering_shadows_effect);
 }
