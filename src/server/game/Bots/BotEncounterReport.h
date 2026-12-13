@@ -137,6 +137,9 @@ public:
     /// of the encounter open on \a map, written at its close. A boss script calls it beside its own log line; no open
     /// encounter on the map: nothing.
     static void Note(Map* map, std::string_view key, double value, std::string_view text = {});
+    /// The rotation's group cooldown or external row cast \a spell: whether an order of the instance controller asked
+    /// for it (Combat.heal.cooldown_used `how`), on the last cast of that spell by \a caster in the open encounter.
+    static void NoteHealCooldownOrder(Map* map, Player* caster, uint32 spell, uint64 orderId, bool ordered);
 };
 
 #endif
