@@ -39,6 +39,8 @@
 #include "TaskScheduler.h"
 #include "TemporarySummon.h"
 #include "WorldSession.h"
+#include <array>
+#include <unordered_map>
 
 enum MageSpells
 {
@@ -132,6 +134,10 @@ enum MageSpells
     SPELL_MAGE_FROM_THE_ASHES                    = 342344,
     SPELL_MAGE_FIRED_UP_TALENT                   = 1257343,
     SPELL_MAGE_FIRED_UP_BUFF                     = 1257350,
+    SPELL_MAGE_FIRED_UP_COMBUSTION               = 1257348,
+    SPELL_MAGE_FIRED_UP_FIRE_BLAST               = 1257349,
+    SPELL_MAGE_COMBUSTION                        = 190319,
+    SPELL_MAGE_BURN_IT_ALL                       = 1254512,
     SPELL_MAGE_GLORIOUS_INCANDESCENCE_FIRE       = 451073,
     SPELL_MAGE_PYROTECHNICS                      = 157644,
     SPELL_MAGE_RADIANT_SPARK_PROC_BLOCKER        = 376105,
@@ -1679,6 +1685,31 @@ class spell_mage_fire_blast : public SpellScript
     }
 };
 
+// 1254512 - Burn It All (attached to the Fire damage spells: 133, 108853, 11366, 2120, 1254851, 2948, 449569)
+// "Combustion grants you $s1% of your critical strike chance as spell damage" (SimulationCraft midnight sc_mage.cpp: effect 1
+// times the spell critical strike chance, the Combustion buff's value applied as spell damage).
+class spell_mage_burn_it_all : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->IsPlayer() && GetCaster()->HasAura(SPELL_MAGE_BURN_IT_ALL);
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Player const* caster = GetCaster()->ToPlayer();
+        if (!caster || !caster->HasAura(SPELL_MAGE_COMBUSTION))
+            return;
+        if (AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_BURN_IT_ALL, EFFECT_0))
+            AddPct(pctMod, float(talent->GetAmount()) * caster->m_activePlayerData->SpellCritPercentage / 100.0f);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_mage_burn_it_all::CalculateDamage);
+    }
+};
+
 // 451073 - Glorious Incandescence (Fire)
 // The buff waits for the next Fire Blast (spell_mage_fire_blast spends it); no other spell consumes its charge.
 class spell_mage_glorious_incandescence_fire : public AuraScript
@@ -2224,9 +2255,26 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
                 caster->CastSpell(caster, SPELL_MAGE_PYROCLASM_BUFF, GetSpell());
 
         // Fired Up 1257343: "Consuming Hot Streak has a $s1% chance to grant you a stack of Fired Up".
+        // Gaining it shortens the Fire Blast recharge by 1257349 effect 0 (milliseconds) and, with 1257348, extends a
+        // running Combustion by 1257348 effect 1 (milliseconds).
         if (AuraEffect const* firedUp = caster->GetAuraEffect(SPELL_MAGE_FIRED_UP_TALENT, EFFECT_0))
-            if (roll_chance(firedUp->GetAmount()))
+            if (roll_chance(FiredUpChance(caster, firedUp->GetAmount())))
+            {
+                if (Aura const* combustion = caster->GetAura(SPELL_MAGE_COMBUSTION); combustion && caster->HasAura(SPELL_MAGE_FIRED_UP_COMBUSTION))
+                    ++CombustionFiredUp(caster, combustion);
                 caster->CastSpell(caster, SPELL_MAGE_FIRED_UP_BUFF, GetSpell());
+                if (AuraEffect const* fireBlast = caster->GetAuraEffect(SPELL_MAGE_FIRED_UP_FIRE_BLAST, EFFECT_0))
+                    caster->GetSpellHistory()->ModifyChargeRecoveryTime(sSpellMgr->AssertSpellInfo(SPELL_MAGE_FIRE_BLAST, DIFFICULTY_NONE)->ChargeCategoryId,
+                        -Milliseconds(int32(fireBlast->GetAmount())));
+                if (AuraEffect const* extend = caster->GetAuraEffect(SPELL_MAGE_FIRED_UP_COMBUSTION, EFFECT_1))
+                    if (Aura* combustion = caster->GetAura(SPELL_MAGE_COMBUSTION))
+                    {
+                        int32 const duration = combustion->GetDuration() + int32(extend->GetAmount());
+                        if (duration > combustion->GetMaxDuration())
+                            combustion->SetMaxDuration(duration);
+                        combustion->SetDuration(duration);
+                    }
+            }
 
         // Spellfire Spheres 448601 (Fire): "Consuming Hot Streak has a $s2% chance to conjure a Spellfire Sphere"; with
         // Glorious Incandescence 449394 the conjured sphere readies the Fire Blast Meteorite storm 451073.
@@ -2243,6 +2291,34 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
     {
         CalcDamage += SpellCalcDamageFn(spell_mage_hot_streak_ignite_marker::CalculateDamage);
         AfterCast += SpellCastFn(spell_mage_hot_streak_ignite_marker::HandleAfterCast);
+    }
+
+    // Fired Up 1257348: "Combustion significantly increases your chance of gaining Fired Up, reducing each time you gain
+    // Fired Up". The per-gain chances inside one Combustion are SimulationCraft midnight sc_mage.cpp trigger_fired_up's
+    // (logged on target dummies); DB2 carries no table.
+    static std::pair<ObjectGuid, std::pair<time_t, int32>>& CombustionState(Unit const* caster)
+    {
+        static std::unordered_map<ObjectGuid, std::pair<ObjectGuid, std::pair<time_t, int32>>> states;
+        return states[caster->GetGUID()];
+    }
+
+    static int32& CombustionFiredUp(Unit const* caster, Aura const* combustion)
+    {
+        auto& state = CombustionState(caster);
+        if (state.first != combustion->GetCastId() || state.second.first != combustion->GetApplyTime())
+            state = { combustion->GetCastId(), { combustion->GetApplyTime(), 0 } };
+        return state.second.second;
+    }
+
+    static float FiredUpChance(Unit const* caster, SpellEffectValue baseChance)
+    {
+        static constexpr std::array<float, 6> combustionChance = { 89.7f, 61.6f, 37.3f, 20.1f, 10.9f, 7.28f };
+        if (Aura const* combustion = caster->GetAura(SPELL_MAGE_COMBUSTION); combustion && caster->HasAura(SPELL_MAGE_FIRED_UP_COMBUSTION))
+        {
+            int32 const gained = CombustionFiredUp(caster, combustion);
+            return gained < int32(combustionChance.size()) ? combustionChance[gained] : 0.0f;
+        }
+        return float(baseChance);
     }
 
     bool _affectedByHotStreak = false;
@@ -3717,6 +3793,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_hot_streak_ignite_marker);
     RegisterSpellScript(spell_mage_from_the_ashes);
     RegisterSpellScript(spell_mage_glorious_incandescence_fire);
+    RegisterSpellScript(spell_mage_burn_it_all);
     RegisterSpellScript(spell_mage_fireball_pyrocosm);
     RegisterSpellScript(spell_mage_hyper_impact);
     RegisterSpellScript(spell_mage_ice_barrier);
