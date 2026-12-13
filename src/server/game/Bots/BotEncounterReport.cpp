@@ -371,6 +371,7 @@ struct BotEncounterBook
     std::unordered_map<uint64, int64> MaxHealth;                   // each player's maximum health when last hit
     std::unordered_map<uint32, std::string> SpellSource;           // the first enemy seen dealing each spell
     std::vector<HealCooldownRow> HealCooldowns;
+    std::vector<HealCooldownRow> HealCooldownNotes;                // an order's fire noted before its cast hook (a channel)
     // the hooks' own cost
     uint64 HookCalls = 0;
     uint64 HookNs = 0;
@@ -824,13 +825,22 @@ void BotEncounterReport::NoteHealCooldownOrder(Map* map, Player* caster, uint32 
     if (!book || !caster)
         return;
     uint64 const guid = caster->GetGUID().GetCounter();
+    int64 const now = NowMs() - book->OpenedMs;
     for (auto row = book->HealCooldowns.rbegin(); row != book->HealCooldowns.rend(); ++row)
-        if (row->Caster == guid && row->Spell == spell)
+        if (row->Caster == guid && row->Spell == spell && now - row->T <= 2000)
         {
             row->Ordered = ordered;
             row->OrderId = orderId;
             return;
         }
+    // A channel's cast hook comes after the rotation's fire: the cast takes the note.
+    HealCooldownRow note;
+    note.T = now;
+    note.Caster = guid;
+    note.Spell = spell;
+    note.Ordered = ordered;
+    note.OrderId = orderId;
+    book->HealCooldownNotes.push_back(std::move(note));
 }
 
 void BotEncounterReport::Close(Map* map, uint32 bossId, char const* result)
@@ -1082,6 +1092,14 @@ void BotEncounterReport::OnCast(BotEncounterBook* book, Unit* caster, Spell cons
         row.Lane = lane;
         if (Unit const* const target = spell->m_targets.GetUnitTarget(); target && target != caster)
             row.Target = target->GetName();
+        for (auto note = book->HealCooldownNotes.begin(); note != book->HealCooldownNotes.end(); ++note)
+            if (note->Caster == row.Caster && note->Spell == row.Spell && row.T - note->T <= 2000)
+            {
+                row.Ordered = note->Ordered;
+                row.OrderId = note->OrderId;
+                book->HealCooldownNotes.erase(note);
+                break;
+            }
         book->HealCooldowns.push_back(std::move(row));
     }
     uint32 recovery = std::max(info->RecoveryTime, info->CategoryRecoveryTime);

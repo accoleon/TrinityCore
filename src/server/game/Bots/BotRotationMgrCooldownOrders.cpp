@@ -584,10 +584,16 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             }
             if (entry.Status == BotCooldownPlan::PlanStatus::Issued)
             {
+                // A fired order of the window serves it whoever holds it; else the planned bot's latest order.
                 BotCooldownPlan::Order const* latest = nullptr;
                 for (BotCooldownPlan::Order const& order : board.Orders())
-                    if (order.Cooldown.WindowKey == entry.Row.WindowKey && (!latest || order.Id > latest->Id))
+                    if (order.Cooldown.WindowKey == entry.Row.WindowKey && order.Cooldown.FiredMs
+                        && (!latest || latest->Bot != entry.Row.Bot || order.Bot == entry.Row.Bot))
                         latest = &order;
+                if (!latest)
+                    for (BotCooldownPlan::Order const& order : board.Orders())
+                        if (order.Cooldown.WindowKey == entry.Row.WindowKey && order.Bot == entry.Row.Bot && (!latest || order.Id > latest->Id))
+                            latest = &order;
                 if (latest && (latest->State == BotCooldownPlan::OrderState::Fired || latest->State == BotCooldownPlan::OrderState::Landed
                     || latest->State == BotCooldownPlan::OrderState::Missed))
                 {
@@ -630,6 +636,14 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
     board.Sweep(snapshot, config);
     std::vector<std::pair<ObjectGuid, uint64>> noCandidate;
     std::vector<BotCooldownPlan::Order> orders = BotCooldownPlan::PlanCooldowns(snapshot, board, config, noCandidate);
+    // A window whose planned order is issued this tick is that order's: the reactive planner gives it none.
+    std::erase_if(orders, [&](BotCooldownPlan::Order const& order)
+    {
+        return std::any_of(planned.begin(), planned.end(), [&](BotCooldownPlan::Order const& mine)
+        {
+            return mine.Party == order.Party && mine.Cooldown.WindowKey == order.Cooldown.WindowKey;
+        });
+    });
     for (BotCooldownPlan::Order& order : planned)
         orders.push_back(std::move(order));
     board.Commit(snapshot, std::move(orders), std::move(noCandidate));
