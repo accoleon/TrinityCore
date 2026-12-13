@@ -43,8 +43,9 @@ when knows(33757) and self_level >= 10 and ready(33757) and in_combat and not ow
 # step 7: 318038 Flametongue Weapon
 # 334294 = SPELL_SHAMAN_FLAMETONGUE_WEAPON_ENCHANT, same reason as Windfury above.
 when knows(318038) and self_level >= 10 and ready(318038) and in_combat and not own_aura_up(318038) and not weapon_imbued(334294) and not poison_class_up(318038) and not heal_not_needed(318038) and not dot_still_running(318038) -> cast 318038
-# step 8: 444995 Surging Totem
-when knows(444995) and self_level >= 10 and ready(444995) and in_combat and not own_aura_up(444995) and not weapon_imbued(444995) and not poison_class_up(444995) and not heal_not_needed(444995) and not dot_still_running(444995) -> cast 444995
+# step 8: 444995 Surging Totem, at the victim's location (the spell summons it at its target location; the totem's Tremor
+# reaches enemies within 8 yd of the totem, so one left where the bot stood when the fight opened hits nothing)
+when knows(444995) and self_level >= 10 and ready(444995) and victim and in_combat and not own_aura_up(444995) and not weapon_imbued(444995) and not poison_class_up(444995) and not heal_not_needed(444995) and not dot_still_running(444995) -> cast 444995 victim
 # step 9: 384352 Doom Winds
 when knows(384352) and self_level >= 10 and ready(384352) and in_combat and not own_aura_up(384352) and not weapon_imbued(384352) and not poison_class_up(384352) and not heal_not_needed(384352) and not dot_still_running(384352) -> cast 384352
 # Steps 10 on follow SimulationCraft's single-target Totemic list (`actions.single_totemic`): Sundering on
