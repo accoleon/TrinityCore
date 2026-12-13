@@ -37,18 +37,33 @@ when in_combat and knows(48792) and self_hp_pct <= 35 and not has_aura(55233) an
 when in_combat and knows(55233) and (attackers >= 2 or self_hp_pct <= 60) and not has_aura(48792) and ready(55233) -> cast 55233
 when victim and knows(49998) and self_hp_pct <= 60 and power(6) >= 450 and ready(49998) and affordable(49998) -> cast 49998 victim
 
-# 5. Active mitigation: Bone Shield 195181 at 5+ stacks (Ossuary) through Death's Caress 195292 (1 Rune, 2 charges)
-#    in melee as well, Marrowrend 195182 (2 Runes, 3 charges) only below 3 stacks or when it is about to drop;
-#    the Runes go to Heart Strike / Vampiric Strike. Death Strike before Runic Power caps.
-when victim and knows(195292) and (aura_stacks(195181) < 5 or self_aura_remaining(195181) <= 3000) and ready(195292) and affordable(195292) -> cast 195292 victim
-when victim and knows(195182) and (aura_stacks(195181) < 3 or self_aura_remaining(195181) <= 3000) and ready(195182) and affordable(195182) -> cast 195182 victim
+# 5. Active mitigation: Bone Shield 195181 kept up through Death's Caress 195292 (1 Rune, 2 charges, in melee
+#    as well) below 2 charges or when it is about to drop, Marrowrend 195182 (2 Runes, 3 charges) only when it is
+#    gone and Death's Caress is cooling down: the Runes go to Heart Strike / Vampiric Strike (SimulationCraft
+#    midnight San'layn list; the reference Blood player casts 1 Marrowrend and 9 Death's Caress in 156 s).
+#    Death Strike before Runic Power caps.
+when victim and knows(195292) and (aura_stacks(195181) < 2 or self_aura_remaining(195181) <= 1500) and ready(195292) and affordable(195292) -> cast 195292 victim
+when victim and knows(195182) and aura_stacks(195181) < 1 and not ready(195292) and ready(195182) and affordable(195182) -> cast 195182 victim
 when victim and knows(49998) and power(6) >= 450 and max_power(6) - power(6) <= 200 and ready(49998) and affordable(49998) -> cast 49998 victim
 
-# 6. Short cooldowns: Dancing Rune Weapon 49028, Reaper's Mark 439843, Consumption 1263824 (not while
-#    the Dancing Rune Weapon buff 81256 is up: rank III is cast after it ends).
+# 6. Short cooldowns: Dancing Rune Weapon 49028, Raise Dead 46585, Reaper's Mark 439843, Consumption 1263824
+#    (not while the Dancing Rune Weapon buff 81256 is up: rank III is cast after it ends).
 when in_combat and knows(49028) and enemies_within(8) >= 1 and ready(49028) -> cast 49028
+when in_combat and knows(46585) and enemies_within(8) >= 1 and ready(46585) -> cast 46585
 when victim and knows(439843) and ready(439843) and affordable(439843) -> cast 439843 victim
 when victim and knows(1263824) and enemies_within(8) >= 1 and not has_aura(81256) and ready(1263824) -> cast 1263824 victim
+
+# 6b. Gift of the San'layn 434153 (the cast Dancing Rune Weapon): Heart Strike is Vampiric Strike, Essence of the
+#     Blood Queen 433925 is three times as strong. Keep Essence from dropping, Death Strike below 36 Runic Power
+#     deficit, a free Death and Decay on Crimson Scourge 81141, Vampiric Strike to 7 Essence stacks, Death Strike,
+#     an empowered Blood Boil (Boiling Point 1265968), then Vampiric Strike (SimulationCraft midnight san_gift list).
+when victim and has_aura(434153) and knows(206930) and has_aura(433925) and self_aura_remaining(433925) < 1500 and ready(206930) and affordable(206930) -> cast 206930 victim
+when victim and has_aura(434153) and knows(49998) and max_power(6) - power(6) < 360 and ready(49998) and affordable(49998) -> cast 49998 victim
+when in_combat and has_aura(434153) and knows(43265) and has_aura(81141) and enemies_within(8) >= 1 and ready(43265) and affordable(43265) -> cast 43265
+when victim and has_aura(434153) and knows(206930) and aura_stacks(433925) < 7 and ready(206930) and affordable(206930) -> cast 206930 victim
+when victim and has_aura(434153) and knows(49998) and ready(49998) and affordable(49998) -> cast 49998 victim
+when victim and has_aura(434153) and knows(50842) and has_aura(1265968) and enemies_within(10) >= 1 and ready(50842) -> cast 50842 victim
+when victim and has_aura(434153) and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
 
 # 7. Ranged opener: Death's Caress 195292, Death Coil 47541 (30 Runic Power) before it is learned.
 when victim and knows(195292) and target_distance > 8 and ready(195292) and affordable(195292) -> cast 195292 victim
@@ -58,20 +73,24 @@ when victim and knows(47541) and not knows(195292) and target_distance > 8 and p
 when in_combat and knows(50842) and enemies_within(10) >= 3 and ready(50842) -> cast 50842
 
 # 9. Upkeep: Death and Decay 43265 (buff 188290) under the tank, free on Crimson Scourge 81141; Blood
-#    Plague 55078 through Blood Boil, and Blood Boil before its 2 charges cap.
+#    Plague 55078 through Blood Boil, and Blood Boil before its 2 charges cap; an empowered Blood Boil
+#    (Boiling Point 1265968); a Vampiric Strike proc 433899 (Heart Strike becomes Vampiric Strike).
 when in_combat and knows(43265) and enemies_within(8) >= 1 and (not has_aura(188290) or has_aura(81141)) and ready(43265) and affordable(43265) -> cast 43265
-when victim and knows(50842) and enemies_within(10) >= 1 and (not target_aura(55078) or charges(50842) >= 2) and ready(50842) -> cast 50842 victim
+when victim and knows(50842) and enemies_within(10) >= 1 and (not target_aura(55078) or charges(50842) >= 2 or has_aura(1265968)) and ready(50842) -> cast 50842 victim
+when victim and knows(206930) and has_aura(433899) and ready(206930) and affordable(206930) -> cast 206930 victim
 
-# 10. Spender before the builder: Death Strike at 75 Runic Power or more.
-when victim and knows(49998) and power(6) >= 750 and ready(49998) and affordable(49998) -> cast 49998 victim
+# 10. Spender before the builder: Death Strike below 40 Runic Power deficit, or while Essence of the Blood Queen
+#     has under 8 sec left (each Death Strike has a chance at a Vampiric Strike, which renews it).
+when victim and knows(49998) and power(6) >= 450 and (max_power(6) - power(6) < 400 or (has_aura(433925) and self_aura_remaining(433925) < 8000)) and ready(49998) and affordable(49998) -> cast 49998 victim
 
-# 11. Core builder: Heart Strike 206930, Rune Strike 316239 before it is bought.
-when victim and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
+# 11. Core builder: Heart Strike 206930 at 2+ ready Runes, Rune Strike 316239 before it is bought.
+when victim and knows(206930) and power(5) >= 2 and ready(206930) and affordable(206930) -> cast 206930 victim
 when victim and knows(316239) and not knows(206930) and ready(316239) and affordable(316239) -> cast 316239 victim
 
-
-# 14. Filler: Blood Boil's last charge.
+# 14. Filler: Blood Boil, Heart Strike's last Rune, Death Strike.
 when in_combat and knows(50842) and enemies_within(10) >= 1 and ready(50842) -> cast 50842
+when victim and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
+when victim and knows(49998) and power(6) >= 450 and ready(49998) and affordable(49998) -> cast 49998 victim
 
 # 15. Swing.
 when in_combat -> start_attack victim else current_target

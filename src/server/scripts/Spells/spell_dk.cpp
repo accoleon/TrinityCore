@@ -2132,6 +2132,56 @@ class spell_dk_vampiric_strike : public SpellScript
     }
 };
 
+// 433895 - Vampiric Strike, with Infliction of Sorrow 434143 (Blood): a Vampiric Strike that hits an enemy carrying the death knight's
+// Blood Plague 55078 extends it by EFFECT_2 ms and deals EFFECT_1 % of the plague's remaining damage as 434144.
+class spell_dk_infliction_of_sorrow : public SpellScript
+{
+    static constexpr uint32 SPELL_INFLICTION_OF_SORROW = 434143;
+    static constexpr uint32 SPELL_INFLICTION_OF_SORROW_DAMAGE = 434144;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_INFLICTION_OF_SORROW, EFFECT_2 } }) && ValidateSpellInfo({ SPELL_INFLICTION_OF_SORROW_DAMAGE, SPELL_DK_BLOOD_PLAGUE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_INFLICTION_OF_SORROW) && GetCaster()->HasAura(SPELL_DK_BLOOD);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        Aura* plague = target->GetAura(SPELL_DK_BLOOD_PLAGUE, caster->GetGUID());
+        if (!plague)
+            return;
+        AuraEffect* tick = plague->GetEffect(EFFECT_0);
+        if (!tick || !tick->GetPeriod())
+            return;
+
+        AuraEffect const* talent = caster->GetAuraEffect(SPELL_INFLICTION_OF_SORROW, EFFECT_1);
+        AuraEffect const* extend = caster->GetAuraEffect(SPELL_INFLICTION_OF_SORROW, EFFECT_2);
+        int32 const remainingTicks = plague->GetDuration() / tick->GetPeriod();
+        int32 const damage = talent ? CalculatePct(tick->GetAmount() * remainingTicks, talent->GetAmount()) : 0;
+
+        if (extend)
+        {
+            int32 const duration = plague->GetDuration() + extend->GetAmount();
+            plague->SetMaxDuration(std::max(plague->GetMaxDuration(), duration));
+            plague->SetDuration(duration);
+        }
+
+        if (damage > 0)
+            caster->CastSpell(target, SPELL_INFLICTION_OF_SORROW_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, damage));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dk_infliction_of_sorrow::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 // 1233448 - Dark Transformation (aura on the pet): with Gift of the San'layn 434152 the owner gets 434153 (Vampiric Strike replaces Scourge Strike /
 // Clawing Shadows) for the aura's remaining duration; any removal of the aura (expiry, Blightfall, pet gone) removes it.
 class spell_dk_dark_transformation_gift : public AuraScript
@@ -3465,6 +3515,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_vampiric_strike_passive);
     RegisterSpellScript(spell_dk_vampiric_strike_buff);
     RegisterSpellScript(spell_dk_vampiric_strike);
+    RegisterSpellScript(spell_dk_infliction_of_sorrow);
     RegisterSpellScript(spell_dk_dark_transformation_gift);
     RegisterSpellScript(spell_dk_reaper_of_souls);
     RegisterSpellScript(spell_dk_rime);
