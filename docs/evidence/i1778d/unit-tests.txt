@@ -1,0 +1,16 @@
+## slice/i1778d 11961cbb3f, tests built in the slice builder (BUILD_TESTING=1, /build/tests-build)
+$ tests "[botcooldownplan]"
+===============================================================================
+All tests passed (75 assertions in 11 test cases)
+
+$ tests "[botheal]"
+===============================================================================
+No tests ran
+
+$ tests "Own cooldowns*" -s (assertion count)
+All tests passed (9 assertions in 1 test case)
+
+$ tests (whole suite)
+===============================================================================
+All tests passed (1535 assertions in 119 test cases)
+
