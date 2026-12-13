@@ -1,0 +1,2 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_12_05_world_lively_totems_lava_lash.sql'" == 1
+db world "SELECT CONCAT(SpellFamilyName,'/',SpellFamilyMask2,'/',ProcFlags2,'/',Chance) FROM spell_proc WHERE SpellId=445034" == 11/4/4/15
