@@ -22,6 +22,7 @@ Comment: Server-side player bot commands (.bots login/logout)
 Category: commandscripts
 EndScriptData */
 
+#include "GameTables.h"
 #include "ItemBonusMgr.h"
 #include "StringConvert.h"
 #include "Util.h"
@@ -1602,6 +1603,44 @@ public:
                 handler->SendSysMessage(Trinity::StringFormat("  aura {} '{}' eff {} type {} misc {} amount {}",
                     aurEff->GetId(), aurEff->GetSpellInfo()->SpellName->Str[sWorld->GetDefaultDbcLocale()], uint32(aurEff->GetEffIndex()),
                     uint32(type), aurEff->GetMiscValue(), aurEff->GetAmount()));
+        // One line per equipped item: its item level, quality, bonus lists and each template stat slot as
+        // `type=value` after the item level stamina and combat rating multipliers Player::_ApplyItemBonuses applies.
+        for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+        {
+            Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+            if (!item)
+                continue;
+            ItemTemplate const* proto = item->GetTemplate();
+            uint32 const itemLevel = item->GetItemLevel(bot);
+            std::string bonuses;
+            for (int32 bonusListId : item->GetBonusListIDs())
+                bonuses += Trinity::StringFormat("{}{}", bonuses.empty() ? "" : "/", bonusListId);
+            std::string stats;
+            for (uint8 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            {
+                int32 const statType = item->GetItemStatType(i);
+                if (statType == -1)
+                    continue;
+                float val = item->GetItemStatValue(i, bot);
+                if (val == 0.0f)
+                    continue;
+                if (statType == ITEM_MOD_STAMINA)
+                {
+                    if (GtStaminaMultByILvl const* staminaMult = sStaminaMultByILvlGameTable.GetRow(itemLevel))
+                        val *= GetIlvlStatMultiplier(staminaMult, proto->GetInventoryType());
+                }
+                else if (statType >= ITEM_MOD_DEFENSE_SKILL_RATING && statType != ITEM_MOD_STRENGTH && statType != ITEM_MOD_AGILITY
+                    && statType != ITEM_MOD_INTELLECT && statType != ITEM_MOD_SPIRIT && statType < ITEM_MOD_AGI_STR_INT)
+                {
+                    if (GtCombatRatingsMultByILvl const* ratingMult = sCombatRatingsMultByILvlGameTable.GetRow(itemLevel))
+                        val *= GetIlvlStatMultiplier(ratingMult, proto->GetInventoryType());
+                }
+                stats += Trinity::StringFormat(" {}={:.0f}(pct {})", statType, std::round(val), item->GetBonus()->StatPercentEditor[i]);
+            }
+            handler->SendSysMessage(Trinity::StringFormat("  item slot {} {} ilvl {} quality {} inv {} squish {} offsetcurve {} bonus {} |{}",
+                uint32(slot), item->GetEntry(), itemLevel, item->GetQuality(), uint32(proto->GetInventoryType()),
+                item->GetBonus()->ItemSquishEraID, item->GetBonus()->ItemLevelOffsetCurveId, bonuses, stats));
+        }
         return true;
     }
 
