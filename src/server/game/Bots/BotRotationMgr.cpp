@@ -671,6 +671,10 @@ namespace BotRotationDsl
         { "assigned_external",       G_AssignedExternal,     false },
         { "assigned_external_spell", G_AssignedExternalSpell, false },
         { "assigned_external_target", G_AssignedExternalTarget, false },
+        // The instance controller's dispel order this bot holds, accepted and not fired: 1 / its spell / the bearer.
+        { "assigned_dispel",         G_AssignedDispel,       false },
+        { "assigned_dispel_spell",   G_AssignedDispelSpell,  false },
+        { "assigned_dispel_target",  G_AssignedDispelTarget, false },
         { "untaunted_enemy",         G_UntauntedEnemy,       false },
         // The tank's threat view - the victim is hitting another party member (and carries no taunt
         // of the bot's); how many enemies within the radius are hitting another party member.
@@ -900,6 +904,7 @@ namespace BotRotationDsl
         { "kick_target",             TargetKind::PointerGate },
         { "assigned_kick_target",    TargetKind::PointerGate },
         { "assigned_external_target", TargetKind::PointerGate },
+        { "assigned_dispel_target",  TargetKind::PointerGate },
         { "lowest_hp_on_map",        TargetKind::PointerGate },
         { "dead_member",             TargetKind::PointerGate },
         { "dead_member_priority",    TargetKind::PointerGate },
@@ -1788,6 +1793,9 @@ namespace BotRotationDsl
                     if (!member || !member->IsAlive() || member->GetMap() != bot->GetMap())
                         continue;
                     if (!bot->IsWithinDistInMap(member, BOT_HEAL_RANGE) || InterferenceRefuses(bot, member))
+                        continue;
+                    // An application the controller's dispel order board holds is its order's, not this walk's.
+                    if (sBotRotationMgr->DispelClaimed(bot, member))
                         continue;
                     if (HasDebuffOfType(member, type))
                         return member;
@@ -2852,6 +2860,9 @@ namespace BotRotationDsl
                 case G_AssignedExternal:     return Value::Num(sBotRotationMgr->AssignedExternal(bot).first ? 1 : 0);
                 case G_AssignedExternalSpell: return Value::Num(int64(sBotRotationMgr->AssignedExternal(bot).first));
                 case G_AssignedExternalTarget: return Value::Unit_(sBotRotationMgr->AssignedExternal(bot).second);
+                case G_AssignedDispel:       return Value::Num(sBotRotationMgr->AssignedDispel(bot).first ? 1 : 0);
+                case G_AssignedDispelSpell:  return Value::Num(int64(sBotRotationMgr->AssignedDispel(bot).first));
+                case G_AssignedDispelTarget: return Value::Unit_(sBotRotationMgr->AssignedDispel(bot).second);
                 case G_HamstringTargetHp:
                 {
                     Unit* const target = HamstringTarget(ctx);

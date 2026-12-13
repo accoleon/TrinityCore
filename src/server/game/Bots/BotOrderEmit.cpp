@@ -70,6 +70,12 @@ namespace BotOrder
                         .Real("projected_pct", order.External.ProjectedPct).UInt("recovery_ms", order.External.RecoveryMs)
                         .UInt("candidates", order.External.Candidates);
                     break;
+                case OrderKind::Dispel:
+                    event.Str("target", order.Dispel.TargetName).UInt("aura", order.Dispel.Aura)
+                        .UInt("aura_caster", order.Dispel.AuraCaster.GetCounter()).UInt("dispel_type", order.Dispel.Type)
+                        .UInt("tier", order.Dispel.Tier).Int("need_age_ms", own ? 0 : Diff(order.StateMs, order.Dispel.NeedSinceMs))
+                        .UInt("candidates", order.Dispel.Candidates);
+                    break;
             }
             event.Emit();
         }

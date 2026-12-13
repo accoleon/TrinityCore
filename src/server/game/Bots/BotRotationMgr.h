@@ -37,6 +37,7 @@
 #include <unordered_map>
 #include <vector>
 
+class Aura;
 class Creature;
 class Group;
 class Player;
@@ -947,6 +948,31 @@ public:
     /// Whether \a bot is a tank whose party the external planner covers (its wall answers its own deadly projection
     /// first, with no hold for an external).
     bool ExternalWallFirst(Player* bot) const;
+
+    // ---- Dispel orders (an instance with a controller; the orders are the dispel records of `BotInstanceController::OrderBoard()`) ---------------------------
+
+    /// The controller's tick: reads each run party's members' dispellable debuff applications (Magic, Curse, Poison,
+    /// Disease; a `bot_dispel_skip` aura or an encounter's carried aura still held keeps its application out) and the
+    /// bots with an `assigned_dispel_target` row (their dispel spells, readiness and reach), sweeps the board, plans one
+    /// order per application (`BotDispelPlan::PlanDispels`) and logs every state change (`Group.controller.order`, kind
+    /// dispel). Requires the controller's lock.
+    void PlanDispelOrders(BotInstanceController& controller, Map* map);
+    /// The executor, every engaged tick: \a bot accepts its issued dispel order or refuses it with the reason, and
+    /// refuses an accepted one it can no longer cast or its row has not cast in time.
+    void RunDispelOrders(Player* bot);
+    /// Whether the dispel rows' own walk (`dispel_target`, `dispel_candidate` ...) leaves \a member to the planner for
+    /// \a bot: its party is planned and \a member has an open dispel order or a need the planner has yet to order.
+    bool DispelClaimed(Player* bot, Unit const* member);
+    /// The accepted, unfired dispel order \a bot holds: its spell and the bearer (0 and null: none).
+    std::pair<uint32, Unit*> AssignedDispel(Player* bot) const;
+    /// The cast site: \a bot's dispel cast \a info at \a target (SPELL_CAST_OK). Fires its order, or records an own
+    /// cast. Returns the order id (0: no controller).
+    uint64 FireDispelOrder(Player* bot, Unit* target, SpellInfo const* info);
+    /// The dispel effect (`Spell::EffectDispel`): \a dispeller's \a spellId tried \a attempts on \a target. Returns the
+    /// order id of the cast's record (0: none).
+    uint64 NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* target, std::vector<BotDispelPlan::Attempt> const& attempts);
+    /// \a aura ended on \a bearer (`Unit::_UnapplyAura`): its open dispel orders close.
+    void NoteDispelAuraEnd(Player* bearer, Aura const* aura, uint8 removeMode);
 
     /// The `skipped_for_external` trace of the `self_deadly` gate.
     void NoteDefensiveSkippedForExternal(Player* bot, BotTimeline::View const& view);

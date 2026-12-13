@@ -1,0 +1,463 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+
+#include "BotDispelPlanner.h"
+#include <algorithm>
+#include <bit>
+
+namespace BotDispelPlan
+{
+    namespace
+    {
+        /// An order the planner gave that is still to fire or to land (an own cast is a record, never open).
+        bool OpenOrder(Order const& order)
+        {
+            return order.Why != Reason::Own && IsOpen(order.State);
+        }
+
+        bool SameApplication(Order const& order, ObjectGuid bearer, uint32 aura, ObjectGuid caster)
+        {
+            return order.Target == bearer && order.Dispel.Aura == aura && order.Dispel.AuraCaster == caster;
+        }
+
+        /// The first dispel spell of \a agent that covers \a type and is ready (the one covering the fewest types first),
+        /// null when none.
+        Dispeller const* SpellFor(Agent const& agent, uint8 type)
+        {
+            Dispeller const* best = nullptr;
+            for (Dispeller const& spell : agent.Spells)
+            {
+                if (spell.ReadyInMs || !(spell.TypeMask & (1u << type)))
+                    continue;
+                if (!best || std::popcount(spell.TypeMask) < std::popcount(best->TypeMask)
+                    || (std::popcount(spell.TypeMask) == std::popcount(best->TypeMask) && spell.Spell < best->Spell))
+                    best = &spell;
+            }
+            return best;
+        }
+
+        float DistanceTo(Agent const& agent, ObjectGuid member)
+        {
+            for (Reach const& reach : agent.InReach)
+                if (reach.Member == member)
+                    return reach.DistanceYd;
+            return -1.0f;
+        }
+    }
+
+    // ---- Snapshot ---------------------------------------------------------------------------------------------------
+
+    Agent const* Snapshot::FindAgent(ObjectGuid bot) const
+    {
+        for (Agent const& agent : Agents)
+            if (agent.Bot == bot)
+                return &agent;
+        return nullptr;
+    }
+
+    Member const* Snapshot::FindMember(ObjectGuid guid) const
+    {
+        for (Member const& member : Members)
+            if (member.Guid == guid)
+                return &member;
+        return nullptr;
+    }
+
+    Application const* Snapshot::FindApplication(ObjectGuid bearer, uint32 aura, ObjectGuid caster) const
+    {
+        for (Application const& application : Applications)
+            if (application.Bearer == bearer && application.Aura == aura && application.Caster == caster)
+                return &application;
+        return nullptr;
+    }
+
+    // ---- Lane -------------------------------------------------------------------------------------------------------
+
+    Order* Lane::Find(uint64 id)
+    {
+        Order* const order = _board.Find(id);
+        return order && order->Kind == OrderKind::Dispel ? order : nullptr;
+    }
+
+    uint64 Lane::Fire(ObjectGuid bot, std::string const& botName, ObjectGuid party, ObjectGuid target, std::string const& targetName,
+        uint32 spell, uint32 nowMs)
+    {
+        for (Order& order : _board.Of(OrderKind::Dispel))
+        {
+            if (order.Bot != bot || order.Spell != spell || order.Target != target || order.Why == Reason::Own || !IsUnfired(order.State))
+                continue;
+            order.Dispel.FiredMs = nowMs;
+            _board.SetState(order, OrderState::Fired, Reason::None, nowMs);
+            if (order.Dispel.OutcomeSeen)
+                _board.SetState(order, order.Dispel.Outcome == Reason::None ? OrderState::Landed : OrderState::Missed, order.Dispel.Outcome, nowMs);
+            return order.Id;
+        }
+        // The effect of an instant cast ran inside the cast call: its own record is already closed.
+        for (Order& order : _board.Of(OrderKind::Dispel))
+            if (order.Why == Reason::Own && order.Bot == bot && order.Spell == spell && order.Target == target && order.Dispel.OutcomeSeen
+                && Diff(nowMs, order.Dispel.FiredMs) <= 200)
+                return order.Id;
+        Order own;
+        own.Kind = OrderKind::Dispel;
+        own.Party = party;
+        own.Bot = bot;
+        own.BotName = botName;
+        own.Target = target;
+        own.Dispel.TargetName = targetName;
+        own.Spell = spell;
+        own.IssuedMs = nowMs;
+        own.Dispel.FiredMs = nowMs;
+        Order& added = _board.Add(std::move(own));
+        _board.SetState(added, OrderState::Fired, Reason::Own, nowMs);
+        return added.Id;
+    }
+
+    uint64 Lane::Outcome(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, ObjectGuid bearer,
+        std::string const& bearerName, std::vector<Attempt> const& attempts, uint32 nowMs)
+    {
+        Order* order = nullptr;
+        for (Order& candidate : _board.Of(OrderKind::Dispel))
+            if (candidate.Bot == bot && candidate.Spell == spell && candidate.Target == bearer && OpenOrder(candidate)
+                && candidate.State != OrderState::Issued && (!order || candidate.Id > order->Id))
+                order = &candidate;
+        // The result of the cast on the order's aura: removed, resisted, or not among the auras the cast tried.
+        auto const resultFor = [&](Order const& of)
+        {
+            for (Attempt const& attempt : attempts)
+                if (attempt.Aura == of.Dispel.Aura && attempt.Caster == of.Dispel.AuraCaster)
+                    return attempt.Removed ? Reason::None : Reason::Miss;
+            return Reason::NoOutcome;
+        };
+        // Another bot's order on an aura this cast removed has nothing left to do.
+        auto const closeOthers = [&](uint64 keep)
+        {
+            for (Attempt const& attempt : attempts)
+                if (attempt.Removed)
+                    for (Order& other : _board.Of(OrderKind::Dispel))
+                        if (other.Id != keep && OpenOrder(other) && !other.Dispel.OutcomeSeen
+                            && SameApplication(other, bearer, attempt.Aura, attempt.Caster))
+                            _board.SetState(other, OrderState::Cancelled, Reason::NeedGone, nowMs);
+        };
+        if (order)
+        {
+            closeOthers(order->Id);
+            Reason const result = resultFor(*order);
+            if (order->State == OrderState::Accepted)
+            {
+                // The effect ran inside the cast call: the fire that follows closes the order.
+                order->Dispel.OutcomeSeen = true;
+                order->Dispel.Outcome = result;
+                return order->Id;
+            }
+            _board.SetState(*order, result == Reason::None ? OrderState::Landed : OrderState::Missed, result, nowMs);
+            return order->Id;
+        }
+        closeOthers(0);
+        // A fired own cast of this bot waits for its outcome here.
+        for (Order& own : _board.Of(OrderKind::Dispel))
+            if (own.Why == Reason::Own && own.Bot == bot && own.Spell == spell && own.Target == bearer && own.State == OrderState::Fired
+                && !own.Dispel.OutcomeSeen)
+            {
+                own.Dispel.OutcomeSeen = true;
+                bool removed = false;
+                for (Attempt const& attempt : attempts)
+                    removed = removed || attempt.Removed;
+                _board.SetState(own, removed ? OrderState::Landed : OrderState::Missed, Reason::Own, nowMs);
+                return own.Id;
+            }
+        // No order and no fired own record: the cast is recorded as the bot's own, closed at once (its fire follows).
+        Order own;
+        own.Kind = OrderKind::Dispel;
+        own.Party = party;
+        own.Bot = bot;
+        own.BotName = botName;
+        own.Target = bearer;
+        own.Dispel.TargetName = bearerName;
+        own.Spell = spell;
+        own.IssuedMs = nowMs;
+        own.Dispel.FiredMs = nowMs;
+        own.Dispel.OutcomeSeen = true;
+        bool removed = false;
+        for (Attempt const& attempt : attempts)
+        {
+            removed = removed || attempt.Removed;
+            if (!own.Dispel.Aura)
+            {
+                own.Dispel.Aura = attempt.Aura;
+                own.Dispel.AuraCaster = attempt.Caster;
+            }
+        }
+        Order& added = _board.Add(std::move(own));
+        _board.SetState(added, OrderState::Fired, Reason::Own, nowMs);
+        _board.SetState(added, removed ? OrderState::Landed : OrderState::Missed, Reason::Own, nowMs);
+        return added.Id;
+    }
+
+    void Lane::AuraEnded(ObjectGuid bearer, uint32 aura, ObjectGuid caster, bool bearerDied, uint32 nowMs)
+    {
+        for (Order& order : _board.Of(OrderKind::Dispel))
+            if (OpenOrder(order) && !order.Dispel.OutcomeSeen && SameApplication(order, bearer, aura, caster))
+                _board.SetState(order, OrderState::Cancelled, bearerDied ? Reason::TargetGone : Reason::NeedGone, nowMs);
+    }
+
+    void Lane::Sweep(Snapshot const& snapshot, Config const& config)
+    {
+        uint32 const now = snapshot.NowMs;
+        for (Order& order : _board.Of(OrderKind::Dispel))
+        {
+            if (order.Why == Reason::Own || !IsOpen(order.State) || order.Dispel.OutcomeSeen)
+                continue;
+            Member const* const member = snapshot.FindMember(order.Target);
+            if (IsUnfired(order.State))
+            {
+                Agent const* const agent = snapshot.FindAgent(order.Bot);
+                if (!agent || !agent->Alive)
+                {
+                    _board.SetState(order, OrderState::Refused, agent ? Reason::Dead : Reason::Unknown, now);
+                    continue;
+                }
+                if (!member || !member->Alive)
+                {
+                    _board.SetState(order, OrderState::Cancelled, Reason::TargetGone, now);
+                    continue;
+                }
+                if (!snapshot.FindApplication(order.Target, order.Dispel.Aura, order.Dispel.AuraCaster))
+                {
+                    _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
+                    continue;
+                }
+                if (order.State == OrderState::Issued && Diff(now, order.IssuedMs) > int64(config.AckTimeoutMs))
+                {
+                    _board.SetState(order, OrderState::Refused, Reason::Unknown, now);
+                    continue;
+                }
+                // The executor refuses an accepted order its row does not cast; one it never answers again expires.
+                if (order.State == OrderState::Accepted && Diff(now, order.StateMs) > int64(config.FireTimeoutMs + config.AckTimeoutMs))
+                    _board.SetState(order, OrderState::Expired, Reason::Deadline, now);
+                continue;
+            }
+            // Fired: the effect hook is the outcome; the aura gone first, or no outcome in time, closes it.
+            if (!member || !member->Alive)
+                _board.SetState(order, OrderState::Cancelled, Reason::TargetGone, now);
+            else if (!snapshot.FindApplication(order.Target, order.Dispel.Aura, order.Dispel.AuraCaster))
+                _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
+            else if (Diff(now, order.Dispel.FiredMs) > int64(config.OutcomeMs))
+                _board.SetState(order, OrderState::Missed, Reason::NoOutcome, now);
+        }
+        _board.EraseIf([&](Order const& order)
+        {
+            return order.Kind == OrderKind::Dispel && (!IsOpen(order.State) || order.Why == Reason::Own)
+                && Diff(now, order.StateMs) > int64(config.KeepMs);
+        });
+    }
+
+    void Lane::Commit(Snapshot const& snapshot, std::vector<Order> orders, std::vector<Need> needs)
+    {
+        _state.Needs = std::move(needs);
+        _state.Parties = snapshot.Parties;
+        for (Order& order : orders)
+            _board.Issue(std::move(order), snapshot.NowMs);
+    }
+
+    Order const* Lane::AcceptedOrderOf(ObjectGuid bot) const
+    {
+        for (Order const& order : Orders())
+            if (order.Bot == bot && order.Why != Reason::Own && order.State == OrderState::Accepted)
+                return &order;
+        return nullptr;
+    }
+
+    bool Lane::Planned(ObjectGuid party) const
+    {
+        return std::find(_state.Parties.begin(), _state.Parties.end(), party) != _state.Parties.end();
+    }
+
+    Order const* Lane::OpenOrderOn(ObjectGuid bearer, uint32 nowMs, uint32 inFlightMs) const
+    {
+        Order const* found = nullptr;
+        for (Order const& order : Orders())
+        {
+            if (order.Target != bearer)
+                continue;
+            bool const open = order.Why == Reason::Own ? (order.State == OrderState::Fired && Diff(nowMs, order.Dispel.FiredMs) <= int64(inFlightMs))
+                : IsOpen(order.State);
+            if (open && (!found || order.Id > found->Id))
+                found = &order;
+        }
+        return found;
+    }
+
+    bool Lane::Claimed(ObjectGuid bearer, uint32 nowMs, Config const& config) const
+    {
+        if (OpenOrderOn(bearer, nowMs, config.OutcomeMs))
+            return true;
+        for (Need const& need : _state.Needs)
+            if (need.Bearer == bearer && !need.NoCandidate && Diff(nowMs, need.SinceMs) < int64(config.GraceMs))
+                return true;
+        return false;
+    }
+
+    // ---- Planner ----------------------------------------------------------------------------------------------------
+
+    std::vector<Need> FindNeeds(Snapshot const& snapshot, Lane const& lane, Config const& /*config*/)
+    {
+        std::vector<Need> out;
+        for (Application const& application : snapshot.Applications)
+        {
+            if (application.Skip || application.Held)
+                continue;
+            Member const* const member = snapshot.FindMember(application.Bearer);
+            if (!member || !member->Alive)
+                continue;
+            Need need;
+            need.Party = member->Party;
+            need.Bearer = application.Bearer;
+            need.Aura = application.Aura;
+            need.Caster = application.Caster;
+            need.Type = application.Type;
+            need.SinceMs = snapshot.NowMs;
+            for (Need const& previous : lane.Needs())
+                if (previous.Bearer == need.Bearer && previous.Aura == need.Aura && previous.Caster == need.Caster)
+                {
+                    need.SinceMs = previous.SinceMs;
+                    break;
+                }
+            out.push_back(need);
+        }
+        return out;
+    }
+
+    std::vector<Order> PlanDispels(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs)
+    {
+        uint32 const now = snapshot.NowMs;
+        std::vector<Order> out;
+        std::vector<ObjectGuid> busy;       // bots holding an open order, this plan's included
+        std::vector<ObjectGuid> planned;    // bearers ordered this plan
+        for (Order const& order : lane.Orders())
+            if (OpenOrder(order))
+                busy.push_back(order.Bot);
+
+        std::vector<Need*> ordered;
+        for (Need& need : needs)
+            ordered.push_back(&need);
+        std::stable_sort(ordered.begin(), ordered.end(), [](Need const* a, Need const* b) { return After(b->SinceMs, a->SinceMs); });
+
+        for (Need* const need : ordered)
+        {
+            need->NoCandidate = false;
+            Member const* const bearer = snapshot.FindMember(need->Bearer);
+            if (!bearer)
+                continue;
+            // A bearer has one open order at a time: another application waits for it.
+            if (lane.OpenOrderOn(need->Bearer, now, config.OutcomeMs) || std::find(planned.begin(), planned.end(), need->Bearer) != planned.end())
+                continue;
+
+            std::vector<ObjectGuid> failed;
+            uint64 replaces = 0;
+            uint8 attempt = 0;
+            for (Order const& order : lane.Orders())
+                if (SameApplication(order, need->Bearer, need->Aura, need->Caster) && order.Dispel.NeedSinceMs == need->SinceMs && order.Why != Reason::Own)
+                {
+                    if ((order.State == OrderState::Refused || order.State == OrderState::Expired)
+                        && Diff(now, order.StateMs) < int64(config.RetryHoldMs))
+                        failed.push_back(order.Bot);
+                    if (order.Id > replaces)
+                        replaces = order.Id;
+                    ++attempt;
+                }
+
+            struct Pick { Agent const* Agent; Dispeller const* Spell; float Distance; uint32 LastOrderedMs; };
+            std::vector<Pick> tiers[3];
+            for (Agent const& agent : snapshot.Agents)
+            {
+                if (agent.Party != need->Party || !agent.Alive || !agent.CanAct)
+                    continue;
+                if (std::find(busy.begin(), busy.end(), agent.Bot) != busy.end()
+                    || std::find(failed.begin(), failed.end(), agent.Bot) != failed.end()
+                    || BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::Dispel))
+                    continue;
+                Dispeller const* const spell = SpellFor(agent, need->Type);
+                if (!spell)
+                    continue;
+                bool const self = agent.Bot == need->Bearer;
+                float const distance = self ? 0.0f : DistanceTo(agent, need->Bearer);
+                if (!self && distance < 0.0f)
+                    continue;
+                uint32 last = 0;
+                for (Order const& order : lane.Orders())
+                    if (order.Bot == agent.Bot && order.Why != Reason::Own && (!last || After(order.IssuedMs, last)))
+                        last = order.IssuedMs;
+                Pick const pick{ &agent, spell, distance, last };
+                if (self)
+                    tiers[2].push_back(pick);
+                else if (agent.Healer && agent.Subgroup == bearer->Subgroup)
+                    tiers[0].push_back(pick);
+                else
+                    tiers[1].push_back(pick);
+            }
+            // Tier 0: a healer of the bearer's party, the ones not assigned to a tank first, then the one ordered least
+            // recently. Tier 1: the nearest other dispeller of the raid. Tier 2: the bearer itself.
+            std::sort(tiers[0].begin(), tiers[0].end(), [](Pick const& a, Pick const& b)
+            {
+                if (a.Agent->TankAssigned != b.Agent->TankAssigned)
+                    return !a.Agent->TankAssigned;
+                if (a.LastOrderedMs != b.LastOrderedMs)
+                    return !a.LastOrderedMs || (b.LastOrderedMs && After(b.LastOrderedMs, a.LastOrderedMs));
+                if (a.Distance != b.Distance)
+                    return a.Distance < b.Distance;
+                return a.Agent->Name < b.Agent->Name;
+            });
+            std::sort(tiers[1].begin(), tiers[1].end(), [](Pick const& a, Pick const& b)
+            {
+                if (a.Distance != b.Distance)
+                    return a.Distance < b.Distance;
+                return a.Agent->Name < b.Agent->Name;
+            });
+            std::sort(tiers[2].begin(), tiers[2].end(), [](Pick const& a, Pick const& b) { return a.Agent->Name < b.Agent->Name; });
+            uint8 tier = 0;
+            while (tier < 3 && tiers[tier].empty())
+                ++tier;
+            if (tier == 3)
+            {
+                need->NoCandidate = true;
+                continue;
+            }
+            Pick const& pick = tiers[tier].front();
+            Order order;
+            order.Kind = OrderKind::Dispel;
+            order.Party = need->Party;
+            order.Bot = pick.Agent->Bot;
+            order.BotName = pick.Agent->Name;
+            order.Target = bearer->Guid;
+            order.Spell = pick.Spell->Spell;
+            order.Dispel.TargetName = bearer->Name;
+            order.Dispel.Aura = need->Aura;
+            order.Dispel.AuraCaster = need->Caster;
+            order.Dispel.Type = need->Type;
+            order.Dispel.Tier = tier;
+            order.Dispel.NeedSinceMs = need->SinceMs;
+            order.Dispel.Candidates = uint32(tiers[0].size() + tiers[1].size() + tiers[2].size());
+            order.Attempt = attempt;
+            order.Replaces = replaces;
+            busy.push_back(order.Bot);
+            planned.push_back(need->Bearer);
+            out.push_back(std::move(order));
+        }
+        return out;
+    }
+}

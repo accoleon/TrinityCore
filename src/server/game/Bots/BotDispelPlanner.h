@@ -1,0 +1,221 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+
+#ifndef TRINITYCORE_BOT_DISPEL_PLANNER_H
+#define TRINITYCORE_BOT_DISPEL_PLANNER_H
+
+#include "BotOrderBoard.h"
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <string>
+#include <utility>
+#include <vector>
+
+/// The dispel lane of the instance's order board (`BotOrder::Board`): which bot dispels which debuff application on
+/// which raid member.
+///
+/// A need is one dispellable debuff application (an aura of dispel type Magic, Curse, Poison or Disease on a member of a
+/// run party) that no listed rule keeps (`bot_dispel_skip`) and that no walk-out hold keeps (`BotEncounter::DispelHeld`);
+/// a held application has no need until its hold releases. A member has at most one open dispel order at a time.
+/// The order goes to a healer of the bearer's party whose dispel spell covers the type, is ready and reaches the bearer
+/// (range and line of sight); with none, to the nearest other dispeller of the raid; with none, to the bearer itself
+/// when it has a dispel spell for the type. A healer assigned to a tank (`Agent::TankAssigned`) is chosen last of the
+/// healers. An order a bot refuses, does not acknowledge or does not fire is given to the next candidate while the
+/// need holds; a bot that failed the need is not asked again for `RetryHoldMs`.
+///
+/// Nothing here reads the world: the instance controller builds a `Snapshot` on the instance map's worker, the planner
+/// is a function of it and the board, the executor (each bot's tick) acknowledges and the `assigned_dispel` rows fire,
+/// and the dispel effect reports the outcome. Times are `GameTime::GetGameTimeMS()` milliseconds.
+namespace BotDispelPlan
+{
+    using BotOrder::After;
+    using BotOrder::Change;
+    using BotOrder::Diff;
+    using BotOrder::IsFailed;
+    using BotOrder::IsOpen;
+    using BotOrder::IsUnfired;
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+    using BotOrder::ReasonName;
+
+    /// The dispel types, in the core's `DispelType` values.
+    constexpr uint8 TYPE_MAGIC = 1;
+    constexpr uint8 TYPE_CURSE = 2;
+    constexpr uint8 TYPE_DISEASE = 3;
+    constexpr uint8 TYPE_POISON = 4;
+
+    /// One dispel spell a bot's `assigned_dispel` rows cast.
+    struct Dispeller
+    {
+        uint32 Spell = 0;
+        uint32 TypeMask = 0;            // 1 << DispelType for every type it removes (the spell's own effects, its caster's mods applied)
+        uint32 ReadyInMs = 0;           // 0: ready now
+    };
+
+    /// One member a bot's dispel reaches now (range and line of sight), and how far it is.
+    struct Reach
+    {
+        ObjectGuid Member;
+        float DistanceYd = 0.0f;
+    };
+
+    /// One bot that may be ordered.
+    struct Agent
+    {
+        ObjectGuid Bot;
+        std::string Name;
+        ObjectGuid Party;               // the raid group
+        uint8 Subgroup = 0;
+        bool Alive = true;
+        bool CanAct = true;             // not stunned, feared, confused or silenced
+        bool Healer = false;
+        bool TankAssigned = false;      // a healer assigned to a tank: chosen after the healers that are not
+        std::vector<Dispeller> Spells;
+        std::vector<Reach> InReach;     // the bearers it reaches now; the bot itself is not listed
+    };
+
+    /// One member of a run party.
+    struct Member
+    {
+        ObjectGuid Guid;
+        std::string Name;
+        ObjectGuid Party;
+        uint8 Subgroup = 0;
+        bool Alive = true;
+    };
+
+    /// One dispellable debuff application on a member.
+    struct Application
+    {
+        ObjectGuid Bearer;
+        uint32 Aura = 0;
+        ObjectGuid Caster;
+        uint8 Type = 0;
+        bool Held = false;              // a carried aura whose walk-out hold has not released (`BotEncounter::DispelHeld`), or the bearer holds one of its type
+        bool Skip = false;              // a `bot_dispel_skip` aura of its type stands on the bearer
+        int32 RemainingMs = 0;
+    };
+
+    struct Snapshot
+    {
+        uint32 NowMs = 0;
+        std::vector<ObjectGuid> Parties;    // the parties planned this tick
+        std::vector<Agent> Agents;
+        std::vector<Member> Members;
+        std::vector<Application> Applications;
+
+        Agent const* FindAgent(ObjectGuid bot) const;
+        Member const* FindMember(ObjectGuid guid) const;
+        Application const* FindApplication(ObjectGuid bearer, uint32 aura, ObjectGuid caster) const;
+    };
+
+    struct Config
+    {
+        uint32 AckTimeoutMs = 600;      // an order not acknowledged within this (a few bot ticks): refused{unknown}
+        uint32 FireTimeoutMs = 1500;    // an accepted order its row has not cast this long: the executor refuses it{busy}
+        uint32 OutcomeMs = 1500;        // a fired order with no outcome this long: missed{no_outcome}
+        uint32 RetryHoldMs = 2000;      // a bot whose order for a need was refused or expired is not asked for it again this long
+        uint32 GraceMs = 600;           // the rows' own walk leaves a need this long for the planner to order
+        uint32 KeepMs = 60000;          // a closed record stays this long
+    };
+
+    /// One open need on the board: an application, when it was first seen and whether the last plan found a bot for it.
+    struct Need
+    {
+        ObjectGuid Party;
+        ObjectGuid Bearer;
+        uint32 Aura = 0;
+        ObjectGuid Caster;
+        uint8 Type = 0;
+        uint32 SinceMs = 0;
+        bool NoCandidate = false;
+    };
+
+    /// The dispel lane's own state: the needs the last plan kept and the parties it covered.
+    struct State
+    {
+        std::vector<Need> Needs;                // bot-state: owner State
+        std::vector<ObjectGuid> Parties;        // bot-state: owner State
+    };
+
+    /// One aura a dispel cast tried.
+    struct Attempt
+    {
+        uint32 Aura = 0;
+        ObjectGuid Caster;
+        bool Removed = false;
+    };
+
+    /// The dispel records of a board. The ids, the acknowledgement and the change stream are the board's.
+    class Lane
+    {
+    public:
+        Lane(BotOrder::Board& board, State& state) : _board(board), _state(state) { }
+
+        BotOrder::Board const& Board() const { return _board; }
+        auto Orders() const { return std::as_const(_board).Of(OrderKind::Dispel); }
+        std::vector<Need> const& Needs() const { return _state.Needs; }
+        Order* Find(uint64 id);
+
+        /// A dispel row cast \a spell at \a target (SPELL_CAST_OK): \a bot's unfired order of that spell on that target ->
+        /// Fired (-> its outcome when the effect ran inside the cast call). With no such order an `Own` record is
+        /// added (fired; it claims the target while in flight). Returns the order id.
+        uint64 Fire(ObjectGuid bot, std::string const& botName, ObjectGuid party, ObjectGuid target, std::string const& targetName,
+            uint32 spell, uint32 nowMs);
+        /// The dispel effect: \a bot's \a spell reached \a bearer and tried \a attempts (none: the bearer had nothing to
+        /// dispel). The bot's open order on the bearer is Landed when its aura was removed, Missed when it was resisted
+        /// or not among the removed; with no order an `Own` record takes the outcome. Returns the order id (0: no
+        /// record).
+        uint64 Outcome(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, ObjectGuid bearer,
+            std::string const& bearerName, std::vector<Attempt> const& attempts, uint32 nowMs);
+        /// \a aura of \a caster ended on \a bearer (dispelled by anyone, expired, the bearer died): its open orders close.
+        void AuraEnded(ObjectGuid bearer, uint32 aura, ObjectGuid caster, bool bearerDied, uint32 nowMs);
+
+        /// The controller's sweep: ack timeouts, bots gone or dead, needs gone, fired orders with no outcome.
+        void Sweep(Snapshot const& snapshot, Config const& config);
+        /// Adds the planner's new orders (ids and the issue time are given here) and keeps the needs it planned.
+        void Commit(Snapshot const& snapshot, std::vector<Order> orders, std::vector<Need> needs);
+
+        /// The unfired order \a bot holds and has accepted (null: none).
+        Order const* AcceptedOrderOf(ObjectGuid bot) const;
+        /// Whether the last plan covered \a party.
+        bool Planned(ObjectGuid party) const;
+        /// The open order on \a bearer (unfired, or fired with no outcome; an own cast is open \a inFlightMs after it
+        /// fired), null when none.
+        Order const* OpenOrderOn(ObjectGuid bearer, uint32 nowMs, uint32 inFlightMs) const;
+        /// Whether the dispel rows' own walk leaves \a bearer to the planner: it has an open order, or a need the last
+        /// plan found a bot for that is younger than `GraceMs`.
+        bool Claimed(ObjectGuid bearer, uint32 nowMs, Config const& config) const;
+
+    private:
+        BotOrder::Board& _board;
+        State& _state;
+    };
+
+    /// The open needs of the snapshot: each application on a living member with no skip and no hold, with the time it
+    /// was first seen (kept from \a lane's last plan).
+    std::vector<Need> FindNeeds(Snapshot const& snapshot, Lane const& lane, Config const& config);
+
+    /// The new orders: for each need with no open order on its bearer, one order to the best candidate (see the
+    /// namespace). \a needs receives the needs with their no-candidate mark.
+    std::vector<Order> PlanDispels(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs);
+}
+
+#endif // TRINITYCORE_BOT_DISPEL_PLANNER_H

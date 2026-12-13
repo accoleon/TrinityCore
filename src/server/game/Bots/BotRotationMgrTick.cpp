@@ -3851,7 +3851,7 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
                 Player* const member = reference.GetSource();
                 if (member && member->IsAlive() && member->GetMap() == bot->GetMap()
                     && bot->IsWithinDistInMap(member, BOT_HEAL_RANGE) && !InterferenceRefuses(bot, member)
-                    && BotRotationDsl::HasDispellableDebuff(member))
+                    && !sBotRotationMgr->DispelClaimed(bot, member) && BotRotationDsl::HasDispellableDebuff(member))
                     return member;
             }
 
@@ -5373,6 +5373,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     .Str("target", castTarget->GetName()).UInt("target_guid", castTarget->GetGUID().GetCounter()).UInt("line", rule.Line)
                     .Str("row", externalRow).UInt("order_id", orderId).Real("target_hp_pct", castTarget->GetHealthPct()).Emit();
             }
+        if (result == SPELL_CAST_OK && castTarget->IsPlayer() && castInfo->HasEffect(SPELL_EFFECT_DISPEL) && bot->IsFriendlyTo(castTarget))
+        {
+            // A dispel row's cast fires its order on the controller's board (or is recorded as the bot's own).
+            uint64 const orderId = FireDispelOrder(bot, castTarget, castInfo);
+            FightSpan(BotEvent("Combat", "rotation", "dispel_cast").Bot(bot), bot).UInt("spell", castId)
+                .Str("target", castTarget->GetName()).UInt("target_guid", castTarget->GetGUID().GetCounter()).UInt("line", rule.Line)
+                .Str("row", action.TargetExpr && ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_AssignedDispelTarget) ? "assigned" : "own")
+                .UInt("order_id", orderId).Emit();
+        }
         if (result == SPELL_CAST_OK && rule.Guard)
         {
             // A row that reads the projection's gates takes its claim and reports it.
@@ -7062,6 +7071,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             RunCooldownOrders(bot);
             // Every tick, casting or not: the external orders are acknowledged before the rotation reads its gates.
             RunExternalOrders(bot);
+            // Every tick, casting or not: the dispel orders are acknowledged before the rotation reads its gates.
+            RunDispelOrders(bot);
             // Every tick, casting or not: the tactic orders are acknowledged and a due link stops the bot's cast.
             bool cast = false;
             RunTacticOrders(bot, nullptr, false, cast, true);
