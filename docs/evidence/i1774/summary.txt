@@ -20,3 +20,9 @@ Bounds (encounters 11-15, scripts/pyre.py, scripts/externals.py)
   first from the unlearned 301,584, the next two from the learned 232k/188k; Lelkraelpc 28.3% health: +6.6%, learned 178,508).
   The real hit on Lelkraelpd was 195,316 (survived). No cooldown was ordered on them. Baseline unlearned side: 3 deadly rows on
   a full-health tank, Ironbark + Shield Wall spent, 2 false_alarm followups.
+
+after4 (b5fc12d9cc: a cast bar with no destination centres a DEST area on the unit target only when TargetA references the target)
+Unlearned Pyre entry 4011250: split 10, projected 301,584 on each of 10 members (3,015,840 / 10); real 17 hits, mean 137,771
+(per member 106,942 - 150,709; Zalamqa no row). Nine later entries learned (136,941 - 163,700).
+Kills 5/5 (212.9, 227.5, 196.3, 209.7, 196.2 s), deaths 0; externals 18, defect 0. Rows with a Pyre driver: deadly 0, defensive 0,
+external 0, followup (false_alarm) 0. Lowest tank health per pull 82.9, 81.9, 77.5, 50.0, 70.3 %.
