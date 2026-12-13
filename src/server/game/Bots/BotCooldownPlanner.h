@@ -215,7 +215,8 @@ namespace BotCooldownPlan
     /// (`Cooldown::Raid`) that is ready when its order is issued (`StartMs - leadMs`, not before \a nowMs) and is not
     /// planned into another window closer than its recovery, the healer with the fewest rows so far (in turn across the
     /// healers), then the strongest cooldown (the longest recovery), then the name. \a fixed rows (already issued or
-    /// fired) hold their cooldowns and are not planned again. A window no cooldown is ready for gets no row.
+    /// fired) hold their cooldowns and are not planned again. A window no cooldown is ready for gets no row; a window that
+    /// overlaps a planned row's window, or that row's cooldown's effect from its order's fire, gets no row of its own.
     std::vector<PlanRow> PlanSequence(std::vector<UpcomingWindow> const& windows, std::vector<Agent> const& agents, uint32 nowMs,
         uint32 leadMs, std::vector<PlanRow> const& fixed = {});
 

@@ -347,11 +347,27 @@ namespace BotCooldownPlan
             rowsOf.emplace_back(bot, 1);
         };
         std::vector<uint64> taken;
+        // The time a planned row holds for its party: its window, and its cooldown's effect from its order's fire.
+        struct Span { ObjectGuid Party; uint32 StartMs; uint32 EndMs; };
+        std::vector<Span> held;
+        auto const hold = [&](PlanRow const& row, uint32 fireMs)
+        {
+            held.push_back({ row.Party, row.StartMs, row.EndMs });
+            held.push_back({ row.Party, fireMs, fireMs + row.EffectMs });
+        };
+        auto const overlapsHeld = [&](UpcomingWindow const& window)
+        {
+            for (Span const& span : held)
+                if (span.Party == window.Party && After(span.EndMs, window.StartMs) && After(window.EndMs, span.StartMs))
+                    return true;
+            return false;
+        };
         for (PlanRow const& row : fixed)
         {
             uses.push_back({ row.Bot, row.Spell, fireOf(row.StartMs) });
             addRow(row.Bot);
             taken.push_back(row.WindowKey);
+            hold(row, fireOf(row.StartMs));
         }
 
         std::vector<UpcomingWindow const*> order;
@@ -369,6 +385,9 @@ namespace BotCooldownPlan
         for (UpcomingWindow const* const window : order)
         {
             if (std::find(taken.begin(), taken.end(), window->Key) != taken.end())
+                continue;
+            // A window that overlaps a planned row's window or its cooldown's effect is that row's: one raid cooldown at a time.
+            if (overlapsHeld(*window))
                 continue;
             uint32 const fireMs = fireOf(window->StartMs);
             Agent const* bestAgent = nullptr;
@@ -430,6 +449,7 @@ namespace BotCooldownPlan
             uses.push_back({ row.Bot, row.Spell, fireMs });
             addRow(row.Bot);
             taken.push_back(row.WindowKey);
+            hold(row, fireMs);
             out.push_back(std::move(row));
         }
         std::stable_sort(out.begin(), out.end(), [](PlanRow const& a, PlanRow const& b) { return After(b.StartMs, a.StartMs); });
