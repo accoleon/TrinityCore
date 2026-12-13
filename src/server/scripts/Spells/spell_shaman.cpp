@@ -96,6 +96,7 @@ enum ShamanSpells
     SPELL_SHAMAN_FIRE_NOVA_DAMAGE               = 333977,
     SPELL_SHAMAN_FIRE_NOVA_ENABLER              = 466622,
     SPELL_SHAMAN_FLAME_SHOCK                    = 188389,
+    SPELL_SHAMAN_INFERNO_ARC                    = 1259047,
     SPELL_SHAMAN_FLAMETONGUE_ATTACK             = 10444,
     SPELL_SHAMAN_FLAMETONGUE_WEAPON_ENCHANT     = 334294,
     SPELL_SHAMAN_FLAMETONGUE_WEAPON_AURA        = 319778,
@@ -2020,9 +2021,56 @@ class spell_sha_lava_crit_chance : public SpellScript
                 chance = 100.f;
     }
 
+    // Elemental: the critical strike chance a Flame Shocked target makes redundant raises the damage instead
+    // (SimulationCraft midnight sc_shaman.cpp lava_burst_t and lava_burst_overload_t action_multiplier).
+    void AddCritChanceDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Player* shaman = GetCaster()->ToPlayer();
+        if (!shaman || shaman->GetPrimarySpecialization() != ChrSpecialization::ShamanElemental)
+            return;
+
+        float const critChance = std::min(shaman->SpellCritChanceDone(GetSpell(), nullptr, GetSpellInfo()->GetSchoolMask()), 100.0f);
+        pctMod *= 1.0f + critChance / 100.0f;
+    }
+
     void Register() override
     {
         OnCalcCritChance += SpellOnCalcCritChanceFn(spell_sha_lava_crit_chance::CalcCritChance);
+        CalcDamage += SpellCalcDamageFn(spell_sha_lava_crit_chance::AddCritChanceDamage);
+    }
+};
+
+// 188196 - Lightning Bolt
+// 45284 - Lightning Bolt Overload
+// 188443 - Chain Lightning
+// 45297 - Chain Lightning Overload
+// 117014 - Elemental Blast
+// 120588 - Elemental Blast Overload
+// Inferno Arc (1259047): these deal its effect 0 percent more damage to a target carrying the shaman's Flame Shock. The
+// talent's client data carries only a flat points modifier, so the script applies the percent.
+class spell_sha_inferno_arc : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SHAMAN_INFERNO_ARC, EFFECT_0 } }) && ValidateSpellInfo({ SPELL_SHAMAN_FLAME_SHOCK });
+    }
+
+    void CalcInfernoArc(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        if (!victim)
+            return;
+
+        AuraEffect const* infernoArc = caster->GetAuraEffect(SPELL_SHAMAN_INFERNO_ARC, EFFECT_0);
+        if (!infernoArc || !victim->HasAura(SPELL_SHAMAN_FLAME_SHOCK, caster->GetGUID()))
+            return;
+
+        pctMod *= 1.0f + float(infernoArc->GetAmount()) / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_sha_inferno_arc::CalcInfernoArc);
     }
 };
 
@@ -5504,6 +5552,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_item_t18_elemental_4p_bonus);
     RegisterSpellScript(spell_sha_lava_burst);
     RegisterSpellScript(spell_sha_lava_crit_chance);
+    RegisterSpellScript(spell_sha_inferno_arc);
     RegisterSpellScript(spell_sha_lava_lash);
     RegisterSpellScript(spell_sha_lava_surge);
     RegisterSpellScript(spell_sha_lava_surge_proc);

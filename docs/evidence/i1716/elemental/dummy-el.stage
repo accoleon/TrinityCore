@@ -1,0 +1,29 @@
+# Elemental dummy window: Zeflarm (reference-player Shaman-Elemental 2 of YrXcwT3CxzbGtPQg#1) under suffix el, its talents, runes and gear, on the Raider's Training Dummy spawn 850249.
+defaults
+  level 90
+  goal none
+
+bot Zeflarmel Draenei Female Shaman Elemental 90
+  runes 1279599 1287555 1279609 1279614
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmtZmZMWWMtxMz2YZGzMGzysMzsMMmZWAAGAYmxwwA
+  gear
+    head=,id=271483,bonus_id=6652/13335/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240898
+    shoulder=,id=271481,bonus_id=12846/6652/13694/13697/1574,enchant_id=8001
+    back=,id=271478,bonus_id=12846/6652/13440/1574
+    chest=,id=244578,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7987
+    shirt=,id=4330
+    wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696
+    hands=,id=271484,bonus_id=40/13440/13691/13697/12846
+    waist=,id=244581,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    legs=,id=271482,bonus_id=6652/13440/13693/13698/12846,enchant_id=7935
+    feet=,id=271485,bonus_id=13334/6652/12854/13696/1587,enchant_id=7963
+    finger1=,id=272150,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240908
+    finger2=,id=251136,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240898
+    trinket1=,id=270164,bonus_id=6652/13334/12854
+    trinket2=,id=273796,bonus_id=13440/6652/12699/12846
+    main_hand=,id=271092,bonus_id=6652/13334/12854,enchant_id=8689
+    off_hand=,id=159664,bonus_id=13440/6652/12699/12846
+  at 0 -8747 358.6 101.4
+  .bots teleport Zeflarmel -8747 358.6 101.4 0
+  .bots target Zeflarmel victim spawn 850249
