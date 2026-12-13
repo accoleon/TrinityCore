@@ -22,10 +22,11 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 
 -- 1252415: Stormstrike (mask1 0x10), Lava Lash (mask2 0x4) and Windstrike (mask3 0x10000) hits; ProcFlags, chance and
 -- the 200 ms recovery come from the client data.
--- 445025: Lightning Bolt 0x1, Chain Lightning 0x2, Elemental Blast 0x1000000 (mask0) damage hits; RPPM from the client data.
+-- 445025: any damaging hit of the client data's proc flags (melee ability, harmful ability, harmful spell); RPPM from the
+-- client data.
 -- 453409: any harmful or helpful spell hit; the script picks the spells per specialization.
 DELETE FROM `spell_proc` WHERE `SpellId` IN (1252415, 445025, 453409);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `SpellFamilyMask3`, `ProcFlags`, `ProcFlags2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (1252415, 0, 11, 0x00000000, 0x00000010, 0x00000004, 0x00010000, 0x0, 0x0, 0x5, 0x2, 0x0, 0x0, 0x0, 0, 0, 0, 0),
-(445025, 0, 11, 0x01000003, 0x00000000, 0x00000000, 0x00000000, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0x0, 0, 0, 0, 0),
+(445025, 0, 0, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0x0, 0, 0, 0, 0),
 (453409, 0, 0, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x14000, 0x0, 0x7, 0x2, 0x0, 0x0, 0x0, 0, 100, 0, 0);
