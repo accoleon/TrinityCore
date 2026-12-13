@@ -1,0 +1,15 @@
+== B-before2: 5 pulls, kills 5/5
+pull  inst  result  dur_s  deaths  externals  defect(on_ext/on_wall)  no_need  lowest tank hp %
+  88  i16  kill    208.3       0          8       0 (0/0)                 8  Hornarbrisxa 58.6, Vorgufenxa 70.9
+  89  i17  kill    194.5       0          4       0 (0/0)                 4  Hornarbrisxb 89.9, Vorgufenxb 71.1
+  90  i18  kill    218.8       0          5       0 (0/0)                 3  Hornarbrisxc 85.8, Vorgufenxc 76.4
+  91  i19  kill    201.6       0          3       0 (0/0)                 3  Hornarbrisxd 79.9, Vorgufenxd 83.3
+  92  i20  kill    209.6       0          2       0 (0/0)                 2  Hornarbrisxe 84.8, Vorgufenxe 85.0
+total externals 22; defect 0 (on another external 0, of them same caster 0; on own wall 0); no need 20; deaths 0; lowest tank hp per pull [58.6, 71.1, 76.4, 79.9, 84.8] (min 58.6, spread 26.2)
+by spell: Ironbark 16, Life Cocoon 3, Pain Suppression 2, Blessing of Sacrifice 1
+by caster: Baehelkxc 3, Raereilxa 2, Kraenellxa 2, Dunoubrelxa 2, Baehelkxb 2, Kraenellxb 2, Kraenellxc 2, Baehelkxd 2, Nahivlelnxa 1, Baehelkxa 1, Kraenellxd 1, Raereilxe 1, Kraenellxe 1
+by target: Flodimxa 2, Lelkraelxa 2, Lelkraelxc 2, Hizeisxa 1, Shellorrxa 1, Beltranusxa 1, Kraenellxa 1, Lelkraelxb 1, Raereilxb 1, Hizeisxb 1, Brachorhouxb 1, Brachorhouxc 1, Beltranusxc 1, Zeithaethxc 1, Muvlellxd 1, Hizeisxd 1, Lelkraelxd 1, Thaetharsxe 1, Muvlellxe 1
+by row: assigned 21, threshold 1  (source: external_cast 22)
+defects by row: 
+orders: {"issued": 31, "acknowledged": 31, "unacknowledged": 0, "final": {"landed": 21, "cancelled": 5, "refused": 5}, "refused": {"range": 4, "busy": 1}, "cancelled": {"need_gone": 5}, "own_records": 1}
+defect casts:

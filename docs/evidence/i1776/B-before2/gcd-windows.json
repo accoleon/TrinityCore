@@ -1,0 +1,789 @@
+{
+ "pulls": [
+  {
+   "encounter": 88,
+   "instance": 16,
+   "duration_s": 208.3,
+   "result": "kill",
+   "deaths": 0,
+   "windows": [
+    {
+     "kind": "raid_cooldown",
+     "driver": "Soulcoil Ignition",
+     "start": 31022,
+     "end": 43022,
+     "casts": [
+      [
+       31625,
+       "Baehelkxa",
+       "Tranquility"
+      ]
+     ],
+     "lowest_pct": 66.2,
+     "ready": [
+      "Baehelkxa:Tranquility",
+      "Kraenellxa:Tranquility",
+      "Dunoubrelxa:Power Word: Barrier",
+      "Nahivlelnxa:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "hp70",
+     "driver": "hp70",
+     "start": 87655,
+     "end": 92403,
+     "casts": [
+      [
+       88092,
+       "Nahivlelnxa",
+       "Aura Mastery"
+      ]
+     ],
+     "lowest_pct": 33.2,
+     "ready": [
+      "Kraenellxa:Tranquility",
+      "Dunoubrelxa:Power Word: Barrier",
+      "Nahivlelnxa:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "raid_cooldown",
+     "driver": "Ritual of Awakening",
+     "start": 90162,
+     "end": 102162,
+     "casts": [
+      [
+       95905,
+       "Dunoubrelxa",
+       "Power Word: Barrier"
+      ]
+     ],
+     "lowest_pct": 2.0,
+     "ready": [
+      "Kraenellxa:Tranquility",
+      "Dunoubrelxa:Power Word: Barrier"
+     ]
+    },
+    {
+     "kind": "hp70",
+     "driver": "hp70",
+     "start": 97807,
+     "end": 105163,
+     "casts": [
+      [
+       103756,
+       "Kraenellxa",
+       "Tranquility"
+      ]
+     ],
+     "lowest_pct": 2.0,
+     "ready": [
+      "Kraenellxa:Tranquility"
+     ]
+    },
+    {
+     "kind": "hp70",
+     "driver": "hp70",
+     "start": 132875,
+     "end": 134909,
+     "casts": [],
+     "lowest_pct": 44.5,
+     "ready": []
+    },
+    {
+     "kind": "hp70",
+     "driver": "hp70",
+     "start": 137901,
+     "end": 141241,
+     "casts": [],
+     "lowest_pct": 47.2,
+     "ready": []
+    },
+    {
+     "kind": "hp70",
+     "driver": "hp70",
+     "start": 155316,
+     "end": 156891,
+     "casts": [],
+     "lowest_pct": 49.4,
+     "ready": []
+    },
+    {
+     "kind": "raid_cooldown",
+     "driver": "Invoke",
+     "start": 188302,
+     "end": 200302,
+     "casts": [],
+     "lowest_pct": 64.4,
+     "ready": []
+    }
+   ],
+   "outside": [],
+   "trace": [
+    {
+     "t": 31.6,
+     "bot": "Baehelkxa",
+     "spell": "Tranquility",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": null,
+     "claim_expired": true
+    },
+    {
+     "t": 88.1,
+     "bot": "Nahivlelnxa",
+     "spell": "Aura Mastery",
+     "gate": "hp70",
+     "members_deadly": 0,
+     "members_le70": 6,
+     "claim_row": true,
+     "since_prev_s": 56.5,
+     "claim_expired": true
+    },
+    {
+     "t": 95.9,
+     "bot": "Dunoubrelxa",
+     "spell": "Power Word: Barrier",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 2,
+     "claim_row": true,
+     "since_prev_s": 7.8,
+     "claim_expired": true
+    },
+    {
+     "t": 103.8,
+     "bot": "Kraenellxa",
+     "spell": "Tranquility",
+     "gate": "hp70",
+     "members_deadly": 0,
+     "members_le70": 5,
+     "claim_row": true,
+     "since_prev_s": 7.9,
+     "claim_expired": true
+    }
+   ],
+   "orders": {
+    "issued": 2,
+    "accepted": 2,
+    "fired": 2,
+    "landed": 2,
+    "fired{own}": 2
+   },
+   "boss_casts": [
+    [
+     3022,
+     1285681
+    ],
+    [
+     62162,
+     1295124
+    ],
+    [
+     160302,
+     1299673
+    ],
+    [
+     208302,
+     1299673
+    ]
+   ],
+   "lowest_pull_pct": 2.0,
+   "window_source": "rows"
+  },
+  {
+   "encounter": 89,
+   "instance": 17,
+   "duration_s": 194.5,
+   "result": "kill",
+   "deaths": 0,
+   "windows": [
+    {
+     "kind": "raid_cooldown",
+     "driver": "Soulcoil Ignition",
+     "start": 31019,
+     "end": 43019,
+     "casts": [
+      [
+       31509,
+       "Baehelkxb",
+       "Tranquility"
+      ]
+     ],
+     "lowest_pct": 63.0,
+     "ready": [
+      "Baehelkxb:Tranquility",
+      "Kraenellxb:Tranquility",
+      "Dunoubrelxb:Power Word: Barrier",
+      "Nahivlelnxb:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "raid_cooldown",
+     "driver": "Ritual of Awakening",
+     "start": 81883,
+     "end": 93883,
+     "casts": [
+      [
+       82636,
+       "Dunoubrelxb",
+       "Power Word: Barrier"
+      ]
+     ],
+     "lowest_pct": 69.2,
+     "ready": [
+      "Kraenellxb:Tranquility",
+      "Dunoubrelxb:Power Word: Barrier",
+      "Nahivlelnxb:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "hp70",
+     "driver": "hp70",
+     "start": 113989,
+     "end": 117666,
+     "casts": [
+      [
+       114316,
+       "Kraenellxb",
+       "Tranquility"
+      ]
+     ],
+     "lowest_pct": 50.6,
+     "ready": [
+      "Kraenellxb:Tranquility",
+      "Nahivlelnxb:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "raid_cooldown",
+     "driver": "Invoke",
+     "start": 177042,
+     "end": 189042,
+     "casts": [
+      [
+       177484,
+       "Nahivlelnxb",
+       "Aura Mastery"
+      ]
+     ],
+     "lowest_pct": 64.6,
+     "ready": [
+      "Nahivlelnxb:Aura Mastery"
+     ]
+    }
+   ],
+   "outside": [],
+   "trace": [
+    {
+     "t": 31.5,
+     "bot": "Baehelkxb",
+     "spell": "Tranquility",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": null,
+     "claim_expired": true
+    },
+    {
+     "t": 82.6,
+     "bot": "Dunoubrelxb",
+     "spell": "Power Word: Barrier",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": 51.1,
+     "claim_expired": true
+    },
+    {
+     "t": 114.3,
+     "bot": "Kraenellxb",
+     "spell": "Tranquility",
+     "gate": "hp70",
+     "members_deadly": 0,
+     "members_le70": 5,
+     "claim_row": true,
+     "since_prev_s": 31.7,
+     "claim_expired": true
+    },
+    {
+     "t": 177.5,
+     "bot": "Nahivlelnxb",
+     "spell": "Aura Mastery",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": 63.2,
+     "claim_expired": true
+    }
+   ],
+   "orders": {
+    "issued": 3,
+    "accepted": 3,
+    "fired": 3,
+    "landed": 3,
+    "fired{own}": 1
+   },
+   "boss_casts": [
+    [
+     3019,
+     1285681
+    ],
+    [
+     53883,
+     1295124
+    ],
+    [
+     149042,
+     1299673
+    ]
+   ],
+   "lowest_pull_pct": 50.6,
+   "window_source": "rows"
+  },
+  {
+   "encounter": 90,
+   "instance": 18,
+   "duration_s": 218.8,
+   "result": "kill",
+   "deaths": 0,
+   "windows": [
+    {
+     "kind": "raid_cooldown",
+     "driver": "Soulcoil Ignition",
+     "start": 31024,
+     "end": 43024,
+     "casts": [
+      [
+       32054,
+       "Baehelkxc",
+       "Tranquility"
+      ]
+     ],
+     "lowest_pct": 65.3,
+     "ready": [
+      "Baehelkxc:Tranquility",
+      "Kraenellxc:Tranquility",
+      "Dunoubrelxc:Power Word: Barrier",
+      "Nahivlelnxc:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "raid_cooldown",
+     "driver": "Ritual of Awakening",
+     "start": 83129,
+     "end": 95129,
+     "casts": [
+      [
+       84247,
+       "Dunoubrelxc",
+       "Power Word: Barrier"
+      ]
+     ],
+     "lowest_pct": 64.8,
+     "ready": [
+      "Kraenellxc:Tranquility",
+      "Dunoubrelxc:Power Word: Barrier",
+      "Nahivlelnxc:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "hp70",
+     "driver": "hp70",
+     "start": 125852,
+     "end": 127519,
+     "casts": [
+      [
+       126165,
+       "Nahivlelnxc",
+       "Aura Mastery"
+      ]
+     ],
+     "lowest_pct": 34.4,
+     "ready": [
+      "Kraenellxc:Tranquility",
+      "Nahivlelnxc:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "hp70",
+     "driver": "hp70",
+     "start": 168635,
+     "end": 169397,
+     "casts": [],
+     "lowest_pct": 26.8,
+     "ready": [
+      "Kraenellxc:Tranquility"
+     ]
+    },
+    {
+     "kind": "raid_cooldown",
+     "driver": "Invoke",
+     "start": 200623,
+     "end": 212623,
+     "casts": [
+      [
+       202158,
+       "Kraenellxc",
+       "Tranquility"
+      ]
+     ],
+     "lowest_pct": 62.2,
+     "ready": [
+      "Kraenellxc:Tranquility"
+     ]
+    }
+   ],
+   "outside": [],
+   "trace": [
+    {
+     "t": 32.1,
+     "bot": "Baehelkxc",
+     "spell": "Tranquility",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": null,
+     "claim_expired": true
+    },
+    {
+     "t": 84.2,
+     "bot": "Dunoubrelxc",
+     "spell": "Power Word: Barrier",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 2,
+     "claim_row": true,
+     "since_prev_s": 52.2,
+     "claim_expired": true
+    },
+    {
+     "t": 126.2,
+     "bot": "Nahivlelnxc",
+     "spell": "Aura Mastery",
+     "gate": "hp70",
+     "members_deadly": 0,
+     "members_le70": 6,
+     "claim_row": true,
+     "since_prev_s": 41.9,
+     "claim_expired": true
+    },
+    {
+     "t": 202.2,
+     "bot": "Kraenellxc",
+     "spell": "Tranquility",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": 76.0,
+     "claim_expired": true
+    }
+   ],
+   "orders": {
+    "issued": 3,
+    "accepted": 3,
+    "fired": 3,
+    "landed": 3,
+    "fired{own}": 1
+   },
+   "boss_casts": [
+    [
+     3024,
+     1285681
+    ],
+    [
+     55129,
+     1295124
+    ],
+    [
+     172623,
+     1299673
+    ]
+   ],
+   "lowest_pull_pct": 11.7,
+   "window_source": "rows"
+  },
+  {
+   "encounter": 91,
+   "instance": 19,
+   "duration_s": 201.6,
+   "result": "kill",
+   "deaths": 0,
+   "windows": [
+    {
+     "kind": "raid_cooldown",
+     "driver": "Soulcoil Ignition",
+     "start": 31037,
+     "end": 43037,
+     "casts": [
+      [
+       31903,
+       "Baehelkxd",
+       "Tranquility"
+      ]
+     ],
+     "lowest_pct": 79.3,
+     "ready": [
+      "Baehelkxd:Tranquility",
+      "Kraenellxd:Tranquility",
+      "Dunoubrelxd:Power Word: Barrier",
+      "Nahivlelnxd:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "raid_cooldown",
+     "driver": "Ritual of Awakening",
+     "start": 84787,
+     "end": 96787,
+     "casts": [
+      [
+       85205,
+       "Dunoubrelxd",
+       "Power Word: Barrier"
+      ]
+     ],
+     "lowest_pct": 45.8,
+     "ready": [
+      "Kraenellxd:Tranquility",
+      "Dunoubrelxd:Power Word: Barrier",
+      "Nahivlelnxd:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "raid_cooldown",
+     "driver": "Invoke",
+     "start": 180973,
+     "end": 192973,
+     "casts": [
+      [
+       182051,
+       "Kraenellxd",
+       "Tranquility"
+      ]
+     ],
+     "lowest_pct": 63.3,
+     "ready": [
+      "Kraenellxd:Tranquility",
+      "Nahivlelnxd:Aura Mastery"
+     ]
+    }
+   ],
+   "outside": [],
+   "trace": [
+    {
+     "t": 31.9,
+     "bot": "Baehelkxd",
+     "spell": "Tranquility",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": null,
+     "claim_expired": true
+    },
+    {
+     "t": 85.2,
+     "bot": "Dunoubrelxd",
+     "spell": "Power Word: Barrier",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 3,
+     "claim_row": true,
+     "since_prev_s": 53.3,
+     "claim_expired": true
+    },
+    {
+     "t": 182.1,
+     "bot": "Kraenellxd",
+     "spell": "Tranquility",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": 96.8,
+     "claim_expired": true
+    }
+   ],
+   "orders": {
+    "issued": 3,
+    "accepted": 3,
+    "fired": 3,
+    "landed": 3
+   },
+   "boss_casts": [
+    [
+     3037,
+     1285681
+    ],
+    [
+     56787,
+     1295124
+    ],
+    [
+     152973,
+     1299673
+    ],
+    [
+     200973,
+     1299673
+    ]
+   ],
+   "lowest_pull_pct": 29.9,
+   "window_source": "rows"
+  },
+  {
+   "encounter": 92,
+   "instance": 20,
+   "duration_s": 209.6,
+   "result": "kill",
+   "deaths": 0,
+   "windows": [
+    {
+     "kind": "raid_cooldown",
+     "driver": "Soulcoil Ignition",
+     "start": 31027,
+     "end": 43027,
+     "casts": [
+      [
+       32075,
+       "Baehelkxe",
+       "Tranquility"
+      ]
+     ],
+     "lowest_pct": 63.5,
+     "ready": [
+      "Baehelkxe:Tranquility",
+      "Kraenellxe:Tranquility",
+      "Dunoubrelxe:Power Word: Barrier",
+      "Nahivlelnxe:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "raid_cooldown",
+     "driver": "Ritual of Awakening",
+     "start": 80234,
+     "end": 92234,
+     "casts": [
+      [
+       81164,
+       "Dunoubrelxe",
+       "Power Word: Barrier"
+      ]
+     ],
+     "lowest_pct": 61.1,
+     "ready": [
+      "Kraenellxe:Tranquility",
+      "Dunoubrelxe:Power Word: Barrier",
+      "Nahivlelnxe:Aura Mastery"
+     ]
+    },
+    {
+     "kind": "raid_cooldown",
+     "driver": "Invoke",
+     "start": 188048,
+     "end": 200048,
+     "casts": [
+      [
+       189776,
+       "Kraenellxe",
+       "Tranquility"
+      ]
+     ],
+     "lowest_pct": 67.0,
+     "ready": [
+      "Kraenellxe:Tranquility",
+      "Nahivlelnxe:Aura Mastery"
+     ]
+    }
+   ],
+   "outside": [],
+   "trace": [
+    {
+     "t": 32.1,
+     "bot": "Baehelkxe",
+     "spell": "Tranquility",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": null,
+     "claim_expired": true
+    },
+    {
+     "t": 81.2,
+     "bot": "Dunoubrelxe",
+     "spell": "Power Word: Barrier",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": 49.1,
+     "claim_expired": true
+    },
+    {
+     "t": 189.8,
+     "bot": "Kraenellxe",
+     "spell": "Tranquility",
+     "gate": "window",
+     "members_deadly": 0,
+     "members_le70": 0,
+     "claim_row": true,
+     "since_prev_s": 108.6,
+     "claim_expired": true
+    }
+   ],
+   "orders": {
+    "issued": 3,
+    "accepted": 3,
+    "fired": 3,
+    "landed": 3
+   },
+   "boss_casts": [
+    [
+     3027,
+     1285681
+    ],
+    [
+     52234,
+     1295124
+    ],
+    [
+     160048,
+     1299673
+    ],
+    [
+     208050,
+     1299673
+    ]
+   ],
+   "lowest_pull_pct": 51.7,
+   "window_source": "rows"
+  }
+ ],
+ "totals": {
+  "raid_cooldown.windows": 15,
+  "raid_cooldown.n1": 14,
+  "hp70.windows": 8,
+  "hp70.n1": 4,
+  "hp70.n0": 4,
+  "raid_cooldown.n0": 1,
+  "cast.gate.window": 14,
+  "cast.gate.hp70": 4,
+  "order.issued": 14,
+  "order.accepted": 14,
+  "order.fired": 14,
+  "order.landed": 14,
+  "order.fired{own}": 4,
+  "outside": 0,
+  "deaths": 0,
+  "kills": 5,
+  "hp70.none_while_ready": 1
+ }
+}

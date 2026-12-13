@@ -1,0 +1,8 @@
+cross-kind checks B-before2 run 6: 1311 order rows, 5 instances
+  rows_by_kind_state: {'external/accepted': 38, 'external/cancelled': 5, 'external/fired': 33, 'external/issued': 39, 'external/landed': 29, 'external/refused': 5, 'group_cooldown/accepted': 14, 'group_cooldown/fired': 18, 'group_cooldown/issued': 14, 'group_cooldown/landed': 14, 'kick/accepted': 53, 'kick/cancelled': 29, 'kick/fired': 58, 'kick/issued': 53, 'kick/landed': 22, 'kick/missed': 36, 'kick/refused': 2, 'tactic/accepted': 217, 'tactic/cancelled': 5, 'tactic/fired': 198, 'tactic/issued': 217, 'tactic/landed': 173, 'tactic/missed': 25, 'tactic/refused': 14}
+  orders_by_kind: {'kick': 89, 'tactic': 217, 'group_cooldown': 18, 'external': 43}
+  id_clashes_across_kinds: 89
+  busy_overlaps: 0
+  busy_overlaps_cross_kind: 0
+  kick_fired_and_stun_landed_on_one_cast: 0
+  other_order_cancellations: 0

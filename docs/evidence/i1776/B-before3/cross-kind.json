@@ -1,0 +1,169 @@
+{
+ "label": "B-before3",
+ "run": 6,
+ "rows": 1392,
+ "rows_by_kind_state": {
+  "external/accepted": 47,
+  "external/cancelled": 4,
+  "external/fired": 41,
+  "external/issued": 47,
+  "external/landed": 39,
+  "external/refused": 4,
+  "group_cooldown/accepted": 15,
+  "group_cooldown/fired": 16,
+  "group_cooldown/issued": 15,
+  "group_cooldown/landed": 15,
+  "kick/accepted": 51,
+  "kick/cancelled": 26,
+  "kick/fired": 89,
+  "kick/issued": 51,
+  "kick/landed": 22,
+  "kick/missed": 67,
+  "kick/refused": 3,
+  "tactic/accepted": 215,
+  "tactic/cancelled": 2,
+  "tactic/expired": 1,
+  "tactic/fired": 195,
+  "tactic/issued": 215,
+  "tactic/landed": 166,
+  "tactic/missed": 29,
+  "tactic/refused": 17
+ },
+ "orders_by_kind": {
+  "kick": 118,
+  "tactic": 215,
+  "group_cooldown": 16,
+  "external": 49
+ },
+ "instances": 5,
+ "id_clashes_across_kinds": 118,
+ "busy_overlaps": 0,
+ "busy_overlaps_cross_kind": 0,
+ "kick_fired_and_stun_landed_on_one_cast": 0,
+ "other_order_cancellations": 0,
+ "details": {
+  "id_clashes": [
+   [
+    [
+     24,
+     1
+    ],
+    [
+     "external",
+     "group_cooldown",
+     "kick",
+     "tactic"
+    ]
+   ],
+   [
+    [
+     22,
+     1
+    ],
+    [
+     "external",
+     "group_cooldown",
+     "kick",
+     "tactic"
+    ]
+   ],
+   [
+    [
+     22,
+     2
+    ],
+    [
+     "external",
+     "group_cooldown",
+     "kick",
+     "tactic"
+    ]
+   ],
+   [
+    [
+     23,
+     1
+    ],
+    [
+     "external",
+     "group_cooldown",
+     "kick",
+     "tactic"
+    ]
+   ],
+   [
+    [
+     24,
+     2
+    ],
+    [
+     "external",
+     "group_cooldown",
+     "kick",
+     "tactic"
+    ]
+   ],
+   [
+    [
+     22,
+     3
+    ],
+    [
+     "external",
+     "group_cooldown",
+     "kick",
+     "tactic"
+    ]
+   ],
+   [
+    [
+     22,
+     4
+    ],
+    [
+     "external",
+     "group_cooldown",
+     "kick",
+     "tactic"
+    ]
+   ],
+   [
+    [
+     24,
+     3
+    ],
+    [
+     "external",
+     "group_cooldown",
+     "kick",
+     "tactic"
+    ]
+   ],
+   [
+    [
+     24,
+     4
+    ],
+    [
+     "external",
+     "kick",
+     "tactic"
+    ]
+   ],
+   [
+    [
+     24,
+     5
+    ],
+    [
+     "external",
+     "kick",
+     "tactic"
+    ]
+   ]
+  ],
+  "busy": [],
+  "both": [],
+  "other_order": []
+ }
+}
