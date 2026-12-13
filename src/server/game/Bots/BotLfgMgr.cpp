@@ -1711,6 +1711,10 @@ void BotLfgMgr::CheckHumanDungeonRuns()
         if (state != lfg::LFG_STATE_DUNGEON && state != lfg::LFG_STATE_FINISHED_DUNGEON)
             continue;
 
+        // A stage file's `finder`/`instance` group is all bots by design.
+        if (sBotPoolMgr->IsBotStaged(info.Guid))
+            continue;
+
         Group* group = bot->GetGroup();
         if (!group || !group->isLFGGroup() || !handled.insert(group->GetGUID()).second)
             continue;
