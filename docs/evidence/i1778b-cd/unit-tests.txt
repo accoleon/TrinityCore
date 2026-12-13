@@ -38,3 +38,29 @@ All tests passed (51 assertions in 8 test cases)
 
 All tests passed (1511 assertions in 116 test cases)
 
+
+## slice/i1778b-cd 40fe178778 (window weight + guide timing), tests built in the slice builder (/build/tests-build)
+$ tests "[botcooldownplan]"
+All tests passed (66 assertions in 10 test cases)
+
+
+$ tests --list-tests "[botcooldownplan]"
+Matching test cases:
+  Sequence plan: three windows, four healers with different recoveries
+  Sequence plan: the heaviest window gets the strongest cooldown
+  Sequence plan: never two cooldowns in one window
+  Sequence plan: a re-plan after a healer dies gives its windows to the living
+  Sequence plan: a cooldown not ready for a window is not planned into it
+  Sequence plan: overlapping windows take one cooldown
+  Sequence plan: a bot holding two accepted orders of one spell lands the one
+  its outcome marked
+  Sequence plan: other parties, non-healers and cooldowns without a raid row
+  are left out
+  Sequence plan: a heavier window later in the pull keeps a cooldown from the
+  lighter ones
+  Window weight: the expected damage on one member inside the window
+10 matching test cases
+
+$ tests (whole suite)
+All tests passed (1526 assertions in 118 test cases)
+

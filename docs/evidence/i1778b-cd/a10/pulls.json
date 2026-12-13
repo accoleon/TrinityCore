@@ -1,0 +1,6126 @@
+[
+ {
+  "encounter": 41,
+  "boss": "Nek'zali",
+  "instance": 23,
+  "suffix": "vc",
+  "result": "kill",
+  "duration_s": 201.2,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 35000,
+    "end_ms": 42000,
+    "members_hit": 25,
+    "low_pct": 63,
+    "damage_pct": 43.4,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkvc:ordered",
+    "other_cooldowns": "",
+    "externals": "102342:Baehelkvc:ordered;102342:Kraenellvc:ordered"
+   },
+   {
+    "window": 2,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 83000,
+    "end_ms": 88000,
+    "members_hit": 25,
+    "low_pct": 74,
+    "damage_pct": 18.9,
+    "group_cooldowns": 2,
+    "cooldowns": "31821:Nahivlelnvc:own;740:Kraenellvc:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 3,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 118000,
+    "end_ms": 123000,
+    "members_hit": 25,
+    "low_pct": 72.8,
+    "damage_pct": 17.6,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 4,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 187000,
+    "end_ms": 193000,
+    "members_hit": 25,
+    "low_pct": 68.7,
+    "damage_pct": 24.7,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelvc:ordered",
+    "other_cooldowns": "391528:Baehelkvc:own",
+    "externals": ""
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Dunoubrelvc",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 1585,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvc",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 32570,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 38519,
+    "how": "ordered",
+    "window": 1,
+    "target": "Dunoubrelvc"
+   },
+   {
+    "caster": "Kraenellvc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 38565,
+    "how": "ordered",
+    "window": 1,
+    "target": "Fuselnvc"
+   },
+   {
+    "caster": "Baehelkvc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 43739,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Nahivlelnvc",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 75036,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellvc",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 84019,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Raereilvc",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 150178,
+    "how": "ordered",
+    "window": 0,
+    "target": "Muvlellvc"
+   },
+   {
+    "caster": "Dunoubrelvc",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 185898,
+    "how": "ordered",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 189942,
+    "how": "own",
+    "window": 4,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 76.7,
+  "nontank_low_pct": 56.3,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.4,
+    "entry": 1,
+    "driver": 1285681,
+    "eta_s": 2.7,
+    "bot": "Dunoubrelvc",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 30346.296875
+   },
+   {
+    "t_s": 0.4,
+    "entry": 2,
+    "driver": 1292036,
+    "eta_s": 33.6,
+    "bot": "Baehelkvc",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 28.1,
+    "entry": 3,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Baehelkvc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 28.1,
+    "entry": 4,
+    "driver": 1292036,
+    "eta_s": 41.9,
+    "bot": "Kraenellvc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 135.9,
+    "entry": 5,
+    "driver": 1292036,
+    "eta_s": 51.0,
+    "bot": "Dunoubrelvc",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 45482.3125
+   },
+   {
+    "t_s": 180.9,
+    "entry": 6,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Dunoubrelvc",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 45482.3125
+   },
+   {
+    "t_s": 180.9,
+    "entry": 7,
+    "driver": 1292036,
+    "eta_s": 34.0,
+    "bot": "Baehelkvc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 45482.3125
+   }
+  ],
+  "plan_reasons": {
+   "pull": 2,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 3,
+   "replanned:new_window": 2,
+   "cancelled:window_gone": 1,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "group_cooldown|raid_cooldown|landed": 4,
+   "dispel|-|landed{own}": 3,
+   "dispel|-|landed": 3,
+   "external|-|landed": 3,
+   "tactic|-|landed": 48,
+   "tactic|-|missed{miss}": 1,
+   "group_cooldown|-|fired{own}": 1,
+   "tactic|-|expired{deadline}": 1,
+   "tactic|-|refused{range}": 2,
+   "kick|-|missed{not_casting}": 4,
+   "tactic|-|missed{no_outcome}": 1,
+   "tactic|-|cancelled{target_gone}": 1,
+   "external|-|cancelled{need_gone}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 42,
+  "boss": "Nek'zali",
+  "instance": 21,
+  "suffix": "va",
+  "result": "kill",
+  "duration_s": 200.9,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 34000,
+    "end_ms": 40000,
+    "members_hit": 25,
+    "low_pct": 54.8,
+    "damage_pct": 41.6,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkva:ordered",
+    "other_cooldowns": "391528:Baehelkva:own",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 80000,
+    "end_ms": 85000,
+    "members_hit": 25,
+    "low_pct": 72.9,
+    "damage_pct": 17.5,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "102342:Baehelkva:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 115000,
+    "end_ms": 120000,
+    "members_hit": 25,
+    "low_pct": 74.6,
+    "damage_pct": 18.4,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "391528:Baehelkva:own",
+    "externals": "116849:Raereilva:ordered;102342:Kraenellva:ordered"
+   },
+   {
+    "window": 4,
+    "driver": 1294846,
+    "driver_name": "Anguished Echoes",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 147000,
+    "end_ms": 152000,
+    "members_hit": 25,
+    "low_pct": 66.1,
+    "damage_pct": 14.3,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "102342:Baehelkva:ordered"
+   },
+   {
+    "window": 5,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 190000,
+    "end_ms": 195000,
+    "members_hit": 25,
+    "low_pct": 72.3,
+    "damage_pct": 16.9,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelva:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Dunoubrelva",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 1243,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 32551,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 38124,
+    "how": "own",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellva",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 44089,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 72755,
+    "how": "ordered",
+    "window": 2,
+    "target": "Lelkraelva"
+   },
+   {
+    "caster": "Raereilva",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 107869,
+    "how": "ordered",
+    "window": 3,
+    "target": "Hizeisva"
+   },
+   {
+    "caster": "Kraenellva",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 117680,
+    "how": "ordered",
+    "window": 3,
+    "target": "Beltranusva"
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 118452,
+    "how": "own",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 150064,
+    "how": "ordered",
+    "window": 4,
+    "target": "Horbroumva"
+   },
+   {
+    "caster": "Dunoubrelva",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 186921,
+    "how": "ordered",
+    "window": 5,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 54.8,
+  "nontank_low_pct": 57.7,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.1,
+    "entry": 1,
+    "driver": 1285681,
+    "eta_s": 3.0,
+    "bot": "Dunoubrelva",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 30346.296875
+   },
+   {
+    "t_s": 0.1,
+    "entry": 2,
+    "driver": 1292036,
+    "eta_s": 34.0,
+    "bot": "Baehelkva",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 28.0,
+    "entry": 3,
+    "driver": 1292036,
+    "eta_s": 6.0,
+    "bot": "Baehelkva",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 28.0,
+    "entry": 4,
+    "driver": 1292036,
+    "eta_s": 42.0,
+    "bot": "Kraenellva",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 137.9,
+    "entry": 5,
+    "driver": 1292036,
+    "eta_s": 50.9,
+    "bot": "Dunoubrelva",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 45482.3125
+   },
+   {
+    "t_s": 182.8,
+    "entry": 6,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Dunoubrelva",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 45482.3125
+   },
+   {
+    "t_s": 182.8,
+    "entry": 7,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Baehelkva",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 47303.91796875
+   }
+  ],
+  "plan_reasons": {
+   "pull": 2,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 3,
+   "replanned:new_window": 2,
+   "replanned:spent_off_plan": 1,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "group_cooldown|raid_cooldown|landed": 3,
+   "dispel|-|landed": 3,
+   "dispel|-|landed{own}": 2,
+   "group_cooldown|-|fired{own}": 1,
+   "tactic|-|landed": 48,
+   "tactic|-|missed{miss}": 1,
+   "tactic|-|cancelled{target_gone}": 1,
+   "tactic|-|missed{no_outcome}": 3,
+   "external|-|landed": 4,
+   "tactic|-|refused{range}": 2,
+   "kick|-|missed{not_casting}": 5,
+   "tactic|-|expired{deadline}": 1,
+   "dispel|-|cancelled{need_gone}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 43,
+  "boss": "Nek'zali",
+  "instance": 22,
+  "suffix": "vb",
+  "result": "kill",
+  "duration_s": 188.5,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 5000,
+    "end_ms": 10000,
+    "members_hit": 25,
+    "low_pct": 70.6,
+    "damage_pct": 15.2,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelvb:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 35000,
+    "end_ms": 40000,
+    "members_hit": 25,
+    "low_pct": 66.9,
+    "damage_pct": 38.6,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkvb:ordered",
+    "other_cooldowns": "391528:Baehelkvb:own",
+    "externals": "116849:Raereilvb:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 83000,
+    "end_ms": 88000,
+    "members_hit": 25,
+    "low_pct": 74,
+    "damage_pct": 19.9,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Kraenellvb:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 4,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 120000,
+    "end_ms": 123000,
+    "members_hit": 25,
+    "low_pct": 73.4,
+    "damage_pct": 17.5,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "391528:Baehelkvb:own",
+    "externals": ""
+   },
+   {
+    "window": 5,
+    "driver": 1294846,
+    "driver_name": "Anguished Echoes",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 136000,
+    "end_ms": 141000,
+    "members_hit": 25,
+    "low_pct": 51.5,
+    "damage_pct": 18.7,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilvb:ordered"
+   },
+   {
+    "window": 6,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 178000,
+    "end_ms": 184000,
+    "members_hit": 25,
+    "low_pct": 65.3,
+    "damage_pct": 31.2,
+    "group_cooldowns": 1,
+    "cooldowns": "31821:Nahivlelnvb:ordered",
+    "other_cooldowns": "391528:Baehelkvb:own",
+    "externals": "102342:Baehelkvb:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Dunoubrelvb",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 1323,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvb",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 32518,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Raereilvb",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 37591,
+    "how": "ordered",
+    "window": 2,
+    "target": "Kraenellvb"
+   },
+   {
+    "caster": "Baehelkvb",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 37972,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellvb",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 77603,
+    "how": "ordered",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvb",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 121683,
+    "how": "own",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Raereilvb",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 138991,
+    "how": "ordered",
+    "window": 5,
+    "target": "Baehelkvb"
+   },
+   {
+    "caster": "Nahivlelnvb",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 176201,
+    "how": "ordered",
+    "window": 6,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvb",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 181192,
+    "how": "ordered",
+    "window": 6,
+    "target": "Kriadrarvb"
+   },
+   {
+    "caster": "Baehelkvb",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 183560,
+    "how": "own",
+    "window": 6,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 76.6,
+  "nontank_low_pct": 51.5,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.1,
+    "entry": 1,
+    "driver": 1285681,
+    "eta_s": 3.0,
+    "bot": "Dunoubrelvb",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 30346.296875
+   },
+   {
+    "t_s": 0.1,
+    "entry": 2,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Baehelkvb",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 28.1,
+    "entry": 3,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Baehelkvb",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 28.1,
+    "entry": 4,
+    "driver": 1292036,
+    "eta_s": 41.9,
+    "bot": "Kraenellvb",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 126.9,
+    "entry": 5,
+    "driver": 1292036,
+    "eta_s": 50.9,
+    "bot": "Nahivlelnvb",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 45482.3125
+   },
+   {
+    "t_s": 171.9,
+    "entry": 6,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Nahivlelnvb",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 45482.3125
+   },
+   {
+    "t_s": 171.9,
+    "entry": 7,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Dunoubrelvb",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 45482.3125
+   }
+  ],
+  "plan_reasons": {
+   "pull": 2,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 3,
+   "replanned:new_window": 2,
+   "cancelled:window_gone": 1,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "group_cooldown|raid_cooldown|landed": 4,
+   "dispel|-|landed": 4,
+   "external|-|landed": 3,
+   "external|-|cancelled{need_gone}": 1,
+   "tactic|-|landed": 27,
+   "tactic|-|missed{miss}": 3,
+   "kick|-|missed{not_casting}": 3,
+   "tactic|-|refused{range}": 1,
+   "tactic|-|expired{deadline}": 1,
+   "tactic|-|refused{unknown}": 2,
+   "tactic|-|missed{no_outcome}": 1,
+   "dispel|-|cancelled{need_gone}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 44,
+  "boss": "Nek'zali",
+  "instance": 25,
+  "suffix": "ve",
+  "result": "kill",
+  "duration_s": 185.7,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 5000,
+    "end_ms": 12000,
+    "members_hit": 25,
+    "low_pct": 79.9,
+    "damage_pct": 21.8,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelve:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 34000,
+    "end_ms": 42000,
+    "members_hit": 25,
+    "low_pct": 67.4,
+    "damage_pct": 45.1,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Kraenellve:ordered",
+    "other_cooldowns": "391528:Baehelkve:own",
+    "externals": "116849:Raereilve:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 122000,
+    "end_ms": 125000,
+    "members_hit": 25,
+    "low_pct": 75.5,
+    "damage_pct": 16.5,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 4,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 179000,
+    "end_ms": 185000,
+    "members_hit": 25,
+    "low_pct": 69.1,
+    "damage_pct": 28.8,
+    "group_cooldowns": 1,
+    "cooldowns": "31821:Nahivlelnve:ordered",
+    "other_cooldowns": "391528:Baehelkve:own",
+    "externals": ""
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Dunoubrelve",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 1311,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellve",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 32233,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkve",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 37582,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Raereilve",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 39525,
+    "how": "ordered",
+    "window": 2,
+    "target": "Kriadrarve"
+   },
+   {
+    "caster": "Kraenellve",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 77421,
+    "how": "ordered",
+    "window": 0,
+    "target": "Beltranusve"
+   },
+   {
+    "caster": "Baehelkve",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 78433,
+    "how": "ordered",
+    "window": 0,
+    "target": "Shellorrve"
+   },
+   {
+    "caster": "Baehelkve",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 80006,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkve",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 112008,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Nahivlelnve",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 177809,
+    "how": "ordered",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkve",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 181800,
+    "how": "own",
+    "window": 4,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 75.8,
+  "nontank_low_pct": 58.5,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.1,
+    "entry": 1,
+    "driver": 1285681,
+    "eta_s": 2.9,
+    "bot": "Dunoubrelve",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 30346.296875
+   },
+   {
+    "t_s": 0.1,
+    "entry": 2,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Baehelkve",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 28.1,
+    "entry": 3,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Kraenellve",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 34400.6796875
+   },
+   {
+    "t_s": 28.1,
+    "entry": 4,
+    "driver": 1292036,
+    "eta_s": 41.9,
+    "bot": "Baehelkve",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 54788.01171875
+   },
+   {
+    "t_s": 127.7,
+    "entry": 5,
+    "driver": 1292036,
+    "eta_s": 51.0,
+    "bot": "Nahivlelnve",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 45482.3125
+   },
+   {
+    "t_s": 172.7,
+    "entry": 6,
+    "driver": 1292036,
+    "eta_s": 6.0,
+    "bot": "Nahivlelnve",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 45482.3125
+   },
+   {
+    "t_s": 172.7,
+    "entry": 7,
+    "driver": 1292036,
+    "eta_s": 34.0,
+    "bot": "Dunoubrelve",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 47303.91796875
+   }
+  ],
+  "plan_reasons": {
+   "pull": 2,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 3,
+   "replanned:new_window": 2,
+   "cancelled:window_gone": 1,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "group_cooldown|raid_cooldown|landed": 4,
+   "dispel|-|landed": 3,
+   "dispel|-|landed{own}": 1,
+   "external|-|landed": 3,
+   "tactic|-|landed": 20,
+   "tactic|-|missed{miss}": 2,
+   "tactic|-|refused{range}": 3,
+   "tactic|-|missed{no_outcome}": 1,
+   "kick|-|missed{not_casting}": 2,
+   "tactic|-|refused{unknown}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 45,
+  "boss": "Nek'zali",
+  "instance": 24,
+  "suffix": "vd",
+  "result": "kill",
+  "duration_s": 203.6,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 5000,
+    "end_ms": 10000,
+    "members_hit": 25,
+    "low_pct": 80.1,
+    "damage_pct": 16.4,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkvd:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 33000,
+    "end_ms": 40000,
+    "members_hit": 25,
+    "low_pct": 63.3,
+    "damage_pct": 36.3,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelvd:ordered",
+    "other_cooldowns": "391528:Baehelkvd:own",
+    "externals": ""
+   },
+   {
+    "window": 3,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 84000,
+    "end_ms": 89000,
+    "members_hit": 25,
+    "low_pct": 56.1,
+    "damage_pct": 17.2,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Kraenellvd:ordered",
+    "other_cooldowns": "",
+    "externals": "102342:Kraenellvd:ordered;102342:Baehelkvd:ordered"
+   },
+   {
+    "window": 4,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 120000,
+    "end_ms": 123000,
+    "members_hit": 25,
+    "low_pct": 63.1,
+    "damage_pct": 17.9,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 5,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 196000,
+    "end_ms": 203000,
+    "members_hit": 25,
+    "low_pct": 61.9,
+    "damage_pct": 27.4,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkvd:ordered",
+    "other_cooldowns": "",
+    "externals": "102342:Baehelkvd:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Baehelkvd",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 2162,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelvd",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 32539,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 36993,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellvd",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 75779,
+    "how": "ordered",
+    "window": 3,
+    "target": "Flodimvd"
+   },
+   {
+    "caster": "Kraenellvd",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 78113,
+    "how": "ordered",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 86319,
+    "how": "ordered",
+    "window": 3,
+    "target": "Flodrarvd"
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 97123,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 194322,
+    "how": "ordered",
+    "window": 5,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 201955,
+    "how": "ordered",
+    "window": 5,
+    "target": "Hornarbrisvd"
+   }
+  ],
+  "tank_low_pct": 61.9,
+  "nontank_low_pct": 52.6,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.1,
+    "entry": 1,
+    "driver": 1285681,
+    "eta_s": 3.0,
+    "bot": "Baehelkvd",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 133856.28125
+   },
+   {
+    "t_s": 0.1,
+    "entry": 2,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Dunoubrelvd",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 53454.3828125
+   },
+   {
+    "t_s": 28.1,
+    "entry": 3,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Dunoubrelvd",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 53454.3828125
+   },
+   {
+    "t_s": 28.1,
+    "entry": 4,
+    "driver": 1292036,
+    "eta_s": 41.9,
+    "bot": "Kraenellvd",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53454.3828125
+   },
+   {
+    "t_s": 145.2,
+    "entry": 5,
+    "driver": 1292036,
+    "eta_s": 51.0,
+    "bot": "Baehelkvd",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 40496.6796875
+   },
+   {
+    "t_s": 190.2,
+    "entry": 6,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Baehelkvd",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 40496.6796875
+   },
+   {
+    "t_s": 190.2,
+    "entry": 7,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Dunoubrelvd",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 40496.6796875
+   }
+  ],
+  "plan_reasons": {
+   "pull": 2,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 3,
+   "replanned:new_window": 2,
+   "cancelled:window_gone": 1,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "group_cooldown|raid_cooldown|landed": 4,
+   "dispel|-|landed": 3,
+   "dispel|-|landed{own}": 1,
+   "dispel|-|refused{busy}": 1,
+   "external|-|cancelled{covered}": 1,
+   "tactic|-|landed": 40,
+   "tactic|-|missed{miss}": 2,
+   "tactic|-|missed{no_outcome}": 6,
+   "tactic|-|cancelled{target_gone}": 2,
+   "tactic|-|refused{unknown}": 4,
+   "external|-|refused{range}": 1,
+   "external|-|landed": 3,
+   "kick|-|missed{not_casting}": 5,
+   "tactic|-|refused{range}": 1,
+   "external|-|refused{busy}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 46,
+  "boss": "Twin Fangs",
+  "instance": 25,
+  "suffix": "ve",
+  "result": "kill",
+  "duration_s": 274.5,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 134000,
+    "end_ms": 139000,
+    "members_hit": 25,
+    "low_pct": 84,
+    "damage_pct": 16.4,
+    "group_cooldowns": 1,
+    "cooldowns": "31821:Nahivlelnve:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1294605,
+    "driver_name": "Vile Flood",
+    "boss": "Vexhul",
+    "t_ms": 171000,
+    "end_ms": 187000,
+    "members_hit": 25,
+    "low_pct": 0,
+    "damage_pct": 93.1,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkve:ordered",
+    "other_cooldowns": "391528:Baehelkve:own",
+    "externals": "116849:Raereilve:ordered;6940:Nahivlelnve:ordered;33206:Dunoubrelve:ordered;102342:Baehelkve:ordered;33206:Dunoubrelve:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Kraenellve",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 42533,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelve",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 56648,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkve",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 63140,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Raereilve",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 85145,
+    "how": "ordered",
+    "window": 0,
+    "target": "Hornarbrisve"
+   },
+   {
+    "caster": "Baehelkve",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 91390,
+    "how": "ordered",
+    "window": 0,
+    "target": "Nahivlelnve"
+   },
+   {
+    "caster": "Kraenellve",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 105359,
+    "how": "ordered",
+    "window": 0,
+    "target": "Zalamve"
+   },
+   {
+    "caster": "Nahivlelnve",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 133204,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkve",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 169753,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Raereilve",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 173219,
+    "how": "ordered",
+    "window": 2,
+    "target": "Nahivlelnve"
+   },
+   {
+    "caster": "Baehelkve",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 173367,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Nahivlelnve",
+    "spell": 6940,
+    "spell_name": "Blessing of Sacrifice",
+    "lane": "external",
+    "t_ms": 173915,
+    "how": "ordered",
+    "window": 2,
+    "target": "Thaetharsve"
+   },
+   {
+    "caster": "Dunoubrelve",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 174413,
+    "how": "ordered",
+    "window": 2,
+    "target": "Zelkakorthve"
+   },
+   {
+    "caster": "Baehelkve",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 176364,
+    "how": "ordered",
+    "window": 2,
+    "target": "Riahixve"
+   },
+   {
+    "caster": "Dunoubrelve",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 176443,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Raereilve",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 254735,
+    "how": "ordered",
+    "window": 0,
+    "target": "Hornarbrisve"
+   }
+  ],
+  "tank_low_pct": 47,
+  "nontank_low_pct": 0,
+  "deaths": 0,
+  "deaths_vile_flood": 1,
+  "plan_rows": [
+   {
+    "t_s": 0.0,
+    "entry": 8,
+    "driver": 1291404,
+    "eta_s": 44.0,
+    "bot": "Kraenellve",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 40131.4296875
+   },
+   {
+    "t_s": 0.0,
+    "entry": 9,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelve",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 133648.265625
+   },
+   {
+    "t_s": 0.0,
+    "entry": 10,
+    "driver": 1308556,
+    "eta_s": 171.5,
+    "bot": "Baehelkve",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 76.1,
+    "entry": 11,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Nahivlelnve",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 131925.515625
+   },
+   {
+    "t_s": 76.1,
+    "entry": 12,
+    "driver": 1308556,
+    "eta_s": 95.4,
+    "bot": "Baehelkve",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 168.6,
+    "entry": 13,
+    "driver": 1308556,
+    "eta_s": 2.9,
+    "bot": "Baehelkve",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 168.6,
+    "entry": 14,
+    "driver": 1290956,
+    "eta_s": 59.4,
+    "bot": "Kraenellve",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 123793.6953125
+   },
+   {
+    "t_s": 245.6,
+    "entry": 15,
+    "driver": 1291404,
+    "eta_s": 44.0,
+    "bot": "Kraenellve",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 34740.109375
+   },
+   {
+    "t_s": 245.6,
+    "entry": 16,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelve",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 116597.625
+   }
+  ],
+  "plan_reasons": {
+   "pull": 3,
+   "new_window": 6
+  },
+  "plan_outcomes": {
+   "fired:fired": 4,
+   "replanned:new_window": 2,
+   "cancelled:order_busy": 1,
+   "cancelled:pull_end": 2
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "kick|-|landed": 7,
+   "kick|-|cancelled{not_cast}": 5,
+   "kick|-|cancelled{caster_dead}": 3,
+   "kick|-|refused{range}": 1,
+   "group_cooldown|raid_cooldown|landed": 4,
+   "external|-|landed": 9,
+   "external|-|cancelled{need_gone}": 1,
+   "dispel|-|missed{own}": 1,
+   "group_cooldown|raid_cooldown|refused{busy}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 47,
+  "boss": "Twin Fangs",
+  "instance": 22,
+  "suffix": "vb",
+  "result": "kill",
+  "duration_s": 278.2,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1289994,
+    "driver_name": "Caustic Deluge",
+    "boss": "Vexhul",
+    "t_ms": 87000,
+    "end_ms": 94000,
+    "members_hit": 19,
+    "low_pct": 61.8,
+    "damage_pct": 25.8,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilvb:ordered;102342:Baehelkvb:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Kraenellvb",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 42433,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelvb",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 57794,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvb",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 61329,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Raereilvb",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 85129,
+    "how": "ordered",
+    "window": 1,
+    "target": "Hornarbrisvb"
+   },
+   {
+    "caster": "Baehelkvb",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 91148,
+    "how": "ordered",
+    "window": 1,
+    "target": "Raereilvb"
+   },
+   {
+    "caster": "Nahivlelnvb",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 133148,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvb",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 170142,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 72.6,
+  "nontank_low_pct": 47.3,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.0,
+    "entry": 8,
+    "driver": 1291404,
+    "eta_s": 44.0,
+    "bot": "Kraenellvb",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 39762.2421875
+   },
+   {
+    "t_s": 0.0,
+    "entry": 9,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelvb",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 133648.265625
+   },
+   {
+    "t_s": 0.0,
+    "entry": 10,
+    "driver": 1308556,
+    "eta_s": 171.5,
+    "bot": "Baehelkvb",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 76.1,
+    "entry": 11,
+    "driver": 1290956,
+    "eta_s": 58.4,
+    "bot": "Nahivlelnvb",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 120150.3515625
+   },
+   {
+    "t_s": 76.1,
+    "entry": 12,
+    "driver": 1308556,
+    "eta_s": 95.4,
+    "bot": "Baehelkvb",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 157062.8125
+   }
+  ],
+  "plan_reasons": {
+   "pull": 3,
+   "new_window": 2
+  },
+  "plan_outcomes": {
+   "fired:fired": 4,
+   "replanned:new_window": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "kick|-|landed": 7,
+   "kick|-|cancelled{not_cast}": 6,
+   "kick|-|refused{range}": 1,
+   "kick|-|cancelled{caster_dead}": 2,
+   "group_cooldown|raid_cooldown|landed": 4,
+   "external|-|landed": 2
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 48,
+  "boss": "Twin Fangs",
+  "instance": 23,
+  "suffix": "vc",
+  "result": "kill",
+  "duration_s": 270.6,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 58000,
+    "end_ms": 67000,
+    "members_hit": 25,
+    "low_pct": 72.5,
+    "damage_pct": 27.3,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelvc:ordered",
+    "other_cooldowns": "391528:Baehelkvc:own",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1289994,
+    "driver_name": "Caustic Deluge",
+    "boss": "Vexhul",
+    "t_ms": 89000,
+    "end_ms": 93000,
+    "members_hit": 23,
+    "low_pct": 71.1,
+    "damage_pct": 12.9,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilvc:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1294605,
+    "driver_name": "Vile Flood",
+    "boss": "Vexhul",
+    "t_ms": 171000,
+    "end_ms": 182000,
+    "members_hit": 25,
+    "low_pct": 4.8,
+    "damage_pct": 69.5,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkvc:ordered",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilvc:ordered;102342:Baehelkvc:ordered;102342:Kraenellvc:ordered;6940:Nahivlelnvc:ordered;33206:Dunoubrelvc:ordered;33206:Dunoubrelvc:ordered"
+   },
+   {
+    "window": 4,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 226000,
+    "end_ms": 233000,
+    "members_hit": 25,
+    "low_pct": 64.5,
+    "damage_pct": 24.6,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Kraenellvc:ordered",
+    "other_cooldowns": "391528:Baehelkvc:own",
+    "externals": "116849:Raereilvc:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Kraenellvc",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 43124,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelvc",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 56553,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 63233,
+    "how": "own",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Raereilvc",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 85141,
+    "how": "ordered",
+    "window": 2,
+    "target": "Hornarbrisvc"
+   },
+   {
+    "caster": "Nahivlelnvc",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 132744,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 139667,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Raereilvc",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 162704,
+    "how": "ordered",
+    "window": 3,
+    "target": "Nouvialeltvc"
+   },
+   {
+    "caster": "Baehelkvc",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 170434,
+    "how": "ordered",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 173633,
+    "how": "ordered",
+    "window": 3,
+    "target": "Raereilvc"
+   },
+   {
+    "caster": "Kraenellvc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 174185,
+    "how": "ordered",
+    "window": 3,
+    "target": "Lelkraelvc"
+   },
+   {
+    "caster": "Nahivlelnvc",
+    "spell": 6940,
+    "spell_name": "Blessing of Sacrifice",
+    "lane": "external",
+    "t_ms": 175355,
+    "how": "ordered",
+    "window": 3,
+    "target": "Zeithaethvc"
+   },
+   {
+    "caster": "Dunoubrelvc",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 175588,
+    "how": "ordered",
+    "window": 3,
+    "target": "Zelkakorthvc"
+   },
+   {
+    "caster": "Dunoubrelvc",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 178093,
+    "how": "ordered",
+    "window": 3,
+    "target": "Beltranusvc"
+   },
+   {
+    "caster": "Kraenellvc",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 226868,
+    "how": "ordered",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 228636,
+    "how": "own",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Raereilvc",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 228919,
+    "how": "ordered",
+    "window": 4,
+    "target": "Nahivlelnvc"
+   },
+   {
+    "caster": "Baehelkvc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 254743,
+    "how": "ordered",
+    "window": 0,
+    "target": "Hornarbrisvc"
+   }
+  ],
+  "tank_low_pct": 47.9,
+  "nontank_low_pct": 4.8,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.0,
+    "entry": 8,
+    "driver": 1291404,
+    "eta_s": 44.0,
+    "bot": "Kraenellvc",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 39762.2421875
+   },
+   {
+    "t_s": 0.0,
+    "entry": 9,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelvc",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 133648.265625
+   },
+   {
+    "t_s": 0.0,
+    "entry": 10,
+    "driver": 1308556,
+    "eta_s": 171.5,
+    "bot": "Baehelkvc",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 76.1,
+    "entry": 11,
+    "driver": 1290956,
+    "eta_s": 58.4,
+    "bot": "Nahivlelnvc",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 120150.3515625
+   },
+   {
+    "t_s": 76.1,
+    "entry": 12,
+    "driver": 1308556,
+    "eta_s": 95.4,
+    "bot": "Baehelkvc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 168.5,
+    "entry": 13,
+    "driver": 1308556,
+    "eta_s": 3.0,
+    "bot": "Baehelkvc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 168.5,
+    "entry": 14,
+    "driver": 1290956,
+    "eta_s": 59.5,
+    "bot": "Kraenellvc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 120781.546875
+   },
+   {
+    "t_s": 245.5,
+    "entry": 15,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelvc",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 132698.34375
+   }
+  ],
+  "plan_reasons": {
+   "pull": 3,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 5,
+   "replanned:new_window": 2,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "kick|-|landed": 12,
+   "kick|-|cancelled{not_cast}": 10,
+   "kick|-|cancelled{caster_dead}": 3,
+   "group_cooldown|raid_cooldown|landed": 5,
+   "external|-|landed": 9,
+   "dispel|-|missed{own}": 1,
+   "kick|-|cancelled{cast_ended}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 49,
+  "boss": "Twin Fangs",
+  "instance": 21,
+  "suffix": "va",
+  "result": "kill",
+  "duration_s": 330.7,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1293295,
+    "driver_name": "Corrosive Spit",
+    "boss": "Spawn of Vexhul",
+    "t_ms": 52000,
+    "end_ms": 56000,
+    "members_hit": 25,
+    "low_pct": 58.2,
+    "damage_pct": 12.9,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "391528:Baehelkva:own",
+    "externals": "116849:Raereilva:ordered"
+   },
+   {
+    "window": 2,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 58000,
+    "end_ms": 65000,
+    "members_hit": 25,
+    "low_pct": 52.1,
+    "damage_pct": 28.6,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelva:ordered",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilva:ordered;102342:Baehelkva:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1289994,
+    "driver_name": "Caustic Deluge",
+    "boss": "Vexhul",
+    "t_ms": 87000,
+    "end_ms": 94000,
+    "members_hit": 18,
+    "low_pct": 60.4,
+    "damage_pct": 26.5,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "6940:Nahivlelnva:ordered"
+   },
+   {
+    "window": 4,
+    "driver": 1294605,
+    "driver_name": "Vile Flood",
+    "boss": "Vexhul",
+    "t_ms": 171000,
+    "end_ms": 182000,
+    "members_hit": 23,
+    "low_pct": 0,
+    "damage_pct": 102.8,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkva:ordered",
+    "other_cooldowns": "",
+    "externals": "102342:Kraenellva:ordered;102342:Baehelkva:ordered;116849:Raereilva:ordered;33206:Dunoubrelva:ordered;33206:Dunoubrelva:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Kraenellva",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 43059,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Raereilva",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 52192,
+    "how": "ordered",
+    "window": 1,
+    "target": "Dunoubrelva"
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 52680,
+    "how": "own",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelva",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 57457,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 59179,
+    "how": "ordered",
+    "window": 2,
+    "target": "Thaetharsva"
+   },
+   {
+    "caster": "Kraenellva",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 73544,
+    "how": "ordered",
+    "window": 0,
+    "target": "Dunoubrelva"
+   },
+   {
+    "caster": "Nahivlelnva",
+    "spell": 6940,
+    "spell_name": "Blessing of Sacrifice",
+    "lane": "external",
+    "t_ms": 85216,
+    "how": "ordered",
+    "window": 3,
+    "target": "Vorgufenva"
+   },
+   {
+    "caster": "Nahivlelnva",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 133299,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 134806,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 169631,
+    "how": "ordered",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellva",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 174159,
+    "how": "ordered",
+    "window": 4,
+    "target": "Thaetharsva"
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 174532,
+    "how": "ordered",
+    "window": 4,
+    "target": "Raereilva"
+   },
+   {
+    "caster": "Raereilva",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 175499,
+    "how": "ordered",
+    "window": 4,
+    "target": "Hornarbrisva"
+   },
+   {
+    "caster": "Dunoubrelva",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 175541,
+    "how": "ordered",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelva",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 177373,
+    "how": "ordered",
+    "window": 4,
+    "target": "Kraenellva"
+   },
+   {
+    "caster": "Baehelkva",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 232749,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 43.9,
+  "nontank_low_pct": 0,
+  "deaths": 0,
+  "deaths_vile_flood": 10,
+  "plan_rows": [
+   {
+    "t_s": 0.0,
+    "entry": 8,
+    "driver": 1291404,
+    "eta_s": 44.0,
+    "bot": "Kraenellva",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 41195.34375
+   },
+   {
+    "t_s": 0.0,
+    "entry": 9,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelva",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 133648.265625
+   },
+   {
+    "t_s": 0.0,
+    "entry": 10,
+    "driver": 1308556,
+    "eta_s": 171.5,
+    "bot": "Baehelkva",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 76.1,
+    "entry": 11,
+    "driver": 1290956,
+    "eta_s": 58.4,
+    "bot": "Nahivlelnva",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 113744.703125
+   },
+   {
+    "t_s": 76.1,
+    "entry": 12,
+    "driver": 1308556,
+    "eta_s": 95.4,
+    "bot": "Baehelkva",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 168.6,
+    "entry": 13,
+    "driver": 1308556,
+    "eta_s": 2.9,
+    "bot": "Baehelkva",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 168.6,
+    "entry": 14,
+    "driver": 1290956,
+    "eta_s": 59.4,
+    "bot": "Kraenellva",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 120781.546875
+   },
+   {
+    "t_s": 245.5,
+    "entry": 15,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Kraenellva",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 139759.953125
+   }
+  ],
+  "plan_reasons": {
+   "pull": 3,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 4,
+   "replanned:new_window": 2,
+   "cancelled:order_busy": 1,
+   "cancelled:window_gone": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "kick|-|landed": 12,
+   "kick|-|cancelled{not_cast}": 10,
+   "kick|-|cancelled{caster_dead}": 3,
+   "group_cooldown|raid_cooldown|landed": 4,
+   "external|-|landed": 9,
+   "external|-|refused{busy}": 2,
+   "dispel|-|missed{own}": 1,
+   "external|-|cancelled{need_gone}": 1,
+   "group_cooldown|group_deadly|cancelled{window_closed}": 1,
+   "group_cooldown|raid_cooldown|refused{busy}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 50,
+  "boss": "Twin Fangs",
+  "instance": 24,
+  "suffix": "vd",
+  "result": "kill",
+  "duration_s": 252.6,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1289994,
+    "driver_name": "Caustic Deluge",
+    "boss": "Vexhul",
+    "t_ms": 87000,
+    "end_ms": 93000,
+    "members_hit": 15,
+    "low_pct": 38.2,
+    "damage_pct": 22.3,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "102342:Baehelkvd:ordered;116849:Raereilvd:ordered"
+   },
+   {
+    "window": 2,
+    "driver": 1308556,
+    "driver_name": "Submerge",
+    "boss": "Ithraz",
+    "t_ms": 160000,
+    "end_ms": 165000,
+    "members_hit": 22,
+    "low_pct": 21.5,
+    "damage_pct": 14.1,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkvd:own",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilvd:ordered;102342:Baehelkvd:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1294605,
+    "driver_name": "Vile Flood",
+    "boss": "Vexhul",
+    "t_ms": 171000,
+    "end_ms": 187000,
+    "members_hit": 24,
+    "low_pct": 8.4,
+    "damage_pct": 71.3,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilvd:ordered;102342:Baehelkvd:ordered;102342:Kraenellvd:ordered;33206:Dunoubrelvd:ordered;6940:Nahivlelnvd:ordered;33206:Dunoubrelvd:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Kraenellvd",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 42374,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelvd",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 56718,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 63169,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 85842,
+    "how": "ordered",
+    "window": 1,
+    "target": "Vorgufenvd"
+   },
+   {
+    "caster": "Raereilvd",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 91359,
+    "how": "ordered",
+    "window": 1,
+    "target": "Fuselnvd"
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 128297,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Nahivlelnvd",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 132684,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Raereilvd",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 162826,
+    "how": "ordered",
+    "window": 2,
+    "target": "Flodrarvd"
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 163415,
+    "how": "ordered",
+    "window": 2,
+    "target": "Kriadrarvd"
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 163628,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellvd",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 173874,
+    "how": "ordered",
+    "window": 3,
+    "target": "Thaetharsvd"
+   },
+   {
+    "caster": "Dunoubrelvd",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 175561,
+    "how": "ordered",
+    "window": 3,
+    "target": "Nahivlelnvd"
+   },
+   {
+    "caster": "Nahivlelnvd",
+    "spell": 6940,
+    "spell_name": "Blessing of Sacrifice",
+    "lane": "external",
+    "t_ms": 175780,
+    "how": "ordered",
+    "window": 3,
+    "target": "Brachorhouvd"
+   },
+   {
+    "caster": "Dunoubrelvd",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 177491,
+    "how": "ordered",
+    "window": 3,
+    "target": "Zelkakorthvd"
+   },
+   {
+    "caster": "Baehelkvd",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 189345,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellvd",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 226232,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 32.9,
+  "nontank_low_pct": 8.4,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.1,
+    "entry": 8,
+    "driver": 1291404,
+    "eta_s": 43.9,
+    "bot": "Kraenellvd",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 41371.41796875
+   },
+   {
+    "t_s": 0.1,
+    "entry": 9,
+    "driver": 1290956,
+    "eta_s": 58.4,
+    "bot": "Dunoubrelvd",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 120150.3515625
+   },
+   {
+    "t_s": 0.1,
+    "entry": 10,
+    "driver": 1308556,
+    "eta_s": 171.4,
+    "bot": "Baehelkvd",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 157062.8125
+   },
+   {
+    "t_s": 76.0,
+    "entry": 11,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Nahivlelnvd",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 123793.6953125
+   },
+   {
+    "t_s": 76.0,
+    "entry": 12,
+    "driver": 1308556,
+    "eta_s": 95.5,
+    "bot": "Baehelkvd",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 158903.921875
+   },
+   {
+    "t_s": 168.6,
+    "entry": 13,
+    "driver": 1290956,
+    "eta_s": 59.5,
+    "bot": "Kraenellvd",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 132698.34375
+   }
+  ],
+  "plan_reasons": {
+   "pull": 4,
+   "new_window": 2
+  },
+  "plan_outcomes": {
+   "fired:fired": 4,
+   "replanned:new_window": 1,
+   "replanned:spent_off_plan": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "kick|-|cancelled{cast_ended}": 1,
+   "kick|-|landed": 2,
+   "kick|-|refused{range}": 1,
+   "kick|-|cancelled{caster_dead}": 2,
+   "kick|-|cancelled{not_cast}": 1,
+   "group_cooldown|raid_cooldown|landed": 4,
+   "external|-|cancelled{need_gone}": 2,
+   "external|-|landed": 8,
+   "group_cooldown|-|fired{own}": 1,
+   "dispel|-|missed{own}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 61,
+  "boss": "Nek'zali",
+  "instance": 33,
+  "suffix": "xc",
+  "result": "kill",
+  "duration_s": 197.4,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 5000,
+    "end_ms": 10000,
+    "members_hit": 25,
+    "low_pct": 71.6,
+    "damage_pct": 16,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxc:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 34000,
+    "end_ms": 42000,
+    "members_hit": 25,
+    "low_pct": 60.9,
+    "damage_pct": 43.9,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkxc:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 3,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 81000,
+    "end_ms": 90000,
+    "members_hit": 25,
+    "low_pct": 64.4,
+    "damage_pct": 40.3,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Kraenellxc:ordered",
+    "other_cooldowns": "391528:Baehelkxc:own",
+    "externals": "102342:Baehelkxc:ordered;102342:Kraenellxc:ordered"
+   },
+   {
+    "window": 4,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 116000,
+    "end_ms": 122000,
+    "members_hit": 25,
+    "low_pct": 40.5,
+    "damage_pct": 27.8,
+    "group_cooldowns": 1,
+    "cooldowns": "31821:Nahivlelnxc:own",
+    "other_cooldowns": "",
+    "externals": "6940:Nahivlelnxc:ordered"
+   },
+   {
+    "window": 5,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 129000,
+    "end_ms": 152000,
+    "members_hit": 25,
+    "low_pct": 17,
+    "damage_pct": 91,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "391528:Baehelkxc:own",
+    "externals": "116849:Raereilxc:ordered;102342:Baehelkxc:ordered"
+   },
+   {
+    "window": 6,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 153000,
+    "end_ms": 184000,
+    "members_hit": 25,
+    "low_pct": 0,
+    "damage_pct": 96.3,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilxc:ordered;102342:Baehelkxc:ordered;102342:Kraenellxc:ordered"
+   },
+   {
+    "window": 7,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 187000,
+    "end_ms": 194000,
+    "members_hit": 25,
+    "low_pct": 45.8,
+    "damage_pct": 36.5,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxc:ordered",
+    "other_cooldowns": "",
+    "externals": "102342:Kraenellxc:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Dunoubrelxc",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 1221,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 25088,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 32489,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 74322,
+    "how": "ordered",
+    "window": 3,
+    "target": "Hizeisxc"
+   },
+   {
+    "caster": "Kraenellxc",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 75798,
+    "how": "ordered",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellxc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 85797,
+    "how": "ordered",
+    "window": 3,
+    "target": "Brachorhouxc"
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 86017,
+    "how": "own",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Nahivlelnxc",
+    "spell": 6940,
+    "spell_name": "Blessing of Sacrifice",
+    "lane": "external",
+    "t_ms": 108432,
+    "how": "ordered",
+    "window": 4,
+    "target": "Horbroumxc"
+   },
+   {
+    "caster": "Nahivlelnxc",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 116539,
+    "how": "own",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 147059,
+    "how": "own",
+    "window": 5,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxc",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 150260,
+    "how": "ordered",
+    "window": 5,
+    "target": "Nouvialeltxc"
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 150478,
+    "how": "ordered",
+    "window": 5,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellxc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 178739,
+    "how": "ordered",
+    "window": 6,
+    "target": "Muvlellxc"
+   },
+   {
+    "caster": "Dunoubrelxc",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 186772,
+    "how": "ordered",
+    "window": 7,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 75.5,
+  "nontank_low_pct": 0,
+  "deaths": 1,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.1,
+    "entry": 1,
+    "driver": 1285681,
+    "eta_s": 3.0,
+    "bot": "Dunoubrelxc",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 30848.02734375
+   },
+   {
+    "t_s": 0.1,
+    "entry": 2,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Baehelkxc",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 28.0,
+    "entry": 3,
+    "driver": 1292036,
+    "eta_s": 6.0,
+    "bot": "Baehelkxc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 28.0,
+    "entry": 4,
+    "driver": 1292036,
+    "eta_s": 42.0,
+    "bot": "Kraenellxc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 136.8,
+    "entry": 5,
+    "driver": 1292036,
+    "eta_s": 51.0,
+    "bot": "Dunoubrelxc",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 52098.71875
+   },
+   {
+    "t_s": 181.8,
+    "entry": 6,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Dunoubrelxc",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 52098.71875
+   },
+   {
+    "t_s": 181.8,
+    "entry": 7,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Baehelkxc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 52098.71875
+   }
+  ],
+  "plan_reasons": {
+   "pull": 2,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 3,
+   "replanned:new_window": 2,
+   "cancelled:window_gone": 1,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "group_cooldown|raid_cooldown|landed": 4,
+   "dispel|-|landed": 2,
+   "dispel|-|landed{own}": 2,
+   "tactic|-|landed": 49,
+   "external|-|landed": 6,
+   "tactic|-|missed{no_outcome}": 1,
+   "dispel|-|missed{own}": 1,
+   "tactic|-|missed{miss}": 1,
+   "group_cooldown|-|fired{own}": 1,
+   "tactic|-|expired{deadline}": 1,
+   "kick|-|missed{not_casting}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 62,
+  "boss": "Nek'zali",
+  "instance": 32,
+  "suffix": "xb",
+  "result": "kill",
+  "duration_s": 197.0,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 34000,
+    "end_ms": 40000,
+    "members_hit": 25,
+    "low_pct": 54.2,
+    "damage_pct": 41.4,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkxb:ordered",
+    "other_cooldowns": "391528:Baehelkxb:own",
+    "externals": "102342:Baehelkxb:ordered;102342:Kraenellxb:ordered"
+   },
+   {
+    "window": 2,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 87000,
+    "end_ms": 92000,
+    "members_hit": 25,
+    "low_pct": 74.5,
+    "damage_pct": 17.8,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Kraenellxb:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 3,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 123000,
+    "end_ms": 126000,
+    "members_hit": 25,
+    "low_pct": 73.4,
+    "damage_pct": 18.1,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "391528:Baehelkxb:own",
+    "externals": ""
+   },
+   {
+    "window": 4,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 185000,
+    "end_ms": 190000,
+    "members_hit": 25,
+    "low_pct": 76,
+    "damage_pct": 18,
+    "group_cooldowns": 1,
+    "cooldowns": "31821:Nahivlelnxb:ordered",
+    "other_cooldowns": "",
+    "externals": ""
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Dunoubrelxb",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 2969,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxb",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 32630,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxb",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 38742,
+    "how": "ordered",
+    "window": 1,
+    "target": "Raereilxb"
+   },
+   {
+    "caster": "Kraenellxb",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 38822,
+    "how": "ordered",
+    "window": 1,
+    "target": "Nahivlelnxb"
+   },
+   {
+    "caster": "Baehelkxb",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 38962,
+    "how": "own",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellxb",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 81376,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxb",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 123880,
+    "how": "own",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxb",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 147560,
+    "how": "ordered",
+    "window": 0,
+    "target": "Beltranusxb"
+   },
+   {
+    "caster": "Nahivlelnxb",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 183370,
+    "how": "ordered",
+    "window": 4,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 70.7,
+  "nontank_low_pct": 54.2,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.3,
+    "entry": 1,
+    "driver": 1285681,
+    "eta_s": 2.7,
+    "bot": "Dunoubrelxb",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 30848.02734375
+   },
+   {
+    "t_s": 0.3,
+    "entry": 2,
+    "driver": 1292036,
+    "eta_s": 33.7,
+    "bot": "Baehelkxb",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 28.0,
+    "entry": 3,
+    "driver": 1292036,
+    "eta_s": 6.0,
+    "bot": "Baehelkxb",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 28.0,
+    "entry": 4,
+    "driver": 1292036,
+    "eta_s": 42.0,
+    "bot": "Kraenellxb",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 133.4,
+    "entry": 5,
+    "driver": 1292036,
+    "eta_s": 50.9,
+    "bot": "Nahivlelnxb",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 52098.71875
+   },
+   {
+    "t_s": 178.5,
+    "entry": 6,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Nahivlelnxb",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 52098.71875
+   },
+   {
+    "t_s": 178.5,
+    "entry": 7,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Dunoubrelxb",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 52098.71875
+   }
+  ],
+  "plan_reasons": {
+   "pull": 2,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 3,
+   "replanned:new_window": 2,
+   "cancelled:window_gone": 1,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "group_cooldown|raid_cooldown|landed": 4,
+   "dispel|-|landed": 3,
+   "dispel|-|landed{own}": 2,
+   "external|-|landed": 3,
+   "tactic|-|landed": 31,
+   "tactic|-|missed{miss}": 2,
+   "tactic|-|expired{deadline}": 1,
+   "tactic|-|missed{no_outcome}": 2,
+   "tactic|-|cancelled{target_gone}": 1,
+   "kick|-|missed{not_casting}": 4,
+   "tactic|-|refused{range}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 63,
+  "boss": "Nek'zali",
+  "instance": 35,
+  "suffix": "xe",
+  "result": "kill",
+  "duration_s": 192.4,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 34000,
+    "end_ms": 40000,
+    "members_hit": 25,
+    "low_pct": 65.6,
+    "damage_pct": 38.7,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Kraenellxe:ordered",
+    "other_cooldowns": "",
+    "externals": "102342:Kraenellxe:ordered;6940:Nahivlelnxe:ordered"
+   },
+   {
+    "window": 2,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 91000,
+    "end_ms": 96000,
+    "members_hit": 25,
+    "low_pct": 57,
+    "damage_pct": 16.6,
+    "group_cooldowns": 1,
+    "cooldowns": "31821:Nahivlelnxe:ordered",
+    "other_cooldowns": "391528:Baehelkxe:own",
+    "externals": ""
+   },
+   {
+    "window": 3,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 128000,
+    "end_ms": 131000,
+    "members_hit": 24,
+    "low_pct": 75.6,
+    "damage_pct": 16,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 4,
+    "driver": 1294846,
+    "driver_name": "Anguished Echoes",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 143000,
+    "end_ms": 148000,
+    "members_hit": 25,
+    "low_pct": 47.4,
+    "damage_pct": 21.1,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilxe:ordered;102342:Baehelkxe:ordered;102342:Kraenellxe:ordered"
+   },
+   {
+    "window": 5,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 184000,
+    "end_ms": 190000,
+    "members_hit": 25,
+    "low_pct": 68,
+    "damage_pct": 28.8,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkxe:ordered",
+    "other_cooldowns": "391528:Baehelkxe:own",
+    "externals": ""
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Dunoubrelxe",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 1454,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxe",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 11265,
+    "how": "ordered",
+    "window": 0,
+    "target": "Kraenellxe"
+   },
+   {
+    "caster": "Kraenellxe",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 35141,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellxe",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 38310,
+    "how": "ordered",
+    "window": 1,
+    "target": "Kriadrarxe"
+   },
+   {
+    "caster": "Nahivlelnxe",
+    "spell": 6940,
+    "spell_name": "Blessing of Sacrifice",
+    "lane": "external",
+    "t_ms": 38862,
+    "how": "ordered",
+    "window": 1,
+    "target": "Kraenellxe"
+   },
+   {
+    "caster": "Baehelkxe",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 74368,
+    "how": "ordered",
+    "window": 0,
+    "target": "Lelkraelxe"
+   },
+   {
+    "caster": "Nahivlelnxe",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 86415,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxe",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 94300,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxe",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 145886,
+    "how": "ordered",
+    "window": 4,
+    "target": "Nahivlelnxe"
+   },
+   {
+    "caster": "Baehelkxe",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 146047,
+    "how": "ordered",
+    "window": 4,
+    "target": "Flodrarxe"
+   },
+   {
+    "caster": "Kraenellxe",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 146336,
+    "how": "ordered",
+    "window": 4,
+    "target": "Muvlellxe"
+   },
+   {
+    "caster": "Baehelkxe",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 181942,
+    "how": "ordered",
+    "window": 5,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxe",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 186613,
+    "how": "own",
+    "window": 5,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 74.2,
+  "nontank_low_pct": 47.4,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.1,
+    "entry": 1,
+    "driver": 1285681,
+    "eta_s": 2.9,
+    "bot": "Dunoubrelxe",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 30848.02734375
+   },
+   {
+    "t_s": 0.1,
+    "entry": 2,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Baehelkxe",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 28.0,
+    "entry": 3,
+    "driver": 1292036,
+    "eta_s": 6.0,
+    "bot": "Baehelkxe",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 28.0,
+    "entry": 4,
+    "driver": 1292036,
+    "eta_s": 42.0,
+    "bot": "Kraenellxe",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 35.2,
+    "entry": 5,
+    "driver": 1292036,
+    "eta_s": 34.8,
+    "bot": "Baehelkxe",
+    "spell": 740,
+    "reason": "spent_off_plan",
+    "weight": 54478.0859375
+   },
+   {
+    "t_s": 132.6,
+    "entry": 6,
+    "driver": 1292036,
+    "eta_s": 51.0,
+    "bot": "Baehelkxe",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 52098.71875
+   },
+   {
+    "t_s": 177.6,
+    "entry": 7,
+    "driver": 1292036,
+    "eta_s": 6.0,
+    "bot": "Baehelkxe",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 52098.71875
+   },
+   {
+    "t_s": 177.6,
+    "entry": 8,
+    "driver": 1292036,
+    "eta_s": 34.0,
+    "bot": "Dunoubrelxe",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 52098.71875
+   }
+  ],
+  "plan_reasons": {
+   "pull": 2,
+   "new_window": 5,
+   "spent_off_plan": 1
+  },
+  "plan_outcomes": {
+   "fired:fired": 2,
+   "replanned:new_window": 2,
+   "cancelled:order_busy": 1,
+   "replanned:spent_off_plan": 1,
+   "cancelled:window_gone": 1,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "group_cooldown|raid_cooldown|landed": 4,
+   "external|-|landed": 7,
+   "dispel|-|landed{own}": 2,
+   "dispel|-|landed": 2,
+   "group_cooldown|raid_cooldown|refused{busy}": 1,
+   "external|-|refused{busy}": 1,
+   "dispel|-|missed{own}": 1,
+   "tactic|-|landed": 27,
+   "tactic|-|missed{no_outcome}": 3,
+   "tactic|-|cancelled{target_gone}": 2,
+   "kick|-|missed{not_casting}": 2,
+   "tactic|-|refused{range}": 3,
+   "dispel|-|cancelled{need_gone}": 4
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 64,
+  "boss": "Nek'zali",
+  "instance": 34,
+  "suffix": "xd",
+  "result": "kill",
+  "duration_s": 201.3,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 5000,
+    "end_ms": 10000,
+    "members_hit": 25,
+    "low_pct": 65.1,
+    "damage_pct": 17.7,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxd:ordered",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilxd:ordered"
+   },
+   {
+    "window": 2,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 34000,
+    "end_ms": 40000,
+    "members_hit": 25,
+    "low_pct": 63.2,
+    "damage_pct": 40.7,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkxd:ordered",
+    "other_cooldowns": "391528:Baehelkxd:own",
+    "externals": "102342:Baehelkxd:ordered;102342:Kraenellxd:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 85000,
+    "end_ms": 90000,
+    "members_hit": 25,
+    "low_pct": 72.7,
+    "damage_pct": 18.7,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Kraenellxd:ordered",
+    "other_cooldowns": "",
+    "externals": "33206:Dunoubrelxd:ordered"
+   },
+   {
+    "window": 4,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 121000,
+    "end_ms": 125000,
+    "members_hit": 21,
+    "low_pct": 67.6,
+    "damage_pct": 17.3,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "391528:Baehelkxd:own",
+    "externals": ""
+   },
+   {
+    "window": 5,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 135000,
+    "end_ms": 146000,
+    "members_hit": 25,
+    "low_pct": 72,
+    "damage_pct": 38.1,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 6,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 159000,
+    "end_ms": 164000,
+    "members_hit": 25,
+    "low_pct": 65.1,
+    "damage_pct": 17.5,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilxd:ordered"
+   },
+   {
+    "window": 7,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 192000,
+    "end_ms": 198000,
+    "members_hit": 25,
+    "low_pct": 70.9,
+    "damage_pct": 31.8,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxd:ordered",
+    "other_cooldowns": "391528:Baehelkxd:own",
+    "externals": ""
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Dunoubrelxd",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 1236,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxd",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 9169,
+    "how": "ordered",
+    "window": 1,
+    "target": "Flodimxd"
+   },
+   {
+    "caster": "Baehelkxd",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 32419,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxd",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 34303,
+    "how": "ordered",
+    "window": 2,
+    "target": "Kraenellxd"
+   },
+   {
+    "caster": "Baehelkxd",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 37004,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellxd",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 38174,
+    "how": "ordered",
+    "window": 2,
+    "target": "Brachorhouxd"
+   },
+   {
+    "caster": "Kraenellxd",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 79649,
+    "how": "ordered",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelxd",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 87857,
+    "how": "ordered",
+    "window": 3,
+    "target": "Flodrarxd"
+   },
+   {
+    "caster": "Baehelkxd",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 123268,
+    "how": "own",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxd",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 154817,
+    "how": "ordered",
+    "window": 6,
+    "target": "Lelkraelxd"
+   },
+   {
+    "caster": "Dunoubrelxd",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 191891,
+    "how": "ordered",
+    "window": 7,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxd",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 194672,
+    "how": "own",
+    "window": 7,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 69.6,
+  "nontank_low_pct": 53.9,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.0,
+    "entry": 1,
+    "driver": 1292036,
+    "eta_s": 34.0,
+    "bot": "Baehelkxd",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 0.1,
+    "entry": 2,
+    "driver": 1285681,
+    "eta_s": 2.9,
+    "bot": "Dunoubrelxd",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 30848.02734375
+   },
+   {
+    "t_s": 0.1,
+    "entry": 3,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Baehelkxd",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 28.1,
+    "entry": 4,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Baehelkxd",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 28.1,
+    "entry": 5,
+    "driver": 1292036,
+    "eta_s": 41.9,
+    "bot": "Kraenellxd",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 141.5,
+    "entry": 6,
+    "driver": 1292036,
+    "eta_s": 51.0,
+    "bot": "Dunoubrelxd",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 52098.71875
+   },
+   {
+    "t_s": 186.5,
+    "entry": 7,
+    "driver": 1292036,
+    "eta_s": 6.0,
+    "bot": "Dunoubrelxd",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 52098.71875
+   },
+   {
+    "t_s": 186.5,
+    "entry": 8,
+    "driver": 1292036,
+    "eta_s": 34.0,
+    "bot": "Baehelkxd",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 38864.3359375
+   }
+  ],
+  "plan_reasons": {
+   "pull": 1,
+   "new_window": 7
+  },
+  "plan_outcomes": {
+   "replanned:new_window": 3,
+   "fired:fired": 3,
+   "cancelled:window_gone": 1,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "group_cooldown|raid_cooldown|landed": 4,
+   "external|-|landed": 5,
+   "dispel|-|landed{own}": 3,
+   "dispel|-|landed": 3,
+   "tactic|-|landed": 44,
+   "tactic|-|missed{miss}": 4,
+   "tactic|-|refused{unknown}": 3,
+   "tactic|-|cancelled{target_gone}": 1,
+   "tactic|-|missed{no_outcome}": 1,
+   "kick|-|missed{not_casting}": 3,
+   "dispel|-|cancelled{need_gone}": 2
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 65,
+  "boss": "Nek'zali",
+  "instance": 31,
+  "suffix": "xa",
+  "result": "kill",
+  "duration_s": 193.7,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1288772,
+    "driver_name": "Soulcoil Rite",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 5000,
+    "end_ms": 10000,
+    "members_hit": 25,
+    "low_pct": 57.8,
+    "damage_pct": 21.1,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxa:ordered",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilxa:ordered"
+   },
+   {
+    "window": 2,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 34000,
+    "end_ms": 40000,
+    "members_hit": 25,
+    "low_pct": 63.7,
+    "damage_pct": 37.4,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Kraenellxa:ordered",
+    "other_cooldowns": "391528:Baehelkxa:own",
+    "externals": "102342:Baehelkxa:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1289855,
+    "driver_name": "Hungering Pyre",
+    "boss": "Echo of Jawae",
+    "t_ms": 121000,
+    "end_ms": 124000,
+    "members_hit": 23,
+    "low_pct": 71.6,
+    "damage_pct": 16.2,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "391528:Baehelkxa:own",
+    "externals": ""
+   },
+   {
+    "window": 4,
+    "driver": 1292034,
+    "driver_name": "Possession Barrage",
+    "boss": "Nek'zali the Soulcoiler",
+    "t_ms": 181000,
+    "end_ms": 187000,
+    "members_hit": 25,
+    "low_pct": 62.7,
+    "damage_pct": 28,
+    "group_cooldowns": 1,
+    "cooldowns": "31821:Nahivlelnxa:ordered",
+    "other_cooldowns": "391528:Baehelkxa:own",
+    "externals": "102342:Baehelkxa:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Dunoubrelxa",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 1176,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxa",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 7262,
+    "how": "ordered",
+    "window": 1,
+    "target": "Lelkraelxa"
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 23860,
+    "how": "ordered",
+    "window": 2,
+    "target": "Nahivlelnxa"
+   },
+   {
+    "caster": "Kraenellxa",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 32260,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 37395,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 79902,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellxa",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 87433,
+    "how": "ordered",
+    "window": 0,
+    "target": "Flodrarxa"
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 122423,
+    "how": "own",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxa",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 144181,
+    "how": "ordered",
+    "window": 0,
+    "target": "Hizeisxa"
+   },
+   {
+    "caster": "Nahivlelnxa",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 179729,
+    "how": "ordered",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 184727,
+    "how": "ordered",
+    "window": 4,
+    "target": "Kriadrarxa"
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 184938,
+    "how": "own",
+    "window": 4,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 78.3,
+  "nontank_low_pct": 57.8,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.1,
+    "entry": 1,
+    "driver": 1285681,
+    "eta_s": 2.9,
+    "bot": "Dunoubrelxa",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 30848.02734375
+   },
+   {
+    "t_s": 0.1,
+    "entry": 2,
+    "driver": 1292036,
+    "eta_s": 33.9,
+    "bot": "Baehelkxa",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 28.1,
+    "entry": 3,
+    "driver": 1292036,
+    "eta_s": 5.9,
+    "bot": "Kraenellxa",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 53997.3203125
+   },
+   {
+    "t_s": 28.1,
+    "entry": 4,
+    "driver": 1292036,
+    "eta_s": 42.0,
+    "bot": "Baehelkxa",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 54597.6015625
+   },
+   {
+    "t_s": 129.9,
+    "entry": 5,
+    "driver": 1292036,
+    "eta_s": 50.9,
+    "bot": "Nahivlelnxa",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 52098.71875
+   },
+   {
+    "t_s": 174.8,
+    "entry": 6,
+    "driver": 1292036,
+    "eta_s": 6.0,
+    "bot": "Nahivlelnxa",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 52098.71875
+   },
+   {
+    "t_s": 174.8,
+    "entry": 7,
+    "driver": 1292036,
+    "eta_s": 34.0,
+    "bot": "Dunoubrelxa",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 52098.71875
+   }
+  ],
+  "plan_reasons": {
+   "pull": 2,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 3,
+   "replanned:new_window": 2,
+   "cancelled:window_gone": 1,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "group_cooldown|raid_cooldown|landed": 4,
+   "external|-|landed": 5,
+   "dispel|-|landed{own}": 1,
+   "dispel|-|landed": 2,
+   "tactic|-|landed": 28,
+   "tactic|-|missed{no_outcome}": 4,
+   "tactic|-|refused{range}": 1,
+   "kick|-|missed{not_casting}": 1,
+   "tactic|-|refused{unknown}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 66,
+  "boss": "Twin Fangs",
+  "instance": 31,
+  "suffix": "xa",
+  "result": "kill",
+  "duration_s": 356.1,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 58000,
+    "end_ms": 67000,
+    "members_hit": 25,
+    "low_pct": 73.2,
+    "damage_pct": 26.4,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxa:ordered",
+    "other_cooldowns": "391528:Baehelkxa:own",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1289994,
+    "driver_name": "Caustic Deluge",
+    "boss": "Vexhul",
+    "t_ms": 88000,
+    "end_ms": 94000,
+    "members_hit": 16,
+    "low_pct": 35.1,
+    "damage_pct": 22.8,
+    "group_cooldowns": 1,
+    "cooldowns": "31821:Nahivlelnxa:own",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilxa:ordered;102342:Baehelkxa:ordered;102342:Kraenellxa:ordered;6940:Nahivlelnxa:ordered;33206:Dunoubrelxa:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 136000,
+    "end_ms": 143000,
+    "members_hit": 25,
+    "low_pct": 71.2,
+    "damage_pct": 19.3,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "391528:Baehelkxa:own",
+    "externals": ""
+   },
+   {
+    "window": 4,
+    "driver": 1308556,
+    "driver_name": "Submerge",
+    "boss": "Ithraz",
+    "t_ms": 160000,
+    "end_ms": 165000,
+    "members_hit": 24,
+    "low_pct": 72.8,
+    "damage_pct": 15.7,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": ""
+   },
+   {
+    "window": 5,
+    "driver": 1294605,
+    "driver_name": "Vile Flood",
+    "boss": "Vexhul",
+    "t_ms": 171000,
+    "end_ms": 186000,
+    "members_hit": 25,
+    "low_pct": 0,
+    "damage_pct": 103.2,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkxa:ordered",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilxa:ordered;102342:Baehelkxa:ordered;33206:Dunoubrelxa:ordered;102342:Kraenellxa:ordered"
+   },
+   {
+    "window": 6,
+    "driver": 1289994,
+    "driver_name": "Caustic Deluge",
+    "boss": "Vexhul",
+    "t_ms": 258000,
+    "end_ms": 263000,
+    "members_hit": 12,
+    "low_pct": 30.5,
+    "damage_pct": 14.8,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "102342:Baehelkxa:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Kraenellxa",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 42298,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelxa",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 58527,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 62641,
+    "how": "own",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxa",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 85870,
+    "how": "ordered",
+    "window": 2,
+    "target": "Hornarbrisxa"
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 88330,
+    "how": "ordered",
+    "window": 2,
+    "target": "Flodrarxa"
+   },
+   {
+    "caster": "Kraenellxa",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 90411,
+    "how": "ordered",
+    "window": 2,
+    "target": "Nahivlelnxa"
+   },
+   {
+    "caster": "Nahivlelnxa",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 90841,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Nahivlelnxa",
+    "spell": 6940,
+    "spell_name": "Blessing of Sacrifice",
+    "lane": "external",
+    "t_ms": 91417,
+    "how": "ordered",
+    "window": 2,
+    "target": "Thaetharsxa"
+   },
+   {
+    "caster": "Dunoubrelxa",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 93999,
+    "how": "ordered",
+    "window": 2,
+    "target": "Kriadrarxa"
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 139150,
+    "how": "own",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 169735,
+    "how": "ordered",
+    "window": 5,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxa",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 173293,
+    "how": "ordered",
+    "window": 5,
+    "target": "Nahivlelnxa"
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 173623,
+    "how": "ordered",
+    "window": 5,
+    "target": "Horbroumxa"
+   },
+   {
+    "caster": "Dunoubrelxa",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 174184,
+    "how": "ordered",
+    "window": 5,
+    "target": "Zeithaethxa"
+   },
+   {
+    "caster": "Kraenellxa",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 182021,
+    "how": "ordered",
+    "window": 5,
+    "target": "Flodimxa"
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 232086,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 254640,
+    "how": "ordered",
+    "window": 6,
+    "target": "Hornarbrisxa"
+   },
+   {
+    "caster": "Kraenellxa",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 288546,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelxa",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 302798,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxa",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 308823,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 39.1,
+  "nontank_low_pct": 0,
+  "deaths": 0,
+  "deaths_vile_flood": 6,
+  "plan_rows": [
+   {
+    "t_s": 0.1,
+    "entry": 8,
+    "driver": 1291404,
+    "eta_s": 44.0,
+    "bot": "Kraenellxa",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 38536.9296875
+   },
+   {
+    "t_s": 0.1,
+    "entry": 9,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelxa",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 94208.171875
+   },
+   {
+    "t_s": 0.1,
+    "entry": 10,
+    "driver": 1308556,
+    "eta_s": 171.4,
+    "bot": "Baehelkxa",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 76.1,
+    "entry": 11,
+    "driver": 1290956,
+    "eta_s": 58.4,
+    "bot": "Nahivlelnxa",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 110139.3828125
+   },
+   {
+    "t_s": 76.1,
+    "entry": 12,
+    "driver": 1308556,
+    "eta_s": 95.4,
+    "bot": "Baehelkxa",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 90.9,
+    "entry": 13,
+    "driver": 1308556,
+    "eta_s": 80.6,
+    "bot": "Baehelkxa",
+    "spell": 740,
+    "reason": "spent_off_plan",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 168.6,
+    "entry": 14,
+    "driver": 1308556,
+    "eta_s": 2.9,
+    "bot": "Baehelkxa",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 168.6,
+    "entry": 15,
+    "driver": 1290956,
+    "eta_s": 59.5,
+    "bot": "Kraenellxa",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 121552.2421875
+   },
+   {
+    "t_s": 245.6,
+    "entry": 16,
+    "driver": 1291404,
+    "eta_s": 43.9,
+    "bot": "Kraenellxa",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 42545.859375
+   },
+   {
+    "t_s": 245.6,
+    "entry": 17,
+    "driver": 1290956,
+    "eta_s": 58.4,
+    "bot": "Dunoubrelxa",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 122528.15625
+   }
+  ],
+  "plan_reasons": {
+   "pull": 3,
+   "new_window": 6,
+   "spent_off_plan": 1
+  },
+  "plan_outcomes": {
+   "fired:fired": 5,
+   "replanned:new_window": 2,
+   "replanned:spent_off_plan": 2,
+   "cancelled:order_busy": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "kick|-|cancelled{cast_ended}": 1,
+   "kick|-|cancelled{not_cast}": 9,
+   "kick|-|landed": 10,
+   "kick|-|cancelled{caster_dead}": 3,
+   "group_cooldown|raid_cooldown|landed": 5,
+   "external|-|landed": 10,
+   "group_cooldown|-|fired{own}": 1,
+   "external|-|cancelled{need_gone}": 2,
+   "dispel|-|missed{own}": 1,
+   "group_cooldown|raid_cooldown|refused{busy}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 67,
+  "boss": "Twin Fangs",
+  "instance": 35,
+  "suffix": "xe",
+  "result": "kill",
+  "duration_s": 260.3,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 58000,
+    "end_ms": 67000,
+    "members_hit": 25,
+    "low_pct": 67,
+    "damage_pct": 29.2,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxe:ordered",
+    "other_cooldowns": "391528:Baehelkxe:own",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 133000,
+    "end_ms": 139000,
+    "members_hit": 25,
+    "low_pct": 70.5,
+    "damage_pct": 23.3,
+    "group_cooldowns": 1,
+    "cooldowns": "31821:Nahivlelnxe:ordered",
+    "other_cooldowns": "391528:Baehelkxe:own",
+    "externals": "116849:Raereilxe:ordered;102342:Baehelkxe:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1294605,
+    "driver_name": "Vile Flood",
+    "boss": "Vexhul",
+    "t_ms": 171000,
+    "end_ms": 182000,
+    "members_hit": 21,
+    "low_pct": 0,
+    "damage_pct": 97,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkxe:ordered",
+    "other_cooldowns": "",
+    "externals": "102342:Kraenellxe:ordered;6940:Nahivlelnxe:ordered;33206:Dunoubrelxe:ordered;33206:Dunoubrelxe:ordered;116849:Raereilxe:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Raereilxe",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 9152,
+    "how": "ordered",
+    "window": 0,
+    "target": "Hornarbrisxe"
+   },
+   {
+    "caster": "Kraenellxe",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 42469,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelxe",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 57000,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxe",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 64745,
+    "how": "own",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxe",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 126733,
+    "how": "ordered",
+    "window": 2,
+    "target": "Hizeisxe"
+   },
+   {
+    "caster": "Baehelkxe",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 128213,
+    "how": "ordered",
+    "window": 2,
+    "target": "Muvlellxe"
+   },
+   {
+    "caster": "Nahivlelnxe",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 133087,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxe",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 135286,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxe",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 169837,
+    "how": "ordered",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellxe",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 173269,
+    "how": "ordered",
+    "window": 3,
+    "target": "Raereilxe"
+   },
+   {
+    "caster": "Nahivlelnxe",
+    "spell": 6940,
+    "spell_name": "Blessing of Sacrifice",
+    "lane": "external",
+    "t_ms": 173333,
+    "how": "ordered",
+    "window": 3,
+    "target": "Zeithaethxe"
+   },
+   {
+    "caster": "Dunoubrelxe",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 175457,
+    "how": "ordered",
+    "window": 3,
+    "target": "Kraenellxe"
+   },
+   {
+    "caster": "Dunoubrelxe",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 177552,
+    "how": "ordered",
+    "window": 3,
+    "target": "Brachorhouxe"
+   },
+   {
+    "caster": "Raereilxe",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 180407,
+    "how": "ordered",
+    "window": 3,
+    "target": "Muvlellxe"
+   },
+   {
+    "caster": "Baehelkxe",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 217729,
+    "how": "ordered",
+    "window": 0,
+    "target": "Horbroumxe"
+   }
+  ],
+  "tank_low_pct": 69.4,
+  "nontank_low_pct": 0,
+  "deaths": 1,
+  "deaths_vile_flood": 3,
+  "plan_rows": [
+   {
+    "t_s": 0.0,
+    "entry": 9,
+    "driver": 1291404,
+    "eta_s": 44.0,
+    "bot": "Kraenellxe",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 38536.9296875
+   },
+   {
+    "t_s": 0.0,
+    "entry": 10,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelxe",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 94208.171875
+   },
+   {
+    "t_s": 0.0,
+    "entry": 11,
+    "driver": 1308556,
+    "eta_s": 171.5,
+    "bot": "Baehelkxe",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 76.1,
+    "entry": 12,
+    "driver": 1290956,
+    "eta_s": 58.4,
+    "bot": "Nahivlelnxe",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 111050.21875
+   },
+   {
+    "t_s": 76.1,
+    "entry": 13,
+    "driver": 1308556,
+    "eta_s": 95.4,
+    "bot": "Baehelkxe",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 168.5,
+    "entry": 14,
+    "driver": 1308556,
+    "eta_s": 3.0,
+    "bot": "Baehelkxe",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 168.5,
+    "entry": 15,
+    "driver": 1290956,
+    "eta_s": 59.5,
+    "bot": "Kraenellxe",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 121552.2421875
+   }
+  ],
+  "plan_reasons": {
+   "pull": 3,
+   "new_window": 4
+  },
+  "plan_outcomes": {
+   "fired:fired": 4,
+   "replanned:new_window": 2,
+   "cancelled:window_gone": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "kick|-|cancelled{cast_ended}": 1,
+   "kick|-|cancelled{not_cast}": 5,
+   "kick|-|refused{range}": 1,
+   "kick|-|landed": 7,
+   "external|-|landed": 9,
+   "kick|-|cancelled{caster_dead}": 1,
+   "group_cooldown|raid_cooldown|landed": 4,
+   "dispel|-|missed{own}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 68,
+  "boss": "Twin Fangs",
+  "instance": 33,
+  "suffix": "xc",
+  "result": "kill",
+  "duration_s": 331.8,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 58000,
+    "end_ms": 67000,
+    "members_hit": 25,
+    "low_pct": 82.1,
+    "damage_pct": 26.3,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxc:ordered",
+    "other_cooldowns": "391528:Baehelkxc:own",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1289994,
+    "driver_name": "Caustic Deluge",
+    "boss": "Vexhul",
+    "t_ms": 87000,
+    "end_ms": 94000,
+    "members_hit": 21,
+    "low_pct": 66.9,
+    "damage_pct": 20.4,
+    "group_cooldowns": 0,
+    "cooldowns": "",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilxc:ordered;102342:Baehelkxc:ordered"
+   },
+   {
+    "window": 3,
+    "driver": 1294605,
+    "driver_name": "Vile Flood",
+    "boss": "Vexhul",
+    "t_ms": 171000,
+    "end_ms": 181000,
+    "members_hit": 24,
+    "low_pct": 0,
+    "damage_pct": 103.7,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkxc:ordered",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilxc:ordered;102342:Baehelkxc:ordered;102342:Kraenellxc:ordered;6940:Nahivlelnxc:ordered;33206:Dunoubrelxc:ordered;33206:Dunoubrelxc:ordered"
+   },
+   {
+    "window": 4,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 304000,
+    "end_ms": 307000,
+    "members_hit": 16,
+    "low_pct": 42.2,
+    "damage_pct": 12,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxc:ordered",
+    "other_cooldowns": "391528:Baehelkxc:own",
+    "externals": ""
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Kraenellxc",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 42363,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelxc",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 57178,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 64535,
+    "how": "own",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxc",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 85122,
+    "how": "ordered",
+    "window": 2,
+    "target": "Hornarbrisxc"
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 87796,
+    "how": "ordered",
+    "window": 2,
+    "target": "Nahivlelnxc"
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 128536,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Nahivlelnxc",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 133170,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 170563,
+    "how": "ordered",
+    "window": 3,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxc",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 173287,
+    "how": "ordered",
+    "window": 3,
+    "target": "Lelkraelxc"
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 173741,
+    "how": "ordered",
+    "window": 3,
+    "target": "Flodimxc"
+   },
+   {
+    "caster": "Kraenellxc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 173780,
+    "how": "ordered",
+    "window": 3,
+    "target": "Raereilxc"
+   },
+   {
+    "caster": "Nahivlelnxc",
+    "spell": 6940,
+    "spell_name": "Blessing of Sacrifice",
+    "lane": "external",
+    "t_ms": 174296,
+    "how": "ordered",
+    "window": 3,
+    "target": "Baehelkxc"
+   },
+   {
+    "caster": "Dunoubrelxc",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 174890,
+    "how": "ordered",
+    "window": 3,
+    "target": "Zeithaethxc"
+   },
+   {
+    "caster": "Dunoubrelxc",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 178933,
+    "how": "ordered",
+    "window": 3,
+    "target": "Vorgufenxc"
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 230345,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 254797,
+    "how": "ordered",
+    "window": 0,
+    "target": "Hornarbrisxc"
+   },
+   {
+    "caster": "Dunoubrelxc",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 303153,
+    "how": "ordered",
+    "window": 4,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxc",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 305284,
+    "how": "own",
+    "window": 4,
+    "target": ""
+   }
+  ],
+  "tank_low_pct": 34.8,
+  "nontank_low_pct": 0,
+  "deaths": 1,
+  "deaths_vile_flood": 10,
+  "plan_rows": [
+   {
+    "t_s": 0.0,
+    "entry": 8,
+    "driver": 1291404,
+    "eta_s": 44.0,
+    "bot": "Kraenellxc",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 38536.9296875
+   },
+   {
+    "t_s": 0.0,
+    "entry": 9,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelxc",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 94208.171875
+   },
+   {
+    "t_s": 0.0,
+    "entry": 10,
+    "driver": 1308556,
+    "eta_s": 171.5,
+    "bot": "Baehelkxc",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 76.1,
+    "entry": 11,
+    "driver": 1290956,
+    "eta_s": 58.4,
+    "bot": "Nahivlelnxc",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 126374.25
+   },
+   {
+    "t_s": 76.1,
+    "entry": 12,
+    "driver": 1308556,
+    "eta_s": 95.4,
+    "bot": "Baehelkxc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 168.6,
+    "entry": 13,
+    "driver": 1308556,
+    "eta_s": 2.9,
+    "bot": "Baehelkxc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 168.6,
+    "entry": 14,
+    "driver": 1290956,
+    "eta_s": 59.4,
+    "bot": "Kraenellxc",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 116603.03125
+   },
+   {
+    "t_s": 245.5,
+    "entry": 15,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelxc",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 127554.1875
+   }
+  ],
+  "plan_reasons": {
+   "pull": 3,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 5,
+   "replanned:new_window": 2,
+   "replanned:healer_died": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "kick|-|landed": 5,
+   "kick|-|cancelled{not_cast}": 5,
+   "kick|-|cancelled{caster_dead}": 2,
+   "group_cooldown|raid_cooldown|landed": 5,
+   "external|-|landed": 9,
+   "dispel|-|missed{own}": 1,
+   "external|-|cancelled{covered}": 1,
+   "group_cooldown|group_deadly|refused{dead}": 1
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 69,
+  "boss": "Twin Fangs",
+  "instance": 34,
+  "suffix": "xd",
+  "result": "kill",
+  "duration_s": 269.9,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 58000,
+    "end_ms": 66000,
+    "members_hit": 25,
+    "low_pct": 61.9,
+    "damage_pct": 25.1,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxd:ordered",
+    "other_cooldowns": "391528:Baehelkxd:own",
+    "externals": ""
+   },
+   {
+    "window": 2,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 136000,
+    "end_ms": 143000,
+    "members_hit": 25,
+    "low_pct": 70.3,
+    "damage_pct": 19.2,
+    "group_cooldowns": 1,
+    "cooldowns": "31821:Nahivlelnxd:ordered",
+    "other_cooldowns": "391528:Baehelkxd:own",
+    "externals": ""
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Kraenellxd",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 42331,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelxd",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 57386,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxd",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 63408,
+    "how": "own",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxd",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 86044,
+    "how": "ordered",
+    "window": 0,
+    "target": "Hornarbrisxd"
+   },
+   {
+    "caster": "Baehelkxd",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 89512,
+    "how": "ordered",
+    "window": 0,
+    "target": "Brachorhouxd"
+   },
+   {
+    "caster": "Nahivlelnxd",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 132775,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxd",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 141106,
+    "how": "own",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxd",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 170136,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxd",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 202273,
+    "how": "ordered",
+    "window": 0,
+    "target": "Zelkakorthxd"
+   }
+  ],
+  "tank_low_pct": 79.1,
+  "nontank_low_pct": 47.6,
+  "deaths": 0,
+  "deaths_vile_flood": 0,
+  "plan_rows": [
+   {
+    "t_s": 0.0,
+    "entry": 9,
+    "driver": 1291404,
+    "eta_s": 44.0,
+    "bot": "Kraenellxd",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 38451.27734375
+   },
+   {
+    "t_s": 0.0,
+    "entry": 10,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelxd",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 94208.171875
+   },
+   {
+    "t_s": 0.0,
+    "entry": 11,
+    "driver": 1308556,
+    "eta_s": 171.5,
+    "bot": "Baehelkxd",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 76.1,
+    "entry": 12,
+    "driver": 1290956,
+    "eta_s": 58.4,
+    "bot": "Nahivlelnxd",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 135570.765625
+   },
+   {
+    "t_s": 76.1,
+    "entry": 13,
+    "driver": 1308556,
+    "eta_s": 95.4,
+    "bot": "Baehelkxd",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 137502.90625
+   }
+  ],
+  "plan_reasons": {
+   "pull": 3,
+   "new_window": 2
+  },
+  "plan_outcomes": {
+   "fired:fired": 4,
+   "replanned:new_window": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "kick|-|landed": 5,
+   "kick|-|cancelled{not_cast}": 3,
+   "kick|-|cancelled{caster_dead}": 2,
+   "kick|-|cancelled{cast_ended}": 1,
+   "group_cooldown|raid_cooldown|landed": 4,
+   "external|-|landed": 3
+  },
+  "no_outcome_orders": []
+ },
+ {
+  "encounter": 70,
+  "boss": "Twin Fangs",
+  "instance": 32,
+  "suffix": "xb",
+  "result": "kill",
+  "duration_s": 283.7,
+  "windows": [
+   {
+    "window": 1,
+    "driver": 1292806,
+    "driver_name": "Stir the Depths",
+    "boss": "Vexhul",
+    "t_ms": 58000,
+    "end_ms": 67000,
+    "members_hit": 25,
+    "low_pct": 5.7,
+    "damage_pct": 26.8,
+    "group_cooldowns": 1,
+    "cooldowns": "62618:Dunoubrelxb:ordered",
+    "other_cooldowns": "391528:Baehelkxb:own",
+    "externals": "102342:Kraenellxb:ordered;116849:Raereilxb:ordered"
+   },
+   {
+    "window": 2,
+    "driver": 1294605,
+    "driver_name": "Vile Flood",
+    "boss": "Vexhul",
+    "t_ms": 171000,
+    "end_ms": 182000,
+    "members_hit": 22,
+    "low_pct": 0,
+    "damage_pct": 125.3,
+    "group_cooldowns": 1,
+    "cooldowns": "740:Baehelkxb:ordered",
+    "other_cooldowns": "",
+    "externals": "116849:Raereilxb:ordered;102342:Kraenellxb:ordered;102342:Baehelkxb:ordered;6940:Nahivlelnxb:ordered;33206:Dunoubrelxb:ordered;33206:Dunoubrelxb:ordered"
+   }
+  ],
+  "cooldowns": [
+   {
+    "caster": "Kraenellxb",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 42866,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Kraenellxb",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 52328,
+    "how": "ordered",
+    "window": 1,
+    "target": "Zeithaethxb"
+   },
+   {
+    "caster": "Dunoubrelxb",
+    "spell": 62618,
+    "spell_name": "Power Word: Barrier",
+    "lane": "group",
+    "t_ms": 57338,
+    "how": "ordered",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxb",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 59469,
+    "how": "own",
+    "window": 1,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxb",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 63380,
+    "how": "ordered",
+    "window": 1,
+    "target": "Zeithaethxb"
+   },
+   {
+    "caster": "Baehelkxb",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 85853,
+    "how": "ordered",
+    "window": 0,
+    "target": "Hornarbrisxb"
+   },
+   {
+    "caster": "Nahivlelnxb",
+    "spell": 31821,
+    "spell_name": "Aura Mastery",
+    "lane": "group",
+    "t_ms": 132819,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxb",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 162835,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxb",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 170200,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxb",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 173192,
+    "how": "ordered",
+    "window": 2,
+    "target": "Kraenellxb"
+   },
+   {
+    "caster": "Kraenellxb",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 173413,
+    "how": "ordered",
+    "window": 2,
+    "target": "Lelkraelxb"
+   },
+   {
+    "caster": "Baehelkxb",
+    "spell": 102342,
+    "spell_name": "Ironbark",
+    "lane": "external",
+    "t_ms": 173472,
+    "how": "ordered",
+    "window": 2,
+    "target": "Thaetharsxb"
+   },
+   {
+    "caster": "Nahivlelnxb",
+    "spell": 6940,
+    "spell_name": "Blessing of Sacrifice",
+    "lane": "external",
+    "t_ms": 173587,
+    "how": "ordered",
+    "window": 2,
+    "target": "Raereilxb"
+   },
+   {
+    "caster": "Dunoubrelxb",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 176207,
+    "how": "ordered",
+    "window": 2,
+    "target": ""
+   },
+   {
+    "caster": "Dunoubrelxb",
+    "spell": 33206,
+    "spell_name": "Pain Suppression",
+    "lane": "external",
+    "t_ms": 178217,
+    "how": "ordered",
+    "window": 2,
+    "target": "Baehelkxb"
+   },
+   {
+    "caster": "Kraenellxb",
+    "spell": 740,
+    "spell_name": "Tranquility",
+    "lane": "group",
+    "t_ms": 227215,
+    "how": "ordered",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Baehelkxb",
+    "spell": 391528,
+    "spell_name": "Convoke the Spirits",
+    "lane": "other",
+    "t_ms": 234436,
+    "how": "own",
+    "window": 0,
+    "target": ""
+   },
+   {
+    "caster": "Raereilxb",
+    "spell": 116849,
+    "spell_name": "Life Cocoon",
+    "lane": "external",
+    "t_ms": 254583,
+    "how": "ordered",
+    "window": 0,
+    "target": "Vorgufenxb"
+   }
+  ],
+  "tank_low_pct": 25.3,
+  "nontank_low_pct": 0,
+  "deaths": 3,
+  "deaths_vile_flood": 4,
+  "plan_rows": [
+   {
+    "t_s": 0.1,
+    "entry": 8,
+    "driver": 1291404,
+    "eta_s": 43.9,
+    "bot": "Kraenellxb",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 38451.27734375
+   },
+   {
+    "t_s": 0.1,
+    "entry": 9,
+    "driver": 1290956,
+    "eta_s": 58.4,
+    "bot": "Dunoubrelxb",
+    "spell": 62618,
+    "reason": "pull",
+    "weight": 94208.171875
+   },
+   {
+    "t_s": 0.1,
+    "entry": 10,
+    "driver": 1308556,
+    "eta_s": 171.4,
+    "bot": "Baehelkxb",
+    "spell": 740,
+    "reason": "pull",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 76.0,
+    "entry": 11,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Nahivlelnxb",
+    "spell": 31821,
+    "reason": "new_window",
+    "weight": 135570.765625
+   },
+   {
+    "t_s": 76.0,
+    "entry": 12,
+    "driver": 1308556,
+    "eta_s": 95.5,
+    "bot": "Baehelkxb",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 168.5,
+    "entry": 13,
+    "driver": 1308556,
+    "eta_s": 3.0,
+    "bot": "Baehelkxb",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 137502.90625
+   },
+   {
+    "t_s": 168.5,
+    "entry": 14,
+    "driver": 1290956,
+    "eta_s": 59.5,
+    "bot": "Kraenellxb",
+    "spell": 740,
+    "reason": "new_window",
+    "weight": 96911.3671875
+   },
+   {
+    "t_s": 245.6,
+    "entry": 15,
+    "driver": 1290956,
+    "eta_s": 58.5,
+    "bot": "Dunoubrelxb",
+    "spell": 62618,
+    "reason": "new_window",
+    "weight": 122220.1171875
+   }
+  ],
+  "plan_reasons": {
+   "pull": 3,
+   "new_window": 5
+  },
+  "plan_outcomes": {
+   "fired:fired": 5,
+   "replanned:new_window": 2,
+   "cancelled:pull_end": 1
+  },
+  "plan_no_outcome": [],
+  "order_states": {
+   "kick|-|landed": 3,
+   "kick|-|cancelled{not_cast}": 3,
+   "kick|-|cancelled{caster_dead}": 2,
+   "group_cooldown|raid_cooldown|landed": 5,
+   "external|-|landed": 10,
+   "dispel|-|missed{own}": 1,
+   "group_cooldown|group_deadly|cancelled{window_closed}": 1
+  },
+  "no_outcome_orders": []
+ }
+]
