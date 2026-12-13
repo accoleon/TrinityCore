@@ -101,8 +101,6 @@ namespace
     constexpr uint32 BOT_COOLDOWN_PLAN_MOVE_MS = 3000;
     /// The damage of a window led by a follow-up hit row is answered for this long from its landing.
     constexpr uint32 BOT_COOLDOWN_PLAN_HIT_WINDOW_MS = 8000;
-    /// No reactive group-deadly order and no own cast while a planned window begins within this.
-    constexpr uint32 BOT_COOLDOWN_PLAN_GUARD_MS = 10000;
 
     struct Upcoming
     {
@@ -329,7 +327,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             auto const& guardSequence = cooldowns.Sequence[groupGuid];
             bool const plannedSoon = std::any_of(guardSequence.begin(), guardSequence.end(), [&](BotCooldownPlan::PlanEntry const& entry)
             {
-                return LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_GUARD_MS)
+                return LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS)
                     && BotCooldownPlan::After(entry.Row.EndMs, now);
             });
             if (auto const since = cooldowns.DeadlySince.find(groupGuid); !plannedSoon && since != cooldowns.DeadlySince.end())
@@ -723,12 +721,13 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot) const
             return std::nullopt;
         if (board.AcceptedOrderOf(bot->GetGUID()))
             return false;
-        // A planned window begins soon: its planned order answers it, no own cast before it.
+        // A planned window is due (from its order's lead to its end): its planned order answers it, no own cast in it.
+        // Damage the plan does not hold keeps the own rows and the reactive windows outside that span.
         uint32 const now = GameTime::GetGameTimeMS();
         auto const sequence = controller->CooldownBoard().Sequence.find(party);
         if (sequence != controller->CooldownBoard().Sequence.end())
             for (BotCooldownPlan::PlanEntry const& entry : sequence->second)
-                if (LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_GUARD_MS)
+                if (LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS)
                     && BotCooldownPlan::After(entry.Row.EndMs, now))
                     return true;
         bool noCandidate = false;
