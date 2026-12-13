@@ -1,0 +1,76 @@
+== encounters (per instance) ==
+instance_id         name         result  fight_s
+-----------  ------------------  ------  -------
+          1  The Hoardmonger     kill         23
+          1  Sentinel of Winter  kill         23
+          1  Nalorakk            kill         23
+          2  The Hoardmonger     kill         20
+          2  Sentinel of Winter  kill         21
+          2  Nalorakk            kill         31
+          3  The Hoardmonger     kill         20
+          3  Sentinel of Winter  kill         23
+          3  Nalorakk            kill         29
+          4  The Hoardmonger     kill         24
+          4  Sentinel of Winter  kill         23
+          4  Nalorakk            kill         29
+          5  The Hoardmonger     kill         26
+          5  Sentinel of Winter  kill         20
+          5  Nalorakk            kill         32
+          6  The Hoardmonger     kill         23
+          6  Sentinel of Winter  kill         25
+          6  Nalorakk            kill         29
+          7  The Hoardmonger     kill         21
+          7  Sentinel of Winter  kill         17
+          7  Nalorakk            kill         35
+          8  The Hoardmonger     kill         20
+          8  Sentinel of Winter  kill         23
+          8  Nalorakk            kill         24
+== run.end ==
+inst  ended_by  pulls  killed  deaths  wipes  seconds  bosses
+----  --------  -----  ------  ------  -----  -------  ------
+   1  finished     49     136       0      0     1380  3/3
+   2  finished     51     138       0      0     1302  3/3
+   3  finished     51     138       0      0     1263  3/3
+   4  finished     49     138       0      0     1370  3/3
+   5  finished     50     138       0      0     1301  3/3
+   6  finished     48     136       0      0     1297  3/3
+   7  finished     50     137       0      0     1292  3/3
+   8  finished     50     139       0      0     1237  3/3
+== Guide.step.failed (map 2825) ==
+inst  step  npc  reason  idle_s  then_
+----  ----  ---  ------  ------  -----
+== Guide.step.failed reason no_progress, count ==
+no_progress
+-----------
+          0
+== dungeon_guide steer rows near the lip (4205..4245, -5205..-5170), by kind ==
+  name        type      candidate  reason    far_plan   n
+---------  -----------  ---------  -------  ----------  -
+Vorgufena  leg                                          2
+Vorgufena  leg                              avoid_path  2
+Vorgufena  walk_reject  direct     step_up              1
+Vorgufena  walk_reject  path       step_up              1
+Vorgufenb  leg                                          2
+Vorgufenc  leg                                          2
+Vorgufenc  leg                              avoid_path  1
+Vorgufenc  walk_reject  direct     step_up              1
+Vorgufend  leg                                          2
+Vorgufene  leg                                          2
+Vorgufenf  leg                                          2
+Vorgufeng  leg                                          2
+Vorgufeng  leg                              avoid_path  1
+Vorgufeng  walk_reject  path       step_up              1
+Vorgufenh  leg                                          1
+== avoid_path legs (any caller) ==
+  name        caller      legs  min_x   max_x
+---------  -------------  ----  ------  ------
+Baehelke   follow_stop       1  4547.1  4547.1
+Baehelkf   follow_stop       1  4232.9  4232.9
+Kriadrarf  follow_stop       1  4219.9  4219.9
+Vorgufena  dungeon_guide     3  4193.8  4221.3
+Vorgufenc  dungeon_guide     2  4192.6  4216.9
+Vorgufend  dungeon_guide     2  4192.5  4203.0
+Vorgufeng  dungeon_gate      1  4291.2  4291.2
+Vorgufeng  dungeon_guide     2  4181.3  4206.8
+Vorgufenh  dungeon_guide     2  4170.4  4202.0
+Vpdkrunf   quest             2  1587.3  1604.0
