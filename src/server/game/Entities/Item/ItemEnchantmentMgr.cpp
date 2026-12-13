@@ -129,6 +129,8 @@ float GetRandomPropertyPoints(uint32 itemLevel, uint32 quality, uint32 inventory
         case INVTYPE_WEAPON:
         case INVTYPE_WEAPONMAINHAND:
         case INVTYPE_WEAPONOFFHAND:
+        case INVTYPE_SHIELD:
+        case INVTYPE_HOLDABLE:
             propIndex = 3;
             break;
         case INVTYPE_SHOULDERS:
@@ -141,9 +143,7 @@ float GetRandomPropertyPoints(uint32 itemLevel, uint32 quality, uint32 inventory
         case INVTYPE_NECK:
         case INVTYPE_WRISTS:
         case INVTYPE_FINGER:
-        case INVTYPE_SHIELD:
         case INVTYPE_CLOAK:
-        case INVTYPE_HOLDABLE:
             propIndex = 2;
             break;
         case INVTYPE_RELIC:
