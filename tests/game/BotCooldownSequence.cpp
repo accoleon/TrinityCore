@@ -201,3 +201,40 @@ TEST_CASE("Sequence plan: other parties, non-healers and cooldowns without a rai
     deadlyOnly.Cooldowns[0].Deadly = true;
     CHECK(BotCooldownPlan::PlanSequence({ Window(1, 10000) }, { other, dps, deadlyOnly }, Now, Lead).empty());
 }
+
+TEST_CASE("Sequence plan: a bot holding two accepted orders of one spell lands the one its outcome marked", "[botcooldownplan]")
+{
+    BotOrder::Board board;
+    BotCooldownPlan::State state;
+    BotCooldownPlan::Lane lane(board, state);
+    ObjectGuid const healer = Guid(1);
+    auto issue = [&](uint64 window)
+    {
+        BotCooldownPlan::Order order;
+        order.Kind = BotCooldownPlan::OrderKind::GroupCooldown;
+        order.Party = Raid;
+        order.Bot = healer;
+        order.BotName = "healer";
+        order.Spell = Tranquility;
+        order.Cooldown.WindowKey = window;
+        return board.Issue(std::move(order), Now).Id;
+    };
+    uint64 const reactive = issue(77);
+    uint64 const planned = issue(77);
+    REQUIRE(board.Ack(reactive, BotCooldownPlan::Reason::None, Now + 10));
+    REQUIRE(board.Ack(planned, BotCooldownPlan::Reason::None, Now + 10));
+
+    // The aura applies inside the cast call, before the rotation reports the cast.
+    lane.Outcome(healer, Now + 20);
+    uint64 const fired = lane.Fire(healer, "healer", Raid, Tranquility, 8000, Now + 20);
+    REQUIRE(fired == planned);
+    REQUIRE(lane.Find(planned)->State == BotCooldownPlan::OrderState::Landed);
+    REQUIRE(lane.Find(reactive)->State == BotCooldownPlan::OrderState::Accepted);
+
+    // No fired order of the bot is left to close missed{no_outcome}.
+    BotCooldownPlan::Snapshot snapshot;
+    snapshot.NowMs = Now + 3000;
+    lane.Sweep(snapshot, BotCooldownPlan::Config{});
+    for (BotCooldownPlan::Order const& order : lane.Orders())
+        REQUIRE(order.State != BotCooldownPlan::OrderState::Missed);
+}

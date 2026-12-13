@@ -58,10 +58,19 @@ namespace BotCooldownPlan
 
     uint64 Lane::Fire(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, uint32 effectMs, uint32 nowMs)
     {
+        // The order the outcome inside the cast call marked is the one that fired (`Outcome` marks the bot's latest
+        // accepted order); without a mark, the bot's first unfired order of the spell.
+        Order* fired = nullptr;
         for (Order& order : _board.Of(OrderKind::GroupCooldown))
         {
             if (order.Bot != bot || order.Spell != spell || order.Why == Reason::Own || !IsUnfired(order.State))
                 continue;
+            if (!fired || (order.Cooldown.OutcomeSeen && !fired->Cooldown.OutcomeSeen))
+                fired = &order;
+        }
+        if (fired)
+        {
+            Order& order = *fired;
             order.Cooldown.FiredMs = nowMs;
             order.Cooldown.EffectMs = effectMs;
             _board.SetState(order, OrderState::Fired, Reason::None, nowMs);
