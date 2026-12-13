@@ -61,6 +61,9 @@ enum ShamanSpells
     SPELL_SHAMAN_CRASH_LIGHTNING_CLEAVE         = 187878,
     SPELL_SHAMAN_CRASH_LIGHTNING_DAMAGE_BUFF    = 333964,
     SPELL_SHAMAN_STORM_UNLEASHED_TALENT         = 1262713,
+    SPELL_SHAMAN_RIDE_THE_LIGHTNING_CHAIN       = 211094,
+    SPELL_SHAMAN_STORM_UNLEASHED_ELECTROCUTE    = 1252373,
+    SPELL_SHAMAN_CRASH_LIGHTNING_UNLEASHED      = 1252431,
     SPELL_SHAMAN_STORM_UNLEASHED_BUFF           = 1262830,
     SPELL_SHAMAN_DELUGE_AURA                    = 200075,
     SPELL_SHAMAN_DELUGE_TALENT                  = 200076,
@@ -723,12 +726,36 @@ class spell_sha_crash_lightning_discharge : public SpellScript
 };
 
 // 187874 - Crash Lightning
-// Every cast enhances the weapons (1252415), whatever number of enemies it hit.
+// Every cast enhances the weapons (1252415), whatever number of enemies it hit. Storm Unleashed 1252373 electrocutes
+// each struck enemy effect 1 more times (1252431, half the hit's coefficient in the client data). The area trigger
+// 1252433 carries no tick timing the server reads: the ticks land 1.3 s and 2.3 s after the hit, as on Warcraft Logs
+// (YrXcwT3CxzbGtPQg#1: 41460 -> 42805, 43778; 48025 -> 49337, 50349).
 class spell_sha_crash_lightning : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_CRASH_LIGHTNING_WEAPON });
+        return ValidateSpellInfo({ SPELL_SHAMAN_CRASH_LIGHTNING_WEAPON, SPELL_SHAMAN_CRASH_LIGHTNING_UNLEASHED })
+            && ValidateSpellEffect({ { SPELL_SHAMAN_STORM_UNLEASHED_ELECTROCUTE, EFFECT_1 } });
+    }
+
+    void Electrocute(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* shaman = GetCaster();
+        Unit* target = GetHitUnit();
+        AuraEffect const* stormUnleashed = shaman->GetAuraEffect(SPELL_SHAMAN_STORM_UNLEASHED_ELECTROCUTE, EFFECT_1);
+        if (!target || !stormUnleashed)
+            return;
+
+        for (int32 i = 0; i < stormUnleashed->GetAmount(); ++i)
+            shaman->m_Events.AddEventAtOffset([shaman, targetGuid = target->GetGUID()]()
+            {
+                Unit* struck = ObjectAccessor::GetUnit(*shaman, targetGuid);
+                if (!struck || !struck->IsAlive())
+                    return;
+                shaman->CastSpell(struck, SPELL_SHAMAN_CRASH_LIGHTNING_UNLEASHED, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK
+                });
+            }, 1300ms + i * 1000ms);
     }
 
     void ApplyWeaponEnhancement() const
@@ -747,6 +774,7 @@ class spell_sha_crash_lightning : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_sha_crash_lightning::ApplyWeaponEnhancement);
+        OnEffectHitTarget += SpellEffectFn(spell_sha_crash_lightning::Electrocute, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -2361,6 +2389,8 @@ class spell_sha_maelstrom_weapon_proc : public AuraScript
             case SPELL_SHAMAN_PRIMORDIAL_FIRE:
             case SPELL_SHAMAN_PRIMORDIAL_FROST:
             case SPELL_SHAMAN_PRIMORDIAL_LIGHTNING:
+            // Ride the Lightning's Chain Lightning shares Chain Lightning's class mask but spends no Maelstrom Weapon
+            case SPELL_SHAMAN_RIDE_THE_LIGHTNING_CHAIN:
                 return false;
             default:
                 break;
@@ -4611,7 +4641,6 @@ enum ShamanEnhancementTotemicSpells
     SPELL_SHAMAN_MOLTEN_WEAPON                  = 224125,
     SPELL_SHAMAN_CRACKLING_SURGE                = 224127,
     SPELL_SHAMAN_DOOM_WINDS_TALENT              = 384352,
-    SPELL_SHAMAN_RIDE_THE_LIGHTNING_CHAIN       = 211094,
 };
 
 constexpr uint32 NPC_SHAMAN_SURGING_TOTEM = 225409;
@@ -4850,9 +4879,8 @@ class spell_sha_ride_the_lightning : public AuraScript
 
     static void HandleProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
     {
-        // no proc events: Chain Lightning's class mask would spend Maelstrom Weapon (the Maelstrom Weapon consumer)
         eventInfo.GetActor()->CastSpell(eventInfo.GetActionTarget(), SPELL_SHAMAN_RIDE_THE_LIGHTNING_CHAIN, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_DISALLOW_PROC_EVENTS,
+            .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringAura = aurEff
         });
     }
