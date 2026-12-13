@@ -4877,9 +4877,18 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // While the bot moves, a spell the core would refuse or break for the move (`Spell::CheckMovement`: a cast time
         // with the Movement interrupt flag, or a channel that does not allow movement, unless the caster may cast it
         // while moving) is not started: the walk goes on to the instants below it in the same tick, and the bot is not
-        // turned to face a target for a cast the core refuses with SPELL_FAILED_MOVING.
+        // turned to face a target for a cast the core refuses with SPELL_FAILED_MOVING. The cast time is the one the core
+        // casts with: the caster's cast time modifiers (`WorldObject::ModSpellCastTime`) make a spell instant (Maelstrom
+        // Weapon's Lightning Bolt at 5 stacks).
+        int32 movingCastTime = 0;
+        if (bot->isMoving())
+        {
+            movingCastTime = int32(castInfo->CalcCastTime());
+            if (movingCastTime > 0)
+                bot->ModSpellCastTime(castInfo, movingCastTime);
+        }
         if (bot->isMoving() && !bot->CanCastSpellWhileMoving(castInfo)
-            && ((castInfo->CalcCastTime() > 0 && castInfo->InterruptFlags.HasFlag(SpellInterruptFlags::Movement))
+            && ((movingCastTime > 0 && castInfo->InterruptFlags.HasFlag(SpellInterruptFlags::Movement))
                 || (castInfo->IsChanneled() && !castInfo->IsMoveAllowedChannel())))
         {
             if (debug && StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 13u))
