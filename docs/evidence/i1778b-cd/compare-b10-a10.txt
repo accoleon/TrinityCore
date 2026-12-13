@@ -1,0 +1,73 @@
+## Nek'zali
+  pulls: b10 10 | a10 10
+  kills: b10 10 | a10 10
+  kill_median: b10 192.3 | a10 197.2
+  windows: b10 46 | a10 51
+  covered: b10 29 | a10 34
+  covered_pct: b10 63.0 | a10 66.7
+  two_plus: b10 0 | a10 1
+  low_median: b10 66.8 | a10 66.9
+  windows_nvf: b10 46 | a10 51
+  covered_nvf: b10 29 | a10 34
+  covered_nvf_pct: b10 63.0 | a10 66.7
+  low_median_nvf: b10 66.8 | a10 66.9
+  vf_windows: b10 0 | a10 0
+  vf_covered: b10 0 | a10 0
+  deaths: b10 0 | a10 1
+  vf_deaths: b10 0 | a10 0
+  tank_low: b10 75.3 | a10 74.8
+  tank_low_waves: b10 [74.8, 76.9] | a10 [75.8, 74.2]
+  nontank_low: b10 45.7 | a10 54.0
+  nontank_low_waves: b10 [56.7, 44.8] | a10 [56.3, 53.9]
+  own: b10 3 | a10 3
+  ordered: b10 31 | a10 39
+  order_states: b10 {'group_cooldown|-|fired{own}': 4, 'group_cooldown|raid_cooldown|landed': 30} | a10 {'group_cooldown|raid_cooldown|landed': 39, 'group_cooldown|-|fired{own}': 3, 'group_cooldown|raid_cooldown|refused{busy}': 1}
+  plan_rows: b10 0 | a10 72
+  plan_outcomes: b10 {} | a10 {'fired:fired': 29, 'replanned:new_window': 21, 'cancelled:window_gone': 9, 'cancelled:pull_end': 10, 'replanned:spent_off_plan': 2, 'cancelled:order_busy': 1}
+  no_outcome_entries: b10 0 | a10 0
+  missed_no_outcome: b10 0 | a10 0
+  CHECK covered share higher: PASS
+  CHECK windows with >=2 == 0: FAIL
+  CHECK low_median higher: PASS
+  CHECK deaths excl. Vile Flood no higher: FAIL
+  CHECK kills 10/10 both: PASS
+  CHECK tank low >= b10 - 3: PASS
+  CHECK non-tank low >= b10 - 3: PASS
+  CHECK plan rows all reached an outcome, 0 missed{no_outcome}: PASS
+## Twin Fangs
+  pulls: b10 10 | a10 10
+  kills: b10 9 | a10 10
+  kill_median: b10 281.1 | a10 276.4
+  windows: b10 37 | a10 31
+  covered: b10 12 | a10 21
+  covered_pct: b10 32.4 | a10 67.7
+  two_plus: b10 6 | a10 0
+  low_median: b10 59.5 | a10 58.2
+  windows_nvf: b10 29 | a10 23
+  covered_nvf: b10 4 | a10 14
+  covered_nvf_pct: b10 13.8 | a10 60.9
+  low_median_nvf: b10 68.9 | a10 64.5
+  vf_windows: b10 8 | a10 8
+  vf_covered: b10 8 | a10 7
+  deaths: b10 16 | a10 5
+  vf_deaths: b10 58 | a10 34
+  tank_low: b10 53.2 | a10 45.5
+  tank_low_waves: b10 [53, 54.8] | a10 [47, 39.1]
+  nontank_low: b10 0.0 | a10 0.0
+  nontank_low_waves: b10 [0, 0] | a10 [4.8, 0]
+  own: b10 22 | a10 2
+  ordered: b10 0 | a10 44
+  order_states: b10 {'group_cooldown|-|fired{own}': 21} | a10 {'group_cooldown|raid_cooldown|landed': 44, 'group_cooldown|raid_cooldown|refused{busy}': 3, 'group_cooldown|group_deadly|cancelled{window_closed}': 2, 'group_cooldown|-|fired{own}': 2, 'group_cooldown|group_deadly|refused{dead}': 1}
+  plan_rows: b10 0 | a10 74
+  plan_outcomes: b10 {} | a10 {'fired:fired': 44, 'replanned:new_window': 17, 'cancelled:order_busy': 3, 'cancelled:pull_end': 4, 'cancelled:window_gone': 2, 'replanned:spent_off_plan': 3, 'replanned:healer_died': 1}
+  no_outcome_entries: b10 0 | a10 0
+  missed_no_outcome: b10 0 | a10 0
+  CHECK covered share higher: PASS
+  CHECK windows with >=2 == 0: PASS
+  CHECK low_median_nvf higher: FAIL
+  CHECK deaths excl. Vile Flood no higher: PASS
+  CHECK kills 10/10 both: FAIL
+  CHECK tank low >= b10 - 3: FAIL
+  CHECK non-tank low >= b10 - 3: PASS
+  CHECK plan rows all reached an outcome, 0 missed{no_outcome}: PASS
+ALL FAIL
