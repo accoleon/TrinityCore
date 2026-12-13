@@ -41,24 +41,30 @@ when knows(1459) and self_level >= 8 and ready(1459) and any(party_members, hp_p
 when knows(235313) and ready(235313) and in_combat and not has_aura(235313) and (melee_attackers_within(8) >= 1 or attackers >= 2 or self_hp_pct <= 80) -> cast 235313 self
 when knows(122) and ready(122) and in_combat and not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 2 or (melee_attackers_within(8) >= 1 and self_hp_pct <= 60)) -> cast 122 self
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 3 and self_mana_pct >= 15 -> cast 1449 self
-# step 3: 2120 Flamestrike
-when knows(2120) and self_level >= 12 and ready(2120) and in_combat and not own_aura_up(2120) and not weapon_imbued(2120) and not poison_class_up(2120) and not heal_not_needed(2120) and not dot_still_running(2120) -> cast 2120
-# step 4: 1254851 Flamestrike
-when knows(1254851) and self_level >= 12 and ready(1254851) and in_combat and not own_aura_up(1254851) and not weapon_imbued(1254851) and not poison_class_up(1254851) and not heal_not_needed(1254851) and not dot_still_running(1254851) -> cast 1254851
-# step 5: 11366 Pyroblast
-when knows(11366) and self_level >= 12 and ready(11366) and in_combat and not own_aura_up(11366) and not weapon_imbued(11366) and not poison_class_up(11366) and not heal_not_needed(11366) and not dot_still_running(11366) -> cast 11366
-# step 6: 153561 Meteor
-when knows(153561) and self_level >= 10 and ready(153561) and in_combat and not own_aura_up(153561) and not weapon_imbued(153561) and not poison_class_up(153561) and not heal_not_needed(153561) and not dot_still_running(153561) -> cast 153561
-# step 7: 190319 Combustion
-when knows(190319) and self_level >= 29 and ready(190319) and in_combat and not own_aura_up(190319) and not weapon_imbued(190319) and not poison_class_up(190319) and not heal_not_needed(190319) and not dot_still_running(190319) -> cast 190319
-# step 8: 108853 Fire Blast
-when knows(108853) and self_level >= 32 and ready(108853) and in_combat and not own_aura_up(108853) and not weapon_imbued(108853) and not poison_class_up(108853) and not heal_not_needed(108853) and not dot_still_running(108853) -> cast 108853
+# The Fire priority follows SimulationCraft midnight ActionPriorityLists/default/mage_fire.simc (the
+# sf_combustion, sf_filler and fireblast lists). Pyroblast and Flamestrike are cast on Hot Streak! 48108 (instant)
+# or Pyroclasm 269651 only; neither is a hard-cast filler. Flamestrike replaces Pyroblast only at 3+ enemies
+# around the target and only with Fuel the Fire 416094 talented (`variable.sf_filler_flamestrike` is
+# 3 + 999 * !talent.fuel_the_fire). Fireball is the filler; Fire Blast turns Heating Up 48107 into Hot Streak!.
+# The engine starts no rule while the bot casts, so Fire Blast fires between casts instead of `use_while_casting`.
+# Combustion on cooldown at a boss-size target or a pack.
+when knows(190319) and self_level >= 29 and ready(190319) and in_combat and victim and not has_aura(190319) and (victim_max_hp >= 5000000 or target_enemies_within(8) >= 3) -> cast 190319
+# Meteor inside Combustion, or on cooldown when Combustion is more than 30 s away.
+when knows(153561) and ready(153561) and in_combat and victim and (has_aura(190319) or not knows(190319) or cd_remaining(190319) > 30000) -> cast 153561
+# Hot Streak! (and Hyperthermia 383874): Flamestrike at 3+ enemies with Fuel the Fire, else Pyroblast.
+when knows(1254851) and knows(416094) and in_combat and victim and (has_aura(48108) or has_aura(383874)) and target_enemies_within(8) >= 3 -> cast 1254851
+when knows(2120) and not knows(1254851) and knows(416094) and in_combat and victim and (has_aura(48108) or has_aura(383874)) and target_enemies_within(8) >= 3 -> cast 2120
+when knows(11366) and ready(11366) and in_combat and victim and (has_aura(48108) or has_aura(383874)) -> cast 11366 victim
+# Fire Blast without Hot Streak!: on Heating Up to complete Hot Streak!, and inside Combustion or Hyperthermia on any charge.
+when knows(108853) and self_level >= 32 and ready(108853) and in_combat and victim and not has_aura(48108) and (has_aura(48107) or has_aura(190319) or has_aura(383874)) -> cast 108853 victim
 # Item 1317: Fire Blast (319836) until the level-32 Fire Blast 108853 replaces it; Arcane Explosion on two melee enemies.
 when knows(319836) and not knows(108853) and ready(319836) and victim and in_combat -> cast 319836 victim
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
-# step 9: 2948 Scorch
-when knows(2948) and self_level >= 13 and ready(2948) and in_combat and not own_aura_up(2948) and not weapon_imbued(2948) and not poison_class_up(2948) and not heal_not_needed(2948) and not dot_still_running(2948) -> cast 2948
-# step 10: 431044 Frostfire Bolt
-when knows(431044) and self_level >= 10 and ready(431044) and in_combat and not own_aura_up(431044) and not weapon_imbued(431044) and not poison_class_up(431044) and not heal_not_needed(431044) and not dot_still_running(431044) -> cast 431044
-# step 11: 133 Fireball
-when knows(133) and self_level >= 10 and ready(133) and in_combat and not own_aura_up(133) and not weapon_imbued(133) and not poison_class_up(133) and not heal_not_needed(133) and not dot_still_running(133) -> cast 133
+# Pyroclasm 269651: the empowered Pyroblast (Flamestrike at 3+ enemies with Fuel the Fire).
+when knows(1254851) and knows(416094) and ready(1254851) and in_combat and victim and has_aura(269651) and target_enemies_within(8) >= 3 and not is_moving -> cast 1254851
+when knows(11366) and ready(11366) and in_combat and victim and has_aura(269651) and not is_moving -> cast 11366 victim
+# Scorch: on the move, on Heat Shimmer 458964, and with Scald 450746 below 30% target health (scorch_execute).
+when knows(2948) and self_level >= 13 and ready(2948) and in_combat and victim and (is_moving or has_aura(458964) or (knows(450746) and victim_info and victim_max_hp > 0 and (victim_hp * 100) / victim_max_hp <= 30)) -> cast 2948 victim
+# Filler: Frostfire Bolt when talented, else Fireball.
+when knows(431044) and ready(431044) and in_combat and victim and not is_moving -> cast 431044 victim
+when knows(133) and self_level >= 10 and ready(133) and in_combat and victim and not (is_moving and not can_cast_while_moving(133)) -> cast 133 victim
