@@ -714,6 +714,7 @@ class TC_GAME_API Spell
         bool IsTriggeredByAura(SpellInfo const* auraSpellInfo) const { return (auraSpellInfo == m_triggeredByAuraSpell); }
 
         int32 GetProcChainLength() const { return m_procChainLength; }
+        void RaiseProcChainLength(int32 procChainLength) { m_procChainLength = std::max(m_procChainLength, procChainLength); }
 
         bool IsDeletable() const { return !m_referencedFromCurrentSpell && !m_executedCurrently; }
         void SetReferencedFromCurrent(bool yes) { m_referencedFromCurrentSpell = yes; }

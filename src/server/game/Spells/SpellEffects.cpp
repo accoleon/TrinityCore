@@ -700,8 +700,11 @@ void Spell::EffectTriggerSpell()
     if (effectInfo->Effect == SPELL_EFFECT_TRIGGER_SPELL)
         delay = Milliseconds(effectInfo->MiscValue);
 
+    // A 0 ms trigger runs in the same EventProcessor::Update, outside this spell's proc handling: it carries the
+    // proc chain one link further, so a proc that triggers itself back through it stops at ProcSkillsAndAuras' limit.
+    int32 const procChainLength = delay == 0ms ? m_procChainLength + 1 : 0;
     m_caster->m_Events.AddEventAtOffset([caster = m_caster, targets, originalCaster = m_originalCasterGUID, castItemGuid = m_castItemGUID, originalCastId = m_castId,
-        spellEffectInfo = effectInfo, value = effectValue, itemLevel = m_castItemLevel, targetCount, targetIndex]() mutable
+        spellEffectInfo = effectInfo, value = effectValue, itemLevel = m_castItemLevel, targetCount, targetIndex, procChainLength]() mutable
     {
         targets.Update(caster); // refresh pointers stored in targets
 
@@ -710,6 +713,7 @@ void Spell::EffectTriggerSpell()
         args.SetOriginalCaster(originalCaster);
         args.OriginalCastId = originalCastId;
         args.OriginalCastItemLevel = itemLevel;
+        args.SetProcChainLength(procChainLength);
         SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(spellEffectInfo->TriggerSpell, caster->GetMap()->GetDifficultyID());
         if (!castItemGuid.IsEmpty() && spellInfo->HasAttribute(SPELL_ATTR2_RETAIN_ITEM_CAST))
             if (Player const* triggeringAuraCaster = Object::ToPlayer(caster))
