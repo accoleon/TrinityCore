@@ -1,0 +1,22 @@
+Hungering Pyre 1289855 (Echo of Jawae, Nek'zali 3470 raid finder): share-damage split in the unlearned estimate
+Code: IncomingShare counts the members inside a share-damage area spell's radius (out parameter damageSplit); EstimateHitDamage
+divides a SCHOOL_DAMAGE effect of a SPELL_ATTR0_CU_SHARE_DAMAGE spell by it (unlearned path only). Second commit: a cast bar with
+no destination yet centres the area on the cast's unit target (target 53/16: the first commit alone left damageSplit 1, see attempt1).
+
+Unlearned Pyre entry (the learned store row was deleted: 1 row, avg 131217.67 over 236 hits; before attempt1 there was none)
+side       entry      split  projected hit per member  real hits (SpellHits, same cast)       deadly  cooldowns spent
+baseline   406919     1      3,015,867 (Hornarbrisib)  17 hits, mean 135,989; target 25,531   yes     Ironbark + Shield Wall, both false_alarm
+attempt1   572786     1      3,015,867 (Vorgufenme)    17 hits, mean 131,769; target 21,417   yes     Survival Instincts (defensive, by_ability)
+attempt1   575328     1      3,015,867 (Hornarbrismd)  16 hits, mean 148,657; target 61,728   yes     Shield Wall (defensive, by_ability)
+after3     2752403    10     301,584 on each of 10     13 hits, mean 187,547 (126,644-201,452) deadly on 1 member (Lelkraelpd), none spent
+  (pyre-after3.txt lists each member: projected 301,584 against real 126,644 - 198,681; 2 of the 10 had no hit row)
+Projected per-member hit = 3,015,840 / 10 members within 10 yd of the target at the cast bar. Real hit count 13-17 at impact (the
+raid soakers keep walking in after the cast starts), so the unlearned projection is about 1.5x the real mean here.
+
+Bounds (encounters 11-15, scripts/pyre.py, scripts/externals.py)
+- Kills 5/5 (193.9, 206.8, 201.0, 197.8, 197.4 s), deaths 0 (baseline 0).
+- Externals 20, defect 0; none of them, and no defensive, has a Hungering Pyre driver: followup rows with Pyre note 0, false_alarm 0.
+- deadly rows driven by Pyre: 4, all on one Arms Warrior (Lelkraelpd 46.7/45.7/44.7% health: projection -12.9, -0.2, +7.5%, the
+  first from the unlearned 301,584, the next two from the learned 232k/188k; Lelkraelpc 28.3% health: +6.6%, learned 178,508).
+  The real hit on Lelkraelpd was 195,316 (survived). No cooldown was ordered on them. Baseline unlearned side: 3 deadly rows on
+  a full-health tank, Ironbark + Shield Wall spent, 2 false_alarm followups.

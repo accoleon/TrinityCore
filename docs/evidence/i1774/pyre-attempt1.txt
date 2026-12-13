@@ -1,0 +1,22 @@
+entry 572786 t=1797125358521 split=1 projected_hit=3015867 UNLEARNED real_hits=17 real_mean=131769
+    Vorgufenme     projected  3015867  real 21417  deadly
+entry 575328 t=1797125359340 split=1 projected_hit=3015867 UNLEARNED real_hits=16 real_mean=148657
+    Hornarbrismd   projected  3015867  real 61728  deadly
+entry 592272 t=1797125364408 split=1 projected_hit=138605 learned real_hits=32 real_mean=89449
+entry 594198 t=1797125364817 split=1 projected_hit=138605 learned real_hits=32 real_mean=89449
+entry 601715 t=1797125366853 split=1 projected_hit=144330 learned real_hits=17 real_mean=89268
+entry 682863 t=1797125393147 split=1 projected_hit=96107 learned real_hits=16 real_mean=101441
+entry 685060 t=1797125393959 split=1 projected_hit=96107 learned real_hits=16 real_mean=153238
+entry 700067 t=1797125399041 split=1 projected_hit=98609 learned real_hits=34 real_mean=138102
+entry 701279 t=1797125399555 split=1 projected_hit=98609 learned real_hits=34 real_mean=138102
+entry 707145 t=1797125401397 split=1 projected_hit=128673 learned real_hits=17 real_mean=139310
+deadly row 572812 t=1797125358521 {"member": "Vorgufenme", "projection_pct": -43.5598258972168, "hp_pct": 100, "damage": 3271366.5}
+defensive row 572931 t=1797125358552 {"projection_pct": -43.5598258972168, "hp_pct": 100, "spell_name": "Survival Instincts"}
+deadly row 575354 t=1797125359340 {"member": "Hornarbrismd", "projection_pct": -184.55862426757812, "hp_pct": 100, "damage": 3271366.5}
+defensive row 575583 t=1797125359412 {"projection_pct": -184.55862426757812, "hp_pct": 99.873291015625, "spell_name": "Shield Wall"}
+deadly row 579177 t=1797125360563 {"member": "Vorgufenme", "projection_pct": -32.08586120605469, "hp_pct": 100, "damage": 3186200}
+deadly row 581748 t=1797125361390 {"member": "Hornarbrismd", "projection_pct": -176.06419372558594, "hp_pct": 100, "damage": 3186200}
+deadly row 586008 t=1797125362612 {"member": "Vorgufenme", "projection_pct": -27.85469627380371, "hp_pct": 100, "damage": 3093704}
+deadly row 588690 t=1797125363415 {"member": "Hornarbrismd", "projection_pct": -172.43360900878906, "hp_pct": 100, "damage": 3093704}
+followup row 592894 t=1797125364552 {"by": "Vorgufenme", "false_alarm": true}
+followup row 596547 t=1797125365409 {"by": "Hornarbrismd", "false_alarm": true}
