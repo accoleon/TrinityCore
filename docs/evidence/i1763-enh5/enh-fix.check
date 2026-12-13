@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=195592 AND ScriptName='spell_sha_crash_lightning_discharge'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (17364,187874) AND ScriptName='spell_sha_thorims_invocation_doom_winds'" == 2
+db world "SELECT DisableEffectsMask FROM spell_proc WHERE SpellId=382042" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_12_13_world_enhancement_crash_lightning_discharge_scaled.sql','2026_12_12_14_world_enhancement_surging_elements_sundering_only.sql','2026_12_13_01_world_enhancement_thorims_invocation_doom_winds.sql')" == 3
+log Server.log "spell_sha_thorims_invocation_doom_winds|spell_sha_crash_lightning_discharge" == 0
+log Server.log "Spell effect info correction specified for non-existing effect 9 of spell 137041" == 0
