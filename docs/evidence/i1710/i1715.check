@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM (SELECT account FROM characters WHERE name REGEXP 's[jklm](x[ab])?$' GROUP BY account HAVING COUNT(*) > 1) t" == 0
+db "SELECT COUNT(*) FROM characters WHERE name REGEXP 's[jklm](x[ab])?$'" == 300
+db "SELECT COUNT(*) FROM characters WHERE online=1 AND name REGEXP 's[jklm](x[ab])?$'" == 300
+log "shares game account" == 0
