@@ -1,0 +1,75 @@
+Item 1716 Blood: raid finder Nek'zali kills against remeasure2 (bots af16c36455)
+copies: e44 = final m (encounter 44), e45 = final n (encounter 45), e57 = final k (encounter 57), e55 = final l (encounter 55), e60 = final o (encounter 60), ../remeasure2/d-p = remeasure2 p (encounter 4), ../remeasure2/d-q = remeasure2 q (encounter 3)
+
+Kill time against the reference band
+  e44 (final m): 191.2 s, reference 156.1 s, band 156.1 - 195.2 s: in band
+  e45 (final n): 181.6 s, reference 156.1 s, band 156.1 - 195.2 s: in band
+  e57 (final k): 181.5 s, reference 156.1 s, band 156.1 - 195.2 s: in band
+  e55 (final l): 179.0 s, reference 156.1 s, band 156.1 - 195.2 s: in band
+  e60 (final o): 187.3 s, reference 156.1 s, band 156.1 - 195.2 s: in band
+  ../remeasure2/d-p (remeasure2 p): 182.4 s, reference 156.1 s, band 156.1 - 195.2 s: in band
+  ../remeasure2/d-q (remeasure2 q): 187.2 s, reference 156.1 s, band 156.1 - 195.2 s: in band
+
+Per spec. Ratio = ours / reference, summed over the spec's bots in the copy. "ref" = against the bot's own reference player, "med" = against the Warcraft Logs raid finder spec median (10 kills). Damage k/s for damage and tank specs, healing k/s for healer specs. * = outside 0.80-1.25
+spec                  n(copies) measure    e44 ref    e44 med    e45 ref    e45 med    e57 ref    e57 med    e55 ref    e55 med    e60 ref    e60 med../remeasure2/d-p ref../remeasure2/d-p med../remeasure2/d-q ref../remeasure2/d-q med  ref median  med median
+DeathKnight-Blood     1/1/1/1/1/1/1 damage      0.75 *     0.76 *       0.99       1.00       0.92       0.93       1.07       1.08       0.84       0.85     0.32 *     0.33 *     0.47 *     0.48 *        0.84        0.85
+Druid-Balance         2/2/2/2/2/2/2 damage        0.96     1.69 *       0.84     1.48 *       0.92     1.62 *       0.95     1.67 *       0.90     1.58 *       0.91     1.59 *       0.94     1.65 *        0.92      1.62 *
+Druid-Guardian        1/1/1/1/1/1/1 damage        1.21     0.69 *     1.57 *       0.90     1.48 *       0.85     1.68 *       0.96     1.64 *       0.93     1.51 *       0.86     1.43 *       0.82      1.51 *        0.86
+Druid-Restoration     2/2/2/2/2/2/2 heal        0.65 *     0.77 *       0.90       1.07       0.95       1.14       0.97       1.15       1.05     1.25 *       1.01       1.21       1.02       1.22        0.97        1.15
+Mage-Arcane           3/3/3/3/3/3/3 damage        0.97       0.92       1.00       0.95       0.89       0.84       1.04       0.99       0.92       0.88       1.04       0.98       0.99       0.94        0.99        0.94
+Mage-Fire             1/1/1/1/1/1/1 damage      0.63 *     0.65 *     0.61 *     0.63 *     0.63 *     0.65 *     0.64 *     0.66 *     0.57 *     0.59 *     0.72 *     0.74 *     0.59 *     0.61 *      0.63 *      0.65 *
+Mage-Frost            1/1/1/1/1/1/1 damage      1.97 *     1.47 *     1.52 *       1.13     1.79 *     1.34 *     1.80 *     1.34 *     1.69 *     1.26 *     1.78 *     1.32 *     2.13 *     1.58 *      1.79 *      1.34 *
+Paladin-Holy          2/2/2/2/2/2/2 heal        0.55 *     0.29 *     0.77 *     0.42 *     0.76 *     0.41 *     0.60 *     0.32 *     0.73 *     0.40 *       0.80     0.43 *     0.74 *     0.40 *      0.74 *      0.40 *
+Paladin-Retribution   3/3/3/3/3/3/3 damage        0.81     1.28 *       0.84     1.34 *       0.80     1.27 *     0.76 *       1.20       0.81     1.29 *     0.79 *     1.26 *       0.89     1.41 *        0.81      1.28 *
+Priest-Discipline     1/1/1/1/1/1/1 heal        1.32 *       0.91     1.42 *       0.98     1.26 *       0.87       1.21       0.83     1.37 *       0.94     1.33 *       0.92       1.24       0.86      1.32 *        0.91
+Priest-Holy           1/1/1/1/1/1/1 heal          0.94     1.29 *       0.90       1.22     0.59 *       0.81     0.72 *       0.98     0.59 *       0.80       0.87       1.18       0.92       1.25        0.87        1.18
+Priest-Shadow         1/1/1/1/1/1/1 damage        1.00       1.02       1.02       1.05       0.94       0.96       0.89       0.91       0.94       0.97       1.13       1.16       0.98       1.00        0.98        1.00
+Shaman-Elemental      2/2/2/2/2/2/2 damage        0.80       0.86     0.79 *       0.83       0.86       0.92       0.88       0.94     0.80 *       0.85       0.85       0.90       0.89       0.96        0.85        0.90
+Shaman-Enhancement    1/1/1/1/1/1/1 damage        0.85       1.14       0.87       1.16       0.85       1.14       0.88       1.18       0.88       1.18     0.80 *       1.07       0.86       1.16        0.86        1.16
+Shaman-Restoration    1/1/1/1/1/1/1 heal        0.69 *     0.72 *       1.01       1.05       1.00       1.03       1.03       1.07       0.97       1.00       0.94       0.97       0.90       0.93        0.97        1.00
+Warrior-Arms          1/1/1/1/1/1/1 damage      1.38 *     0.71 *     1.36 *     0.70 *     1.35 *     0.69 *     1.54 *     0.79 *     1.56 *       0.80     1.35 *     0.69 *     1.31 *     0.67 *      1.36 *      0.70 *
+Warrior-Fury          1/1/1/1/1/1/1 damage      2.02 *       1.18     2.21 *     1.29 *     2.07 *       1.21     1.85 *       1.08     1.77 *       1.03     1.95 *       1.14     2.55 *     1.49 *      2.02 *        1.18
+
+Specs outside 0.80-1.25 on either measure (median over the four copies): ref / med
+  Druid-Balance: 0.92 / 1.62 *
+  Druid-Guardian: 1.51 * / 0.86
+  Mage-Fire: 0.63 * / 0.65 *
+  Mage-Frost: 1.79 * / 1.34 *
+  Paladin-Holy: 0.74 * / 0.40 *
+  Paladin-Retribution: 0.81 / 1.28 *
+  Priest-Discipline: 1.32 * / 0.91
+  Warrior-Arms: 1.36 * / 0.70 *
+  Warrior-Fury: 2.02 * / 1.18
+
+Damage gap against the reference player, k/s summed over the spec's bots in the four copies (reference minus ours)
+  Paladin-Retribution       551.9 k/s
+  Shaman-Elemental          410.0 k/s
+  Mage-Fire                 191.7 k/s
+  Shaman-Enhancement        165.4 k/s
+  Druid-Balance             124.6 k/s
+  DeathKnight-Blood         112.5 k/s
+  Mage-Arcane                63.5 k/s
+  Priest-Shadow               9.3 k/s
+  Druid-Guardian           -113.8 k/s
+  Warrior-Arms             -160.5 k/s
+  Mage-Frost               -277.2 k/s
+  Warrior-Fury             -298.6 k/s
+
+Top abilities by missing damage: Paladin-Retribution (21 bot-copies; ability rows are each bot's top 10 by share, damage kind with casts counted; casts, per cast, total summed/averaged over the bot-copies; missing = reference total - ours)
+  ability                   casts ref_casts  per_cast ref_per_cast        total    ref_total      missing
+  Blade of Justice            646       434     46691       150692     30162322     65400209     35237887
+  Final Verdict              1052      1085     76556        89861     80536472     97499150     16962678
+  Crusading Strikes          1343      1064     22451        22655     30152328     24104892     -6047436
+
+Top abilities by missing damage: Shaman-Elemental (14 bot-copies; ability rows are each bot's top 10 by share, damage kind with casts counted; casts, per cast, total summed/averaged over the bot-copies; missing = reference total - ours)
+  ability                   casts ref_casts  per_cast ref_per_cast        total    ref_total      missing
+  Lava Burst                  576      1008    170610       145550     98271546    146714876     48443330
+  Elemental Blast             277       294    289909       412749     80304740    121348332     41043592
+  Chain Lightning Overload    156         0     41221            0      6430536            0     -6430536
+
+Top abilities by missing damage: Mage-Fire (7 bot-copies; ability rows are each bot's top 10 by share, damage kind with casts counted; casts, per cast, total summed/averaged over the bot-copies; missing = reference total - ours)
+  ability                   casts ref_casts  per_cast ref_per_cast        total    ref_total      missing
+  Pyroblast                   401       469     72475        93105     29062675     43666245     14603570
+  Fire Blast                  376       336     14207        16326      5341755      5485536       143781
+  Frost Nova                    2         0       806            0         1612            0        -1612
+

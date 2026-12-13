@@ -1,0 +1,563 @@
+encounter 60: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 3:07 (187.3 s), group 25, started 2026-12-13 15:33:49 PST
+
+Damage done
+player        spec                 role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Serakruro     Shaman-Elemental     dps     329.6  bot  28736827  153455     7.9     77.2     132.3       0   169454    0.91         7.7     38
+Batreglero    Mage-Arcane          dps     328.8  bot  28477645  152071     7.9     84.0      43.6       0   141517    1.07         5.4     43
+Brebroularxo  Shaman-Enhancement   dps     324.5  bot  27176420  145122     7.5     86.5     860.3       0   122861    1.18         4.9     12
+Zeflarmo      Shaman-Elemental     dps     326.9  bot  25282792  135010     7.0     81.9     129.8       0   169454    0.80         7.7     38
+Gedorzeixo    Paladin-Retribution  dps     327.9  bot  24082289  128599     6.7     85.4     104.5       0    89894    1.43         3.9     57
+Bogilo        Mage-Arcane          dps     326.1  bot  22991028  122772     6.4     81.7      37.8       0   141517    0.87         5.4     43
+Buteio        Paladin-Retribution  dps     328.8  bot  21863291  116750     6.0     82.1      93.2       0    89894    1.30         3.9     57
+Shasuhiatho   Druid-Balance        dps     321.6  bot  20574095  109866     5.7     83.4     123.7       0    61377    1.79         3.2     18
+Tharmaxo      Paladin-Retribution  dps     327.4  bot  19009089  101508     5.3     81.5      94.8       0    89894    1.13         3.9     57
+Thaenoro      Mage-Arcane          dps     314.1  bot  18396527   98237     5.1     78.5      38.8       0   141517    0.69         5.4     43
+Saeleitouo    Warrior-Arms         dps     284.0  bot  16443946   87811     4.5     91.2      55.7       0   109893    0.80         4.9     27
+Briafaeso     Priest-Shadow        dps     323.1  bot  16038665   85646     4.4     91.1     156.0       0    88591    0.97         4.5     15
+Mellezelo     Druid-Balance        dps     314.4  bot  15627916   83453     4.3     86.0      88.4       0    61377    1.36         3.2     18
+Sithelriro    Mage-Frost           dps     283.2  bot  15486975   82700     4.3     96.3      48.7       0    65500    1.26         3.5     13
+Kiatoxo       Warrior-Fury         dps     291.8  bot  13339724   71234     3.7     80.2      57.7       0    68831    1.03         3.4     21
+Thaedrelxo    DeathKnight-Blood    tank    327.8  bot  10933971   58387     3.0     84.0     158.9       0    68761    0.85         3.1     10
+Doukratho     Druid-Guardian       tank    320.2  bot   9887174   52797     2.7     72.3      85.9       0    56566    0.93         2.8     14
+Keiheivlorlo  Mage-Fire            dps     278.2  bot   7767083   41476     2.1     73.5      83.3       0    70830    0.59         3.2      8
+Hahorxo       Shaman-Restoration   healer  330.0  bot   5316054   28388     1.5     74.9      61.5       0    17050    1.67         0.8     29
+Vlishougelso  Paladin-Holy         healer  302.6  bot   4175841   22299     1.2     88.5     110.9       0    11299    1.97         0.6     35
+Getelsitho    Paladin-Holy         healer  275.7  bot   2682509   14325     0.7     88.7      83.9       0    11299    1.27         0.6     35
+Reglaeo       Priest-Discipline    healer  273.6  bot   2631071   14050     0.7     83.8    3013.7       0    15550    0.90         1.1     12
+Flolarsiaro   Priest-Holy          healer  326.1  bot   2607299   13923     0.7     65.2      44.2       0     3891    3.58         0.2     21
+Breltoko      Druid-Restoration    healer  310.6  bot   1296281    6922     0.4     78.5      67.9       0     3782    1.83         0.2     19
+Bezeiko       Druid-Restoration    healer  325.8  bot   1228174    6558     0.3     84.7      90.4       0     3782    1.73         0.2     19
+
+Healing done
+player        spec                 role     ilvl    amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Reglaeo       Priest-Discipline    healer  273.6  12390001  66163    18.1       54.3    70225    0.94        17.0      57.4     12
+Flolarsiaro   Priest-Holy          healer  326.1   9755371  52094    14.2       78.7    64928    0.80        16.2      66.2     29
+Bezeiko       Druid-Restoration    healer  325.8   9252467  49408    13.5       41.0    36144    1.37        11.1      76.9     19
+Hahorxo       Shaman-Restoration   healer  330.0   8494423  45360    12.4       24.8    45395    1.00        11.3      57.0     31
+Breltoko      Druid-Restoration    healer  310.6   7733027  41294    11.3       56.3    36144    1.14        11.1      76.9     19
+Vlishougelso  Paladin-Holy         healer  302.6   5153571  27520     7.5       41.4    55600    0.49        16.2      60.9     35
+Thaedrelxo    DeathKnight-Blood    tank    327.8   3265024  17435     4.8       88.0    11429    1.53         3.0      83.9     10
+Doukratho     Druid-Guardian       tank    320.2   3251809  17365     4.7       87.4    12249    1.42         2.9      61.6     14
+Getelsitho    Paladin-Holy         healer  275.7   3089708  16499     4.5       23.1    55600    0.30        16.2      60.9     35
+Briafaeso     Priest-Shadow        dps     323.1   3055557  16317     4.5       60.6     7645    2.13         2.0      68.9     15
+Gedorzeixo    Paladin-Retribution  dps     327.9   1065811   5691     1.6       84.3     5163    1.10         1.2      47.3     57
+Kiatoxo       Warrior-Fury         dps     291.8    460402   2459     0.7       55.6     4515    0.54         1.1      52.8     21
+Sithelriro    Mage-Frost           dps     283.2    424791   2268     0.6                2358    0.96         0.7       0.8     10
+Mellezelo     Druid-Balance        dps     314.4    323518   1728     0.5       55.4     1655    1.04         0.4      17.5     18
+Saeleitouo    Warrior-Arms         dps     284.0    307942   1644     0.4       27.3     4165    0.39         1.2      38.8     27
+Shasuhiatho   Druid-Balance        dps     321.6    196784   1051     0.3       60.4     1655    0.63         0.4      17.5     18
+Tharmaxo      Paladin-Retribution  dps     327.4    127126    679     0.2       30.4     5163    0.13         1.2      47.3     57
+Buteio        Paladin-Retribution  dps     328.8    115761    618     0.2       42.7     5163    0.12         1.2      47.3     57
+Keiheivlorlo  Mage-Fire            dps     278.2     50484    270     0.1                2782    0.10         0.6      15.5      6
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Thaedrelxo    tank    4482291   2713054  23935       0
+Doukratho     tank    4323359   1571096  23087       0
+Reglaeo       healer  3132292    256523  16726       0
+Shasuhiatho   dps     3037133   1066844  16218       0
+Breltoko      healer  2769024    219468  14787       0
+Bezeiko       healer  2682312    210028  14324       0
+Flolarsiaro   healer  2655488     68498  14180       0
+Hahorxo       healer  2639462    360278  14095       0
+Saeleitouo    dps     2527857    406876  13499       0
+Getelsitho    healer  2403593    383798  12835       0
+Mellezelo     dps     2379669    335695  12707       0
+Briafaeso     dps     2376864     70180  12692       0
+Zeflarmo      dps     2343323    456702  12513       0
+Vlishougelso  healer  2328629    209424  12435       0
+Tharmaxo      dps     2279162    295807  12171       0
+Kiatoxo       dps     2249702    162410  12013       0
+Gedorzeixo    dps     2230542   1169750  11911       0
+Thaenoro      dps     2098218    148293  11204       0
+Bogilo        dps     2095747    162091  11191       0
+Keiheivlorlo  dps     2092169    215679  11172       0
+Batreglero    dps     2084491    278642  11131       0
+Buteio        dps     2047126    386857  10932       0
+Brebroularxo  dps     2022271    226879  10799       0
+Serakruro     dps     2012986    343782  10749       0
+Sithelriro    dps     1955774    437770  10444       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  23284375    36.8   3696045  1224    37424       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler   9617512    15.2    689949   189    72040       25
+1294933  Slithering Flame    Echo of Jawae             6117923     9.7   1520489   357    89690       12
+1292315  Uncoiling           Nek'zali the Soulcoiler   5099363     8.1   1396569  1987     3178       25
+1289855  Hungering Pyre      Echo of Jawae             4650911     7.4    574719    31   166674       20
+1307939  Corpse Blight       Nek'zali the Soulcoiler   3396905     5.4    894515  1559     3824       25
+1294729  Corpse Blight       Restless Amani            1906022     3.0    382759   289     7792       25
+      0  Melee               Nek'zali the Soulcoiler   1568645     2.5   1053162    14   127266        2
+1288554  Latent Cultist      Nek'zali the Soulcoiler   1367056     2.2    465213    16    95321        7
+1303951  Savage Bellow       Venomfang Juggernaut      1282514     2.0    144583    25    68835       25
+
+Spells (top 10 per player)
+player        kind    source        spell  name                        amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Doukratho     damage              1297908  Font of Venomous Rage      2656864    26.9     5   60.0  531373      1
+Doukratho     damage                77758  Thrash                     1376341    13.9    41   17.1   33569     36        34.7      100.0
+Doukratho     damage                33917  Mangle                     1202004    12.2    25   44.0   48080     25        10.3       92.9
+Doukratho     damage               164812  Moonfire                   1157996    11.7   180   21.1    6433
+Doukratho     damage                    0  Melee                       838513     8.5    76   15.8   11033
+Doukratho     damage               192090  Thrash                      660955     6.7    88   23.9    7511
+Doukratho     damage              1305374  Devour Morsel               536776     5.4    33   24.2   16266
+Doukratho     damage              1308093  Spirit's Wrath              500154     5.1    12   16.7   41680                0.0       35.7
+Doukratho     damage               213771  Swipe                       443541     4.5    41   22.0   10818     33
+Doukratho     damage               414613  Lunar Beam                  176490     1.8    24   29.2    7354     24
+Thaedrelxo    damage                49998  Death Strike               1867891    17.1    35   48.6   53368     32         9.4      100.0
+Thaedrelxo    damage                    0  Melee                      1849379    16.9   147   35.4   12581
+Thaedrelxo    damage                50842  Blood Boil                 1350811    12.4    92   45.7   14683     54         3.1       50.0
+Thaedrelxo    damage               433895  Vampiric Strike             972244     8.9    20   35.0   48612     16         3.0       50.0
+Thaedrelxo    damage               206930  Heart Strike                938926     8.6    36   41.7   26081     31         3.4       50.0
+Thaedrelxo    damage  pet 27893     49998  Death Strike                666584     6.1    23    0.0   28982
+Thaedrelxo    damage  pet 26125         0  Melee                       588533     5.4    53   49.1   11104
+Thaedrelxo    damage                55078  Blood Plague                464725     4.3   104   42.3    4469                0.0       40.0
+Thaedrelxo    damage              1305374  Devour Morsel               398415     3.6    29   24.1   13738
+Thaedrelxo    damage                52212  Death and Decay             322583     3.0   224   40.2    1440
+Flolarsiaro   damage                  585  Smite                      1680546    64.5    44   13.6   38194     44        29.8       61.9
+Flolarsiaro   damage                14914  Holy Fire                   584213    22.4    88   28.4    6639     10        26.1       66.7
+Flolarsiaro   damage                88625  Holy Word: Chastise         227751     8.7     8    0.0   28469      8        11.1       76.2
+Flolarsiaro   damage              1286970  Rune of Unleashed Fire       88599     3.4    13    0.0    6815
+Flolarsiaro   damage              1287663  Rune of Lingering            25944     1.0    69    0.0     376
+Flolarsiaro   damage                    0  Melee                          246     0.0     2   50.0     123
+Flolarsiaro   heal                    139  Renew                      2012978    20.6   326   28.5    6175               12.0       69.0
+Flolarsiaro   heal                  33110  Prayer of Mending          1595776    16.4   169   23.1    9442               18.1       86.2
+Flolarsiaro   absorb              1307578  Soulcoil Barrier           1504426    15.4   109    0.0   13802
+Flolarsiaro   heal                   2050  Holy Word: Serenity        1348260    13.8     8   12.5  168532      8         9.0       55.2
+Getelsitho    damage                25912  Holy Shock                  809442    30.2    38   42.1   21301
+Getelsitho    damage              1308824  Breath of Jan'alai          633666    23.6    21   42.9   30175
+Getelsitho    damage               275773  Judgment                    455504    17.0    18   50.0   25306     18        27.0      100.0
+Getelsitho    damage               415091  Shield of the Righteous     350491    13.1    17   41.2   20617     16         1.4       51.4
+Getelsitho    damage              1241413  Hammer of Wrath             272320    10.2     6   33.3   45387      6         0.0       37.1
+Getelsitho    damage                    0  Melee                        96276     3.6    70   38.6    1375
+Getelsitho    damage                81297  Consecration                 64810     2.4   120   25.8     540    127
+Getelsitho    heal                  85222  Light of Dawn              1561901    50.6    55    0.0   28398     11        12.2       62.9
+Getelsitho    heal                  53652  Beacon of Light             555469    18.0   140    0.0    3968                9.7       71.4
+Getelsitho    heal                1265595  Brought to Light            388137    12.6   107    0.0    3627                0.0        5.7
+Hahorxo       damage               188196  Lightning Bolt             2325424    43.7    28   39.3   83051     28        22.6       72.4
+Hahorxo       damage               285452  Lava Burst                 2249562    42.3    24   91.7   93732
+Hahorxo       damage               188389  Flame Shock                 626582    11.8   115   34.8    5449               10.8       96.6
+Hahorxo       damage              1286970  Rune of Unleashed Fire       81480     1.5    12    0.0    6790
+Hahorxo       damage              1287663  Rune of Lingering            23312     0.4    62    0.0     376
+Hahorxo       damage                    0  Melee                         9694     0.2    31   22.6     313
+Hahorxo       heal                  73921  Healing Rain               2635646    31.0   444   30.4    5936     69        31.1      100.0
+Hahorxo       heal                   1064  Chain Heal                 2255321    26.6    55   36.4   41006     10        17.5       93.5
+Hahorxo       heal                  61295  Riptide                    1380076    16.2   175   29.7    7886     15         0.0       45.2
+Hahorxo       heal    pet 3527      52042  Healing Stream Totem        956316    11.3   124   30.6    7712
+Vlishougelso  damage                25912  Holy Shock                  958042    22.9    47   34.0   20384
+Vlishougelso  damage               414448  Shining Righteousness       828318    19.8    33   39.4   25101
+Vlishougelso  damage               415091  Shield of the Righteous     728266    17.4    35   20.0   20808     33         1.4       51.4
+Vlishougelso  damage               433808  Divine Guidance             584416    14.0    17   41.2   34377
+Vlishougelso  damage               275773  Judgment                    433496    10.4    17   29.4   25500     18        27.0      100.0
+Vlishougelso  damage              1241413  Hammer of Wrath             399440     9.6     7   42.9   57063      8         0.0       37.1
+Vlishougelso  damage                    0  Melee                       131448     3.1    82   31.7    1603
+Vlishougelso  damage                81297  Consecration                112415     2.7   174   32.8     646    174
+Vlishougelso  heal                  85222  Light of Dawn              1933474    37.5    65    0.0   29746     14        12.2       62.9
+Vlishougelso  heal                  53652  Beacon of Light             791174    15.4   202    0.0    3917                9.7       71.4
+Breltoko      damage               164815  Sunfire                     577626    44.6   204   28.4    2832                0.0       10.5
+Breltoko      damage                 5221  Shred                       314800    24.3     8   25.0   39350      8         0.0       10.5
+Breltoko      damage                 5176  Wrath                       186343    14.4     5   20.0   37269               31.3       78.9
+Breltoko      damage               164812  Moonfire                    118587     9.1    26   30.8    4561
+Breltoko      damage                    0  Melee                        51246     4.0    43   30.2    1192
+Breltoko      damage              1286970  Rune of Unleashed Fire       34895     2.7     5    0.0    6979
+Breltoko      damage              1287663  Rune of Lingering            12784     1.0    34    0.0     376
+Breltoko      heal                    774  Rejuvenation               2776543    35.9   488   33.0    5690     47        19.5       89.5
+Breltoko      heal                  48438  Wild Growth                1012250    13.1   272   25.0    3722      4        15.9       89.5
+Breltoko      absorb              1307578  Soulcoil Barrier            891740    11.5   103    0.0    8658
+Bezeiko       damage               164812  Moonfire                    930191    75.7   203   15.8    4582
+Bezeiko       damage                 5176  Wrath                       123081    10.0     5    0.0   24616               31.3       78.9
+Bezeiko       damage              1286970  Rune of Unleashed Fire       93431     7.6    13    0.0    7187
+Bezeiko       damage                    0  Melee                        58911     4.8    44   18.2    1339
+Bezeiko       damage              1287663  Rune of Lingering            22560     1.8    60    0.0     376
+Bezeiko       heal                    774  Rejuvenation               2390568    25.8   438   16.4    5458     45        19.5       89.5
+Bezeiko       heal                  48438  Wild Growth                2037647    22.0   489   17.4    4167      4        15.9       89.5
+Bezeiko       heal                 157982  Tranquility                1724705    18.6    60   18.3   28745                0.0       36.8
+Bezeiko       heal                   8936  Regrowth                    951959    10.3    91   71.4   10461      2         0.0       47.4
+Bezeiko       heal                  81269  Efflorescence               643888     7.0   202   18.3    3188     86         7.7       52.6
+Reglaeo       damage                47666  Penance                     859527    32.7   113   16.8    7606
+Reglaeo       damage                  585  Smite                       645125    24.5    49   30.6   13166     49        12.4      100.0
+Reglaeo       damage                  589  Shadow Word: Pain           376852    14.3   179   27.9    2105     11         9.8      100.0
+Reglaeo       damage                32379  Shadow Word: Death          274217    10.4     4    0.0   68554      4         0.0       25.0
+Reglaeo       damage              1253828  Void Shield                 199364     7.6   332    0.0     600    419         8.7       66.7
+Reglaeo       damage                 8092  Mind Blast                  145291     5.5     7   28.6   20756      7         4.5       58.3
+Reglaeo       damage              1280134  Searing Light               130695     5.0    50    0.0    2614    113
+Reglaeo       heal                  81751  Atonement                  4973686    40.1  6485    0.0     767   8411        27.1      100.0
+Reglaeo       absorb              1253593  Void Shield                2945539    23.8   461    0.0    6389     14        26.9      100.0
+Reglaeo       heal                 443126  Piety                      1483881    12.0  1056   24.6    1405                0.0       41.7
+Briafaeso     damage               335467  Shadow Word: Madness       4608652    28.7   106   20.8   43478     46        18.1      100.0
+Briafaeso     damage              1242189  Void Volley                3107773    19.4   288   21.5   10791    233         8.3       60.0
+Briafaeso     damage                32379  Shadow Word: Death         2325363    14.5     7   42.9  332195      7
+Briafaeso     damage               391403  Mind Flay: Insanity        1468580     9.2    35   37.1   41959     10         8.6       60.0
+Briafaeso     damage                 8092  Mind Blast                 1387785     8.7     9  100.0  154198      9        14.0      100.0
+Briafaeso     damage              1231479  Shadeburst                  827555     5.2    72   27.8   11494
+Briafaeso     damage               413231  Shadowy Apparition          635659     4.0    58   27.6   10960
+Briafaeso     damage               390964  Halo                        620155     3.9    14   21.4   44297
+Briafaeso     damage                34914  Vampiric Touch              516068     3.2    80   22.5    6451     13         0.0       26.7
+Briafaeso     damage                  589  Shadow Word: Pain           444907     2.8   133   28.6    3345                0.0        6.7
+Sithelriro    damage               153596  Comet Storm               12602694    81.4   862   27.6   14620
+Sithelriro    damage               228600  Glacial Spike              1043055     6.7     7   42.9  149008
+Sithelriro    damage              1308824  Breath of Jan'alai          893750     5.8    21   23.8   42560
+Sithelriro    damage               228354  Flurry                      410191     2.6    38   13.2   10794
+Sithelriro    damage              1246949  Shatter                     319264     2.1    30   50.0   10642               25.8      100.0
+Sithelriro    damage               228598  Ice Lance                   218021     1.4    17   47.1   12825
+Sithelriro    absorb                11426  Ice Barrier                 424791   100.0   100    0.0    4248      2        95.9       90.0
+Gedorzeixo    damage               383328  Final Verdict              5063498    21.0    56   41.1   90420     56        21.7      100.0
+Gedorzeixo    damage              1261160  Light Within               2567598    10.7    30   33.3   85587
+Gedorzeixo    damage               408385  Crusading Strikes          2326855     9.7   118   41.5   19719                8.3       80.7
+Gedorzeixo    damage               427453  Hammer of Light            1986135     8.2    13   23.1  152780     13         0.0       40.4
+Gedorzeixo    damage              1306923  Divine Arbiter             1981747     8.2    18   16.7  110097                0.0       42.1
+Gedorzeixo    damage               431398  Empyrean Hammer            1763788     7.3   233   39.1    7570                0.0       43.9
+Gedorzeixo    damage               184575  Blade of Justice           1689600     7.0    37   40.5   45665     37        14.9       96.5
+Gedorzeixo    damage               387113  Execution Sentence         1084923     4.5     3    0.0  361641      3
+Gedorzeixo    damage                53385  Divine Storm               1012322     4.2    31   29.0   32656     15         0.0        1.8
+Gedorzeixo    damage                20271  Judgment                    905731     3.8    17   47.1   53278     16         0.0        7.0
+Kiatoxo       damage                    0  Melee                      1539291    11.5   169   38.5    9108
+Kiatoxo       damage              1297908  Font of Venomous Rage      1428900    10.7     5   20.0  285780      1         0.0        4.8
+Kiatoxo       damage                23881  Bloodthirst                1273376     9.5    17   47.1   74904     17         0.0       28.6
+Kiatoxo       damage               201363  Rampage                    1024529     7.7    49   49.0   20909
+Kiatoxo       damage               335096  Bloodbath                   972503     7.3    12   66.7   81042     11         0.0       28.6
+Kiatoxo       damage               201364  Rampage                     790901     5.9    50   30.0   15818
+Kiatoxo       damage               184709  Rampage                     784417     5.9    56   32.1   14007
+Kiatoxo       damage              1299944  Rampaging Ruin              766430     5.7    30   46.7   25548
+Kiatoxo       damage               184707  Rampage                     758118     5.7    56   50.0   13538
+Kiatoxo       damage                96103  Raging Blow                 688405     5.2    21   23.8   32781
+Brebroularxo  damage                60103  Lava Lash                  3121976    11.5    48   18.8   65041     48
+Brebroularxo  damage               333977  Fire Nova                  2363371     8.7    59   22.0   40057     44         8.6       75.0
+Brebroularxo  damage               195592  Crash Lightning            1987612     7.3    91   22.0   21842     77
+Brebroularxo  damage               188196  Lightning Bolt             1742426     6.4    26   42.3   67016     17        12.6       91.7
+Brebroularxo  damage                    0  Melee                      1463798     5.4   217   23.0    6746
+Brebroularxo  damage               467283  Sundering                  1376377     5.1    44   22.7   31281
+Brebroularxo  damage               211094  Chain Lightning            1321420     4.9   101   24.8   13083                9.2      100.0
+Brebroularxo  damage                10444  Flametongue Attack         1193310     4.4   771   43.6    1548    771
+Brebroularxo  damage  pet 225409   455622  Tremor                     1155890     4.3    39   30.8   29638
+Brebroularxo  damage               458267  Surging Bolt               1068573     3.9    25   36.0   42743
+Shasuhiatho   damage                78674  Starsurge                  6830934    33.2    54   33.3  126499     45        24.8       94.4
+Shasuhiatho   damage               194153  Starfire                   3933161    19.1    45   40.0   87404     38        17.5       66.7
+Shasuhiatho   damage               164812  Moonfire                   1689381     8.2   150   38.7   11263
+Shasuhiatho   damage               211545  Fury of Elune              1688243     8.2   203   35.0    8316    177
+Shasuhiatho   damage               164815  Sunfire                    1645482     8.0   227   32.2    7249                0.0       44.4
+Shasuhiatho   damage              1263250  Astral Smolder             1537740     7.5   104    0.0   14786                0.0       27.8
+Shasuhiatho   damage               202497  Shooting Stars             1072870     5.2    69   27.5   15549     77         9.7       77.8
+Shasuhiatho   damage              1280212  Sunseeker Mushroom          577629     2.8    14   28.6   41259
+Shasuhiatho   damage              1263137  Lunar Bolt                  540652     2.6    28  100.0   19309
+Shasuhiatho   damage               191037  Starfall                    392807     1.9    40   40.0    9820
+Tharmaxo      damage               383328  Final Verdict              3571122    18.8    55   27.3   64929     55        21.7      100.0
+Tharmaxo      damage               408385  Crusading Strikes          2137734    11.2   108   43.5   19794                8.3       80.7
+Tharmaxo      damage              1261160  Light Within               2052434    10.8    23   43.5   89236
+Tharmaxo      damage              1306923  Divine Arbiter             1931034    10.2    13   38.5  148541                0.0       42.1
+Tharmaxo      damage               431380  Dawnlight                  1479893     7.8    63   42.9   23490
+Tharmaxo      damage                24275  Hammer of Wrath            1308570     6.9    16   56.2   81786     16         0.0       19.3
+Tharmaxo      damage               184575  Blade of Justice           1264922     6.7    29   37.9   43618     29        14.9       96.5
+Tharmaxo      damage                20271  Judgment                   1122776     5.9    24   41.7   46782     22         0.0        7.0
+Tharmaxo      damage               387113  Execution Sentence          948570     5.0     3    0.0  316190      3
+Tharmaxo      damage                53385  Divine Storm                812462     4.3    18   50.0   45137     12         0.0        1.8
+Thaenoro      damage                 7268  Arcane Missiles            6042401    32.8   213   29.6   28368               31.9      100.0
+Thaenoro      damage                44425  Arcane Barrage             3634582    19.8    40   40.0   90865     34        21.3       97.7
+Thaenoro      damage              1295924  Prismatic Bolt             2590766    14.1    11    0.0  235524     11        16.9       90.7
+Thaenoro      damage               210833  Touch of the Magi          1919872    10.4     4    0.0  479968                4.6       53.5
+Thaenoro      damage                30451  Arcane Blast               1798779     9.8    29   34.5   62027     29         7.9       74.4
+Thaenoro      damage               153640  Arcane Orb                  875945     4.8    40   25.0   21899
+Thaenoro      damage               449569  Meteorite                   521298     2.8    92   19.6    5666                5.4       65.1
+Thaenoro      damage              1295939  Prismatic Bolt              330149     1.8     2   50.0  165074
+Thaenoro      damage               450499  Arcane Barrage              218851     1.2    18    0.0   12158
+Thaenoro      damage               450461  Pyroblast                   176067     1.0    13    0.0   13544
+Zeflarmo      damage               117014  Elemental Blast            5177516    20.5    19   42.1  272501     20        27.0       92.1
+Zeflarmo      damage               188196  Lightning Bolt             4895501    19.4    72   56.9   67993     73        16.8      100.0
+Zeflarmo      damage               285452  Lava Burst                 3881396    15.4    44  100.0   88214
+Zeflarmo      damage  pet 221177   447419  Lava Burst                 2470992     9.8   130  100.0   19008
+Zeflarmo      damage               120588  Elemental Blast Overload   1485838     5.9    17   35.3   87402
+Zeflarmo      damage               285466  Lava Burst Overload        1327197     5.2    38  100.0   34926
+Zeflarmo      damage                45284  Lightning Bolt Overload    1166530     4.6    82   50.0   14226
+Zeflarmo      damage               188389  Flame Shock                1070634     4.2   258   49.6    4150                0.0       36.8
+Zeflarmo      damage              1259101  Voltaic Blaze               877536     3.5    15  100.0   58502                0.0       18.4
+Zeflarmo      damage  pet 61029     57984  Fire Blast                  760305     3.0    16   37.5   47519     17
+Batreglero    damage                 7268  Arcane Missiles            8813881    31.0   259   25.9   34030               31.9      100.0
+Batreglero    damage              1295924  Prismatic Bolt             5425564    19.1    13   30.8  417351     13        16.9       90.7
+Batreglero    damage                44425  Arcane Barrage             4446612    15.6    36   30.6  123517     31        21.3       97.7
+Batreglero    damage                30451  Arcane Blast               3301601    11.6    38   28.9   86884     38         7.9       74.4
+Batreglero    damage               210833  Touch of the Magi          2613254     9.2     4    0.0  653314                4.6       53.5
+Batreglero    damage               153640  Arcane Orb                 1512146     5.3    54   27.8   28003
+Batreglero    damage               449569  Meteorite                   808682     2.8   113   25.7    7156                5.4       65.1
+Batreglero    damage              1295939  Prismatic Bolt              416169     1.5     3    0.0  138723
+Batreglero    damage               450461  Pyroblast                   260820     0.9    17    0.0   15342
+Batreglero    damage               450499  Arcane Barrage              254783     0.9    18    0.0   14155
+Saeleitouo    damage               445579  Slayer's Strike            2786714    16.9    46   37.0   60581               10.4       85.2
+Saeleitouo    damage               260798  Execute                    2565276    15.6    38   36.8   67507
+Saeleitouo    damage                12294  Mortal Strike              2286714    13.9    39   28.2   58634     35        16.5      100.0
+Saeleitouo    damage              1269383  Heroic Strike              1827292    11.1    22   50.0   83059     20         0.0       18.5
+Saeleitouo    damage                    0  Melee                      1734856    10.6    92   25.0   18857
+Saeleitouo    damage                 7384  Overpower                  1514537     9.2    32   37.5   47329     31        10.1       66.7
+Saeleitouo    damage               446005  Reap the Storm             1360761     8.3    27   22.2   50399                0.0        7.4
+Saeleitouo    damage                 1464  Slam                        564476     3.4    17   29.4   33204     17
+Saeleitouo    damage              1300660  Concussive Slam             553720     3.4    45   37.8   12305
+Saeleitouo    damage                50622  Bladestorm                  393072     2.4    20    5.0   19654
+Bogilo        damage                 7268  Arcane Missiles            7398744    32.2   225   26.7   32883               31.9      100.0
+Bogilo        damage              1295924  Prismatic Bolt             4681603    20.4    15   20.0  312107     15        16.9       90.7
+Bogilo        damage                44425  Arcane Barrage             3793107    16.5    37   27.0  102516     33        21.3       97.7
+Bogilo        damage               210833  Touch of the Magi          2053852     8.9     4    0.0  513463                4.6       53.5
+Bogilo        damage                30451  Arcane Blast               1758844     7.7    23   21.7   76471     23         7.9       74.4
+Bogilo        damage               153640  Arcane Orb                 1181852     5.1    44   34.1   26860
+Bogilo        damage               449569  Meteorite                   579045     2.5    86   24.4    6733                5.4       65.1
+Bogilo        damage              1295939  Prismatic Bolt              496509     2.2     2  100.0  248254
+Bogilo        damage               450461  Pyroblast                   244218     1.1    16    0.0   15264
+Bogilo        damage              1286970  Rune of Unleashed Fire      221370     1.0    30    0.0    7379
+Keiheivlorlo  damage                11366  Pyroblast                  3735315    48.1    52   69.2   71833     52        34.6      100.0
+Keiheivlorlo  damage                  133  Fireball                   1295944    16.7    45   53.3   28799     45         0.0       37.5
+Keiheivlorlo  damage                12654  Ignite                     1188666    15.3   247    0.0    4812               19.5      100.0
+Keiheivlorlo  damage               108853  Fire Blast                  734788     9.5    50  100.0   14696     50         7.6       75.0
+Keiheivlorlo  damage               449569  Meteorite                   657696     8.5    72   68.1    9135                0.0       37.5
+Keiheivlorlo  damage              1254851  Flamestrike                 154326     2.0     6   50.0   25721      2
+Keiheivlorlo  damage                    0  Melee                          348     0.0     2    0.0     174
+Keiheivlorlo  absorb               235313  Blazing Barrier              50484   100.0    11    0.0    4589      3        66.5       66.7
+Serakruro     damage               188196  Lightning Bolt             4873415    17.0    57   57.9   85499     58        16.8      100.0
+Serakruro     damage               285452  Lava Burst                 4433413    15.4    44   97.7  100759
+Serakruro     damage               117014  Elemental Blast            3618556    12.6    18   27.8  201031     18        27.0       92.1
+Serakruro     damage  pet 221177   447419  Lava Burst                 3526508    12.3   174  100.0   20267
+Serakruro     damage               285466  Lava Burst Overload        1587795     5.5    43  100.0   36925
+Serakruro     damage  pet 221177   447425  Chain Lightning            1367008     4.8    60   38.3   22783
+Serakruro     damage                45284  Lightning Bolt Overload    1345253     4.7    77   64.9   17471
+Serakruro     damage               120588  Elemental Blast Overload   1342459     4.7    13   53.8  103266
+Serakruro     damage               188389  Flame Shock                1311218     4.6   308   48.7    4257                0.0       36.8
+Serakruro     damage                45297  Chain Lightning Overload   1243059     4.3    88   56.8   14126
+Buteio        damage               383328  Final Verdict              3949685    18.1    55   34.5   71812     55        21.7      100.0
+Buteio        damage              1261160  Light Within               2272477    10.4    23   47.8   98803
+Buteio        damage               408385  Crusading Strikes          2159546     9.9   108   38.0   19996                8.3       80.7
+Buteio        damage               431380  Dawnlight                  1891609     8.7    75   37.3   25221
+Buteio        damage              1306923  Divine Arbiter             1844546     8.4    14   42.9  131753                0.0       42.1
+Buteio        damage               184575  Blade of Justice           1484930     6.8    29   51.7   51204     29        14.9       96.5
+Buteio        damage                20271  Judgment                   1242166     5.7    26   30.8   47776     22         0.0        7.0
+Buteio        damage              1306604  Guillotine                 1138022     5.2    12   16.7   94835
+Buteio        damage               387113  Execution Sentence         1079061     4.9     3    0.0  359687      3
+Buteio        damage                24275  Hammer of Wrath             956826     4.4    13   38.5   73602     13         0.0       19.3
+Mellezelo     damage                78674  Starsurge                  3689777    23.6    38   21.1   97099     31        24.8       94.4
+Mellezelo     damage               190984  Wrath                      3219565    20.6    81   29.6   39748     65         0.0       22.2
+Mellezelo     damage               164815  Sunfire                    2398752    15.3   365   20.0    6572                0.0       44.4
+Mellezelo     damage               202497  Shooting Stars             1367755     8.8   101   25.7   13542    116         9.7       77.8
+Mellezelo     damage               164812  Moonfire                   1118940     7.2   173   15.6    6468
+Mellezelo     damage              1263250  Astral Smolder              903180     5.8   108    0.0    8363                0.0       27.8
+Mellezelo     damage              1261573  Solar Bolt                  799168     5.1     8  100.0   99896
+Mellezelo     damage               191037  Starfall                    583754     3.7   115   18.3    5076
+Mellezelo     damage  pet 103822        0  Melee                       483002     3.1    39   17.9   12385
+Mellezelo     damage              1280212  Sunseeker Mushroom          234855     1.5     6   33.3   39142
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown        1293316.0  Brebroularxo (dps) Empowering Venom
+0:00  cooldown        1297761.0  Doukratho (tank) Voracious Heart of Ula'tek
+0:00  cooldown        1293316.0  Serakruro (dps) Empowering Venom
+0:00  cooldown        1297761.0  Gedorzeixo (dps) Voracious Heart of Ula'tek
+0:00  cooldown        1297761.0  Thaedrelxo (tank) Voracious Heart of Ula'tek
+0:00  cooldown        1297761.0  Buteio (dps) Voracious Heart of Ula'tek
+0:00  cooldown        1293316.0  Briafaeso (dps) Empowering Venom
+0:00  cooldown        1291894.0  Breltoko (healer) Soulcoiler Ritual Vessel
+0:00  cooldown        1308728.0  Getelsitho (healer) Breath of Jan'alai
+0:00  cooldown        1297761.0  Tharmaxo (dps) Voracious Heart of Ula'tek
+0:00  cooldown        1297145.0  Kiatoxo (dps) Spirit-Rending Poison
+0:00  cooldown        1293316.0  Hahorxo (healer) Empowering Venom
+0:00  cooldown        1293316.0  Shasuhiatho (dps) Empowering Venom
+0:00  cooldown         114050.0  Serakruro (dps) Ascendance
+0:00  cooldown         390414.0  Shasuhiatho (dps) Incarnation: Chosen of Elune
+0:00  cooldown        1308728.0  Sithelriro (dps) Breath of Jan'alai
+0:00  cooldown        1250533.0  Reglaeo (healer) Freightrunner's Flask
+0:00  cooldown        1291894.0  Flolarsiaro (healer) Soulcoiler Ritual Vessel
+0:00  cooldown        1250533.0  Batreglero (dps) Freightrunner's Flask
+0:01  cooldown        1293316.0  Zeflarmo (dps) Empowering Venom
+0:01  cooldown        1250533.0  Thaenoro (dps) Freightrunner's Flask
+0:01  cooldown           1719.0  Kiatoxo (dps) Recklessness
+0:01  cooldown         114050.0  Zeflarmo (dps) Ascendance
+0:01  cooldown        1250533.0  Bogilo (dps) Freightrunner's Flask
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:03  cooldown          19236.0  Reglaeo (healer) Desperate Prayer
+0:03  cooldown         472433.0  Reglaeo (healer) Evangelism
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:04  cooldown            740.0  Bezeiko (healer) Tranquility
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:05  cooldown          80353.0  Sithelriro (dps) Time Warp
+0:05  cooldown          73325.0  Reglaeo (healer) Leap of Faith
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:08  cooldown         365350.0  Batreglero (dps) Arcane Surge
+0:10  cooldown         365350.0  Thaenoro (dps) Arcane Surge
+0:10  cooldown         228260.0  Briafaeso (dps) Voidform
+0:10  cooldown         194249.0  Briafaeso (dps) Voidform
+0:15  cooldown         365350.0  Bogilo (dps) Arcane Surge
+0:17  cooldown         190319.0  Keiheivlorlo (dps) Combustion
+0:17  cooldown          31884.0  Gedorzeixo (dps) Avenging Wrath
+0:17  cooldown          31884.0  Tharmaxo (dps) Avenging Wrath
+0:18  cooldown          31884.0  Buteio (dps) Avenging Wrath
+0:18  cooldown         391528.0  Mellezelo (dps) Convoke the Spirits
+0:20  cooldown        1297761.0  Brebroularxo (dps) Voracious Heart of Ula'tek
+0:20  cooldown        1297908.0  Doukratho (tank) Font of Venomous Rage
+0:20  cooldown        1297908.0  Kiatoxo (dps) Font of Venomous Rage
+0:20  cooldown        1297145.0  Sithelriro (dps) Spirit-Rending Poison
+0:21  essence_rend          1.0  dispelled on Breltoko, 41.2 yd from the well
+0:21  essence_rend          1.0  dispelled on Vlishougelso, 40.3 yd from the well
+0:22  essence_rend          1.0  dispelled on Thaenoro, 45.4 yd from the well
+0:23  essence_rend          1.0  dispelled on Serakruro, 44.0 yd from the well
+0:32  cooldown            740.0  Breltoko (healer) Tranquility
+0:37  cooldown         391528.0  Breltoko (healer) Convoke the Spirits
+0:37  cooldown         391528.0  Bezeiko (healer) Convoke the Spirits
+0:38  cooldown         114052.0  Hahorxo (healer) Ascendance
+0:42  cooldown           1719.0  Kiatoxo (dps) Recklessness
+0:46  stage                25.0  Stage One -> Intermission at 50.0% health, energy 25
+0:55  cooldown          55233.0  Thaedrelxo (tank) Vampiric Blood
+0:58  cooldown         107574.0  Saeleitouo (dps) Avatar
+0:58  cooldown         107574.0  Kiatoxo (dps) Avatar
+0:59  cooldown          79206.0  Serakruro (dps) Spiritwalker's Grace
+0:59  cooldown          79206.0  Zeflarmo (dps) Spiritwalker's Grace
+1:00  cooldown          49028.0  Thaedrelxo (tank) Dancing Rune Weapon
+1:00  cooldown         446035.0  Saeleitouo (dps) Bladestorm
+1:05  cooldown         108199.0  Thaedrelxo (tank) Gorefiend's Grasp
+1:16  cooldown          64843.0  Flolarsiaro (healer) Divine Hymn
+1:16  cooldown          19236.0  Reglaeo (healer) Desperate Prayer
+1:17  cooldown          31884.0  Tharmaxo (dps) Avenging Wrath
+1:18  cooldown          31884.0  Gedorzeixo (dps) Avenging Wrath
+1:18  cooldown         190319.0  Keiheivlorlo (dps) Combustion
+1:18  cooldown         102558.0  Doukratho (tank) Incarnation: Guardian of Ursoc
+1:18  cooldown          31884.0  Buteio (dps) Avenging Wrath
+1:19  cooldown         391528.0  Mellezelo (dps) Convoke the Spirits
+1:24  hungering_pyre       17.0  17 soaker(s), Slithering Flame on 8 player(s)
+1:24  cooldown         102342.0  Bezeiko (healer) Ironbark
+1:30  cooldown        1297761.0  Gedorzeixo (dps) Voracious Heart of Ula'tek
+1:30  cooldown        1297761.0  Thaedrelxo (tank) Voracious Heart of Ula'tek
+1:30  cooldown        1297761.0  Tharmaxo (dps) Voracious Heart of Ula'tek
+1:30  cooldown        1297761.0  Doukratho (tank) Voracious Heart of Ula'tek
+1:30  cooldown        1297761.0  Buteio (dps) Voracious Heart of Ula'tek
+1:31  cooldown        1250533.0  Thaenoro (dps) Freightrunner's Flask
+1:31  cooldown        1250533.0  Batreglero (dps) Freightrunner's Flask
+1:31  cooldown        1250533.0  Reglaeo (healer) Freightrunner's Flask
+1:32  cooldown        1250533.0  Bogilo (dps) Freightrunner's Flask
+1:36  cooldown           1719.0  Kiatoxo (dps) Recklessness
+1:40  cooldown         365350.0  Batreglero (dps) Arcane Surge
+1:43  cooldown         365350.0  Thaenoro (dps) Arcane Surge
+1:48  cooldown         365350.0  Bogilo (dps) Arcane Surge
+1:50  cooldown        1297761.0  Brebroularxo (dps) Voracious Heart of Ula'tek
+1:57  cooldown          31884.0  Getelsitho (healer) Avenging Wrath
+1:58  cooldown          31884.0  Vlishougelso (healer) Avenging Wrath
+1:58  cooldown          10060.0  Briafaeso (dps) Power Infusion
+1:58  cooldown         194223.0  Mellezelo (dps) Celestial Alignment
+1:58  hungering_pyre       16.0  16 soaker(s), Slithering Flame on 9 player(s)
+1:59  cooldown         391528.0  Breltoko (healer) Convoke the Spirits
+1:59  cooldown         391528.0  Bezeiko (healer) Convoke the Spirits
+1:59  cooldown          10060.0  Reglaeo (healer) Power Infusion
+1:59  cooldown          46585.0  Thaedrelxo (tank) Raise Dead
+2:00  cooldown        1293316.0  Brebroularxo (dps) Empowering Venom
+2:00  cooldown        1293316.0  Briafaeso (dps) Empowering Venom
+2:00  cooldown        1293316.0  Hahorxo (healer) Empowering Venom
+2:00  cooldown        1308728.0  Getelsitho (healer) Breath of Jan'alai
+2:00  cooldown        1293316.0  Serakruro (dps) Empowering Venom
+2:00  cooldown        1293316.0  Shasuhiatho (dps) Empowering Venom
+2:00  cooldown         114050.0  Serakruro (dps) Ascendance
+2:00  cooldown         390414.0  Shasuhiatho (dps) Incarnation: Chosen of Elune
+2:01  cooldown        1291894.0  Flolarsiaro (healer) Soulcoiler Ritual Vessel
+2:01  cooldown        1308728.0  Sithelriro (dps) Breath of Jan'alai
+2:02  cooldown        1291894.0  Breltoko (healer) Soulcoiler Ritual Vessel
+2:02  cooldown        1293316.0  Zeflarmo (dps) Empowering Venom
+2:02  cooldown         114050.0  Zeflarmo (dps) Ascendance
+2:02  stage                25.0  Intermission -> Stage Two at 42.1% health, energy 25
+2:16  cooldown         228260.0  Briafaeso (dps) Voidform
+2:16  cooldown         194249.0  Briafaeso (dps) Voidform
+2:17  cooldown          31884.0  Tharmaxo (dps) Avenging Wrath
+2:18  cooldown          31884.0  Gedorzeixo (dps) Avenging Wrath
+2:18  cooldown          31884.0  Buteio (dps) Avenging Wrath
+2:20  cooldown         190319.0  Keiheivlorlo (dps) Combustion
+2:20  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+2:21  cooldown         391528.0  Mellezelo (dps) Convoke the Spirits
+2:28  cooldown         107574.0  Saeleitouo (dps) Avatar
+2:28  cooldown         107574.0  Kiatoxo (dps) Avatar
+2:31  cooldown          49028.0  Thaedrelxo (tank) Dancing Rune Weapon
+2:31  cooldown         446035.0  Saeleitouo (dps) Bladestorm
+2:38  cooldown           1719.0  Kiatoxo (dps) Recklessness
+2:44  cooldown          55233.0  Thaedrelxo (tank) Vampiric Blood
+2:50  cooldown          79206.0  Zeflarmo (dps) Spiritwalker's Grace
+2:52  cooldown          98008.0  Hahorxo (healer) Spirit Link Totem
+2:54  cooldown          19236.0  Reglaeo (healer) Desperate Prayer
+2:55  cooldown         472433.0  Reglaeo (healer) Evangelism
+2:59  cooldown         391528.0  Bezeiko (healer) Convoke the Spirits
+2:59  cooldown         391528.0  Breltoko (healer) Convoke the Spirits
+3:00  cooldown        1297761.0  Gedorzeixo (dps) Voracious Heart of Ula'tek
+3:00  cooldown        1297145.0  Kiatoxo (dps) Spirit-Rending Poison
+3:00  cooldown        1297761.0  Thaedrelxo (tank) Voracious Heart of Ula'tek
+3:00  cooldown        1297761.0  Tharmaxo (dps) Voracious Heart of Ula'tek
+3:00  cooldown        1297761.0  Doukratho (tank) Voracious Heart of Ula'tek
+3:00  cooldown        1297761.0  Buteio (dps) Voracious Heart of Ula'tek
+3:01  cooldown        1250533.0  Batreglero (dps) Freightrunner's Flask
+3:02  cooldown        1250533.0  Reglaeo (healer) Freightrunner's Flask
+3:02  cooldown        1250533.0  Thaenoro (dps) Freightrunner's Flask
+3:02  cooldown        1250533.0  Bogilo (dps) Freightrunner's Flask
+3:07  essence_rend          1.0  dispelled on Shasuhiatho, 47.2 yd from the well
+
+Encounter note counts
+key               n
+cooldown        129
+essence_rend      5
+hungering_pyre    2
+rite              6
+stage             3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261477  Venomfang Juggernaut       14019607     10496198    10496198        10496198     100.0       1.0       1
+261477  Venomfang Juggernaut       14019607      8120148     8120148         8120148     100.0       1.0       1
+261477  Venomfang Juggernaut       14019607      5925556     5925556         5925556     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+259417  Lady Liadrin                1852613        56964     1334497               0       0.0      23.4       0
+
+check: health lost over the targets 356385086, damage_all 357662619, damage_players 356328122; player damage rows (amount only, absorbs and overkill excluded) 356328122
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability            begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1289855  Hungering Pyre         2            0       0.0      0                           0       0
+1290138  Rending Slash          2            0       0.0      0                           0       0
+      0  (no cast)              0            0                0                           0       5
+    339  Entangling Roots       0            0                0                           0       0
+    527  Purify                 0            0                0                           0       0
+    740  Tranquility            0            0                0                           0       0
+    853  Hammer of Justice      0            0                0                           0       0
+   4987  Cleanse                0            0                0                           0       0
+  51490  Thunderstorm           0            0                0                           0       0
+  64843  Divine Hymn            0            0                0                           0       0
+  77130  Purify Spirit          0            0                0                           0       0
+  88423  Nature's Cure          0            0                0                           0       0
+  98008  Spirit Link Totem      0            0                0                           0       0
+ 102342  Ironbark               0            0                0                           0       0
+ 102359  Mass Entanglement      0            0                0                           0       0
+ 107570  Storm Bolt             0            0                0                           0       0
+ 132469  Typhoon                0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+ spell  ability            issued  refused             expired  reassigned  landed  missed
+     0  (no cast)               0  0                         0           0       0       5
+   339  Entangling Roots       14  0                         0           0      12       2
+   527  Purify                  0  0                         0           0       1       0
+   740  Tranquility             3  busy 1                    0           0       2       0
+   853  Hammer of Justice       9  range 1, unknown 1        0           0       5       0
+  4987  Cleanse                 1  0                         0           0       1       0
+ 51490  Thunderstorm            1  0                         0           0       1       0
+ 64843  Divine Hymn             1  0                         0           0       1       0
+ 77130  Purify Spirit           2  busy 1                    0           0       0       0
+ 88423  Nature's Cure           2  0                         0           1       3       0
+ 98008  Spirit Link Totem       1  0                         0           0       0       1
+102342  Ironbark                1  0                         0           0       1       0
+102359  Mass Entanglement       2  0                         0           0       2       0
+107570  Storm Bolt              1  0                         0           0       1       0
+132469  Typhoon                 2  0                         0           0       0       1
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1716r encounter 60 --json)
