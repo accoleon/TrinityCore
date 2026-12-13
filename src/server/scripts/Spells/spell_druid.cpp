@@ -3060,9 +3060,8 @@ class spell_dru_shooting_stars : public AuraScript
         if (AuraEffect const* dot = targets.front()->GetAuraEffect(dotSpellId, EFFECT_1, caster->GetGUID()))
             if (dot->GetPeriod() > 0 && aurEff->GetPeriod() > 0)
                 chance *= float(aurEff->GetPeriod()) / float(dot->GetPeriod());
-        // Solstice 343648: Shooting Stars fall effect 0's percent more often during its window.
-        if (AuraEffect const* solstice = caster->GetAuraEffect(SPELL_DRUID_SOLSTICE_BUFF, EFFECT_0))
-            chance *= 1.0f + float(solstice->GetAmount()) / 100.0f;
+        // Solstice 343648 needs no factor here: its effect 0 is a percent spell modifier on this aura's effect 0, and the
+        // core recalculates the amount while it is up (17 -> 51 at 200%).
         float procs;
         if (roll_chance(std::modf(chance / 100.0f, &procs) * 100.0f))
             procs += 1.0f;
@@ -3076,9 +3075,13 @@ class spell_dru_shooting_stars : public AuraScript
         if (procs <= 0.0f)
             return;
 
-        Trinity::Containers::RandomResize(targets, procs);
-        for (Unit* target : targets)
+        // A chance above 100% per target (Solstice at high haste: several damage over time ticks per 2 s) drops more than
+        // one star on a target in the same tick, as retail rolls each damage over time tick.
+        Trinity::Containers::RandomShuffle(targets.begin(), targets.end());
+        uint32 const stars = uint32(procs);
+        for (uint32 i = 0; i < stars; ++i)
         {
+            Unit* target = targets[i % targets.size()];
             uint32 spellId = SPELL_DRUID_SHOOTING_STARS_DAMAGE;
             AuraEffect const* crashingStarTalent = caster->GetAuraEffect(SPELL_DRUID_CRASHING_STAR_TALENT, EFFECT_0);
             if (crashingStarTalent && roll_chance(crashingStarTalent->GetAmount()))
@@ -3168,12 +3171,31 @@ protected:
     bool ToCatForm() const override { return false; }
 };
 
-// 50286 - Starfall (Dummy)
+// 50286 - Starfall (Dummy): each wave strikes every enemy within its radius with Starfall 191037; with Meteorites 1240907
+// a meteorite 1240913 also falls on up to the talent's effect 0 of them.
 class spell_dru_starfall_dummy : public SpellScript
 {
+    static constexpr uint32 StarfallDamage = 191037;
+    static constexpr uint32 MeteoritesTalent = 1240907;
+    static constexpr uint32 Meteorite = 1240913;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ StarfallDamage, Meteorite });
+    }
+
     void FilterTargets(std::list<WorldObject*>& targets)
     {
-        Trinity::Containers::RandomResize(targets, 2);
+        _meteoriteTargets.clear();
+        AuraEffect const* meteorites = GetCaster()->GetAuraEffect(MeteoritesTalent, EFFECT_0);
+        if (!meteorites || targets.empty())
+            return;
+
+        std::vector<WorldObject*> pick(targets.begin(), targets.end());
+        Trinity::Containers::RandomShuffle(pick.begin(), pick.end());
+        pick.resize(std::min<std::size_t>(pick.size(), std::size_t(std::max<int32>(0, meteorites->GetAmountAsInt()))));
+        for (WorldObject* target : pick)
+            _meteoriteTargets.push_back(target->GetGUID());
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/)
@@ -3191,8 +3213,13 @@ class spell_dru_starfall_dummy : public SpellScript
         if (caster->HasUnitState(UNIT_STATE_CONTROLLED))
             return;
 
-        caster->CastSpell(GetHitUnit(), uint32(GetEffectValueAsInt()), true);
+        Unit* target = GetHitUnit();
+        caster->CastSpell(target, StarfallDamage, true);
+        if (std::find(_meteoriteTargets.begin(), _meteoriteTargets.end(), target->GetGUID()) != _meteoriteTargets.end())
+            caster->CastSpell(target, Meteorite, true);
     }
+
+    std::vector<ObjectGuid> _meteoriteTargets;
 
     void Register() override
     {
