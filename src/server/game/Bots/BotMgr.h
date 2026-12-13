@@ -837,7 +837,15 @@ private:
     /// Game accounts whose character row is queued but not yet committed: the row is invisible to
     /// `AccountMgr::GetCharactersCount` until then, so `EnsureBotGameAccount` must not hand the account out
     /// again. The weak pointer expires when `FinishCharacterCreation` (or an abandoned creation) drops the pending row.
-    std::map<uint32, std::weak_ptr<BotPendingCharacter>> _pendingCreationAccounts;
+    /// `ReleasedSeq` is the `_accountSeq` value `FinishCharacterCreation` stamped once the commit completed: an asynchronous
+    /// characters query numbered at or below it may have read its snapshot before the commit, so it cannot clear the hold.
+    struct PendingAccount
+    {
+        std::weak_ptr<BotPendingCharacter> Pending;
+        uint64 ReleasedSeq = 0;
+    };
+    std::map<uint32, PendingAccount> _pendingCreationAccounts;
+    uint64 _accountSeq = 0;
     /// The asynchronous account allocations (`RequestBotAccount`): the queue, the one in flight, its callbacks, the game
     /// accounts tickets hold until their character is begun, and the Battle.net index a new account in flight takes.
     /// Every synchronous path (`EnsureBotGameAccount`) skips the reserved accounts and the index in flight.
