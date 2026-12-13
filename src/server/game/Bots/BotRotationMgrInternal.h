@@ -90,7 +90,7 @@ namespace BotRotationDsl
         G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_AuraStacks, G_EffectValue, G_FindAura,
         G_HasMechanic, G_BuffsOnSelf,
         G_EnemiesWithin, G_Attackers, G_FightableAttackers, G_AliveNearbyEnemies, G_AliveAttackers,
-        G_AttackerMaxHp, G_EnemyWithoutMyAura,
+        G_AttackerMaxHp, G_EnemyWithoutMyAura, G_BossMissingMyAura,
         G_Victim, G_VictimInfo, G_VictimHp, G_VictimMaxHp, G_VictimWalkingAdd, G_VictimDistance, G_VictimSlowed, G_VictimStunDr,
         G_WalkingAddGripTarget, G_TacticTarget, G_TargetDispellable,
         G_InterruptibleCaster, G_KickTarget, G_UntauntedEnemy, G_TargetLoose, G_LooseEnemies,

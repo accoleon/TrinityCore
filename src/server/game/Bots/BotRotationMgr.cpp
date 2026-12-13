@@ -565,6 +565,7 @@ namespace
     // grid searcher's `EnemyCountCheck`), reached from the DSL evaluator's gate bodies above them.
     Unit* FindCastingEnemyHealer(Player* bot, float range);
     Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range);
+    Unit* FindBossMissingMyAura(Player* bot, uint32 aura, int32 refreshMs);
     Player* FindDeadMember(Player* bot, uint32 mapId, bool priority);
 
 }
@@ -647,6 +648,7 @@ namespace BotRotationDsl
         { "alive_attackers",         G_AliveAttackers,       false },
         { "attacker_max_hp",         G_AttackerMaxHp,        false },
         { "enemy_without_my_aura",   G_EnemyWithoutMyAura,   false, 1 },
+        { "boss_missing_my_aura",    G_BossMissingMyAura,    false, 2 },
         { "victim",                  G_Victim,               false },
         { "victim_info",             G_VictimInfo,           false },
         { "victim_hp",               G_VictimHp,             false },
@@ -912,6 +914,7 @@ namespace BotRotationDsl
         { "dispel_disease_poison_magic", TargetKind::PointerGate },
         { "lowest_mana_caster",      TargetKind::PointerGate },
         { "enemy_without_my_aura",   TargetKind::PointerGate },
+        { "boss_missing_my_aura",    TargetKind::PointerGate },
         { "cc_target",               TargetKind::PointerGate },
         { "dispel_target",           TargetKind::PointerGate },
         { "dispel_curse",            TargetKind::PointerGate },
@@ -2337,6 +2340,17 @@ namespace BotRotationDsl
                     float const range = node.Args.size() > 1
                         ? float(EvalNumber(*node.Args[1], ctx, element)) : AOE_COUNT_RANGE;
                     return Value::Unit_(FindEnemyWithoutAura(bot, aura, range));
+                }
+                // `boss_missing_my_aura(id, ms)`: the boss-sized enemy the bot fights (40 yd, at least 20 times the bot's
+                // maximum health) whose copy of the bot's aura `id` is missing or has at most `ms` left; the one with the
+                // least left. A damage over time kept on the boss while the bot's own target is an add.
+                case G_BossMissingMyAura:
+                {
+                    if (node.Args.size() < 2)
+                        return Value::Num(0);
+                    uint32 const aura = uint32(EvalNumber(*node.Args[0], ctx, element));
+                    int32 const refreshMs = int32(EvalNumber(*node.Args[1], ctx, element));
+                    return Value::Unit_(FindBossMissingMyAura(bot, aura, refreshMs));
                 }
                 case G_Victim:
                 case G_VictimInfo:          return Value::Unit_(ctx.UnitFor(TargetKind::Victim));
@@ -4996,6 +5010,35 @@ namespace
             if (bot->IsValidAttackTarget(unit) && !unit->HasAura(aura))
                 return unit;
         return nullptr;
+    }
+
+    Unit* FindBossMissingMyAura(Player* bot, uint32 aura, int32 refreshMs)
+    {
+        float const range = 40.0f;
+        std::vector<Unit*> units;
+        EnemyCountCheck check{ bot, bot, range };
+        Trinity::UnitListSearcher searcher(bot, units, check);
+        Cell::VisitGridObjects(bot, searcher, range);
+
+        Unit* best = nullptr;
+        int32 bestLeft = 0;
+        for (Unit* unit : units)
+        {
+            if (!bot->IsValidAttackTarget(unit) || !bot->IsInCombatWith(unit))
+                continue;
+            if (uint64(unit->GetMaxHealth()) < uint64(bot->GetMaxHealth()) * 20)
+                continue;
+            Aura const* own = OwnTargetAura(unit, aura, bot->GetGUID());
+            int32 const left = own ? (own->GetDuration() < 0 ? std::numeric_limits<int32>::max() : own->GetDuration()) : 0;
+            if (left > refreshMs)
+                continue;
+            if (!best || left < bestLeft)
+            {
+                best = unit;
+                bestLeft = left;
+            }
+        }
+        return best;
     }
 
     // The nearest ENEMY player who can fill the healer role

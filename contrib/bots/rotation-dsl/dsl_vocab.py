@@ -92,6 +92,8 @@ GATES: dict[str, tuple[str, int]] = {
     # item 266: a unit *selection* as well as a predicate, so the `at <ptr-gate>` action target
     # production (dslcheck.py) accepts it; as a predicate it is its own truthiness.
     "enemy_without_my_aura": ("ptr", 1),
+    # the boss-sized enemy (40 yd, 20x the bot's health) whose copy of the bot's aura arg0 has at most arg1 ms left
+    "boss_missing_my_aura": ("ptr", 2),
     # target
     "victim": ("ptr", 0),
     "victim_info": ("ptr", 0),
@@ -213,6 +215,7 @@ GATES.update({
     "interruptible_caster_guid":   ("int",  0),
     "melee_attackers_within":      ("int",  1),   # arg = yards
     "enemy_without_my_aura":       ("ptr",  1),   # reclassified from ("bool",1): also a target
+    "boss_missing_my_aura":        ("ptr",  2),   # arg0 = aura id, arg1 = ms left; a boss-sized enemy, also a target
     # pet
     "pet_guid":                    ("int",  0),
     "pet_hp_pct":                  ("int",  0),

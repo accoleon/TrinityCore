@@ -4462,8 +4462,17 @@ class spell_dru_ascendant_eclipses_smolder : public AuraScript
         uint32 const ticks = dot.GetPeriodicTickCount();
 
         double total = double(eventInfo.GetDamageInfo()->GetDamage()) * aurEff->GetAmount() / 100.0;
+        double carried = 0.0;
+        // The damage the running Astral Smolder has left is its tick amount over the time it has left: the tick counter of a
+        // refreshed aura counts a part tick as a whole one, and with several crits a second that over-count compounds.
         if (AuraEffect const* running = victim->GetAuraEffect(AscendantEclipses::SmolderDot, EFFECT_0, druid->GetGUID()))
-            total += running->GetAmount() * double(running->GetRemainingTicks());
+            if (running->GetPeriod() > 0)
+                carried = running->GetAmount() * double(std::max(running->GetBase()->GetDuration(), 0)) / double(running->GetPeriod());
+        total += carried;
+
+        TC_LOG_DEBUG("spells.druid", "AstralSmolder: {} crit {} by {} on {}: new {:.0f} carried {:.0f} per tick {:.0f}", druid->GetName(),
+            eventInfo.GetDamageInfo()->GetDamage(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, victim->GetName(),
+            total - carried, carried, total / double(ticks));
 
         CastSpellExtraArgs args(aurEff);
         args.AddSpellMod(SPELLVALUE_BASE_POINT0, total / double(ticks));
