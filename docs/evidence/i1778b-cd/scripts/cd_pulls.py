@@ -62,6 +62,26 @@ def main():
                 tank_low.append(d["low_pct"])
             elif typ == "raid_low" and d.get("role") != "tank":
                 raid_low.append(d["low_pct"])
+        # The controller's order rows of the pull's span: a group cooldown order that fired relabels a cast the report read
+        # as own (a channel's cast hook comes after the fire), and names the windows a planned order served.
+        fired = []
+        for t, pl in db.execute("select t, payload from event where run_id=? and subsystem='Group' and feature='controller' and type='order' "
+                                "and t between ? and ? and payload like '%group_cooldown%' and payload like '%\"fired\"%'", (run, opened - 2000, ended + 2000)):
+            d = json.loads(pl)
+            if d.get("kind") == "group_cooldown" and d.get("state") == "fired":
+                fired.append((t, d["bot"], d["spell"], d.get("window_id")))
+        for c in p["cooldowns"]:
+            if c["how"] == "own" and c["lane"] == "group" and any(b == c["caster"] and s == c["spell"] and abs(t - (opened + c["t_ms"])) <= 1500 for t, b, s, _ in fired):
+                c["how"] = "ordered"
+        for w in p["windows"]:
+            if w["cooldowns"]:
+                parts = []
+                for item in w["cooldowns"].split(";"):
+                    spell, caster, how = item.split(":")
+                    c = next((c for c in p["cooldowns"] if c["caster"] == caster and str(c["spell"]) == spell and c["window"] == w["window"]), None)
+                    parts.append(f"{spell}:{caster}:{c['how'] if c else how}")
+                w["cooldowns"] = ";".join(parts)
+        fired_windows = {wid for _, _, _, wid in fired}
         p["tank_low_pct"] = min(tank_low, default=None)
         p["nontank_low_pct"] = min(raid_low, default=None)
         deaths = list(db.execute("select spell from encounter_death where encounter=?", (enc,)))
@@ -82,6 +102,12 @@ def main():
                 plan_rows.append({"t_s": round((t - opened) / 1000.0, 1), "entry": d["entry"], "driver": d["driver"], "eta_s": round(d["eta_ms"] / 1000.0, 1),
                                   "bot": d["bot"], "spell": d["spell"], "reason": d["reason"], "weight": d["weight"]})
             e["last"] = {"what": d["what"], "status": d["status"], "reason": d["reason"]}
+            e["window_id"] = (1 << 62) | (inst << 32) | d["entry"]
+        # A row closed as cancelled by its order's refusal whose window had a fired order (the duplicate order the
+        # reactive planner gave in the same tick, the build of the after run) is fired.
+        for e in entries.values():
+            if e["last"] and e["last"]["status"] == "cancelled" and e["last"]["reason"].startswith("order_") and e["window_id"] in fired_windows:
+                e["last"] = {"what": "outcome", "status": "fired", "reason": "fired (order row)"}
         p["plan_rows"] = plan_rows
         p["plan_reasons"] = dict(reasons)
         p["plan_outcomes"] = dict(Counter(f"{e['last']['status']}:{e['last']['reason']}" for e in entries.values() if e["last"]))
