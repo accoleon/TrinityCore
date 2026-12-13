@@ -4992,14 +4992,19 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 
         // A charge or leap that lands inside an engaged encounter's no-go disk (a well that hurts whoever stands in it)
         // is not started, and the walk goes on to the next rule. A leap lands at the target's point, a charge at the
-        // target's combat reach on the bot's side (`ChargeLandingPoint`).
+        // target's combat reach on the bot's side (`ChargeLandingPoint`). A bot already standing in the disk's clearance
+        // band at its target (in melee of a boss beside the well) is not moved deeper by a charge that lands no more than
+        // a yard further in, so that charge is cast.
         if (SpellLandsCaster(castInfo) && castTarget && castTarget != bot)
         {
             BotEncounter::NoGo noGo;
             float landX = 0.0f, landY = 0.0f;
             ChargeLandingPoint(bot, castTarget, castInfo, landX, landY);
+            float const clearance = bot->GetCombatReach() + 1.0f;
             if (BotEncounter::ActiveNoGo(bot, noGo)
-                && BotEncounter::InsideNoGo(noGo, landX, landY, bot->GetCombatReach() + 1.0f))
+                && BotEncounter::InsideNoGo(noGo, landX, landY, clearance)
+                && (!BotEncounter::InsideNoGo(noGo, bot->GetPositionX(), bot->GetPositionY(), clearance)
+                    || std::hypot(landX - noGo.X, landY - noGo.Y) < std::hypot(bot->GetPositionX() - noGo.X, bot->GetPositionY() - noGo.Y) - 1.0f))
             {
                 if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 15u))
                     FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_no_go")
