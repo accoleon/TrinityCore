@@ -1,0 +1,2395 @@
+[
+ {
+  "encounter": 11,
+  "instance": 24,
+  "duration_s": 193.9,
+  "result": "kill",
+  "deaths": 0,
+  "casts": [
+   {
+    "t": 7581,
+    "caster": "Raereilpd",
+    "caster_guid": 420,
+    "spell": 116849,
+    "target": "Beltranuspd",
+    "target_guid": 435,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 100.0,
+    "no_need": true,
+    "row": "assigned",
+    "line": 105,
+    "order_id": 1,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 97905,
+    "caster": "Baehelkpd",
+    "caster_guid": 418,
+    "spell": 102342,
+    "target": "Lelkraelpd",
+    "target_guid": 433,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 50.28504173754797,
+    "no_need": true,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 2,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 121575,
+    "caster": "Nahivlelnpd",
+    "caster_guid": 422,
+    "spell": 6940,
+    "target": "Hizeispd",
+    "target_guid": 427,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 100.0,
+    "no_need": true,
+    "row": "assigned",
+    "line": 85,
+    "order_id": 3,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 139252,
+    "caster": "Raereilpd",
+    "caster_guid": 420,
+    "spell": 116849,
+    "target": "Nouvialeltpd",
+    "target_guid": 429,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 85.6283174708714,
+    "no_need": true,
+    "row": "assigned",
+    "line": 105,
+    "order_id": 4,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 141154,
+    "caster": "Kraenellpd",
+    "caster_guid": 419,
+    "spell": 102342,
+    "target": "Thaetharspd",
+    "target_guid": 440,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 80.23395538330078,
+    "no_need": true,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 5,
+    "row_source": "external_cast"
+   }
+  ],
+  "walls": [
+   {
+    "t": 172178,
+    "tank": 416,
+    "spell": 22812
+   }
+  ],
+  "tank_low": {
+   "Vorgufenpd": 85.6,
+   "Hornarbrispd": 77.3
+  },
+  "orders": {
+   "1": [
+    [
+     7092,
+     {
+      "order_id": 1,
+      "kind": "external",
+      "bot": "Raereilpd",
+      "party": 14,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Beltranuspd",
+      "target_guid": 435,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 0,
+      "recovery_ms": 42857,
+      "candidates": 5
+     }
+    ],
+    [
+     7102,
+     {
+      "order_id": 1,
+      "kind": "external",
+      "bot": "Raereilpd",
+      "party": 14,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Beltranuspd",
+      "target_guid": 435,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 0,
+      "recovery_ms": 42857,
+      "candidates": 5
+     }
+    ],
+    [
+     7273,
+     {
+      "order_id": 1,
+      "kind": "external",
+      "bot": "Raereilpd",
+      "party": 14,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Beltranuspd",
+      "target_guid": 435,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 180,
+      "projected_pct": 0,
+      "recovery_ms": 42857,
+      "candidates": 5
+     }
+    ],
+    [
+     7273,
+     {
+      "order_id": 1,
+      "kind": "external",
+      "bot": "Raereilpd",
+      "party": 14,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Beltranuspd",
+      "target_guid": 435,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 180,
+      "projected_pct": 0,
+      "recovery_ms": 42857,
+      "candidates": 5
+     }
+    ]
+   ],
+   "2": [
+    [
+     96152,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Baehelkpd",
+      "party": 14,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpd",
+      "target_guid": 433,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 40.96634292602539,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     96161,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Baehelkpd",
+      "party": 14,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpd",
+      "target_guid": 433,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 40.96634292602539,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     97264,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Baehelkpd",
+      "party": 14,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpd",
+      "target_guid": 433,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 1110,
+      "projected_pct": 40.96634292602539,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     97264,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Baehelkpd",
+      "party": 14,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpd",
+      "target_guid": 433,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 1110,
+      "projected_pct": 40.96634292602539,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ]
+   ],
+   "3": [
+    [
+     121194,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Nahivlelnpd",
+      "party": 14,
+      "spell": 6940,
+      "spell_name": "Blessing of Sacrifice",
+      "target": "Hizeispd",
+      "target_guid": 427,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 20.756267547607422,
+      "recovery_ms": 120000,
+      "candidates": 2
+     }
+    ],
+    [
+     121203,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Nahivlelnpd",
+      "party": 14,
+      "spell": 6940,
+      "spell_name": "Blessing of Sacrifice",
+      "target": "Hizeispd",
+      "target_guid": 427,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 20.756267547607422,
+      "recovery_ms": 120000,
+      "candidates": 2
+     }
+    ],
+    [
+     121275,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Nahivlelnpd",
+      "party": 14,
+      "spell": 6940,
+      "spell_name": "Blessing of Sacrifice",
+      "target": "Hizeispd",
+      "target_guid": 427,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 81,
+      "projected_pct": 20.756267547607422,
+      "recovery_ms": 120000,
+      "candidates": 2
+     }
+    ],
+    [
+     121275,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Nahivlelnpd",
+      "party": 14,
+      "spell": 6940,
+      "spell_name": "Blessing of Sacrifice",
+      "target": "Hizeispd",
+      "target_guid": 427,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 81,
+      "projected_pct": 20.756267547607422,
+      "recovery_ms": 120000,
+      "candidates": 2
+     }
+    ]
+   ],
+   "4": [
+    [
+     138754,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Raereilpd",
+      "party": 14,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Nouvialeltpd",
+      "target_guid": 429,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 49.429161071777344,
+      "recovery_ms": 75000,
+      "candidates": 3
+     }
+    ],
+    [
+     138766,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Raereilpd",
+      "party": 14,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Nouvialeltpd",
+      "target_guid": 429,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 49.429161071777344,
+      "recovery_ms": 75000,
+      "candidates": 3
+     }
+    ],
+    [
+     138951,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Raereilpd",
+      "party": 14,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Nouvialeltpd",
+      "target_guid": 429,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 196,
+      "projected_pct": 49.429161071777344,
+      "recovery_ms": 75000,
+      "candidates": 3
+     }
+    ],
+    [
+     138951,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Raereilpd",
+      "party": 14,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Nouvialeltpd",
+      "target_guid": 429,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 196,
+      "projected_pct": 49.429161071777344,
+      "recovery_ms": 75000,
+      "candidates": 3
+     }
+    ]
+   ],
+   "5": [
+    [
+     140701,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Kraenellpd",
+      "party": 14,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Thaetharspd",
+      "target_guid": 440,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 42.05593490600586,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     140711,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Kraenellpd",
+      "party": 14,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Thaetharspd",
+      "target_guid": 440,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 42.05593490600586,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     140851,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Kraenellpd",
+      "party": 14,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Thaetharspd",
+      "target_guid": 440,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 150,
+      "projected_pct": 42.05593490600586,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     140851,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Kraenellpd",
+      "party": 14,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Thaetharspd",
+      "target_guid": 440,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 150,
+      "projected_pct": 42.05593490600586,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "encounter": 12,
+  "instance": 21,
+  "duration_s": 206.8,
+  "result": "kill",
+  "deaths": 0,
+  "casts": [
+   {
+    "t": 9329,
+    "caster": "Raereilpa",
+    "caster_guid": 345,
+    "spell": 116849,
+    "target": "Baehelkpa",
+    "target_guid": 343,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 74.4014663696289,
+    "no_need": true,
+    "row": "assigned",
+    "line": 105,
+    "order_id": 2,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 103953,
+    "caster": "Baehelkpa",
+    "caster_guid": 343,
+    "spell": 102342,
+    "target": "Lelkraelpa",
+    "target_guid": 358,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 52.56596906278435,
+    "no_need": true,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 3,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 105495,
+    "caster": "Kraenellpa",
+    "caster_guid": 344,
+    "spell": 102342,
+    "target": "Horbroumpa",
+    "target_guid": 362,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 48.1010856628418,
+    "no_need": false,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 4,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 196278,
+    "caster": "Raereilpa",
+    "caster_guid": 345,
+    "spell": 116849,
+    "target": "Hizeispa",
+    "target_guid": 352,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 85.6483644859813,
+    "no_need": true,
+    "row": "assigned",
+    "line": 105,
+    "order_id": 5,
+    "row_source": "external_cast"
+   }
+  ],
+  "walls": [
+   {
+    "t": 92743,
+    "tank": 341,
+    "spell": 22812
+   },
+   {
+    "t": 126966,
+    "tank": 341,
+    "spell": 22812
+   },
+   {
+    "t": 193793,
+    "tank": 341,
+    "spell": 22812
+   }
+  ],
+  "tank_low": {
+   "Vorgufenpa": 66.1,
+   "Hornarbrispa": 74.1
+  },
+  "orders": {
+   "2": [
+    [
+     8254,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Raereilpa",
+      "party": 11,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Baehelkpa",
+      "target_guid": 343,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 46.08558654785156,
+      "recovery_ms": 75000,
+      "candidates": 5
+     }
+    ],
+    [
+     8260,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Raereilpa",
+      "party": 11,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Baehelkpa",
+      "target_guid": 343,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 46.08558654785156,
+      "recovery_ms": 75000,
+      "candidates": 5
+     }
+    ],
+    [
+     9030,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Raereilpa",
+      "party": 11,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Baehelkpa",
+      "target_guid": 343,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 777,
+      "projected_pct": 46.08558654785156,
+      "recovery_ms": 75000,
+      "candidates": 5
+     }
+    ],
+    [
+     9030,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Raereilpa",
+      "party": 11,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Baehelkpa",
+      "target_guid": 343,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 777,
+      "projected_pct": 46.08558654785156,
+      "recovery_ms": 75000,
+      "candidates": 5
+     }
+    ]
+   ],
+   "3": [
+    [
+     103311,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Baehelkpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpa",
+      "target_guid": 358,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 60.26879119873047,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     103320,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Baehelkpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpa",
+      "target_guid": 358,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 60.26879119873047,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     103513,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Baehelkpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpa",
+      "target_guid": 358,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 203,
+      "projected_pct": 60.26879119873047,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     103513,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Baehelkpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpa",
+      "target_guid": 358,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 203,
+      "projected_pct": 60.26879119873047,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ]
+   ],
+   "4": [
+    [
+     103723,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Kraenellpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Horbroumpa",
+      "target_guid": 362,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 42.98454284667969,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     103734,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Kraenellpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Horbroumpa",
+      "target_guid": 362,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 42.98454284667969,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     105063,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Kraenellpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Horbroumpa",
+      "target_guid": 362,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 1340,
+      "projected_pct": 42.98454284667969,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     105063,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Kraenellpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Horbroumpa",
+      "target_guid": 362,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 1340,
+      "projected_pct": 42.98454284667969,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ]
+   ],
+   "5": [
+    [
+     194821,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Raereilpa",
+      "party": 11,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Hizeispa",
+      "target_guid": 352,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 49.841102600097656,
+      "recovery_ms": 42857,
+      "candidates": 4
+     }
+    ],
+    [
+     194829,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Raereilpa",
+      "party": 11,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Hizeispa",
+      "target_guid": 352,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 49.841102600097656,
+      "recovery_ms": 42857,
+      "candidates": 4
+     }
+    ],
+    [
+     194995,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Raereilpa",
+      "party": 11,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Hizeispa",
+      "target_guid": 352,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 175,
+      "projected_pct": 49.841102600097656,
+      "recovery_ms": 42857,
+      "candidates": 4
+     }
+    ],
+    [
+     194995,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Raereilpa",
+      "party": 11,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Hizeispa",
+      "target_guid": 352,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 175,
+      "projected_pct": 49.841102600097656,
+      "recovery_ms": 42857,
+      "candidates": 4
+     }
+    ]
+   ],
+   "6": [
+    [
+     206086,
+     {
+      "order_id": 6,
+      "kind": "external",
+      "bot": "Baehelkpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Nahivlelnpa",
+      "target_guid": 347,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 45.98088073730469,
+      "recovery_ms": 90000,
+      "candidates": 3
+     }
+    ],
+    [
+     206095,
+     {
+      "order_id": 6,
+      "kind": "external",
+      "bot": "Baehelkpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Nahivlelnpa",
+      "target_guid": 347,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 45.98088073730469,
+      "recovery_ms": 90000,
+      "candidates": 3
+     }
+    ],
+    [
+     206810,
+     {
+      "order_id": 6,
+      "kind": "external",
+      "bot": "Baehelkpa",
+      "party": 11,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Nahivlelnpa",
+      "target_guid": 347,
+      "state": "refused",
+      "reason": "unknown",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 730,
+      "projected_pct": 45.98088073730469,
+      "recovery_ms": 90000,
+      "candidates": 3
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "encounter": 13,
+  "instance": 25,
+  "duration_s": 201.0,
+  "result": "kill",
+  "deaths": 0,
+  "casts": [
+   {
+    "t": 85636,
+    "caster": "Baehelkpe",
+    "caster_guid": 443,
+    "spell": 102342,
+    "target": "Muvlellpe",
+    "target_guid": 449,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 79.67011260986328,
+    "no_need": true,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 2,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 90990,
+    "caster": "Kraenellpe",
+    "caster_guid": 444,
+    "spell": 102342,
+    "target": "Flodimpe",
+    "target_guid": 448,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 69.6463491562845,
+    "no_need": true,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 3,
+    "row_source": "external_cast"
+   }
+  ],
+  "walls": [
+   {
+    "t": 63405,
+    "tank": 441,
+    "spell": 22812
+   },
+   {
+    "t": 97606,
+    "tank": 441,
+    "spell": 22812
+   }
+  ],
+  "tank_low": {
+   "Vorgufenpe": 73.1,
+   "Hornarbrispe": 87.3
+  },
+  "orders": {
+   "2": [
+    [
+     83876,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Baehelkpe",
+      "party": 15,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Muvlellpe",
+      "target_guid": 449,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 67.43586730957031,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     83885,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Baehelkpe",
+      "party": 15,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Muvlellpe",
+      "target_guid": 449,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 67.43586730957031,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     84039,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Baehelkpe",
+      "party": 15,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Muvlellpe",
+      "target_guid": 449,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 163,
+      "projected_pct": 67.43586730957031,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     84039,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Baehelkpe",
+      "party": 15,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Muvlellpe",
+      "target_guid": 449,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 163,
+      "projected_pct": 67.43586730957031,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ]
+   ],
+   "3": [
+    [
+     90571,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Kraenellpe",
+      "party": 15,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Flodimpe",
+      "target_guid": 448,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 50.5234375,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     90576,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Kraenellpe",
+      "party": 15,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Flodimpe",
+      "target_guid": 448,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 11,
+      "projected_pct": 50.5234375,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     90687,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Kraenellpe",
+      "party": 15,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Flodimpe",
+      "target_guid": 448,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 122,
+      "projected_pct": 50.5234375,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     90687,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Kraenellpe",
+      "party": 15,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Flodimpe",
+      "target_guid": 448,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 122,
+      "projected_pct": 50.5234375,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "encounter": 14,
+  "instance": 23,
+  "duration_s": 197.8,
+  "result": "kill",
+  "deaths": 0,
+  "casts": [
+   {
+    "t": 24317,
+    "caster": "Raereilpc",
+    "caster_guid": 395,
+    "spell": 116849,
+    "target": "Brachorhoupc",
+    "target_guid": 400,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 64.0618667602539,
+    "no_need": true,
+    "row": "assigned",
+    "line": 105,
+    "order_id": 4,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 79322,
+    "caster": "Baehelkpc",
+    "caster_guid": 393,
+    "spell": 102342,
+    "target": "Beltranuspc",
+    "target_guid": 410,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 77.35047149658203,
+    "no_need": true,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 5,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 80794,
+    "caster": "Kraenellpc",
+    "caster_guid": 394,
+    "spell": 102342,
+    "target": "Muvlellpc",
+    "target_guid": 399,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 69.14795152107855,
+    "no_need": true,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 6,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 120105,
+    "caster": "Dunoubrelpc",
+    "caster_guid": 396,
+    "spell": 33206,
+    "target": "Lelkraelpc",
+    "target_guid": 408,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 45.18752225343197,
+    "no_need": false,
+    "row": "assigned",
+    "line": 98,
+    "order_id": 7,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 145277,
+    "caster": "Raereilpc",
+    "caster_guid": 395,
+    "spell": 116849,
+    "target": "Muvlellpc",
+    "target_guid": 399,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 100.0,
+    "no_need": true,
+    "row": "assigned",
+    "line": 105,
+    "order_id": 8,
+    "row_source": "external_cast"
+   }
+  ],
+  "walls": [
+   {
+    "t": 37330,
+    "tank": 391,
+    "spell": 22812
+   },
+   {
+    "t": 81330,
+    "tank": 392,
+    "spell": 871
+   },
+   {
+    "t": 184697,
+    "tank": 391,
+    "spell": 22812
+   }
+  ],
+  "tank_low": {
+   "Hornarbrispc": 77.8,
+   "Vorgufenpc": 67.6
+  },
+  "orders": {
+   "4": [
+    [
+     23845,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Raereilpc",
+      "party": 13,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Brachorhoupc",
+      "target_guid": 400,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 47.127197265625,
+      "recovery_ms": 75000,
+      "candidates": 4
+     }
+    ],
+    [
+     23855,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Raereilpc",
+      "party": 13,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Brachorhoupc",
+      "target_guid": 400,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 47.127197265625,
+      "recovery_ms": 75000,
+      "candidates": 4
+     }
+    ],
+    [
+     24015,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Raereilpc",
+      "party": 13,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Brachorhoupc",
+      "target_guid": 400,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 170,
+      "projected_pct": 47.127197265625,
+      "recovery_ms": 75000,
+      "candidates": 4
+     }
+    ],
+    [
+     24015,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Raereilpc",
+      "party": 13,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Brachorhoupc",
+      "target_guid": 400,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 170,
+      "projected_pct": 47.127197265625,
+      "recovery_ms": 75000,
+      "candidates": 4
+     }
+    ]
+   ],
+   "5": [
+    [
+     78916,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Baehelkpc",
+      "party": 13,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Beltranuspc",
+      "target_guid": 410,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 47.77234649658203,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     78925,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Baehelkpc",
+      "party": 13,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Beltranuspc",
+      "target_guid": 410,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 47.77234649658203,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     79014,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Baehelkpc",
+      "party": 13,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Beltranuspc",
+      "target_guid": 410,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 100,
+      "projected_pct": 47.77234649658203,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     79014,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Baehelkpc",
+      "party": 13,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Beltranuspc",
+      "target_guid": 410,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 100,
+      "projected_pct": 47.77234649658203,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ]
+   ],
+   "6": [
+    [
+     80367,
+     {
+      "order_id": 6,
+      "kind": "external",
+      "bot": "Kraenellpc",
+      "party": 13,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Muvlellpc",
+      "target_guid": 399,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 31.484224319458008,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     80370,
+     {
+      "order_id": 6,
+      "kind": "external",
+      "bot": "Kraenellpc",
+      "party": 13,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Muvlellpc",
+      "target_guid": 399,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 16,
+      "projected_pct": 31.484224319458008,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     80492,
+     {
+      "order_id": 6,
+      "kind": "external",
+      "bot": "Kraenellpc",
+      "party": 13,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Muvlellpc",
+      "target_guid": 399,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 138,
+      "projected_pct": 31.484224319458008,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     80492,
+     {
+      "order_id": 6,
+      "kind": "external",
+      "bot": "Kraenellpc",
+      "party": 13,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Muvlellpc",
+      "target_guid": 399,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 138,
+      "projected_pct": 31.484224319458008,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ]
+   ],
+   "7": [
+    [
+     119385,
+     {
+      "order_id": 7,
+      "kind": "external",
+      "bot": "Dunoubrelpc",
+      "party": 13,
+      "spell": 33206,
+      "spell_name": "Pain Suppression",
+      "target": "Lelkraelpc",
+      "target_guid": 408,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 23.813236236572266,
+      "recovery_ms": 180000,
+      "candidates": 1
+     }
+    ],
+    [
+     119394,
+     {
+      "order_id": 7,
+      "kind": "external",
+      "bot": "Dunoubrelpc",
+      "party": 13,
+      "spell": 33206,
+      "spell_name": "Pain Suppression",
+      "target": "Lelkraelpc",
+      "target_guid": 408,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 23.813236236572266,
+      "recovery_ms": 180000,
+      "candidates": 1
+     }
+    ],
+    [
+     119395,
+     {
+      "order_id": 7,
+      "kind": "external",
+      "bot": "Dunoubrelpc",
+      "party": 13,
+      "spell": 33206,
+      "spell_name": "Pain Suppression",
+      "target": "Lelkraelpc",
+      "target_guid": 408,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 23.813236236572266,
+      "recovery_ms": 180000,
+      "candidates": 1
+     }
+    ],
+    [
+     119395,
+     {
+      "order_id": 7,
+      "kind": "external",
+      "bot": "Dunoubrelpc",
+      "party": 13,
+      "spell": 33206,
+      "spell_name": "Pain Suppression",
+      "target": "Lelkraelpc",
+      "target_guid": 408,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 23.813236236572266,
+      "recovery_ms": 180000,
+      "candidates": 1
+     }
+    ]
+   ],
+   "8": [
+    [
+     144800,
+     {
+      "order_id": 8,
+      "kind": "external",
+      "bot": "Raereilpc",
+      "party": 13,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Muvlellpc",
+      "target_guid": 399,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 100,
+      "recovery_ms": 42857,
+      "candidates": 3
+     }
+    ],
+    [
+     144808,
+     {
+      "order_id": 8,
+      "kind": "external",
+      "bot": "Raereilpc",
+      "party": 13,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Muvlellpc",
+      "target_guid": 399,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 100,
+      "recovery_ms": 42857,
+      "candidates": 3
+     }
+    ],
+    [
+     144820,
+     {
+      "order_id": 8,
+      "kind": "external",
+      "bot": "Raereilpc",
+      "party": 13,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Muvlellpc",
+      "target_guid": 399,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 20,
+      "projected_pct": 100,
+      "recovery_ms": 42857,
+      "candidates": 3
+     }
+    ],
+    [
+     144820,
+     {
+      "order_id": 8,
+      "kind": "external",
+      "bot": "Raereilpc",
+      "party": 13,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Muvlellpc",
+      "target_guid": 399,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 20,
+      "projected_pct": 100,
+      "recovery_ms": 42857,
+      "candidates": 3
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "encounter": 15,
+  "instance": 22,
+  "duration_s": 197.4,
+  "result": "kill",
+  "deaths": 0,
+  "casts": [
+   {
+    "t": 7495,
+    "caster": "Raereilpb",
+    "caster_guid": 370,
+    "spell": 116849,
+    "target": "Nouvialeltpb",
+    "target_guid": 379,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 66.20525360107422,
+    "no_need": true,
+    "row": "assigned",
+    "line": 105,
+    "order_id": 2,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 10286,
+    "caster": "Baehelkpb",
+    "caster_guid": 368,
+    "spell": 102342,
+    "target": "Hizeispb",
+    "target_guid": 377,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 100.0,
+    "no_need": true,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 3,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 79664,
+    "caster": "Kraenellpb",
+    "caster_guid": 369,
+    "spell": 102342,
+    "target": "Lelkraelpb",
+    "target_guid": 383,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 49.14190766309293,
+    "no_need": false,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 4,
+    "row_source": "external_cast"
+   },
+   {
+    "t": 90097,
+    "caster": "Baehelkpb",
+    "caster_guid": 368,
+    "spell": 102342,
+    "target": "Flodrarpb",
+    "target_guid": 380,
+    "on_external": [],
+    "on_external_same_caster": false,
+    "on_wall": [],
+    "defect": false,
+    "deadly_row": false,
+    "target_hp_pct": 69.66131591796875,
+    "no_need": true,
+    "row": "assigned",
+    "line": 82,
+    "order_id": 5,
+    "row_source": "external_cast"
+   }
+  ],
+  "walls": [
+   {
+    "t": 65631,
+    "tank": 366,
+    "spell": 22812
+   },
+   {
+    "t": 187232,
+    "tank": 366,
+    "spell": 22812
+   },
+   {
+    "t": 189540,
+    "tank": 367,
+    "spell": 871
+   }
+  ],
+  "tank_low": {
+   "Vorgufenpb": 89.7,
+   "Hornarbrispb": 77.5
+  },
+  "orders": {
+   "2": [
+    [
+     7124,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Raereilpb",
+      "party": 12,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Nouvialeltpb",
+      "target_guid": 379,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 48.01593780517578,
+      "recovery_ms": 75000,
+      "candidates": 5
+     }
+    ],
+    [
+     7133,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Raereilpb",
+      "party": 12,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Nouvialeltpb",
+      "target_guid": 379,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 48.01593780517578,
+      "recovery_ms": 75000,
+      "candidates": 5
+     }
+    ],
+    [
+     7194,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Raereilpb",
+      "party": 12,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Nouvialeltpb",
+      "target_guid": 379,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 71,
+      "projected_pct": 48.01593780517578,
+      "recovery_ms": 75000,
+      "candidates": 5
+     }
+    ],
+    [
+     7194,
+     {
+      "order_id": 2,
+      "kind": "external",
+      "bot": "Raereilpb",
+      "party": 12,
+      "spell": 116849,
+      "spell_name": "Life Cocoon",
+      "target": "Nouvialeltpb",
+      "target_guid": 379,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 71,
+      "projected_pct": 48.01593780517578,
+      "recovery_ms": 75000,
+      "candidates": 5
+     }
+    ]
+   ],
+   "3": [
+    [
+     9082,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Baehelkpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Hizeispb",
+      "target_guid": 377,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 17.16641616821289,
+      "recovery_ms": 90000,
+      "candidates": 4
+     }
+    ],
+    [
+     9089,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Baehelkpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Hizeispb",
+      "target_guid": 377,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 17.16641616821289,
+      "recovery_ms": 90000,
+      "candidates": 4
+     }
+    ],
+    [
+     9382,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Baehelkpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Hizeispb",
+      "target_guid": 377,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 301,
+      "projected_pct": 17.16641616821289,
+      "recovery_ms": 90000,
+      "candidates": 4
+     }
+    ],
+    [
+     9382,
+     {
+      "order_id": 3,
+      "kind": "external",
+      "bot": "Baehelkpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Hizeispb",
+      "target_guid": 377,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 301,
+      "projected_pct": 17.16641616821289,
+      "recovery_ms": 90000,
+      "candidates": 4
+     }
+    ]
+   ],
+   "4": [
+    [
+     79212,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Kraenellpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpb",
+      "target_guid": 383,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 23.629426956176758,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     79223,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Kraenellpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpb",
+      "target_guid": 383,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 23.629426956176758,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     79363,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Kraenellpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpb",
+      "target_guid": 383,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 151,
+      "projected_pct": 23.629426956176758,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ],
+    [
+     79363,
+     {
+      "order_id": 4,
+      "kind": "external",
+      "bot": "Kraenellpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Lelkraelpb",
+      "target_guid": 383,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 151,
+      "projected_pct": 23.629426956176758,
+      "recovery_ms": 90000,
+      "candidates": 1
+     }
+    ]
+   ],
+   "5": [
+    [
+     89673,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Baehelkpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Flodrarpb",
+      "target_guid": 380,
+      "state": "issued",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 0,
+      "projected_pct": 0,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     89683,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Baehelkpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Flodrarpb",
+      "target_guid": 380,
+      "state": "accepted",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 10,
+      "projected_pct": 0,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     89793,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Baehelkpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Flodrarpb",
+      "target_guid": 380,
+      "state": "fired",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 120,
+      "projected_pct": 0,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ],
+    [
+     89793,
+     {
+      "order_id": 5,
+      "kind": "external",
+      "bot": "Baehelkpb",
+      "party": 12,
+      "spell": 102342,
+      "spell_name": "Ironbark",
+      "target": "Flodrarpb",
+      "target_guid": 380,
+      "state": "landed",
+      "reason": "",
+      "attempt": 0,
+      "replaces": 0,
+      "need": "asked",
+      "need_age_ms": 120,
+      "projected_pct": 0,
+      "recovery_ms": 90000,
+      "candidates": 2
+     }
+    ]
+   ]
+  }
+ }
+]

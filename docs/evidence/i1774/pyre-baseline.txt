@@ -1,0 +1,14 @@
+entry 406919 t=1797117161695 split=1 projected_hit=3015867 UNLEARNED real_hits=17 real_mean=135989
+    Hornarbrisib   projected  3015867  real 25531  deadly
+entry 423694 t=1797117168273 split=1 projected_hit=142877 learned real_hits=15 real_mean=104259
+entry 431270 t=1797117171213 split=1 projected_hit=142877 learned real_hits=17 real_mean=81256
+entry 436471 t=1797117173188 split=1 projected_hit=142877 learned real_hits=32 real_mean=123998
+entry 437426 t=1797117173569 split=1 projected_hit=142877 learned real_hits=32 real_mean=123998
+entry 485642 t=1797117196292 split=1 projected_hit=109520 learned real_hits=16 real_mean=150097
+deadly row 406920 t=1797117161695 {"member": "Hornarbrisib", "projection_pct": -211.74014282226562, "hp_pct": 100, "damage": 3593829}
+external row 407439 t=1797117161881 {"hp_pct": 100, "spell_name": "Ironbark"}
+defensive row 408926 t=1797117162424 {"projection_pct": -146.2169952392578, "hp_pct": 100, "spell_name": "Shield Wall"}
+deadly row 412224 t=1797117163709 {"member": "Hornarbrisib", "projection_pct": -196.67437744140625, "hp_pct": 100, "damage": 3401175}
+deadly row 417445 t=1797117165725 {"member": "Hornarbrisib", "projection_pct": -180.98838806152344, "hp_pct": 100, "damage": 3208521}
+followup row 422572 t=1797117167878 {"by": "Baehelkib", "false_alarm": true}
+followup row 423950 t=1797117168421 {"by": "Hornarbrisib", "false_alarm": true}

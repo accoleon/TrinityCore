@@ -1,0 +1,24 @@
+entry 2752403 t=1797126554848 split=10 projected_hit=301584 UNLEARNED real_hits=13 real_mean=187547
+    Zeithaethpd    projected   301584  real 189148
+    Horbroumpd     projected   301584  real 192169
+    Beltranuspd    projected   301584  real 126644
+    Lelkraelpd     projected   301584  real 195316  deadly
+    Shellorrpd     projected   301584  real 198681
+    Zalampd        projected   301584  real 182364
+    Hizeispd       projected   301584  real 189812
+    Muvlellpd      projected   301584  real -
+    Flodimpd       projected   301584  real -
+    Vorgufenpd     projected   301584  real 192116
+entry 2775636 t=1797126561305 split=9 projected_hit=187547 learned real_hits=15 real_mean=171315
+entry 2807048 t=1797126569935 split=10 projected_hit=178508 learned real_hits=16 real_mean=146656
+entry 2815088 t=1797126572219 split=11 projected_hit=178508 learned real_hits=16 real_mean=93639
+entry 2819036 t=1797126573388 split=9 projected_hit=178508 learned real_hits=15 real_mean=155265
+entry 2873093 t=1797126589568 split=10 projected_hit=144704 learned real_hits=15 real_mean=154344
+entry 2890701 t=1797126595830 split=2 projected_hit=148959 learned real_hits=16 real_mean=148963
+entry 2918166 t=1797126604640 split=8 projected_hit=149265 learned real_hits=16 real_mean=99308
+entry 2925452 t=1797126606765 split=10 projected_hit=149265 learned real_hits=17 real_mean=131163
+entry 2929555 t=1797126607882 split=2 projected_hit=149265 learned real_hits=14 real_mean=116106
+deadly row 2752429 t=1797126554848 {"member": "Lelkraelpd", "projection_pct": -12.934769630432129, "hp_pct": 46.678592607234634, "damage": 301584}
+deadly row 2759510 t=1797126556857 {"member": "Lelkraelpd", "projection_pct": -0.1601106971502304, "hp_pct": 45.69618501680174, "damage": 231987}
+deadly row 2766788 t=1797126558874 {"member": "Lelkraelpd", "projection_pct": 7.45542573928833, "hp_pct": 44.71377742636885, "damage": 188490}
+deadly row 2815114 t=1797126572219 {"member": "Lelkraelpc", "projection_pct": 6.558468341827393, "hp_pct": 28.32555287415437, "damage": 178507.578125}

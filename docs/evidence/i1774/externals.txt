@@ -1,0 +1,15 @@
+== after3: 5 pulls, kills 5/5
+pull  inst  result  dur_s  deaths  externals  defect(on_ext/on_wall)  no_need  lowest tank hp %
+  11  i24  kill    193.9       0          5       0 (0/0)                 5  Hornarbrispd 77.3, Vorgufenpd 85.6
+  12  i21  kill    206.8       0          4       0 (0/0)                 3  Hornarbrispa 74.1, Vorgufenpa 66.1
+  13  i25  kill    201.0       0          2       0 (0/0)                 2  Hornarbrispe 87.3, Vorgufenpe 73.1
+  14  i23  kill    197.8       0          5       0 (0/0)                 4  Hornarbrispc 77.8, Vorgufenpc 67.6
+  15  i22  kill    197.4       0          4       0 (0/0)                 3  Hornarbrispb 77.5, Vorgufenpb 89.7
+total externals 20; defect 0 (on another external 0, of them same caster 0; on own wall 0); no need 17; deaths 0; lowest tank hp per pull [77.3, 66.1, 73.1, 67.6, 77.5] (min 66.1, spread 11.4)
+by spell: Ironbark 11, Life Cocoon 7, Blessing of Sacrifice 1, Pain Suppression 1
+by caster: Raereilpd 2, Raereilpa 2, Raereilpc 2, Baehelkpb 2, Baehelkpd 1, Nahivlelnpd 1, Kraenellpd 1, Baehelkpa 1, Kraenellpa 1, Baehelkpe 1, Kraenellpe 1, Baehelkpc 1, Kraenellpc 1, Dunoubrelpc 1, Raereilpb 1, Kraenellpb 1
+by target: Muvlellpc 2, Beltranuspd 1, Lelkraelpd 1, Hizeispd 1, Nouvialeltpd 1, Thaetharspd 1, Baehelkpa 1, Lelkraelpa 1, Horbroumpa 1, Hizeispa 1, Muvlellpe 1, Flodimpe 1, Brachorhoupc 1, Beltranuspc 1, Lelkraelpc 1, Nouvialeltpb 1, Hizeispb 1, Lelkraelpb 1, Flodrarpb 1
+by row: assigned 20  (source: external_cast 20)
+defects by row: 
+orders: {"issued": 21, "acknowledged": 21, "unacknowledged": 0, "final": {"landed": 20, "refused": 1}, "refused": {"unknown": 1}, "cancelled": {}, "own_records": 0}
+defect casts:
