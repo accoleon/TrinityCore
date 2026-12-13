@@ -97,6 +97,7 @@ enum MageSpells
     SPELL_MAGE_FIERY_RUSH_AURA                   = 383637,
     SPELL_MAGE_FINGERS_OF_FROST                  = 44544,
     SPELL_MAGE_FIRE_BLAST                        = 108853,
+    SPELL_MAGE_FIREBALL                          = 133,
     SPELL_MAGE_FIRESTARTER                       = 205026,
     SPELL_MAGE_FLAMESTRIKE                       = 2120,
     SPELL_MAGE_FLAME_ACCELERANT                  = 453283,
@@ -1707,6 +1708,43 @@ class spell_mage_burn_it_all : public SpellScript
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_mage_burn_it_all::CalculateDamage);
+    }
+};
+
+// 450746 - Scald (attached to 133 - Fireball and 2948 - Scorch)
+// "Fireball always critically strikes enemies below $s3% health. When Fireball or Scorch damage an enemy below $s3% health,
+// Fireball deals $s1% increased damage and Scorch deals $s2% increased damage."
+class spell_mage_scald_execute : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MAGE_SCALD);
+    }
+
+    bool InExecute(Unit const* victim) const
+    {
+        AuraEffect const* threshold = GetCaster()->GetAuraEffect(SPELL_MAGE_SCALD, EFFECT_2);
+        return victim && threshold && victim->HealthBelowPct(int32(threshold->GetAmount()));
+    }
+
+    void CalcCritChance(Unit const* victim, float& critChance) const
+    {
+        if (GetSpellInfo()->Id == SPELL_MAGE_FIREBALL && InExecute(victim))
+            critChance = 100.0f;
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (!InExecute(victim))
+            return;
+        if (AuraEffect const* bonus = GetCaster()->GetAuraEffect(SPELL_MAGE_SCALD, GetSpellInfo()->Id == SPELL_MAGE_FIREBALL ? EFFECT_0 : EFFECT_1))
+            AddPct(pctMod, float(bonus->GetAmount()));
+    }
+
+    void Register() override
+    {
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_mage_scald_execute::CalcCritChance);
+        CalcDamage += SpellCalcDamageFn(spell_mage_scald_execute::CalculateDamage);
     }
 };
 
@@ -3794,6 +3832,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_from_the_ashes);
     RegisterSpellScript(spell_mage_glorious_incandescence_fire);
     RegisterSpellScript(spell_mage_burn_it_all);
+    RegisterSpellScript(spell_mage_scald_execute);
     RegisterSpellScript(spell_mage_fireball_pyrocosm);
     RegisterSpellScript(spell_mage_hyper_impact);
     RegisterSpellScript(spell_mage_ice_barrier);
