@@ -4591,6 +4591,14 @@ enum ShamanEnhancementTotemicSpells
     SPELL_SHAMAN_TOTEMIC_REBOUND_BUFF           = 458269,
     SPELL_SHAMAN_WHIRLING_ELEMENTS              = 445024,
     SPELL_SHAMAN_WHIRLING_AIR                   = 453409,
+    SPELL_SHAMAN_AMPLIFICATION_CORE             = 445029,
+    SPELL_SHAMAN_AMPLIFICATION_CORE_BUFF        = 456369,
+    SPELL_SHAMAN_FERAL_SPIRIT_ELEMENTAL         = 469314,
+    SPELL_SHAMAN_FERAL_SPIRIT_FIRE_SUMMON       = 469322,
+    SPELL_SHAMAN_FERAL_SPIRIT_NATURE_SUMMON     = 469332,
+    SPELL_SHAMAN_MOLTEN_WEAPON                  = 224125,
+    SPELL_SHAMAN_CRACKLING_SURGE                = 224127,
+    SPELL_SHAMAN_DOOM_WINDS_TALENT              = 384352,
 };
 
 constexpr uint32 NPC_SHAMAN_SURGING_TOTEM = 225409;
@@ -4769,9 +4777,54 @@ class spell_sha_burning_core : public AuraScript
     }
 };
 
+// 469314 - Feral Spirit (Enhancement)
+// Casting Sundering summons effect 0's Fire Feral Spirits (469322) and Doom Winds summons effect 1's Nature Feral
+// Spirits (469332) for 8 sec; each Fire spirit grants Molten Weapon 224125 and each Nature spirit a Crackling Surge
+// 224127 stack, for the spirit's duration.
+class spell_sha_feral_spirit_elemental : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_FERAL_SPIRIT_FIRE_SUMMON, SPELL_SHAMAN_FERAL_SPIRIT_NATURE_SUMMON,
+            SPELL_SHAMAN_MOLTEN_WEAPON, SPELL_SHAMAN_CRACKLING_SURGE })
+            && ValidateSpellEffect({ { SPELL_SHAMAN_FERAL_SPIRIT_ELEMENTAL, EFFECT_1 } });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && (spellInfo->Id == SPELL_SHAMAN_SUNDERING || spellInfo->Id == SPELL_SHAMAN_DOOM_WINDS_TALENT);
+    }
+
+    void HandleProc(ProcEventInfo const& eventInfo) const
+    {
+        Unit* shaman = eventInfo.GetActor();
+        bool fire = eventInfo.GetSpellInfo()->Id == SPELL_SHAMAN_SUNDERING;
+        AuraEffect const* count = GetEffect(fire ? EFFECT_0 : EFFECT_1);
+        if (!count)
+            return;
+
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(eventInfo.GetProcSpell());
+        for (int32 i = 0; i < count->GetAmount(); ++i)
+        {
+            shaman->CastSpell(shaman, fire ? SPELL_SHAMAN_FERAL_SPIRIT_FIRE_SUMMON : SPELL_SHAMAN_FERAL_SPIRIT_NATURE_SUMMON, args);
+            shaman->CastSpell(shaman, fire ? SPELL_SHAMAN_MOLTEN_WEAPON : SPELL_SHAMAN_CRACKLING_SURGE, args);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_feral_spirit_elemental::CheckProc);
+        OnProc += AuraProcFn(spell_sha_feral_spirit_elemental::HandleProc);
+    }
+};
+
 // 445025 - Totemic Rebound
-// Enhancement: Lightning Bolt, Chain Lightning and Elemental Blast have a chance (the aura's RPPM) to unleash a Surging
-// Bolt at the Surging Totem, raising the totem's damage (458269) and redirecting the bolt to the target (458267).
+// Enhancement: a damaging melee ability or spell (the aura's proc flags) has a chance (its RPPM) to unleash a Surging
+// Bolt at the Surging Totem, raising the totem's damage (458269) and redirecting the bolt to the target (458267). The
+// tooltip names Lightning Bolt, Chain Lightning and Elemental Blast; Warcraft Logs show Lava Lash, Stormstrike and
+// Sundering procs too, as the client data's proc flags (melee ability, harmful ability, harmful spell) do.
 class spell_sha_totemic_rebound : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4783,8 +4836,8 @@ class spell_sha_totemic_rebound : public AuraScript
     {
         Player const* player = eventInfo.GetActor()->ToPlayer();
         return player && player->GetPrimarySpecialization() == ChrSpecialization::ShamanEnhancement
-            && IsLightningBoltChainLightningOrElementalBlast(eventInfo.GetSpellInfo())
-            && eventInfo.GetActionTarget() && HasSurgingTotem(player);
+            && eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id != SPELL_SHAMAN_SURGING_BOLT
+            && eventInfo.GetActionTarget() && eventInfo.GetActionTarget() != player && HasSurgingTotem(player);
     }
 
     static void HandleProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
@@ -4866,13 +4919,14 @@ class spell_sha_whirling_air : public AuraScript
 
 // 444995 - Surging Totem (Enhancement)
 // The totem creates a Tremor at once and every 6 sec (455593); Whirling Elements adds the Earth and Fire motes beside
-// the Air mote (spell_sha_surging_totem_whirling_elements); Primal Catalyst readies a repeated Lava Lash.
+// the Air mote (spell_sha_surging_totem_whirling_elements); Primal Catalyst readies a repeated Lava Lash; Amplification
+// Core 445029 raises damage and healing (456369) while the totem is active.
 class spell_sha_surging_totem_tremor : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_SHAMAN_SURGING_TOTEM_PERIODIC, SPELL_SHAMAN_TREMOR, SPELL_SHAMAN_WHIRLING_EARTH,
-            SPELL_SHAMAN_WHIRLING_FIRE, SPELL_SHAMAN_PRIMAL_CATALYST_BUFF });
+            SPELL_SHAMAN_WHIRLING_FIRE, SPELL_SHAMAN_PRIMAL_CATALYST_BUFF, SPELL_SHAMAN_AMPLIFICATION_CORE_BUFF });
     }
 
     bool Load() override
@@ -4891,6 +4945,14 @@ class spell_sha_surging_totem_tremor : public SpellScript
 
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.SetTriggeringSpell(GetSpell());
+        if (shaman->HasAura(SPELL_SHAMAN_AMPLIFICATION_CORE))
+        {
+            // the buff lasts as long as the totem (its permanent duration otherwise outlives it)
+            CastSpellExtraArgs coreArgs(TRIGGERED_FULL_MASK);
+            coreArgs.SetTriggeringSpell(GetSpell());
+            coreArgs.AddSpellMod(SPELLVALUE_DURATION, GetSpellInfo()->GetDuration());
+            shaman->CastSpell(shaman, SPELL_SHAMAN_AMPLIFICATION_CORE_BUFF, coreArgs);
+        }
         if (shaman->HasAura(SPELL_SHAMAN_WHIRLING_ELEMENTS))
         {
             shaman->CastSpell(shaman, SPELL_SHAMAN_WHIRLING_EARTH, args);
@@ -5227,6 +5289,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_voltaic_blaze_fire_nova);
     RegisterSpellScript(spell_sha_burning_core);
     RegisterSpellScript(spell_sha_totemic_rebound);
+    RegisterSpellScript(spell_sha_feral_spirit_elemental);
     RegisterSpellScript(spell_sha_surging_totem_whirling_elements);
     RegisterSpellScript(spell_sha_whirling_air);
     RegisterSpellScript(spell_sha_skyfury);
