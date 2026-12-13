@@ -79,6 +79,7 @@ enum ShamanSpells
     SPELL_SHAMAN_ELEMENTAL_BLAST_MASTERY        = 173184,
     SPELL_SHAMAN_ELEMENTAL_BLAST_OVERLOAD       = 120588,
     SPELL_SHAMAN_ELEMENTAL_MASTERY              = 16166,
+    SPELL_SHAMAN_ELEMENTAL_TEMPO                = 1250364,
     SPELL_SHAMAN_ELEMENTAL_WEAPONS_BUFF         = 408390,
     SPELL_SHAMAN_ENCASING_GOLD                  = 1258862,
     SPELL_SHAMAN_ENERGY_SURGE                   = 40465,
@@ -419,17 +420,24 @@ class spell_sha_ashen_catalyst : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_LAVA_LASH });
+        return ValidateSpellInfo({ SPELL_SHAMAN_LAVA_LASH, SPELL_SHAMAN_FLAME_SHOCK });
+    }
+
+    static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        return target && target->HasAura(SPELL_SHAMAN_FLAME_SHOCK, eventInfo.GetActor()->GetGUID());
     }
 
     void ReduceLavaLashCooldown(AuraEffect const* aurEff, ProcEventInfo const& /*procInfo*/) const
     {
-        GetTarget()->GetSpellHistory()->ModifyCooldown(SPELL_SHAMAN_LAVA_LASH, -aurEff->GetAmountAsInt() * 100ms);
+        GetTarget()->GetSpellHistory()->ModifyCooldown(SPELL_SHAMAN_LAVA_LASH, -Milliseconds(aurEff->GetAmountAsInt()));
     }
 
     void Register() override
     {
-        OnEffectProc += AuraEffectProcFn(spell_sha_ashen_catalyst::ReduceLavaLashCooldown, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_sha_ashen_catalyst::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_sha_ashen_catalyst::ReduceLavaLashCooldown, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -2099,6 +2107,14 @@ void spell_sha_maelstrom_weapon_base::ConsumeMaelstromWeapon(Unit* shaman, Aura*
             .TriggeringSpell = consumingSpell,
             .SpellValueOverrides = { { SPELLVALUE_AURA_STACK, std::min<int32>(stacks, maelstromWeaponVisibleAura->GetStackAmount()) } }
         });
+
+    // Elemental Tempo: each consumed stack shortens Stormstrike's charge recovery and Lava Lash's cooldown
+    int32 const consumedStacks = std::min<int32>(stacks, maelstromWeaponVisibleAura->GetStackAmount());
+    if (AuraEffect const* tempoStormstrike = shaman->GetAuraEffect(SPELL_SHAMAN_ELEMENTAL_TEMPO, EFFECT_2))
+        if (SpellInfo const* stormstrike = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_STORMSTRIKE, DIFFICULTY_NONE))
+            shaman->GetSpellHistory()->ModifyChargeRecoveryTime(stormstrike->ChargeCategoryId, -Milliseconds(tempoStormstrike->GetAmountAsInt() * consumedStacks));
+    if (AuraEffect const* tempoLavaLash = shaman->GetAuraEffect(SPELL_SHAMAN_ELEMENTAL_TEMPO, EFFECT_3))
+        shaman->GetSpellHistory()->ModifyCooldown(SPELL_SHAMAN_LAVA_LASH, -Milliseconds(tempoLavaLash->GetAmountAsInt() * consumedStacks));
 
     if (maelstromWeaponVisibleAura->ModStackAmount(-stacks))
         return;
