@@ -16,7 +16,6 @@
  */
 
 #include "SpellAuraEffects.h"
-#include <atomic>
 #include "Battlefield.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -6464,15 +6463,6 @@ void AuraEffect::HandleProcTriggerSpellAuraProc(AuraApplication* aurApp, ProcEve
     if (SpellInfo const* triggeredSpellInfo = sSpellMgr->GetSpellInfo(triggerSpellId, GetBase()->GetCastDifficulty()))
     {
         TC_LOG_DEBUG("spells.aura.effect", "AuraEffect::HandleProcTriggerSpellAuraProc: Triggering spell {} from aura {} proc", triggeredSpellInfo->Id, GetId());
-        if (GetId() == 326801) // SanguinationDiag
-        {
-            static std::atomic<uint32> sanguinationDiagCount{ 0 };
-            if (sanguinationDiagCount.fetch_add(1) < 300)
-                TC_LOG_INFO("server.worldserver", "SanguinationDiag: {} procs {} on {}: typeMask 0x{:X} hitMask 0x{:X} procSpell {} damage {} satiated {} health {:.1f}%",
-                    triggerCaster->GetName(), triggeredSpellInfo->Id, triggerTarget ? triggerTarget->GetName() : "none", uint32(eventInfo.GetTypeMask()[0]), uint32(eventInfo.GetHitMask()),
-                    eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, eventInfo.GetDamageInfo() ? eventInfo.GetDamageInfo()->GetDamage() : 0,
-                    triggerCaster->HasAura(326809), triggerCaster->GetHealthPct());
-        }
         triggerCaster->CastSpell(triggerTarget, triggeredSpellInfo->Id, CastSpellExtraArgs(this)
             .SetTriggeringSpell(eventInfo.GetProcSpell())
             .SetTriggerFlags(TRIGGERED_FULL_MASK & ~(TRIGGERED_IGNORE_POWER_COST | TRIGGERED_IGNORE_REAGENT_COST)));
