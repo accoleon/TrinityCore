@@ -10,3 +10,31 @@ All tests passed (1500 assertions in 114 test cases)
 
 
 Cases: three windows and four healers with different recoveries; a cooldown not ready for a window (and ready exactly at the order's issue time; one cooldown not planned twice within its recovery); a re-plan after a healer dies with the first window's row fixed; never two cooldowns in one window (also with a fixed row); the heaviest window gets the strongest cooldown; other parties, non-healers and deadly-only cooldowns left out.
+
+## slice/i1778b-cd a2d96bad34 (9cd04e90a3 outcome fix + the overlapping-window rule), the same tests build dir
+$ tests "[botcooldownplan]" --list-tests; tests "[botcooldownplan]"; tests
+Matching test cases:
+  Sequence plan: the heaviest window gets the strongest cooldown
+      [botcooldownplan]
+  Sequence plan: never two cooldowns in one window
+      [botcooldownplan]
+  Sequence plan: three windows, four healers with different recoveries
+      [botcooldownplan]
+  Sequence plan: a cooldown not ready for a window is not planned into it
+      [botcooldownplan]
+  Sequence plan: a bot holding two accepted orders of one spell lands the one
+  its outcome marked
+      [botcooldownplan]
+  Sequence plan: overlapping windows take one cooldown
+      [botcooldownplan]
+  Sequence plan: other parties, non-healers and cooldowns without a raid row
+  are left out
+      [botcooldownplan]
+  Sequence plan: a re-plan after a healer dies gives its windows to the living
+      [botcooldownplan]
+8 matching test cases
+
+All tests passed (51 assertions in 8 test cases)
+
+All tests passed (1511 assertions in 116 test cases)
+
