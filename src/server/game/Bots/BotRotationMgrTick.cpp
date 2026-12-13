@@ -6826,10 +6826,13 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
     if (!answers.empty())
     {
         BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-        BotOrder::Board& orders = kickBoard.Controller()->OrderBoard();
-        for (auto const& [id, refusal] : answers)
-            orders.Ack(id, refusal, nowMs);
-        BotOrder::EmitChanges(orders, bot->GetMap());
+        if (kickBoard.Controlled())
+        {
+            BotOrder::Board& orders = kickBoard.Controller()->OrderBoard();
+            for (auto const& [id, refusal] : answers)
+                orders.Ack(id, refusal, nowMs);
+            BotOrder::EmitChanges(orders, bot->GetMap());
+        }
     }
 
     // The accepted order whose cast is open and ends first: a step-in walks to its caster, a bot with no victim engages it.
@@ -6920,9 +6923,10 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         if (itr != kickBoard->StepIn.end())
         {
             bool open = false;
-            for (BotKickPlan::Order const& order : kickBoard.Controller()->KickLane().Orders())
-                if (order.Bot == bot->GetGUID() && order.Target == itr->second.Caster && order.State == BotKickPlan::OrderState::Accepted)
-                    open = true;
+            if (kickBoard.Controlled())
+                for (BotKickPlan::Order const& order : kickBoard.Controller()->KickLane().Orders())
+                    if (order.Bot == bot->GetGUID() && order.Target == itr->second.Caster && order.State == BotKickPlan::OrderState::Accepted)
+                        open = true;
             Unit const* const casterUnit = ObjectAccessor::GetUnit(*bot, itr->second.Caster);
             if (!open || !casterUnit || !casterUnit->IsAlive() || GetMSTimeDiffToNow(itr->second.StartMs) > 4000)
             {
