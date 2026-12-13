@@ -1,0 +1,409 @@
+[
+ {
+  "encounter": 22,
+  "instance": 22,
+  "result": "kill",
+  "duration_s": 196.0,
+  "dispel_casts_all": 58,
+  "rend": {
+   "apps": 8,
+   "dispel": 7,
+   "expire": 0,
+   "death": 0,
+   "other": 1,
+   "open": 0,
+   "ages_ms": [
+    4680,
+    8455,
+    4710,
+    4560,
+    4106,
+    3963,
+    2995
+   ],
+   "age_median_ms": 4560,
+   "age_range_ms": "2995-8455",
+   "casts_reaching": 7,
+   "casts_per_removed": 1.0,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "poison_bolt": {
+   "apps": 0,
+   "dispel": 0,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [],
+   "age_median_ms": null,
+   "age_range_ms": "-",
+   "casts_reaching": 0,
+   "casts_per_removed": null,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "all_apps": 8,
+  "all_multi_cast_apps": 0,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
+  "all_removed_by_dispel": 7,
+  "all_casts_reaching": 7,
+  "orders": {
+   "issued": 7,
+   "refused": {
+    "busy": 1
+   },
+   "landed": 5,
+   "missed": {},
+   "expired": {},
+   "cancelled": {
+    "need_gone": 1
+   },
+   "reassigned": 1,
+   "own": 53,
+   "own_landed": 2,
+   "own_missed": 51,
+   "no_outcome": 0,
+   "tiers": {
+    "1": 7
+   }
+  },
+  "open_orders_at_app_end": 0,
+  "open_orders_at_app_end_strict": 1,
+  "casts_on_other_bots_open_order": 0,
+  "tank_low_pct": {
+   "Hornarbrisza": 82.5,
+   "Vorgufenza": 74.8
+  },
+  "tank_low_min_pct": 74.8,
+  "deaths": [],
+  "burst_hits_on_players": 0
+ },
+ {
+  "encounter": 23,
+  "instance": 26,
+  "result": "kill",
+  "duration_s": 210.5,
+  "dispel_casts_all": 60,
+  "rend": {
+   "apps": 7,
+   "dispel": 7,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [
+    3778,
+    5547,
+    12594,
+    4792,
+    4857,
+    6905,
+    2244
+   ],
+   "age_median_ms": 4857,
+   "age_range_ms": "2244-12594",
+   "casts_reaching": 7,
+   "casts_per_removed": 1.0,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "poison_bolt": {
+   "apps": 0,
+   "dispel": 0,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [],
+   "age_median_ms": null,
+   "age_range_ms": "-",
+   "casts_reaching": 0,
+   "casts_per_removed": null,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "all_apps": 7,
+  "all_multi_cast_apps": 0,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
+  "all_removed_by_dispel": 7,
+  "all_casts_reaching": 7,
+  "orders": {
+   "issued": 5,
+   "refused": {},
+   "landed": 5,
+   "missed": {},
+   "expired": {},
+   "cancelled": {},
+   "reassigned": 0,
+   "own": 55,
+   "own_landed": 2,
+   "own_missed": 53,
+   "no_outcome": 0,
+   "tiers": {
+    "1": 4,
+    "0": 1
+   }
+  },
+  "open_orders_at_app_end": 0,
+  "open_orders_at_app_end_strict": 1,
+  "casts_on_other_bots_open_order": 0,
+  "tank_low_pct": {
+   "Vorgufenze": 76.6,
+   "Hornarbrisze": 86.9
+  },
+  "tank_low_min_pct": 76.6,
+  "deaths": [],
+  "burst_hits_on_players": 0
+ },
+ {
+  "encounter": 24,
+  "instance": 25,
+  "result": "kill",
+  "duration_s": 199.3,
+  "dispel_casts_all": 59,
+  "rend": {
+   "apps": 8,
+   "dispel": 6,
+   "expire": 0,
+   "death": 0,
+   "other": 2,
+   "open": 0,
+   "ages_ms": [
+    4823,
+    3264,
+    2962,
+    3083,
+    5034,
+    4323
+   ],
+   "age_median_ms": 3794,
+   "age_range_ms": "2962-5034",
+   "casts_reaching": 6,
+   "casts_per_removed": 1.0,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "poison_bolt": {
+   "apps": 0,
+   "dispel": 0,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [],
+   "age_median_ms": null,
+   "age_range_ms": "-",
+   "casts_reaching": 0,
+   "casts_per_removed": null,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "all_apps": 8,
+  "all_multi_cast_apps": 0,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
+  "all_removed_by_dispel": 6,
+  "all_casts_reaching": 6,
+  "orders": {
+   "issued": 7,
+   "refused": {
+    "range": 1
+   },
+   "landed": 6,
+   "missed": {},
+   "expired": {},
+   "cancelled": {},
+   "reassigned": 1,
+   "own": 53,
+   "own_landed": 0,
+   "own_missed": 53,
+   "no_outcome": 0,
+   "tiers": {
+    "1": 5,
+    "0": 2
+   }
+  },
+  "open_orders_at_app_end": 0,
+  "open_orders_at_app_end_strict": 2,
+  "casts_on_other_bots_open_order": 0,
+  "tank_low_pct": {
+   "Vorgufenzd": 65.9,
+   "Hornarbriszd": 79.1
+  },
+  "tank_low_min_pct": 65.9,
+  "deaths": [],
+  "burst_hits_on_players": 0
+ },
+ {
+  "encounter": 25,
+  "instance": 24,
+  "result": "kill",
+  "duration_s": 197.7,
+  "dispel_casts_all": 63,
+  "rend": {
+   "apps": 8,
+   "dispel": 8,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [
+    14880,
+    7558,
+    6612,
+    7648,
+    3477,
+    3467,
+    2954,
+    882
+   ],
+   "age_median_ms": 5044,
+   "age_range_ms": "882-14880",
+   "casts_reaching": 8,
+   "casts_per_removed": 1.0,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "poison_bolt": {
+   "apps": 0,
+   "dispel": 0,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [],
+   "age_median_ms": null,
+   "age_range_ms": "-",
+   "casts_reaching": 0,
+   "casts_per_removed": null,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "all_apps": 8,
+  "all_multi_cast_apps": 0,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
+  "all_removed_by_dispel": 8,
+  "all_casts_reaching": 8,
+  "orders": {
+   "issued": 9,
+   "refused": {
+    "busy": 1
+   },
+   "landed": 8,
+   "missed": {},
+   "expired": {},
+   "cancelled": {},
+   "reassigned": 0,
+   "own": 55,
+   "own_landed": 0,
+   "own_missed": 55,
+   "no_outcome": 0,
+   "tiers": {
+    "1": 8,
+    "0": 1
+   }
+  },
+  "open_orders_at_app_end": 0,
+  "open_orders_at_app_end_strict": 2,
+  "casts_on_other_bots_open_order": 0,
+  "tank_low_pct": {
+   "Vorgufenzc": 78.5,
+   "Hornarbriszc": 79.0
+  },
+  "tank_low_min_pct": 78.5,
+  "deaths": [],
+  "burst_hits_on_players": 0
+ },
+ {
+  "encounter": 26,
+  "instance": 23,
+  "result": "kill",
+  "duration_s": 197.0,
+  "dispel_casts_all": 58,
+  "rend": {
+   "apps": 8,
+   "dispel": 5,
+   "expire": 0,
+   "death": 0,
+   "other": 3,
+   "open": 0,
+   "ages_ms": [
+    3202,
+    12607,
+    2115,
+    3644,
+    3555
+   ],
+   "age_median_ms": 3555,
+   "age_range_ms": "2115-12607",
+   "casts_reaching": 5,
+   "casts_per_removed": 1.0,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "poison_bolt": {
+   "apps": 0,
+   "dispel": 0,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [],
+   "age_median_ms": null,
+   "age_range_ms": "-",
+   "casts_reaching": 0,
+   "casts_per_removed": null,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "all_apps": 8,
+  "all_multi_cast_apps": 0,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
+  "all_removed_by_dispel": 5,
+  "all_casts_reaching": 5,
+  "orders": {
+   "issued": 5,
+   "refused": {},
+   "landed": 4,
+   "missed": {},
+   "expired": {},
+   "cancelled": {
+    "need_gone": 1
+   },
+   "reassigned": 0,
+   "own": 54,
+   "own_landed": 1,
+   "own_missed": 53,
+   "no_outcome": 0,
+   "tiers": {
+    "1": 4,
+    "0": 1
+   }
+  },
+  "open_orders_at_app_end": 0,
+  "open_orders_at_app_end_strict": 0,
+  "casts_on_other_bots_open_order": 0,
+  "tank_low_pct": {
+   "Vorgufenzb": 79.2,
+   "Hornarbriszb": 76.5
+  },
+  "tank_low_min_pct": 76.5,
+  "deaths": [],
+  "burst_hits_on_players": 0
+ }
+]
