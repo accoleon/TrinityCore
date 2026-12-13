@@ -4153,6 +4153,18 @@ void SpellMgr::LoadSpellInfoCorrections()
         });
     });
 
+    // Enhancement Shaman: effect 9 (SPELL_AURA_MOD_COOLDOWN_BY_HASTE_REGEN) carries no class mask, which would haste the
+    // cooldown of every Shaman spell. Doom Winds, Sundering, Surging Totem and Voltaic Blaze keep their full cooldowns;
+    // Stormstrike and Crash Lightning are hasted through their charge categories (effects 6 and 30). The effect is kept
+    // on Lava Lash.
+    ApplySpellFix({ 137041 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_9, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->SpellClassMask.Set(0, 0, 0x4, 0);
+        });
+    });
+
     // Chrono Shift (enemy slow part)
     ApplySpellFix({ 236299 }, [](SpellInfo* spellInfo)
     {
