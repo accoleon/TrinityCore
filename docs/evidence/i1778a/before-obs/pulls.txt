@@ -1,0 +1,16 @@
+# before-obs: 5 pull(s)
+
+| pull | inst | result | s | deaths | tank low % | Rend apps | dispel | expire | death | median ms | range ms | casts/removed | doubled | burst hits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 13 | 4 | kill | 205.6 | 0 | 78.2 | 8 | 5 | 0 | 0 | 2889 | 1386-3729 | 1.0 | 0 | 0 |
+| 14 | 5 | kill | 198.7 | 0 | 80.3 | 8 | 0 | 4 | 0 | None | - | None | 0 | 1 |
+| 15 | 7 | kill | 197.9 | 0 | 81.1 | 7 | 6 | 0 | 0 | 9932 | 1778-12465 | 1.0 | 0 | 0 |
+| 16 | 3 | kill | 199.0 | 0 | 83.7 | 8 | 6 | 0 | 0 | 9088 | 1776-12300 | 1.0 | 0 | 0 |
+| 17 | 16 | kill | 215.2 | 0 | 62.9 | 11 | 11 | 0 | 0 | 5009 | 1822-7902 | 1.0 | 0 | 0 |
+
+Essence Rend 1287434: applications 42, removed by dispel 28 (0.667), expired 4, death 0, other 10, open 0; landing to removal median 4902 ms, range 1386-12465 ms (n=28); casts reaching 28, per removed 1.0; doubled 0 (apps hit by 2+ casts 0, late nothing 0)
+Poison Bolt 1290147: applications 1, dispel 0, expire 1, death 0, other 0; median None ms range -; casts per removed None; doubled 0
+All dispellable applications: 43, removed by dispel 28, casts reaching 28, doubled 0; every dispel cast on a pull player 305
+Dispel orders: issued 0, landed 0, no_outcome 0, own 0, own_landed 0, own_missed 0, reassigned 0
+Applications ended with an open order: 0 (strict, no same-cast allowance: 0); casts on a bearer another bot's open order held: 0
+Lowest tank health per pull: [78.2, 80.3, 81.1, 83.7, 62.9]; median 80; deaths 0 []; kills 5/5; kill time s [205.6, 198.7, 197.9, 199.0, 215.2]; burst hits on players [0, 1, 0, 0, 0]
