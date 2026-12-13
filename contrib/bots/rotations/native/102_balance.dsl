@@ -54,7 +54,10 @@ when knows(191034) and ready(191034) and in_combat and has_aura(393942) -> cast 
 # and Aetherial Kindling 327541 (SimulationCraft midnight druid_balance.simc ec_st: starfall,if=variable.starfall_cosmos,
 # ahead of Starsurge): the meteorites and the Moonfire/Sunfire extension are worth more than one Starsurge there.
 when knows(191034) and ready(191034) and in_combat and has_aura(450360) and knows(1240907) and knows(327541) and not has_aura(48518) and not has_aura(48517) -> cast 191034
-when knows(78674) and ready(78674) and in_combat and affordable(78674) -> cast 78674
+# Starsurge spends Astral Power inside an Eclipse (Lunar 48518 or Solar 48517: its bonus, Balance of All Things' crit
+# and Ascendant Stars), on a free Touch the Cosmos 450360, and outside one only near the cap (SimulationCraft midnight
+# druid_balance.simc ec_st: starsurge,if=buff.eclipse.down&astral_power.deficit<20|buff.eclipse.up|buff.touch_the_cosmos.react).
+when knows(78674) and ready(78674) and in_combat and affordable(78674) and (has_aura(48518) or has_aura(48517) or has_aura(450360) or power_pct(8) >= 80) -> cast 78674
 when knows(194153) and ready(194153) and in_combat and target_enemies_within(8) >= 3 -> cast 194153
 # Lunar Calling 429523 (Elune's Chosen): Starfire is the filler on any number of targets.
 when knows(429523) and knows(194153) and ready(194153) and in_combat -> cast 194153
