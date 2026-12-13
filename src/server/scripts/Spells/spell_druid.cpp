@@ -4424,7 +4424,7 @@ class spell_dru_ascendant_eclipses_bolt : public SpellScript
 };
 
 // 1261565 - Ascendant Eclipses: a critical strike the druid deals during an Eclipse makes its victim take effect 0 percent
-// of the damage again over Astral Smolder 1263250's duration; a new crit adds to the damage the running one has left.
+// of the damage again over Astral Smolder 1263250's duration (a rolling periodic: the core adds what the running one has left).
 class spell_dru_ascendant_eclipses_smolder : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4450,22 +4450,12 @@ class spell_dru_ascendant_eclipses_smolder : public AuraScript
     {
         PreventDefaultAction();
 
-        Unit* druid = GetTarget();
-        Unit* victim = eventInfo.GetActionTarget();
         SpellEffectInfo const& dot = sSpellMgr->AssertSpellInfo(AscendantEclipses::SmolderDot, GetCastDifficulty())->GetEffect(EFFECT_0);
-        uint32 const ticks = dot.GetPeriodicTickCount();
-
-        double total = double(eventInfo.GetDamageInfo()->GetDamage()) * aurEff->GetAmount() / 100.0;
-        double carried = 0.0;
-        // The running Astral Smolder's damage left, its tick amount over the time it has left, rolls into the new one.
-        if (AuraEffect const* running = victim->GetAuraEffect(AscendantEclipses::SmolderDot, EFFECT_0, druid->GetGUID()))
-            if (running->GetPeriod() > 0)
-                carried = running->GetAmount() * double(std::max(running->GetBase()->GetDuration(), 0)) / double(running->GetPeriod());
-        total += carried;
+        double const total = double(eventInfo.GetDamageInfo()->GetDamage()) * aurEff->GetAmount() / 100.0;
 
         CastSpellExtraArgs args(aurEff);
-        args.AddSpellMod(SPELLVALUE_BASE_POINT0, total / double(ticks));
-        druid->CastSpell(victim, AscendantEclipses::SmolderDot, args);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, total / double(dot.GetPeriodicTickCount()));
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), AscendantEclipses::SmolderDot, args);
     }
 
     void Register() override
