@@ -846,6 +846,17 @@ DungeonEncounterEntry const* InstanceScript::GetBossDungeonEncounter(Creature co
     return nullptr;
 }
 
+Optional<uint32> InstanceScript::GetEncounterBossIdOfCreatureEntry(uint32 entry) const
+{
+    if (Optional<uint32> boss = GetBossIdOfCreatureEntry(entry))
+        return boss;
+    if (auto itr = _encounterCreatures.find(entry); itr != _encounterCreatures.end() && itr->second < bosses.size())
+        return itr->second;
+    if (auto itr = _creatureInfo.find(entry); itr != _creatureInfo.end() && itr->second < bosses.size())
+        return itr->second;
+    return {};
+}
+
 bool InstanceScript::IsEncounterBoss(Creature const* creature) const
 {
     if (GetBossDungeonEncounter(creature))

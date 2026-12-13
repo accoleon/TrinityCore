@@ -11,6 +11,11 @@
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Group.h"
+#include "InstanceScript.h"
+#include "Map.h"
+#include "Creature.h"
+#include "Unit.h"
+#include "LFGMgr.h"
 #include "Bag.h"
 #include "Item.h"
 #include "PhasingHandler.h"
@@ -593,6 +598,18 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             continue;
         }
 
+        if (lane.Clearing)
+        {
+            if (!StepClear(lane, action, nowMs))
+                return false;
+            lane.Clearing = false;
+            lane.WaitSinceMs = 0;
+            lane.WaitingOn.clear();
+            lane.ReachedMs = 0;
+            ++lane.Next;
+            continue;
+        }
+
         if (lane.Talenting)
         {
             // `BotTalentMgr::UpdateBot` applies the override on the bot's own update, out of combat.
@@ -693,7 +710,7 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             _run->MaxLineText = action.Text;
         }
         ++_tickLines;
-        if (!lane.Creating && !lane.Talenting)
+        if (!lane.Creating && !lane.Talenting && !lane.Clearing)
         {
             lane.ReachedMs = 0;
             ++lane.Next;
@@ -1278,6 +1295,184 @@ void BotStageMgr::ApplyGroup(BotStageAction const& action, bool& ok, std::string
         leader->GetName(), size, invited, already, failures.empty() ? "" : " - failed:" + failures);
 }
 
+namespace
+{
+    constexpr uint32 CLEAR_WAIT_MS = 240000;
+    constexpr uint32 CLEAR_PLACE_WAIT_MS = 45000;
+
+    std::vector<Player*> OnlineMembers(BotStageAction const& action)
+    {
+        std::vector<Player*> out;
+        for (std::string const& name : action.Members)
+            if (Player* member = ObjectAccessor::FindConnectedPlayerByName(name))
+                out.push_back(member);
+        return out;
+    }
+}
+
+bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 nowMs)
+{
+    BotStageAction const& a = action;
+    auto const finish = [&](Result result, std::string const& tail)
+    {
+        Report(a, result, getMSTimeDiff(lane.ReachedMs ? lane.ReachedMs : lane.ClearSinceMs, getMSTime()), lane.ClearReply + tail);
+        return true;
+    };
+
+    Player* leader = ObjectAccessor::FindConnectedPlayerByName(a.Members.front());
+    if (!leader)
+        return finish(Result::Fail, "; the leader went offline");
+    if (getMSTimeDiff(lane.ClearSinceMs, nowMs) >= (lane.ClearStage == 3 ? CLEAR_PLACE_WAIT_MS : CLEAR_WAIT_MS))
+    {
+        if (lane.ClearStage == 3)
+            return finish(lane.ClearOk ? Result::Ok : Result::Fail, "; placement: members still moving after the wait");
+        return finish(Result::Timeout, Trinity::StringFormat("; waited {} s for the group on the instance map (stage {})", CLEAR_WAIT_MS / IN_MILLISECONDS, uint32(lane.ClearStage)));
+    }
+
+    auto const onInstance = [&](Player* p, uint32 mapId)
+    {
+        Map* map = p->IsInWorld() && !p->IsBeingTeleported() ? p->GetMap() : nullptr;
+        InstanceMap* instance = map ? map->ToInstanceMap() : nullptr;
+        return instance && instance->GetInstanceScript() && (!mapId || map->GetId() == mapId);
+    };
+
+    if (lane.ClearStage == 1)
+    {
+        lane.WaitingOn = "the leader to enter the instance";
+        if (!onInstance(leader, a.InstanceMap))
+            return false;
+        // The others follow into the leader's instance by id: a plain map teleport would mint a second copy.
+        WorldSafeLocsEntry const* entrance = sObjectMgr->GetMapEntranceTrigger(a.InstanceMap);
+        for (Player* member : OnlineMembers(a))
+            if (member != leader && entrance)
+                member->TeleportTo(entrance->Loc, TELE_TO_NONE, leader->GetInstanceId());
+        lane.ClearStage = 2;
+    }
+
+    if (lane.ClearStage == 2)
+    {
+        lane.WaitingOn = "the group on the instance map";
+        if (!onInstance(leader, a.InstanceMap))
+            return false;
+        for (Player* member : OnlineMembers(a))
+            if (member->GetMap() != leader->GetMap() || !member->IsInWorld() || member->IsBeingTeleported())
+                return false;
+        if (a.Cleared.empty())
+            return finish(Result::Ok, Trinity::StringFormat("; {} members on map {} instance {}", a.Members.size(), leader->GetMapId(), leader->GetInstanceId()));
+
+        std::string detail;
+        ClearEncounters(lane, a, leader, detail);
+        lane.ClearReply += "; " + detail;
+        if (lane.ClearPlaced)
+            for (Player* member : OnlineMembers(a))
+                member->TeleportTo(leader->GetMapId(), lane.ClearX, lane.ClearY, lane.ClearZ, lane.ClearO);
+        lane.ClearStage = 3;
+        lane.ClearSinceMs = nowMs;
+    }
+
+    lane.WaitingOn = "the group to reach the last cleared boss";
+    for (Player* member : OnlineMembers(a))
+        if (lane.ClearPlaced && (!member->IsInWorld() || member->IsBeingTeleported()))
+            return false;
+    if (lane.ClearPlaced)
+    {
+        float far = 0.0f;
+        for (Player* member : OnlineMembers(a))
+            far = std::max(far, member->GetExactDist2d(lane.ClearX, lane.ClearY));
+        lane.ClearReply += Trinity::StringFormat("; placed at {:.1f} {:.1f} {:.1f} (farthest member {:.1f} yd)", lane.ClearX, lane.ClearY, lane.ClearZ, far);
+    }
+    return finish(lane.ClearOk ? Result::Ok : Result::Fail, "");
+}
+
+void BotStageMgr::ClearEncounters(Lane& lane, BotStageAction const& action, Player* leader, std::string& reply) const
+{
+    Map* map = leader->GetMap();
+    InstanceMap* instanceMap = map->ToInstanceMap();
+    InstanceScript* script = instanceMap->GetInstanceScript();
+    Difficulty const difficulty = map->GetDifficultyID();
+
+    auto const add = [&](std::string const& text) { reply += (reply.empty() ? "" : " | ") + text; };
+
+    for (uint32 encounterId : action.Cleared)
+    {
+        Optional<uint32> boss;
+        for (uint32 id = 0; id < script->GetEncounterCount() && !boss; ++id)
+            if (DungeonEncounterEntry const* encounter = script->GetBossDungeonEncounter(id); encounter && encounter->ID == encounterId)
+                boss = id;
+        if (!boss)
+        {
+            lane.ClearOk = false;
+            add(Trinity::StringFormat("{} FAILED: no boss of map {} (difficulty {}) has that encounter", encounterId, map->GetId(), uint32(difficulty)));
+            continue;
+        }
+
+        std::vector<CreatureData const*> spawns;
+        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+            if (data.mapId == map->GetId() && (data.spawnDifficulties.empty() || std::ranges::find(data.spawnDifficulties, difficulty) != data.spawnDifficulties.end())
+                && script->GetEncounterBossIdOfCreatureEntry(data.id) == boss)
+                spawns.push_back(&data);
+        std::ranges::sort(spawns, [](CreatureData const* x, CreatureData const* y) { return x->spawnId < y->spawnId; });
+
+        uint32 killed = 0, loaded = 0;
+        Creature* placeCreature = nullptr;
+        Position place;
+        bool havePlace = false;
+        for (CreatureData const* data : spawns)
+        {
+            if (!havePlace)
+            {
+                place = data->spawnPoint;
+                havePlace = true;
+            }
+            map->LoadGrid(data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY());
+            Creature* creature = map->GetCreatureBySpawnId(data->spawnId);
+            if (!creature)
+                continue;
+            ++loaded;
+            if (!creature->IsAlive())
+                continue;
+            if (!placeCreature)
+            {
+                placeCreature = creature;
+                place = data->spawnPoint;
+            }
+            creature->SetHealth(0);
+            Unit::Kill(nullptr, creature, false);
+            ++killed;
+        }
+
+        bool const wasDone = script->GetBossState(*boss) == DONE;
+        std::string how;
+        if (script->GetBossState(*boss) == DONE)
+            how = killed ? Trinity::StringFormat("killed ({} of {} spawns)", killed, spawns.size()) : std::string("already done");
+        else
+        {
+            bool const set = script->SetBossState(*boss, DONE);
+            for (CreatureData const* data : spawns)
+                if (Creature* creature = map->GetCreatureBySpawnId(data->spawnId))
+                    if (creature->IsAlive())
+                        creature->DespawnOrUnsummon(Milliseconds(0), Seconds(7 * DAY));
+            if (script->GetBossState(*boss) == DONE)
+                how = Trinity::StringFormat("state-set ({} killed, {} loaded of {} spawns)", killed, loaded, spawns.size());
+            else
+            {
+                lane.ClearOk = false;
+                how = Trinity::StringFormat("FAILED: boss {} stays {} (SetBossState {})", *boss, InstanceScript::GetBossStateName(script->GetBossState(*boss)), set ? "true" : "false");
+            }
+        }
+        (void)wasDone;
+        add(Trinity::StringFormat("{} {} (boss {})", encounterId, how, *boss));
+        if (havePlace)
+        {
+            lane.ClearPlaced = true;
+            lane.ClearX = place.GetPositionX();
+            lane.ClearY = place.GetPositionY();
+            lane.ClearZ = place.GetPositionZ();
+            lane.ClearO = place.GetOrientation();
+        }
+    }
+}
+
 void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
 {
     uint32 const begin = getMSTime();
@@ -1400,6 +1595,39 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                 Player* leader = ObjectAccessor::FindConnectedPlayerByName(action.Members.front());
                 ok = leader && sBotLfgMgr->EnterStagedGroup(leader, action.FinderDungeon, blockEndMs, entry);
                 reply += "; " + entry;
+            }
+            if (ok && (action.Instance || !action.Cleared.empty()))
+            {
+                Player* leader = ObjectAccessor::FindConnectedPlayerByName(action.Members.front());
+                Group* group = leader ? leader->GetGroup() : nullptr;
+                lane.ClearReply = reply;
+                lane.ClearOk = true;
+                lane.ClearSinceMs = getMSTime();
+                lane.ClearPlaced = false;
+                lane.ClearMap = action.InstanceMap;
+                if (action.Instance)
+                {
+                    MapEntry const* mapEntry = sMapStore.LookupEntry(action.InstanceMap);
+                    WorldSafeLocsEntry const* entrance = sObjectMgr->GetMapEntranceTrigger(action.InstanceMap);
+                    if (!leader || !group || !mapEntry || !entrance)
+                    {
+                        Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), reply + Trinity::StringFormat("; instance {} has no map entrance (areatrigger_teleport, "
+                            "areatrigger_map_entrance) or the leader leads no group", action.InstanceMap));
+                        return;
+                    }
+                    if (mapEntry->IsRaid())
+                        group->SetRaidDifficultyID(Difficulty(action.InstanceDifficulty));
+                    else
+                        group->SetDungeonDifficultyID(Difficulty(action.InstanceDifficulty));
+                    leader->TeleportTo(entrance->Loc);
+                    lane.ClearReply += Trinity::StringFormat("; difficulty {}, leader sent to the entrance of map {} ({:.1f} {:.1f} {:.1f})", uint32(action.InstanceDifficulty),
+                        action.InstanceMap, entrance->Loc.GetPositionX(), entrance->Loc.GetPositionY(), entrance->Loc.GetPositionZ());
+                    lane.ClearStage = 1;
+                }
+                else
+                    lane.ClearStage = 2;
+                lane.Clearing = true;
+                return;
             }
             Report(action, ok ? Result::Ok : Result::Fail, getMSTimeDiff(reached, getMSTime()), reply);
             return;

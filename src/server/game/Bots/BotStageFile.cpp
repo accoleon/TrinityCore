@@ -1813,13 +1813,96 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         if (members.size() < 2 || members.size() > max)
             c.Error(block->No, Trinity::StringFormat("a {} takes 2-{} bots, not {}", block->Kind, max, members.size()));
         // `finder [<dungeonId>]`: the group enters a raid finder wing (a raid) or an LFG dungeon at once when formed.
+        // `instance <mapId> <difficulty>`: the alternative for content the finder does not offer; the group's
+        // difficulty is set and its members are teleported to the map's entrance.
+        // `cleared <DungeonEncounter id>[,<id>...]`: those bosses are killed once the group stands in the instance.
         bool finder = false;
         uint32 finderDungeon = 0;
+        uint32 finderMap = 0;
+        bool instance = false;
+        uint32 instanceMap = 0;
+        uint8 instanceDifficulty = 0;
+        bool clearedGiven = false;
+        std::vector<uint32> cleared;
+        uint32 clearedLine = 0;
         for (Prop const& prop : block->Props)
         {
+            if (prop.Key == "instance" && prop.Nested.empty())
+            {
+                if (instance)
+                {
+                    c.Error(prop.No, "`instance` is given twice");
+                    continue;
+                }
+                std::vector<std::string> const parts = Words(prop.Rest);
+                Optional<uint32> const map = parts.size() == 2 ? Trinity::StringTo<uint32>(parts[0]) : Optional<uint32>();
+                MapEntry const* mapEntry = map ? sMapStore.LookupEntry(*map) : nullptr;
+                if (!map || !mapEntry)
+                {
+                    c.Error(prop.No, "usage: instance <mapId> <normal|heroic|mythic|DifficultyID>");
+                    continue;
+                }
+                if (!mapEntry->IsRaid() && !mapEntry->IsNonRaidDungeon())
+                {
+                    c.Error(prop.No, Trinity::StringFormat("map {} is not a raid or a dungeon", *map));
+                    continue;
+                }
+                bool const raidMap = mapEntry->IsRaid();
+                std::string word = parts[1];
+                std::transform(word.begin(), word.end(), word.begin(), [](unsigned char ch) { return char(std::tolower(ch)); });
+                uint32 difficulty = 0;
+                if (word == "normal")
+                    difficulty = raidMap ? DIFFICULTY_NORMAL_RAID : DIFFICULTY_NORMAL;
+                else if (word == "heroic")
+                    difficulty = raidMap ? DIFFICULTY_HEROIC_RAID : DIFFICULTY_HEROIC;
+                else if (word == "mythic")
+                    difficulty = raidMap ? DIFFICULTY_MYTHIC_RAID : DIFFICULTY_MYTHIC;
+                else
+                    difficulty = Trinity::StringTo<uint32>(word).value_or(0);
+                bool const valid = raidMap ? (difficulty == DIFFICULTY_NORMAL_RAID || difficulty == DIFFICULTY_HEROIC_RAID || difficulty == DIFFICULTY_MYTHIC_RAID)
+                    : (difficulty == DIFFICULTY_NORMAL || difficulty == DIFFICULTY_HEROIC || difficulty == DIFFICULTY_MYTHIC);
+                if (!valid)
+                {
+                    c.Error(prop.No, Trinity::StringFormat("'{}' is not a difficulty of {} map {} ({})", parts[1], raidMap ? "raid" : "dungeon", *map,
+                        raidMap ? "normal 14, heroic 15, mythic 16" : "normal 1, heroic 2, mythic 23"));
+                    continue;
+                }
+                if (!raidMap && members.size() > MAX_GROUP_SIZE)
+                {
+                    c.Error(prop.No, Trinity::StringFormat("dungeon map {} takes {} members, the {} lists {}", *map, uint32(MAX_GROUP_SIZE), block->Kind, members.size()));
+                    continue;
+                }
+                instance = true;
+                instanceMap = *map;
+                instanceDifficulty = uint8(difficulty);
+                continue;
+            }
+            if (prop.Key == "cleared" && prop.Nested.empty())
+            {
+                if (clearedGiven)
+                {
+                    c.Error(prop.No, "`cleared` is given twice");
+                    continue;
+                }
+                clearedGiven = true;
+                clearedLine = prop.No;
+                for (std::string const& word : Words(prop.Rest, ','))
+                {
+                    Optional<uint32> const id = Trinity::StringTo<uint32>(TrimCopy(word));
+                    if (!id || !sDungeonEncounterStore.LookupEntry(*id))
+                        c.Error(prop.No, Trinity::StringFormat("'{}' is not a DungeonEncounter id", TrimCopy(word)));
+                    else if (std::ranges::find(cleared, *id) != cleared.end())
+                        c.Error(prop.No, Trinity::StringFormat("encounter {} is listed twice", *id));
+                    else
+                        cleared.push_back(*id);
+                }
+                if (cleared.empty())
+                    c.Error(prop.No, "usage: cleared <DungeonEncounter id>[,<id>...]");
+                continue;
+            }
             if (prop.Key != "finder" || !prop.Nested.empty())
             {
-                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`", block->Kind));
+                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>` and `cleared <ids>`", block->Kind));
                 continue;
             }
             if (finder)
@@ -1843,8 +1926,20 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             else if (size_t const size = dungeon->IsRaidFinder() ? dungeon->GroupSize() : size_t(MAX_GROUP_SIZE); members.size() > size)
                 c.Error(prop.No, Trinity::StringFormat("dungeon {} ({}) takes {} members, the {} lists {}", *id, dungeon->name, size, block->Kind, members.size()));
             else
+            {
                 finderDungeon = *id;
+                finderMap = dungeon->map;
+            }
         }
+
+        if (finder && instance)
+            c.Error(block->No, "`finder` and `instance` are mutually exclusive");
+        if (clearedGiven && !finder && !instance)
+            c.Error(clearedLine, "`cleared` needs `finder` or `instance` in the same block");
+        if (uint32 const map = finder ? finderMap : instanceMap)
+            for (uint32 id : cleared)
+                if (DungeonEncounterEntry const* encounter = sDungeonEncounterStore.LookupEntry(id); encounter && encounter->MapID != map)
+                    c.Error(clearedLine, Trinity::StringFormat("encounter {} ({}) is not on map {}", id, encounter->Name[LOCALE_enUS], map));
 
         BotStageAction& a = plan.Actions.emplace_back();
         a.Type = BotStageAction::Kind::Group;
@@ -1854,12 +1949,24 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         a.Members = members;
         a.Finder = finder;
         a.FinderDungeon = finderDungeon;
+        a.Instance = instance;
+        a.InstanceMap = instanceMap;
+        a.InstanceDifficulty = instanceDifficulty;
+        a.Cleared = cleared;
         std::string list;
         for (std::string const& m : members)
             list += (list.empty() ? "" : ",") + m;
         a.Text = Trinity::StringFormat("{} {}", block->Kind, list);
         if (finder)
             a.Text += finderDungeon ? Trinity::StringFormat(" finder {}", finderDungeon) : std::string(" finder");
+        if (instance)
+            a.Text += Trinity::StringFormat(" instance {} {}", instanceMap, uint32(instanceDifficulty));
+        if (!cleared.empty())
+        {
+            a.Text += " cleared ";
+            for (size_t i = 0; i < cleared.size(); ++i)
+                a.Text += (i ? "," : "") + std::to_string(cleared[i]);
+        }
     }
 
     if (plan.Bots.empty() && errors.empty())

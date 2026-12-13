@@ -903,6 +903,8 @@ private:
         BotGuideRoute const* Guide = nullptr;
         /// The `step_order` the party is working on.
         uint32 GuideOrder = 0;
+        /// How many of the instance's bosses were DONE when `SeedGuideFromBosses` last ran (UINT32_MAX = never).
+        uint32 GuideSeedDone = UINT32_MAX;
         /// The order whose tactic lines have already been handed out.
         uint32 GuideTippedOrder = UINT32_MAX;
         /// The order a "walking to the guide point" line has already named, and
@@ -1335,6 +1337,10 @@ private:
     /// answer, so a map with no guide is asked about once and then keeps the
     /// proximity pack finder.
     void ResolveGuide(Player* bot, Run& run);
+    /// Moves `run.GuideOrder` up to the highest kill order whose boss is DONE with every earlier boss order DONE
+    /// too, so a party entering an instance whose first bosses are done (a staged clear, a lock) does not walk back
+    /// to the trash steps before them. Runs when the instance's DONE-boss count changes.
+    void SeedGuideFromBosses(Player* bot, Run& run);
 
     /// The step the guide says the party is on: the first step at or after
     /// `run.GuideOrder` that the run can *act on* - a row with a world
