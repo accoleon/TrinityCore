@@ -1,0 +1,30 @@
+== before (bots 672bbeab5f, the i1763-enh2 'after' window: docs/evidence/i1763-enh2/solo-before-after.txt): 83789 per s
+
+== after (e48ff756b6): enh-solo-target.stage, Rak'tul 248605, 60 s from the first hit
+bot Brebroularx guid 91 window 1797141017480-1797141077480 (60s)
+rotation casts 17364:19 60103:18 470057:7 187874:7 197214:4 1218090:4 188196:4 444995:2 462854:1 32182:1 192106:1 33757:1 318038:1 8004:1 384352:1 1231411:1
+total 6058795 per s 100979
+     60103    18     841887  13.9%
+     25504   179     664620  11.0%
+    333977    22     651526  10.8%
+         0   105     551934   9.1%
+    195592    48     545170   9.0%
+     10444   409     479707   7.9%
+    188196     4     338485   5.6%
+    469270    22     297527   4.9%
+     32175    19     292955   4.8%
+   1218113     4     267856   4.4%
+    188389    78     255767   4.2%
+    458267     9     173061   2.9%
+      3606     8     144185   2.4%
+     32176    19     139530   2.3%
+    187874     7     129544   2.1%
+    197214     4      91738   1.5%
+   1218118     4      48342   0.8%
+   1218116     4      44770   0.7%
+   1286970     6      37067   0.6%
+    192109    13      31451   0.5%
+    390287     4      18137   0.3%
+   1287663    36      13536   0.2%
+
+query: /tmp/i1763enh3/measure.py (copied as measure.py): Combat.rotation cast_verified+cast_unverified and Combat.damage.done amount/hits per spell for the bot, 60 s from its first hit
