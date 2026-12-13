@@ -1,0 +1,6 @@
+PASS  2  log  1 >= 1  Staged group \(leader Dardreliamd, 25 members\): finder entr
+PASS  3  log  1 >= 1  Staged group .* \(leader Dardreliamg\): entered finder dunge
+PASS  5  log  78 >= 1  Bot 'Hororrg' .* spec 250\b
+PASS  6  log  0 == 0  Bot 'Hororrg' .* spec (251|252)\b
+PASS  8  log  1 >= 1  BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' .*
+check: 5 passed, 0 failed
