@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_sha_surging_totem_tremor','spell_sha_surging_totem_periodic','spell_sha_cast_effectiveness','spell_sha_sundering_totemic','spell_sha_lava_lash_totemic','spell_sha_stormstrike_elemental_assault','spell_sha_searing_volley','spell_sha_fire_nova_short_circuit','spell_sha_crash_lightning_short_circuit','spell_sha_primordial_lightning')" == 13
+db world "SELECT DisableEffectsMask FROM spell_proc WHERE SpellId=1296628" == 3
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_12_12_world_enhancement_totemic_tremor_splitstream.sql'" == 1
+log Server.log "Spell script .*spell_sha_(surging_totem_tremor|surging_totem_periodic|cast_effectiveness|sundering_totemic|lava_lash_totemic|stormstrike_elemental_assault|searing_volley|fire_nova_short_circuit|crash_lightning_short_circuit|primordial_lightning)" == 0
