@@ -163,8 +163,25 @@ namespace BotCooldownPlan
         uint32 DriverSpell = 0;         // the boss cast that leads to it
         uint32 StartMs = 0;             // when the damage (or the rule's window) begins
         uint32 EndMs = 0;
-        float Weight = 1.0f;            // the expected raid damage (the learned damage per cast of its hits)
+        float Weight = 1.0f;            // the expected damage on one member inside the window (`WindowDamage`)
     };
+
+    /// One spell of a boss event that leads to a raid damage window, and what the learned damage store holds for it.
+    struct WindowSpell
+    {
+        bool Cast = false;              // the event's cast spell: the hits it triggers are credited to its cast rows
+        bool HasCast = false;           // a learned per-cast row: Total on one member, over DurationMs
+        float Total = 0.0f;
+        float DurationMs = 0.0f;
+        bool HasHit = false;            // a learned per-hit average
+        float Average = 0.0f;
+    };
+
+    /// The expected damage on one member inside a window of \a windowMs: a learned cast's damage on one member, the share
+    /// of it that falls inside the window when the cast lasts longer (a stacking damage over time is not counted past the
+    /// window); a spell with no learned cast counts one hit. When the cast spell has a learned cast, its triggered hits are
+    /// in it and a hit spell counts only with a learned cast of its own. Every spell counts once.
+    float WindowDamage(std::vector<WindowSpell> const& spells, uint32 windowMs);
 
     /// One row of a pull's sequence plan: which healer spends which raid cooldown on which upcoming window.
     struct PlanRow
