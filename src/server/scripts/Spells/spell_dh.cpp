@@ -3572,33 +3572,76 @@ class spell_dh_voidglare_boon : public AuraScript
     }
 };
 
+// The extra Void Ray tick of Final Breath (1266500): the tick spell's damage is multiplied by Final Breath's effect 0 percent
+struct DevourerFinalBreathTick
+{
+    float Pct = 0.0f;
+};
+
 // 473728 - Void Ray
+// Final Breath (1266500): a channel that runs its full duration ends with one more tick at Final Breath's effect 0 percent of
+// a tick's damage (SimulationCraft final_breath_trigger_t; the reference Devourer's last Void Ray hit is about three ticks).
 class spell_dh_void_ray : public AuraScript
 {
     static constexpr uint32 VoidRayDamageMetamorphosis = 1214595;
+    static constexpr uint32 FinalBreath = 1266500;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_DH_VOID_RAY_DAMAGE, VoidRayDamageMetamorphosis });
     }
 
-    void HandleEffectPeriodic(AuraEffect const* aurEff) const
+    static void CastTick(Unit* caster, AuraEffect const* aurEff, std::any customArg)
     {
         // in Void Metamorphosis the beam ticks with its own damage spell and no longer consumes Fury
+        bool const metamorphosis = caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF);
+        bool const finalBreath = customArg.has_value();
+        caster->CastSpell(nullptr, metamorphosis ? VoidRayDamageMetamorphosis : SPELL_DH_VOID_RAY_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
+                | ((metamorphosis || finalBreath) ? TRIGGERED_IGNORE_POWER_COST : TRIGGERED_NONE),
+            .TriggeringAura = aurEff,
+            .CustomArg = std::move(customArg)
+        });
+    }
+
+    void HandleEffectPeriodic(AuraEffect const* aurEff) const
+    {
         if (Unit* caster = GetCaster())
-        {
-            bool const metamorphosis = caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF);
-            caster->CastSpell(nullptr, metamorphosis ? VoidRayDamageMetamorphosis : SPELL_DH_VOID_RAY_DAMAGE, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
-                    | (metamorphosis ? TRIGGERED_IGNORE_POWER_COST : TRIGGERED_NONE),
-                .TriggeringAura = aurEff
-            });
-        }
+            CastTick(caster, aurEff, {});
+    }
+
+    void HandleEffectRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        AuraEffect const* finalBreath = caster->GetAuraEffect(FinalBreath, EFFECT_0);
+        if (!finalBreath)
+            return;
+        CastTick(caster, aurEff, DevourerFinalBreathTick{ .Pct = float(finalBreath->GetAmount()) });
     }
 
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_dh_void_ray::HandleEffectPeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dh_void_ray::HandleEffectRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1213649 - Void Ray, 1214595 - Void Ray: the Final Breath tick deals its percent of a tick
+class spell_dh_void_ray_final_breath : public SpellScript
+{
+    void HandleDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32 const& /*damage*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        if (DevourerFinalBreathTick const* tick = std::any_cast<DevourerFinalBreathTick>(&GetSpell()->m_customArg))
+            pctMod *= tick->Pct / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dh_void_ray_final_breath::HandleDamage);
     }
 };
 
@@ -4280,14 +4323,33 @@ class spell_dh_collapsing_star_damage : public SpellScript
         return ValidateSpellEffect({ { DevourerVoidMetamorphosis::CollapsingStar, EFFECT_1 } });
     }
 
+    // Midnight (1250088) effect 2: the critical strike bonus of Collapsing Star grows by that percent of the caster's spell
+    // critical strike chance (SimulationCraft composite_crit_damage_bonus_multiplier; the client effect 0 it scripts has no
+    // spell class mask)
+    void ApplyMidnightCritBonus()
+    {
+        Player const* player = GetCaster()->ToPlayer();
+        AuraEffect const* midnight = GetCaster()->GetAuraEffect(MidnightCritTalent, EFFECT_2);
+        if (!player || !midnight || !IsHitCrit())
+            return;
+        float const multiplier = float(Unit::SpellCriticalDamageBonus(GetCaster(), GetSpellInfo(), 1000, GetHitUnit())) / 1000.0f;
+        if (multiplier <= 1.0f)
+            return;
+        float const bonus = (multiplier - 1.0f) * (1.0f + float(midnight->GetAmount()) / 100.0f * *player->m_activePlayerData->SpellCritPercentage / 100.0f);
+        SetHitDamage(int32(float(GetHitDamage()) * (1.0f + bonus) / multiplier));
+    }
+
     void HandleHit(SpellEffIndex /*effIndex*/)
     {
+        ApplyMidnightCritBonus();
         ObjectGuid const* primary = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg);
         if (primary && GetHitUnit()->GetGUID() == *primary)
             return;
         SpellInfo const* star = sSpellMgr->AssertSpellInfo(DevourerVoidMetamorphosis::CollapsingStar, GetCastDifficulty());
         SetHitDamage(CalculatePct(GetHitDamage(), star->GetEffect(EFFECT_1).CalcValue(GetCaster())));
     }
+
+    static constexpr uint32 MidnightCritTalent = 1250088;
 
     void Register() override
     {
@@ -4468,6 +4530,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_voidblade_charge);
     RegisterSpellScript(spell_dh_voidglare_boon);
     RegisterSpellScript(spell_dh_void_ray);
+    RegisterSpellScript(spell_dh_void_ray_final_breath);
     RegisterSpellScript(spell_dh_wave_of_debilitation);
 
     RegisterAreaTriggerAI(areatrigger_dh_darkness);
