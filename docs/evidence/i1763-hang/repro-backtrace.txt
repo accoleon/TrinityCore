@@ -1,0 +1,58 @@
+# i1763h reproduction (core 1443493, 14:05:37 PST, slice rev e5bc9f087d with the SanguinationDiag line): the looping map worker, the World Thread waiting on it, the freeze detector
+Thread 11 (LWP 56):
+#0  0x000055b9e888c16e in SpellMgr::CanSpellTriggerProcOnEvent(SpellProcEntry const&, ProcEventInfo&) ()
+#1  0x000055b9e8903ecb in Aura::GetProcEffectMask(AuraApplication*, ProcEventInfo&, std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >) const ()
+#2  0x000055b9e8418f07 in Unit::GetProcAurasTriggeredOnEvent(std::vector<std::pair<unsigned int, AuraApplication*>, std::allocator<std::pair<unsigned int, AuraApplication*> > >&, std::forward_list<AuraApplication*, std::allocator<AuraApplication*> >*, ProcEventInfo&)::$_0::operator()(AuraApplication*) const ()
+#3  0x000055b9e8418e8c in Unit::GetProcAurasTriggeredOnEvent(std::vector<std::pair<unsigned int, AuraApplication*>, std::allocator<std::pair<unsigned int, AuraApplication*> > >&, std::forward_list<AuraApplication*, std::allocator<AuraApplication*> >*, ProcEventInfo&) ()
+#4  0x000055b9e8407aec in Unit::TriggerAurasProcOnEvent(std::forward_list<AuraApplication*, std::allocator<AuraApplication*> >*, std::forward_list<AuraApplication*, std::allocator<AuraApplication*> >*, Unit*, ProcFlagsInit const&, ProcFlagsInit const&, ProcFlagsSpellType, ProcFlagsSpellPhase, ProcFlagsHit, Spell*, DamageInfo*, HealInfo*) ()
+#5  0x000055b9e83edf81 in Unit::ProcSkillsAndAuras(Unit*, Unit*, ProcFlagsInit const&, ProcFlagsInit const&, ProcFlagsSpellType, ProcFlagsSpellPhase, ProcFlagsHit, Spell*, DamageInfo*, HealInfo*) ()
+#6  0x000055b9e882027a in Spell::finish(SpellCastResult) ()
+#7  0x000055b9e8834310 in Spell::handle_immediate() ()
+#8  0x000055b9e883192d in Spell::_cast(bool) ()
+#9  0x000055b9e882fca5 in Spell::cast(bool) ()
+#10 0x000055b9e882cada in Spell::prepare(SpellCastTargets const&, AuraEffect const*) ()
+#11 0x000055b9e88f92dd in AuraEffect::HandleProcTriggerSpellAuraProc(AuraApplication*, ProcEventInfo&) ()
+#12 0x000055b9e88f8c48 in AuraEffect::HandleProc(AuraApplication*, ProcEventInfo&) ()
+#13 0x000055b9e890484e in Aura::TriggerProcOnEvent(unsigned int, AuraApplication*, ProcEventInfo&) ()
+#14 0x000055b9e8419264 in Unit::TriggerAurasProcOnEvent(ProcEventInfo&, std::vector<std::pair<unsigned int, AuraApplication*>, std::allocator<std::pair<unsigned int, AuraApplication*> > >&) ()
+#15 0x000055b9e8407da3 in Unit::TriggerAurasProcOnEvent(std::forward_list<AuraApplication*, std::allocator<AuraApplication*> >*, std::forward_list<AuraApplication*, std::allocator<AuraApplication*> >*, Unit*, ProcFlagsInit const&, ProcFlagsInit const&, ProcFlagsSpellType, ProcFlagsSpellPhase, ProcFlagsHit, Spell*, DamageInfo*, HealInfo*) ()
+#16 0x000055b9e83edf81 in Unit::ProcSkillsAndAuras(Unit*, Unit*, ProcFlagsInit const&, ProcFlagsInit const&, ProcFlagsSpellType, ProcFlagsSpellPhase, ProcFlagsHit, Spell*, DamageInfo*, HealInfo*) ()
+#17 0x000055b9e882a0e9 in Spell::TargetInfo::DoDamageAndTriggers(Spell*) ()
+#18 0x000055b9e883411c in Spell::handle_immediate() ()
+#19 0x000055b9e883192d in Spell::_cast(bool) ()
+#20 0x000055b9e882cada in Spell::prepare(SpellCastTargets const&, AuraEffect const*) ()
+#21 0x000055b9e8871bcf in LambdaBasicEvent<Spell::EffectTriggerSpell()::$_0>::Execute(unsigned long, unsigned int) ()
+#22 0x000055b9e8bb9e9f in EventProcessor::Update(unsigned int) ()
+#23 0x000055b9e828f264 in WorldObject::Update(unsigned int) ()
+#24 0x000055b9e83ec008 in Unit::Update(unsigned int) ()
+#25 0x000055b9e8309dee in Player::Update(unsigned int) ()
+#26 0x000055b9e85fb238 in Map::Update(unsigned int) ()
+#27 0x000055b9e86068e5 in InstanceMap::Update(unsigned int) ()
+#28 0x000055b9e861e68e in MapUpdateRequest::call() ()
+#29 0x000055b9e861e0c9 in MapUpdater::WorkerThread() ()
+#30 0x00007fdc29b71224 in ?? () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libstdc++.so.6
+#31 0x00007fdc2980fb7b in ?? () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libc.so.6
+#32 0x00007fdc2988d5f0 in clone () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 14 (LWP 1):
+#0  0x00007fdc2988b779 in syscall () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libc.so.6
+#1  0x000055b9e861f21c in void std::__detail::__waiter<std::integral_constant<bool, true> >::_M_do_wait_v<unsigned long, std::__atomic_base<unsigned long>::wait(unsigned long, std::memory_order) const::{lambda()#1}>(unsigned long, std::__atomic_base<unsigned long>::wait(unsigned long, std::memory_order) const::{lambda()#1}) ()
+#2  0x000055b9e861e24b in MapUpdater::wait() ()
+#3  0x000055b9e86181c2 in MapManager::Update(unsigned int) ()
+#4  0x000055b9e893616d in World::Update(unsigned int) ()
+#5  0x000055b9e7340b10 in WorldUpdateLoop() ()
+#6  0x000055b9e733ea0b in main ()
+
+Thread 1 (LWP 7):
+#0  0x000055b9e8ba5564 in Trinity::Abort(char const*, int, char const*, char const*, ...) ()
+#1  0x000055b9e73410bd in FreezeDetector::Handler(std::weak_ptr<FreezeDetector>, boost::system::error_code const&) ()
+#2  0x000055b9e7341cac in boost::asio::detail::wait_handler<FreezeDetector::Handler(std::weak_ptr<FreezeDetector>, boost::system::error_code const&)::$_0, Trinity::Asio::IoContextExecutor>::do_complete(void*, boost::asio::detail::scheduler_operation*, boost::system::error_code const&, unsigned long) ()
+#3  0x000055b9e734c0c0 in boost::asio::detail::scheduler::do_run_one(boost::asio::detail::conditionally_enabled_mutex::scoped_lock&, boost::asio::detail::scheduler_thread_info&, boost::system::error_code const&) ()
+#4  0x000055b9e734bbb1 in boost::asio::detail::scheduler::run(boost::system::error_code&) ()
+#5  0x000055b9e73416ed in boost::asio::detail::executor_op<boost::asio::detail::binder0<main::$_2>, std::allocator<void>, boost::asio::detail::scheduler_operation>::do_complete(void*, boost::asio::detail::scheduler_operation*, boost::system::error_code const&, unsigned long) ()
+#6  0x000055b9e734c0c0 in boost::asio::detail::scheduler::do_run_one(boost::asio::detail::conditionally_enabled_mutex::scoped_lock&, boost::asio::detail::scheduler_thread_info&, boost::system::error_code const&) ()
+#7  0x000055b9e734bbb1 in boost::asio::detail::scheduler::run(boost::system::error_code&) ()
+#8  0x000055b9e734cab0 in boost::asio::detail::posix_thread::func<boost::asio::thread_pool::thread_function>::run() ()
+#9  0x000055b9e734ba2d in boost_asio_detail_posix_thread_function ()
+#10 0x00007fdc2980fb7b in ?? () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libc.so.6
+#11 0x00007fdc2988d5f0 in clone () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libc.so.6

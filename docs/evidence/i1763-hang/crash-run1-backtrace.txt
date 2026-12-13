@@ -1,0 +1,58 @@
+# i1763t10 crash (core 1256984, 13:28:22 PST, bots 3e3141cecb image binary): the looping map worker, the World Thread waiting on it, the freeze detector
+Thread 18 (LWP 1638):
+#0  0x000055e0304fa0f2 in QuestObjectiveCriteriaMgr::CanUpdateCriteriaTree(Criteria const*, CriteriaTree const*, Player*) const ()
+#1  0x000055e02f9a1203 in CriteriaHandler::CanUpdateCriteria(Criteria const*, std::vector<CriteriaTree const*, std::allocator<CriteriaTree const*> > const*, unsigned long, unsigned long, unsigned long, WorldObject const*, Player*) ()
+#2  0x000055e02f9a0a8c in CriteriaHandler::UpdateCriteria(Criteria const*, unsigned long, unsigned long, unsigned long, WorldObject const*, Player*) ()
+#3  0x000055e02f9a0949 in CriteriaHandler::UpdateCriteria(CriteriaType, unsigned long, unsigned long, unsigned long, WorldObject const*, Player*) ()
+#4  0x000055e03014703a in Player::UpdateCriteria(CriteriaType, unsigned long, unsigned long, unsigned long, WorldObject*) ()
+#5  0x000055e03066700d in Spell::PreprocessSpellHit(Unit*, Spell::TargetInfo&) ()
+#6  0x000055e030666cdb in Spell::TargetInfo::PreprocessTarget(Spell*) ()
+#7  0x000055e03067239b in Spell::handle_immediate() ()
+#8  0x000055e03066fc6d in Spell::_cast(bool) ()
+#9  0x000055e03066dfe5 in Spell::cast(bool) ()
+#10 0x000055e03066ae1a in Spell::prepare(SpellCastTargets const&, AuraEffect const*) ()
+#11 0x000055e0307371cf in AuraEffect::HandleProcTriggerSpellAuraProc(AuraApplication*, ProcEventInfo&) ()
+#12 0x000055e030736f88 in AuraEffect::HandleProc(AuraApplication*, ProcEventInfo&) ()
+#13 0x000055e03074285e in Aura::TriggerProcOnEvent(unsigned int, AuraApplication*, ProcEventInfo&) ()
+#14 0x000055e0302575a4 in Unit::TriggerAurasProcOnEvent(ProcEventInfo&, std::vector<std::pair<unsigned int, AuraApplication*>, std::allocator<std::pair<unsigned int, AuraApplication*> > >&) ()
+#15 0x000055e0302460e3 in Unit::TriggerAurasProcOnEvent(std::forward_list<AuraApplication*, std::allocator<AuraApplication*> >*, std::forward_list<AuraApplication*, std::allocator<AuraApplication*> >*, Unit*, ProcFlagsInit const&, ProcFlagsInit const&, ProcFlagsSpellType, ProcFlagsSpellPhase, ProcFlagsHit, Spell*, DamageInfo*, HealInfo*) ()
+#16 0x000055e03022c2c1 in Unit::ProcSkillsAndAuras(Unit*, Unit*, ProcFlagsInit const&, ProcFlagsInit const&, ProcFlagsSpellType, ProcFlagsSpellPhase, ProcFlagsHit, Spell*, DamageInfo*, HealInfo*) ()
+#17 0x000055e030668429 in Spell::TargetInfo::DoDamageAndTriggers(Spell*) ()
+#18 0x000055e03067245c in Spell::handle_immediate() ()
+#19 0x000055e03066fc6d in Spell::_cast(bool) ()
+#20 0x000055e03066ae1a in Spell::prepare(SpellCastTargets const&, AuraEffect const*) ()
+#21 0x000055e0306aff0f in LambdaBasicEvent<Spell::EffectTriggerSpell()::$_0>::Execute(unsigned long, unsigned int) ()
+#22 0x000055e0309f7eaf in EventProcessor::Update(unsigned int) ()
+#23 0x000055e0300cd5a4 in WorldObject::Update(unsigned int) ()
+#24 0x000055e03022a348 in Unit::Update(unsigned int) ()
+#25 0x000055e03014812e in Player::Update(unsigned int) ()
+#26 0x000055e030439578 in Map::Update(unsigned int) ()
+#27 0x000055e030444c25 in InstanceMap::Update(unsigned int) ()
+#28 0x000055e03045c9ce in MapUpdateRequest::call() ()
+#29 0x000055e03045c409 in MapUpdater::WorkerThread() ()
+#30 0x00007fa26dbb5224 in ?? () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libstdc++.so.6
+#31 0x00007fa26d853b7b in ?? () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libc.so.6
+#32 0x00007fa26d8d15f0 in clone () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 2 (LWP 1):
+#0  0x00007fa26d8cf779 in syscall () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libc.so.6
+#1  0x000055e03045d55c in void std::__detail::__waiter<std::integral_constant<bool, true> >::_M_do_wait_v<unsigned long, std::__atomic_base<unsigned long>::wait(unsigned long, std::memory_order) const::{lambda()#1}>(unsigned long, std::__atomic_base<unsigned long>::wait(unsigned long, std::memory_order) const::{lambda()#1}) ()
+#2  0x000055e03045c58b in MapUpdater::wait() ()
+#3  0x000055e030456502 in MapManager::Update(unsigned int) ()
+#4  0x000055e03077417d in World::Update(unsigned int) ()
+#5  0x000055e02f180ca0 in WorldUpdateLoop() ()
+#6  0x000055e02f17eb8b in main ()
+
+Thread 1 (LWP 8):
+#0  0x000055e0309e3574 in Trinity::Abort(char const*, int, char const*, char const*, ...) ()
+#1  0x000055e02f18124d in FreezeDetector::Handler(std::weak_ptr<FreezeDetector>, boost::system::error_code const&) ()
+#2  0x000055e02f181e3c in boost::asio::detail::wait_handler<FreezeDetector::Handler(std::weak_ptr<FreezeDetector>, boost::system::error_code const&)::$_0, Trinity::Asio::IoContextExecutor>::do_complete(void*, boost::asio::detail::scheduler_operation*, boost::system::error_code const&, unsigned long) ()
+#3  0x000055e02f18c250 in boost::asio::detail::scheduler::do_run_one(boost::asio::detail::conditionally_enabled_mutex::scoped_lock&, boost::asio::detail::scheduler_thread_info&, boost::system::error_code const&) ()
+#4  0x000055e02f18bd41 in boost::asio::detail::scheduler::run(boost::system::error_code&) ()
+#5  0x000055e02f18187d in boost::asio::detail::executor_op<boost::asio::detail::binder0<main::$_2>, std::allocator<void>, boost::asio::detail::scheduler_operation>::do_complete(void*, boost::asio::detail::scheduler_operation*, boost::system::error_code const&, unsigned long) ()
+#6  0x000055e02f18c250 in boost::asio::detail::scheduler::do_run_one(boost::asio::detail::conditionally_enabled_mutex::scoped_lock&, boost::asio::detail::scheduler_thread_info&, boost::system::error_code const&) ()
+#7  0x000055e02f18bd41 in boost::asio::detail::scheduler::run(boost::system::error_code&) ()
+#8  0x000055e02f18cc40 in boost::asio::detail::posix_thread::func<boost::asio::thread_pool::thread_function>::run() ()
+#9  0x000055e02f18bbbd in boost_asio_detail_posix_thread_function ()
+#10 0x00007fa26d853b7b in ?? () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libc.so.6
+#11 0x00007fa26d8d15f0 in clone () from /tmp/i1763core/sysroot/lib/x86_64-linux-gnu/libc.so.6

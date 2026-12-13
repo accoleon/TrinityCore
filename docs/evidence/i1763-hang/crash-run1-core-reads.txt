@@ -1,0 +1,27 @@
+# gdb reads on core 1256984 (i1763t10, bots 3e3141cecb), binary copied from wow-i1763t10-worldserver, libraries from the same image.
+# Offsets: AuraEffect m_spellInfo +0x8, m_effectInfo +0x10, SpellEffectInfo::TriggerSpell +0x60 (AuraEffect::HandleProcTriggerSpellAuraProc
+# disassembly), Spell m_spellInfo +0x0 (Spell::prepare), WorldObject m_Events +0x2e0 (WorldObject::Update), m_name +0x318
+# (WorldObject::GetNameForLocaleIdx); SpellInfo::Id is its first member.
+
+(gdb) thread 18
+(gdb) frame 11        # AuraEffect::HandleProcTriggerSpellAuraProc, this = $rbx
+(gdb) p *(unsigned*)(*(long*)($rbx+8))                # proc aura spell id
+$2 = 326801                                             # Rune of Sanguination
+(gdb) p *(unsigned*)(*(long*)($rbx+0x10)+0x60)          # its TriggerSpell
+$3 = 326808
+(gdb) frame 10        # Spell::prepare of the proc's cast
+(gdb) p *(unsigned*)(*(long*)($rbx))
+$1 = 326808                                             # Rune of Sanguination heal (effect 1 TRIGGER_SPELL 326809, MiscValue 0)
+(gdb) frame 20        # Spell::prepare run by LambdaBasicEvent<Spell::EffectTriggerSpell()::$_0>
+(gdb) p *(unsigned*)(*(long*)($rbx))
+$2 = 326809                                             # Satiated
+(gdb) frame 22        # EventProcessor::Update, this = $r14
+(gdb) p *(char**)(($r14 - 0x2e0)+0x318)
+$2 = 0x7fa03c3063a8 "Thaedrelx"
+(gdb) p *(unsigned long*)($r14)                         # m_time
+$3 = 108854
+(gdb) p *(unsigned long*)($r14+0x30)                    # m_events node count
+$4 = 3105942
+# first queued events (in-order walk of m_events):
+key 108854 vtable for LambdaBasicEvent<Spell::EffectTriggerSpell()::$_0>
+key 108855 vtable for SpellEvent   (x11 shown; the rest of the 3.1 million are the finished casts' SpellEvents)
