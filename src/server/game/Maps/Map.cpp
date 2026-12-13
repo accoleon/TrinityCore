@@ -3216,6 +3216,16 @@ void InstanceMap::UpdateInstanceGroupSize(Player* entering, Player const* leavin
     });
 }
 
+void InstanceMap::SendInstanceGroupSize(Player* player) const
+{
+    if (!i_instanceGroupSize)
+        return;
+
+    WorldPackets::Instance::InstanceGroupSizeChanged instanceGroupSizeChanged;
+    instanceGroupSizeChanged.GroupSize = i_instanceGroupSize;
+    player->SendDirectMessage(instanceGroupSizeChanged.Write());
+}
+
 void InstanceMap::UpdateGroupSizeHealth(uint32 diff)
 {
     if (!_groupSizeHealthPending)
