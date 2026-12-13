@@ -656,6 +656,8 @@ namespace BotRotationDsl
         { "victim_walking_add",      G_VictimWalkingAdd,     false },
         // Yards from the bot to its victim, edge to edge (0 with no victim): a `self` step's own target is the bot.
         { "victim_distance",         G_VictimDistance,       false },
+        // Yards from the bot's own live summon of the given creature entry to its victim; -1 with no such summon or no victim.
+        { "own_summon_distance",     G_OwnSummonDistance,    false, 1 },
         // The victim carries a movement slow from anyone: a second slow on it changes nothing (the strongest one holds).
         { "victim_slowed",           G_VictimSlowed,         false },
         // The victim's stun diminishing level (0 none): a stun on a diminished victim lasts half as long or less.
@@ -2358,6 +2360,24 @@ namespace BotRotationDsl
                 case G_VictimMaxHp:         return Value::Num(victim ? int64(victim->GetMaxHealth()) : 0);
                 case G_VictimWalkingAdd:    return Value::Num(BotEncounter::IsWalkingSpreadAdd(victim) ? 1 : 0);
                 case G_VictimDistance:      return Value::Num(victim ? int64(bot->GetDistance(victim)) : 0);
+                case G_OwnSummonDistance:
+                {
+                    if (node.Args.empty() || !victim)
+                        return Value::Num(-1);
+
+                    std::list<Creature*> summons;
+                    bot->GetCreatureListWithEntryInGrid(summons, uint32(EvalNumber(*node.Args[0], ctx, element)), 100.0f);
+                    float best = -1.0f;
+                    for (Creature* const summon : summons)
+                    {
+                        if (!summon->IsAlive() || summon->GetOwnerGUID() != bot->GetGUID())
+                            continue;
+                        float const d = summon->GetDistance(victim);
+                        if (best < 0.0f || d < best)
+                            best = d;
+                    }
+                    return Value::Num(int64(best));
+                }
                 case G_VictimSlowed:        return Value::Num(victim && victim->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED) ? 1 : 0);
                 case G_VictimStunDr:        return Value::Num(victim ? int64(victim->GetDiminishing(DIMINISHING_STUN)) : 0);
                 case G_TargetDispellable:   return Value::Num(node.Args.empty() ? 0 : (victim && HasDebuffOfType(victim, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
