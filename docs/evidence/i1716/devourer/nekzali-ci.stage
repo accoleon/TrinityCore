@@ -34,7 +34,7 @@ defaults
 # bot names are generated; no player name is in this file
 
 # reference-player: Druid-Guardian 1
-bot Vorgufencg Troll Female Druid Guardian 90
+bot Vorgufenci Troll Female Druid Guardian 90
   runes 1279599 1287555 1279610 1279614
   talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzMGNRzMzyYmZmlxMAAAAAAMzsZALbzMYMLDgJAAAgNMzDAsYMMgFLAMzAYA
   gear
@@ -55,7 +55,7 @@ bot Vorgufencg Troll Female Druid Guardian 90
     main_hand=,id=273783,bonus_id=6652/12856,enchant_id=8039
 
 # reference-player: Warrior-Protection 1
-bot Hornarbriscg Troll Male Warrior Protection 90
+bot Hornarbrisci Troll Male Warrior Protection 90
   runes 1279596
   talents CkEAAAAAAAAAAAAAAAAAAAAAAkBAAGzYmZmZmxsZmZZGjxImxwyMzMzYGmZAAAAwyMDwMGgB2glFjGzAYWwMbAzMDjNAYmBAgZgxA
   gear
@@ -77,7 +77,7 @@ bot Hornarbriscg Troll Male Warrior Protection 90
     off_hand=,id=237831,bonus_id=12214/13667/12496/13751/14001,crafted_stats=40/32 # crafted-stats-unlogged (residual crit 203 haste 92 mastery 20 versatility 211)
 
 # reference-player: Druid-Restoration 1
-bot Baehelkcg Tauren Female Druid Restoration 90
+bot Baehelkci Tauren Female Druid Restoration 90
   runes none
   talents CkGAAAAAAAAAAAAAAAAAAAAAAMMmZZMjZmxsNMMmlZsZbGAAAAAAAAAAsMoZzw0MjZwsYmZmZZGegZAAAAAAAwAAAAAgZZmlmtZWsxYmBmZB0MAAzMAMA
   gear
@@ -98,7 +98,7 @@ bot Baehelkcg Tauren Female Druid Restoration 90
     main_hand=,id=268205,bonus_id=40/13334/12854,enchant_id=8689
 
 # reference-player: Druid-Restoration 2
-bot Kraenellcg Tauren Female Druid Restoration 90
+bot Kraenellci Tauren Female Druid Restoration 90
   runes 1279599 1287555 1279609 1279614
   talents CkGAAAAAAAAAAAAAAAAAAAAAAMjZmxYGjZMLDGGbMLjZAAAAAAAAAAwC0sMzYamBY2MzMzwwMAAAAAMgBMzAAAAAgZbmtmlZ2sBzMYmZzgmBAYmBgB
   gear
@@ -119,7 +119,7 @@ bot Kraenellcg Tauren Female Druid Restoration 90
     main_hand=,id=270450,bonus_id=13650/13657
 
 # reference-player: Monk-Mistweaver 1
-bot Raereilcg Tauren Male Monk Mistweaver 90
+bot Raereilci Tauren Male Monk Mistweaver 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents C4QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAghFbjlhNLGzMLLzYDjZYmlttZGLMjmxMgBDwyMzMDz2gBLzEAAAAAAsYZWWmlZGAAYADwMgxwYRGzA
   gear
@@ -140,7 +140,7 @@ bot Raereilcg Tauren Male Monk Mistweaver 90
     main_hand=,id=268205,bonus_id=6652/13332/12827
 
 # reference-player: Priest-Discipline 1
-bot Dunoubrelcg Undead Female Priest Discipline 90
+bot Dunoubrelci Undead Female Priest Discipline 90
   runes 1279599 1287555 1279610 1279614
   talents CAQAAAAAAAAAAAAAAAAAAAAAAADsNDWmZMmZGMbzYmZmZMzAAAAAAAAAAYYWmBzMzwMmZMYamYAmZBDhxsMAjBLAAwYmZGDmBYmZAmB
   gear
@@ -163,7 +163,7 @@ bot Dunoubrelcg Undead Female Priest Discipline 90
     off_hand=,id=245769,bonus_id=12214/13667/12497/13751/14001/13771/8960/8793/13836
 
 # reference-player: Paladin-Holy 1
-bot Nahivlelncg BloodElf Female Paladin Holy 90
+bot Nahivlelnci BloodElf Female Paladin Holy 90
   runes 1279599 1279603 1287555 1279612 1279614
   talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwAAAWGzMjZMzMbMGjZZsNzsYmmYWmxMzwY2yAwAwGYzsMjZWmtZmZrBAAAYBA2YMGmZAAgZGmxYYA
   gear
@@ -186,7 +186,7 @@ bot Nahivlelncg BloodElf Female Paladin Holy 90
     off_hand=,id=268262,bonus_id=6652/13332/12836
 
 # reference-player: DeathKnight-Frost 1
-bot Flodimcg Undead Male DeathKnight Frost 90
+bot Flodimci Undead Male DeathKnight Frost 90
   runes none
   talents CsPAAAAAAAAAAAAAAAAAAAAAAMAmhZMzYMzmZmZmZZmZkZMGDzMGMzMzMzMzMDAAAAAAAAAjZbgBsAWGmAjFMzYmZgBghZGgxgB
   gear
@@ -207,7 +207,7 @@ bot Flodimcg Undead Male DeathKnight Frost 90
     main_hand=,id=280799,bonus_id=6652/13333/12836,enchant_id=7981
 
 # reference-player: Paladin-Retribution 3
-bot Muvlellcg Tauren Female Paladin Retribution 90
+bot Muvlellci Tauren Female Paladin Retribution 90
   runes none
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAgBAGNLbzMzyMzYGAAAAAAjywgZmtZmlBz2MzDYMGG2YbAAAMz02MzyMAgNADsBmZYgZwsglZgZGzYwA
   gear
@@ -228,7 +228,7 @@ bot Muvlellcg Tauren Female Paladin Retribution 90
     main_hand=,id=268198,bonus_id=6652/13333/12836
 
 # reference-player: Hunter-BeastMastery 4
-bot Brachorhoucg Tauren Female Hunter BeastMastery 90
+bot Brachorhouci Tauren Female Hunter BeastMastery 90
   runes none
   talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsAzwQDbAAYGzMzs8AzYmZmZMzgZGzMMzMzMzYbmZMjZYZoZAAAAAAAAgHYMGwMbAYWAbDAA
   gear
@@ -249,7 +249,7 @@ bot Brachorhoucg Tauren Female Hunter BeastMastery 90
     main_hand=,id=268207,bonus_id=6652/13332/12833/13708
 
 # reference-player: Mage-Arcane 1
-bot Kriadrarcg Undead Female Mage Arcane 90
+bot Kriadrarci Undead Female Mage Arcane 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents C4DAAAAAAAAAAAAAAAAAAAAAAYGGLzMzswMDamZGAAAGAwMz0sssMDAgNAAAzMDbWmxMLzYMzMzMswMmZmBAYAAAGgZGwMAYYmZA
   gear
@@ -270,7 +270,7 @@ bot Kriadrarcg Undead Female Mage Arcane 90
     main_hand=,id=268205,bonus_id=6652/13334/12846,enchant_id=8689
 
 # reference-player: Paladin-Retribution 4
-bot Hizeiscg Tauren Male Paladin Retribution 90
+bot Hizeisci Tauren Male Paladin Retribution 90
   runes 1279599 1279604 1287555 1279612 1279614
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAANbbzMzyYmZmBAAAAAYmywwMjtxsNMz2MGjxwM2YDDAAMz02Mz2MAgNADAGzwMYGzYDLzghxMGMA
   gear
@@ -292,7 +292,7 @@ bot Hizeiscg Tauren Male Paladin Retribution 90
     main_hand=,id=268198,bonus_id=6652/13333/12834,enchant_id=8689
 
 # reference-player: DemonHunter-Devourer 1
-bot Zalamcg BloodElf Male DemonHunter Devourer 90
+bot Zalamci BloodElf Male DemonHunter Devourer 90
   runes 1279599 1279603 1287555 1279612 1279614
   talents CgcBAAAAAAAAAAAAAAAAAAAAAAA2MzMzMzMzMwMAAAAAAAbPwYWGMDAAAAAAAAzYwYmZmZmZmhZWmZM202CAAMAGzMz2Mz0sNz2DMDjZMA
   gear
@@ -315,7 +315,7 @@ bot Zalamcg BloodElf Male DemonHunter Devourer 90
     off_hand=,id=273778,bonus_id=13440/6652/12701/12856,enchant_id=8689
 
 # reference-player: Hunter-BeastMastery 1
-bot Nouvialelthg BloodElf Male Hunter BeastMastery 90
+bot Nouvialelthi BloodElf Male Hunter BeastMastery 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsBzwQDbAAYGzMzs8AzwMzMjZGMzYmhZGzMzYbmZMjZwQzAAAAAAAAg5BGzMgZ2AwsA2GAG
   gear
@@ -337,7 +337,7 @@ bot Nouvialelthg BloodElf Male Hunter BeastMastery 90
     main_hand=,id=268207,bonus_id=41/13334/13708/12854,enchant_id=8689
 
 # reference-player: Hunter-BeastMastery 6
-bot Flodrarcg Troll Male Hunter BeastMastery 90
+bot Flodrarci Troll Male Hunter BeastMastery 90
   runes none
   talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsAzwQDbAAYGzMzsMzwMzMjZGMzYmhZGzMzwMzwYGWGaGAAAAAAAAYGjBMzGwYmFw2AA
   gear
@@ -358,7 +358,7 @@ bot Flodrarcg Troll Male Hunter BeastMastery 90
     main_hand=,id=159643,bonus_id=12833/13439/6652/12701,enchant_id=8689
 
 # reference-player: Hunter-BeastMastery 3
-bot Riahixcg Tauren Female Hunter BeastMastery 90
+bot Riahixci Tauren Female Hunter BeastMastery 90
   runes 1279599 1287555 1279612 1279614
   talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwGsAzwQDbAAYGzMzsYGmZmZGzMMmxMMzMzYGbzMjZmZwYaGAAAAAAAAwYMgZWAYmFw2AwA
   gear
@@ -380,7 +380,7 @@ bot Riahixcg Tauren Female Hunter BeastMastery 90
     main_hand=,id=272278,bonus_id=12854,enchant_id=8689
 
 # reference-player: Paladin-Retribution 1
-bot Shellorrcg Tauren Male Paladin Retribution 90
+bot Shellorrci Tauren Male Paladin Retribution 90
   runes 1279599 1279604 1287555 1279609 1279614
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZbbmZWGzMzAAAAAAYmyYGmZsNmthZ2mxYMGmxCbAYWmtZmZrBAAAWAMAYMDDMjZmNgZmhxMGMA
   gear
@@ -402,7 +402,7 @@ bot Shellorrcg Tauren Male Paladin Retribution 90
     main_hand=,id=237846,bonus_id=12214/13852/12497/13751/14004/12715/8790/13836,enchant_id=7981
 
 # reference-player: Warrior-Arms 1
-bot Lelkraelcg BloodElf Male Warrior Arms 90
+bot Lelkraelci BloodElf Male Warrior Arms 90
   runes 1279596
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzMmZGAAAghphZGzMbmZmZGzwMDAAAAgxyMDImxyyALgBMDTgZwGYGYMDWmZZAmZAYGMA
   gear
@@ -423,7 +423,7 @@ bot Lelkraelcg BloodElf Male Warrior Arms 90
     main_hand=,id=268214,bonus_id=6652/13332/12830
 
 # reference-player: Evoker-Devastation 1
-bot Zelkakorthcg Dracthyr Horde Male Evoker Devastation 90
+bot Zelkakorthci Dracthyr Horde Male Evoker Devastation 90
   runes 1279599 1279604 1287555 1279610 1279616
   talents CsbBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjZwgZGmBGYMTjZmpZmZ2mZmZmZmZmZGwMzMzYmZbmZgBGD2glxox2AYGA2wMYmBDPA
   gear
@@ -445,7 +445,7 @@ bot Zelkakorthcg Dracthyr Horde Male Evoker Devastation 90
     off_hand=,id=272275,bonus_id=6652/12846
 
 # reference-player: Paladin-Retribution 2
-bot Beltranuscg Tauren Female Paladin Retribution 90
+bot Beltranusci Tauren Female Paladin Retribution 90
   runes none
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAANbbzMz2MzYmBAAAAAYmysYYmZ2mZ2GmZzYMGDYhtBAAwMTbzMLzAA2AMwCMmhBGGzCWmBjZMMYA
   gear
@@ -466,7 +466,7 @@ bot Beltranuscg Tauren Female Paladin Retribution 90
     main_hand=,id=270398,bonus_id=13659/12830,enchant_id=8689
 
 # reference-player: Hunter-BeastMastery 2
-bot Horechaexcg BloodElf Male Hunter BeastMastery 90
+bot Horechaexci BloodElf Male Hunter BeastMastery 90
   runes none
   talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsAzwQDbAAYGzMzs8AzYmZmZMzgZGzMMzYmZGbzMjZMDLjpZAAAAAAAAgHYMGwMbAYWAbDAA
   gear
@@ -487,7 +487,7 @@ bot Horechaexcg BloodElf Male Hunter BeastMastery 90
     main_hand=,id=265337,bonus_id=12214/13667/12497/13751/14004/13771/8960/8791/13836,enchant_id=8689
 
 # reference-player: Warrior-Fury 1
-bot Horbroumcg Tauren Male Warrior Fury 90
+bot Horbroumci Tauren Male Warrior Fury 90
   runes none
   talents CgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgGDjxMzmZmZmZmZMzYmZmZmlZmxMzMbj5BmBAAix22ALgBMDTgZYDYmhBAAYmxwYYMYM
   gear
@@ -510,7 +510,7 @@ bot Horbroumcg Tauren Male Warrior Fury 90
     off_hand=,id=272280,bonus_id=6652/12846
 
 # reference-player: Warrior-Fury 2
-bot Zeithaethcg Orc Female Warrior Fury 90
+bot Zeithaethci Orc Female Warrior Fury 90
   runes 1279599
   talents CgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgGDzMmZ2MzMzMjZMzYmZGzsMzMGzMbjZmBAAixyyALgBMDTgZYDwMbMAAgZGDWmZGDGA
   gear
@@ -533,7 +533,7 @@ bot Zeithaethcg Orc Female Warrior Fury 90
     off_hand=,id=257006,bonus_id=6652/12830
 
 # reference-player: Hunter-BeastMastery 5
-bot Fuselncg Orc Female Hunter BeastMastery 90
+bot Fuselnci Orc Female Hunter BeastMastery 90
   runes 1279596 1287555 1279610 1279614
   talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsBzwQDbAAYmxMzYmhZGDmxMDmZMzMmxMWmZGzYGM0MAAAAgZAAAYmZGAzsAYzsA2GAG
   gear
@@ -555,7 +555,7 @@ bot Fuselncg Orc Female Hunter BeastMastery 90
     main_hand=,id=277899,bonus_id=6652/12836,enchant_id=7983
 
 # reference-player: Druid-Balance 1
-bot Thaetharscg Tauren Male Druid Balance 90
+bot Thaetharsci Tauren Male Druid Balance 90
   runes 1279599 1287555 1279610 1279614
   talents CYGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWoMbNMmZgZmlZmZmZhBMLzsMzCzMzGLzsMGzwGGAM22mZwY2GATAAAAWYmZmBbYGjBAgZGsMA
   gear
@@ -577,5 +577,5 @@ bot Thaetharscg Tauren Male Druid Balance 90
     off_hand=,id=110043,bonus_id=6652/12817/7756
 
 
-raid Vorgufencg,Hornarbriscg,Baehelkcg,Kraenellcg,Raereilcg,Dunoubrelcg,Nahivlelncg,Flodimcg,Muvlellcg,Brachorhoucg,Kriadrarcg,Hizeiscg,Zalamcg,Nouvialelthg,Flodrarcg,Riahixcg,Shellorrcg,Lelkraelcg,Zelkakorthcg,Beltranuscg,Horechaexcg,Horbroumcg,Zeithaethcg,Fuselncg,Thaetharscg
+raid Vorgufenci,Hornarbrisci,Baehelkci,Kraenellci,Raereilci,Dunoubrelci,Nahivlelnci,Flodimci,Muvlellci,Brachorhouci,Kriadrarci,Hizeisci,Zalamci,Nouvialelthi,Flodrarci,Riahixci,Shellorrci,Lelkraelci,Zelkakorthci,Beltranusci,Horechaexci,Horbroumci,Zeithaethci,Fuselnci,Thaetharsci
   finder 3316
