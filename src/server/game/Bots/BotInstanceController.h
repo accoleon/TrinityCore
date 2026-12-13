@@ -153,6 +153,16 @@ struct BotCooldownBoard
     /// while none is within reach of an engaged boss.
     std::map<ObjectGuid, ObjectGuid> PolicyAnchor;  // bot-state: owner BotCooldownBoard
     std::map<ObjectGuid, uint32> PolicyScanMs;      // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the pull's sequence plan of the upcoming raid damage windows (`BotCooldownPlan::PlanSequence`).
+    std::map<ObjectGuid, std::vector<BotCooldownPlan::PlanEntry>> Sequence;    // bot-state: owner BotCooldownBoard
+    uint32 NextPlanEntry = 0;
+    /// Keyed by party: the upcoming boss hits on one member (a tank hit) the external lane answers ahead: the member,
+    /// when the hit lands and the boss cast.
+    struct TankHit { ObjectGuid Member; uint32 LandMs = 0; uint32 Spell = 0; uint64 Key = 0; };
+    std::map<ObjectGuid, std::vector<TankHit>> TankHits;                        // bot-state: owner BotCooldownBoard
+    std::map<ObjectGuid, std::vector<uint64>> TankHitsLogged;                   // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the boss events (window key, due) the last sequence plan considered.
+    std::map<ObjectGuid, std::vector<std::pair<uint64, uint32>>> Considered;    // bot-state: owner BotCooldownBoard
 };
 
 /// The external coordination of one instance: the lane's state (`BotExternalPlan`). Written by `BotRotationMgr`

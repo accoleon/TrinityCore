@@ -35,6 +35,10 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "BotRotationMgrInternal.h"
+#include <cstdlib>
+#include "StringFormat.h"
+#include "BotHealPredict.h"
+#include "ScriptedCreature.h"
 #include <algorithm>
 
 using namespace BotRotationDetail;
@@ -89,6 +93,120 @@ namespace
 
 namespace
 {
+    /// A planned raid cooldown's order is issued this long before its window begins, so it is up when the damage lands.
+    constexpr uint32 BOT_COOLDOWN_PLAN_LEAD_MS = 2000;
+    /// A boss event seen again within this of its last due time is the same event (a cast in progress pushes it back).
+    constexpr uint32 BOT_COOLDOWN_PLAN_SAME_EVENT_MS = 5000;
+    /// A planned window whose start moved more than this is planned again.
+    constexpr uint32 BOT_COOLDOWN_PLAN_MOVE_MS = 3000;
+    /// The damage of a window led by a follow-up hit row is answered for this long from its landing.
+    constexpr uint32 BOT_COOLDOWN_PLAN_HIT_WINDOW_MS = 8000;
+    /// No reactive group-deadly order and no own cast while a planned window begins within this.
+    constexpr uint32 BOT_COOLDOWN_PLAN_GUARD_MS = 10000;
+
+    struct Upcoming
+    {
+        BotCooldownPlan::UpcomingWindow Window;
+        uint32 DueMs = 0;
+    };
+
+    /// The upcoming raid damage windows and tank hits of the bosses engaged with \a anchor, over the whole pending
+    /// EventMap of each: a pending event whose `bot_boss_event_cast` cast row is a guide `raid_cooldown` rule's cast
+    /// (the rule's window after the cast), or that has follow-up hit rows (target kind `other`: the damage lands when
+    /// the cast ends), or whose cast is at the boss's victim with no hit row (a tank hit).
+    void CollectUpcoming(Player* anchor, ObjectGuid party, uint32 now, std::vector<Upcoming>& windows,
+        std::vector<BotCooldownBoard::TankHit>& tankHits)
+    {
+        BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(anchor);
+        if (!policy)
+            return;
+        for (Creature* const boss : BotEncounter::EngagedBosses(anchor, *policy))
+        {
+            BossAI const* const ai = dynamic_cast<BossAI const*>(boss->AI());
+            if (!ai)
+                continue;
+            std::string const script = boss->GetScriptName();
+            EventMap const& events = ai->GetBossEvents();
+            Difficulty const difficulty = boss->GetMap()->GetDifficultyID();
+            for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
+            {
+                if (!events.IsPhaseActive(pending.Phase))
+                    continue;
+                auto const* const casts = sBotHealPredict->BossEventCasts(script, pending.Id);
+                if (!casts)
+                    continue;
+                uint32 castSpell = 0;
+                BotHealPredict::BossTarget castTarget = BotHealPredict::BossTarget::Other;
+                std::vector<uint32> hits;
+                for (BotHealPredict::BossCast const& cast : *casts)
+                {
+                    if (cast.Target == BotHealPredict::BossTarget::Other)
+                        hits.push_back(cast.SpellId);
+                    else if (!castSpell)
+                    {
+                        castSpell = cast.SpellId;
+                        castTarget = cast.Target;
+                    }
+                }
+                if (!castSpell)
+                    continue;
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(castSpell, difficulty);
+                uint32 const due = now + uint32(std::max<int64>(pending.Due.count(), 0));
+                uint32 const land = due + (info ? uint32(std::max<int32>(int32(info->CalcCastTime()), 0)) : 0);
+                uint64 const key = (uint64(boss->GetGUID().GetCounter()) << 16) | (pending.Id & 0xFFFF);
+                float weight = 0.0f;
+                for (uint32 hit : hits)
+                {
+                    float total = 0.0f, perCast = 0.0f, duration = 0.0f;
+                    uint32 count = 0;
+                    if (sBotHealPredict->LearnedCast(boss->GetEntry(), hit, uint8(difficulty), total, perCast, duration, count))
+                        weight += std::max(0.0f, total) * std::max(1.0f, perCast);
+                }
+                Upcoming upcoming;
+                upcoming.DueMs = due;
+                upcoming.Window.Key = key;
+                upcoming.Window.Party = party;
+                upcoming.Window.DriverSpell = castSpell;
+                upcoming.Window.Weight = weight > 0.0f ? weight : 1.0f;
+                auto const rule = std::find_if(policy->RaidCooldowns.begin(), policy->RaidCooldowns.end(),
+                    [&](BotEncounter::RaidCooldownRule const& r) { return r.CastSpell == castSpell; });
+                if (rule != policy->RaidCooldowns.end())
+                {
+                    upcoming.Window.StartMs = due + rule->FromMs;
+                    upcoming.Window.EndMs = due + rule->ToMs;
+                }
+                else if (!hits.empty())
+                {
+                    upcoming.Window.StartMs = land;
+                    upcoming.Window.EndMs = land + BOT_COOLDOWN_PLAN_HIT_WINDOW_MS;
+                }
+                else
+                {
+                    if (castTarget == BotHealPredict::BossTarget::Victim)
+                        if (Unit* const victim = boss->GetVictim(); victim && victim->IsPlayer())
+                            tankHits.push_back({ victim->GetGUID(), land, castSpell, key });
+                    continue;
+                }
+                windows.push_back(upcoming);
+            }
+        }
+    }
+
+    bool LiveEntry(BotCooldownPlan::PlanEntry const& entry)
+    {
+        return entry.Status == BotCooldownPlan::PlanStatus::Planned || entry.Status == BotCooldownPlan::PlanStatus::Issued;
+    }
+
+    void LogPlanEntry(Map* map, ObjectGuid party, BotCooldownPlan::PlanEntry const& entry, char const* what, uint32 now)
+    {
+        BotEvent("Group", "controller", "cooldown_plan").By("framework")
+            .UInt("instance", map ? map->GetInstanceId() : 0).UInt("party", party.GetCounter()).Str("what", what)
+            .UInt("entry", entry.Id).UInt("driver", entry.Row.DriverSpell).Int("eta_ms", BotCooldownPlan::Diff(entry.Row.StartMs, now))
+            .Int("length_ms", BotCooldownPlan::Diff(entry.Row.EndMs, entry.Row.StartMs)).Real("weight", entry.Row.Weight)
+            .Str("bot", entry.Row.BotName).UInt("bot_guid", entry.Row.Bot.GetCounter()).UInt("spell", entry.Row.Spell)
+            .Str("status", BotCooldownPlan::PlanStatusName(entry.Status)).Str("reason", entry.Reason).Emit();
+    }
+
     /// The group cooldowns \a program casts from rows gated by `group_cooldown_claimed`, and which windows their rows answer.
     std::vector<GroupCooldownRow> GroupCooldownRowsOf(BotRotationDsl::Program const& program)
     {
@@ -120,6 +238,8 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
     uint32 const now = GameTime::GetGameTimeMS();
     BotCooldownPlan::Snapshot snapshot;
     snapshot.NowMs = now;
+    std::map<ObjectGuid, std::vector<Upcoming>> upcomingByParty;   // the engaged parties' upcoming windows
+    std::map<ObjectGuid, std::vector<BotCooldownBoard::TankHit>> tankHitsByParty;
 
     if (sBotTimeline->GroupCooldown())
     {
@@ -168,8 +288,19 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             }
             if (policyAnchor)
             {
+                upcomingByParty[groupGuid];
+                CollectUpcoming(policyAnchor, groupGuid, now, upcomingByParty[groupGuid], tankHitsByParty[groupGuid]);
                 for (BotEncounter::OpenRaidCooldown const& open : BotEncounter::RaidCooldownWindows(policyAnchor))
                 {
+                    // A window the sequence plan holds is answered by its planned order.
+                    auto const& sequence = cooldowns.Sequence[groupGuid];
+                    if (std::any_of(sequence.begin(), sequence.end(), [&](BotCooldownPlan::PlanEntry const& entry)
+                        {
+                            return entry.Status != BotCooldownPlan::PlanStatus::Replanned && entry.Status != BotCooldownPlan::PlanStatus::Cancelled
+                                && entry.Row.DriverSpell == open.CastSpell
+                                && std::abs(BotCooldownPlan::Diff(entry.Row.StartMs, open.StartMs)) <= int64(BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
+                        }))
+                        continue;
                     BotCooldownPlan::Window window;
                     window.Key = (uint64(open.CastMs) << 24) | (open.CastSpell & 0xFFFFFF);
                     window.Party = groupGuid;
@@ -192,7 +323,13 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 cooldowns.DeadlyLastMs.erase(last);
                 cooldowns.DeadlySince.erase(groupGuid);
             }
-            if (auto const since = cooldowns.DeadlySince.find(groupGuid); since != cooldowns.DeadlySince.end())
+            auto const& guardSequence = cooldowns.Sequence[groupGuid];
+            bool const plannedSoon = std::any_of(guardSequence.begin(), guardSequence.end(), [&](BotCooldownPlan::PlanEntry const& entry)
+            {
+                return LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_GUARD_MS)
+                    && BotCooldownPlan::After(entry.Row.EndMs, now);
+            });
+            if (auto const since = cooldowns.DeadlySince.find(groupGuid); !plannedSoon && since != cooldowns.DeadlySince.end())
             {
                 BotCooldownPlan::Window window;
                 window.Key = uint64(since->second) << 24;
@@ -237,9 +374,261 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
         }
     }
 
+    // The sequence plan: each engaged party's upcoming raid damage windows get one planned raid cooldown each, planned
+    // at the pull, again when a window appears, moves or goes, a planned healer dies or spends its cooldown off the
+    // plan; the planned order is issued shortly before its window.
+    std::vector<BotCooldownPlan::Order> planned;
+    for (ObjectGuid const& party : snapshot.Parties)
+    {
+        std::vector<BotCooldownPlan::PlanEntry>& sequence = cooldowns.Sequence[party];
+        auto const engaged = upcomingByParty.find(party);
+        if (engaged == upcomingByParty.end())
+        {
+            for (BotCooldownPlan::PlanEntry& entry : sequence)
+                if (LiveEntry(entry))
+                {
+                    entry.Status = BotCooldownPlan::PlanStatus::Cancelled;
+                    entry.Reason = "pull_end";
+                    LogPlanEntry(map, party, entry, "outcome", now);
+                }
+            sequence.clear();
+            cooldowns.Considered.erase(party);
+            cooldowns.TankHits.erase(party);
+            cooldowns.TankHitsLogged.erase(party);
+            continue;
+        }
+        std::vector<Upcoming> const& upcoming = engaged->second;
+        cooldowns.TankHits[party] = tankHitsByParty[party];
+        for (BotCooldownBoard::TankHit const& hit : tankHitsByParty[party])
+        {
+            auto& logged = cooldowns.TankHitsLogged[party];
+            uint64 const id = hit.Key ^ (uint64(hit.LandMs / 1000) << 40);
+            if (std::find(logged.begin(), logged.end(), id) != logged.end())
+                continue;
+            logged.push_back(id);
+            BotEvent("Group", "controller", "external_plan").By("framework").UInt("instance", map->GetInstanceId())
+                .UInt("party", party.GetCounter()).UInt("spell", hit.Spell).UInt("member_guid", hit.Member.GetCounter())
+                .Int("eta_ms", BotCooldownPlan::Diff(hit.LandMs, now)).Emit();
+        }
+        std::vector<BotCooldownPlan::Agent> agents;
+        for (BotCooldownPlan::Agent const& agent : snapshot.Agents)
+            if (agent.Party == party)
+                agents.push_back(agent);
+        auto const agentOf = [&](ObjectGuid bot) -> BotCooldownPlan::Agent const*
+        {
+            for (BotCooldownPlan::Agent const& agent : agents)
+                if (agent.Bot == bot)
+                    return &agent;
+            return nullptr;
+        };
+
+        std::string reason;
+        auto const close = [&](BotCooldownPlan::PlanEntry& entry, BotCooldownPlan::PlanStatus status, std::string const& why)
+        {
+            entry.Status = status;
+            entry.Reason = why;
+            LogPlanEntry(map, party, entry, "outcome", now);
+        };
+        std::vector<bool> matched(upcoming.size(), false);
+        for (BotCooldownPlan::PlanEntry& entry : sequence)
+        {
+            if (entry.Status == BotCooldownPlan::PlanStatus::Replanned || entry.Status == BotCooldownPlan::PlanStatus::Cancelled)
+                continue;
+            size_t found = upcoming.size();
+            for (size_t i = 0; i < upcoming.size(); ++i)
+                if (!matched[i] && upcoming[i].Window.Key == entry.SourceKey
+                    && std::abs(BotCooldownPlan::Diff(upcoming[i].DueMs, entry.DueMs)) <= int64(BOT_COOLDOWN_PLAN_SAME_EVENT_MS))
+                {
+                    found = i;
+                    break;
+                }
+            if (found < upcoming.size())
+            {
+                matched[found] = true;
+                if (entry.Status != BotCooldownPlan::PlanStatus::Planned)
+                    continue;
+                Upcoming const& seen = upcoming[found];
+                if (std::abs(BotCooldownPlan::Diff(seen.Window.StartMs, entry.Row.StartMs)) > int64(BOT_COOLDOWN_PLAN_MOVE_MS))
+                {
+                    close(entry, BotCooldownPlan::PlanStatus::Replanned, "window_moved");
+                    reason = "window_moved";
+                    continue;
+                }
+                entry.DueMs = seen.DueMs;
+                entry.Row.StartMs = seen.Window.StartMs;
+                entry.Row.EndMs = seen.Window.EndMs;
+            }
+            else if (entry.Status == BotCooldownPlan::PlanStatus::Planned && BotCooldownPlan::After(entry.DueMs, now + 500))
+            {
+                // The event left the EventMap before it was due: its window will not come.
+                close(entry, BotCooldownPlan::PlanStatus::Cancelled, "window_gone");
+                continue;
+            }
+            if (entry.Status != BotCooldownPlan::PlanStatus::Planned)
+                continue;
+            BotCooldownPlan::Agent const* const agent = agentOf(entry.Row.Bot);
+            if (!agent || !agent->Alive)
+            {
+                close(entry, BotCooldownPlan::PlanStatus::Replanned, "healer_died");
+                reason = "healer_died";
+                continue;
+            }
+            uint32 const fireMs = entry.Row.StartMs - BOT_COOLDOWN_PLAN_LEAD_MS;
+            for (BotCooldownPlan::Cooldown const& cooldown : agent->Cooldowns)
+                if (cooldown.Spell == entry.Row.Spell && cooldown.ReadyInMs
+                    && BotCooldownPlan::After(now + cooldown.ReadyInMs, fireMs + 1000))
+                {
+                    close(entry, BotCooldownPlan::PlanStatus::Replanned, "spent_off_plan");
+                    reason = "spent_off_plan";
+                }
+        }
+        auto& considered = cooldowns.Considered[party];
+        bool const first = considered.empty() && sequence.empty();
+        for (size_t i = 0; i < upcoming.size(); ++i)
+            if (!matched[i] && std::none_of(considered.begin(), considered.end(), [&](std::pair<uint64, uint32> const& seen)
+                {
+                    return seen.first == upcoming[i].Window.Key
+                        && std::abs(BotCooldownPlan::Diff(seen.second, upcoming[i].DueMs)) <= int64(BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
+                }))
+                reason = first ? "pull" : (reason.empty() ? "new_window" : reason);
+
+        if (!reason.empty())
+        {
+            considered.clear();
+            for (Upcoming const& seen : upcoming)
+                considered.emplace_back(seen.Window.Key, seen.DueMs);
+            // Every row not issued yet is planned again with the windows still ahead.
+            std::vector<BotCooldownPlan::UpcomingWindow> windows;
+            std::vector<BotCooldownPlan::PlanRow> fixed;
+            std::vector<std::pair<uint64, uint32>> sources;   // window key -> due
+            for (BotCooldownPlan::PlanEntry& entry : sequence)
+            {
+                if (entry.Status == BotCooldownPlan::PlanStatus::Issued || entry.Status == BotCooldownPlan::PlanStatus::Fired)
+                {
+                    BotCooldownPlan::PlanRow row = entry.Row;
+                    row.WindowKey = entry.SourceKey ^ (uint64(entry.DueMs / 1000) << 40);
+                    fixed.push_back(row);
+                    continue;
+                }
+                if (entry.Status == BotCooldownPlan::PlanStatus::Planned)
+                    close(entry, BotCooldownPlan::PlanStatus::Replanned, reason);
+                // A window whose event already ran is still ahead: it is no longer pending, so it comes from its row.
+                if ((entry.Reason != "window_gone") && !BotCooldownPlan::After(entry.DueMs, now + 500)
+                    && BotCooldownPlan::After(entry.Row.StartMs, now) && entry.Status == BotCooldownPlan::PlanStatus::Replanned)
+                {
+                    uint64 const key = entry.SourceKey ^ (uint64(entry.DueMs / 1000) << 40);
+                    if (std::none_of(windows.begin(), windows.end(), [&](BotCooldownPlan::UpcomingWindow const& w) { return w.Key == key; }))
+                    {
+                        windows.push_back({ key, party, entry.Row.DriverSpell, entry.Row.StartMs, entry.Row.EndMs, entry.Row.Weight });
+                        sources.emplace_back(key, entry.DueMs);
+                    }
+                }
+            }
+            for (Upcoming const& seen : upcoming)
+            {
+                uint64 const key = seen.Window.Key ^ (uint64(seen.DueMs / 1000) << 40);
+                bool held = false;
+                for (BotCooldownPlan::PlanEntry const& entry : sequence)
+                    if ((entry.Status == BotCooldownPlan::PlanStatus::Issued || entry.Status == BotCooldownPlan::PlanStatus::Fired)
+                        && entry.SourceKey == seen.Window.Key
+                        && std::abs(BotCooldownPlan::Diff(seen.DueMs, entry.DueMs)) <= int64(BOT_COOLDOWN_PLAN_SAME_EVENT_MS))
+                        held = true;
+                if (held || !BotCooldownPlan::After(seen.Window.EndMs, now))
+                    continue;
+                BotCooldownPlan::UpcomingWindow window = seen.Window;
+                window.Key = key;
+                windows.push_back(window);
+                sources.emplace_back(key, seen.DueMs);
+            }
+            std::erase_if(sequence, [](BotCooldownPlan::PlanEntry const& entry) { return !LiveEntry(entry) && entry.Status != BotCooldownPlan::PlanStatus::Fired; });
+            for (BotCooldownPlan::PlanRow& row : BotCooldownPlan::PlanSequence(windows, agents, now, BOT_COOLDOWN_PLAN_LEAD_MS, fixed))
+            {
+                BotCooldownPlan::PlanEntry entry;
+                entry.Id = ++cooldowns.NextPlanEntry;
+                for (auto const& [key, due] : sources)
+                    if (key == row.WindowKey)
+                        entry.DueMs = due;
+                entry.SourceKey = row.WindowKey & ((uint64(1) << 40) - 1);
+                entry.Row = std::move(row);
+                entry.Row.WindowKey = (uint64(1) << 62) | (uint64(map->GetInstanceId()) << 32) | entry.Id;
+                entry.Reason = reason;
+                LogPlanEntry(map, party, entry, "plan", now);
+                sequence.push_back(std::move(entry));
+            }
+        }
+
+        // Issue the rows whose window is close, keep the issued rows' windows open and read their outcome.
+        for (BotCooldownPlan::PlanEntry& entry : sequence)
+        {
+            if (entry.Status == BotCooldownPlan::PlanStatus::Planned && !BotCooldownPlan::After(entry.Row.StartMs - BOT_COOLDOWN_PLAN_LEAD_MS, now))
+            {
+                BotCooldownPlan::Order order;
+                order.Kind = BotCooldownPlan::OrderKind::GroupCooldown;
+                order.Party = party;
+                order.Bot = entry.Row.Bot;
+                order.BotName = entry.Row.BotName;
+                order.Spell = entry.Row.Spell;
+                order.Cooldown.EffectMs = entry.Row.EffectMs;
+                order.Cooldown.WindowKey = entry.Row.WindowKey;
+                order.Cooldown.Window = BotCooldownPlan::WindowKind::RaidCooldown;
+                order.Cooldown.DriverSpell = entry.Row.DriverSpell;
+                order.Cooldown.WindowStartMs = entry.Row.StartMs;
+                order.Cooldown.WindowEndMs = entry.Row.EndMs;
+                order.Cooldown.Rank = 0;
+                planned.push_back(std::move(order));
+                entry.Status = BotCooldownPlan::PlanStatus::Issued;
+                LogPlanEntry(map, party, entry, "issued", now);
+            }
+            if (entry.Status == BotCooldownPlan::PlanStatus::Issued)
+            {
+                BotCooldownPlan::Order const* latest = nullptr;
+                for (BotCooldownPlan::Order const& order : board.Orders())
+                    if (order.Cooldown.WindowKey == entry.Row.WindowKey && (!latest || order.Id > latest->Id))
+                        latest = &order;
+                if (latest && (latest->State == BotCooldownPlan::OrderState::Fired || latest->State == BotCooldownPlan::OrderState::Landed
+                    || latest->State == BotCooldownPlan::OrderState::Missed))
+                {
+                    entry.Status = BotCooldownPlan::PlanStatus::Fired;
+                    entry.Reason = latest->Bot == entry.Row.Bot ? "fired" : Trinity::StringFormat("fired_by:{}", latest->BotName);
+                    LogPlanEntry(map, party, entry, "outcome", now);
+                }
+                else if (latest && BotCooldownPlan::IsFailed(latest->State) && latest->Bot == entry.Row.Bot)
+                {
+                    entry.Status = BotCooldownPlan::PlanStatus::Cancelled;
+                    entry.Reason = Trinity::StringFormat("order_{}", BotCooldownPlan::ReasonName(latest->Why));
+                    LogPlanEntry(map, party, entry, "outcome", now);
+                }
+                else if (!BotCooldownPlan::After(entry.Row.EndMs, now))
+                {
+                    entry.Status = BotCooldownPlan::PlanStatus::Cancelled;
+                    entry.Reason = "window_closed";
+                    LogPlanEntry(map, party, entry, "outcome", now);
+                }
+            }
+            if ((entry.Status == BotCooldownPlan::PlanStatus::Issued || entry.Status == BotCooldownPlan::PlanStatus::Fired)
+                && BotCooldownPlan::After(entry.Row.EndMs, now))
+            {
+                BotCooldownPlan::Window window;
+                window.Key = entry.Row.WindowKey;
+                window.Party = party;
+                window.Kind = BotCooldownPlan::WindowKind::RaidCooldown;
+                window.DriverSpell = entry.Row.DriverSpell;
+                window.StartMs = entry.Row.StartMs - BOT_COOLDOWN_PLAN_LEAD_MS;
+                window.EndMs = entry.Row.EndMs;
+                snapshot.Windows.push_back(window);
+            }
+        }
+        std::erase_if(sequence, [&](BotCooldownPlan::PlanEntry const& entry)
+        {
+            return !LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.EndMs, now);
+        });
+    }
+
     board.Sweep(snapshot, config);
     std::vector<std::pair<ObjectGuid, uint64>> noCandidate;
     std::vector<BotCooldownPlan::Order> orders = BotCooldownPlan::PlanCooldowns(snapshot, board, config, noCandidate);
+    for (BotCooldownPlan::Order& order : planned)
+        orders.push_back(std::move(order));
     board.Commit(snapshot, std::move(orders), std::move(noCandidate));
     BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
@@ -293,6 +682,15 @@ void BotRotationMgr::RunCooldownOrders(Player* bot)
         ai->SetGroupCooldownOrder(holdSpell);
 }
 
+uint32 BotRotationMgr::AssignedGroupCooldown(Player* bot) const
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return 0;
+    BotCooldownPlan::Order const* const order = controller->CooldownLane().AcceptedOrderOf(bot->GetGUID());
+    return order ? order->Spell : 0;
+}
+
 std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot) const
 {
     Group const* const group = bot->GetGroup();
@@ -308,6 +706,14 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot) const
             return std::nullopt;
         if (board.AcceptedOrderOf(bot->GetGUID()))
             return false;
+        // A planned window begins soon: its planned order answers it, no own cast before it.
+        uint32 const now = GameTime::GetGameTimeMS();
+        auto const sequence = controller->CooldownBoard().Sequence.find(party);
+        if (sequence != controller->CooldownBoard().Sequence.end())
+            for (BotCooldownPlan::PlanEntry const& entry : sequence->second)
+                if (LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_GUARD_MS)
+                    && BotCooldownPlan::After(entry.Row.EndMs, now))
+                    return true;
         bool noCandidate = false;
         if (board.OpenWindow(party, noCandidate))
         {

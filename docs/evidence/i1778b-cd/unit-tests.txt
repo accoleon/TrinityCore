@@ -1,0 +1,12 @@
+## slice/i1778b-cd (planner commit following eb2a7eec36), tests built in the slice builder (BUILD_TESTING=1, separate build dir /build/tests-build)
+$ tests "[botcooldownplan]"
+===============================================================================
+All tests passed (40 assertions in 6 test cases)
+
+
+$ tests (whole suite)
+===============================================================================
+All tests passed (1500 assertions in 114 test cases)
+
+
+Cases: three windows and four healers with different recoveries; a cooldown not ready for a window (and ready exactly at the order's issue time; one cooldown not planned twice within its recovery); a re-plan after a healer dies with the first window's row fixed; never two cooldowns in one window (also with a fixed row); the heaviest window gets the strongest cooldown; other parties, non-healers and deadly-only cooldowns left out.

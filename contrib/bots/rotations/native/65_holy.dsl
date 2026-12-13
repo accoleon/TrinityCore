@@ -32,6 +32,9 @@ when assigned_external_spell == 6940 and ready(6940) -> cast 6940 assigned_exter
 when knows(6940) and ready(6940) -> cast 6940 first(party_members, deadly and deadly_by_ability and not external_claimed and not is_self)
 # Item 1033: Aura Mastery when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 when knows(31821) and ready(31821) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 31821
+# The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
+# raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
+when assigned_group_cooldown_spell == 31821 and ready(31821) and not group_cooldown_claimed -> cast 31821
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).

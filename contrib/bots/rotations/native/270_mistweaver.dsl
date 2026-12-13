@@ -60,6 +60,9 @@ when knows(115310) and ready(115310) and deadly_count >= group_cooldown_members 
 # 40 percent, a raid-wide emergency the encounters do not produce.
 when knows(388615) and ready(388615) and deadly_count >= group_cooldown_members and not group_cooldown_claimed and group_members <= 5 -> cast 388615
 when knows(388615) and ready(388615) and in_combat and group_members > 5 and count(party_members, hp_pct <= 40) * 2 >= group_members and not group_cooldown_claimed -> cast 388615
+# The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
+# raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
+when assigned_group_cooldown_spell == 115310 and ready(115310) and not group_cooldown_claimed -> cast 115310
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).

@@ -940,6 +940,8 @@ public:
     std::optional<bool> ExternalOrderGate(Player* bot, Unit* target);
     /// The accepted, unfired external order \a bot holds: its spell and the member (0 and null: none).
     std::pair<uint32, Unit*> AssignedExternal(Player* bot) const;
+    /// The spell of the group cooldown order \a bot holds, accepted and not fired (0: none): `assigned_group_cooldown_spell`.
+    uint32 AssignedGroupCooldown(Player* bot) const;
     /// The cast site: \a bot's external row cast \a info at \a target (SPELL_CAST_OK). Fires its order, or records an
     /// own cast. Returns the order id (0: no controller).
     uint64 FireExternalOrder(Player* bot, Unit* target, SpellInfo const* info);

@@ -681,6 +681,9 @@ namespace BotRotationDsl
         { "assigned_dispel",         G_AssignedDispel,       false },
         { "assigned_dispel_spell",   G_AssignedDispelSpell,  false },
         { "assigned_dispel_target",  G_AssignedDispelTarget, false },
+        // The instance controller's group cooldown order this bot holds, accepted and not fired: 1 / its spell.
+        { "assigned_group_cooldown", G_AssignedGroupCooldown, false },
+        { "assigned_group_cooldown_spell", G_AssignedGroupCooldownSpell, false },
         { "untaunted_enemy",         G_UntauntedEnemy,       false },
         // The tank's threat view - the victim is hitting another party member (and carries no taunt
         // of the bot's); how many enemies within the radius are hitting another party member.
@@ -2929,6 +2932,8 @@ namespace BotRotationDsl
                 case G_TacticTarget:         return Value::Unit_(BotEncounter::TacticTargetOf(bot));
                 case G_AssignedKick:         return Value::Num(sBotRotationMgr->AssignedKickCaster(bot) ? 1 : 0);
                 case G_AssignedKickTarget:   return Value::Unit_(sBotRotationMgr->AssignedKickCaster(bot));
+                case G_AssignedGroupCooldown: return Value::Num(sBotRotationMgr->AssignedGroupCooldown(bot) ? 1 : 0);
+                case G_AssignedGroupCooldownSpell: return Value::Num(int64(sBotRotationMgr->AssignedGroupCooldown(bot)));
                 case G_AssignedExternal:     return Value::Num(sBotRotationMgr->AssignedExternal(bot).first ? 1 : 0);
                 case G_AssignedExternalSpell: return Value::Num(int64(sBotRotationMgr->AssignedExternal(bot).first));
                 case G_AssignedExternalTarget: return Value::Unit_(sBotRotationMgr->AssignedExternal(bot).second);

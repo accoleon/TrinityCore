@@ -308,6 +308,13 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                                 member.WallReady = true;
                         }
                     member.AskedMs = board.AskedMs(member.Guid, now, config.AskHoldMs, &member.AskedBy);
+                    // A boss hit planned on this member (the cooldown lane's upcoming tank hits) lands soon: it is asked for
+                    // ahead, so the external stands when the hit lands.
+                    if (!member.AskedMs)
+                        if (auto const hits = controller.CooldownBoard().TankHits.find(groupGuid); hits != controller.CooldownBoard().TankHits.end())
+                            for (BotCooldownBoard::TankHit const& hit : hits->second)
+                                if (hit.Member == member.Guid && !BotExternalPlan::After(hit.LandMs, now + 2000) && !BotExternalPlan::After(now, hit.LandMs + 500))
+                                    member.AskedMs = now;
                 }
                 snapshot.Members.push_back(std::move(member));
             }

@@ -149,7 +149,9 @@ namespace BotRotationDsl
         // The controller's external order the bot holds (accepted, unfired): 1, its spell and the member to protect
         G_AssignedExternal, G_AssignedExternalSpell, G_AssignedExternalTarget,
         // The controller's dispel order the bot holds (accepted, unfired): 1, its spell and the member to dispel
-        G_AssignedDispel, G_AssignedDispelSpell, G_AssignedDispelTarget
+        G_AssignedDispel, G_AssignedDispelSpell, G_AssignedDispelTarget,
+        // The controller's group cooldown order the bot holds (accepted, unfired): 1 and its spell
+        G_AssignedGroupCooldown, G_AssignedGroupCooldownSpell
     };
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not

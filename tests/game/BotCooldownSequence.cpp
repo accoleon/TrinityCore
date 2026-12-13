@@ -1,0 +1,203 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotCooldownPlanner.h"
+#include <map>
+#include <set>
+
+namespace
+{
+    ObjectGuid Guid(uint64 low)
+    {
+        ObjectGuid guid;
+        guid.SetRawValue(1, low);
+        return guid;
+    }
+
+    ObjectGuid const Raid = Guid(900);
+    constexpr uint32 Now = 100000;
+    constexpr uint32 Lead = 2000;
+    constexpr uint32 Tranquility = 740;
+    constexpr uint32 DivineHymn = 64843;
+    constexpr uint32 Barrier = 62618;
+    constexpr uint32 Revival = 115310;
+
+    BotCooldownPlan::Agent Healer(uint64 low, char const* name, uint32 spell, uint32 recoveryMs, uint32 readyInMs = 0)
+    {
+        BotCooldownPlan::Agent agent;
+        agent.Bot = Guid(low);
+        agent.Name = name;
+        agent.Party = Raid;
+        agent.Healer = true;
+        BotCooldownPlan::Cooldown cooldown;
+        cooldown.Spell = spell;
+        cooldown.RecoveryMs = recoveryMs;
+        cooldown.ReadyInMs = readyInMs;
+        cooldown.EffectMs = 8000;
+        cooldown.Raid = true;
+        agent.Cooldowns.push_back(cooldown);
+        return agent;
+    }
+
+    BotCooldownPlan::UpcomingWindow Window(uint64 key, uint32 startInMs, float weight = 1.0f)
+    {
+        BotCooldownPlan::UpcomingWindow window;
+        window.Key = key;
+        window.Party = Raid;
+        window.DriverSpell = 1288772;
+        window.StartMs = Now + startInMs;
+        window.EndMs = Now + startInMs + 8000;
+        window.Weight = weight;
+        return window;
+    }
+
+    std::map<uint64, BotCooldownPlan::PlanRow> ByWindow(std::vector<BotCooldownPlan::PlanRow> const& rows)
+    {
+        std::map<uint64, BotCooldownPlan::PlanRow> out;
+        for (BotCooldownPlan::PlanRow const& row : rows)
+        {
+            REQUIRE(out.count(row.WindowKey) == 0);
+            out[row.WindowKey] = row;
+        }
+        return out;
+    }
+}
+
+TEST_CASE("Sequence plan: three windows, four healers with different recoveries", "[botcooldownplan]")
+{
+    std::vector<BotCooldownPlan::Agent> agents = {
+        Healer(1, "Druid", Tranquility, 180000),
+        Healer(2, "Priest", DivineHymn, 180000),
+        Healer(3, "Disc", Barrier, 120000),
+        Healer(4, "Monk", Revival, 90000),
+    };
+    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 10000), Window(2, 40000), Window(3, 80000) };
+    auto const rows = BotCooldownPlan::PlanSequence(windows, agents, Now, Lead);
+    REQUIRE(rows.size() == 3);
+    std::set<ObjectGuid> bots;
+    for (BotCooldownPlan::PlanRow const& row : rows)
+        bots.insert(row.Bot);
+    // In turn across the healers: three different healers for three windows.
+    CHECK(bots.size() == 3);
+    // Rows come back in window order.
+    CHECK(rows[0].WindowKey == 1);
+    CHECK(rows[1].WindowKey == 2);
+    CHECK(rows[2].WindowKey == 3);
+    // Equal weights: the earliest window takes the strongest cooldown first (the longest recovery, then the name).
+    CHECK(rows[0].Spell == Tranquility);
+    CHECK(rows[0].BotName == "Druid");
+}
+
+TEST_CASE("Sequence plan: a cooldown not ready for a window is not planned into it", "[botcooldownplan]")
+{
+    // The only healer's Tranquility comes back in 30 s: the window in 10 s gets nothing, the one in 60 s gets it.
+    std::vector<BotCooldownPlan::Agent> agents = { Healer(1, "Druid", Tranquility, 180000, 30000) };
+    auto const rows = BotCooldownPlan::PlanSequence({ Window(1, 10000), Window(2, 60000) }, agents, Now, Lead);
+    REQUIRE(rows.size() == 1);
+    CHECK(rows[0].WindowKey == 2);
+
+    // Ready exactly at the order's issue time (window start minus the lead): planned.
+    auto const atLead = BotCooldownPlan::PlanSequence({ Window(1, 32000) }, agents, Now, Lead);
+    REQUIRE(atLead.size() == 1);
+    CHECK(atLead[0].WindowKey == 1);
+
+    // One cooldown is not planned twice within its recovery.
+    std::vector<BotCooldownPlan::Agent> one = { Healer(1, "Druid", Tranquility, 180000) };
+    auto const twice = BotCooldownPlan::PlanSequence({ Window(1, 10000), Window(2, 70000), Window(3, 200000) }, one, Now, Lead);
+    REQUIRE(twice.size() == 2);
+    CHECK(twice[0].WindowKey == 1);
+    CHECK(twice[1].WindowKey == 3);
+}
+
+TEST_CASE("Sequence plan: a re-plan after a healer dies gives its windows to the living", "[botcooldownplan]")
+{
+    std::vector<BotCooldownPlan::Agent> agents = {
+        Healer(1, "Druid", Tranquility, 180000),
+        Healer(2, "Priest", DivineHymn, 180000),
+        Healer(3, "Disc", Barrier, 180000),
+        Healer(4, "Monk", Revival, 180000),
+    };
+    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 10000), Window(2, 40000), Window(3, 80000) };
+    auto const before = ByWindow(BotCooldownPlan::PlanSequence(windows, agents, Now, Lead));
+    REQUIRE(before.size() == 3);
+    ObjectGuid const dead = before.at(2).Bot;
+    for (BotCooldownPlan::Agent& agent : agents)
+        if (agent.Bot == dead)
+            agent.Alive = false;
+    // The first window's order is already issued: it holds its cooldown and is not planned again.
+    std::vector<BotCooldownPlan::PlanRow> fixed = { before.at(1) };
+    REQUIRE(before.at(1).Bot != dead);
+    auto const after = BotCooldownPlan::PlanSequence(windows, agents, Now, Lead, fixed);
+    REQUIRE(after.size() == 2);
+    for (BotCooldownPlan::PlanRow const& row : after)
+    {
+        CHECK(row.Bot != dead);
+        CHECK(row.WindowKey != 1);
+    }
+    // The fixed row's healer spent its cooldown on the first window: the two windows go to the other living healers.
+    CHECK(after[0].Bot != before.at(1).Bot);
+    CHECK(after[1].Bot != before.at(1).Bot);
+    CHECK(after[0].Bot != after[1].Bot);
+}
+
+TEST_CASE("Sequence plan: never two cooldowns in one window", "[botcooldownplan]")
+{
+    std::vector<BotCooldownPlan::Agent> agents = {
+        Healer(1, "Druid", Tranquility, 180000),
+        Healer(2, "Priest", DivineHymn, 180000),
+        Healer(3, "Disc", Barrier, 120000),
+        Healer(4, "Monk", Revival, 90000),
+        Healer(5, "Paladin", 31821, 180000),
+    };
+    // More healers than windows, and a window already held by a fixed row.
+    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 10000), Window(2, 12000) };
+    auto const rows = BotCooldownPlan::PlanSequence(windows, agents, Now, Lead);
+    CHECK(rows.size() == 2);
+    ByWindow(rows);
+    auto const held = BotCooldownPlan::PlanSequence(windows, agents, Now, Lead, { rows[0] });
+    REQUIRE(held.size() == 1);
+    CHECK(held[0].WindowKey == rows[1].WindowKey);
+}
+
+TEST_CASE("Sequence plan: the heaviest window gets the strongest cooldown", "[botcooldownplan]")
+{
+    std::vector<BotCooldownPlan::Agent> agents = {
+        Healer(1, "Monk", Revival, 90000),
+        Healer(2, "Disc", Barrier, 120000),
+        Healer(3, "Druid", Tranquility, 180000),
+    };
+    // The middle window is three times heavier.
+    std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(1, 10000, 1.0f), Window(2, 40000, 3.0f), Window(3, 70000, 2.0f) };
+    auto const rows = ByWindow(BotCooldownPlan::PlanSequence(windows, agents, Now, Lead));
+    REQUIRE(rows.size() == 3);
+    CHECK(rows.at(2).Spell == Tranquility);
+    CHECK(rows.at(3).Spell == Barrier);
+    CHECK(rows.at(1).Spell == Revival);
+}
+
+TEST_CASE("Sequence plan: other parties, non-healers and cooldowns without a raid row are left out", "[botcooldownplan]")
+{
+    BotCooldownPlan::Agent other = Healer(1, "Elsewhere", Tranquility, 180000);
+    other.Party = Guid(901);
+    BotCooldownPlan::Agent dps = Healer(2, "Warrior", 97462, 180000);
+    dps.Healer = false;
+    BotCooldownPlan::Agent deadlyOnly = Healer(3, "Shaman", 98008, 180000);
+    deadlyOnly.Cooldowns[0].Raid = false;
+    deadlyOnly.Cooldowns[0].Deadly = true;
+    CHECK(BotCooldownPlan::PlanSequence({ Window(1, 10000) }, { other, dps, deadlyOnly }, Now, Lead).empty());
+}
