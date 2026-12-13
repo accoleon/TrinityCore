@@ -314,6 +314,17 @@ public:
     /// the outcome or the refusal's reason to `reply`. World thread only.
     bool EnterStagedGroup(Player* leader, uint32 dungeonId, uint32 blockEndMs, std::string& reply);
 
+    /// The groups a stage file formed, by group guid: a `finder` group (`instanceMap` 0) and an `instance` group
+    /// (the map its line entered). The all-bot teardown of `CheckHumanDungeonRuns` skips them, and an `instance`
+    /// group's run is driven without an LFG state (`BotDungeonMgr::IsDrivingRun`). An entry is dropped when its
+    /// group disbands (`CheckHumanDungeonRuns`' sweep) or its run ends (`BotInstanceController::EndRun`). Each
+    /// add and drop writes one `bots` log line. Any thread.
+    void RegisterStagedGroup(ObjectGuid group, uint32 instanceMap, std::string const& how);
+    void DropStagedGroup(ObjectGuid group, std::string const& why);
+    bool IsStagedGroup(ObjectGuid group) const;
+    /// The map of a registered `instance` group, else 0.
+    uint32 GetStagedInstanceMap(ObjectGuid group) const;
+
     /// `LFGMgr::TeleportPlayer` refused the teleport into \a groupGuid's run to bot \a guid for a
     /// state of the bot's own that ends by itself, and kept it in the group: its own teleport was
     /// still pending (`Player::TeleportTo` refuses a second one; \a reason "teleport_pending"), it was
@@ -970,6 +981,13 @@ private:
         std::vector<ObjectGuid> Bots;
         std::string Why;
     };
+    struct StagedGroup
+    {
+        uint32 InstanceMap = 0;
+        std::string How;
+    };
+    mutable std::mutex _stagedGroupsMutex;
+    std::map<ObjectGuid, StagedGroup> _stagedGroups;   // bot-state: lock _stagedGroupsMutex
     std::mutex _pendingLeaveMutex;
     std::vector<PendingLeave> _pendingLeaves; // guarded by _pendingLeaveMutex; drained by WorldTick
     /// The LFG dungeon runs real players are in, group guid -> the human.

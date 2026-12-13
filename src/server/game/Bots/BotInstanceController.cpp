@@ -17,6 +17,7 @@
 
 #include "BotInstanceController.h"
 #include "BotCombatMetrics.h"
+#include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotRotationMgr.h"
 #include "Group.h"
@@ -395,6 +396,9 @@ void BotInstanceController::EndRun(Run& run, std::string const& why, Player* by)
 
     Runs.erase(groupGuid);
     registry.UnindexGroup(groupGuid, _instanceId);
+
+    // A group a stage file formed is the stage's only until its run ends.
+    sBotLfgMgr->DropStagedGroup(groupGuid, "its run ended: " + why);
 
     // The run ended and no bot of it is left here: the controller is released (freed once no caller holds it).
     if (Runs.empty())

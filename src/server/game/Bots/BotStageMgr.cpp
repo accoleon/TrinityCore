@@ -1317,7 +1317,18 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
     BotStageAction const& a = action;
     auto const finish = [&](Result result, std::string const& tail)
     {
-        Report(a, result, getMSTimeDiff(lane.ReachedMs ? lane.ReachedMs : lane.ClearSinceMs, getMSTime()), lane.ClearReply + tail);
+        // An `instance` group whose leader stands in the instance is the stage's run from here on: registered, it
+        // is driven there with no LFG state.
+        std::string registered;
+        if (a.Instance && result != Result::Timeout)
+            if (Player* lead = ObjectAccessor::FindConnectedPlayerByName(a.Members.front()); lead && lead->GetMapId() == a.InstanceMap)
+                if (Group* group = lead->GetGroup())
+                {
+                    sBotLfgMgr->RegisterStagedGroup(group->GetGUID(), a.InstanceMap,
+                        Trinity::StringFormat("instance {} difficulty {}", a.InstanceMap, uint32(a.InstanceDifficulty)));
+                    registered = Trinity::StringFormat("; group {} registered as a staged run", group->GetGUID().ToString());
+                }
+        Report(a, result, getMSTimeDiff(lane.ReachedMs ? lane.ReachedMs : lane.ClearSinceMs, getMSTime()), lane.ClearReply + tail + registered);
         return true;
     };
 

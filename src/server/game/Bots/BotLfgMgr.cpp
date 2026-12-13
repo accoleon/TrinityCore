@@ -1622,8 +1622,60 @@ void BotLfgMgr::PruneStaleAssignments()
     }
 }
 
+void BotLfgMgr::RegisterStagedGroup(ObjectGuid group, uint32 instanceMap, std::string const& how)
+{
+    if (group.IsEmpty())
+        return;
+    {
+        std::lock_guard<std::mutex> lock(_stagedGroupsMutex);
+        _stagedGroups[group] = StagedGroup{ instanceMap, how };
+    }
+    TC_LOG_INFO("bots", "Staged group {} registered ({}, instance map {}): the all-bot teardown passes over it{}", group.ToString(), how,
+        instanceMap, instanceMap ? " and its run is driven on that map" : "");
+}
+
+void BotLfgMgr::DropStagedGroup(ObjectGuid group, std::string const& why)
+{
+    StagedGroup dropped;
+    {
+        std::lock_guard<std::mutex> lock(_stagedGroupsMutex);
+        std::map<ObjectGuid, StagedGroup>::iterator it = _stagedGroups.find(group);
+        if (it == _stagedGroups.end())
+            return;
+        dropped = it->second;
+        _stagedGroups.erase(it);
+    }
+    TC_LOG_INFO("bots", "Staged group {} dropped ({}, instance map {}): {}", group.ToString(), dropped.How, dropped.InstanceMap, why);
+}
+
+bool BotLfgMgr::IsStagedGroup(ObjectGuid group) const
+{
+    std::lock_guard<std::mutex> lock(_stagedGroupsMutex);
+    return _stagedGroups.count(group) != 0;
+}
+
+uint32 BotLfgMgr::GetStagedInstanceMap(ObjectGuid group) const
+{
+    std::lock_guard<std::mutex> lock(_stagedGroupsMutex);
+    std::map<ObjectGuid, StagedGroup>::const_iterator it = _stagedGroups.find(group);
+    return it == _stagedGroups.end() ? 0 : it->second.InstanceMap;
+}
+
 void BotLfgMgr::CheckHumanDungeonRuns()
 {
+    // The stage-formed groups that have disbanded since the last sweep.
+    {
+        std::vector<ObjectGuid> registered;
+        {
+            std::lock_guard<std::mutex> lock(_stagedGroupsMutex);
+            for (std::pair<ObjectGuid const, StagedGroup> const& entry : _stagedGroups)
+                registered.push_back(entry.first);
+        }
+        for (ObjectGuid const& gguid : registered)
+            if (!sGroupMgr->GetGroupByGUID(gguid))
+                DropStagedGroup(gguid, "the group disbanded");
+    }
+
     // What is running right now: every real player whose finder state says they
     // are in a dungeon, and the LFG group that holds them. Only the finder's own
     // state counts - a group without it is not a run of the finder's making.
@@ -1711,12 +1763,12 @@ void BotLfgMgr::CheckHumanDungeonRuns()
         if (state != lfg::LFG_STATE_DUNGEON && state != lfg::LFG_STATE_FINISHED_DUNGEON)
             continue;
 
-        // A stage file's `finder`/`instance` group is all bots by design.
-        if (sBotPoolMgr->IsBotStaged(info.Guid))
-            continue;
-
         Group* group = bot->GetGroup();
         if (!group || !group->isLFGGroup() || !handled.insert(group->GetGUID()).second)
+            continue;
+
+        // A group a stage file formed is all bots by design.
+        if (IsStagedGroup(group->GetGUID()))
             continue;
 
         // A wing the raiding queue keeps is an all-bot run by design.
@@ -2186,6 +2238,11 @@ void BotLfgMgr::QueueLeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> c
 
 void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const& bots, std::string const& why)
 {
+    bool const lfgRun = [&]
+    {
+        Group const* group = sGroupMgr->GetGroupByGUID(gguid);
+        return group ? group->isLFGGroup() : !GetStagedInstanceMap(gguid);
+    }();
     for (ObjectGuid const& guid : bots)
     {
         // The group may be gone: removing the members before this one disbanded it. Every listed member still
@@ -2207,8 +2264,9 @@ void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const&
         if (!bot)
             continue;
 
-        // The run's dungeon and instance, read while the bot is still a member and on the map.
-        uint32 const leaveDungeonId = sLFGMgr->GetDungeon(gguid, true);
+        // The run's dungeon and instance, read while the bot is still a member and on the map. A stage's
+        // `instance` group has no LFG record to read.
+        uint32 const leaveDungeonId = lfgRun ? sLFGMgr->GetDungeon(gguid, true) : 0;
         uint32 leaveInstanceId = GroupInstanceIdOf(bot, GroupDungeonMapOf(leaveDungeonId));
         if (!leaveInstanceId)
             leaveInstanceId = RunInstanceOf(gguid, leaveDungeonId, bots);
@@ -2759,6 +2817,7 @@ bool BotLfgMgr::EnterStagedGroup(Player* leader, uint32 dungeonId, uint32 blockE
     GroupRow("finder", "instant", leader, dungeonId).Str("result", "joined").UInt("dungeon", dungeonId).UInt("members", members)
         .UInt("ms", ms).Str("premade", premade.ToString()).Str("lfg_state", LfgStateName(uint8(sLFGMgr->GetState(made)))).Emit();
     TC_LOG_INFO("bots", "Staged group {} (leader {}): {}", premade.ToString(), leader->GetName(), reply);
+    RegisterStagedGroup(made, 0, Trinity::StringFormat("finder {}", dungeonId));
     return true;
 }
 
