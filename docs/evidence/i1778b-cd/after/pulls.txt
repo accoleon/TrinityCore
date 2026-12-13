@@ -1,0 +1,221 @@
+# after: 10 pull(s)
+## Nek'zali
+kills 5/5; kill time median 194.4 s (184.7 194.4 188.3 198.8 206.9)
+windows 26; covered by >=1 group raid cooldown 9 (34.6%); with >=2 5; lowest health median over windows 69.4
+deaths (not Vile Flood) 0; Vile Flood deaths 0
+lowest tank health per pull [86.5, 82.4, 75.5, 82.1, 67.2] median 82.1; lowest non-tank [50.1, 62.5, 55.9, 53.3, 42.1] median 53.3
+cooldowns per kill (lane, spell: total over 5 kills): external Ironbark: 9; external Life Cocoon: 5; group Aura Mastery: 5; group Power Word: Barrier: 5; group Tranquility: 10; other Convoke the Spirits: 15
+plan rows 26; reasons {'pull': 5, 'new_window': 21}; outcomes {'fired:fired (order row)': 10, 'replanned:new_window': 8, 'cancelled:pull_end': 8}; entries with no outcome 0
+- pull 11 sa i6 kill 184.7 s; tank low 86.5, non-tank low 50.1, deaths 0 (+0 Vile Flood)
+    window 1 t=5-10s Soulcoil Rite (1288772) by Nek'zali the Soulcoiler: hit 25, low 50.1%, damage 26%; group cd [] other [] ext [116849:Raereilsa:ordered;102342:Baehelksa:ordered;102342:Kraenellsa:ordered]
+    window 2 t=34-40s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 58.7%, damage 26.5%; group cd [740:Baehelksa:ordered;62618:Dunoubrelsa:ordered] other [391528:Baehelksa:own] ext []
+    window 3 t=85-90s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 70.5%, damage 19.5%; group cd [740:Kraenellsa:ordered] other [] ext []
+    window 4 t=121-124s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 75.6%, damage 16.5%; group cd [] other [] ext []
+    window 5 t=176-182s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 69.1%, damage 29.2%; group cd [] other [391528:Baehelksa:own] ext []
+    cd t=7.1s Raereilsa Life Cocoon (external, ordered) window 1 Hizeissa
+    cd t=7.5s Baehelksa Ironbark (external, ordered) window 1 Zeithaethsa
+    cd t=7.6s Kraenellsa Ironbark (external, ordered) window 1 Shellorrsa
+    cd t=29.9s Baehelksa Tranquility (group, ordered) window 2 
+    cd t=36.3s Dunoubrelsa Power Word: Barrier (group, ordered) window 2 
+    cd t=37.6s Baehelksa Convoke the Spirits (other, own) window 2 
+    cd t=79.8s Kraenellsa Tranquility (group, ordered) window 3 
+    cd t=111.2s Baehelksa Convoke the Spirits (other, own) window 0 
+    cd t=165.7s Nahivlelnsa Aura Mastery (group, ordered) window 0 
+    cd t=179.0s Baehelksa Convoke the Spirits (other, own) window 5 
+    plan t=0.0s entry 1 driver 1285681 eta 31.0s -> Baehelksa 740 (pull, weight 3921855)
+    plan t=125.4s entry 2 driver 1299673 eta 41.0s -> Nahivlelnsa 31821 (new_window, weight 18306138)
+    plan t=138.4s entry 3 driver 1299673 eta 28.0s -> Nahivlelnsa 31821 (new_window, weight 18306138)
+    plan t=138.4s entry 4 driver 1299673 eta 76.0s -> Baehelksa 740 (new_window, weight 18306138)
+    plan outcomes {'fired:fired (order row)': 2, 'replanned:new_window': 1, 'cancelled:pull_end': 1}; no outcome []
+- pull 12 sd i9 kill 194.4 s; tank low 82.4, non-tank low 62.5, deaths 0 (+0 Vile Flood)
+    window 1 t=5-10s Soulcoil Rite (1288772) by Nek'zali the Soulcoiler: hit 25, low 67.2%, damage 20.6%; group cd [] other [391528:Baehelksd:own] ext [116849:Raereilsd:ordered]
+    window 2 t=35-40s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 69.8%, damage 27.7%; group cd [740:Baehelksd:ordered;62618:Dunoubrelsd:ordered] other [] ext [102342:Baehelksd:ordered]
+    window 3 t=93-96s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 72.8%, damage 12.5%; group cd [] other [391528:Baehelksd:own] ext []
+    window 4 t=127-130s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 75.7%, damage 17.2%; group cd [] other [] ext []
+    window 5 t=179-185s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 62.5%, damage 29.5%; group cd [] other [391528:Baehelksd:own] ext []
+    cd t=7.3s Raereilsd Life Cocoon (external, ordered) window 1 Nouvialeltsd
+    cd t=7.8s Baehelksd Convoke the Spirits (other, own) window 1 
+    cd t=29.1s Baehelksd Tranquility (group, ordered) window 2 
+    cd t=35.4s Dunoubrelsd Power Word: Barrier (group, ordered) window 2 
+    cd t=38.7s Baehelksd Ironbark (external, ordered) window 2 Lelkraelsd
+    cd t=85.2s Kraenellsd Tranquility (group, ordered) window 0 
+    cd t=93.3s Baehelksd Convoke the Spirits (other, own) window 3 
+    cd t=167.4s Nahivlelnsd Aura Mastery (group, ordered) window 0 
+    cd t=181.9s Baehelksd Convoke the Spirits (other, own) window 5 
+    plan t=0.0s entry 1 driver 1285681 eta 31.0s -> Baehelksd 740 (pull, weight 3921855)
+    plan t=127.9s entry 2 driver 1299673 eta 40.9s -> Nahivlelnsd 31821 (new_window, weight 18306138)
+    plan t=140.9s entry 3 driver 1299673 eta 27.9s -> Nahivlelnsd 31821 (new_window, weight 18306138)
+    plan t=140.9s entry 4 driver 1299673 eta 75.9s -> Baehelksd 740 (new_window, weight 18306138)
+    plan t=188.9s entry 5 driver 1299673 eta 27.9s -> Baehelksd 740 (new_window, weight 18306138)
+    plan t=188.9s entry 6 driver 1299673 eta 59.9s -> Dunoubrelsd 62618 (new_window, weight 16992002)
+    plan outcomes {'fired:fired (order row)': 2, 'replanned:new_window': 2, 'cancelled:pull_end': 2}; no outcome []
+- pull 13 sb i7 kill 188.3 s; tank low 75.5, non-tank low 55.9, deaths 0 (+0 Vile Flood)
+    window 1 t=5-10s Soulcoil Rite (1288772) by Nek'zali the Soulcoiler: hit 25, low 81.4%, damage 19.9%; group cd [] other [] ext []
+    window 2 t=34-40s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 67.9%, damage 27.6%; group cd [740:Baehelksb:ordered;62618:Dunoubrelsb:ordered] other [391528:Baehelksb:own] ext []
+    window 3 t=87-92s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 80.6%, damage 13.8%; group cd [740:Kraenellsb:ordered] other [] ext []
+    window 4 t=123-126s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 73.9%, damage 17.2%; group cd [] other [] ext []
+    window 5 t=179-184s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 74.1%, damage 19.8%; group cd [] other [391528:Baehelksb:own] ext []
+    cd t=29.2s Baehelksb Tranquility (group, ordered) window 2 
+    cd t=35.5s Dunoubrelsb Power Word: Barrier (group, ordered) window 2 
+    cd t=37.0s Baehelksb Convoke the Spirits (other, own) window 2 
+    cd t=40.0s Kraenellsb Ironbark (external, ordered) window 0 Baehelksb
+    cd t=81.2s Kraenellsb Tranquility (group, ordered) window 3 
+    cd t=113.2s Baehelksb Convoke the Spirits (other, own) window 0 
+    cd t=166.7s Nahivlelnsb Aura Mastery (group, ordered) window 0 
+    cd t=181.9s Baehelksb Convoke the Spirits (other, own) window 5 
+    plan t=0.0s entry 1 driver 1285681 eta 31.0s -> Baehelksb 740 (pull, weight 3921855)
+    plan t=127.4s entry 2 driver 1299673 eta 41.0s -> Nahivlelnsb 31821 (new_window, weight 18306138)
+    plan t=140.5s entry 3 driver 1299673 eta 27.9s -> Nahivlelnsb 31821 (new_window, weight 18306138)
+    plan t=140.5s entry 4 driver 1299673 eta 75.9s -> Baehelksb 740 (new_window, weight 18306138)
+    plan outcomes {'fired:fired (order row)': 2, 'replanned:new_window': 1, 'cancelled:pull_end': 1}; no outcome []
+- pull 14 sc i8 kill 198.8 s; tank low 82.1, non-tank low 53.3, deaths 0 (+0 Vile Flood)
+    window 1 t=5-10s Soulcoil Rite (1288772) by Nek'zali the Soulcoiler: hit 25, low 53.5%, damage 20.2%; group cd [] other [] ext [116849:Raereilsc:ordered]
+    window 2 t=34-40s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 61.8%, damage 30.7%; group cd [740:Baehelksc:ordered;62618:Dunoubrelsc:ordered] other [391528:Baehelksc:own] ext []
+    window 3 t=89-94s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 70.4%, damage 20.6%; group cd [740:Kraenellsc:ordered] other [] ext [102342:Kraenellsc:ordered]
+    window 4 t=126-129s Hungering Pyre (1289855) by Echo of Jawae: hit 24, low 74%, damage 18%; group cd [] other [] ext []
+    window 5 t=186-192s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 72.8%, damage 26.8%; group cd [] other [391528:Baehelksc:own] ext []
+    cd t=8.1s Raereilsc Life Cocoon (external, ordered) window 1 Flodimsc
+    cd t=30.7s Baehelksc Tranquility (group, ordered) window 2 
+    cd t=37.4s Baehelksc Convoke the Spirits (other, own) window 2 
+    cd t=38.1s Dunoubrelsc Power Word: Barrier (group, ordered) window 2 
+    cd t=84.8s Kraenellsc Tranquility (group, ordered) window 3 
+    cd t=93.5s Kraenellsc Ironbark (external, ordered) window 3 Zelkakorthsc
+    cd t=97.5s Baehelksc Convoke the Spirits (other, own) window 0 
+    cd t=175.7s Nahivlelnsc Aura Mastery (group, ordered) window 0 
+    cd t=189.9s Baehelksc Convoke the Spirits (other, own) window 5 
+    plan t=0.3s entry 1 driver 1285681 eta 30.7s -> Baehelksc 740 (pull, weight 3750833)
+    plan t=135.5s entry 2 driver 1299673 eta 40.9s -> Nahivlelnsc 31821 (new_window, weight 18306138)
+    plan t=148.4s entry 3 driver 1299673 eta 28.0s -> Nahivlelnsc 31821 (new_window, weight 18306138)
+    plan t=148.4s entry 4 driver 1299673 eta 76.0s -> Baehelksc 740 (new_window, weight 18306138)
+    plan t=196.4s entry 5 driver 1299673 eta 28.0s -> Baehelksc 740 (new_window, weight 18306138)
+    plan t=196.4s entry 6 driver 1299673 eta 60.0s -> Dunoubrelsc 62618 (new_window, weight 3716386.75)
+    plan outcomes {'fired:fired (order row)': 2, 'replanned:new_window': 2, 'cancelled:pull_end': 2}; no outcome []
+- pull 15 se i10 kill 206.9 s; tank low 67.2, non-tank low 42.1, deaths 0 (+0 Vile Flood)
+    window 1 t=5-14s Soulcoil Rite (1288772) by Nek'zali the Soulcoiler: hit 25, low 51.2%, damage 35.1%; group cd [] other [391528:Baehelkse:own] ext [102342:Baehelkse:ordered;116849:Raereilse:ordered;102342:Kraenellse:ordered]
+    window 2 t=35-40s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 71.1%, damage 30.3%; group cd [740:Baehelkse:ordered;62618:Dunoubrelse:ordered] other [] ext []
+    window 3 t=83-88s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 42.1%, damage 19.6%; group cd [740:Kraenellse:ordered] other [391528:Baehelkse:own] ext []
+    window 4 t=120-123s Hungering Pyre (1289855) by Echo of Jawae: hit 23, low 67.3%, damage 17.5%; group cd [] other [] ext []
+    window 5 t=148-156s Anguished Echoes (1294846) by Nek'zali the Soulcoiler: hit 25, low 52.2%, damage 20.6%; group cd [] other [391528:Baehelkse:own] ext [116849:Raereilse:ordered]
+    window 6 t=191-197s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 62.4%, damage 34.4%; group cd [] other [] ext [102342:Kraenellse:ordered]
+    cd t=7.3s Baehelkse Ironbark (external, ordered) window 1 Horbroumse
+    cd t=7.4s Raereilse Life Cocoon (external, ordered) window 1 Zeithaethse
+    cd t=10.1s Baehelkse Convoke the Spirits (other, own) window 1 
+    cd t=10.4s Kraenellse Ironbark (external, ordered) window 1 Flodimse
+    cd t=29.6s Baehelkse Tranquility (group, ordered) window 2 
+    cd t=36.3s Dunoubrelse Power Word: Barrier (group, ordered) window 2 
+    cd t=77.9s Kraenellse Tranquility (group, ordered) window 3 
+    cd t=85.9s Baehelkse Convoke the Spirits (other, own) window 3 
+    cd t=151.0s Raereilse Life Cocoon (external, ordered) window 5 Lelkraelse
+    cd t=151.0s Baehelkse Convoke the Spirits (other, own) window 5 
+    cd t=179.6s Nahivlelnse Aura Mastery (group, ordered) window 0 
+    cd t=195.2s Kraenellse Ironbark (external, ordered) window 6 Raereilse
+    cd t=202.1s Baehelkse Ironbark (external, ordered) window 0 Brachorhouse
+    plan t=0.1s entry 1 driver 1285681 eta 30.9s -> Baehelkse 740 (pull, weight 3723078.5)
+    plan t=139.8s entry 2 driver 1299673 eta 41.0s -> Nahivlelnse 31821 (new_window, weight 18306138)
+    plan t=152.8s entry 3 driver 1299673 eta 27.9s -> Nahivlelnse 31821 (new_window, weight 18306138)
+    plan t=152.8s entry 4 driver 1299673 eta 76.0s -> Baehelkse 740 (new_window, weight 16992002)
+    plan t=200.8s entry 5 driver 1299673 eta 27.9s -> Baehelkse 740 (new_window, weight 16992002)
+    plan t=200.8s entry 6 driver 1299673 eta 59.9s -> Dunoubrelse 62618 (new_window, weight 3371637.25)
+    plan outcomes {'fired:fired (order row)': 2, 'replanned:new_window': 2, 'cancelled:pull_end': 2}; no outcome []
+## Twin Fangs
+kills 5/5; kill time median 271.5 s (254.4 275.6 259.7 271.5 315.5)
+windows 10; covered by >=1 group raid cooldown 7 (70.0%); with >=2 0; lowest health median over windows 60.0
+deaths (not Vile Flood) 0; Vile Flood deaths 9
+lowest tank health per pull [76.4, 77.3, 68.9, 78.5, 55] median 76.4; lowest non-tank [41, 31.9, 61, 51.4, 0] median 41
+cooldowns per kill (lane, spell: total over 5 kills): external Blessing of Sacrifice: 1; external Ironbark: 11; external Life Cocoon: 10; external Pain Suppression: 2; group Aura Mastery: 5; group Power Word: Barrier: 5; group Tranquility: 11; other Convoke the Spirits: 9
+plan rows 21; reasons {'pull': 10, 'new_window': 11}; outcomes {'fired:fired (order row)': 21}; entries with no outcome 0
+- pull 16 sb i7 kill 254.4 s; tank low 76.4, non-tank low 41, deaths 0 (+0 Vile Flood)
+    window 1 t=58-67s Stir the Depths (1292806) by Vexhul: hit 25, low 58.9%, damage 26.6%; group cd [62618:Dunoubrelsb:ordered] other [] ext []
+    window 2 t=87-94s Caustic Deluge (1289994) by Vexhul: hit 19, low 41%, damage 24.4%; group cd [] other [] ext [102342:Baehelksb:ordered;116849:Raereilsb:ordered;102342:Kraenellsb:ordered]
+    cd t=9.2s Raereilsb Life Cocoon (external, ordered) window 0 Hornarbrissb
+    cd t=43.2s Baehelksb Tranquility (group, ordered) window 0 
+    cd t=52.5s Baehelksb Convoke the Spirits (other, own) window 0 
+    cd t=56.8s Dunoubrelsb Power Word: Barrier (group, ordered) window 1 
+    cd t=88.4s Baehelksb Ironbark (external, ordered) window 2 Riahixsb
+    cd t=89.0s Raereilsb Life Cocoon (external, ordered) window 2 Flodrarsb
+    cd t=89.2s Kraenellsb Ironbark (external, ordered) window 2 Nouvialeltsb
+    cd t=119.0s Kraenellsb Tranquility (group, ordered) window 0 
+    cd t=128.0s Baehelksb Convoke the Spirits (other, own) window 0 
+    cd t=132.6s Nahivlelnsb Aura Mastery (group, ordered) window 0 
+    plan t=0.1s entry 5 driver 1291404 eta 43.9s -> Baehelksb 740 (pull, weight 37942.58203125)
+    plan t=0.1s entry 6 driver 1290956 eta 58.4s -> Dunoubrelsb 62618 (pull, weight 1)
+    plan t=76.0s entry 7 driver 1291404 eta 44.0s -> Kraenellsb 740 (new_window, weight 41370.734375)
+    plan t=76.0s entry 8 driver 1290956 eta 58.5s -> Nahivlelnsb 31821 (new_window, weight 1)
+    plan outcomes {'fired:fired (order row)': 4}; no outcome []
+- pull 17 sa i6 kill 275.6 s; tank low 77.3, non-tank low 31.9, deaths 0 (+0 Vile Flood)
+    window 1 t=58-67s Stir the Depths (1292806) by Vexhul: hit 25, low 65.8%, damage 30.2%; group cd [62618:Dunoubrelsa:ordered] other [] ext [102342:Baehelksa:ordered;102342:Kraenellsa:ordered]
+    window 2 t=134-139s Stir the Depths (1292806) by Vexhul: hit 25, low 56.2%, damage 16.9%; group cd [31821:Nahivlelnsa:ordered] other [] ext []
+    window 3 t=160-165s Submerge (1308556) by Ithraz: hit 24, low 51%, damage 20.7%; group cd [] other [391528:Baehelksa:own] ext [116849:Raereilsa:ordered]
+    cd t=9.1s Raereilsa Life Cocoon (external, ordered) window 0 Hornarbrissa
+    cd t=43.0s Baehelksa Tranquility (group, ordered) window 0 
+    cd t=52.2s Baehelksa Ironbark (external, ordered) window 1 Zeithaethsa
+    cd t=52.4s Baehelksa Convoke the Spirits (other, own) window 0 
+    cd t=57.0s Dunoubrelsa Power Word: Barrier (group, ordered) window 1 
+    cd t=59.3s Kraenellsa Ironbark (external, ordered) window 1 
+    cd t=85.0s Raereilsa Life Cocoon (external, ordered) window 0 Hornarbrissa
+    cd t=118.6s Kraenellsa Tranquility (group, ordered) window 0 
+    cd t=133.8s Nahivlelnsa Aura Mastery (group, ordered) window 2 
+    cd t=162.8s Raereilsa Life Cocoon (external, ordered) window 3 Dunoubrelsa
+    cd t=163.2s Baehelksa Convoke the Spirits (other, own) window 3 
+    cd t=165.1s Kraenellsa Ironbark (external, ordered) window 0 Kriadrarsa
+    plan t=0.0s entry 5 driver 1291404 eta 44.0s -> Baehelksa 740 (pull, weight 37942.58203125)
+    plan t=0.0s entry 6 driver 1290956 eta 58.5s -> Dunoubrelsa 62618 (pull, weight 1)
+    plan t=76.1s entry 7 driver 1291404 eta 43.9s -> Kraenellsa 740 (new_window, weight 41943.7265625)
+    plan t=76.1s entry 8 driver 1290956 eta 58.4s -> Nahivlelnsa 31821 (new_window, weight 1)
+    plan outcomes {'fired:fired (order row)': 4}; no outcome []
+- pull 18 se i10 kill 259.7 s; tank low 68.9, non-tank low 61, deaths 0 (+0 Vile Flood)
+    window 1 t=57-63s Stir the Depths (1292806) by Vexhul: hit 25, low 61%, damage 26.4%; group cd [62618:Dunoubrelse:ordered] other [391528:Baehelkse:own] ext [116849:Raereilse:ordered]
+    cd t=43.1s Baehelkse Tranquility (group, ordered) window 0 
+    cd t=56.6s Dunoubrelse Power Word: Barrier (group, ordered) window 1 
+    cd t=59.1s Baehelkse Convoke the Spirits (other, own) window 1 
+    cd t=59.7s Raereilse Life Cocoon (external, ordered) window 1 Brachorhouse
+    cd t=85.1s Baehelkse Ironbark (external, ordered) window 0 Hornarbrisse
+    cd t=92.2s Kraenellse Ironbark (external, ordered) window 0 Horechaexse
+    cd t=118.2s Kraenellse Tranquility (group, ordered) window 0 
+    cd t=133.5s Nahivlelnse Aura Mastery (group, ordered) window 0 
+    cd t=138.7s Baehelkse Convoke the Spirits (other, own) window 0 
+    cd t=162.6s Raereilse Life Cocoon (external, ordered) window 0 Nouvialeltse
+    plan t=0.1s entry 7 driver 1291404 eta 43.9s -> Baehelkse 740 (pull, weight 41438.21875)
+    plan t=0.1s entry 8 driver 1290956 eta 58.4s -> Dunoubrelse 62618 (pull, weight 1)
+    plan t=76.1s entry 9 driver 1291404 eta 43.9s -> Kraenellse 740 (new_window, weight 40792.26171875)
+    plan t=76.1s entry 10 driver 1290956 eta 58.4s -> Nahivlelnse 31821 (new_window, weight 1)
+    plan outcomes {'fired:fired (order row)': 4}; no outcome []
+- pull 19 sd i9 kill 271.5 s; tank low 78.5, non-tank low 51.4, deaths 0 (+0 Vile Flood)
+    window 1 t=58-67s Stir the Depths (1292806) by Vexhul: hit 25, low 79.6%, damage 25.8%; group cd [62618:Dunoubrelsd:ordered] other [] ext []
+    cd t=43.1s Baehelksd Tranquility (group, ordered) window 0 
+    cd t=52.4s Baehelksd Convoke the Spirits (other, own) window 0 
+    cd t=57.0s Dunoubrelsd Power Word: Barrier (group, ordered) window 1 
+    cd t=85.2s Raereilsd Life Cocoon (external, ordered) window 0 Hornarbrissd
+    cd t=118.9s Kraenellsd Tranquility (group, ordered) window 0 
+    cd t=128.3s Baehelksd Ironbark (external, ordered) window 0 Hizeissd
+    cd t=132.8s Nahivlelnsd Aura Mastery (group, ordered) window 0 
+    plan t=0.1s entry 7 driver 1291404 eta 44.0s -> Baehelksd 740 (pull, weight 41893.77734375)
+    plan t=0.1s entry 8 driver 1290956 eta 58.5s -> Dunoubrelsd 62618 (pull, weight 1)
+    plan t=76.1s entry 9 driver 1291404 eta 43.9s -> Kraenellsd 740 (new_window, weight 40867.06640625)
+    plan t=76.1s entry 10 driver 1290956 eta 58.4s -> Nahivlelnsd 31821 (new_window, weight 1)
+    plan outcomes {'fired:fired (order row)': 4}; no outcome []
+- pull 20 sc i8 kill 315.5 s; tank low 55, non-tank low 0, deaths 0 (+9 Vile Flood)
+    window 1 t=58-67s Stir the Depths (1292806) by Vexhul: hit 25, low 73.6%, damage 26.8%; group cd [62618:Dunoubrelsc:ordered] other [391528:Baehelksc:own] ext []
+    window 2 t=134-139s Stir the Depths (1292806) by Vexhul: hit 25, low 64.6%, damage 20.8%; group cd [31821:Nahivlelnsc:ordered] other [] ext [102342:Baehelksc:ordered]
+    window 3 t=171-182s Vile Flood (1294605) by Vexhul: hit 23, low 0%, damage 96.2%; group cd [] other [] ext [102342:Kraenellsc:ordered;116849:Raereilsc:ordered;6940:Nahivlelnsc:ordered;33206:Dunoubrelsc:ordered;33206:Dunoubrelsc:ordered]
+    cd t=43.2s Baehelksc Tranquility (group, ordered) window 0 
+    cd t=56.6s Dunoubrelsc Power Word: Barrier (group, ordered) window 1 
+    cd t=65.4s Baehelksc Convoke the Spirits (other, own) window 1 
+    cd t=85.1s Raereilsc Life Cocoon (external, ordered) window 0 Hornarbrissc
+    cd t=118.9s Kraenellsc Tranquility (group, ordered) window 0 
+    cd t=133.4s Nahivlelnsc Aura Mastery (group, ordered) window 2 
+    cd t=136.8s Baehelksc Ironbark (external, ordered) window 2 Brachorhousc
+    cd t=162.6s Baehelksc Convoke the Spirits (other, own) window 0 
+    cd t=162.9s Kraenellsc Ironbark (external, ordered) window 3 Zeithaethsc
+    cd t=173.3s Raereilsc Life Cocoon (external, ordered) window 3 Beltranussc
+    cd t=173.6s Nahivlelnsc Blessing of Sacrifice (external, ordered) window 3 Thaetharssc
+    cd t=175.3s Dunoubrelsc Pain Suppression (external, ordered) window 3 Nahivlelnsc
+    cd t=177.7s Dunoubrelsc Pain Suppression (external, ordered) window 3 Kriadrarsc
+    cd t=219.8s Baehelksc Ironbark (external, ordered) window 0 Flodrarsc
+    cd t=228.4s Baehelksc Tranquility (group, ordered) window 0 
+    plan t=0.1s entry 7 driver 1291404 eta 43.9s -> Baehelksc 740 (pull, weight 40907.84765625)
+    plan t=0.1s entry 8 driver 1290956 eta 58.4s -> Dunoubrelsc 62618 (pull, weight 1)
+    plan t=76.0s entry 9 driver 1291404 eta 44.0s -> Kraenellsc 740 (new_window, weight 43038.58203125)
+    plan t=76.0s entry 10 driver 1290956 eta 58.5s -> Nahivlelnsc 31821 (new_window, weight 1)
+    plan t=168.5s entry 11 driver 1290956 eta 59.5s -> Baehelksc 740 (new_window, weight 1)
+    plan outcomes {'fired:fired (order row)': 5}; no outcome []
