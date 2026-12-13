@@ -1,0 +1,82 @@
+# encounter_player, encounter 1 (Nek'zali kill, 192.6 s): role = spec role, queued_role = LFG group role
+name|spec|role|queued_role|strategy
+Brethuzosg|253|dps|dps|native
+Chineikrorrg|266|dps|dps|native
+Dotraemelng|251|dps|dps|native
+Gelreilg|253|dps|dps|native
+Gigung|70|dps|dps|native
+Hororrg|250|tank|dps|native
+Kimeivlormg|1480|dps|dps|native
+Liatraeg|64|dps|dps|native
+Muchaefuxg|103|dps|dps|native
+Nirelglekg|70|dps|dps|native
+Riashedurg|266|dps|dps|native
+Shelnaemorxg|262|dps|dps|native
+Taekaeveikg|71|dps|dps|native
+Tharkorthg|266|dps|dps|native
+Tomakruxg|253|dps|dps|native
+Vaehelg|70|dps|dps|native
+Vehousorkg|70|dps|dps|native
+Vlaelelng|70|dps|dps|native
+Chaeshoukg|105|healer|healer|native
+Chothiang|1468|healer|healer|native
+Fliadrarzolg|65|healer|healer|native
+Vosharrelthg|65|healer|healer|native
+Zefimg|65|healer|healer|native
+Dardreliamg|73|tank|tank|native
+Neshovlaeng|104|tank|tank|native
+
+# queued_role counts
+queued_role|n
+dps|18
+healer|5
+tank|2
+
+# tank swap / taunt return / peel casts / encounter tank stands, by bot (run 2)
+name|type|kind|n
+Dardreliamg|cast|peel|7
+Dardreliamg|stand|tank|14
+Dardreliamg|stand|tank_taunt|1
+Dardreliamg|tank_swap||2
+Neshovlaeng|cast|peel|2
+Neshovlaeng|stand|tank|15
+Neshovlaeng|stand|tank_taunt|4
+Neshovlaeng|tank_swap||2
+Neshovlaeng|taunt_return||1
+
+# the same rows naming Hororrg (expected none)
+hororrg_rows
+0
+
+# Hororrg casts in the pull (encounter_spell kind cast); 56222 Dark Command, 49576 Death Grip, 108199 Gorefiend's Grasp absent
+spell|casts
+273984|162
+50842|32
+49998|31
+374557|31
+188290|28
+206930|28
+391459|28
+43265|26
+195182|25
+81141|22
+195292|6
+49028|2
+439843|2
+1294330|2
+55233|1
+
+# Hororrg role-bearing events in the run
+type|role|n
+role_set|own_spec|1
+soak|soaker|2
+stand_sample|melee|37
+tactic_kit|4|1
+
+# Items.gear.role_set rows of Hororrg after the finder entry
+t|payload
+1797123390754|{"role":"own_spec","spec":250,"shield_tank":false,"result":"provisioned","picks":1,"scanned":313,"scored":9,"carried":0,"scaled_up":0,"level_scaling":0,"worn_better":0,"conjured":1,"equipped":1,"dropped":0,"below_band":0}
+# spec_set rows of the g raid by why (gm = the stage's own spec line, before the finder entry at t=1797123397069; lfg_role = a seat respec)
+why|before_entry|after_entry
+gm|25|0
+roster|1|0

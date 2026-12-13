@@ -1,0 +1,8 @@
+# item 1763 finder_role: the control is refused by the role check, the finder_role raid enters 3316 at once
+log Bots.log "Staged group \(leader Dardreliamd, 25 members\): finder entry refused: its roles \(3 tank, 5 healer, 17 damage queued\) do not fit dungeon 3316's 2/5/18" >= 1
+log Bots.log "Staged group .* \(leader Dardreliamg\): entered finder dungeon 3316 .*: 25 members" >= 1
+# Hororrg (Blood Death Knight, finder_role dps) keeps Blood (spec 250) in the run
+log Bots.log "Bot 'Hororrg' .* spec 250\b" >= 1
+log Bots.log "Bot 'Hororrg' .* spec (251|252)\b" == 0
+# the pull: Nek'zali killed in the finder raid
+log Server.log "BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' .* difficulty 17 closed kill" >= 1

@@ -1,0 +1,60 @@
+Bot dungeon queue: Bot.Dungeon.Enabled = 1, QueueWithoutPlayer = 0, DungeonId = 0 (0 = follow the waiting player's own queue), PartySize = 0 (0 = the dungeon's own size: 5, or 25 for a raid finder wing).
+Bots: 51 logged in, 0 queued by this manager (queued 0, role check 0, proposal 0, in dungeon 25).
+The last column is the bot's live Chromie Time record; "back to N" is the timeline a wait fill moved it off, which it returns to when it leaves the finder.
+| Botwarrior     | Player-1-0000005B        | none             | -                      | -       | -        | -       | - | 0 |
+| Dardreliamd    | Player-1-0000008E        | none             | -                      | -       | -        | -       | - | 0 |
+| Hororrd        | Player-1-0000008F        | none             | -                      | -       | -        | -       | - | 0 |
+| Neshovlaend    | Player-1-00000090        | none             | -                      | -       | -        | -       | - | 0 |
+| Fliadrarzold   | Player-1-00000091        | none             | -                      | -       | -        | -       | - | 0 |
+| Chaeshoukd     | Player-1-00000092        | none             | -                      | -       | -        | -       | - | 0 |
+| Chothiand      | Player-1-00000093        | none             | -                      | -       | -        | -       | - | 0 |
+| Vosharrelthd   | Player-1-00000094        | none             | -                      | -       | -        | -       | - | 0 |
+| Zefimd         | Player-1-00000095        | none             | -                      | -       | -        | -       | - | 0 |
+| Muchaefuxd     | Player-1-00000096        | none             | -                      | -       | -        | -       | - | 0 |
+| Liatraed       | Player-1-00000097        | none             | -                      | -       | -        | -       | - | 0 |
+| Nirelglekd     | Player-1-00000098        | none             | -                      | -       | -        | -       | - | 0 |
+| Vaeheld        | Player-1-00000099        | none             | -                      | -       | -        | -       | - | 0 |
+| Shelnaemorxd   | Player-1-0000009A        | none             | -                      | -       | -        | -       | - | 0 |
+| Chineikrorrd   | Player-1-0000009B        | none             | -                      | -       | -        | -       | - | 0 |
+| Gigund         | Player-1-0000009C        | none             | -                      | -       | -        | -       | - | 0 |
+| Vehousorkd     | Player-1-0000009D        | none             | -                      | -       | -        | -       | - | 0 |
+| Dotraemelnd    | Player-1-0000009E        | none             | -                      | -       | -        | -       | - | 0 |
+| Tharkorthd     | Player-1-0000009F        | none             | -                      | -       | -        | -       | - | 0 |
+| Vlaelelnd      | Player-1-000000A0        | none             | -                      | -       | -        | -       | - | 0 |
+| Kimeivlormd    | Player-1-000000A1        | none             | -                      | -       | -        | -       | - | 0 |
+| Gelreild       | Player-1-000000A2        | none             | -                      | -       | -        | -       | - | 0 |
+| Riashedurd     | Player-1-000000A3        | none             | -                      | -       | -        | -       | - | 0 |
+| Taekaeveikd    | Player-1-000000A4        | none             | -                      | -       | -        | -       | - | 0 |
+| Brethuzosd     | Player-1-000000A5        | none             | -                      | -       | -        | -       | - | 0 |
+| Tomakruxd      | Player-1-000000A6        | none             | -                      | -       | -        | -       | - | 0 |
+| Dardreliamg    | Player-1-000000A7        | dungeon          | Tank, Leader           | 3316    | -        | -       | - | 0 |
+| Hororrg        | Player-1-000000A8        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Neshovlaeng    | Player-1-000000A9        | dungeon          | Tank                   | 3316    | -        | -       | - | 0 |
+| Fliadrarzolg   | Player-1-000000AA        | dungeon          | Healer                 | 3316    | -        | -       | - | 0 |
+| Chaeshoukg     | Player-1-000000AB        | dungeon          | Healer                 | 3316    | -        | -       | - | 0 |
+| Chothiang      | Player-1-000000AC        | dungeon          | Healer                 | 3316    | -        | -       | - | 0 |
+| Vosharrelthg   | Player-1-000000AD        | dungeon          | Healer                 | 3316    | -        | -       | - | 0 |
+| Zefimg         | Player-1-000000AE        | dungeon          | Healer                 | 3316    | -        | -       | - | 0 |
+| Muchaefuxg     | Player-1-000000AF        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Liatraeg       | Player-1-000000B0        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Nirelglekg     | Player-1-000000B1        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Vaehelg        | Player-1-000000B2        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Shelnaemorxg   | Player-1-000000B3        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Chineikrorrg   | Player-1-000000B4        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Gigung         | Player-1-000000B5        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Vehousorkg     | Player-1-000000B6        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Dotraemelng    | Player-1-000000B7        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Tharkorthg     | Player-1-000000B8        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Vlaelelng      | Player-1-000000B9        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Kimeivlormg    | Player-1-000000BA        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Gelreilg       | Player-1-000000BB        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Riashedurg     | Player-1-000000BC        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Taekaeveikg    | Player-1-000000BD        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Brethuzosg     | Player-1-000000BE        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+| Tomakruxg      | Player-1-000000BF        | dungeon          | Dps                    | 3316    | -        | -       | - | 0 |
+No join proposal is waiting to be answered.
+Instance runs driven by Bot.Dungeon.Goal.Enabled = 1: 1 (compiled dungeon guides keyed by instance map: 215).
+| Party-0-000000000004     | dungeon 3316  map 3004   | puller Neshovlaeng    | 25 member(s) | pack -                              | 0 pull(s), 0 kill(s), 0 death(s) |
+    guide: The Venomous Abyss: The Soulcoilers
+    step : step 1: kill 'Nek'zali the Soulcoiler' (entry 259927) at (190.0, 0.0), floor 1
+Waiting real players: none (no non-bot session is in LFG_STATE_QUEUED).
