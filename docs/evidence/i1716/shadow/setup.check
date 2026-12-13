@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_13_09_world_shadow_voidform_void_volley.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_pri_voidform','spell_pri_voidform_buff','spell_pri_tentacle_slam_class_set','spell_pri_halo_archon_shadow','spell_pri_mind_flay_insanity')" == 5
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_13_06_characters_shadow_priest_rotation.sql'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=258 AND name='native' AND rotation LIKE '%has_aura(1242171)%'" == 1
+log "spell_pri_(voidform|tentacle_slam_class_set|halo_archon_shadow|mind_flay_insanity|power_surge|halo_effect_selector)" == 0

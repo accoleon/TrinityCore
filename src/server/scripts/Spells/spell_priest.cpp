@@ -287,6 +287,10 @@ enum PriestSpells
     SPELL_PRIEST_VOID_VOLLEY_CHARGES                = 1242171,
     SPELL_PRIEST_VOID_VOLLEY_DAMAGE                 = 1242189,
     SPELL_PRIEST_VOIDFORM                           = 228260,
+    SPELL_PRIEST_MANIFESTED_POWER                   = 453783,
+    SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF            = 391401,
+    SPELL_PRIEST_RESONANT_ENERGY                    = 453845,
+    SPELL_PRIEST_RESONANT_ENERGY_DAMAGE             = 453850,
     SPELL_PRIEST_VOIDFORM_BUFF                      = 194249,
     SPELL_PRIEST_CRUSHING_VOID_TALENT               = 1279354,
     SPELL_PRIEST_CRUSHING_VOID                      = 1279437,
@@ -2387,9 +2391,10 @@ class spell_pri_heavens_wrath : public AuraScript
 // 120644 - Halo (Shadow)
 class spell_pri_halo_effect_selector : public SpellScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_PRIEST_PHANTOM_REACH, SPELL_PRIEST_POWER_SURGE, SPELL_PRIEST_DIVINE_HALO });
+        return ValidateSpellInfo({ SPELL_PRIEST_PHANTOM_REACH, SPELL_PRIEST_DIVINE_HALO })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
     }
 
     static void PreventUnwantedAura(SpellScript const&, WorldObject*& target)
@@ -2397,36 +2402,31 @@ class spell_pri_halo_effect_selector : public SpellScript
         target = nullptr;
     }
 
+    // One ring per cast: EFFECT_0 and EFFECT_2 create it where the priest stands, EFFECT_1 and EFFECT_3 attach it to
+    // the priest (Divine Halo: centred on you); EFFECT_2 and EFFECT_3 are the Phantom Reach radius.
     void Register() override
     {
         Optional<SpellEffIndex> selectedEffect;
         if (Unit* caster = GetSpell() ? GetCaster() : nullptr)
         {
+            bool const phantomReach = caster->HasAura(SPELL_PRIEST_PHANTOM_REACH);
             if (caster->HasAura(SPELL_PRIEST_DIVINE_HALO))
-                selectedEffect = caster->HasAura(SPELL_PRIEST_PHANTOM_REACH) ? EFFECT_5 : EFFECT_2;
-            else if (caster->HasAura(SPELL_PRIEST_POWER_SURGE))
-                selectedEffect = caster->HasAura(SPELL_PRIEST_PHANTOM_REACH) ? EFFECT_4 : EFFECT_1;
+                selectedEffect = phantomReach ? EFFECT_3 : EFFECT_1;
             else
-                selectedEffect = caster->HasAura(SPELL_PRIEST_PHANTOM_REACH) ? EFFECT_3 : EFFECT_0;
+                selectedEffect = phantomReach ? EFFECT_2 : EFFECT_0;
         }
 
         if (selectedEffect != EFFECT_0)
             OnEffectLaunch += SpellEffectFn(spell_pri_halo_effect_selector::PreventHitDefaultEffect, EFFECT_0, SPELL_EFFECT_CREATE_AREATRIGGER);
 
         if (selectedEffect != EFFECT_1)
-            OnEffectLaunch += SpellEffectFn(spell_pri_halo_effect_selector::PreventHitDefaultEffect, EFFECT_1, SPELL_EFFECT_CREATE_AREATRIGGER);
+            OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_pri_halo_effect_selector::PreventUnwantedAura, EFFECT_1, TARGET_UNIT_CASTER);
 
         if (selectedEffect != EFFECT_2)
-            OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_pri_halo_effect_selector::PreventUnwantedAura, EFFECT_2, TARGET_UNIT_CASTER);
+            OnEffectLaunch += SpellEffectFn(spell_pri_halo_effect_selector::PreventHitDefaultEffect, EFFECT_2, SPELL_EFFECT_CREATE_AREATRIGGER);
 
         if (selectedEffect != EFFECT_3)
-            OnEffectLaunch += SpellEffectFn(spell_pri_halo_effect_selector::PreventHitDefaultEffect, EFFECT_3, SPELL_EFFECT_CREATE_AREATRIGGER);
-
-        if (selectedEffect != EFFECT_4)
-            OnEffectLaunch += SpellEffectFn(spell_pri_halo_effect_selector::PreventHitDefaultEffect, EFFECT_4, SPELL_EFFECT_CREATE_AREATRIGGER);
-
-        if (selectedEffect != EFFECT_5)
-            OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_pri_halo_effect_selector::PreventUnwantedAura, EFFECT_5, TARGET_UNIT_CASTER);
+            OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_pri_halo_effect_selector::PreventUnwantedAura, EFFECT_3, TARGET_UNIT_CASTER);
     }
 };
 
@@ -2472,6 +2472,53 @@ class spell_pri_halo_shadow : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_pri_halo_shadow::HandleHitTarget, EFFECT_6, SPELL_EFFECT_ENERGIZE);
+    }
+};
+
+// 120644 - Halo (Shadow)
+class spell_pri_halo_archon_shadow : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF, SPELL_PRIEST_RESONANT_ENERGY_DAMAGE });
+    }
+
+    // Every Halo created, Power Surge's included: Manifested Power (453783) upgrades the next Mind Flay to Mind Flay:
+    // Insanity, Resonant Energy (453845) adds a stack of its spell damage buff.
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        CastSpellExtraArgs args = CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() };
+        if (caster->HasAura(SPELL_PRIEST_MANIFESTED_POWER))
+            caster->CastSpell(caster, SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF, args);
+        if (caster->HasAura(SPELL_PRIEST_RESONANT_ENERGY))
+            caster->CastSpell(caster, SPELL_PRIEST_RESONANT_ENERGY_DAMAGE, args);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pri_halo_archon_shadow::HandleAfterCast);
+    }
+};
+
+// 391403 - Mind Flay: Insanity
+class spell_pri_mind_flay_insanity : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF });
+    }
+
+    // The cast spends one stack of the Mind Flay: Insanity buff that put it on the button.
+    void HandleAfterCast() const
+    {
+        if (Aura* buff = GetCaster()->GetAura(SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF))
+            buff->ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pri_mind_flay_insanity::HandleAfterCast);
     }
 };
 
@@ -6354,6 +6401,8 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_voice_of_harmony);
     RegisterSpellScript(spell_pri_void_volley);
     RegisterSpellScript(spell_pri_voidform);
+    RegisterSpellScript(spell_pri_halo_archon_shadow);
+    RegisterSpellScript(spell_pri_mind_flay_insanity);
     RegisterSpellScript(spell_pri_voidform_buff);
     RegisterSpellScript(spell_pri_tentacle_slam_class_set);
     RegisterSpellScript(spell_pri_whispering_shadows);
