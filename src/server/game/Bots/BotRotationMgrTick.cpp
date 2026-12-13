@@ -717,8 +717,12 @@ namespace
                         centreUnit = caster;
                         break;
                     case TARGET_REFERENCE_TYPE_DEST:
+                        // A destination the cast has not set yet is the position of the unit it is cast at
+                        // (the destination of a target-centred spell is that unit's position).
                         if (dest)
                             centre = dest;
+                        else if (smartTarget == PT_CAST_BAR)
+                            centreUnit = unitTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*caster, unitTarget);
                         else if (smartTarget == PT_VICTIM)
                             centreUnit = caster->GetVictim();
                         break;
