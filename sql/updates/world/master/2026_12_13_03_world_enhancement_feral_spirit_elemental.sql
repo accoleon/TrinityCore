@@ -5,10 +5,11 @@
 -- 0x200000; its triggered discharge and electrocute share the bit but do not proc) drops one stack.
 -- Ride the Lightning 289874 (no proc data in the client): Stormstrike (mask1 0x10), Lava Lash (mask2 0x4) and Windstrike
 -- (mask3 0x10000) hits, the proc flags of Crash Lightning's weapon enhancement 1252415.
-DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((469314, 'spell_sha_feral_spirit_elemental'), (289874, 'spell_sha_ride_the_lightning'));
+DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((469314, 'spell_sha_feral_spirit_elemental'), (289874, 'spell_sha_ride_the_lightning'), (211094, 'spell_sha_ride_the_lightning_chain'));
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (469314, 'spell_sha_feral_spirit_elemental'),
-(289874, 'spell_sha_ride_the_lightning');
+(289874, 'spell_sha_ride_the_lightning'),
+(211094, 'spell_sha_ride_the_lightning_chain');
 
 DELETE FROM `spell_proc` WHERE `SpellId` IN (469314, 1262830, 289874);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `SpellFamilyMask3`, `ProcFlags`, `ProcFlags2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
