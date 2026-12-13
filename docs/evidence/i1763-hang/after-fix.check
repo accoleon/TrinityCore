@@ -1,0 +1,8 @@
+# item 1763 acceptance on the fixed build (bots 93912b3253): three concurrent raid finder raids of The Soulcoilers (3316),
+# two of them with the Blood death knight knowing Runeforging (Rune of Sanguination 326801 active)
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_13_09_world_dk_rune_of_sanguination.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=326801 AND ScriptName='spell_dk_rune_of_sanguination'" == 1
+db "SELECT COUNT(*) FROM characters c JOIN character_skills s ON s.guid=c.guid WHERE c.name IN ('Thaedrelxi','Thaedrelxj') AND s.skill=960" == 2
+log Server.log "teleported in to map 3004 .*Result: 0" >= 75
+log Server.log "World Thread hangs" == 0
+log Server.log "Possible infinite proc loop" == 0
