@@ -1,0 +1,46 @@
+Shadow Priest (stage bot Briafaes) against Priest-Shadow 1 of YrXcwT3CxzbGtPQg#1 (90.7 k/s, active 154 s).
+Telemetry: tools/telemetry/telemetry i1716sp encounter <id> --ref 'YrXcwT3CxzbGtPQg#1' --players --stage docs/reference/wcl/3470-raid-finder-nekzali.stage
+(w0 = bots tip 071c5dde3a, w1 = d16432eb8b, w2 = b57aaadfee; two concurrent raids per wave)
+
+wave  encounter  bot         k/s   ratio
+w0    1          Briafaesa   50.3  0.55
+w0    2          Briafaesb   46.6  0.51
+w1    3          Briafaesd   64.9  0.72
+w1    4          Briafaesc   63.8  0.70
+w2    6          Briafaese   96.5  1.06
+w2    7          Briafaesf   85.6  0.94
+w2 pooled median 0.99 (91.1 k/s), worst 0.94.
+
+Trace items, cause, fix:
+1 Void Volley never cast   Voidform 228260: three DUMMY effects, no script -> no 194249 buff, no volley, no 1242171 charges.
+                           Class set 4pc 1296580 (Tentacle Slam 100% -> free Void Volley): DUMMY aura, no script.
+                           Fix: spell_pri_voidform, spell_pri_voidform_buff (Crushing Void 1279354 on Voidform end),
+                           spell_pri_tentacle_slam_class_set; spell_pri_void_volley spends a 1242171 / 1279437 charge.
+                           w2: Crushing Void 3.2-3.6/min (ref 4.6), Voidform charges 1242171 13.8%/9.4% up (ref 11.6%).
+2 Shadow Word: Madness     Per tick DB2 coefficient 2.616 x SP is applied as data says; the per-cast gap was the
+  2x casts, 0.5 per cast   missing Mastery: Shadow Weaving 343690 (DUMMY, no implementation: 13.26% per own DoT at
+                           26.52 mastery points). Fix in Unit::SpellDamagePctDone: pctDone 1.2577 -> 2.0173 on SWM
+                           (dmgcalc, Briafaese, during Voidform). Rotation: SWM now only when its DoT has <= 3 s left,
+                           Insanity >= 65 or Voidform up (Wowhead Archon line 4/7). w2 per cast 0.67-0.74, casts still
+                           38-47 vs 16 (Insanity income above the reference: untraced).
+3 Shadowy Apparition       WCL 147193 merges Shadowy Apparition 413231 and Shadeburst 1231479. Per hit before:
+  per hit 1/3-1/2          413231 post 6145, 1231479 post 6606 vs reference ~11.5 k and ~9.5 k non-crit. Cause:
+                           Shadow Weaving missing (above). w2 per cast 12.4-13.8 k vs 27.4 k (merged), casts 47-57/57.
+4 Halo per hit 1/2         Power Surge 453109 hooked EFFECT_1, the client data has only EFFECT_0: no periodic Halo.
+                           Halo's effect selector indexed the old 6-effect layout: 3 rings per cast once Power Surge
+                           pulsed (w1 Halo 1.09 M per cast, 2.4x). Fix: proc on EFFECT_0 (not from the triggered
+                           Halo), one ring per cast (Divine Halo -> attached ring, Phantom Reach -> wide ring).
+                           Manifested Power 453783 and Resonant Energy 453845 (DUMMY) now apply 391401 / 453850 per
+                           Halo: w2 Mind Flay: Insanity 3.9-4.2/min (ref 4.6), Resonant Energy 3.9/min (ref 4.6).
+                           w2 Halo damage per cast 0.5-0.7: the Divine Halo return ring (453094) is never cast
+                           (SPELL_PRIEST_POWER_SURGE_HALO_VISUAL_RETURN TODO) - not fixed.
+5 Mental Fortitude         377065 talent known, no script for the overheal -> 377066 absorb. Healing only; not fixed.
+
+Remaining gaps (w2): Mind Blast 9-10 casts vs 18 (reference Shadowy Insight 375981 10 procs, ours none - untraced);
+Shadow Word: Madness casts high; Halo return ring; Mental Fortitude; active time 164-172 s vs 154 s (walks, item 1790).
+
+dmgcalc excerpts (Server.log, Logger.spells.dmgcalc=2):
+w0  DmgDone owner Briafaesa spell 335467 eff 2 ... flat 8740 pctDone 1.2577 pre 10992 post 15841 spellmodMul 1.4412
+w1  DmgDone owner Briafaesc spell 413231 eff 0 ... flat 2841 pctDone 1.2577 pre 3573 post 6145 spellmodMul 1.7199
+w1  DmgDone owner Briafaesc spell 1242189 eff 0 ... flat 3188 pctDone 1.2577 pre 4009 post 6221 spellmodMul 1.5517
+w2  DmgDone owner Briafaese spell 335467 eff 2 ... flat 8740 pctDone 2.0173 pre 17631 post 30029 spellmodMul 1.7032
