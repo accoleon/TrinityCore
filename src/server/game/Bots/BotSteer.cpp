@@ -100,6 +100,8 @@ namespace
         bool LegWatch = false;          // the current leg is a launched surface/path spline or its MovePoint
         float LegFromX = 0.0f, LegFromY = 0.0f, LegFromZ = 0.0f;  // fallback, judged by whether it moved the bot from here
         uint32 DeadLegs = 0;            // consecutive watched legs that ended with the bot where they were launched
+        uint32 AvoidMapId = 0;          // the navmesh polygons where the walk validator refused this target's navmesh
+        std::vector<uint64> AvoidPolys; // path (AvoidWay), searched round on the next path to it
     };
 
     std::mutex StateLock;
@@ -188,6 +190,12 @@ namespace
     constexpr uint32 CAPPED_WAY_KEEP_MS = 10000;
     constexpr float CAPPED_WAY_KEEP_YD = 5.0f;
     constexpr float WIDE_KEEP_TARGET_YD = 10.0f;   // a target moved this little keeps the wide way
+    // A navmesh path the walk validator refuses (a terrain lip steeper than a player climbs, which the mesh's climb filter
+    // joined to the floors on both sides) is searched again paying PathDoorFilter::AVOID_COST for the polygon at the
+    // refusal; a refusal of that way adds its polygon too, up to AVOID_ROUNDS searches per call and AVOID_MAX_POLYS
+    // polygons per target.
+    constexpr uint32 AVOID_ROUNDS = 3;
+    constexpr size_t AVOID_MAX_POLYS = 8;
     // A wider search that runs out of CAPPED_WAY_SEARCH_NODES is asked once more with the island test's budget: the way
     // from the Quaking Cavern (area 14099) at (3244.3, -1394.7, 78.1), west of Wingrest Embassy, to the Restless Wetlands
     // at (3105, -1813, 18) is 235 polygons and 1369 yd back east and round by the coast, found after 9444 nodes, while
@@ -1908,6 +1916,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             st.WideClosed = old.WideClosed;
             st.WidePath = old.WidePath;
         }
+        if (old.Has && !old.AvoidPolys.empty() && old.AvoidMapId == bot->GetMapId()
+            && std::hypot(old.DstX - x, old.DstY - y) <= WIDE_KEEP_TARGET_YD && std::fabs(old.DstZ - z) <= WIDE_KEEP_TARGET_YD)
+        {
+            st.AvoidMapId = old.AvoidMapId;
+            st.AvoidPolys = old.AvoidPolys;
+        }
     }
     // A moving chase target keeps its steering state but steers to where the target is now.
     st.DstX = x;
@@ -2587,6 +2601,96 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         endToDst = pathEndGap(prefix);
     };
 
+    // The navmesh's way to the target round the polygons where the walk validator refused its path (AVOID_COST each,
+    // SteerState::AvoidPolys): the walk round a terrain lip the mesh joined to the floors on both sides (Den of Nalorakk's
+    // rock lip at (4233, -5197), z 98 to 102.7 in 2 yd, under The Hoardmonger's terrace, whose ramp lies 15 yd east). The
+    // validator itself is not relaxed: a way that still crosses the refused polygon (the mesh has no other) is refused
+    // again, and the leg walks at most STEER_HORIZON_YD of the way.
+    auto tryAvoid = [&](PathGenerator const& path, BotWalkValidator::Result const& refusal)
+    {
+        if (BotWalkValidator::CurrentMode() != BotWalkValidator::Mode::Enforce)
+            return;
+        if (st.AvoidMapId != bot->GetMapId())
+        {
+            st.AvoidPolys.clear();
+            st.AvoidMapId = bot->GetMapId();
+        }
+        auto addPoly = [&](BotWalkValidator::Result const& r)
+        {
+            uint64 const poly = path.PolyOf(G3D::Vector3(r.X, r.Y, r.LineZ));
+            if (!poly || st.AvoidPolys.size() >= AVOID_MAX_POLYS
+                || std::find(st.AvoidPolys.begin(), st.AvoidPolys.end(), poly) != st.AvoidPolys.end())
+                return false;
+            st.AvoidPolys.push_back(poly);
+            return true;
+        };
+        addPoly(refusal);
+        if (st.AvoidPolys.empty())
+            return;
+        G3D::Vector3 const from(bx, by, bz), to(x, y, z);
+        for (uint32 round = 0; round < AVOID_ROUNDS; ++round)
+        {
+            Movement::PointsArray way;
+            PathGenerator::LongPathResult const r = path.SearchLongPath(from, to, CAPPED_WAY_SEARCH_NODES, CAPPED_WAY_SEARCH_POLYS,
+                nullptr, 0, &way, &st.AvoidPolys);
+            char const* fail = nullptr;
+            Movement::PointsArray prefix;
+            if (!r.Reached || way.size() < 2 || std::hypot(way.back().x - x, way.back().y - y) > NEAR_LAND_GAP_YD
+                || !BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), way.back().z, x, y, z))
+                fail = "unreached";
+            else
+            {
+                prefix.push_back(G3D::Vector3(bx, by, bz));
+                float left = STEER_HORIZON_YD;
+                for (size_t i = 1; i < way.size(); ++i)
+                {
+                    float const seg = (way[i] - way[i - 1]).length();
+                    if (seg <= left)
+                    {
+                        prefix.push_back(way[i]);
+                        left -= seg;
+                        continue;
+                    }
+                    if (left >= 1.0f || prefix.size() < 2)
+                        prefix.push_back(way[i - 1] + (way[i] - way[i - 1]) * (left / seg));
+                    break;
+                }
+                uint32 const rejected = walk.Rejected;
+                if (hereLeg(prefix, x, y, z))
+                    fail = "here";
+                else if (!WalkOk(bot, prefix, uint32(PATHFIND_NORMAL), caller, "avoid", walk, &walkTries))
+                {
+                    if (walk.Rejected > rejected && addPoly(walk.Last))
+                    {
+                        if (events)
+                            tries += Trinity::StringFormat(" avoid:walk:round={}:polys={}", round, st.AvoidPolys.size());
+                        continue;
+                    }
+                    fail = "walk";
+                }
+            }
+            if (events)
+                tries += Trinity::StringFormat(" avoid:{}:round={}:polys={}:searched={}", fail ? fail : "ok", round, st.AvoidPolys.size(), r.Searched);
+            if (fail)
+                return;
+            accepted = true;
+            far = (prefix.back() - way.back()).length() > 1.0f;
+            legPath = prefix;
+            farPlan = "avoid_path";
+            awayLeg = true;
+            turn = 0;
+            px = prefix.back().x;
+            py = prefix.back().y;
+            pz = prefix.back().z;
+            pathType = PATHFIND_NORMAL;
+            legCause = "avoid_path";
+            points = prefix.size();
+            pathLen = PathLength(prefix);
+            endToDst = pathEndGap(prefix);
+            return;
+        }
+    };
+
     // The navmesh path type from the bot to (x, y, z), for the floor exit's drop test (PlanFloorExit).
     uint32 directType = 0;
     if (d2 <= STEER_HORIZON_YD)
@@ -2637,7 +2741,20 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             }
         }
         bool const directHere = Walkable(bot, path) && hereLeg(path.GetPath(), x, y, z);
-        if (!accepted && Walkable(bot, path) && !directHere && WalkOk(bot, path, caller, "direct", walk, &walkTries))
+        bool directOk = false;
+        bool directRefused = false;             // the walk validator refused the direct path (tryAvoid's first polygon)
+        BotWalkValidator::Result directRefusal;
+        if (!accepted && Walkable(bot, path) && !directHere)
+        {
+            uint32 const rejected = walk.Rejected;
+            directOk = WalkOk(bot, path, caller, "direct", walk, &walkTries);
+            if (!directOk && walk.Rejected > rejected)
+            {
+                directRefused = true;
+                directRefusal = walk.Last;
+            }
+        }
+        if (directOk)
         {
             accepted = true;
             legPath = path.GetPath();
@@ -2703,6 +2820,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             // no shortcut line): the wider search's way (tryWide).
             if (!accepted && (path.GetPathType() & PATHFIND_INCOMPLETE) && !(path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
                 tryWide(path);
+
+            // The direct path the walk validator refused: the navmesh's way round the refused polygon.
+            if (!accepted && directRefused)
+                tryAvoid(path, directRefusal);
         }
     }
     else
@@ -2742,6 +2863,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         if (!accepted && !wideHeld && bot->GetMap()->IsDungeon() && (farType & PATHFIND_INCOMPLETE)
             && !(farType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
             tryWide(direct);
+        bool farRefused = false;                // the walk validator refused the far leg's path prefix (tryAvoid's first polygon)
+        BotWalkValidator::Result farRefusal;
         if (!accepted && !wideHeld)
         {
             Movement::PointsArray const& full = direct.GetPath();
@@ -2777,7 +2900,14 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                         prefix.push_back(full[i - 1] + (full[i] - full[i - 1]) * (left / seg));
                     break;
                 }
-                if (WalkOk(bot, prefix, uint32(directType), caller, "path", walk, &walkTries))
+                uint32 const rejected = walk.Rejected;
+                bool const prefixOk = WalkOk(bot, prefix, uint32(directType), caller, "path", walk, &walkTries);
+                if (!prefixOk && walk.Rejected > rejected)
+                {
+                    farRefused = true;
+                    farRefusal = walk.Last;
+                }
+                if (prefixOk)
                 {
                     accepted = true;
                     legPath = prefix;
@@ -2801,6 +2931,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     + (st.CapHas ? Trinity::StringFormat("[capped:polys={}:reached={}:searched={}]", direct.GetPolyLength(),
                         uint32(st.CapReached), st.CapSearched) : std::string());
         }
+
+        // The path prefix the walk validator refused: the navmesh's way round the refused polygon, before the bearings
+        // (whose straight legs lead back to the same refusal).
+        if (!accepted && !wideHeld && farRefused)
+            tryAvoid(direct, farRefusal);
 
         // Each refused bearing, for Travel.steer.blocked: turn:path_type:leg z:shortcut cause.
 
