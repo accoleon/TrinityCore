@@ -2388,6 +2388,8 @@ namespace DeathbringerReapersMark
     static constexpr uint32 ExterminateFirst   = 441424;
     static constexpr uint32 ExterminateSecond  = 441426;
     static constexpr uint32 MarkGrantsSet      = 1265855; // effect 0: Exterminate stacks from casting Reaper's Mark
+    static constexpr uint32 BindInDarkness     = 440031;  // Shadowfrost hits add 2 stacks to the mark, 4 when critical
+    static constexpr uint32 GrimReaper         = 434905;  // effect 0: explosion damage bonus at 0 % target health
 
     static void GrantExterminate(Unit* caster, int32 stacks)
     {
@@ -2405,8 +2407,9 @@ namespace DeathbringerReapersMark
 }
 
 // 434765 - Reaper's Mark (on the marked enemy)
-// Each Shadow or Frost hit of the death knight who marked the enemy adds a stack; at max stacks or when the mark expires
-// it explodes for 436304 per stack (effect 0 for Blood, effect 1 otherwise).
+// Each Shadow or Frost hit of the death knight who marked the enemy adds a stack (with Bind in Darkness a Shadowfrost hit
+// adds 2, or 4 when it is a critical strike); at max stacks or when the mark expires it explodes for 436304 per stack
+// (effect 0 for Blood, effect 1 otherwise).
 class spell_dk_reapers_mark_aura : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -2422,17 +2425,30 @@ class spell_dk_reapers_mark_aura : public AuraScript
         return damage && damage->GetDamage() && (damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FROST));
     }
 
-    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    int32 StacksFor(ProcEventInfo const& eventInfo) const
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        uint32 const shadowfrost = SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FROST;
+        Unit* caster = GetCaster();
+        if (!damage || (damage->GetSchoolMask() & shadowfrost) != shadowfrost || !caster
+            || !caster->HasAura(DeathbringerReapersMark::BindInDarkness))
+            return 1;
+        return (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) ? 4 : 2;
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
-        if (GetStackAmount() + 1 >= int32(GetSpellInfo()->StackAmount))
+        int32 const maxStacks = int32(GetSpellInfo()->StackAmount);
+        int32 const stacks = StacksFor(eventInfo);
+        if (GetStackAmount() + stacks >= maxStacks)
         {
-            ModStackAmount(1);
+            ModStackAmount(maxStacks - GetStackAmount());
             Explode();
             Remove();
             return;
         }
-        ModStackAmount(1);
+        ModStackAmount(stacks);
     }
 
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -2484,7 +2500,8 @@ class spell_dk_deathbringer_spec_damage : public SpellScript
     }
 };
 
-// 436304 - Reaper's Mark (explosion): the spec's effect, times the mark's stacks
+// 436304 - Reaper's Mark (explosion): the spec's effect, times the mark's stacks; Grim Reaper adds up to its effect 0
+// percent in proportion to the target's missing health
 class spell_dk_reapers_mark_explosion : public SpellScript
 {
     void FilterEffect(SpellEffIndex effIndex)
@@ -2499,8 +2516,13 @@ class spell_dk_reapers_mark_explosion : public SpellScript
         bool const blood = GetCaster()->HasAura(SPELL_DK_BLOOD);
         if ((effIndex == EFFECT_0) != blood)
             return;
+        int32 damage = GetHitDamage();
         if (int32 const* stacks = std::any_cast<int32>(&GetSpell()->m_customArg))
-            SetHitDamage(GetHitDamage() * std::max(1, *stacks));
+            damage *= std::max(1, *stacks);
+        if (AuraEffect const* grimReaper = GetCaster()->GetAuraEffect(DeathbringerReapersMark::GrimReaper, EFFECT_0))
+            if (Unit* target = GetHitUnit())
+                AddPct(damage, grimReaper->GetAmount() * (100.0f - target->GetHealthPct()) / 100.0f);
+        SetHitDamage(damage);
     }
 
     // Swift and Painful: when Soul Rupture strikes no enemy (none near the marked target), the explosion grants Strength
@@ -2538,12 +2560,20 @@ class spell_dk_reapers_mark_explosion : public SpellScript
     }
 };
 
-// 439843 - Reaper's Mark: the class set grants Exterminate stacks on cast
+// 439843 - Reaper's Mark: the initial strike deals effect 0 for Blood and effect 3 for the other specs; the class set grants
+// Exterminate stacks on cast
 class spell_dk_reapers_mark_exterminate : public SpellScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ DeathbringerReapersMark::ExterminateBuff });
+        return ValidateSpellInfo({ DeathbringerReapersMark::ExterminateBuff }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
+    }
+
+    void FilterEffect(SpellEffIndex effIndex)
+    {
+        bool const blood = GetCaster()->HasAura(SPELL_DK_BLOOD);
+        if (effIndex != (blood ? EFFECT_0 : EFFECT_3))
+            PreventHitDefaultEffect(effIndex);
     }
 
     void HandleAfterCast() const
@@ -2554,6 +2584,7 @@ class spell_dk_reapers_mark_exterminate : public SpellScript
 
     void Register() override
     {
+        OnEffectLaunchTarget += SpellEffectFn(spell_dk_reapers_mark_exterminate::FilterEffect, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
         AfterCast += SpellCastFn(spell_dk_reapers_mark_exterminate::HandleAfterCast);
     }
 };
