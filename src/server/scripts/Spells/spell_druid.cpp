@@ -4696,6 +4696,34 @@ class spell_dru_harmony_of_the_heavens : public SpellScript
     }
 };
 
+// 194153 - Starfire: the enemies around the target take effect 2 percent of the target's damage, and Lunar Calling's
+// bonus 429523 (effect 0) raises the primary target's damage only ("$m1*$m3/100)/(1+$429523s1/100)" in its tooltip).
+class spell_dru_starfire_secondary : public SpellScript
+{
+    static constexpr uint32 LunarCalling = 429523;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 }, { LunarCalling, EFFECT_0 } });
+    }
+
+    void HandleDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (!victim || victim == GetExplTargetUnit())
+            return;
+
+        float multiplier = GetEffectInfo(EFFECT_2).CalcValue(GetCaster()) / 100.0f;
+        if (AuraEffect const* lunarCalling = GetCaster()->GetAuraEffect(LunarCalling, EFFECT_0))
+            multiplier /= 1.0f + lunarCalling->GetAmount() / 100.0f;
+        pctMod *= multiplier;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dru_starfire_secondary::HandleDamage);
+    }
+};
+
 // 194153 - Starfire, 190984 - Wrath: casting Starfire turns the Eclipse button to Lunar Eclipse, Wrath back to Solar
 class spell_dru_eclipse_mode : public SpellScript
 {
@@ -4795,6 +4823,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_touch_the_cosmos);
     RegisterSpellScript(spell_dru_touch_the_cosmos_spend);
     RegisterSpellScript(spell_dru_star_cascade);
+    RegisterSpellScript(spell_dru_starfire_secondary);
     RegisterSpellScript(spell_dru_star_cascade_starsurge);
     RegisterSpellScript(spell_dru_hail_of_stars);
     RegisterSpellScript(spell_dru_harmony_of_the_heavens);
