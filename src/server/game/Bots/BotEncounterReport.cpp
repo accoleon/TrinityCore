@@ -41,6 +41,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <map>
 #include <mutex>
 #include <set>
 #include <string>
@@ -113,6 +114,18 @@ namespace
         uint32 LastSpell = 0;
         uint32 LastEntry = 0;
         std::string LastName;
+        // the lowest health percent a hit left (Combat.heal.tank_low / raid_low), when, and who was hitting
+        double LowPct = 101.0;
+        int64 LowMs = 0;
+        std::string LowBy;
+        std::string LowBoss;
+        bool IsTank() const { return QueuedRole[0] ? std::string_view(QueuedRole) == "tank" : std::string_view(Role) == "tank"; }
+    };
+
+    /// One healer's healing of one tank in one pull.
+    struct TankHealRow
+    {
+        int64 Amount = 0, Overheal = 0, Heals = 0;
     };
 
     struct TargetRow
@@ -308,6 +321,7 @@ struct BotEncounterBook
     std::vector<DeathRow> Deaths;
     std::vector<NoteRow> Notes;
     std::unordered_map<ReceivedAuraKey, ReceivedAuraRow, ReceivedAuraKeyHash> Auras;
+    std::map<std::pair<uint64, uint64>, TankHealRow> TankHeals;    // (healer, tank) player counters
     // the hooks' own cost
     uint64 HookCalls = 0;
     uint64 HookNs = 0;
@@ -507,6 +521,22 @@ namespace
                 { SV::Integer(id), SV::Integer(int64(k.Guid)), SV::Integer(k.Spell), SV::Integer(int64(k.Source)),
                   SV::Integer(k.SourceEntry), SV::Str(a.SourceName), SV::Integer(a.Applications), SV::Integer(a.UptimeMs),
                   SV::Integer(a.Self ? 1 : 0), SV::Integer(a.Refreshes), SV::Str(JoinSources(a.Sources)) });
+        // The healing of the tanks: always on, one row per tank and one per healer-tank pair, at the pull's end.
+        auto const nameOf = [&](uint64 guid) { auto const found = book.Players.find(guid); return found != book.Players.end() ? found->second.Name : std::string(); };
+        for (auto const& [guid, p] : book.Players)
+        {
+            if (p.LowPct > 100.0)
+                continue;
+            BotEvent("Combat", "heal", p.IsTank() ? "tank_low" : "raid_low").GuidCounter(guid).By("framework")
+                .UInt("encounter", book.Id).UInt("encounter_id", book.EncounterId).Str("name", p.Name).UInt("guid", guid)
+                .Str("role", p.QueuedRole[0] ? p.QueuedRole : p.Role).Real("low_pct", std::round(p.LowPct * 10.0) / 10.0)
+                .Int("t_ms", p.LowMs).Str("by", p.LowBy).Str("boss", p.LowBoss).Str("result", result).Emit();
+        }
+        for (auto const& [pair, row] : book.TankHeals)
+            BotEvent("Combat", "heal", "to_tank").GuidCounter(pair.first).By("framework")
+                .UInt("encounter", book.Id).UInt("encounter_id", book.EncounterId).Str("healer", nameOf(pair.first)).UInt("healer_guid", pair.first)
+                .Str("tank", nameOf(pair.second)).UInt("tank_guid", pair.second).Int("amount", row.Amount).Int("overheal", row.Overheal)
+                .Int("heals", row.Heals).Str("result", result).Emit();
         for (NoteRow const& n : book.Notes)
             sBotEventLog->PushSql("INSERT INTO encounter_note (encounter, t_ms, key, value, text) VALUES (?, ?, ?, ?, ?)",
                 { SV::Integer(id), SV::Integer(n.T), SV::Str(n.Key), SV::Number(n.Value), SV::Str(n.Text) });
@@ -755,6 +785,27 @@ void BotEncounterReport::OnDamage(BotEncounterBook* book, Unit* attacker, Unit* 
         p.LastSpell = spellId;
         p.LastEntry = sourceEntry;
         p.LastName = attacker ? attacker->GetName() : std::string();
+
+        if (victimPlayer->GetMaxHealth())
+        {
+            int64 const left = killed ? 0 : std::max<int64>(int64(health) - removed, 0);
+            double const pct = 100.0 * double(left) / double(victimPlayer->GetMaxHealth());
+            if (pct < p.LowPct)
+            {
+                p.LowPct = pct;
+                p.LowMs = NowMs() - book->OpenedMs;
+                p.LowBy = attacker ? attacker->GetName() : std::string();
+                p.LowBoss.clear();
+                // the boss whose victim the player is when it reaches a new low
+                for (auto const& [guid, t] : book->Targets)
+                    if (Creature* boss = book->Owner ? book->Owner->GetCreature(guid) : nullptr)
+                        if (boss->IsAlive() && boss->GetVictim() == victimPlayer && boss->GetMaxHealth() >= 10000000)
+                        {
+                            p.LowBoss = boss->GetName();
+                            break;
+                        }
+            }
+        }
     }
 }
 
@@ -779,6 +830,14 @@ void BotEncounterReport::OnHeal(BotEncounterBook* book, Unit* healer, Unit* targ
     if (!owner)
         return;
     book->Ensure(owner, NowMs());
+    if (Player* targetPlayer = target->ToPlayer())
+        if (book->Ensure(targetPlayer, NowMs()).IsTank())
+        {
+            TankHealRow& pair = book->TankHeals[{ owner->GetGUID().GetCounter(), targetPlayer->GetGUID().GetCounter() }];
+            pair.Amount += gain;
+            pair.Overheal += heal > gain ? int64(heal - gain) : 0;
+            ++pair.Heals;
+        }
     SpellRow& r = book->Row(owner->GetGUID().GetCounter(), SourceEntryOf(healer), spell ? spell->Id : 0, Kind::Heal);
     r.Amount += gain;
     r.Overheal += heal > gain ? int64(heal - gain) : 0;
