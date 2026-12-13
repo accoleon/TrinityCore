@@ -130,6 +130,9 @@ enum MageSpells
     SPELL_MAGE_PYROCLASM_TALENT                  = 269650,
     SPELL_MAGE_PYROCLASM_BUFF                    = 269651,
     SPELL_MAGE_FROM_THE_ASHES                    = 342344,
+    SPELL_MAGE_FIRED_UP_TALENT                   = 1257343,
+    SPELL_MAGE_FIRED_UP_BUFF                     = 1257350,
+    SPELL_MAGE_GLORIOUS_INCANDESCENCE_FIRE       = 451073,
     SPELL_MAGE_PYROTECHNICS                      = 157644,
     SPELL_MAGE_RADIANT_SPARK_PROC_BLOCKER        = 376105,
     SPELL_MAGE_RAY_OF_FROST_BONUS                = 208141,
@@ -516,6 +519,12 @@ static void CastMeteorite(Unit* caster, Unit* target, Spell const* triggeringSpe
         .TriggerFlags = TRIGGERED_FULL_MASK,
         .TriggeringSpell = triggeringSpell
     });
+}
+
+static bool IsFireMage(Unit const* unit)
+{
+    Player const* player = unit ? unit->ToPlayer() : nullptr;
+    return player && player->GetPrimarySpecialization() == ChrSpecialization::MageFire;
 }
 }
 
@@ -1641,6 +1650,7 @@ class spell_mage_firestarter_dots : public AuraScript
 };
 
 // 108853 - Fire Blast
+// With Glorious Incandescence 451073 up, Fire Blast calls down 449394 effect 0's count of Meteorites on its target.
 class spell_mage_fire_blast : public SpellScript
 {
     void CalcCritChance(Unit const* /*victim*/, float& critChance)
@@ -1648,9 +1658,63 @@ class spell_mage_fire_blast : public SpellScript
         critChance = 100.0f;
     }
 
+    void HandleMeteorites() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !caster->HasAura(SPELL_MAGE_GLORIOUS_INCANDESCENCE_FIRE))
+            return;
+        caster->RemoveAurasDueToSpell(SPELL_MAGE_GLORIOUS_INCANDESCENCE_FIRE);
+        int32 count = 0;
+        if (AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_GLORIOUS_INCANDESCENCE, EFFECT_0))
+            count = int32(talent->GetAmount());
+        for (int32 i = 0; i < count; ++i)
+            ArcaneProcs::CastMeteorite(caster, target, GetSpell());
+    }
+
     void Register() override
     {
         OnCalcCritChance += SpellOnCalcCritChanceFn(spell_mage_fire_blast::CalcCritChance);
+        AfterHit += SpellHitFn(spell_mage_fire_blast::HandleMeteorites);
+    }
+};
+
+// 451073 - Glorious Incandescence (Fire)
+// The buff waits for the next Fire Blast (spell_mage_fire_blast spends it); no other spell consumes its charge.
+class spell_mage_glorious_incandescence_fire : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_mage_glorious_incandescence_fire::CheckProc);
+    }
+};
+
+// 133 - Fireball
+// Pyrocosm 1260673 (Fire): "Damage from Fireball has a $s2% chance to summon a Meteorite."
+class spell_mage_fireball_pyrocosm : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MAGE_PYROCOSM) && ArcaneProcs::IsFireMage(GetCaster());
+    }
+
+    void HandleHit() const
+    {
+        Unit* caster = GetCaster();
+        if (Unit* target = GetHitUnit())
+            if (AuraEffect const* chance = caster->GetAuraEffect(SPELL_MAGE_PYROCOSM, EFFECT_1))
+                if (roll_chance(chance->GetAmount()))
+                    ArcaneProcs::CastMeteorite(caster, target, GetSpell());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_mage_fireball_pyrocosm::HandleHit);
     }
 };
 
@@ -2152,10 +2216,27 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
             if (Aura* pyroclasm = caster->GetAura(SPELL_MAGE_PYROCLASM_BUFF))
                 pyroclasm->ModStackAmount(-1);
 
-        if (_affectedByHotStreak)
-            if (AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_PYROCLASM_TALENT, EFFECT_0))
-                if (roll_chance(talent->GetAmount()))
-                    caster->CastSpell(caster, SPELL_MAGE_PYROCLASM_BUFF, GetSpell());
+        if (!_affectedByHotStreak)
+            return;
+
+        if (AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_PYROCLASM_TALENT, EFFECT_0))
+            if (roll_chance(talent->GetAmount()))
+                caster->CastSpell(caster, SPELL_MAGE_PYROCLASM_BUFF, GetSpell());
+
+        // Fired Up 1257343: "Consuming Hot Streak has a $s1% chance to grant you a stack of Fired Up".
+        if (AuraEffect const* firedUp = caster->GetAuraEffect(SPELL_MAGE_FIRED_UP_TALENT, EFFECT_0))
+            if (roll_chance(firedUp->GetAmount()))
+                caster->CastSpell(caster, SPELL_MAGE_FIRED_UP_BUFF, GetSpell());
+
+        // Spellfire Spheres 448601 (Fire): "Consuming Hot Streak has a $s2% chance to conjure a Spellfire Sphere"; with
+        // Glorious Incandescence 449394 the conjured sphere readies the Fire Blast Meteorite storm 451073.
+        if (AuraEffect const* spheres = caster->GetAuraEffect(SPELL_MAGE_SPELLFIRE_SPHERES, EFFECT_1))
+            if (roll_chance(spheres->GetAmount()))
+            {
+                caster->CastSpell(caster, SPELL_MAGE_SPELLFIRE_SPHERE, GetSpell());
+                if (caster->HasAura(SPELL_MAGE_GLORIOUS_INCANDESCENCE))
+                    caster->CastSpell(caster, SPELL_MAGE_GLORIOUS_INCANDESCENCE_FIRE, GetSpell());
+            }
     }
 
     void Register() override
@@ -3371,6 +3452,14 @@ class spell_mage_meteorite_pyrocosm : public SpellScript
     void HandleLanding() const
     {
         Unit* caster = GetCaster();
+        // Fire: "When a Meteorite lands, the cooldown of Fire Blast is reduced by $s4" (effect 3, milliseconds).
+        if (ArcaneProcs::IsFireMage(caster))
+        {
+            if (AuraEffect const* reduction = caster->GetAuraEffect(SPELL_MAGE_PYROCOSM, EFFECT_3))
+                caster->GetSpellHistory()->ModifyChargeRecoveryTime(sSpellMgr->AssertSpellInfo(SPELL_MAGE_FIRE_BLAST, DIFFICULTY_NONE)->ChargeCategoryId,
+                    -Milliseconds(int32(reduction->GetAmount())));
+            return;
+        }
         if (AuraEffect const* chance = caster->GetAuraEffect(SPELL_MAGE_PYROCOSM, EFFECT_4))
             if (roll_chance(chance->GetAmount()))
                 ArcaneProcs::GrantClearcasting(caster, "pyrocosm_meteorite", GetSpell());
@@ -3389,6 +3478,9 @@ class spell_mage_spellfire_spheres : public AuraScript
 {
     bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
     {
+        // Fire conjures its spheres from consuming Hot Streak! (spell_mage_hot_streak_ignite_marker), not from every spell.
+        if (ArcaneProcs::IsFireMage(GetTarget()))
+            return false;
         Spell const* spell = eventInfo.GetProcSpell();
         if (!spell || spell->IsTriggered() || spell == _lastSpell)
             return false;
@@ -3624,6 +3716,8 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_overflowing_energy);
     RegisterSpellScript(spell_mage_hot_streak_ignite_marker);
     RegisterSpellScript(spell_mage_from_the_ashes);
+    RegisterSpellScript(spell_mage_glorious_incandescence_fire);
+    RegisterSpellScript(spell_mage_fireball_pyrocosm);
     RegisterSpellScript(spell_mage_hyper_impact);
     RegisterSpellScript(spell_mage_ice_barrier);
     RegisterSpellScript(spell_mage_ice_block);
