@@ -111,9 +111,9 @@ namespace
     };
 
     /// The upcoming raid damage windows and tank hits of the bosses engaged with \a anchor, over the whole pending
-    /// EventMap of each: a pending event whose `bot_boss_event_cast` cast row is a guide `raid_cooldown` rule's cast
-    /// (the rule's window after the cast), or that has follow-up hit rows (target kind `other`: the damage lands when
-    /// the cast ends), or whose cast is at the boss's victim with no hit row (a tank hit).
+    /// EventMap of each: a pending event whose `bot_boss_event_cast` cast row (its first site that is not `other`) is a
+    /// guide `raid_cooldown` rule's cast gives the rule's window after the cast; one with follow-up hit rows (`other`
+    /// rows at a later site) gives a window from the cast's end, or a tank hit when the cast is at the boss's victim.
     void CollectUpcoming(Player* anchor, ObjectGuid party, uint32 now, std::vector<Upcoming>& windows,
         std::vector<BotCooldownBoard::TankHit>& tankHits)
     {
@@ -136,20 +136,22 @@ namespace
                 if (!casts)
                     continue;
                 uint32 castSpell = 0;
+                uint8 castSite = 0;
                 BotHealPredict::BossTarget castTarget = BotHealPredict::BossTarget::Other;
-                std::vector<uint32> hits;
                 for (BotHealPredict::BossCast const& cast : *casts)
-                {
-                    if (cast.Target == BotHealPredict::BossTarget::Other)
-                        hits.push_back(cast.SpellId);
-                    else if (!castSpell)
+                    if (cast.Target != BotHealPredict::BossTarget::Other && (!castSpell || cast.Site < castSite))
                     {
                         castSpell = cast.SpellId;
+                        castSite = cast.Site;
                         castTarget = cast.Target;
                     }
-                }
                 if (!castSpell)
                     continue;
+                // The follow-up hits: the `other` rows after the cast row.
+                std::vector<uint32> hits;
+                for (BotHealPredict::BossCast const& cast : *casts)
+                    if (cast.Target == BotHealPredict::BossTarget::Other && cast.Site > castSite)
+                        hits.push_back(cast.SpellId);
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(castSpell, difficulty);
                 uint32 const due = now + uint32(std::max<int64>(pending.Due.count(), 0));
                 uint32 const land = due + (info ? uint32(std::max<int32>(int32(info->CalcCastTime()), 0)) : 0);
@@ -175,17 +177,18 @@ namespace
                     upcoming.Window.StartMs = due + rule->FromMs;
                     upcoming.Window.EndMs = due + rule->ToMs;
                 }
-                else if (!hits.empty())
+                else if (hits.empty())
+                    continue;
+                else if (castTarget == BotHealPredict::BossTarget::Victim)
                 {
-                    upcoming.Window.StartMs = land;
-                    upcoming.Window.EndMs = land + BOT_COOLDOWN_PLAN_HIT_WINDOW_MS;
+                    if (Unit* const victim = boss->GetVictim(); victim && victim->IsPlayer())
+                        tankHits.push_back({ victim->GetGUID(), land, castSpell, key });
+                    continue;
                 }
                 else
                 {
-                    if (castTarget == BotHealPredict::BossTarget::Victim)
-                        if (Unit* const victim = boss->GetVictim(); victim && victim->IsPlayer())
-                            tankHits.push_back({ victim->GetGUID(), land, castSpell, key });
-                    continue;
+                    upcoming.Window.StartMs = land;
+                    upcoming.Window.EndMs = land + BOT_COOLDOWN_PLAN_HIT_WINDOW_MS;
                 }
                 windows.push_back(upcoming);
             }
