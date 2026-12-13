@@ -718,7 +718,7 @@ uint32 BotRotationMgr::AssignedGroupCooldown(Player* bot) const
     return order ? order->Spell : 0;
 }
 
-std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot) const
+std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot, uint32 spell) const
 {
     Group const* const group = bot->GetGroup();
     if (!group)
@@ -737,7 +737,7 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot) const
         auto const sequence = controller->CooldownBoard().Sequence.find(party);
         // The bot's own planned row keeps its cooldown for its window: no own cast that would leave it recovering then.
         if (sequence != controller->CooldownBoard().Sequence.end()
-            && BotCooldownPlan::HoldsOwnCooldowns(sequence->second, bot->GetGUID(), now, BOT_COOLDOWN_PLAN_LEAD_MS))
+            && BotCooldownPlan::HoldsOwnCooldowns(sequence->second, bot->GetGUID(), spell, now, BOT_COOLDOWN_PLAN_LEAD_MS))
             return true;
         // A planned window is due (from its order's lead to its end): its planned order answers it, no own cast in it.
         // Damage the plan does not hold keeps the own rows and the reactive windows outside that span.

@@ -227,9 +227,10 @@ namespace BotCooldownPlan
         std::string Reason;             // the plan's reason (pull, new_window, ...) or the close's
     };
 
-    /// Whether \a bot's own group cooldown casts wait for its own row in \a sequence: a planned row (its order not issued
-    /// yet) whose cooldown, cast at \a nowMs, would still be recovering when the row's order is due (`StartMs - leadMs`).
-    bool HoldsOwnCooldowns(std::vector<PlanEntry> const& sequence, ObjectGuid bot, uint32 nowMs, uint32 leadMs);
+    /// Whether \a bot's own cast of the group cooldown \a spell waits for its own row in \a sequence: a planned row of that
+    /// spell (0: any spell; its order not issued yet) whose cooldown, cast at \a nowMs, would still be recovering when the
+    /// row's order is due (`StartMs - leadMs`). A cooldown the bot holds no planned row of is free.
+    bool HoldsOwnCooldowns(std::vector<PlanEntry> const& sequence, ObjectGuid bot, uint32 spell, uint32 nowMs, uint32 leadMs);
 
     /// The sequence plan of the upcoming windows: one raid cooldown per window, never two. The windows are taken
     /// heaviest first (then the earliest); each takes, among the living healers of its party with a raid cooldown

@@ -894,8 +894,9 @@ public:
     uint32 TimelineDeadlyCount(Unit* anchor) const;
     /// A party healer other than \a bot is alive on its map and online.
     bool HasOtherPartyHealer(Player* bot) const;
-    /// A group cooldown is claimed for this window, or a party healer still has the first call at it.
-    bool GroupCooldownBlocked(Player* bot) const;
+    /// A group cooldown is claimed for this window, or a party healer still has the first call at it. \a spell is the
+    /// row's cooldown (0: any of the bot's group cooldowns).
+    bool GroupCooldownBlocked(Player* bot, uint32 spell = 0) const;
     /// The cast hooks: a successful cast of a row that reads the new gates takes the claim and emits the event.
     void OnTimelineExternalCast(Player* healer, Unit* target, SpellInfo const* info, bool reservationRow);
     void OnTimelineDefensiveCast(Player* bot, SpellInfo const* info);
@@ -914,7 +915,8 @@ public:
     /// `group_cooldown_claimed` on a map with a controller: blocked unless \a bot holds the accepted order of its party's
     /// open window. No answer (the timeline's claim decides) where the planner does not cover the party, where every
     /// window it has open found no candidate, and outside a window (a window the planner has yet to open blocks).
-    std::optional<bool> CooldownOrderGate(Player* bot) const;
+    /// \a spell is the row's cooldown: the bot's own planned row of that spell holds it (0: a planned row of any spell).
+    std::optional<bool> CooldownOrderGate(Player* bot, uint32 spell = 0) const;
     /// The aura and heal hooks: \a bot's ordered group cooldown landed on \a target.
     void NoteGroupCooldownOutcome(Player* bot, Unit const* target);
     /// The cast site: \a bot's group cooldown row cast \a info (SPELL_CAST_OK). Fires its order, or records an own cast.

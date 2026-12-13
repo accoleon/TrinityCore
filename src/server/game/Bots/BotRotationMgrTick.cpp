@@ -4888,10 +4888,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // `StepTarget` stays null for an action that named no target: the target-side gates then
         // read the victim, exactly as they do for a `self`/no-target action.
         ctx.StepTarget = target;
+        ctx.StepSpell = action.SpellId;
 
         ctx.PartyMemberStep = action.Target == BotRotationDsl::TargetKind::PartyMember;
         bool const matched = BotRotationDsl::Program::Match(rule, ctx);
         ctx.PartyMemberStep = false;
+        ctx.StepSpell = 0;
         if (!matched)
             continue;
 
@@ -5933,12 +5935,12 @@ bool BotRotationMgr::HasOtherPartyHealer(Player* bot) const
     return false;
 }
 
-bool BotRotationMgr::GroupCooldownBlocked(Player* bot) const
+bool BotRotationMgr::GroupCooldownBlocked(Player* bot, uint32 spell) const
 {
     if (!sBotTimeline->GroupCooldown() || !bot->GetMap())
         return true;
     // On a map with a controller the group cooldown board answers (its planner ranks the healers first).
-    if (std::optional<bool> const planned = CooldownOrderGate(bot))
+    if (std::optional<bool> const planned = CooldownOrderGate(bot, spell))
         return *planned;
     uint32 const now = GameTime::GetGameTimeMS();
     auto const [partyKey, mapKey] = PartyKeyOf(bot);

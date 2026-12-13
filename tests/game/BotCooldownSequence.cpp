@@ -345,13 +345,16 @@ TEST_CASE("Own cooldowns: a healer's planned row holds its own casts while the c
     };
     std::vector<BotCooldownPlan::PlanEntry> const sequence = { entry(1, 8000, BotCooldownPlan::PlanStatus::Planned) };
     // A cast now leaves Tranquility recovering at the row's order 6 s later: held.
-    CHECK(BotCooldownPlan::HoldsOwnCooldowns(sequence, Guid(1), Now, Lead));
+    CHECK(BotCooldownPlan::HoldsOwnCooldowns(sequence, Guid(1), Tranquility, Now, Lead));
+    CHECK(BotCooldownPlan::HoldsOwnCooldowns(sequence, Guid(1), 0, Now, Lead));
+    // Another group cooldown of the same healer is not the planned one: its own cast spends nothing the row needs.
+    CHECK_FALSE(BotCooldownPlan::HoldsOwnCooldowns(sequence, Guid(1), Tranquility + 1, Now, Lead));
     // Another healer holds no row: its own casts are free.
-    CHECK_FALSE(BotCooldownPlan::HoldsOwnCooldowns(sequence, Guid(2), Now, Lead));
+    CHECK_FALSE(BotCooldownPlan::HoldsOwnCooldowns(sequence, Guid(2), Tranquility, Now, Lead));
     // The row is further away than the recovery: a cast now is back in time.
-    CHECK_FALSE(BotCooldownPlan::HoldsOwnCooldowns({ entry(1, 190000, BotCooldownPlan::PlanStatus::Planned) }, Guid(1), Now, Lead));
+    CHECK_FALSE(BotCooldownPlan::HoldsOwnCooldowns({ entry(1, 190000, BotCooldownPlan::PlanStatus::Planned) }, Guid(1), Tranquility, Now, Lead));
     // An issued, fired or closed row holds nothing: the order or the re-plan answers it.
     for (BotCooldownPlan::PlanStatus status : { BotCooldownPlan::PlanStatus::Issued, BotCooldownPlan::PlanStatus::Fired,
         BotCooldownPlan::PlanStatus::Replanned, BotCooldownPlan::PlanStatus::Cancelled })
-        CHECK_FALSE(BotCooldownPlan::HoldsOwnCooldowns({ entry(1, 8000, status) }, Guid(1), Now, Lead));
+        CHECK_FALSE(BotCooldownPlan::HoldsOwnCooldowns({ entry(1, 8000, status) }, Guid(1), Tranquility, Now, Lead));
 }
