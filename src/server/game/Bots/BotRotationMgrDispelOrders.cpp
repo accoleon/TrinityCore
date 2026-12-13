@@ -1,0 +1,348 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+
+#include "BotRotationMgr.h"
+#include "BotAI.h"
+#include "BotDispelPlanner.h"
+#include "BotEncounter.h"
+#include "BotEventLog.h"
+#include "BotInstanceController.h"
+#include "BotMgr.h"
+#include "BotOrderEmit.h"
+#include "GameTime.h"
+#include "Group.h"
+#include "GroupMgr.h"
+#include "Map.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "SpellAuras.h"
+#include "SpellHistory.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "BotRotationMgrInternal.h"
+#include <algorithm>
+
+using namespace BotRotationDetail;
+
+namespace
+{
+    /// The reach a dispel with no range in its spell data is given.
+    constexpr float BOT_DISPEL_DEFAULT_RANGE = 40.0f;
+
+    /// The dispel spells \a program casts at an assigned order: the spells of its `assigned_dispel_target` rows.
+    std::vector<uint32> DispelRowsOf(BotRotationDsl::Program const& program)
+    {
+        std::vector<uint32> out;
+        for (BotRotationDsl::Rule const& rule : program.Rules())
+            if (rule.Action.SpellId && rule.Action.TargetExpr
+                && ExprReferencesGate(*rule.Action.TargetExpr, BotRotationDsl::G_AssignedDispelTarget)
+                && std::find(out.begin(), out.end(), rule.Action.SpellId) == out.end())
+                out.push_back(rule.Action.SpellId);
+        return out;
+    }
+
+    BotRotationDsl::Program const* ProgramOf(Player* player)
+    {
+        if (!player || !sBotMgr->IsBotLoggedIn(player->GetGUID()))
+            return nullptr;
+        uint32 const spec = sBotRotationMgr->GetRotationSpec(player);
+        return spec ? sBotRotationMgr->ResolveRotationProgram(player, spec) : nullptr;
+    }
+
+    float ReachOf(SpellInfo const* info, Player* bot)
+    {
+        float const range = info ? info->GetMaxRange(true, bot) : 0.0f;
+        return range > 0.0f ? range : BOT_DISPEL_DEFAULT_RANGE;
+    }
+
+    /// The types \a info removes for \a bot: every dispel effect that takes something off (its value with the caster's
+    /// spell mods, as the cast guard reads it), as `1 << DispelType`.
+    uint32 TypeMaskOf(SpellInfo const* info, Player* bot)
+    {
+        uint32 mask = 0;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_DISPEL)
+                && bot->ApplyEffectModifiers(info, effect.EffectIndex, effect.CalcValue(bot, nullptr, nullptr)) > 0.0)
+                mask |= SpellInfo::GetDispelMask(DispelType(effect.MiscValue));
+        return mask;
+    }
+
+    BotDispelPlan::Reason DispelOrderRefusal(Player* bot, uint32 spell, Unit* target)
+    {
+        using Reason = BotDispelPlan::Reason;
+        if (!bot->IsAlive())
+            return Reason::Dead;
+        if (bot->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            return Reason::Stunned;
+        if (bot->HasAuraType(SPELL_AURA_MOD_SILENCE))
+            return Reason::Silenced;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        if (!info || !bot->HasSpell(spell))
+            return Reason::NotKnown;
+        if (!bot->GetSpellHistory()->IsReady(info))
+            return Reason::Cooldown;
+        if (!target || !target->IsAlive() || !target->IsInWorld() || target->GetMap() != bot->GetMap())
+            return Reason::TargetDead;
+        if (target != bot && !bot->IsWithinDistInMap(target, ReachOf(info, bot)))
+            return Reason::Range;
+        if (target != bot && !bot->IsWithinLOSInMap(target))
+            return Reason::LineOfSight;
+        return Reason::None;
+    }
+}
+
+void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* map)
+{
+    BotDispelPlan::Lane board = controller.DispelLane();
+    BotDispelPlan::Config const config;
+    uint32 const now = GameTime::GetGameTimeMS();
+    BotDispelPlan::Snapshot snapshot;
+    snapshot.NowMs = now;
+
+    for (ObjectGuid const& groupGuid : controller.RunGroups())
+    {
+        Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+        if (!group)
+            continue;
+        std::vector<Player*> members;
+        bool engaged = false;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource())
+                if (member->IsInWorld() && member->GetMap() == map)
+                {
+                    members.push_back(member);
+                    if (member->IsAlive() && member->IsInCombat())
+                        engaged = true;
+                }
+        if (members.empty() || !engaged)
+            continue;
+        snapshot.Parties.push_back(groupGuid);
+
+        // The debuff applications: every harmful aura of a dispel type on a living member.
+        std::vector<Player*> bearers;
+        for (Player* const player : members)
+        {
+            BotDispelPlan::Member member;
+            member.Guid = player->GetGUID();
+            member.Name = player->GetName();
+            member.Party = groupGuid;
+            member.Subgroup = group->GetMemberGroup(player->GetGUID());
+            member.Alive = player->IsAlive();
+            snapshot.Members.push_back(std::move(member));
+            if (!player->IsAlive())
+                continue;
+            bool any = false;
+            for (auto const& entry : player->GetAppliedAuras())
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+                if (!info || info->IsPositive() || info->Dispel < DISPEL_MAGIC || info->Dispel > DISPEL_POISON)
+                    continue;
+                Aura const* const aura = entry.second->GetBase();
+                BotDispelPlan::Application application;
+                application.Bearer = player->GetGUID();
+                application.Aura = info->Id;
+                application.Caster = aura->GetCasterGUID();
+                application.Type = uint8(info->Dispel);
+                application.RemainingMs = aura->GetDuration();
+                // A cure removes every aura of its type: a listed aura of the type keeps them all, and an encounter's
+                // carried aura whose walk-out has not released keeps its own.
+                bool const blocked = BotRotationDsl::DoNotDispelAuraOn(player, DispelType(info->Dispel)) != 0;
+                if (blocked)
+                {
+                    bool held = BotEncounter::DispelHeld(player, info->Id);
+                    for (auto const& other : player->GetAppliedAuras())
+                    {
+                        SpellInfo const* const otherInfo = held ? nullptr : sSpellMgr->GetSpellInfo(other.first, DIFFICULTY_NONE);
+                        if (otherInfo && otherInfo->Dispel == info->Dispel && BotEncounter::DispelHeld(player, other.first))
+                            held = true;
+                    }
+                    application.Held = held;
+                    application.Skip = !held;
+                }
+                snapshot.Applications.push_back(application);
+                any = true;
+            }
+            if (any)
+                bearers.push_back(player);
+        }
+
+        // The bots with a dispel row and what they reach.
+        for (Player* const member : members)
+        {
+            BotRotationDsl::Program const* const program = ProgramOf(member);
+            if (!program)
+                continue;
+            std::vector<uint32> const rows = DispelRowsOf(*program);
+            if (rows.empty())
+                continue;
+            BotDispelPlan::Agent agent;
+            agent.Bot = member->GetGUID();
+            agent.Name = member->GetName();
+            agent.Party = groupGuid;
+            agent.Subgroup = group->GetMemberGroup(member->GetGUID());
+            agent.Alive = member->IsAlive();
+            agent.CanAct = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
+                && !member->HasAuraType(SPELL_AURA_MOD_SILENCE);
+            agent.Healer = IsPartyHealer(member);
+            float reach = 0.0f;
+            for (uint32 const spell : rows)
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+                if (!info || !member->HasSpell(spell))
+                    continue;
+                BotDispelPlan::Dispeller dispeller;
+                dispeller.Spell = spell;
+                dispeller.TypeMask = TypeMaskOf(info, member);
+                if (!dispeller.TypeMask)
+                    continue;
+                if (!member->GetSpellHistory()->IsReady(info))
+                    dispeller.ReadyInMs = uint32(std::max<int64>(1,
+                        std::chrono::duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+                reach = std::max(reach, ReachOf(info, member));
+                agent.Spells.push_back(dispeller);
+            }
+            if (agent.Spells.empty())
+                continue;
+            if (agent.Alive)
+                for (Player* const bearer : bearers)
+                    if (bearer != member && member->IsWithinDistInMap(bearer, reach) && member->IsWithinLOSInMap(bearer))
+                        agent.InReach.push_back({ bearer->GetGUID(), member->GetExactDist(bearer) });
+            snapshot.Agents.push_back(std::move(agent));
+        }
+    }
+
+    board.Sweep(snapshot, config);
+    std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, board, config);
+    std::vector<BotDispelPlan::Order> orders = BotDispelPlan::PlanDispels(snapshot, board, config, needs);
+    board.Commit(snapshot, std::move(orders), std::move(needs));
+    BotOrder::EmitChanges(controller.OrderBoard(), map);
+}
+
+void BotRotationMgr::RunDispelOrders(Player* bot)
+{
+    BotDispelPlan::Config const config;
+    uint32 const now = GameTime::GetGameTimeMS();
+    struct Mine { uint64 Id; BotDispelPlan::OrderState State; uint32 Spell; ObjectGuid Target; uint32 StateMs; };
+    std::vector<Mine> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return;
+        for (BotDispelPlan::Order const& order : controller->DispelLane().Orders())
+            if (order.Bot == bot->GetGUID() && order.Why != BotDispelPlan::Reason::Own && BotDispelPlan::IsUnfired(order.State))
+                mine.push_back({ order.Id, order.State, order.Spell, order.Target, order.StateMs });
+    }
+    if (mine.empty())
+        return;
+
+    std::vector<std::pair<uint64, BotDispelPlan::Reason>> answers;
+    for (Mine const& order : mine)
+    {
+        Unit* const target = ObjectAccessor::GetUnit(*bot, order.Target);
+        BotDispelPlan::Reason refusal = DispelOrderRefusal(bot, order.Spell, target);
+        if (refusal == BotDispelPlan::Reason::None && order.State == BotDispelPlan::OrderState::Accepted
+            && BotDispelPlan::Diff(now, order.StateMs) > int64(config.FireTimeoutMs))
+            refusal = BotDispelPlan::Reason::Busy;
+        if (order.State == BotDispelPlan::OrderState::Issued || refusal != BotDispelPlan::Reason::None)
+            answers.emplace_back(order.Id, refusal);
+    }
+
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return;
+    BotOrder::Board& orders = controller->OrderBoard();
+    for (auto const& [id, refusal] : answers)
+        orders.Ack(id, refusal, now);
+    BotOrder::EmitChanges(orders, bot->GetMap());
+}
+
+bool BotRotationMgr::DispelClaimed(Player* bot, Unit const* member)
+{
+    if (!bot || !member || !member->IsPlayer())
+        return false;
+    Group const* const group = bot->GetGroup();
+    if (!group)
+        return false;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return false;
+    BotDispelPlan::Lane board = controller->DispelLane();
+    if (!board.Planned(group->GetGUID()))
+        return false;
+    return board.Claimed(member->GetGUID(), GameTime::GetGameTimeMS(), BotDispelPlan::Config());
+}
+
+std::pair<uint32, Unit*> BotRotationMgr::AssignedDispel(Player* bot) const
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return { 0, nullptr };
+    BotDispelPlan::Order const* const order = controller->DispelLane().AcceptedOrderOf(bot->GetGUID());
+    if (!order)
+        return { 0, nullptr };
+    Unit* const target = ObjectAccessor::GetUnit(*bot, order->Target);
+    if (!target || !target->IsAlive())
+        return { 0, nullptr };
+    return { order->Spell, target };
+}
+
+uint64 BotRotationMgr::FireDispelOrder(Player* bot, Unit* target, SpellInfo const* info)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || !info || !target)
+        return 0;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return 0;
+    uint64 const id = controller->DispelLane().Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), target->GetGUID(),
+        target->GetName(), info->Id, GameTime::GetGameTimeMS());
+    BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
+    return id;
+}
+
+uint64 BotRotationMgr::NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* target, std::vector<BotDispelPlan::Attempt> const& attempts)
+{
+    Player* const bot = dispeller ? dispeller->ToPlayer() : nullptr;
+    if (!bot || !target || !sBotMgr->IsBotLoggedIn(bot->GetGUID()))
+        return 0;
+    Group const* const group = bot->GetGroup();
+    if (!group)
+        return 0;
+    BotControllerRef const controller = BotControllerRef::OfObject(target);
+    if (!controller)
+        return 0;
+    uint64 const id = controller->DispelLane().Outcome(bot->GetGUID(), bot->GetName(), group->GetGUID(), spellId, target->GetGUID(),
+        target->GetName(), attempts, GameTime::GetGameTimeMS());
+    BotOrder::EmitChanges(controller->OrderBoard(), target->GetMap());
+    return id;
+}
+
+void BotRotationMgr::NoteDispelAuraEnd(Player* bearer, Aura const* aura, uint8 removeMode)
+{
+    if (!bearer || !aura)
+        return;
+    // A dispel's own removal is closed by the cast's outcome (`NoteDispelOutcome`), which names the order that took it.
+    if (removeMode == AURA_REMOVE_BY_ENEMY_SPELL)
+        return;
+    BotControllerRef const controller = BotControllerRef::OfObject(bearer);
+    if (!controller)
+        return;
+    controller->DispelLane().AuraEnded(bearer->GetGUID(), aura->GetId(), aura->GetCasterGUID(), removeMode == AURA_REMOVE_BY_DEATH,
+        GameTime::GetGameTimeMS());
+    BotOrder::EmitChanges(controller->OrderBoard(), bearer->GetMap());
+}

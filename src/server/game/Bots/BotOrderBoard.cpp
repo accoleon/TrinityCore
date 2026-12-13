@@ -27,6 +27,7 @@ namespace BotOrder
             case OrderKind::Tactic:        return "tactic";
             case OrderKind::GroupCooldown: return "group_cooldown";
             case OrderKind::External:      return "external";
+            case OrderKind::Dispel:        return "dispel";
         }
         return "unknown";
     }

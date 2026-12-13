@@ -20,6 +20,7 @@
 
 #include "BotCooldownPlanner.h"
 #include "BotDungeonMgr.h"
+#include "BotDispelPlanner.h"
 #include "BotExternalPlanner.h"
 #include "BotKickPlanner.h"
 #include "BotOrderBoard.h"
@@ -163,6 +164,15 @@ struct BotExternalBoard
     uint32 LastPlanMs = 0;
 };
 
+/// The dispel coordination of one instance: the lane's state (`BotDispelPlan`). Written by `BotRotationMgr`
+/// (`PlanDispelOrders`, the executor, the dispel effect and aura-end hooks).
+struct BotDispelBoard
+{
+    BotDispelPlan::State Plan;
+    /// When the controller last planned (`BotRotationMgr::PlanDispelOrders`), getMSTime().
+    uint32 LastPlanMs = 0;
+};
+
 /// The per-instance owner of the bot dungeon runs on one `InstanceMap`: one `BotDungeonMgr::Run` per group that
 /// runs the instance (a raid normally has one), and each member's place in its run.
 ///
@@ -263,7 +273,7 @@ public:
 
     /// The instance map's tick (its worker, end of `InstanceMap::Update`): plans the kick orders of the runs' parties
     /// (`BotRotationMgr::PlanKickOrders`), their tactic orders (`BotRotationMgr::PlanTacticOrders`) and their group cooldown
-    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`), and closes the runs whose party is gone, throttled to one check every two seconds.
+    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`), and closes the runs whose party is gone, throttled to one check every two seconds.
     void Update(InstanceMap* map, uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------
@@ -276,6 +286,7 @@ public:
     BotKickBoard& KickBoard() { return _kickBoard; }
     BotCooldownBoard& CooldownBoard() { return _cooldownBoard; }
     BotExternalBoard& ExternalBoard() { return _externalBoard; }
+    BotDispelBoard& DispelBoard() { return _dispelBoard; }
     /// The instance's one order board: every kind's records (`BotOrder::Board`).
     BotOrder::Board& OrderBoard() { return _orderBoard; }
     /// The records of one kind on the order board, with that kind's own state.
@@ -283,6 +294,7 @@ public:
     BotTacticPlan::Lane TacticLane() { return BotTacticPlan::Lane(_orderBoard, _encounterBoard.TacticPlan); }
     BotCooldownPlan::Lane CooldownLane() { return BotCooldownPlan::Lane(_orderBoard, _cooldownBoard.Plan); }
     BotExternalPlan::Lane ExternalLane() { return BotExternalPlan::Lane(_orderBoard, _externalBoard.Plan); }
+    BotDispelPlan::Lane DispelLane() { return BotDispelPlan::Lane(_orderBoard, _dispelBoard.Plan); }
 
 private:
     friend class BotDungeonMgr;
@@ -310,6 +322,7 @@ private:
     BotKickBoard _kickBoard;
     BotCooldownBoard _cooldownBoard;
     BotExternalBoard _externalBoard;
+    BotDispelBoard _dispelBoard;
     BotOrder::Board _orderBoard;
 };
 

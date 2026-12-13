@@ -26,7 +26,7 @@
 #include <vector>
 
 /// The one order board of an instance: every order the instance controller gives a bot - a kick, a tactic, a group
-/// cooldown, an external - as one record (`Order`) with one id sequence, one state machine, one reason enum and one
+/// cooldown, an external, a dispel - as one record (`Order`) with one id sequence, one state machine, one reason enum and one
 /// change stream.
 ///
 /// A record holds the fields every kind has and, in the member of its kind, the fields only that kind uses. The kinds'
@@ -38,7 +38,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -139,6 +139,21 @@ namespace BotOrder
         uint32 Candidates = 0;          // the healers that could take it when it was issued
     };
 
+    /// The fields of a dispel order. The order's `Target` is the bearer and its `Spell` the dispel spell.
+    struct DispelFields
+    {
+        std::string TargetName;
+        uint32 Aura = 0;                // the debuff application the order removes (its spell id)
+        ObjectGuid AuraCaster;          // and the unit that cast it
+        uint8 Type = 0;                 // its dispel type (DispelType)
+        uint8 Tier = 0;                 // 0: a healer of the bearer's party, 1: another dispeller of the raid, 2: the bearer itself
+        uint32 NeedSinceMs = 0;         // the need this order answers began then (the need's key with the application)
+        uint32 FiredMs = 0;
+        bool OutcomeSeen = false;       // the dispel's effect ran inside the cast call, before the fire
+        Reason Outcome = Reason::None;  // that effect's result (None: the aura was removed)
+        uint32 Candidates = 0;          // the dispellers that could take it when it was issued
+    };
+
     struct Order
     {
         uint64 Id = 0;                  // one sequence for every kind
@@ -160,6 +175,7 @@ namespace BotOrder
         TacticFields Tactic;
         CooldownFields Cooldown;
         ExternalFields External;
+        DispelFields Dispel;
     };
 
     /// One state change, as the order stood after it.

@@ -41,6 +41,8 @@ namespace
     constexpr uint32 BOT_INSTANCE_COOLDOWN_PLAN_INTERVAL_MS = 100;
     /// The external orders are planned this often.
     constexpr uint32 BOT_INSTANCE_EXTERNAL_PLAN_INTERVAL_MS = 100;
+    /// The dispel orders are planned this often.
+    constexpr uint32 BOT_INSTANCE_DISPEL_PLAN_INTERVAL_MS = 100;
 
     /// The controllers this thread holds, innermost last.
     thread_local std::vector<BotInstanceController*> tHeld;
@@ -470,6 +472,11 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _externalBoard.LastPlanMs = now;
         sBotRotationMgr->PlanExternalOrders(*this, map);
+    }
+    if (map && getMSTimeDiff(_dispelBoard.LastPlanMs, now) >= BOT_INSTANCE_DISPEL_PLAN_INTERVAL_MS)
+    {
+        _dispelBoard.LastPlanMs = now;
+        sBotRotationMgr->PlanDispelOrders(*this, map);
     }
     if (_nextCloseMs && now < _nextCloseMs)
         return;

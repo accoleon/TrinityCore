@@ -17,6 +17,7 @@
 
 #include "BotDispelObs.h"
 #include "BotEventLog.h"
+#include "BotRotationMgr.h"
 #include "GameTime.h"
 #include "Group.h"
 #include "Player.h"
@@ -160,6 +161,7 @@ namespace BotDispelObs
             std::lock_guard<std::mutex> guard(Lock);
             LastEnded[target->GetGUID()] = { app.Id, info->Id, now, why };
         }
+        sBotRotationMgr->NoteDispelAuraEnd(target, aura, removeMode);
         Event("ended", target).By("framework").UInt("app", app.Id).Str("target", target->GetName())
             .UInt("target_guid", target->GetGUID().GetCounter()).UInt("aura", info->Id).Str("why", why).UInt("mode", removeMode)
             .Int("age_ms", int32(now - app.AppliedMs)).Emit();
@@ -194,7 +196,11 @@ namespace BotDispelObs
             for (auto itr = Casts.begin(); itr != Casts.end();)
                 itr = now - itr->second.Ms > 10000 ? Casts.erase(itr) : std::next(itr);
         }
-        uint64 const orderId = 0;
+        // The controller's dispel order board takes the cast's outcome first: the rows name the order it closed.
+        std::vector<BotDispelPlan::Attempt> aimed;
+        for (Attempt const& attempt : tried)
+            aimed.push_back({ attempt.Aura, attempt.AuraCaster, attempt.Removed });
+        uint64 const orderId = sBotRotationMgr->NoteDispelOutcome(dispeller, spell, target, aimed);
         auto const emit = [&](uint64 appId, uint32 appliedMs, Attempt const* attempt, Ended const* last)
         {
             BotEvent event = Event("cast", bearer);

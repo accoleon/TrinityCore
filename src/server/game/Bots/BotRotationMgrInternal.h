@@ -147,7 +147,9 @@ namespace BotRotationDsl
         // The controller's kick order the bot holds (accepted, unfired, its cast open) and that order's caster
         G_AssignedKick, G_AssignedKickTarget,
         // The controller's external order the bot holds (accepted, unfired): 1, its spell and the member to protect
-        G_AssignedExternal, G_AssignedExternalSpell, G_AssignedExternalTarget
+        G_AssignedExternal, G_AssignedExternalSpell, G_AssignedExternalTarget,
+        // The controller's dispel order the bot holds (accepted, unfired): 1, its spell and the member to dispel
+        G_AssignedDispel, G_AssignedDispelSpell, G_AssignedDispelTarget
     };
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not
