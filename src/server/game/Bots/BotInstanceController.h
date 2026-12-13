@@ -74,6 +74,9 @@ struct BotEncounterBoard
     BotTacticPlan::State TacticPlan;
     /// When the controller last planned them (`BotRotationMgr::PlanTacticOrders`).
     uint32 TacticLastPlanMs = 0;
+    /// Keyed by add: since when it walks free with no order on it, and when its last `Group.controller.tactic_gap` row
+    /// was written (0: none yet).
+    std::map<ObjectGuid, std::pair<uint32, uint32>> TacticGapWatch;    // bot-state: owner BotEncounterBoard
 };
 
 /// The kick coordination of one instance: each member's interrupt rank, the enemy casts a member committed a kick to
