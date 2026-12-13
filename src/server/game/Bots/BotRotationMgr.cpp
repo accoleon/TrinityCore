@@ -5028,8 +5028,7 @@ namespace
                 continue;
             if (uint64(unit->GetMaxHealth()) < uint64(bot->GetMaxHealth()) * 20)
                 continue;
-            // A boss body no one has damaged yet (a second Nek'zali the Soulcoiler that stays at full health while the
-            // fight goes on) takes no aura; the bot's own target rule opens on the boss it fights.
+            // A boss-sized enemy still at full health is not yet in the fight; the bot's own target rule opens on it.
             if (unit->GetHealth() >= unit->GetMaxHealth())
                 continue;
             Aura const* own = OwnTargetAura(unit, aura, bot->GetGUID());
