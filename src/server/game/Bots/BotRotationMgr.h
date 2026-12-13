@@ -970,7 +970,7 @@ public:
     uint64 FireDispelOrder(Player* bot, Unit* target, SpellInfo const* info);
     /// The dispel effect (`Spell::EffectDispel`): \a dispeller's \a spellId tried \a attempts on \a target. Returns the
     /// order id of the cast's record (0: none).
-    uint64 NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* target, std::vector<BotDispelPlan::Attempt> const& attempts);
+    uint64 NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* target, std::vector<BotDispelPlan::Attempt> const& attempts, bool triggered = false);
     /// \a aura ended on \a bearer (`Unit::_UnapplyAura`): its open dispel orders close.
     void NoteDispelAuraEnd(Player* bearer, Aura const* aura, uint8 removeMode);
 

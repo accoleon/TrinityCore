@@ -128,13 +128,15 @@ namespace BotDispelPlan
     }
 
     uint64 Lane::Outcome(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, ObjectGuid bearer,
-        std::string const& bearerName, std::vector<Attempt> const& attempts, uint32 nowMs)
+        std::string const& bearerName, std::vector<Attempt> const& attempts, uint32 nowMs, bool triggered)
     {
         Order* order = nullptr;
         for (Order& candidate : _board.Of(OrderKind::Dispel))
             if (candidate.Bot == bot && candidate.Spell == spell && candidate.Target == bearer && OpenOrder(candidate)
                 && candidate.State != OrderState::Issued && (!order || candidate.Id > order->Id))
                 order = &candidate;
+        if (triggered)
+            order = nullptr;
         // The result of the cast on the order's aura: removed, resisted, or not among the auras the cast tried.
         auto const resultFor = [&](Order const& of)
         {
@@ -168,6 +170,9 @@ namespace BotDispelPlan
             return order->Id;
         }
         closeOthers(0);
+        // A triggered dispel (a passive proc such as Soul Cleanse) is no cast of the bot's rotation: it takes no record.
+        if (triggered)
+            return 0;
         // A fired own cast of this bot waits for its outcome here.
         for (Order& own : _board.Of(OrderKind::Dispel))
             if (own.Why == Reason::Own && own.Bot == bot && own.Spell == spell && own.Target == bearer && own.State == OrderState::Fired

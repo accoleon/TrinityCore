@@ -53,7 +53,7 @@ namespace BotDispelObs
     /// One dispel effect of \a dispeller's \a spell reached \a target and tried \a attempts; the cast's record is written
     /// with the last of its dispel effects (\a lastEffect): one row per aura tried, or one `nothing` row when no effect of
     /// the cast tried any.
-    void OnDispel(Unit* dispeller, uint32 spell, Unit* target, std::vector<Attempt> const& attempts, ObjectGuid castId, bool lastEffect);
+    void OnDispel(Unit* dispeller, uint32 spell, Unit* target, std::vector<Attempt> const& attempts, ObjectGuid castId, bool lastEffect, bool triggered);
 }
 
 #endif // TRINITYCORE_BOT_DISPEL_OBS_H

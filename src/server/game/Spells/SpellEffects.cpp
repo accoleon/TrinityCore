@@ -2257,7 +2257,7 @@ void Spell::EffectDispel()
     std::vector<BotDispelObs::Attempt> dispelAttempts;
     if (dispelList.empty())
     {
-        BotDispelObs::OnDispel(m_caster->ToUnit(), m_spellInfo->Id, unitTarget, dispelAttempts, m_castId, lastDispel);
+        BotDispelObs::OnDispel(m_caster->ToUnit(), m_spellInfo->Id, unitTarget, dispelAttempts, m_castId, lastDispel, IsTriggered());
         return;
     }
 
@@ -2319,7 +2319,7 @@ void Spell::EffectDispel()
 
     for (DispelableAura const& dispelableAura : successList)
         dispelAttempts.push_back({ dispelableAura.GetAura()->GetId(), dispelableAura.GetAura()->GetCasterGUID(), true });
-    BotDispelObs::OnDispel(m_caster->ToUnit(), m_spellInfo->Id, unitTarget, dispelAttempts, m_castId, lastDispel);
+    BotDispelObs::OnDispel(m_caster->ToUnit(), m_spellInfo->Id, unitTarget, dispelAttempts, m_castId, lastDispel, IsTriggered());
 
     if (successList.empty())
         return;
