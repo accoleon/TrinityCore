@@ -1299,6 +1299,19 @@ private:
     DpsSpot _dpsSpot;
     /// The angle of the melee chase this branch last installed (`_meleeChaseGenerator`).
     float _meleeChaseAngle = float(M_PI);
+    /// The melee spot that replaces an unreached one (`MeleeReachFallback`): its target and where it stood, the angle or
+    /// the plain chase, and the next reachability test.
+    struct MeleeFallback
+    {
+        ObjectGuid Target;
+        Position TargetPos;
+        float Angle = float(M_PI);
+        float Tolerance = float(M_PI_4);
+        bool Plain = false;
+        uint32 TestMs = 0;
+        uint32 LogMs = 0;
+    };
+    MeleeFallback _meleeFallback;
     /// @return true when \a target is held by another party member in an instance with a live healer; \a healerAt
     /// is the healer bot's spot when it has one, else where it stands.
     bool ResolveDpsSight(Unit* target, Player*& healer, Player*& tank, Position& healerAt, float& healerEye) const;
@@ -1339,6 +1352,13 @@ private:
     /// healer the angle is the first melee spot that sees the tank and every other party member, else
     /// the first that sees the tank.
     void PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance);
+    /// Whether the chase to \a target at \a angle (its centre when null) has a navmesh path whose end is within melee reach
+    /// and which neither enters the engaged encounter's no-go disk nor ends in its ground hazards; the path type, the end's
+    /// distance to the target and whether it is unsafe.
+    bool MeleeChaseSpotReaches(Unit* target, float const* angle, uint32& pathType, float& endTargetYd, bool& unsafe);
+    /// The installed angled chase stands out of reach: when its spot is not reached, the first spot round the target that
+    /// is (`_meleeFallback`), else the plain chase when that reaches; \a wantAngle, \a wantTolerance and \a wantBehind follow.
+    void MeleeReachFallback(Unit* target, float& wantAngle, float& wantTolerance, bool& wantBehind);
 
     /// The facing hold of the cast in progress (`NoteFacingCastStart`).
     struct FaceHold
