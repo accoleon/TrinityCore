@@ -1436,7 +1436,6 @@ void BotStageMgr::ClearEncounters(Lane& lane, BotStageAction const& action, Play
                 placeCreature = creature;
                 place = data->spawnPoint;
             }
-            creature->SetHealth(0);
             Unit::Kill(nullptr, creature, false);
             ++killed;
         }
