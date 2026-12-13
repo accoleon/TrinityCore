@@ -27,6 +27,7 @@
 #include "BotEventLog.h"
 #include "CellImpl.h"
 #include "Containers.h"
+#include "GameTime.h"
 #include "GridNotifiersImpl.h"
 #include "Item.h"
 #include "ObjectAccessor.h"
@@ -581,26 +582,98 @@ class spell_sha_delayed_stormstrike_mod_charge_drop_proc : public AuraScript
     }
 };
 
-// 187874 - Crash Lightning
-class spell_sha_crash_lightning : public SpellScript
+enum ShamanEnhancementWeaponSpells
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    SPELL_SHAMAN_CRASH_LIGHTNING_WEAPON         = 1252415,
+    SPELL_SHAMAN_CRASH_LIGHTNING_DISCHARGE      = 195592,
+    SPELL_SHAMAN_STORM_UNLEASHED_OVERLAP        = 1262713,
+};
+
+// 1252415 - Crash Lightning (weapon enhancement)
+// Stormstrike and Lava Lash discharge Crash Lightning 195592 once per application still running. Without Storm Unleashed
+// 1262713 a new Crash Lightning replaces the running application; with it every application keeps its own duration
+// ("Multiple applications may overlap"), and the aura's stack count is the number of running applications.
+class spell_sha_crash_lightning_weapon : public AuraScript
+{
+public:
+    void AddApplication(bool overlaps)
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_CRASH_LIGHTNING_CLEAVE });
+        if (!overlaps)
+            _expiries.clear();
+        _expiries.push_back(GameTime::Now() + Milliseconds(GetMaxDuration()));
+        SyncStacks();
     }
 
-    void TriggerCleaveBuff(SpellEffIndex effIndex) const
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        if (GetUnitTargetCountForEffect(effIndex) >= 2)
-            GetCaster()->CastSpell(GetCaster(), SPELL_SHAMAN_CRASH_LIGHTNING_CLEAVE, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_DONT_REPORT_CAST_ERROR,
-                .TriggeringSpell = GetSpell()
+        return ValidateSpellInfo({ SPELL_SHAMAN_CRASH_LIGHTNING_DISCHARGE });
+    }
+
+    std::size_t SyncStacks()
+    {
+        TimePoint now = GameTime::Now();
+        std::erase_if(_expiries, [now](TimePoint expiry) { return expiry <= now; });
+        std::size_t applications = std::max<std::size_t>(_expiries.size(), 1);
+        if (GetStackAmount() != applications)
+            GetAura()->SetStackAmount(uint8(std::min<std::size_t>(applications, GetSpellInfo()->StackAmount ? GetSpellInfo()->StackAmount : 1)));
+        return applications;
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        // Stormstrike's own hit also reaches the shaman (its self-targeted effects); only the enemy hit discharges.
+        return eventInfo.GetActionTarget() && eventInfo.GetActionTarget() != eventInfo.GetActor();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* shaman = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+        std::size_t applications = SyncStacks();
+        for (std::size_t i = 0; i < applications; ++i)
+            shaman->CastSpell(target, SPELL_SHAMAN_CRASH_LIGHTNING_DISCHARGE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                .TriggeringAura = aurEff
             });
     }
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(spell_sha_crash_lightning::TriggerCleaveBuff, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        DoCheckProc += AuraCheckProcFn(spell_sha_crash_lightning_weapon::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_sha_crash_lightning_weapon::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+
+    std::vector<TimePoint> _expiries;
+};
+
+// 187874 - Crash Lightning
+// Every cast enhances the weapons (1252415), whatever number of enemies it hit.
+class spell_sha_crash_lightning : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_CRASH_LIGHTNING_WEAPON });
+    }
+
+    void ApplyWeaponEnhancement() const
+    {
+        Unit* caster = GetCaster();
+        caster->CastSpell(caster, SPELL_SHAMAN_CRASH_LIGHTNING_WEAPON, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+
+        if (Aura* weapon = caster->GetAura(SPELL_SHAMAN_CRASH_LIGHTNING_WEAPON, caster->GetGUID()))
+            if (spell_sha_crash_lightning_weapon* script = weapon->GetScript<spell_sha_crash_lightning_weapon>())
+                script->AddApplication(caster->HasAura(SPELL_SHAMAN_STORM_UNLEASHED_OVERLAP));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_crash_lightning::ApplyWeaponEnhancement);
     }
 };
 
@@ -3580,6 +3653,13 @@ class spell_sha_windfury_weapon_proc : public AuraScript
         });
     }
 
+    // "Each main-hand attack": an off-hand swing or an off-hand ability (Stormstrike's off-hand strike, Lava Lash) does not roll.
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        return damageInfo && damageInfo->GetAttackType() == BASE_ATTACK;
+    }
+
     void HandleEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
     {
         PreventDefaultAction();
@@ -3589,6 +3669,7 @@ class spell_sha_windfury_weapon_proc : public AuraScript
 
     void Register() override
     {
+        DoCheckProc += AuraCheckProcFn(spell_sha_windfury_weapon_proc::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_sha_windfury_weapon_proc::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
@@ -4345,8 +4426,253 @@ class spell_sha_skyfury : public AuraScript
     }
 };
 
+enum ShamanEnhancementTotemicSpells
+{
+    SPELL_SHAMAN_SUNDERING                      = 197214,
+    SPELL_SHAMAN_PRIMORDIAL_STORM_OVERRIDE      = 1218125,
+    SPELL_SHAMAN_FIRE_NOVA                      = 333974,
+    SPELL_SHAMAN_FIRE_NOVA_TALENT               = 1260666,
+    SPELL_SHAMAN_ENHANCEMENT_12_1_SET_2PC       = 1296627,
+    SPELL_SHAMAN_BURNING_CORE                   = 1299975,
+    SPELL_SHAMAN_SURGING_BOLT                   = 458267,
+    SPELL_SHAMAN_TOTEMIC_REBOUND_BUFF           = 458269,
+    SPELL_SHAMAN_WHIRLING_ELEMENTS              = 445024,
+    SPELL_SHAMAN_WHIRLING_AIR                   = 453409,
+};
+
+constexpr uint32 NPC_SHAMAN_SURGING_TOTEM = 225409;
+
+static bool HasSurgingTotem(Unit const* shaman)
+{
+    for (uint8 slot = SUMMON_SLOT_TOTEM; slot < MAX_TOTEM_SLOT; ++slot)
+        if (!shaman->m_SummonSlot[slot].IsEmpty())
+            if (Creature const* totem = ObjectAccessor::GetCreature(*shaman, shaman->m_SummonSlot[slot]))
+                if (totem->GetEntry() == NPC_SHAMAN_SURGING_TOTEM && totem->IsAlive())
+                    return true;
+    return false;
+}
+
+static bool IsLightningBoltChainLightningOrElementalBlast(SpellInfo const* spellInfo)
+{
+    if (!spellInfo)
+        return false;
+    switch (spellInfo->Id)
+    {
+        case SPELL_SHAMAN_LIGHTNING_BOLT:
+        case SPELL_SHAMAN_CHAIN_LIGHTNING:
+        case SPELL_SHAMAN_ELEMENTAL_BLAST:
+            return true;
+        default:
+            return false;
+    }
+}
+
+static void CastSurgingBolts(Unit* shaman, Unit* target, int32 count)
+{
+    for (int32 i = 0; i < count; ++i)
+        shaman->CastSpell(target, SPELL_SHAMAN_SURGING_BOLT, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR | TRIGGERED_IGNORE_GCD
+        });
+}
+
+// 1218047 - Primordial Storm
+// Its effect 0 triggers the Primordial Storm override 1218125 on a successful cast; the client data names no spell,
+// and the text is "Sundering transforms into a single use Primordial Storm for 15 sec after it is cast".
+class spell_sha_primordial_storm_talent : public AuraScript
+{
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_SHAMAN_SUNDERING;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_primordial_storm_talent::CheckProc);
+    }
+};
+
+// 1218090 - Primordial Storm: single use, the cast ends the Sundering override 1218125
+class spell_sha_primordial_storm : public SpellScript
+{
+    void ConsumeOverride() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_SHAMAN_PRIMORDIAL_STORM_OVERRIDE, GetCaster()->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_primordial_storm::ConsumeOverride);
+    }
+};
+
+// 470057 - Voltaic Blaze
+// Fire Nova 1260666: a chance (effect 1) to cause a Fire Nova. Enhancement 12.1 set 2pc 1296627: the primary target
+// erupts in a Fire Nova every 2 sec for 6 sec (Burning Core 1299975).
+class spell_sha_voltaic_blaze_fire_nova : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_FIRE_NOVA, SPELL_SHAMAN_BURNING_CORE });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* shaman = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target != GetExplTargetUnit())
+            return;
+
+        if (shaman->HasAura(SPELL_SHAMAN_ENHANCEMENT_12_1_SET_2PC))
+            shaman->CastSpell(target, SPELL_SHAMAN_BURNING_CORE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+
+        if (AuraEffect const* fireNova = shaman->GetAuraEffect(SPELL_SHAMAN_FIRE_NOVA_TALENT, EFFECT_1); fireNova && roll_chance(fireNova->GetAmount()))
+            shaman->m_Events.AddEventAtOffset([shaman]()
+            {
+                // after Voltaic Blaze's own Flame Shock (applied 500 ms after the hit), so the new target erupts too
+                shaman->CastSpell(shaman, SPELL_SHAMAN_FIRE_NOVA, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            }, 600ms);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_sha_voltaic_blaze_fire_nova::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1299975 - Burning Core: the target erupts in a Fire Nova on every tick
+class spell_sha_burning_core : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_FIRE_NOVA_DAMAGE });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff) const
+    {
+        if (Unit* shaman = GetCaster())
+            shaman->CastSpell(GetTarget(), SPELL_SHAMAN_FIRE_NOVA_DAMAGE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                .TriggeringAura = aurEff
+            });
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_sha_burning_core::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 445025 - Totemic Rebound
+// Enhancement: Lightning Bolt, Chain Lightning and Elemental Blast have a chance (the aura's RPPM) to unleash a Surging
+// Bolt at the Surging Totem, raising the totem's damage (458269) and redirecting the bolt to the target (458267).
+class spell_sha_totemic_rebound : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_SURGING_BOLT, SPELL_SHAMAN_TOTEMIC_REBOUND_BUFF });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        Player const* player = eventInfo.GetActor()->ToPlayer();
+        return player && player->GetPrimarySpecialization() == ChrSpecialization::ShamanEnhancement
+            && IsLightningBoltChainLightningOrElementalBlast(eventInfo.GetSpellInfo())
+            && eventInfo.GetActionTarget() && HasSurgingTotem(player);
+    }
+
+    static void HandleProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        Unit* shaman = eventInfo.GetActor();
+        shaman->CastSpell(shaman, SPELL_SHAMAN_TOTEMIC_REBOUND_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
+        });
+        CastSurgingBolts(shaman, eventInfo.GetActionTarget(), 1);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_totemic_rebound::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_sha_totemic_rebound::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 444995 - Surging Totem: Whirling Elements 445024 puts Whirling Air 453409 on the shaman
+class spell_sha_surging_totem_whirling_elements : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_WHIRLING_AIR });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_WHIRLING_ELEMENTS);
+    }
+
+    void GrantMotes() const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_SHAMAN_WHIRLING_AIR, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_surging_totem_whirling_elements::GrantMotes);
+    }
+};
+
+// 453409 - Whirling Air
+// Enhancement: the next Lightning Bolt, Chain Lightning or Elemental Blast unleashes effect 2's Surging Bolts. Another
+// specialization spends it on the healing spells of effect 0's cast time modifier.
+class spell_sha_whirling_air : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_SURGING_BOLT });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player const* player = eventInfo.GetActor()->ToPlayer();
+        if (!player || !eventInfo.GetSpellInfo())
+            return false;
+        if (player->GetPrimarySpecialization() == ChrSpecialization::ShamanEnhancement)
+            return IsLightningBoltChainLightningOrElementalBlast(eventInfo.GetSpellInfo()) && eventInfo.GetActionTarget()
+                && eventInfo.GetActionTarget() != eventInfo.GetActor();
+        AuraEffect const* castTime = GetEffect(EFFECT_0);
+        return castTime && eventInfo.GetSpellInfo()->IsAffected(SPELLFAMILY_SHAMAN, castTime->GetSpellEffectInfo().SpellClassMask);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Player const* player = eventInfo.GetActor()->ToPlayer();
+        if (player->GetPrimarySpecialization() == ChrSpecialization::ShamanEnhancement)
+            if (AuraEffect const* bolts = GetEffect(EFFECT_2))
+                CastSurgingBolts(eventInfo.GetActor(), eventInfo.GetActionTarget(), bolts->GetAmount());
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_whirling_air::CheckProc);
+        OnProc += AuraProcFn(spell_sha_whirling_air::HandleProc);
+    }
+};
+
 void AddSC_shaman_spell_scripts()
 {
+    RegisterSpellScript(spell_sha_primordial_storm_talent);
+    RegisterSpellScript(spell_sha_primordial_storm);
+    RegisterSpellScript(spell_sha_voltaic_blaze_fire_nova);
+    RegisterSpellScript(spell_sha_burning_core);
+    RegisterSpellScript(spell_sha_totemic_rebound);
+    RegisterSpellScript(spell_sha_surging_totem_whirling_elements);
+    RegisterSpellScript(spell_sha_whirling_air);
     RegisterSpellScript(spell_sha_skyfury);
     RegisterSpellScript(spell_sha_power_of_the_maelstrom);
     RegisterSpellScript(spell_sha_power_of_the_maelstrom_consumed);
@@ -4364,6 +4690,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_converging_storms);
     RegisterSpellScriptWithArgs(spell_sha_delayed_stormstrike_mod_charge_drop_proc, "spell_sha_converging_storms_buff");
     RegisterSpellScript(spell_sha_crash_lightning);
+    RegisterSpellScript(spell_sha_crash_lightning_weapon);
     RegisterSpellScript(spell_sha_deeply_rooted_elements);
     RegisterSpellScript(spell_sha_deluge);
     RegisterSpellScript(spell_sha_doom_winds);
