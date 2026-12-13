@@ -58,12 +58,17 @@ public:
     // poly) pays this multiple of their cost, so it crosses as little of the liquid as it can (1: no extra cost).
     void SetLiquidCost(float multiplier) { _liquidCost = multiplier; }
     float GetLiquidCost() const { return _liquidCost; }
+    // Polygons the search pays AVOID_COST to cross (nullptr: none): a walk the caller refused there, so the search goes
+    // round them when the navmesh has another way and still crosses them when it has none.
+    static constexpr float AVOID_COST = 10000.0f;
+    void SetAvoid(std::vector<uint64> const* polys) { _avoid = polys; }
 
 private:
     Map const* _map = nullptr;
     PhaseShift const* _phaseShift = nullptr;
     mutable GameObject const* _doorMet = nullptr;
     float _liquidCost = 1.0f;
+    std::vector<uint64> const* _avoid = nullptr;
 };
 
 // number_of_points * interval = max_path_len: 74 points * SMOOTH_PATH_STEP_SIZE (4y) = 296y, which
@@ -218,8 +223,10 @@ class TC_GAME_API PathGenerator
         // \a path, when given, receives the corridor's straight path (world coordinates, from the start's closest
         // point on its polygon to the end's, or to the last polygon's point nearest the end when the search did not reach it);
         // left empty when no corridor was found.
+        // \a avoid, when given, are polygons the search pays PathDoorFilter::AVOID_COST to cross (PathDoorFilter::SetAvoid).
         LongPathResult SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
-            std::string* describe = nullptr, uint32 corners = 0, Movement::PointsArray* path = nullptr) const;
+            std::string* describe = nullptr, uint32 corners = 0, Movement::PointsArray* path = nullptr,
+            std::vector<uint64> const* avoid = nullptr) const;
 
         // The navmesh island of a point. Flood visits the polygons reachable from the point's nearest polygon
         // (this generator's filter, off-mesh links followed) up to \a maxPolys. Complete is the SearchLongPath

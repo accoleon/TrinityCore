@@ -286,6 +286,8 @@ float PathDoorFilter::getCost(float const* pa, float const* pb,
     float cost = dtQueryFilter::getCost(pa, pb, prevRef, prevTile, prevPoly, curRef, curTile, curPoly, nextRef, nextTile, nextPoly);
     if (_liquidCost > 1.0f && curPoly && (curPoly->flags & (NAV_BOT_LIQUID_HAZARD | NAV_MAGMA_SLIME)))
         cost *= _liquidCost;
+    if (_avoid && std::find(_avoid->begin(), _avoid->end(), uint64(curRef)) != _avoid->end())
+        cost += AVOID_COST;
     if (!_map || !_phaseShift)
         return cost;
     // Detour's (y, z, x) order to world (x, y, z). A search step runs between portal midpoints, and a door standing on a
@@ -2009,7 +2011,7 @@ PathGenerator::IslandFlood PathGenerator::FloodIsland(G3D::Vector3 const& start,
 }
 
 PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
-    std::string* describe, uint32 corners, Movement::PointsArray* path) const
+    std::string* describe, uint32 corners, Movement::PointsArray* path, std::vector<uint64> const* avoid) const
 {
     // The wider search's cost - calls and the slowest call per minute, one Server.log line per minute.
     struct SearchCost
@@ -2064,6 +2066,7 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
         Map const* const map = _source->IsInWorld() ? _source->GetMap() : nullptr;
         filter.SetDoors(map && map->HasDoors() && map->Instanceable() ? map : nullptr, &_source->GetPhaseShift());
     }
+    filter.SetAvoid(avoid);
     auto nearest = [&](float const* point, float* closest) -> dtPolyRef
     {
         dtPolyRef ref = INVALID_POLYREF;
