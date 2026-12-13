@@ -1748,7 +1748,7 @@ uint32 BotMgr::EnsureBotGameAccount(uint32 bnetAccountId, std::string const& ema
                 auto pendingIt = _pendingCreationAccounts.find(accountId);
                 if (pendingIt != _pendingCreationAccounts.end())
                 {
-                    if (!pendingIt->second.expired())
+                    if (!pendingIt->second.Pending.expired() || _accountInFlight)
                         continue;
                     _pendingCreationAccounts.erase(pendingIt);
                 }
@@ -2141,8 +2141,9 @@ void BotMgr::AllocateBotAccount()
         std::string ids;
         for (Candidate const& candidate : accounts)
             ids += (ids.empty() ? "" : ",") + std::to_string(candidate.Id);
+        uint64 const querySeq = ++_accountSeq;
         _accountQueries.AddCallback(CharacterDatabase.AsyncQuery(Trinity::StringFormat("SELECT DISTINCT account FROM characters WHERE account IN ({})", ids).c_str())
-            .WithCallback([this, accounts, create](QueryResult used)
+            .WithCallback([this, accounts, create, querySeq](QueryResult used)
         {
             if (!_accountInFlight)
                 return;
@@ -2157,8 +2158,17 @@ void BotMgr::AllocateBotAccount()
                     continue;
                 if (auto pending = _pendingCreationAccounts.find(candidate.Id); pending != _pendingCreationAccounts.end())
                 {
-                    if (!pending->second.expired())
+                    PendingAccount& entry = pending->second;
+                    if (!entry.Pending.expired())
                         continue;
+                    if (!entry.ReleasedSeq)
+                        entry.ReleasedSeq = ++_accountSeq;
+                    if (entry.ReleasedSeq >= querySeq)
+                    {
+                        BotEvent("Pool", "roster", "account_held").By(_accountInFlight->By).UInt("account", candidate.Id)
+                            .Str("reason", "stale_snapshot").Emit();
+                        continue;
+                    }
                     _pendingCreationAccounts.erase(pending);
                 }
                 ObjectGuid holder;
@@ -2234,6 +2244,8 @@ void BotMgr::FinishCharacterCreation(BotCharacterCreation& creation)
         pending->NewChar->GetNativeGender(), pending->NewChar->GetRace(), pending->NewChar->GetClass(),
         pending->NewChar->GetLevel(), false);
     creation.Ready = true;
+    if (auto held = _pendingCreationAccounts.find(creation.GameAccountId); held != _pendingCreationAccounts.end())
+        held->second.ReleasedSeq = ++_accountSeq;
 
     BotEvent("Pool", "roster", "character_created").Guid(creation.Guid).By(creation.By).Str("name", pending->NewChar->GetName())
         .UInt("race", pending->NewChar->GetRace()).UInt("class", pending->NewChar->GetClass())
@@ -2349,7 +2361,7 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
 
     creation.Pending = std::make_shared<BotPendingCharacter>(std::move(newChar), session,
         CharacterDatabase.AsyncCommitTransaction(trans), LoginDatabase.AsyncCommitTransaction(loginTransaction), useNPE);
-    _pendingCreationAccounts[gameAccountId] = creation.Pending;
+    _pendingCreationAccounts[gameAccountId] = PendingAccount{ creation.Pending, 0 };
 }
 
 uint32 BotMgr::EnsureBotBags(Player* bot)
