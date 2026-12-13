@@ -3066,12 +3066,6 @@ class spell_dru_shooting_stars : public AuraScript
         if (roll_chance(std::modf(chance / 100.0f, &procs) * 100.0f))
             procs += 1.0f;
 
-        TC_LOG_DEBUG("spells.druid", "ShootingStars: {} dot {} targets {} amount {} solstice {} dotPeriod {} chance {:.1f} procs {}",
-            caster->GetName(), dotSpellId, targets.size(), aurEff->GetAmount(),
-            caster->GetAuraEffect(SPELL_DRUID_SOLSTICE_BUFF, EFFECT_0) ? caster->GetAuraEffect(SPELL_DRUID_SOLSTICE_BUFF, EFFECT_0)->GetAmount() : -1.0,
-            targets.front()->GetAuraEffect(dotSpellId, EFFECT_1, caster->GetGUID()) ? targets.front()->GetAuraEffect(dotSpellId, EFFECT_1, caster->GetGUID())->GetPeriod() : 0,
-            chance, procs);
-
         if (procs <= 0.0f)
             return;
 
@@ -4463,16 +4457,11 @@ class spell_dru_ascendant_eclipses_smolder : public AuraScript
 
         double total = double(eventInfo.GetDamageInfo()->GetDamage()) * aurEff->GetAmount() / 100.0;
         double carried = 0.0;
-        // The damage the running Astral Smolder has left is its tick amount over the time it has left: the tick counter of a
-        // refreshed aura counts a part tick as a whole one, and with several crits a second that over-count compounds.
+        // The running Astral Smolder's damage left, its tick amount over the time it has left, rolls into the new one.
         if (AuraEffect const* running = victim->GetAuraEffect(AscendantEclipses::SmolderDot, EFFECT_0, druid->GetGUID()))
             if (running->GetPeriod() > 0)
                 carried = running->GetAmount() * double(std::max(running->GetBase()->GetDuration(), 0)) / double(running->GetPeriod());
         total += carried;
-
-        TC_LOG_DEBUG("spells.druid", "AstralSmolder: {} crit {} by {} on {}: new {:.0f} carried {:.0f} per tick {:.0f}", druid->GetName(),
-            eventInfo.GetDamageInfo()->GetDamage(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, victim->GetName(),
-            total - carried, carried, total / double(ticks));
 
         CastSpellExtraArgs args(aurEff);
         args.AddSpellMod(SPELLVALUE_BASE_POINT0, total / double(ticks));
