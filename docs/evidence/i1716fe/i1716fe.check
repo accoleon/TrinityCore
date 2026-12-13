@@ -1,4 +1,4 @@
-db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_12_07_world_dk_exterminate_killing_machine.sql','2026_12_12_08_world_dk_arctic_assault_razorice.sql','2026_12_12_09_world_dk_reapers_mark_triggered_hits.sql')" == 3
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_12_10_world_dk_exterminate_killing_machine.sql','2026_12_12_11_world_dk_arctic_assault_razorice.sql','2026_12_12_09_world_dk_reapers_mark_triggered_hits.sql')" == 3
 db world "SELECT AttributesMask FROM spell_proc WHERE SpellId=434765" == 2
 db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=441424 AND ScriptName='spell_dk_exterminate_killing_machine') OR (spell_id=195975 AND ScriptName='spell_dk_glacial_advance_damage')" == 2
 log Server.log "Spell `207256`.*spell_dk_obliteration.*won't be executed" == 0
