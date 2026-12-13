@@ -348,11 +348,13 @@ void SpellScript::_InitHit()
 
 void SpellScript::_PrepareScriptCall(SpellScriptHookType hookType)
 {
+    SpellScriptScope::Enter();
     m_currentScriptState = hookType;
 }
 
 void SpellScript::_FinishScriptCall()
 {
+    SpellScriptScope::Leave();
     m_currentScriptState = SPELL_SCRIPT_STATE_NONE;
 }
 
@@ -985,6 +987,7 @@ bool AuraScript::_Load(Aura* aura)
 
 void AuraScript::_PrepareScriptCall(AuraScriptHookType hookType, AuraApplication const* aurApp)
 {
+    SpellScriptScope::Enter();
     m_scriptStates.push(ScriptStateStore(m_currentScriptState, m_auraApplication, m_defaultActionPrevented));
     m_currentScriptState = hookType;
     m_defaultActionPrevented = false;
@@ -993,6 +996,7 @@ void AuraScript::_PrepareScriptCall(AuraScriptHookType hookType, AuraApplication
 
 void AuraScript::_FinishScriptCall()
 {
+    SpellScriptScope::Leave();
     ScriptStateStore stateStore = m_scriptStates.top();
     m_currentScriptState = stateStore._currentScriptState;
     m_auraApplication = stateStore._auraApplication;
