@@ -47,17 +47,33 @@ when knows(318038) and self_level >= 10 and ready(318038) and in_combat and not 
 when knows(444995) and self_level >= 10 and ready(444995) and in_combat and not own_aura_up(444995) and not weapon_imbued(444995) and not poison_class_up(444995) and not heal_not_needed(444995) and not dot_still_running(444995) -> cast 444995
 # step 9: 384352 Doom Winds
 when knows(384352) and self_level >= 10 and ready(384352) and in_combat and not own_aura_up(384352) and not weapon_imbued(384352) and not poison_class_up(384352) and not heal_not_needed(384352) and not dot_still_running(384352) -> cast 384352
-# step 10: 187874 Crash Lightning
-when knows(187874) and self_level >= 10 and ready(187874) and in_combat and not own_aura_up(187874) and not weapon_imbued(187874) and not poison_class_up(187874) and not heal_not_needed(187874) and not dot_still_running(187874) -> cast 187874
-# step 11: 17364 Stormstrike
-when knows(17364) and self_level >= 10 and ready(17364) and in_combat and not own_aura_up(17364) and not weapon_imbued(17364) and not poison_class_up(17364) and not heal_not_needed(17364) and not dot_still_running(17364) -> cast 17364
-# step 12: 188196 Lightning Bolt
-when knows(188196) and self_level >= 1 and ready(188196) and in_combat and not own_aura_up(188196) and not weapon_imbued(188196) and not poison_class_up(188196) and not heal_not_needed(188196) and not dot_still_running(188196) -> cast 188196
-# step 13: 60103 Lava Lash
-when knows(60103) and self_level >= 11 and ready(60103) and in_combat and not own_aura_up(60103) and not weapon_imbued(60103) and not poison_class_up(60103) and not heal_not_needed(60103) and not dot_still_running(60103) -> cast 60103
-# step 14: 197214 Sundering
-when knows(197214) and self_level >= 10 and ready(197214) and in_combat and not own_aura_up(197214) and not weapon_imbued(197214) and not poison_class_up(197214) and not heal_not_needed(197214) and not dot_still_running(197214) -> cast 197214
-# step 15: 188443 Chain Lightning
-when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) -> cast 188443
-# step 16: 196840 Frost Shock
-when knows(196840) and self_level >= 17 and ready(196840) and in_combat and not own_aura_up(196840) and not weapon_imbued(196840) and not poison_class_up(196840) and not heal_not_needed(196840) and not dot_still_running(196840) -> cast 196840
+# Steps 10 on follow SimulationCraft's single-target Totemic list (`actions.single_totemic`): Sundering on
+# cooldown (Surging Elements), Lava Lash on Hot Hand 215785 or Whirling Fire 453405, Crash Lightning,
+# Primordial Storm at 10 Maelstrom Weapon 344179 (5 when its 1218125 window ends), Stormstrike during
+# Doom Winds 466772, then Lava Lash ahead of Stormstrike, Voltaic Blaze, Crash Lightning, and Lightning
+# Bolt only at 5 or more Maelstrom Weapon: an unconditional Lightning Bolt wins every global cooldown
+# it reaches and starves each rule below it.
+# step 10: 197214 Sundering, outside the Primordial Storm window (Sundering resolves to Primordial Storm inside it)
+when knows(197214) and self_level >= 10 and ready(197214) and victim and in_combat and not has_aura(1218125) -> cast 197214 victim
+# step 11: 60103 Lava Lash with Hot Hand or Whirling Fire
+when knows(60103) and self_level >= 11 and ready(60103) and victim and in_combat and (has_aura(215785) or has_aura(453405)) -> cast 60103 victim
+# step 12: 187874 Crash Lightning (Storm Unleashed: overlapping applications)
+when knows(187874) and self_level >= 10 and ready(187874) and victim and in_combat and (knows(1262713) or not has_aura(187878) or has_aura(466772)) -> cast 187874 victim
+# step 13: 1218090 Primordial Storm (cast through Sundering 197214) at 10 Maelstrom Weapon, or 5 when the window ends
+when knows(197214) and ready(197214) and victim and in_combat and has_aura(1218125) and (aura_stacks(344179) >= 10 or (self_aura_remaining(1218125) < 3500 and aura_stacks(344179) >= 5)) -> cast 197214 victim
+# step 14: 17364 Stormstrike during Doom Winds (Thorim's Invocation discharges Lightning Bolt)
+when knows(17364) and self_level >= 10 and ready(17364) and victim and in_combat and knows(384444) and has_aura(466772) -> cast 17364 victim
+# step 15: 188196 Lightning Bolt at 9 Maelstrom Weapon with Hot Hand when Lava Lash is about to come back (Elemental Tempo)
+when knows(188196) and knows(1250364) and ready(188196) and victim and in_combat and has_aura(215785) and aura_stacks(344179) >= 9 and cd_remaining(60103) > 1500 and cd_remaining(60103) <= aura_stacks(344179) * 300 -> cast 188196 victim
+# step 16: 60103 Lava Lash
+when knows(60103) and self_level >= 11 and ready(60103) and victim and in_combat -> cast 60103 victim
+# step 17: 17364 Stormstrike
+when knows(17364) and self_level >= 10 and ready(17364) and victim and in_combat -> cast 17364 victim
+# step 18: 470057 Voltaic Blaze
+when knows(470057) and self_level >= 10 and ready(470057) and victim and in_combat -> cast 470057 victim
+# step 19: 187874 Crash Lightning
+when knows(187874) and self_level >= 10 and ready(187874) and victim and in_combat -> cast 187874 victim
+# step 20: 188196 Lightning Bolt at 5 or more Maelstrom Weapon; below level 10 (no Maelstrom Weapon) the plain filler
+when knows(188196) and ready(188196) and victim and in_combat and (aura_stacks(344179) >= 5 or not knows(187880)) -> cast 188196 victim
+# step 21: 470411 Flame Shock
+when knows(470411) and self_level >= 10 and ready(470411) and victim and in_combat -> cast 470411 victim
