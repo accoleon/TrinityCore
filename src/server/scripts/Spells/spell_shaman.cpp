@@ -2206,8 +2206,8 @@ void spell_sha_maelstrom_weapon_base::GenerateMaelstromWeapon(Unit* shaman, int3
 
         shaman->CastSpell(shaman, SPELL_SHAMAN_MAELSTROM_WEAPON_MOD_AURA, args);
         shaman->CastSpell(shaman, SPELL_SHAMAN_MAELSTROM_WEAPON_VISIBLE_AURA, args);
-        if (totalStacks >= 5 && shaman->HasAura(SPELL_SHAMAN_OVERFLOWING_MAELSTROM_TALENT))
-            shaman->CastSpell(shaman, SPELL_SHAMAN_OVERFLOWING_MAELSTROM_AURA, args);
+        // The stacks past 5 add no Overflowing Maelstrom 384669: no spell of the client data grants it, and the damage
+        // modifier 187881 already counts all 10 stacks (Overflowing Maelstrom 384143 raises its maximum).
     }
 }
 
