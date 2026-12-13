@@ -515,6 +515,7 @@ struct CastSpellExtraArgsInit
     std::any CustomArg;
     Scripting::v2::ActionResultSetter<SpellCastResult> ScriptResult;
     bool ScriptWaitsForSpellHit = false;
+    int32 ProcChainLength = 0;
 };
 
 struct TC_GAME_API CastSpellExtraArgs : public CastSpellExtraArgsInit
@@ -551,6 +552,7 @@ struct TC_GAME_API CastSpellExtraArgs : public CastSpellExtraArgsInit
     CastSpellExtraArgs& SetCustomArg(std::any customArg) { CustomArg = std::move(customArg); return *this; }
     CastSpellExtraArgs& SetScriptResult(Scripting::v2::ActionResultSetter<SpellCastResult>&& scriptResult) { ScriptResult = std::move(scriptResult); return *this; }
     CastSpellExtraArgs& SetScriptWaitsForSpellHit(bool scriptWaitsForSpellHit) { ScriptWaitsForSpellHit = scriptWaitsForSpellHit; return *this; }
+    CastSpellExtraArgs& SetProcChainLength(int32 procChainLength) { ProcChainLength = procChainLength; return *this; }
 };
 
 struct SpellCastVisual
