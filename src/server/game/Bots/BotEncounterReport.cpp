@@ -128,6 +128,51 @@ namespace
         int64 Amount = 0, Overheal = 0, Heals = 0;
     };
 
+    /// One second of the pull: the damage enemies dealt to the players (health removed plus absorbed), by spell, the
+    /// players hit and the lowest health percent a hit left.
+    struct RaidDamageSecond
+    {
+        int64 Amount = 0;
+        double LowPct = 101.0;
+        std::unordered_map<uint32, int64> BySpell;
+        std::set<uint64> Hit;
+    };
+
+    /// A raid healing cooldown or external a player cast in the pull (Combat.heal.cooldown_used).
+    struct HealCooldownRow
+    {
+        int64 T = 0;                // from the pull
+        uint64 Caster = 0;
+        uint32 Spell = 0;
+        int64 EffectMs = 0;
+        char const* Lane = "group";  // group: a raid cooldown of the group cooldown rows; other: another raid cooldown; external
+        bool Ordered = false;
+        uint64 OrderId = 0;
+        std::string Target;
+    };
+
+    /// The raid healing cooldowns of the healers' group cooldown rows (lane `group`), the other raid healing cooldowns
+    /// (lane `other`) and the externals.
+    char const* HealCooldownLane(uint32 spell)
+    {
+        switch (spell)
+        {
+            case 740: case 108280: case 98008: case 64843: case 62618: case 31821: case 115310: case 388615: case 359816: case 363534:
+                return "group";
+            case 33891: case 391528: case 200183: case 197721: case 114052: case 47536: case 246287: case 370960: case 325197:
+                return "other";
+            case 102342: case 6940: case 33206: case 47788: case 116849: case 357170:
+                return "external";
+            default:
+                return nullptr;
+        }
+    }
+
+    /// A raid damage window: the 3 s rolling damage enemies dealt to the players reaches this share of the players'
+    /// summed maximum health, and it lasts until the rolling damage falls below the closing share.
+    constexpr double RaidWindowOpenPct = 12.0;
+    constexpr double RaidWindowClosePct = 6.0;
+
     struct TargetRow
     {
         uint32 Entry = 0;
@@ -322,6 +367,10 @@ struct BotEncounterBook
     std::vector<NoteRow> Notes;
     std::unordered_map<ReceivedAuraKey, ReceivedAuraRow, ReceivedAuraKeyHash> Auras;
     std::map<std::pair<uint64, uint64>, TankHealRow> TankHeals;    // (healer, tank) player counters
+    std::map<int64, RaidDamageSecond> RaidDamage;                  // by second from the pull
+    std::unordered_map<uint64, int64> MaxHealth;                   // each player's maximum health when last hit
+    std::unordered_map<uint32, std::string> SpellSource;           // the first enemy seen dealing each spell
+    std::vector<HealCooldownRow> HealCooldowns;
     // the hooks' own cost
     uint64 HookCalls = 0;
     uint64 HookNs = 0;
@@ -537,6 +586,123 @@ namespace
                 .UInt("encounter", book.Id).UInt("encounter_id", book.EncounterId).Str("healer", nameOf(pair.first)).UInt("healer_guid", pair.first)
                 .Str("tank", nameOf(pair.second)).UInt("tank_guid", pair.second).Int("amount", row.Amount).Int("overheal", row.Overheal)
                 .Int("heals", row.Heals).Str("result", result).Emit();
+        // The raid damage windows the enemies produced and the raid healing cooldowns and externals cast: always on, at the pull's end.
+        {
+            int64 raidMax = 0;
+            for (auto const& [guid, maxHealth] : book.MaxHealth)
+                raidMax += maxHealth;
+            struct Window { int64 From = 0, To = 0; };
+            std::vector<Window> windows;
+            if (raidMax > 0 && !book.RaidDamage.empty())
+            {
+                int64 const first = book.RaidDamage.begin()->first, last = book.RaidDamage.rbegin()->first;
+                auto const amountAt = [&](int64 sec) { auto const found = book.RaidDamage.find(sec); return found != book.RaidDamage.end() ? found->second.Amount : 0; };
+                bool open = false;
+                Window current;
+                for (int64 sec = first; sec <= last + 2; ++sec)
+                {
+                    double const pct = 100.0 * double(amountAt(sec - 2) + amountAt(sec - 1) + amountAt(sec)) / double(raidMax);
+                    if (!open && pct >= RaidWindowOpenPct)
+                    {
+                        open = true;
+                        current.From = sec;
+                        for (int64 back = sec - 2; back <= sec; ++back)
+                            if (amountAt(back) > 0) { current.From = back; break; }
+                        current.To = sec;
+                    }
+                    else if (open && pct >= RaidWindowClosePct)
+                        current.To = sec;
+                    else if (open)
+                    {
+                        windows.push_back(current);
+                        open = false;
+                    }
+                }
+                if (open)
+                    windows.push_back(current);
+            }
+            auto const spellName = [](uint32 spell)
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+                return info && info->SpellName ? std::string((*info->SpellName)[LOCALE_enUS]) : std::to_string(spell);
+            };
+            auto const nameOf2 = [&](uint64 guid) { auto const found = book.Players.find(guid); return found != book.Players.end() ? found->second.Name : std::string(); };
+            std::vector<uint32> cooldownWindow(book.HealCooldowns.size(), 0);
+            for (size_t w = 0; w < windows.size(); ++w)
+            {
+                Window const& window = windows[w];
+                int64 total = 0;
+                double low = 101.0;
+                std::unordered_map<uint32, int64> bySpell;
+                std::set<uint64> hit;
+                for (int64 sec = window.From; sec <= window.To + 1; ++sec)
+                {
+                    auto const found = book.RaidDamage.find(sec);
+                    if (found == book.RaidDamage.end())
+                        continue;
+                    low = std::min(low, found->second.LowPct);
+                    if (sec > window.To)
+                        continue;
+                    total += found->second.Amount;
+                    for (auto const& [spell, amount] : found->second.BySpell)
+                        bySpell[spell] += amount;
+                    hit.insert(found->second.Hit.begin(), found->second.Hit.end());
+                }
+                uint32 driver = 0;
+                int64 driverAmount = -1;
+                for (auto const& [spell, amount] : bySpell)
+                    if (amount > driverAmount || (amount == driverAmount && spell < driver))
+                    {
+                        driver = spell;
+                        driverAmount = amount;
+                    }
+                std::string group, other, externals;
+                uint32 groupCount = 0;
+                int64 const fromMs = window.From * 1000, toMs = (window.To + 1) * 1000;
+                for (size_t c = 0; c < book.HealCooldowns.size(); ++c)
+                {
+                    HealCooldownRow const& row = book.HealCooldowns[c];
+                    if (row.T >= toMs || row.T + row.EffectMs <= fromMs)
+                        continue;
+                    if (!cooldownWindow[c])
+                        cooldownWindow[c] = uint32(w + 1);
+                    std::string const item = Trinity::StringFormat("{}:{}:{}", row.Spell, nameOf2(row.Caster), row.Ordered ? "ordered" : "own");
+                    std::string& list = std::string_view(row.Lane) == "group" ? group : std::string_view(row.Lane) == "other" ? other : externals;
+                    list += (list.empty() ? "" : ";") + item;
+                    if (std::string_view(row.Lane) == "group")
+                        ++groupCount;
+                }
+                auto const source = book.SpellSource.find(driver);
+                BotEvent("Combat", "heal", "window").By("framework")
+                    .UInt("encounter", book.Id).UInt("encounter_id", book.EncounterId).UInt("instance", book.InstanceId).UInt("window", w + 1)
+                    .Str("boss", source != book.SpellSource.end() ? source->second : std::string()).UInt("driver", driver).Str("driver_name", spellName(driver))
+                    .Int("t_ms", fromMs).Int("end_ms", toMs).UInt("members_hit", uint32(hit.size()))
+                    .Real("low_pct", low > 100.0 ? 100.0 : std::round(low * 10.0) / 10.0)
+                    .Real("damage_pct", std::round(1000.0 * double(total) / double(raidMax)) / 10.0)
+                    .UInt("group_cooldowns", groupCount).Str("cooldowns", group).Str("other_cooldowns", other).Str("externals", externals)
+                    .Str("result", result).Emit();
+            }
+            for (size_t c = 0; c < book.HealCooldowns.size(); ++c)
+            {
+                HealCooldownRow const& row = book.HealCooldowns[c];
+                BotEvent("Combat", "heal", "cooldown_used").GuidCounter(row.Caster).By("framework")
+                    .UInt("encounter", book.Id).UInt("encounter_id", book.EncounterId).UInt("instance", book.InstanceId)
+                    .Str("caster", nameOf2(row.Caster)).UInt("spell", row.Spell).Str("spell_name", spellName(row.Spell)).Str("lane", row.Lane)
+                    .Int("t_ms", row.T).Int("effect_ms", row.EffectMs).Str("how", row.Ordered ? "ordered" : "own").UInt("order_id", row.OrderId)
+                    .Str("target", row.Target).UInt("window", cooldownWindow[c]).Str("result", result).Emit();
+            }
+            for (auto const& [sec, second] : book.RaidDamage)
+            {
+                uint32 top = 0;
+                int64 topAmount = -1;
+                for (auto const& [spell, amount] : second.BySpell)
+                    if (amount > topAmount) { top = spell; topAmount = amount; }
+                BotEvent("Combat", "heal", "raid_damage").By("framework").UInt("encounter", book.Id).UInt("encounter_id", book.EncounterId)
+                    .Int("sec", sec).Real("damage_pct", raidMax ? std::round(1000.0 * double(second.Amount) / double(raidMax)) / 10.0 : 0.0)
+                    .UInt("hit", uint32(second.Hit.size())).Real("low_pct", second.LowPct > 100.0 ? 100.0 : std::round(second.LowPct * 10.0) / 10.0)
+                    .UInt("top_spell", top).Emit();
+            }
+        }
         for (NoteRow const& n : book.Notes)
             sBotEventLog->PushSql("INSERT INTO encounter_note (encounter, t_ms, key, value, text) VALUES (?, ?, ?, ?, ?)",
                 { SV::Integer(id), SV::Integer(n.T), SV::Str(n.Key), SV::Number(n.Value), SV::Str(n.Text) });
@@ -650,6 +816,21 @@ void BotEncounterReport::Open(InstanceScript* /*script*/, Map* map, uint32 bossI
 
     TC_LOG_INFO("server.encounter", "BotEncounterReport: encounter {} '{}' (DungeonEncounter {}) map {} instance {} difficulty {} opened: {} players, lfg dungeon {}",
         book->Id, book->Name, book->EncounterId, book->MapId, book->InstanceId, book->Difficulty, book->Players.size(), book->LfgDungeon);
+}
+
+void BotEncounterReport::NoteHealCooldownOrder(Map* map, Player* caster, uint32 spell, uint64 orderId, bool ordered)
+{
+    BotEncounterBook* const book = map ? map->GetEncounterBook() : nullptr;
+    if (!book || !caster)
+        return;
+    uint64 const guid = caster->GetGUID().GetCounter();
+    for (auto row = book->HealCooldowns.rbegin(); row != book->HealCooldowns.rend(); ++row)
+        if (row->Caster == guid && row->Spell == spell)
+        {
+            row->Ordered = ordered;
+            row->OrderId = orderId;
+            return;
+        }
 }
 
 void BotEncounterReport::Close(Map* map, uint32 bossId, char const* result)
@@ -786,6 +967,18 @@ void BotEncounterReport::OnDamage(BotEncounterBook* book, Unit* attacker, Unit* 
         p.LastEntry = sourceEntry;
         p.LastName = attacker ? attacker->GetName() : std::string();
 
+        if (victimPlayer->GetMaxHealth() && attacker && !attacker->GetCharmerOrOwnerPlayerOrPlayerItself())
+        {
+            int64 const left = killed ? 0 : std::max<int64>(int64(health) - removed, 0);
+            RaidDamageSecond& second = book->RaidDamage[(NowMs() - book->OpenedMs) / 1000];
+            second.Amount += removed + int64(absorbed);
+            second.BySpell[spellId] += removed + int64(absorbed);
+            second.Hit.insert(victimPlayer->GetGUID().GetCounter());
+            second.LowPct = std::min(second.LowPct, 100.0 * double(left) / double(victimPlayer->GetMaxHealth()));
+            book->MaxHealth[victimPlayer->GetGUID().GetCounter()] = int64(victimPlayer->GetMaxHealth());
+            book->SpellSource.try_emplace(spellId, attacker->GetName());
+        }
+
         if (victimPlayer->GetMaxHealth())
         {
             int64 const left = killed ? 0 : std::max<int64>(int64(health) - removed, 0);
@@ -878,6 +1071,19 @@ void BotEncounterReport::OnCast(BotEncounterBook* book, Unit* caster, Spell cons
         return;
 
     SpellInfo const* const info = spell->GetSpellInfo();
+    if (char const* const lane = HealCooldownLane(info->Id))
+    {
+        HealCooldownRow row;
+        row.T = now - book->OpenedMs;
+        row.Caster = owner->GetGUID().GetCounter();
+        row.Spell = info->Id;
+        int32 const duration = std::max<int32>(spell->GetChannelDuration(), info->GetDuration());
+        row.EffectMs = duration > 0 ? std::clamp<int64>(duration, 4000, 15000) : 6000;
+        row.Lane = lane;
+        if (Unit const* const target = spell->m_targets.GetUnitTarget(); target && target != caster)
+            row.Target = target->GetName();
+        book->HealCooldowns.push_back(std::move(row));
+    }
     uint32 recovery = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
     if (info->ChargeCategoryId)
         if (SpellCategoryEntry const* charge = sSpellCategoryStore.LookupEntry(info->ChargeCategoryId))

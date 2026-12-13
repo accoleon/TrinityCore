@@ -19,6 +19,7 @@
 #include "BotAI.h"
 #include "BotCooldownPlanner.h"
 #include "BotEncounter.h"
+#include "BotEncounterReport.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
@@ -348,6 +349,8 @@ uint64 BotRotationMgr::FireCooldownOrder(Player* bot, SpellInfo const* info)
         return 0;
     uint64 const id = controller->CooldownLane().Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), info->Id, EffectMsOf(info),
         GameTime::GetGameTimeMS());
+    BotCooldownPlan::Order const* const order = controller->CooldownLane().Find(id);
+    BotEncounterReport::NoteHealCooldownOrder(bot->GetMap(), bot, info->Id, id, order && order->Why != BotCooldownPlan::Reason::Own);
     BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
     return id;
 }

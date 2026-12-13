@@ -16,6 +16,7 @@
  */
 
 #include "BotRotationMgr.h"
+#include "BotEncounterReport.h"
 #include "BotAI.h"
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
@@ -436,6 +437,8 @@ uint64 BotRotationMgr::FireExternalOrder(Player* bot, Unit* target, SpellInfo co
         return 0;
     uint64 const id = controller->ExternalLane().Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), target->GetGUID(),
         target->GetName(), info->Id, GameTime::GetGameTimeMS());
+    BotExternalPlan::Order const* const order = controller->ExternalLane().Find(id);
+    BotEncounterReport::NoteHealCooldownOrder(bot->GetMap(), bot, info->Id, id, order && order->Why != BotExternalPlan::Reason::Own);
     BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
     return id;
 }

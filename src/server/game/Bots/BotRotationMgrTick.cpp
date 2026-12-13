@@ -3819,6 +3819,32 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             if (!group)
                 return nullptr;
 
+            // On a map with an instance controller a healer takes one of the living tanks: its rank among the group's
+            // healers on the map (dead ones too, in guid order) modulo the number of living tanks (in guid order).
+            if (IsPartyHealer(bot) && BotControllerRef::OfObject(bot))
+            {
+                std::vector<Player*> tanks;
+                std::vector<ObjectGuid> healers;
+                for (GroupReference const& reference : group->GetMembers())
+                {
+                    Player* const member = reference.GetSource();
+                    if (!member || member->GetMap() != bot->GetMap())
+                        continue;
+                    if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
+                        tanks.push_back(member);
+                    else if (IsPartyHealer(member))
+                        healers.push_back(member->GetGUID());
+                }
+                if (tanks.size() > 1)
+                {
+                    std::sort(tanks.begin(), tanks.end(), [](Player const* a, Player const* b) { return a->GetGUID() < b->GetGUID(); });
+                    std::sort(healers.begin(), healers.end());
+                    size_t const rank = size_t(std::find(healers.begin(), healers.end(), bot->GetGUID()) - healers.begin());
+                    Player* const tank = tanks[rank % tanks.size()];
+                    return InterferenceRefuses(bot, tank) ? nullptr : tank;
+                }
+            }
+
             for (GroupReference const& reference : group->GetMembers())
             {
                 Player* const member = reference.GetSource();
