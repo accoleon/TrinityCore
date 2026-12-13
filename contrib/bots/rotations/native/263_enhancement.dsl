@@ -58,7 +58,7 @@ when knows(197214) and self_level >= 10 and ready(197214) and victim and in_comb
 # step 11: 60103 Lava Lash with Hot Hand or Whirling Fire
 when knows(60103) and self_level >= 11 and ready(60103) and victim and in_combat and (has_aura(215785) or has_aura(453405)) -> cast 60103 victim
 # step 12: 187874 Crash Lightning (Storm Unleashed: overlapping applications)
-when knows(187874) and self_level >= 10 and ready(187874) and victim and in_combat and (knows(1262713) or not has_aura(187878) or has_aura(466772)) -> cast 187874 victim
+when knows(187874) and self_level >= 10 and ready(187874) and victim and in_combat and (knows(1262713) or not has_aura(1252415) or has_aura(466772)) -> cast 187874 victim
 # step 13: 1218090 Primordial Storm (cast through Sundering 197214) at 10 Maelstrom Weapon, or 5 when the window ends
 when knows(197214) and ready(197214) and victim and in_combat and has_aura(1218125) and (aura_stacks(344179) >= 10 or (self_aura_remaining(1218125) < 3500 and aura_stacks(344179) >= 5)) -> cast 197214 victim
 # step 14: 17364 Stormstrike during Doom Winds (Thorim's Invocation discharges Lightning Bolt)
