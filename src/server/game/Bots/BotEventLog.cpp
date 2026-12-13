@@ -109,7 +109,7 @@ namespace
         "  group_size INTEGER NOT NULL, opened_ms INTEGER NOT NULL, ended_ms INTEGER NOT NULL, result TEXT NOT NULL);"
         "CREATE TABLE IF NOT EXISTS encounter_player ("
         "  encounter INTEGER NOT NULL, guid INTEGER NOT NULL, name TEXT NOT NULL, class INTEGER, spec INTEGER, role TEXT,"
-        "  is_bot INTEGER NOT NULL, strategy TEXT NOT NULL, item_level REAL, present_ms INTEGER NOT NULL,"
+        "  queued_role TEXT, is_bot INTEGER NOT NULL, strategy TEXT NOT NULL, item_level REAL, present_ms INTEGER NOT NULL,"
         "  active_ms INTEGER NOT NULL, deaths INTEGER NOT NULL, PRIMARY KEY (encounter, guid));"
         "CREATE TABLE IF NOT EXISTS encounter_spell ("
         "  encounter INTEGER NOT NULL, guid INTEGER NOT NULL, source_entry INTEGER NOT NULL, spell INTEGER NOT NULL,"

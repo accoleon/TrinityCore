@@ -1572,7 +1572,8 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // per (seat, spec, level): the role set is maintained by the ordinary scan
     // from then on, and a level-up re-provisions because the pool moved with the
     // level.
-    uint8 const role = sBotLfgMgr->GetSettledRole(bot->GetGUID());
+    // A bot a stage file seated apart from its specialization (`finder_role`) wears its own spec's gear.
+    uint8 const role = sBotLfgMgr->GetStagedFinderRole(bot->GetGUID()) ? uint8(0) : sBotLfgMgr->GetSettledRole(bot->GetGUID());
     uint32 roleSpec = role ? sBotRotationMgr->GetRoleSpec(bot->GetClass(), role) : 0;
 
     // Part 0: the damage seat does not respec a bot already in a damage

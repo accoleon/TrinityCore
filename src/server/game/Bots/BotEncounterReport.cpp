@@ -17,6 +17,7 @@
 
 #include "BotEncounterReport.h"
 #include "BotEventLog.h"
+#include "BotLfgMgr.h"
 #include "BotRotationMgr.h"
 #include "Config.h"
 #include "Creature.h"
@@ -99,6 +100,7 @@ namespace
         uint32 Class = 0;
         uint32 Spec = 0;
         char const* Role = "dps";
+        char const* QueuedRole = "";    // the role the LFG group seated the player in; empty outside one
         bool IsBot = false;
         std::string Strategy;
         double ItemLevel = 0.0;
@@ -257,6 +259,23 @@ namespace
         return "dps";
     }
 
+    /// The role \a player's LFG group seated it in (`BotLfgMgr::GetRole`), spelled like `RoleOf`; empty when the
+    /// player is in no LFG group.
+    char const* QueuedRoleOf(Player const* player)
+    {
+        Group const* group = player->GetGroup();
+        if (!group || !group->isLFGGroup())
+            return "";
+        uint8 const role = sBotLfgMgr->GetRole(player);
+        if (role & lfg::PLAYER_ROLE_TANK)
+            return "tank";
+        if (role & lfg::PLAYER_ROLE_HEALER)
+            return "healer";
+        if (role & lfg::PLAYER_ROLE_DAMAGE)
+            return "dps";
+        return "";
+    }
+
     /// The entry a row's source_entry carries: 0 for the player itself, the creature entry of a pet/guardian/totem.
     uint32 SourceEntryOf(Unit const* unit)
     {
@@ -303,6 +322,7 @@ struct BotEncounterBook
             row.Class = player->GetClass();
             row.Spec = uint32(player->GetPrimarySpecialization());
             row.Role = RoleOf(player);
+            row.QueuedRole = QueuedRoleOf(player);
             row.IsBot = player->GetSession() && player->GetSession()->IsBotSession();
             row.Strategy = row.IsBot ? sBotRotationMgr->GetStrategyName(player) : std::string();
             row.ItemLevel = std::round(double(player->GetAverageItemLevel()) * 10.0) / 10.0;
@@ -459,10 +479,10 @@ namespace
               SV::Integer(book.EncounterId), SV::Str(book.Name), SV::Integer(book.LfgDungeon), SV::Integer(book.GroupSize),
               SV::Integer(book.OpenedMs), SV::Integer(end), SV::Str(result) });
         for (auto const& [guid, p] : book.Players)
-            sBotEventLog->PushSql("INSERT INTO encounter_player (encounter, guid, name, class, spec, role, is_bot, strategy, item_level,"
-                " present_ms, active_ms, deaths) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            sBotEventLog->PushSql("INSERT INTO encounter_player (encounter, guid, name, class, spec, role, queued_role, is_bot, strategy,"
+                " item_level, present_ms, active_ms, deaths) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 { SV::Integer(id), SV::Integer(int64(guid)), SV::Str(p.Name), SV::Integer(p.Class), SV::Integer(p.Spec), SV::Str(p.Role),
-                  SV::Integer(p.IsBot ? 1 : 0), SV::Str(p.Strategy), SV::Number(p.ItemLevel), SV::Integer(p.PresentMs),
+                  SV::Str(p.QueuedRole), SV::Integer(p.IsBot ? 1 : 0), SV::Str(p.Strategy), SV::Number(p.ItemLevel), SV::Integer(p.PresentMs),
                   SV::Integer(p.ActiveMs), SV::Integer(p.Deaths) });
         for (auto const& [k, r] : book.Spells)
             sBotEventLog->PushSql("INSERT INTO encounter_spell (encounter, guid, source_entry, spell, kind, amount, overkill, absorbed,"

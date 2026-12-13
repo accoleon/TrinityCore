@@ -378,6 +378,21 @@ public:
     /// party member too - the finder holds their role and this manager never
     /// queued them.
     uint8 GetRole(ObjectGuid guid) const;
+    /// `GetRole` for a member in the world: the role its LFG group holds for it (`Group::GetLfgRoles`, set when
+    /// the finder made the group) first, then `GetRole(guid)`. `PLAYER_ROLE_LEADER` is masked out.
+    uint8 GetRole(Player const* member) const;
+
+    /// The role a stage file's `finder_role` gives \a guid for the finder (one `lfg::LfgRoles` bit), apart from
+    /// its specialization; 0 when the stage gave none. Kept until the bot is staged again (`OnBotStaged`).
+    uint8 GetStagedFinderRole(ObjectGuid guid) const;
+    /// Set (or, with 0, clear) \a guid's staged finder role. World thread (the stage runner).
+    void SetStagedFinderRole(ObjectGuid guid, uint8 role);
+    /// The role \a bot queues as: its staged finder role, else the role its specialization fills (one bit,
+    /// 0 below the specialization level or on the `Initial` spec).
+    uint8 QueuedRole(Player const* bot) const;
+    /// The roles \a charClass can declare to the finder (`lfg::LfgRoles` bits, the leader bit included):
+    /// the class's specializations' roles, as the finder's own `FilterClassRoles` builds them.
+    static uint8 ClassFinderRoles(uint8 charClass);
 
     /// Whether the class can fill the healer role at all: any of its
     /// specializations is a healer one (`BotLfgMgr::AllowedLfgRoles`, the mirror
@@ -826,6 +841,9 @@ private:
     /// dungeon and raid self-queue passes over them, so a staged roster plays the run its stage file set up and
     /// does not queue again on its own. Cleared by `OnBotStaged`.
     std::set<ObjectGuid> _stagedRunDone;   // bot-state: kept world-thread a staged bot's finished run holds over a relog until it is staged again
+    /// A stage file's `finder_role` per bot (one `lfg::LfgRoles` bit): the role the bot queues and is seated as
+    /// in place of its specialization's. Set by the stage's `finder_role` line, cleared by `OnBotStaged`.
+    std::map<ObjectGuid, uint8> _stagedFinderRole;   // bot-state: kept world-thread a staged bot's finder role holds over a relog until it is staged again
 
     /// One LFG dungeon run a real player is in, as `CheckHumanDungeonRuns` tracks
     /// it: the human it belongs to, and the dungeon the run was for.
