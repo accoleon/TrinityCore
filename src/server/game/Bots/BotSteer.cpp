@@ -438,6 +438,7 @@ namespace
                     .Real("seg_ax", r.SegAX).Real("seg_ay", r.SegAY).Real("seg_az", r.SegAZ)
                     .Real("seg_bx", r.SegBX).Real("seg_by", r.SegBY).Real("seg_bz", r.SegBZ)
                     .UInt("steps", r.Steps).UInt("probes", r.Probes).UInt("rays", r.Rays)
+                    .Bool("escape_armed", tally.AllowEscape).Bool("escape_climb_ok", ray && EscapeClimbOk(pts))
                     .Real("walk_us", double(r.Ns) / 1000.0).Emit();
             }
         }
