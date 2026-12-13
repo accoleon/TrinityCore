@@ -5,3 +5,4 @@ db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (1264351,1264506,1264
 log "spell_dk_dance|1264351|1264506|1264568" == 0
 db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=433895 AND ScriptName='spell_dk_infliction_of_sorrow'" == 1
 db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=250 AND rotation LIKE '%434153%'" == 1
+db world "SELECT AttributesMask FROM spell_proc WHERE SpellId=195181" == 16
