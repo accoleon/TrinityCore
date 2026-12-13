@@ -3175,6 +3175,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         VenomousAbyssBossAI::JustDied(killer);
         RemovePlayerAuras();
 
+        // The aura survives its carrier's death and would keep ticking from the corpse beside the partner's.
+        me->RemoveAurasDueToSpell(SPELL_TOXIC_FUMES);
+
         for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
         {
             if (boss.BossId != BossId() || boss.Entry == me->GetEntry())
