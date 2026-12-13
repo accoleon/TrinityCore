@@ -17,6 +17,7 @@
 
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
+#include "BotDispelObs.h"
 #include "BotRotationMgr.h"
 #include "Spell.h"
 #include "AccountMgr.h"
@@ -2246,8 +2247,19 @@ void Spell::EffectDispel()
 
     DispelChargesList dispelList;
     unitTarget->GetDispellableAuraList(m_caster, dispelMask, dispelList, targetMissInfo == SPELL_MISS_REFLECT);
+    // The dispel effects of one cast run one after the other on a target (Nature's Cure has three): the cast's record is
+    // written once, after the last of them.
+    uint8 lastDispelEffect = 0;
+    for (SpellEffectInfo const& effect : m_spellInfo->GetEffects())
+        if (effect.IsEffect(SPELL_EFFECT_DISPEL))
+            lastDispelEffect = uint8(effect.EffectIndex);
+    bool const lastDispel = effectInfo->EffectIndex == lastDispelEffect;
+    std::vector<BotDispelObs::Attempt> dispelAttempts;
     if (dispelList.empty())
+    {
+        BotDispelObs::OnDispel(m_caster->ToUnit(), m_spellInfo->Id, unitTarget, dispelAttempts, m_castId, lastDispel);
         return;
+    }
 
     size_t remaining = dispelList.size();
 
@@ -2297,12 +2309,17 @@ void Spell::EffectDispel()
         else
         {
             dispelFailed.FailedSpells.push_back(int32(itr->GetAura()->GetId()));
+            dispelAttempts.push_back({ itr->GetAura()->GetId(), itr->GetAura()->GetCasterGUID(), false });
         }
         ++count;
     }
 
     if (!dispelFailed.FailedSpells.empty())
         m_caster->SendMessageToSet(dispelFailed.Write(), true);
+
+    for (DispelableAura const& dispelableAura : successList)
+        dispelAttempts.push_back({ dispelableAura.GetAura()->GetId(), dispelableAura.GetAura()->GetCasterGUID(), true });
+    BotDispelObs::OnDispel(m_caster->ToUnit(), m_spellInfo->Id, unitTarget, dispelAttempts, m_castId, lastDispel);
 
     if (successList.empty())
         return;

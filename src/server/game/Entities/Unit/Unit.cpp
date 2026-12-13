@@ -26,6 +26,7 @@
 #include "BattlegroundScore.h"
 #include "BattlePetMgr.h"
 #include "BotCombatMetrics.h"
+#include "BotDispelObs.h"
 #include "BotEncounterReport.h"
 #include "BotEncounter.h"
 #include "BotHealPredict.h"
@@ -3839,6 +3840,7 @@ void Unit::_ApplyAura(AuraApplication* aurApp, uint32 effMask)
     {
         if (Map* map = FindMap(); map && map->GetEncounterBook())
             BotEncounterReport::OnAuraApply(map->GetEncounterBook(), player, aura, caster);
+        BotDispelObs::OnApply(player, aura);
 
         if (sConditionMgr->IsSpellUsedInSpellClickConditions(aura->GetId()))
             player->UpdateVisibleObjectInteractions(false, true, false, false);
@@ -3875,6 +3877,7 @@ void Unit::_UnapplyAura(AuraApplicationMap::iterator& i, AuraRemoveMode removeMo
     {
         if (Map* map = FindMap(); map && map->GetEncounterBook())
             BotEncounterReport::OnAuraRemove(map->GetEncounterBook(), player, aura);
+        BotDispelObs::OnRemove(player, aura, uint8(removeMode));
     }
     else if (GetTypeId() == TYPEID_UNIT)
         BotEncounter::NoteControlAura(this, aura, false, uint8(removeMode));
