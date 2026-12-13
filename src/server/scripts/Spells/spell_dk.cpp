@@ -2741,14 +2741,40 @@ namespace FrostKillingMachine
             caster->CastSpell(caster, BonegrinderCrit, args);
     }
 
+    static constexpr uint32 ArcticAssault           = 456230;
+    static constexpr uint32 GlacialAdvanceDamage    = 195975;
+    // Arctic Assault fires its Glacial Advance 500 ms after the stacks are consumed (SimulationCraft consume_killing_machine)
+    static constexpr Milliseconds ArcticAssaultDelay = 500ms;
+
+    // Arctic Assault: a Glacial Advance through the target at effect 0 percent effectiveness for each stack consumed
+    static void FireArcticAssault(Unit* caster, ObjectGuid const& targetGuid, uint8 stacks)
+    {
+        AuraEffect const* arcticAssault = caster->GetAuraEffect(ArcticAssault, EFFECT_0);
+        if (!arcticAssault || targetGuid.IsEmpty())
+            return;
+        float const effectiveness = arcticAssault->GetAmount() / 100.0f * stacks;
+        caster->m_Events.AddEventAtOffset([caster, targetGuid, effectiveness]()
+        {
+            Unit* target = ObjectAccessor::GetUnit(*caster, targetGuid);
+            if (!target || !target->IsAlive())
+                return;
+            caster->CastSpell(target->GetPosition(), GlacialAdvanceDamage, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .CustomArg = effectiveness
+            });
+        }, ArcticAssaultDelay);
+    }
+
     // Every stack goes at once (Killing Streak); one Bonegrinder step and one Murderous Efficiency roll per stack.
-    static void Consume(Unit* caster)
+    static void Consume(Unit* caster, ObjectGuid const& targetGuid)
     {
         Aura* killingMachine = caster->GetAura(KillingMachine, caster->GetGUID());
         if (!killingMachine)
             return;
         uint8 const stacks = killingMachine->GetStackAmount();
         killingMachine->Remove();
+
+        FireArcticAssault(caster, targetGuid, stacks);
 
         CastSpellExtraArgs const args(TRIGGERED_FULL_MASK);
         if (caster->HasAura(KillingStreakTalent))
@@ -2785,12 +2811,46 @@ class spell_dk_killing_machine_consume : public SpellScript
         Unit* caster = GetCaster();
         if (!caster->HasAura(FrostKillingMachine::KillingMachine, caster->GetGUID()))
             return;
-        caster->m_Events.AddEventAtOffset([caster]() { FrostKillingMachine::Consume(caster); }, FrostKillingMachine::ConsumeDelay);
+        Unit const* target = GetExplTargetUnit();
+        ObjectGuid const targetGuid = target ? target->GetGUID() : ObjectGuid::Empty;
+        caster->m_Events.AddEventAtOffset([caster, targetGuid]() { FrostKillingMachine::Consume(caster, targetGuid); }, FrostKillingMachine::ConsumeDelay);
     }
 
     void Register() override
     {
         AfterCast += SpellCastFn(spell_dk_killing_machine_consume::HandleAfterCast);
+    }
+};
+
+// 195975 - Glacial Advance (damage): applies Razorice to each enemy it strikes; fired by Arctic Assault it deals the
+// effectiveness passed as the cast's custom argument
+class spell_dk_glacial_advance_damage : public SpellScript
+{
+    static constexpr uint32 Razorice = 51714;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Razorice });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (float const* effectiveness = std::any_cast<float>(&GetSpell()->m_customArg))
+            pctMod *= *effectiveness;
+    }
+
+    void HandleRazorice(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetHitUnit(), Razorice, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dk_glacial_advance_damage::CalculateDamage);
+        OnEffectHitTarget += SpellEffectFn(spell_dk_glacial_advance_damage::HandleRazorice, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -3072,7 +3132,9 @@ class spell_dk_obliterate_physical_frost : public SpellScript
         return ValidateSpellInfo({ FrostCounterpart(spellInfo->Id) });
     }
 
-    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    static constexpr uint32 Razorice = 51714;
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
         Unit* caster = GetCaster();
         if (!caster->HasAuraTypeWithAffectMask(SPELL_AURA_MOD_ABILITY_SCHOOL_MASK, GetSpellInfo()))
@@ -3086,6 +3148,10 @@ class spell_dk_obliterate_physical_frost : public SpellScript
         modOwner->GetSpellModValues(GetSpellInfo(), SpellModOp::HealingAndDamage, nullptr, 100.0, &ownFlat, &ownPct);
         if (ownPct > 0.0f)
             pctMod *= frostPct / ownPct;
+        // Razorice raises the Frost damage the target takes from the Death Knight; its class mask holds the Frost hit only
+        if (victim)
+            if (AuraEffect const* razorice = victim->GetAuraEffect(Razorice, EFFECT_0, caster->GetGUID()))
+                AddPct(pctMod, razorice->GetAmount());
     }
 
     void Register() override
@@ -3160,6 +3226,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_obliterate_physical_frost);
     RegisterSpellScript(spell_dk_deathbringer_spec_damage);
     RegisterSpellScript(spell_dk_exterminate_killing_machine);
+    RegisterSpellScript(spell_dk_glacial_advance_damage);
     RegisterSpellScript(spell_dk_advantage_t10_4p);
     RegisterSpellScript(spell_dk_anti_magic_shell);
     RegisterSpellScriptWithArgs(spell_dk_apply_bone_shield, "spell_dk_marrowrend_apply_bone_shield", EFFECT_2);
