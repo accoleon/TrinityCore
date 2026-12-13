@@ -7713,6 +7713,124 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
     row.Emit();
 }
 
+bool BotAI::MeleeChaseSpotReaches(Unit* target, float const* angle, uint32& pathType, float& endTargetYd, bool& unsafe)
+{
+    // The chase generator's own destination (`ChaseMovementGenerator::Update`): the near point at the angle at contact
+    // distance, its ground recovered from above the target; without an angle the target's centre.
+    float x, y, z;
+    if (angle)
+    {
+        target->GetNearPoint(me, x, y, z, CONTACT_DISTANCE, target->ToAbsoluteAngle(*angle));
+        PathGenerator::RecoverGroundSurface(me, x, y, target->GetPositionZ(), z);
+    }
+    else
+        target->GetPosition(x, y, z);
+    PathGenerator path(me);
+    bool const ok = path.CalculatePath(x, y, z, false);
+    pathType = uint32(path.GetPathType());
+    Movement::PointsArray const& points = path.GetPath();
+    G3D::Vector3 const end = points.empty() ? G3D::Vector3(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ()) : points.back();
+    endTargetYd = target->GetExactDist(end.x, end.y, end.z);
+
+    // Neither the walk nor its end enters the encounter's no-go disk or a ground hazard of the fight.
+    unsafe = false;
+    BotEncounter::NoGo noGo;
+    if (BotEncounter::ActiveNoGo(me, noGo))
+    {
+        float const clearance = me->GetCombatReach() + 1.0f;
+        float wx = 0.0f;
+        float wy = 0.0f;
+        for (std::size_t i = 1; i < points.size() && !unsafe; ++i)
+            unsafe = BotEncounter::InsideNoGo(noGo, points[i].x, points[i].y, clearance)
+                || BotEncounter::NoGoDetour(noGo, clearance, points[i - 1].x, points[i - 1].y, points[i].x, points[i].y, wx, wy);
+        if (!unsafe)
+            unsafe = EncounterSpotInHazard(me, BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE), noGo.Rule, end.x, end.y, 0.5f);
+    }
+    return ok && !(pathType & PATHFIND_NOPATH) && endTargetYd <= me->GetMeleeRange(target) - 0.5f && !unsafe;
+}
+
+void BotAI::MeleeReachFallback(Unit* target, float& wantAngle, float& wantTolerance, bool& wantBehind)
+{
+    uint32 wantType = 0;
+    float wantEndYd = 0.0f;
+    bool wantUnsafe = false;
+    if (MeleeChaseSpotReaches(target, &wantAngle, wantType, wantEndYd, wantUnsafe))
+    {
+        // The spot is reached, yet the chase stands: the row names what holds it (the chase is re-issued as before).
+        uint32 const now = getMSTime();
+        if (getMSTimeDiff(_meleeFallback.LogMs, now) >= 10000)
+        {
+            _meleeFallback.LogMs = now;
+            MovementGenerator const* const active = me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "melee_spot_stuck").Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).Real("angle_deg", wantAngle * (180.0f / float(M_PI))).UInt("path_type", wantType)
+                .Real("end_target_yd", wantEndYd).Real("distance", me->GetExactDist(target)).Real("melee_range", me->GetMeleeRange(target))
+                .UInt("active_type", uint32(me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
+                .Bool("ours", static_cast<void const*>(active) == _meleeChaseGenerator).Bool("rooted", me->HasUnitState(UNIT_STATE_ROOT))
+                .Bool("casting", me->HasUnitState(UNIT_STATE_CASTING)).Bool("cast_holds", me->IsMovementPreventedByCasting())
+                .Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Emit();
+        }
+        return;
+    }
+
+    // The spots round the target in the order they are preferred: behind, the flanks, the front quarters, the front.
+    struct Spot
+    {
+        float Angle, Tolerance;
+    };
+    Spot const spots[] = {
+        { float(M_PI), BOT_MELEE_BEHIND_TOLERANCE },
+        { float(M_PI) * 0.75f, BOT_DPS_MELEE_SIDE_TOLERANCE }, { float(M_PI) * 1.25f, BOT_DPS_MELEE_SIDE_TOLERANCE },
+        { float(M_PI) * 0.5f, BOT_DPS_MELEE_SIDE_TOLERANCE }, { float(M_PI) * 1.5f, BOT_DPS_MELEE_SIDE_TOLERANCE },
+        { float(M_PI) * 0.25f, BOT_DPS_MELEE_SIDE_TOLERANCE }, { float(M_PI) * 1.75f, BOT_DPS_MELEE_SIDE_TOLERANCE },
+        { 0.0f, BOT_DPS_MELEE_SIDE_TOLERANCE },
+    };
+    uint32 tested = 0;
+    int32 pick = -1;
+    bool plain = false;
+    uint32 pickType = 0;
+    float pickEndYd = 0.0f;
+    for (int32 i = 0; i < int32(std::size(spots)) && pick < 0; ++i)
+    {
+        if (std::fabs(spots[i].Angle - wantAngle) < 0.01f)
+            continue;
+        ++tested;
+        bool unsafe = false;
+        if (MeleeChaseSpotReaches(target, &spots[i].Angle, pickType, pickEndYd, unsafe))
+            pick = i;
+    }
+    if (pick < 0)
+    {
+        bool unsafe = false;
+        plain = MeleeChaseSpotReaches(target, nullptr, pickType, pickEndYd, unsafe);
+    }
+
+    char const* const chosen = pick >= 0 ? "spot" : plain ? "plain" : "none";
+    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "melee_spot_unreached").Str("target", target->GetName())
+        .UInt("entry", target->GetEntry()).Real("angle_deg", wantAngle * (180.0f / float(M_PI))).UInt("path_type", wantType)
+        .Real("end_target_yd", wantEndYd).Bool("unsafe", wantUnsafe).Real("distance", me->GetExactDist(target))
+        .Real("melee_range", me->GetMeleeRange(target)).Str("chosen", chosen)
+        .Real("chosen_angle_deg", pick >= 0 ? spots[pick].Angle * (180.0f / float(M_PI)) : -1.0f)
+        .UInt("chosen_path_type", pickType).Real("chosen_end_target_yd", pickEndYd).UInt("tested", tested)
+        .Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Real("target_x", target->GetPositionX())
+        .Real("target_y", target->GetPositionY()).Emit();
+    if (pick < 0 && !plain)
+        return;
+
+    _meleeFallback.Target = target->GetGUID();
+    _meleeFallback.TargetPos = target->GetPosition();
+    _meleeFallback.Plain = plain;
+    if (plain)
+        wantBehind = false;
+    else
+    {
+        _meleeFallback.Angle = spots[pick].Angle;
+        _meleeFallback.Tolerance = spots[pick].Tolerance;
+        wantAngle = spots[pick].Angle;
+        wantTolerance = spots[pick].Tolerance;
+    }
+}
+
 bool BotAI::ChaseFallsShort(Unit* target)
 {
     uint32 const now = getMSTime();
@@ -7852,6 +7970,20 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 PickMeleeDpsAngle(target, wantAngle, wantTolerance);
             else
                 _dpsSpot = DpsSpot();
+            // A spot the navmesh does not reach from here (`MeleeReachFallback`) is replaced by the reachable spot it picked
+            // while the target stands where it stood at the pick.
+            if (_meleeFallback.Target != target->GetGUID() || target->GetExactDist2d(&_meleeFallback.TargetPos) > 3.0f)
+                _meleeFallback.Target.Clear();
+            else if (wantBehind)
+            {
+                if (_meleeFallback.Plain)
+                    wantBehind = false;
+                else
+                {
+                    wantAngle = _meleeFallback.Angle;
+                    wantTolerance = _meleeFallback.Tolerance;
+                }
+            }
             // In a dungeon run a non-tank's chase point keeps out of un-engaged aggro radii. So do
             // the ends of the chase's moves and the spot it stands on; a refusal hands the bot's movement for this target
             // to the gate (a tested spot at melee reach, a step out, or a stand: `MeleeGateHolds`).
@@ -7876,6 +8008,15 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             {
                 _chaseApproachHeld = false;
                 sBotDungeonMgr->ReleaseChaseApproach(me, inReach ? "in_reach" : "chase_reaches");
+            }
+            // The installed angled chase stands out of melee reach: its spot may be off the navmesh or its path may end short
+            // (the behind spot of an Echo of Jawae at the floor's edge), so the chase computes no move and the bot casts from
+            // where it stands. Another spot round the target that the navmesh reaches is taken instead.
+            if (wantBehind && installedBehind && stuck && !inReach && std::fabs(_meleeChaseAngle - wantAngle) < 0.01f
+                && now >= _meleeFallback.TestMs)
+            {
+                _meleeFallback.TestMs = now + 2000;
+                MeleeReachFallback(target, wantAngle, wantTolerance, wantBehind);
             }
             bool const installedAngle = installedBehind && std::fabs(_meleeChaseAngle - wantAngle) < 0.01f;
 
@@ -14473,6 +14614,40 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
         && !BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), clearance)
         && !EncounterSpotInHazard(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY()))
         return true;
+    // A bot already well within the target's melee reach, outside the disk and every ground hazard, whose walk to the spot
+    // goes round the disk holds where it stands: the detour's rim waypoints, re-planned from each new place, walked it back
+    // and forth beside Nek'zali with the target in reach the whole time.
+    constexpr float ReachHoldMarginYd = 1.5f;
+    if (me->GetExactDist2d(x, y) > 1.0f && me->GetExactDist(target) <= me->GetMeleeRange(target) - ReachHoldMarginYd
+        && !BotEncounter::InsideNoGo(noGo, me->GetPositionX(), me->GetPositionY(), clearance)
+        && !EncounterSpotInHazard(me, hazards, noGo.Rule, me->GetPositionX(), me->GetPositionY()))
+    {
+        float dx = x;
+        float dy = y;
+        float dz = z;
+        if (BotEncounter::DetourFor(me, dx, dy, dz))
+        {
+            if (_encounterStandKind != 8 || getMSTimeDiff(_encounterStandLogMs, now) >= 5000)
+            {
+                _encounterStandKind = 8;
+                _encounterStandLogMs = now;
+                BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "reach_hold").UInt("encounter", noGo.Rule->DungeonEncounterId)
+                    .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Real("spot_x", x).Real("spot_y", y)
+                    .Real("detour_x", dx).Real("detour_y", dy).Real("spot_yd", me->GetExactDist2d(x, y))
+                    .Real("victim_yd", me->GetExactDist(target)).Real("melee_range", me->GetMeleeRange(target))
+                    .Real("no_go_yd", std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y)).Emit();
+            }
+            MovementGeneratorType const holdActive = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+            if (holdActive == CHASE_MOTION_TYPE || holdActive == POINT_MOTION_TYPE || holdActive == FOLLOW_MOTION_TYPE)
+            {
+                motion->MoveIdle();
+                me->StopMoving();
+            }
+            _meleeChaseGenerator = nullptr;
+            FaceForAction(me, target);
+            return true;
+        }
+    }
     if (me->GetExactDist2d(x, y) > 1.0f)
     {
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
