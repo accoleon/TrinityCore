@@ -42,11 +42,12 @@ when knows(318038) and self_level >= 10 and ready(318038) and in_combat and not 
 when knows(462757) and self_level >= 10 and ready(462757) and in_combat and not own_aura_up(462757) and not weapon_imbued(462757) and not poison_class_up(462757) and not heal_not_needed(462757) and not dot_still_running(462757) -> cast 462757
 # Flame Shock refresh, Stormkeeper, Maelstrom spenders, Lava Burst, then Lightning Bolt. SimulationCraft's midnight list keeps
 # the single-target spenders up to two targets: Chain Lightning from 3 targets, Earthquake over Elemental Blast from 5.
+# Ascendance (114050, 3 min) waits for a boss fight (`boss_fight`), so a raid boss pull opens with it and its Fire Elemental.
 # Spiritwalker's Grace (79206) on the move: Lightning Bolt, Lava Burst and the spenders are cast while moving for 15 s.
 when knows(79206) and ready(79206) and in_combat and victim and is_moving and not has_aura(79206) -> cast 79206 self
 when knows(470411) and ready(470411) and victim and in_combat and target_aura_remaining(188389) <= 5400 -> cast 470411 victim
 when knows(191634) and ready(191634) and in_combat and not own_aura_up(191634) and not weapon_imbued(191634) and not poison_class_up(191634) and not heal_not_needed(191634) and not dot_still_running(191634) -> cast 191634
-when knows(114050) and ready(114050) and in_combat and not own_aura_up(114050) and not weapon_imbued(114050) and not poison_class_up(114050) and not heal_not_needed(114050) and not dot_still_running(114050) -> cast 114050
+when knows(114050) and ready(114050) and in_combat and victim and boss_fight and not own_aura_up(114050) and not weapon_imbued(114050) and not poison_class_up(114050) and not heal_not_needed(114050) and not dot_still_running(114050) -> cast 114050
 when knows(443454) and ready(443454) and in_combat and not own_aura_up(443454) and not weapon_imbued(443454) and not poison_class_up(443454) and not heal_not_needed(443454) and not dot_still_running(443454) -> cast 443454
 # The Maelstrom spenders go out under Master of the Elements (260734, the buff a Lava Burst leaves) or near the Maelstrom
 # cap; otherwise Lava Burst comes first and opens the buff (SimulationCraft's midnight single-target list).
