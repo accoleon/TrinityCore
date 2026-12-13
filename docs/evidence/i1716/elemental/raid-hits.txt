@@ -1,0 +1,43 @@
+Raid per-hit medians (Bot.Debug.SpellHits = 1), each bot over its whole session; reference: reference-hits.txt
+== Zeflarma
+(45284, 'dmg') noncrit 38 6744 crit 67 25352 ratio 3.76
+(117014, 'dmg') noncrit 14 144874 crit 21 469556 ratio 3.24
+(120588, 'dmg') noncrit 13 50218 crit 14 149312 ratio 2.97
+(188196, 'dmg') noncrit 35 46666 crit 49 149033 ratio 3.19
+(285452, 'dmg') noncrit 4 26772 crit 94 87441 ratio 3.27
+(285466, 'dmg') noncrit 0 0 crit 83 31454 ratio -
+== Serakrura
+(45284, 'dmg') noncrit 35 6887 crit 62 21620 ratio 3.14
+(117014, 'dmg') noncrit 21 126020 crit 8 409189 ratio 3.25
+(120588, 'dmg') noncrit 15 46004 crit 13 141315 ratio 3.07
+(188196, 'dmg') noncrit 35 19398 crit 50 73960 ratio 3.81
+(285452, 'dmg') noncrit 4 31398 crit 88 97912 ratio 3.12
+(285466, 'dmg') noncrit 3 10528 crit 65 34290 ratio 3.26
+== Zeflarmc
+(45284, 'dmg') noncrit 52 6520 crit 54 21017 ratio 3.22
+(117014, 'dmg') noncrit 21 142613 crit 12 462134 ratio 3.24
+(120588, 'dmg') noncrit 21 43133 crit 15 143695 ratio 3.33
+(188196, 'dmg') noncrit 46 22172 crit 52 75058 ratio 3.39
+(285452, 'dmg') noncrit 2 26430 crit 87 86675 ratio 3.28
+(285466, 'dmg') noncrit 4 9135 crit 78 29748 ratio 3.26
+== Serakrurc
+(45284, 'dmg') noncrit 41 6648 crit 63 21237 ratio 3.19
+(117014, 'dmg') noncrit 13 122502 crit 16 396028 ratio 3.23
+(120588, 'dmg') noncrit 18 44056 crit 11 141847 ratio 3.22
+(188196, 'dmg') noncrit 41 19548 crit 53 138798 ratio 7.1
+(285452, 'dmg') noncrit 3 31400 crit 87 100429 ratio 3.2
+(285466, 'dmg') noncrit 2 10705 crit 75 33873 ratio 3.16
+== Zeflarmf
+(45284, 'dmg') noncrit 43 6614 crit 52 21273 ratio 3.22
+(117014, 'dmg') noncrit 18 144497 crit 13 459630 ratio 3.18
+(120588, 'dmg') noncrit 17 48485 crit 14 159673 ratio 3.29
+(188196, 'dmg') noncrit 32 48548 crit 49 142547 ratio 2.94
+(285452, 'dmg') noncrit 1 26091 crit 70 88188 ratio 3.38
+(285466, 'dmg') noncrit 2 4364 crit 69 29553 ratio 6.77
+== Serakrurf
+(45284, 'dmg') noncrit 34 6801 crit 36 21342 ratio 3.14
+(117014, 'dmg') noncrit 19 127062 crit 8 401079 ratio 3.16
+(120588, 'dmg') noncrit 13 44721 crit 12 144085 ratio 3.22
+(188196, 'dmg') noncrit 32 32779 crit 44 69526 ratio 2.12
+(285452, 'dmg') noncrit 2 14356 crit 79 97787 ratio 6.81
+(285466, 'dmg') noncrit 0 0 crit 81 32862 ratio -

@@ -1,0 +1,30 @@
+Item 1716 Elemental: raid finder Nek'zali (3470) pulls of the default roster (YrXcwT3CxzbGtPQg#1), each bot against its own reference player
+(telemetry i1716el encounter N --ref 'YrXcwT3CxzbGtPQg#1' --players --stage <copy>; files pullN-<suffix>-ref-players.{txt,json})
+wave 1 = pulls 1-2 (build 24c95f4577: Lava Burst crit chance as damage, Inferno Arc); waves 2-3 = pulls 3-8 (build c52f95a602: + elemental guardian casting speed, Ascendance in boss fights)
+pull copy build      kill_s  bot            spec                   ours    ref ratio
+   1 a    24c95f4577  189.5  Zeflarma       Shaman-Elemental      145.0  179.0  0.81
+   1 a    24c95f4577  189.5  Serakrura      Shaman-Elemental      133.3  182.5  0.73
+   1 a    24c95f4577  189.5  Brebroularxa   Shaman-Enhancement    121.6  164.7  0.74
+   2 b    24c95f4577  182.2  Zeflarmb       Shaman-Elemental      146.4  179.0  0.82
+   2 b    24c95f4577  182.2  Serakrurb      Shaman-Elemental      156.7  182.5  0.86
+   2 b    24c95f4577  182.2  Brebroularxb   Shaman-Enhancement    136.3  164.7  0.83
+   3 c    c52f95a602  190.6  Zeflarmc       Shaman-Elemental      152.0  179.0  0.85
+   3 c    c52f95a602  190.6  Serakrurc      Shaman-Elemental      152.0  182.5  0.83
+   3 c    c52f95a602  190.6  Brebroularxc   Shaman-Enhancement    142.3  164.7  0.86
+   4 d    c52f95a602  209.1  Zeflarmd       Shaman-Elemental      129.9  179.0  0.73
+   4 d    c52f95a602  209.1  Serakrurd      Shaman-Elemental      142.5  182.5  0.78
+   4 d    c52f95a602  209.1  Brebroularxd   Shaman-Enhancement    128.2  164.7  0.78
+   5 f    c52f95a602  183.8  Zeflarmf       Shaman-Elemental      158.1  179.0  0.88
+   5 f    c52f95a602  183.8  Serakrurf      Shaman-Elemental      127.3  182.5  0.70
+   5 f    c52f95a602  183.8  Brebroularxf   Shaman-Enhancement    151.6  164.7  0.92
+   6 g    c52f95a602  188.6  Zeflarmg       Shaman-Elemental      127.1  179.0  0.71
+   6 g    c52f95a602  188.6  Serakrurg      Shaman-Elemental      146.4  182.5  0.80
+   6 g    c52f95a602  188.6  Brebroularxg   Shaman-Enhancement    135.4  164.7  0.82
+   7 h    c52f95a602  183.7  Zeflarmh       Shaman-Elemental      143.5  179.0  0.80
+   7 h    c52f95a602  183.7  Serakrurh      Shaman-Elemental      156.0  182.5  0.85
+   7 h    c52f95a602  183.7  Brebroularxh   Shaman-Enhancement    132.1  164.7  0.80
+   8 e    c52f95a602  188.8  Zeflarme       Shaman-Elemental      141.9  179.0  0.79
+   8 e    c52f95a602  188.8  Serakrure      Shaman-Elemental      156.6  182.5  0.86
+   8 e    c52f95a602  188.8  Brebroularxe   Shaman-Enhancement    149.3  164.7  0.91
+Shaman-Elemental build c52f95a602 (pulls 3-8, n=12): median 0.80, worst 0.70, best 0.88
+Shaman-Enhancement build c52f95a602 (pulls 3-8, n=6): median 0.84, worst 0.78, best 0.92
