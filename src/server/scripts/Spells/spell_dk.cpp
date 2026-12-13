@@ -1233,6 +1233,8 @@ class spell_dk_howling_blast : public SpellScript
     static constexpr uint32 Rime       = 59052;
     static constexpr uint32 Icebreaker = 392950;
     static constexpr uint32 BindInDarkness = 440031;
+    static constexpr uint32 FrostboundWill = 1238680;
+    static constexpr uint32 EmpowerRuneWeapon = 47568;
 
     void HandleFrostFever(SpellEffIndex /*effIndex*/)
     {
@@ -1257,8 +1259,23 @@ class spell_dk_howling_blast : public SpellScript
                 AddPct(pctMod, bindInDarkness->GetAmount());
     }
 
+    // Frostbound Will: consuming Rime takes effect 0 (milliseconds, negative) off Empower Rune Weapon's charge recovery
+    void HandleFrostboundWill() const
+    {
+        if (!_rime)
+            return;
+        Unit* caster = GetCaster();
+        AuraEffect const* frostboundWill = caster->GetAuraEffect(FrostboundWill, EFFECT_0);
+        SpellInfo const* empowerRuneWeapon = sSpellMgr->GetSpellInfo(EmpowerRuneWeapon, GetCastDifficulty());
+        if (!frostboundWill || !empowerRuneWeapon || !empowerRuneWeapon->ChargeCategoryId)
+            return;
+        caster->GetSpellHistory()->ModifyChargeRecoveryTime(empowerRuneWeapon->ChargeCategoryId,
+            Milliseconds(frostboundWill->GetAmountAsInt()));
+    }
+
     void Register() override
     {
+        AfterCast += SpellCastFn(spell_dk_howling_blast::HandleFrostboundWill);
         BeforeCast += SpellCastFn(spell_dk_howling_blast::CheckRime);
         CalcDamage += SpellCalcDamageFn(spell_dk_howling_blast::CalculateDamage);
         OnEffectHitTarget += SpellEffectFn(spell_dk_howling_blast::HandleFrostFever, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
@@ -1411,19 +1428,26 @@ class spell_dk_obliteration : public AuraScript
             && ValidateSpellEffect({ { SPELL_DK_OBLITERATION, EFFECT_1 } });
     }
 
-    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
+    // Frost Strike and Howling Blast grant Killing Machine only during Pillar of Frost
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return GetTarget()->HasAura(SPELL_DK_PILLAR_OF_FROST, GetTarget()->GetGUID());
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
     {
         Unit* target = GetTarget();
-        target->CastSpell(target, SPELL_DK_KILLING_MACHINE_PROC, aurEff);
+        target->CastSpell(target, SPELL_DK_KILLING_MACHINE_PROC, TRIGGERED_FULL_MASK);
 
         if (AuraEffect const* oblitaration = target->GetAuraEffect(SPELL_DK_OBLITERATION, EFFECT_1))
             if (roll_chance(oblitaration->GetAmount()))
-                target->CastSpell(target, SPELL_DK_OBLITERATION_RUNE_ENERGIZE, aurEff);
+                target->CastSpell(target, SPELL_DK_OBLITERATION_RUNE_ENERGIZE, TRIGGERED_FULL_MASK);
     }
 
     void Register() override
     {
-        AfterEffectProc += AuraEffectProcFn(spell_dk_obliteration::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        DoCheckProc += AuraCheckProcFn(spell_dk_obliteration::CheckProc);
+        AfterProc += AuraProcFn(spell_dk_obliteration::HandleProc);
     }
 };
 
@@ -2506,6 +2530,36 @@ class spell_dk_deathbringer_spec_damage : public SpellScript
     }
 };
 
+// 441424 - Exterminate (first scythe): for Frost it grants Killing Machine at the Exterminate talent's effect 5 chance
+class spell_dk_exterminate_killing_machine : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DK_KILLING_MACHINE_PROC })
+            && ValidateSpellEffect({ { DeathbringerReapersMark::ExterminateTalent, EFFECT_5 } });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        Player const* player = caster->ToPlayer();
+        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::DeathKnightFrost)
+            return;
+        AuraEffect const* chance = caster->GetAuraEffect(DeathbringerReapersMark::ExterminateTalent, EFFECT_5);
+        if (!chance || !roll_chance(chance->GetAmount()))
+            return;
+        caster->CastSpell(caster, SPELL_DK_KILLING_MACHINE_PROC, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_exterminate_killing_machine::HandleAfterCast);
+    }
+};
+
 // 436304 - Reaper's Mark (explosion): the spec's effect, times the mark's stacks; Grim Reaper adds up to its effect 0
 // percent in proportion to the target's missing health
 class spell_dk_reapers_mark_explosion : public SpellScript
@@ -2604,6 +2658,10 @@ class spell_dk_obliterate_exterminate : public SpellScript
             DeathbringerReapersMark::ExterminateSecond });
     }
 
+    // The first scythe strikes 500 ms after the Obliterate and the second 500 ms after the first, so the Killing Machine
+    // the first scythe grants comes after the Obliterate has consumed its own stacks.
+    static constexpr Milliseconds ScytheDelay = 500ms;
+
     void HandleAfterCast() const
     {
         Unit* caster = GetCaster();
@@ -2611,11 +2669,19 @@ class spell_dk_obliterate_exterminate : public SpellScript
         Unit* target = GetExplTargetUnit();
         if (!buff || !target)
             return;
+        ObjectGuid const targetGuid = target->GetGUID();
+        Milliseconds delay = ScytheDelay;
         for (uint32 scythe : { DeathbringerReapersMark::ExterminateFirst, DeathbringerReapersMark::ExterminateSecond })
-            caster->CastSpell(target, scythe, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_FULL_MASK,
-                .TriggeringSpell = GetSpell()
-            });
+        {
+            caster->m_Events.AddEventAtOffset([caster, targetGuid, scythe]()
+            {
+                Unit* victim = ObjectAccessor::GetUnit(*caster, targetGuid);
+                if (!victim || !victim->IsAlive())
+                    return;
+                caster->CastSpell(victim, scythe, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            }, delay);
+            delay += ScytheDelay;
+        }
         buff->ModStackAmount(-1);
     }
 
@@ -2907,6 +2973,7 @@ class spell_dk_pillar_of_frost_enduring_strength : public AuraScript
     static constexpr uint32 EnduringStrengthTalent  = 377190;
     static constexpr uint32 EnduringStrengthTracker = 377192;
     static constexpr uint32 EnduringStrengthBuff    = 377195;
+    static constexpr uint32 ObliterationPillarAura  = 207256;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
@@ -2916,6 +2983,8 @@ class spell_dk_pillar_of_frost_enduring_strength : public AuraScript
 
     void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
+        // Obliteration's Pillar of Frost aura (infinite duration in DB2) ends with the Pillar
+        GetTarget()->RemoveAurasDueToSpell(ObliterationPillarAura, GetTarget()->GetGUID());
         if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
             return;
         Unit* target = GetTarget();
@@ -3090,6 +3159,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_grim_reaper_killing_machine);
     RegisterSpellScript(spell_dk_obliterate_physical_frost);
     RegisterSpellScript(spell_dk_deathbringer_spec_damage);
+    RegisterSpellScript(spell_dk_exterminate_killing_machine);
     RegisterSpellScript(spell_dk_advantage_t10_4p);
     RegisterSpellScript(spell_dk_anti_magic_shell);
     RegisterSpellScriptWithArgs(spell_dk_apply_bone_shield, "spell_dk_marrowrend_apply_bone_shield", EFFECT_2);
