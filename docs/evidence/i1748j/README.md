@@ -47,9 +47,9 @@ Reference: begun 4, interrupted 4 (1.00), kicks 9, per interrupted 2.25, not lan
   stun) on Iku. The others (pull 2 t=88.0/139.1/187.1, pull 3 t=139.1, pull 4 t=88.0/145.1, pull 5 t=132.0) are not
   traced here; none dealt damage.
 - Kicks: every `Combat.rotation.interrupt` what=kick of the five pulls (17) is at Icebound Flames; the other 8
-  interrupts are Protection Paladin Avenger's Shield 31935 casts of the rotation that landed on the bar (board record
-  `fired/own`), each cancelling the accepted order of another kicker (`cancelled/other_interrupt`), never a second
-  kick on the cast.
+  interrupts are Protection Paladin Avenger's Shield 31935 casts that landed on the bar: 7 with no order (board record
+  `fired/own`), each cancelling another kicker's accepted, unfired order (`cancelled/other_interrupt`, pulls 1, 2 x4,
+  4, 5), and 1 that fired the paladin's own accepted order (pull 1). No cast had a second kick.
 - Refusals: `range` 1 (pull 1) and 3 (pull 5), each reassigned to a backup kicker that landed.
 
 ## Board `missed` records that are not kicks
