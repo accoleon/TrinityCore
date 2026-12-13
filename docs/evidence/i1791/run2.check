@@ -1,0 +1,4 @@
+log Bots.log "Staged group Party-0-000000000006 registered \(instance 3004 difficulty 15" == 1
+log Bots.log "Staged group Party-0-000000000006 dropped .*its run ended" == 1
+log Bots.log "Staged group Party-0-000000000008 registered \(finder 3316" == 1
+log Bots.log "Staged group Party-0-000000000008 dropped .*its run ended" == 1
