@@ -37,6 +37,8 @@ when knows(98008) and ready(98008) and in_combat and group_members >= 10 and (ra
 when knows(108280) and ready(108280) and in_combat and group_members >= 10 and count(party_members, hp_pct <= 85) >= 4 -> cast 108280
 when knows(114052) and ready(114052) and in_combat and group_members >= 10 and not has_aura(114052) and count(party_members, hp_pct <= 85) >= 4 -> cast 114052 self
 when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and count(party_members, hp_pct <= 70) >= 1 -> cast 378081 self
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 77130 and ready(77130) -> cast 77130 assigned_dispel_target
 # The healer's dispel (Purify Spirit) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(77130) and ready(77130) and in_combat and dispel_magic_curse -> cast 77130 dispel_magic_curse

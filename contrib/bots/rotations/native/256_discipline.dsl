@@ -50,6 +50,8 @@ when knows(62618) and ready(62618) and in_combat and group_members >= 10 and (ra
 # Evangelism 472433: two Power Word: Radiance at 150 percent (spell_pri_evangelism), held for the ramp before planned
 # raid damage: an encounter's raid damage window only.
 when knows(472433) and ready(472433) and in_combat and group_members >= 5 and raid_cooldown_window -> cast 472433 lowest_ally
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 527 and ready(527) -> cast 527 assigned_dispel_target
 when knows(527) and ready(527) and in_combat and dispel_candidate(1) -> cast 527 dispel_candidate(1)
 # step 1b: 33206 Pain Suppression
 # Item 766: the emergency external on a falling projection - the member whose health 2.5 s ahead is at or below 30 percent.

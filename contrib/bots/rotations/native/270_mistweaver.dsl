@@ -64,6 +64,8 @@ when knows(388615) and ready(388615) and in_combat and group_members > 5 and cou
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).
 when knows(115310) and ready(115310) and in_combat and group_members >= 10 and (raid_cooldown_window or count(party_members, hp_pct <= 70) >= 5) and not group_cooldown_claimed -> cast 115310
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 115450 and ready(115450) -> cast 115450 assigned_dispel_target
 # The healer's dispel (Detox) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(115450) and ready(115450) and in_combat and dispel_magic_disease_poison -> cast 115450 dispel_magic_disease_poison

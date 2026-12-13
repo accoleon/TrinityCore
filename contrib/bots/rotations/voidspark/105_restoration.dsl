@@ -26,10 +26,14 @@ when ((in_combat and knows(22812)) and ready(22812)) and self_hp_pct <= 50 -> ca
 when (((in_combat and knows(108238)) and ready(108238)) and self_hp_pct <= 35) and not ((knows(22812) and ready(22812)) and self_hp_pct > 20) -> cast 108238
 # Ironbark (tank <=50%)
 when ((knows(102342) and ready(102342)) and not ((not group_tank or group_tank_max_hp <= 0) or group_tank_hp <= 0)) and ((group_tank_hp * 100) / group_tank_max_hp) <= 50 -> cast 102342 group_tank
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 88423 and ready(88423) -> cast 88423 assigned_dispel_target
 # Nature's Cure (dispel)
 when ((knows(88423) and ready(88423)) and (dispel_target or ((self_dispellable(1) or self_dispellable(2)) or self_dispellable(4)))) and dispel_target -> cast 88423 dispel_target
 # Nature's Cure (dispel)
 when ((knows(88423) and ready(88423)) and (dispel_target or ((self_dispellable(1) or self_dispellable(2)) or self_dispellable(4)))) and ((self_dispellable(1) or self_dispellable(2)) or self_dispellable(4)) -> cast 88423 self
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 440015 and ready(440015) -> cast 440015 assigned_dispel_target
 # Remove Corruption (fb)
 when (((knows(440015) and ready(440015)) and not (knows(88423) and ready(88423))) and (dispel_curse_poison or (self_dispellable(2) or self_dispellable(4)))) and dispel_curse_poison -> cast 440015 dispel_curse_poison
 # Remove Corruption (fb)

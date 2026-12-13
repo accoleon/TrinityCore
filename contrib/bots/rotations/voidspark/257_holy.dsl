@@ -32,8 +32,12 @@ when (((in_combat and knows(586)) and ready(586)) and self_hp_pct <= 60) and att
 when (knows(19236) and ready(19236)) and self_hp_pct <= 40 -> cast 19236
 # PW: Shield self (<=55%)
 when ((((in_combat and knows(17)) and ready(17)) and self_hp_pct <= 55) and enemies_within(40) != 0) and not target_aura(6788) -> cast 17 self
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 527 and ready(527) -> cast 527 assigned_dispel_target
 # Purify / Purify Disease
 when ((not (not (knows(527) and ready(527)) and not (knows(440006) and ready(440006))) and dispel_candidate(1)) and knows(527)) and ready(527) -> cast 527 dispel_candidate(1)
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 440006 and ready(440006) -> cast 440006 assigned_dispel_target
 # Purify / Purify Disease
 when ((not (not (knows(527) and ready(527)) and not (knows(440006) and ready(440006))) and (dispel_candidate(1) and (knows(527) and ready(527)))) or ((not (not (knows(527) and ready(527)) and not (knows(440006) and ready(440006))) and not (dispel_candidate(1) and (knows(527) and ready(527)))) and (dispel_candidate(3) and (knows(440006) and ready(440006))))) and ((knows(440006) and ready(440006)) and dispel_candidate(3)) -> cast 440006 dispel_candidate(3)
 # Purify / Purify Disease

@@ -49,6 +49,8 @@ when knows(363534) and ready(363534) and in_combat and group_members >= 10 and (
 # three or more members at 90 percent or less.
 when knows(359816) and ready(359816) and in_combat and group_members >= 10 and count(party_members, hp_pct <= 80) >= 5 -> cast_at 359816 at lowest_friend
 when knows(370553) and ready(370553) and in_combat and not has_aura(370553) and ready(355936) and count(party_members, hp_pct <= 90) >= 3 -> cast 370553 self
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 360823 and ready(360823) -> cast 360823 assigned_dispel_target
 # The healer's dispel (Naturalize) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(360823) and ready(360823) and in_combat and dispel_magic_poison -> cast 360823 dispel_magic_poison
