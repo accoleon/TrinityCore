@@ -17,6 +17,7 @@
 
 #include "BotCooldownPlanner.h"
 #include <algorithm>
+#include <cstdlib>
 
 namespace BotCooldownPlan
 {
@@ -309,6 +310,120 @@ namespace BotCooldownPlan
             served.push_back(window->Party);
             out.push_back(std::move(order));
         }
+        return out;
+    }
+
+    std::vector<PlanRow> PlanSequence(std::vector<UpcomingWindow> const& windows, std::vector<Agent> const& agents, uint32 nowMs,
+        uint32 leadMs, std::vector<PlanRow> const& fixed)
+    {
+        auto const fireOf = [&](uint32 startMs) { return After(startMs, nowMs + leadMs) ? startMs - leadMs : nowMs; };
+        struct Use { ObjectGuid Bot; uint32 Spell; uint32 FireMs; };
+        std::vector<Use> uses;
+        std::vector<std::pair<ObjectGuid, uint32>> rowsOf;   // rows per bot, this plan's and the fixed ones
+        auto const countOf = [&](ObjectGuid bot) -> uint32
+        {
+            for (auto const& [guid, count] : rowsOf)
+                if (guid == bot)
+                    return count;
+            return 0;
+        };
+        auto const addRow = [&](ObjectGuid bot)
+        {
+            for (auto& [guid, count] : rowsOf)
+                if (guid == bot)
+                {
+                    ++count;
+                    return;
+                }
+            rowsOf.emplace_back(bot, 1);
+        };
+        std::vector<uint64> taken;
+        for (PlanRow const& row : fixed)
+        {
+            uses.push_back({ row.Bot, row.Spell, fireOf(row.StartMs) });
+            addRow(row.Bot);
+            taken.push_back(row.WindowKey);
+        }
+
+        std::vector<UpcomingWindow const*> order;
+        for (UpcomingWindow const& window : windows)
+            if (std::find(taken.begin(), taken.end(), window.Key) == taken.end())
+                order.push_back(&window);
+        std::stable_sort(order.begin(), order.end(), [](UpcomingWindow const* a, UpcomingWindow const* b)
+        {
+            if (a->Weight != b->Weight)
+                return a->Weight > b->Weight;
+            return After(b->StartMs, a->StartMs);
+        });
+
+        std::vector<PlanRow> out;
+        for (UpcomingWindow const* const window : order)
+        {
+            if (std::find(taken.begin(), taken.end(), window->Key) != taken.end())
+                continue;
+            uint32 const fireMs = fireOf(window->StartMs);
+            Agent const* bestAgent = nullptr;
+            Cooldown const* bestCooldown = nullptr;
+            for (Agent const& agent : agents)
+            {
+                if (agent.Party != window->Party || !agent.Alive || !agent.Healer)
+                    continue;
+                for (Cooldown const& cooldown : agent.Cooldowns)
+                {
+                    if (!cooldown.Raid)
+                        continue;
+                    if (After(nowMs + cooldown.ReadyInMs, fireMs))
+                        continue;
+                    bool clash = false;
+                    for (Use const& use : uses)
+                        if (use.Bot == agent.Bot && use.Spell == cooldown.Spell
+                            && std::abs(Diff(fireMs, use.FireMs)) < int64(cooldown.RecoveryMs))
+                            clash = true;
+                    if (clash)
+                        continue;
+                    if (!bestAgent)
+                    {
+                        bestAgent = &agent;
+                        bestCooldown = &cooldown;
+                        continue;
+                    }
+                    uint32 const rows = countOf(agent.Bot), bestRows = countOf(bestAgent->Bot);
+                    bool better = false;
+                    if (rows != bestRows)
+                        better = rows < bestRows;
+                    else if (cooldown.RecoveryMs != bestCooldown->RecoveryMs)
+                        better = cooldown.RecoveryMs > bestCooldown->RecoveryMs;
+                    else if (agent.Name != bestAgent->Name)
+                        better = agent.Name < bestAgent->Name;
+                    else
+                        better = cooldown.Spell < bestCooldown->Spell;
+                    if (better)
+                    {
+                        bestAgent = &agent;
+                        bestCooldown = &cooldown;
+                    }
+                }
+            }
+            if (!bestAgent)
+                continue;
+            PlanRow row;
+            row.WindowKey = window->Key;
+            row.Party = window->Party;
+            row.DriverSpell = window->DriverSpell;
+            row.StartMs = window->StartMs;
+            row.EndMs = window->EndMs;
+            row.Weight = window->Weight;
+            row.Bot = bestAgent->Bot;
+            row.BotName = bestAgent->Name;
+            row.Spell = bestCooldown->Spell;
+            row.RecoveryMs = bestCooldown->RecoveryMs;
+            row.EffectMs = bestCooldown->EffectMs;
+            uses.push_back({ row.Bot, row.Spell, fireMs });
+            addRow(row.Bot);
+            taken.push_back(row.WindowKey);
+            out.push_back(std::move(row));
+        }
+        std::stable_sort(out.begin(), out.end(), [](PlanRow const& a, PlanRow const& b) { return After(b.StartMs, a.StartMs); });
         return out;
     }
 }

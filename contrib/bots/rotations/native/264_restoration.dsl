@@ -26,6 +26,10 @@ when knows(108271) and self_level >= 42 and ready(108271) and in_combat and self
 when knows(108271) and self_level >= 42 and ready(108271) and in_combat and self_hp_pct <= 35 -> cast 108271 self
 # Item 1033: Spirit Link Totem when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 when knows(98008) and ready(98008) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 98008
+# The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
+# raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
+when assigned_group_cooldown_spell == 108280 and ready(108280) and not group_cooldown_claimed -> cast 108280
+when assigned_group_cooldown_spell == 98008 and ready(98008) and not group_cooldown_claimed -> cast 98008
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).

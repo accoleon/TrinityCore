@@ -30,6 +30,9 @@ when knows(102342) and ready(102342) -> cast 102342 first(party_members, deadly 
 when knows(102342) and ready(102342) and in_combat and target_projected_hp_pct <= 50 and not target_external_claimed -> cast 102342 party_member
 # Item 1033: Tranquility when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 when knows(740) and ready(740) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 740
+# The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
+# raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
+when assigned_group_cooldown_spell == 740 and ready(740) and not group_cooldown_claimed -> cast 740
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).

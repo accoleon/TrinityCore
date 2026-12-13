@@ -255,6 +255,9 @@ GATES.update({
     "assigned_dispel":             ("bool", 0),
     "assigned_dispel_spell":       ("int",  0),
     "assigned_dispel_target":      ("ptr",  0),
+    # The instance controller's group cooldown order the bot holds (accepted, unfired): 1 and its spell.
+    "assigned_group_cooldown":     ("bool", 0),
+    "assigned_group_cooldown_spell": ("int", 0),
     "dispel_target":               ("ptr",  0),
     "dispel_curse_poison":         ("ptr",  0),
     "dispel_disease_poison":       ("ptr",  0),

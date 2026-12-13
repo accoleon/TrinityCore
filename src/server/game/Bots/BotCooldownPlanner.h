@@ -154,6 +154,71 @@ namespace BotCooldownPlan
         State& _state;
     };
 
+    /// One raid damage window of a party known ahead: a boss event pending in its EventMap whose `bot_boss_event_cast`
+    /// rows lead to raid damage (a guide `raid_cooldown` rule of its cast, or a follow-up hit row of kind `other`).
+    struct UpcomingWindow
+    {
+        uint64 Key = 0;                 // the boss and its event, stable while the event is pending
+        ObjectGuid Party;
+        uint32 DriverSpell = 0;         // the boss cast that leads to it
+        uint32 StartMs = 0;             // when the damage (or the rule's window) begins
+        uint32 EndMs = 0;
+        float Weight = 1.0f;            // the expected raid damage (the learned damage per cast of its hits)
+    };
+
+    /// One row of a pull's sequence plan: which healer spends which raid cooldown on which upcoming window.
+    struct PlanRow
+    {
+        uint64 WindowKey = 0;
+        ObjectGuid Party;
+        uint32 DriverSpell = 0;
+        uint32 StartMs = 0;
+        uint32 EndMs = 0;
+        float Weight = 1.0f;
+        ObjectGuid Bot;
+        std::string BotName;
+        uint32 Spell = 0;
+        uint32 RecoveryMs = 0;
+        uint32 EffectMs = 0;
+    };
+
+    /// Where a sequence plan row stands: planned (its order not issued yet), issued (its order is on the board), fired
+    /// (its cooldown was cast), or closed by a re-plan or a cancel with a reason.
+    enum class PlanStatus : uint8 { Planned, Issued, Fired, Replanned, Cancelled };
+
+    inline char const* PlanStatusName(PlanStatus status)
+    {
+        switch (status)
+        {
+            case PlanStatus::Planned: return "planned";
+            case PlanStatus::Issued: return "issued";
+            case PlanStatus::Fired: return "fired";
+            case PlanStatus::Replanned: return "replanned";
+            case PlanStatus::Cancelled: return "cancelled";
+        }
+        return "?";
+    }
+
+    /// One row of a party's sequence plan on the board: the row, the boss event it comes from and its state.
+    struct PlanEntry
+    {
+        uint32 Id = 0;
+        PlanRow Row;                    // Row.WindowKey: the order's window key (unique per entry)
+        uint64 SourceKey = 0;           // the boss and its event (`UpcomingWindow::Key`)
+        uint32 DueMs = 0;               // when the boss event was due when last seen pending
+        PlanStatus Status = PlanStatus::Planned;
+        std::string Reason;             // the plan's reason (pull, new_window, ...) or the close's
+    };
+
+    /// The sequence plan of the upcoming windows: one raid cooldown per window, never two. The windows are taken
+    /// heaviest first (then the earliest); each takes, among the living healers of its party with a raid cooldown
+    /// (`Cooldown::Raid`) that is ready when its order is issued (`StartMs - leadMs`, not before \a nowMs) and is not
+    /// planned into another window closer than its recovery, the healer with the fewest rows so far (in turn across the
+    /// healers), then the strongest cooldown (the longest recovery), then the name. \a fixed rows (already issued or
+    /// fired) hold their cooldowns and are not planned again. A window no cooldown is ready for gets no row.
+    std::vector<PlanRow> PlanSequence(std::vector<UpcomingWindow> const& windows, std::vector<Agent> const& agents, uint32 nowMs,
+        uint32 leadMs, std::vector<PlanRow> const& fixed = {});
+
     /// The new orders: for each open window that no order serves and no group cooldown's effect covers, one order to the
     /// best candidate - a party member whose rotation casts a group cooldown for the window's kind, ready now, holding no
     /// other open order and not failed on this window before. Healers rank first; among a rank the cooldown that comes
