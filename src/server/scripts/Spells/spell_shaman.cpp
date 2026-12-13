@@ -4986,7 +4986,7 @@ class spell_sha_lava_lash_totemic : public SpellScript
                 CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
                 args.SetTriggeringSpell(GetSpell());
                 args.SetCustomArg(ShamanCastEffectiveness{ .Pct = float(splitstream->GetAmount()) });
-                shaman->CastSpell(shaman, SPELL_SHAMAN_SPLITSTREAM_SUNDERING, args);
+                shaman->CastSpell(target ? target : shaman, SPELL_SHAMAN_SPLITSTREAM_SUNDERING, args);
             }
 
         CastSearingVolleys(shaman);

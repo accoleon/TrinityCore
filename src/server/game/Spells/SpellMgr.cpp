@@ -5308,8 +5308,8 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->NegativeEffects[EFFECT_2] = true;
     });
 
-    // Sundering
-    ApplySpellFix({ 197214 }, [](SpellInfo* spellInfo)
+    // Sundering, Sundering (Splitstream)
+    ApplySpellFix({ 197214, 467283 }, [](SpellInfo* spellInfo)
     {
         ApplySpellEffectFix(spellInfo, EFFECT_2, [](SpellEffectInfo* spellEffectInfo)
         {
