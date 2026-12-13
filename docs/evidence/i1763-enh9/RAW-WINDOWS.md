@@ -2,4 +2,4 @@
 
 | file | md5 | what |
 |---|---|---|
-| bots-events-i1763e9.sqlite.gz | 66ffc20bb3d419c11332ab7aea79fdb4 | the slice's bots-events.sqlite after encounter 8 (encounters 1-8, every build below; enh8-rates.py reads it) |
+| bots-events-i1763e9.sqlite.gz | 9b5cf8c4b932db6af235304c3565a16a | the slice's bots-events.sqlite after encounter 15 (encounters 1-15; enh8-rates.py reads it) |

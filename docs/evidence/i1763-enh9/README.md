@@ -52,3 +52,18 @@ summon). The first two builds' recall rule cast nothing (0 events: the override 
 is refused because the bot does not know it).
 Not done: Maelstrom Weapon spend/stack tables per kill (the `Combat.rotation` rows are in the archived sqlite; not tabulated), Ascendance
 opener, the pre-pull Crash Lightning / potion, per-spec Intermission figures beyond the table.
+
+## Recall narrowing (second pass)
+Correction: the recall counts in the table above (22, 18) were all of the bot's 1221348 events in the sqlite, not the pull's; within the
+pull window encounters 7 and 8 have 14 and 15 recalls (4.3 and 4.2 per minute).
+Gate `own_summon_enemies(entry, yards)` (hostile in-combat units within the yards of the bot's own summon, -1 with none) and
+`victim_distance <= 5` added to the recall rule. Encounters 11, 12 (gate without the melee condition; enc 12 had a 64.7 s idle gap, 97.8 k/s):
+14 and 12 recalls in the pull window; encounters 14, 15 (final): 12 and 12 recalls (3.8 and 3.7 per minute), Lightning Bolt 6.9 and 5.5,
+Tremor 35 hits 4.6 k/s and 40 hits 5.3 k/s, Enhancement 130.3 and 146.6 k/s, Intermission 0:48-2:00 (72 s) and 0:52-2:05 (73 s).
+Recall times of encounter 14: 36,42,49,55 / 100,107,113,119 / 161,167,173,180 s, summons (444995) at 36, 100, 161 s: the first recall
+is at the summon second (retail: 0.3 s after each summon), then three more at the 6 s cooldown while the totem stays.
+Debug log of the recall script (removed afterwards): the target is a destination beside the shaman (unit=false, dest=true; the totem moved 2-3 yd to
+the shaman's side) and in one case `NearTeleportTo` left the totem where it was. The remaining repeats are not explained: the totem stands
+beside the bot, the bot is within 5 yd of the victim, yet `own_summon_distance(225409) > 7` and no enemy within 8 yd of the totem held 3 times per totem.
+Raids g, h, i, j (encounters 9, 10 re-engaged after 7, 8) were torn down by `teardown-{gh,ij}.stage`; the worldserver restart for the narrowed
+gate ran with raids g and h still existing (not in combat, their kills finished).
