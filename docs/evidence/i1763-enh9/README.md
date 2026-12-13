@@ -67,3 +67,12 @@ the shaman's side) and in one case `NearTeleportTo` left the totem where it was.
 beside the bot, the bot is within 5 yd of the victim, yet `own_summon_distance(225409) > 7` and no enemy within 8 yd of the totem held 3 times per totem.
 Raids g, h, i, j (encounters 9, 10 re-engaged after 7, 8) were torn down by `teardown-{gh,ij}.stage`; the worldserver restart for the narrowed
 gate ran with raids g and h still existing (not in combat, their kills finished).
+
+## Recall cause (third pass)
+Cause: step 8 (`cast 444995 victim`, gated `not own_aura_up(444995)`, which is never true for a spell) resolves to the recall 1221348
+while the override aura 1221347 stands, so after each summon it recast the recall every 6 s (4 per totem) at distance 0 from the victim.
+The debug log (totem-victim GetDistance 0.0 in most recall rows) showed it; the `own_summon_enemies` grid radius was not the cause.
+Fix: step 8 has `not has_aura(1221347)`; the recall rule needs `own_summon_distance > 12` and the enemy count visits the grid with range + 20 yd.
+Final build, encounters 18, 19 (raids p, q): recalls in the pull window 1 (at 109 s) and 2 (at 2 and 126 s), 0.3 and 0.6 per minute;
+Lightning Bolt 7.8 and 6.4 per minute; Tremor 32 hits 4.3 k/s and 40 hits 5.5 k/s; Enhancement 134.2 and 139.8 k/s; Intermission 0:48-2:05 (77 s)
+and 0:52-2:03 (71 s); kills 3:03 and 3:16; Surging Totem 1.0 and 0.9 per minute.
