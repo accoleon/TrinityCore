@@ -1,0 +1,8 @@
+rows 265
+slowed rows 226 dr_stun>=2 rows 54
+verbs {'stun,grip,knockback': 170, 'grip,knockback': 54, 'stun,root,grip,knockback,slow': 39, 'stun,grip,knockback,slow': 2}
+out_of_reach by bot/verb {('Flodim', 'grip'): 228, ('Zelkakorth', 'knockback'): 196, ('Shellorr', 'stun'): 181, ('Horbroum', 'stun'): 169, ('Hizeis', 'stun'): 163, ('Beltranus', 'stun'): 159, ('Lelkrael', 'stun'): 147, ('Muvlell', 'stun'): 145, ('Thaethars', 'knockback'): 131, ('Zeithaeth', 'stun'): 125, ('Kriadrar', 'root'): 39, ('Thaethars', 'root'): 19}
+cooldown by bot/verb {('Flodrar', 'stun'): 211, ('Nouvialelt', 'stun'): 210, ('Horechaex', 'stun'): 209, ('Fuseln', 'stun'): 209, ('Brachorhou', 'stun'): 208, ('Riahix', 'stun'): 168, ('Zeithaeth', 'stun'): 75, ('Muvlell', 'stun'): 58}
+cooldown_ms median 43238 p10 17367 p90 53581
+agents per row with a ready ability out of reach: mean 6.5
+rows where every agent with an ability of a tried verb is out of reach or on cooldown 133

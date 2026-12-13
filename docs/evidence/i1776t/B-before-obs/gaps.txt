@@ -1,0 +1,41 @@
+instances: [21, 22, 23, 24, 25]
+amani_floor: 72
+wells: []
+rows: 356
+gaps: 104
+gap_s_total: 524.5
+gap_s_per_amani: 7.28
+gaps_over_8s: 17
+standing_rows: 74
+standing_amani: 21
+gap_s_over_8s: 205.7
+mix_all: {'no_ability': 1944, 'out_of_reach': 1739, 'cooldown': 1729, 'role': 1410, 'busy_own': 219, 'displace_hold': 6, 'missed_recently': 3}
+mix_all_active: {'out_of_reach': 1739, 'cooldown': 1729, 'busy_own': 219, 'displace_hold': 6, 'missed_recently': 3}
+rows_all: 282
+rows_all_no_verb: 0
+rows_all_outside_snapshot: 0
+mix_over_8s: {'no_ability': 659, 'out_of_reach': 473, 'cooldown': 447, 'role': 405, 'busy_own': 40, 'missed_recently': 1}
+mix_over_8s_active: {'out_of_reach': 473, 'cooldown': 447, 'busy_own': 40, 'missed_recently': 1}
+rows_over_8s: 81
+rows_over_8s_no_verb: 0
+rows_over_8s_outside_snapshot: 0
+closest_all: {'out_of_reach': 277, 'missed_recently': 3, 'displace_hold': 2}
+closest_over_8s: {'out_of_reach': 80, 'missed_recently': 1}
+long gaps:
+  {'instance': 21, 'add': '0x144', 'free_s': 9.2, 'health_pct_end': 6.7, 'eta_ms_end': 3226, 'dr_stun': 1, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'cooldown': 44, 'out_of_reach': 31, 'busy_own': 5}}
+  {'instance': 21, 'add': '0x146', 'free_s': 11.3, 'health_pct_end': 59.4, 'eta_ms_end': 6510, 'dr_stun': 2, 'dr_root': 0, 'verbs': 'grip,knockback', 'in_snapshot': True, 'mix': {'cooldown': 12, 'out_of_reach': 6}}
+  {'instance': 23, 'add': '0x14f', 'free_s': 13.3, 'health_pct_end': 71.8, 'eta_ms_end': 5452, 'dr_stun': 2, 'dr_root': 0, 'verbs': 'grip,knockback', 'in_snapshot': True, 'mix': {'out_of_reach': 14, 'cooldown': 5, 'busy_own': 4}}
+  {'instance': 23, 'add': '0x148', 'free_s': 9.2, 'health_pct_end': 80.1, 'eta_ms_end': 2927, 'dr_stun': 2, 'dr_root': 0, 'verbs': 'grip,knockback,slow', 'in_snapshot': True, 'mix': {'out_of_reach': 13, 'cooldown': 5, 'busy_own': 2, 'missed_recently': 1}}
+  {'instance': 21, 'add': '0x147', 'free_s': 9.2, 'health_pct_end': 53.1, 'eta_ms_end': 3811, 'dr_stun': 0, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'cooldown': 55, 'out_of_reach': 25}}
+  {'instance': 25, 'add': '0x14c', 'free_s': 13.3, 'health_pct_end': 77.8, 'eta_ms_end': 3146, 'dr_stun': 2, 'dr_root': 0, 'verbs': 'grip,knockback', 'in_snapshot': True, 'mix': {'out_of_reach': 20, 'busy_own': 4}}
+  {'instance': 25, 'add': '0x151', 'free_s': 11.3, 'health_pct_end': 41.8, 'eta_ms_end': 2693, 'dr_stun': 2, 'dr_root': 0, 'verbs': 'grip,knockback', 'in_snapshot': True, 'mix': {'out_of_reach': 3}}
+  {'instance': 22, 'add': '0x144', 'free_s': 17.4, 'health_pct_end': 1.8, 'eta_ms_end': 1458, 'dr_stun': 0, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'cooldown': 13, 'out_of_reach': 3}}
+  {'instance': 25, 'add': '0x14c', 'free_s': 17.4, 'health_pct_end': 58.4, 'eta_ms_end': 4143, 'dr_stun': 0, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'cooldown': 14, 'out_of_reach': 2}}
+  {'instance': 25, 'add': '0x151', 'free_s': 15.4, 'health_pct_end': 25.1, 'eta_ms_end': 3773, 'dr_stun': 2, 'dr_root': 0, 'verbs': 'grip,knockback', 'in_snapshot': True, 'mix': {'out_of_reach': 2, 'cooldown': 1}}
+  {'instance': 22, 'add': '0x16a', 'free_s': 11.2, 'health_pct_end': 0.0, 'eta_ms_end': 5679, 'dr_stun': 0, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'cooldown': 59, 'out_of_reach': 24, 'busy_own': 15}}
+  {'instance': 25, 'add': '0x16a', 'free_s': 11.3, 'health_pct_end': 0.0, 'eta_ms_end': 8097, 'dr_stun': 1, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'cooldown': 59, 'out_of_reach': 31, 'busy_own': 6}}
+  {'instance': 24, 'add': '0x1ad', 'free_s': 11.2, 'health_pct_end': 72.7, 'eta_ms_end': 8589, 'dr_stun': 1, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'out_of_reach': 66, 'cooldown': 33}}
+  {'instance': 24, 'add': '0x1ae', 'free_s': 11.2, 'health_pct_end': 84.1, 'eta_ms_end': 8392, 'dr_stun': 1, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'out_of_reach': 60, 'cooldown': 36}}
+  {'instance': 24, 'add': '0x1b0', 'free_s': 11.3, 'health_pct_end': 93.6, 'eta_ms_end': 7946, 'dr_stun': 1, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'out_of_reach': 58, 'cooldown': 36, 'busy_own': 2}}
+  {'instance': 24, 'add': '0x1b5', 'free_s': 11.2, 'health_pct_end': 86.0, 'eta_ms_end': 8439, 'dr_stun': 1, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'out_of_reach': 58, 'cooldown': 36, 'busy_own': 2}}
+  {'instance': 24, 'add': '0x1b6', 'free_s': 11.3, 'health_pct_end': 87.2, 'eta_ms_end': 7609, 'dr_stun': 1, 'dr_root': 0, 'verbs': 'stun,grip,knockback', 'in_snapshot': True, 'mix': {'out_of_reach': 57, 'cooldown': 39}}
