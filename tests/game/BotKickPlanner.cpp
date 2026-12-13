@@ -22,6 +22,18 @@ using namespace BotKickPlan;
 
 namespace
 {
+    /// The kick records of a lane, in issue order.
+    std::vector<Order> Kicks(Lane const& lane)
+    {
+        std::vector<Order> out;
+        for (Order const& order : lane.Orders())
+            out.push_back(order);
+        return out;
+    }
+}
+
+namespace
+{
     ObjectGuid Guid(uint64 low)
     {
         ObjectGuid guid;
@@ -99,12 +111,14 @@ TEST_CASE("Kick planner: an open cast goes to the first kicker in rank", "[botki
 {
     Snapshot snapshot = Base();
     snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     std::vector<Order> const plan = PlanKicks(snapshot, board, Config());
     REQUIRE(plan.size() == 1);
     REQUIRE(plan[0].Bot == Guid(1));
-    REQUIRE(plan[0].CastId == Guid(11));
-    REQUIRE(plan[0].DeadlineMs == Now + 2500 - 350);
+    REQUIRE(plan[0].Kick.CastId == Guid(11));
+    REQUIRE(plan[0].Kick.DeadlineMs == Now + 2500 - 350);
 }
 
 TEST_CASE("Kick planner: a kicker whose interrupt is not back in time is passed over", "[botkick]")
@@ -112,7 +126,9 @@ TEST_CASE("Kick planner: a kicker whose interrupt is not back in time is passed 
     Snapshot snapshot = Base();
     snapshot.Kickers[0].CooldownLeftMs = 5000;
     snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     std::vector<Order> const plan = PlanKicks(snapshot, board, Config());
     REQUIRE(plan.size() == 1);
     REQUIRE(plan[0].Bot == Guid(2));
@@ -132,26 +148,30 @@ TEST_CASE("Kick planner: a kicker out of reach is passed over; a step-in arrives
     near.TravelMs = 800;
     snapshot.Reaches = { far, near };
     snapshot.Needs = { OpenCast(Shivercore, 11, 3000) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     std::vector<Order> const plan = PlanKicks(snapshot, board, Config());
     REQUIRE(plan.size() == 1);
     REQUIRE(plan[0].Bot == Guid(2));
-    REQUIRE(plan[0].StepIn);
+    REQUIRE(plan[0].Kick.StepIn);
 }
 
 TEST_CASE("Kick planner: consecutive casts of one caster rotate through the kickers", "[botkick]")
 {
     Snapshot snapshot = Base();
     snapshot.Needs = { OpenCast(Shivercore, 11, 2000), Predicted(Shivercore, 8000) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     std::vector<Order> plan = PlanKicks(snapshot, board, Config());
     REQUIRE(plan.size() == 2);
     REQUIRE(plan[0].Bot == Guid(1));
     REQUIRE(plan[1].Bot == Guid(2));   // kicker 1's interrupt (15 s) is not back for the cast 8 s later
-    REQUIRE(plan[1].CastId.IsEmpty());
+    REQUIRE(plan[1].Kick.CastId.IsEmpty());
     board.Commit(plan, Now);
-    REQUIRE(board.Orders()[0].Ordinal == 1);
-    REQUIRE(board.Orders()[1].Ordinal == 2);
+    REQUIRE(Kicks(board)[0].Kick.Ordinal == 1);
+    REQUIRE(Kicks(board)[1].Kick.Ordinal == 2);
 
     // Next pass: both needs are covered.
     REQUIRE(PlanKicks(snapshot, board, Config()).empty());
@@ -161,17 +181,19 @@ TEST_CASE("Kick board: a predicted order binds when its cast opens and is fired,
 {
     Snapshot snapshot = Base();
     snapshot.Needs = { Predicted(Shivercore, 1000) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     board.Commit(PlanKicks(snapshot, board, Config()), Now);
-    uint64 const id = board.Orders()[0].Id;
-    REQUIRE(board.Ack(id, OrderReason::None, Now + 50));
+    uint64 const id = Kicks(board)[0].Id;
+    REQUIRE(boardOrders.Ack(id, OrderReason::None, Now + 50));
 
     snapshot.NowMs = Now + 1100;
     snapshot.Needs = { OpenCast(Shivercore, 12, 2900) };
     snapshot.Needs[0].EndMs = Now + 1100 + 2900;
     snapshot.OpenCasts = { Guid(12) };
     board.Sweep(snapshot, Config());
-    REQUIRE(board.Find(id)->CastId == Guid(12));
+    REQUIRE(board.Find(id)->Kick.CastId == Guid(12));
     REQUIRE(board.Find(id)->State == OrderState::Accepted);
     REQUIRE(PlanKicks(snapshot, board, Config()).empty());
 
@@ -179,9 +201,9 @@ TEST_CASE("Kick board: a predicted order binds when its cast opens and is fired,
     REQUIRE(board.Find(id)->State == OrderState::Landed);
     // The cast site's own Fire after the instant kick's effect: no second record.
     board.Fire(Guid(1), "k1", Shivercore, 244759, Guid(12), Shroud, 47528, Now + 3300);
-    REQUIRE(board.Orders().size() == 1);
+    REQUIRE(Kicks(board).size() == 1);
 
-    std::vector<Change> const changes = board.TakeChanges();
+    std::vector<Change> const changes = boardOrders.TakeChanges();
     REQUIRE(changes.size() == 4);   // issued, accepted, fired, landed
     REQUIRE(changes[2].State == OrderState::Fired);
     REQUIRE(changes[3].State == OrderState::Landed);
@@ -192,10 +214,12 @@ TEST_CASE("Kick board: a refusal is reassigned to the next kicker in rank", "[bo
     Snapshot snapshot = Base();
     snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
     snapshot.OpenCasts = { Guid(11) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     board.Commit(PlanKicks(snapshot, board, Config()), Now);
-    uint64 const first = board.Orders()[0].Id;
-    REQUIRE(board.Ack(first, OrderReason::Stunned, Now + 50));
+    uint64 const first = Kicks(board)[0].Id;
+    REQUIRE(boardOrders.Ack(first, OrderReason::Stunned, Now + 50));
 
     snapshot.NowMs = Now + 100;
     board.Sweep(snapshot, Config());
@@ -211,10 +235,12 @@ TEST_CASE("Kick board: a fired kick with the cast still running past the grace i
     Snapshot snapshot = Base();
     snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
     snapshot.OpenCasts = { Guid(11) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     board.Commit(PlanKicks(snapshot, board, Config()), Now);
-    uint64 const first = board.Orders()[0].Id;
-    board.Ack(first, OrderReason::None, Now + 10);
+    uint64 const first = Kicks(board)[0].Id;
+    boardOrders.Ack(first, OrderReason::None, Now + 10);
     board.Fire(Guid(1), "k1", Shivercore, 244759, Guid(11), Shroud, 47528, Now + 20);
 
     snapshot.NowMs = Now + 100;
@@ -225,7 +251,7 @@ TEST_CASE("Kick board: a fired kick with the cast still running past the grace i
     snapshot.NowMs = Now + 200;
     board.Sweep(snapshot, Config());
     REQUIRE(board.Find(first)->State == OrderState::Missed);
-    REQUIRE(board.Find(first)->Reason == OrderReason::NoOutcome);
+    REQUIRE(board.Find(first)->Why == OrderReason::NoOutcome);
     std::vector<Order> const plan = PlanKicks(snapshot, board, Config());
     REQUIRE(plan.size() == 1);
     REQUIRE(plan[0].Bot == Guid(2));
@@ -236,30 +262,34 @@ TEST_CASE("Kick board: an unanswered order is refused{unknown}; a gone cast canc
     Snapshot snapshot = Base();
     snapshot.Needs = { OpenCast(Shivercore, 11, 2500), OpenCast(Shivercore2, 21, 600) };
     snapshot.OpenCasts = { Guid(11), Guid(21) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     board.Commit(PlanKicks(snapshot, board, Config()), Now);
-    REQUIRE(board.Orders().size() == 2);
-    uint64 const a = board.Orders()[0].Id;   // Shivercore2's, the earlier end
-    uint64 const b = board.Orders()[1].Id;
+    REQUIRE(Kicks(board).size() == 2);
+    uint64 const a = Kicks(board)[0].Id;   // Shivercore2's, the earlier end
+    uint64 const b = Kicks(board)[1].Id;
     REQUIRE(board.Find(a)->Target == Shivercore2);
-    board.Ack(a, OrderReason::None, Now + 10);
+    boardOrders.Ack(a, OrderReason::None, Now + 10);
 
     snapshot.NowMs = Now + 400;
     snapshot.OpenCasts = { Guid(21) };   // Shivercore's cast ended
     board.Sweep(snapshot, Config());
     REQUIRE(board.Find(b)->State == OrderState::Cancelled);
-    REQUIRE(board.Find(b)->Reason == OrderReason::CastEnded);
+    REQUIRE(board.Find(b)->Why == OrderReason::CastEnded);
     REQUIRE(board.Find(a)->State == OrderState::Expired);   // deadline Now + 250
 
     Snapshot fresh = Base();
     fresh.Needs = { OpenCast(Shivercore, 13, 2500) };
     fresh.OpenCasts = { Guid(13) };
-    Board other;
+    BotOrder::Board otherOrders;
+    State otherState;
+    Lane other(otherOrders, otherState);
     other.Commit(PlanKicks(fresh, other, Config()), Now);
     fresh.NowMs = Now + 450;
     other.Sweep(fresh, Config());
-    REQUIRE(other.Orders()[0].State == OrderState::Refused);
-    REQUIRE(other.Orders()[0].Reason == OrderReason::Unknown);
+    REQUIRE(Kicks(other)[0].State == OrderState::Refused);
+    REQUIRE(Kicks(other)[0].Why == OrderReason::Unknown);
 }
 
 TEST_CASE("Kick board: a kick with no order is recorded fired, own; a landed interrupt cancels the other open orders", "[botkick]")
@@ -267,22 +297,24 @@ TEST_CASE("Kick board: a kick with no order is recorded fired, own; a landed int
     Snapshot snapshot = Base();
     snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
     snapshot.OpenCasts = { Guid(11) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     board.Commit(PlanKicks(snapshot, board, Config()), Now);
-    uint64 const ordered = board.Orders()[0].Id;
-    board.Ack(ordered, OrderReason::None, Now + 10);
+    uint64 const ordered = Kicks(board)[0].Id;
+    boardOrders.Ack(ordered, OrderReason::None, Now + 10);
 
     board.Outcome(Guid(3), "k3", Shivercore, 244759, Guid(11), Shroud, 2139, OrderReason::None, Now + 20);
-    REQUIRE(board.Orders().size() == 2);
-    Order const& own = board.Orders()[1];
+    REQUIRE(Kicks(board).size() == 2);
+    Order const own = Kicks(board)[1];
     REQUIRE(own.Bot == Guid(3));
     REQUIRE(own.State == OrderState::Landed);
     REQUIRE(board.Find(ordered)->State == OrderState::Cancelled);
-    REQUIRE(board.Find(ordered)->Reason == OrderReason::OtherInterrupt);
-    std::vector<Change> const changes = board.TakeChanges();
+    REQUIRE(board.Find(ordered)->Why == OrderReason::OtherInterrupt);
+    std::vector<Change> const changes = boardOrders.TakeChanges();
     bool sawOwnFired = false;
     for (Change const& change : changes)
-        if (change.Bot == Guid(3) && change.State == OrderState::Fired && change.Reason == OrderReason::Own)
+        if (change.Bot == Guid(3) && change.State == OrderState::Fired && change.Why == OrderReason::Own)
             sawOwnFired = true;
     REQUIRE(sawOwnFired);
 }
@@ -292,15 +324,17 @@ TEST_CASE("Kick board: a kick's second interrupt effect after it landed opens no
     Snapshot snapshot = Base();
     snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
     snapshot.OpenCasts = { Guid(11) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     board.Commit(PlanKicks(snapshot, board, Config()), Now);
-    uint64 const id = board.Orders()[0].Id;
-    board.Ack(id, OrderReason::None, Now + 10);
+    uint64 const id = Kicks(board)[0].Id;
+    boardOrders.Ack(id, OrderReason::None, Now + 10);
     board.Outcome(Guid(1), "k1", Shivercore, 244759, Guid(11), Shroud, 47528, OrderReason::None, Now + 20);
     board.Outcome(Guid(1), "k1", Shivercore, 244759, ObjectGuid(), 0, 47528, OrderReason::NotCasting, Now + 20);
     board.Fire(Guid(1), "k1", Shivercore, 244759, Guid(11), Shroud, 47528, Now + 20);
     board.Outcome(Guid(1), "k1", Shivercore, 244759, ObjectGuid(), 0, 32747, OrderReason::NotCasting, Now + 280);
-    REQUIRE(board.Orders().size() == 1);
+    REQUIRE(Kicks(board).size() == 1);
     REQUIRE(board.Find(id)->State == OrderState::Landed);
 }
 
@@ -309,19 +343,23 @@ TEST_CASE("Kick board: a kick at a cast that already ended is one record, fired 
     Snapshot snapshot = Base();
     snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
     snapshot.OpenCasts = { Guid(11) };
-    Board board;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
     board.Commit(PlanKicks(snapshot, board, Config()), Now);
-    uint64 const id = board.Orders()[0].Id;
-    board.Ack(id, OrderReason::None, Now + 10);
+    uint64 const id = Kicks(board)[0].Id;
+    boardOrders.Ack(id, OrderReason::None, Now + 10);
     board.Outcome(Guid(1), "k1", Shivercore, 244759, ObjectGuid(), 0, 47528, OrderReason::NotCasting, Now + 30);
     board.Fire(Guid(1), "k1", Shivercore, 244759, Guid(11), Shroud, 47528, Now + 30);
-    REQUIRE(board.Orders().size() == 1);
+    REQUIRE(Kicks(board).size() == 1);
     REQUIRE(board.Find(id)->State == OrderState::Missed);
-    REQUIRE(board.Find(id)->Reason == OrderReason::NotCasting);
+    REQUIRE(board.Find(id)->Why == OrderReason::NotCasting);
 
-    Board own;
+    BotOrder::Board ownOrders;
+    State ownState;
+    Lane own(ownOrders, ownState);
     own.Outcome(Guid(3), "k3", Shivercore, 244759, ObjectGuid(), 0, 2139, OrderReason::NotCasting, Now + 40);
     own.Fire(Guid(3), "k3", Shivercore, 244759, Guid(11), Shroud, 2139, Now + 40);
-    REQUIRE(own.Orders().size() == 1);
-    REQUIRE(own.Orders()[0].State == OrderState::Missed);
+    REQUIRE(Kicks(own).size() == 1);
+    REQUIRE(Kicks(own)[0].State == OrderState::Missed);
 }

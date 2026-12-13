@@ -1,0 +1,29 @@
+All tests passed (109 assertions in 18 test cases)
+
+
+Randomness seeded to: 2647926792
+===============================================================================
+All tests passed (1286 assertions in 95 test cases)
+
+  Order board: a caster a tactic stun covers gets no kick order
+      [botorder]
+  Kick planner: a kicker whose interrupt is not back in time is passed over
+      [botkick]
+  Kick board: a kick's second interrupt effect after it landed opens no record
+      [botkick]
+  Order board: a healer with an unfired external gets no group cooldown order,
+  and the reverse
+      [botorder]
+  Kick planner: an open cast goes to the first kicker in rank
+      [botkick]
+  Kick board: a fired kick with the cast still running past the grace is missed
+  and reassigned
+      [botkick]
+  Order board: a kick order neither makes a bot busy nor is blocked by the
+  other kinds
+      [botorder]
+  Kick planner: a kicker out of reach is passed over; a step-in arrives in time
+  or not at all
+      [botkick]
+18 matching test cases
+
