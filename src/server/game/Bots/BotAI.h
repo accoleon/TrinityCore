@@ -1310,8 +1310,11 @@ private:
         bool Plain = false;
         uint32 TestMs = 0;
         uint32 LogMs = 0;
+        bool Detour = false;      ///< every reached spot lies across the no-go disk: walk round it to DetourSpot
+        Position DetourSpot;
     };
     MeleeFallback _meleeFallback;
+    uint32 _encounterReachHoldLogMs = 0;
     /// @return true when \a target is held by another party member in an instance with a live healer; \a healerAt
     /// is the healer bot's spot when it has one, else where it stands.
     bool ResolveDpsSight(Unit* target, Player*& healer, Player*& tank, Position& healerAt, float& healerEye) const;
@@ -1355,7 +1358,8 @@ private:
     /// Whether the chase to \a target at \a angle (its centre when null) has a navmesh path whose end is within melee reach
     /// and which neither enters the engaged encounter's no-go disk nor ends in its ground hazards; the path type, the end's
     /// distance to the target and whether it is unsafe.
-    bool MeleeChaseSpotReaches(Unit* target, float const* angle, uint32& pathType, float& endTargetYd, bool& unsafe);
+    bool MeleeChaseSpotReaches(Unit* target, float const* angle, uint32& pathType, float& endTargetYd, bool& unsafe,
+        bool* crossesNoGo = nullptr, Position* spot = nullptr);
     /// The installed angled chase stands out of reach: when its spot is not reached, the first spot round the target that
     /// is (`_meleeFallback`), else the plain chase when that reaches; \a wantAngle, \a wantTolerance and \a wantBehind follow.
     void MeleeReachFallback(Unit* target, float& wantAngle, float& wantTolerance, bool& wantBehind);
