@@ -21,6 +21,7 @@
 
 #include "GitRevision.h"
 #include "BotQuestMgr.h"
+#include "BotAI.h"
 #include "BotPoolMgr.h"
 #include "BotConsumables.h"
 #include "BotGuideCondition.h"
@@ -4848,6 +4849,21 @@ void BotQuestMgr::ConsumeGoalChange(Player* bot)
     {
         TouchRouteHist(bot, *state, getMSTime());
         WriteRouteExit(bot->GetGUID(), *state, "goal_change", "");
+        if (state->Trip.EvTripOpen || state->Trip.Mode)
+        {
+            CloseTripEvent(bot, *state, "goal_change", "");
+            ClearTravelPlan(*state);
+            state->HasMoveTarget = false;
+            // Only the trip's own point or spline move stops: a bot another owner moves (a fight chase, a follow) keeps it.
+            BotAI const* ai = dynamic_cast<BotAI const*>(bot->GetAI());
+            MovementGeneratorType const moving = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+            if ((!ai || ai->MoveOwnerHeld() == MoveOwner::None) && !bot->IsInCombat()
+                && (moving == POINT_MOTION_TYPE || moving == EFFECT_MOTION_TYPE))
+            {
+                bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
+                bot->StopMoving();
+            }
+        }
     }
 }
 
