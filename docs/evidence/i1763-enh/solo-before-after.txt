@@ -1,0 +1,32 @@
+== before: Rak'tul 248605 summoned on Brebroularx, window 1797137183680-1797137244176 ms (60 s), Combat.damage.done rows
+spell   source_entry  hits   amount
+------  ------------  ----  --------
+  3606          2523  3558  83759092
+ 25504             0   244   1155157
+ 10444             0   440    587776
+ 32175             0    34    568712
+188196             0    14    390038
+     0             0    55    349059
+390287             0    54    334082
+469270             0    22    304682
+ 32176             0    34    299099
+187874             0     7    143233
+total hits 4581, amount 88086119, per s 1456065.0, Searing Bolt per s 58.81
+rotation casts (spell:count) 17364:34 32182:1 33757:1 187874:7 188196:14 192106:1 318038:1 384352:2 444995:2 470057:4
+
+== after: Rak'tul 248605 summoned on Brebroularx, window 1797137477625-1797137538230 ms (60 s), Combat.damage.done rows
+ spell   source_entry  hits  amount
+-------  ------------  ----  ------
+  25504             0   189  805951
+ 188196             0    16  573863
+  10444             0   337  434531
+  32175             0    25  390145
+      0             0    53  317116
+ 469270             0    22  316503
+ 390287             0    36  196244
+  32176             0    25  174287
+ 187874             0     6  123908
+1286970             0    12   74134
+total hits 830, amount 3526383, per s 58186.0, Searing Bolt per s 0.0
+rotation casts (spell:count) 17364:25 187874:6 188196:15 384352:2 444995:2 470057:4
+
