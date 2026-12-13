@@ -1,0 +1,77 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotOrderEmit.h"
+#include "BotEventLog.h"
+#include "Map.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+
+namespace BotOrder
+{
+    void EmitChanges(Board& board, Map const* map)
+    {
+        if (!board.HasChanges())
+            return;
+        for (Change const& order : board.TakeChanges())
+        {
+            BotEvent event("Group", "controller", "order");
+            if (Player const* const player = map ? ObjectAccessor::GetPlayer(map, order.Bot) : nullptr)
+                event.Bot(player);
+            else
+                event.Guid(order.Bot);
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE);
+            event.By("framework").UInt("order_id", order.Id).Str("kind", KindName(order.Kind)).Str("bot", order.BotName)
+                .UInt("party", order.Party.GetCounter()).UInt("target_guid", order.Target.GetCounter())
+                .UInt("target_entry", order.TargetEntry).UInt("spell", order.Spell)
+                .Str("spell_name", info ? (*info->SpellName)[LOCALE_enUS] : "")
+                .Str("state", StateName(order.State)).Str("reason", ReasonName(order.Why))
+                .UInt("attempt", order.Attempt).UInt("replaces", order.Replaces);
+            bool const own = order.Why == Reason::Own;
+            switch (order.Kind)
+            {
+                case OrderKind::Kick:
+                    event.UInt("caster_guid", order.Target.GetCounter()).UInt("caster_entry", order.TargetEntry)
+                        .UInt("cast_id", order.Kick.CastId.GetCounter()).UInt("kick_spell", order.Kick.KickSpell)
+                        .UInt("rank", order.Kick.Priority).UInt("ordinal", order.Kick.Ordinal).Bool("step_in", order.Kick.StepIn)
+                        .Int("due_in_ms", Diff(order.Kick.DueMs, order.StateMs)).Int("end_in_ms", Diff(order.Kick.EndMs, order.StateMs));
+                    break;
+                case OrderKind::Tactic:
+                    event.Str("verb", VerbName(order.Tactic.Verb)).UInt("link", order.Tactic.Link)
+                        .Int("fire_in_ms", Diff(order.Tactic.FireAtMs, order.StateMs))
+                        .Int("deadline_in_ms", Diff(order.Tactic.DeadlineMs, order.StateMs))
+                        .Int("cover_end_in_ms", order.Tactic.CoverEndMs ? Diff(order.Tactic.CoverEndMs, order.StateMs) : 0);
+                    break;
+                case OrderKind::GroupCooldown:
+                    event.UInt("rank", order.Cooldown.Rank).UInt("window_id", own ? 0 : order.Cooldown.WindowKey)
+                        .Str("driver", own ? "" : WindowKindName(order.Cooldown.Window)).UInt("driver_spell", order.Cooldown.DriverSpell)
+                        .Int("window_start_in_ms", own ? 0 : Diff(order.Cooldown.WindowStartMs, order.StateMs))
+                        .Int("window_end_in_ms", own ? 0 : Diff(order.Cooldown.WindowEndMs, order.StateMs));
+                    break;
+                case OrderKind::External:
+                    event.Str("target", order.External.TargetName).Str("need", own ? "" : NeedName(order.External.Need))
+                        .Int("need_age_ms", own ? 0 : Diff(order.StateMs, order.External.NeedSinceMs))
+                        .Real("projected_pct", order.External.ProjectedPct).UInt("recovery_ms", order.External.RecoveryMs)
+                        .UInt("candidates", order.External.Candidates);
+                    break;
+            }
+            event.Emit();
+        }
+    }
+}

@@ -1,0 +1,223 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_ORDER_BOARD_H
+#define TRINITYCORE_BOT_ORDER_BOARD_H
+
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <algorithm>
+#include <ranges>
+#include <string>
+#include <vector>
+
+/// The one order board of an instance: every order the instance controller gives a bot - a kick, a tactic, a group
+/// cooldown, an external - as one record (`Order`) with one id sequence, one state machine, one reason enum and one
+/// change stream.
+///
+/// A record holds the fields every kind has and, in the member of its kind, the fields only that kind uses. The kinds'
+/// planners (`BotKickPlan`, `BotTacticPlan`, `BotCooldownPlan`, `BotExternalPlan`) each work on the records of their
+/// kind through a lane over this board, and read the others through the cross-kind rules at the end of this header.
+///
+/// Times are milliseconds on the clock of the record's kind: the kick and tactic records use `getMSTime()`, the group
+/// cooldown and external records `GameTime::GetGameTimeMS()`. Every comparison goes through `After` so the 49-day wrap
+/// does not matter; no rule compares the times of two kinds that sit on different clocks.
+namespace BotOrder
+{
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External };
+
+    /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
+    enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
+
+    enum class Reason : uint8
+    {
+        None,
+        // refusals (the executor's check, or the controller's for a bot that cannot answer)
+        Cooldown, Range, LineOfSight, Direction, Stunned, Silenced, Pacified, Dead, Resource, NotKnown, TargetDead, Busy, Unknown,
+        // cancellations and expiry
+        CastEnded, CasterDead, OtherInterrupt, OtherOrder, NotCast, TargetGone, WindowClosed, NeedGone, Covered, Deadline,
+        // misses (the interrupt effect's, the spell hit's or the aura hook's own result, or no result)
+        NotCasting, NotInterruptible, Immune, DiminishImmune, Miss, NoOutcome,
+        // an action the bot took with no order (recorded, not ordered)
+        Own
+    };
+
+    /// The tactic verbs, in `BotEncounter::Tactic`'s values.
+    enum class Verb : uint8 { Slow, Root, Stun, Knockback, Grip, Max };
+    enum class WindowKind : uint8 { RaidCooldown, GroupDeadly };
+    enum class NeedKind : uint8 { Deadly, Asked };
+
+    char const* KindName(OrderKind kind);
+    char const* StateName(OrderState state);
+    char const* ReasonName(Reason reason);
+    char const* VerbName(Verb verb);
+    char const* WindowKindName(WindowKind kind);
+    char const* NeedName(NeedKind kind);
+
+    /// Issued, Accepted: the action is still to come.
+    inline bool IsUnfired(OrderState state) { return state == OrderState::Issued || state == OrderState::Accepted; }
+    /// Unfired, or fired with no outcome yet.
+    inline bool IsOpen(OrderState state) { return IsUnfired(state) || state == OrderState::Fired; }
+    /// The order's bot will not do it; a backup may take it.
+    inline bool IsFailed(OrderState state)
+    {
+        return state == OrderState::Refused || state == OrderState::Missed || state == OrderState::Expired;
+    }
+    /// \a a is later than \a b on the wrapping millisecond clock.
+    inline bool After(uint32 a, uint32 b) { return int32(a - b) > 0; }
+    inline int64 Diff(uint32 a, uint32 b) { return int64(int32(a - b)); }
+
+    /// A verb that holds the unit in place for an aura's length (stun, root).
+    inline bool IsHold(Verb verb) { return verb == Verb::Stun || verb == Verb::Root; }
+    /// A verb that moves the unit (knockback, grip).
+    inline bool IsDisplace(Verb verb) { return verb == Verb::Knockback || verb == Verb::Grip; }
+
+    /// The fields of a kick order.
+    struct KickFields
+    {
+        ObjectGuid CastId;              // the enemy cast instance (Spell::m_castId); empty while the cast is predicted
+        uint32 KickSpell = 0;           // the bot's interrupt
+        uint32 DueMs = 0;               // the cast's (predicted) start
+        uint32 EndMs = 0;               // the cast's (predicted) end
+        uint32 DeadlineMs = 0;          // fire by: the end minus the last window a kick still lands in
+        uint32 ExpireMs = 0;            // the record's end
+        uint8 Priority = 5;             // the kick danger rank (1 deadly .. 5)
+        uint8 Ordinal = 0;              // the order's place among the kicks planned on its caster (1st, 2nd, ...)
+        bool StepIn = false;            // the kicker walks to the caster (a melee kick out of reach)
+    };
+
+    /// The fields of a tactic order.
+    struct TacticFields
+    {
+        BotOrder::Verb Verb = BotOrder::Verb::Max;
+        uint32 CastMs = 0;              // from the fire to the effect: the cast time and the missile's flight (the order fires this
+                                        // much before the hold it follows ends, and its outcome comes this much later)
+        uint32 FireAtMs = 0;            // fire no earlier: the end of the hold already on the target (now when none)
+        uint32 DeadlineMs = 0;          // fire by
+        uint32 CoverEndMs = 0;          // the hold's end the order was timed to (0: the target was free)
+        uint8 Link = 0;                 // the order's place in its target's chain (1st, 2nd, ...)
+    };
+
+    /// The fields of a group cooldown order.
+    struct CooldownFields
+    {
+        uint64 WindowKey = 0;
+        WindowKind Window = WindowKind::RaidCooldown;
+        uint32 DriverSpell = 0;
+        uint32 WindowStartMs = 0;
+        uint32 WindowEndMs = 0;
+        uint8 Rank = 0;                 // 0: a party healer, 1: any other member
+        uint32 EffectMs = 0;
+        uint32 FiredMs = 0;
+        bool OutcomeSeen = false;       // the cooldown's aura or heal landed inside the cast call, before the fire
+    };
+
+    /// The fields of an external order.
+    struct ExternalFields
+    {
+        std::string TargetName;
+        NeedKind Need = NeedKind::Deadly;
+        uint32 NeedSinceMs = 0;         // the need this order answers began then (the need's key with the target)
+        float ProjectedPct = 100.0f;
+        uint32 RecoveryMs = 0;
+        uint32 FiredMs = 0;
+        bool OutcomeSeen = false;       // the external's aura landed inside the cast call, before the fire
+        uint32 Candidates = 0;          // the healers that could take it when it was issued
+    };
+
+    struct Order
+    {
+        uint64 Id = 0;                  // one sequence for every kind
+        OrderKind Kind = OrderKind::Kick;
+        ObjectGuid Bot;                 // the executor; on an `Own` record the bot that acted
+        std::string BotName;
+        ObjectGuid Party;
+        ObjectGuid Target;              // the caster to kick, the add to control, the member to cover (empty: none)
+        uint32 TargetEntry = 0;
+        uint32 Spell = 0;               // the enemy cast of a kick; the bot's ability otherwise
+        OrderState State = OrderState::Issued;
+        Reason Why = Reason::None;
+        uint32 IssuedMs = 0;
+        uint32 StateMs = 0;             // when the order entered its state
+        uint8 Attempt = 0;              // reassignments of the same cast, link, window or need before this order
+        uint64 Replaces = 0;            // the order this one reassigns
+
+        KickFields Kick;
+        TacticFields Tactic;
+        CooldownFields Cooldown;
+        ExternalFields External;
+    };
+
+    /// One state change, as the order stood after it.
+    using Change = Order;
+
+    struct OfKind
+    {
+        OrderKind Kind;
+        bool operator()(Order const& order) const { return order.Kind == Kind; }
+    };
+
+    class Board
+    {
+    public:
+        std::vector<Order> const& All() const { return _orders; }
+        /// The records of one kind, in issue order.
+        auto Of(OrderKind kind) { return _orders | std::views::filter(OfKind{ kind }); }
+        auto Of(OrderKind kind) const { return _orders | std::views::filter(OfKind{ kind }); }
+
+        Order* Find(uint64 id);
+        Order const* Find(uint64 id) const;
+
+        /// The executor's answer: Issued -> Accepted, or Issued/Accepted -> Refused{reason}. The same call for every kind.
+        bool Ack(uint64 id, Reason refusal, uint32 nowMs);
+
+        /// Moves \a order to \a state and records the change.
+        void SetState(Order& order, OrderState state, Reason why, uint32 nowMs);
+        /// Adds \a order with the next id and no state change (a record of an action taken with no order); returns it.
+        Order& Add(Order order);
+        /// Adds \a order as Issued at \a nowMs with the next id; returns it.
+        Order& Issue(Order order, uint32 nowMs);
+        /// Drops every record \a drop is true for.
+        template<typename Pred>
+        void EraseIf(Pred drop) { std::erase_if(_orders, drop); }
+
+        /// The state changes since the last call, in order.
+        std::vector<Change> TakeChanges();
+        bool HasChanges() const { return !_changes.empty(); }
+
+        void Clear() { _orders.clear(); _changes.clear(); }
+
+    private:
+        std::vector<Order> _orders;
+        std::vector<Change> _changes;
+        uint64 _nextId = 1;
+    };
+
+    // ---- the rules between kinds -----------------------------------------------------------------------------------
+
+    /// Whether \a bot holds an unfired (Issued, Accepted) tactic, group cooldown or external order of a kind other than
+    /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown) neither
+    /// make a bot busy nor are blocked by this rule.
+    bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
+
+    /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun
+    /// that is Fired with its outcome pending, Landed with its hold still on \a caster (\a held), or Accepted and
+    /// landing before the deadline (FireAtMs + CastMs). Both times are `getMSTime()`.
+    bool StunCoversKick(Board const& board, ObjectGuid caster, uint32 deadlineMs, bool held);
+}
+
+#endif // TRINITYCORE_BOT_ORDER_BOARD_H

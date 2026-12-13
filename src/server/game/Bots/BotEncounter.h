@@ -70,11 +70,6 @@ class WorldObject;
 ///     target selector and the roles asked for it. Each bot answers with the first ready ability of its class and spec
 ///     for the verb (`TacticAbilities`); a bot with none skips the rule. The executor (`BotRotationMgr::RunEncounterTactics`)
 ///     runs before the spec rotation.
-namespace BotTacticPlan
-{
-    class Board;
-}
-
 namespace BotEncounter
 {
     /// What a tactic does to its target. An ability belongs to a verb by its spell data (`SpellDoesTactic`).
@@ -336,8 +331,6 @@ namespace BotEncounter
     /// A player's (or a player's pet's) spell that stuns, roots, slows, knocks back or grips, resolved on a spread
     /// add: one `Combat.encounter.control` row (`what` hit, or miss with the core's result).
     void NoteControlHit(WorldObject const* caster, Unit* target, SpellInfo const* info, uint8 miss);
-    /// One `Group.controller.order` row (kind tactic) per state change the tactic board recorded since the last call.
-    void EmitTacticOrderChanges(BotTacticPlan::Board& board, Map const* map);
 }
 
 #endif

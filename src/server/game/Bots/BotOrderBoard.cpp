@@ -1,0 +1,222 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotOrderBoard.h"
+
+namespace BotOrder
+{
+    char const* KindName(OrderKind kind)
+    {
+        switch (kind)
+        {
+            case OrderKind::Kick:          return "kick";
+            case OrderKind::Tactic:        return "tactic";
+            case OrderKind::GroupCooldown: return "group_cooldown";
+            case OrderKind::External:      return "external";
+        }
+        return "unknown";
+    }
+
+    char const* StateName(OrderState state)
+    {
+        switch (state)
+        {
+            case OrderState::Issued:    return "issued";
+            case OrderState::Accepted:  return "accepted";
+            case OrderState::Refused:   return "refused";
+            case OrderState::Fired:     return "fired";
+            case OrderState::Landed:    return "landed";
+            case OrderState::Missed:    return "missed";
+            case OrderState::Expired:   return "expired";
+            case OrderState::Cancelled: return "cancelled";
+        }
+        return "unknown";
+    }
+
+    char const* ReasonName(Reason reason)
+    {
+        switch (reason)
+        {
+            case Reason::None:             return "";
+            case Reason::Cooldown:         return "cooldown";
+            case Reason::Range:            return "range";
+            case Reason::LineOfSight:      return "line_of_sight";
+            case Reason::Direction:        return "direction";
+            case Reason::Stunned:          return "stunned";
+            case Reason::Silenced:         return "silenced";
+            case Reason::Pacified:         return "pacified";
+            case Reason::Dead:             return "dead";
+            case Reason::Resource:         return "resource";
+            case Reason::NotKnown:         return "not_known";
+            case Reason::TargetDead:       return "target_dead";
+            case Reason::Busy:             return "busy";
+            case Reason::Unknown:          return "unknown";
+            case Reason::CastEnded:        return "cast_ended";
+            case Reason::CasterDead:       return "caster_dead";
+            case Reason::OtherInterrupt:   return "other_interrupt";
+            case Reason::OtherOrder:       return "other_order";
+            case Reason::NotCast:          return "not_cast";
+            case Reason::TargetGone:       return "target_gone";
+            case Reason::WindowClosed:     return "window_closed";
+            case Reason::NeedGone:         return "need_gone";
+            case Reason::Covered:          return "covered";
+            case Reason::Deadline:         return "deadline";
+            case Reason::NotCasting:       return "not_casting";
+            case Reason::NotInterruptible: return "not_interruptible";
+            case Reason::Immune:           return "immune";
+            case Reason::DiminishImmune:   return "diminish_immune";
+            case Reason::Miss:             return "miss";
+            case Reason::NoOutcome:        return "no_outcome";
+            case Reason::Own:              return "own";
+        }
+        return "unknown";
+    }
+
+    char const* VerbName(Verb verb)
+    {
+        switch (verb)
+        {
+            case Verb::Slow:      return "slow";
+            case Verb::Root:      return "root";
+            case Verb::Stun:      return "stun";
+            case Verb::Knockback: return "knockback";
+            case Verb::Grip:      return "grip";
+            default:              return "unknown";
+        }
+    }
+
+    char const* WindowKindName(WindowKind kind)
+    {
+        switch (kind)
+        {
+            case WindowKind::RaidCooldown: return "raid_cooldown";
+            case WindowKind::GroupDeadly:  return "group_deadly";
+        }
+        return "unknown";
+    }
+
+    char const* NeedName(NeedKind kind)
+    {
+        switch (kind)
+        {
+            case NeedKind::Deadly: return "deadly";
+            case NeedKind::Asked:  return "asked";
+        }
+        return "unknown";
+    }
+
+    // ---- Board ------------------------------------------------------------------------------------------------------
+
+    Order* Board::Find(uint64 id)
+    {
+        for (Order& order : _orders)
+            if (order.Id == id)
+                return &order;
+        return nullptr;
+    }
+
+    Order const* Board::Find(uint64 id) const
+    {
+        for (Order const& order : _orders)
+            if (order.Id == id)
+                return &order;
+        return nullptr;
+    }
+
+    void Board::SetState(Order& order, OrderState state, Reason why, uint32 nowMs)
+    {
+        order.State = state;
+        order.Why = why;
+        order.StateMs = nowMs;
+        _changes.push_back(order);
+    }
+
+    bool Board::Ack(uint64 id, Reason refusal, uint32 nowMs)
+    {
+        Order* const order = Find(id);
+        if (!order || order->Why == Reason::Own)
+            return false;
+        if (refusal == Reason::None)
+        {
+            if (order->State != OrderState::Issued)
+                return false;
+            SetState(*order, OrderState::Accepted, Reason::None, nowMs);
+            return true;
+        }
+        if (!IsUnfired(order->State))
+            return false;
+        SetState(*order, OrderState::Refused, refusal, nowMs);
+        return true;
+    }
+
+    Order& Board::Add(Order order)
+    {
+        order.Id = _nextId++;
+        _orders.push_back(std::move(order));
+        return _orders.back();
+    }
+
+    Order& Board::Issue(Order order, uint32 nowMs)
+    {
+        order.IssuedMs = nowMs;
+        Order& added = Add(std::move(order));
+        SetState(added, OrderState::Issued, Reason::None, nowMs);
+        return added;
+    }
+
+    std::vector<Change> Board::TakeChanges()
+    {
+        std::vector<Change> changes;
+        changes.swap(_changes);
+        return changes;
+    }
+
+    // ---- the rules between kinds -----------------------------------------------------------------------------------
+
+    bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own)
+    {
+        for (Order const& order : board.All())
+            if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != own && IsUnfired(order.State))
+                return true;
+        return false;
+    }
+
+    bool StunCoversKick(Board const& board, ObjectGuid caster, uint32 deadlineMs, bool held)
+    {
+        for (Order const& order : board.Of(OrderKind::Tactic))
+        {
+            if (order.Target != caster || order.Tactic.Verb != Verb::Stun)
+                continue;
+            switch (order.State)
+            {
+                case OrderState::Fired:
+                    return true;
+                case OrderState::Landed:
+                    if (held)
+                        return true;
+                    break;
+                case OrderState::Accepted:
+                    if (Diff(order.Tactic.FireAtMs + order.Tactic.CastMs, deadlineMs) < 0)
+                        return true;
+                    break;
+                default:
+                    break;
+            }
+        }
+        return false;
+    }
+}

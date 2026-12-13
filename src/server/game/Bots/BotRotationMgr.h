@@ -863,7 +863,7 @@ public:
     /// full cooldown, or null.
     SpellInfo const* KickSpellOf(Player* bot, uint32& cooldownLeftMs, uint32& cooldownMs) const;
 
-    // ---- Kick orders (an instance with a controller; the order board is `BotKickBoard::Orders`) ----------------------
+    // ---- Kick orders (an instance with a controller; the orders are the kick records of `BotInstanceController::OrderBoard()`) ----------------------
 
     /// \a object's map has a controller and the kick assignment is on: the order board governs its kicks.
     bool KickOrdersControlled(WorldObject const* object) const;
@@ -875,7 +875,7 @@ public:
     void ExecuteKickOrders(Player* bot, uint32 nowMs);
     /// The cast site: \a bot's kick at \a caster's cast \a castId was accepted by the core (SPELL_CAST_OK).
     void FireKickOrder(Player* bot, Unit* caster, ObjectGuid castId, uint32 spellId, uint32 kickSpellId);
-    // ---- Tactic orders (an instance with a controller; the order board is `BotEncounterBoard::TacticOrders`) ----------
+    // ---- Tactic orders (an instance with a controller; the orders are the tactic records of `BotInstanceController::OrderBoard()`) ----------
 
     /// The controller's tick: reads the walking adds of the policy engaged by a run's party on \a map, the members' control
     /// abilities and their reach, sweeps the board, plans the next links (`BotTacticPlan::PlanTactics`) and logs every
@@ -900,7 +900,7 @@ public:
     void OnTimelineDefensiveCast(Player* bot, SpellInfo const* info);
     void OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* info);
 
-    // ---- Group cooldown orders (an instance with a controller; the order board is `BotCooldownBoard`) ------------------
+    // ---- Group cooldown orders (an instance with a controller; the orders are the group cooldown records of `BotInstanceController::OrderBoard()`) ------------------
 
     /// The controller's tick: reads each run party's open raid cooldown windows and its group-deadly window, the members'
     /// group cooldowns (the rotation rows gated by `group_cooldown_claimed`) and their readiness, sweeps the board, plans
@@ -920,7 +920,7 @@ public:
     /// Returns the order id (0: no controller).
     uint64 FireCooldownOrder(Player* bot, SpellInfo const* info);
 
-    // ---- External orders (an instance with a controller; the order board is `BotExternalBoard`) ---------------------
+    // ---- External orders (an instance with a controller; the orders are the external records of `BotInstanceController::OrderBoard()`) ---------------------
 
     /// The controller's tick: reads each run party's members (deadly by ability on the timeline, projected health, the
     /// externals and tank walls standing on them, the external rows' asks) and its healers' externals (the spells of

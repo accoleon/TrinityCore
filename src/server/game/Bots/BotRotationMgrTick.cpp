@@ -24,6 +24,7 @@
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotInstanceController.h"
+#include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
 #include "SpellAuras.h"
 #include "BotHazardMgr.h"
@@ -5798,7 +5799,7 @@ BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::Exte
             BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(member);
             if (kickBoard.Controlled())
             {
-                for (BotKickPlan::Order const& order : kickBoard->Orders.Orders())
+                for (BotKickPlan::Order const& order : kickBoard.Controller()->KickLane().Orders())
                     if (order.Target == entry.Caster && order.Spell == entry.SpellId && BotKickPlan::IsOpen(order.State))
                         if (Player const* const holder = ObjectAccessor::GetPlayer(*member, order.Bot); holder && holder->IsAlive())
                             return true;
@@ -6069,9 +6070,9 @@ Unit* BotRotationMgr::AssignedKickCaster(Player* bot) const
             // The accepted, unfired order whose cast is open now (bound to it, or predicted and its bar opened) and ends first.
             struct Held { ObjectGuid Caster; ObjectGuid CastId; uint32 Spell; uint32 EndMs; };
             std::vector<Held> held;
-            for (BotKickPlan::Order const& order : kickBoard->Orders.Orders())
+            for (BotKickPlan::Order const& order : kickBoard.Controller()->KickLane().Orders())
                 if (order.Bot == bot->GetGUID() && order.State == BotKickPlan::OrderState::Accepted)
-                    held.push_back({ order.Target, order.CastId, order.Spell, order.EndMs });
+                    held.push_back({ order.Target, order.Kick.CastId, order.Spell, order.Kick.EndMs });
             std::sort(held.begin(), held.end(), [](Held const& a, Held const& b) { return BotKickPlan::Diff(a.EndMs, b.EndMs) < 0; });
             for (Held const& order : held)
             {
@@ -6114,7 +6115,7 @@ int BotRotationMgr::KickAssignVerdict(Unit* victim, Spell* cast, Unit* asker)
     {
         // The order board answers: the holder of the cast's accepted order kicks it, nobody else; a fired kick is
         // waited on; a cast the timeline lists and no order holds yet is left for the controller's next plan.
-        BotKickPlan::Board& board = kickBoard->Orders;
+        BotKickPlan::Lane board = kickBoard.Controller()->KickLane();
         BotKickPlan::Order* order = board.LatestForCast(cast->m_castId);
         if (!order)
             if (BotKickPlan::Order* const predicted = board.Predicted(victim->GetGUID(), cast->m_spellInfo->Id))
@@ -6577,29 +6578,6 @@ void BotRotationMgr::PartyKickPass(Player* bot, BotTimeline::ListPtr const& list
 
 namespace
 {
-    /// One `Group.controller.order` row per state change the board recorded since the last call.
-    void EmitKickOrderChanges(BotKickPlan::Board& board, Map const* map)
-    {
-        if (!board.HasChanges())
-            return;
-        for (BotKickPlan::Change const& order : board.TakeChanges())
-        {
-            BotEvent event("Group", "controller", "order");
-            if (Player const* const player = map ? ObjectAccessor::GetPlayer(map, order.Bot) : nullptr)
-                event.Bot(player);
-            else
-                event.Guid(order.Bot);
-            event.By("framework").UInt("order_id", order.Id).Str("kind", BotKickPlan::KindName(order.Kind)).Str("bot", order.BotName)
-                .UInt("caster_guid", order.Target.GetCounter()).UInt("caster_entry", order.TargetEntry).UInt("spell", order.Spell)
-                .UInt("cast_id", order.CastId.GetCounter()).UInt("kick_spell", order.KickSpell)
-                .Str("state", BotKickPlan::StateName(order.State)).Str("reason", BotKickPlan::ReasonName(order.Reason))
-                .UInt("attempt", order.Attempt).UInt("replaces", order.Replaces).UInt("rank", order.Priority)
-                .UInt("ordinal", order.Ordinal).Bool("step_in", order.StepIn)
-                .Int("due_in_ms", BotKickPlan::Diff(order.DueMs, order.StateMs)).Int("end_in_ms", BotKickPlan::Diff(order.EndMs, order.StateMs))
-                .Emit();
-        }
-    }
-
     /// How \a bot's interrupt \a kick reaches \a caster from where it stands: in range, by a melee step-in (a melee
     /// damage dealer within Bot.Timeline.KickStepInYards) and the walk's time, or not at all (`EvaluateKicker`'s terms).
     BotKickPlan::Reach KickReachOf(Player* bot, SpellInfo const* kick, Unit* caster)
@@ -6681,7 +6659,7 @@ bool BotRotationMgr::KickOrdersControlled(WorldObject const* object) const
 void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
 {
     BotKickBoard& kickBoard = controller.KickBoard();
-    BotKickPlan::Board& board = kickBoard.Orders;
+    BotKickPlan::Lane board = controller.KickLane();
     if (!sBotTimeline->KickAssign())
     {
         board.Clear();
@@ -6802,6 +6780,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
     for (BotKickPlan::Order const& order : board.Orders())
         if (BotKickPlan::IsOpen(order.State))
             named.push_back(order.Target);
+
     std::sort(named.begin(), named.end());
     named.erase(std::unique(named.begin(), named.end()), named.end());
     for (ObjectGuid const& guid : named)
@@ -6810,6 +6789,8 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
         if (!caster || !caster->IsAlive())
             continue;
         snapshot.AliveCasters.push_back(guid);
+        if (caster->HasUnitState(UNIT_STATE_STUNNED))
+            snapshot.StunnedCasters.push_back(guid);
         for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
             if (Spell const* const spell = caster->GetCurrentSpell(CurrentSpellTypes(i)))
                 if (!spell->m_castId.IsEmpty() && (spell->getState() == SPELL_STATE_PREPARING || spell->getState() == SPELL_STATE_CHANNELING))
@@ -6818,7 +6799,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
 
     board.Sweep(snapshot, config);
     board.Commit(BotKickPlan::PlanKicks(snapshot, board, config), now);
-    EmitKickOrderChanges(board, map);
+    BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
 
 void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
@@ -6829,9 +6810,9 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
         if (!kickBoard.Controlled())
             return;
-        for (BotKickPlan::Order const& order : kickBoard->Orders.Orders())
+        for (BotKickPlan::Order const& order : kickBoard.Controller()->KickLane().Orders())
             if (order.Bot == bot->GetGUID() && BotKickPlan::IsUnfired(order.State))
-                mine.push_back({ order.Id, order.State, order.Target, order.CastId, order.Spell, order.EndMs, order.StepIn });
+                mine.push_back({ order.Id, order.State, order.Target, order.Kick.CastId, order.Spell, order.Kick.EndMs, order.Kick.StepIn });
     }
 
     // The acknowledgement: every Issued order is answered; an Accepted one is refused once the bot can no longer carry it out.
@@ -6845,9 +6826,10 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
     if (!answers.empty())
     {
         BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+        BotOrder::Board& orders = kickBoard.Controller()->OrderBoard();
         for (auto const& [id, refusal] : answers)
-            kickBoard->Orders.Ack(id, refusal, nowMs);
-        EmitKickOrderChanges(kickBoard->Orders, bot->GetMap());
+            orders.Ack(id, refusal, nowMs);
+        BotOrder::EmitChanges(orders, bot->GetMap());
     }
 
     // The accepted order whose cast is open and ends first: a step-in walks to its caster, a bot with no victim engages it.
@@ -6938,7 +6920,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         if (itr != kickBoard->StepIn.end())
         {
             bool open = false;
-            for (BotKickPlan::Order const& order : kickBoard->Orders.Orders())
+            for (BotKickPlan::Order const& order : kickBoard.Controller()->KickLane().Orders())
                 if (order.Bot == bot->GetGUID() && order.Target == itr->second.Caster && order.State == BotKickPlan::OrderState::Accepted)
                     open = true;
             Unit const* const casterUnit = ObjectAccessor::GetUnit(*bot, itr->second.Caster);
@@ -6968,8 +6950,9 @@ void BotRotationMgr::FireKickOrder(Player* bot, Unit* caster, ObjectGuid castId,
     BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(caster);
     if (!kickBoard.Controlled())
         return;
-    kickBoard->Orders.Fire(bot->GetGUID(), bot->GetName(), caster->GetGUID(), caster->GetEntry(), castId, spellId, kickSpellId, getMSTime());
-    EmitKickOrderChanges(kickBoard->Orders, bot->GetMap());
+    kickBoard.Controller()->KickLane().Fire(bot->GetGUID(), bot->GetName(), caster->GetGUID(), caster->GetEntry(), castId, spellId,
+        kickSpellId, getMSTime());
+    BotOrder::EmitChanges(kickBoard.Controller()->OrderBoard(), bot->GetMap());
 }
 
 void BotRotationMgr::NoteKickOutcome(Unit* kicker, Unit* victim, ObjectGuid castId, uint32 spellId, uint32 kickSpellId, char const* result)
@@ -6984,9 +6967,9 @@ void BotRotationMgr::NoteKickOutcome(Unit* kicker, Unit* victim, ObjectGuid cast
         : outcome == "not-casting" ? BotKickPlan::OrderReason::NotCasting : BotKickPlan::OrderReason::NotInterruptible;
     Player* const player = kicker ? kicker->ToPlayer() : nullptr;
     bool const isBot = player && sBotMgr->IsBotLoggedIn(player->GetGUID());
-    kickBoard->Orders.Outcome(isBot ? player->GetGUID() : ObjectGuid::Empty, isBot ? player->GetName() : std::string(),
+    kickBoard.Controller()->KickLane().Outcome(isBot ? player->GetGUID() : ObjectGuid::Empty, isBot ? player->GetName() : std::string(),
         victim->GetGUID(), victim->GetEntry(), castId, spellId, kickSpellId, reason, getMSTime());
-    EmitKickOrderChanges(kickBoard->Orders, victim->GetMap());
+    BotOrder::EmitChanges(kickBoard.Controller()->OrderBoard(), victim->GetMap());
 }
 
 namespace
@@ -7406,7 +7389,7 @@ namespace
 
 void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* map)
 {
-    BotTacticPlan::Board& board = controller.EncounterBoard().TacticOrders;
+    BotTacticPlan::Lane board = controller.TacticLane();
     BotTacticPlan::Config const config;
     uint32 const now = getMSTime();
     BotTacticPlan::Snapshot snapshot;
@@ -7466,6 +7449,7 @@ void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* ma
             BotTacticPlan::Agent agent;
             agent.Bot = member->GetGUID();
             agent.Name = member->GetName();
+            agent.Party = member->GetGroup() ? member->GetGroup()->GetGUID() : ObjectGuid::Empty;
             agent.Roles = BotEncounter::TacticRoleOf(member);
             agent.Alive = member->IsAlive();
             agent.CanAct = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
@@ -7536,13 +7520,14 @@ void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* ma
             BotTacticPlan::Agent agent;
             agent.Bot = member->GetGUID();
             agent.Name = member->GetName();
+            agent.Party = member->GetGroup() ? member->GetGroup()->GetGUID() : ObjectGuid::Empty;
             agent.Alive = member->IsAlive();
             snapshot.Agents.push_back(std::move(agent));
         }
 
     board.Sweep(snapshot, config);
     board.Commit(BotTacticPlan::PlanTactics(snapshot, board, config), now);
-    BotEncounter::EmitTacticOrderChanges(board, map);
+    BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
 
 bool BotRotationMgr::RunTacticOrders(Player* bot, Creature* boss, bool debug, bool& cast, bool ackOnly)
@@ -7554,9 +7539,9 @@ bool BotRotationMgr::RunTacticOrders(Player* bot, Creature* boss, bool debug, bo
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
         if (!controller)
             return false;
-        for (BotTacticPlan::Order const& order : controller->EncounterBoard().TacticOrders.Orders())
+        for (BotTacticPlan::Order const& order : controller->TacticLane().Orders())
             if (order.Bot == bot->GetGUID() && BotTacticPlan::IsUnfired(order.State))
-                mine.push_back({ order.Id, order.State, order.Target, order.Kind, order.Spell, order.FireAtMs, order.CastMs });
+                mine.push_back({ order.Id, order.State, order.Target, order.Tactic.Verb, order.Spell, order.Tactic.FireAtMs, order.Tactic.CastMs });
     }
     if (mine.empty())
         return true;
@@ -7587,10 +7572,10 @@ bool BotRotationMgr::RunTacticOrders(Player* bot, Creature* boss, bool debug, bo
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
         if (!controller)
             return false;
-        BotTacticPlan::Board& board = controller->EncounterBoard().TacticOrders;
+        BotOrder::Board& board = controller->OrderBoard();
         for (auto const& [id, refusal] : answers)
             board.Ack(id, refusal, now);
-        BotEncounter::EmitTacticOrderChanges(board, bot->GetMap());
+        BotOrder::EmitChanges(board, bot->GetMap());
     }
     if (!due)
         return true;
@@ -7623,9 +7608,8 @@ bool BotRotationMgr::RunTacticOrders(Player* bot, Creature* boss, bool debug, bo
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
         if (controller)
         {
-            BotTacticPlan::Board& board = controller->EncounterBoard().TacticOrders;
-            board.Fire(due->Id, now);
-            BotEncounter::EmitTacticOrderChanges(board, bot->GetMap());
+            controller->TacticLane().Fire(due->Id, now);
+            BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
         }
     }
     cast = true;

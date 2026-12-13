@@ -18,19 +18,20 @@
 #ifndef TRINITYCORE_BOT_COOLDOWN_PLANNER_H
 #define TRINITYCORE_BOT_COOLDOWN_PLANNER_H
 
-#include "BotKickPlanner.h"
+#include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <string>
+#include <utility>
 #include <vector>
 
-/// The group cooldown orders of one instance: which member spends its group cooldown (Tranquility, Aura Mastery, Power
+/// The group cooldown lane of the instance's order board (`BotOrder::Board`): which member spends its group cooldown (Tranquility, Aura Mastery, Power
 /// Word: Barrier, Revival, Rallying Cry, ...) on which damage window of its party.
 ///
 /// A window is either an encounter's raid damage event (`bot_encounter_raid_cooldown`: a boss cast plus the rule's
 /// from/to offsets) or the timeline's group-deadly window (at least `Bot.Timeline.GroupCooldownMembers` members projected
 /// deadly). Each window gets one order; a refused, expired or cancelled order is given to the next candidate while the
-/// window is open (a fired one has spent its cooldown and serves the window, landed or missed). The states and the wrapping clock are the kick board's (`BotKickPlan::OrderState`, `After`, `Diff`).
+/// window is open (a fired one has spent its cooldown and serves the window, landed or missed). The states and the wrapping clock are the board's (`BotOrder::OrderState`, `After`, `Diff`).
 ///
 /// Nothing here reads the world: the instance controller builds a `Snapshot` on the instance map's worker, the planner
 /// is a function of it and the board, the executor (each bot's tick) acknowledges and the rotation's group cooldown row
@@ -38,30 +39,18 @@
 /// the boss casts of the raid cooldown rules are stamped with).
 namespace BotCooldownPlan
 {
-    using BotKickPlan::OrderState;
-    using BotKickPlan::After;
-    using BotKickPlan::Diff;
-    using BotKickPlan::IsOpen;
-    using BotKickPlan::IsUnfired;
-    using BotKickPlan::IsFailed;
-
-    enum class WindowKind : uint8 { RaidCooldown, GroupDeadly };
-
-    enum class Reason : uint8
-    {
-        None,
-        // refusals (the executor's check, or the controller's for a bot that cannot answer)
-        Cooldown, Dead, Stunned, Silenced, NotKnown, Busy, Unknown,
-        // cancellations and expiry
-        WindowClosed, Deadline,
-        // misses (no aura or heal of the cooldown on a party member after the cast)
-        NoOutcome,
-        // a group cooldown the bot cast with no order (recorded, not ordered)
-        Own
-    };
-
-    char const* KindName(WindowKind kind);
-    char const* ReasonName(Reason reason);
+    using BotOrder::After;
+    using BotOrder::Change;
+    using BotOrder::Diff;
+    using BotOrder::IsFailed;
+    using BotOrder::IsOpen;
+    using BotOrder::IsUnfired;
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+    using BotOrder::ReasonName;
+    using BotOrder::WindowKind;
 
     /// One damage window of a party, open now.
     struct Window
@@ -97,30 +86,6 @@ namespace BotCooldownPlan
         std::vector<Cooldown> Cooldowns;
     };
 
-    struct Order
-    {
-        uint64 Id = 0;
-        ObjectGuid Party;
-        ObjectGuid Bot;
-        std::string BotName;
-        uint32 Spell = 0;
-        uint64 WindowKey = 0;
-        WindowKind Kind = WindowKind::RaidCooldown;
-        uint32 DriverSpell = 0;
-        uint32 WindowStartMs = 0;
-        uint32 WindowEndMs = 0;
-        uint8 Rank = 0;                 // 0: a party healer, 1: any other member
-        uint32 IssuedMs = 0;
-        OrderState State = OrderState::Issued;
-        Reason Why = Reason::None;
-        uint32 StateMs = 0;
-        uint32 EffectMs = 0;
-        uint32 FiredMs = 0;
-        bool OutcomeSeen = false;       // the cooldown's aura or heal landed inside the cast call, before the fire
-        uint8 Attempt = 0;              // reassignments of the same window before this order
-        uint64 Replaces = 0;            // the order this one reassigns
-    };
-
     struct Snapshot
     {
         uint32 NowMs = 0;
@@ -140,16 +105,25 @@ namespace BotCooldownPlan
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
 
-    using Change = Order;
+    /// The group cooldown lane's own state: the windows and parties of the last plan, and the windows it found no
+    /// candidate for.
+    struct State
+    {
+        std::vector<Window> Windows;                                    // bot-state: owner State
+        std::vector<std::pair<ObjectGuid, uint64>> NoCandidate;         // bot-state: owner State
+        std::vector<ObjectGuid> Parties;                                // bot-state: owner State
+    };
 
-    class Board
+    /// The group cooldown records of a board. The ids, the acknowledgement and the change stream are the board's.
+    class Lane
     {
     public:
-        std::vector<Order> const& Orders() const { return _orders; }
+        Lane(BotOrder::Board& board, State& state) : _board(board), _state(state) { }
+
+        BotOrder::Board const& Board() const { return _board; }
+        auto Orders() const { return std::as_const(_board).Of(OrderKind::GroupCooldown); }
         Order* Find(uint64 id);
 
-        /// The executor's answer: Issued -> Accepted, or Issued/Accepted -> Refused{reason}.
-        bool Ack(uint64 id, Reason refusal, uint32 nowMs);
         /// The rotation's group cooldown row cast \a spell (SPELL_CAST_OK): \a bot's accepted order of that spell ->
         /// Fired (-> Landed when its outcome came inside the cast call). With no such order an `Own` record is added
         /// (fired, closed). Returns the order id.
@@ -162,9 +136,6 @@ namespace BotCooldownPlan
         /// Adds the planner's new orders (ids and the issue time are given here) and keeps the snapshot's windows and
         /// the windows the planner found no candidate for.
         void Commit(Snapshot const& snapshot, std::vector<Order> orders, std::vector<std::pair<ObjectGuid, uint64>> noCandidate);
-
-        std::vector<Change> TakeChanges();
-        bool HasChanges() const { return !_changes.empty(); }
 
         /// The order \a bot holds and has accepted (null: none).
         Order const* AcceptedOrderOf(ObjectGuid bot) const;
@@ -179,22 +150,17 @@ namespace BotCooldownPlan
         bool EffectRunning(ObjectGuid party, uint32 nowMs) const;
 
     private:
-        void SetState(Order& order, OrderState state, Reason why, uint32 nowMs);
-
-        std::vector<Order> _orders;
-        std::vector<Change> _changes;
-        uint64 _nextId = 1;
-        std::vector<Window> _windows;
-        std::vector<std::pair<ObjectGuid, uint64>> _noCandidate;
-        std::vector<ObjectGuid> _parties;
+        BotOrder::Board& _board;
+        State& _state;
     };
 
     /// The new orders: for each open window that no order serves and no group cooldown's effect covers, one order to the
     /// best candidate - a party member whose rotation casts a group cooldown for the window's kind, ready now, holding no
     /// other open order and not failed on this window before. Healers rank first; among a rank the cooldown that comes
     /// back soonest is spent, so the longer ones are kept for the next window; then the member ordered least recently.
+    /// A member holding an unfired tactic or external order is busy (`BotOrder::BusyForOtherKind`).
     /// \a noCandidate receives the windows with no candidate.
-    std::vector<Order> PlanCooldowns(Snapshot const& snapshot, Board const& board, Config const& config,
+    std::vector<Order> PlanCooldowns(Snapshot const& snapshot, Lane const& lane, Config const& config,
         std::vector<std::pair<ObjectGuid, uint64>>& noCandidate);
 }
 

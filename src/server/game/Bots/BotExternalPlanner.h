@@ -18,13 +18,14 @@
 #ifndef TRINITYCORE_BOT_EXTERNAL_PLANNER_H
 #define TRINITYCORE_BOT_EXTERNAL_PLANNER_H
 
-#include "BotKickPlanner.h"
+#include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <string>
+#include <utility>
 #include <vector>
 
-/// The external orders of one instance: which healer spends its external (Pain Suppression, Ironbark, Life Cocoon,
+/// The external lane of the instance's order board (`BotOrder::Board`): which healer spends its external (Pain Suppression, Ironbark, Life Cocoon,
 /// Blessing of Sacrifice, Guardian Spirit, Time Dilation, ...) on which party member.
 ///
 /// A member needs an external while the timeline projects a specific enemy ability deadly on it (the reservation rows'
@@ -39,30 +40,19 @@
 /// fires, and the aura hook reports the outcome. Times are `GameTime::GetGameTimeMS()` milliseconds.
 namespace BotExternalPlan
 {
-    using BotKickPlan::OrderState;
-    using BotKickPlan::After;
-    using BotKickPlan::Diff;
-    using BotKickPlan::IsOpen;
-    using BotKickPlan::IsUnfired;
-    using BotKickPlan::IsFailed;
-
-    enum class NeedKind : uint8 { Deadly, Asked };
-
-    enum class Reason : uint8
-    {
-        None,
-        // refusals (the executor's check, or the controller's for a bot that cannot answer)
-        Cooldown, Range, Dead, Stunned, Silenced, NotKnown, TargetDead, Busy, Unknown,
-        // cancellations and expiry
-        NeedGone, Covered, Deadline,
-        // misses (no aura of the external on the target after the cast)
-        NoOutcome,
-        // an external the bot cast with no order (recorded, not ordered)
-        Own
-    };
-
-    char const* NeedName(NeedKind kind);
-    char const* ReasonName(Reason reason);
+    using BotOrder::After;
+    using BotOrder::Change;
+    using BotOrder::Diff;
+    using BotOrder::IsFailed;
+    using BotOrder::IsOpen;
+    using BotOrder::IsUnfired;
+    using BotOrder::NeedKind;
+    using BotOrder::NeedName;
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+    using BotOrder::ReasonName;
 
     /// One external a healer's rotation casts from its external rows.
     struct External
@@ -104,30 +94,6 @@ namespace BotExternalPlan
         ObjectGuid AskedBy;
     };
 
-    struct Order
-    {
-        uint64 Id = 0;
-        ObjectGuid Party;
-        ObjectGuid Bot;
-        std::string BotName;
-        ObjectGuid Target;
-        std::string TargetName;
-        uint32 Spell = 0;
-        NeedKind Need = NeedKind::Deadly;
-        uint32 NeedSinceMs = 0;         // the need this order answers began then (the need's key with the target)
-        float ProjectedPct = 100.0f;
-        uint32 RecoveryMs = 0;
-        uint32 IssuedMs = 0;
-        OrderState State = OrderState::Issued;
-        Reason Why = Reason::None;
-        uint32 StateMs = 0;
-        uint32 FiredMs = 0;
-        bool OutcomeSeen = false;       // the external's aura landed inside the cast call, before the fire
-        uint8 Attempt = 0;              // reassignments of the same need before this order
-        uint64 Replaces = 0;            // the order this one reassigns
-        uint32 Candidates = 0;          // the healers that could take it when it was issued
-    };
-
     struct Snapshot
     {
         uint32 NowMs = 0;
@@ -151,8 +117,6 @@ namespace BotExternalPlan
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
 
-    using Change = Order;
-
     /// One open need on the board: the member, when it began, when it was last seen and its kind.
     struct Need
     {
@@ -164,15 +128,35 @@ namespace BotExternalPlan
         bool NoCandidate = false;       // the last plan found no healer for it
     };
 
-    class Board
+    /// When an external row asked for a member: the first and last ask of its current run and the asking bot.
+    struct AskRecord
+    {
+        ObjectGuid Party;
+        ObjectGuid Target;
+        ObjectGuid Bot;
+        uint32 FirstMs = 0;
+        uint32 LastMs = 0;
+    };
+
+    /// The external lane's own state: the needs the last plan kept, the rows' asks and the parties the last plan covered.
+    struct State
+    {
+        std::vector<Need> Needs;                // bot-state: owner State
+        std::vector<AskRecord> Asks;            // bot-state: owner State
+        std::vector<ObjectGuid> Parties;        // bot-state: owner State
+    };
+
+    /// The external records of a board. The ids, the acknowledgement and the change stream are the board's.
+    class Lane
     {
     public:
-        std::vector<Order> const& Orders() const { return _orders; }
-        std::vector<Need> const& Needs() const { return _needs; }
+        Lane(BotOrder::Board& board, State& state) : _board(board), _state(state) { }
+
+        BotOrder::Board const& Board() const { return _board; }
+        auto Orders() const { return std::as_const(_board).Of(OrderKind::External); }
+        std::vector<Need> const& Needs() const { return _state.Needs; }
         Order* Find(uint64 id);
 
-        /// The executor's answer: Issued -> Accepted, or Issued/Accepted -> Refused{reason}.
-        bool Ack(uint64 id, Reason refusal, uint32 nowMs);
         /// An external row cast \a spell at \a target (SPELL_CAST_OK): \a bot's unfired order of that spell on that target
         /// -> Fired (-> Landed when its aura came inside the cast call). With no such order an `Own` record is added
         /// (fired; it covers the target while in flight). Returns the order id.
@@ -187,9 +171,6 @@ namespace BotExternalPlan
         void Sweep(Snapshot const& snapshot, Config const& config);
         /// Adds the planner's new orders (ids and the issue time are given here) and keeps the needs it planned.
         void Commit(Snapshot const& snapshot, std::vector<Order> orders, std::vector<Need> needs);
-
-        std::vector<Change> TakeChanges();
-        bool HasChanges() const { return !_changes.empty(); }
 
         /// The unfired order \a bot holds and has accepted (null: none).
         Order const* AcceptedOrderOf(ObjectGuid bot) const;
@@ -206,35 +187,21 @@ namespace BotExternalPlan
         uint32 FirstAskMs(ObjectGuid target) const;
 
     private:
-        void SetState(Order& order, OrderState state, Reason why, uint32 nowMs);
-
-        struct AskRecord
-        {
-            ObjectGuid Party;
-            ObjectGuid Target;
-            ObjectGuid Bot;
-            uint32 FirstMs = 0;
-            uint32 LastMs = 0;
-        };
-
-        std::vector<Order> _orders;
-        std::vector<Change> _changes;
-        uint64 _nextId = 1;
-        std::vector<Need> _needs;
-        std::vector<AskRecord> _asks;
-        std::vector<ObjectGuid> _parties;
+        BotOrder::Board& _board;
+        State& _state;
     };
 
     /// The open needs of the snapshot: each living, uncovered member that is deadly by ability or that an external row
     /// asked for, with the time the need began (kept from \a board while it holds within `NeedHoldMs`).
-    std::vector<Need> FindNeeds(Snapshot const& snapshot, Board const& board, Config const& config);
+    std::vector<Need> FindNeeds(Snapshot const& snapshot, Lane const& lane, Config const& config);
 
     /// The new orders: for each need that no open or fired order serves, one order to the best candidate - a healer of
     /// the member's party, alive and able to act, holding no other open order, not failed on this need before, with an
     /// external ready that reaches the member (and may target it). The external that comes back soonest is spent, so the
     /// longer ones are kept for the next need; then the healer ordered least recently. A deadly tank with its own wall
-    /// ready waits `WallGraceMs` from the need's start. \a needs receives the needs with their no-candidate mark.
-    std::vector<Order> PlanExternals(Snapshot const& snapshot, Board const& board, Config const& config, std::vector<Need>& needs);
+    /// ready waits `WallGraceMs` from the need's start. A healer holding an unfired tactic or group cooldown order is busy
+    /// (`BotOrder::BusyForOtherKind`). \a needs receives the needs with their no-candidate mark.
+    std::vector<Order> PlanExternals(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs);
 }
 
 #endif // TRINITYCORE_BOT_EXTERNAL_PLANNER_H

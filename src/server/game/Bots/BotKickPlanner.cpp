@@ -21,58 +21,6 @@
 
 namespace BotKickPlan
 {
-    char const* KindName(OrderKind kind)
-    {
-        switch (kind)
-        {
-            case OrderKind::Kick: return "kick";
-        }
-        return "unknown";
-    }
-
-    char const* StateName(OrderState state)
-    {
-        switch (state)
-        {
-            case OrderState::Issued:    return "issued";
-            case OrderState::Accepted:  return "accepted";
-            case OrderState::Refused:   return "refused";
-            case OrderState::Fired:     return "fired";
-            case OrderState::Landed:    return "landed";
-            case OrderState::Missed:    return "missed";
-            case OrderState::Expired:   return "expired";
-            case OrderState::Cancelled: return "cancelled";
-        }
-        return "unknown";
-    }
-
-    char const* ReasonName(OrderReason reason)
-    {
-        switch (reason)
-        {
-            case OrderReason::None:             return "";
-            case OrderReason::Cooldown:         return "cooldown";
-            case OrderReason::Range:            return "range";
-            case OrderReason::Stunned:          return "stunned";
-            case OrderReason::Silenced:         return "silenced";
-            case OrderReason::Pacified:         return "pacified";
-            case OrderReason::Dead:             return "dead";
-            case OrderReason::Resource:         return "resource";
-            case OrderReason::Busy:             return "busy";
-            case OrderReason::Unknown:          return "unknown";
-            case OrderReason::CastEnded:        return "cast_ended";
-            case OrderReason::CasterDead:       return "caster_dead";
-            case OrderReason::OtherInterrupt:   return "other_interrupt";
-            case OrderReason::NotCast:          return "not_cast";
-            case OrderReason::Deadline:         return "deadline";
-            case OrderReason::NotCasting:       return "not_casting";
-            case OrderReason::NotInterruptible: return "not_interruptible";
-            case OrderReason::NoOutcome:        return "no_outcome";
-            case OrderReason::Own:              return "own";
-        }
-        return "unknown";
-    }
-
     // ---- Snapshot ---------------------------------------------------------------------------------------------------
 
     Kicker const* Snapshot::FindKicker(ObjectGuid bot) const
@@ -101,113 +49,88 @@ namespace BotKickPlan
         return !castId.IsEmpty() && std::find(OpenCasts.begin(), OpenCasts.end(), castId) != OpenCasts.end();
     }
 
-    // ---- Board ------------------------------------------------------------------------------------------------------
-
-    Order* Board::Find(uint64 id)
+    bool Snapshot::CasterStunned(ObjectGuid caster) const
     {
-        for (Order& order : _orders)
-            if (order.Id == id)
-                return &order;
-        return nullptr;
+        return std::find(StunnedCasters.begin(), StunnedCasters.end(), caster) != StunnedCasters.end();
     }
 
-    Order const* Board::Find(uint64 id) const
+    // ---- Lane -------------------------------------------------------------------------------------------------------
+
+    Order* Lane::Find(uint64 id)
     {
-        for (Order const& order : _orders)
-            if (order.Id == id)
-                return &order;
-        return nullptr;
+        Order* const order = _board.Find(id);
+        return order && order->Kind == OrderKind::Kick ? order : nullptr;
     }
 
-    Order* Board::LatestForCast(ObjectGuid castId)
+    Order const* Lane::Find(uint64 id) const
+    {
+        Order const* const order = std::as_const(_board).Find(id);
+        return order && order->Kind == OrderKind::Kick ? order : nullptr;
+    }
+
+    Order* Lane::LatestForCast(ObjectGuid castId)
     {
         Order* latest = nullptr;
         if (castId.IsEmpty())
             return nullptr;
-        for (Order& order : _orders)
-            if (order.CastId == castId && (!latest || order.Id > latest->Id))
+        for (Order& order : _board.Of(OrderKind::Kick))
+            if (order.Kick.CastId == castId && (!latest || order.Id > latest->Id))
                 latest = &order;
         return latest;
     }
 
-    Order* Board::OpenForCast(ObjectGuid castId)
+    Order* Lane::OpenForCast(ObjectGuid castId)
     {
         if (castId.IsEmpty())
             return nullptr;
-        for (Order& order : _orders)
-            if (order.CastId == castId && IsOpen(order.State))
+        for (Order& order : _board.Of(OrderKind::Kick))
+            if (order.Kick.CastId == castId && IsOpen(order.State))
                 return &order;
         return nullptr;
     }
 
-    Order* Board::Predicted(ObjectGuid caster, uint32 spell)
+    Order* Lane::Predicted(ObjectGuid caster, uint32 spell)
     {
         Order* best = nullptr;
-        for (Order& order : _orders)
-            if (order.CastId.IsEmpty() && order.Target == caster && order.Spell == spell && IsUnfired(order.State)
-                && (!best || Diff(order.EndMs, best->EndMs) < 0))
+        for (Order& order : _board.Of(OrderKind::Kick))
+            if (order.Kick.CastId.IsEmpty() && order.Target == caster && order.Spell == spell && IsUnfired(order.State)
+                && (!best || Diff(order.Kick.EndMs, best->Kick.EndMs) < 0))
                 best = &order;
         return best;
     }
 
-    void Board::Bind(Order& order, ObjectGuid castId, uint32 endMs, Config const& config)
+    void Lane::Bind(Order& order, ObjectGuid castId, uint32 endMs, Config const& config)
     {
-        order.CastId = castId;
-        order.EndMs = endMs;
-        order.DeadlineMs = endMs - config.MinRemainingMs;
-        order.ExpireMs = endMs + 500;
+        order.Kick.CastId = castId;
+        order.Kick.EndMs = endMs;
+        order.Kick.DeadlineMs = endMs - config.MinRemainingMs;
+        order.Kick.ExpireMs = endMs + 500;
     }
 
-    void Board::SetState(Order& order, OrderState state, OrderReason reason, uint32 nowMs)
-    {
-        order.State = state;
-        order.Reason = reason;
-        order.StateMs = nowMs;
-        _changes.push_back(order);
-    }
-
-    bool Board::Ack(uint64 id, OrderReason refusal, uint32 nowMs)
-    {
-        Order* const order = Find(id);
-        if (!order)
-            return false;
-        if (refusal == OrderReason::None)
-        {
-            if (order->State != OrderState::Issued)
-                return false;
-            SetState(*order, OrderState::Accepted, OrderReason::None, nowMs);
-            return true;
-        }
-        if (!IsUnfired(order->State))
-            return false;
-        SetState(*order, OrderState::Refused, refusal, nowMs);
-        return true;
-    }
-
-    Order* Board::Fire(ObjectGuid bot, std::string const& botName, ObjectGuid caster, uint32 casterEntry, ObjectGuid castId,
+    Order* Lane::Fire(ObjectGuid bot, std::string const& botName, ObjectGuid caster, uint32 casterEntry, ObjectGuid castId,
         uint32 spell, uint32 kickSpell, uint32 nowMs)
     {
         // The bot's own order on this cast: open, or already closed by the interrupt effect that ran inside the cast call.
         Order* order = nullptr;
-        for (Order& candidate : _orders)
-            if (candidate.Bot == bot && !castId.IsEmpty() && candidate.CastId == castId
+        for (Order& candidate : _board.Of(OrderKind::Kick))
+            if (candidate.Bot == bot && !castId.IsEmpty() && candidate.Kick.CastId == castId
                 && candidate.State != OrderState::Refused && candidate.State != OrderState::Cancelled
                 && candidate.State != OrderState::Expired
                 && (!order || candidate.Id > order->Id))
                 order = &candidate;
         if (!order)
-            for (Order& candidate : _orders)
-                if (candidate.Bot == bot && candidate.CastId.IsEmpty() && candidate.Target == caster && candidate.Spell == spell
+            for (Order& candidate : _board.Of(OrderKind::Kick))
+                if (candidate.Bot == bot && candidate.Kick.CastId.IsEmpty() && candidate.Target == caster && candidate.Spell == spell
                     && IsUnfired(candidate.State))
                 {
-                    candidate.CastId = castId;
+                    candidate.Kick.CastId = castId;
                     order = &candidate;
                     break;
                 }
         // The interrupt effect ran inside this cast call and closed the kick's record already (its cast was over: the
         // record carries no cast instance).
         if (!order)
-            for (Order& candidate : _orders)
+            for (Order& candidate : _board.Of(OrderKind::Kick))
                 if (candidate.Bot == bot && candidate.Target == caster && (candidate.State == OrderState::Landed
                     || candidate.State == OrderState::Missed) && Diff(nowMs, candidate.StateMs) < 50 && (!order || candidate.Id > order->Id))
                     order = &candidate;
@@ -216,33 +139,33 @@ namespace BotKickPlan
             if (IsUnfired(order->State))
             {
                 if (kickSpell)
-                    order->KickSpell = kickSpell;
-                SetState(*order, OrderState::Fired, OrderReason::None, nowMs);
+                    order->Kick.KickSpell = kickSpell;
+                _board.SetState(*order, OrderState::Fired, OrderReason::None, nowMs);
             }
             return order;
         }
 
         Order own;
-        own.Id = _nextId++;
+        own.Kind = OrderKind::Kick;
         own.Bot = bot;
         own.BotName = botName;
         own.Target = caster;
         own.TargetEntry = casterEntry;
-        own.CastId = castId;
+        own.Kick.CastId = castId;
         own.Spell = spell;
-        own.KickSpell = kickSpell;
+        own.Kick.KickSpell = kickSpell;
         own.IssuedMs = nowMs;
-        own.DueMs = nowMs;
-        own.EndMs = nowMs;
-        own.DeadlineMs = nowMs;
-        own.ExpireMs = nowMs + 500;
-        own.Priority = 5;
-        _orders.push_back(own);
-        SetState(_orders.back(), OrderState::Fired, OrderReason::Own, nowMs);
-        return &_orders.back();
+        own.Kick.DueMs = nowMs;
+        own.Kick.EndMs = nowMs;
+        own.Kick.DeadlineMs = nowMs;
+        own.Kick.ExpireMs = nowMs + 500;
+        own.Kick.Priority = 5;
+        Order& added = _board.Add(std::move(own));
+        _board.SetState(added, OrderState::Fired, OrderReason::Own, nowMs);
+        return &added;
     }
 
-    void Board::Outcome(ObjectGuid bot, std::string const& botName, ObjectGuid caster, uint32 casterEntry, ObjectGuid castId,
+    void Lane::Outcome(ObjectGuid bot, std::string const& botName, ObjectGuid caster, uint32 casterEntry, ObjectGuid castId,
         uint32 spell, uint32 kickSpell, OrderReason reason, uint32 nowMs)
     {
         bool const landed = reason == OrderReason::None;
@@ -253,7 +176,7 @@ namespace BotKickPlan
             // resolved within the last second (Skull Bash's charge lands, its 32747 effect follows ~250 ms later)
             // changes nothing; any other kick is recorded fired (own) and missed.
             Order* latest = nullptr;
-            for (Order& candidate : _orders)
+            for (Order& candidate : _board.Of(OrderKind::Kick))
                 if (candidate.Bot == bot && candidate.Target == caster && (!latest || candidate.Id > latest->Id))
                     latest = &candidate;
             if (latest && (latest->State == OrderState::Landed || latest->State == OrderState::Missed)
@@ -262,27 +185,27 @@ namespace BotKickPlan
             Order* const order = latest && IsOpen(latest->State) ? latest
                 : Fire(bot, botName, caster, casterEntry, castId, spell, kickSpell, nowMs);
             if (IsUnfired(order->State))
-                SetState(*order, OrderState::Fired, OrderReason::None, nowMs);
+                _board.SetState(*order, OrderState::Fired, OrderReason::None, nowMs);
             if (order->State == OrderState::Fired)
-                SetState(*order, OrderState::Missed, reason, nowMs);
+                _board.SetState(*order, OrderState::Missed, reason, nowMs);
             return;
         }
         if (!bot.IsEmpty())
         {
             Order* const order = Fire(bot, botName, caster, casterEntry, castId, spell, kickSpell, nowMs);
             if (order && order->State == OrderState::Fired)
-                SetState(*order, landed ? OrderState::Landed : OrderState::Missed, reason, nowMs);
+                _board.SetState(*order, landed ? OrderState::Landed : OrderState::Missed, reason, nowMs);
             if (order)
                 mine = order->Id;
         }
         if (!landed || castId.IsEmpty())
             return;
-        for (Order& other : _orders)
-            if (other.Id != mine && other.CastId == castId && IsUnfired(other.State))
-                SetState(other, OrderState::Cancelled, OrderReason::OtherInterrupt, nowMs);
+        for (Order& other : _board.Of(OrderKind::Kick))
+            if (other.Id != mine && other.Kick.CastId == castId && IsUnfired(other.State))
+                _board.SetState(other, OrderState::Cancelled, OrderReason::OtherInterrupt, nowMs);
     }
 
-    void Board::Sweep(Snapshot const& snapshot, Config const& config)
+    void Lane::Sweep(Snapshot const& snapshot, Config const& config)
     {
         uint32 const now = snapshot.NowMs;
 
@@ -295,87 +218,89 @@ namespace BotKickPlan
                 Bind(*predicted, need.CastId, need.EndMs, config);
         }
 
-        for (Order& order : _orders)
+        for (Order& order : _board.Of(OrderKind::Kick))
         {
             if (IsUnfired(order.State))
             {
                 Kicker const* const kicker = snapshot.FindKicker(order.Bot);
                 if (!kicker || !kicker->Alive)
                 {
-                    SetState(order, OrderState::Refused, kicker ? OrderReason::Dead : OrderReason::Unknown, now);
+                    _board.SetState(order, OrderState::Refused, kicker ? OrderReason::Dead : OrderReason::Unknown, now);
                     continue;
                 }
-                if (!order.CastId.IsEmpty())
+                if (!order.Kick.CastId.IsEmpty())
                 {
-                    if (!snapshot.CastOpen(order.CastId))
+                    if (!snapshot.CastOpen(order.Kick.CastId))
                     {
-                        SetState(order, OrderState::Cancelled,
+                        _board.SetState(order, OrderState::Cancelled,
                             snapshot.CasterAlive(order.Target) ? OrderReason::CastEnded : OrderReason::CasterDead, now);
                         continue;
                     }
-                    if (After(now, order.DeadlineMs))
+                    if (After(now, order.Kick.DeadlineMs))
                     {
-                        SetState(order, OrderState::Expired, OrderReason::Deadline, now);
+                        _board.SetState(order, OrderState::Expired, OrderReason::Deadline, now);
                         continue;
                     }
                 }
                 else if (!snapshot.CasterAlive(order.Target))
                 {
-                    SetState(order, OrderState::Cancelled, OrderReason::CasterDead, now);
+                    _board.SetState(order, OrderState::Cancelled, OrderReason::CasterDead, now);
                     continue;
                 }
-                else if (After(now, order.DueMs + config.PredictSlackMs))
+                else if (After(now, order.Kick.DueMs + config.PredictSlackMs))
                 {
-                    SetState(order, OrderState::Cancelled, OrderReason::NotCast, now);
+                    _board.SetState(order, OrderState::Cancelled, OrderReason::NotCast, now);
+                    continue;
+                }
+                // A tactic stun on the caster stops the cast (or lands before the kick's last window): the kick is not needed.
+                if (BotOrder::StunCoversKick(_board, order.Target, order.Kick.DeadlineMs, snapshot.CasterStunned(order.Target)))
+                {
+                    _board.SetState(order, OrderState::Cancelled, OrderReason::OtherOrder, now);
                     continue;
                 }
                 if (order.State == OrderState::Issued && Diff(now, order.IssuedMs) >= int64(config.AckTimeoutMs))
-                    SetState(order, OrderState::Refused, OrderReason::Unknown, now);
+                    _board.SetState(order, OrderState::Refused, OrderReason::Unknown, now);
             }
             else if (order.State == OrderState::Fired)
             {
-                if (!snapshot.CastOpen(order.CastId))
-                    SetState(order, OrderState::Missed, OrderReason::CastEnded, now);
+                if (!snapshot.CastOpen(order.Kick.CastId))
+                    _board.SetState(order, OrderState::Missed, OrderReason::CastEnded, now);
                 else if (Diff(now, order.StateMs) >= int64(config.MissGraceMs))
-                    SetState(order, OrderState::Missed, OrderReason::NoOutcome, now);
+                    _board.SetState(order, OrderState::Missed, OrderReason::NoOutcome, now);
             }
         }
 
-        _orders.erase(std::remove_if(_orders.begin(), _orders.end(), [&](Order const& order)
+        _board.EraseIf([&](Order const& order)
         {
-            return !IsOpen(order.State) && Diff(now, order.StateMs) > int64(config.KeepMs);
-        }), _orders.end());
-        if (_ordinal.size() > 512)
-            _ordinal.clear();
+            return order.Kind == OrderKind::Kick && !IsOpen(order.State) && Diff(now, order.StateMs) > int64(config.KeepMs);
+        });
+        if (_state.Ordinal.size() > 512)
+            _state.Ordinal.clear();
     }
 
-    void Board::Commit(std::vector<Order> orders, uint32 nowMs)
+    void Lane::Commit(std::vector<Order> orders, uint32 nowMs)
     {
         for (Order& order : orders)
         {
-            order.Id = _nextId++;
-            order.IssuedMs = nowMs;
             if (order.Replaces)
             {
                 if (Order const* const replaced = Find(order.Replaces))
-                    order.Ordinal = replaced->Ordinal;
+                    order.Kick.Ordinal = replaced->Kick.Ordinal;
             }
             else
             {
-                uint8& ordinal = _ordinal[order.Target];
+                uint8& ordinal = _state.Ordinal[order.Target];
                 ordinal = uint8(std::min(255, ordinal + 1));
-                order.Ordinal = ordinal;
+                order.Kick.Ordinal = ordinal;
             }
-            _orders.push_back(order);
-            SetState(_orders.back(), OrderState::Issued, OrderReason::None, nowMs);
+            _board.Issue(std::move(order), nowMs);
         }
     }
 
-    std::vector<Change> Board::TakeChanges()
+    void Lane::Clear()
     {
-        std::vector<Change> changes;
-        changes.swap(_changes);
-        return changes;
+        _board.EraseIf([](Order const& order) { return order.Kind == OrderKind::Kick; });
+        _state.Clear();
     }
 
     // ---- Planner ----------------------------------------------------------------------------------------------------
@@ -386,27 +311,27 @@ namespace BotKickPlan
         /// (an unbound order of the caster's spell ending within 3 s of the need's end).
         bool SameNeed(Order const& order, Need const& need)
         {
-            if (!order.CastId.IsEmpty() && order.CastId == need.CastId)
+            if (!order.Kick.CastId.IsEmpty() && order.Kick.CastId == need.CastId)
                 return true;
             if (order.Target != need.Caster || order.Spell != need.Spell)
                 return false;
-            if (order.CastId.IsEmpty())
-                return std::abs(Diff(order.EndMs, need.EndMs)) < 3000;
+            if (order.Kick.CastId.IsEmpty())
+                return std::abs(Diff(order.Kick.EndMs, need.EndMs)) < 3000;
             // A bound record of another instance of the same spell is another cast.
             return false;
         }
     }
 
-    std::vector<Order> PlanKicks(Snapshot const& snapshot, Board const& board, Config const& config)
+    std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config)
     {
         uint32 const now = snapshot.NowMs;
         std::vector<Order> planned;
 
         // The ends of the casts each kicker is committed to and has not kicked yet.
         std::vector<std::pair<ObjectGuid, uint32>> committed;
-        for (Order const& order : board.Orders())
+        for (Order const& order : lane.Orders())
             if (IsUnfired(order.State))
-                committed.emplace_back(order.Bot, order.EndMs);
+                committed.emplace_back(order.Bot, order.Kick.EndMs);
 
         std::vector<Need const*> needs;
         for (Need const& need : snapshot.Needs)
@@ -433,7 +358,7 @@ namespace BotKickPlan
             bool covered = false;
             std::vector<ObjectGuid> tried;
             Order const* lastFailed = nullptr;
-            for (Order const& order : board.Orders())
+            for (Order const& order : lane.Orders())
             {
                 if (!SameNeed(order, need))
                     continue;
@@ -453,6 +378,9 @@ namespace BotKickPlan
                 continue;
 
             uint32 const latest = need.EndMs - config.MinRemainingMs;
+            // A tactic stun on the caster covers the cast: no kick is ordered for it.
+            if (BotOrder::StunCoversKick(lane.Board(), need.Caster, latest, snapshot.CasterStunned(need.Caster)))
+                continue;
             Kicker const* inRange = nullptr;
             Kicker const* stepIn = nullptr;
             for (Kicker const* kicker : kickers)
@@ -498,17 +426,18 @@ namespace BotKickPlan
             order.Kind = OrderKind::Kick;
             order.Bot = chosen->Bot;
             order.BotName = chosen->Name;
+            order.Party = need.Group;
             order.Target = need.Caster;
             order.TargetEntry = need.CasterEntry;
-            order.CastId = need.CastId;
+            order.Kick.CastId = need.CastId;
             order.Spell = need.Spell;
-            order.KickSpell = chosen->KickSpell;
-            order.DueMs = need.StartMs;
-            order.EndMs = need.EndMs;
-            order.DeadlineMs = latest;
-            order.ExpireMs = need.EndMs + 500;
-            order.Priority = need.Danger;
-            order.StepIn = !inRange;
+            order.Kick.KickSpell = chosen->KickSpell;
+            order.Kick.DueMs = need.StartMs;
+            order.Kick.EndMs = need.EndMs;
+            order.Kick.DeadlineMs = latest;
+            order.Kick.ExpireMs = need.EndMs + 500;
+            order.Kick.Priority = need.Danger;
+            order.Kick.StepIn = !inRange;
             order.State = OrderState::Issued;
             order.StateMs = now;
             order.Attempt = lastFailed ? uint8(std::min(255, lastFailed->Attempt + 1)) : 0;
