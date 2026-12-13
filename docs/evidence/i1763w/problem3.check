@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM bot_lfg_seat_restore" == 0
+db "SELECT COUNT(*) FROM lfg_data" == 0

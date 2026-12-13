@@ -1,0 +1,3 @@
+PASS  1  db  0 == 0  SELECT COUNT(*) FROM bot_lfg_seat_restore
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM lfg_data
+check: 2 passed, 0 failed

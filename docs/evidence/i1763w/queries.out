@@ -1,0 +1,63 @@
+pst|name|type|result|by_queue
+2026-12-12 16:06:13|Vorgufenw|instant|refused|
+2026-12-12 16:08:08|Vorgufenx|instant|joined|
+datetime(e.t/1000,'unixepoch','-8 hours')|type|json_extract(e.payload,'$.result')|json_extract(e.payload,'$.ended_by')|COUNT(*)
+2026-12-12 16:27:37|end||finished|1
+2026-12-12 16:27:37|leave|drained||1
+2026-12-12 16:27:37|leave|ending_over||1
+2026-12-12 16:27:37|leave|left_group||25
+2026-12-12 16:27:37|leave|left_run||1
+json_extract(e.payload,'$.verdict')|json_extract(e.payload,'$.reason')|COUNT(DISTINCT e.guid)
+not_candidate|staged_run_done|25
+name|json_extract(e.payload,'$.spec')|json_extract(e.payload,'$.role')|json_extract(e.payload,'$.equipped')
+Baehelkx|105|Healer|15
+Beltranusw|70|Dps|15
+Beltranusx|70|Dps|15
+Brachorhouw|253|Dps|15
+Brachorhoux|253|Dps|15
+Dunoubrelw|256|Healer|15
+Dunoubrelx|256|Healer|15
+Flodimw|251|own_spec|2
+Flodimx|251|Dps|16
+Flodrarw|253|Dps|15
+Flodrarx|253|Dps|15
+Fuselnw|253|Dps|15
+Fuselnx|253|Dps|15
+Hizeisw|70|Dps|15
+Hizeisx|70|own_spec|1
+Horbroumw|72|Dps|16
+Horbroumx|72|own_spec|1
+Horechaexw|253|Dps|15
+Horechaexx|253|Dps|15
+Hornarbrisw|73|Tank|16
+Hornarbrisx|73|Tank|16
+Kraenellw|105|Healer|15
+Kraenellx|105|Healer|15
+Kriadrarw|62|Dps|15
+Kriadrarx|62|Dps|15
+Lelkraelw|71|Dps|15
+Lelkraelx|71|Dps|15
+Muvlellw|70|own_spec|1
+Muvlellx|70|Dps|15
+Nahivlelnw|65|Healer|16
+Nahivlelnx|65|Healer|16
+Nouvialelthw|253|Dps|15
+Nouvialelthx|253|Dps|15
+Raereilx|270|Healer|15
+Riahixw|253|Dps|15
+Riahixx|253|Dps|15
+Shellorrw|70|Dps|15
+Shellorrx|70|own_spec|1
+Thaetharsw|102|Dps|15
+Thaetharsx|102|Dps|15
+Vartpa|102|Dps|15
+Vartpb|104|Tank|15
+Vartpc|105|Healer|15
+Vartpd|103|Dps|15
+Vorgufenx|104|Tank|15
+Zalamw|1480|Dps|16
+Zalamx|1480|Dps|16
+Zeithaethw|72|Dps|16
+Zeithaethx|72|own_spec|1
+Zelkakorthw|1467|Dps|15
+Zelkakorthx|1467|Dps|15
