@@ -1,0 +1,7 @@
+side before
+ pull 1 kill deaths 0 victims ['Vorgufenib'] deadly/non-victim=10 defensive/non-victim=3 followup/non-victim=3 followup_false_alarm/non-victim=3 | Echo melee entries (victim, in_range): {(False, False): 2, (False, True): 1}
+ pull 2 kill deaths 0 victims ['Hornarbrisie', 'Vorgufenie'] deadly/non-victim=10 defensive/non-victim=3 followup/non-victim=3 followup_false_alarm/non-victim=3 | Echo melee entries (victim, in_range): {(False, False): 2}
+ pull 3 kill deaths 0 victims ['Vorgufenid'] deadly/non-victim=10 defensive/non-victim=3 followup/non-victim=3 followup_false_alarm/non-victim=3 | Echo melee entries (victim, in_range): {(False, False): 3}
+ pull 4 kill deaths 0 victims ['Vorgufenia'] deadly/non-victim=10 defensive/non-victim=3 followup/non-victim=3 followup_false_alarm/non-victim=3 | Echo melee entries (victim, in_range): {(False, False): 3}
+ pull 5 kill deaths 0 victims ['Vorgufenic'] deadly/non-victim=10 defensive/non-victim=3 followup/non-victim=3 followup_false_alarm/non-victim=3 | Echo melee entries (victim, in_range): {(False, False): 3}
+ total deadly/non-victim=50 defensive/non-victim=15 entries/(False, False)=13 entries/(False, True)=1 followup/non-victim=15 followup_false_alarm/non-victim=15
