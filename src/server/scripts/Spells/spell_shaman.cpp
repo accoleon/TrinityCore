@@ -62,6 +62,7 @@ enum ShamanSpells
     SPELL_SHAMAN_CRASH_LIGHTNING_DAMAGE_BUFF    = 333964,
     SPELL_SHAMAN_DELUGE_AURA                    = 200075,
     SPELL_SHAMAN_DELUGE_TALENT                  = 200076,
+    SPELL_SHAMAN_DOOM_WINDS_BUFF                = 466772,
     SPELL_SHAMAN_DOOM_WINDS_DAMAGE              = 469270,
     SPELL_SHAMAN_DOOM_WINDS_LEGENDARY_COOLDOWN  = 335904,
     SPELL_SHAMAN_EARTHQUAKE                     = 61882,
@@ -3180,6 +3181,35 @@ class spell_sha_thorims_invocation_primer : public SpellScript
     }
 };
 
+// Thorim's Invocation: discharge the Lightning Bolt or Chain Lightning the shaman most recently used at the target,
+// consuming up to effect 0's Maelstrom Weapon.
+static void DischargeThorimsInvocation(Unit* caster, Unit* target, Spell const* triggeringSpell)
+{
+    AuraEffect const* thorimsInvocation = caster->GetAuraEffect(SPELL_SHAMAN_THORIMS_INVOCATION, EFFECT_0);
+    if (!thorimsInvocation || !target)
+        return;
+
+    spell_sha_thorims_invocation const* spellIdHolder = thorimsInvocation->GetBase()->GetScript<spell_sha_thorims_invocation>();
+    if (!spellIdHolder)
+        return;
+
+    auto [spellInfo, triggerFlags] = caster->GetCastSpellInfo(sSpellMgr->GetSpellInfo(spellIdHolder->SpellIdToTrigger, triggeringSpell->GetCastDifficulty()));
+
+    // Remove Overflowing Maelstrom spellmod early to make next cast behave as if it consumed only 5 or less maelstrom stacks
+    // this works because consuming "up to 5 stacks" will always cause Maelstrom Weapon stacks to drop to 5 or lower
+    // which means Overflowing Maelstrom needs removing anyway
+    caster->RemoveAurasDueToSpell(SPELL_SHAMAN_OVERFLOWING_MAELSTROM_AURA);
+
+    caster->CastSpell(target, spellInfo->Id, CastSpellExtraArgsInit{
+        .TriggerFlags = triggerFlags | TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_CAST_TIME | TRIGGERED_DONT_REPORT_CAST_ERROR,
+        .TriggeringSpell = triggeringSpell
+    });
+
+    // Manually remove stacks - Maelstrom Weapon aura cannot proc from procs and free Lightning Bolt/Chain Lightning procs from Arc Discharge (455096) shoulnd't consume it
+    if (Aura* maelstromWeaponVisibleAura = caster->GetAura(SPELL_SHAMAN_MAELSTROM_WEAPON_VISIBLE_AURA))
+        spell_sha_maelstrom_weapon_base::ConsumeMaelstromWeapon(caster, maelstromWeaponVisibleAura, thorimsInvocation->GetAmountAsInt());
+}
+
 // 115357 - Windstrike (MH)
 class spell_sha_thorims_invocation_trigger : public SpellScript
 {
@@ -3195,36 +3225,48 @@ class spell_sha_thorims_invocation_trigger : public SpellScript
 
     void TriggerLightningSpell(SpellEffIndex /*effIndex*/) const
     {
-        Unit* caster = GetCaster();
-
-        AuraEffect const* thorimsInvocation = caster->GetAuraEffect(SPELL_SHAMAN_THORIMS_INVOCATION, EFFECT_0);
-        if (!thorimsInvocation)
-            return;
-
-        spell_sha_thorims_invocation const* spellIdHolder = thorimsInvocation->GetBase()->GetScript<spell_sha_thorims_invocation>();
-        if (!spellIdHolder)
-            return;
-
-        auto [spellInfo, triggerFlags] = caster->GetCastSpellInfo(sSpellMgr->GetSpellInfo(spellIdHolder->SpellIdToTrigger, GetCastDifficulty()));
-
-        // Remove Overflowing Maelstrom spellmod early to make next cast behave as if it consumed only 5 or less maelstrom stacks
-        // this works because consuming "up to 5 stacks" will always cause Maelstrom Weapon stacks to drop to 5 or lower
-        // which means Overflowing Maelstrom needs removing anyway
-        caster->RemoveAurasDueToSpell(SPELL_SHAMAN_OVERFLOWING_MAELSTROM_AURA);
-
-        caster->CastSpell(GetHitUnit(), spellInfo->Id, CastSpellExtraArgsInit{
-            .TriggerFlags = triggerFlags | TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_CAST_TIME | TRIGGERED_DONT_REPORT_CAST_ERROR,
-            .TriggeringSpell = GetSpell()
-        });
-
-        // Manually remove stacks - Maelstrom Weapon aura cannot proc from procs and free Lightning Bolt/Chain Lightning procs from Arc Discharge (455096) shoulnd't consume it
-        if (Aura* maelstromWeaponVisibleAura = caster->GetAura(SPELL_SHAMAN_MAELSTROM_WEAPON_VISIBLE_AURA))
-            spell_sha_maelstrom_weapon_base::ConsumeMaelstromWeapon(caster, maelstromWeaponVisibleAura, thorimsInvocation->GetAmountAsInt());
+        DischargeThorimsInvocation(GetCaster(), GetHitUnit(), GetSpell());
     }
 
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_sha_thorims_invocation_trigger::TriggerLightningSpell, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 17364 - Stormstrike, 187874 - Crash Lightning
+// During Doom Winds or Ascendance each cast discharges Thorim's Invocation once, at the shaman's target.
+class spell_sha_thorims_invocation_doom_winds : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SHAMAN_THORIMS_INVOCATION, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_SHAMAN_DOOM_WINDS_BUFF, SPELL_SHAMAN_ASCENDANCE_ENHANCEMENT });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_THORIMS_INVOCATION);
+    }
+
+    void Discharge() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(SPELL_SHAMAN_DOOM_WINDS_BUFF, caster->GetGUID()) && !caster->HasAura(SPELL_SHAMAN_ASCENDANCE_ENHANCEMENT, caster->GetGUID()))
+            return;
+
+        Unit* target = GetExplTargetUnit();
+        if (!target || !caster->IsValidAttackTarget(target))
+            target = caster->GetVictim();
+        if (!target || !target->IsAlive())
+            return;
+
+        DischargeThorimsInvocation(caster, target, GetSpell());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_thorims_invocation_doom_winds::Discharge);
     }
 };
 
@@ -5289,6 +5331,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_thorims_invocation);
     RegisterSpellScript(spell_sha_thorims_invocation_primer);
     RegisterSpellScript(spell_sha_thorims_invocation_trigger);
+    RegisterSpellScript(spell_sha_thorims_invocation_doom_winds);
     RegisterSpellScript(spell_sha_unlimited_power);
     RegisterSpellScript(spell_sha_undulation_passive);
     RegisterSpellScript(spell_sha_unrelenting_storms);
