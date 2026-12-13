@@ -1,0 +1,1211 @@
+[
+ {
+  "instance": 16,
+  "origin_pairs": 7,
+  "deaths_logged": 11,
+  "pull_seconds": 208.3,
+  "amani": 12,
+  "floor": 12,
+  "well": 0,
+  "died": 11,
+  "rites_amani": 0,
+  "rise_ms": 259915.0,
+  "rise_covered_ms": 228564.0,
+  "floor_ms": 251515.0,
+  "floor_covered_ms": 227568.0,
+  "by_verb_floor_ms": {
+   "stun": 104413,
+   "slow": 191119.0,
+   "root": 3010
+  },
+  "displace_hits": {
+   "knockback": 1
+  },
+  "applies": {
+   "stun": 26,
+   "slow": 39,
+   "root": 4
+  },
+  "overlap_hold": 0,
+  "overlaps": [],
+  "overlap_250": 0,
+  "overlap_250_by": {},
+  "overlap_stun": 0,
+  "immune": 0,
+  "dr_immune": 0,
+  "miss_other": {
+   "4": 1
+  },
+  "per_amani": [
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000147",
+    "how": "died",
+    "rise_s": 52.7,
+    "floor_s": 53.1,
+    "end_s": 77.9,
+    "walk_s": 25.2,
+    "floor_walk_s": 24.8,
+    "covered_rise": 0.951,
+    "covered_floor": 0.966
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000148",
+    "how": "died",
+    "rise_s": 52.7,
+    "floor_s": 52.7,
+    "end_s": 63.8,
+    "walk_s": 11.1,
+    "floor_walk_s": 11.1,
+    "covered_rise": 0.993,
+    "covered_floor": 0.993
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014A",
+    "how": "died",
+    "rise_s": 53.9,
+    "floor_s": 54.3,
+    "end_s": 85.5,
+    "walk_s": 31.6,
+    "floor_walk_s": 31.2,
+    "covered_rise": 0.966,
+    "covered_floor": 0.979
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014B",
+    "how": "died",
+    "rise_s": 53.9,
+    "floor_s": 55.5,
+    "end_s": 71.0,
+    "walk_s": 17.1,
+    "floor_walk_s": 15.5,
+    "covered_rise": 0.85,
+    "covered_floor": 0.937
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000150",
+    "how": "died",
+    "rise_s": 55.2,
+    "floor_s": 55.6,
+    "end_s": 93.0,
+    "walk_s": 37.8,
+    "floor_walk_s": 37.4,
+    "covered_rise": 0.979,
+    "covered_floor": 0.989
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000151",
+    "how": "died",
+    "rise_s": 55.2,
+    "floor_s": 55.4,
+    "end_s": 94.3,
+    "walk_s": 39.1,
+    "floor_walk_s": 38.9,
+    "covered_rise": 0.967,
+    "covered_floor": 0.972
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001A1",
+    "how": "died",
+    "rise_s": 177.5,
+    "floor_s": 177.9,
+    "end_s": 189.8,
+    "walk_s": 12.3,
+    "floor_walk_s": 11.9,
+    "covered_rise": 0.907,
+    "covered_floor": 0.937
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001A2",
+    "how": "pull_end",
+    "rise_s": 177.5,
+    "floor_s": 180.1,
+    "end_s": 208.3,
+    "walk_s": 30.8,
+    "floor_walk_s": 28.2,
+    "covered_rise": 0.864,
+    "covered_floor": 0.908
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001AD",
+    "how": "died",
+    "rise_s": 178.7,
+    "floor_s": 179.1,
+    "end_s": 190.5,
+    "walk_s": 11.8,
+    "floor_walk_s": 11.4,
+    "covered_rise": 0.747,
+    "covered_floor": 0.774
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001AE",
+    "how": "died",
+    "rise_s": 178.7,
+    "floor_s": 179.1,
+    "end_s": 197.7,
+    "walk_s": 19.0,
+    "floor_walk_s": 18.6,
+    "covered_rise": 0.481,
+    "covered_floor": 0.491
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001B0",
+    "how": "died",
+    "rise_s": 180.0,
+    "floor_s": 181.6,
+    "end_s": 193.1,
+    "walk_s": 13.1,
+    "floor_walk_s": 11.4,
+    "covered_rise": 0.764,
+    "covered_floor": 0.87
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001B1",
+    "how": "died",
+    "rise_s": 180.0,
+    "floor_s": 180.0,
+    "end_s": 190.9,
+    "walk_s": 10.9,
+    "floor_walk_s": 10.9,
+    "covered_rise": 0.726,
+    "covered_floor": 0.726
+   }
+  ],
+  "covered_rise": 0.879,
+  "covered_floor": 0.905,
+  "orders": {
+   "stun": {
+    "issued": 27,
+    "accepted": 27,
+    "fired": 26,
+    "landed": 24,
+    "missed": 2,
+    "refused": 1
+   },
+   "slow": {
+    "issued": 6,
+    "accepted": 6,
+    "fired": 6,
+    "landed": 6
+   },
+   "knockback": {
+    "issued": 1,
+    "accepted": 1,
+    "fired": 1,
+    "landed": 1
+   }
+  },
+  "order_reasons": {
+   "stun:missed:no_outcome": 1,
+   "stun:refused:range": 1,
+   "stun:missed:miss": 1
+  }
+ },
+ {
+  "instance": 17,
+  "origin_pairs": 10,
+  "deaths_logged": 11,
+  "pull_seconds": 194.5,
+  "amani": 12,
+  "floor": 12,
+  "well": 0,
+  "died": 11,
+  "rites_amani": 0,
+  "rise_ms": 287004.0,
+  "rise_covered_ms": 251264,
+  "floor_ms": 282004.0,
+  "floor_covered_ms": 251264,
+  "by_verb_floor_ms": {
+   "stun": 110755,
+   "slow": 214738,
+   "root": 9436
+  },
+  "displace_hits": {},
+  "applies": {
+   "stun": 27,
+   "slow": 49,
+   "root": 5
+  },
+  "overlap_hold": 2,
+  "overlaps": [
+   101,
+   48
+  ],
+  "overlap_250": 0,
+  "overlap_250_by": {},
+  "overlap_stun": 1,
+  "immune": 0,
+  "dr_immune": 0,
+  "miss_other": {
+   "4": 1,
+   "3": 1,
+   "5": 1
+  },
+  "per_amani": [
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000149",
+    "how": "died",
+    "rise_s": 52.7,
+    "floor_s": 53.1,
+    "end_s": 98.1,
+    "walk_s": 45.4,
+    "floor_walk_s": 45.0,
+    "covered_rise": 0.989,
+    "covered_floor": 0.998
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014A",
+    "how": "died",
+    "rise_s": 52.7,
+    "floor_s": 52.7,
+    "end_s": 62.5,
+    "walk_s": 9.8,
+    "floor_walk_s": 9.8,
+    "covered_rise": 0.952,
+    "covered_floor": 0.952
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014D",
+    "how": "died",
+    "rise_s": 53.9,
+    "floor_s": 54.3,
+    "end_s": 85.2,
+    "walk_s": 31.3,
+    "floor_walk_s": 30.9,
+    "covered_rise": 0.98,
+    "covered_floor": 0.993
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014E",
+    "how": "died",
+    "rise_s": 53.9,
+    "floor_s": 54.3,
+    "end_s": 86.7,
+    "walk_s": 32.8,
+    "floor_walk_s": 32.4,
+    "covered_rise": 0.952,
+    "covered_floor": 0.963
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000151",
+    "how": "died",
+    "rise_s": 55.2,
+    "floor_s": 55.6,
+    "end_s": 84.1,
+    "walk_s": 28.9,
+    "floor_walk_s": 28.5,
+    "covered_rise": 0.951,
+    "covered_floor": 0.964
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000152",
+    "how": "died",
+    "rise_s": 55.2,
+    "floor_s": 55.4,
+    "end_s": 85.8,
+    "walk_s": 30.6,
+    "floor_walk_s": 30.4,
+    "covered_rise": 0.726,
+    "covered_floor": 0.731
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000019F",
+    "how": "died",
+    "rise_s": 166.2,
+    "floor_s": 166.6,
+    "end_s": 186.1,
+    "walk_s": 19.9,
+    "floor_walk_s": 19.5,
+    "covered_rise": 0.731,
+    "covered_floor": 0.746
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001A0",
+    "how": "died",
+    "rise_s": 166.2,
+    "floor_s": 166.6,
+    "end_s": 188.1,
+    "walk_s": 21.9,
+    "floor_walk_s": 21.5,
+    "covered_rise": 0.583,
+    "covered_floor": 0.594
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001A2",
+    "how": "died",
+    "rise_s": 167.4,
+    "floor_s": 167.8,
+    "end_s": 177.8,
+    "walk_s": 10.4,
+    "floor_walk_s": 10.0,
+    "covered_rise": 0.929,
+    "covered_floor": 0.966
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001A3",
+    "how": "died",
+    "rise_s": 167.4,
+    "floor_s": 169.0,
+    "end_s": 182.4,
+    "walk_s": 15.0,
+    "floor_walk_s": 13.4,
+    "covered_rise": 0.692,
+    "covered_floor": 0.775
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001A4",
+    "how": "died",
+    "rise_s": 168.7,
+    "floor_s": 169.1,
+    "end_s": 183.9,
+    "walk_s": 15.2,
+    "floor_walk_s": 14.8,
+    "covered_rise": 0.904,
+    "covered_floor": 0.928
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-00000001A5",
+    "how": "pull_end",
+    "rise_s": 168.7,
+    "floor_s": 168.7,
+    "end_s": 194.5,
+    "walk_s": 25.8,
+    "floor_walk_s": 25.8,
+    "covered_rise": 0.943,
+    "covered_floor": 0.943
+   }
+  ],
+  "covered_rise": 0.875,
+  "covered_floor": 0.891,
+  "orders": {
+   "stun": {
+    "issued": 30,
+    "accepted": 30,
+    "fired": 26,
+    "landed": 22,
+    "missed": 4,
+    "refused": 3,
+    "cancelled": 1
+   },
+   "slow": {
+    "issued": 14,
+    "accepted": 14,
+    "fired": 10,
+    "landed": 8,
+    "cancelled": 2,
+    "refused": 2,
+    "missed": 2
+   },
+   "root": {
+    "issued": 1,
+    "accepted": 1,
+    "fired": 1,
+    "landed": 1
+   }
+  },
+  "order_reasons": {
+   "stun:missed:miss": 3,
+   "slow:cancelled:target_gone": 2,
+   "slow:refused:line_of_sight": 1,
+   "slow:missed:no_outcome": 2,
+   "slow:refused:range": 1,
+   "stun:refused:unknown": 2,
+   "stun:missed:no_outcome": 1,
+   "stun:cancelled:target_gone": 1,
+   "stun:refused:range": 1
+  }
+ },
+ {
+  "instance": 18,
+  "origin_pairs": 19,
+  "deaths_logged": 18,
+  "pull_seconds": 218.8,
+  "amani": 18,
+  "floor": 18,
+  "well": 0,
+  "died": 18,
+  "rites_amani": 0,
+  "rise_ms": 410169.0,
+  "rise_covered_ms": 361831,
+  "floor_ms": 400969.0,
+  "floor_covered_ms": 361831,
+  "by_verb_floor_ms": {
+   "stun": 107217,
+   "root": 24665,
+   "slow": 298898
+  },
+  "displace_hits": {
+   "knockback": 1
+  },
+  "applies": {
+   "stun": 28,
+   "slow": 40,
+   "root": 11
+  },
+  "overlap_hold": 0,
+  "overlaps": [],
+  "overlap_250": 0,
+  "overlap_250_by": {},
+  "overlap_stun": 0,
+  "immune": 0,
+  "dr_immune": 0,
+  "miss_other": {
+   "4": 1,
+   "1": 1
+  },
+  "per_amani": [
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014E",
+    "how": "died",
+    "rise_s": 52.7,
+    "floor_s": 53.1,
+    "end_s": 79.8,
+    "walk_s": 27.1,
+    "floor_walk_s": 26.7,
+    "covered_rise": 0.954,
+    "covered_floor": 0.969
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014F",
+    "how": "died",
+    "rise_s": 52.7,
+    "floor_s": 53.1,
+    "end_s": 84.1,
+    "walk_s": 31.4,
+    "floor_walk_s": 31.0,
+    "covered_rise": 0.966,
+    "covered_floor": 0.978
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000150",
+    "how": "died",
+    "rise_s": 53.9,
+    "floor_s": 54.1,
+    "end_s": 91.3,
+    "walk_s": 37.4,
+    "floor_walk_s": 37.2,
+    "covered_rise": 0.875,
+    "covered_floor": 0.879
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000151",
+    "how": "died",
+    "rise_s": 53.9,
+    "floor_s": 54.3,
+    "end_s": 87.3,
+    "walk_s": 33.4,
+    "floor_walk_s": 33.0,
+    "covered_rise": 0.964,
+    "covered_floor": 0.976
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000152",
+    "how": "died",
+    "rise_s": 55.2,
+    "floor_s": 55.6,
+    "end_s": 89.7,
+    "walk_s": 34.5,
+    "floor_walk_s": 34.1,
+    "covered_rise": 0.894,
+    "covered_floor": 0.904
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000153",
+    "how": "died",
+    "rise_s": 55.2,
+    "floor_s": 56.8,
+    "end_s": 64.1,
+    "walk_s": 8.9,
+    "floor_walk_s": 7.3,
+    "covered_rise": 0.674,
+    "covered_floor": 0.822
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000170",
+    "how": "died",
+    "rise_s": 112.8,
+    "floor_s": 113.0,
+    "end_s": 128.8,
+    "walk_s": 16.0,
+    "floor_walk_s": 15.8,
+    "covered_rise": 0.976,
+    "covered_floor": 0.988
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000171",
+    "how": "died",
+    "rise_s": 112.8,
+    "floor_s": 114.1,
+    "end_s": 129.2,
+    "walk_s": 16.4,
+    "floor_walk_s": 15.1,
+    "covered_rise": 0.869,
+    "covered_floor": 0.944
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000172",
+    "how": "died",
+    "rise_s": 114.1,
+    "floor_s": 114.3,
+    "end_s": 131.5,
+    "walk_s": 17.4,
+    "floor_walk_s": 17.2,
+    "covered_rise": 0.86,
+    "covered_floor": 0.87
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000173",
+    "how": "died",
+    "rise_s": 114.1,
+    "floor_s": 114.1,
+    "end_s": 138.7,
+    "walk_s": 24.6,
+    "floor_walk_s": 24.6,
+    "covered_rise": 0.691,
+    "covered_floor": 0.691
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000174",
+    "how": "died",
+    "rise_s": 115.4,
+    "floor_s": 115.4,
+    "end_s": 133.5,
+    "walk_s": 18.1,
+    "floor_walk_s": 18.1,
+    "covered_rise": 0.924,
+    "covered_floor": 0.924
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000175",
+    "how": "died",
+    "rise_s": 115.4,
+    "floor_s": 116.7,
+    "end_s": 146.5,
+    "walk_s": 31.1,
+    "floor_walk_s": 29.8,
+    "covered_rise": 0.945,
+    "covered_floor": 0.986
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000229",
+    "how": "died",
+    "rise_s": 189.8,
+    "floor_s": 189.8,
+    "end_s": 212.5,
+    "walk_s": 22.7,
+    "floor_walk_s": 22.7,
+    "covered_rise": 0.886,
+    "covered_floor": 0.886
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000022A",
+    "how": "died",
+    "rise_s": 189.8,
+    "floor_s": 189.8,
+    "end_s": 202.5,
+    "walk_s": 12.7,
+    "floor_walk_s": 12.7,
+    "covered_rise": 0.776,
+    "covered_floor": 0.776
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000247",
+    "how": "died",
+    "rise_s": 191.0,
+    "floor_s": 192.3,
+    "end_s": 210.2,
+    "walk_s": 19.2,
+    "floor_walk_s": 17.9,
+    "covered_rise": 0.753,
+    "covered_floor": 0.808
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000248",
+    "how": "died",
+    "rise_s": 191.0,
+    "floor_s": 191.0,
+    "end_s": 215.7,
+    "walk_s": 24.7,
+    "floor_walk_s": 24.7,
+    "covered_rise": 0.981,
+    "covered_floor": 0.981
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000251",
+    "how": "died",
+    "rise_s": 192.3,
+    "floor_s": 192.5,
+    "end_s": 214.2,
+    "walk_s": 21.9,
+    "floor_walk_s": 21.7,
+    "covered_rise": 0.957,
+    "covered_floor": 0.965
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000252",
+    "how": "died",
+    "rise_s": 192.3,
+    "floor_s": 193.6,
+    "end_s": 205.3,
+    "walk_s": 13.0,
+    "floor_walk_s": 11.7,
+    "covered_rise": 0.512,
+    "covered_floor": 0.569
+   }
+  ],
+  "covered_rise": 0.882,
+  "covered_floor": 0.902,
+  "orders": {
+   "stun": {
+    "issued": 27,
+    "accepted": 27,
+    "fired": 27,
+    "landed": 25,
+    "missed": 2
+   },
+   "slow": {
+    "issued": 10,
+    "accepted": 10,
+    "fired": 8,
+    "landed": 6,
+    "refused": 2,
+    "missed": 2
+   },
+   "root": {
+    "issued": 10,
+    "accepted": 10,
+    "fired": 9,
+    "landed": 9,
+    "cancelled": 1
+   },
+   "knockback": {
+    "issued": 3,
+    "accepted": 3,
+    "refused": 1,
+    "fired": 2,
+    "landed": 1,
+    "missed": 1
+   }
+  },
+  "order_reasons": {
+   "stun:missed:miss": 2,
+   "slow:refused:unknown": 2,
+   "slow:missed:no_outcome": 2,
+   "knockback:refused:range": 1,
+   "root:cancelled:target_gone": 1,
+   "knockback:missed:no_outcome": 1
+  }
+ },
+ {
+  "instance": 19,
+  "origin_pairs": 10,
+  "deaths_logged": 12,
+  "pull_seconds": 201.6,
+  "amani": 12,
+  "floor": 12,
+  "well": 0,
+  "died": 12,
+  "rites_amani": 0,
+  "rise_ms": 239106.0,
+  "rise_covered_ms": 220628,
+  "floor_ms": 231906.0,
+  "floor_covered_ms": 219793.0,
+  "by_verb_floor_ms": {
+   "stun": 79463.0,
+   "slow": 194125.0,
+   "root": 1740
+  },
+  "displace_hits": {
+   "knockback": 1,
+   "grip": 1
+  },
+  "applies": {
+   "stun": 21,
+   "slow": 33,
+   "root": 2
+  },
+  "overlap_hold": 2,
+  "overlaps": [
+   71,
+   392
+  ],
+  "overlap_250": 1,
+  "overlap_250_by": {
+   "tactic": 1
+  },
+  "overlap_stun": 0,
+  "immune": 0,
+  "dr_immune": 0,
+  "miss_other": {
+   "4": 2,
+   "5": 1
+  },
+  "per_amani": [
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014A",
+    "how": "died",
+    "rise_s": 52.7,
+    "floor_s": 53.1,
+    "end_s": 76.4,
+    "walk_s": 23.7,
+    "floor_walk_s": 23.3,
+    "covered_rise": 0.946,
+    "covered_floor": 0.963
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014B",
+    "how": "died",
+    "rise_s": 52.7,
+    "floor_s": 52.7,
+    "end_s": 61.8,
+    "walk_s": 9.1,
+    "floor_walk_s": 9.1,
+    "covered_rise": 0.996,
+    "covered_floor": 0.996
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014C",
+    "how": "died",
+    "rise_s": 53.9,
+    "floor_s": 54.3,
+    "end_s": 65.5,
+    "walk_s": 11.6,
+    "floor_walk_s": 11.2,
+    "covered_rise": 0.808,
+    "covered_floor": 0.837
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014D",
+    "how": "died",
+    "rise_s": 53.9,
+    "floor_s": 54.3,
+    "end_s": 89.1,
+    "walk_s": 35.2,
+    "floor_walk_s": 34.8,
+    "covered_rise": 0.976,
+    "covered_floor": 0.987
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000152",
+    "how": "died",
+    "rise_s": 55.2,
+    "floor_s": 55.4,
+    "end_s": 85.5,
+    "walk_s": 30.3,
+    "floor_walk_s": 30.1,
+    "covered_rise": 0.958,
+    "covered_floor": 0.964
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000153",
+    "how": "died",
+    "rise_s": 55.2,
+    "floor_s": 55.2,
+    "end_s": 70.2,
+    "walk_s": 15.0,
+    "floor_walk_s": 15.0,
+    "covered_rise": 0.885,
+    "covered_floor": 0.885
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000237",
+    "how": "died",
+    "rise_s": 170.2,
+    "floor_s": 170.6,
+    "end_s": 190.5,
+    "walk_s": 20.3,
+    "floor_walk_s": 19.9,
+    "covered_rise": 0.937,
+    "covered_floor": 0.956
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000238",
+    "how": "died",
+    "rise_s": 170.2,
+    "floor_s": 171.8,
+    "end_s": 185.9,
+    "walk_s": 15.7,
+    "floor_walk_s": 14.1,
+    "covered_rise": 0.95,
+    "covered_floor": 1.0
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000239",
+    "how": "died",
+    "rise_s": 171.4,
+    "floor_s": 173.0,
+    "end_s": 186.8,
+    "walk_s": 15.4,
+    "floor_walk_s": 13.8,
+    "covered_rise": 0.747,
+    "covered_floor": 0.833
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000023A",
+    "how": "died",
+    "rise_s": 171.4,
+    "floor_s": 171.6,
+    "end_s": 191.4,
+    "walk_s": 20.0,
+    "floor_walk_s": 19.8,
+    "covered_rise": 0.974,
+    "covered_floor": 0.984
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000023B",
+    "how": "died",
+    "rise_s": 172.7,
+    "floor_s": 174.3,
+    "end_s": 189.8,
+    "walk_s": 17.1,
+    "floor_walk_s": 15.5,
+    "covered_rise": 0.752,
+    "covered_floor": 0.829
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000023C",
+    "how": "died",
+    "rise_s": 172.7,
+    "floor_s": 173.1,
+    "end_s": 198.4,
+    "walk_s": 25.7,
+    "floor_walk_s": 25.3,
+    "covered_rise": 0.985,
+    "covered_floor": 1.0
+   }
+  ],
+  "overlap_250_detail": [
+   {
+    "ms": 392,
+    "spell": 132169,
+    "on": 105771,
+    "kind": "tactic",
+    "order": true,
+    "bot": "Zeithaethxd",
+    "amani": 332
+   }
+  ],
+  "covered_rise": 0.923,
+  "covered_floor": 0.948,
+  "orders": {
+   "stun": {
+    "issued": 26,
+    "accepted": 26,
+    "fired": 25,
+    "landed": 20,
+    "missed": 5,
+    "refused": 1
+   },
+   "slow": {
+    "issued": 4,
+    "accepted": 4,
+    "refused": 1,
+    "fired": 3,
+    "landed": 3
+   },
+   "knockback": {
+    "issued": 2,
+    "accepted": 2,
+    "refused": 1,
+    "fired": 1,
+    "landed": 1
+   },
+   "root": {
+    "issued": 1,
+    "accepted": 1,
+    "fired": 1,
+    "landed": 1
+   },
+   "grip": {
+    "issued": 1,
+    "accepted": 1,
+    "fired": 1,
+    "landed": 1
+   }
+  },
+  "order_reasons": {
+   "stun:missed:miss": 3,
+   "slow:refused:range": 1,
+   "knockback:refused:direction": 1,
+   "stun:refused:unknown": 1,
+   "stun:missed:no_outcome": 2
+  }
+ },
+ {
+  "instance": 20,
+  "origin_pairs": 19,
+  "deaths_logged": 18,
+  "pull_seconds": 209.6,
+  "amani": 18,
+  "floor": 18,
+  "well": 0,
+  "died": 18,
+  "rites_amani": 0,
+  "rise_ms": 340856.0,
+  "rise_covered_ms": 305029,
+  "floor_ms": 336356.0,
+  "floor_covered_ms": 305029,
+  "by_verb_floor_ms": {
+   "stun": 143490,
+   "slow": 253803,
+   "root": 11750
+  },
+  "displace_hits": {},
+  "applies": {
+   "stun": 33,
+   "slow": 50,
+   "root": 10
+  },
+  "overlap_hold": 1,
+  "overlaps": [
+   211
+  ],
+  "overlap_250": 0,
+  "overlap_250_by": {},
+  "overlap_stun": 0,
+  "immune": 0,
+  "dr_immune": 0,
+  "miss_other": {
+   "1": 2,
+   "5": 1,
+   "4": 1
+  },
+  "per_amani": [
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000149",
+    "how": "died",
+    "rise_s": 52.7,
+    "floor_s": 52.9,
+    "end_s": 92.9,
+    "walk_s": 40.2,
+    "floor_walk_s": 40.0,
+    "covered_rise": 0.975,
+    "covered_floor": 0.98
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014A",
+    "how": "died",
+    "rise_s": 52.7,
+    "floor_s": 52.8,
+    "end_s": 62.6,
+    "walk_s": 9.9,
+    "floor_walk_s": 9.8,
+    "covered_rise": 0.762,
+    "covered_floor": 0.77
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014B",
+    "how": "died",
+    "rise_s": 53.9,
+    "floor_s": 54.0,
+    "end_s": 64.9,
+    "walk_s": 11.0,
+    "floor_walk_s": 10.9,
+    "covered_rise": 0.757,
+    "covered_floor": 0.764
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014C",
+    "how": "died",
+    "rise_s": 53.9,
+    "floor_s": 54.1,
+    "end_s": 84.7,
+    "walk_s": 30.8,
+    "floor_walk_s": 30.6,
+    "covered_rise": 0.967,
+    "covered_floor": 0.973
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014D",
+    "how": "died",
+    "rise_s": 55.2,
+    "floor_s": 55.2,
+    "end_s": 73.6,
+    "walk_s": 18.4,
+    "floor_walk_s": 18.4,
+    "covered_rise": 0.91,
+    "covered_floor": 0.91
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000014E",
+    "how": "died",
+    "rise_s": 55.2,
+    "floor_s": 55.4,
+    "end_s": 92.9,
+    "walk_s": 37.7,
+    "floor_walk_s": 37.5,
+    "covered_rise": 0.93,
+    "covered_floor": 0.935
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000021E",
+    "how": "died",
+    "rise_s": 109.9,
+    "floor_s": 111.3,
+    "end_s": 125.3,
+    "walk_s": 15.4,
+    "floor_walk_s": 14.0,
+    "covered_rise": 0.829,
+    "covered_floor": 0.912
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000021F",
+    "how": "died",
+    "rise_s": 109.9,
+    "floor_s": 110.1,
+    "end_s": 123.4,
+    "walk_s": 13.5,
+    "floor_walk_s": 13.3,
+    "covered_rise": 0.918,
+    "covered_floor": 0.932
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000220",
+    "how": "died",
+    "rise_s": 111.2,
+    "floor_s": 111.4,
+    "end_s": 125.3,
+    "walk_s": 14.1,
+    "floor_walk_s": 13.9,
+    "covered_rise": 0.794,
+    "covered_floor": 0.805
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000221",
+    "how": "died",
+    "rise_s": 111.2,
+    "floor_s": 111.4,
+    "end_s": 128.0,
+    "walk_s": 16.8,
+    "floor_walk_s": 16.6,
+    "covered_rise": 0.979,
+    "covered_floor": 0.991
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000222",
+    "how": "died",
+    "rise_s": 112.6,
+    "floor_s": 112.7,
+    "end_s": 127.3,
+    "walk_s": 14.7,
+    "floor_walk_s": 14.6,
+    "covered_rise": 0.948,
+    "covered_floor": 0.954
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000223",
+    "how": "died",
+    "rise_s": 112.6,
+    "floor_s": 112.6,
+    "end_s": 129.1,
+    "walk_s": 16.5,
+    "floor_walk_s": 16.5,
+    "covered_rise": 0.694,
+    "covered_floor": 0.694
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000237",
+    "how": "died",
+    "rise_s": 177.3,
+    "floor_s": 177.4,
+    "end_s": 198.7,
+    "walk_s": 21.4,
+    "floor_walk_s": 21.3,
+    "covered_rise": 0.979,
+    "covered_floor": 0.984
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000238",
+    "how": "died",
+    "rise_s": 177.3,
+    "floor_s": 177.4,
+    "end_s": 186.9,
+    "walk_s": 9.6,
+    "floor_walk_s": 9.5,
+    "covered_rise": 0.953,
+    "covered_floor": 0.963
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-0000000239",
+    "how": "died",
+    "rise_s": 178.5,
+    "floor_s": 179.8,
+    "end_s": 193.8,
+    "walk_s": 15.3,
+    "floor_walk_s": 14.0,
+    "covered_rise": 0.599,
+    "covered_floor": 0.655
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000023A",
+    "how": "died",
+    "rise_s": 178.5,
+    "floor_s": 178.5,
+    "end_s": 200.3,
+    "walk_s": 21.8,
+    "floor_walk_s": 21.8,
+    "covered_rise": 0.987,
+    "covered_floor": 0.987
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000023B",
+    "how": "died",
+    "rise_s": 179.8,
+    "floor_s": 179.8,
+    "end_s": 199.2,
+    "walk_s": 19.4,
+    "floor_walk_s": 19.4,
+    "covered_rise": 0.878,
+    "covered_floor": 0.878
+   },
+   {
+    "guid": "Creature-0-1-3004-0-261509-000000023C",
+    "how": "died",
+    "rise_s": 179.8,
+    "floor_s": 179.9,
+    "end_s": 194.1,
+    "walk_s": 14.3,
+    "floor_walk_s": 14.2,
+    "covered_rise": 0.86,
+    "covered_floor": 0.866
+   }
+  ],
+  "covered_rise": 0.895,
+  "covered_floor": 0.907,
+  "orders": {
+   "stun": {
+    "issued": 35,
+    "accepted": 35,
+    "fired": 33,
+    "landed": 29,
+    "missed": 4,
+    "refused": 2
+   },
+   "root": {
+    "issued": 8,
+    "accepted": 8,
+    "fired": 7,
+    "landed": 7,
+    "cancelled": 1
+   },
+   "slow": {
+    "issued": 8,
+    "accepted": 8,
+    "fired": 8,
+    "landed": 8
+   },
+   "knockback": {
+    "issued": 3,
+    "accepted": 3,
+    "fired": 3,
+    "missed": 3
+   }
+  },
+  "order_reasons": {
+   "stun:missed:miss": 4,
+   "stun:refused:unknown": 1,
+   "knockback:missed:no_outcome": 3,
+   "root:cancelled:target_gone": 1,
+   "stun:refused:range": 1
+  }
+ }
+]

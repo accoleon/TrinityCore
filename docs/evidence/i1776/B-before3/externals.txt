@@ -1,0 +1,15 @@
+== B-before3: 5 pulls, kills 5/5
+pull  inst  result  dur_s  deaths  externals  defect(on_ext/on_wall)  no_need  lowest tank hp %
+  93  i22  kill    212.1       0          8       0 (0/0)                 8  Hornarbrisyb 79.3, Vorgufenyb 84.6
+  94  i24  kill    195.5       0          5       0 (0/0)                 5  Hornarbrisyd 82.2, Vorgufenyd 86.4
+  95  i21  kill    204.1       0          5       0 (0/0)                 5  Hornarbrisya 83.2, Vorgufenya 77.4
+  96  i25  kill    210.7       0          6       0 (0/0)                 6  Hornarbrisye 76.8, Vorgufenye 80.2
+  97  i23  kill    197.2       0          4       0 (0/0)                 3  Hornarbrisyc 72.0, Vorgufenyc 85.9
+total externals 28; defect 0 (on another external 0, of them same caster 0; on own wall 0); no need 27; deaths 0; lowest tank hp per pull [79.3, 82.2, 77.4, 76.8, 72.0] (min 72.0, spread 10.2)
+by spell: Ironbark 20, Life Cocoon 6, Pain Suppression 1, Blessing of Sacrifice 1
+by caster: Baehelkyb 3, Baehelkye 3, Baehelkyc 3, Kraenellyb 2, Baehelkyd 2, Kraenellyd 2, Baehelkya 2, Kraenellya 2, Raereilye 2, Dunoubrelyb 1, Nahivlelnyb 1, Raereilyb 1, Raereilyd 1, Raereilya 1, Kraenellye 1, Raereilyc 1
+by target: Lelkraelya 3, Lelkraelyb 2, Thaetharsyb 2, Lelkraelyd 2, Lelkraelye 2, Riahixyb 1, Brachorhouyb 1, Nahivlelnyb 1, Muvlellyb 1, Flodimyd 1, Brachorhouyd 1, Raereilyd 1, Beltranusya 1, Zeithaethya 1, Hizeisye 1, Kraenellye 1, Kriadrarye 1, Flodrarye 1, Shellorryc 1, Lelkraelyc 1, Muvlellyc 1, Flodraryc 1
+by row: assigned 28  (source: external_cast 28)
+defects by row: 
+orders: {"issued": 35, "acknowledged": 35, "unacknowledged": 0, "final": {"landed": 28, "refused": 4, "cancelled": 3}, "refused": {"range": 3, "busy": 1}, "cancelled": {"need_gone": 3}, "own_records": 0}
+defect casts:
