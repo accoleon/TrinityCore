@@ -10,6 +10,7 @@ REPLACE INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`
 ('boss_nekzali_the_soulcoiler',2,1288772,1,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:896'),
 ('boss_nekzali_the_soulcoiler',3,1287426,0,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:1368'),
 ('boss_nekzali_the_soulcoiler',4,1292036,0,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:1374'),
+('boss_nekzali_the_soulcoiler',4,1292034,1,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:5370'),
 ('boss_nekzali_the_soulcoiler',5,1295397,0,'self','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:1381'),
 ('boss_nekzali_the_soulcoiler',6,1290322,0,'aoe','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:1332'),
 ('boss_nekzali_the_soulcoiler',10,1288772,1,'other','src/server/scripts/QuelThalas/TheVenomousAbyss/boss_the_venomous_abyss.cpp:896'),
