@@ -270,3 +270,63 @@ TEST_CASE("Sequence plan: overlapping windows take one cooldown", "[botcooldownp
     REQUIRE(next.size() == 1);
     CHECK(next[0].WindowKey == 4);
 }
+
+TEST_CASE("Window weight: the expected damage on one member inside the window", "[botcooldownplan]")
+{
+    using Spell = BotCooldownPlan::WindowSpell;
+    auto const cast = [](float total, float durationMs) { Spell spell; spell.HasCast = true; spell.Total = total; spell.DurationMs = durationMs; return spell; };
+    auto const hit = [](float average) { Spell spell; spell.HasHit = true; spell.Average = average; return spell; };
+
+    // A stacking damage over time whose learned cast lasts 45 s counts only its share inside an 8 s window: Soulcoil Rite's
+    // 156031 over 45277 ms is about 27569, not the cast's damage times its hits per cast.
+    Spell rite = cast(156031.0f, 45277.0f);
+    Spell invoke;
+    invoke.Cast = true;
+    CHECK(BotCooldownPlan::WindowDamage({ invoke, rite }, 8000) == Catch::Approx(156031.0f * 8000.0f / 45277.0f));
+
+    // A cast that ends inside the window counts whole; a hit with no learned cast counts one hit.
+    Spell barrageCast;
+    barrageCast.Cast = true;
+    CHECK(BotCooldownPlan::WindowDamage({ barrageCast, cast(53654.0f, 0.0f) }, 6000) == Catch::Approx(53654.0f));
+    CHECK(BotCooldownPlan::WindowDamage({ barrageCast, hit(37389.0f) }, 8000) == Catch::Approx(37389.0f));
+
+    // The cast's learned cast holds the hits it triggers: Stir the Depths (1290956, its 1292806 hits credited to it) counts
+    // once, not once more for the hit spell's per-hit average.
+    Spell stir = cast(120649.0f, 4180.0f);
+    stir.Cast = true;
+    CHECK(BotCooldownPlan::WindowDamage({ stir, hit(37389.0f) }, 8000) == Catch::Approx(120649.0f));
+    // A hit spell cast on its own (its own learned cast) still counts beside it.
+    CHECK(BotCooldownPlan::WindowDamage({ stir, cast(2666.0f, 0.0f) }, 8000) == Catch::Approx(120649.0f + 2666.0f));
+
+    // Nothing learned: no weight (the caller's floor of 1).
+    CHECK(BotCooldownPlan::WindowDamage({ barrageCast }, 8000) == 0.0f);
+}
+
+TEST_CASE("Sequence plan: a heavier window later in the pull keeps a cooldown from the lighter ones", "[botcooldownplan]")
+{
+    // The Twin Fangs: Venomous Emergence (light) at 43 s, Stir the Depths at 58.5 s and Vile Flood at 170 s planned at the
+    // pull with four 180 s cooldowns; at 76 s the second set's Emergence and Stir appear with the first two rows fired.
+    std::vector<BotCooldownPlan::Agent> agents = {
+        Healer(1, "DruidA", Tranquility, 180000),
+        Healer(2, "DruidB", Tranquility, 180000),
+        Healer(3, "Disc", Barrier, 180000),
+        Healer(4, "Paladin", 31821, 180000),
+    };
+    auto const pull = ByWindow(BotCooldownPlan::PlanSequence({ Window(1, 43000, 38600.0f), Window(2, 58500, 120649.0f),
+        Window(3, 170000, 161925.0f) }, agents, Now, Lead));
+    REQUIRE(pull.size() == 3);
+
+    // At 76 s: the first two rows fired; their cooldowns are on recovery.
+    uint32 const later = Now + 76000;
+    std::vector<BotCooldownPlan::PlanRow> fixed = { pull.at(1), pull.at(2) };
+    for (BotCooldownPlan::Agent& agent : agents)
+        for (BotCooldownPlan::PlanRow const& row : fixed)
+            if (agent.Bot == row.Bot)
+                agent.Cooldowns[0].ReadyInMs = 180000 - (76000 - (row.StartMs - Now - Lead));
+    BotCooldownPlan::UpcomingWindow emergence = Window(4, 119000, 38600.0f), stir = Window(5, 134500, 120649.0f), flood = Window(3, 170000, 161925.0f);
+    auto const replan = ByWindow(BotCooldownPlan::PlanSequence({ emergence, stir, flood }, agents, later, Lead, fixed));
+    // Two cooldowns are left: Vile Flood and Stir the Depths take them, the light Emergence gets none.
+    CHECK(replan.count(3) == 1);
+    CHECK(replan.count(5) == 1);
+    CHECK(replan.count(4) == 0);
+}

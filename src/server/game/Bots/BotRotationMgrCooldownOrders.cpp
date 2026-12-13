@@ -154,20 +154,11 @@ namespace
                 uint32 const due = now + uint32(std::max<int64>(pending.Due.count(), 0));
                 uint32 const land = due + (info ? uint32(std::max<int32>(int32(info->CalcCastTime()), 0)) : 0);
                 uint64 const key = (uint64(boss->GetGUID().GetCounter()) << 16) | (pending.Id & 0xFFFF);
-                float weight = 0.0f;
-                for (uint32 hit : hits)
-                {
-                    float total = 0.0f, perCast = 0.0f, duration = 0.0f;
-                    uint32 count = 0;
-                    if (sBotHealPredict->LearnedCast(boss->GetEntry(), hit, uint8(difficulty), total, perCast, duration, count))
-                        weight += std::max(0.0f, total) * std::max(1.0f, perCast);
-                }
                 Upcoming upcoming;
                 upcoming.DueMs = due;
                 upcoming.Window.Key = key;
                 upcoming.Window.Party = party;
                 upcoming.Window.DriverSpell = castSpell;
-                upcoming.Window.Weight = weight > 0.0f ? weight : 1.0f;
                 auto const rule = std::find_if(policy->RaidCooldowns.begin(), policy->RaidCooldowns.end(),
                     [&](BotEncounter::RaidCooldownRule const& r) { return r.CastSpell == castSpell; });
                 if (rule != policy->RaidCooldowns.end())
@@ -188,6 +179,27 @@ namespace
                     upcoming.Window.StartMs = land;
                     upcoming.Window.EndMs = land + BOT_COOLDOWN_PLAN_HIT_WINDOW_MS;
                 }
+                // The window's weight: the expected damage on one member inside it, from the learned damage of the event's spells.
+                std::vector<BotCooldownPlan::WindowSpell> spells;
+                std::vector<uint32> counted;
+                std::vector<uint32> eventSpells{ castSpell };
+                eventSpells.insert(eventSpells.end(), hits.begin(), hits.end());
+                for (uint32 const spell : eventSpells)
+                {
+                    if (std::find(counted.begin(), counted.end(), spell) != counted.end())
+                        continue;
+                    counted.push_back(spell);
+                    BotCooldownPlan::WindowSpell row;
+                    row.Cast = spell == castSpell;
+                    float hitsPerCast = 0.0f;
+                    uint32 casts = 0, hitCount = 0;
+                    row.HasCast = sBotHealPredict->LearnedCast(boss->GetEntry(), spell, uint8(difficulty), row.Total, hitsPerCast, row.DurationMs, casts);
+                    row.HasHit = sBotHealPredict->Learned(boss->GetEntry(), spell, uint8(difficulty), row.Average, hitCount);
+                    spells.push_back(row);
+                }
+                float const weight = BotCooldownPlan::WindowDamage(spells, BotCooldownPlan::Diff(upcoming.Window.EndMs, upcoming.Window.StartMs) > 0
+                    ? uint32(BotCooldownPlan::Diff(upcoming.Window.EndMs, upcoming.Window.StartMs)) : 0);
+                upcoming.Window.Weight = weight > 0.0f ? weight : 1.0f;
                 windows.push_back(upcoming);
             }
         }

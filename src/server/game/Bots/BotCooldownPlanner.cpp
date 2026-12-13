@@ -322,6 +322,25 @@ namespace BotCooldownPlan
         return out;
     }
 
+    float WindowDamage(std::vector<WindowSpell> const& spells, uint32 windowMs)
+    {
+        auto const castShare = [windowMs](WindowSpell const& spell)
+        {
+            float const total = std::max(0.0f, spell.Total);
+            return spell.DurationMs > float(windowMs) && spell.DurationMs > 0.0f ? total * float(windowMs) / spell.DurationMs : total;
+        };
+        bool const castLearned = std::any_of(spells.begin(), spells.end(), [](WindowSpell const& spell) { return spell.Cast && spell.HasCast; });
+        float damage = 0.0f;
+        for (WindowSpell const& spell : spells)
+        {
+            if (spell.HasCast)
+                damage += castShare(spell);
+            else if (spell.HasHit && (spell.Cast || !castLearned))
+                damage += std::max(0.0f, spell.Average);
+        }
+        return damage;
+    }
+
     std::vector<PlanRow> PlanSequence(std::vector<UpcomingWindow> const& windows, std::vector<Agent> const& agents, uint32 nowMs,
         uint32 leadMs, std::vector<PlanRow> const& fixed)
     {
