@@ -751,6 +751,17 @@ namespace
         return false;
     }
 
+    /// A group a stage file's `instance` line put into an instance (`BotLfgMgr::RegisterStagedGroup`) holds its
+    /// run on `map` with no LFG record: the stage registered it for that map, the bot stands on it, and every
+    /// member online is a bot. A finder group is not one of these; it is driven by its LFG state.
+    bool StagedInstanceRunHolds(Group* group, Map const* map)
+    {
+        if (!group || !map || group->isLFGGroup())
+            return false;
+        uint32 const stagedMap = sBotLfgMgr->GetStagedInstanceMap(group->GetGUID());
+        return stagedMap && stagedMap == map->GetId() && !GroupHasRealPlayer(group);
+    }
+
     /// The creature is a shape the party can actually fight: alive, and not a
     /// critter, a totem or a non-combat pet (never a real fight's participant -
     /// the same exclusion `BotQuestMgr::CountNearbyHostiles` makes).
@@ -1398,6 +1409,8 @@ bool BotDungeonMgr::HoldsRunOnMap(Player* bot) const
     }
 
     Map const* const map = bot->GetMap();
+    if (StagedInstanceRunHolds(group, map))
+        return true;
     return map && sLFGMgr->inLfgDungeonMap(bot->GetGUID(), map->GetId(), map->GetDifficultyID());
 }
 
@@ -1433,6 +1446,9 @@ bool BotDungeonMgr::IsDrivingRun(Player* bot) const
         return false;
 
     Map const* const map = bot->GetMap();
+    if (StagedInstanceRunHolds(group, map))
+        return true;
+
     if (!map || !sLFGMgr->inLfgDungeonMap(bot->GetGUID(), map->GetId(), map->GetDifficultyID()))
         return false;
 
@@ -2302,6 +2318,9 @@ bool BotDungeonMgr::MemberStillInRun(Player* member, Run const& run) const
     if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId)
         return false;
 
+    if (StagedInstanceRunHolds(member->GetGroup(), member->GetMap()))
+        return true;
+
     uint8 const state = uint8(sLFGMgr->GetState(member->GetGUID()));
     if (state == lfg::LFG_STATE_DUNGEON)
         return true;
@@ -2333,7 +2352,8 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         return;
 
     run.MapId = bot->GetMapId();
-    run.DungeonId = sLFGMgr->GetDungeon(run.Group, true);
+    // A stage's `instance` group has no LFG record: its run has no finder dungeon.
+    run.DungeonId = group->isLFGGroup() ? sLFGMgr->GetDungeon(run.Group, true) : 0;
     // The run's instance, the join key of its structured-log rows.
     if (uint32 const instanceId = GroupInstanceIdOf(bot, run.MapId))
         run.InstanceId = instanceId;
