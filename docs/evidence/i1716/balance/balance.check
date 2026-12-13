@@ -1,0 +1,7 @@
+# Balance druid fixes on the slice: script bindings, the rotation row, and the boss kills of the acceptance wave.
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dru_ascendant_eclipses_bolt','spell_dru_ascendant_eclipses_smolder')" == 3
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=102 AND rotation LIKE '%boss_missing_my_aura(164815, 5400)%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=102 AND rotation LIKE '%has_aura(450360) and knows(1240907)%'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_13_01_characters_bot_rotation_balance_starfall_cosmos.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_13_01_world_balance_ascendant_eclipses_bolts_smolder.sql'" == 1
+log Server.log "BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoiler'.*closed kill" >= 3

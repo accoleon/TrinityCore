@@ -2342,8 +2342,8 @@ namespace BotRotationDsl
                     return Value::Unit_(FindEnemyWithoutAura(bot, aura, range));
                 }
                 // `boss_missing_my_aura(id, ms)`: the boss-sized enemy the bot fights (40 yd, at least 20 times the bot's
-                // maximum health) whose copy of the bot's aura `id` is missing or has at most `ms` left; the one with the
-                // least left. A damage over time kept on the boss while the bot's own target is an add.
+                // maximum health, below full health) whose copy of the bot's aura `id` is missing or has at most `ms` left;
+                // the one with the least left. A damage over time kept on the boss while the bot's own target is an add.
                 case G_BossMissingMyAura:
                 {
                     if (node.Args.size() < 2)
@@ -5027,6 +5027,10 @@ namespace
             if (!bot->IsValidAttackTarget(unit) || !bot->IsInCombatWith(unit))
                 continue;
             if (uint64(unit->GetMaxHealth()) < uint64(bot->GetMaxHealth()) * 20)
+                continue;
+            // A boss body no one has damaged yet (a second Nek'zali the Soulcoiler that stays at full health while the
+            // fight goes on) takes no aura; the bot's own target rule opens on the boss it fights.
+            if (unit->GetHealth() >= unit->GetMaxHealth())
                 continue;
             Aura const* own = OwnTargetAura(unit, aura, bot->GetGUID());
             int32 const left = own ? (own->GetDuration() < 0 ? std::numeric_limits<int32>::max() : own->GetDuration()) : 0;
