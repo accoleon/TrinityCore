@@ -10,7 +10,7 @@
 
 Essence Rend 1287434: applications 38, removed by dispel 27 (0.711), expired 1, death 0, other 10, open 0; landing to removal median 3892 ms, range 607-12483 ms (n=27); casts reaching 27, per removed 1.0; doubled 0 (apps hit by 2+ casts 0, late nothing 0)
 Poison Bolt 1290147: applications 1, dispel 0, expire 0, death 0, other 0; median None ms range -; casts per removed None; doubled 0
-All dispellable applications: 39, removed by dispel 27, casts reaching 27, doubled 0; every dispel cast on a pull player 289
+All dispellable applications: 39, removed by dispel 27, casts reaching 27, doubled 0; rotation dispel casts on a pull player 238, of which removed nothing 211; triggered dispels 51, of which removed nothing 51
 Dispel orders: issued 0, landed 0, no_outcome 0, own 0, own_landed 0, own_missed 0, reassigned 0
 Applications ended with an open order: 0 (strict, no same-cast allowance: 0); casts on a bearer another bot's open order held: 0
 Lowest tank health per pull: [76.9, 83.3, 75.5, 76.0, 73.9]; median 76; deaths 0 []; kills 5/5; kill time s [206.2, 196.0, 204.4, 194.7, 197.2]; burst hits on players [0, 0, 0, 0, 0]

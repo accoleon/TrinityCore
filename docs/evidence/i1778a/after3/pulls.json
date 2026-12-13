@@ -4,7 +4,10 @@
   "instance": 27,
   "result": "kill",
   "duration_s": 199.0,
-  "dispel_casts_all": 56,
+  "dispel_casts_all": 46,
+  "rotation_casts_nothing": 42,
+  "triggered_casts_nothing": 10,
+  "triggered_casts": 10,
   "rend": {
    "apps": 8,
    "dispel": 4,
@@ -81,7 +84,10 @@
   "instance": 31,
   "result": "kill",
   "duration_s": 203.3,
-  "dispel_casts_all": 67,
+  "dispel_casts_all": 56,
+  "rotation_casts_nothing": 50,
+  "triggered_casts_nothing": 9,
+  "triggered_casts": 9,
   "rend": {
    "apps": 8,
    "dispel": 6,
@@ -102,8 +108,8 @@
    "casts_reaching": 6,
    "casts_per_removed": 1.0,
    "multi_cast_apps": 0,
-   "late_nothing": 1,
-   "doubled": 1
+   "late_nothing": 0,
+   "doubled": 0
   },
   "poison_bolt": {
    "apps": 0,
@@ -123,8 +129,8 @@
   },
   "all_apps": 8,
   "all_multi_cast_apps": 0,
-  "all_late_nothing": 1,
-  "all_doubled": 1,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
   "all_removed_by_dispel": 6,
   "all_casts_reaching": 6,
   "orders": {
@@ -137,9 +143,9 @@
     "need_gone": 1
    },
    "reassigned": 0,
-   "own": 62,
+   "own": 60,
    "own_landed": 1,
-   "own_missed": 61,
+   "own_missed": 59,
    "no_outcome": 0,
    "tiers": {
     "1": 3,
@@ -162,7 +168,10 @@
   "instance": 29,
   "result": "kill",
   "duration_s": 192.0,
-  "dispel_casts_all": 56,
+  "dispel_casts_all": 44,
+  "rotation_casts_nothing": 38,
+  "triggered_casts_nothing": 8,
+  "triggered_casts": 8,
   "rend": {
    "apps": 8,
    "dispel": 6,
@@ -216,9 +225,9 @@
    "expired": {},
    "cancelled": {},
    "reassigned": 0,
-   "own": 51,
+   "own": 47,
    "own_landed": 1,
-   "own_missed": 50,
+   "own_missed": 46,
    "no_outcome": 0,
    "tiers": {
     "1": 4,
@@ -241,7 +250,10 @@
   "instance": 28,
   "result": "kill",
   "duration_s": 212.2,
-  "dispel_casts_all": 58,
+  "dispel_casts_all": 49,
+  "rotation_casts_nothing": 37,
+  "triggered_casts_nothing": 9,
+  "triggered_casts": 9,
   "rend": {
    "apps": 12,
    "dispel": 12,
@@ -328,7 +340,10 @@
   "instance": 30,
   "result": "kill",
   "duration_s": 204.8,
-  "dispel_casts_all": 61,
+  "dispel_casts_all": 51,
+  "rotation_casts_nothing": 44,
+  "triggered_casts_nothing": 10,
+  "triggered_casts": 10,
   "rend": {
    "apps": 8,
    "dispel": 7,
