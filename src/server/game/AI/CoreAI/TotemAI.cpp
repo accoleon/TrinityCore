@@ -85,13 +85,14 @@ void TotemAI::UpdateAI(uint32 diff)
         // remember
         _victimGUID = victim->GetGUID();
 
-        // attack: the next cast waits the spell's base cast time scaled by the owner's casting speed (its haste), also
-        // when the owner's cast time modifiers (which the totem's casts take through its spell mod owner) make this
-        // one instant
-        me->CastSpell(victim, me->ToTotem()->GetSpell());
+        // attack: the totem casts at its owner's casting speed (its haste), and the next cast waits the spell's base
+        // cast time at that speed, also when the owner's cast time modifiers (which the totem's casts take through
+        // its spell mod owner) make this one instant
         float castingSpeed = 1.0f;
         if (Unit const* owner = me->GetOwner())
             castingSpeed = std::clamp(*owner->m_unitData->ModCastingSpeed, 0.01f, 1.0f);
+        me->SetModCastingSpeed(castingSpeed);
+        me->CastSpell(victim, me->ToTotem()->GetSpell());
         _castCooldown = spellInfo->CastTimeEntry ? uint32(std::max(0, spellInfo->CastTimeEntry->Base) * castingSpeed) : 0;
     }
     else

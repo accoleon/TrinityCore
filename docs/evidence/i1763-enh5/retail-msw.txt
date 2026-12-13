@@ -1,0 +1,28 @@
+gains 297 (114.2/min), refresh-without-stack (at cap) 51 (19.6/min)
+spends 33 (12.7/min), mean stacks spent 8.79, hist [(2, 1), (3, 1), (6, 1), (7, 3), (8, 3), (9, 6), (10, 18)]
+ 133  51.1/min  none
+  29  11.1/min  damage:10444
+  29  11.1/min  cast:470057
+  17   6.5/min  cast:469270;damage:469270
+  16   6.1/min  cast:469270
+  15   5.8/min  cast:17364;damage:195592
+  11   4.2/min  cast:467283;cast:60103
+  10   3.8/min  cast:197214
+   8   3.1/min  cast:17364
+   8   3.1/min  cast:60103;damage:467283;damage:60103
+   6   2.3/min  cast:60103
+   6   2.3/min  damage:469270
+   5   1.9/min  damage:1
+   5   1.9/min  cast:197214;cast:384352
+   4   1.5/min  damage:25504
+   4   1.5/min  cast:1;damage:10444
+   4   1.5/min  cast:467283;cast:60103;damage:467283;damage:60103
+   3   1.2/min  damage:10444;damage:195592
+   3   1.2/min  cast:60103;damage:60103
+   3   1.2/min  cast:1;cast:470057;damage:1
+   2   0.8/min  damage:195592
+   2   0.8/min  cast:1;damage:1;damage:10444
+   2   0.8/min  cast:467283;damage:467283;damage:60103
+   2   0.8/min  cast:469270;damage:25504;damage:469270
+   2   0.8/min  cast:1;cast:469270;damage:469270
+spenders [('[188196]', 20), ('[1218090]', 4), ('[188196, 187874]', 4), ('[]', 3), ('[188443]', 1), ('[1]', 1)]
