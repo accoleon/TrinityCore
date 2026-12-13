@@ -1966,7 +1966,14 @@ uint32 BotGearMgr::ProvisionOnCommand(Player* bot, uint8 lfgRole, ItemBonusMgr::
     }
 
     uint32 specId = 0;
+    // The bot's own spec when it already fills the role: a Balance druid asked for a damage set wears a Balance
+    // set, not the set of the class's default damage spec.
     if (lfgRole)
+        if (ChrSpecializationEntry const* own = sChrSpecializationStore.LookupEntry(uint32(bot->GetPrimarySpecialization()));
+            own && own->ClassID == bot->GetClass() && (lfgRole & (1 << (uint8(own->GetRole()) + 1)))
+            && _rulesets.count(own->ID))
+            specId = own->ID;
+    if (lfgRole && !specId)
     {
         specId = sBotRotationMgr->GetRoleSpec(bot->GetClass(), lfgRole);
         if (!specId)
