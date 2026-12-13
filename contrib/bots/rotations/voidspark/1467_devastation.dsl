@@ -38,6 +38,8 @@ when ((in_combat and knows(368970)) and ready(368970)) and (attackers >= 3 and s
 when (((in_combat and knows(357214)) and ready(357214)) and not ready(368970)) and (attackers >= 2 and self_hp_pct <= 60) -> cast 357214
 # Rescue (peel ally <=25%)
 when ((((knows(370665) and ready(370665)) and not ((not lowest_hp_on_map(map_id, unknown, 45) or not lowest_hp_on_map_online) or lowest_hp_on_map_hp <= 0)) and lowest_hp_on_map_max_hp > 0) and lowest_hp_on_map_guid != self_guid) and ((lowest_hp_on_map_hp * 100) / lowest_hp_on_map_max_hp) <= 25 -> cast 370665 lowest_hp_on_map(map_id, unknown, 45)
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 374251 and ready(374251) -> cast 374251 assigned_dispel_target
 # Cauterizing Flame (cleanse)
 when (knows(374251) and ready(374251)) and dispel_disease_poison -> cast 374251 dispel_disease_poison
 # Source of Magic (caster)

@@ -32,10 +32,14 @@ when (((knows(370960) and ready(370960)) and not in_combat) and max_power(0) > 0
 when (((knows(351338) and ready(351338)) and ((in_battleground or in_arena) and kick_target(1, 30))) or (((knows(351338) and ready(351338)) and not (in_battleground or in_arena)) and (interruptible_caster and interruptible_caster_guid == victim))) and kick_target(in_battleground or in_arena, 30) -> cast 351338 kick_target(in_battleground or in_arena, 30)
 # Sleep Walk (off-target)
 when (((in_combat and knows(360806)) and ready(360806)) and not (not interruptible_caster or interruptible_caster_guid == victim)) and not ready(351338) -> cast 360806 interruptible
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 360823 and ready(360823) -> cast 360823 assigned_dispel_target
 # Naturalize (dispel)
 when ((knows(360823) and ready(360823)) and (dispel_magic_poison or (self_dispellable(1) or self_dispellable(4)))) and dispel_magic_poison -> cast 360823 dispel_magic_poison
 # Naturalize (dispel)
 when ((knows(360823) and ready(360823)) and (dispel_magic_poison or (self_dispellable(1) or self_dispellable(4)))) and (self_dispellable(1) or self_dispellable(4)) -> cast 360823 self
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 374251 and ready(374251) -> cast 374251 assigned_dispel_target
 # Cauterizing Flame (cleanse)
 when (knows(374251) and ready(374251)) and dispel_disease_poison -> cast 374251 dispel_disease_poison
 # Time Dilation (tank <=45%)

@@ -42,6 +42,8 @@ when (((in_combat and knows(115078)) and ready(115078)) and not (not interruptib
 when ((in_combat and knows(116844)) and ready(116844)) and (attackers >= 4 and self_hp_pct <= 40) -> cast_at 116844 at self
 # Leg Sweep (3+ AoE stun)
 when ((in_combat and knows(119381)) and ready(119381)) and attackers >= 3 -> cast 119381
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 115450 and ready(115450) -> cast 115450 assigned_dispel_target
 # Detox (dispel)
 when ((knows(115450) and ready(115450)) and (dispel_magic_disease_poison or ((self_dispellable(1) or self_dispellable(3)) or self_dispellable(4)))) and dispel_magic_disease_poison -> cast 115450 dispel_magic_disease_poison
 # Detox (dispel)

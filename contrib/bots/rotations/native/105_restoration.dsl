@@ -42,6 +42,8 @@ when knows(391528) and ready(391528) and in_combat and ((group_members >= 10 and
 # spent by the Regrowth row after it on the most injured member.
 when knows(132158) and ready(132158) and in_combat and not has_aura(132158) and any(party_members, hp_pct <= 60) -> cast 132158 self
 when knows(8936) and ready(8936) and has_aura(132158) and target_hp_pct <= 85 -> cast 8936 party_member
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 88423 and ready(88423) -> cast 88423 assigned_dispel_target
 # The healer's dispel (Nature's Cure) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(88423) and ready(88423) and in_combat and dispel_target -> cast 88423 dispel_target

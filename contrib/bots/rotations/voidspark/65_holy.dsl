@@ -60,6 +60,8 @@ when ((knows(200025) and ready(200025)) and power(9) >= 3) and count(party_membe
 when ((knows(440013) and ready(440013)) and (dispel_disease_poison or (self_dispellable(3) or self_dispellable(4)))) and dispel_disease_poison -> cast 440013 dispel_disease_poison
 # Cleanse Toxins (poison/disease)
 when ((knows(440013) and ready(440013)) and (dispel_disease_poison or (self_dispellable(3) or self_dispellable(4)))) and (self_dispellable(3) or self_dispellable(4)) -> cast 440013 self
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 4987 and ready(4987) -> cast 4987 assigned_dispel_target
 # Cleanse (dispel)
 when ((knows(4987) and ready(4987)) and (dispel_magic_disease_poison or ((self_dispellable(1) or self_dispellable(3)) or self_dispellable(4)))) and dispel_magic_disease_poison -> cast 4987 dispel_magic_disease_poison
 # Cleanse (dispel)

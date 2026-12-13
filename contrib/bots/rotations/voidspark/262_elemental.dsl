@@ -34,6 +34,8 @@ when (knows(192058) and ready(192058)) and enemies_within(8) >= 3 -> cast 192058
 when (knows(51514) and ready(51514)) and cc_target -> cast 51514 cc_target
 # Purge (Magic dispel)
 when (victim and knows(370)) and target_dispellable(1) -> cast 370 victim
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 51886 and ready(51886) -> cast 51886 assigned_dispel_target
 # Cleanse Spirit
 when ((((knows(51886) and ready(51886)) and dispel_candidate(1)) or (((knows(51886) and ready(51886)) and not dispel_candidate(1)) and dispel_candidate(2))) or ((((knows(51886) and ready(51886)) and not dispel_candidate(1)) and not dispel_candidate(2)) and (self_dispellable(1) or self_dispellable(2)))) and dispel_magic_curse -> cast 51886 dispel_magic_curse
 # Cleanse Spirit

@@ -48,6 +48,8 @@ when (knows(98008) and ready(98008)) and count(party_members, hp_pct <= 30) >= 2
 when (knows(108280) and ready(108280)) and count(party_members, hp_pct <= 60) >= 3 -> cast 108280
 # Earthen Wall Totem (panic)
 when (knows(198838) and ready(198838)) and count(party_members, hp_pct <= 80) >= 2 -> cast 198838
+# The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
+when assigned_dispel_spell == 77130 and ready(77130) -> cast 77130 assigned_dispel_target
 # Purify Spirit (dispel)
 when ((knows(77130) and ready(77130)) and (dispel_magic_curse or (self_dispellable(1) or self_dispellable(2)))) and dispel_magic_curse -> cast 77130 dispel_magic_curse
 # Purify Spirit (dispel)
