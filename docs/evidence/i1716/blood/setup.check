@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_13_10_world_blood_dance_of_midnight.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_13_10_characters_blood_rotation_deaths_caress.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (1264353,1264351,1264506)" == 3
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (1264351,1264506,1264568)" == 3
+log "spell_dk_dance|1264351|1264506|1264568" == 0

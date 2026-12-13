@@ -16,3 +16,8 @@ INSERT INTO `spell_proc` (`SpellId`,`SchoolMask`,`SpellFamilyName`,`SpellFamilyM
 (1264351,0,15,0,0,0,0,0,4,0,1,0,0,0,0,100,0,0),
 (1264506,0,0,0,0,0,0,0,0,0,0,32,0,0,0,100,3000,0),
 (1264568,0,15,16777216,0,0,0,0,0,0,1,0,8,0,0,0,0,1);
+
+-- 433895 Vampiric Strike: Infliction of Sorrow 434143 for Blood (extends the death knight's Blood Plague, deals part of its remaining damage as 434144)
+DELETE FROM `spell_script_names` WHERE `spell_id`=433895 AND `ScriptName`='spell_dk_infliction_of_sorrow';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(433895,'spell_dk_infliction_of_sorrow');
