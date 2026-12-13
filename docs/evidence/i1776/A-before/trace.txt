@@ -1,0 +1,447 @@
+enc|inst|party|tank|result|dur_s|deaths|server_begun|bars|interrupted|completed|stopped|frac|kicks|doubled|orders issued|refused|reassigned|missed|expired
+  enc 16 bar +29.1 s caster 480 cast 3919 ms: interrupted
+      + 28.13 Vorgufene: order 57 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.14 Vorgufene: order 57 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 31.33 Vorgufene: outcome interrupted cast 59204
+      + 31.33 Vorgufene: order 57 fired  cast_id 59204 kick 93985 attempt 0 replaces 0
+      + 31.33 Vorgufene: order 57 landed  cast_id 59204 kick 93985 attempt 0 replaces 0
+      + 31.33 Vorgufene: outcome not-casting cast 0
+      + 31.33 Vorgufene: kick fired cast_id 59204 remaining 1680 ms claimed
+      + 31.49 Vorgufene: outcome not-casting cast 0
+  enc 16 bar +29.1 s caster 481 cast 3919 ms: stopped (bar removed with 1710 ms left)
+      + 28.13 Flodime: order 58 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 28.14 Flodime: order 58 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 31.47 Flodime: order 58 cancelled caster_dead cast_id 59203 kick 47528 attempt 0 replaces 0
+16|5|5|Vorgufene|kill|48.8|0|2|2|1|0|1|0.50|1|0|2|{}|0|0|0
+  enc 17 bar +29.0 s caster 478 cast 3980 ms: interrupted
+      + 28.06 Vorgufenj: order 59 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.07 Vorgufenj: order 59 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 30.85 Vorgufenj: order 59 refused range cast_id 54894 kick 106839 attempt 0 replaces 0
+      + 30.94 Flodimj: order 61 issued  cast_id 54894 kick 47528 attempt 1 replaces 59
+      + 30.95 Flodimj: order 61 accepted  cast_id 54894 kick 47528 attempt 1 replaces 59
+      + 32.56 Flodimj: outcome interrupted cast 54894
+      + 32.56 Flodimj: order 61 fired  cast_id 54894 kick 47528 attempt 1 replaces 59
+      + 32.56 Flodimj: order 61 landed  cast_id 54894 kick 47528 attempt 1 replaces 59
+      + 32.56 Flodimj: kick fired cast_id 54894 remaining 455 ms claimed
+  enc 17 bar +29.0 s caster 479 cast 3980 ms: completed (bar removed with 165 ms left)
+      + 28.06 Brachorhouj: order 60 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.07 Brachorhouj: order 60 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.67 Brachorhouj: order 60 refused cooldown cast_id 54893 kick 147362 attempt 0 replaces 0
+  enc 17 bar +37.1 s caster 479 cast 3940 ms: interrupted
+      + 32.67 Brachorhouj: order 60 refused cooldown cast_id 54893 kick 147362 attempt 0 replaces 0
+      + 35.11 Vorgufenj: order 62 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 35.12 Vorgufenj: order 62 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 39.57 Vorgufenj: outcome interrupted cast 55207
+      + 39.57 Vorgufenj: order 62 fired  cast_id 55207 kick 93985 attempt 0 replaces 0
+      + 39.57 Vorgufenj: order 62 landed  cast_id 55207 kick 93985 attempt 0 replaces 0
+      + 39.57 Vorgufenj: outcome not-casting cast 0
+      + 39.57 Vorgufenj: kick fired cast_id 55207 remaining 1436 ms claimed
+      + 39.66 Vorgufenj: outcome not-casting cast 0
+  enc 17 bar +45.1 s caster 478 cast 3900 ms: stopped (bar removed with 2493 ms left)
+      + 43.18 Flodimj: order 63 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 43.19 Flodimj: order 63 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 46.73 Flodimj: order 63 cancelled caster_dead cast_id 55472 kick 47528 attempt 0 replaces 0
+  enc 17 bar +45.1 s caster 479 cast 3900 ms: stopped (bar removed with 2493 ms left)
+      + 39.57 Vorgufenj: outcome interrupted cast 55207
+      + 39.57 Vorgufenj: order 62 fired  cast_id 55207 kick 93985 attempt 0 replaces 0
+      + 39.57 Vorgufenj: order 62 landed  cast_id 55207 kick 93985 attempt 0 replaces 0
+      + 39.57 Vorgufenj: outcome not-casting cast 0
+      + 39.57 Vorgufenj: kick fired cast_id 55207 remaining 1436 ms claimed
+      + 39.66 Vorgufenj: outcome not-casting cast 0
+17|10|10|Vorgufenj|kill|46.7|0|5|5|2|1|2|0.40|2|0|5|{'range': 1, 'cooldown': 1}|1|0|0
+  enc 18 bar +29.1 s caster 479 cast 3877 ms: interrupted
+      + 28.15 Brachorhouf: order 54 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.16 Brachorhouf: order 54 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.53 Brachorhouf: outcome interrupted cast 56808
+      + 32.53 Brachorhouf: order 54 fired  cast_id 56808 kick 147362 attempt 0 replaces 0
+      + 32.53 Brachorhouf: order 54 landed  cast_id 56808 kick 147362 attempt 0 replaces 0
+      + 32.53 Brachorhouf: outcome not-casting cast 0
+      + 32.53 Brachorhouf: kick fired cast_id 56808 remaining 485 ms claimed
+  enc 18 bar +29.1 s caster 478 cast 3877 ms: interrupted
+      + 28.15 Vorgufenf: order 55 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.16 Vorgufenf: order 55 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 30.52 Vorgufenf: order 55 refused range cast_id 56809 kick 106839 attempt 0 replaces 0
+      + 30.58 Flodimf: order 56 issued  cast_id 56809 kick 47528 attempt 1 replaces 55
+      + 30.59 Flodimf: order 56 accepted  cast_id 56809 kick 47528 attempt 1 replaces 55
+      + 32.58 Flodimf: outcome interrupted cast 56809
+      + 32.58 Flodimf: order 56 fired  cast_id 56809 kick 47528 attempt 1 replaces 55
+      + 32.58 Flodimf: order 56 landed  cast_id 56809 kick 47528 attempt 1 replaces 55
+      + 32.58 Flodimf: kick fired cast_id 56809 remaining 435 ms claimed
+  enc 18 bar +45.2 s caster 479 cast 3809 ms: interrupted
+      + 39.09 Vorgufenf: order 57 cancelled not_cast cast_id 0 kick 106839 attempt 0 replaces 0
+      + 43.25 Vorgufenf: order 58 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 43.26 Vorgufenf: order 58 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 47.62 Vorgufenf: outcome interrupted cast 57324
+      + 47.62 Vorgufenf: order 58 fired  cast_id 57324 kick 93985 attempt 0 replaces 0
+      + 47.62 Vorgufenf: order 58 landed  cast_id 57324 kick 93985 attempt 0 replaces 0
+      + 47.62 Vorgufenf: outcome not-casting cast 0
+      + 47.62 Vorgufenf: kick fired cast_id 57324 remaining 1395 ms claimed
+      + 47.70 Vorgufenf: outcome not-casting cast 0
+  enc 18 bar +53.1 s caster 479 cast 3960 ms: stopped (bar removed with 2954 ms left)
+      + 47.62 Vorgufenf: outcome interrupted cast 57324
+      + 47.62 Vorgufenf: order 58 fired  cast_id 57324 kick 93985 attempt 0 replaces 0
+      + 47.62 Vorgufenf: order 58 landed  cast_id 57324 kick 93985 attempt 0 replaces 0
+      + 47.62 Vorgufenf: outcome not-casting cast 0
+      + 47.62 Vorgufenf: kick fired cast_id 57324 remaining 1395 ms claimed
+      + 47.70 Vorgufenf: outcome not-casting cast 0
+      + 51.08 Flodimf: order 59 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 51.09 Flodimf: order 59 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 54.22 Flodimf: order 59 cancelled caster_dead cast_id 57534 kick 47528 attempt 0 replaces 0
+18|6|6|Vorgufenf|kill|61.8|0|4|4|3|0|1|0.75|3|0|6|{'range': 1}|1|0|0
+  enc 19 bar +29.1 s caster 478 cast 3890 ms: interrupted
+      + 28.13 Vorgufenl: order 59 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.14 Vorgufenl: order 59 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 31.52 Vorgufenl: outcome interrupted cast 56254
+      + 31.52 Vorgufenl: order 59 fired  cast_id 56254 kick 93985 attempt 0 replaces 0
+      + 31.52 Vorgufenl: order 59 landed  cast_id 56254 kick 93985 attempt 0 replaces 0
+      + 31.52 Vorgufenl: outcome not-casting cast 0
+      + 31.52 Vorgufenl: kick fired cast_id 56254 remaining 1501 ms claimed
+      + 31.85 Vorgufenl: outcome not-casting cast 0
+  enc 19 bar +29.1 s caster 477 cast 3890 ms: interrupted
+      + 28.13 Brachorhoul: order 58 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.14 Brachorhoul: order 58 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.49 Brachorhoul: outcome interrupted cast 56255
+      + 32.49 Brachorhoul: order 58 fired  cast_id 56255 kick 147362 attempt 0 replaces 0
+      + 32.49 Brachorhoul: order 58 landed  cast_id 56255 kick 147362 attempt 0 replaces 0
+      + 32.49 Brachorhoul: outcome not-casting cast 0
+      + 32.49 Brachorhoul: kick fired cast_id 56255 remaining 526 ms claimed
+  enc 19 bar +45.2 s caster 477 cast 3820 ms: stopped (bar removed with 2611 ms left)
+      + 39.11 Kriadrarl: order 60 cancelled not_cast cast_id 0 kick 2139 attempt 0 replaces 0
+      + 43.29 Vorgufenl: order 61 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 43.30 Vorgufenl: order 61 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 46.45 Vorgufenl: order 61 cancelled caster_dead cast_id 56801 kick 106839 attempt 0 replaces 0
+19|12|12|Vorgufenl|kill|46.4|0|3|3|2|0|1|0.67|2|0|4|{}|0|0|0
+  enc 20 bar +29.1 s caster 485 cast 3930 ms: interrupted
+      + 28.15 Kriadrara: order 57 issued  cast_id 0 kick 2139 attempt 0 replaces 0
+      + 28.16 Kriadrara: order 57 accepted  cast_id 0 kick 2139 attempt 0 replaces 0
+      + 28.24 Kriadrara: order 57 refused silenced cast_id 0 kick 2139 attempt 0 replaces 0
+      + 29.49 Vorgufena: order 58 issued  cast_id 56361 kick 106839 attempt 1 replaces 57
+      + 29.50 Vorgufena: order 58 accepted  cast_id 56361 kick 106839 attempt 1 replaces 57
+      + 31.16 Vorgufena: outcome interrupted cast 56361
+      + 31.16 Vorgufena: order 58 fired  cast_id 56361 kick 93985 attempt 1 replaces 57
+      + 31.16 Vorgufena: order 58 landed  cast_id 56361 kick 93985 attempt 1 replaces 57
+      + 31.16 Vorgufena: outcome not-casting cast 0
+      + 31.16 Vorgufena: kick fired cast_id 56361 remaining 1850 ms claimed
+      + 31.19 Vorgufena: outcome not-casting cast 0
+  enc 20 bar +29.1 s caster 484 cast 3930 ms: interrupted
+      + 28.15 Brachorhoua: order 56 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.16 Brachorhoua: order 56 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.55 Brachorhoua: outcome interrupted cast 56362
+      + 32.55 Brachorhoua: order 56 fired  cast_id 56362 kick 147362 attempt 0 replaces 0
+      + 32.55 Brachorhoua: order 56 landed  cast_id 56362 kick 147362 attempt 0 replaces 0
+      + 32.55 Brachorhoua: outcome not-casting cast 0
+      + 32.55 Brachorhoua: kick fired cast_id 56362 remaining 464 ms claimed
+  enc 20 bar +37.1 s caster 485 cast 3889 ms: interrupted
+      + 28.15 Kriadrara: order 57 issued  cast_id 0 kick 2139 attempt 0 replaces 0
+      + 28.16 Kriadrara: order 57 accepted  cast_id 0 kick 2139 attempt 0 replaces 0
+      + 28.24 Kriadrara: order 57 refused silenced cast_id 0 kick 2139 attempt 0 replaces 0
+      + 29.49 Vorgufena: order 58 issued  cast_id 56361 kick 106839 attempt 1 replaces 57
+      + 29.50 Vorgufena: order 58 accepted  cast_id 56361 kick 106839 attempt 1 replaces 57
+      + 31.16 Vorgufena: outcome interrupted cast 56361
+      + 31.16 Vorgufena: order 58 fired  cast_id 56361 kick 93985 attempt 1 replaces 57
+      + 31.16 Vorgufena: order 58 landed  cast_id 56361 kick 93985 attempt 1 replaces 57
+      + 31.16 Vorgufena: outcome not-casting cast 0
+      + 31.16 Vorgufena: kick fired cast_id 56361 remaining 1850 ms claimed
+      + 31.19 Vorgufena: outcome not-casting cast 0
+      + 35.18 Flodima: order 60 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 35.19 Flodima: order 60 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 40.53 Flodima: outcome interrupted cast 56758
+      + 40.53 Flodima: order 60 fired  cast_id 56758 kick 47528 attempt 0 replaces 0
+      + 40.53 Flodima: order 60 landed  cast_id 56758 kick 47528 attempt 0 replaces 0
+      + 40.53 Flodima: kick fired cast_id 56758 remaining 485 ms claimed
+20|1|1|Vorgufena|kill|45.1|0|3|3|3|0|0|1.00|3|0|7|{'silenced': 1}|1|0|0
+  enc 21 bar +29.2 s caster 569 cast 3810 ms: interrupted
+      + 28.27 Vorgufeng: order 53 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.28 Vorgufeng: order 53 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 31.04 Vorgufeng: order 53 refused range cast_id 56362 kick 106839 attempt 0 replaces 0
+      + 31.05 Flodimg: order 55 issued  cast_id 56362 kick 47528 attempt 1 replaces 53
+      + 31.06 Flodimg: order 55 accepted  cast_id 56362 kick 47528 attempt 1 replaces 53
+      + 32.50 Flodimg: outcome interrupted cast 56362
+      + 32.50 Flodimg: order 55 fired  cast_id 56362 kick 47528 attempt 1 replaces 53
+      + 32.50 Flodimg: order 55 landed  cast_id 56362 kick 47528 attempt 1 replaces 53
+      + 32.50 Flodimg: kick fired cast_id 56362 remaining 512 ms claimed
+  enc 21 bar +29.2 s caster 570 cast 3810 ms: interrupted
+      + 28.27 Brachorhoug: order 54 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.28 Brachorhoug: order 54 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.62 Brachorhoug: outcome interrupted cast 56361
+      + 32.62 Brachorhoug: order 54 fired  cast_id 56361 kick 147362 attempt 0 replaces 0
+      + 32.62 Brachorhoug: order 54 landed  cast_id 56361 kick 147362 attempt 0 replaces 0
+      + 32.62 Brachorhoug: outcome not-casting cast 0
+      + 32.62 Brachorhoug: kick fired cast_id 56361 remaining 391 ms claimed
+  enc 21 bar +45.1 s caster 569 cast 3920 ms: stopped (bar removed with 710 ms left)
+      + 43.19 Flodimg: order 57 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 43.20 Flodimg: order 57 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 48.53 Flodimg: order 57 cancelled caster_dead cast_id 56939 kick 47528 attempt 0 replaces 0
+21|7|7|Vorgufeng|kill|48.5|0|3|3|2|0|1|0.67|2|0|5|{'range': 1}|1|0|0
+  enc 22 bar +29.1 s caster 474 cast 3888 ms: interrupted
+      + 28.16 Vorgufenc: order 49 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.17 Vorgufenc: order 49 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 31.21 Vorgufenc: outcome interrupted cast 57694
+      + 31.21 Vorgufenc: order 49 fired  cast_id 57694 kick 93985 attempt 0 replaces 0
+      + 31.21 Vorgufenc: order 49 landed  cast_id 57694 kick 93985 attempt 0 replaces 0
+      + 31.21 Vorgufenc: outcome not-casting cast 0
+      + 31.21 Vorgufenc: kick fired cast_id 57694 remaining 1797 ms claimed
+      + 31.29 Vorgufenc: outcome not-casting cast 0
+  enc 22 bar +29.1 s caster 475 cast 3888 ms: interrupted
+      + 28.16 Flodimc: order 50 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 28.17 Flodimc: order 50 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 32.51 Flodimc: outcome interrupted cast 57693
+      + 32.51 Flodimc: order 50 fired  cast_id 57693 kick 47528 attempt 0 replaces 0
+      + 32.51 Flodimc: order 50 landed  cast_id 57693 kick 47528 attempt 0 replaces 0
+      + 32.51 Flodimc: kick fired cast_id 57693 remaining 500 ms claimed
+22|3|3|Vorgufenc|kill|50.3|0|2|2|2|0|0|1.00|2|0|2|{}|0|0|0
+  enc 23 bar +29.2 s caster 575 cast 3829 ms: interrupted
+      + 28.18 Vorgufeno: order 51 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.19 Vorgufeno: order 51 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 31.09 Vorgufeno: outcome interrupted cast 57937
+      + 31.09 Vorgufeno: order 51 fired  cast_id 57937 kick 93985 attempt 0 replaces 0
+      + 31.09 Vorgufeno: order 51 landed  cast_id 57937 kick 93985 attempt 0 replaces 0
+      + 31.09 Vorgufeno: outcome not-casting cast 0
+      + 31.09 Vorgufeno: kick fired cast_id 57937 remaining 1915 ms claimed
+      + 31.20 Vorgufeno: outcome not-casting cast 0
+  enc 23 bar +29.2 s caster 574 cast 3829 ms: interrupted
+      + 28.18 Brachorhouo: order 50 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.19 Brachorhouo: order 50 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.54 Brachorhouo: outcome interrupted cast 57938
+      + 32.54 Brachorhouo: order 50 fired  cast_id 57938 kick 147362 attempt 0 replaces 0
+      + 32.54 Brachorhouo: order 50 landed  cast_id 57938 kick 147362 attempt 0 replaces 0
+      + 32.54 Brachorhouo: outcome not-casting cast 0
+      + 32.54 Brachorhouo: kick fired cast_id 57938 remaining 465 ms claimed
+  enc 23 bar +37.0 s caster 575 cast 3990 ms: interrupted
+      + 28.18 Vorgufeno: order 51 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.19 Vorgufeno: order 51 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 31.09 Vorgufeno: outcome interrupted cast 57937
+      + 31.09 Vorgufeno: order 51 fired  cast_id 57937 kick 93985 attempt 0 replaces 0
+      + 31.09 Vorgufeno: order 51 landed  cast_id 57937 kick 93985 attempt 0 replaces 0
+      + 31.09 Vorgufeno: outcome not-casting cast 0
+      + 31.09 Vorgufeno: kick fired cast_id 57937 remaining 1915 ms claimed
+      + 31.20 Vorgufeno: outcome not-casting cast 0
+      + 35.11 Flodimo: order 53 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 35.12 Flodimo: order 53 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 37.07 Flodimo: order 53 refused range cast_id 58169 kick 47528 attempt 0 replaces 0
+      + 39.01 Kriadraro: order 54 issued  cast_id 58169 kick 2139 attempt 1 replaces 53
+      + 39.02 Kriadraro: order 54 accepted  cast_id 58169 kick 2139 attempt 1 replaces 53
+      + 40.47 Kriadraro: outcome interrupted cast 58169
+      + 40.47 Kriadraro: order 54 fired  cast_id 58169 kick 2139 attempt 1 replaces 53
+      + 40.47 Kriadraro: order 54 landed  cast_id 58169 kick 2139 attempt 1 replaces 53
+      + 40.47 Kriadraro: kick fired cast_id 58169 remaining 543 ms claimed
+  enc 23 bar +45.1 s caster 574 cast 3950 ms: stopped (bar removed with 2538 ms left)
+      + 39.01 Kriadraro: order 52 cancelled not_cast cast_id 0 kick 2139 attempt 0 replaces 0
+      + 43.09 Vorgufeno: order 55 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 43.10 Vorgufeno: order 55 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 46.67 Vorgufeno: order 55 cancelled caster_dead cast_id 58453 kick 106839 attempt 0 replaces 0
+23|15|15|Vorgufeno|kill|49.8|0|4|4|3|0|1|0.75|3|0|6|{'range': 1}|1|0|0
+  enc 24 bar +29.1 s caster 485 cast 3950 ms: interrupted
+      + 28.07 Brachorhoud: order 45 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.08 Brachorhoud: order 45 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.50 Brachorhoud: outcome interrupted cast 59236
+      + 32.50 Brachorhoud: order 45 fired  cast_id 59236 kick 147362 attempt 0 replaces 0
+      + 32.50 Brachorhoud: order 45 landed  cast_id 59236 kick 147362 attempt 0 replaces 0
+      + 32.50 Brachorhoud: outcome not-casting cast 0
+      + 32.50 Brachorhoud: kick fired cast_id 59236 remaining 522 ms claimed
+  enc 24 bar +29.1 s caster 486 cast 3950 ms: interrupted
+      + 28.07 Vorgufend: order 46 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.08 Vorgufend: order 46 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 31.06 Vorgufend: order 46 refused range cast_id 59235 kick 106839 attempt 0 replaces 0
+      + 31.15 Flodimd: order 47 issued  cast_id 59235 kick 47528 attempt 1 replaces 46
+      + 31.16 Flodimd: order 47 accepted  cast_id 59235 kick 47528 attempt 1 replaces 46
+      + 32.55 Flodimd: outcome interrupted cast 59235
+      + 32.55 Flodimd: order 47 fired  cast_id 59235 kick 47528 attempt 1 replaces 46
+      + 32.55 Flodimd: order 47 landed  cast_id 59235 kick 47528 attempt 1 replaces 46
+      + 32.55 Flodimd: kick fired cast_id 59235 remaining 462 ms claimed
+  enc 24 bar +45.2 s caster 485 cast 3860 ms: interrupted
+      + 39.07 Vorgufend: order 48 cancelled not_cast cast_id 0 kick 106839 attempt 0 replaces 0
+      + 43.25 Vorgufend: order 50 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 43.26 Vorgufend: order 50 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 47.62 Vorgufend: outcome interrupted cast 59778
+      + 47.62 Vorgufend: order 50 fired  cast_id 59778 kick 93985 attempt 0 replaces 0
+      + 47.62 Vorgufend: order 50 landed  cast_id 59778 kick 93985 attempt 0 replaces 0
+      + 47.62 Vorgufend: outcome not-casting cast 0
+      + 47.62 Vorgufend: kick fired cast_id 59778 remaining 1400 ms claimed
+  enc 24 bar +45.2 s caster 486 cast 3860 ms: stopped (bar removed with 1249 ms left)
+      + 39.07 Kriadrard: order 49 cancelled not_cast cast_id 0 kick 2139 attempt 0 replaces 0
+      + 43.25 Flodimd: order 51 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 43.26 Flodimd: order 51 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 47.95 Flodimd: order 51 cancelled caster_dead cast_id 59777 kick 47528 attempt 0 replaces 0
+24|4|4|Vorgufend|kill|48.0|0|4|4|3|0|1|0.75|3|0|7|{'range': 1}|1|0|0
+  enc 25 bar +29.1 s caster 477 cast 3930 ms: interrupted
+      + 28.13 Brachorhouh: order 50 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.14 Brachorhouh: order 50 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.64 Brachorhouh: outcome interrupted cast 61198
+      + 32.64 Brachorhouh: order 50 fired  cast_id 61198 kick 147362 attempt 0 replaces 0
+      + 32.64 Brachorhouh: order 50 landed  cast_id 61198 kick 147362 attempt 0 replaces 0
+      + 32.64 Brachorhouh: outcome not-casting cast 0
+      + 32.64 Brachorhouh: kick fired cast_id 61198 remaining 372 ms claimed
+  enc 25 bar +29.1 s caster 478 cast 3930 ms: interrupted
+      + 28.13 Vorgufenh: order 51 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.14 Vorgufenh: order 51 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 30.55 Vorgufenh: order 51 refused range cast_id 61197 kick 106839 attempt 0 replaces 0
+      + 30.56 Flodimh: order 52 issued  cast_id 61197 kick 47528 attempt 1 replaces 51
+      + 30.57 Flodimh: order 52 accepted  cast_id 61197 kick 47528 attempt 1 replaces 51
+      + 32.63 Flodimh: outcome interrupted cast 61197
+      + 32.63 Flodimh: order 52 fired  cast_id 61197 kick 47528 attempt 1 replaces 51
+      + 32.63 Flodimh: order 52 landed  cast_id 61197 kick 47528 attempt 1 replaces 51
+      + 32.63 Flodimh: kick fired cast_id 61197 remaining 382 ms claimed
+  enc 25 bar +45.2 s caster 478 cast 3850 ms: interrupted
+      + 39.10 Kriadrarh: order 54 cancelled not_cast cast_id 0 kick 2139 attempt 0 replaces 0
+      + 43.16 Flodimh: order 56 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 43.17 Flodimh: order 56 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 48.66 Flodimh: outcome interrupted cast 61673
+      + 48.66 Flodimh: order 56 fired  cast_id 61673 kick 47528 attempt 0 replaces 0
+      + 48.66 Flodimh: order 56 landed  cast_id 61673 kick 47528 attempt 0 replaces 0
+      + 48.66 Flodimh: kick fired cast_id 61673 remaining 353 ms claimed
+25|8|8|Vorgufenh|kill|51.2|0|3|3|3|0|0|1.00|3|0|7|{'range': 1}|1|0|0
+  enc 26 bar +29.1 s caster 576 cast 3879 ms: interrupted
+      + 28.15 Brachorhouk: order 54 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.16 Brachorhouk: order 54 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.09 Brachorhouk: order 54 refused range cast_id 57402 kick 147362 attempt 0 replaces 0
+      + 32.11 Vorgufenk: order 56 issued  cast_id 57402 kick 106839 attempt 1 replaces 54
+      + 32.12 Vorgufenk: order 56 accepted  cast_id 57402 kick 106839 attempt 1 replaces 54
+      + 32.22 Vorgufenk: outcome interrupted cast 57402
+      + 32.22 Vorgufenk: order 56 fired  cast_id 57402 kick 93985 attempt 1 replaces 54
+      + 32.22 Vorgufenk: order 56 landed  cast_id 57402 kick 93985 attempt 1 replaces 54
+      + 32.22 Vorgufenk: outcome not-casting cast 0
+      + 32.22 Vorgufenk: kick fired cast_id 57402 remaining 796 ms claimed
+      + 32.30 Vorgufenk: outcome not-casting cast 0
+  enc 26 bar +29.1 s caster 575 cast 3879 ms: interrupted
+      + 28.15 Kriadrark: order 55 issued  cast_id 0 kick 2139 attempt 0 replaces 0
+      + 28.16 Kriadrark: order 55 accepted  cast_id 0 kick 2139 attempt 0 replaces 0
+      + 32.52 Kriadrark: outcome interrupted cast 57403
+      + 32.52 Kriadrark: order 55 fired  cast_id 57403 kick 2139 attempt 0 replaces 0
+      + 32.52 Kriadrark: order 55 landed  cast_id 57403 kick 2139 attempt 0 replaces 0
+      + 32.52 Kriadrark: kick fired cast_id 57403 remaining 504 ms claimed
+  enc 26 bar +45.0 s caster 576 cast 3980 ms: interrupted
+      + 39.10 Flodimk: order 57 cancelled not_cast cast_id 0 kick 47528 attempt 0 replaces 0
+      + 43.09 Vorgufenk: order 58 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 43.10 Vorgufenk: order 58 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 47.30 Vorgufenk: outcome interrupted cast 57867
+      + 47.30 Vorgufenk: order 58 fired  cast_id 57867 kick 93985 attempt 0 replaces 0
+      + 47.30 Vorgufenk: order 58 landed  cast_id 57867 kick 93985 attempt 0 replaces 0
+      + 47.30 Vorgufenk: outcome not-casting cast 0
+      + 47.30 Vorgufenk: kick fired cast_id 57867 remaining 1711 ms claimed
+      + 47.38 Vorgufenk: outcome not-casting cast 0
+  enc 26 bar +45.0 s caster 575 cast 3980 ms: stopped (bar removed with 1368 ms left)
+      + 43.09 Flodimk: order 59 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 43.10 Flodimk: order 59 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 47.80 Flodimk: order 59 cancelled caster_dead cast_id 57868 kick 47528 attempt 0 replaces 0
+26|11|11|Vorgufenk|kill|56.3|0|4|4|3|0|1|0.75|3|0|6|{'range': 1}|1|0|0
+  enc 27 bar +29.2 s caster 572 cast 3858 ms: interrupted
+      + 28.24 Kriadrari: order 44 issued  cast_id 0 kick 2139 attempt 0 replaces 0
+      + 28.25 Kriadrari: order 44 accepted  cast_id 0 kick 2139 attempt 0 replaces 0
+      + 32.57 Kriadrari: outcome interrupted cast 59016
+      + 32.57 Kriadrari: order 44 fired  cast_id 59016 kick 2139 attempt 0 replaces 0
+      + 32.57 Kriadrari: order 44 landed  cast_id 59016 kick 2139 attempt 0 replaces 0
+      + 32.57 Kriadrari: kick fired cast_id 59016 remaining 451 ms claimed
+  enc 27 bar +29.2 s caster 573 cast 3858 ms: completed (bar removed with 19 ms left)
+      + 28.24 Brachorhoui: order 45 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.25 Brachorhoui: order 45 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 31.82 Brachorhoui: order 45 refused range cast_id 59015 kick 147362 attempt 0 replaces 0
+  enc 27 bar +37.0 s caster 573 cast 4000 ms: completed (bar removed with 187 ms left)
+      + 28.24 Brachorhoui: order 45 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.25 Brachorhoui: order 45 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 31.82 Brachorhoui: order 45 refused range cast_id 59015 kick 147362 attempt 0 replaces 0
+  enc 27 bar +45.1 s caster 573 cast 3970 ms: completed (bar removed with 139 ms left)
+  enc 27 bar +53.1 s caster 573 cast 3919 ms: stopped (bar removed with 1672 ms left)
+      + 55.17 Brachorhoui: order 47 issued  cast_id 59827 kick 147362 attempt 0 replaces 0
+      + 55.18 Brachorhoui: order 47 accepted  cast_id 59827 kick 147362 attempt 0 replaces 0
+      + 55.57 Brachorhoui: order 47 cancelled caster_dead cast_id 59827 kick 147362 attempt 0 replaces 0
+27|9|9|Vorgufeni|kill|55.5|0|5|5|1|3|1|0.20|1|0|4|{'range': 1}|0|0|0
+  enc 28 bar +29.2 s caster 582 cast 3868 ms: interrupted
+      + 28.19 Vorgufenb: order 54 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.20 Vorgufenb: order 54 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 31.57 Vorgufenb: outcome interrupted cast 60662
+      + 31.57 Vorgufenb: order 54 fired  cast_id 60662 kick 93985 attempt 0 replaces 0
+      + 31.57 Vorgufenb: order 54 landed  cast_id 60662 kick 93985 attempt 0 replaces 0
+      + 31.57 Vorgufenb: outcome not-casting cast 0
+      + 31.57 Vorgufenb: kick fired cast_id 60662 remaining 1444 ms claimed
+      + 31.71 Vorgufenb: outcome not-casting cast 0
+  enc 28 bar +29.2 s caster 581 cast 3868 ms: interrupted
+      + 28.19 Brachorhoub: order 55 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.20 Brachorhoub: order 55 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.65 Brachorhoub: outcome interrupted cast 60663
+      + 32.65 Brachorhoub: order 55 fired  cast_id 60663 kick 147362 attempt 0 replaces 0
+      + 32.65 Brachorhoub: order 55 landed  cast_id 60663 kick 147362 attempt 0 replaces 0
+      + 32.65 Brachorhoub: outcome not-casting cast 0
+      + 32.65 Brachorhoub: kick fired cast_id 60663 remaining 368 ms claimed
+28|2|2|Vorgufenb|kill|44.8|0|2|2|2|0|0|1.00|2|0|3|{}|0|0|0
+  enc 29 bar +29.2 s caster 509 cast 3839 ms: interrupted
+      + 28.23 Vorgufenm: order 64 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.24 Vorgufenm: order 64 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 30.25 Vorgufenm: order 64 refused range cast_id 60660 kick 106839 attempt 0 replaces 0
+      + 30.25 Flodimm: order 66 issued  cast_id 60660 kick 47528 attempt 1 replaces 64
+      + 30.26 Flodimm: order 66 accepted  cast_id 60660 kick 47528 attempt 1 replaces 64
+      + 32.56 Flodimm: outcome interrupted cast 60660
+      + 32.56 Flodimm: order 66 fired  cast_id 60660 kick 47528 attempt 1 replaces 64
+      + 32.56 Flodimm: order 66 landed  cast_id 60660 kick 47528 attempt 1 replaces 64
+      + 32.56 Flodimm: kick fired cast_id 60660 remaining 454 ms claimed
+  enc 29 bar +29.2 s caster 508 cast 3839 ms: interrupted
+      + 28.23 Brachorhoum: order 65 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.24 Brachorhoum: order 65 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.64 Brachorhoum: outcome interrupted cast 60661
+      + 32.64 Brachorhoum: order 65 fired  cast_id 60661 kick 147362 attempt 0 replaces 0
+      + 32.64 Brachorhoum: order 65 landed  cast_id 60661 kick 147362 attempt 0 replaces 0
+      + 32.64 Brachorhoum: outcome not-casting cast 0
+      + 32.64 Brachorhoum: kick fired cast_id 60661 remaining 374 ms claimed
+  enc 29 bar +45.1 s caster 508 cast 3920 ms: interrupted
+      + 39.06 Vorgufenm: order 67 cancelled not_cast cast_id 0 kick 106839 attempt 0 replaces 0
+      + 43.14 Vorgufenm: order 68 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 43.15 Vorgufenm: order 68 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 47.13 Vorgufenm: outcome interrupted cast 61234
+      + 47.13 Vorgufenm: order 68 fired  cast_id 61234 kick 93985 attempt 0 replaces 0
+      + 47.13 Vorgufenm: order 68 landed  cast_id 61234 kick 93985 attempt 0 replaces 0
+      + 47.13 Vorgufenm: outcome not-casting cast 0
+      + 47.13 Vorgufenm: kick fired cast_id 61234 remaining 1890 ms claimed
+      + 47.21 Vorgufenm: outcome not-casting cast 0
+  enc 29 bar +45.1 s caster 509 cast 3920 ms: completed (bar removed with 106 ms left)
+  enc 29 bar +53.1 s caster 509 cast 3879 ms: interrupted
+      + 55.33 Flodimm: order 70 issued  cast_id 61437 kick 47528 attempt 0 replaces 0
+      + 55.34 Flodimm: order 70 accepted  cast_id 61437 kick 47528 attempt 0 replaces 0
+      + 56.54 Flodimm: outcome interrupted cast 61437
+      + 56.54 Flodimm: order 70 fired  cast_id 61437 kick 47528 attempt 0 replaces 0
+      + 56.54 Flodimm: order 70 landed  cast_id 61437 kick 47528 attempt 0 replaces 0
+      + 56.54 Flodimm: kick fired cast_id 61437 remaining 471 ms claimed
+29|13|13|Vorgufenm|kill|64.9|0|5|5|4|1|0|0.80|4|0|7|{'range': 1}|1|0|0
+  enc 30 bar +29.1 s caster 492 cast 3879 ms: interrupted
+      + 28.23 Vorgufenn: order 52 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.24 Vorgufenn: order 52 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 31.55 Vorgufenn: outcome interrupted cast 61974
+      + 31.55 Vorgufenn: order 52 fired  cast_id 61974 kick 93985 attempt 0 replaces 0
+      + 31.55 Vorgufenn: order 52 landed  cast_id 61974 kick 93985 attempt 0 replaces 0
+      + 31.55 Vorgufenn: outcome not-casting cast 0
+      + 31.55 Vorgufenn: kick fired cast_id 61974 remaining 1462 ms claimed
+      + 31.63 Vorgufenn: outcome not-casting cast 0
+  enc 30 bar +29.1 s caster 491 cast 3879 ms: interrupted
+      + 28.23 Brachorhoun: order 53 issued  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 28.24 Brachorhoun: order 53 accepted  cast_id 0 kick 147362 attempt 0 replaces 0
+      + 32.52 Brachorhoun: outcome interrupted cast 61975
+      + 32.52 Brachorhoun: order 53 fired  cast_id 61975 kick 147362 attempt 0 replaces 0
+      + 32.52 Brachorhoun: order 53 landed  cast_id 61975 kick 147362 attempt 0 replaces 0
+      + 32.52 Brachorhoun: outcome not-casting cast 0
+      + 32.52 Brachorhoun: kick fired cast_id 61975 remaining 496 ms claimed
+  enc 30 bar +45.2 s caster 491 cast 3819 ms: interrupted
+      + 39.11 Kriadrarn: order 55 cancelled not_cast cast_id 0 kick 2139 attempt 0 replaces 0
+      + 43.20 Kriadrarn: order 56 issued  cast_id 0 kick 2139 attempt 0 replaces 0
+      + 43.21 Kriadrarn: order 56 accepted  cast_id 0 kick 2139 attempt 0 replaces 0
+      + 48.48 Kriadrarn: outcome interrupted cast 62476
+      + 48.48 Kriadrarn: order 56 fired  cast_id 62476 kick 2139 attempt 0 replaces 0
+      + 48.48 Kriadrarn: order 56 landed  cast_id 62476 kick 2139 attempt 0 replaces 0
+      + 48.48 Kriadrarn: kick fired cast_id 62476 remaining 545 ms claimed
+30|14|14|Vorgufenn|kill|58.7|0|3|3|3|0|0|1.00|3|0|6|{}|0|0|0
+  enc 47 bar +29.2 s caster 479 cast 3828 ms: interrupted
+      + 28.23 Vorgufenq: order 69 issued  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 28.25 Vorgufenq: order 69 accepted  cast_id 0 kick 106839 attempt 0 replaces 0
+      + 31.11 Vorgufenq: outcome interrupted cast 58315
+      + 31.11 Vorgufenq: order 69 fired  cast_id 58315 kick 93985 attempt 0 replaces 0
+      + 31.11 Vorgufenq: order 69 landed  cast_id 58315 kick 93985 attempt 0 replaces 0
+      + 31.11 Vorgufenq: outcome not-casting cast 0
+      + 31.11 Vorgufenq: kick fired cast_id 58315 remaining 1912 ms claimed
+      + 31.22 Vorgufenq: outcome not-casting cast 0
+  enc 47 bar +29.2 s caster 480 cast 3828 ms: interrupted
+      + 28.23 Flodimq: order 70 issued  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 28.25 Flodimq: order 70 accepted  cast_id 0 kick 47528 attempt 0 replaces 0
+      + 32.52 Flodimq: outcome interrupted cast 58314
+      + 32.52 Flodimq: order 70 fired  cast_id 58314 kick 47528 attempt 0 replaces 0
+      + 32.52 Flodimq: order 70 landed  cast_id 58314 kick 47528 attempt 0 replaces 0
+      + 32.52 Flodimq: kick fired cast_id 58314 remaining 494 ms claimed
+47|16|16|Vorgufenq|kill|47.4|0|2|2|2|0|0|1.00|2|0|2|{}|0|0|0
+TOTAL pulls 16, kill time mean 51.5 s median 49.8 s range 44.8-64.9 s, deaths 0; Winter's Shroud server lines 54, bars 54, interrupted 39 (0.72), completed 5, stopped 10, kicks 39, doubled 0; orders issued 79 refused 11 reassigned 9 missed 0 expired 0

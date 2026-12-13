@@ -1,0 +1,8 @@
+## before (rows windows; encounters 48, 49, 50, 51, 52)
+raid_cooldown windows 15: 0 -> 0, 1 -> 15, 2+ -> 0; none while one was ready 0
+  window 1: lowest member hp % per pull [44.9, 72.2, 58.2, 57.8, 62.2] (min 44.9, median 58.2)
+  window 2: lowest member hp % per pull [29.2, 75.9, 68.8, 51.7, 60.3] (min 29.2, median 60.3)
+  window 3: lowest member hp % per pull [58.1, 68.7, 72.2, 56.3, 70.2] (min 56.3, median 68.7)
+group cooldowns outside any window (raid, group-deadly or hp70) 0, outside a raid_cooldown window 2; kills 5/5; deaths 0; kill s [216.8, 206.1, 194.7, 188.8, 193.3] (median 194.7)
+orders {"accepted": 15, "fired": 14, "fired{own}": 3, "issued": 15, "landed": 14, "refused{busy}": 1}
+

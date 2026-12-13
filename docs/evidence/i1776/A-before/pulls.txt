@@ -1,0 +1,18 @@
+enc|inst|party|tank|result|dur_s|deaths|server_begun|bars|interrupted|completed|stopped|frac|kicks|doubled|orders issued|refused|reassigned|missed|expired
+16|5|5|Vorgufene|kill|48.8|0|2|2|1|0|1|0.50|1|0|2|{}|0|0|0
+17|10|10|Vorgufenj|kill|46.7|0|5|5|2|1|2|0.40|2|0|5|{'range': 1, 'cooldown': 1}|1|0|0
+18|6|6|Vorgufenf|kill|61.8|0|4|4|3|0|1|0.75|3|0|6|{'range': 1}|1|0|0
+19|12|12|Vorgufenl|kill|46.4|0|3|3|2|0|1|0.67|2|0|4|{}|0|0|0
+20|1|1|Vorgufena|kill|45.1|0|3|3|3|0|0|1.00|3|0|7|{'silenced': 1}|1|0|0
+21|7|7|Vorgufeng|kill|48.5|0|3|3|2|0|1|0.67|2|0|5|{'range': 1}|1|0|0
+22|3|3|Vorgufenc|kill|50.3|0|2|2|2|0|0|1.00|2|0|2|{}|0|0|0
+23|15|15|Vorgufeno|kill|49.8|0|4|4|3|0|1|0.75|3|0|6|{'range': 1}|1|0|0
+24|4|4|Vorgufend|kill|48.0|0|4|4|3|0|1|0.75|3|0|7|{'range': 1}|1|0|0
+25|8|8|Vorgufenh|kill|51.2|0|3|3|3|0|0|1.00|3|0|7|{'range': 1}|1|0|0
+26|11|11|Vorgufenk|kill|56.3|0|4|4|3|0|1|0.75|3|0|6|{'range': 1}|1|0|0
+27|9|9|Vorgufeni|kill|55.5|0|5|5|1|3|1|0.20|1|0|4|{'range': 1}|0|0|0
+28|2|2|Vorgufenb|kill|44.8|0|2|2|2|0|0|1.00|2|0|3|{}|0|0|0
+29|13|13|Vorgufenm|kill|64.9|0|5|5|4|1|0|0.80|4|0|7|{'range': 1}|1|0|0
+30|14|14|Vorgufenn|kill|58.7|0|3|3|3|0|0|1.00|3|0|6|{}|0|0|0
+47|16|16|Vorgufenq|kill|47.4|0|2|2|2|0|0|1.00|2|0|2|{}|0|0|0
+TOTAL pulls 16, kill time mean 51.5 s median 49.8 s range 44.8-64.9 s, deaths 0; Winter's Shroud server lines 54, bars 54, interrupted 39 (0.72), completed 5, stopped 10, kicks 39, doubled 0; orders issued 79 refused 11 reassigned 9 missed 0 expired 0

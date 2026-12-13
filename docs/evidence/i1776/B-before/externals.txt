@@ -1,0 +1,15 @@
+== B-before: 5 pulls, kills 5/5
+pull  inst  result  dur_s  deaths  externals  defect(on_ext/on_wall)  no_need  lowest tank hp %
+  48  i2   kill    216.8       0          9       0 (0/0)                 9  Hornarbrisub 83.6, Vorgufenub 58.1
+  49  i3   kill    206.1       0          3       0 (0/0)                 3  Hornarbrisuc 74.4, Vorgufenuc 85.1
+  50  i4   kill    194.7       0          2       0 (0/0)                 2  Hornarbrisud 89.6, Vorgufenud 81.5
+  51  i1   kill    188.8       0          3       0 (0/0)                 2  Hornarbrisua 79.5, Vorgufenua 87.9
+  52  i5   kill    193.3       0          1       0 (0/0)                 1  Hornarbrisue 84.3, Vorgufenue 78.4
+total externals 18; defect 0 (on another external 0, of them same caster 0; on own wall 0); no need 17; deaths 0; lowest tank hp per pull [58.1, 74.4, 81.5, 79.5, 78.4] (min 58.1, spread 23.4)
+by spell: Ironbark 12, Life Cocoon 3, Pain Suppression 2, Blessing of Sacrifice 1
+by caster: Raereilub 2, Baehelkub 2, Kraenellub 2, Dunoubrelub 2, Baehelkuc 2, Nahivlelnub 1, Kraenelluc 1, Baehelkud 1, Kraenellud 1, Baehelkua 1, Raereilua 1, Kraenellua 1, Kraenellue 1
+by target: Hizeisub 2, Lelkraelub 2, Flodimub 1, Muvlellub 1, Zeithaethub 1, Brachorhouub 1, Horechaexub 1, Horbroumuc 1, Flodraruc 1, Thaetharsuc 1, Beltranusud 1, Lelkraelud 1, Lelkraelua 1, Raereilua 1, Muvlellua 1, Muvlellue 1
+by row: assigned 18  (source: external_cast 18)
+defects by row: 
+orders: {"issued": 20, "acknowledged": 20, "unacknowledged": 0, "final": {"landed": 18, "cancelled": 1, "refused": 1}, "refused": {"busy": 1}, "cancelled": {"need_gone": 1}, "own_records": 0}
+defect casts:

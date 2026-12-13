@@ -1,0 +1,98 @@
+## encounter 83 instance i13 kill 207.6 s deaths 0
+boss raid casts (s, rows): 3.0 Soulcoil Ignition, 59.4 Ritual of Awakening, 157.9 Invoke, 205.9 Invoke
+| window | driver | start-end s | group cooldowns | n | lowest member hp % | ready unused |
+|---|---|---|---|---|---|---|
+| raid_cooldown | Soulcoil Ignition | 31.0-43.0 | 32.2 Baehelkwc Tranquility | 1 | 51.1 | - |
+| raid_cooldown | Ritual of Awakening | 87.4-99.4 | 88.2 Dunoubrelwc Power Word: Barrier | 1 | 74.5 | - |
+| raid_cooldown | Invoke | 185.9-197.9 | 186.8 Kraenellwc Tranquility | 1 | 73.7 | - |
+outside any window: -
+trace (cast -> gate):
+    32.2 s Baehelkwc      Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=None expired=True
+    88.2 s Dunoubrelwc    Power Word: Barrier  gate=window deadly=0 le70=0 claim_row=True since_prev=56.0 expired=True
+   186.8 s Kraenellwc     Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=98.6 expired=True
+orders: {"accepted": 3, "fired": 3, "issued": 3, "landed": 3}
+lowest member hp in pull: 51.1
+
+## encounter 84 instance i15 kill 208.8 s deaths 0
+boss raid casts (s, rows): 3.0 Soulcoil Ignition, 63.3 Ritual of Awakening, 161.4 Invoke
+| window | driver | start-end s | group cooldowns | n | lowest member hp % | ready unused |
+|---|---|---|---|---|---|---|
+| raid_cooldown | Soulcoil Ignition | 31.0-43.0 | 32.1 Baehelkwe Tranquility | 1 | 58.5 | - |
+| hp70 | hp70 | 88.8-89.3 | - | 0 | 40.2 | Kraenellwe:Tranquility, Dunoubrelwe:Power Word: Barrier, Nahivlelnwe:Aura Mastery |
+| raid_cooldown | Ritual of Awakening | 91.3-103.3 | 91.8 Dunoubrelwe Power Word: Barrier | 1 | 33.1 | - |
+| hp70 | hp70 | 103.6-106.3 | 104.2 Nahivlelnwe Aura Mastery | 1 | 22.8 | - |
+| raid_cooldown | Invoke | 189.4-201.4 | 190.7 Kraenellwe Tranquility | 1 | 66.1 | - |
+outside any window: -
+trace (cast -> gate):
+    32.1 s Baehelkwe      Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=None expired=True
+    91.8 s Dunoubrelwe    Power Word: Barrier  gate=window deadly=0 le70=4 claim_row=True since_prev=59.7 expired=True
+   104.2 s Nahivlelnwe    Aura Mastery         gate=hp70   deadly=0 le70=5 claim_row=True since_prev=12.5 expired=True
+   190.7 s Kraenellwe     Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=86.5 expired=True
+orders: {"accepted": 3, "fired": 3, "fired{own}": 1, "issued": 3, "landed": 3}
+lowest member hp in pull: 22.8
+
+## encounter 85 instance i12 kill 199.0 s deaths 0
+boss raid casts (s, rows): 3.0 Soulcoil Ignition, 51.4 Ritual of Awakening, 152.3 Invoke
+| window | driver | start-end s | group cooldowns | n | lowest member hp % | ready unused |
+|---|---|---|---|---|---|---|
+| raid_cooldown | Soulcoil Ignition | 31.0-43.0 | 31.7 Baehelkwb Tranquility | 1 | 66.1 | - |
+| raid_cooldown | Ritual of Awakening | 79.4-91.4 | 80.4 Dunoubrelwb Power Word: Barrier | 1 | 63.1 | - |
+| raid_cooldown | Invoke | 180.3-192.3 | 181.7 Kraenellwb Tranquility | 1 | 61.5 | - |
+outside any window: -
+trace (cast -> gate):
+    31.7 s Baehelkwb      Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=None expired=True
+    80.4 s Dunoubrelwb    Power Word: Barrier  gate=window deadly=0 le70=0 claim_row=True since_prev=48.8 expired=True
+   181.7 s Kraenellwb     Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=101.3 expired=True
+orders: {"accepted": 3, "fired": 3, "issued": 3, "landed": 3}
+lowest member hp in pull: 57.0
+
+## encounter 86 instance i11 kill 195.1 s deaths 0
+boss raid casts (s, rows): 3.1 Soulcoil Ignition, 56.3 Ritual of Awakening, 148.0 Invoke
+| window | driver | start-end s | group cooldowns | n | lowest member hp % | ready unused |
+|---|---|---|---|---|---|---|
+| raid_cooldown | Soulcoil Ignition | 31.1-43.1 | 31.8 Baehelkwa Tranquility | 1 | 78.0 | - |
+| raid_cooldown | Ritual of Awakening | 84.3-96.3 | 85.3 Dunoubrelwa Power Word: Barrier | 1 | 49.4 | - |
+| hp70 | hp70 | 92.4-93.0 | - | 0 | 49.4 | Kraenellwa:Tranquility, Nahivlelnwa:Aura Mastery |
+| raid_cooldown | Invoke | 176.0-188.0 | 177.0 Nahivlelnwa Aura Mastery | 1 | 64.2 | - |
+outside any window: 116.7 Kraenellwa Tranquility
+trace (cast -> gate):
+    31.8 s Baehelkwa      Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=None expired=True
+    85.3 s Dunoubrelwa    Power Word: Barrier  gate=window deadly=0 le70=2 claim_row=True since_prev=53.5 expired=True
+   116.7 s Kraenellwa     Tranquility          gate=?      deadly=0 le70=4 claim_row=True since_prev=31.4 expired=True
+   177.0 s Nahivlelnwa    Aura Mastery         gate=window deadly=0 le70=0 claim_row=True since_prev=60.3 expired=True
+orders: {"accepted": 3, "fired": 3, "fired{own}": 1, "issued": 3, "landed": 3}
+lowest member hp in pull: 30.4
+
+## encounter 87 instance i14 kill 202.0 s deaths 0
+boss raid casts (s, rows): 3.1 Soulcoil Ignition, 51.3 Ritual of Awakening, 151.1 Invoke, 199.2 Invoke
+| window | driver | start-end s | group cooldowns | n | lowest member hp % | ready unused |
+|---|---|---|---|---|---|---|
+| raid_cooldown | Soulcoil Ignition | 31.1-43.1 | 32.4 Baehelkwd Tranquility | 1 | 67.6 | - |
+| raid_cooldown | Ritual of Awakening | 79.3-91.3 | 80.2 Dunoubrelwd Power Word: Barrier | 1 | 57.4 | - |
+| raid_cooldown | Invoke | 179.1-191.1 | 180.0 Kraenellwd Tranquility | 1 | 71.2 | - |
+outside any window: -
+trace (cast -> gate):
+    32.4 s Baehelkwd      Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=None expired=True
+    80.2 s Dunoubrelwd    Power Word: Barrier  gate=window deadly=0 le70=2 claim_row=True since_prev=47.8 expired=True
+   180.0 s Kraenellwd     Tranquility          gate=window deadly=0 le70=0 claim_row=True since_prev=99.8 expired=True
+orders: {"accepted": 3, "fired": 3, "issued": 3, "landed": 3}
+lowest member hp in pull: 34.2
+
+## totals
+  cast.gate.?: 1
+  cast.gate.hp70: 1
+  cast.gate.window: 15
+  deaths: 0
+  hp70.n0: 2
+  hp70.n1: 1
+  hp70.none_while_ready: 2
+  hp70.windows: 3
+  kills: 5
+  order.accepted: 15
+  order.fired: 15
+  order.fired{own}: 2
+  order.issued: 15
+  order.landed: 15
+  outside: 1
+  raid_cooldown.n1: 15
+  raid_cooldown.windows: 15
