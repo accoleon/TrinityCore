@@ -195,16 +195,11 @@ namespace BotTacticPlan
 
     // ---- Planner ----------------------------------------------------------------------------------------------------
 
-    std::vector<Order> PlanTactics(Snapshot const& snapshot, Lane const& lane, Config const& config)
+    namespace
     {
-        uint32 const now = snapshot.NowMs;
-        std::vector<Order> planned;
-
-        auto const busy = [&](ObjectGuid bot)
+        /// An open tactic order of \a bot's own, on the board or planned this pass.
+        bool BusyOwn(Lane const& lane, std::vector<Order> const& planned, ObjectGuid bot)
         {
-            // A group cooldown or external order the bot has not fired yet holds it.
-            if (BotOrder::BusyForOtherKind(lane.Board(), bot, OrderKind::Tactic))
-                return true;
             for (Order const& order : lane.Orders())
                 if (order.Bot == bot && IsOpen(order.State))
                     return true;
@@ -212,7 +207,170 @@ namespace BotTacticPlan
                 if (order.Bot == bot)
                     return true;
             return false;
-        };
+        }
+
+        /// \a bot's order on \a target failed lately.
+        bool FailedRecently(Lane const& lane, Config const& config, uint32 now, ObjectGuid bot, ObjectGuid target)
+        {
+            for (Order const& order : lane.Orders())
+                if (order.Bot == bot && order.Target == target && IsFailed(order.State)
+                    && Diff(now, order.StateMs) < int64(config.RetryHoldMs))
+                    return true;
+            return false;
+        }
+
+        /// An ability that was fired and landed nothing (a pet command whose pet never cast, an immune target).
+        bool MissedRecently(Lane const& lane, Config const& config, uint32 now, ObjectGuid bot, uint32 spell)
+        {
+            for (Order const& order : lane.Orders())
+                if (order.Bot == bot && order.Spell == spell && order.State == OrderState::Missed
+                    && Diff(now, order.StateMs) < int64(config.MissHoldMs))
+                    return true;
+            return false;
+        }
+
+        /// A grip or knockback on \a target fired or landed lately: the unit is not displaced again yet.
+        bool Displaced(Lane const& lane, Config const& config, uint32 now, ObjectGuid target)
+        {
+            for (Order const& order : lane.Orders())
+                if (order.Target == target && IsDisplace(order.Tactic.Verb)
+                    && (order.State == OrderState::Fired || order.State == OrderState::Landed)
+                    && Diff(now, order.StateMs) < int64(order.Tactic.Verb == Verb::Grip ? config.GripHoldMs : config.KnockbackHoldMs))
+                    return true;
+            return false;
+        }
+    }
+
+    char const* SkipName(Skip skip)
+    {
+        switch (skip)
+        {
+            case Skip::Dead:           return "dead";
+            case Skip::CannotAct:      return "cannot_act";
+            case Skip::Role:           return "role";
+            case Skip::BusyOwn:        return "busy_own";
+            case Skip::BusyOtherKind:  return "busy_other_kind";
+            case Skip::NoAbility:      return "no_ability";
+            case Skip::DisplaceHold:   return "displace_hold";
+            case Skip::Cooldown:       return "cooldown";
+            case Skip::OutOfReach:     return "out_of_reach";
+            case Skip::MissedRecently: return "missed_recently";
+            case Skip::SpellDead:      return "spell_dead";
+            case Skip::RetryHold:      return "retry_hold";
+            case Skip::None:           return "none";
+        }
+        return "unknown";
+    }
+
+    Candidate Evaluate(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Order> const& planned,
+        Agent const& agent, Add const& add, Verb kind, uint32 fireAtMs)
+    {
+        uint32 const now = snapshot.NowMs;
+        Candidate result;
+        Rule const* const rule = snapshot.FindRule(kind);
+        if (!agent.Alive)
+            result.Why = Skip::Dead;
+        else if (!agent.CanAct)
+            result.Why = Skip::CannotAct;
+        else if (!rule || !(agent.Roles & rule->Roles))
+            result.Why = Skip::Role;
+        else if (BusyOwn(lane, planned, agent.Bot))
+            result.Why = Skip::BusyOwn;
+        // A group cooldown or external order the bot has not fired yet holds it.
+        else if (BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::Tactic))
+            result.Why = Skip::BusyOtherKind;
+        if (result.Why != Skip::None)
+            return result;
+
+        int64 const fireIn = std::max<int64>(0, Diff(fireAtMs, now));
+        Skip closest = Skip::NoAbility;
+        uint32 cooldownLeft = 0;
+        for (Ability const& candidate : agent.Abilities)
+        {
+            if (candidate.Kind != kind)
+                continue;
+            Skip why = Skip::None;
+            if (int64(candidate.CooldownLeftMs) > fireIn)
+            {
+                why = Skip::Cooldown;
+                uint32 const left = uint32(int64(candidate.CooldownLeftMs) - fireIn);
+                if (!cooldownLeft || left < cooldownLeft)
+                    cooldownLeft = left;
+            }
+            else if (!snapshot.InRange(agent.Bot, add.Guid, candidate.Spell))
+                why = Skip::OutOfReach;
+            else if (MissedRecently(lane, config, now, agent.Bot, candidate.Spell))
+                why = Skip::MissedRecently;
+            else if (lane.SpellDead(candidate.Spell))
+                why = Skip::SpellDead;
+            if (why == Skip::None)
+            {
+                result.Pick = &candidate;
+                break;
+            }
+            if (why > closest)
+                closest = why;
+        }
+        if (!result.Pick)
+        {
+            result.Why = closest;
+            result.CooldownLeftMs = closest == Skip::Cooldown ? cooldownLeft : 0;
+            return result;
+        }
+        if (FailedRecently(lane, config, now, agent.Bot, add.Guid))
+        {
+            result.Why = Skip::RetryHold;
+            result.Pick = nullptr;
+        }
+        return result;
+    }
+
+    Gap ExplainGap(Snapshot const& snapshot, Lane const& lane, Config const& config, Add const& add)
+    {
+        uint32 const now = snapshot.NowMs;
+        Gap gap;
+        bool const slowed = add.SlowEndMs && After(add.SlowEndMs, now);
+        if (add.DrStun <= HoldDiminishLimit && snapshot.FindRule(Verb::Stun))
+            gap.Verbs.push_back(Verb::Stun);
+        if (add.DrRoot <= HoldDiminishLimit)
+            if (Rule const* const root = snapshot.FindRule(Verb::Root); root && (!(root->Conditions & IfNotSlowed) || !slowed))
+                gap.Verbs.push_back(Verb::Root);
+        gap.Displaced = Displaced(lane, config, now, add.Guid);
+        for (Verb kind : { Verb::Grip, Verb::Knockback })
+            if (snapshot.FindRule(kind))
+                gap.Verbs.push_back(kind);
+        if (!(add.SlowEndMs && Diff(add.SlowEndMs, now) > int64(config.PlanLeadMs)) && snapshot.FindRule(Verb::Slow))
+            gap.Verbs.push_back(Verb::Slow);
+
+        std::vector<Order> const none;
+        for (Agent const& agent : snapshot.Agents)
+        {
+            GapAgent row;
+            row.Who = &agent;
+            bool first = true;
+            for (Verb kind : gap.Verbs)
+            {
+                Candidate verdict = Evaluate(snapshot, lane, config, none, agent, add, kind, now);
+                if (gap.Displaced && IsDisplace(kind) && verdict.Why > Skip::DisplaceHold)
+                    verdict = Candidate{ Skip::DisplaceHold, nullptr, 0 };
+                if (first || verdict.Why > row.Verdict.Why)
+                {
+                    row.Kind = kind;
+                    row.Verdict = verdict;
+                    first = false;
+                }
+            }
+            if (!first)
+                gap.Agents.push_back(row);
+        }
+        return gap;
+    }
+
+    std::vector<Order> PlanTactics(Snapshot const& snapshot, Lane const& lane, Config const& config)
+    {
+        uint32 const now = snapshot.NowMs;
+        std::vector<Order> planned;
+
         // When the bot was last ordered (0: never).
         auto const lastOrdered = [&](ObjectGuid bot)
         {
@@ -221,23 +379,6 @@ namespace BotTacticPlan
                 if (order.Bot == bot && (!last || After(order.IssuedMs, last)))
                     last = order.IssuedMs;
             return last;
-        };
-        auto const failedRecently = [&](ObjectGuid bot, ObjectGuid target)
-        {
-            for (Order const& order : lane.Orders())
-                if (order.Bot == bot && order.Target == target && IsFailed(order.State)
-                    && Diff(now, order.StateMs) < int64(config.RetryHoldMs))
-                    return true;
-            return false;
-        };
-        // An ability that was fired and landed nothing (a pet command whose pet never cast, an immune target).
-        auto const missedRecently = [&](ObjectGuid bot, uint32 spell)
-        {
-            for (Order const& order : lane.Orders())
-                if (order.Bot == bot && order.Spell == spell && order.State == OrderState::Missed
-                    && Diff(now, order.StateMs) < int64(config.MissHoldMs))
-                    return true;
-            return false;
         };
         // The open order (board or planned) of one of \a kinds on \a target.
         auto const open = [&](ObjectGuid target, std::initializer_list<Verb> kinds)
@@ -270,24 +411,15 @@ namespace BotTacticPlan
             Rule const* const rule = snapshot.FindRule(kind);
             if (!rule)
                 return false;
-            int64 const fireIn = std::max<int64>(0, Diff(fireAt, now));
             Agent const* best = nullptr;
             Ability const* bestAbility = nullptr;
             uint32 bestLast = 0;
             for (Agent const& agent : snapshot.Agents)
             {
-                if (!agent.Alive || !agent.CanAct || !(agent.Roles & rule->Roles) || busy(agent.Bot))
+                Candidate const verdict = Evaluate(snapshot, lane, config, planned, agent, add, kind, fireAt);
+                if (verdict.Why != Skip::None)
                     continue;
-                Ability const* ability = nullptr;
-                for (Ability const& candidate : agent.Abilities)
-                    if (candidate.Kind == kind && int64(candidate.CooldownLeftMs) <= fireIn && snapshot.InRange(agent.Bot, add.Guid, candidate.Spell)
-                        && !missedRecently(agent.Bot, candidate.Spell) && !lane.SpellDead(candidate.Spell))
-                    {
-                        ability = &candidate;
-                        break;
-                    }
-                if (!ability || failedRecently(agent.Bot, add.Guid))
-                    continue;
+                Ability const* const ability = verdict.Pick;
                 uint32 const last = lastOrdered(agent.Bot);
                 bool better = !best;
                 if (!better)
@@ -367,13 +499,7 @@ namespace BotTacticPlan
             // Free and with no hold to come: a grip pulls it away, a knockback pushes it back, one at a time.
             if (!holdEnd && !holdOpen && !open(add.Guid, { Verb::Grip, Verb::Knockback }))
             {
-                bool displaced = false;
-                for (Order const& order : lane.Orders())
-                    if (order.Target == add.Guid && IsDisplace(order.Tactic.Verb)
-                        && (order.State == OrderState::Fired || order.State == OrderState::Landed)
-                        && Diff(now, order.StateMs) < int64(order.Tactic.Verb == Verb::Grip ? config.GripHoldMs : config.KnockbackHoldMs))
-                        displaced = true;
-                if (!displaced && !plan(add, Verb::Grip, now, 0, { Verb::Grip, Verb::Knockback }))
+                if (!Displaced(lane, config, now, add.Guid) && !plan(add, Verb::Grip, now, 0, { Verb::Grip, Verb::Knockback }))
                     plan(add, Verb::Knockback, now, 0, { Verb::Grip, Verb::Knockback });
             }
 

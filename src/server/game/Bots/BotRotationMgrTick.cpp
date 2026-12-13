@@ -7391,6 +7391,107 @@ namespace
     }
 }
 
+namespace
+{
+    /// A free add (no stun or root on it, no open tactic order naming it) that walked free for this long gets a
+    /// `Group.controller.tactic_gap` row, at most one per add per BOT_TACTIC_GAP_ROW_MS.
+    constexpr uint32 BOT_TACTIC_GAP_FREE_MS = 1000;
+    constexpr uint32 BOT_TACTIC_GAP_ROW_MS = 2000;
+
+    /// The observation of the tactic planner's gaps: for every free add, how long it has walked free, its control state
+    /// and, per agent, the planner's own verdict on it (`BotTacticPlan::ExplainGap`). \a adds runs beside
+    /// `snapshot.Adds`; \a outside are the live adds on the arena floor the snapshot leaves out (neither walking nor held).
+    void NoteTacticGaps(BotEncounterBoard& encounter, Map const* map, Player const* anchor, BotTacticPlan::Snapshot const& snapshot,
+        BotTacticPlan::Lane const& lane, BotTacticPlan::Config const& config, std::vector<Creature*> const& adds,
+        std::vector<Creature*> const& outside)
+    {
+        uint32 const now = snapshot.NowMs;
+        auto& watch = encounter.TacticGapWatch;
+        std::vector<ObjectGuid> seen;
+        auto const ordered = [&](ObjectGuid guid)
+        {
+            for (BotTacticPlan::Order const& order : lane.Orders())
+                if (order.Target == guid && BotTacticPlan::IsOpen(order.State))
+                    return true;
+            return false;
+        };
+        // Whether the row is due: the add is free since more than BOT_TACTIC_GAP_FREE_MS and its last row is old enough.
+        auto const due = [&](ObjectGuid guid, uint32& freeMs)
+        {
+            seen.push_back(guid);
+            auto [it, fresh] = watch.try_emplace(guid, now, 0);
+            freeMs = uint32(std::max<int64>(0, BotTacticPlan::Diff(now, it->second.first)));
+            if (fresh || freeMs <= BOT_TACTIC_GAP_FREE_MS)
+                return false;
+            if (it->second.second && BotTacticPlan::Diff(now, it->second.second) < int64(BOT_TACTIC_GAP_ROW_MS))
+                return false;
+            it->second.second = now;
+            return true;
+        };
+        auto const row = [&](Creature const* add, uint32 freeMs, bool inSnapshot)
+        {
+            BotEvent event("Group", "controller", "tactic_gap");
+            if (anchor)
+                event.Bot(anchor);
+            event.By("framework").UInt("instance", map ? map->GetInstanceId() : 0).UInt("add_guid", add->GetGUID().GetCounter())
+                .UInt("add_entry", add->GetEntry()).Bool("in_snapshot", inSnapshot).Bool("walking", !add->movespline->Finalized())
+                .Real("health_pct", add->GetHealthPct()).Real("add_x", add->GetPositionX()).Real("add_y", add->GetPositionY())
+                .UInt("free_ms", freeMs);
+            return event;
+        };
+
+        for (size_t i = 0; i < snapshot.Adds.size() && i < adds.size(); ++i)
+        {
+            BotTacticPlan::Add const& add = snapshot.Adds[i];
+            if ((add.StunEndMs && BotTacticPlan::After(add.StunEndMs, now)) || (add.RootEndMs && BotTacticPlan::After(add.RootEndMs, now))
+                || ordered(add.Guid))
+                continue;
+            uint32 freeMs = 0;
+            if (!due(add.Guid, freeMs))
+                continue;
+            BotTacticPlan::Gap const gap = BotTacticPlan::ExplainGap(snapshot, lane, config, add);
+            std::string verbs;
+            for (BotTacticPlan::Verb verb : gap.Verbs)
+                verbs += std::string(verbs.empty() ? "" : ",") + BotTacticPlan::VerbName(verb);
+            std::map<std::string, uint32> mix;
+            std::string agents = "[";
+            for (BotTacticPlan::GapAgent const& agent : gap.Agents)
+            {
+                std::string const why = BotTacticPlan::SkipName(agent.Verdict.Why);
+                ++mix[why];
+                if (agents.size() > 1)
+                    agents += ",";
+                agents += Trinity::StringFormat("{{\"bot\":{},\"verb\":\"{}\",\"why\":\"{}\",\"cooldown_ms\":{}}}",
+                    BotEvent::Quote(agent.Who->Name), BotTacticPlan::VerbName(agent.Kind), why, agent.Verdict.CooldownLeftMs);
+            }
+            agents += "]";
+            std::string why = "{";
+            for (auto const& [name, count] : mix)
+                why += Trinity::StringFormat("{}\"{}\":{}", why.size() > 1 ? "," : "", name, count);
+            why += "}";
+            row(adds[i], freeMs, true).UInt("eta_ms", add.EtaMs).UInt("dr_stun", add.DrStun).UInt("dr_root", add.DrRoot)
+                .UInt("slow_ms", add.SlowEndMs && BotTacticPlan::After(add.SlowEndMs, now) ? uint32(BotTacticPlan::Diff(add.SlowEndMs, now)) : 0)
+                .Bool("displaced", gap.Displaced).Str("verbs", verbs).Json("why", why).Json("agents", agents).Emit();
+        }
+        for (Creature* const add : outside)
+        {
+            if (ordered(add->GetGUID()) || add->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT))
+                continue;
+            uint32 freeMs = 0;
+            if (due(add->GetGUID(), freeMs))
+                row(add, freeMs, false).UInt("dr_stun", uint32(add->GetDiminishing(DIMINISHING_STUN)))
+                    .UInt("dr_root", uint32(add->GetDiminishing(DIMINISHING_ROOT))).Emit();
+        }
+        for (auto it = watch.begin(); it != watch.end();)
+        {
+            if (std::find(seen.begin(), seen.end(), it->first) == seen.end())
+                it = watch.erase(it);
+            else
+                ++it;
+        }
+    }
+}
+
 void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* map)
 {
     BotTacticPlan::Lane board = controller.TacticLane();
@@ -7409,6 +7510,8 @@ void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* ma
 
     BotEncounter::Policy const* policy = nullptr;
     Creature* boss = nullptr;
+    std::vector<Creature*> adds;
+    std::vector<Creature*> outside;
     for (Player* const member : members)
         if (member->IsAlive() && member->IsInCombat())
             if ((policy = BotEncounter::ActivePolicy(member, &boss)))
@@ -7420,16 +7523,19 @@ void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* ma
 
         // The walking adds on the arena floor: walking, or held where they stand.
         Position const home = boss->GetHomePosition();
-        std::vector<Creature*> adds;
         for (uint32 entry : policy->SpreadAdds)
         {
             std::list<Creature*> found;
             boss->GetCreatureListWithEntryInGrid(found, entry, 150.0f);
             for (Creature* const add : found)
             {
-                if (!add->IsAlive() || !BotEncounter::OnArenaFloor(add)
-                    || !(BotEncounter::IsWalkingSpreadAdd(add) || add->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT)))
+                if (!add->IsAlive() || !BotEncounter::OnArenaFloor(add))
                     continue;
+                if (!(BotEncounter::IsWalkingSpreadAdd(add) || add->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT)))
+                {
+                    outside.push_back(add);
+                    continue;
+                }
                 BotTacticPlan::Add row;
                 row.Guid = add->GetGUID();
                 row.Entry = add->GetEntry();
@@ -7532,6 +7638,7 @@ void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* ma
     board.Sweep(snapshot, config);
     board.Commit(BotTacticPlan::PlanTactics(snapshot, board, config), now);
     BotOrder::EmitChanges(controller.OrderBoard(), map);
+    NoteTacticGaps(controller.EncounterBoard(), map, members.empty() ? nullptr : members.front(), snapshot, board, config, adds, outside);
 }
 
 bool BotRotationMgr::RunTacticOrders(Player* bot, Creature* boss, bool debug, bool& cast, bool ackOnly)

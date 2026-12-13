@@ -179,6 +179,59 @@ namespace BotTacticPlan
         State& _state;
     };
 
+    /// The test that keeps an agent from a link, in the order the planner applies them (`Evaluate`). A later value is
+    /// closer to being chosen; None: the agent takes the link.
+    enum class Skip : uint8
+    {
+        Dead,
+        CannotAct,
+        Role,
+        BusyOwn,            // an open tactic order of its own (on the board or planned this pass)
+        BusyOtherKind,      // an unfired group cooldown or external order (`BotOrder::BusyForOtherKind`)
+        NoAbility,          // no ability of the verb
+        DisplaceHold,       // a grip or knockback while the add is still displaced by the last one
+        Cooldown,           // not back by the fire time
+        OutOfReach,         // range, line of sight or direction (no `Reach` row)
+        MissedRecently,     // fired lately and landed nothing (`Config::MissHoldMs`)
+        SpellDead,          // `Lane::SpellDead`
+        RetryHold,          // its order on this add failed lately (`Config::RetryHoldMs`)
+        None
+    };
+    char const* SkipName(Skip skip);
+
+    /// One agent's verdict for one link.
+    struct Candidate
+    {
+        Skip Why = Skip::None;
+        Ability const* Pick = nullptr;  // Why None: the ability the order uses
+        uint32 CooldownLeftMs = 0;      // Why Cooldown: the least time an ability of the verb is still down past the fire time
+    };
+
+    /// Whether \a agent takes the \a kind link on \a add fired at \a fireAtMs (\a planned: the orders of this pass not on the
+    /// board yet): the planner's own tests, the first one it fails, or the ability it orders.
+    Candidate Evaluate(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Order> const& planned,
+        Agent const& agent, Add const& add, Verb kind, uint32 fireAtMs);
+
+    /// One agent's verdict on a free add: the verb it came closest to and the test that kept it from that link.
+    struct GapAgent
+    {
+        Agent const* Who = nullptr;
+        Verb Kind = Verb::Max;
+        Candidate Verdict;
+    };
+
+    /// A free add (no hold on it, no open order on it) the planner did not order: the verbs it tries on it now, and per
+    /// agent the closest verdict over those verbs.
+    struct Gap
+    {
+        std::vector<Verb> Verbs;
+        bool Displaced = false;         // a grip or knockback landed lately (the planner tries neither)
+        std::vector<GapAgent> Agents;
+    };
+
+    /// The planner's view of \a add as it stands now, after this pass's orders are on the board.
+    Gap ExplainGap(Snapshot const& snapshot, Lane const& lane, Config const& config, Add const& add);
+
     /// The new orders: for each walking add by its arrival, the next hold (a stun while its diminishing allows, else a
     /// root) timed to the end of the hold on it; with no hold to give, a grip or a knockback while it walks free; and a
     /// slow last, when no hold follows. Each link goes to a bot of a role its rule asks for, with no other open order,
