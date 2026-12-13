@@ -1525,9 +1525,17 @@ void WorldSession::AbortLogin(WorldPackets::Character::LoginFailureReason reason
     SendPacket(WorldPackets::Character::CharacterLoginFailed(reason).Write());
 }
 
-void WorldSession::HandleLoadScreenOpcode(WorldPackets::Character::LoadingScreenNotify& /*loadingScreenNotify*/)
+void WorldSession::HandleLoadScreenOpcode(WorldPackets::Character::LoadingScreenNotify& loadingScreenNotify)
 {
-    // TODO: Do something with this packet
+    if (loadingScreenNotify.Showing)
+        return;
+
+    Player* player = GetPlayer();
+    if (!player || !player->IsInWorld() || int32(player->GetMapId()) != loadingScreenNotify.MapID)
+        return;
+
+    if (InstanceMap* instance = player->GetMap()->ToInstanceMap())
+        instance->SendInstanceGroupSize(player);
 }
 
 void WorldSession::HandleBotPlayerLogin(ObjectGuid guid)

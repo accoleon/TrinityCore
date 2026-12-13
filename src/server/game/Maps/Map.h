@@ -950,6 +950,11 @@ class TC_GAME_API InstanceMap : public Map
         uint32 GetGroupSizeHealthPlayers() const;
         double GetGroupSizeHealthFactor(uint32 players) const;
 
+        // Sends the instance's current group size (SMSG_INSTANCE_GROUP_SIZE_CHANGED) to one player on a flexible difficulty.
+        // The client drops the size it receives while its loading screen is up and shows the difficulty's MaxPlayers, so a
+        // player gets it again when its loading screen closes on this map.
+        void SendInstanceGroupSize(Player* player) const;
+
         TeamId GetTeamIdInInstance() const;
         Team GetTeamInInstance() const { return GetTeamIdInInstance() == TEAM_ALLIANCE ? ALLIANCE : HORDE; }
         Optional<uint32> GetLfgDungeonsId() const { return i_lfgDungeonsId; }
