@@ -1,0 +1,14 @@
+Dummy (dummy-el.stage, Raider's Training Dummy, no raid buffs): Zeflarmel per-hit medians before the fix (build 3ac0e98ecb, 1797192802793-1797192990000) and after (24c95f4577, from 1797193007645); columns: (spell, kind) noncrit n median crit n median ratio
+-- before
+(45284, 'dmg') noncrit 35 5322 crit 53 17269 ratio 3.24
+(117014, 'dmg') noncrit 10 115078 crit 11 374520 ratio 3.25
+(120588, 'dmg') noncrit 14 37138 crit 12 130696 ratio 3.52
+(188196, 'dmg') noncrit 32 19781 crit 52 57835 ratio 2.92
+(285452, 'dmg') noncrit 0 0 crit 50 54547 ratio -
+(285466, 'dmg') noncrit 0 0 crit 45 18774 ratio -
+-- after
+(45284, 'dmg') noncrit 1 5855 crit 4 18898 ratio 3.23
+(117014, 'dmg') noncrit 0 0 crit 1 422243 ratio -
+(188196, 'dmg') noncrit 0 0 crit 5 158327 ratio -
+(285452, 'dmg') noncrit 0 0 crit 5 77052 ratio -
+(285466, 'dmg') noncrit 0 0 crit 5 26292 ratio -
