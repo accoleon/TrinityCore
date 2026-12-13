@@ -132,6 +132,7 @@ enum MageSpells
     SPELL_MAGE_PYROBLAST                         = 11366,
     SPELL_MAGE_PYROCLASM_TALENT                  = 269650,
     SPELL_MAGE_PYROCLASM_BUFF                    = 269651,
+    SPELL_MAGE_FIRE_CLASS_SET_2PC                = 1296583,
     SPELL_MAGE_FROM_THE_ASHES                    = 342344,
     SPELL_MAGE_FIRED_UP_TALENT                   = 1257343,
     SPELL_MAGE_FIRED_UP_BUFF                     = 1257350,
@@ -2278,6 +2279,13 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
             AddPct(pctMod, _pyroclasmPct);
     }
 
+    // Mage Fire 12.1 Class Set 2pc 1296583: "Pyroclasm causes Flamestrike and Pyroblast to always critically strike."
+    void CalcCritChance(Unit const* /*victim*/, float& critChance) const
+    {
+        if (_pyroclasmPct > 0.0f && GetCaster()->HasAura(SPELL_MAGE_FIRE_CLASS_SET_2PC))
+            critChance = 100.0f;
+    }
+
     void HandleAfterCast() const
     {
         Unit* caster = GetCaster();
@@ -2328,6 +2336,7 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_mage_hot_streak_ignite_marker::CalculateDamage);
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_mage_hot_streak_ignite_marker::CalcCritChance);
         AfterCast += SpellCastFn(spell_mage_hot_streak_ignite_marker::HandleAfterCast);
     }
 
