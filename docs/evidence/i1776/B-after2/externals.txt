@@ -1,0 +1,15 @@
+== B-after2: 5 pulls, kills 5/5
+pull  inst  result  dur_s  deaths  externals  defect(on_ext/on_wall)  no_need  lowest tank hp %
+  83  i13  kill    207.6       0          3       0 (0/0)                 3  Hornarbriswc 80.8, Vorgufenwc 85.5
+  84  i15  kill    208.8       0          6       0 (0/0)                 6  Hornarbriswe 84.3, Vorgufenwe 79.5
+  85  i12  kill    199.0       0          3       0 (0/0)                 3  Hornarbriswb 79.6, Vorgufenwb 84.8
+  86  i11  kill    195.1       0          2       0 (0/0)                 2  Hornarbriswa 79.4, Vorgufenwa 77.3
+  87  i14  kill    202.0       0          2       0 (0/0)                 1  Hornarbriswd 80.9, Vorgufenwd 85.0
+total externals 16; defect 0 (on another external 0, of them same caster 0; on own wall 0); no need 15; deaths 0; lowest tank hp per pull [80.8, 79.5, 79.6, 77.3, 80.9] (min 77.3, spread 3.6)
+by spell: Ironbark 8, Life Cocoon 6, Pain Suppression 2
+by caster: Raereilwc 2, Raereilwe 2, Dunoubrelwe 2, Kraenellwb 2, Kraenellwc 1, Kraenellwe 1, Baehelkwe 1, Baehelkwb 1, Raereilwa 1, Baehelkwa 1, Kraenellwd 1, Raereilwd 1
+by target: Zalamwc 1, Shellorrwc 1, Muvlellwc 1, Thaetharswe 1, Lelkraelwe 1, Kriadrarwe 1, Flodrarwe 1, Fuselnwe 1, Nahivlelnwe 1, Zalamwb 1, Thaetharswb 1, Nahivlelnwb 1, Zalamwa 1, Muvlellwa 1, Lelkraelwd 1, Muvlellwd 1
+by row: assigned 16  (source: external_cast 16)
+defects by row: 
+orders: {"issued": 22, "acknowledged": 22, "unacknowledged": 0, "final": {"refused": 2, "cancelled": 4, "landed": 16}, "refused": {"busy": 2}, "cancelled": {"need_gone": 4}, "own_records": 0}
+defect casts:

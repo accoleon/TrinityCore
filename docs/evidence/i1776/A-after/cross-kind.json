@@ -1,0 +1,37 @@
+{
+ "label": "A-after",
+ "run": 4,
+ "rows": 4121,
+ "rows_by_kind_state": {
+  "external/accepted": 48,
+  "external/cancelled": 1,
+  "external/fired": 49,
+  "external/issued": 48,
+  "external/landed": 46,
+  "external/refused": 1,
+  "kick/accepted": 1092,
+  "kick/cancelled": 485,
+  "kick/fired": 612,
+  "kick/issued": 1093,
+  "kick/landed": 612,
+  "kick/refused": 34
+ },
+ "orders_by_kind": {
+  "kick": 1135,
+  "tactic": 0,
+  "group_cooldown": 0,
+  "external": 51
+ },
+ "instances": 16,
+ "id_clashes_across_kinds": 0,
+ "busy_overlaps": 0,
+ "busy_overlaps_cross_kind": 0,
+ "kick_fired_and_stun_landed_on_one_cast": 0,
+ "other_order_cancellations": 0,
+ "details": {
+  "id_clashes": [],
+  "busy": [],
+  "both": [],
+  "other_order": []
+ }
+}

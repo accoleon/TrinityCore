@@ -1,0 +1,2 @@
+outcome rows not interrupted: 631; a kick's trailing effect (<=1000 ms after its kick or landed interrupt, same bot and victim): {'not-casting': 631}; wasted: 0
+orders (whole run, every state change): {'fired': 728, 'landed': 725, 'issued': 1232, 'accepted': 1231, 'cancelled': 503, 'refused cooldown': 22, 'refused range': 22, 'refused silenced': 1, 'refused unknown': 1}
