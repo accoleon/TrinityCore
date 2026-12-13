@@ -28,6 +28,9 @@ when knows(24858) and self_level >= 10 and ready(24858) and in_combat and not ow
 # Sunfire 93402 and Moonfire 8921 are dummy casts (the DoT auras are 164815 and 164812), so
 # dot_still_running never held and Sunfire was recast every GCD. The DoT rules read the aura; Starsurge
 # spends Astral Power above the fillers; Wrath and Starfire fill.
+# Sunfire is kept on the boss-sized enemy while the bot's own target is an add or the Echo of Jawae: retail's Sunfire ticks
+# on Nek'zali for the whole kill (Warcraft Logs Qd8PDF6ZC7MtLWXG#22: 124 ticks over 191 s), and every tick feeds Shooting Stars.
+when knows(93402) and ready(93402) and in_combat and boss_missing_my_aura(164815, 5400) -> cast 93402 boss_missing_my_aura(164815, 5400)
 when knows(93402) and ready(93402) and in_combat and target_aura_remaining(164815) <= 5400 -> cast 93402
 # Moonfire is kept on the boss-sized targets only (victim at least 20 times the druid's health): retail refreshes it
 # on Nek'zali and the Echo of Jawae about every 21 s and never on the walking adds.
