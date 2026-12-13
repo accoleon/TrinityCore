@@ -5161,14 +5161,39 @@ class spell_item_font_of_venomous_rage : public AuraScript
 };
 
 // 1297761 - Voracious Heart of Ula'tek: the equip aura 1297760 holds the primary stat gain (effect 0); effect 0 of the buff
-// raises Strength, effect 1 Agility, and the bearer gets the one of its own primary stat.
+// raises Strength, effect 1 Agility, and the bearer gets the one of its own primary stat. While the buff lasts, each proc
+// (the buff's client proc flags and procs per minute) devours a morsel of the target: Devour Morsel 1305374 deals the
+// equip aura's effect 1 as Physical damage and Devoured Strength 1305376 adds a stack of the equip aura's effect 2 to the
+// bearer's primary stat (effect 0 Agility, effect 1 Strength).
 class spell_item_voracious_heart_of_ulatek : public AuraScript
 {
     static constexpr uint32 SPELL_HEART_EQUIP = 1297760;
+    static constexpr uint32 SPELL_DEVOUR_MORSEL = 1305374;
+    static constexpr uint32 SPELL_DEVOURED_STRENGTH = 1305376;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { SPELL_HEART_EQUIP, EFFECT_0 } });
+        return ValidateSpellEffect({ { SPELL_HEART_EQUIP, EFFECT_2 }, { SPELL_DEVOUR_MORSEL, EFFECT_0 }, { SPELL_DEVOURED_STRENGTH, EFFECT_1 } });
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetUnitOwner()->ToPlayer();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!player || !target || target == player)
+            return;
+
+        if (int32 const damage = OnUseTrinkets::EquipAmount(player, SPELL_HEART_EQUIP, EFFECT_1))
+            player->CastSpell(target, SPELL_DEVOUR_MORSEL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                .AddSpellMod(SPELLVALUE_BASE_POINT0, damage));
+
+        if (int32 const stat = OnUseTrinkets::EquipAmount(player, SPELL_HEART_EQUIP, EFFECT_2))
+        {
+            Stats const primary = player->GetPrimaryStat();
+            player->CastSpell(player, SPELL_DEVOURED_STRENGTH, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                .AddSpellMod(SPELLVALUE_BASE_POINT0, primary == STAT_AGILITY ? stat : 0)
+                .AddSpellMod(SPELLVALUE_BASE_POINT1, primary == STAT_STRENGTH ? stat : 0));
+        }
     }
 
     void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
@@ -5182,6 +5207,7 @@ class spell_item_voracious_heart_of_ulatek : public AuraScript
     {
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_voracious_heart_of_ulatek::CalcAmount, EFFECT_0, SPELL_AURA_MOD_STAT);
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_voracious_heart_of_ulatek::CalcAmount, EFFECT_1, SPELL_AURA_MOD_STAT);
+        OnProc += AuraProcFn(spell_item_voracious_heart_of_ulatek::HandleProc);
     }
 };
 
