@@ -20,6 +20,7 @@
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
 #include "BotInstanceController.h"
+#include "BotOrderEmit.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotTimeline.h"
@@ -180,32 +181,6 @@ namespace
             return Reason::Range;
         return Reason::None;
     }
-
-    void EmitExternalOrderChanges(BotExternalPlan::Board& board, Map const* map)
-    {
-        if (!board.HasChanges())
-            return;
-        for (BotExternalPlan::Change const& order : board.TakeChanges())
-        {
-            BotEvent event("Group", "controller", "order");
-            if (Player const* const player = map ? ObjectAccessor::GetPlayer(map, order.Bot) : nullptr)
-                event.Bot(player);
-            else
-                event.Guid(order.Bot);
-            SpellInfo const* const info = sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE);
-            bool const own = order.Why == BotExternalPlan::Reason::Own;
-            event.By("framework").UInt("order_id", order.Id).Str("kind", "external").Str("bot", order.BotName)
-                .UInt("party", order.Party.GetCounter()).UInt("spell", order.Spell)
-                .Str("spell_name", info ? (*info->SpellName)[LOCALE_enUS] : "")
-                .Str("target", order.TargetName).UInt("target_guid", order.Target.GetCounter())
-                .Str("state", BotKickPlan::StateName(order.State)).Str("reason", BotExternalPlan::ReasonName(order.Why))
-                .UInt("attempt", order.Attempt).UInt("replaces", order.Replaces)
-                .Str("need", own ? "" : BotExternalPlan::NeedName(order.Need))
-                .Int("need_age_ms", own ? 0 : BotExternalPlan::Diff(order.StateMs, order.NeedSinceMs))
-                .Real("projected_pct", order.ProjectedPct).UInt("recovery_ms", order.RecoveryMs).UInt("candidates", order.Candidates)
-                .Emit();
-        }
-    }
 }
 
 namespace BotRotationDetail
@@ -229,7 +204,7 @@ namespace BotRotationDetail
 
 void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* map)
 {
-    BotExternalPlan::Board& board = controller.ExternalBoard().Orders;
+    BotExternalPlan::Lane board = controller.ExternalLane();
     BotExternalPlan::Config const config;
     uint32 const now = GameTime::GetGameTimeMS();
     BotExternalPlan::Snapshot snapshot;
@@ -342,7 +317,7 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
     std::vector<BotExternalPlan::Need> needs = BotExternalPlan::FindNeeds(snapshot, board, config);
     std::vector<BotExternalPlan::Order> orders = BotExternalPlan::PlanExternals(snapshot, board, config, needs);
     board.Commit(snapshot, std::move(orders), std::move(needs));
-    EmitExternalOrderChanges(board, map);
+    BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
 
 void BotRotationMgr::RunExternalOrders(Player* bot)
@@ -360,7 +335,7 @@ void BotRotationMgr::RunExternalOrders(Player* bot)
                 ai->SetExternalOrder(0);
             return;
         }
-        for (BotExternalPlan::Order const& order : controller->ExternalBoard().Orders.Orders())
+        for (BotExternalPlan::Order const& order : controller->ExternalLane().Orders())
             if (order.Bot == bot->GetGUID() && order.Why != BotExternalPlan::Reason::Own && BotExternalPlan::IsUnfired(order.State))
                 mine.push_back({ order.Id, order.State, order.Spell, order.Target, order.StateMs });
     }
@@ -382,11 +357,11 @@ void BotRotationMgr::RunExternalOrders(Player* bot)
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
         if (!controller)
             return;
-        BotExternalPlan::Board& board = controller->ExternalBoard().Orders;
+        BotOrder::Board& orders = controller->OrderBoard();
         for (auto const& [id, refusal] : answers)
-            board.Ack(id, refusal, now);
-        EmitExternalOrderChanges(board, bot->GetMap());
-        for (BotExternalPlan::Order const& order : board.Orders())
+            orders.Ack(id, refusal, now);
+        BotOrder::EmitChanges(orders, bot->GetMap());
+        for (BotExternalPlan::Order const& order : controller->ExternalLane().Orders())
             if (order.Bot == bot->GetGUID() && order.Why != BotExternalPlan::Reason::Own
                 && (order.State == BotExternalPlan::OrderState::Accepted || order.State == BotExternalPlan::OrderState::Fired))
                 holdSpell = order.Spell;
@@ -406,7 +381,7 @@ std::optional<bool> BotRotationMgr::ExternalOrderGate(Player* bot, Unit* target)
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return std::nullopt;
-    BotExternalPlan::Board& board = controller->ExternalBoard().Orders;
+    BotExternalPlan::Lane board = controller->ExternalLane();
     if (!board.Planned(party))
         return std::nullopt;
     BotExternalPlan::Config const config;
@@ -442,7 +417,7 @@ std::pair<uint32, Unit*> BotRotationMgr::AssignedExternal(Player* bot) const
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return { 0, nullptr };
-    BotExternalPlan::Order const* const order = controller->ExternalBoard().Orders.AcceptedOrderOf(bot->GetGUID());
+    BotExternalPlan::Order const* const order = controller->ExternalLane().AcceptedOrderOf(bot->GetGUID());
     if (!order)
         return { 0, nullptr };
     Unit* const target = ObjectAccessor::GetUnit(*bot, order->Target);
@@ -459,10 +434,9 @@ uint64 BotRotationMgr::FireExternalOrder(Player* bot, Unit* target, SpellInfo co
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return 0;
-    BotExternalPlan::Board& board = controller->ExternalBoard().Orders;
-    uint64 const id = board.Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), target->GetGUID(), target->GetName(), info->Id,
-        GameTime::GetGameTimeMS());
-    EmitExternalOrderChanges(board, bot->GetMap());
+    uint64 const id = controller->ExternalLane().Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), target->GetGUID(),
+        target->GetName(), info->Id, GameTime::GetGameTimeMS());
+    BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
     return id;
 }
 
@@ -473,9 +447,8 @@ void BotRotationMgr::NoteExternalOutcome(Player* bot, uint32 spellId, Unit const
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return;
-    BotExternalPlan::Board& board = controller->ExternalBoard().Orders;
-    board.Outcome(bot->GetGUID(), spellId, target->GetGUID(), GameTime::GetGameTimeMS());
-    EmitExternalOrderChanges(board, bot->GetMap());
+    controller->ExternalLane().Outcome(bot->GetGUID(), spellId, target->GetGUID(), GameTime::GetGameTimeMS());
+    BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
 }
 
 bool BotRotationMgr::ExternalWallFirst(Player* bot) const
@@ -486,5 +459,5 @@ bool BotRotationMgr::ExternalWallFirst(Player* bot) const
     if (!group)
         return false;
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
-    return controller && controller->ExternalBoard().Orders.Planned(group->GetGUID());
+    return controller && controller->ExternalLane().Planned(group->GetGUID());
 }

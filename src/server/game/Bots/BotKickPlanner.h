@@ -18,14 +18,16 @@
 #ifndef TRINITYCORE_BOT_KICK_PLANNER_H
 #define TRINITYCORE_BOT_KICK_PLANNER_H
 
+#include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <utility>
 #include <string>
 #include <vector>
 
-/// The kick orders of one instance: the order records (`Order`), the board that moves them through their states
-/// (`Board`) and the planner that decides which kicker takes which enemy cast (`PlanKicks`).
+/// The kick lane of the instance's order board (`BotOrder::Board`): the planner that decides which kicker takes which
+/// enemy cast (`PlanKicks`) and the lane that moves the kick records through their states (`Lane`).
 ///
 /// Nothing here reads the world: the instance controller builds a `Snapshot` (units, casts, cooldowns, reach) on the
 /// instance map's worker, the planner is a function of that snapshot and the board, and the executor (each bot's tick)
@@ -33,66 +35,16 @@
 /// through `After` so the 49-day wrap does not matter.
 namespace BotKickPlan
 {
-    enum class OrderKind : uint8 { Kick };
-
-    /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
-    enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
-
-    enum class OrderReason : uint8
-    {
-        None,
-        // refusals (the executor's check, or the controller's for a kicker that cannot answer)
-        Cooldown, Range, Stunned, Silenced, Pacified, Dead, Resource, Busy, Unknown,
-        // cancellations and expiry
-        CastEnded, CasterDead, OtherInterrupt, NotCast, Deadline,
-        // misses (the interrupt effect's own result, or no result)
-        NotCasting, NotInterruptible, NoOutcome,
-        // a kick the bot fired with no order (recorded, not ordered)
-        Own
-    };
-
-    char const* KindName(OrderKind kind);
-    char const* StateName(OrderState state);
-    char const* ReasonName(OrderReason reason);
-
-    /// Issued, Accepted: the kick is still to come.
-    inline bool IsUnfired(OrderState state) { return state == OrderState::Issued || state == OrderState::Accepted; }
-    /// Unfired, or fired with no outcome yet.
-    inline bool IsOpen(OrderState state) { return IsUnfired(state) || state == OrderState::Fired; }
-    /// The order's kicker will not stop the cast; a backup may take it.
-    inline bool IsFailed(OrderState state)
-    {
-        return state == OrderState::Refused || state == OrderState::Missed || state == OrderState::Expired;
-    }
-    /// \a a is later than \a b on the wrapping millisecond clock.
-    inline bool After(uint32 a, uint32 b) { return int32(a - b) > 0; }
-    inline int64 Diff(uint32 a, uint32 b) { return int64(int32(a - b)); }
-
-    struct Order
-    {
-        uint64 Id = 0;
-        OrderKind Kind = OrderKind::Kick;
-        ObjectGuid Bot;                 // the executor; on an `Own` record the bot that kicked
-        std::string BotName;
-        ObjectGuid Target;              // the caster to kick
-        uint32 TargetEntry = 0;
-        ObjectGuid CastId;              // the enemy cast instance (Spell::m_castId); empty while the cast is predicted
-        uint32 Spell = 0;               // the enemy cast
-        uint32 KickSpell = 0;           // the bot's interrupt
-        uint32 IssuedMs = 0;
-        uint32 DueMs = 0;               // the cast's (predicted) start
-        uint32 EndMs = 0;               // the cast's (predicted) end
-        uint32 DeadlineMs = 0;          // fire by: the end minus the last window a kick still lands in
-        uint32 ExpireMs = 0;            // the record's end
-        uint8 Priority = 5;             // the kick danger rank (1 deadly .. 5)
-        uint8 Ordinal = 0;              // the order's place among the kicks planned on its caster (1st, 2nd, ...)
-        bool StepIn = false;            // the kicker walks to the caster (a melee kick out of reach)
-        OrderState State = OrderState::Issued;
-        OrderReason Reason = OrderReason::None;
-        uint32 StateMs = 0;             // when the order entered its state
-        uint8 Attempt = 0;              // reassignments of the same cast before this order
-        uint64 Replaces = 0;            // the order this one reassigns
-    };
+    using BotOrder::After;
+    using BotOrder::Change;
+    using BotOrder::Diff;
+    using BotOrder::IsFailed;
+    using BotOrder::IsOpen;
+    using BotOrder::IsUnfired;
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using OrderReason = BotOrder::Reason;
 
     /// One member that can interrupt: its rank in the party's kick order (lower first) and its interrupt.
     struct Kicker
@@ -140,11 +92,13 @@ namespace BotKickPlan
         std::vector<Need> Needs;
         std::vector<ObjectGuid> AliveCasters;
         std::vector<ObjectGuid> OpenCasts;
+        std::vector<ObjectGuid> StunnedCasters;     // the casters a stun aura holds now
 
         Kicker const* FindKicker(ObjectGuid bot) const;
         Reach const* FindReach(ObjectGuid bot, ObjectGuid caster) const;
         bool CasterAlive(ObjectGuid caster) const;
         bool CastOpen(ObjectGuid castId) const;
+        bool CasterStunned(ObjectGuid caster) const;
     };
 
     struct Config
@@ -157,13 +111,21 @@ namespace BotKickPlan
         uint32 KeepMs = 15000;          // a closed record stays this long (reassignment history, the veto)
     };
 
-    /// One state change, as the order stood after it.
-    using Change = Order;
+    /// The kick lane's own state: keyed by caster, the kicks planned on it so far.
+    struct State
+    {
+        std::map<ObjectGuid, uint8> Ordinal;   // bot-state: owner State
+        void Clear() { Ordinal.clear(); }
+    };
 
-    class Board
+    /// The kick records of a board. The ids, the states, the change stream and the acknowledgement are the board's.
+    class Lane
     {
     public:
-        std::vector<Order> const& Orders() const { return _orders; }
+        Lane(BotOrder::Board& board, State& state) : _board(board), _state(state) { }
+
+        BotOrder::Board const& Board() const { return _board; }
+        auto Orders() const { return std::as_const(_board).Of(OrderKind::Kick); }
         Order* Find(uint64 id);
         Order const* Find(uint64 id) const;
 
@@ -176,8 +138,6 @@ namespace BotKickPlan
         /// Bind \a order to the cast instance that opened, ending at \a endMs.
         void Bind(Order& order, ObjectGuid castId, uint32 endMs, Config const& config);
 
-        /// The executor's answer: Issued -> Accepted, or Issued/Accepted -> Refused{reason}.
-        bool Ack(uint64 id, OrderReason refusal, uint32 nowMs);
         /// The executor's kick was accepted by the core (SPELL_CAST_OK) at \a castId: its open order is Fired; with no
         /// order a record is opened in state Fired, reason Own. Returns the order.
         Order* Fire(ObjectGuid bot, std::string const& botName, ObjectGuid caster, uint32 casterEntry, ObjectGuid castId,
@@ -189,32 +149,25 @@ namespace BotKickPlan
             uint32 spell, uint32 kickSpell, OrderReason reason, uint32 nowMs);
 
         /// The controller's sweep: ack timeouts, deadlines, misses past the grace, casts that ended or never started,
-        /// kickers that are gone; binds predicted orders to the casts that opened; drops old closed records.
+        /// kickers that are gone, casters a tactic stun covers; binds predicted orders to the casts that opened; drops
+        /// old closed records.
         void Sweep(Snapshot const& snapshot, Config const& config);
         /// Adds the planner's new orders (ids, ordinals and the issue time are given here).
         void Commit(std::vector<Order> orders, uint32 nowMs);
-
-        /// The state changes since the last call, in order.
-        std::vector<Change> TakeChanges();
-        bool HasChanges() const { return !_changes.empty(); }
-
-        void Clear() { _orders.clear(); _changes.clear(); _ordinal.clear(); }
+        /// Drops every kick record and the lane's state (the pending changes stay in the board's stream).
+        void Clear();
 
     private:
-        void SetState(Order& order, OrderState state, OrderReason reason, uint32 nowMs);
-
-        std::vector<Order> _orders;
-        std::vector<Change> _changes;
-        uint64 _nextId = 1;
-        /// Keyed by caster: the kicks planned on it so far.
-        std::map<ObjectGuid, uint8> _ordinal;   // bot-state: owner Board
+        BotOrder::Board& _board;
+        State& _state;
     };
 
     /// The new orders for the needs no open order covers. Needs are taken by danger, then by end; each goes to the
     /// first kicker in rank order of its group that: is alive, has not failed this cast already, will have its
     /// interrupt back before the cast's last window (its cooldown now and the kicks it is already committed to), and
-    /// reaches the caster (in range first, then a melee step-in that arrives in time).
-    std::vector<Order> PlanKicks(Snapshot const& snapshot, Board const& board, Config const& config);
+    /// reaches the caster (in range first, then a melee step-in that arrives in time). A cast whose caster a tactic stun
+    /// covers (`BotOrder::StunCoversKick`) gets no order.
+    std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config);
 }
 
 #endif // TRINITYCORE_BOT_KICK_PLANNER_H

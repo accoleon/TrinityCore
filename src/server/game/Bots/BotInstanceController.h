@@ -22,6 +22,7 @@
 #include "BotDungeonMgr.h"
 #include "BotExternalPlanner.h"
 #include "BotKickPlanner.h"
+#include "BotOrderBoard.h"
 #include "BotTacticPlanner.h"
 #include "BotTimeline.h"
 #include "Define.h"
@@ -67,9 +68,10 @@ struct BotEncounterBoard
     std::map<std::pair<ObjectGuid, uint8>, uint32> TacticLastCast;      // bot-state: owner BotEncounterBoard
     std::map<ObjectGuid, ObjectGuid> TacticKitLogged;                   // bot-state: owner BotEncounterBoard
     std::unordered_map<ObjectGuid, HazardSide> HazardSides;             // bot-state: owner BotEncounterBoard
-    /// The tactic orders (`BotTacticPlan`): on a controller's board they replace the claims, the targets each bot picks
-    /// and the per-bot gap of the tactic step; the process-wide board has none.
-    BotTacticPlan::Board TacticOrders;
+    /// The tactic lane's state (`BotTacticPlan`): on a controller's board the tactic orders (on the controller's order
+    /// board) replace the claims, the targets each bot picks and the per-bot gap of the tactic step; the process-wide
+    /// board has none.
+    BotTacticPlan::State TacticPlan;
     /// When the controller last planned them (`BotRotationMgr::PlanTacticOrders`).
     uint32 TacticLastPlanMs = 0;
 };
@@ -113,9 +115,9 @@ struct BotKickBoard
     std::map<std::pair<ObjectGuid, uint64>, uint32> KickPassBuilt;   // bot-state: owner BotKickBoard
     /// Keyed by victim guid.
     std::map<ObjectGuid, InterruptClaim> InterruptClaims;            // bot-state: owner BotKickBoard
-    /// The kick orders (`BotKickPlan`): on a controller's board they replace `InterruptClaims` (which then stays empty);
-    /// the process-wide board keeps the claims and has no orders.
-    BotKickPlan::Board Orders;
+    /// The kick lane's state (`BotKickPlan`): on a controller's board the kick orders (on the controller's order board)
+    /// replace `InterruptClaims` (which then stays empty); the process-wide board keeps the claims and has no orders.
+    BotKickPlan::State Plan;
     /// When the controller last planned (`BotRotationMgr::PlanKickOrders`).
     uint32 LastPlanMs = 0;
 
@@ -132,12 +134,12 @@ struct BotKickBoard
     }
 };
 
-/// The group cooldown coordination of one instance: the order board (`BotCooldownPlan`) and, per party, when its
+/// The group cooldown coordination of one instance: the lane's state (`BotCooldownPlan`) and, per party, when its
 /// group-deadly window opened and when the deadly count was last reached. Written by `BotRotationMgr`
 /// (`PlanCooldownOrders`, the executor, the cast and outcome hooks).
 struct BotCooldownBoard
 {
-    BotCooldownPlan::Board Orders;
+    BotCooldownPlan::State Plan;
     /// When the controller last planned (`BotRotationMgr::PlanCooldownOrders`), getMSTime().
     uint32 LastPlanMs = 0;
     /// Keyed by party: GameTime ms.
@@ -149,11 +151,11 @@ struct BotCooldownBoard
     std::map<ObjectGuid, uint32> PolicyScanMs;      // bot-state: owner BotCooldownBoard
 };
 
-/// The external coordination of one instance: the order board (`BotExternalPlan`). Written by `BotRotationMgr`
+/// The external coordination of one instance: the lane's state (`BotExternalPlan`). Written by `BotRotationMgr`
 /// (`PlanExternalOrders`, the executor, the `external_claimed` gate's asks, the cast and aura hooks).
 struct BotExternalBoard
 {
-    BotExternalPlan::Board Orders;
+    BotExternalPlan::State Plan;
     /// When the controller last planned (`BotRotationMgr::PlanExternalOrders`), getMSTime().
     uint32 LastPlanMs = 0;
 };
@@ -271,6 +273,13 @@ public:
     BotKickBoard& KickBoard() { return _kickBoard; }
     BotCooldownBoard& CooldownBoard() { return _cooldownBoard; }
     BotExternalBoard& ExternalBoard() { return _externalBoard; }
+    /// The instance's one order board: every kind's records (`BotOrder::Board`).
+    BotOrder::Board& OrderBoard() { return _orderBoard; }
+    /// The records of one kind on the order board, with that kind's own state.
+    BotKickPlan::Lane KickLane() { return BotKickPlan::Lane(_orderBoard, _kickBoard.Plan); }
+    BotTacticPlan::Lane TacticLane() { return BotTacticPlan::Lane(_orderBoard, _encounterBoard.TacticPlan); }
+    BotCooldownPlan::Lane CooldownLane() { return BotCooldownPlan::Lane(_orderBoard, _cooldownBoard.Plan); }
+    BotExternalPlan::Lane ExternalLane() { return BotExternalPlan::Lane(_orderBoard, _externalBoard.Plan); }
 
 private:
     friend class BotDungeonMgr;
@@ -298,6 +307,7 @@ private:
     BotKickBoard _kickBoard;
     BotCooldownBoard _cooldownBoard;
     BotExternalBoard _externalBoard;
+    BotOrder::Board _orderBoard;
 };
 
 /// The controllers by instance id, and two indexes: each bot and each group to the instance whose controller holds
@@ -409,6 +419,8 @@ public:
 
     Board* operator->() const { return _board; }
     Board& operator*() const { return *_board; }
+    /// The controller whose copy this is (null: the process-wide copy).
+    BotInstanceController* Controller() const { return _controller ? &*_controller : nullptr; }
     /// The controller's copy (false: the process-wide copy, whose mutex this object holds).
     bool Controlled() const { return static_cast<bool>(_controller); }
 

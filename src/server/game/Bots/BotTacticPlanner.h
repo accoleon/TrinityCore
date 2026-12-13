@@ -18,74 +18,40 @@
 #ifndef TRINITYCORE_BOT_TACTIC_PLANNER_H
 #define TRINITYCORE_BOT_TACTIC_PLANNER_H
 
-#include "BotKickPlanner.h"
+#include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <string>
+#include <utility>
 #include <vector>
 
-/// The tactic orders of one instance: who stuns, roots, slows, knocks back or grips which walking add, and when.
+/// The tactic lane of the instance's order board (`BotOrder::Board`): who stuns, roots, slows, knocks back or grips which
+/// walking add, and when.
 ///
-/// The board is its own (not the kick board's `Order`): a tactic order is bound to a unit and a time to fire (the end of
-/// the control already on the unit), not to an enemy cast instance, and its outcome is an aura or a displacement on the
-/// unit, not an interrupt result. The states and the wrapping clock are the kick board's (`BotKickPlan::OrderState`,
-/// `After`, `Diff`).
+/// A tactic order is bound to a unit and a time to fire (the end of the control already on the unit), not to an enemy
+/// cast instance, and its outcome is an aura or a displacement on the unit, not an interrupt result. The states and the
+/// wrapping clock are the board's (`BotOrder::OrderState`, `After`, `Diff`).
 ///
 /// Nothing here reads the world: the instance controller builds a `Snapshot` on the instance map's worker, the planner
 /// is a function of it and the board, the executor (each bot's tick) acknowledges and fires, and the aura and spell hit
 /// hooks report the outcome. Times are `getMSTime()` milliseconds.
 namespace BotTacticPlan
 {
-    using BotKickPlan::OrderState;
-    using BotKickPlan::After;
-    using BotKickPlan::Diff;
-    using BotKickPlan::IsOpen;
-    using BotKickPlan::IsUnfired;
-    using BotKickPlan::IsFailed;
-
-    /// The verbs, in `BotEncounter::Tactic`'s values.
-    enum class Verb : uint8 { Slow, Root, Stun, Knockback, Grip, Max };
-
-    enum class Reason : uint8
-    {
-        None,
-        // refusals (the executor's check, or the controller's for a bot that cannot answer)
-        Cooldown, Range, LineOfSight, Direction, Stunned, Dead, Busy, NotKnown, Unknown,
-        // cancellations and expiry
-        TargetDead, TargetGone, Deadline,
-        // misses (the spell hit's result on the target, or no result)
-        Immune, DiminishImmune, Miss, NoOutcome
-    };
-
-    char const* VerbName(Verb verb);
-    char const* ReasonName(Reason reason);
-    /// A verb that holds the unit in place for an aura's length (stun, root).
-    inline bool IsHold(Verb verb) { return verb == Verb::Stun || verb == Verb::Root; }
-    /// A verb that moves the unit (knockback, grip).
-    inline bool IsDisplace(Verb verb) { return verb == Verb::Knockback || verb == Verb::Grip; }
-
-    struct Order
-    {
-        uint64 Id = 0;
-        ObjectGuid Bot;
-        std::string BotName;
-        ObjectGuid Target;
-        uint32 TargetEntry = 0;
-        Verb Kind = Verb::Max;
-        uint32 Spell = 0;               // the bot's ability
-        uint32 CastMs = 0;              // from the fire to the effect: the cast time and the missile's flight (the order fires this
-                                        // much before the hold it follows ends, and its outcome comes this much later)
-        uint32 IssuedMs = 0;
-        uint32 FireAtMs = 0;            // fire no earlier: the end of the hold already on the target (now when none)
-        uint32 DeadlineMs = 0;          // fire by
-        uint32 CoverEndMs = 0;          // the hold's end the order was timed to (0: the target was free)
-        uint8 Link = 0;                 // the order's place in its target's chain (1st, 2nd, ...)
-        OrderState State = OrderState::Issued;
-        Reason Why = Reason::None;
-        uint32 StateMs = 0;
-        uint8 Attempt = 0;              // reassignments of the same link before this order
-        uint64 Replaces = 0;            // the order this one reassigns
-    };
+    using BotOrder::After;
+    using BotOrder::Change;
+    using BotOrder::Diff;
+    using BotOrder::IsDisplace;
+    using BotOrder::IsFailed;
+    using BotOrder::IsHold;
+    using BotOrder::IsOpen;
+    using BotOrder::IsUnfired;
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+    using BotOrder::Verb;
+    using BotOrder::VerbName;
+    using BotOrder::ReasonName;
 
     /// One ability an agent answers a verb with.
     struct Ability
@@ -101,6 +67,7 @@ namespace BotTacticPlan
     {
         ObjectGuid Bot;
         std::string Name;
+        ObjectGuid Party;
         uint8 Roles = 0;
         bool Alive = true;
         bool CanAct = true;             // not stunned, feared or confused
@@ -168,16 +135,25 @@ namespace BotTacticPlan
         uint32 KeepMs = 25000;          // a closed record stays this long (past MissHoldMs)
     };
 
-    using Change = Order;
+    /// The tactic lane's own state.
+    struct State
+    {
+        std::vector<std::pair<ObjectGuid, uint8>> Links;   // bot-state: owner State
+        /// Keyed by ability: (landed, missed with no outcome).
+        std::vector<std::pair<uint32, std::pair<uint32, uint32>>> SpellResults;   // bot-state: owner State
+        void Clear() { Links.clear(); SpellResults.clear(); }
+    };
 
-    class Board
+    /// The tactic records of a board. The ids, the acknowledgement and the change stream are the board's.
+    class Lane
     {
     public:
-        std::vector<Order> const& Orders() const { return _orders; }
+        Lane(BotOrder::Board& board, State& state) : _board(board), _state(state) { }
+
+        BotOrder::Board const& Board() const { return _board; }
+        auto Orders() const { return std::as_const(_board).Of(OrderKind::Tactic); }
         Order* Find(uint64 id);
 
-        /// The executor's answer: Issued -> Accepted, or Issued/Accepted -> Refused{reason}.
-        bool Ack(uint64 id, Reason refusal, uint32 nowMs);
         /// The core accepted the order's cast (SPELL_CAST_OK): Accepted -> Fired. An order the hit hook already closed
         /// (the aura applied inside the cast call) stays closed.
         bool Fire(uint64 id, uint32 nowMs);
@@ -191,10 +167,6 @@ namespace BotTacticPlan
         /// Adds the planner's new orders (ids, links and the issue time are given here).
         void Commit(std::vector<Order> orders, uint32 nowMs);
 
-        std::vector<Change> TakeChanges();
-        bool HasChanges() const { return !_changes.empty(); }
-        void Clear() { _orders.clear(); _changes.clear(); _links.clear(); _spellResults.clear(); }
-
         /// An ability whose orders on this board were fired `DeadSpellFires` times with no outcome and never landed
         /// (a spell the core carries out with no effect on the unit): the planner orders it no more.
         bool SpellDead(uint32 spell) const;
@@ -203,20 +175,16 @@ namespace BotTacticPlan
     private:
         void SetState(Order& order, OrderState state, Reason why, uint32 nowMs);
 
-        std::vector<Order> _orders;
-        std::vector<Change> _changes;
-        uint64 _nextId = 1;
-        std::vector<std::pair<ObjectGuid, uint8>> _links;   // bot-state: owner Board
-        /// Keyed by ability: (landed, missed with no outcome).
-        std::vector<std::pair<uint32, std::pair<uint32, uint32>>> _spellResults;
+        BotOrder::Board& _board;
+        State& _state;
     };
 
     /// The new orders: for each walking add by its arrival, the next hold (a stun while its diminishing allows, else a
     /// root) timed to the end of the hold on it; with no hold to give, a grip or a knockback while it walks free; and a
     /// slow last, when no hold follows. Each link goes to a bot of a role its rule asks for, with no other open order,
     /// whose ability is back by the fire time, reaches the add now and has not missed lately; among those the one ordered
-    /// least recently.
-    std::vector<Order> PlanTactics(Snapshot const& snapshot, Board const& board, Config const& config);
+    /// least recently. A bot holding an unfired group cooldown or external order is busy (`BotOrder::BusyForOtherKind`).
+    std::vector<Order> PlanTactics(Snapshot const& snapshot, Lane const& lane, Config const& config);
 }
 
 #endif // TRINITYCORE_BOT_TACTIC_PLANNER_H

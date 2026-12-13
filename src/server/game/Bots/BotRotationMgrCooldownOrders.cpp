@@ -21,6 +21,7 @@
 #include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
+#include "BotOrderEmit.h"
 #include "BotMgr.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
@@ -83,32 +84,6 @@ namespace
             return Reason::Cooldown;
         return Reason::None;
     }
-
-    void EmitCooldownOrderChanges(BotCooldownPlan::Board& board, Map const* map)
-    {
-        if (!board.HasChanges())
-            return;
-        for (BotCooldownPlan::Change const& order : board.TakeChanges())
-        {
-            BotEvent event("Group", "controller", "order");
-            if (Player const* const player = map ? ObjectAccessor::GetPlayer(map, order.Bot) : nullptr)
-                event.Bot(player);
-            else
-                event.Guid(order.Bot);
-            SpellInfo const* const info = sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE);
-            bool const own = order.Why == BotCooldownPlan::Reason::Own;
-            event.By("framework").UInt("order_id", order.Id).Str("kind", "group_cooldown").Str("bot", order.BotName)
-                .UInt("party", order.Party.GetCounter()).UInt("spell", order.Spell)
-                .Str("spell_name", info ? (*info->SpellName)[LOCALE_enUS] : "")
-                .Str("state", BotKickPlan::StateName(order.State)).Str("reason", BotCooldownPlan::ReasonName(order.Why))
-                .UInt("attempt", order.Attempt).UInt("replaces", order.Replaces).UInt("rank", order.Rank)
-                .UInt("window_id", own ? 0 : order.WindowKey).Str("driver", own ? "" : BotCooldownPlan::KindName(order.Kind))
-                .UInt("driver_spell", order.DriverSpell)
-                .Int("window_start_in_ms", own ? 0 : BotCooldownPlan::Diff(order.WindowStartMs, order.StateMs))
-                .Int("window_end_in_ms", own ? 0 : BotCooldownPlan::Diff(order.WindowEndMs, order.StateMs))
-                .Emit();
-        }
-    }
 }
 
 namespace
@@ -139,7 +114,7 @@ namespace
 void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* map)
 {
     BotCooldownBoard& cooldowns = controller.CooldownBoard();
-    BotCooldownPlan::Board& board = cooldowns.Orders;
+    BotCooldownPlan::Lane board = controller.CooldownLane();
     BotCooldownPlan::Config const config;
     uint32 const now = GameTime::GetGameTimeMS();
     BotCooldownPlan::Snapshot snapshot;
@@ -265,7 +240,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
     std::vector<std::pair<ObjectGuid, uint64>> noCandidate;
     std::vector<BotCooldownPlan::Order> orders = BotCooldownPlan::PlanCooldowns(snapshot, board, config, noCandidate);
     board.Commit(snapshot, std::move(orders), std::move(noCandidate));
-    EmitCooldownOrderChanges(board, map);
+    BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
 
 void BotRotationMgr::RunCooldownOrders(Player* bot)
@@ -283,7 +258,7 @@ void BotRotationMgr::RunCooldownOrders(Player* bot)
                 ai->SetGroupCooldownOrder(0);
             return;
         }
-        for (BotCooldownPlan::Order const& order : controller->CooldownBoard().Orders.Orders())
+        for (BotCooldownPlan::Order const& order : controller->CooldownLane().Orders())
             if (order.Bot == bot->GetGUID() && order.Why != BotCooldownPlan::Reason::Own && BotCooldownPlan::IsUnfired(order.State))
                 mine.push_back({ order.Id, order.State, order.Spell, order.StateMs });
     }
@@ -304,11 +279,11 @@ void BotRotationMgr::RunCooldownOrders(Player* bot)
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
         if (!controller)
             return;
-        BotCooldownPlan::Board& board = controller->CooldownBoard().Orders;
+        BotOrder::Board& orders = controller->OrderBoard();
         for (auto const& [id, refusal] : answers)
-            board.Ack(id, refusal, now);
-        EmitCooldownOrderChanges(board, bot->GetMap());
-        for (BotCooldownPlan::Order const& order : board.Orders())
+            orders.Ack(id, refusal, now);
+        BotOrder::EmitChanges(orders, bot->GetMap());
+        for (BotCooldownPlan::Order const& order : controller->CooldownLane().Orders())
             if (order.Bot == bot->GetGUID() && order.Why != BotCooldownPlan::Reason::Own
                 && (order.State == BotCooldownPlan::OrderState::Accepted || order.State == BotCooldownPlan::OrderState::Fired))
                 holdSpell = order.Spell;
@@ -327,7 +302,7 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot) const
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
         if (!controller)
             return std::nullopt;
-        BotCooldownPlan::Board const& board = controller->CooldownBoard().Orders;
+        BotCooldownPlan::Lane const board = controller->CooldownLane();
         if (!board.Planned(party))
             return std::nullopt;
         if (board.AcceptedOrderOf(bot->GetGUID()))
@@ -359,9 +334,8 @@ void BotRotationMgr::NoteGroupCooldownOutcome(Player* bot, Unit const* target)
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return;
-    BotCooldownPlan::Board& board = controller->CooldownBoard().Orders;
-    board.Outcome(bot->GetGUID(), GameTime::GetGameTimeMS());
-    EmitCooldownOrderChanges(board, bot->GetMap());
+    controller->CooldownLane().Outcome(bot->GetGUID(), GameTime::GetGameTimeMS());
+    BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
 }
 
 uint64 BotRotationMgr::FireCooldownOrder(Player* bot, SpellInfo const* info)
@@ -372,8 +346,8 @@ uint64 BotRotationMgr::FireCooldownOrder(Player* bot, SpellInfo const* info)
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return 0;
-    BotCooldownPlan::Board& board = controller->CooldownBoard().Orders;
-    uint64 const id = board.Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), info->Id, EffectMsOf(info), GameTime::GetGameTimeMS());
-    EmitCooldownOrderChanges(board, bot->GetMap());
+    uint64 const id = controller->CooldownLane().Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), info->Id, EffectMsOf(info),
+        GameTime::GetGameTimeMS());
+    BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
     return id;
 }

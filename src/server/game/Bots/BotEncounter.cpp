@@ -21,6 +21,7 @@
 #include "DatabaseEnv.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
+#include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
 #include "BotHealPredict.h"
 #include "GameTime.h"
@@ -1675,8 +1676,8 @@ char const* RotationHoldRefusal(Player const* bot, Unit const* target, SpellInfo
         leftMs = uint32(left);
         return "held";
     }
-    for (BotTacticPlan::Order const& order : controller->EncounterBoard().TacticOrders.Orders())
-        if (order.Target == target->GetGUID() && order.Bot != bot->GetGUID() && BotTacticPlan::IsHold(order.Kind)
+    for (BotTacticPlan::Order const& order : controller->TacticLane().Orders())
+        if (order.Target == target->GetGUID() && order.Bot != bot->GetGUID() && BotTacticPlan::IsHold(order.Tactic.Verb)
             && BotTacticPlan::IsOpen(order.State))
             return "ordered";
     return nullptr;
@@ -1720,9 +1721,9 @@ namespace
         BotTacticPlan::Reason const reason = landed ? BotTacticPlan::Reason::None
             : missReason == 1 ? BotTacticPlan::Reason::Immune
             : missReason == 2 ? BotTacticPlan::Reason::DiminishImmune : BotTacticPlan::Reason::Miss;
-        BotTacticPlan::Board& board = controller->EncounterBoard().TacticOrders;
-        board.Outcome(player->GetGUID(), target->GetGUID(), BotTacticPlan::Verb(verb), landed, reason, getMSTime());
-        EmitTacticOrderChanges(board, target->GetMap());
+        BotTacticPlan::Lane lane = controller->TacticLane();
+        lane.Outcome(player->GetGUID(), target->GetGUID(), BotTacticPlan::Verb(verb), landed, reason, getMSTime());
+        BotOrder::EmitChanges(controller->OrderBoard(), target->GetMap());
     }
 }
 
@@ -1774,27 +1775,5 @@ void NoteControlHit(WorldObject const* caster, Unit* target, SpellInfo const* in
         TacticOutcome(player, target, verb, false, drImmune ? 2 : (miss == SPELL_MISS_IMMUNE || miss == SPELL_MISS_IMMUNE2) ? 1 : 3);
     else if (verb == Tactic::Knockback || verb == Tactic::Grip)
         TacticOutcome(player, target, verb, true, 0);
-}
-
-void EmitTacticOrderChanges(BotTacticPlan::Board& board, Map const* map)
-{
-    if (!board.HasChanges())
-        return;
-    for (BotTacticPlan::Change const& order : board.TakeChanges())
-    {
-        BotEvent event("Group", "controller", "order");
-        if (Player const* const player = map ? ObjectAccessor::GetPlayer(map, order.Bot) : nullptr)
-            event.Bot(player);
-        else
-            event.Guid(order.Bot);
-        event.By("framework").UInt("order_id", order.Id).Str("kind", "tactic").Str("verb", BotTacticPlan::VerbName(order.Kind))
-            .Str("bot", order.BotName).UInt("target_guid", order.Target.GetCounter()).UInt("target_entry", order.TargetEntry)
-            .UInt("spell", order.Spell).Str("state", BotKickPlan::StateName(order.State)).Str("reason", BotTacticPlan::ReasonName(order.Why))
-            .UInt("attempt", order.Attempt).UInt("replaces", order.Replaces).UInt("link", order.Link)
-            .Int("fire_in_ms", BotTacticPlan::Diff(order.FireAtMs, order.StateMs))
-            .Int("deadline_in_ms", BotTacticPlan::Diff(order.DeadlineMs, order.StateMs))
-            .Int("cover_end_in_ms", order.CoverEndMs ? BotTacticPlan::Diff(order.CoverEndMs, order.StateMs) : 0)
-            .Emit();
-    }
 }
 }

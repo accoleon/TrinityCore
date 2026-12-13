@@ -28,44 +28,6 @@ namespace BotTacticPlan
         constexpr uint8 IfNotSlowed = 0x1;
     }
 
-    char const* VerbName(Verb verb)
-    {
-        switch (verb)
-        {
-            case Verb::Slow:      return "slow";
-            case Verb::Root:      return "root";
-            case Verb::Stun:      return "stun";
-            case Verb::Knockback: return "knockback";
-            case Verb::Grip:      return "grip";
-            default:              return "unknown";
-        }
-    }
-
-    char const* ReasonName(Reason reason)
-    {
-        switch (reason)
-        {
-            case Reason::None:           return "";
-            case Reason::Cooldown:       return "cooldown";
-            case Reason::Range:          return "range";
-            case Reason::LineOfSight:    return "line_of_sight";
-            case Reason::Direction:      return "direction";
-            case Reason::Stunned:        return "stunned";
-            case Reason::Dead:           return "dead";
-            case Reason::Busy:           return "busy";
-            case Reason::NotKnown:       return "not_known";
-            case Reason::Unknown:        return "unknown";
-            case Reason::TargetDead:     return "target_dead";
-            case Reason::TargetGone:     return "target_gone";
-            case Reason::Deadline:       return "deadline";
-            case Reason::Immune:         return "immune";
-            case Reason::DiminishImmune: return "diminish_immune";
-            case Reason::Miss:           return "miss";
-            case Reason::NoOutcome:      return "no_outcome";
-        }
-        return "unknown";
-    }
-
     // ---- Snapshot ---------------------------------------------------------------------------------------------------
 
     Agent const* Snapshot::FindAgent(ObjectGuid bot) const
@@ -108,61 +70,38 @@ namespace BotTacticPlan
         return nullptr;
     }
 
-    // ---- Board ------------------------------------------------------------------------------------------------------
+    // ---- Lane -------------------------------------------------------------------------------------------------------
 
-    Order* Board::Find(uint64 id)
+    Order* Lane::Find(uint64 id)
     {
-        for (Order& order : _orders)
-            if (order.Id == id)
-                return &order;
-        return nullptr;
+        Order* const order = _board.Find(id);
+        return order && order->Kind == OrderKind::Tactic ? order : nullptr;
     }
 
-    bool Board::SpellDead(uint32 spell) const
+    bool Lane::SpellDead(uint32 spell) const
     {
-        for (auto const& [id, result] : _spellResults)
+        for (auto const& [id, result] : _state.SpellResults)
             if (id == spell)
                 return result.first == 0 && result.second >= DeadSpellFires;
         return false;
     }
 
-    void Board::SetState(Order& order, OrderState state, Reason why, uint32 nowMs)
+    void Lane::SetState(Order& order, OrderState state, Reason why, uint32 nowMs)
     {
         if (state == OrderState::Landed || (state == OrderState::Missed && why == Reason::NoOutcome))
         {
-            auto it = std::find_if(_spellResults.begin(), _spellResults.end(), [&](auto const& entry) { return entry.first == order.Spell; });
-            if (it == _spellResults.end())
+            auto it = std::find_if(_state.SpellResults.begin(), _state.SpellResults.end(), [&](auto const& entry) { return entry.first == order.Spell; });
+            if (it == _state.SpellResults.end())
             {
-                _spellResults.push_back({ order.Spell, { 0, 0 } });
-                it = std::prev(_spellResults.end());
+                _state.SpellResults.push_back({ order.Spell, { 0, 0 } });
+                it = std::prev(_state.SpellResults.end());
             }
             ++(state == OrderState::Landed ? it->second.first : it->second.second);
         }
-        order.State = state;
-        order.Why = why;
-        order.StateMs = nowMs;
-        _changes.push_back(order);
+        _board.SetState(order, state, why, nowMs);
     }
 
-    bool Board::Ack(uint64 id, Reason refusal, uint32 nowMs)
-    {
-        Order* const order = Find(id);
-        if (!order)
-            return false;
-        if (refusal == Reason::None)
-        {
-            if (order->State != OrderState::Issued)
-                return false;
-            SetState(*order, OrderState::Accepted, Reason::None, nowMs);
-            return true;
-        }
-        if (!IsUnfired(order->State))
-            return false;
-        SetState(*order, OrderState::Refused, refusal, nowMs);
-        return true;
-    }
-
-    bool Board::Fire(uint64 id, uint32 nowMs)
+    bool Lane::Fire(uint64 id, uint32 nowMs)
     {
         Order* const order = Find(id);
         if (!order || !IsUnfired(order->State))
@@ -171,11 +110,11 @@ namespace BotTacticPlan
         return true;
     }
 
-    void Board::Outcome(ObjectGuid bot, ObjectGuid target, Verb kind, bool landed, Reason reason, uint32 nowMs)
+    void Lane::Outcome(ObjectGuid bot, ObjectGuid target, Verb kind, bool landed, Reason reason, uint32 nowMs)
     {
         Order* order = nullptr;
-        for (Order& candidate : _orders)
-            if (candidate.Bot == bot && candidate.Target == target && candidate.Kind == kind && IsOpen(candidate.State)
+        for (Order& candidate : _board.Of(OrderKind::Tactic))
+            if (candidate.Bot == bot && candidate.Target == target && candidate.Tactic.Verb == kind && IsOpen(candidate.State)
                 && (!order || candidate.Id > order->Id))
                 order = &candidate;
         if (!order)
@@ -185,10 +124,10 @@ namespace BotTacticPlan
         SetState(*order, landed ? OrderState::Landed : OrderState::Missed, landed ? Reason::None : reason, nowMs);
     }
 
-    void Board::Sweep(Snapshot const& snapshot, Config const& config)
+    void Lane::Sweep(Snapshot const& snapshot, Config const& config)
     {
         uint32 const now = snapshot.NowMs;
-        for (Order& order : _orders)
+        for (Order& order : _board.Of(OrderKind::Tactic))
         {
             if (IsUnfired(order.State))
             {
@@ -205,17 +144,17 @@ namespace BotTacticPlan
                     continue;
                 }
                 // A hold another bot put on the target meanwhile: the order fires at its end instead.
-                if (!IsDisplace(order.Kind))
+                if (!IsDisplace(order.Tactic.Verb))
                 {
                     uint32 holdEnd = 0;
                     for (uint32 end : { add->StunEndMs, add->RootEndMs })
                         if (end && (!holdEnd || After(end, holdEnd)))
                             holdEnd = end;
-                    if (holdEnd && After(holdEnd - order.CastMs, order.FireAtMs))
+                    if (holdEnd && After(holdEnd - order.Tactic.CastMs, order.Tactic.FireAtMs))
                     {
-                        order.FireAtMs = holdEnd - order.CastMs;
-                        order.DeadlineMs = order.FireAtMs + config.FireWindowMs;
-                        order.CoverEndMs = holdEnd;
+                        order.Tactic.FireAtMs = holdEnd - order.Tactic.CastMs;
+                        order.Tactic.DeadlineMs = order.Tactic.FireAtMs + config.FireWindowMs;
+                        order.Tactic.CoverEndMs = holdEnd;
                     }
                 }
                 if (order.State == OrderState::Issued && Diff(now, order.IssuedMs) >= int64(config.AckTimeoutMs))
@@ -223,57 +162,50 @@ namespace BotTacticPlan
                     SetState(order, OrderState::Refused, Reason::Unknown, now);
                     continue;
                 }
-                if (After(now, order.DeadlineMs))
+                if (After(now, order.Tactic.DeadlineMs))
                     SetState(order, OrderState::Expired, Reason::Deadline, now);
             }
-            else if (order.State == OrderState::Fired && Diff(now, order.StateMs) >= int64(config.OutcomeMs + order.CastMs))
+            else if (order.State == OrderState::Fired && Diff(now, order.StateMs) >= int64(config.OutcomeMs + order.Tactic.CastMs))
                 SetState(order, OrderState::Missed, Reason::NoOutcome, now);
         }
 
-        _orders.erase(std::remove_if(_orders.begin(), _orders.end(), [&](Order const& order)
+        _board.EraseIf([&](Order const& order)
         {
-            return !IsOpen(order.State) && Diff(now, order.StateMs) > int64(config.KeepMs);
-        }), _orders.end());
-        if (_links.size() > 512)
-            _links.clear();
+            return order.Kind == OrderKind::Tactic && !IsOpen(order.State) && Diff(now, order.StateMs) > int64(config.KeepMs);
+        });
+        if (_state.Links.size() > 512)
+            _state.Links.clear();
     }
 
-    void Board::Commit(std::vector<Order> orders, uint32 nowMs)
+    void Lane::Commit(std::vector<Order> orders, uint32 nowMs)
     {
         for (Order& order : orders)
         {
-            order.Id = _nextId++;
-            order.IssuedMs = nowMs;
-            auto link = std::find_if(_links.begin(), _links.end(), [&](auto const& entry) { return entry.first == order.Target; });
-            if (link == _links.end())
+            auto link = std::find_if(_state.Links.begin(), _state.Links.end(), [&](auto const& entry) { return entry.first == order.Target; });
+            if (link == _state.Links.end())
             {
-                _links.emplace_back(order.Target, 0);
-                link = std::prev(_links.end());
+                _state.Links.emplace_back(order.Target, 0);
+                link = std::prev(_state.Links.end());
             }
             link->second = uint8(std::min(255, link->second + 1));
-            order.Link = link->second;
-            _orders.push_back(order);
-            SetState(_orders.back(), OrderState::Issued, Reason::None, nowMs);
+            order.Tactic.Link = link->second;
+            _board.Issue(std::move(order), nowMs);
         }
-    }
-
-    std::vector<Change> Board::TakeChanges()
-    {
-        std::vector<Change> changes;
-        changes.swap(_changes);
-        return changes;
     }
 
     // ---- Planner ----------------------------------------------------------------------------------------------------
 
-    std::vector<Order> PlanTactics(Snapshot const& snapshot, Board const& board, Config const& config)
+    std::vector<Order> PlanTactics(Snapshot const& snapshot, Lane const& lane, Config const& config)
     {
         uint32 const now = snapshot.NowMs;
         std::vector<Order> planned;
 
         auto const busy = [&](ObjectGuid bot)
         {
-            for (Order const& order : board.Orders())
+            // A group cooldown or external order the bot has not fired yet holds it.
+            if (BotOrder::BusyForOtherKind(lane.Board(), bot, OrderKind::Tactic))
+                return true;
+            for (Order const& order : lane.Orders())
                 if (order.Bot == bot && IsOpen(order.State))
                     return true;
             for (Order const& order : planned)
@@ -285,14 +217,14 @@ namespace BotTacticPlan
         auto const lastOrdered = [&](ObjectGuid bot)
         {
             uint32 last = 0;
-            for (Order const& order : board.Orders())
+            for (Order const& order : lane.Orders())
                 if (order.Bot == bot && (!last || After(order.IssuedMs, last)))
                     last = order.IssuedMs;
             return last;
         };
         auto const failedRecently = [&](ObjectGuid bot, ObjectGuid target)
         {
-            for (Order const& order : board.Orders())
+            for (Order const& order : lane.Orders())
                 if (order.Bot == bot && order.Target == target && IsFailed(order.State)
                     && Diff(now, order.StateMs) < int64(config.RetryHoldMs))
                     return true;
@@ -301,7 +233,7 @@ namespace BotTacticPlan
         // An ability that was fired and landed nothing (a pet command whose pet never cast, an immune target).
         auto const missedRecently = [&](ObjectGuid bot, uint32 spell)
         {
-            for (Order const& order : board.Orders())
+            for (Order const& order : lane.Orders())
                 if (order.Bot == bot && order.Spell == spell && order.State == OrderState::Missed
                     && Diff(now, order.StateMs) < int64(config.MissHoldMs))
                     return true;
@@ -312,9 +244,9 @@ namespace BotTacticPlan
         {
             auto const match = [&](Order const& order)
             {
-                return order.Target == target && std::find(kinds.begin(), kinds.end(), order.Kind) != kinds.end();
+                return order.Target == target && std::find(kinds.begin(), kinds.end(), order.Tactic.Verb) != kinds.end();
             };
-            for (Order const& order : board.Orders())
+            for (Order const& order : lane.Orders())
                 if (IsOpen(order.State) && match(order))
                     return true;
             for (Order const& order : planned)
@@ -326,9 +258,9 @@ namespace BotTacticPlan
         auto const lastFailed = [&](ObjectGuid target, std::initializer_list<Verb> kinds) -> Order const*
         {
             Order const* latest = nullptr;
-            for (Order const& order : board.Orders())
+            for (Order const& order : lane.Orders())
                 if (order.Target == target && IsFailed(order.State) && Diff(now, order.StateMs) < int64(config.RetryHoldMs)
-                    && std::find(kinds.begin(), kinds.end(), order.Kind) != kinds.end() && (!latest || order.Id > latest->Id))
+                    && std::find(kinds.begin(), kinds.end(), order.Tactic.Verb) != kinds.end() && (!latest || order.Id > latest->Id))
                     latest = &order;
             return latest;
         };
@@ -349,7 +281,7 @@ namespace BotTacticPlan
                 Ability const* ability = nullptr;
                 for (Ability const& candidate : agent.Abilities)
                     if (candidate.Kind == kind && int64(candidate.CooldownLeftMs) <= fireIn && snapshot.InRange(agent.Bot, add.Guid, candidate.Spell)
-                        && !missedRecently(agent.Bot, candidate.Spell) && !board.SpellDead(candidate.Spell))
+                        && !missedRecently(agent.Bot, candidate.Spell) && !lane.SpellDead(candidate.Spell))
                     {
                         ability = &candidate;
                         break;
@@ -381,14 +313,16 @@ namespace BotTacticPlan
             Order order;
             order.Bot = best->Bot;
             order.BotName = best->Name;
+            order.Party = best->Party;
             order.Target = add.Guid;
             order.TargetEntry = add.Entry;
-            order.Kind = kind;
+            order.Kind = OrderKind::Tactic;
+            order.Tactic.Verb = kind;
             order.Spell = bestAbility->Spell;
-            order.CastMs = std::max(bestAbility->CastMs, snapshot.LeadMs(best->Bot, add.Guid, bestAbility->Spell));
-            order.FireAtMs = fireAt;
-            order.DeadlineMs = fireAt + config.FireWindowMs;
-            order.CoverEndMs = coverEnd;
+            order.Tactic.CastMs = std::max(bestAbility->CastMs, snapshot.LeadMs(best->Bot, add.Guid, bestAbility->Spell));
+            order.Tactic.FireAtMs = fireAt;
+            order.Tactic.DeadlineMs = fireAt + config.FireWindowMs;
+            order.Tactic.CoverEndMs = coverEnd;
             order.State = OrderState::Issued;
             order.StateMs = now;
             if (Order const* const failed = lastFailed(add.Guid, linkKinds))
@@ -434,10 +368,10 @@ namespace BotTacticPlan
             if (!holdEnd && !holdOpen && !open(add.Guid, { Verb::Grip, Verb::Knockback }))
             {
                 bool displaced = false;
-                for (Order const& order : board.Orders())
-                    if (order.Target == add.Guid && IsDisplace(order.Kind)
+                for (Order const& order : lane.Orders())
+                    if (order.Target == add.Guid && IsDisplace(order.Tactic.Verb)
                         && (order.State == OrderState::Fired || order.State == OrderState::Landed)
-                        && Diff(now, order.StateMs) < int64(order.Kind == Verb::Grip ? config.GripHoldMs : config.KnockbackHoldMs))
+                        && Diff(now, order.StateMs) < int64(order.Tactic.Verb == Verb::Grip ? config.GripHoldMs : config.KnockbackHoldMs))
                         displaced = true;
                 if (!displaced && !plan(add, Verb::Grip, now, 0, { Verb::Grip, Verb::Knockback }))
                     plan(add, Verb::Knockback, now, 0, { Verb::Grip, Verb::Knockback });
