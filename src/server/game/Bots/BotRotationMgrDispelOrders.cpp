@@ -149,8 +149,10 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
             bool any = false;
             for (auto const& entry : player->GetAppliedAuras())
             {
+                // The application's own flag decides what a friendly dispel is offered (`Unit::GetDispellableAuraList`), not
+                // its spell's: a harmful-flagged aura the caster applied to itself as a buff is not dispellable.
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
-                if (!info || info->IsPositive() || info->Dispel < DISPEL_MAGIC || info->Dispel > DISPEL_POISON)
+                if (!info || entry.second->IsPositive() || info->Dispel < DISPEL_MAGIC || info->Dispel > DISPEL_POISON)
                     continue;
                 Aura const* const aura = entry.second->GetBase();
                 BotDispelPlan::Application application;
