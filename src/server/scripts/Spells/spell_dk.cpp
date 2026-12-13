@@ -109,6 +109,7 @@ enum DeathKnightSpells
     SPELL_DK_RAISE_DEAD_MARKER                  = 1242866,
     SPELL_DK_REAPER_OF_SOULS_PROC               = 469172,
     SPELL_DK_RECENTLY_USED_DEATH_STRIKE         = 180612,
+    SPELL_DK_RUNE_OF_SANGUINATION_SATIATED      = 326809,
     SPELL_DK_RUNIC_CORRUPTION                   = 51460,
     SPELL_DK_RUNIC_POWER_ENERGIZE               = 49088,
     SPELL_DK_RUNIC_RETURN                       = 61258,
@@ -2124,6 +2125,36 @@ class spell_dk_rime : public AuraScript
     }
 };
 
+// 326801 - Rune of Sanguination
+class spell_dk_rune_of_sanguination : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DK_RUNE_OF_SANGUINATION_SATIATED });
+    }
+
+    // The heal 326808 applies Satiated 326809 through a 0 ms trigger event, and Satiated is a harmful
+    // spell taken by the death knight: without these checks each Satiated hit procs the rune again and
+    // the caster's EventProcessor::Update never runs out of due events.
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetDamage())
+            return false;
+
+        Unit const* target = GetTarget();
+        if (target->HasAura(SPELL_DK_RUNE_OF_SANGUINATION_SATIATED))
+            return false;
+
+        return target->HealthBelowPct(aurEff->GetAmount());
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dk_rune_of_sanguination::CheckProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 // 343294 - Soul Reaper
 // 469180 - Soul Reaper
 class spell_dk_soul_reaper : public AuraScript
@@ -3291,6 +3322,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_dark_transformation_gift);
     RegisterSpellScript(spell_dk_reaper_of_souls);
     RegisterSpellScript(spell_dk_rime);
+    RegisterSpellScript(spell_dk_rune_of_sanguination);
     RegisterSpellScriptWithArgs(spell_dk_soul_reaper, "spell_dk_soul_reaper", EFFECT_1, EFFECT_2);
     RegisterSpellScriptWithArgs(spell_dk_soul_reaper, "spell_dk_soul_reaper_reaper_of_souls", EFFECT_0, Optional<SpellEffIndex>());
     RegisterSpellScript(spell_dk_subduing_grasp);
