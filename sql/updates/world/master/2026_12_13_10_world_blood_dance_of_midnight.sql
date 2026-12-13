@@ -21,3 +21,10 @@ INSERT INTO `spell_proc` (`SpellId`,`SchoolMask`,`SpellFamilyName`,`SpellFamilyM
 DELETE FROM `spell_script_names` WHERE `spell_id`=433895 AND `ScriptName`='spell_dk_infliction_of_sorrow';
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (433895,'spell_dk_infliction_of_sorrow');
+
+-- 195181 Bone Shield: each melee attack taken consumes one charge (one stack), 2.5 sec internal cooldown (DB2 ProcCategoryRecovery).
+-- Without this row the DB2 ProcCharges 1 is the aura's only charge and the first melee hit removes every stack.
+-- (ProcFlags 0 = DB2 take melee swing / ability; SpellPhaseMask 2 = hit; AttributesMask 16 = USE_STACKS_FOR_CHARGES)
+DELETE FROM `spell_proc` WHERE `SpellId`=195181;
+INSERT INTO `spell_proc` (`SpellId`,`SchoolMask`,`SpellFamilyName`,`SpellFamilyMask0`,`SpellFamilyMask1`,`SpellFamilyMask2`,`SpellFamilyMask3`,`ProcFlags`,`ProcFlags2`,`SpellTypeMask`,`SpellPhaseMask`,`HitMask`,`AttributesMask`,`DisableEffectsMask`,`ProcsPerMinute`,`Chance`,`Cooldown`,`Charges`) VALUES
+(195181,0,0,0,0,0,0,0,0,0,2,0,16,0,0,100,2500,0);

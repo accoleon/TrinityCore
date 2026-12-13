@@ -37,13 +37,12 @@ when in_combat and knows(48792) and self_hp_pct <= 35 and not has_aura(55233) an
 when in_combat and knows(55233) and (attackers >= 2 or self_hp_pct <= 60) and not has_aura(48792) and ready(55233) -> cast 55233
 when victim and knows(49998) and self_hp_pct <= 60 and power(6) >= 450 and ready(49998) and affordable(49998) -> cast 49998 victim
 
-# 5. Active mitigation: Bone Shield 195181 kept up through Death's Caress 195292 (1 Rune, 2 charges, in melee
-#    as well) below 2 charges or when it is about to drop, Marrowrend 195182 (2 Runes, 3 charges) only when it is
-#    gone and Death's Caress is cooling down: the Runes go to Heart Strike / Vampiric Strike (SimulationCraft
-#    midnight San'layn list; the reference Blood player casts 1 Marrowrend and 9 Death's Caress in 156 s).
-#    Death Strike before Runic Power caps.
-when victim and knows(195292) and (aura_stacks(195181) < 2 or self_aura_remaining(195181) <= 1500) and ready(195292) and affordable(195292) -> cast 195292 victim
-when victim and knows(195182) and aura_stacks(195181) < 1 and not ready(195292) and ready(195182) and affordable(195182) -> cast 195182 victim
+# 5. Active mitigation: Bone Shield 195181 at 5+ charges (Ossuary) through Death's Caress 195292 (1 Rune, 2 charges,
+#    in melee as well), Marrowrend 195182 (2 Runes, 3 charges) only below 2 charges while Death's Caress is cooling
+#    down: the Runes go to Heart Strike / Vampiric Strike (SimulationCraft midnight San'layn list; the reference
+#    Blood player casts 1 Marrowrend and 9 Death's Caress in 156 s). Death Strike before Runic Power caps.
+when victim and knows(195292) and (aura_stacks(195181) < 5 or self_aura_remaining(195181) <= 1500) and ready(195292) and affordable(195292) -> cast 195292 victim
+when victim and knows(195182) and aura_stacks(195181) < 2 and not ready(195292) and ready(195182) and affordable(195182) -> cast 195182 victim
 when victim and knows(49998) and power(6) >= 450 and max_power(6) - power(6) <= 200 and ready(49998) and affordable(49998) -> cast 49998 victim
 
 # 6. Short cooldowns: Dancing Rune Weapon 49028, Raise Dead 46585, Reaper's Mark 439843, Consumption 1263824
