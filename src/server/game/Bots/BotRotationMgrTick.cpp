@@ -85,6 +85,32 @@
 
 using namespace BotRotationDetail;
 
+namespace
+{
+// The delay before an enemy's next melee swing. `Unit::DoMeleeAttackIfReady` swings only when the unit is
+// not casting, not charging and, for a creature, can melee: the first swing waits for the attack timer and for the
+// bar that holds `UNIT_STATE_CASTING` (a generic spell preparing, a channel that does not allow actions).
+// Returns false when the unit cannot swing at all.
+bool MeleeSwingDelayMs(Unit* enemy, uint32& delayMs)
+{
+    if (enemy->HasUnitState(UNIT_STATE_CHARGING))
+        return false;
+    if (Creature* creature = enemy->ToCreature())
+        if (!creature->CanMelee())
+            return false;
+    delayMs = enemy->getAttackTimer(BASE_ATTACK);
+    if (enemy->HasUnitState(UNIT_STATE_CASTING))
+    {
+        if (Spell const* spell = enemy->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+            if (spell->getState() == SPELL_STATE_PREPARING)
+                delayMs = std::max<uint32>(delayMs, spell->GetTimer() > 0 ? uint32(spell->GetTimer()) : 0);
+        if (Spell const* spell = enemy->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+            if (spell->getState() == SPELL_STATE_CHANNELING && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR5_ALLOW_ACTIONS_DURING_CHANNEL))
+                delayMs = std::max<uint32>(delayMs, spell->GetTimer() > 0 ? uint32(spell->GetTimer()) : 0);
+    }
+    return true;
+}
+}
 
 namespace
 {
@@ -1865,7 +1891,8 @@ namespace
             for (Player* const member : members)
                 if (member == victim)
                     victimMember = member;
-            if (victimMember && enemy->IsEngaged())
+            uint32 swingDelayMs = 0;
+            if (victimMember && enemy->IsEngaged() && MeleeSwingDelayMs(enemy, swingDelayMs))
             {
                 TL::Entry entry;
                 entry.Caster = enemy->GetGUID();
@@ -1874,7 +1901,7 @@ namespace
                 entry.SpellId = 0;
                 entry.SpellName = "melee";
                 entry.Source = "melee";
-                entry.DueMs = enemy->getAttackTimer(BASE_ATTACK);
+                entry.DueMs = swingDelayMs;
                 entry.LandMs = entry.DueMs;
                 entry.IntervalMs = std::max<uint32>(1, enemy->GetBaseAttackTime(BASE_ATTACK));
                 entry.InRange = enemy->HasUnitState(UNIT_STATE_MELEE_ATTACKING) && enemy->IsWithinMeleeRange(victimMember);
@@ -2582,7 +2609,9 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         if (enemy->GetVictim() != member || !enemy->HasUnitState(UNIT_STATE_MELEE_ATTACKING)
             || !enemy->IsWithinMeleeRange(member))
             continue;
-        uint32 const timer = enemy->getAttackTimer(BASE_ATTACK);
+        uint32 timer = 0;
+        if (!MeleeSwingDelayMs(enemy, timer))
+            continue;
         uint32 const speed = std::max<uint32>(1, enemy->GetBaseAttackTime(BASE_ATTACK));
         if (timer > lookAheadMs)
             continue;
