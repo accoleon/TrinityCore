@@ -288,6 +288,11 @@ public:
     /// `dungeon` / `finished-dungeon` then keeps its seat spec and era, and its seat
     /// and pending restore are saved in `bot_lfg_seat_restore` for its next login.
     void StopBot(ObjectGuid guid, bool shutdown = false);
+    /// A stage file has taken \a guid (`BotStageMgr`, a created or reused bot): its finder run since its last
+    /// staging no longer holds it back from the self-queue, and a seat a shutdown kept for it
+    /// (`bot_lfg_seat_restore`, not yet adopted) is dropped, so its next login takes the stage's goal and group
+    /// instead of the old run's seat.
+    void OnBotStaged(ObjectGuid guid);
     /// How many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones
     /// (`_savedSeats`, `_seatRows`). World thread, like every table here.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
@@ -817,6 +822,10 @@ private:
     std::map<ObjectGuid, Assignment> _savedSeats;   // bot-state: kept world-thread the seat a shutdown saved, adopted by the bot's next login
     bool _savedSeatsLoaded = false;
     std::set<ObjectGuid> _seatRows;   // bot-state: kept world-thread the bots with a bot_lfg_seat_restore row, cleared when the login adopts it
+    /// Staged bots (`BotPoolMgr::IsBotStaged`) that have left a finder run since they were last staged: the
+    /// dungeon and raid self-queue passes over them, so a staged roster plays the run its stage file set up and
+    /// does not queue again on its own. Cleared by `OnBotStaged`.
+    std::set<ObjectGuid> _stagedRunDone;   // bot-state: kept world-thread a staged bot's finished run holds over a relog until it is staged again
 
     /// One LFG dungeon run a real player is in, as `CheckHumanDungeonRuns` tracks
     /// it: the human it belongs to, and the dungeon the run was for.
