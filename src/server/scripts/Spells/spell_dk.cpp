@@ -28,6 +28,7 @@
 #include "Containers.h"
 #include "GridNotifiersImpl.h"
 #include "GameTime.h"
+#include "Item.h"
 #include "Log.h"
 #include "ObjectMgr.h"
 #include "Pet.h"
@@ -2773,6 +2774,46 @@ class spell_dk_killing_machine_talent : public AuraScript
     }
 };
 
+// 435010 - Icy Death Torrent: an auto attack critical strike sends the torrent 439539 at the enemies in front; with a
+// two-handed weapon every such critical strike does, with one-handed weapons one in (effect 0 / 10)
+class spell_dk_icy_death_torrent : public AuraScript
+{
+    static constexpr uint32 IcyDeathTorrentDamage = 439539;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ IcyDeathTorrentDamage });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (!(eventInfo.GetHitMask() & PROC_HIT_CRITICAL) || !eventInfo.GetActionTarget())
+            return false;
+        Player const* player = GetTarget()->ToPlayer();
+        if (!player)
+            return false;
+        Item const* mainHand = player->GetWeaponForAttack(BASE_ATTACK, true);
+        if (mainHand && mainHand->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON)
+            return true;
+        AuraEffect const* chance = GetEffect(EFFECT_0);
+        return chance && chance->GetAmount() > 0 && roll_chance(1000.0f / float(chance->GetAmount()));
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), IcyDeathTorrentDamage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_icy_death_torrent::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_icy_death_torrent::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 // 51271 - Pillar of Frost: with Frozen Dominion it summons the longer Remorseless Winter
 class spell_dk_pillar_of_frost_frozen_dominion : public SpellScript
 {
@@ -3028,6 +3069,7 @@ class spell_dk_frostwyrms_fury : public SpellScript
 void AddSC_deathknight_spell_scripts()
 {
     RegisterSpellScript(spell_dk_frostwyrms_fury);
+    RegisterSpellScript(spell_dk_icy_death_torrent);
     RegisterSpellScript(spell_dk_reapers_mark_aura);
     RegisterSpellScript(spell_dk_reapers_mark_explosion);
     RegisterSpellScript(spell_dk_reapers_mark_exterminate);
