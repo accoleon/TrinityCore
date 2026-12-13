@@ -48,8 +48,9 @@ when knows(318038) and self_level >= 10 and ready(318038) and in_combat and not 
 when knows(444995) and self_level >= 10 and ready(444995) and victim and in_combat and not own_aura_up(444995) and not weapon_imbued(444995) and not poison_class_up(444995) and not heal_not_needed(444995) and not dot_still_running(444995) -> cast 444995 victim
 # step 8b: 1221348 Surging Totem recall: cast as 444995, which the engine resolves to its override 1221348 (6 s cooldown) while the totem is out; the rule fires when the victim is beyond the totem's
 # Tremor radius (455622, 8 yd) and no hostile in-combat unit stands inside it (a target switch to an add elsewhere leaves the totem);
+# and the bot stands in melee of the victim (1221348 summons the totem beside the caster, so a recall from range lands it as far from the victim);
 # own_summon_distance and own_summon_enemies are -1 with no totem out, so the rule never summons one by itself
-when knows(444995) and ready(444995) and victim and in_combat and own_summon_distance(225409) > 7 and own_summon_enemies(225409, 8) == 0 -> cast 444995 victim
+when knows(444995) and ready(444995) and victim and in_combat and victim_distance <= 5 and own_summon_distance(225409) > 7 and own_summon_enemies(225409, 8) == 0 -> cast 444995 victim
 # Steps 9 on follow Wowhead's Totemic raid priority (12.1.7; sources and hover notes in docs/evidence/i1763-enh9/totemic-sources.md),
 # which agrees with Icy Veins' Totemic list except the Sundering position, and wins over Method's Stormbringer text and
 # SimulationCraft's `actions.single_totemic` / `actions.aoe`. Single target: Voltaic Blaze (step 2) - Surging Totem - Lava Lash on
