@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_12_08_world_enhancement_crash_lightning_totemic_procs.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_12_03_characters_bot_rotation_enhancement_crash_lightning_weapon.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_sha_crash_lightning_weapon','spell_sha_primordial_storm_talent','spell_sha_primordial_storm','spell_sha_voltaic_blaze_fire_nova','spell_sha_burning_core','spell_sha_totemic_rebound','spell_sha_surging_totem_whirling_elements','spell_sha_whirling_air')" == 8
+db world "SELECT SpellFamilyMask1 + SpellFamilyMask2 + SpellFamilyMask3 FROM spell_proc WHERE SpellId=1252415" == 65556
+db "SELECT INSTR(rotation, 'not has_aura(1252415)') > 0 FROM bot_rotation_strategies WHERE name='native' AND spec_id=263" == 1
+log "spell_sha_(crash_lightning_weapon|primordial_storm|voltaic_blaze_fire_nova|burning_core|totemic_rebound|surging_totem_whirling_elements|whirling_air|windfury_weapon_proc).*did not match" == 0
