@@ -666,7 +666,7 @@ private:
     };
     /// Every 250 ms on the world thread: re-establish each observer's viewpoint on its bot (see `StartView`).
     void UpdateViews();
-    std::unordered_map<ObjectGuid, BotView> _views;   // bot-state: lock world-thread (keyed by the observing player, dropped when it logs out or stops viewing)
+    std::unordered_map<ObjectGuid, BotView> _views;   // keyed by the observing player, dropped when it logs out or stops viewing; bot-state: lock world-thread
     uint32 _nextViewUpdateMs = 0;
 
     /// Build `_sceneTriggerIndex`: SceneScriptPackage -> SceneScriptPackageMember (OrderIndex order, child packages

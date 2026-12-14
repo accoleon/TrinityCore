@@ -272,7 +272,7 @@ private:
     uint32 _waitTimeoutMs = 120000;
     std::unique_ptr<Run> _run;
     mutable std::mutex _pinnedLock;
-    std::set<ObjectGuid> _gearPinned;   // bot-state: lock _pinnedLock the bots a stage `gear` set pins, loaded from character_bot_roster.gear_pinned at Load
+    std::set<ObjectGuid> _gearPinned;   // the bots a stage `gear` set pins, loaded from character_bot_roster.gear_pinned at Load; bot-state: lock _pinnedLock
     mutable bool _inStageCommand = false;
 };
 
