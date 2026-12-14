@@ -30,3 +30,9 @@ unmitigatedAmount above 1.5 in wcl-ref events of vNkXcCVTYx2p8BZD#3 and 4FPYv9xT
 69-70%; ours 40-58% / 21-52% / 43-63% at 29.9% sheet crit. No talent in the median build found that explains a ~25-35 point
 Overpower crit gap (Strength of Arms +5, Bloodletting via Rend +5). Heroic Might 1292058 (Master of Warfare 1269307: Heroic
 Strike raises the next Colossus Smash's bonus) is never applied; not implemented here.
+
+Pulls (compare.txt, kill-bands.txt). Encounters 3, 4, 10-13 are the earlier copies re-entering after a worldserver restart
+with partial rosters (21-24 players): not fresh runs, not counted. Final build 540e529d41 + median Arms build, fresh copies:
+Yr#1 roster e 0.92, f 0.98, g 1.06 (all faster than the 156.1 s band); Qd8#22 roster i 0.94 (196.7 s, in band), j 0.89
+(189.9 s, under the band), k 0.81 (203.4 s, in band), l 0.90 (188.5 s, under the band); median of the seven 0.92, worst
+0.81, 0 deaths in each. The base Yr#1 build on the final code reads 0.69 (h) against 0.60-0.62 before (a).
