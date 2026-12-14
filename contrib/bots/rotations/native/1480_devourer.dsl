@@ -53,8 +53,10 @@ when knows(473728) and self_level >= 10 and ready(473728) and in_combat and not 
 # step 4: 1226019 Reap
 when knows(1226019) and self_level >= 10 and ready(1226019) and in_combat and not own_aura_up(1226019) and not weapon_imbued(1226019) and not poison_class_up(1226019) and not heal_not_needed(1226019) and not dot_still_running(1226019) -> cast 1226019
 # step 5: 1246167 The Hunt - out of the form only as the form's entry (above)
-# step 6: 1245412 Voidblade
-when knows(1245412) and self_level >= 10 and ready(1245412) and in_combat and ((not has_aura(1239525) and not has_aura(1245523)) or victim_distance <= 5) and not own_aura_up(1245412) and not weapon_imbued(1245412) and not poison_class_up(1245412) and not heal_not_needed(1245412) and not dot_still_running(1245412) -> cast 1245412
+# step 6: 1245412 Voidblade. Out of Void Metamorphosis it is kept for the form's entry (the row above), whose Hungering
+# Slash 1239525 the form turns into Reaper's Toll: the reference Devourer casts Voidblade only 0.5-1.6 s before each form
+# entry (14.1, 87.0, 159.6 s), and one cast earlier leaves it recharging and the slash expired at the entry.
+when knows(1245412) and self_level >= 10 and ready(1245412) and in_combat and (has_aura(1217607) or not knows(1217605)) and ((not has_aura(1239525) and not has_aura(1245523)) or victim_distance <= 5) and not own_aura_up(1245412) and not weapon_imbued(1245412) and not poison_class_up(1245412) and not heal_not_needed(1245412) and not dot_still_running(1245412) -> cast 1245412
 # step 7: 258920 Immolation Aura (Soul Immolation 1241937 for the Devourer). In Void Metamorphosis 1217607 it is cast only
 # with every charge banked, so the charge Violent Transformation restores on entering the form is spent when the recharge
 # would otherwise be lost: retail Devourers on Nek'zali never cast it at form entry (cast 7-23 s later with both charges
