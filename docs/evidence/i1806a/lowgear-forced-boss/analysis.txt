@@ -1,0 +1,8 @@
+pull result kill_s deaths  boss_dps  proj_dps   err%   all_dps  taken_ps healed_ps proj_src
+  16 kill    268.5      2    830418   1011330   21.8   1188995    707694    708539 pull    
+
+pull 16: first strategy row at 0.2 s: raid_dps 1400692 (prior 1400692, measured 0 x0.01), kill_eta 220.5 s (actual 268.5 s, -17.9%), horizon_eta 140.9, rage_eta 113.3, margin_s -55.7, damage_ok False; heal_ps 584034 (model 584034, mana share min 0.61), taken_ps 460102 (actual 707694, -35.0%; base 204000, stacks 2.79, max 6, rites 18), margin 1.149999976158142, heal_ok True -> boss (forced_boss)
+   changes: [(0.2, 'boss', 'forced_boss')]
+
+kill median 268.5 s, worst 268.5 s, n 1
+raid projection within 15% of the measured boss damage a second: 0/1
