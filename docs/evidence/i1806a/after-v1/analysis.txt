@@ -1,0 +1,20 @@
+pull result kill_s deaths  boss_dps  proj_dps   err%   all_dps  taken_ps healed_ps proj_src
+   6 kill    150.5      0   1482299   1369796   -7.6   2053025    371298    388500 pull    
+   7 kill    148.0      0   1506409   1369796   -9.1   2127804    307026    336756 pull    
+   8 kill    149.0      0   1496915   1369796   -8.5   2073758    490754    523678 pull    
+   9 kill    152.6      0   1461933   1369796   -6.3   2094163    483057    507031 pull    
+  10 kill    146.3      0   1524762   1369796  -10.2   2112078    293153    307926 pull    
+
+pull 6: first strategy row at 0.3 s: raid_dps 1369796 (prior 1369796, measured 0 x0.01), kill_eta 224.9 s (actual 150.5 s, +49.5%), horizon_eta 143.5, rage_eta 113.3, margin_s -58.9, damage_ok False; heal_ps 631321 (model 631321, mana share min 0.83), taken_ps 463705 (actual 371298, +24.9%; base 204000, stacks 2.85, max 6, rites 18), margin 1.149999976158142, heal_ok True -> split (rage_before_kill)
+   changes: [(0.3, 'split', 'rage_before_kill'), (23.4, 'boss', 'affordable')]
+pull 7: first strategy row at 5.9 s: raid_dps 1442816 (prior 1369796, measured 1616651 x0.30), kill_eta 214.1 s (actual 148.0 s, +44.6%), horizon_eta 136.8, rage_eta 113.3, margin_s -50.8, damage_ok False; heal_ps 632765 (model 632765, mana share min 0.81), taken_ps 467359 (actual 307026, +52.2%; base 204000, stacks 2.87, max 6, rites 18), margin 1.149999976158142, heal_ok True -> split (rage_before_kill)
+   changes: [(5.9, 'split', 'rage_before_kill'), (32.6, 'boss', 'affordable')]
+pull 8: first strategy row at 0.4 s: raid_dps 1369796 (prior 1369796, measured 0 x0.02), kill_eta 224.5 s (actual 149.0 s, +50.7%), horizon_eta 143.1, rage_eta 113.3, margin_s -58.4, damage_ok False; heal_ps 630574 (model 630574, mana share min 0.82), taken_ps 463771 (actual 490754, -5.5%; base 204000, stacks 2.85, max 6, rites 18), margin 1.149999976158142, heal_ok True -> split (rage_before_kill)
+   changes: [(0.4, 'split', 'rage_before_kill'), (27.5, 'boss', 'affordable')]
+pull 9: first strategy row at 3.3 s: raid_dps 1170939 (prior 1369796, measured 172583 x0.17), kill_eta 263.8 s (actual 152.6 s, +72.9%), horizon_eta 168.6, rage_eta 113.3, margin_s -88.9, damage_ok False; heal_ps 608690 (model 608689, mana share min 0.75), taken_ps 481435 (actual 483057, -0.3%; base 204000, stacks 3.16, max 6, rites 18), margin 1.149999976158142, heal_ok True -> split (rage_before_kill)
+   changes: [(3.3, 'split', 'rage_before_kill'), (32.0, 'boss', 'affordable')]
+pull 10: first strategy row at 0.2 s: raid_dps 1369796 (prior 1369796, measured 0 x0.01), kill_eta 224.9 s (actual 146.3 s, +53.8%), horizon_eta 143.5, rage_eta 113.3, margin_s -58.9, damage_ok False; heal_ps 630343 (model 630343, mana share min 0.82), taken_ps 463695 (actual 293153, +58.2%; base 204000, stacks 2.85, max 6, rites 18), margin 1.149999976158142, heal_ok True -> split (rage_before_kill)
+   changes: [(0.2, 'split', 'rage_before_kill'), (26.4, 'boss', 'affordable')]
+
+kill median 149.0 s, worst 152.6 s, n 5
+raid projection within 15% of the measured boss damage a second: 5/5

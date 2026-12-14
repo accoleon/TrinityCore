@@ -32,8 +32,9 @@ class Player;
 ///
 /// A row's rate is `coef_a + coef_b * clamp(x, x_min, x_max)`, never below 0: x is the bot's average equipped item
 /// level (`x_kind` ilvl) or its spec's primary stat (`primary`), clamped to the range the fit saw. A row of the bot's
-/// talent build overrides the spec-wide row (`build_key` '*'); a spec with no row counts the median of its role's
-/// spec-wide rows at the bot's x.
+/// talent build overrides the spec-wide row (`build_key` '*') inside its own range; outside it the spec-wide row's
+/// slope carries the build row's rate on (a build row fitted at one item level has no slope of its own). A spec with no
+/// row counts the median of its role's spec-wide rows at the bot's x.
 namespace BotOutputModel
 {
     enum class Role : uint8 { Tank, Healer, Damage, Count };
