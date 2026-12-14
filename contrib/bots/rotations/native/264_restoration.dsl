@@ -52,8 +52,13 @@ when knows(61295) and ready(61295) -> cast 61295 first(party_members, incoming_p
 when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 party_member
 # step 2: 61295 Riptide
 when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 -> cast 61295 party_member
+# Surging Totem 444995 (replaces Healing Rain) in a raid: on cooldown at the tank, where the melee stand, so its Healing
+# Rain heals six allies a pulse as the retail raid shaman's does (Wowhead / Icy Veins / Method: keep Surging Totem down at
+# all times; the raid finder reference player YrXcwT3CxzbGtPQg#1 casts it 5 times in 156 s at 5-6 allies a pulse).
+when knows(444995) and ready(444995) and in_combat and group_members >= 10 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
 # Healing Rain on the most hurt member with 3+ at 90 percent or less, Healing Stream Totem and Surging Totem on cooldown
-# once two members are hurt, Chain Heal from 3 members at 90 percent.
+# once two members are hurt, Chain Heal from 3 members at 90 percent (95 percent in a raid, where the guides keep it
+# going on the raid's steady damage).
 when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
 # Stormstream Totem 1267068: a Riptide or Nature's Swiftness grant (the override 1267089 on Healing Stream Totem) is cast
 # at once, whether or not a Healing Stream Totem charge is ready; the button resolves to the override.
@@ -61,6 +66,7 @@ when knows(5394) and has_aura(1267089) and in_combat -> cast 5394 self
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 5394 self
 when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members >= 10 and count(party_members, hp_pct <= 95) >= 3 and target_hp_pct <= 95 -> cast 1064 party_member
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80 percent, not 60.
 when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 -> cast 8004 party_member
 # step 4: 462854 Skyfury
@@ -71,12 +77,13 @@ when knows(52127) and self_level >= 12 and ready(52127) and in_combat and not ow
 when knows(382021) and self_level >= 10 and ready(382021) and in_combat and not own_aura_up(382021) and not weapon_imbued(382021) and not poison_class_up(382021) and not heal_not_needed(382021) and not dot_still_running(382021) -> cast 382021
 # step 7: 457481 Tidecaller's Guard
 when knows(457481) and self_level >= 10 and ready(457481) and in_combat and not own_aura_up(457481) and not weapon_imbued(457481) and not poison_class_up(457481) and not heal_not_needed(457481) and not dot_still_running(457481) -> cast 457481
-# Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent.
+# Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent. In a raid (10+ members) Flame Shock and
+# Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
 # step 8: 188443 Chain Lightning
 when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 -> cast 188443
 # step 9: 470411 Flame Shock
-when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(470411) and count(party_members, hp_pct < 70) == 0 -> cast 470411
+when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(470411) and count(party_members, hp_pct < 70) == 0 and group_members < 10 -> cast 470411
 # step 10: 51505 Lava Burst
-when knows(51505) and self_level >= 11 and ready(51505) and in_combat and not own_aura_up(51505) and not weapon_imbued(51505) and not poison_class_up(51505) and not heal_not_needed(51505) and not dot_still_running(51505) and count(party_members, hp_pct < 70) == 0 -> cast 51505
+when knows(51505) and self_level >= 11 and ready(51505) and in_combat and not own_aura_up(51505) and not weapon_imbued(51505) and not poison_class_up(51505) and not heal_not_needed(51505) and not dot_still_running(51505) and count(party_members, hp_pct < 70) == 0 and group_members < 10 -> cast 51505
 # step 11: 188196 Lightning Bolt
 when knows(188196) and self_level >= 1 and ready(188196) and in_combat and not own_aura_up(188196) and not weapon_imbued(188196) and not poison_class_up(188196) and not heal_not_needed(188196) and not dot_still_running(188196) and count(party_members, hp_pct < 70) == 0 -> cast 188196

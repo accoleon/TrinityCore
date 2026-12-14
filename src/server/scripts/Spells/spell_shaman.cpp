@@ -286,6 +286,7 @@ enum ShamanRestorationTotemicSpells
     SPELL_SHAMAN_WHIRLING_EARTH_RESTO           = 453406,
     SPELL_SHAMAN_NATURES_SWIFTNESS_RESTO        = 378081,
     SPELL_SHAMAN_ANCESTRAL_SWIFTNESS_RESTO      = 443454,
+    SPELL_SHAMAN_SWELLING_TIDES                 = 1312843,
 };
 
 // Earthliving 382024 on the target, its heal over time at effectivenessPct percent (Whirling Earth's 150).
@@ -5925,6 +5926,82 @@ class spell_sha_stormstream_totem : public SpellScript
     }
 };
 
+// 5394 - Healing Stream Totem, 1267068 - Stormstream Totem, 108280 - Healing Tide Totem, 98008 - Spirit Link Totem
+// (Restoration). Swelling Tides 1312843: a Healing Stream or Stormstream Totem extends the shaman's active Riptides by
+// effect 0's milliseconds. Lively Totems 445034: a Healing Tide, Healing Stream (or its Stormstream upgrade) or Spirit
+// Link Totem casts a free instant Chain Heal on the most injured nearby ally (458221 effect 0: full effectiveness).
+class spell_sha_restoration_totem_summon : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_RIPTIDE_HEAL, SPELL_SHAMAN_CHAIN_HEAL_HEAL });
+    }
+
+    bool Load() override
+    {
+        Player const* player = GetCaster()->ToPlayer();
+        return player && player->GetPrimarySpecialization() == ChrSpecialization::ShamanRestoration;
+    }
+
+    static std::list<Unit*> GroupedAllies(Unit* shaman, float range)
+    {
+        std::list<Unit*> allies;
+        Trinity::AnyGroupedUnitInObjectRangeCheck check(shaman, shaman, range, true, false);
+        Trinity::UnitListSearcher searcher(shaman, allies, check);
+        Cell::VisitAllObjects(shaman, searcher, range);
+        allies.remove_if([](Unit const* ally) { return !ally->IsAlive(); });
+        return allies;
+    }
+
+    void SwellingTides(Unit* shaman) const
+    {
+        uint32 const id = GetSpellInfo()->Id;
+        if (id != SPELL_SHAMAN_HEALING_STREAM_TOTEM_RESTO && id != SPELL_SHAMAN_STORMSTREAM_TOTEM)
+            return;
+        AuraEffect const* swelling = shaman->GetAuraEffect(SPELL_SHAMAN_SWELLING_TIDES, EFFECT_0);
+        if (!swelling || swelling->GetAmount() <= 0)
+            return;
+
+        for (Unit* ally : GroupedAllies(shaman, 100.0f))
+            if (Aura* riptide = ally->GetAura(SPELL_SHAMAN_RIPTIDE_HEAL, shaman->GetGUID()))
+            {
+                int32 const duration = riptide->GetDuration() + swelling->GetAmount();
+                if (duration > riptide->GetMaxDuration())
+                    riptide->SetMaxDuration(duration);
+                riptide->SetDuration(duration);
+            }
+    }
+
+    void LivelyTotems(Unit* shaman) const
+    {
+        if (!shaman->HasAura(SPELL_SHAMAN_LIVELY_TOTEMS))
+            return;
+
+        Unit* target = nullptr;
+        for (Unit* ally : GroupedAllies(shaman, 40.0f))
+            if (shaman->IsWithinLOSInMap(ally) && (!target || ally->GetHealthPct() < target->GetHealthPct()))
+                target = ally;
+        if (!target)
+            target = shaman;
+
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(GetSpell());
+        shaman->CastSpell(target, SPELL_SHAMAN_CHAIN_HEAL_HEAL, args);
+    }
+
+    void HandleCast() const
+    {
+        Unit* shaman = GetCaster();
+        SwellingTides(shaman);
+        LivelyTotems(shaman);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_restoration_totem_summon::HandleCast);
+    }
+};
+
 void AddSC_shaman_spell_scripts()
 {
     RegisterSpellScript(spell_sha_surging_totem_tremor);
@@ -6001,6 +6078,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_stormstream_totem_talent);
     RegisterSpellScript(spell_sha_stormstream_totem_swiftness);
     RegisterSpellScript(spell_sha_stormstream_totem);
+    RegisterSpellScript(spell_sha_restoration_totem_summon);
     RegisterSpellScript(spell_sha_hot_hand);
     RegisterSpellScript(spell_sha_ice_strike);
     RegisterSpellScript(spell_sha_ice_strike_proc);
