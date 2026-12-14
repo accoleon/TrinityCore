@@ -1,0 +1,83 @@
+Item 1716 arcane2: Arcane bots before (remeasure3, bots bad55cf5f9) and after the Clearcasting stack fix.
+ours / reference player; * = outside 0.80-1.25
+
+before c-x (remeasure3 enc 1): kill 192.0 s, reference 192.0 s, band 192.0-240.0 s: in band
+  Kriadrarcx    Mage-Arcane 1  dps  107.5 /  135.1 k/s  ratio 0.80 *
+      Arcane Missiles  casts  26 /  40  per min   8.1 /  12.5  per cast  226.2 /  196.0 k
+      Arcane Barrage   casts  38 /  34  per min  11.9 /  10.6  per cast   98.7 /  163.0 k
+      Prismatic Bolt   casts  13 /  13  per min   4.1 /   4.1  per cast  299.0 /  372.5 k
+      Arcane Blast     casts  32 /  29  per min  10.0 /   9.1  per cast   78.3 /   78.2 k
+
+before c-y (remeasure3 enc 10): kill 206.1 s, reference 192.0 s, band 192.0-240.0 s: in band
+  Kriadrarcyt   Mage-Arcane 1  dps  101.0 /  135.1 k/s  ratio 0.75 *
+      Arcane Missiles  casts  32 /  40  per min   9.3 /  12.5  per cast  184.6 /  196.0 k
+      Arcane Barrage   casts  41 /  34  per min  11.9 /  10.6  per cast  117.8 /  163.0 k
+      Prismatic Bolt   casts  14 /  13  per min   4.1 /   4.1  per cast  274.5 /  372.5 k
+      Arcane Blast     casts  33 /  29  per min   9.6 /   9.1  per cast   71.6 /   78.2 k
+
+before d-p (remeasure3 enc 3): kill 181.2 s, reference 156.1 s, band 156.1-195.2 s: in band
+  Thaenorp      Mage-Arcane 2  dps   86.0 /  131.0 k/s  ratio 0.66 *
+      Arcane Missiles  casts  29 /  37  per min   9.6 /  14.2  per cast  161.0 /  198.0 k
+      Arcane Barrage   casts  35 /  44  per min  11.6 /  16.9  per cast  100.5 /  102.6 k
+      Prismatic Bolt   casts  13 /  13  per min   4.3 /   5.0  per cast  285.9 /  350.2 k
+      Arcane Blast     casts  18 /   0  per min   6.0 /   0.0  per cast   54.7 /    0.0 k
+  Batreglerp    Mage-Arcane 1  dps  113.2 /  167.2 k/s  ratio 0.68 *
+      Arcane Missiles  casts  25 /  38  per min   8.3 /  14.6  per cast  217.8 /  258.4 k
+      Arcane Barrage   casts  39 /  36  per min  12.9 /  13.8  per cast  126.6 /  165.0 k
+      Prismatic Bolt   casts  11 /  11  per min   3.6 /   4.2  per cast  307.9 /  416.6 k
+      Arcane Blast     casts  29 /  12  per min   9.6 /   4.6  per cast   82.1 /  102.4 k
+  Bogilp        Mage-Arcane 3  dps  124.5 /  105.2 k/s  ratio 1.18
+      Arcane Missiles  casts  21 /  32  per min   7.0 /  12.3  per cast  298.8 /  190.3 k
+      Arcane Barrage   casts  32 /  31  per min  10.6 /  11.9  per cast  131.5 /  129.8 k
+      Prismatic Bolt   casts  15 /   7  per min   5.0 /   2.7  per cast  294.1 /  363.0 k
+      Arcane Blast     casts  35 /   0  per min  11.6 /   0.0  per cast   90.4 /    0.0 k
+
+before d-q (remeasure3 enc 4): kill 185.6 s, reference 156.1 s, band 156.1-195.2 s: in band
+  Thaenorq      Mage-Arcane 2  dps  119.4 /  131.0 k/s  ratio 0.91
+      Arcane Missiles  casts  30 /  37  per min   9.7 /  14.2  per cast  217.7 /  198.0 k
+      Arcane Barrage   casts  38 /  44  per min  12.3 /  16.9  per cast  122.6 /  102.6 k
+      Prismatic Bolt   casts  16 /  13  per min   5.2 /   5.0  per cast  313.0 /  350.2 k
+      Arcane Blast     casts  30 /   0  per min   9.7 /   0.0  per cast   61.4 /    0.0 k
+  Batreglerq    Mage-Arcane 1  dps  159.3 /  167.2 k/s  ratio 0.95
+      Arcane Missiles  casts  31 /  38  per min  10.0 /  14.6  per cast  288.6 /  258.4 k
+      Arcane Barrage   casts  40 /  36  per min  12.9 /  13.8  per cast  138.8 /  165.0 k
+      Prismatic Bolt   casts  20 /  11  per min   6.5 /   4.2  per cast  367.8 /  416.6 k
+      Arcane Blast     casts  19 /  12  per min   6.1 /   4.6  per cast   86.9 /  102.4 k
+  Bogilq        Mage-Arcane 3  dps  142.6 /  105.2 k/s  ratio 1.36 *
+      Arcane Missiles  casts  32 /  32  per min  10.3 /  12.3  per cast  298.0 /  190.3 k
+      Arcane Barrage   casts  33 /  31  per min  10.7 /  11.9  per cast  158.0 /  129.8 k
+      Prismatic Bolt   casts  16 /   7  per min   5.2 /   2.7  per cast  374.9 /  363.0 k
+      Arcane Blast     casts  14 /   0  per min   4.5 /   0.0  per cast   80.2 /    0.0 k
+
+after c-x (arcane2 enc 1): kill 200.5 s, reference 192.0 s, band 192.0-240.0 s: in band
+  Kriadrarcx    Mage-Arcane 1  dps  118.5 /  135.1 k/s  ratio 0.88
+      Arcane Missiles  casts  41 /  40  per min  12.3 /  12.5  per cast  205.2 /  196.0 k
+      Arcane Barrage   casts  41 /  34  per min  12.3 /  10.6  per cast  104.0 /  163.0 k
+      Prismatic Bolt   casts  16 /  13  per min   4.8 /   4.1  per cast  333.9 /  372.5 k
+      Arcane Blast     casts  14 /  29  per min   4.2 /   9.1  per cast   79.3 /   78.2 k
+      Clearcasting     gains/min 14.4 / 16.6  uptime 46.8 / 53.7 %
+      Overpowered Missiles gains/min 4.2 / 3.1  uptime 20.4 / 17.2 %
+
+after d-p (arcane2 enc 2): kill 188.7 s, reference 156.1 s, band 156.1-195.2 s: in band
+  Thaenorp      Mage-Arcane 2  dps  113.2 /  131.0 k/s  ratio 0.86
+      Arcane Missiles  casts  42 /  37  per min  13.4 /  14.2  per cast  190.0 /  198.0 k
+      Arcane Barrage   casts  34 /  44  per min  10.8 /  16.9  per cast  116.7 /  102.6 k
+      Prismatic Bolt   casts  13 /  13  per min   4.1 /   5.0  per cast  269.5 /  350.2 k
+      Arcane Blast     casts  20 /   0  per min   6.4 /   0.0  per cast   64.9 /    0.0 k
+      Clearcasting     gains/min 14.6 / 18.8  uptime 46.5 / 87.6 %
+      Overpowered Missiles gains/min 2.9 / 4.2  uptime 13.8 / 24.4 %
+  Batreglerp    Mage-Arcane 1  dps  133.8 /  167.2 k/s  ratio 0.80
+      Arcane Missiles  casts  39 /  38  per min  12.4 /  14.6  per cast  197.9 /  258.4 k
+      Arcane Barrage   casts  35 /  36  per min  11.1 /  13.8  per cast  140.0 /  165.0 k
+      Prismatic Bolt   casts  14 /  11  per min   4.5 /   4.2  per cast  402.1 /  416.6 k
+      Arcane Blast     casts  25 /  12  per min   7.9 /   4.6  per cast   78.1 /  102.4 k
+      Clearcasting     gains/min 14.0 / 18.4  uptime 42.0 / 62.5 %
+      Overpowered Missiles gains/min 2.2 / 5.0  uptime 9.4 / 28.6 %
+  Bogilp        Mage-Arcane 3  dps  111.1 /  105.2 k/s  ratio 1.06
+      Arcane Missiles  casts  33 /  32  per min  10.5 /  12.3  per cast  215.0 /  190.3 k
+      Arcane Barrage   casts  36 /  31  per min  11.4 /  11.9  per cast  120.4 /  129.8 k
+      Prismatic Bolt   casts  12 /   7  per min   3.8 /   2.7  per cast  379.1 /  363.0 k
+      Arcane Blast     casts  16 /   0  per min   5.1 /   0.0  per cast   83.6 /    0.0 k
+      Clearcasting     gains/min 11.1 / 12.7  uptime 39.1 / 47.3 %
+      Overpowered Missiles gains/min 2.9 / 2.3  uptime 12.4 / 21.3 %
+
