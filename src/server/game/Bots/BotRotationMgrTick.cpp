@@ -4158,6 +4158,7 @@ namespace
             case BotCastCancelSite::Moving:   return "moving (Spell::update: the caster moved during a cast movement breaks)";
             case BotCastCancelSite::Replaced: return "replaced (Unit::SetCurrentCastSpell: a new generic cast)";
             case BotCastCancelSite::CastEnd:  return "cast end (Spell::_cast: the cast-end CheckCast failed)";
+            case BotCastCancelSite::TargetDied: return "target died (BotRotationMgr::UpdateBot: the cast's target died before it ended)";
             default:                          return "interrupt (Unit::InterruptSpell/InterruptNonMeleeSpells)";
         }
     }
@@ -7184,6 +7185,22 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             bot->InterruptNonMeleeSpells(false);
         }
     }
+    // A cast-time spell whose target died while it was being cast fails at its end (the cast-end check refuses a dead
+    // target): it is stopped at once, so the rotation below aims the next cast at a living target instead of finishing
+    // a cast that lands nowhere.
+    if (Spell* const generic = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        generic && generic->getState() == SPELL_STATE_PREPARING && generic->GetCastTime() > 0)
+        if (Unit* const castTarget = generic->m_targets.GetUnitTarget(); castTarget && castTarget != bot && !castTarget->IsAlive()
+            && !generic->GetSpellInfo()->HasAttribute(SPELL_ATTR2_ALLOW_DEAD_TARGET))
+        {
+            uint32 const spellId = generic->GetSpellInfo()->Id;
+            int32 const leftMs = generic->GetTimer();
+            FightSpan(BotEvent("Combat", "rotation", "interrupt").Bot(bot), bot).Str("what", "target_died")
+                .UInt("spell", spellId).Str("target", castTarget->GetName()).Int("left_ms", leftMs).Int("cast_ms", generic->GetCastTime())
+                .Str("site", BOT_ROTATION_SITE).Emit();
+            BotCastCancelScope const cancelSite(BotCastCancelSite::TargetDied);
+            bot->InterruptSpell(CURRENT_GENERIC_SPELL, false);
+        }
     if (bot->HasUnitState(UNIT_STATE_CASTING))
     {
         ProbeInterruptMissedWhileCasting(bot);

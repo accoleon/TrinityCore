@@ -1,0 +1,27 @@
+enc name          class walks>10yd  gap_s_after_walks  abilities_used (spell:ok/refused)
+  1 Batreglera        8        10               11.9  {}
+  1 Bogila            8        11               12.0  {}
+  1 Briafaesa         5         7                6.2  {}
+  1 Keiheivlorla      8         8               13.2  {}
+  1 Mellezela        11         7               11.0  {}
+  1 Serakrura         7         8                7.8  {}
+  1 Shasuhiatha      11        11                8.1  {}
+  1 Sithelrira        8         8                6.6  {}
+  1 Thaenora          8         9                0.0  {}
+  1 Zeflarma          7         8                6.9  {}
+  2 Batregler         8         7               17.5  {}
+  2 Bogil             8        11               14.9  {}
+  2 Briafaes          5        11                8.9  {}
+  2 Keiheivlorl       8         6                6.1  {}
+  2 Mellezel         11        10               11.5  {}
+  2 Serakrur          7         8               12.4  {}
+  2 Shasuhiath       11        12               15.5  {}
+  2 Sithelrir         8         8               10.9  {}
+  2 Thaenor           8        11               21.8  {}
+  2 Zeflarm           7         8               17.1  {}
+
+per class: walks, gap seconds after walks, abilities used
+  class 5: 18 walks, 15.0 s, {}
+  class 7: 32 walks, 44.2 s, {}
+  class 8: 89 walks, 114.8 s, {}
+  class 11: 40 walks, 46.2 s, {}

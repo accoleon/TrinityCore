@@ -760,6 +760,7 @@ class TC_GAME_API Spell
         SpellInfo const* GetTriggeredByAuraSpell() const { return m_triggeredByAuraSpell; }
 
         int32 GetTimer() const { return m_timer; }
+        uint32 GetCastStartMs() const { return m_castStartMs; }
 
         int64 GetUnitTargetCountForEffect(SpellEffIndex effect) const;
         int64 GetGameObjectTargetCountForEffect(SpellEffIndex effect) const;
@@ -825,6 +826,8 @@ class TC_GAME_API Spell
             uint8 WantedRank = 0;   // Bot release rank, 0 = hold to the end (max rank)
         };
         std::unique_ptr<EmpowerData> m_empower;
+
+        uint32 m_castStartMs = 0;                           // getMSTime() when the cast bar started (SendSpellStart)
 
         // Delayed spells system
         uint64 m_delayStart;                                // time of spell delay start, filled by event handler, zero = just started

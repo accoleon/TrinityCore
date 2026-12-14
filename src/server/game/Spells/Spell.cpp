@@ -3685,6 +3685,7 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
             if (!willCastDirectly || !(_triggeredCastFlags & TRIGGERED_IGNORE_CAST_IN_PROGRESS))
                 unitCaster->SetCurrentCastSpell(this);
         }
+        m_castStartMs = getMSTime();
         SendSpellStart();
 
         // A bot's facing cast-time spell keeps its target in front through the cast.

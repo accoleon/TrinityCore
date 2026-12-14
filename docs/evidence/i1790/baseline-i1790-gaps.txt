@@ -1,0 +1,271 @@
+1 Batreglera      59.5s + 1.4s cast_lost:target_died        [no_tick 1.4]
+1 Batreglera      90.0s + 1.2s still:none                   [no_rule_matched_no_victim 1.2, no_tick 0.0]
+1 Batreglera     114.6s + 3.1s still:none                   [no_rule_matched_no_victim 3.1, no_tick 0.0]
+1 Batreglera     138.6s + 7.4s walk:displacement            [moving:moving 4.8, impact_due 1.6, no_tick 1.0] dest 18yd slot 18yd target Nek'zali the Soulcoiler
+1 Batreglera     160.0s + 1.3s still:none                   [no_tick 1.3]
+1 Batreglera     176.7s + 1.0s still:none                   [no_tick 1.0]
+1 Batreglera     178.7s + 1.4s walk:target_reach_los        [moving:moving 1.2, out_of_range 0.2, no_tick 0.0] dest 15yd slot 15yd target Restless Amani
+1 Batreglera     181.1s + 3.1s walk:hazard_slot             [no_tick 3.1] dest 15yd slot 15yd target Nek'zali the Soulcoiler
+1 Bogila           4.9s + 2.1s cast_lost:interrupted        [no_tick 2.1]
+1 Bogila          58.6s + 3.3s cast_lost:target_died        [no_tick 3.3]
+1 Bogila          77.4s + 1.8s walk:target_reach_los:echo   [moving:moving 1.6, out_of_range 0.2, no_tick 0.0] dest 18yd slot 18yd target Echo of Jawae
+1 Bogila         101.7s +10.2s walk:hazard:echo             [moving:moving 9.2, no_rule_matched_no_victim:moving 0.8, hazard_escape 0.2] dest 4yd slot 4yd target Echo of Jawae
+1 Bogila         157.2s + 2.0s still:none                   [no_tick 2.0]
+1 Bogila         168.9s + 3.1s cast_lost:target_died        [no_tick 3.1]
+1 Bogila         182.1s + 3.0s cast_lost:target_died        [no_tick 3.0]
+1 Briafaesa        0.0s + 1.1s walk:first                   [gcd:moving 0.8, no_tick 0.4] dest 59yd slot 59yd target Venomfang Juggernaut
+1 Briafaesa        7.4s + 2.0s cast_lost:target_died        [no_tick 2.0]
+1 Briafaesa       96.5s + 5.0s walk:hazard:echo             [no_rule_matched_no_victim:moving 2.0, no_rule_matched_no_victim 2.0, no_tick 1.0] dest 29yd slot 15yd target Echo of Jawae
+1 Briafaesa      149.4s + 1.0s still:none                   [no_tick 1.0]
+1 Briafaesa      176.0s + 1.0s still:none                   [no_tick 1.0]
+1 Briafaesa      186.0s + 1.0s still:none                   [no_tick 1.0]
+1 Keiheivlorla     3.2s + 7.4s arena_walk_in                [no_rule_matched_no_victim:moving 2.6, hazard_escape:moving 1.8, 172:moving 1.8]
+1 Keiheivlorla    15.0s + 1.4s cast_lost:target_died        [no_tick 1.4]
+1 Keiheivlorla    59.8s + 2.4s cast_lost:target_died        [no_tick 2.4]
+1 Keiheivlorla    76.3s + 2.6s walk:target_reach_los:echo   [out_of_range:moving 2.6, no_tick 0.0] dest 26yd slot 26yd target Echo of Jawae
+1 Keiheivlorla    95.7s + 3.0s still:moving                 [moving:moving 3.0, no_tick 0.0]
+1 Keiheivlorla   101.4s + 1.2s hazard_avoid                 [moving:moving 0.8, hazard_escape:moving 0.4, no_tick 0.0]
+1 Keiheivlorla   104.7s + 8.3s walk:hazard:echo             [moving:moving 6.6, no_tick 1.5, out_of_range 0.2] dest 1yd slot 1yd target Echo of Jawae
+1 Keiheivlorla   136.6s + 3.6s hazard_avoid                 [impact_due 2.6, hazard_escape:moving 1.0, no_tick 0.0]
+1 Keiheivlorla   141.6s + 2.8s hazard_avoid                 [no_tick 1.6, moving:moving 1.2]
+1 Keiheivlorla   147.1s + 2.6s walk:hazard                  [no_tick 2.6] dest 7yd slot 7yd target Nek'zali the Soulcoiler
+1 Keiheivlorla   151.0s + 2.2s walk:hazard                  [moving:moving 2.2, no_tick 0.0] dest 7yd slot 7yd target Nek'zali the Soulcoiler
+1 Keiheivlorla   164.9s + 1.0s still:none                   [no_tick 1.0]
+1 Keiheivlorla   167.4s + 1.1s still:none                   [no_tick 1.1]
+1 Keiheivlorla   171.5s + 3.0s cast_lost:target_died        [no_tick 3.0]
+1 Keiheivlorla   181.9s + 2.9s cast_lost:target_died        [no_tick 2.9]
+1 Mellezela        4.8s + 4.5s cast_lost:target_died        [moving:moving 3.2, no_tick 1.3]
+1 Mellezela       55.6s + 1.0s still:moving                 [moving:moving 1.0, no_tick 0.0]
+1 Mellezela       61.5s + 1.0s still:none                   [no_tick 0.8, no_rule_matched_no_victim:moving 0.2]
+1 Mellezela       63.0s + 1.0s walk:hazard                  [no_rule_matched_no_victim 0.6, no_tick 0.4] dest 24yd slot 15yd target Nek'zali the Soulcoiler
+1 Mellezela       76.6s + 1.0s walk:target_reach_los:echo   [out_of_range:moving 1.0, no_tick 0.0] dest 22yd slot 22yd target Echo of Jawae
+1 Mellezela       98.0s + 1.0s still:moving                 [moving:moving 1.0, no_tick 0.0]
+1 Mellezela      101.2s + 9.0s walk:hazard:echo             [moving:moving 4.6, out_of_range:moving 3.4, no_rule_matched_no_victim:moving 0.8] dest 4yd slot 4yd target Echo of Jawae
+1 Mellezela      136.7s + 2.4s hazard_avoid                 [moving:moving 1.2, impact_due 0.6, no_tick 0.6]
+1 Mellezela      141.8s + 2.0s hazard_avoid                 [moving:moving 1.2, impact_due 0.8, no_tick 0.0]
+1 Mellezela      146.1s + 1.0s still:none                   [no_tick 1.0]
+1 Mellezela      162.3s + 1.0s still:none                   [no_tick 1.0]
+1 Mellezela      169.0s + 1.0s still:none                   [no_tick 1.0]
+1 Mellezela      177.4s + 1.0s still:none                   [no_tick 1.0]
+1 Serakrura        2.5s + 2.8s hazard_avoid                 [moving:moving 2.0, hazard_escape 0.8, no_tick 0.0]
+1 Serakrura        6.1s + 2.7s cast_lost:target_died        [no_tick 1.5, moving:moving 1.2]
+1 Serakrura       11.8s + 1.0s cast_lost:target_died        [no_tick 1.0]
+1 Serakrura       14.8s + 3.5s walk:slot_other              [moving:moving 3.2, no_tick 0.2] dest 2yd slot 16yd target Nek'zali the Soulcoiler
+1 Serakrura       19.0s + 1.4s still:none                   [moving:moving 1.4, no_tick 0.0]
+1 Serakrura       21.2s + 3.6s hazard_avoid                 [moving:moving 3.6, no_tick 0.0]
+1 Serakrura       59.8s + 1.0s still:none                   [no_tick 1.0]
+1 Serakrura       64.0s + 1.2s walk:hazard                  [impact_due 1.2, no_tick 0.0] dest 17yd slot 17yd target Restless Amani
+1 Serakrura       76.8s + 1.0s walk:target_reach_los:echo   [out_of_range:moving 1.0, no_tick 0.0] dest 25yd slot 25yd target Echo of Jawae
+1 Serakrura      105.8s + 3.3s walk:target_reach_los:echo   [out_of_range:moving 1.2, no_tick 1.1, out_of_range 1.0] dest 31yd slot 31yd target Echo of Jawae
+1 Serakrura      110.1s + 1.0s still:moving                 [moving:moving 1.0, no_tick 0.0]
+1 Serakrura      136.3s + 2.2s walk:displacement            [impact_due 1.4, hazard_escape:moving 0.8, no_tick 0.0] dest 20yd slot 20yd target Nek'zali the Soulcoiler
+1 Serakrura      146.0s + 1.0s still:none                   [no_tick 1.0]
+1 Serakrura      157.1s + 1.3s still:none                   [no_tick 1.3]
+1 Serakrura      162.2s + 1.0s still:none                   [no_tick 1.0]
+1 Serakrura      171.2s + 1.0s still:none                   [no_tick 1.0]
+1 Serakrura      182.1s + 1.6s cast_lost:target_died        [no_tick 1.6]
+1 Shasuhiatha      5.8s + 2.5s cast_lost:target_died        [no_tick 2.5]
+1 Shasuhiatha     10.8s + 2.0s walk:displacement            [no_tick 2.0] dest 19yd slot 19yd target Venomfang Juggernaut
+1 Shasuhiatha     14.8s + 1.4s cast_lost:target_died        [no_tick 1.4]
+1 Shasuhiatha     96.1s + 1.6s still:moving                 [moving:moving 1.6, no_tick 0.0]
+1 Shasuhiatha    106.7s + 2.8s walk:target_reach_los:echo   [out_of_range:moving 2.8, no_tick 0.0] dest 33yd slot 33yd target Echo of Jawae
+1 Shasuhiatha    141.4s + 3.9s walk:slot_other              [no_tick 2.3, moving:moving 1.6] dest 2yd slot 15yd target Nek'zali the Soulcoiler
+1 Shasuhiatha    158.3s + 1.2s still:none                   [no_tick 1.2]
+1 Shasuhiatha    169.2s + 1.0s still:none                   [no_tick 1.0]
+1 Shasuhiatha    179.7s + 1.2s walk:target_reach_los        [out_of_range:moving 1.2, no_tick 0.0] dest 27yd slot 27yd target Restless Amani
+1 Shasuhiatha    182.0s + 2.0s walk:target_slot             [no_tick 2.0] dest 27yd slot 27yd target Nek'zali the Soulcoiler
+1 Shasuhiatha    186.2s + 1.0s still:none                   [no_tick 1.0]
+1 Sithelrira     106.4s + 3.2s walk:target_reach_los:echo   [out_of_range:moving 3.2, no_tick 0.0] dest 31yd slot 31yd target Echo of Jawae
+1 Sithelrira     145.4s + 1.0s still:none                   [no_tick 1.0]
+1 Sithelrira     160.1s + 1.1s still:none                   [no_tick 1.1]
+1 Sithelrira     178.8s + 3.4s walk:target_reach_los        [out_of_range:moving 2.2, no_tick 1.2] dest 35yd slot 35yd target Restless Amani
+1 Thaenora        89.8s + 1.5s still:none                   [no_rule_matched_no_victim 1.5, no_tick 0.0]
+1 Thaenora        96.8s + 1.4s still:moving                 [moving:moving 1.4, no_tick 0.0]
+1 Thaenora       103.9s + 9.3s hazard_avoid                 [moving:moving 9.1, no_rule_matched_no_victim:moving 0.2, no_tick 0.0]
+1 Thaenora       132.5s + 1.8s still:moving                 [moving:moving 1.8, no_tick 0.0]
+1 Thaenora       144.6s + 2.2s still:none                   [moving:moving 1.6, no_tick 0.6]
+1 Thaenora       149.9s + 2.9s walk:hazard                  [no_tick 2.9] dest 7yd slot 7yd target Nek'zali the Soulcoiler
+1 Thaenora       155.6s + 1.0s still:none                   [no_tick 1.0]
+1 Thaenora       160.1s + 1.2s still:none                   [no_tick 1.2]
+1 Thaenora       180.9s + 1.0s still:none                   [moving:moving 1.0, no_tick 0.0]
+1 Thaenora       187.6s + 1.0s still:none                   [no_tick 1.0]
+1 Zeflarma         2.7s + 4.6s walk:displacement            [moving:moving 3.7, hazard_escape 0.8, no_tick 0.0] dest 9yd slot 15yd target Venomfang Juggernaut
+1 Zeflarma        12.4s + 1.4s cast_lost:target_died        [no_tick 1.4]
+1 Zeflarma       106.6s + 2.0s walk:target_reach_los:echo   [out_of_range:moving 2.0, no_tick 0.0] dest 22yd slot 22yd target Echo of Jawae
+1 Zeflarma       130.2s + 2.0s walk:displacement            [moving:moving 2.0, no_tick 0.0] dest 25yd slot 25yd target Nek'zali the Soulcoiler
+1 Zeflarma       138.7s + 1.3s hazard_avoid                 [impact_due 1.2, no_tick 0.1]
+1 Zeflarma       141.0s + 1.0s walk:displacement            [no_tick 1.0] dest 17yd slot 17yd target Nek'zali the Soulcoiler
+1 Zeflarma       146.1s + 1.0s still:none                   [no_tick 1.0]
+1 Zeflarma       167.5s + 1.0s still:none                   [no_tick 1.0]
+1 Zeflarma       171.4s + 1.3s cast_lost:target_died        [no_tick 1.3]
+1 Zeflarma       178.5s + 1.9s walk:target_reach_los        [moving:moving 1.2, no_tick 0.5, out_of_range 0.2] dest 13yd slot 13yd target Restless Amani
+2 Batregler        2.0s + 2.2s still:none                   [moving:moving 2.2, no_tick 0.0]
+2 Batregler       73.1s + 6.3s soak                         [no_rule_matched_no_victim:moving 3.0, no_rule_matched_no_victim 2.6, no_tick 0.6]
+2 Batregler       94.5s + 5.7s walk:target_reach_los:echo   [moving:moving 3.6, no_tick 1.9, out_of_range 0.2] dest 55yd slot 55yd target Echo of Jawae
+2 Batregler      101.4s + 1.2s still:moving                 [moving:moving 1.2, no_tick 0.0]
+2 Batregler      110.6s + 3.6s walk:displacement:echo       [moving:moving 2.4, out_of_range 1.2, no_tick 0.0] dest 38yd slot 38yd target Echo of Jawae
+2 Batregler      115.4s + 1.8s walk:displacement:echo       [moving:moving 1.8, no_tick 0.0] dest 38yd slot 38yd target Echo of Jawae
+2 Batregler      142.6s + 1.0s still:none                   [no_tick 1.0]
+2 Batregler      151.9s + 1.0s still:none                   [no_tick 1.0]
+2 Batregler      158.0s + 1.0s still:none                   [no_tick 1.0]
+2 Batregler      163.1s + 1.0s still:none                   [no_tick 1.0]
+2 Batregler      176.3s + 5.6s cast_lost:target_died        [no_tick 5.6]
+2 Bogil            2.3s + 2.2s still:none                   [moving:moving 2.2, no_tick 0.0]
+2 Bogil           17.0s + 1.6s still:none                   [moving:moving 1.6, no_tick 0.0]
+2 Bogil           22.0s + 4.0s walk:hazard                  [moving:moving 4.0, no_tick 0.0] dest 23yd slot 17yd target Nek'zali the Soulcoiler
+2 Bogil           73.1s + 6.2s soak                         [no_rule_matched_no_victim:moving 4.0, no_rule_matched_no_victim 1.8, no_tick 0.4]
+2 Bogil           95.5s + 4.6s walk:target_reach_los:echo   [moving:moving 4.0, no_tick 0.6] dest 55yd slot 55yd target Echo of Jawae
+2 Bogil          108.2s + 2.6s still:moving                 [moving:moving 2.6, no_tick 0.0]
+2 Bogil          118.8s + 1.4s still:none                   [moving:moving 1.4, no_tick 0.0]
+2 Bogil          133.0s + 3.5s cast_lost:interrupted        [no_tick 3.5]
+2 Bogil          163.2s + 1.0s still:none                   [no_tick 1.0]
+2 Bogil          165.5s + 1.0s still:none                   [no_tick 1.0]
+2 Bogil          169.7s + 1.0s still:none                   [no_tick 1.0]
+2 Bogil          174.0s + 1.0s still:none                   [no_tick 1.0]
+2 Bogil          176.2s + 4.3s cast_lost:target_died        [no_tick 4.3]
+2 Briafaes        73.5s + 5.9s walk:displacement:echo       [no_rule_matched_no_victim 3.6, no_rule_matched_no_victim:moving 2.0, no_tick 0.2] dest 29yd slot 16yd target Echo of Jawae
+2 Briafaes        97.2s + 2.8s still:moving                 [moving:moving 2.8, no_tick 0.0]
+2 Briafaes       127.2s + 1.4s walk:target_slot             [no_tick 1.4] dest 30yd slot 30yd target Restless Amani
+2 Briafaes       131.3s + 1.9s still:none                   [no_tick 1.9]
+2 Briafaes       138.5s + 1.7s walk:displacement            [no_tick 1.7] dest 21yd slot 21yd target Nek'zali the Soulcoiler
+2 Briafaes       157.1s + 1.0s still:none                   [no_tick 1.0]
+2 Keiheivlorl      1.5s + 5.5s hazard_avoid                 [moving:moving 4.0, impact_due 1.5, no_tick 0.0]
+2 Keiheivlorl     73.2s + 2.8s walk:target_reach_los:echo   [moving:moving 2.8, no_tick 0.0] dest 27yd slot 27yd target Echo of Jawae
+2 Keiheivlorl     95.8s + 1.6s walk:target_reach_los:echo   [out_of_range:moving 1.6, no_tick 0.0] dest 25yd slot 25yd target Echo of Jawae
+2 Keiheivlorl    111.9s + 1.0s still:moving                 [moving:moving 1.0, no_tick 0.0]
+2 Keiheivlorl    114.9s + 1.6s walk:displacement:echo       [moving:moving 1.6, no_tick 0.0] dest 32yd slot 31yd target Echo of Jawae
+2 Keiheivlorl    126.6s + 2.0s cast_lost:target_died        [no_tick 2.0]
+2 Keiheivlorl    129.8s + 1.5s still:none                   [no_tick 1.5]
+2 Keiheivlorl    141.9s + 1.0s walk:slot_other              [moving:moving 1.0, no_tick 0.0] dest 2yd slot 16yd target Nek'zali the Soulcoiler
+2 Keiheivlorl    148.7s + 1.0s still:none                   [no_tick 1.0]
+2 Keiheivlorl    166.9s + 2.5s cast_lost:interrupted        [no_tick 2.5]
+2 Keiheivlorl    170.7s + 1.0s still:none                   [no_tick 1.0]
+2 Keiheivlorl    174.1s + 1.0s still:none                   [no_tick 1.0]
+2 Keiheivlorl    176.6s + 2.4s cast_lost:target_died        [no_tick 2.4]
+2 Keiheivlorl    180.4s + 2.1s cast_lost:target_died        [no_tick 2.1]
+2 Mellezel         5.0s + 2.0s hazard_avoid                 [impact_due 1.2, moving:moving 0.8, no_tick 0.0]
+2 Mellezel        15.1s + 3.4s walk:slot_other              [moving:moving 3.4, no_tick 0.0] dest 2yd slot 16yd target Nek'zali the Soulcoiler
+2 Mellezel        19.4s + 3.0s walk:slot_other              [moving:moving 3.0, no_tick 0.0] dest 2yd slot 16yd target Nek'zali the Soulcoiler
+2 Mellezel        23.2s + 2.8s walk:hazard                  [moving:moving 2.8, no_tick 0.0] dest 22yd slot 16yd target Nek'zali the Soulcoiler
+2 Mellezel        69.4s + 1.0s walk:target_reach_los:echo   [out_of_range:moving 1.0, no_tick 0.0] dest 31yd slot 31yd target Echo of Jawae
+2 Mellezel        73.3s + 2.6s walk:target_reach_los:echo   [out_of_range:moving 1.6, out_of_range 1.0, no_tick 0.0] dest 31yd slot 31yd target Echo of Jawae
+2 Mellezel       138.9s + 2.3s walk:hazard_slot             [moving:moving 1.2, no_tick 0.7, impact_due 0.4] dest 15yd slot 15yd target Nek'zali the Soulcoiler
+2 Mellezel       142.3s + 1.6s walk:slot_other              [moving:moving 1.2, no_tick 0.4] dest 2yd slot 16yd target Nek'zali the Soulcoiler
+2 Mellezel       149.2s + 2.7s walk:hazard                  [moving:moving 2.0, no_tick 0.7] dest 16yd slot 16yd target Nek'zali the Soulcoiler
+2 Mellezel       162.2s + 1.1s cast_lost:interrupted        [no_tick 1.1]
+2 Mellezel       178.3s + 3.8s cast_lost:target_died        [no_tick 3.8]
+2 Serakrur        72.4s + 1.7s walk:reach_los               [no_tick 1.7] dest 3yd slot 3yd target Restless Amani
+2 Serakrur        75.2s + 3.8s walk:target_reach_los:echo   [out_of_range:moving 3.8, no_tick 0.0] dest 31yd slot 31yd target Echo of Jawae
+2 Serakrur        94.2s + 3.2s walk:target_reach_los:echo   [no_tick 1.6, out_of_range:moving 1.6] dest 31yd slot 31yd target Echo of Jawae
+2 Serakrur       116.2s + 1.8s walk:displacement:echo       [moving:moving 1.8, no_tick 0.0] dest 28yd slot 26yd target Echo of Jawae
+2 Serakrur       127.4s + 1.2s cast_lost:target_died        [no_tick 1.2]
+2 Serakrur       137.1s + 1.4s hazard_avoid                 [impact_due 1.4, no_tick 0.0]
+2 Serakrur       139.5s + 3.0s walk:slot_other              [moving:moving 2.6, no_tick 0.3] dest 2yd slot 16yd target Nek'zali the Soulcoiler
+2 Serakrur       146.2s + 1.0s still:none                   [no_tick 1.0]
+2 Serakrur       156.4s + 1.8s walk:slot_other              [moving:moving 1.2, no_tick 0.6] dest 16yd slot 16yd target Nek'zali the Soulcoiler
+2 Serakrur       175.9s + 1.8s cast_lost:target_died        [no_tick 1.8]
+2 Shasuhiath       5.8s + 4.1s walk:displacement            [moving:moving 2.0, impact_due 1.8, hazard_escape 0.2] dest 21yd slot 21yd target Nek'zali the Soulcoiler
+2 Shasuhiath      35.2s + 1.0s still:none                   [no_tick 1.0]
+2 Shasuhiath      53.6s + 1.6s cast_lost:interrupted        [no_tick 1.6]
+2 Shasuhiath      76.5s + 3.9s walk:displacement:echo       [no_rule_matched_no_victim 3.2, no_tick 0.6] dest 29yd slot 28yd target Echo of Jawae
+2 Shasuhiath      94.7s + 5.2s walk:target_reach_los:echo   [out_of_range:moving 2.4, no_tick 1.8, out_of_range 1.0] dest 35yd slot 35yd target Echo of Jawae
+2 Shasuhiath     102.3s + 1.6s cast_lost:interrupted        [no_tick 1.6]
+2 Shasuhiath     130.0s + 1.3s still:none                   [no_tick 1.3]
+2 Shasuhiath     133.8s + 1.2s still:none                   [no_tick 1.2]
+2 Shasuhiath     136.5s + 2.4s walk:displacement            [moving:moving 2.0, impact_due 0.4, no_tick 0.0] dest 19yd slot 19yd target Nek'zali the Soulcoiler
+2 Shasuhiath     167.2s + 1.0s still:none                   [no_tick 1.0]
+2 Shasuhiath     171.2s + 1.0s still:none                   [no_tick 1.0]
+2 Sithelrir       72.8s + 1.0s soak                         [no_tick 0.8, no_rule_matched_no_victim:moving 0.2]
+2 Sithelrir       75.1s + 4.4s walk:displacement:echo       [no_rule_matched_no_victim 3.8, no_tick 0.6] dest 29yd slot 21yd target Echo of Jawae
+2 Sithelrir       95.9s + 4.0s walk:target_reach_los:echo   [out_of_range:moving 4.0, no_tick 0.0] dest 46yd slot 46yd target Echo of Jawae
+2 Sithelrir      108.6s + 3.6s still:out_of_range           [out_of_range:moving 3.6, no_tick 0.0]
+2 Sithelrir      128.2s + 1.4s walk:target_reach_los        [out_of_range:moving 1.4, no_tick 0.0] dest 62yd slot 62yd target Restless Amani
+2 Sithelrir      133.3s + 1.2s still:none                   [no_tick 1.2]
+2 Thaenor          2.0s + 9.1s walk:displacement            [moving:moving 5.4, impact_due 3.5, no_tick 0.1] dest 19yd slot 19yd target Nek'zali the Soulcoiler
+2 Thaenor         66.4s + 1.3s cast_lost:interrupted        [no_tick 1.3]
+2 Thaenor         73.6s + 5.9s walk:displacement:echo       [no_rule_matched_no_victim:moving 3.0, no_rule_matched_no_victim 2.6, no_tick 0.2] dest 33yd slot 32yd target Echo of Jawae
+2 Thaenor         93.8s + 4.6s walk:target_reach_los:echo   [moving:moving 3.2, no_tick 1.2, out_of_range 0.2] dest 33yd slot 33yd target Echo of Jawae
+2 Thaenor        108.6s + 1.0s walk:target_reach_los:echo   [out_of_range 1.0, no_tick 0.0] dest 8yd slot 8yd target Echo of Jawae
+2 Thaenor        137.4s + 2.2s walk:displacement            [moving:moving 1.2, no_tick 1.0] dest 20yd slot 20yd target Nek'zali the Soulcoiler
+2 Thaenor        151.5s + 1.4s still:moving                 [moving:moving 1.4, no_tick 0.0]
+2 Thaenor        162.2s + 1.0s still:none                   [no_tick 1.0]
+2 Thaenor        170.6s + 1.0s still:none                   [no_tick 1.0]
+2 Zeflarm         72.9s + 6.5s soak                         [no_rule_matched_no_victim:moving 3.0, no_rule_matched_no_victim 2.8, no_tick 0.6]
+2 Zeflarm         94.1s + 4.6s walk:target_reach_los:echo   [out_of_range:moving 2.4, no_tick 1.2, out_of_range 1.0] dest 28yd slot 28yd target Echo of Jawae
+2 Zeflarm        107.4s + 4.7s soak                         [out_of_range:moving 2.8, moving:moving 1.8, no_tick 0.0]
+2 Zeflarm        113.0s + 1.0s still:out_of_range           [out_of_range 1.0, no_tick 0.0]
+2 Zeflarm        127.4s + 1.4s walk:target_slot             [no_tick 1.4] dest 49yd slot 49yd target Nek'zali the Soulcoiler
+2 Zeflarm        130.8s + 5.4s hazard_avoid                 [moving:moving 3.4, impact_due 1.8, no_tick 0.3]
+2 Zeflarm        138.9s + 4.0s walk:slot_other              [moving:moving 4.0, no_tick 0.0] dest 2yd slot 15yd target Nek'zali the Soulcoiler
+2 Zeflarm        144.3s + 1.0s still:none                   [no_tick 1.0]
+2 Zeflarm        149.4s + 1.0s still:none                   [no_tick 1.0]
+2 Zeflarm        157.0s + 1.0s still:none                   [no_tick 1.0]
+2 Zeflarm        173.3s + 1.0s still:none                   [no_tick 1.0]
+enc name          spec  present  active raw%   idle  req  active%outside-required  top causes
+  1 Batreglera      62   191.0   161.1  84.3   19.8   3.1   85.7   walk:displacement 7.4, still:none 6.6, walk:hazard_slot 3.1, cast_lost:target_died 1.4
+  1 Bogila          62   191.0   155.4  81.4   25.5  10.2   85.9   walk:hazard:echo 10.2, cast_lost:target_died 9.4, cast_lost:interrupted 2.1, still:none 2.0
+  1 Briafaesa      258   191.0   172.3  90.2   11.1   5.0   92.6   walk:hazard:echo 5.0, still:none 3.0, cast_lost:target_died 2.0, walk:first 1.1
+  1 Keiheivlorla    63   191.0   136.2  71.3   45.7  28.2   83.7   cast_lost:target_died 9.6, walk:hazard:echo 8.3, hazard_avoid 7.6, arena_walk_in 7.4
+  1 Mellezela      102   191.0   153.4  80.3   27.0  14.4   86.9   walk:hazard:echo 9.0, still:none 5.0, cast_lost:target_died 4.5, hazard_avoid 4.4
+  1 Serakrura      262   191.0   146.3  76.6   30.8   7.7   79.8   still:none 6.8, hazard_avoid 6.5, cast_lost:target_died 5.4, walk:target_reach_los:echo 4.3
+  1 Shasuhiatha    102   191.0   165.8  86.8   20.7   0.0   86.8   cast_lost:target_died 3.9, walk:slot_other 3.9, still:none 3.2, walk:target_reach_los:echo 2.8
+  1 Sithelrira      64   191.0   181.1  94.8    8.8   0.0   94.8   walk:target_reach_los 3.4, walk:target_reach_los:echo 3.2, still:none 2.1
+  1 Thaenora        62   191.0   161.0  84.3   23.3  12.1   90.0   hazard_avoid 9.3, still:none 8.0, still:moving 3.3, walk:hazard 2.9
+  1 Zeflarma       262   191.0   160.1  83.8   17.5   1.3   84.4   walk:displacement 7.6, cast_lost:target_died 2.7, still:none 2.0, walk:target_reach_los:echo 2.0
+  2 Batregler       62   184.3   146.5  79.5   30.5   6.3   82.3   soak 6.3, still:none 6.3, walk:target_reach_los:echo 5.7, cast_lost:target_died 5.6
+  2 Bogil           62   184.3   141.1  76.5   34.6  10.3   81.1   still:none 9.3, soak 6.2, walk:target_reach_los:echo 4.6, cast_lost:target_died 4.3
+  2 Briafaes       258   184.3   165.0  89.5   14.6   0.0   89.5   walk:displacement:echo 5.9, still:none 2.9, still:moving 2.8, walk:displacement 1.7
+  2 Keiheivlorl     63   184.3   148.9  80.8   27.1   5.5   83.3   cast_lost:target_died 6.5, hazard_avoid 5.5, still:none 4.5, walk:target_reach_los:echo 4.5
+  2 Mellezel       102   184.3   146.5  79.5   26.4   9.9   84.0   walk:slot_other 8.0, walk:hazard 5.5, cast_lost:target_died 3.8, walk:target_reach_los:echo 3.6
+  2 Serakrur       262   184.3   151.2  82.0   20.8   1.4   82.7   walk:target_reach_los:echo 7.1, walk:slot_other 4.8, cast_lost:target_died 3.0, walk:displacement:echo 1.8
+  2 Shasuhiath     102   184.3   152.8  82.9   24.3   0.0   82.9   walk:displacement 6.5, still:none 5.6, walk:target_reach_los:echo 5.2, walk:displacement:echo 3.9
+  2 Sithelrir       64   184.3   166.7  90.4   15.7   1.0   90.9   walk:displacement:echo 4.4, walk:target_reach_los:echo 4.0, still:out_of_range 3.6, walk:target_reach_los 1.4
+  2 Thaenor         62   184.3   148.3  80.5   27.5   0.0   80.5   walk:displacement 11.3, walk:displacement:echo 5.9, walk:target_reach_los:echo 5.7, still:none 2.0
+  2 Zeflarm        262   184.3   141.5  76.8   31.6  16.6   84.3   soak 11.1, hazard_avoid 5.4, walk:target_reach_los:echo 4.6, still:none 4.0
+
+outside-required active%: min 79.8 median 84.4; 4/20 at >= 90%
+
+idle seconds by cause (total 483.5 s)
+  still:none                          77.6s 16.1%  
+  walk:target_reach_los:echo          62.9s 13.0%  
+  cast_lost:target_died               62.0s 12.8%  
+  hazard_avoid                        43.4s  9.0%  required
+  walk:displacement                   38.6s  8.0%  
+  walk:hazard:echo                    32.6s  6.7%  required
+  walk:displacement:echo              28.9s  6.0%  
+  walk:slot_other                     25.2s  5.2%  
+  soak                                24.7s  5.1%  required
+  still:moving                        20.1s  4.2%  
+  walk:hazard                         19.5s  4.0%  required
+  cast_lost:interrupted               13.7s  2.8%  
+  walk:target_reach_los                9.3s  1.9%  
+  arena_walk_in                        7.4s  1.5%  required
+  walk:hazard_slot                     5.4s  1.1%  required
+  walk:target_slot                     4.8s  1.0%  
+  still:out_of_range                   4.6s  1.0%  
+  walk:reach_los                       1.7s  0.4%  
+  walk:first                           1.1s  0.2%  
+
+idle seconds by rotation.idle reason
+  no_tick                                            179.7s
+  moving:moving                                      165.7s
+  out_of_range:moving                                 47.1s
+  no_rule_matched_no_victim                           28.9s
+  no_rule_matched_no_victim:moving                    22.0s
+  impact_due                                          21.5s
+  out_of_range                                         8.5s
+  hazard_escape:moving                                 4.0s
+  hazard_escape                                        2.5s
+  172:moving                                           1.8s
+  172                                                  1.0s
+  gcd:moving                                           0.8s
+
+cause x reason (top 4 reasons per cause)
+  still:none                   no_tick 60.1, moving:moving 11.5, no_rule_matched_no_victim 5.8, no_rule_matched_no_victim:moving 0.2
+  walk:target_reach_los:echo   out_of_range:moving 32.4, moving:moving 15.3, no_tick 9.4, out_of_range 5.7
+  cast_lost:target_died        no_tick 57.5, moving:moving 4.4
+  hazard_avoid                 moving:moving 27.3, impact_due 11.1, no_tick 2.5, hazard_escape:moving 1.4
+  walk:displacement            moving:moving 21.2, impact_due 8.7, no_tick 6.9, hazard_escape 1.0
+  walk:hazard:echo             moving:moving 20.4, no_rule_matched_no_victim:moving 3.6, out_of_range:moving 3.4, no_tick 2.5
+  walk:displacement:echo       no_rule_matched_no_victim 13.3, moving:moving 7.7, no_rule_matched_no_victim:moving 5.0, no_tick 1.7
+  walk:slot_other              moving:moving 21.3, no_tick 3.9
