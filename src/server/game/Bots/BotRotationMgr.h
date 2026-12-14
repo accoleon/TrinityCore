@@ -1014,7 +1014,7 @@ private:
     /// other members of its group (`top_damage_ally`).
     mutable std::mutex _recentDamageMutex;
     struct RecentDamageSum { double Amount = 0.0; uint32 AtMs = 0; };
-    std::unordered_map<ObjectGuid, RecentDamageSum> _recentDamage;
+    std::unordered_map<ObjectGuid, RecentDamageSum> _recentDamage;   // bot-state: lock _recentDamageMutex (keyed by the damaging grouped player; stale entries expire by time)
 
     /// The ticking bot's own state (its `BotAI`'s `BotRotationState`), or null when \a bot is
     /// not driven by a `BotAI` (a human, or a bot under a charm AI).

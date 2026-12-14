@@ -637,7 +637,7 @@ private:
         uint32 PackLinkedPuller = 0;
         /// Creatures of walk-clear packs given up on during the
         /// current guide step; `PickNextPack(onTheWay)` passes over them.
-        std::set<ObjectGuid> EngagedSeen;   // the creatures that have attacked a member in the current fight (Group.pull.engaged)
+        std::set<ObjectGuid> EngagedSeen;   // bot-state: owner Run; the creatures that have attacked a member in the current fight (Group.pull.engaged)
         std::set<ObjectGuid> PullSkip;   // bot-state: owner Run
         uint32 Pulls = 0;
         uint32 Kills = 0;

@@ -2433,14 +2433,16 @@ void BotTravelMgr::StopBot(ObjectGuid guid)
             state->Reset();
     // `_badHops` is kept: a hop that failed for this bot stays skipped for its 5 minutes across a step relog, or the
     // relogged bot plans the same failing hop again.
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+    _clientGossipShown.erase(guid);
 }
 
 std::size_t BotTravelMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
     kept = _badHops.count(guid);
-    // No teardown-tagged member is left; the per-bot state is on the `BotAI` (as BotRotationMgr's).
-    return 0;
+    // The rest of the per-bot state is on the `BotAI` (as BotRotationMgr's).
+    return _clientGossipShown.count(guid);
 }
 
 BotTravelState* BotTravelMgr::FindState(Player const* bot)

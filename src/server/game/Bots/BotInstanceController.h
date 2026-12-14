@@ -226,7 +226,7 @@ struct BotTargetBoard
         uint32 StageTwoMs = 0;
         uint32 WaveMs = 0;
         float WalkSec = 0.0f;           // the longest walk to the boss's home a walking add was first seen with
-        std::set<ObjectGuid> Walkers;   // the walking adds seen
+        std::set<ObjectGuid> Walkers;   // bot-state: owner Strategy; the walking adds seen
         std::deque<std::pair<uint32, double>> Healing;  // the healers' healing so far, sampled at each plan
         float PeakHealPerSec = 0.0f;    // their highest healing a second over a 5 s window on this pull
         float ManaFrom = 0.0f;          // their mean mana share at the pull

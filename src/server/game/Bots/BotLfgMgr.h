@@ -673,7 +673,7 @@ private:
         uint32 RetryAfterMs = 0;
         bool Queued = false;        // the group was seen in the finder
     };
-    std::map<ObjectGuid, PremadeRaid> _premadeRaids;   // group -> watch; pruned every sweep
+    std::map<ObjectGuid, PremadeRaid> _premadeRaids;   // bot-state: lock world-thread; group -> watch; pruned every sweep
     /// A `Group.finder.candidate` row for `bot`, written only when its (verdict, reason) for `dungeonId` differs
     /// from the last one written for it (the queue attempt runs every 5 s).
     void EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict, char const* reason, std::string const& detail = {});
@@ -943,7 +943,7 @@ private:
     /// Bots the finder refused (level/gear/timeline lock, deserter aura, ...) and
     /// the time before which they are not tried again, so a party with one locked
     /// member seats a replacement instead of retrying the locked bot forever.
-    std::map<ObjectGuid, uint32> _refillBackoffMs;   // group -> no refill before this time
+    std::map<ObjectGuid, uint32> _refillBackoffMs;   // bot-state: lock world-thread; group -> no refill before this time
     std::map<ObjectGuid, uint32> _refusedUntilMs;   // bot-state: teardown BotLfgMgr::StopBot
     /// Proposal the bot has seen and when, so the answer is deferred (and so a
     /// *new* proposal restarts the stagger instead of reusing the old one).

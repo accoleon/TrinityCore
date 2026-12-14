@@ -848,7 +848,7 @@ private:
         uint32 FishCastsSinceCredit = 0;
         int32 FishCount = -1;
         uint32 FishWalks = 0;
-        std::set<ObjectGuid> FishUsedBobbers;
+        std::set<ObjectGuid> FishUsedBobbers;   // bot-state: owner State
 
         /// The step whose quest-log sweep already logged its notes. The sweep
         /// runs on every action tick while the log has no free slot, so the refusals it reports -
@@ -1096,12 +1096,12 @@ private:
         // The objective creatures the step's walk passed over because the target layer holds them unreachable
         // (WalkableObjective), each logged once per step (UnreachableSkipStep). Cleared when a step opens.
         uint32 UnreachableSkipStep = UINT32_MAX;
-        std::set<ObjectGuid> UnreachableSkipped;
+        std::set<ObjectGuid> UnreachableSkipped;   // bot-state: owner State
         // The creatures the step's walk toward them was refused (BotSteer accepted no leg) on WalkBlockedStep: the step
         // treats them as unreachable and walks to another. QuestWalkRefused is set by a refused quest walk call and read
         // by the caller that chose the target.
         uint32 WalkBlockedStep = UINT32_MAX;
-        std::set<ObjectGuid> WalkBlocked;
+        std::set<ObjectGuid> WalkBlocked;   // bot-state: owner State
         bool QuestWalkRefused = false;
         // ReboardQuestVehicle's clicks: the step they were made on, how many, and when the last was.
         uint32 ReboardStep = UINT32_MAX;
@@ -1117,7 +1117,7 @@ private:
             float Z = 0.0f;
             float Below = 0.0f;
         };
-        std::map<ObjectGuid, ObjectiveReach> ObjectiveReachCache;
+        std::map<ObjectGuid, ObjectiveReach> ObjectiveReachCache;   // bot-state: owner State
 
         // DryStandPoint's answers for the last points it was asked about (map + the raw point; Found: the dry spot).
         struct DryPoint
