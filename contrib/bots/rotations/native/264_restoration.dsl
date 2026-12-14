@@ -36,55 +36,62 @@ when assigned_group_cooldown_spell == 98008 and ready(98008) and not group_coold
 when knows(108280) and ready(108280) and in_combat and group_members >= 10 and (raid_cooldown_window or count(party_members, hp_pct <= 70) >= 5) and not group_cooldown_claimed -> cast 108280
 when knows(98008) and ready(98008) and in_combat and group_members >= 10 and (raid_cooldown_window or count(party_members, hp_pct <= 70) >= 5) and not group_cooldown_claimed -> cast 98008
 # The throughput cooldowns, unclaimed: Healing Tide Totem and Ascendance 114052 on four or more members at 85 percent
-# or less in a raid of ten or more; Nature's Swiftness 378081 (the next Healing Surge instant) on a member at 70
-# percent or less.
+# or less in a raid of ten or more (Nature's Swiftness 378081 is in the heal priority below).
 when knows(108280) and ready(108280) and in_combat and group_members >= 10 and count(party_members, hp_pct <= 85) >= 4 -> cast 108280
 when knows(114052) and ready(114052) and in_combat and group_members >= 10 and not has_aura(114052) and count(party_members, hp_pct <= 85) >= 4 -> cast 114052 self
-when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and count(party_members, hp_pct <= 70) >= 1 -> cast 378081 self
 # The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
 when assigned_dispel_spell == 77130 and ready(77130) -> cast 77130 assigned_dispel_target
 # The healer's dispel (Purify Spirit) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(77130) and ready(77130) and in_combat and dispel_magic_curse -> cast 77130 dispel_magic_curse
+# Self buffs, kept up out of combat too: Water Shield 52127; with Instinctive Imbuements 1270350 its cast also applies the
+# weapon imbuements (Earthliving Weapon 382021) and, with Elemental Orbit 383010, Earth Shield 383648 on the shaman, so it is
+# recast when one of those is missing. Without the talent Earthliving Weapon and the self Earth Shield are cast on their own
+# (Earth Shield 974 on the shaman becomes 383648 with Elemental Orbit).
+when knows(52127) and self_level >= 12 and ready(52127) and not own_aura_up(52127) -> cast 52127
+when knows(52127) and knows(1270350) and ready(52127) and ((knows(382021) and not own_aura_up(382021) and not weapon_imbued(382021)) or (knows(383010) and knows(974) and not has_aura(383648))) -> cast 52127
+when knows(382021) and not knows(1270350) and self_level >= 10 and ready(382021) and not own_aura_up(382021) and not weapon_imbued(382021) -> cast 382021
+when knows(974) and knows(383010) and not knows(1270350) and ready(974) and not has_aura(383648) -> cast 974 self
+when knows(457481) and self_level >= 10 and ready(457481) and not own_aura_up(457481) and not weapon_imbued(457481) -> cast 457481
+# Group buffs: Earth Shield 974 on the tank (the second Earth Shield with Elemental Orbit), Skyfury 462854 on the group
+# (a cast on a party or raid member covers every member).
+when knows(974) and ready(974) and group_tank and not target_aura(974) -> cast 974 group_tank
+when knows(462854) and self_level >= 16 and ready(462854) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(462854)) and not weapon_imbued(462854) and not poison_class_up(462854) and not heal_not_needed(462854) and not dot_still_running(462854) -> cast 462854
 # Totemic Projection 108287 (off the global cooldown, 10 s cooldown, 40 yd): when the Surging Totem's 11 yd rain holds fewer
 # than 5 raid members and a cluster of 5 or more stands in range, the totems move onto it (the reference player
 # YrXcwT3CxzbGtPQg#1 projects its first Surging Totem 1.7 s after the drop).
 when knows(108287) and ready(108287) and in_combat and group_members >= 10 and own_summon_allies(225409, 11) >= 0 and own_summon_allies(225409, 11) < 5 and ally_cluster_count(11, 40) >= 5 -> cast_at 108287 at ally_cluster(11, 40)
+# The heal priority (Wowhead / Icy Veins / Method raid healing): every Stormstream Totem grant, Riptide on cooldown,
+# Nature's Swiftness, Surging Totem kept down, Healing Stream Totem on cooldown, then Chain Heal or Healing Wave.
+# Stormstream Totem 1267068: a Riptide or Nature's Swiftness grant (the override 1267089 on Healing Stream Totem) is cast
+# at once, whether or not a Healing Stream Totem charge is ready; the button resolves to the override.
+when knows(5394) and has_aura(1267089) and in_combat -> cast 5394 self
 # Item 1033: pre-Riptide: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
 when knows(61295) and ready(61295) -> cast 61295 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(61295))
+when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 -> cast 61295 party_member
+# Nature's Swiftness 378081 (the next Healing Wave instant) on a member at 70 percent or less; the projected-below-60
+# Healing Wave follows it.
+when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and count(party_members, hp_pct <= 70) >= 1 -> cast 378081 self
 # Item 1033: top off with Healing Surge the member projected below 60 percent (item 1125: was 50).
 when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 party_member
-# step 2: 61295 Riptide
-when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 -> cast 61295 party_member
 # Surging Totem 444995 (replaces Healing Rain) in a raid: on cooldown at the densest ally cluster within its 40 yd range
 # (the member whose 11 yd Healing Rain circle holds the most raid members, 5 or more), else at the tank, so its Healing
 # Rain heals six allies a pulse as the retail raid shaman's does (Wowhead / Icy Veins / Method: keep Surging Totem down at
 # all times; the raid finder reference player YrXcwT3CxzbGtPQg#1 casts it 5 times in 156 s at 5-6 allies a pulse).
 when knows(444995) and ready(444995) and in_combat and group_members >= 10 and self_mana_pct >= 15 and ally_cluster_count(11, 40) >= 5 -> cast_at 444995 at ally_cluster(11, 40)
 when knows(444995) and ready(444995) and in_combat and group_members >= 10 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
-# Healing Rain on the most hurt member with 3+ at 90 percent or less, Healing Stream Totem and Surging Totem on cooldown
-# once two members are hurt, Chain Heal from 3 members at 90 percent.
+# Healing Rain on the most hurt member with 3+ at 90 percent or less (a shaman without Surging Totem), Healing Stream Totem
+# and Surging Totem once two members are hurt, Chain Heal from 3 members at 90 percent.
 when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
-# Stormstream Totem 1267068: a Riptide or Nature's Swiftness grant (the override 1267089 on Healing Stream Totem) is cast
-# at once, whether or not a Healing Stream Totem charge is ready; the button resolves to the override.
-when knows(5394) and has_aura(1267089) and in_combat -> cast 5394 self
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 5394 self
 when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80 percent, not 60.
 when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 -> cast 8004 party_member
-# step 4: 462854 Skyfury
-when knows(462854) and self_level >= 16 and ready(462854) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(462854)) and not weapon_imbued(462854) and not poison_class_up(462854) and not heal_not_needed(462854) and not dot_still_running(462854) -> cast 462854
-# step 5: 52127 Water Shield
-when knows(52127) and self_level >= 12 and ready(52127) and in_combat and not own_aura_up(52127) and not weapon_imbued(52127) and not poison_class_up(52127) and not heal_not_needed(52127) and not dot_still_running(52127) -> cast 52127
-# step 6: 382021 Earthliving Weapon
-when knows(382021) and self_level >= 10 and ready(382021) and in_combat and not own_aura_up(382021) and not weapon_imbued(382021) and not poison_class_up(382021) and not heal_not_needed(382021) and not dot_still_running(382021) -> cast 382021
-# step 7: 457481 Tidecaller's Guard
-when knows(457481) and self_level >= 10 and ready(457481) and in_combat and not own_aura_up(457481) and not weapon_imbued(457481) and not poison_class_up(457481) and not heal_not_needed(457481) and not dot_still_running(457481) -> cast 457481
 # Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent. In a raid (10+ members) Flame Shock and
 # Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
-# step 8: 188443 Chain Lightning
-when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 -> cast 188443
+# step 8: 188443 Chain Lightning on two or more enemies (target_enemies_within counts the target), Lightning Bolt on one
+when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 and target_enemies_within(10) >= 2 -> cast 188443
 # step 9: 470411 Flame Shock
 when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(470411) and count(party_members, hp_pct < 70) == 0 and group_members < 10 -> cast 470411
 # step 10: 51505 Lava Burst

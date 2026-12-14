@@ -74,6 +74,14 @@ enum ShamanSpells
     SPELL_SHAMAN_EARTHQUAKE_KNOCKING_DOWN       = 77505,
     SPELL_SHAMAN_EARTHQUAKE_TICK                = 77478,
     SPELL_SHAMAN_EARTH_SHIELD_HEAL              = 204290,
+    SPELL_SHAMAN_EARTH_SHIELD_SELF              = 383648,
+    SPELL_SHAMAN_EARTH_SHIELD_PROC_HEAL         = 379,
+    SPELL_SHAMAN_ELEMENTAL_ORBIT                = 383010,
+    SPELL_SHAMAN_INSTINCTIVE_IMBUEMENTS         = 1270350,
+    SPELL_SHAMAN_WINDFURY_WEAPON_SPELL          = 33757,
+    SPELL_SHAMAN_FLAMETONGUE_WEAPON_SPELL       = 318038,
+    SPELL_SHAMAN_TIDECALLERS_GUARD              = 457481,
+    SPELL_SHAMAN_THUNDERSTRIKE_WARD             = 462757,
     SPELL_SHAMAN_EARTHEN_RAGE_PASSIVE           = 170374,
     SPELL_SHAMAN_EARTHEN_RAGE_PERIODIC          = 170377,
     SPELL_SHAMAN_EARTHEN_RAGE_DAMAGE            = 170379,
@@ -1084,6 +1092,122 @@ class spell_sha_earth_shield : public AuraScript
     {
         DoCheckProc += AuraCheckProcFn(spell_sha_earth_shield::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_sha_earth_shield::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 974 - Earth Shield
+// 383648 - Earth Shield (Elemental Orbit, on the shaman)
+// Damage taken heals the shielded unit with 379 (the shaman's heal, at the aura's proc cooldown); the aura keeps its stacks.
+class spell_sha_earth_shield_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_EARTH_SHIELD_PROC_HEAL });
+    }
+
+    bool CheckProc(ProcEventInfo const& eventInfo) const
+    {
+        return eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage() > 0 && GetTarget()->IsAlive();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), SPELL_SHAMAN_EARTH_SHIELD_PROC_HEAL, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .OriginalCaster = GetCasterGUID()
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_earth_shield_aura::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_sha_earth_shield_aura::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 974 - Earth Shield
+// With Elemental Orbit 383010 the shaman's Earth Shield on itself is the second Elemental Shield 383648, beside Water Shield
+// or Lightning Shield; Earth Shield 974 goes on the one other ally.
+class spell_sha_earth_shield_elemental_orbit : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_ELEMENTAL_ORBIT, SPELL_SHAMAN_EARTH_SHIELD_SELF });
+    }
+
+    void FilterSelf(WorldObject*& target)
+    {
+        Unit* caster = GetCaster();
+        if (target == caster && caster->HasAura(SPELL_SHAMAN_ELEMENTAL_ORBIT))
+        {
+            _self = true;
+            target = nullptr;
+        }
+    }
+
+    void HandleAfterCast() const
+    {
+        if (!_self)
+            return;
+        Unit* caster = GetCaster();
+        caster->CastSpell(caster, SPELL_SHAMAN_EARTH_SHIELD_SELF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_sha_earth_shield_elemental_orbit::FilterSelf, EFFECT_ALL, TARGET_UNIT_TARGET_ALLY);
+        AfterCast += SpellCastFn(spell_sha_earth_shield_elemental_orbit::HandleAfterCast);
+    }
+
+    bool _self = false;
+};
+
+// 52127 - Water Shield
+// 192106 - Lightning Shield
+// Instinctive Imbuements 1270350: the shield also applies the shaman's weapon imbuements it knows, and Earth Shield 383648
+// on the shaman with Elemental Orbit 383010.
+class spell_sha_instinctive_imbuements : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_INSTINCTIVE_IMBUEMENTS, SPELL_SHAMAN_ELEMENTAL_ORBIT, SPELL_SHAMAN_EARTH_SHIELD_SELF });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->IsPlayer();
+    }
+
+    void HandleAfterCast() const
+    {
+        Player* shaman = GetCaster()->ToPlayer();
+        if (!shaman->HasAura(SPELL_SHAMAN_INSTINCTIVE_IMBUEMENTS))
+            return;
+
+        CastSpellExtraArgs args(CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() });
+        // Earthliving Weapon and Flametongue Weapon both imbue the main hand; a shaman that has Earthliving keeps it
+        for (uint32 imbue : std::array<uint32, 5>{ SPELL_SHAMAN_WINDFURY_WEAPON_SPELL, SPELL_SHAMAN_FLAMETONGUE_WEAPON_SPELL, SPELL_SHAMAN_EARTHLIVING_WEAPON,
+            SPELL_SHAMAN_TIDECALLERS_GUARD, SPELL_SHAMAN_THUNDERSTRIKE_WARD })
+        {
+            if (!shaman->HasSpell(imbue))
+                continue;
+            if (imbue == SPELL_SHAMAN_FLAMETONGUE_WEAPON_SPELL && shaman->HasSpell(SPELL_SHAMAN_EARTHLIVING_WEAPON))
+                continue;
+            shaman->CastSpell(shaman, imbue, args);
+        }
+
+        if (shaman->HasAura(SPELL_SHAMAN_ELEMENTAL_ORBIT))
+            shaman->CastSpell(shaman, SPELL_SHAMAN_EARTH_SHIELD_SELF, args);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_instinctive_imbuements::HandleAfterCast);
     }
 };
 
@@ -6115,6 +6239,9 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_healing_rain_target_limit);
     RegisterSpellScript(spell_sha_surging_totem);
     RegisterSpellScript(spell_sha_totemic_projection);
+    RegisterSpellScript(spell_sha_earth_shield_aura);
+    RegisterSpellScript(spell_sha_earth_shield_elemental_orbit);
+    RegisterSpellScript(spell_sha_instinctive_imbuements);
     RegisterSpellScript(spell_sha_healing_stream_totem_heal);
     RegisterSpellScript(spell_sha_stormstream_totem_heal);
     RegisterSpellScript(spell_sha_earthliving_weapon);
