@@ -742,6 +742,8 @@ private:
     /// its own place (a stack's bearer holds still). Empty where no controller places the area (the bearer's own choice
     /// runs); false while the bot has no usable order (none yet, or refused): it takes no spot of its own then.
     Optional<bool> ExecuteCarriedOrder(BotHazard::CarriedArea const& carried);
+    /// Whether the bot carries \a auraSpellId as an aura row whose area the controller places for its party.
+    bool CarriedPlacedByController(uint32 auraSpellId);
     /// The bot's current stand order (`BotPositionPlan::Lane::StandOf`) when its place is \a role; no value otherwise.
     Optional<BotOrder::Order> StandOrder(BotOrder::PositionRole role);
     /// Fires the bot's stand order \a id: it stands at its place.
