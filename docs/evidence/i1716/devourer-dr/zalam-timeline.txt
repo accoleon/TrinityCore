@@ -1,0 +1,344 @@
+   1.3 cast       Consume            Nek'zali the Soulcoile
+   2.4 removebuff Soul Immolation    self
+   2.7 cast       Consume            Nek'zali the Soulcoile
+   2.7 applybuff  Soul Immolation    self
+   2.7 cast       Soul Immolation    Environment
+   3.9 applybuff  Reap               self
+   3.9 cast       Reap               Nek'zali the Soulcoile
+   4.6 removebuff Reap               self
+   4.6 applybuff  Reap               self
+   4.6 cast       Reap               Nek'zali the Soulcoile
+   5.6 removebuff Reap               self
+   6.4 cast       Consume            Nek'zali the Soulcoile
+   7.4 cast       Consume            Nek'zali the Soulcoile
+   7.4 applybuff  Void Ray           self
+   7.4 cast       Void Ray           Environment
+   7.7 removebuff Soul Immolation    self
+   9.2 removebuff Void Ray           self
+  10.3 cast       Consume            Nek'zali the Soulcoile
+  11.1 applybuff  Reap               self
+  11.1 cast       Reap               Nek'zali the Soulcoile
+  11.8 applybuff  Void Ray           self
+  11.8 cast       Void Ray           Environment
+  12.1 removebuff Reap               self
+  13.6 removebuff Void Ray           self
+  13.9 applybuff  Liquid Luster      self
+  13.9 cast       Liquid Luster      Environment
+  14.1 cast       Voidblade          Nek'zali the Soulcoile
+  14.1 cast       Voidblade          Nek'zali the Soulcoile
+  14.5 cast       Vengeful Retreat   Environment
+  15.4 applybuff  The Hunt           self
+  15.4 cast       The Hunt           Nek'zali the Soulcoile
+  15.7 applybuff  Void Metamorphosis self
+  15.8 cast       The Hunt           Nek'zali the Soulcoile
+  15.8 removebuff The Hunt           self
+  17.8 applybuff  Void Ray           self
+  17.8 cast       Void Ray           Environment
+  19.6 removebuff Void Ray           self
+  19.9 applybuff  Reaper's Toll      self
+  19.9 cast       Reaper's Toll      Environment
+  20.2 cast       Vengeful Retreat   Environment
+  20.7 cast       Voidblade          Nek'zali the Soulcoile
+  20.7 cast       Pierce the Veil    Nek'zali the Soulcoile
+  20.9 removebuff Reaper's Toll      self
+  23.1 cast       Collapsing Star    Nek'zali the Soulcoile
+  23.9 applybuff  Reaper's Toll      self
+  23.9 cast       Reaper's Toll      Environment
+  24.4 cast       Vengeful Retreat   Environment
+  24.9 removebuff Reaper's Toll      self
+  25.3 applybuff  Predator's Wake    self
+  25.3 cast       Predator's Wake    Nek'zali the Soulcoile
+  25.5 cast       The Hunt           Nek'zali the Soulcoile
+  25.5 removebuff Predator's Wake    self
+  25.6 applybuff  Cull               self
+  25.6 cast       Cull               Nek'zali the Soulcoile
+  26.3 applybuff  Reaper's Toll      self
+  26.3 cast       Reaper's Toll      Environment
+  26.6 removebuff Cull               self
+  26.7 cast       Vengeful Retreat   Environment
+  27.2 applybuff  Void Ray           self
+  27.2 cast       Void Ray           Environment
+  27.4 removebuff Reaper's Toll      self
+  28.9 removebuff Void Ray           self
+  29.9 cast       Devour             Nek'zali the Soulcoile
+  32.3 cast       Collapsing Star    Nek'zali the Soulcoile
+  32.5 cast       Voidblade          Nek'zali the Soulcoile
+  32.5 cast       Pierce the Veil    Nek'zali the Soulcoile
+  33.0 applybuff  Reaper's Toll      self
+  33.0 cast       Reaper's Toll      Environment
+  33.3 cast       Vengeful Retreat   Environment
+  34.0 removebuff Reaper's Toll      self
+  34.4 applybuff  Predator's Wake    self
+  34.4 cast       Predator's Wake    Nek'zali the Soulcoile
+  34.7 applybuff  Cull               self
+  34.7 cast       Cull               Nek'zali the Soulcoile
+  34.9 cast       The Hunt           Nek'zali the Soulcoile
+  34.9 removebuff Predator's Wake    self
+  35.4 applybuff  Reaper's Toll      self
+  35.4 cast       Reaper's Toll      Environment
+  35.7 removebuff Cull               self
+  35.9 cast       Vengeful Retreat   Environment
+  36.2 applybuff  Void Ray           self
+  36.2 cast       Void Ray           Environment
+  36.4 removebuff Reaper's Toll      self
+  37.8 removebuff Void Ray           self
+  38.8 cast       Devour             Nek'zali the Soulcoile
+  40.2 cast       Devour             Nek'zali the Soulcoile
+  40.9 cast       Devour             Nek'zali the Soulcoile
+  41.6 cast       Devour             Nek'zali the Soulcoile
+  42.4 cast       Devour             Nek'zali the Soulcoile
+  42.5 applybuff  Cull               self
+  42.5 cast       Cull               Nek'zali the Soulcoile
+  43.5 removebuff Cull               self
+  43.9 removebuff Liquid Luster      self
+  44.1 cast       Devour             Nek'zali the Soulcoile
+  44.1 applybuff  Cull               self
+  44.1 cast       Cull               Nek'zali the Soulcoile
+  44.8 applybuff  Void Ray           self
+  44.8 cast       Void Ray           Environment
+  45.1 removebuff Cull               self
+  46.6 removebuff Void Ray           self
+  48.7 cast       Collapsing Star    Nek'zali the Soulcoile
+  49.5 applybuff  Predator's Wake    self
+  49.5 cast       Predator's Wake    Nek'zali the Soulcoile
+  49.8 cast       The Hunt           Nek'zali the Soulcoile
+  49.8 removebuff Predator's Wake    self
+  50.5 applybuff  Reaper's Toll      self
+  50.5 cast       Reaper's Toll      Environment
+  51.1 cast       Vengeful Retreat   Environment
+  51.5 removebuff Reaper's Toll      self
+  52.1 cast       Devour             Nek'zali the Soulcoile
+  52.9 cast       Devour             Nek'zali the Soulcoile
+  52.9 cast       Voidblade          Nek'zali the Soulcoile
+  52.9 cast       Pierce the Veil    Nek'zali the Soulcoile
+  53.4 applybuff  Cull               self
+  53.4 cast       Cull               Nek'zali the Soulcoile
+  54.1 applybuff  Reaper's Toll      self
+  54.1 cast       Reaper's Toll      Environment
+  54.4 removebuff Cull               self
+  54.6 cast       Vengeful Retreat   Environment
+  55.0 applybuff  Void Ray           self
+  55.0 cast       Void Ray           Environment
+  55.2 removebuff Reaper's Toll      self
+  56.8 removebuff Void Ray           self
+  58.5 cast       Devour             Nek'zali the Soulcoile
+  59.2 removebuff Void Metamorphosis self
+  59.2 cast       Devour             Nek'zali the Soulcoile
+  60.5 cast       Consume            Nek'zali the Soulcoile
+  61.8 cast       Consume            Nek'zali the Soulcoile
+  63.1 cast       Consume            Nek'zali the Soulcoile
+  63.1 applybuff  Reap               self
+  63.1 cast       Reap               Restless Amani
+  64.0 cast       Consume            Restless Amani
+  64.1 removebuff Reap               self
+  64.8 applybuff  Reap               self
+  64.8 cast       Reap               Restless Amani
+  65.7 applybuff  Void Ray           self
+  65.7 cast       Void Ray           Environment
+  65.8 removebuff Reap               self
+  68.1 removebuff Void Ray           self
+  70.6 cast       Consume            Echo of Jawae
+  72.0 cast       Consume            Echo of Jawae
+  72.0 applybuff  Soul Immolation    self
+  72.0 cast       Soul Immolation    Environment
+  73.2 applybuff  Reap               self
+  73.2 cast       Reap               Echo of Jawae
+  74.2 removebuff Reap               self
+  75.7 cast       Consume            Echo of Jawae
+  76.0 applybuff  Void Ray           self
+  76.0 cast       Void Ray           Environment
+  77.0 removebuff Soul Immolation    self
+  78.3 removebuff Void Ray           self
+  80.6 cast       Consume            Echo of Jawae
+  81.9 cast       Consume            Echo of Jawae
+  81.9 applybuff  Soul Immolation    self
+  81.9 cast       Soul Immolation    Environment
+  82.9 applybuff  Reap               self
+  82.9 cast       Reap               Echo of Jawae
+  83.8 applybuff  Void Ray           self
+  83.8 cast       Void Ray           Environment
+  83.9 removebuff Reap               self
+  85.9 removebuff Void Ray           self
+  86.9 removebuff Soul Immolation    self
+  87.0 cast       Voidblade          Echo of Jawae
+  87.0 cast       Voidblade          Echo of Jawae
+  87.5 applybuff  Void Metamorphosis self
+  88.8 applybuff  Void Ray           self
+  88.8 cast       Void Ray           Environment
+  90.9 removebuff Void Ray           self
+  91.2 applybuff  Reaper's Toll      self
+  91.2 cast       Reaper's Toll      Environment
+  91.7 cast       Vengeful Retreat   Environment
+  92.3 removebuff Reaper's Toll      self
+  92.3 cast       Voidblade          Echo of Jawae
+  92.3 cast       Pierce the Veil    Echo of Jawae
+  94.9 cast       Collapsing Star    Echo of Jawae
+  95.7 applybuff  Reaper's Toll      self
+  95.7 cast       Reaper's Toll      Environment
+  96.2 cast       Vengeful Retreat   Environment
+  96.6 removebuff Reaper's Toll      self
+  96.7 cast       Devour             Echo of Jawae
+  98.1 applybuff  Predator's Wake    self
+  98.1 cast       Predator's Wake    Echo of Jawae
+  98.5 applybuff  Cull               self
+  98.5 cast       Cull               Echo of Jawae
+  98.6 cast       The Hunt           Echo of Jawae
+  98.6 removebuff Predator's Wake    self
+  99.2 applybuff  Reaper's Toll      self
+  99.2 cast       Reaper's Toll      Environment
+  99.5 removebuff Cull               self
+  99.8 cast       Vengeful Retreat   Environment
+ 100.2 removebuff Reaper's Toll      self
+ 100.2 applybuff  Void Ray           self
+ 100.2 cast       Void Ray           Environment
+ 102.3 removebuff Void Ray           self
+ 105.6 cast       Devour             Echo of Jawae
+ 107.6 cast       Collapsing Star    Echo of Jawae
+ 107.8 cast       Voidblade          Echo of Jawae
+ 107.8 cast       Pierce the Veil    Echo of Jawae
+ 108.3 applybuff  Reaper's Toll      self
+ 108.3 cast       Reaper's Toll      Environment
+ 108.6 cast       Vengeful Retreat   Environment
+ 109.3 removebuff Reaper's Toll      self
+ 109.9 applybuff  Predator's Wake    self
+ 109.9 cast       Predator's Wake    Echo of Jawae
+ 110.2 applybuff  Cull               self
+ 110.2 cast       Cull               Echo of Jawae
+ 110.4 cast       The Hunt           Echo of Jawae
+ 110.4 removebuff Predator's Wake    self
+ 111.0 applybuff  Reaper's Toll      self
+ 111.0 cast       Reaper's Toll      Environment
+ 111.2 removebuff Cull               self
+ 111.4 cast       Vengeful Retreat   Environment
+ 111.9 applybuff  Void Ray           self
+ 111.9 cast       Void Ray           Environment
+ 112.0 removebuff Reaper's Toll      self
+ 113.8 removebuff Void Ray           self
+ 114.9 cast       Devour             Echo of Jawae
+ 115.7 cast       Devour             Echo of Jawae
+ 116.4 applybuff  Cull               self
+ 116.4 cast       Cull               Echo of Jawae
+ 117.4 removebuff Cull               self
+ 118.0 cast       Devour             Echo of Jawae
+ 118.8 cast       Devour             Echo of Jawae
+ 119.7 cast       Devour             Echo of Jawae
+ 119.7 applybuff  Cull               self
+ 119.7 cast       Cull               Echo of Jawae
+ 120.7 removebuff Cull               self
+ 121.2 cast       Devour             Echo of Jawae
+ 122.0 cast       Devour             Echo of Jawae
+ 122.0 applybuff  Cull               self
+ 122.0 cast       Cull               Echo of Jawae
+ 122.8 applybuff  Void Ray           self
+ 122.8 cast       Void Ray           Environment
+ 123.0 removebuff Cull               self
+ 124.8 removebuff Void Ray           self
+ 127.1 cast       Collapsing Star    Echo of Jawae
+ 127.8 cast       Voidblade          Echo of Jawae
+ 127.8 cast       Pierce the Veil    Echo of Jawae
+ 128.3 applybuff  Reaper's Toll      self
+ 128.3 cast       Reaper's Toll      Environment
+ 128.7 cast       Vengeful Retreat   Environment
+ 129.3 applybuff  Cull               self
+ 129.3 cast       Cull               Echo of Jawae
+ 129.3 removebuff Reaper's Toll      self
+ 129.8 removebuff Void Metamorphosis self
+ 130.3 removebuff Cull               self
+ 130.7 applybuff  Soul Immolation    self
+ 130.7 cast       Soul Immolation    Environment
+ 134.2 cast       Consume            Nek'zali the Soulcoile
+ 135.5 cast       Consume            Nek'zali the Soulcoile
+ 135.5 applybuff  Reap               self
+ 135.5 cast       Reap               Nek'zali the Soulcoile
+ 135.7 removebuff Soul Immolation    self
+ 136.3 cast       Consume            Nek'zali the Soulcoile
+ 136.5 removebuff Reap               self
+ 137.2 applybuff  Reap               self
+ 137.2 cast       Reap               Nek'zali the Soulcoile
+ 138.1 applybuff  Soul Immolation    self
+ 138.1 cast       Soul Immolation    Environment
+ 138.2 removebuff Reap               self
+ 139.2 applybuff  Void Ray           self
+ 139.2 cast       Void Ray           Environment
+ 141.6 removebuff Void Ray           self
+ 143.1 removebuff Soul Immolation    self
+ 143.3 applybuff  Soul Immolation    self
+ 144.1 cast       Consume            Nek'zali the Soulcoile
+ 145.4 cast       Consume            Nek'zali the Soulcoile
+ 145.4 applybuff  Reap               self
+ 145.4 cast       Reap               Nek'zali the Soulcoile
+ 146.3 applybuff  Void Ray           self
+ 146.3 cast       Void Ray           Environment
+ 146.4 removebuff Reap               self
+ 148.3 removebuff Soul Immolation    self
+ 148.7 removebuff Void Ray           self
+ 149.0 cast       Consume            Nek'zali the Soulcoile
+ 150.9 applybuff  Void Ray           self
+ 150.9 cast       Void Ray           Environment
+ 153.1 removebuff Void Ray           self
+ 154.8 cast       Consume            Nek'zali the Soulcoile
+ 157.0 cast       Consume            Nek'zali the Soulcoile
+ 158.3 cast       Consume            Nek'zali the Soulcoile
+ 158.3 applybuff  Reap               self
+ 158.3 cast       Reap               Nek'zali the Soulcoile
+ 159.3 removebuff Reap               self
+ 159.5 cast       Voidblade          Nek'zali the Soulcoile
+ 159.5 cast       Voidblade          Nek'zali the Soulcoile
+ 159.8 cast       Vengeful Retreat   Environment
+ 160.8 applybuff  The Hunt           self
+ 160.8 cast       The Hunt           Nek'zali the Soulcoile
+ 161.2 cast       The Hunt           Nek'zali the Soulcoile
+ 161.2 applybuff  Void Metamorphosis self
+ 161.2 removebuff The Hunt           self
+ 162.4 applybuff  Void Ray           self
+ 162.4 cast       Void Ray           Environment
+ 164.6 removebuff Void Ray           self
+ 165.0 applybuff  Reaper's Toll      self
+ 165.0 cast       Reaper's Toll      Environment
+ 165.5 cast       Vengeful Retreat   Environment
+ 166.0 removebuff Reaper's Toll      self
+ 166.1 cast       Voidblade          Nek'zali the Soulcoile
+ 166.1 cast       Pierce the Veil    Nek'zali the Soulcoile
+ 169.1 cast       Collapsing Star    Nek'zali the Soulcoile
+ 170.0 applybuff  Reaper's Toll      self
+ 170.0 cast       Reaper's Toll      Environment
+ 170.6 cast       Vengeful Retreat   Environment
+ 171.0 removebuff Reaper's Toll      self
+ 171.1 cast       Devour             Nek'zali the Soulcoile
+ 172.7 applybuff  Predator's Wake    self
+ 172.7 cast       Predator's Wake    Nek'zali the Soulcoile
+ 173.1 applybuff  Cull               self
+ 173.1 cast       Cull               Nek'zali the Soulcoile
+ 173.1 cast       The Hunt           Nek'zali the Soulcoile
+ 173.1 removebuff Predator's Wake    self
+ 173.9 applybuff  Reaper's Toll      self
+ 173.9 cast       Reaper's Toll      Environment
+ 174.1 removebuff Cull               self
+ 174.3 cast       Vengeful Retreat   Environment
+ 174.9 removebuff Reaper's Toll      self
+ 175.0 applybuff  Void Ray           self
+ 175.0 cast       Void Ray           Environment
+ 177.3 removebuff Void Ray           self
+ 179.8 cast       Collapsing Star    Nek'zali the Soulcoile
+ 180.8 cast       Voidblade          Nek'zali the Soulcoile
+ 180.8 cast       Pierce the Veil    Nek'zali the Soulcoile
+ 182.2 applybuff  Reaper's Toll      self
+ 182.2 cast       Reaper's Toll      Environment
+ 183.2 removebuff Reaper's Toll      self
+ 183.6 cast       Vengeful Retreat   Environment
+ 184.6 applybuff  Predator's Wake    self
+ 184.6 cast       Predator's Wake    Nek'zali the Soulcoile
+ 184.9 applybuff  Cull               self
+ 184.9 cast       Cull               Nek'zali the Soulcoile
+ 185.0 cast       The Hunt           Nek'zali the Soulcoile
+ 185.0 removebuff Predator's Wake    self
+ 185.7 applybuff  Reaper's Toll      self
+ 185.7 cast       Reaper's Toll      Environment
+ 185.9 removebuff Cull               self
+ 186.2 cast       Vengeful Retreat   Environment
+ 186.7 removebuff Reaper's Toll      self
+ 186.7 applybuff  Void Ray           self
+ 186.7 cast       Void Ray           Environment
+ 188.8 removebuff Void Ray           self
+ 190.8 cast       Devour             Nek'zali the Soulcoile
+ 191.6 cast       Devour             Nek'zali the Soulcoile
