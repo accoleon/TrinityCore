@@ -3296,7 +3296,10 @@ void Unit::SetCurrentCastSpell(Spell* pSpell)
             if (m_currentSpells[CURRENT_CHANNELED_SPELL]
                 && !m_currentSpells[CURRENT_CHANNELED_SPELL]->GetSpellInfo()->HasAttribute(SPELL_ATTR5_ALLOW_ACTIONS_DURING_CHANNEL)
                 && !pSpell->GetSpellInfo()->HasAttribute(SPELL_ATTR9_ALLOW_CAST_WHILE_CHANNELING))
+            {
+                BotCastCancelScope const cancelSite(BotCastCancelSite::Replaced, pSpell->GetSpellInfo()->Id);
                 InterruptSpell(CURRENT_CHANNELED_SPELL, false);
+            }
 
             // autorepeat breaking
             if (m_currentSpells[CURRENT_AUTOREPEAT_SPELL])

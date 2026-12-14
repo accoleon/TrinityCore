@@ -11903,6 +11903,49 @@ namespace
     // arc (`Unit::getAutoAttackError`'s HasInArc(2pi/3), +/-60) and a facing cast's 180 (+/-90).
     constexpr float BOT_SIDE_FACING_DEG = 50.0f;
 
+    bool StrikesAheadOfCaster(SpellInfo const* info)
+    {
+        if (!info)
+            return false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            for (Targets target : { effect.TargetA.GetTarget(), effect.TargetB.GetTarget() })
+                switch (target)
+                {
+                    case TARGET_UNIT_CONE_ENEMY_24:
+                    case TARGET_UNIT_CONE_180_DEG_ENEMY:
+                    case TARGET_UNIT_CONE_CASTER_TO_DEST_ENEMY:
+                    case TARGET_UNIT_RECT_CASTER_ENEMY:
+                    case TARGET_UNIT_RECT_CASTER:
+                        return true;
+                    default:
+                        break;
+                }
+        return false;
+    }
+
+    // A channel whose periodic strike hits the area in front of the caster: the channel's own effects, the spell its
+    // periodic trigger effect names, or the tick a spell script casts each period instead (Void Ray 473728 casts
+    // 1213649, or 1214595 in Void Metamorphosis, at a rectangle ahead of the demon hunter).
+    bool ChannelsFrontStrike(Unit const* caster)
+    {
+        Spell const* const channel = caster->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        if (!channel || channel->getState() != SPELL_STATE_CHANNELING)
+            return false;
+        SpellInfo const* const info = channel->GetSpellInfo();
+        if (StrikesAheadOfCaster(info))
+            return true;
+        Difficulty const difficulty = caster->GetMap()->GetDifficultyID();
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) && effect.TriggerSpell
+                && StrikesAheadOfCaster(sSpellMgr->GetSpellInfo(effect.TriggerSpell, difficulty)))
+                return true;
+        static constexpr std::pair<uint32, uint32> ScriptedTicks[] = { { 473728, 1213649 } };
+        for (auto const& [channelId, tickId] : ScriptedTicks)
+            if (info->Id == channelId && StrikesAheadOfCaster(sSpellMgr->GetSpellInfo(tickId, difficulty)))
+                return true;
+        return false;
+    }
+
     char const* BotCastSiteName(BotCastSite site)
     {
         switch (site)
@@ -12162,12 +12205,12 @@ void BotAI::ReleaseCombatFacing(char const* why)
         return;
     CombatFacing const cf = _combatFacing;
     _combatFacing = CombatFacing();
-    TC_LOG_INFO("bots", "Bot '{}' combat_facing_end: why {} held_ms {} packets {} skipped_casting {} stationary_ticks {} forward_ticks {} yields {} side_facings {} hold_ticks {} targets {} class {} spec {} unit_state 0x{:X}",
+    TC_LOG_INFO("bots", "Bot '{}' combat_facing_end: why {} held_ms {} packets {} skipped_casting {} stationary_ticks {} forward_ticks {} yields {} side_facings {} hold_ticks {} front_strike_ticks {} targets {} class {} spec {} unit_state 0x{:X}",
         me->GetName(), why, getMSTimeDiff(cf.StartMs, getMSTime()), cf.Packets, cf.SkippedCasting, cf.StationaryTicks, cf.ForwardTicks,
-        cf.Yields, cf.SideFacings, cf.HoldTicks, cf.Targets, uint32(me->GetClass()), uint32(me->GetPrimarySpecialization()), UnitStateMask(me));
+        cf.Yields, cf.SideFacings, cf.HoldTicks, cf.FrontStrikeTicks, cf.Targets, uint32(me->GetClass()), uint32(me->GetPrimarySpecialization()), UnitStateMask(me));
     BotEvent("Combat", "facing", "controller_end").Bot(me).Str("why", why).UInt("held_ms", getMSTimeDiff(cf.StartMs, getMSTime()))
         .UInt("packets", cf.Packets).UInt("skipped_casting", cf.SkippedCasting).UInt("stationary_ticks", cf.StationaryTicks)
-        .UInt("forward_ticks", cf.ForwardTicks).UInt("yields", cf.Yields).UInt("side_facings", cf.SideFacings).UInt("hold_ticks", cf.HoldTicks).UInt("targets", cf.Targets)
+        .UInt("forward_ticks", cf.ForwardTicks).UInt("yields", cf.Yields).UInt("side_facings", cf.SideFacings).UInt("hold_ticks", cf.HoldTicks).UInt("front_strike_ticks", cf.FrontStrikeTicks).UInt("targets", cf.Targets)
         .UInt("spec", uint32(me->GetPrimarySpecialization())).Emit();
 }
 
@@ -12247,6 +12290,24 @@ void BotAI::UpdateCombatFacing()
     }
 
     float const bearing = me->GetAbsoluteAngle(target);
+
+    // A channel that strikes ahead of the bot keeps the target dead ahead for the whole channel, standing or moving:
+    // a move turns the bot along its path (`Unit::UpdateSplinePosition`) and the strike off the target.
+    if (target == me->GetVictim() && ChannelsFrontStrike(me))
+    {
+        EndSideFacing("front_strike");
+        if (!me->HasUnitState(UNIT_STATE_FOCUSING))
+        {
+            me->AddUnitState(UNIT_STATE_FOCUSING);
+            _combatFacing.Focusing = true;
+        }
+        _combatFacing.Yielding = false;
+        _combatFacing.SentAngle = -100.0f;
+        ++_combatFacing.FrontStrikeTicks;
+        me->SetOrientation(bearing);
+        return;
+    }
+
     float heading = -1.0f;
     {
         Movement::MoveSpline const* const spline = me->movespline.get();
