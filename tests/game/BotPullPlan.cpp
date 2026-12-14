@@ -17,7 +17,12 @@
 
 #include "tc_catch2.h"
 #include "BotPullPlan.h"
+#include "BotCooldownPlanner.h"
+#include "BotExternalPlanner.h"
+#include "BotKickPlanner.h"
+#include "BotSoakPlanner.h"
 #include <algorithm>
+#include <set>
 
 namespace
 {
@@ -259,4 +264,398 @@ TEST_CASE("Pull plan: a tank's melee rim stand is its planned stand", "[botpullp
     bool same = false;
     REQUIRE(Match(plan, stand, same) != 0);
     REQUIRE(same);
+}
+
+TEST_CASE("Pull plan: an order's assignee is the entry's member around its time, of its cast", "[botpullplan]")
+{
+    Plan const plan = Build(Fixture());
+    Entry const* const window = Of(plan, EntryKind::GroupCooldown)[0];
+    REQUIRE(!window->Bot.IsEmpty());
+    // Inside the window, of the window's cast or of any cast.
+    REQUIRE(Assignee(plan, EntryKind::GroupCooldown, Ignition, 0, 4000) == window);
+    REQUIRE(Assignee(plan, EntryKind::GroupCooldown, 0, 0, 4000) == window);
+    // Another cast, or far from the window: none.
+    REQUIRE(Assignee(plan, EntryKind::GroupCooldown, Barrage, 0, 4000) == nullptr);
+    REQUIRE(Assignee(plan, EntryKind::GroupCooldown, Ignition, 0, 40000) == nullptr);
+    // The kick of the bolt at 10 s is the second kicker's.
+    Entry const* const kick = Assignee(plan, EntryKind::Kick, Bolt, Boss, 10200);
+    REQUIRE(kick);
+    REQUIRE(kick->Bot == Guid(6));
+    // A soak with no member assigned yet has no assignee.
+    REQUIRE(Assignee(plan, EntryKind::Soak, Pyre, Echo, 75000) == nullptr);
+}
+
+TEST_CASE("Pull plan: group cooldown windows go to healers only", "[botpullplan]")
+{
+    Input in = Fixture();
+    // A damage dealer with a raid cooldown, first in the members: never the window's healer.
+    in.Members[4].RaidCooldowns = { Ability{ 97462, 180000, 0 } };
+    std::rotate(in.Members.begin(), in.Members.begin() + 4, in.Members.begin() + 5);
+    Plan const plan = Build(in);
+    for (Entry const* window : Of(plan, EntryKind::GroupCooldown))
+        REQUIRE((window->Bot == Guid(3) || window->Bot == Guid(4)));
+}
+
+TEST_CASE("Pull plan: the sequence plan takes the pull plan's healer when it can act, the usual choice otherwise", "[botpullplan]")
+{
+    ObjectGuid const raid = Guid(900);
+    auto healer = [&](uint64 low, char const* name, uint32 spell, uint32 readyIn)
+    {
+        BotCooldownPlan::Agent agent;
+        agent.Bot = Guid(low);
+        agent.Name = name;
+        agent.Party = raid;
+        agent.Healer = true;
+        BotCooldownPlan::Cooldown cooldown;
+        cooldown.Spell = spell;
+        cooldown.RecoveryMs = 180000;
+        cooldown.ReadyInMs = readyIn;
+        cooldown.EffectMs = 8000;
+        cooldown.Raid = true;
+        agent.Cooldowns.push_back(cooldown);
+        return agent;
+    };
+    BotCooldownPlan::UpcomingWindow window;
+    window.Key = 1;
+    window.Party = raid;
+    window.DriverSpell = Ignition;
+    window.StartMs = 110000;
+    window.EndMs = 118000;
+    // Without a plan the name decides (Aria before Zed); the plan names Zed.
+    std::vector<BotCooldownPlan::Agent> agents = { healer(1, "Aria", 740, 0), healer(2, "Zed", 64843, 0) };
+    REQUIRE(BotCooldownPlan::PlanSequence({ window }, agents, 100000, 2000)[0].Bot == Guid(1));
+    window.Planned = Guid(2);
+    window.PlannedSpell = 64843;
+    REQUIRE(BotCooldownPlan::PlanSequence({ window }, agents, 100000, 2000)[0].Bot == Guid(2));
+    // The planned healer's cooldown is not back by the window: the usual choice.
+    agents[1].Cooldowns[0].ReadyInMs = 60000;
+    REQUIRE(BotCooldownPlan::PlanSequence({ window }, agents, 100000, 2000)[0].Bot == Guid(1));
+    // Dead: the usual choice.
+    agents[1].Cooldowns[0].ReadyInMs = 0;
+    agents[1].Alive = false;
+    REQUIRE(BotCooldownPlan::PlanSequence({ window }, agents, 100000, 2000)[0].Bot == Guid(1));
+}
+
+TEST_CASE("Pull plan: the kick planner asks the planned kicker before the ranked ones", "[botpullplan]")
+{
+    ObjectGuid const raid = Guid(900);
+    ObjectGuid const caster = Guid(500);
+    BotKickPlan::Snapshot snapshot;
+    snapshot.NowMs = 100000;
+    for (uint64 low : { 1, 2 })
+    {
+        BotKickPlan::Kicker kicker;
+        kicker.Group = raid;
+        kicker.Bot = Guid(low);
+        kicker.Name = "k" + std::to_string(low);
+        kicker.Rank = uint8(low - 1);
+        kicker.KickSpell = 47528;
+        kicker.CooldownMs = 15000;
+        snapshot.Kickers.push_back(kicker);
+        BotKickPlan::Reach reach;
+        reach.Bot = Guid(low);
+        reach.Caster = caster;
+        reach.InRange = true;
+        snapshot.Reaches.push_back(reach);
+    }
+    BotKickPlan::Need need;
+    need.Group = raid;
+    need.Caster = caster;
+    need.CasterEntry = Boss;
+    need.Spell = Bolt;
+    need.CastId = Guid(7001);
+    need.StartMs = 100000;
+    need.EndMs = 104000;
+    snapshot.Needs.push_back(need);
+    snapshot.AliveCasters.push_back(caster);
+    snapshot.OpenCasts.push_back(need.CastId);
+
+    BotOrder::Board orders;
+    BotKickPlan::State state;
+    BotKickPlan::Lane lane(orders, state);
+    REQUIRE(BotKickPlan::PlanKicks(snapshot, lane, BotKickPlan::Config())[0].Bot == Guid(1));
+    snapshot.Needs[0].Planned = Guid(2);
+    REQUIRE(BotKickPlan::PlanKicks(snapshot, lane, BotKickPlan::Config())[0].Bot == Guid(2));
+    // The planned kicker's interrupt is not back before the cast's end: the rank order.
+    snapshot.Kickers[1].CooldownLeftMs = 10000;
+    REQUIRE(BotKickPlan::PlanKicks(snapshot, lane, BotKickPlan::Config())[0].Bot == Guid(1));
+}
+
+TEST_CASE("Pull plan: the external planner asks the planned healer first", "[botpullplan]")
+{
+    ObjectGuid const raid = Guid(900);
+    BotExternalPlan::Snapshot snapshot;
+    snapshot.NowMs = 100000;
+    snapshot.Parties = { raid };
+    for (uint64 low : { 1, 2 })
+    {
+        BotExternalPlan::Agent agent;
+        agent.Bot = Guid(low);
+        agent.Name = "h" + std::to_string(low);
+        agent.Party = raid;
+        agent.Externals = { BotExternalPlan::External{ low == 1 ? 102342u : 33206u, 0, low == 1 ? 90000u : 180000u, true } };
+        agent.InReach = { Guid(10) };
+        snapshot.Agents.push_back(agent);
+    }
+    BotExternalPlan::Member tank;
+    tank.Guid = Guid(10);
+    tank.Name = "t";
+    tank.Party = raid;
+    tank.Tank = true;
+    tank.Deadly = true;
+    tank.DeadlyAny = true;
+    tank.ProjectedPct = 20.0f;
+    snapshot.Members.push_back(tank);
+
+    BotOrder::Board orders;
+    BotExternalPlan::State state;
+    BotExternalPlan::Lane lane(orders, state);
+    BotExternalPlan::Config const config;
+    std::vector<BotExternalPlan::Need> needs = BotExternalPlan::FindNeeds(snapshot, lane, config);
+    REQUIRE(needs.size() == 1);
+    // The shorter recovery first without a plan.
+    REQUIRE(BotExternalPlan::PlanExternals(snapshot, lane, config, needs)[0].Bot == Guid(1));
+    needs[0].Planned = Guid(2);
+    REQUIRE(BotExternalPlan::PlanExternals(snapshot, lane, config, needs)[0].Bot == Guid(2));
+}
+
+namespace
+{
+    /// Member 1 a tank at the circle's centre, members 2..13 damage dealers 2, 4, ... 24 yd east of it.
+    std::vector<SoakMember> SoakRaid()
+    {
+        std::vector<SoakMember> out;
+        SoakMember tank;
+        tank.Guid = Guid(1);
+        tank.Name = "M1";
+        tank.Tank = true;
+        out.push_back(tank);
+        for (uint64 n = 2; n <= 13; ++n)
+        {
+            SoakMember member;
+            member.Guid = Guid(n);
+            member.Name = "M" + std::to_string(n);
+            member.X = 2.0f * float(n - 1);
+            out.push_back(member);
+        }
+        return out;
+    }
+}
+
+TEST_CASE("Pull plan: a soak is assigned ahead from where the members stand, the soak planner's choice", "[botpullplan]")
+{
+    Plan plan = Build(Fixture());
+    uint32 const id = Of(plan, EntryKind::Soak)[0]->Id;
+    SoakProjection projection;
+    projection.Marked = Guid(1);
+    projection.Radius = 10.0f;
+    projection.RuleSoakers = 15;
+    projection.LandInMs = 12000;
+    REQUIRE(AssignSoak(plan, id, SoakRaid(), projection, false));
+    Entry const* soak = Of(plan, EntryKind::Soak)[0];
+    // 13 alive: half rounded up is 7, at least 8 hits: the marked tank and the 7 nearest soakers.
+    REQUIRE(soak->Bot == Guid(1));
+    REQUIRE(soak->Bots.size() == 7);
+    for (uint64 n = 2; n <= 8; ++n)
+        REQUIRE(Assigns(*soak, Guid(n)));
+    REQUIRE(!Assigns(*soak, Guid(9)));
+    REQUIRE(!soak->Assigned);
+    // Again with nothing moved: unchanged; frozen once final, and no later assignment moves it.
+    REQUIRE(!AssignSoak(plan, id, SoakRaid(), projection, true));
+    REQUIRE(Of(plan, EntryKind::Soak)[0]->Assigned);
+    std::vector<SoakMember> moved = SoakRaid();
+    std::swap(moved[1].X, moved[12].X);
+    REQUIRE(!AssignSoak(plan, id, moved, projection, false));
+    REQUIRE(Assigns(*Of(plan, EntryKind::Soak)[0], Guid(2)));
+
+    // A soak order to an assigned soaker is the plan's own bot.
+    OrderRef order;
+    order.Kind = BotOrder::OrderKind::Soak;
+    order.Bot = Guid(5);
+    order.Spell = Pyre;
+    order.AtMs = 75500;
+    bool same = false;
+    REQUIRE(Match(plan, order, same) == id);
+    REQUIRE(same);
+    order.Bot = Guid(12);
+    REQUIRE(Match(plan, order, same) == id);
+    REQUIRE(!same);
+}
+
+TEST_CASE("Pull plan: the soak planner takes the assigned soakers first, another only for one out of reach", "[botpullplan]")
+{
+    ObjectGuid const raid = Guid(900);
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = 100000;
+    snapshot.Parties = { raid };
+    for (SoakMember const& m : SoakRaid())
+    {
+        BotSoakPlan::Member member;
+        member.Guid = m.Guid;
+        member.Name = m.Name;
+        member.Party = raid;
+        member.Tank = m.Tank;
+        member.X = m.X;
+        snapshot.Members.push_back(member);
+    }
+    BotSoakPlan::Cast cast;
+    cast.Party = raid;
+    cast.Caster = Guid(600);
+    cast.CasterEntry = Echo;
+    cast.CastId = Guid(7002);
+    cast.Spell = Pyre;
+    cast.Marked = Guid(1);
+    cast.Radius = 10.0f;
+    cast.RuleSoakers = 15;
+    cast.RemainingMs = 7000;
+    // The plan assigned the far ones (members 7..13) instead of the nearest.
+    for (uint64 n = 7; n <= 13; ++n)
+        cast.Planned.push_back(Guid(n));
+    snapshot.Casts.push_back(cast);
+
+    BotOrder::Board orders;
+    BotSoakPlan::State state;
+    BotSoakPlan::Lane lane(orders, state);
+    std::set<ObjectGuid> soakers;
+    for (BotSoakPlan::Order const& order : BotSoakPlan::PlanSoaks(snapshot, lane, BotSoakPlan::Config()))
+        if (!order.Soak.Marked)
+            soakers.insert(order.Bot);
+    REQUIRE(soakers.size() == 7);
+    for (uint64 n = 7; n <= 13; ++n)
+        REQUIRE(soakers.count(Guid(n)) == 1);
+
+    // Member 13 cannot move and stands out of the circle: the nearest other member takes its place.
+    snapshot.Members[12].CanMove = false;
+    soakers.clear();
+    for (BotSoakPlan::Order const& order : BotSoakPlan::PlanSoaks(snapshot, lane, BotSoakPlan::Config()))
+        if (!order.Soak.Marked)
+            soakers.insert(order.Bot);
+    REQUIRE(soakers.count(Guid(13)) == 0);
+    REQUIRE(soakers.count(Guid(2)) == 1);
+}
+
+TEST_CASE("Pull plan: a walk-out entry names the cast's target as the cast begins", "[botpullplan]")
+{
+    Plan plan = Build(Fixture());
+    REQUIRE(Of(plan, EntryKind::WalkOut)[0]->Bot.IsEmpty());
+    uint32 const id = AssignWalkOut(plan, Barrage, Boss, 28300, Guid(7), "M7");
+    REQUIRE(id == Of(plan, EntryKind::WalkOut)[0]->Id);
+    REQUIRE(Of(plan, EntryKind::WalkOut)[0]->Assigned);
+    // Named once.
+    REQUIRE(AssignWalkOut(plan, Barrage, Boss, 28400, Guid(6), "M6") == 0);
+    OrderRef order;
+    order.Kind = BotOrder::OrderKind::WalkOut;
+    order.Bot = Guid(7);
+    order.Spell = Barrage;
+    order.AtMs = 28400;
+    bool same = false;
+    REQUIRE(Match(plan, order, same) == id);
+    REQUIRE(same);
+}
+
+namespace
+{
+    constexpr uint32 Iku = 261843;
+    constexpr uint32 Nama = 261835;
+    constexpr uint32 IceboundFlames = 1286922;
+    constexpr uint32 ShellSpin = 1296062;
+
+    /// The Lost Explorers as `boss_lost_explorer` declares them: Icebound Flames (interruptible, 4 s) at 0 s, 36 s, then
+    /// every 24 s; Shell Spin at 18 s then every 15.5 s; one stage to 180 s. Three kickers, two healers.
+    Input LostExplorers()
+    {
+        Input in;
+        in.Party = Guid(901);
+        in.Encounter = 3497;
+        in.Boss = Iku;
+        in.Reason = "pull";
+        in.Phases = { PhaseDef{ 1, "Stage One", 0, 180000, true, {} } };
+        std::vector<uint32> flamesAt = { 0 };
+        for (uint32 at : Expand(36000, { 24000 }, 180000))
+            flamesAt.push_back(at);
+        for (uint32 at : flamesAt)
+        {
+            CastDef flames;
+            flames.Phase = 1; flames.Spell = IceboundFlames; flames.CasterEntry = Iku; flames.PhaseMs = at; flames.CastMs = 4000;
+            flames.Interruptible = true; flames.Damaging = true;
+            in.Casts.push_back(flames);
+        }
+        for (uint32 at : Expand(18000, { 15500 }, 180000))
+        {
+            CastDef spin;
+            spin.Phase = 1; spin.Spell = ShellSpin; spin.CasterEntry = Nama; spin.PhaseMs = at; spin.CastMs = 4000;
+            in.Casts.push_back(spin);
+        }
+        in.Members = { Member(1, Role::Tank), Member(2, Role::Healer), Member(3, Role::Healer), Member(4, Role::Melee),
+            Member(5, Role::Melee), Member(6, Role::Ranged) };
+        in.Members[3].KickRank = 0; in.Members[3].Kick = Ability{ 1766, 15000, 0 };
+        in.Members[4].KickRank = 1; in.Members[4].Kick = Ability{ 6552, 15000, 0 };
+        in.Members[5].KickRank = 2; in.Members[5].Kick = Ability{ 2139, 24000, 0 };
+        return in;
+    }
+}
+
+TEST_CASE("Pull plan: The Lost Explorers - a kick rotation on Icebound Flames, each cast its own kicker", "[botpullplan]")
+{
+    Plan const plan = Build(LostExplorers());
+    std::vector<Entry const*> const kicks = Of(plan, EntryKind::Kick);
+    // 0, 36, 60, ... 180 s: 8 casts, 8 kicks, every one assigned, in turn.
+    REQUIRE(kicks.size() == 8);
+    for (std::size_t i = 0; i < kicks.size(); ++i)
+    {
+        REQUIRE(kicks[i]->Spell == IceboundFlames);
+        REQUIRE(kicks[i]->CasterEntry == Iku);
+        REQUIRE(kicks[i]->Slot == i + 1);
+        REQUIRE(!kicks[i]->Bot.IsEmpty());
+    }
+    REQUIRE(kicks[0]->Bot == Guid(4));
+    REQUIRE(kicks[1]->Bot == Guid(5));
+    REQUIRE(kicks[2]->Bot == Guid(6));
+    REQUIRE(kicks[3]->Bot == Guid(4));
+    // Shell Spin is not interruptible here: no kick of it.
+    for (Entry const* kick : kicks)
+        REQUIRE(kick->Spell != ShellSpin);
+}
+
+TEST_CASE("Pull plan: a late cast moves the caster's later entries of it, and a re-plan keeps the move", "[botpullplan]")
+{
+    Plan plan = Build(LostExplorers());
+    REQUIRE(NoteCast(plan, IceboundFlames, Iku, 100) != 0);
+    // The second Icebound Flames comes 5 s late (an empowered explorer stood still): it still takes the 36 s entry ...
+    uint32 const second = NoteCast(plan, IceboundFlames, Iku, 41000);
+    REQUIRE(second != 0);
+    // ... and the later ones (cast and kick) move by 5 s.
+    std::vector<Entry const*> kicks = Of(plan, EntryKind::Kick);
+    REQUIRE(kicks[2]->AtMs == 65000);
+    REQUIRE(kicks[2]->ShiftMs == 5000);
+    REQUIRE(Assignee(plan, EntryKind::Kick, IceboundFlames, Iku, 65100)->Id == kicks[2]->Id);
+    // Shell Spin does not move.
+    REQUIRE(Of(plan, EntryKind::Cast)[1]->Spell == ShellSpin);
+    REQUIRE(Of(plan, EntryKind::Cast)[1]->AtMs == 18000);
+    // A cast later than the match slack still takes its own entry, not the next one.
+    REQUIRE(NoteCast(plan, IceboundFlames, Iku, 65000 + 12000) != 0);
+    Entry const* third = nullptr;
+    for (Entry const& entry : plan.Entries)
+        if (entry.Kind == EntryKind::Cast && entry.Spell == IceboundFlames && entry.ActualMs == 77000)
+            third = &entry;
+    REQUIRE(third);
+    REQUIRE(third->AtMs == 65000);
+
+    // A re-plan (a death) keeps the move.
+    Input in = LostExplorers();
+    in.Version = 2;
+    in.Reason = "death:M4";
+    in.NowMs = 80000;
+    in.Phase = 1;
+    in.Members[3].Alive = false;
+    Plan const after = Build(in, &plan);
+    std::vector<Entry const*> later;
+    for (Entry const& entry : after.Entries)
+        if (entry.Kind == EntryKind::Kick && entry.AtMs >= 80000)
+            later.push_back(&entry);
+    REQUIRE(!later.empty());
+    // The fourth cast (declared 84 s) is planned at 84 + 17 s, and no kick goes to the dead member.
+    REQUIRE(later[0]->AtMs == 101000);
+    for (Entry const* kick : later)
+        REQUIRE(kick->Bot != Guid(4));
 }

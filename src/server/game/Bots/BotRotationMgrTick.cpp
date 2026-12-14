@@ -23,6 +23,7 @@
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
+#include "BotPullPlanOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
@@ -6828,6 +6829,8 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             }
             else
                 continue;
+            need.Planned = BotPullPlanOrders::PlannedBot(controller, groupGuid, BotPullPlan::EntryKind::Kick, need.Spell, need.CasterEntry,
+                need.StartMs);
             snapshot.Needs.push_back(need);
             if (std::find(casters.begin(), casters.end(), caster) == casters.end())
                 casters.push_back(caster);

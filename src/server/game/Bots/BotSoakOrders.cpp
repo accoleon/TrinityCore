@@ -22,6 +22,7 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotPullPlanOrders.h"
 #include "BotRotationMgr.h"
 #include "BotSoakPlanner.h"
 #include "Creature.h"
@@ -114,6 +115,7 @@ namespace BotSoakOrders
                     cast.RuleSoakers = rule.Soakers;
                     cast.AtCaster = rule.AtCaster;
                     cast.RemainingMs = spell->GetRemainingCastTime();
+                    cast.Planned = BotPullPlanOrders::PlannedSoakers(controller, groupGuid, rule.CastSpell, caster->GetEntry(), snapshot.NowMs);
                     if (rule.AtCaster)
                     {
                         cast.X = caster->GetPositionX();

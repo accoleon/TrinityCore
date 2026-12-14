@@ -355,6 +355,10 @@ namespace BotExternalPlan
             }
             std::sort(picks.begin(), picks.end(), [&](Pick const& a, Pick const& b)
             {
+                bool const aPlanned = !need->Planned.IsEmpty() && a.Agent->Bot == need->Planned;
+                bool const bPlanned = !need->Planned.IsEmpty() && b.Agent->Bot == need->Planned;
+                if (aPlanned != bPlanned)
+                    return aPlanned;
                 if (a.External->RecoveryMs != b.External->RecoveryMs)
                     return a.External->RecoveryMs < b.External->RecoveryMs;
                 if (a.LastOrderedMs != b.LastOrderedMs)

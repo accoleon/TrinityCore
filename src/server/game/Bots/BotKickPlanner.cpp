@@ -383,7 +383,11 @@ namespace BotKickPlan
                 continue;
             Kicker const* inRange = nullptr;
             Kicker const* stepIn = nullptr;
-            for (Kicker const* kicker : kickers)
+            // The planned kicker first, then the rank order.
+            std::vector<Kicker const*> asked = kickers;
+            if (!need.Planned.IsEmpty())
+                std::stable_partition(asked.begin(), asked.end(), [&need](Kicker const* k) { return k->Bot == need.Planned; });
+            for (Kicker const* kicker : asked)
             {
                 if (kicker->Group != need.Group || !kicker->Alive || !kicker->KickSpell)
                     continue;

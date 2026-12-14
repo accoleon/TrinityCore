@@ -20,6 +20,8 @@
 #include "BotAI.h"
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
+#include "BotPullPlanOrders.h"
+#include "Timer.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotLfgMgr.h"
@@ -323,6 +325,9 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
 
     board.Sweep(snapshot, config);
     std::vector<BotExternalPlan::Need> needs = BotExternalPlan::FindNeeds(snapshot, board, config);
+    // The healer the pull plan assigned to the external window open now is asked first.
+    for (BotExternalPlan::Need& need : needs)
+        need.Planned = BotPullPlanOrders::PlannedBot(controller, need.Party, BotPullPlan::EntryKind::External, 0, 0, getMSTime());
     std::vector<BotExternalPlan::Order> orders = BotExternalPlan::PlanExternals(snapshot, board, config, needs);
     board.Commit(snapshot, std::move(orders), std::move(needs));
     BotOrder::EmitChanges(controller.OrderBoard(), map);
