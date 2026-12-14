@@ -1,0 +1,13 @@
+# one party for the Stormwind Stockade (LFGDungeons 12) guided run; staged with --suffix per copy
+bot StkTank Human Male Warrior Protection 30
+  gear provision tank normal
+bot StkHeal Human Female Priest Holy 30
+  gear provision healer normal
+bot StkMage Human Male Mage Frost 30
+  gear provision dps normal
+bot StkRogue Human Female Rogue Outlaw 30
+  gear provision dps normal
+bot StkHunt Dwarf Male Hunter Marksmanship 30
+  gear provision dps normal
+party StkTank,StkHeal,StkMage,StkRogue,StkHunt
+  finder 12
