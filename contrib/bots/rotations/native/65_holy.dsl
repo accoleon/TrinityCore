@@ -92,6 +92,9 @@ when group_members >= 10 and not knows(432459) and not knows(387879) and not kno
 when group_members >= 10 and not knows(432459) and knows(375576) and ready(375576) and in_combat and target_projected_hp_pct < 99 -> cast 375576 party_member
 when group_members >= 10 and not knows(432459) and knows(20473) and ready(20473) and in_combat and target_projected_hp_pct < 99 -> cast 20473 party_member
 when group_members >= 10 and knows(432459) and knows(85222) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 80 and distance <= 40) >= 4 -> cast 85222
+# Lightsmith in a raid: Judgment on cooldown ahead of Shield of the Righteous and the offensive Holy Shock (the raid finder
+# Lightsmith reference casts Judgment 7.7 times per minute; its Greater Judgment shield is a fifth of its healing).
+when group_members >= 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat -> cast 275773 victim
 when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 5 and group_lowest_hp_pct >= 60 -> cast 415091 victim
 # Light of Dawn: 5 Holy Power, 3+ hurt members inside its 15 yd radius around the paladin (a party; the raid row is above).
 when group_members < 10 and knows(85222) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 95 and distance <= 15) >= 3 -> cast 85222
@@ -102,8 +105,9 @@ when knows(85673) and ready(85673) and power(9) >= 5 and target_projected_hp_pct
 # row, the 12.1.5 Holy build has no Holy Prism).
 when not knows(432459) and knows(375576) and ready(375576) and in_combat and count(party_members, hp_pct < 90) >= 3 and target_projected_hp_pct < 90 -> cast 375576 party_member
 when knows(304971) and ready(304971) and in_combat and count(party_members, hp_pct < 90) >= 3 and target_projected_hp_pct < 90 -> cast 304971 party_member
-# Flash of Light on an Infusion of Light proc (54149).
-when knows(19750) and ready(19750) and has_aura(54149) and target_projected_hp_pct < 95 -> cast 19750 party_member
+# Flash of Light on an Infusion of Light proc (54149). The Light of Dawn build in a raid casts no Flash of Light (the
+# Qd8PDF6ZC7MtLWXG#22 player carries Infusion of Light through its heals and casts none): its proc goes to Judgment.
+when knows(19750) and ready(19750) and has_aura(54149) and target_projected_hp_pct < 95 and not (group_members >= 10 and (knows(387879) or knows(1271221))) -> cast 19750 party_member
 # Holy Shock on the hurt member (below 90 percent).
 when knows(20473) and ready(20473) and target_projected_hp_pct < 90 -> cast 20473 party_member
 # Flash of Light: the emergency heal.
@@ -150,7 +154,7 @@ when knows(275773) and ready(275773) and victim and in_combat -> cast 275773 vic
 # The Light of Dawn build in a raid, with Holy Shock, the spenders and Judgment waiting: Holy Light (2 s, Divine Favor
 # 1270916 shortens it) on a member below 90 percent while mana is above 40 percent, as the Qd8PDF6ZC7MtLWXG#22 player
 # spends its mana (6 Holy Light casts, no Flash of Light, mana from 87 to 46 percent over the pull).
-when group_members >= 10 and not knows(432459) and (knows(387879) or knows(1271221)) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 40 and power(9) < 3 and not ready(20473) and target_projected_hp_pct < 90 -> cast 82326 party_member
+when group_members >= 10 and not knows(432459) and (knows(387879) or knows(1271221)) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 40 and not ready(20473) and target_projected_hp_pct < 90 -> cast 82326 party_member
 # Shield of the Righteous at 3+.
 when knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 and group_lowest_hp_pct >= 85 -> cast 415091 victim
 when not knows(415091) and knows(53600) and ready(53600) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 and group_lowest_hp_pct >= 85 -> cast 53600 victim
