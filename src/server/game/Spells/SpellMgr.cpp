@@ -5708,6 +5708,12 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(5, 0, 740, EFFECT_2, {}, {});
     });
 
+    // Tranquility (Dryad of Sylvan Beckoning): "Healing decreased beyond $s3 targets", the 740 Tranquility limit
+    ApplySpellFix({ 1264659 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 740, EFFECT_2, {}, {});
+    });
+
     // Restoral
     ApplySpellFix({ 388615 }, [](SpellInfo* spellInfo)
     {
