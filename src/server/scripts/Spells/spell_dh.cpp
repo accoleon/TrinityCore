@@ -3893,18 +3893,49 @@ class spell_dh_void_metamorphosis : public SpellScript
     }
 };
 
+namespace DevourerVoidsurge
+{
+    static constexpr uint32 Voidsurge = 1246160;
+
+    // The caster's explosion of Void energy at nearby enemies, repeated once by Volatile Instinct (0.4 s later in the
+    // reference kill's log).
+    static void Surge(Unit* caster, uint32 fromSpellId)
+    {
+        caster->CastSpell(caster, Voidsurge, TRIGGERED_FULL_MASK);
+        TC_LOG_INFO("spells.cast", "Devourer: {} Voidsurge from {}", caster->GetName(), fromSpellId);
+
+        if (caster->HasAura(DevourerVoidMetamorphosis::VolatileInstinct))
+        {
+            caster->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::VolatileInstinct);
+            caster->m_Events.AddEventAtOffset([caster]()
+            {
+                if (!caster->IsAlive() || !caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
+                    return;
+                caster->CastSpell(caster, Voidsurge, TRIGGERED_FULL_MASK);
+                TC_LOG_INFO("spells.cast", "Devourer: {} Voidsurge repeats (Volatile Instinct)", caster->GetName());
+            }, 400ms);
+        }
+    }
+
+    // A charge's Voidsurge waits for the charge to land: the explosion strikes around the caster, and Pierce the Veil and
+    // Predator's Wake start up to 15 and 50 yards from their target. The landing is the strike the charge triggers
+    // (Voidblade 1245414, The Hunt 1246169); a charge that never lands drops its surge after this long.
+    static constexpr uint32 ArrivalWindowMs = 3000;
+    static inline std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> PendingArrival; // caster -> (deadline, charge spell)
+}
+
 // 1245470 - Reaper's Toll
 // 1245483 - Pierce the Veil
 // 1259431 - Predator's Wake
 // Demonsurge (Void-Scarred): while the form's Demonsurge aura is up, the first cast of each empowered ability in the
-// form induces a Voidsurge, the caster's explosion of Void energy at nearby enemies.
+// form induces a Voidsurge, the caster's explosion of Void energy at nearby enemies. Reaper's Toll surges where it is
+// cast; the two charges surge where they land (spell_dh_voidsurge_arrival), unless the caster already stands in melee
+// range of the target.
 class spell_dh_voidsurge : public SpellScript
 {
-    static constexpr uint32 Voidsurge = 1246160;
-
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ Voidsurge, DevourerVoidMetamorphosis::Demonsurge });
+        return ValidateSpellInfo({ DevourerVoidsurge::Voidsurge, DevourerVoidMetamorphosis::Demonsurge });
     }
 
     bool Load() override
@@ -3939,24 +3970,17 @@ class spell_dh_voidsurge : public SpellScript
             return;
         surged |= bit;
 
-        caster->CastSpell(caster, Voidsurge, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = GetSpell()
-        });
-        TC_LOG_INFO("spells.cast", "Devourer: {} Voidsurge from {} (surged mask {})", caster->GetName(), GetSpellInfo()->Id, surged);
-
-        // Volatile Instinct: the Voidsurge repeats after a short delay (0.4 s in the reference kill's log)
-        if (caster->HasAura(DevourerVoidMetamorphosis::VolatileInstinct))
+        Unit const* target = GetExplTargetUnit();
+        if (bit != 1 && target && !caster->IsWithinMeleeRange(target))
         {
-            caster->RemoveAurasDueToSpell(DevourerVoidMetamorphosis::VolatileInstinct);
-            caster->m_Events.AddEventAtOffset([caster]()
-            {
-                if (!caster->IsAlive() || !caster->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF))
-                    return;
-                caster->CastSpell(caster, Voidsurge, TRIGGERED_FULL_MASK);
-                TC_LOG_INFO("spells.cast", "Devourer: {} Voidsurge repeats (Volatile Instinct)", caster->GetName());
-            }, 400ms);
+            DevourerVoidsurge::PendingArrival[caster->GetGUID()] = { GameTime::GetGameTimeMS() + DevourerVoidsurge::ArrivalWindowMs,
+                GetSpellInfo()->Id };
+            TC_LOG_INFO("spells.cast", "Devourer: {} Voidsurge from {} waits for the charge to land ({:.1f} yd, surged mask {})",
+                caster->GetName(), GetSpellInfo()->Id, caster->GetDistance(target), surged);
+            return;
         }
+
+        DevourerVoidsurge::Surge(caster, GetSpellInfo()->Id);
     }
 
     void Register() override
@@ -3965,6 +3989,40 @@ class spell_dh_voidsurge : public SpellScript
     }
 
     static inline std::unordered_map<ObjectGuid, std::pair<time_t, uint8>> _surged;
+};
+
+// 1245414 - Voidblade (Pierce the Veil's strike when its charge lands)
+// 1246169 - The Hunt (Predator's Wake's strike when its charge lands)
+// Releases the Voidsurge a charge left waiting (spell_dh_voidsurge).
+class spell_dh_voidsurge_arrival : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DevourerVoidsurge::Voidsurge });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        auto pending = DevourerVoidsurge::PendingArrival.find(caster->GetGUID());
+        if (pending == DevourerVoidsurge::PendingArrival.end())
+            return;
+        auto const [deadline, chargeSpellId] = pending->second;
+        DevourerVoidsurge::PendingArrival.erase(pending);
+        if (GameTime::GetGameTimeMS() > deadline)
+            return;
+        DevourerVoidsurge::Surge(caster, chargeSpellId);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_voidsurge_arrival::HandleAfterCast);
+    }
 };
 
 // 1246160 - Voidsurge
@@ -4519,6 +4577,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_consume_soul_devourer_harvest);
     RegisterSpellScript(spell_dh_void_metamorphosis);
     RegisterSpellScript(spell_dh_voidsurge);
+    RegisterSpellScript(spell_dh_voidsurge_arrival);
     RegisterSpellScript(spell_dh_voidsurge_focused_hatred);
     RegisterSpellScript(spell_dh_burning_blades_devourer);
     RegisterSpellScript(spell_dh_void_metamorphosis_buff);
