@@ -40,6 +40,7 @@
 #include "TaskScheduler.h"
 #include <deque>
 #include <map>
+#include <mutex>
 #include <numeric>
 #include <unordered_map>
 
@@ -3444,9 +3445,9 @@ class spell_dh_unhindered_assault : public AuraScript
 };
 
 // 198793 - Vengeful Retreat
-// Voidstep (1223157, from Hungering Slash) gives Vengeful Retreat a temporary charge for its duration: the next Vengeful
-// Retreat spends that charge rather than the spell's own, ends Voidstep and releases the Voidstep explosion (1239526)
-// where the caster leaps from.
+// Voidstep (1223157, from Hungering Slash) gives Vengeful Retreat a charge while it lasts (its auras 411 and 500 on charge
+// category 1601: SpellHistory::ConsumeCharge spends no charge under aura 500): the next Vengeful Retreat ends Voidstep and
+// releases the Voidstep explosion (1239526) where the caster leaps from.
 class spell_dh_voidstep_vengeful_retreat : public SpellScript
 {
     static constexpr uint32 Voidstep          = 1223157;
@@ -3472,10 +3473,7 @@ class spell_dh_voidstep_vengeful_retreat : public SpellScript
 
     void HandleAfterCast() const
     {
-        Unit* caster = GetCaster();
-        if (uint32 const chargeCategory = GetSpellInfo()->ChargeCategoryId)
-            caster->GetSpellHistory()->RestoreCharge(chargeCategory);
-        caster->RemoveAurasDueToSpell(Voidstep);
+        GetCaster()->RemoveAurasDueToSpell(Voidstep);
     }
 
     void Register() override
@@ -3964,6 +3962,8 @@ namespace DevourerVoidsurge
     // (Voidblade 1245414, The Hunt 1246169); a charge that never lands drops its surge after this long.
     static constexpr uint32 ArrivalWindowMs = 3000;
     static inline std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> PendingArrival; // caster -> (deadline, charge spell)
+    // Guards PendingArrival and spell_dh_voidsurge's per-caster record: spell scripts run on every map update thread.
+    static inline std::mutex Lock;
 }
 
 // 1245470 - Reaper's Toll
@@ -4001,6 +4001,7 @@ class spell_dh_voidsurge : public SpellScript
             default: return;
         }
 
+        std::unique_lock lock(DevourerVoidsurge::Lock);
         // one record per caster: the form's Demonsurge application and the abilities that surged in it
         auto& [formApplied, surged] = _surged[caster->GetGUID()];
         if (formApplied != demonsurge->GetApplyTime())
@@ -4011,16 +4012,19 @@ class spell_dh_voidsurge : public SpellScript
         if (surged & bit)
             return;
         surged |= bit;
+        uint8 const surgedMask = surged;
 
         Unit const* target = GetExplTargetUnit();
         if (bit != 1 && target && !caster->IsWithinMeleeRange(target))
         {
             DevourerVoidsurge::PendingArrival[caster->GetGUID()] = { GameTime::GetGameTimeMS() + DevourerVoidsurge::ArrivalWindowMs,
                 GetSpellInfo()->Id };
+            lock.unlock();
             TC_LOG_INFO("spells.cast", "Devourer: {} Voidsurge from {} waits for the charge to land ({:.1f} yd, surged mask {})",
-                caster->GetName(), GetSpellInfo()->Id, caster->GetDistance(target), surged);
+                caster->GetName(), GetSpellInfo()->Id, caster->GetDistance(target), surgedMask);
             return;
         }
+        lock.unlock();
 
         DevourerVoidsurge::Surge(caster, GetSpellInfo()->Id);
     }
@@ -4051,11 +4055,16 @@ class spell_dh_voidsurge_arrival : public SpellScript
     void HandleAfterCast() const
     {
         Unit* caster = GetCaster();
-        auto pending = DevourerVoidsurge::PendingArrival.find(caster->GetGUID());
-        if (pending == DevourerVoidsurge::PendingArrival.end())
-            return;
-        auto const [deadline, chargeSpellId] = pending->second;
-        DevourerVoidsurge::PendingArrival.erase(pending);
+        uint32 deadline = 0;
+        uint32 chargeSpellId = 0;
+        {
+            std::scoped_lock lock(DevourerVoidsurge::Lock);
+            auto pending = DevourerVoidsurge::PendingArrival.find(caster->GetGUID());
+            if (pending == DevourerVoidsurge::PendingArrival.end())
+                return;
+            std::tie(deadline, chargeSpellId) = pending->second;
+            DevourerVoidsurge::PendingArrival.erase(pending);
+        }
         if (GameTime::GetGameTimeMS() > deadline)
             return;
         DevourerVoidsurge::Surge(caster, chargeSpellId);
