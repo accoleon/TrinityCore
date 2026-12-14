@@ -134,6 +134,20 @@ enum MageSpells
     SPELL_MAGE_PYROCLASM_TALENT                  = 269650,
     SPELL_MAGE_PYROCLASM_BUFF                    = 269651,
     SPELL_MAGE_FIRE_CLASS_SET_2PC                = 1296583,
+    SPELL_MAGE_FLAMESTRIKE_FUEL                  = 1254851,
+    SPELL_MAGE_INTENSIFYING_FLAME                = 416714,
+    SPELL_MAGE_INTENSIFYING_FLAME_DAMAGE         = 419800,
+    SPELL_MAGE_INFLAME                           = 417467,
+    SPELL_MAGE_CONTROLLED_DESTRUCTION            = 383669,
+    SPELL_MAGE_CONTROLLED_DESTRUCTION_DEBUFF     = 453268,
+    SPELL_MAGE_FEVERED_INCANTATION               = 383810,
+    SPELL_MAGE_FEVERED_INCANTATION_BUFF          = 383811,
+    SPELL_MAGE_FIRES_IRE                         = 450831,
+    SPELL_MAGE_MANA_CASCADE_FIRE_BUFF            = 449314,
+    SPELL_MAGE_PYROMANIAC                        = 451466,
+    SPELL_MAGE_PYROMANIAC_PYROBLAST              = 460475,
+    SPELL_MAGE_HYPERTHERMIA                      = 383874,
+    SPELL_MAGE_HYPERTHERMIA_DAMAGE               = 1242220,
     SPELL_MAGE_FROM_THE_ASHES                    = 342344,
     SPELL_MAGE_FIRED_UP_TALENT                   = 1257343,
     SPELL_MAGE_FIRED_UP_BUFF                     = 1257350,
@@ -495,30 +509,45 @@ static void AddArcaneSalvo(Unit* caster, int32 stacks, Spell const* triggeringSp
         });
 }
 
-// Mana Cascade 449293: each application of the haste buff 449322 lasts its own duration ("Multiple applications may
-// overlap"), so every stack added here is taken off again when that duration ends.
-static void AddManaCascade(Unit* caster, int32 stacks)
+static bool IsFireMage(Unit const* unit)
 {
-    if (stacks <= 0 || !caster->HasAura(SPELL_MAGE_MANA_CASCADE))
+    Player const* player = unit ? unit->ToPlayer() : nullptr;
+    return player && player->GetPrimarySpecialization() == ChrSpecialization::MageFire;
+}
+
+// Adds `stacks` stacks of `buffId`, each of which lasts its own duration ("Multiple applications may overlap"): every
+// stack added here is taken off again when that duration ends.
+static void AddOverlappingStacks(Unit* caster, uint32 buffId, int32 stacks)
+{
+    if (stacks <= 0)
         return;
 
-    SpellInfo const* buffInfo = sSpellMgr->GetSpellInfo(SPELL_MAGE_MANA_CASCADE_BUFF, DIFFICULTY_NONE);
+    SpellInfo const* buffInfo = sSpellMgr->GetSpellInfo(buffId, DIFFICULTY_NONE);
     if (!buffInfo)
         return;
 
     for (int32 i = 0; i < stacks; ++i)
     {
-        if (Aura* buff = caster->GetAura(SPELL_MAGE_MANA_CASCADE_BUFF))
+        if (Aura* buff = caster->GetAura(buffId))
             buff->ModStackAmount(1);
         else
-            caster->CastSpell(caster, SPELL_MAGE_MANA_CASCADE_BUFF, TRIGGERED_FULL_MASK);
+            caster->CastSpell(caster, buffId, TRIGGERED_FULL_MASK);
     }
 
-    caster->m_Events.AddEventAtOffset([caster, stacks]()
+    caster->m_Events.AddEventAtOffset([caster, buffId, stacks]()
     {
-        if (Aura* buff = caster->GetAura(SPELL_MAGE_MANA_CASCADE_BUFF))
+        if (Aura* buff = caster->GetAura(buffId))
             buff->ModStackAmount(-stacks, AURA_REMOVE_BY_EXPIRE, false);
     }, Milliseconds(buffInfo->GetMaxDuration()));
+}
+
+// Mana Cascade 449293: the haste buff is 449322 for Arcane and 449314 for Fire.
+static void AddManaCascade(Unit* caster, int32 stacks)
+{
+    if (stacks <= 0 || !caster->HasAura(SPELL_MAGE_MANA_CASCADE))
+        return;
+
+    AddOverlappingStacks(caster, IsFireMage(caster) ? SPELL_MAGE_MANA_CASCADE_FIRE_BUFF : SPELL_MAGE_MANA_CASCADE_BUFF, stacks);
 }
 
 // A Meteorite 449559: the missile 449560 at the target's position, whose effect 2 lands Meteorite 449569 there.
@@ -530,11 +559,6 @@ static void CastMeteorite(Unit* caster, Unit* target, Spell const* triggeringSpe
     });
 }
 
-static bool IsFireMage(Unit const* unit)
-{
-    Player const* player = unit ? unit->ToPlayer() : nullptr;
-    return player && player->GetPrimarySpecialization() == ChrSpecialization::MageFire;
-}
 }
 
 // 44425 - Arcane Barrage
@@ -1577,7 +1601,7 @@ class spell_mage_fiery_rush_aura : public AuraScript
 
     void Register() override
     {
-        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_fiery_rush_aura::AfterRemove, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_fiery_rush_aura::AfterRemove, EFFECT_4, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -2193,6 +2217,9 @@ class spell_mage_hot_streak : public AuraScript
             {
                 caster->RemoveAura(SPELL_MAGE_HEATING_UP);
                 caster->CastSpell(caster, SPELL_MAGE_HOT_STREAK, args);
+                // Brainstorm 461261: gaining Hot Streak! grants an Intellect stack of 461531 that lasts its own duration.
+                if (caster->HasAura(SPELL_MAGE_BRAINSTORM))
+                    ArcaneProcs::AddOverlappingStacks(caster, SPELL_MAGE_BRAINSTORM_BUFF, 1);
             }
         }
         else
@@ -2294,8 +2321,32 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
             if (Aura* pyroclasm = caster->GetAura(SPELL_MAGE_PYROCLASM_BUFF))
                 pyroclasm->ModStackAmount(-1);
 
+        // Hyperthermia 383874: each Pyroblast or Flamestrike cast while it runs adds a 1242220 damage stack.
+        if (caster->HasAura(SPELL_MAGE_HYPERTHERMIA))
+            caster->CastSpell(caster, SPELL_MAGE_HYPERTHERMIA_DAMAGE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+
         if (!_affectedByHotStreak)
             return;
+
+        // Mana Cascade 449293 (Fire): consuming Hot Streak! grants a haste stack of 449314.
+        ArcaneProcs::AddManaCascade(caster, 1);
+
+        // Pyromaniac 451466: consuming Hot Streak! has effect 0's chance to repeat the cast as 460475 (Pyroblast) half a
+        // second later.
+        if (GetSpellInfo()->Id == SPELL_MAGE_PYROBLAST)
+            if (AuraEffect const* pyromaniac = caster->GetAuraEffect(SPELL_MAGE_PYROMANIAC, EFFECT_0))
+                if (Unit* target = GetExplTargetUnit(); target && roll_chance(pyromaniac->GetAmount()))
+                {
+                    ObjectGuid const targetGuid = target->GetGUID();
+                    caster->m_Events.AddEventAtOffset([caster, targetGuid]()
+                    {
+                        if (Unit* victim = ObjectAccessor::GetUnit(*caster, targetGuid); victim && victim->IsAlive() && caster->IsValidAttackTarget(victim))
+                            caster->CastSpell(victim, SPELL_MAGE_PYROMANIAC_PYROBLAST, TRIGGERED_FULL_MASK);
+                    }, 500ms);
+                }
 
         if (AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_PYROCLASM_TALENT, EFFECT_0))
             if (roll_chance(talent->GetAmount()))
@@ -2704,14 +2755,43 @@ class spell_mage_ignite : public AuraScript
         SpellEffectInfo const& igniteDot = sSpellMgr->AssertSpellInfo(SPELL_MAGE_IGNITE, GetCastDifficulty())->GetEffect(EFFECT_0);
         SpellEffectValue pct = aurEff->GetAmount();
 
+        Unit* caster = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+
+        // Hot Streak! doubles the Ignite of the Pyroblast or Flamestrike that consumes it; Inflame 417467 adds effect 0's
+        // percent on top.
         if (spell_mage_hot_streak_ignite_marker::IsActive(eventInfo.GetProcSpell()))
+        {
             pct *= 2;
+            if (AuraEffect const* inflame = caster->GetAuraEffect(SPELL_MAGE_INFLAME, EFFECT_0))
+                AddPct(pct, inflame->GetAmount());
+        }
+
+        // Controlled Destruction 383669: each Fireball, Pyroblast or Flamestrike hit adds a 453268 stack on the target, and
+        // each stack raises the Ignite the target takes by effect 1 / 100 percent.
+        if (AuraEffect const* controlled = caster->GetAuraEffect(SPELL_MAGE_CONTROLLED_DESTRUCTION, EFFECT_1))
+        {
+            if (Aura const* stacks = target->GetAura(SPELL_MAGE_CONTROLLED_DESTRUCTION_DEBUFF, caster->GetGUID()))
+                AddPct(pct, stacks->GetStackAmount() * controlled->GetAmount() / 100.0);
+
+            switch (eventInfo.GetSpellInfo()->Id)
+            {
+                case SPELL_MAGE_FIREBALL:
+                case SPELL_MAGE_PYROBLAST:
+                case SPELL_MAGE_FLAMESTRIKE:
+                case SPELL_MAGE_FLAMESTRIKE_FUEL:
+                    caster->CastSpell(target, SPELL_MAGE_CONTROLLED_DESTRUCTION_DEBUFF, TRIGGERED_FULL_MASK);
+                    break;
+                default:
+                    break;
+            }
+        }
 
         SpellEffectValue amount = CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), pct) / igniteDot.GetPeriodicTickCount();
 
         CastSpellExtraArgs args(aurEff);
         args.AddSpellMod(SPELLVALUE_BASE_POINT0, amount);
-        eventInfo.GetActor()->CastSpell(eventInfo.GetActionTarget(), SPELL_MAGE_IGNITE, args);
+        caster->CastSpell(target, SPELL_MAGE_IGNITE, args);
     }
 
     void Register() override
@@ -3656,10 +3736,13 @@ class spell_mage_arcane_phoenix : public AuraScript
         if (!caster)
             return;
 
-        if (Aura const* surge = caster->GetAura(SPELL_MAGE_ARCANE_SURGE_BUFF))
+        Aura const* invoker = caster->GetAura(SPELL_MAGE_ARCANE_SURGE_BUFF);
+        if (!invoker)
+            invoker = caster->GetAura(SPELL_MAGE_COMBUSTION);
+        if (invoker)
         {
-            GetAura()->SetMaxDuration(surge->GetDuration());
-            GetAura()->SetDuration(surge->GetDuration());
+            GetAura()->SetMaxDuration(invoker->GetDuration());
+            GetAura()->SetDuration(invoker->GetDuration());
         }
 
         if (caster->HasAura(SPELL_MAGE_CODEX_OF_THE_SUNSTRIDERS))
@@ -3723,8 +3806,11 @@ class spell_mage_arcane_phoenix : public AuraScript
             if (phoenix->GetOwnerGUID() == caster->GetGUID() || phoenix->GetCreatorGUID() == caster->GetGUID())
                 phoenix->DespawnOrUnsummon();
 
-        if (AuraEffect const* memory = caster->GetAuraEffect(SPELL_MAGE_MEMORY_OF_ALAR, EFFECT_0))
-            caster->CastSpell(caster, SPELL_MAGE_ARCANE_SOUL, CastSpellExtraArgsInit{
+        // Memory of Al'ar 449619: Arcane Soul 451038 for effect 0's milliseconds (Arcane), Hyperthermia 383874 for effect 1's
+        // (Fire).
+        bool const fire = ArcaneProcs::IsFireMage(caster);
+        if (AuraEffect const* memory = caster->GetAuraEffect(SPELL_MAGE_MEMORY_OF_ALAR, fire ? EFFECT_1 : EFFECT_0))
+            caster->CastSpell(caster, fire ? SPELL_MAGE_HYPERTHERMIA : SPELL_MAGE_ARCANE_SOUL, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .SpellValueOverrides = { { SPELLVALUE_DURATION, memory->GetAmount() } }
             });
@@ -3761,6 +3847,204 @@ class spell_mage_water_elemental_freeze : public SpellScript
     void Register() override
     {
         AfterHit += SpellHitFn(spell_mage_water_elemental_freeze::HandleImprovedFreeze);
+    }
+};
+
+// 12654 - Ignite
+// Intensifying Flame 416714: while the mage's Ignite is on effect 0 or fewer enemies, each Ignite tick deals effect 1's
+// percent of its tick amount again as 419800. The Ignites a mage has up are counted per caster; scripts on different
+// maps run on different map update threads, so the shared table is read and written under its mutex.
+class spell_mage_ignite_intensifying_flame : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_INTENSIFYING_FLAME_DAMAGE })
+            && ValidateSpellEffect({ { SPELL_MAGE_INTENSIFYING_FLAME, EFFECT_1 } });
+    }
+
+    static int32 IgniteCount(ObjectGuid const& caster, int32 add)
+    {
+        static std::mutex lock;
+        static std::unordered_map<ObjectGuid, int32> counts;
+        std::scoped_lock guard(lock);
+        int32& count = counts[caster];
+        count = std::max(0, count + add);
+        int32 const result = count;
+        if (!count)
+            counts.erase(caster);
+        return result;
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        IgniteCount(GetCasterGUID(), 1);
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        IgniteCount(GetCasterGUID(), -1);
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        AuraEffect const* maxTargets = caster->GetAuraEffect(SPELL_MAGE_INTENSIFYING_FLAME, EFFECT_0);
+        AuraEffect const* pct = caster->GetAuraEffect(SPELL_MAGE_INTENSIFYING_FLAME, EFFECT_1);
+        if (!maxTargets || !pct || IgniteCount(GetCasterGUID(), 0) > int32(maxTargets->GetAmount()))
+            return;
+
+        SpellEffectValue const amount = CalculatePct(aurEff->GetAmount(), pct->GetAmount());
+        if (amount <= 0)
+            return;
+
+        caster->CastSpell(GetTarget(), SPELL_MAGE_INTENSIFYING_FLAME_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, amount } }
+        });
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_mage_ignite_intensifying_flame::AfterApply, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_ignite_intensifying_flame::AfterRemove, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_ignite_intensifying_flame::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 383810 - Fevered Incantation
+// Each direct damage critical strike adds a stack of 383811 (critical strike damage), a hit that does not crit removes it.
+class spell_mage_fevered_incantation : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_FEVERED_INCANTATION_BUFF });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        return damageInfo && damageInfo->GetDamage() && damageInfo->GetDamageType() == SPELL_DIRECT_DAMAGE;
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo) const
+    {
+        Unit* caster = GetTarget();
+        if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
+            caster->CastSpell(caster, SPELL_MAGE_FEVERED_INCANTATION_BUFF, TRIGGERED_FULL_MASK);
+        else
+            caster->RemoveAurasDueToSpell(SPELL_MAGE_FEVERED_INCANTATION_BUFF);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_mage_fevered_incantation::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_mage_fevered_incantation::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 383811 - Fevered Incantation
+// Each stack adds the talent 383810's effect 0 percent of critical strike damage.
+class spell_mage_fevered_incantation_buff : public AuraScript
+{
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool const& /*canBeRecalculated*/) const
+    {
+        if (Unit const* owner = GetUnitOwner())
+            if (AuraEffect const* talent = owner->GetAuraEffect(SPELL_MAGE_FEVERED_INCANTATION, EFFECT_0))
+                amount = talent->GetAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_mage_fevered_incantation_buff::CalcAmount, EFFECT_0, SPELL_AURA_MOD_CRIT_DAMAGE_BONUS);
+    }
+};
+
+// 449314 - Mana Cascade (Fire)
+// The haste of one stack is effect 1 / 10 percent; effect 0 carries no value of its own.
+class spell_mage_mana_cascade_fire : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool const& /*canBeRecalculated*/) const
+    {
+        amount = GetSpellInfo()->GetEffect(EFFECT_1).CalcValue() / 10.0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_mage_mana_cascade_fire::CalcAmount, EFFECT_0, SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE);
+    }
+};
+
+// 450831 - Fire's Ire (attached to 190319 - Combustion)
+// While Combustion runs, critical strike damage is raised by effect 2 / 1000 percent (effect 1, a critical damage
+// modifier that carries no value of its own).
+class spell_mage_combustion_fires_ire : public AuraScript
+{
+    bool Load() override
+    {
+        return GetUnitOwner()->HasAura(SPELL_MAGE_FIRES_IRE);
+    }
+
+    static void SetBonus(Unit* owner, bool active)
+    {
+        AuraEffect* modifier = owner->GetAuraEffect(SPELL_MAGE_FIRES_IRE, EFFECT_1);
+        AuraEffect const* value = owner->GetAuraEffect(SPELL_MAGE_FIRES_IRE, EFFECT_2);
+        if (!modifier || !value)
+            return;
+
+        modifier->ChangeAmount(active ? value->GetAmount() / 1000.0 : 0.0);
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        SetBonus(GetTarget(), true);
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        SetBonus(GetTarget(), false);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_mage_combustion_fires_ire::AfterApply, EFFECT_4, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_combustion_fires_ire::AfterRemove, EFFECT_4, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 190319 - Combustion
+// Invocation: Arcane Phoenix 448658 (Fire): the phoenix 448659 aids the mage for the duration of Combustion.
+class spell_mage_combustion_arcane_phoenix : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_ARCANE_PHOENIX });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MAGE_INVOCATION_ARCANE_PHOENIX);
+    }
+
+    void HandleAfterCast() const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_MAGE_ARCANE_PHOENIX, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_mage_combustion_arcane_phoenix::HandleAfterCast);
     }
 };
 
@@ -3860,6 +4144,12 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_frost_class_set_4pc);
     RegisterSpellScript(spell_mage_rapid_refreezing);
     RegisterSpellScript(spell_mage_ignite);
+    RegisterSpellScript(spell_mage_ignite_intensifying_flame);
+    RegisterSpellScript(spell_mage_fevered_incantation);
+    RegisterSpellScript(spell_mage_fevered_incantation_buff);
+    RegisterSpellScript(spell_mage_mana_cascade_fire);
+    RegisterSpellScript(spell_mage_combustion_fires_ire);
+    RegisterSpellScript(spell_mage_combustion_arcane_phoenix);
     RegisterSpellScript(spell_mage_ignition_burst);
     RegisterSpellScript(spell_mage_imp_mana_gems);
     RegisterSpellScript(spell_mage_improved_combustion);
