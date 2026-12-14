@@ -4582,55 +4582,32 @@ class spell_sha_restoration_set_2pc : public AuraScript
 };
 
 // 447419 - Lava Burst (Ancestor): always critical, and its damage is increased by the critical strike chance.
+// Elemental Fury (60188) raises its critical strike damage by its effect 0 percent, as it does the shaman's own
+// (SimulationCraft midnight sc_shaman.cpp registers the Ancestor's spells on Elemental Fury); the spell carries no
+// class mask, so the shaman's modifier does not reach it. The hit always crits: its base 200% becomes 200% + the percent.
 class spell_sha_ancestor_lava_burst : public SpellScript
-{
-    void CalcCritBonus(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
-    {
-        if (TempSummon const* summon = GetCaster()->ToTempSummon())
-            if (Unit const* owner = summon->GetSummonerUnit())
-                pctMod *= 1.0f + ShamanSummons::OwnerSpellCrit(owner) / 100.0f;
-    }
-
-    void Register() override
-    {
-        CalcDamage += SpellCalcDamageFn(spell_sha_ancestor_lava_burst::CalcCritBonus);
-    }
-};
-
-// 447419 - Lava Burst (Ancestor)
-// 447425 - Chain Lightning (Ancestor)
-// 465717 - Elemental Blast (Ancestor)
-// Elemental Fury (60188) raises the critical strike damage of the Ancestor's spells by its effect 0 percent, as it does
-// the shaman's own (SimulationCraft midnight sc_shaman.cpp registers these three spells on Elemental Fury's effect 1).
-// The spells carry no class mask, so the shaman's critical strike damage modifier does not reach them; a critical
-// hit's base 200% becomes 200% + the effect 0 percent.
-class spell_sha_ancestor_elemental_fury : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellEffect({ { SPELL_SHAMAN_ELEMENTAL_FURY, EFFECT_0 } });
     }
 
-    void HandleCritDamage(SpellEffIndex /*effIndex*/)
+    void CalcCritBonus(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
-        if (!IsHitCrit())
-            return;
-
-        TempSummon const* summon = GetCaster()->ToTempSummon();
-        Unit const* owner = summon ? summon->GetSummonerUnit() : nullptr;
-        if (!owner)
-            return;
-
-        AuraEffect const* elementalFury = owner->GetAuraEffect(SPELL_SHAMAN_ELEMENTAL_FURY, EFFECT_0);
-        if (!elementalFury)
-            return;
-
-        SetHitDamage(int32(GetHitDamage() * (2.0f + elementalFury->GetAmount() / 100.0f) / 2.0f));
+        if (TempSummon const* summon = GetCaster()->ToTempSummon())
+        {
+            if (Unit const* owner = summon->GetSummonerUnit())
+            {
+                pctMod *= 1.0f + ShamanSummons::OwnerSpellCrit(owner) / 100.0f;
+                if (AuraEffect const* elementalFury = owner->GetAuraEffect(SPELL_SHAMAN_ELEMENTAL_FURY, EFFECT_0))
+                    pctMod *= (2.0f + elementalFury->GetAmount() / 100.0f) / 2.0f;
+            }
+        }
     }
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_sha_ancestor_elemental_fury::HandleCritDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        CalcDamage += SpellCalcDamageFn(spell_sha_ancestor_lava_burst::CalcCritBonus);
     }
 };
 
@@ -5791,7 +5768,6 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_restoration_set_2pc);
     RegisterSpellScript(spell_sha_lively_totems_restoration);
     RegisterSpellScript(spell_sha_ancestor_lava_burst);
-    RegisterSpellScript(spell_sha_ancestor_elemental_fury);
     RegisterCreatureAI(npc_sha_ancestor);
     RegisterCreatureAI(npc_sha_elemental_guardian);
     RegisterAreaTriggerAI(areatrigger_sha_arctic_snowstorm);
