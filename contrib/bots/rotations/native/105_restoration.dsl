@@ -69,6 +69,9 @@ when knows(48438) and ready(48438) and in_combat and self_mana_pct >= 20 and cou
 # In a raid (more than five members) Wild Growth goes out on cooldown once three members are hurt at all (95 percent):
 # retail raid Restoration casts it about every 15 to 20 seconds, overhealing half of it.
 when knows(48438) and ready(48438) and in_combat and group_members > 5 and self_mana_pct >= 30 and count(party_members, hp_pct <= 95) >= 3 and target_hp_pct <= 95 -> cast 48438 party_member
+# Sylvan Beckoning 1264680 (Keeper of the Grove): the empowered Swiftmend summons a Dryad that casts Tranquility over the group
+# and Regrowth on the lowest ally, so it is spent on the next injured member rather than held for the 90 percent row.
+when knows(18562) and ready(18562) and in_combat and has_aura(1264680) and target_hp_pct <= 95 -> cast 18562 party_member
 # In a raid (more than five members) Swiftmend goes out on cooldown on a member at or below 90 percent: with Everbloom 1244470
 # it blooms Lifebloom three times (each bloom splashing to injured allies through Everbloom 1244331) and with Implant 440118 it
 # grows a Symbiotic Bloom, so retail raid Restoration presses it about twice a minute.
