@@ -219,6 +219,7 @@ namespace Paladin1169
     constexpr uint32 SPELL_BEACON_OF_THE_SAVIOR_TALENT   = 1244878;
     constexpr uint32 SPELL_BEACON_OF_THE_SAVIOR          = 1244893;
     constexpr uint32 SPELL_BEACON_OF_THE_SAVIOR_ABSORB   = 1245369;
+    constexpr uint32 SPELL_BEACON_OF_THE_SAVIOR_SHIELDS  = 1245368;
     constexpr uint32 SPELL_SELFLESS_HEALER_HOLY          = 469434;
     constexpr uint32 SPELL_SELFLESS_HEALER_HEAL          = 469435;
     constexpr uint32 SPELL_FLASH_OF_LIGHT                = 19750;
@@ -301,6 +302,10 @@ namespace Paladin1169
         if (from)
             from->RemoveAurasDueToSpell(SPELL_BEACON_OF_THE_SAVIOR, paladin->GetGUID());
         paladin->CastSpell(to, SPELL_BEACON_OF_THE_SAVIOR, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+
+        // 1245368: "when Beacon of the Savior transfers to a new injured target, they are granted" the 1245369 absorb.
+        if (from && from != to && to->IsAlive() && !to->IsFullHealth() && paladin->HasAura(SPELL_BEACON_OF_THE_SAVIOR_SHIELDS))
+            paladin->CastSpell(to, SPELL_BEACON_OF_THE_SAVIOR_ABSORB, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
     }
 
     // Holy Armaments' Solidarity: the armament buff also lands on the paladin (cast on an ally) or on a nearby ally (cast on self).
