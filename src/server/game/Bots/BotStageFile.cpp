@@ -1778,6 +1778,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
     }
 
     std::map<std::string, uint32> groupLines;   // member -> the group block holding it
+    std::vector<std::pair<std::string, uint32>> finderMembers;   // member of a `finder` group -> the block's line
     for (Block const* block : groups)
     {
         std::vector<std::string> members;
@@ -1941,6 +1942,10 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                 if (DungeonEncounterEntry const* encounter = sDungeonEncounterStore.LookupEntry(id); encounter && encounter->MapID != map)
                     c.Error(clearedLine, Trinity::StringFormat("encounter {} ({}) is not on map {}", id, encounter->Name[LOCALE_enUS], map));
 
+        if (finder)
+            for (std::string const& m : members)
+                finderMembers.emplace_back(m, block->No);
+
         BotStageAction& a = plan.Actions.emplace_back();
         a.Type = BotStageAction::Kind::Group;
         a.LineNo = block->No;
@@ -1967,6 +1972,27 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             for (size_t i = 0; i < cleared.size(); ++i)
                 a.Text += (i ? "," : "") + std::to_string(cleared[i]);
         }
+    }
+
+    // A member of a `finder` group whose bot block has no `goal` line gets `goal none` at the end of its lane: the lane's
+    // goal line holds the bot at goal None from its create, so the default questing route never runs before the finder
+    // entry, and the saved goal keeps it off the route after the run ends or a restart tears the run down.
+    for (auto const& [member, line] : finderMembers)
+    {
+        auto const isLane = [&](BotStageAction const& x) { return x.Lane == member; };
+        if (std::ranges::any_of(plan.Actions, [&](BotStageAction const& x) { return isLane(x) && x.Type == BotStageAction::Kind::Command && x.Verb == "goal"; }))
+            continue;
+        auto const last = std::ranges::find_if(plan.Actions.rbegin(), plan.Actions.rend(), isLane);
+        if (last == plan.Actions.rend())
+            continue;
+        BotStageAction goal;
+        goal.Type = BotStageAction::Kind::Command;
+        goal.LineNo = line;
+        goal.Lane = member;
+        goal.Verb = "goal";
+        goal.Text = Trinity::StringFormat("{} goal none (a finder group member)", member);
+        goal.Command = c.BotsCommand("goal", member, "none");
+        plan.Actions.insert(last.base(), std::move(goal));
     }
 
     if (plan.Bots.empty() && errors.empty())
