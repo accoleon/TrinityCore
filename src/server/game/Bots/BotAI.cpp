@@ -15132,6 +15132,24 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
         }
     }
 
+    // The stand works only on a boss that walks to its tank. One that is not on this tank (no victim during a channelled
+    // phase at her home, or a member until the taunt lands), or one rooted or casting out of the tank's reach, stays
+    // where it is: the tank fights it from the melee spot beside it instead of waiting at the stand out of reach.
+    if (boss->GetVictim() != me || (boss->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_CASTING) && !me->IsWithinMeleeRange(boss)))
+    {
+        uint32 const heldNow = getMSTime();
+        if (!_encounterTankHeldLogMs || getMSTimeDiff(_encounterTankHeldLogMs, heldNow) >= 5000)
+        {
+            _encounterTankHeldLogMs = heldNow ? heldNow : 1;
+            BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "tank_held_boss").UInt("encounter", noGo.Rule->DungeonEncounterId)
+                .Str("victim", boss->GetVictim() ? boss->GetVictim()->GetName() : std::string("none"))
+                .Bool("rooted", boss->HasUnitState(UNIT_STATE_ROOT)).Bool("casting", boss->HasUnitState(UNIT_STATE_CASTING))
+                .Real("boss_no_go_yd", std::hypot(boss->GetPositionX() - noGo.X, boss->GetPositionY() - noGo.Y))
+                .Bool("in_reach", me->IsWithinMeleeRange(boss)).Emit();
+        }
+        return UpdateEncounterMeleeRim(target);
+    }
+
     // The boss is on this tank: the tank stands BossYd plus its melee reach from the centre on the stand's bearing, so the
     // boss, which comes to melee reach of it, stops about BossYd from the centre.
     float const reach = me->GetMeleeRange(boss);
