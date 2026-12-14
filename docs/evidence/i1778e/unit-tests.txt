@@ -1,0 +1,12 @@
+## slice/i1778e 43906ef1da, tests built in the slice builder (BUILD_TESTING=1, /build/tests-build)
+$ /build/tests-build/bin/Release/bin/tests
+$ tests [botcooldownplan]
+Randomness seeded to: 2046429263
+===============================================================================
+All tests passed (75 assertions in 11 test cases)
+
+$ tests (whole suite)
+Randomness seeded to: 4111611000
+===============================================================================
+All tests passed (1535 assertions in 119 test cases)
+

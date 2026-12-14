@@ -1,0 +1,320 @@
+# after-wave2: 10 pull(s)
+## Nek'zali
+kills 5/5; kill time median 189.5 s (189.5 191.1 187.7 197.9 185.6)
+windows 23; covered by >=1 group raid cooldown 15 (65.2%); with >=2 0; lowest health median over windows 66.2
+windows without Vile Flood 23; covered >=1 15; lowest health median 66.2
+deaths (not Vile Flood) 0; Vile Flood deaths 0
+lowest tank health per pull [82, 82.7, 63.6, 66.2, 80.9] median 80.9; lowest non-tank [43.9, 53.4, 59.6, 56, 44.9] median 53.4
+cooldowns per kill (lane, spell: total over 5 kills): external Blessing of Sacrifice: 1; external Ironbark: 11; external Life Cocoon: 7; external Pain Suppression: 1; group Aura Mastery: 4; group Power Word: Barrier: 7; group Tranquility: 10; other Convoke the Spirits: 14
+plan rows 28; reasons {'pull': 10, 'new_window': 18}; outcomes {'fired:fired': 12, 'replanned:new_window': 7, 'cancelled:window_gone': 5, 'cancelled:pull_end': 4}; entries with no outcome 0
+own (unordered) group raid cooldown casts 4 {'Aura Mastery': 3, 'Tranquility': 1}; ordered 17
+order states (kind|driver|state{reason}: count): dispel|-|cancelled{need_gone}: 1; dispel|-|landed: 16; dispel|-|landed{own}: 1; dispel|-|missed{own}: 1; dispel|-|refused{busy}: 1; external|-|cancelled{need_gone}: 3; external|-|landed: 20; external|-|refused{busy}: 4; group_cooldown|-|fired{own}: 4; group_cooldown|raid_cooldown|landed: 17; group_cooldown|raid_cooldown|refused{busy}: 1; kick|-|missed{not_casting}: 28; tactic|-|cancelled{target_gone}: 8; tactic|-|expired{deadline}: 1; tactic|-|landed: 161; tactic|-|missed{miss}: 15; tactic|-|missed{no_outcome}: 10; tactic|-|refused{line_of_sight}: 1; tactic|-|refused{range}: 8; tactic|-|refused{unknown}: 7
+group cooldown missed{no_outcome} orders 0: 
+- pull 11 nb i7 kill 189.5 s; tank low 82, non-tank low 43.9, deaths 0 (+0 Vile Flood)
+    window 1 t=35-42s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 43.9%, damage 43.5%; group cd [740:Baehelknb:ordered] other [] ext [6940:Nahivlelnnb:ordered;102342:Kraenellnb:ordered;102342:Baehelknb:ordered;116849:Raereilnb:ordered]
+    window 2 t=90-95s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 77.8%, damage 17.2%; group cd [740:Kraenellnb:ordered] other [] ext []
+    window 3 t=127-130s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 75.8%, damage 15.7%; group cd [] other [391528:Baehelknb:own] ext []
+    window 4 t=179-185s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 63.4%, damage 32.9%; group cd [] other [] ext [116849:Raereilnb:ordered;102342:Kraenellnb:ordered]
+    cd t=1.3s Dunoubrelnb Power Word: Barrier (group, ordered) window 0 
+    cd t=32.8s Baehelknb Tranquility (group, ordered) window 1 
+    cd t=38.9s Nahivlelnnb Blessing of Sacrifice (external, ordered) window 1 Flodrarnb
+    cd t=39.0s Kraenellnb Ironbark (external, ordered) window 1 Zalamnb
+    cd t=39.1s Baehelknb Ironbark (external, ordered) window 1 Hizeisnb
+    cd t=39.5s Raereilnb Life Cocoon (external, ordered) window 1 Muvlellnb
+    cd t=42.0s Nahivlelnnb Aura Mastery (group, own) window 0 
+    cd t=46.2s Baehelknb Convoke the Spirits (other, own) window 0 
+    cd t=84.6s Kraenellnb Tranquility (group, ordered) window 2 
+    cd t=127.2s Baehelknb Convoke the Spirits (other, own) window 3 
+    cd t=182.6s Raereilnb Life Cocoon (external, ordered) window 4 Lelkraelnb
+    cd t=184.3s Kraenellnb Ironbark (external, ordered) window 4 Horbroumnb
+    cd t=188.1s Baehelknb Convoke the Spirits (other, own) window 0 
+    plan t=0.1s entry 1 driver 1285681 eta 2.9s -> Dunoubrelnb 62618 (pull, weight 30913.5703125)
+    plan t=0.1s entry 2 driver 1292036 eta 33.9s -> Baehelknb 740 (pull, weight 45864.25)
+    plan t=28.1s entry 3 driver 1292036 eta 5.9s -> Baehelknb 740 (new_window, weight 45864.25)
+    plan t=28.1s entry 4 driver 1292036 eta 41.9s -> Kraenellnb 740 (new_window, weight 45864.25)
+    plan t=172.8s entry 5 driver 1292036 eta 33.9s -> Dunoubrelnb 62618 (new_window, weight 40730.890625)
+    plan outcomes {'fired:fired': 2, 'replanned:new_window': 1, 'cancelled:window_gone': 1, 'cancelled:pull_end': 1}; no outcome []
+- pull 12 nd i9 kill 191.1 s; tank low 82.7, non-tank low 53.4, deaths 0 (+0 Vile Flood)
+    window 1 t=5-10s Soulcoil Rite (1288772) by Nek'zali the Soulcoiler: hit 25, low 66.2%, damage 19.9%; group cd [62618:Dunoubrelnd:ordered] other [391528:Baehelknd:own] ext [102342:Baehelknd:ordered]
+    window 2 t=34-40s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 53.4%, damage 39.5%; group cd [740:Baehelknd:ordered] other [] ext [102342:Kraenellnd:ordered]
+    window 3 t=83-88s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 72.8%, damage 17.5%; group cd [740:Kraenellnd:ordered] other [391528:Baehelknd:own] ext []
+    window 4 t=118-123s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 72.1%, damage 17%; group cd [] other [] ext [33206:Dunoubrelnd:ordered]
+    window 5 t=184-190s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 70.9%, damage 22.9%; group cd [62618:Dunoubrelnd:ordered] other [391528:Baehelknd:own] ext []
+    cd t=1.2s Dunoubrelnd Power Word: Barrier (group, ordered) window 1 
+    cd t=7.3s Baehelknd Ironbark (external, ordered) window 1 Horbroumnd
+    cd t=7.4s Baehelknd Convoke the Spirits (other, own) window 1 
+    cd t=32.2s Baehelknd Tranquility (group, ordered) window 2 
+    cd t=38.4s Kraenellnd Ironbark (external, ordered) window 2 Raereilnd
+    cd t=40.3s Nahivlelnnd Aura Mastery (group, own) window 0 
+    cd t=77.6s Kraenellnd Tranquility (group, ordered) window 3 
+    cd t=86.7s Baehelknd Convoke the Spirits (other, own) window 3 
+    cd t=120.6s Dunoubrelnd Pain Suppression (external, ordered) window 4 Hizeisnd
+    cd t=183.9s Dunoubrelnd Power Word: Barrier (group, ordered) window 5 
+    cd t=188.1s Baehelknd Convoke the Spirits (other, own) window 5 
+    plan t=0.0s entry 1 driver 1285681 eta 3.0s -> Dunoubrelnd 62618 (pull, weight 30913.5703125)
+    plan t=0.0s entry 2 driver 1292036 eta 34.0s -> Baehelknd 740 (pull, weight 45864.25)
+    plan t=28.0s entry 3 driver 1292036 eta 6.0s -> Baehelknd 740 (new_window, weight 45864.25)
+    plan t=28.0s entry 4 driver 1292036 eta 42.0s -> Kraenellnd 740 (new_window, weight 45864.25)
+    plan t=132.6s entry 5 driver 1292036 eta 50.9s -> Dunoubrelnd 62618 (new_window, weight 40730.890625)
+    plan t=177.6s entry 6 driver 1292036 eta 5.9s -> Dunoubrelnd 62618 (new_window, weight 40730.890625)
+    plan outcomes {'fired:fired': 3, 'replanned:new_window': 2, 'cancelled:window_gone': 1}; no outcome []
+- pull 13 nc i8 kill 187.7 s; tank low 63.6, non-tank low 59.6, deaths 0 (+0 Vile Flood)
+    window 1 t=5-10s Soulcoil Rite (1288772) by Nek'zali the Soulcoiler: hit 25, low 65.6%, damage 17.1%; group cd [62618:Dunoubrelnc:ordered] other [] ext [102342:Kraenellnc:ordered]
+    window 2 t=34-40s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 60.6%, damage 39.3%; group cd [740:Baehelknc:ordered] other [391528:Baehelknc:own] ext []
+    window 3 t=84-89s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 68.3%, damage 17.7%; group cd [740:Kraenellnc:ordered] other [] ext []
+    window 4 t=121-124s Hungering Pyre (1289855) by Echo of Jawae: hit 23, low 74.1%, damage 16%; group cd [] other [] ext []
+    window 5 t=177-183s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 65.2%, damage 28.4%; group cd [] other [391528:Baehelknc:own] ext [102342:Kraenellnc:ordered]
+    cd t=1.2s Dunoubrelnc Power Word: Barrier (group, ordered) window 1 
+    cd t=7.3s Kraenellnc Ironbark (external, ordered) window 1 Lelkraelnc
+    cd t=32.7s Baehelknc Tranquility (group, ordered) window 2 
+    cd t=38.2s Baehelknc Convoke the Spirits (other, own) window 2 
+    cd t=41.7s Nahivlelnnc Aura Mastery (group, own) window 0 
+    cd t=79.3s Kraenellnc Tranquility (group, ordered) window 3 
+    cd t=110.7s Baehelknc Convoke the Spirits (other, own) window 0 
+    cd t=138.3s Raereilnc Life Cocoon (external, ordered) window 0 Flodimnc
+    cd t=181.6s Kraenellnc Ironbark (external, ordered) window 5 Nahivlelnnc
+    cd t=181.6s Baehelknc Convoke the Spirits (other, own) window 5 
+    plan t=0.0s entry 1 driver 1285681 eta 3.0s -> Dunoubrelnc 62618 (pull, weight 30913.5703125)
+    plan t=0.0s entry 2 driver 1292036 eta 34.0s -> Baehelknc 740 (pull, weight 45864.25)
+    plan t=28.1s entry 3 driver 1292036 eta 5.9s -> Baehelknc 740 (new_window, weight 45864.25)
+    plan t=28.1s entry 4 driver 1292036 eta 41.9s -> Kraenellnc 740 (new_window, weight 45864.25)
+    plan t=171.2s entry 5 driver 1292036 eta 33.9s -> Dunoubrelnc 62618 (new_window, weight 40730.890625)
+    plan outcomes {'fired:fired': 2, 'replanned:new_window': 1, 'cancelled:window_gone': 1, 'cancelled:pull_end': 1}; no outcome []
+- pull 14 na i6 kill 197.9 s; tank low 66.2, non-tank low 56, deaths 0 (+0 Vile Flood)
+    window 1 t=5-10s Soulcoil Rite (1288772) by Nek'zali the Soulcoiler: hit 25, low 86.2%, damage 15.3%; group cd [62618:Dunoubrelna:ordered] other [] ext []
+    window 2 t=34-40s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 62.1%, damage 40.7%; group cd [740:Baehelkna:ordered] other [391528:Baehelkna:own] ext [116849:Raereilna:ordered;102342:Kraenellna:ordered]
+    window 3 t=84-89s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 63.6%, damage 15.9%; group cd [740:Kraenellna:ordered] other [] ext []
+    window 4 t=118-123s Hungering Pyre (1289855) by Echo of Jawae: hit 25, low 65%, damage 23.2%; group cd [] other [] ext []
+    window 5 t=194-200s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 68.4%, damage 26.6%; group cd [62618:Dunoubrelna:ordered] other [] ext []
+    cd t=1.2s Dunoubrelna Power Word: Barrier (group, ordered) window 1 
+    cd t=32.8s Baehelkna Tranquility (group, ordered) window 2 
+    cd t=37.5s Raereilna Life Cocoon (external, ordered) window 2 Nahivlelnna
+    cd t=38.2s Baehelkna Convoke the Spirits (other, own) window 2 
+    cd t=38.9s Kraenellna Ironbark (external, ordered) window 2 Brachorhouna
+    cd t=79.3s Kraenellna Tranquility (group, ordered) window 3 
+    cd t=111.2s Baehelkna Convoke the Spirits (other, own) window 0 
+    cd t=192.4s Dunoubrelna Power Word: Barrier (group, ordered) window 5 
+    plan t=0.1s entry 1 driver 1285681 eta 2.9s -> Dunoubrelna 62618 (pull, weight 30913.5703125)
+    plan t=0.1s entry 2 driver 1292036 eta 33.9s -> Baehelkna 740 (pull, weight 45864.25)
+    plan t=28.0s entry 3 driver 1292036 eta 6.0s -> Baehelkna 740 (new_window, weight 45864.25)
+    plan t=28.0s entry 4 driver 1292036 eta 42.0s -> Kraenellna 740 (new_window, weight 45864.25)
+    plan t=143.0s entry 5 driver 1292036 eta 51.0s -> Dunoubrelna 62618 (new_window, weight 40730.890625)
+    plan t=188.1s entry 6 driver 1292036 eta 5.9s -> Dunoubrelna 62618 (new_window, weight 40730.890625)
+    plan t=188.1s entry 7 driver 1292036 eta 33.9s -> Baehelkna 740 (new_window, weight 40200.28515625)
+    plan outcomes {'fired:fired': 3, 'replanned:new_window': 2, 'cancelled:window_gone': 1, 'cancelled:pull_end': 1}; no outcome []
+- pull 15 ne i10 kill 185.6 s; tank low 80.9, non-tank low 44.9, deaths 0 (+0 Vile Flood)
+    window 1 t=9-14s Anguished Echoes (1294846) by Nek'zali the Soulcoiler: hit 25, low 65.7%, damage 22.2%; group cd [62618:Dunoubrelne:ordered] other [391528:Baehelkne:own] ext [116849:Raereilne:ordered]
+    window 2 t=33-40s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 66.4%, damage 38%; group cd [740:Kraenellne:ordered] other [] ext [102342:Kraenellne:ordered;102342:Baehelkne:ordered]
+    window 3 t=119-122s Hungering Pyre (1289855) by Echo of Jawae: hit 24, low 75.4%, damage 16.6%; group cd [] other [] ext [116849:Raereilne:ordered]
+    window 4 t=175-181s Possession Barrage (1292034) by Nek'zali the Soulcoiler: hit 25, low 60.7%, damage 26%; group cd [] other [391528:Baehelkne:own] ext [116849:Raereilne:ordered;102342:Kraenellne:ordered]
+    cd t=1.2s Dunoubrelne Power Word: Barrier (group, ordered) window 1 
+    cd t=11.0s Baehelkne Convoke the Spirits (other, own) window 1 
+    cd t=11.2s Raereilne Life Cocoon (external, ordered) window 1 Muvlellne
+    cd t=32.2s Kraenellne Tranquility (group, ordered) window 2 
+    cd t=37.0s Kraenellne Ironbark (external, ordered) window 2 Thaetharsne
+    cd t=37.5s Baehelkne Ironbark (external, ordered) window 2 Hizeisne
+    cd t=80.8s Nahivlelnne Aura Mastery (group, ordered) window 0 
+    cd t=109.4s Baehelkne Tranquility (group, own) window 0 
+    cd t=109.6s Raereilne Life Cocoon (external, ordered) window 3 Beltranusne
+    cd t=114.1s Baehelkne Convoke the Spirits (other, own) window 0 
+    cd t=177.2s Baehelkne Convoke the Spirits (other, own) window 4 
+    cd t=177.8s Raereilne Life Cocoon (external, ordered) window 4 Horbroumne
+    cd t=178.2s Kraenellne Ironbark (external, ordered) window 4 Thaetharsne
+    plan t=0.0s entry 1 driver 1285681 eta 3.0s -> Dunoubrelne 62618 (pull, weight 34480.015625)
+    plan t=0.0s entry 2 driver 1292036 eta 34.0s -> Baehelkne 740 (pull, weight 45864.25)
+    plan t=28.1s entry 3 driver 1292036 eta 5.9s -> Kraenellne 740 (new_window, weight 45864.25)
+    plan t=28.1s entry 4 driver 1292036 eta 41.9s -> Baehelkne 740 (new_window, weight 53424.66796875)
+    plan t=168.6s entry 5 driver 1292036 eta 34.0s -> Dunoubrelne 62618 (new_window, weight 44147.1015625)
+    plan outcomes {'fired:fired': 2, 'replanned:new_window': 1, 'cancelled:window_gone': 1, 'cancelled:pull_end': 1}; no outcome []
+## Twin Fangs
+kills 5/5; kill time median 260.6 s (293.1 257.4 260.6 303.0 258.1)
+windows 47; covered by >=1 group raid cooldown 20 (42.6%); with >=2 1; lowest health median over windows 56.2
+windows without Vile Flood 43; covered >=1 17; lowest health median 56.9
+deaths (not Vile Flood) 1; Vile Flood deaths 19
+lowest tank health per pull [39.9, 77.6, 54.1, 32.1, 50.2] median 50.2; lowest non-tank [0, 9.3, 0, 0, 0] median 0
+cooldowns per kill (lane, spell: total over 5 kills): external Blessing of Sacrifice: 7; external Ironbark: 22; external Life Cocoon: 13; external Pain Suppression: 8; group Aura Mastery: 5; group Power Word: Barrier: 8; group Tranquility: 12; other Convoke the Spirits: 17
+plan rows 32; reasons {'pull': 15, 'new_window': 17}; outcomes {'fired:fired': 17, 'replanned:new_window': 8, 'replanned:spent_off_plan': 1, 'replanned:healer_died': 2, 'cancelled:order_busy': 1, 'cancelled:pull_end': 2, 'cancelled:window_gone': 1}; entries with no outcome 0
+own (unordered) group raid cooldown casts 8 {'Aura Mastery': 3, 'Tranquility': 2, 'Power Word: Barrier': 3}; ordered 17
+order states (kind|driver|state{reason}: count): dispel|-|missed{own}: 7; external|-|cancelled{need_gone}: 2; external|-|landed: 50; external|-|refused{busy}: 1; group_cooldown|-|fired{own}: 7; group_cooldown|group_deadly|cancelled{window_closed}: 2; group_cooldown|raid_cooldown|landed: 17; group_cooldown|raid_cooldown|refused{busy}: 1; kick|-|cancelled{cast_ended}: 2; kick|-|cancelled{caster_dead}: 11; kick|-|cancelled{not_cast}: 29; kick|-|landed: 32; kick|-|refused{cooldown}: 2; kick|-|refused{range}: 4
+group cooldown missed{no_outcome} orders 0: 
+- pull 16 nd i9 kill 293.1 s; tank low 39.9, non-tank low 0, deaths 1 (+8 Vile Flood)
+    window 1 t=44-47s Toxic Fumes (1294976) by Vexhul: hit 25, low 87.1%, damage 12.7%; group cd [740:Kraenellnd:ordered] other [] ext []
+    window 2 t=56-67s Toxic Fumes (1294976) by Vexhul: hit 25, low 48.3%, damage 45.4%; group cd [62618:Dunoubrelnd:ordered;31821:Nahivlelnnd:own] other [391528:Baehelknd:own] ext [102342:Baehelknd:ordered;116849:Raereilnd:ordered]
+    window 3 t=85-95s Caustic Deluge (1289994) by Vexhul: hit 25, low 8.5%, damage 64.5%; group cd [740:Baehelknd:own] other [] ext [6940:Nahivlelnnd:ordered;33206:Dunoubrelnd:ordered;102342:Kraenellnd:ordered;33206:Dunoubrelnd:ordered]
+    window 4 t=126-146s Toxic Fumes (1294976) by Vexhul: hit 25, low 31.6%, damage 76.3%; group cd [] other [391528:Baehelknd:own] ext [116849:Raereilnd:ordered]
+    window 5 t=151-156s Toxic Fumes (1294976) by Vexhul: hit 25, low 66.4%, damage 13.9%; group cd [] other [] ext []
+    window 6 t=171-189s Vile Flood (1294605) by Vexhul: hit 25, low 0%, damage 122.2%; group cd [] other [] ext [102342:Baehelknd:ordered;116849:Raereilnd:ordered]
+    window 7 t=228-239s Toxic Fumes (1294976) by Vexhul: hit 18, low 35.7%, damage 36.4%; group cd [62618:Dunoubrelnd:own] other [] ext []
+    cd t=9.1s Raereilnd Life Cocoon (external, ordered) window 0 Hornarbrisnd
+    cd t=42.6s Kraenellnd Tranquility (group, ordered) window 1 
+    cd t=56.7s Dunoubrelnd Power Word: Barrier (group, ordered) window 2 
+    cd t=58.0s Baehelknd Convoke the Spirits (other, own) window 2 
+    cd t=61.2s Baehelknd Ironbark (external, ordered) window 2 Beltranusnd
+    cd t=66.8s Nahivlelnnd Aura Mastery (group, own) window 2 
+    cd t=66.9s Raereilnd Life Cocoon (external, ordered) window 2 Brachorhound
+    cd t=86.2s Nahivlelnnd Blessing of Sacrifice (external, ordered) window 3 Hornarbrisnd
+    cd t=89.5s Dunoubrelnd Pain Suppression (external, ordered) window 3 Zeithaethnd
+    cd t=89.6s Kraenellnd Ironbark (external, ordered) window 3 Nahivlelnnd
+    cd t=90.8s Baehelknd Tranquility (group, own) window 3 
+    cd t=91.3s Dunoubrelnd Pain Suppression (external, ordered) window 3 Fuselnnd
+    cd t=128.2s Baehelknd Convoke the Spirits (other, own) window 4 
+    cd t=128.4s Raereilnd Life Cocoon (external, ordered) window 4 Kriadrarnd
+    cd t=173.3s Baehelknd Ironbark (external, ordered) window 6 Raereilnd
+    cd t=179.6s Raereilnd Life Cocoon (external, ordered) window 6 Vorgufennd
+    cd t=237.8s Dunoubrelnd Power Word: Barrier (group, own) window 7 
+    plan t=0.0s entry 7 driver 1291404 eta 44.0s -> Kraenellnd 740 (pull, weight 42312.30078125)
+    plan t=0.0s entry 8 driver 1290956 eta 58.5s -> Dunoubrelnd 62618 (pull, weight 115619.3515625)
+    plan t=0.0s entry 9 driver 1308556 eta 171.5s -> Baehelknd 740 (pull, weight 157246.578125)
+    plan t=76.0s entry 10 driver 1308556 eta 95.5s -> Baehelknd 740 (new_window, weight 157246.578125)
+    plan t=168.6s entry 11 driver 1290956 eta 59.4s -> Kraenellnd 740 (new_window, weight 136223.53125)
+    plan outcomes {'fired:fired': 2, 'replanned:new_window': 1, 'replanned:spent_off_plan': 1, 'replanned:healer_died': 1}; no outcome []
+- pull 17 nb i7 kill 257.4 s; tank low 77.6, non-tank low 9.3, deaths 0 (+0 Vile Flood)
+    window 1 t=42-47s Toxic Fumes (1294976) by Vexhul: hit 25, low 84.5%, damage 16.8%; group cd [740:Kraenellnb:ordered] other [] ext []
+    window 2 t=56-67s Toxic Fumes (1294976) by Vexhul: hit 25, low 61.2%, damage 50.5%; group cd [62618:Dunoubrelnb:ordered] other [391528:Baehelknb:own] ext [116849:Raereilnb:ordered]
+    window 3 t=88-93s Toxic Fumes (1294976) by Vexhul: hit 25, low 64.3%, damage 17.9%; group cd [] other [] ext [102342:Baehelknb:ordered;102342:Kraenellnb:ordered]
+    window 4 t=118-123s Toxic Fumes (1294976) by Vexhul: hit 25, low 80.1%, damage 16.5%; group cd [] other [391528:Baehelknb:own] ext []
+    window 5 t=132-145s Toxic Fumes (1294976) by Vexhul: hit 25, low 24.7%, damage 45.5%; group cd [31821:Nahivlelnnb:ordered] other [] ext []
+    window 6 t=150-155s Toxic Fumes (1294976) by Vexhul: hit 25, low 63.5%, damage 18.1%; group cd [] other [] ext []
+    window 7 t=160-165s Submerge (1308556) by Ithraz: hit 25, low 9.3%, damage 25.7%; group cd [] other [] ext [6940:Nahivlelnnb:ordered;102342:Baehelknb:ordered]
+    cd t=42.5s Kraenellnb Tranquility (group, ordered) window 1 
+    cd t=57.3s Dunoubrelnb Power Word: Barrier (group, ordered) window 2 
+    cd t=59.1s Raereilnb Life Cocoon (external, ordered) window 2 Zeithaethnb
+    cd t=61.0s Baehelknb Convoke the Spirits (other, own) window 2 
+    cd t=85.3s Baehelknb Ironbark (external, ordered) window 3 Hornarbrisnb
+    cd t=90.3s Kraenellnb Ironbark (external, ordered) window 3 Muvlellnb
+    cd t=122.0s Baehelknb Convoke the Spirits (other, own) window 4 
+    cd t=133.4s Nahivlelnnb Aura Mastery (group, ordered) window 5 
+    cd t=163.8s Nahivlelnnb Blessing of Sacrifice (external, ordered) window 7 Kriadrarnb
+    cd t=164.4s Baehelknb Ironbark (external, ordered) window 7 Thaetharsnb
+    cd t=169.7s Baehelknb Tranquility (group, ordered) window 0 
+    cd t=249.7s Baehelknb Convoke the Spirits (other, own) window 0 
+    plan t=0.1s entry 6 driver 1291404 eta 43.9s -> Kraenellnb 740 (pull, weight 42312.30078125)
+    plan t=0.1s entry 7 driver 1290956 eta 58.4s -> Dunoubrelnb 62618 (pull, weight 115619.3515625)
+    plan t=0.1s entry 8 driver 1308556 eta 171.4s -> Baehelknb 740 (pull, weight 157246.578125)
+    plan t=76.0s entry 9 driver 1290956 eta 58.5s -> Nahivlelnnb 31821 (new_window, weight 120332.7421875)
+    plan t=76.0s entry 10 driver 1308556 eta 95.5s -> Baehelknb 740 (new_window, weight 157246.578125)
+    plan outcomes {'fired:fired': 4, 'replanned:new_window': 1}; no outcome []
+- pull 18 na i6 kill 260.6 s; tank low 54.1, non-tank low 0, deaths 0 (+3 Vile Flood)
+    window 1 t=42-47s Toxic Fumes (1294976) by Vexhul: hit 25, low 80.8%, damage 17.4%; group cd [740:Kraenellna:ordered] other [] ext []
+    window 2 t=52-67s Toxic Fumes (1294976) by Vexhul: hit 25, low 54.9%, damage 65.1%; group cd [62618:Dunoubrelna:ordered] other [391528:Baehelkna:own] ext [102342:Kraenellna:ordered;102342:Baehelkna:ordered]
+    window 3 t=86-95s Toxic Fumes (1294976) by Vexhul: hit 25, low 61.6%, damage 32.4%; group cd [] other [] ext [6940:Nahivlelnna:ordered]
+    window 4 t=118-123s Toxic Fumes (1294976) by Vexhul: hit 25, low 83.2%, damage 18.2%; group cd [] other [391528:Baehelkna:own] ext []
+    window 5 t=132-143s Toxic Fumes (1294976) by Vexhul: hit 25, low 38.2%, damage 52.2%; group cd [] other [] ext [33206:Dunoubrelna:ordered]
+    window 6 t=152-157s Toxic Fumes (1294976) by Vexhul: hit 25, low 56.2%, damage 16.5%; group cd [] other [] ext []
+    window 7 t=160-169s Toxic Fumes (1294976) by Vexhul: hit 25, low 56.3%, damage 34.9%; group cd [] other [] ext [116849:Raereilna:ordered;102342:Baehelkna:ordered;102342:Kraenellna:ordered]
+    window 8 t=171-189s Vile Flood (1294605) by Vexhul: hit 25, low 0%, damage 108.1%; group cd [740:Baehelkna:ordered] other [391528:Baehelkna:own] ext [116849:Raereilna:ordered;102342:Baehelkna:ordered;102342:Kraenellna:ordered;33206:Dunoubrelna:ordered]
+    window 9 t=212-217s Toxic Fumes (1294976) by Vexhul: hit 23, low 52.8%, damage 15.4%; group cd [] other [] ext []
+    window 10 t=226-237s Toxic Fumes (1294976) by Vexhul: hit 24, low 45.4%, damage 43.3%; group cd [740:Kraenellna:own] other [] ext [102342:Baehelkna:ordered]
+    window 11 t=257-263s Caustic Deluge (1289994) by Vexhul: hit 23, low 39.9%, damage 24.6%; group cd [] other [] ext [6940:Nahivlelnna:ordered;102342:Kraenellna:ordered]
+    cd t=9.3s Raereilna Life Cocoon (external, ordered) window 0 Hornarbrisna
+    cd t=42.6s Kraenellna Tranquility (group, ordered) window 1 
+    cd t=52.1s Baehelkna Convoke the Spirits (other, own) window 2 
+    cd t=52.3s Kraenellna Ironbark (external, ordered) window 2 Muvlellna
+    cd t=57.5s Dunoubrelna Power Word: Barrier (group, ordered) window 2 
+    cd t=64.9s Baehelkna Ironbark (external, ordered) window 2 Horbroumna
+    cd t=68.6s Nahivlelnna Aura Mastery (group, own) window 0 
+    cd t=86.9s Nahivlelnna Blessing of Sacrifice (external, ordered) window 3 Hornarbrisna
+    cd t=122.0s Baehelkna Convoke the Spirits (other, own) window 4 
+    cd t=139.9s Dunoubrelna Pain Suppression (external, ordered) window 5 Fuselnna
+    cd t=162.7s Raereilna Life Cocoon (external, ordered) window 7 
+    cd t=162.8s Baehelkna Ironbark (external, ordered) window 7 Fuselnna
+    cd t=166.0s Kraenellna Ironbark (external, ordered) window 7 Muvlellna
+    cd t=169.7s Baehelkna Tranquility (group, ordered) window 8 
+    cd t=174.8s Dunoubrelna Pain Suppression (external, ordered) window 8 Shellorrna
+    cd t=182.5s Baehelkna Convoke the Spirits (other, own) window 8 
+    cd t=228.8s Kraenellna Tranquility (group, own) window 10 
+    cd t=235.3s Baehelkna Ironbark (external, ordered) window 10 Brachorhouna
+    cd t=237.7s Dunoubrelna Power Word: Barrier (group, own) window 0 
+    cd t=242.6s Baehelkna Convoke the Spirits (other, own) window 0 
+    cd t=254.8s Nahivlelnna Blessing of Sacrifice (external, ordered) window 11 Vorgufenna
+    cd t=259.5s Kraenellna Ironbark (external, ordered) window 11 Zelkakorthna
+    plan t=0.1s entry 8 driver 1291404 eta 43.9s -> Kraenellna 740 (pull, weight 42312.30078125)
+    plan t=0.1s entry 9 driver 1290956 eta 58.4s -> Dunoubrelna 62618 (pull, weight 115619.3515625)
+    plan t=0.1s entry 10 driver 1308556 eta 171.4s -> Baehelkna 740 (pull, weight 157246.578125)
+    plan t=76.1s entry 11 driver 1308556 eta 95.4s -> Baehelkna 740 (new_window, weight 157246.578125)
+    plan t=168.5s entry 12 driver 1308556 eta 3.0s -> Baehelkna 740 (new_window, weight 157246.578125)
+    plan t=168.5s entry 13 driver 1290956 eta 59.5s -> Kraenellna 740 (new_window, weight 99504.0703125)
+    plan t=245.6s entry 14 driver 1290956 eta 58.4s -> Nahivlelnna 31821 (new_window, weight 124043.5546875)
+    plan outcomes {'fired:fired': 3, 'replanned:new_window': 2, 'cancelled:order_busy': 1, 'cancelled:pull_end': 1}; no outcome []
+- pull 19 nc i8 kill 303.0 s; tank low 32.1, non-tank low 0, deaths 0 (+5 Vile Flood)
+    window 1 t=12-19s Toxic Fumes (1294976) by Vexhul: hit 25, low 52.9%, damage 24.6%; group cd [] other [] ext [116849:Raereilnc:ordered;102342:Baehelknc:ordered;102342:Kraenellnc:ordered]
+    window 2 t=42-47s Toxic Fumes (1294976) by Vexhul: hit 25, low 87.4%, damage 15.2%; group cd [740:Kraenellnc:ordered] other [] ext []
+    window 3 t=58-67s Stir the Depths (1292806) by Vexhul: hit 25, low 57.3%, damage 42.6%; group cd [62618:Dunoubrelnc:ordered] other [] ext []
+    window 4 t=75-79s Toxic Fumes (1294976) by Vexhul: hit 25, low 70.5%, damage 13.1%; group cd [] other [] ext []
+    window 5 t=85-95s Toxic Fumes (1294976) by Vexhul: hit 25, low 52%, damage 36.4%; group cd [] other [] ext [116849:Raereilnc:ordered;102342:Baehelknc:ordered]
+    window 6 t=120-123s Toxic Fumes (1294976) by Vexhul: hit 25, low 77.7%, damage 13.1%; group cd [] other [391528:Baehelknc:own] ext []
+    window 7 t=128-133s Toxic Fumes (1294976) by Vexhul: hit 25, low 72%, damage 21%; group cd [] other [] ext []
+    window 8 t=132-143s Toxic Fumes (1294976) by Vexhul: hit 25, low 33.4%, damage 38.6%; group cd [31821:Nahivlelnnc:ordered] other [] ext [102342:Kraenellnc:ordered]
+    window 9 t=152-157s Toxic Fumes (1294976) by Vexhul: hit 25, low 57.8%, damage 16.5%; group cd [] other [] ext []
+    window 10 t=160-165s Toxic Fumes (1294976) by Vexhul: hit 25, low 52.7%, damage 21.6%; group cd [] other [] ext [116849:Raereilnc:ordered;102342:Baehelknc:ordered]
+    window 11 t=170-182s Vile Flood (1294605) by Vexhul: hit 25, low 0%, damage 119.5%; group cd [740:Baehelknc:ordered] other [] ext [116849:Raereilnc:ordered;102342:Baehelknc:ordered;6940:Nahivlelnnc:ordered;33206:Dunoubrelnc:ordered;33206:Dunoubrelnc:ordered]
+    window 12 t=228-237s Toxic Fumes (1294976) by Vexhul: hit 22, low 68.3%, damage 27.1%; group cd [740:Kraenellnc:ordered] other [] ext []
+    window 13 t=244-249s Toxic Fumes (1294976) by Vexhul: hit 22, low 70.6%, damage 17.7%; group cd [] other [391528:Baehelknc:own] ext []
+    cd t=9.3s Raereilnc Life Cocoon (external, ordered) window 1 Hornarbrisnc
+    cd t=13.7s Baehelknc Ironbark (external, ordered) window 1 Hornarbrisnc
+    cd t=16.8s Kraenellnc Ironbark (external, ordered) window 1 Muvlellnc
+    cd t=42.3s Kraenellnc Tranquility (group, ordered) window 2 
+    cd t=52.1s Baehelknc Convoke the Spirits (other, own) window 0 
+    cd t=57.2s Dunoubrelnc Power Word: Barrier (group, ordered) window 3 
+    cd t=85.4s Raereilnc Life Cocoon (external, ordered) window 5 Hornarbrisnc
+    cd t=91.8s Baehelknc Ironbark (external, ordered) window 5 Riahixnc
+    cd t=122.0s Baehelknc Convoke the Spirits (other, own) window 6 
+    cd t=133.3s Nahivlelnnc Aura Mastery (group, ordered) window 8 
+    cd t=138.6s Kraenellnc Ironbark (external, ordered) window 8 Brachorhounc
+    cd t=162.6s Raereilnc Life Cocoon (external, ordered) window 10 
+    cd t=163.0s Baehelknc Ironbark (external, ordered) window 10 Nahivlelnnc
+    cd t=169.7s Baehelknc Tranquility (group, ordered) window 11 
+    cd t=174.1s Nahivlelnnc Blessing of Sacrifice (external, ordered) window 11 Raereilnc
+    cd t=174.4s Dunoubrelnc Pain Suppression (external, ordered) window 11 Baehelknc
+    cd t=176.2s Dunoubrelnc Pain Suppression (external, ordered) window 11 Vorgufennc
+    cd t=183.1s Baehelknc Convoke the Spirits (other, own) window 0 
+    cd t=226.6s Kraenellnc Tranquility (group, ordered) window 12 
+    cd t=243.2s Baehelknc Convoke the Spirits (other, own) window 13 
+    plan t=0.1s entry 6 driver 1291404 eta 44.0s -> Kraenellnc 740 (pull, weight 41879.45703125)
+    plan t=0.1s entry 7 driver 1290956 eta 58.5s -> Dunoubrelnc 62618 (pull, weight 115619.3515625)
+    plan t=0.1s entry 8 driver 1308556 eta 171.4s -> Baehelknc 740 (pull, weight 157246.578125)
+    plan t=76.1s entry 9 driver 1290956 eta 58.4s -> Nahivlelnnc 31821 (new_window, weight 139731.734375)
+    plan t=76.1s entry 10 driver 1308556 eta 95.4s -> Baehelknc 740 (new_window, weight 157246.578125)
+    plan t=168.6s entry 11 driver 1308556 eta 2.9s -> Baehelknc 740 (new_window, weight 157246.578125)
+    plan t=168.6s entry 12 driver 1290956 eta 59.4s -> Kraenellnc 740 (new_window, weight 99504.0703125)
+    plan t=245.6s entry 13 driver 1290956 eta 58.4s -> Dunoubrelnc 62618 (new_window, weight 106260.6171875)
+    plan outcomes {'fired:fired': 5, 'replanned:new_window': 2, 'cancelled:window_gone': 1}; no outcome []
+- pull 20 ne i10 kill 258.1 s; tank low 50.2, non-tank low 0, deaths 0 (+3 Vile Flood)
+    window 1 t=43-47s Toxic Fumes (1294976) by Vexhul: hit 25, low 83.4%, damage 12.3%; group cd [740:Kraenellne:ordered] other [] ext []
+    window 2 t=56-67s Toxic Fumes (1294976) by Vexhul: hit 25, low 43.5%, damage 56.7%; group cd [62618:Dunoubrelne:ordered] other [391528:Baehelkne:own] ext [116849:Raereilne:ordered;33206:Dunoubrelne:ordered;102342:Baehelkne:ordered]
+    window 3 t=88-94s Toxic Fumes (1294976) by Vexhul: hit 25, low 58.1%, damage 21.9%; group cd [] other [] ext [6940:Nahivlelnne:ordered]
+    window 4 t=128-143s Toxic Fumes (1294976) by Vexhul: hit 25, low 48.2%, damage 65%; group cd [] other [] ext [116849:Raereilne:ordered;102342:Baehelkne:ordered]
+    window 5 t=151-156s Toxic Fumes (1294976) by Vexhul: hit 25, low 77.3%, damage 14.8%; group cd [] other [] ext []
+    window 6 t=160-165s Toxic Fumes (1294976) by Vexhul: hit 25, low 46%, damage 19.6%; group cd [] other [] ext [102342:Kraenellne:ordered]
+    window 7 t=170-188s Vile Flood (1294605) by Vexhul: hit 25, low 0%, damage 106.6%; group cd [740:Baehelkne:ordered] other [391528:Baehelkne:own] ext [102342:Kraenellne:ordered;33206:Dunoubrelne:ordered]
+    window 8 t=227-239s Toxic Fumes (1294976) by Vexhul: hit 24, low 42.8%, damage 42.4%; group cd [62618:Dunoubrelne:own] other [] ext [116849:Raereilne:ordered;102342:Baehelkne:ordered]
+    window 9 t=255-260s Toxic Fumes (1294976) by Vexhul: hit 24, low 56.9%, damage 15.9%; group cd [] other [] ext [6940:Nahivlelnne:ordered]
+    cd t=9.2s Kraenellne Ironbark (external, ordered) window 0 Hornarbrisne
+    cd t=42.4s Kraenellne Tranquility (group, ordered) window 1 
+    cd t=54.1s Baehelkne Convoke the Spirits (other, own) window 2 
+    cd t=57.2s Dunoubrelne Power Word: Barrier (group, ordered) window 2 
+    cd t=59.2s Raereilne Life Cocoon (external, ordered) window 2 Brachorhoune
+    cd t=59.3s Dunoubrelne Pain Suppression (external, ordered) window 2 Muvlellne
+    cd t=59.7s Baehelkne Ironbark (external, ordered) window 2 Flodrarne
+    cd t=68.4s Nahivlelnne Aura Mastery (group, own) window 0 
+    cd t=85.2s Nahivlelnne Blessing of Sacrifice (external, ordered) window 3 Hornarbrisne
+    cd t=122.0s Baehelkne Convoke the Spirits (other, own) window 0 
+    cd t=135.4s Raereilne Life Cocoon (external, ordered) window 4 Lelkraelne
+    cd t=135.8s Baehelkne Ironbark (external, ordered) window 4 Kriadrarne
+    cd t=162.8s Kraenellne Ironbark (external, ordered) window 6 Kriadrarne
+    cd t=169.7s Baehelkne Tranquility (group, ordered) window 7 
+    cd t=175.3s Dunoubrelne Pain Suppression (external, ordered) window 7 Zelkakorthne
+    cd t=182.6s Baehelkne Convoke the Spirits (other, own) window 7 
+    cd t=217.4s Raereilne Life Cocoon (external, ordered) window 8 Zalamne
+    cd t=222.4s Baehelkne Ironbark (external, ordered) window 8 Lelkraelne
+    cd t=239.0s Dunoubrelne Power Word: Barrier (group, own) window 8 
+    cd t=242.7s Baehelkne Convoke the Spirits (other, own) window 0 
+    cd t=254.8s Nahivlelnne Blessing of Sacrifice (external, ordered) window 9 Vorgufenne
+    plan t=0.1s entry 6 driver 1291404 eta 43.9s -> Kraenellne 740 (pull, weight 41622.3984375)
+    plan t=0.1s entry 7 driver 1290956 eta 58.4s -> Dunoubrelne 62618 (pull, weight 130880.765625)
+    plan t=0.1s entry 8 driver 1308556 eta 171.4s -> Baehelkne 740 (pull, weight 157246.578125)
+    plan t=76.0s entry 9 driver 1308556 eta 95.5s -> Baehelkne 740 (new_window, weight 157246.578125)
+    plan t=168.6s entry 10 driver 1308556 eta 2.9s -> Baehelkne 740 (new_window, weight 157246.578125)
+    plan t=168.6s entry 11 driver 1290956 eta 59.4s -> Kraenellne 740 (new_window, weight 122836.7109375)
+    plan t=245.5s entry 12 driver 1290956 eta 58.5s -> Nahivlelnne 31821 (new_window, weight 126475.0546875)
+    plan outcomes {'fired:fired': 3, 'replanned:new_window': 2, 'replanned:healer_died': 1, 'cancelled:pull_end': 1}; no outcome []
