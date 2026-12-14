@@ -3737,10 +3737,6 @@ void Spell::cancel(SpellCastResult result /*= SPELL_FAILED_INTERRUPTED*/, Option
             break;
         case SPELL_STATE_CHANNELING:
             {
-                if (Player const* channeler = m_caster->ToPlayer(); channeler && channeler->GetSession()->IsBotSession())
-                    TC_LOG_INFO("spells.cast", "Channel {} of {} cancelled with {} ms left: site {} by spell {}, moving {}",
-                        m_spellInfo->Id, channeler->GetName(), m_timer, uint32(BotCastCancelScope::CurrentSite()),
-                        BotCastCancelScope::CurrentBySpell(), channeler->isMoving());
                 // Mark current spell as not deletable to protect against scripts attempting to despawn the caster twice (aura removal)
                 // while current spell is being cancelled by despawn
                 bool executed = m_executedCurrently;
