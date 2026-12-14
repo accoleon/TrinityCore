@@ -21,13 +21,24 @@ when knows(183752) and self_level >= 19 and ready(183752) and victim and in_comb
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 when knows(198589) and self_level >= 18 and ready(198589) and in_combat and self_deadly and not has_aura(198589) -> cast 198589 self
 when knows(198589) and self_level >= 18 and ready(198589) and in_combat and self_hp_pct <= 35 -> cast 198589 self
+# Void Metamorphosis entry (Void-Scarred): once the counter unlocks the form (Can Metamorphosis 1213809), Voidblade, then
+# Vengeful Retreat and The Hunt while The Hunt is ready, then the form - the form resets Voidblade's cooldown, and The
+# Hunt's strike lands as the form begins (SimulationCraft's voidscarred_hunt_entry; the reference Devourer opens each
+# window this way).
+when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) -> cast 1245412 victim
+when knows(198793) and knows(1246167) and ready(198793) and ready(1246167) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) -> cast 198793
+when knows(1246167) and ready(1246167) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) -> cast 1246167 victim
+# Void Metamorphosis: Vengeful Retreat while Voidstep 1223157 (from Reaper's Toll) gives it a charge; it is off the global
+# cooldown.
+when knows(198793) and ready(198793) and in_combat and has_aura(1217607) and has_aura(1223157) -> cast 198793
 # step 2: 1217605 Void Metamorphosis
 when knows(1217605) and self_level >= 10 and ready(1217605) and in_combat and not own_aura_up(1217605) and not weapon_imbued(1217605) and not poison_class_up(1217605) and not heal_not_needed(1217605) and not dot_still_running(1217605) -> cast 1217605
 # Void Metamorphosis: Reaper's Toll while the window Pierce the Veil or Predator's Wake opens (1245523) lasts, then Pierce
 # the Veil on every Voidblade charge. The Voidblade button resolves to whichever form override is up; Pierce the Veil's
 # charge puts the bot beside its target, where Reaper's Toll's slash reaches.
-when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1245523) -> cast 1245412
-when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1217607) -> cast 1245412
+# Reaper's Toll's slash strikes within 8 yards of the bot, so it waits for the charge that granted it to land.
+when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1245523) and victim_distance <= 5 -> cast 1245412
+when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1217607) and not has_aura(1245523) -> cast 1245412
 # Void Metamorphosis: Predator's Wake (The Hunt's override in the form) ahead of Void Ray, which is free in the form and
 # otherwise takes every free global cooldown: each Collapsing Star resets Predator's Wake, and the reference Devourer casts
 # it 1-4 s after every Collapsing Star.
@@ -36,8 +47,7 @@ when knows(1246167) and ready(1246167) and in_combat and victim and has_aura(121
 when knows(473728) and self_level >= 10 and ready(473728) and in_combat and not own_aura_up(473728) and not weapon_imbued(473728) and not poison_class_up(473728) and not heal_not_needed(473728) and not dot_still_running(473728) -> cast 473728
 # step 4: 1226019 Reap
 when knows(1226019) and self_level >= 10 and ready(1226019) and in_combat and not own_aura_up(1226019) and not weapon_imbued(1226019) and not poison_class_up(1226019) and not heal_not_needed(1226019) and not dot_still_running(1226019) -> cast 1226019
-# step 5: 1246167 The Hunt
-when knows(1246167) and self_level >= 48 and ready(1246167) and in_combat and not own_aura_up(1246167) and not weapon_imbued(1246167) and not poison_class_up(1246167) and not heal_not_needed(1246167) and not dot_still_running(1246167) -> cast 1246167
+# step 5: 1246167 The Hunt - out of the form only as the form's entry (above)
 # step 6: 1245412 Voidblade
 when knows(1245412) and self_level >= 10 and ready(1245412) and in_combat and not own_aura_up(1245412) and not weapon_imbued(1245412) and not poison_class_up(1245412) and not heal_not_needed(1245412) and not dot_still_running(1245412) -> cast 1245412
 # step 7: 258920 Immolation Aura (Soul Immolation 1241937 for the Devourer). In Void Metamorphosis 1217607 it is cast only
