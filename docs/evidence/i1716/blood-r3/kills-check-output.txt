@@ -1,0 +1,4 @@
+PASS  1  log  4 >= 4  DungeonEncounter 3470\) map 3004 instance [0-9]+ difficulty 
+PASS  2  log  0 == 0  DungeonEncounter 3470\) .* closed .*, [1-9][0-9]* deaths
+PASS  3  log  0 == 0  DungeonEncounter 3470\) .* closed (wipe|interrupted)
+check: 3 passed, 0 failed
