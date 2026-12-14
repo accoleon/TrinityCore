@@ -2657,6 +2657,10 @@ std::size_t BotMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
         [guid](std::pair<ObjectGuid, char const*> const& pending) { return pending.first == guid; }));
     std::size_t left = 0;
     left += _botSessions.count(guid);
+    {
+        std::lock_guard<std::mutex> selfLock(_selfBotMutex);
+        left += _selfBots.count(guid);
+    }
     left += _areaTriggerPresence.count(guid);
     {
         std::lock_guard<std::mutex> holdLock(_gmLoginHoldMutex);
@@ -2741,6 +2745,13 @@ void BotMgr::RunTeardown(ObjectGuid guid, Player* player, std::string_view reaso
         std::size_t kept = 0;
         std::size_t const left = entry.Count(guid, kept);
         BotEvent("Pool", "teardown", entry.Manager).Guid(guid).UInt("before", before).UInt("left", left).UInt("kept", kept).Emit();
+    }
+
+    // The session and self-bot entries go last: the managers above read them while they stop the bot.
+    _botSessions.erase(guid);
+    {
+        std::lock_guard<std::mutex> lock(_selfBotMutex);
+        _selfBots.erase(guid);
     }
 }
 
@@ -2835,11 +2846,6 @@ bool BotMgr::DisableSelfBot(Player* player, char const* by, std::string& error)
     player->StopMoving();
 
     RunTeardown(guid, player, "self_bot_off", false);
-    _botSessions.erase(guid);
-    {
-        std::lock_guard<std::mutex> lock(_selfBotMutex);
-        _selfBots.erase(guid);
-    }
 
     // The BotAI is the only AI a self-bot's player holds (`EnableSelfBot` refuses a charmed one).
     // `SetPlayerAI(nullptr)` makes the current AI empty, and the two pops then drop that empty entry

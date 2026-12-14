@@ -666,7 +666,7 @@ private:
     };
     /// Every 250 ms on the world thread: re-establish each observer's viewpoint on its bot (see `StartView`).
     void UpdateViews();
-    std::unordered_map<ObjectGuid, BotView> _views;
+    std::unordered_map<ObjectGuid, BotView> _views;   // bot-state: lock world-thread (keyed by the observing player, dropped when it logs out or stops viewing)
     uint32 _nextViewUpdateMs = 0;
 
     /// Build `_sceneTriggerIndex`: SceneScriptPackage -> SceneScriptPackageMember (OrderIndex order, child packages
@@ -827,9 +827,9 @@ private:
     /// database primary key is the same tuple, so the set mirrors the table.
     static std::string MakeProblemKey(uint32 questId, std::string const& reason, uint8 race, uint8 botClass);
 
-    std::map<ObjectGuid, WorldSession*> _botSessions;   // bot-state: teardown BotMgr::LogoutBot
+    std::map<ObjectGuid, WorldSession*> _botSessions;   // bot-state: teardown BotMgr::RunTeardown
     /// The self-bots (a client's session the AI drives), a subset of `_botSessions`; guarded by _selfBotMutex.
-    std::map<ObjectGuid, WorldSession const*> _selfBots;   // bot-state: teardown BotMgr::DisableSelfBot
+    std::map<ObjectGuid, WorldSession const*> _selfBots;   // bot-state: teardown BotMgr::RunTeardown
     mutable std::mutex _selfBotMutex;
     /// Every manager's per-bot state of \a guid, stopped in BOT_TEARDOWN order (the pool's own entry
     /// only for a pool bot's logout).

@@ -549,7 +549,7 @@ private:
     mutable std::recursive_mutex _stateMutex;
     // bot-state: kept _stateMutex the 5-minute router skip list of failed hops, outlives a step relog and expires by time
     mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _badHops;   // bot -> edge -> until ms
-    // bot-state: _stateMutex the gossip menu a self-bot's client was sent by a gossip hop: self-bot -> (gossip unit, sent at ms)
+    // bot-state: teardown BotTravelMgr::StopBot the gossip menu a self-bot's client was sent by a gossip hop: self-bot -> (gossip unit, sent at ms)
     std::unordered_map<ObjectGuid, std::pair<ObjectGuid, uint32>> _clientGossipShown;
 
     bool _loaded = false;

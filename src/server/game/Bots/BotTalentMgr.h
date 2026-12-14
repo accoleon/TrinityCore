@@ -151,7 +151,7 @@ private:
     std::unordered_map<ObjectGuid, DueState> _due;   // bot-state: teardown BotTalentMgr::StopBot
     std::vector<NamedBuild> _named;
     std::unordered_map<uint8, uint32> _classTree;   // class -> its one class trait tree, written by Load only
-    std::unordered_map<std::string, std::pair<uint32, std::vector<Step>>> _exports;   // bot-state: kept _checkedLock export-string overrides decoded: string -> (spec, steps)
+    std::unordered_map<std::string, std::pair<uint32, std::vector<Step>>> _exports;   // export-string overrides decoded: string -> (spec, steps)
     bool DecodeExport(std::string const& text, uint32 specId, std::vector<Step>& steps, std::string& error) const;
     /// Guarded by _checkedLock: the GM command writes it on the world thread.
     std::unordered_map<ObjectGuid, std::string> _overrides;   // bot-state: kept _checkedLock the operator's talent build override, loaded from the database for every bot at Load
