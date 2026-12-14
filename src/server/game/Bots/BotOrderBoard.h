@@ -299,8 +299,8 @@ namespace BotOrder
 
     /// Whether \a bot holds an unfired (Issued, Accepted) tactic, group cooldown or external order of a kind other than
     /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown), soak,
-    /// walk-out and stand orders (where the bot stands, not what it casts) and target orders (what the bot damages between
-    /// its other actions) neither make a bot busy nor are blocked by this rule.
+    /// walk-out, stand, spread and stack orders (where the bot stands, not what it casts) and target orders (what the bot
+    /// damages between its other actions) neither make a bot busy nor are blocked by this rule.
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
 
     /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun
