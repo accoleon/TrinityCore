@@ -1,0 +1,26 @@
+Raw healing per second (effective + overheal, absorbs included), ours / reference player; eff = effective only
+copy bot           spec                ref player              raw ours   raw ref raw ratio  eff ours   eff ref eff ratio
+c-x  Baehelkcx     Druid-Restoration   Druid-Restoration 1       118819    199201      0.60     63409     82995      0.76
+c-x  Kraenellcx    Druid-Restoration   Druid-Restoration 2        45787     55654      0.82     28152     27251      1.03
+c-x  Raereilcx     Monk-Mistweaver     Monk-Mistweaver 1         101696    106491      0.95     63994     56045      1.14
+c-x  Dunoubrelcx   Priest-Discipline   Priest-Discipline 1       191853    220447      0.87     95913    108144      0.89
+c-x  Nahivlelncx   Paladin-Holy        Paladin-Holy 1             81064    158868      0.51     39798     54984      0.72
+c-y  Baehelkcys    Druid-Restoration   Druid-Restoration 1       138668    199201      0.70     91991     82995      1.11
+c-y  Kraenellcys   Druid-Restoration   Druid-Restoration 2        46708     55654      0.84     34719     27251      1.27
+c-y  Raereilcys    Monk-Mistweaver     Monk-Mistweaver 1         100522    106491      0.94     77712     56045      1.39
+c-y  Dunoubrelcys  Priest-Discipline   Priest-Discipline 1       177959    220447      0.81    100032    108144      0.92
+c-y  Nahivlelncys  Paladin-Holy        Paladin-Holy 1            118263    158868      0.74     78696     54984      1.43
+d-p  Flolarsiarpt  Priest-Holy         Priest-Holy 1             195004    253052      0.77     51416     88560      0.58
+d-p  Getelsithpt   Paladin-Holy        Paladin-Holy 2             46835     77440      0.60     18401     38687      0.48
+d-p  Hahorxpt      Shaman-Restoration  Shaman-Restoration 1       65744    137755      0.48     45173     46985      0.96
+d-p  Vlishougelst  Paladin-Holy        Paladin-Holy 1             65193     51701      1.26     25447     21392      1.19
+d-p  Breltokpt     Druid-Restoration   Druid-Restoration 1       112371    146303      0.77     36227     42884      0.84
+d-p  Bezeikpt      Druid-Restoration   Druid-Restoration 2       154024    161947      0.95     26137     43164      0.61
+d-p  Reglaept      Priest-Discipline   Priest-Discipline 1       109578    101675      1.08     53017     48425      1.09
+d-q  Flolarsiarqr  Priest-Holy         Priest-Holy 1             227552    253052      0.90    104194     88560      1.18
+d-q  Getelsithqr   Paladin-Holy        Paladin-Holy 2             49456     77440      0.64     32177     38687      0.83
+d-q  Hahorxqr      Shaman-Restoration  Shaman-Restoration 1      101113    137755      0.73     83874     46985      1.79
+d-q  Vlishougelsr  Paladin-Holy        Paladin-Holy 1             69557     51701      1.35     35641     21392      1.67
+d-q  Breltokqr     Druid-Restoration   Druid-Restoration 1        85027    146303      0.58     52494     42884      1.22
+d-q  Bezeikqr      Druid-Restoration   Druid-Restoration 2       129194    161947      0.80     60410     43164      1.40
+d-q  Reglaeqr      Priest-Discipline   Priest-Discipline 1       119850    101675      1.18     72944     48425      1.51
