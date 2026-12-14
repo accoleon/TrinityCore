@@ -2238,6 +2238,62 @@ class spell_dk_vampiric_strike_heal : public SpellScript
     }
 };
 
+// 49998 - Death Strike, 195182 - Marrowrend: Death Knight Blood 12.1 Class Set 2pc 1296650 - each Death Strike adds a stack of Blood Debt
+// 1310372 (up to 10); a Marrowrend at full stacks consumes it for Relentless Rider's Strength 1300369.
+class spell_dk_blood_12_1_class_set_2pc : public SpellScript
+{
+    static constexpr uint32 SPELL_SET_2PC = 1296650;
+    static constexpr uint32 SPELL_BLOOD_DEBT = 1310372;
+    static constexpr uint32 SPELL_RELENTLESS_RIDERS_STRENGTH = 1300369;
+    static constexpr uint32 SPELL_DEATH_STRIKE = 49998;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SET_2PC, SPELL_BLOOD_DEBT, SPELL_RELENTLESS_RIDERS_STRENGTH });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SET_2PC);
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        if (GetSpellInfo()->Id == SPELL_DEATH_STRIKE)
+        {
+            caster->CastSpell(caster, SPELL_BLOOD_DEBT, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+            return;
+        }
+
+        Aura* debt = caster->GetAura(SPELL_BLOOD_DEBT);
+        if (!debt || debt->GetStackAmount() < debt->GetSpellInfo()->StackAmount)
+            return;
+        caster->RemoveAura(debt);
+        caster->CastSpell(caster, SPELL_RELENTLESS_RIDERS_STRENGTH, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        TC_LOG_DEBUG("spells.dk", "Blood Debt: {} Marrowrend consumed 10 stacks for 1300369", caster->GetName());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_blood_12_1_class_set_2pc::HandleAfterCast);
+    }
+};
+
+// 1310372 - Blood Debt: Strength by $s1/10 % per stack; the effect's points are tenths of a percent.
+class spell_dk_blood_debt : public AuraScript
+{
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        amount /= 10;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_blood_debt::CalcAmount, EFFECT_0, SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE);
+    }
+};
+
 // 434153 - Gift of the San'layn: increases Essence of the Blood Queen's effectiveness by $?a137007[$434153s1][$434153s4]%. EFFECT_0, 1, 6
 // and 8 (80%) are Unholy's modifiers, EFFECT_3, 4 and 7 (200%) every other spec's; the other spec's set is zeroed so they do not multiply.
 class spell_dk_gift_of_the_sanlayn_spec : public AuraScript
@@ -3605,6 +3661,8 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_vampiric_strike_spec_damage);
     RegisterSpellScript(spell_dk_vampiric_strike_heal);
     RegisterSpellScript(spell_dk_gift_of_the_sanlayn_spec);
+    RegisterSpellScript(spell_dk_blood_12_1_class_set_2pc);
+    RegisterSpellScript(spell_dk_blood_debt);
     RegisterSpellScript(spell_dk_dark_transformation_gift);
     RegisterSpellScript(spell_dk_reaper_of_souls);
     RegisterSpellScript(spell_dk_rime);
