@@ -4306,6 +4306,34 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         return false;
     }
 
+    // A creature that starts attacking a member writes one Group.pull.engaged row: when each pack member joined the fight.
+    if (Group* const group = bot->GetGroup())
+    {
+        bool any = false;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || member->GetMap() != bot->GetMap())
+                continue;
+            for (Unit* attacker : member->getAttackers())
+            {
+                Creature* const creature = attacker ? attacker->ToCreature() : nullptr;
+                if (!creature || creature->IsControlledByPlayer())
+                    continue;
+                any = true;
+                if (!run.EngagedSeen.insert(creature->GetGUID()).second)
+                    continue;
+                RunRow("pull", "engaged", bot, run.Group, run.InstanceId).UInt("entry", creature->GetEntry())
+                    .Str("name", creature->GetName()).UInt("spawn_id", uint32(creature->GetSpawnId()))
+                    .Str("guid", creature->GetGUID().ToString()).Str("victim", member->GetName())
+                    .Bool("in_pack", std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end())
+                    .Real("x", creature->GetPositionX()).Real("y", creature->GetPositionY()).Emit();
+            }
+        }
+        if (!any)
+            run.EngagedSeen.clear();
+    }
+
     float const pullRangeYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
     uint32 const pullRange = uint32(pullRangeYards);
 
