@@ -1,0 +1,2 @@
+log Server.log "encounter [1-4] 'Nek'zali the Soulcoiler'.*closed kill after .*: 25 players, .* 0 deaths" == 4
+log Bots.log "SPELL_FAILED_TARGET_AURASTATE" == 0
