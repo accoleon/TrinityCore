@@ -196,6 +196,7 @@ enum PriestSpells
     SPELL_PRIEST_PENANCE_HEALING                    = 47750,
     SPELL_PRIEST_HOLY_RAY                           = 372969,
     SPELL_PRIEST_PROMPT_PROGNOSIS                   = 1246799,
+    SPELL_PRIEST_PROMPT_PROGNOSIS_HEAL              = 1246798,
     SPELL_PRIEST_PHANTOM_REACH                      = 459559,
     SPELL_PRIEST_POWER_LEECH_MINDBENDER_MANA        = 123051,
     SPELL_PRIEST_POWER_LEECH_MINDBENDER_INSANITY    = 200010,
@@ -2082,32 +2083,6 @@ class spell_pri_essence_devourer_heal : public SpellScript
     }
 };
 
-// 1215245 - Eternal Sanctity
-class spell_pri_eternal_sanctity : public AuraScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_PRIEST_APOTHEOSIS });
-    }
-
-    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
-    {
-        return eventInfo.GetActor()->HasAura(SPELL_PRIEST_APOTHEOSIS);
-    }
-
-    static void HandleEffectProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
-    {
-        if (Aura* apotheosisAura = eventInfo.GetActor()->GetAura(SPELL_PRIEST_APOTHEOSIS))
-            apotheosisAura->SetDuration(apotheosisAura->GetDuration() + aurEff->GetAmountAsInt());
-    }
-
-    void Register() override
-    {
-        DoCheckProc += AuraCheckProcFn(spell_pri_eternal_sanctity::CheckProc);
-        OnEffectProc += AuraEffectProcFn(spell_pri_eternal_sanctity::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
-    }
-};
-
 // 472433 - Evangelism
 class spell_pri_evangelism : public SpellScript
 {
@@ -2276,36 +2251,39 @@ class spell_pri_from_darkness_comes_light : public AuraScript
     }
 };
 
+// 440671 - Preemptive Care: effect 0's seconds are Discipline's Atonement extension (read by spell_pri_atonement_effect);
+// outside Discipline its text names only effect 1's percent on Renew, so the flat duration modifier carries no seconds.
+class spell_pri_preemptive_care : public AuraScript
+{
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        Player const* player = GetUnitOwner()->ToPlayer();
+        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::PriestDiscipline)
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pri_preemptive_care::CalculateAmount, EFFECT_0, SPELL_AURA_ADD_FLAT_MODIFIER);
+    }
+};
+
 // 47788 - Guardian Spirit
 class spell_pri_guardian_spirit : public AuraScript
 {
-    SpellEffectValue healPct = 0.0;
-
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_PRIEST_GUARDIAN_SPIRIT_HEAL }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+        return ValidateSpellInfo({ SPELL_PRIEST_GUARDIAN_SPIRIT_HEAL })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } })
+            && spellInfo->GetEffect(EFFECT_2).IsAura(SPELL_AURA_SCHOOL_ABSORB_OVERKILL);
     }
 
-    bool Load() override
+    // Effect 2 (a killing blow's absorb) takes the blow and heals the target for effect 1 percent of its maximum health.
+    void HandleAbsorb(AuraEffect const* /*aurEff*/, DamageInfo const& dmgInfo, uint32& absorbAmount)
     {
-        healPct = GetEffectInfo(EFFECT_1).CalcValue();
-        return true;
-    }
-
-    static void CalculateAmount(AuraScript const&, AuraEffect const* /*aurEff*/, SpellEffectValue & amount, bool & /*canBeRecalculated*/)
-    {
-        // Set absorbtion amount to unlimited
-        amount = -1;
-    }
-
-    void Absorb(AuraEffect* /*aurEff*/, DamageInfo const& dmgInfo, uint32 & absorbAmount)
-    {
+        PreventDefaultAction();
         Unit* target = GetTarget();
-        if (dmgInfo.GetDamage() < target->GetHealth())
-            return;
-
-        SpellEffectValue healAmount = SpellEffectValue(target->CountPctFromMaxHealth(healPct));
-        // remove the aura now, we don't want 40% healing bonus
+        SpellEffectValue const healAmount = SpellEffectValue(target->CountPctFromMaxHealth(GetEffectInfo(EFFECT_1).CalcValue()));
         Remove(AURA_REMOVE_BY_ENEMY_SPELL);
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.AddSpellBP0(healAmount);
@@ -2315,8 +2293,7 @@ class spell_pri_guardian_spirit : public AuraScript
 
     void Register() override
     {
-        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pri_guardian_spirit::CalculateAmount, EFFECT_1, SPELL_AURA_SCHOOL_ABSORB);
-        OnEffectAbsorb += AuraEffectAbsorbFn(spell_pri_guardian_spirit::Absorb, EFFECT_1);
+        OnEffectAbsorb += AuraEffectAbsorbOverkillFn(spell_pri_guardian_spirit::HandleAbsorb, EFFECT_2);
     }
 };
 
@@ -4156,7 +4133,9 @@ class spell_pri_prayer_of_mending_dummy : public spell_pri_prayer_of_mending_Spe
         ({
             SPELL_PRIEST_PRAYER_OF_MENDING_AURA,
             SPELL_PRIEST_EPIPHANY,
-            SPELL_PRIEST_EPIPHANY_HIGHLIGHT
+            SPELL_PRIEST_EPIPHANY_HIGHLIGHT,
+            SPELL_PRIEST_PROMPT_PROGNOSIS_HEAL,
+            SPELL_PRIEST_DISCIPLINE_PRIEST
         });
     }
 
@@ -4164,6 +4143,13 @@ class spell_pri_prayer_of_mending_dummy : public spell_pri_prayer_of_mending_Spe
     {
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
+
+        // Prompt Prognosis 1246799 outside Discipline (its text: $?a137032[Penance][$@spelldesc1246798]): the cast heals its target with 1246798.
+        if (caster->HasAura(SPELL_PRIEST_PROMPT_PROGNOSIS) && !caster->HasAura(SPELL_PRIEST_DISCIPLINE_PRIEST))
+            caster->CastSpell(target, SPELL_PRIEST_PROMPT_PROGNOSIS_HEAL, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
 
         // Note: we need to increase BasePoints by 1 since it's 4 as default. Also HACKFIX, we shouldn't reduce it by 1 if the target has the aura already.
         uint8 stackAmount = target->HasAura(SPELL_PRIEST_PRAYER_OF_MENDING_AURA, caster->GetGUID()) ? GetEffectValueAsInt() : GetEffectValueAsInt() + 1;
@@ -6612,13 +6598,13 @@ void AddSC_priest_spell_scripts()
     RegisterAreaTriggerAI(areatrigger_pri_entropic_rift);
     RegisterSpellScript(spell_pri_epiphany);
     RegisterSpellScript(spell_pri_essence_devourer_heal);
-    RegisterSpellScript(spell_pri_eternal_sanctity);
     RegisterSpellScript(spell_pri_evangelism);
     RegisterSpellScript(spell_pri_power_infusion);
     RegisterSpellScript(spell_pri_expiation);
     RegisterSpellScript(spell_pri_focused_mending);
     RegisterSpellScript(spell_pri_from_darkness_comes_light);
     RegisterSpellScript(spell_pri_guardian_spirit);
+    RegisterSpellScript(spell_pri_preemptive_care);
     RegisterSpellScript(spell_pri_halo_effect_selector);
     RegisterSpellScript(spell_pri_halo_return_effect_selector);
     RegisterSpellScript(spell_pri_halo_shadow);

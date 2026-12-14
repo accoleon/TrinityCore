@@ -47,10 +47,12 @@ when assigned_dispel_spell == 527 and ready(527) -> cast 527 assigned_dispel_tar
 # The healer's dispel (Purify) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(527) and ready(527) and in_combat and dispel_candidate(1) -> cast 527 dispel_candidate(1)
-# step 4: 2050 Holy Word: Serenity - the single-target heal: a member projected below 60 percent or at 65 percent, and any hurt member at 85 percent once both charges are banked.
+# step 4: 2050 Holy Word: Serenity - the single-target heal: a member projected below 60 percent or at 65 percent first,
+# then every charge in combat on any member at 90 percent: each cast also grants Benediction, heals four more allies
+# (Ultimate Serenity) and leaves Renew on all five (Lasting Words), so a banked charge is lost healing.
 when knows(2050) and ready(2050) and in_combat and target_projected_hp_pct <= 59 -> cast 2050 party_member
 when knows(2050) and ready(2050) and target_hp_pct <= 65 -> cast 2050 party_member
-when knows(2050) and ready(2050) and charges(2050) >= 2 and target_hp_pct <= 85 -> cast 2050 party_member
+when knows(2050) and ready(2050) and in_combat and target_hp_pct <= 90 -> cast 2050 party_member
 # step 4b: Benediction 1262766 (from Holy Word: Serenity and Prayer of Mending heals) upgrades Flash Heal 2061 to
 # Benediction 1262763 (the engine resolves the override); each one also emits a Cosmic Ripple - spent on any member at 90 percent.
 when knows(2061) and ready(2061) and has_aura(1262766) and target_hp_pct <= 90 -> cast 2061 party_member
