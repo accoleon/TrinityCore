@@ -3443,6 +3443,48 @@ class spell_dh_unhindered_assault : public AuraScript
     }
 };
 
+// 198793 - Vengeful Retreat
+// Voidstep (1223157, from Hungering Slash) gives Vengeful Retreat a temporary charge for its duration: the next Vengeful
+// Retreat spends that charge rather than the spell's own, ends Voidstep and releases the Voidstep explosion (1239526)
+// where the caster leaps from.
+class spell_dh_voidstep_vengeful_retreat : public SpellScript
+{
+    static constexpr uint32 Voidstep          = 1223157;
+    static constexpr uint32 VoidstepExplosion = 1239526;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Voidstep, VoidstepExplosion });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(Voidstep);
+    }
+
+    void HandleBeforeCast() const
+    {
+        GetCaster()->CastSpell(GetCaster(), VoidstepExplosion, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (uint32 const chargeCategory = GetSpellInfo()->ChargeCategoryId)
+            caster->GetSpellHistory()->RestoreCharge(chargeCategory);
+        caster->RemoveAurasDueToSpell(Voidstep);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_dh_voidstep_vengeful_retreat::HandleBeforeCast);
+        AfterCast += SpellCastFn(spell_dh_voidstep_vengeful_retreat::HandleAfterCast);
+    }
+};
+
 // 198813 - Vengeful Retreat
 class spell_dh_vengeful_retreat_damage : public SpellScript
 {
@@ -4572,6 +4614,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterAreaTriggerAI(at_dh_the_hunt);
     RegisterSpellScript(spell_dh_unhindered_assault);
     RegisterSpellScript(spell_dh_vengeful_retreat_damage);
+    RegisterSpellScript(spell_dh_voidstep_vengeful_retreat);
     RegisterSpellScript(spell_dh_violent_transformation);
     RegisterSpellScript(spell_dh_voidblade);
     RegisterSpellScript(spell_dh_consume_soul_devourer_harvest);
