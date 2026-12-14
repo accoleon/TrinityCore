@@ -2643,6 +2643,23 @@ class spell_dru_sylvan_beckoning : public AuraScript
     }
 };
 
+// 455797 - Cenarius' Might: "$?a137013[Entering Eclipse increases your haste by $455801s1%][Swiftmend healing is increased by $s2%]".
+// The haste (EFFECT_0, 455801) is the Balance Druid 137013 half of the talent; another druid gets only the Swiftmend modifier.
+class spell_dru_cenarius_might : public AuraScript
+{
+    static constexpr uint32 SPELL_BALANCE_DRUID = 137013;
+
+    bool CheckEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/) const
+    {
+        return GetTarget()->HasAura(SPELL_BALANCE_DRUID);
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_cenarius_might::CheckEffectProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 // 54983 - Treant (Grove Guardians 102693): on arrival it casts Swiftmend 142421 and, with Harmony of the Grove 428731, raises its
 // druid's healing (428737 on the summoner); then it casts Nourish 422090 until it leaves. Its casts run at the druid's casting
 // speed and its heals are the druid's (KeeperOfTheGrove::OwnerHealArgs).
@@ -5449,6 +5466,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_dream_bloom);
     RegisterSpellScript(spell_dru_grove_single_heal);
     RegisterSpellScript(spell_dru_sylvan_beckoning);
+    RegisterSpellScript(spell_dru_cenarius_might);
     RegisterCreatureAI(npc_dru_grove_guardian);
     RegisterCreatureAI(npc_dru_sylvan_dryad);
     RegisterSpellScript(spell_dru_thriving_growth);
