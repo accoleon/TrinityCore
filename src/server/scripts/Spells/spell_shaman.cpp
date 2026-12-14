@@ -322,6 +322,15 @@ enum ShamanRestorationTalentSpells
     SPELL_SHAMAN_SPIRIT_LINK_TOTEM_AURA         = 98007,
 };
 
+// One `Combat proc talent` event for a bot shaman's Restoration talent effect while `Bot.Debug.SpellHits` is on.
+static void ShamanTalentEvent(Unit const* shaman, uint32 talentId, uint32 spellId, Unit const* target, int64 value)
+{
+    if (!sBotCombatMetrics->IsSpellHitsEnabled() || !shaman || !shaman->IsPlayer() || !shaman->ToPlayer()->GetSession()->IsBotSession())
+        return;
+    BotEvent("Combat", "proc", "talent").Bot(shaman->ToPlayer()).UInt("talent", talentId).UInt("spell", spellId)
+        .Str("target", target ? target->GetName() : "").Int("value", value).Emit();
+}
+
 // The alive group members of the shaman in its map (the shaman alone when ungrouped).
 static std::vector<Unit*> ShamanGroupMembers(Unit* shaman)
 {
@@ -370,7 +379,10 @@ static void Tidewaters(Unit* shaman)
         return;
     for (Unit* member : ShamanGroupMembers(shaman))
         if (member->HasAura(SPELL_SHAMAN_RIPTIDE_HEAL, shaman->GetGUID()))
+        {
             shaman->CastSpell(member, SPELL_SHAMAN_TIDEWATERS_HEAL, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            ShamanTalentEvent(shaman, SPELL_SHAMAN_TIDEWATERS, SPELL_SHAMAN_TIDEWATERS_HEAL, member, 0);
+        }
 }
 
 // Earthliving 382024 on the target, its heal over time at effectivenessPct percent (Whirling Earth's 150).
@@ -2070,6 +2082,7 @@ class spell_sha_stream_totem_heal : public SpellScript
             return;
         float const remaining = std::clamp(float(summon->GetTimer().count()) / float(duration), 0.0f, 1.0f);
         AddPct(pctMod, float(living->GetAmount()) * remaining);
+        ShamanTalentEvent(shaman, SPELL_SHAMAN_LIVING_STREAM, GetSpellInfo()->Id, nullptr, int64(float(living->GetAmount()) * remaining));
     }
 
     void HandlePrimalCatalyst(SpellEffIndex /*effIndex*/) const
@@ -3815,8 +3828,15 @@ class spell_sha_tidal_waves : public AuraScript
             });
     }
 
+    // The client data procs on every helpful spell; only a Riptide cast grants the stacks.
+    static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_SHAMAN_RIPTIDE;
+    }
+
     void Register() override
     {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_sha_tidal_waves::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_sha_tidal_waves::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
@@ -6283,7 +6303,7 @@ class spell_sha_restoration_totem_summon : public SpellScript
 // effective (its rank curve: 0.5 / 1.0).
 class spell_sha_mastery_deep_healing : public AuraScript
 {
-    void CalcHealingDone(AuraEffect const* /*aurEff*/, Unit* /*victim*/, SpellInfo const* /*spellInfo*/, SpellEffectInfo const& spellEffectInfo, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    void CalcHealingDone(AuraEffect const* /*aurEff*/, Unit* /*victim*/, SpellInfo const* spellInfo, SpellEffectInfo const& spellEffectInfo, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
     {
         if (spellEffectInfo.IsAura(SPELL_AURA_SCHOOL_ABSORB))
             return;
@@ -6292,7 +6312,10 @@ class spell_sha_mastery_deep_healing : public AuraScript
         if (!undercurrent)
             return;
         if (uint32 const riptides = CountActiveRiptides(shaman))
+        {
             AddPct(pctMod, float(undercurrent->GetAmount()) * float(riptides));
+            ShamanTalentEvent(shaman, SPELL_SHAMAN_UNDERCURRENT, spellInfo->Id, nullptr, int64(riptides));
+        }
     }
 
     void Register() override
@@ -6334,7 +6357,10 @@ class spell_sha_resurgence : public AuraScript
         Unit* shaman = eventInfo.GetActor();
         int32 const mana = int32(CalculatePct(float(shaman->GetMaxPower(POWER_MANA)), ManaPct(eventInfo.GetSpellInfo())));
         if (mana > 0)
+        {
             shaman->EnergizeBySpell(shaman, sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_RESURGENCE_ENERGIZE, DIFFICULTY_NONE), mana, POWER_MANA);
+            ShamanTalentEvent(shaman, SPELL_SHAMAN_RESURGENCE, eventInfo.GetSpellInfo()->Id, nullptr, mana);
+        }
     }
 
     void Register() override
@@ -6370,6 +6396,7 @@ class spell_sha_primal_tide_core : public AuraScript
         if (!second)
             return;
         shaman->CastSpell(second, SPELL_SHAMAN_RIPTIDE_HEAL, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringAura = aurEff });
+        ShamanTalentEvent(shaman, SPELL_SHAMAN_PRIMAL_TIDE_CORE, SPELL_SHAMAN_RIPTIDE_HEAL, second, 0);
     }
 
     void Register() override
@@ -6422,7 +6449,10 @@ class spell_sha_mana_spring : public AuraScript
             allies.resize(std::max(0, aurEff->GetAmountAsInt()));
         allies.push_back(shaman);
         for (Unit* ally : allies)
+        {
             shaman->CastSpell(ally, SPELL_SHAMAN_MANA_SPRING_ENERGIZE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringAura = aurEff });
+            ShamanTalentEvent(shaman, SPELL_SHAMAN_MANA_SPRING, SPELL_SHAMAN_MANA_SPRING_ENERGIZE, ally, 0);
+        }
     }
 
     void Register() override
@@ -6522,6 +6552,7 @@ class spell_sha_chain_heal_totemic_rebound : public SpellScript
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
+        ShamanTalentEvent(shaman, SPELL_SHAMAN_TOTEMIC_REBOUND_TALENT, SPELL_SHAMAN_TOTEMIC_REBOUND_CHAIN_HEAL, target, totem->GetEntry());
     }
 
     void Register() override
@@ -6545,7 +6576,7 @@ class spell_sha_wind_barrier : public AuraScript
 
     void HandleHeartbeat() const
     {
-        Unit* shaman = GetTarget();
+        Unit* shaman = GetUnitOwner();
         AuraEffect const* barrier = GetEffect(EFFECT_0);
         if (!barrier || !shaman->IsAlive() || shaman->HasAura(SPELL_SHAMAN_WIND_BARRIER_COOLDOWN) || ShamanTotems(shaman).empty())
             return;
@@ -6555,6 +6586,7 @@ class spell_sha_wind_barrier : public AuraScript
             .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, absorb } }
         });
         shaman->CastSpell(shaman, SPELL_SHAMAN_WIND_BARRIER_COOLDOWN, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        ShamanTalentEvent(shaman, SPELL_SHAMAN_WIND_BARRIER, SPELL_SHAMAN_WIND_BARRIER_ABSORB, shaman, absorb);
     }
 
     void Register() override

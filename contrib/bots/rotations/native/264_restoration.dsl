@@ -61,16 +61,8 @@ when knows(462854) and self_level >= 16 and ready(462854) and any(party_members,
 # than 5 raid members and a cluster of 5 or more stands in range, the totems move onto it (the reference player
 # YrXcwT3CxzbGtPQg#1 projects its first Surging Totem 1.7 s after the drop).
 when knows(108287) and ready(108287) and in_combat and group_members >= 10 and own_summon_allies(225409, 11) >= 0 and own_summon_allies(225409, 11) < 5 and ally_cluster_count(11, 40) >= 5 -> cast_at 108287 at ally_cluster(11, 40)
-# The heal priority (Wowhead / Icy Veins / Method raid healing): every Stormstream Totem grant, Riptide on cooldown,
-# Nature's Swiftness, Surging Totem kept down, Healing Stream Totem on cooldown, then Chain Heal or Healing Wave.
-# Stormstream Totem 1267068: a Riptide or Nature's Swiftness grant (the override 1267089 on Healing Stream Totem) is cast
-# at once, whether or not a Healing Stream Totem charge is ready; the button resolves to the override.
-when knows(5394) and has_aura(1267089) and in_combat -> cast 5394 self
-# Item 1033: pre-Riptide: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
-when knows(61295) and ready(61295) -> cast 61295 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(61295))
-# Riptide on cooldown, spread first: a member at 85 percent or less without the bot's Riptide, else one with it.
-when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 -> cast 61295 party_member
-when knows(61295) and self_level >= 10 and ready(61295) and in_combat and target_hp_pct <= 85 -> cast 61295 party_member
+# Nature's Swiftness 378081 ahead of the heal priority: the spell after the activation is its consumer (a Riptide or
+# Stormstream Totem in between would consume it, as every Nature spell its modifiers touch does).
 # Nature's Swiftness 378081 (the next healing or damaging Nature spell instant and free; its cooldown starts when that spell
 # consumes it, and the consuming spell grants a Stormstream Totem): activated when a Chain Heal target (3 members at 90
 # percent) or a Healing Wave target (a member at 80 percent) exists, and consumed at once by that heal. When it has stood
@@ -82,6 +74,16 @@ when has_aura(378081) and knows(1064) and count(party_members, hp_pct <= 90) >= 
 when has_aura(378081) and knows(8004) and target_hp_pct <= 80 -> cast 8004 party_member
 when has_aura(378081) and knows(188443) and victim and target_enemies_within(10) >= 2 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188443 victim
 when has_aura(378081) and knows(188196) and victim and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188196 victim
+# The heal priority (Wowhead / Icy Veins / Method raid healing): every Stormstream Totem grant, Riptide on cooldown,
+# Nature's Swiftness, Surging Totem kept down, Healing Stream Totem on cooldown, then Chain Heal or Healing Wave.
+# Stormstream Totem 1267068: a Riptide or Nature's Swiftness grant (the override 1267089 on Healing Stream Totem) is cast
+# at once, whether or not a Healing Stream Totem charge is ready; the button resolves to the override.
+when knows(5394) and has_aura(1267089) and in_combat -> cast 5394 self
+# Item 1033: pre-Riptide: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
+when knows(61295) and ready(61295) -> cast 61295 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(61295))
+# Riptide on cooldown, spread first: a member at 85 percent or less without the bot's Riptide, else one with it.
+when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 -> cast 61295 party_member
+when knows(61295) and self_level >= 10 and ready(61295) and in_combat and target_hp_pct <= 85 -> cast 61295 party_member
 # Item 1033: top off with Healing Surge the member projected below 60 percent (item 1125: was 50).
 when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 party_member
 # Surging Totem 444995 (replaces Healing Rain) in a raid: on cooldown at the densest ally cluster within its 40 yd range
