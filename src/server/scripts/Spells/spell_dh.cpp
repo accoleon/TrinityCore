@@ -3612,9 +3612,6 @@ class spell_dh_void_ray : public AuraScript
 
     void HandleEffectRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
     {
-        TC_LOG_INFO("spells.cast", "Devourer: {} Void Ray ends: remove mode {}, {} of {} ms left, {} ticks{}", GetTarget()->GetName(),
-            uint32(GetTargetApplication()->GetRemoveMode()), GetDuration(), GetMaxDuration(), aurEff->GetTickNumber(),
-            GetTarget()->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF) ? " in the form" : "");
         if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
             return;
         Unit* caster = GetCaster();
