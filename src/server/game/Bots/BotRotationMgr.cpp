@@ -3471,6 +3471,20 @@ void BotRotationMgr::Load()
                 }
             }
 
+            // The row's `boss_melee_from` - the spell that keeps a melee-posture healer in melee during a boss encounter
+            // (NULL: a boss encounter puts it in the healer band).
+            if (!f[13].IsNull())
+            {
+                uint32 const bossMeleeFrom = f[13].GetUInt32();
+                if (bossMeleeFrom && sSpellMgr->GetSpellInfo(bossMeleeFrom, DIFFICULTY_NONE))
+                    strategy.BossMeleeFromBySpec[specId] = bossMeleeFrom;
+                else
+                {
+                    BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "bad_boss_melee_from").Str("strategy", name).UInt("spec", specId)
+                        .UInt("boss_melee_from", bossMeleeFrom).Emit();
+                }
+            }
+
             // The row's `ready` condition, parsed once as one rule (`when <ready> ->
             // noop`). Every row keeps one - the policy row (spec 0) is the spec's fallback - and a row
             // whose text is empty or does not parse is named and plays the compiled default instead.
@@ -4365,6 +4379,15 @@ Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
             return false;
     }
     return itr->second;
+}
+
+bool BotRotationMgr::KeepsMeleeInBossEncounter(Player* bot) const
+{
+    BotStrategy const* owner = nullptr;
+    if (!ResolveRotationProgram(bot, GetRotationSpec(bot), &owner) || !owner)
+        return false;
+    auto const itr = owner->BossMeleeFromBySpec.find(GetRotationSpec(bot));
+    return itr != owner->BossMeleeFromBySpec.end() && bot->HasSpell(itr->second);
 }
 
 void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)

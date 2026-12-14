@@ -638,6 +638,9 @@ DIRECTIVES = {
     # `melee_while_aura <spell id>`: while the bot carries this aura it fights in melee, whatever the row's `posture`
     # (NULL = the posture holds always).
     "melee_while_aura": "int",
+    # `boss_melee_from <spell id>`: a healer whose row says `posture melee` keeps it in a boss encounter while it knows
+    # this spell; without it (NULL) a boss encounter puts the healer in the healer band (`BotAI::IsMeleeHealer`).
+    "boss_melee_from": "int",
     # Item 810: `target <situation> <block>` maps one of the target layer's situations to a block
     # of `contrib/bots/rotations/_targeting/` - a `bot_target_strategies` row, not a column; repeatable,
     # once per situation.
@@ -654,7 +657,7 @@ POSTURES = ("melee", "ranged")
 REQUIRED_DIRECTIVES = ("strategy", "spec")
 POLICY_DIRECTIVES = ("threat_ceiling", "threat_ceiling_aoe", "hold_tank_swing",
                      "wait_for_attack_ms", "out_of_melee_rotation", "posture", "posture_from",
-                     "melee_while_aura")
+                     "melee_while_aura", "boss_melee_from")
 
 
 def split_document(text):
