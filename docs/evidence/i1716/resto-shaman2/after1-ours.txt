@@ -1,0 +1,57 @@
+enc 5 Hahorxpa  139.3 s
+  ability                   casts per_min |    ref ref/min
+  Lightning Bolt               46   19.81 |     16    6.15
+  Chain Heal                   24   10.34 |      9    3.46
+  Riptide                       8    3.45 |     13    5.00
+  Healing Stream Totem          8    3.45 |      6    2.31
+  Surging Totem                 5    2.15 |      5    1.92
+  Healing Wave                  3    1.29 |      3    1.15
+  Stormstream Totem             1    0.43 |      3    1.15
+  Ascendance                    1    0.43 |      0    0.00
+  Nature's Swiftness            0    0.00 |      1    0.38
+  Totemic Projection            0    0.00 |      1    0.38
+  Wind Rush Totem               0    0.00 |      1    0.38
+  Purify Spirit                 1    0.43 |      0    0.00
+  TOTAL                        97   41.78 |     58   22.29
+  spell     heal                        raw_k/s  eff_k/s  ovh%   hits
+  1064      heal                           62.1     43.7    30    192
+  73921     heal                           27.2     18.1    33    402
+  382024    heal                            9.4      3.9    59    428
+  61295     heal                            8.5      4.7    45    104
+  52042     heal                            8.1      6.4    21    176
+  1300642   absorb                          3.3      3.3     0     94
+  1263002   heal                            2.4      1.2    49     22
+  1268684   heal                            2.3      1.2    47      3
+  77472     heal                            2.2      0.9    58      3
+  1267745   heal                            2.0      1.6    21     33
+  294020    heal                            1.5      1.2    24     52
+  1287665   heal                            0.9      0.4    53    146
+  TOTAL raw 129.9 k/s eff 86.4 k/s overheal 33%; damage 35.9 k/s
+enc 6 Hahorxqb  143.4 s
+  ability                   casts per_min |    ref ref/min
+  Lightning Bolt               48   20.09 |     16    6.15
+  Chain Heal                   18    7.53 |      9    3.46
+  Riptide                      10    4.19 |     13    5.00
+  Healing Stream Totem          7    2.93 |      6    2.31
+  Surging Totem                 5    2.09 |      5    1.92
+  Stormstream Totem             2    0.84 |      3    1.15
+  Healing Wave                  1    0.42 |      3    1.15
+  Nature's Swiftness            1    0.42 |      1    0.38
+  Totemic Projection            0    0.00 |      1    0.38
+  Wind Rush Totem               0    0.00 |      1    0.38
+  Purify Spirit                 1    0.42 |      0    0.00
+  TOTAL                        93   38.93 |     58   22.29
+  spell     heal                        raw_k/s  eff_k/s  ovh%   hits
+  1064      heal                           40.4     28.5    30    147
+  73921     heal                           28.1     14.9    47    444
+  61295     heal                           11.1      7.8    29    131
+  382024    heal                            9.3      4.8    48    432
+  52042     heal                            7.0      4.2    40    156
+  1267745   heal                            3.7      2.2    40     66
+  1268684   heal                            3.2      0.3    90      6
+  1300642   absorb                          3.1      3.1     0     86
+  1263002   heal                            2.7      1.5    43     26
+  77472     heal                            1.6      1.6     0      1
+  294020    heal                            1.3      1.0    24     79
+  1287665   heal                            0.9      0.4    56    161
+  TOTAL raw 112.4 k/s eff 70.3 k/s overheal 37%; damage 35.2 k/s

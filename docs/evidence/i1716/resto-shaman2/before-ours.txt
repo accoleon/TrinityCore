@@ -1,20 +1,18 @@
 enc 1 Hahorxp  150.5 s
   ability                   casts per_min |    ref ref/min
-  Lava Burst                   36   14.35 |      0    0.00
-  Lightning Bolt               14    5.58 |     16    6.15
-  Riptide                      13    5.18 |     13    5.00
-  Chain Heal                    7    2.79 |      9    3.46
-  Healing Surge                 8    3.19 |      0    0.00
-  Flame Shock                   8    3.19 |      0    0.00
-  Healing Stream Totem          1    0.40 |      6    2.31
-  Healing Wave                  2    0.80 |      3    1.15
-  Surging Totem                 0    0.00 |      5    1.92
+  Lightning Bolt               26   10.36 |     16    6.15
+  Riptide                      12    4.78 |     13    5.00
+  Lava Burst                   22    8.77 |      0    0.00
+  Flame Shock                  15    5.98 |      0    0.00
+  Healing Stream Totem          9    3.59 |      6    2.31
+  Chain Heal                    5    1.99 |      9    3.46
+  Surging Totem                 4    1.59 |      5    1.92
+  Healing Wave                  4    1.59 |      3    1.15
   Stormstream Totem             1    0.40 |      3    1.15
-  Healing Rain                  2    0.80 |      0    0.00
-  Nature's Swiftness            0    0.00 |      1    0.38
-  Totemic Projection            0    0.00 |      1    0.38
   Wind Rush Totem               0    0.00 |      1    0.38
-  TOTAL                        92   36.67 |     58   22.29
+  Totemic Projection            0    0.00 |      1    0.38
+  Nature's Swiftness            0    0.00 |      1    0.38
+  TOTAL                        98   39.06 |     58   22.29
   spell     heal                        raw_k/s  eff_k/s  ovh%   hits
   73921     heal                           18.0     10.9    40    273
   61295     heal                           11.1      6.7    40    159
@@ -30,19 +28,20 @@ enc 1 Hahorxp  150.5 s
   TOTAL raw 60.6 k/s eff 41.2 k/s overheal 32%; damage 34.8 k/s
 enc 2 Hahorxq  147.6 s
   ability                   casts per_min |    ref ref/min
-  Lightning Bolt               49   19.93 |     16    6.15
-  Lava Burst                   36   14.64 |      0    0.00
-  Riptide                      15    6.10 |     13    5.00
+  Lightning Bolt               26   10.57 |     16    6.15
+  Riptide                      13    5.29 |     13    5.00
+  Lava Burst                   24    9.76 |      0    0.00
   Chain Heal                    5    2.03 |      9    3.46
-  Flame Shock                  10    4.07 |      0    0.00
-  Healing Stream Totem          1    0.41 |      6    2.31
-  Surging Totem                 1    0.41 |      5    1.92
+  Flame Shock                  14    5.69 |      0    0.00
+  Healing Stream Totem          8    3.25 |      6    2.31
+  Surging Totem                 5    2.03 |      5    1.92
   Stormstream Totem             0    0.00 |      3    1.15
   Healing Wave                  0    0.00 |      3    1.15
-  Nature's Swiftness            0    0.00 |      1    0.38
-  Totemic Projection            0    0.00 |      1    0.38
+  Nature's Swiftness            1    0.41 |      1    0.38
   Wind Rush Totem               0    0.00 |      1    0.38
-  TOTAL                       117   47.58 |     58   22.29
+  Totemic Projection            0    0.00 |      1    0.38
+  Ascendance                    1    0.41 |      0    0.00
+  TOTAL                        97   39.44 |     58   22.29
   spell     heal                        raw_k/s  eff_k/s  ovh%   hits
   73921     heal                           22.0     13.4    39    348
   61295     heal                           13.2      8.1    39    167

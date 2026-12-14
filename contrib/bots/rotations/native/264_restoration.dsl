@@ -52,6 +52,9 @@ when knows(61295) and ready(61295) -> cast 61295 first(party_members, incoming_p
 when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 party_member
 # step 2: 61295 Riptide
 when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 -> cast 61295 party_member
+# In a raid Riptide goes out at 95 percent: the reference raid shaman keeps both charges rolling (13 casts in 156 s, 77 percent
+# overheal) instead of holding them for a member at 85 percent.
+when knows(61295) and self_level >= 10 and ready(61295) and in_combat and group_members >= 10 and not target_aura(61295) and target_hp_pct <= 95 -> cast 61295 party_member
 # Surging Totem 444995 (replaces Healing Rain) in a raid: on cooldown at the tank, where the melee stand, so its Healing
 # Rain heals six allies a pulse as the retail raid shaman's does (Wowhead / Icy Veins / Method: keep Surging Totem down at
 # all times; the raid finder reference player YrXcwT3CxzbGtPQg#1 casts it 5 times in 156 s at 5-6 allies a pulse).

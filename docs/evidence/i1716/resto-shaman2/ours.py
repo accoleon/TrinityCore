@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per Restoration Shaman bot of the listed encounters: casts per minute by ability (cast events), raw/effective healing
+"""Per Restoration Shaman bot of the listed encounters: casts per minute by ability (cast_verified + cast_unverified events), raw/effective healing
 per second by spell (encounter_spell heal + absorb rows; totems carry the owner's guid), damage done, and the reference
 player's casts per minute beside (refcasts.py output of YrXcwT3CxzbGtPQg#1 actor 10).
 usage: ours.py DB ENC[,ENC...] [NAME_LIKE]"""
@@ -22,7 +22,8 @@ for e in encs:
     dur = (c - o) / 1000
     for g, n in db.execute("select guid, name from encounter_player where encounter=? and name like ?", (e, like)).fetchall():
         casts = {}
-        for s, k in db.execute("select json_extract(payload,'$.spell'), count(*) from event where guid=? and type='cast' and t between ? and ? group by 1", (g, o, c)):
+        # a cast that landed: cast_verified (an aura, damage or heal followed) or cast_unverified (a totem, no observable effect)
+        for s, k in db.execute("select json_extract(payload,'$.spell'), count(*) from event where guid=? and type in ('cast_verified','cast_unverified') and t between ? and ? group by 1", (g, o, c)):
             casts[norm(s)] = casts.get(norm(s), 0) + k
         print('enc %d %s  %.1f s' % (e, n, dur))
         print('  %-24s %6s %7s | %6s %7s' % ('ability', 'casts', 'per_min', 'ref', 'ref/min'))
