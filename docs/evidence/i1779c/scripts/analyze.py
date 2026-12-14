@@ -191,6 +191,14 @@ def main():
               f"per wave {m['per_wave_total'] / 1e6:.2f} M ({m['per_wave_total'] / rmed['per_wave_total']:.2f}); "
               f"per kill {m['blast_total'] / 1e6:.2f} M ({m['blast_total'] / rmed['blast_total']:.2f}); avoidable {m['avoidable_kps']:.1f} k/s; "
               f"deaths {sum(p['deaths'] for p in pulls)}; kills {sum(1 for p in pulls if p['result'] == 'kill')}/{len(pulls)}; waves {len(allw)}")
+        nwaves = int(med([len(p["waves"]) for p in pulls]))
+        same = [r["blast_total"] for r in ref if len(r["waves"]) == nwaves]
+        if same:
+            print(f"  per kill against the reference kills with the same {nwaves} waves ({len(same)} kills, median {med(same) / 1e6:.2f} M): "
+                  f"{m['blast_total'] / med(same):.2f}; worst pull {max(p['blast_total'] for p in pulls) / med(same):.2f}, "
+                  f"best {min(p['blast_total'] for p in pulls) / med(same):.2f}; per wave worst "
+                  f"{max(w['total'] for p in pulls for w in p['waves']) / rmed['per_wave_total']:.2f}, best "
+                  f"{min(w['total'] for p in pulls for w in p['waves']) / rmed['per_wave_total']:.2f}")
         tot = dict(orders=sum(o["orders"] for o in ords), accepted=sum(o["accepted"] for o in ords), unacked=sum(o["unacknowledged"] for o in ords),
                    no_outcome=sum(o["no_outcome"] for o in ords), replaced=sum(o["replaced"] for o in ords))
         final, refused = {}, {}
