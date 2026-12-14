@@ -1,0 +1,44 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_SOAK_ORDERS_H
+#define TRINITYCORE_BOT_SOAK_ORDERS_H
+
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <vector>
+
+class BotInstanceController;
+class Map;
+class WorldObject;
+
+/// The world side of the soak lane (`BotSoakPlan`): the controller's snapshot and plan, and the cast's landing.
+namespace BotSoakOrders
+{
+    /// The controller's tick: the soak casts of the runs' engaged encounters (`bot_encounter_soak`), the members, the
+    /// lane's sweep, the plan and its commit, and the `Group.controller.order` rows of the changes.
+    void Plan(BotInstanceController& controller, Map* map);
+
+    /// Whether \a spellId is the cast of a soak rule of any encounter.
+    bool IsSoakCast(uint32 spellId);
+
+    /// \a caster's soak cast \a castId of \a spellId landed on \a hit (the players its area selected): the lane closes the
+    /// cast's orders (`BotSoakPlan::Lane::Land`) and writes one `Group.controller.soak` row.
+    void NoteCastLanded(WorldObject* caster, ObjectGuid castId, uint32 spellId, std::vector<ObjectGuid> const& hit);
+}
+
+#endif // TRINITYCORE_BOT_SOAK_ORDERS_H

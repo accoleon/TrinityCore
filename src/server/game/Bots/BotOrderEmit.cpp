@@ -76,6 +76,12 @@ namespace BotOrder
                         .UInt("tier", order.Dispel.Tier).Int("need_age_ms", own ? 0 : Diff(order.StateMs, order.Dispel.NeedSinceMs))
                         .UInt("candidates", order.Dispel.Candidates);
                     break;
+                case OrderKind::Soak:
+                    event.UInt("caster_guid", order.Soak.Caster.GetCounter()).UInt("cast_id", order.Soak.CastId.GetCounter())
+                        .Str("role", order.Soak.Marked ? "marked" : "soaker").UInt("rank", order.Soak.Rank)
+                        .UInt("planned", order.Soak.Planned).Real("radius", order.Soak.Radius)
+                        .Real("distance", order.Soak.DistanceYd).Int("land_in_ms", Diff(order.Soak.LandMs, order.StateMs));
+                    break;
             }
             event.Emit();
         }

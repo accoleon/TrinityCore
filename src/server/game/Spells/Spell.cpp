@@ -29,6 +29,7 @@
 #include "BattlePetMgr.h"
 #include "BotAI.h"
 #include "BotRotationMgr.h"
+#include "BotSoakOrders.h"
 #include "CellImpl.h"
 #include "CharmInfo.h"
 #include "CollectionMgr.h"
@@ -4006,6 +4007,16 @@ void Spell::_cast(bool skipCheck)
 
     // The cast-end checks passed - a bot's facing hold has done its job.
     BotAI::NoteFacingCastEnd(this, "landed");
+
+    // An encounter's soak cast lands: the players its area selected close the soak orders of the instance's controller.
+    if (m_caster->IsCreature() && m_caster->GetMap()->IsDungeon() && BotSoakOrders::IsSoakCast(m_spellInfo->Id))
+    {
+        std::vector<ObjectGuid> hit;
+        for (TargetInfo const& target : m_UniqueTargetInfo)
+            if (target.TargetGUID.IsPlayer())
+                hit.push_back(target.TargetGUID);
+        BotSoakOrders::NoteCastLanded(m_caster, m_castId, m_spellInfo->Id, hit);
+    }
 
     // CAST SPELL
     m_spellState = SPELL_STATE_LAUNCHED;

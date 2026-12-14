@@ -26,7 +26,7 @@
 #include <vector>
 
 /// The one order board of an instance: every order the instance controller gives a bot - a kick, a tactic, a group
-/// cooldown, an external, a dispel - as one record (`Order`) with one id sequence, one state machine, one reason enum and one
+/// cooldown, an external, a dispel, a soak - as one record (`Order`) with one id sequence, one state machine, one reason enum and one
 /// change stream.
 ///
 /// A record holds the fields every kind has and, in the member of its kind, the fields only that kind uses. The kinds'
@@ -38,7 +38,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -154,6 +154,22 @@ namespace BotOrder
         uint32 Candidates = 0;          // the dispellers that could take it when it was issued
     };
 
+    /// The fields of a soak order. The order's `Target` is the member the circle forms on (the caster for a circle round
+    /// its caster), its `TargetEntry` the caster's entry and its `Spell` the soak cast.
+    struct SoakFields
+    {
+        ObjectGuid Caster;              // the unit casting the soak
+        ObjectGuid CastId;              // its cast instance (Spell::m_castId)
+        float X = 0.0f;                 // the circle's centre when the order was issued
+        float Y = 0.0f;
+        float Radius = 0.0f;
+        uint32 LandMs = 0;              // the cast's end: the hit lands then
+        uint8 Rank = 0;                 // the soaker's place by distance (1st nearest ...); 0 for the marked member
+        uint8 Planned = 0;              // the hits the planner chose for the cast (the marked member included)
+        bool Marked = false;            // the order's bot is the member the circle forms on: it holds still
+        float DistanceYd = 0.0f;        // the bot's distance from the centre when the order was issued
+    };
+
     struct Order
     {
         uint64 Id = 0;                  // one sequence for every kind
@@ -176,6 +192,7 @@ namespace BotOrder
         CooldownFields Cooldown;
         ExternalFields External;
         DispelFields Dispel;
+        SoakFields Soak;
     };
 
     /// One state change, as the order stood after it.
@@ -226,8 +243,8 @@ namespace BotOrder
     // ---- the rules between kinds -----------------------------------------------------------------------------------
 
     /// Whether \a bot holds an unfired (Issued, Accepted) tactic, group cooldown or external order of a kind other than
-    /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown) neither
-    /// make a bot busy nor are blocked by this rule.
+    /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown) and soak
+    /// orders (where the bot stands, not what it casts) neither make a bot busy nor are blocked by this rule.
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
 
     /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun

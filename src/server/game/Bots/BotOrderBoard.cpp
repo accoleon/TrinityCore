@@ -28,6 +28,7 @@ namespace BotOrder
             case OrderKind::GroupCooldown: return "group_cooldown";
             case OrderKind::External:      return "external";
             case OrderKind::Dispel:        return "dispel";
+            case OrderKind::Soak:          return "soak";
         }
         return "unknown";
     }
@@ -191,7 +192,8 @@ namespace BotOrder
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own)
     {
         for (Order const& order : board.All())
-            if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != own && IsUnfired(order.State))
+            if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != OrderKind::Soak && order.Kind != own
+                && IsUnfired(order.State))
                 return true;
         return false;
     }

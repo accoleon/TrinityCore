@@ -29,7 +29,9 @@
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotHazardMgr.h"
+#include "BotInstanceController.h"
 #include "BotLfgMgr.h"
+#include "BotOrderEmit.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
 #include "BotFightMgr.h"
@@ -13738,6 +13740,8 @@ namespace
     constexpr float BOT_SOAK_MAX_WALK_YD = 30.0f;
     constexpr std::size_t BOT_SOAK_MIN_SOAKERS = 8;
     constexpr int32 BOT_SOAK_REACTION_MS = 1500;
+    // The executor's own reach check leaves this to turn and start: the planner already chose a member that reaches.
+    constexpr int64 BOT_SOAK_ORDER_REACTION_MS = 500;
 
     void TrimSoakers(std::vector<std::pair<float, Player*>>& candidates, std::size_t soakers, int32 remainingMs, float radius)
     {
@@ -13762,6 +13766,127 @@ namespace
     }
 }
 
+void BotAI::MoveIntoSoak(Unit const* centre, float offsetYd, float keepYd)
+{
+    if (me->GetExactDist2d(centre) <= keepYd)
+    {
+        if (me->isMoving())
+            me->StopMoving();
+        return;
+    }
+    uint32 const now = getMSTime();
+    if (_encounterSoakMoveMs && getMSTimeDiff(_encounterSoakMoveMs, now) < 500)
+        return;
+    _encounterSoakMoveMs = now ? now : 1;
+    float const angle = centre->GetAbsoluteAngle(me);
+    float const x = centre->GetPositionX() + offsetYd * std::cos(angle);
+    float const y = centre->GetPositionY() + offsetYd * std::sin(angle);
+    float z = centre->GetPositionZ();
+    me->UpdateAllowedPositionZ(x, y, z);
+    float dx = x, dy = y, dz = z;
+    BotEncounter::DetourFor(me, dx, dy, dz);
+    if (UseWalkAbility(dx, dy, dz, "soak") != 2)
+        me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
+}
+
+Optional<bool> BotAI::ExecuteSoakOrder()
+{
+    Group const* const group = me->GetGroup();
+    if (!group)
+        return {};
+    struct Mine
+    {
+        uint64 Id = 0;
+        BotOrder::OrderState State = BotOrder::OrderState::Issued;
+        ObjectGuid Caster;
+        ObjectGuid Centre;
+        uint32 Spell = 0;
+        uint32 LandMs = 0;
+        float Radius = 0.0f;
+        uint8 Rank = 0;
+        uint8 Planned = 0;
+        bool Marked = false;
+    };
+    Optional<Mine> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return {};
+        BotSoakPlan::Lane lane = controller->SoakLane();
+        if (!lane.Planned(group->GetGUID()))
+            return {};
+        if (BotOrder::Order const* const order = lane.OpenOrderOf(me->GetGUID()))
+            mine = Mine{ order->Id, order->State, order->Soak.Caster, order->Target, order->Spell, order->Soak.LandMs,
+                order->Soak.Radius, order->Soak.Rank, order->Soak.Planned, order->Soak.Marked };
+    }
+    if (!mine)
+        return false;
+
+    uint32 const now = getMSTime();
+    Unit* const centre = mine->Marked ? me : ObjectAccessor::GetUnit(*me, mine->Centre);
+    float const distance = centre ? me->GetExactDist2d(centre) : 0.0f;
+
+    // The executor's check: the reasons it cannot carry the order out before the cast lands.
+    BotOrder::Reason refusal = BotOrder::Reason::None;
+    if (mine->State == BotOrder::OrderState::Issued)
+    {
+        if (!me->IsAlive())
+            refusal = BotOrder::Reason::Dead;
+        else if (me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            refusal = BotOrder::Reason::Stunned;
+        else if (!centre || !centre->IsAlive() || centre->GetMap() != me->GetMap())
+            refusal = BotOrder::Reason::TargetGone;
+        else if (!mine->Marked && distance > mine->Radius)
+        {
+            float const runSeconds = float(std::max<int64>(BotOrder::Diff(mine->LandMs, now) - BOT_SOAK_ORDER_REACTION_MS, 0)) / 1000.0f;
+            if (me->HasUnitState(UNIT_STATE_ROOT))
+                refusal = BotOrder::Reason::Stunned;
+            else if (distance > mine->Radius + me->GetSpeed(MOVE_RUN) * runSeconds)
+                refusal = BotOrder::Reason::Range;
+        }
+    }
+
+    bool fire = false;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return {};
+        BotOrder::Board& board = controller->OrderBoard();
+        if (mine->State == BotOrder::OrderState::Issued)
+            board.Ack(mine->Id, refusal, now);
+        if (refusal == BotOrder::Reason::None && mine->State != BotOrder::OrderState::Fired)
+            fire = controller->SoakLane().Fire(mine->Id, now);
+        BotOrder::EmitChanges(board, me->GetMap());
+    }
+    // A bot that dies or loses its centre after accepting holds nothing; the controller's sweep closes the order.
+    if (refusal != BotOrder::Reason::None || !centre || !me->IsAlive())
+        return false;
+
+    if (fire || _encounterSoakCaster != mine->Caster)
+    {
+        _encounterSoakCaster = mine->Caster;
+        _encounterSoakMarked = mine->Centre;
+        _encounterSoakMoveMs = 0;
+        Unit const* const caster = ObjectAccessor::GetUnit(*me, mine->Caster);
+        BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
+        BotEvent("Combat", "encounter", "soak").Bot(me).UInt("encounter", policy ? policy->DungeonEncounterId : 0)
+            .UInt("spell", mine->Spell).Str("caster", caster ? caster->GetName() : "")
+            .Str("marked", centre->GetName()).Str("role", mine->Marked ? "marked" : "soaker").UInt("soaker_rank", mine->Rank)
+            .Real("distance", distance).Real("radius", mine->Radius).Int("remaining_ms", BotOrder::Diff(mine->LandMs, now))
+            .UInt("order_id", mine->Id).UInt("planned", mine->Planned).Emit();
+    }
+
+    if (mine->Marked)
+    {
+        // The marked member holds still so the soakers reach it.
+        if (me->isMoving())
+            me->StopMoving();
+        return true;
+    }
+    MoveIntoSoak(centre, 1.5f, mine->Radius * 0.4f);
+    return true;
+}
+
 bool BotAI::UpdateEncounterSoak()
 {
     auto release = [this]()
@@ -13773,7 +13898,13 @@ bool BotAI::UpdateEncounterSoak()
     };
 
     Group* const group = me->GetGroup();
-    if (!me->IsAlive() || !group || !me->IsInCombat())
+    if (!group)
+        return release();
+    // The controller's soak order decides, and refuses an order the bot cannot carry out; the bot's own choice below
+    // runs only where no controller plans its party.
+    if (Optional<bool> const ordered = ExecuteSoakOrder())
+        return *ordered ? true : release();
+    if (!me->IsAlive() || !me->IsInCombat())
         return release();
 
     BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
@@ -13840,27 +13971,7 @@ bool BotAI::UpdateEncounterSoak()
                         .UInt("circles", uint32(casters.size())).Emit();
                 }
 
-                uint32 const now = getMSTime();
-                if (distance > rule.Radius * 0.5f)
-                {
-                    if (!_encounterSoakMoveMs || getMSTimeDiff(_encounterSoakMoveMs, now) >= 500)
-                    {
-                        _encounterSoakMoveMs = now ? now : 1;
-                        float const angle = caster->GetAbsoluteAngle(me);
-                        float const x = caster->GetPositionX() + 2.0f * std::cos(angle);
-                        float const y = caster->GetPositionY() + 2.0f * std::sin(angle);
-                        float z = caster->GetPositionZ();
-                        me->UpdateAllowedPositionZ(x, y, z);
-                        {
-                            float dx = x, dy = y, dz = z;
-                            BotEncounter::DetourFor(me, dx, dy, dz);
-                            if (UseWalkAbility(dx, dy, dz, "soak") != 2)
-                                me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
-                        }
-                    }
-                }
-                else if (me->isMoving())
-                    me->StopMoving();
+                MoveIntoSoak(caster, 2.0f, rule.Radius * 0.5f);
                 return true;
             }
 
@@ -13914,27 +14025,7 @@ bool BotAI::UpdateEncounterSoak()
                 return true;
             }
 
-            uint32 const now = getMSTime();
-            if (distance > rule.Radius * 0.4f)
-            {
-                if (!_encounterSoakMoveMs || getMSTimeDiff(_encounterSoakMoveMs, now) >= 500)
-                {
-                    _encounterSoakMoveMs = now ? now : 1;
-                    float const angle = marked->GetAbsoluteAngle(me);
-                    float const x = marked->GetPositionX() + 1.5f * std::cos(angle);
-                    float const y = marked->GetPositionY() + 1.5f * std::sin(angle);
-                    float z = marked->GetPositionZ();
-                    me->UpdateAllowedPositionZ(x, y, z);
-                    {
-                        float dx = x, dy = y, dz = z;
-                        BotEncounter::DetourFor(me, dx, dy, dz);
-                        if (UseWalkAbility(dx, dy, dz, "soak") != 2)
-                            me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
-                    }
-                }
-            }
-            else if (me->isMoving())
-                me->StopMoving();
+            MoveIntoSoak(marked, 1.5f, rule.Radius * 0.4f);
             return true;
         }
     }
