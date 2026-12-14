@@ -1,0 +1,12 @@
+# Wave 3 (build 0ef183f71f, the final one): p-i = encounter 9, q-j = 10, p-k = 11, q-m = 12; 25 players, 0 deaths each
+log Server.log "encounter 9 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 10 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 11 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 12 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# The boot errors of the two scripts are gone and Prompt Prognosis heals
+log Server.log "spell_pri_eternal_sanctity|spell_pri_guardian_spirit" == 0
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 1215245" == 0
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 440671 AND ScriptName = 'spell_pri_preemptive_care'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_15_world_holy_priest_scripts.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_30_characters_bot_rotation_holy_priest.sql'" == 1
+db "SELECT LOCATE('self_mana_pct >= 50 and target_hp_pct <= 95 -> cast 2061', rotation) > 0 FROM bot_rotation_strategies WHERE name = 'native' AND spec_id = 257" == 1
