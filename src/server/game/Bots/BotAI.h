@@ -1461,6 +1461,7 @@ private:
         uint32 Yields = 0;            // backward moves yielded to (faced the path)
         uint32 SideFacings = 0;       // backward moves faced sideways (`melee_side_facing`)
         uint32 HoldTicks = 0;         // ticks the facing hold owned the facing
+        uint32 FrontStrikeTicks = 0;  // ticks a channel striking ahead of the bot held the target in front
         uint32 Targets = 0;           // target changes
     };
     CombatFacing _combatFacing;
