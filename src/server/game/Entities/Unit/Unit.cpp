@@ -1213,9 +1213,9 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
                                 if (!damageTaken)
                                     return false;
 
-                                // Damage from a creature does not push back a player's cast (retail combat logs: a mage's
-                                // Fireball keeps its cast time through boss and add hits); a player's damage does.
-                                if (victim->IsPlayer() && attacker && attacker->IsCharmedOwnedByPlayerOrPlayer()
+                                // A creature's spell damage does not push back a player's cast; its melee swings and a
+                                // player's damage do (retail combat logs).
+                                if (victim->IsPlayer() && (!spellProto || (attacker && attacker->IsCharmedOwnedByPlayerOrPlayer()))
                                     && spell->m_spellInfo->InterruptFlags.HasFlag(SpellInterruptFlags::DamagePushbackPlayerOnly))
                                     return true;
 
