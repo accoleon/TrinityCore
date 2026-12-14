@@ -28,9 +28,9 @@ when knows(198589) and self_level >= 18 and ready(198589) and in_combat and self
 # Vengeful Retreat and The Hunt while The Hunt is ready, then the form - the form resets Voidblade's cooldown, and The
 # Hunt's strike lands as the form begins (SimulationCraft's voidscarred_hunt_entry; the reference Devourer opens each
 # window this way).
-# Hungering Slash 1239525 / Reaper's Toll 1245523 take the Voidblade button; their slash strikes within 8 yards of the bot,
-# so the button is pressed for them only within 5 yards of the victim.
-when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) and (not has_aura(1239525) or victim_distance <= 5) -> cast 1245412 victim
+# Hungering Slash 1239525 takes the Voidblade button; at the entry it is not pressed, since the form turns the held
+# Hungering Slash into Reaper's Toll (the reference never casts Hungering Slash between the entry Voidblade and the form).
+when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) and not has_aura(1239525) -> cast 1245412 victim
 when knows(198793) and knows(1246167) and ready(198793) and ready(1246167) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) -> cast 198793
 when knows(1246167) and ready(1246167) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) -> cast 1246167 victim
 # Void Metamorphosis: Vengeful Retreat while Voidstep 1223157 (from Reaper's Toll) gives it a charge; it is off the global
