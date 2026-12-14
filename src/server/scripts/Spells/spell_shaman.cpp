@@ -3823,6 +3823,55 @@ class spell_sha_voltaic_blaze : public SpellScript
     }
 };
 
+// 1259471 - Purging Flames
+// Effect 1 procs the Purging Flames buff 1259491 on any harmful spell in the client data (no spell class mask); the buff is
+// Voltaic Blaze's ("Voltaic Blaze unleashes volcanic rage"), so only a Voltaic Blaze cast grants it.
+class spell_sha_purging_flames : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id == SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_purging_flames::CheckProc);
+    }
+};
+
+// 1259491 - Purging Flames
+// The buff empowers the next Lava Burst cast; that Lava Burst spends it.
+class spell_sha_purging_flames_buff : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_LAVA_BURST, SPELL_SHAMAN_LAVA_BURST_DAMAGE });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && (spellInfo->Id == SPELL_SHAMAN_LAVA_BURST || spellInfo->Id == SPELL_SHAMAN_LAVA_BURST_DAMAGE);
+    }
+
+    void Spend(ProcEventInfo& /*eventInfo*/)
+    {
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_purging_flames_buff::CheckProc);
+        AfterProc += AuraProcFn(spell_sha_purging_flames_buff::Spend);
+    }
+};
+
 // 1259101 - Voltaic Blaze: always a critical strike
 class spell_sha_voltaic_blaze_nature_damage : public SpellScript
 {
@@ -5661,6 +5710,8 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_voltaic_blaze_aura);
     RegisterSpellScript(spell_sha_voltaic_blaze_nature_damage);
     RegisterSpellScript(spell_sha_voltaic_blaze_talent);
+    RegisterSpellScript(spell_sha_purging_flames);
+    RegisterSpellScript(spell_sha_purging_flames_buff);
     RegisterSpellScript(spell_sha_windfury_weapon);
     RegisterSpellScript(spell_sha_windfury_weapon_proc);
     RegisterSpellScript(spell_sha_windveil);

@@ -59,3 +59,9 @@ when knows(51505) and ready(51505) and in_combat and not has_aura(260734) -> cas
 when knows(188443) and ready(188443) and in_combat and target_enemies_within(10) >= 3 -> cast 188443
 when knows(462757) and ready(462757) and in_combat and not own_aura_up(462757) and not weapon_imbued(462757) and not poison_class_up(462757) and not heal_not_needed(462757) and not dot_still_running(462757) -> cast 462757
 when knows(188196) and ready(188196) and in_combat -> cast 188196
+# On the move the cast-time spells above are skipped and the walk goes on to the instants below them: Lava Burst under
+# Lava Surge (77762 makes it instant) is cast even with Master of the Elements up, then Flame Shock (470411, Voltaic Blaze
+# while its override holds) fills the move instead of an idle global cooldown. Lightning Bolt under Stormkeeper is instant
+# and stays ahead of both.
+when is_moving and knows(51505) and ready(51505) and in_combat and victim and has_aura(77762) -> cast 51505
+when is_moving and knows(470411) and ready(470411) and in_combat and victim -> cast 470411 victim
