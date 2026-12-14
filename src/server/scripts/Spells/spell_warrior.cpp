@@ -2835,6 +2835,83 @@ class spell_warr_master_of_warfare : public AuraScript
     int32 _attempts = 0;
 };
 
+// 1269394 - Master of Warfare, the stack each Heroic Strike applies. Effects 1 (Mortal Strike, Cleave and Overpower damage)
+// and 2 (their critical strike damage) carry 0 in the spell data; the talent 1269306 holds the value per stack in its effects
+// 0 and 1 in tenths of a percent (the tooltip's ${$s1/10}.1%). Without the talent the stack keeps only its armor penetration.
+class spell_warr_master_of_warfare_stack : public AuraScript
+{
+    static constexpr uint32 STACK_BONUS_TALENT = 1269306;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { STACK_BONUS_TALENT, EFFECT_1 } });
+    }
+
+    template <SpellEffIndex TalentEffect>
+    static void CalcAmount(AuraScript const& script, AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit const* owner = script.GetUnitOwner();
+        if (AuraEffect const* talent = owner ? owner->GetAuraEffect(STACK_BONUS_TALENT, TalentEffect) : nullptr)
+            amount = talent->GetAmount() / 10.0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_master_of_warfare_stack::CalcAmount<EFFECT_0>, EFFECT_1, SPELL_AURA_ADD_PCT_MODIFIER);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_master_of_warfare_stack::CalcAmount<EFFECT_1>, EFFECT_2, SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
+// 772 - Rend, 845 - Cleave, 12294 - Mortal Strike: the Rend bleed 388539. Rend's own spell data carries only its instant
+// damage. Cleave inflicts Rend on every target it hits when the warrior knows Rend; with Bloodletting 383154 Mortal Strike
+// inflicts it on a target below the talent's effect 2 health percent.
+class spell_warr_rend_bleed : public SpellScript
+{
+    static constexpr uint32 BLOODLETTING = 383154;
+    static constexpr uint32 MORTAL_STRIKE = 12294;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_REND, SPELL_WARRIOR_REND_AURA }) && ValidateSpellEffect({ { BLOODLETTING, EFFECT_2 } });
+    }
+
+    bool Load() override
+    {
+        Unit* caster = GetCaster();
+        switch (GetSpellInfo()->Id)
+        {
+            case SPELL_WARRIOR_REND:
+                return true;
+            case MORTAL_STRIKE:
+                return caster->HasSpell(SPELL_WARRIOR_REND) && caster->HasAuraEffect(BLOODLETTING, EFFECT_2);
+            default:
+                return caster->HasSpell(SPELL_WARRIOR_REND);
+        }
+    }
+
+    void HandleRend(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (GetSpellInfo()->Id == MORTAL_STRIKE)
+        {
+            AuraEffect const* bloodletting = caster->GetAuraEffect(BLOODLETTING, EFFECT_2);
+            if (!bloodletting || !target->HealthBelowPct(int32(bloodletting->GetAmount())))
+                return;
+        }
+
+        caster->CastSpell(target, SPELL_WARRIOR_REND_AURA, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warr_rend_bleed::HandleRend, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 // Slayer's Dominance (444767, Slayer keystone): "Your attacks against your primary target have a $?c1[$s2][$s1]% chance to
 // overwhelm their defenses and trigger a Slayer's Strike." Effect 0 is a proc trigger aura with no trigger spell whose amount
 // is the chance per ability for Fury and Protection (15); effect 1 is Arms' chance (25). The proc flags are melee and harmful
@@ -3270,6 +3347,8 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_meat_cleaver_damage_bonus_thunder_clap);
     RegisterSpellScript(spell_warr_mortal_strike);
     RegisterSpellScript(spell_warr_master_of_warfare);
+    RegisterSpellScript(spell_warr_master_of_warfare_stack);
+    RegisterSpellScript(spell_warr_rend_bleed);
     RegisterSpellScript(spell_warr_arms_12_1_class_set_2pc_slam);
     RegisterSpellScript(spell_warr_12_1_class_set_spent_buff);
     RegisterSpellScript(spell_warr_fury_12_1_class_set_2pc);
