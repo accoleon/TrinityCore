@@ -72,6 +72,15 @@ namespace BotOutputModel
         {
             out.X = row->Primary ? primary : ilvl;
             out.Rate = row->RateAt(out.X);
+            // Outside the build row's own range (often one item level) the spec row's slope carries it, within the spec
+            // row's range.
+            if (buildRow && specRow && buildRow->Primary == specRow->Primary)
+            {
+                double const inBuild = std::clamp(out.X, std::min(buildRow->XMin, buildRow->XMax), std::max(buildRow->XMin, buildRow->XMax));
+                double const inSpec = std::clamp(out.X, std::min(specRow->XMin, specRow->XMax), std::max(specRow->XMin, specRow->XMax));
+                if (inSpec != inBuild)
+                    out.Rate = std::max(0.0, buildRow->A + buildRow->B * inBuild + specRow->B * (inSpec - inBuild));
+            }
             out.Spread = row->Spread;
             out.Fit = *row;
             out.HasRow = true;

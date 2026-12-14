@@ -1,0 +1,199 @@
+# The raid finder Nek'zali roster (3470-raid-finder-nekzali.stage) with each bot's exact gear set replaced by
+# `gear provision <role> raid` (Raid_Normal drops): the low-gear raid of the forced boss-through run (item 1806).
+# stage-library from-report: report YrXcwT3CxzbGtPQg, fight 1
+# reference: 3470-raid-finder-nekzali.json
+# encounter: Nek'zali the Soulcoiler (3470), difficulty: Raid Finder, kill, 25 players
+# bot item level (Warcraft Logs average equipped):
+#   Doukrath     Druid        Guardian       320
+#   Thaedrelx    DeathKnight  Blood          327
+#   Flolarsiar   Priest       Holy           326
+#   Getelsith    Paladin      Holy           275
+#   Hahorx       Shaman       Restoration    330
+#   Vlishougels  Paladin      Holy           302
+#   Breltok      Druid        Restoration    310
+#   Bezeik       Druid        Restoration    325
+#   Reglae       Priest       Discipline     273
+#   Briafaes     Priest       Shadow         323
+#   Sithelrir    Mage         Frost          283
+#   Gedorzeix    Paladin      Retribution    327
+#   Kiatox       Warrior      Fury           291
+#   Brebroularx  Shaman       Enhancement    324
+#   Shasuhiath   Druid        Balance        321
+#   Tharmax      Paladin      Retribution    327
+#   Thaenor      Mage         Arcane         314
+#   Zeflarm      Shaman       Elemental      326
+#   Batregler    Mage         Arcane         328
+#   Saeleitou    Warrior      Arms           284
+#   Bogil        Mage         Arcane         326
+#   Keiheivlorl  Mage         Fire           278
+#   Serakrur     Shaman       Elemental      329
+#   Butei        Paladin      Retribution    328
+#   Mellezel     Druid        Balance        314
+# bot names are generated; no player name is in this file
+
+# reference-player: Druid-Guardian 1
+bot Doukrath NightElf Female Druid Guardian 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZsMmhBAAAAAMjNDAAAAamtZZmZGAALYmBYxYYALWAAzsBD
+  gear provision tank raid
+
+# reference-player: DeathKnight-Blood 1
+bot Thaedrelx Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279604 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyMzwMmZmhZbmZmmZxMjZmxAAAAAmhZmZmZMzYAAzMzMzAAAYgBmxiGLbA2GwGgZMAAAzMAGA
+  gear provision tank raid
+  .bots give Thaedrelx 241324 1
+
+# reference-player: Priest-Holy 1
+bot Flolarsiar Draenei Male Priest Holy 90
+  runes 1279599 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYBmZWGzMmZMMDzsMzYGAAAAzYWmBzMzwMjZAMTNAmZBDhxsMAjBWMzMLAMDGjhZGgZmZgB
+  gear provision healer raid
+
+# reference-player: Paladin-Holy 2
+# finder_role dps: healer spec past the wing's healer seats: 69 casts, 6.04M healing done
+bot Getelsith Dwarf Male Paladin Holy 90
+  finder_role dps
+  runes none
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwMAAw2MzMjZMzYxYmZYZwMLmJxYGzMDjZLDADYYDsxyMmZZ2mZmtGAAAgFAYzwYGzwMAAmZYGjhB
+  gear provision healer raid
+
+# reference-player: Shaman-Restoration 1
+# runes: Overload sized from the Core Rune heal half (no damage hit logged)
+bot Hahorx Draenei Male Shaman Restoration 90
+  runes 1279599 1287555 1279612 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsssNzMzYMzYmBsAbwMW0YbAMDsZGmBLjxMNbLzMbmZmFWMjZMsMLDAAAMzMYmBAGMD
+  gear provision healer raid
+  .bots give Hahorx 241324 1
+
+# reference-player: Paladin-Holy 1
+# finder_role dps: healer spec past the wing's healer seats: 113 casts, 3.34M healing done
+bot Vlishougels Dwarf Female Paladin Holy 90
+  finder_role dps
+  runes none
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwMAAD2GzMzMjZmZBmZYZsZmFjmYYMzMMmtMAMAsB2YZmZAAAgZmttFLzMsBMYzAzYGmBwMDAzYMaA
+  gear provision healer raid
+
+# reference-player: Druid-Restoration 1
+bot Breltok Worgen Female Druid Restoration 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CkGAAAAAAAAAAAAAAAAAAAAAAMMmZbMzMzMmthhxswsZbGAAAAAAAAAAsYoZbMmmBMmFzMjhhxAAAAAYAAmBstMWw0Mz2AAAAYhxMzwM2ANDAmZAADA
+  gear provision healer raid
+
+# reference-player: Druid-Restoration 2
+# runes: Overload sized from the Core Rune heal half (no damage hit logged)
+bot Bezeik NightElf Male Druid Restoration 90
+  runes 1279599 1287555 1279609 1279614
+  talents CkGAAAAAAAAAAAAAAAAAAAAAAYMmZZmZMzMmthZwsZsNmBAAAAAAAAAAbQzmZMNzgZMLjZmZYYGAAAAAAAAAAAAAmtZWa2mZzGzMzAzAjmBAYmBgB
+  gear provision healer raid
+
+# reference-player: Priest-Discipline 1
+bot Reglae Human Male Priest Discipline 90
+  runes none
+  talents CAQAAAAAAAAAAAAAAAAAAAAAAADsMDWmZMGzwMbzYmZmZMzAAAAAAAAAAYGzyMMDzwMmZwmpZiBYmFMEGzyAMGsAAAjZmZMYGgZmZAzA
+  gear provision healer raid
+
+# reference-player: Priest-Shadow 1
+bot Briafaes Dwarf Female Priest Shadow 90
+  runes 1279596 1287555 1279613
+  talents CIQAAAAAAAAAAAAAAAAAAAAAAMMjZGAAAAAAAAAAAghZxMGLzMMzyMDzY2mZGjHYGbIzYxMNAzAMziZY2MAkxYBAzMgxMzMzsNmZZZAmBDA
+  gear provision dps raid
+
+# reference-player: Mage-Frost 1
+bot Sithelrir Gnome Male Mage Frost 90
+  runes none
+  talents CAEAAAAAAAAAAAAAAAAAAAAAAYsZsMzMzGzMTMzYMzMzMMzMzYGzsMTzMLzCAAAsAAAbAAAgFA22GzMzgZzwMzYDAAAMzgZYmBMwAA
+  gear provision dps raid
+
+# reference-player: Paladin-Retribution 3
+bot Gedorzeix Dwarf Female Paladin Retribution 90
+  runes 1279599 1279604 1287555 1279613 1279614
+  talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAANbbzMzyYGzAAAAAAYmysNDzMz2Y2GmZbGzMGDzYBAAAMz02Mz2MAgNADsAjZYgZMzshtZwwYYwA
+  gear provision dps raid
+
+# reference-player: Warrior-Fury 1
+bot Kiatox Human Male Warrior Fury 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgGDDjZ2WmxMzMzMmZmZmZmZ2mZYmxsMmZGAAIMwCssY0YGAzCmxCgZwAAmZAMYxMjBjB
+  gear provision dps raid
+
+# reference-player: Shaman-Enhancement 1
+bot Brebroularx Dwarf Male Shaman Enhancement 90
+  runes 1279599 1287555 1279612 1279614
+  talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMjZmZmZmZmZGzYGAAAAAAAAAsAbwMW0YbAMDYDgZZGzYssMjNmZMz2MzMDDjZAAGwYMjYmBYwYA
+  gear provision dps raid
+  .bots give Brebroularx 241322 1
+
+# reference-player: Druid-Balance 1
+bot Shasuhiath NightElf Male Druid Balance 90
+  runes 1279599 1287555 1279612
+  talents CYGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2oMbNjxMDDmlZmZmBDYWmZZmFzMzsMz2MLjHYmZshhBYssNzgxsMAmAAAAswMzA22GGDAAMzADA
+  gear provision dps raid
+  .bots give Shasuhiath 241322 1
+  .bots give Shasuhiath 241311 1
+
+# reference-player: Paladin-Retribution 2
+bot Tharmax Dwarf Female Paladin Retribution 90
+  runes 1279596 1279604 1287555 1279612 1279614
+  talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzYGAAAAAAzUmlZYmx2Y2GmZbGjxYYGLsBgZZ2mZmtGAAAYBwAgxMMwMmZ2AmZGGzYwA
+  gear provision dps raid
+
+# reference-player: Mage-Arcane 2
+bot Thaenor Human Female Mage Arcane 90
+  runes none
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGGLzMmFbmZoZmZAAAYAAzMTzyyyMAA2AAYBmZmxmlZMzyMGzYmZYjZmZmZAAGAAgBYmBMDAGmZG
+  gear provision dps raid
+
+# reference-player: Shaman-Elemental 2
+bot Zeflarm Draenei Female Shaman Elemental 90
+  runes 1279599 1287555 1279609 1279614
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmtZmZMWWMtxMz2YZGzMGzysMzsMMmZWAAGAYmxwwA
+  gear provision dps raid
+  .bots give Zeflarm 241327 1
+
+# reference-player: Mage-Arcane 1
+bot Batregler Human Female Mage Arcane 90
+  runes 1279599 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAMzwYZm5BmFMzQzMzAAAwAAmZmmlllZAAsBAwGMzMsZZGzsMjxMzMzwCzMzMzAAMAAADwMDwAghZmB
+  gear provision dps raid
+
+# reference-player: Warrior-Arms 1
+bot Saeleitou Dwarf Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279616
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZmZmZxMzMzwMmZAAAAAMWmZgJMW2GYBMgZYCMwGYmhx2gZbmtBYmBAGGA
+  gear provision dps raid
+
+# reference-player: Mage-Arcane 3
+bot Bogil Gnome Female Mage Arcane 90
+  runes 1279599 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmZmFMzQzMzAAAwAAmZmmlllZAAsBAwGMzMsZZGzsMjxMzMzwCzMz8AzAAMAAADwMDwAghZmB
+  gear provision dps raid
+  .bots give Bogil 241321 1
+
+# reference-player: Mage-Fire 1
+bot Keiheivlorl Draenei Male Mage Fire 90
+  runes none
+  talents C8DAAAAAAAAAAAAAAAAAAAAAAMzwYZmxswMzIzMzAAAwAAmZmmltlZAA2MzY2mxYmBAAAAA2MzMzMAAYGjZMzYmZzAYmBYMMAjB
+  gear provision dps raid
+  .bots give Keiheivlorl 241324 1
+
+# reference-player: Shaman-Elemental 1
+bot Serakrur Draenei Female Shaman Elemental 90
+  runes 1279599 1287555 1279612 1279614
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbbzMGjZZZZMmhZAAAAgFzsBDYAzGTgZBAmtZmZM2WMtxMz2YZGzMGWmlZmlhxMzCAwMAYmxwwA
+  gear provision dps raid
+
+# reference-player: Paladin-Retribution 1
+bot Butei Dwarf Female Paladin Retribution 90
+  runes 1279599 1279604 1287555 1279612 1279614
+  talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzYGAAAAAAzUmlZYmx2Y2GmZbGjxYYGLsBgZb2mZmlGAAAYBwALwYGGYGzMbAzMDjhBD
+  gear provision dps raid
+
+# reference-player: Druid-Balance 2
+bot Mellezel Worgen Male Druid Balance 90
+  runes 1279599 1287555 1279609
+  talents CYGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWoMLNjxMDMswMzMMw8AzyMbzYGzMLzsYMmZmBMMADw22YBTzMLDAAAA2YmZMYbbMjBAmZAw2A
+  gear provision dps raid
+
+raid Doukrath,Thaedrelx,Flolarsiar,Getelsith,Hahorx,Vlishougels,Breltok,Bezeik,Reglae,Briafaes,Sithelrir,Gedorzeix,Kiatox,Brebroularx,Shasuhiath,Tharmax,Thaenor,Zeflarm,Batregler,Saeleitou,Bogil,Keiheivlorl,Serakrur,Butei,Mellezel
+  finder 3316

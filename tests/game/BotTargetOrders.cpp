@@ -590,6 +590,17 @@ TEST_CASE("Output model: a build row overrides the spec row, x is clamped, a spe
     p = table.Project(62, "export:09b81271", Role::Damage, 320.0, 0.0);
     REQUIRE(std::string(p.Source) == "build");
     REQUIRE(std::fabs(p.Rate - 100000.0) < 1.0);
+    // Below the build row's one item level, the spec row's slope: 100000 - 1293.6 * 20.
+    Row single = arcane;
+    single.Build = "export:single";
+    single.A = 100000.0;
+    single.B = 0.0;
+    single.XMin = single.XMax = 320.0;
+    table.Add(single, Role::Damage);
+    p = table.Project(62, "export:single", Role::Damage, 300.0, 0.0);
+    REQUIRE(std::fabs(p.Rate - (100000.0 - 1293.6 * 20.0)) < 1.0);
+    p = table.Project(62, "export:single", Role::Damage, 320.0, 0.0);
+    REQUIRE(std::fabs(p.Rate - 100000.0) < 1.0);
     p = table.Project(62, "export:unknown", Role::Damage, 320.0, 0.0);
     REQUIRE(std::string(p.Source) == "spec");
     // Spec 66 has no row: the median of the three damage rows at x 320 (30000, 46000, 76310).

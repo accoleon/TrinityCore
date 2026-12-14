@@ -225,7 +225,10 @@ namespace
         double mana = 0.0;
         double maxMana = 0.0;
         std::vector<std::pair<Player*, BotOutputModel::Projection>> healers;
-        input.PriorRatePerSec = PriorRaidRate(members);
+        // The model's rate is the boss's damage a second over a whole pull (the time on its phase adds included): over the
+        // encounter's units (the boss and its phase adds, the work below) the same pull deals it that much more.
+        float const priorBossRate = PriorRaidRate(members);
+        input.PriorRatePerSec = priorBossRate * (1.0f + rite.PhaseAddHealthOfBoss);
         for (Player* const member : members)
         {
             BotAI* const ai = AiOf(member);
@@ -501,7 +504,8 @@ namespace
             bool const damageOk = verdict.KillSec > 0.0f && verdict.KillSec <= strategyConfig.MaxKillSec && verdict.MarginSec >= 0.0f;
             BotEvent("Group", "controller", "strategy").Bot(reader).By("framework").UInt("party", groupGuid.GetCounter())
                 .UInt("encounter", encounter).Real("fight_s", fightSec)
-                .Real("raid_dps", rate).Real("prior_dps", input.PriorRatePerSec).Real("measured_dps", input.MeasuredRatePerSec)
+                .Real("raid_dps", rate).Real("prior_dps", input.PriorRatePerSec).Real("prior_boss_dps", priorBossRate)
+                .Real("measured_dps", input.MeasuredRatePerSec)
                 .Real("measured_weight", input.MeasuredWeight).Real("boss_health", double(boss->GetHealth()))
                 .Real("echo_health", phaseAddsWork).Real("kill_work", killWork).Str("phase", beforePhase ? "stage_one" : phaseAddsAlive ? "intermission" : "stage_two")
                 .Real("kill_eta", killSec).Real("horizon_eta", verdict.KillSec).Real("rage_eta", verdict.RageSec)
