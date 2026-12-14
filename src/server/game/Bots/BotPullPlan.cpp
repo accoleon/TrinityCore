@@ -241,7 +241,8 @@ namespace BotPullPlan
             int64 at = int64(phase->second->StartMs) + cast.PhaseMs;
             if (auto const shift = plan.Shifts.find({ cast.Phase, cast.CasterEntry, cast.Spell }); shift != plan.Shifts.end())
                 at += shift->second;
-            if (at < int64(in.NowMs))
+            // A cast already begun still plans the windows it opens later (a raid cooldown window after it).
+            if (at + std::max<int64>(cast.WindowToMs, cast.CastMs) < int64(in.NowMs) || at < 0)
                 continue;
             timed.push_back({ &cast, uint32(at) });
         }
@@ -269,6 +270,32 @@ namespace BotPullPlan
             base.EndMs = t.AtMs + cast.CastMs;
             base.PhaseMs = t.AtMs - std::min(t.AtMs, phaseStart);
             base.ShiftMs = int32(int64(t.AtMs) - int64(phaseStart) - int64(cast.PhaseMs));
+
+            // A cast begun before the re-plan: its entries were kept from the previous plan, only a later window is new.
+            bool const past = t.AtMs < in.NowMs;
+            if (past)
+            {
+                if (cast.Interruptible)
+                    ++kickOrdinal[cast.CasterEntry];
+                if (cast.RaidCooldown && t.AtMs + cast.WindowFromMs >= in.NowMs)
+                {
+                    Entry window = base;
+                    window.Kind = EntryKind::GroupCooldown;
+                    window.AtMs = t.AtMs + cast.WindowFromMs;
+                    window.EndMs = t.AtMs + cast.WindowToMs;
+                    window.PhaseMs = window.AtMs - std::min(window.AtMs, phaseStart);
+                    Ability const* ability = nullptr;
+                    if (MemberDef const* const healer = PickReady(in, EntryKind::GroupCooldown, window.AtMs, &MemberDef::RaidCooldowns,
+                        cooldownFree, cooldownCount, ability, true))
+                    {
+                        window.Bot = healer->Guid;
+                        window.BotName = healer->Name;
+                        window.BotSpell = ability->Spell;
+                    }
+                    add(window);
+                }
+                continue;
+            }
 
             Entry castEntry = base;
             castEntry.Kind = EntryKind::Cast;

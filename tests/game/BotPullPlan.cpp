@@ -703,3 +703,43 @@ TEST_CASE("Pull plan: a kick goes to its planned kicker while it reaches the cas
     REQUIRE(Match(plan, order, same) == id);
     REQUIRE(same);
 }
+
+TEST_CASE("Pull plan: a re-plan after a raid cooldown cast began keeps the window it opens later", "[botpullplan]")
+{
+    Input in = Fixture();
+    // The Ritual-like cast opens its phase; its raid cooldown window comes 28-40 s later.
+    CastDef ritual;
+    ritual.Phase = 2; ritual.Spell = 1295124; ritual.CasterEntry = Boss; ritual.PhaseMs = 0; ritual.CastMs = 1500; ritual.RaidCooldown = true;
+    ritual.WindowFromMs = 28000; ritual.WindowToMs = 40000;
+    in.Casts.push_back(ritual);
+    in.Phases[1].StartMs = 33000;
+    in.Phases[1].Seen = true;
+    in.Phase = 2;
+    Plan const first = Build(in);
+    auto windowOf = [](Plan const& plan) -> Entry const*
+    {
+        for (Entry const& entry : plan.Entries)
+            if (entry.Kind == EntryKind::GroupCooldown && entry.Spell == 1295124)
+                return &entry;
+        return nullptr;
+    };
+    REQUIRE(windowOf(first));
+    REQUIRE(windowOf(first)->AtMs == 61000);
+    // A re-plan 2 s after the cast began (a cooldown spent off the plan): the cast is past, its window is still planned once.
+    in.Version = 2;
+    in.Reason = "spent:M3:group_cooldown";
+    in.NowMs = 35000;
+    Plan const second = Build(in, &first);
+    REQUIRE(windowOf(second));
+    REQUIRE(windowOf(second)->AtMs == 61000);
+    REQUIRE(!windowOf(second)->Bot.IsEmpty());
+    std::size_t windows = 0, casts = 0;
+    for (Entry const& entry : second.Entries)
+        if (entry.Spell == 1295124)
+        {
+            windows += entry.Kind == EntryKind::GroupCooldown;
+            casts += entry.Kind == EntryKind::Cast;
+        }
+    REQUIRE(windows == 1);
+    REQUIRE(casts == 1);    // the cast entry kept from the first plan, not planned again
+}
