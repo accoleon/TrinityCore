@@ -2969,9 +2969,10 @@ void SpellInfo::_LoadSpellSpecific()
             case SPELLFAMILY_SHAMAN:
             {
                 // family flags 10 (Lightning), 42 (Earth), 37 (Water), proc shield from T2 8 pieces bonus
-                if (SpellFamilyFlags[1] & 0x420
+                // Earth Shield 383648 is Elemental Orbit's second Elemental Shield on the shaman, beside Water or Lightning Shield
+                if ((SpellFamilyFlags[1] & 0x420
                     || SpellFamilyFlags[0] & 0x00000400
-                    || Id == 23552)
+                    || Id == 23552) && Id != 383648)
                     return SPELL_SPECIFIC_ELEMENTAL_SHIELD;
 
                 break;
