@@ -37,6 +37,10 @@ when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_
 # Strike; here the upgrade is up after nearly every melee ability, so at that place it spends the Rage Mortal Strike needs.
 # Ravager 228920 and Demolish 436358 when talented.
 when knows(260708) and ready(260708) and in_combat and target_enemies_within(8) >= 2 -> cast 260708
+# Rend 388539 through Cleave (Cleave inflicts Rend on every target hit when Rend is known), SimulationCraft's slayer_st
+# `cleave,if=dot.rend_dot.remains<=gcd|cooldown.colossus_smash.remains<2&dot.rend_dot.remains<=10`; Rend itself without Cleave.
+when knows(845) and knows(772) and ready(845) and in_combat and victim and affordable(845) and (target_aura_remaining(388539) <= 1500 or (cd_remaining(167105) < 2000 and target_aura_remaining(388539) <= 10000)) -> cast 845 victim
+when knows(772) and not knows(845) and ready(772) and in_combat and victim and affordable(772) and target_aura_remaining(388539) <= 1500 -> cast 772 victim
 when knows(107574) and ready(107574) and in_combat and victim and not has_aura(107574) -> cast 107574 self
 when knows(228920) and ready(228920) and in_combat and victim -> cast 228920 victim
 when knows(163201) and ready(163201) and in_combat and victim and aura_stacks(52437) >= 2 and affordable(163201) -> cast 163201 victim
@@ -49,7 +53,9 @@ when knows(12294) and ready(12294) and in_combat and victim and target_hp_pct >=
 when knows(163201) and ready(163201) and in_combat and victim and (has_aura(52437) or target_hp_pct < 20) and affordable(163201) -> cast 163201 victim
 when knows(1464) and ready(1464) and in_combat and victim and has_aura(1269391) and power(1) >= 50 and affordable(1464) -> cast 1464 victim
 when knows(7384) and ready(7384) and in_combat and victim -> cast 7384 victim
-when knows(845) and ready(845) and in_combat and affordable(845) and target_enemies_within(8) >= 2 -> cast 845 victim
+# slayer_st `cleave,if=active_enemies=2|dot.rend_dot.remains<=5` after Overpower; Rend alone when Cleave is not talented.
+when knows(845) and ready(845) and in_combat and affordable(845) and (target_enemies_within(8) >= 2 or (knows(772) and target_aura_remaining(388539) <= 5000)) -> cast 845 victim
+when knows(772) and not knows(845) and ready(772) and in_combat and victim and affordable(772) and target_aura_remaining(388539) <= 5000 -> cast 772 victim
 when knows(1680) and ready(1680) and in_combat and affordable(1680) and target_enemies_within(8) >= 3 -> cast 1680
 when knows(227847) and ready(227847) and in_combat and victim and target_enemies_within(8) >= 2 -> cast 227847 victim
 when knows(1464) and ready(1464) and in_combat and victim and power(1) >= 50 and affordable(1464) -> cast 1464 victim
