@@ -238,6 +238,8 @@ namespace
             member.Alive = player->IsAlive() && !party.Dead.count(player->GetGUID());
             if (sBotLfgMgr->IsPartyTank(player))
                 member.RoleOf = BotPullPlan::Role::Tank;
+            else if (sBotRotationMgr->IsPartyHealer(player))
+                member.RoleOf = BotPullPlan::Role::Healer;
             else if (sBotMgr->IsBotLoggedIn(player->GetGUID()))
                 switch (BotAI::ResolveCombatPosture(player))
                 {
@@ -526,7 +528,7 @@ namespace BotPullPlanOrders
                 break;
         }
         order.PlanVersion = party.Plan.Version;
-        order.PlanEntry = BotPullPlan::Match(party.Plan, ref);
+        order.PlanEntry = BotPullPlan::Match(party.Plan, ref, order.PlanSameBot);
     }
 
     void NoteCastStart(Spell const* spell)

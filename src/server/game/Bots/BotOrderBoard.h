@@ -244,6 +244,7 @@ namespace BotOrder
         // `PlanVersion` set is an order no entry planned; `PlanVersion` 0 is an order of a party with no plan.
         uint32 PlanEntry = 0;
         uint32 PlanVersion = 0;
+        bool PlanSameBot = false;       // the entry assigned this order's bot (false: another bot, or none)
 
         KickFields Kick;
         TacticFields Tactic;

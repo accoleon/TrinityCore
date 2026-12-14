@@ -247,3 +247,16 @@ TEST_CASE("Pull plan: the plan row's JSON names each entry", "[botpullplan]")
     REQUIRE(json.find("\"kind\":\"lust\"") != std::string::npos);
     REQUIRE(PhasesJson(plan).find("\"name\":\"Intermission\"") != std::string::npos);
 }
+
+TEST_CASE("Pull plan: a tank's melee rim stand is its planned stand", "[botpullplan]")
+{
+    Plan plan = Build(Fixture());
+    OrderRef stand;
+    stand.Kind = BotOrder::OrderKind::Stand;
+    stand.Bot = Guid(2);
+    stand.Role = BotOrder::PositionRole::Melee;
+    stand.Phase = 1;
+    bool same = false;
+    REQUIRE(Match(plan, stand, same) != 0);
+    REQUIRE(same);
+}

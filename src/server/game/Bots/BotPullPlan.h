@@ -187,6 +187,8 @@ namespace BotPullPlan
     /// The entry \a order refers to (0: unplanned), its `Orders` counted. A timed entry matches within `MatchSlackMs` of its
     /// window; among several the one with the order's bot, then the nearest in time.
     uint32 Match(Plan& plan, OrderRef const& order);
+    /// The same, and whether the entry assigned the order's own bot (\a sameBot).
+    uint32 Match(Plan& plan, OrderRef const& order, bool& sameBot);
 
     /// The boss cast \a spell by \a casterEntry seen starting \a atMs from the pull: the nearest planned `Cast` entry of it
     /// within `MatchSlackMs` with no cast seen yet takes the time (its id; 0: none).
