@@ -1,0 +1,21 @@
+w2-c-x-m Nahivlelncxm  ref Paladin-Holy 1  raw  175.8/ 158.9 = 1.11  eff 1.80  active 147.1/163.0 s ( 90%; ref 192/192)  mana end 39.7%  LoD hits/cast 5.0
+        casts/min ours/ref: HolyShock 13.3/14.1  LoD 7.4/6.3  EtFlame 7.0/0.3  WoG 0.0/0.0  SotR 0.0/0.0  HolyLt 1.8/1.9  FoL 9.2/0.0  Judgm 5.5/3.4  HoW 0.0/0.0  DivToll 1.8/1.9  AvWrath 0.7/0.3  BoVirtue 0.0/0.0
+w2-c-x-m copy spec-sum raw ratio 175.8/158.9 = 1.11
+
+w2-c-x-o Nahivlelncxo  ref Paladin-Holy 1  raw  165.0/ 158.9 = 1.04  eff 1.38  active 153.0/159.9 s ( 96%; ref 192/192)  mana end 57.9%  LoD hits/cast 4.9
+        casts/min ours/ref: HolyShock 13.9/14.1  LoD 4.5/6.3  EtFlame 9.8/0.3  WoG 0.0/0.0  SotR 0.8/0.0  HolyLt 1.1/1.9  FoL 9.0/0.0  Judgm 7.5/3.4  HoW 0.0/0.0  DivToll 1.9/1.9  AvWrath 0.8/0.3  BoVirtue 0.0/0.0
+w2-c-x-o copy spec-sum raw ratio 165.0/158.9 = 1.04
+
+w2-d-p-n Getelsithpn   ref Paladin-Holy 2  raw  105.5/  77.4 = 1.36  eff 0.73  active 114.7/139.8 s ( 82%; ref 155/156)  mana end 67.2%  LoD hits/cast 4.7
+        casts/min ours/ref: HolyShock 11.2/6.9  LoD 1.3/1.2  EtFlame 9.9/3.8  WoG 0.0/0.0  SotR 0.4/0.0  HolyLt 0.9/0.0  FoL 2.6/2.3  Judgm 1.7/4.2  HoW 2.6/0.0  DivToll 1.7/0.0  AvWrath 0.9/0.0  BoVirtue 2.6/0.8
+w2-d-p-n Vlishougelsn  ref Paladin-Holy 1  raw   41.6/  51.7 = 0.80  eff 0.78  active  92.7/139.8 s ( 66%; ref 155/156)  mana end 96.7%  LoD hits/cast 0.0
+        casts/min ours/ref: HolyShock 12.4/12.3  LoD 0.0/0.8  EtFlame 0.0/0.0  WoG 3.9/0.0  SotR 7.3/5.0  HolyLt 0.0/0.8  FoL 3.4/0.4  Judgm 2.6/7.7  HoW 3.4/2.7  DivToll 0.0/0.0  AvWrath 0.9/0.4  BoVirtue 3.0/0.8
+w2-d-p-n copy spec-sum raw ratio 147.1/129.1 = 1.14
+
+w2-d-p-r Getelsithpr   ref Paladin-Holy 2  raw  105.8/  77.4 = 1.37  eff 0.60  active 118.3/137.9 s ( 86%; ref 155/156)  mana end 57.7%  LoD hits/cast 5.0
+        casts/min ours/ref: HolyShock 10.9/6.9  LoD 0.9/1.2  EtFlame 10.9/3.8  WoG 0.0/0.0  SotR 0.0/0.0  HolyLt 0.0/0.0  FoL 7.0/2.3  Judgm 1.7/4.2  HoW 2.6/0.0  DivToll 1.7/0.0  AvWrath 0.9/0.0  BoVirtue 2.6/0.8
+w2-d-p-r Vlishougelsr  ref Paladin-Holy 1  raw   41.1/  51.7 = 0.79  eff 0.64  active  90.6/137.9 s ( 66%; ref 155/156)  mana end 96.8%  LoD hits/cast 0.0
+        casts/min ours/ref: HolyShock 11.3/12.3  LoD 0.0/0.8  EtFlame 0.0/0.0  WoG 2.6/0.0  SotR 9.1/5.0  HolyLt 0.0/0.8  FoL 3.9/0.4  Judgm 3.0/7.7  HoW 2.2/2.7  DivToll 0.0/0.0  AvWrath 0.9/0.4  BoVirtue 3.0/0.8
+w2-d-p-r copy spec-sum raw ratio 146.9/129.1 = 1.14
+
+copies: w2-c-x-m 1.11, w2-c-x-o 1.04, w2-d-p-n 1.14, w2-d-p-r 1.14 | median 1.12 worst-low 1.04 worst-high 1.14 | all in 0.80-1.25: True
