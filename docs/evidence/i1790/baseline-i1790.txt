@@ -1,0 +1,68 @@
+enc name          spec  present  active raw%   idle  req  active%outside-required  top causes
+  1 Batreglera      62   191.0   161.1  84.3   19.8   3.1   85.7   walk:displacement 7.4, still:none 6.6, walk:hazard_slot 3.1, cast_lost:target_died 1.4
+  1 Bogila          62   191.0   155.4  81.4   25.5  10.2   85.9   walk:hazard:echo 10.2, cast_lost:target_died 9.4, cast_lost:interrupted 2.1, still:none 2.0
+  1 Briafaesa      258   191.0   172.3  90.2   11.1   5.0   92.6   walk:hazard:echo 5.0, still:none 3.0, cast_lost:target_died 2.0, walk:first 1.1
+  1 Keiheivlorla    63   191.0   136.2  71.3   45.7  28.2   83.7   cast_lost:target_died 9.6, walk:hazard:echo 8.3, hazard_avoid 7.6, arena_walk_in 7.4
+  1 Mellezela      102   191.0   153.4  80.3   27.0  14.4   86.9   walk:hazard:echo 9.0, still:none 5.0, cast_lost:target_died 4.5, hazard_avoid 4.4
+  1 Serakrura      262   191.0   146.3  76.6   30.8   7.7   79.8   still:none 6.8, hazard_avoid 6.5, cast_lost:target_died 5.4, walk:target_reach_los:echo 4.3
+  1 Shasuhiatha    102   191.0   165.8  86.8   20.7   0.0   86.8   cast_lost:target_died 3.9, walk:slot_other 3.9, still:none 3.2, walk:target_reach_los:echo 2.8
+  1 Sithelrira      64   191.0   181.1  94.8    8.8   0.0   94.8   walk:target_reach_los 3.4, walk:target_reach_los:echo 3.2, still:none 2.1
+  1 Thaenora        62   191.0   161.0  84.3   23.3  12.1   90.0   hazard_avoid 9.3, still:none 8.0, still:moving 3.3, walk:hazard 2.9
+  1 Zeflarma       262   191.0   160.1  83.8   17.5   1.3   84.4   walk:displacement 7.6, cast_lost:target_died 2.7, still:none 2.0, walk:target_reach_los:echo 2.0
+  2 Batregler       62   184.3   146.5  79.5   30.5   6.3   82.3   soak 6.3, still:none 6.3, walk:target_reach_los:echo 5.7, cast_lost:target_died 5.6
+  2 Bogil           62   184.3   141.1  76.5   34.6  10.3   81.1   still:none 9.3, soak 6.2, walk:target_reach_los:echo 4.6, cast_lost:target_died 4.3
+  2 Briafaes       258   184.3   165.0  89.5   14.6   0.0   89.5   walk:displacement:echo 5.9, still:none 2.9, still:moving 2.8, walk:displacement 1.7
+  2 Keiheivlorl     63   184.3   148.9  80.8   27.1   5.5   83.3   cast_lost:target_died 6.5, hazard_avoid 5.5, still:none 4.5, walk:target_reach_los:echo 4.5
+  2 Mellezel       102   184.3   146.5  79.5   26.4   9.9   84.0   walk:slot_other 8.0, walk:hazard 5.5, cast_lost:target_died 3.8, walk:target_reach_los:echo 3.6
+  2 Serakrur       262   184.3   151.2  82.0   20.8   1.4   82.7   walk:target_reach_los:echo 7.1, walk:slot_other 4.8, cast_lost:target_died 3.0, walk:displacement:echo 1.8
+  2 Shasuhiath     102   184.3   152.8  82.9   24.3   0.0   82.9   walk:displacement 6.5, still:none 5.6, walk:target_reach_los:echo 5.2, walk:displacement:echo 3.9
+  2 Sithelrir       64   184.3   166.7  90.4   15.7   1.0   90.9   walk:displacement:echo 4.4, walk:target_reach_los:echo 4.0, still:out_of_range 3.6, walk:target_reach_los 1.4
+  2 Thaenor         62   184.3   148.3  80.5   27.5   0.0   80.5   walk:displacement 11.3, walk:displacement:echo 5.9, walk:target_reach_los:echo 5.7, still:none 2.0
+  2 Zeflarm        262   184.3   141.5  76.8   31.6  16.6   84.3   soak 11.1, hazard_avoid 5.4, walk:target_reach_los:echo 4.6, still:none 4.0
+
+outside-required active%: min 79.8 median 84.4; 4/20 at >= 90%
+
+idle seconds by cause (total 483.5 s)
+  still:none                          77.6s 16.1%  
+  walk:target_reach_los:echo          62.9s 13.0%  
+  cast_lost:target_died               62.0s 12.8%  
+  hazard_avoid                        43.4s  9.0%  required
+  walk:displacement                   38.6s  8.0%  
+  walk:hazard:echo                    32.6s  6.7%  required
+  walk:displacement:echo              28.9s  6.0%  
+  walk:slot_other                     25.2s  5.2%  
+  soak                                24.7s  5.1%  required
+  still:moving                        20.1s  4.2%  
+  walk:hazard                         19.5s  4.0%  required
+  cast_lost:interrupted               13.7s  2.8%  
+  walk:target_reach_los                9.3s  1.9%  
+  arena_walk_in                        7.4s  1.5%  required
+  walk:hazard_slot                     5.4s  1.1%  required
+  walk:target_slot                     4.8s  1.0%  
+  still:out_of_range                   4.6s  1.0%  
+  walk:reach_los                       1.7s  0.4%  
+  walk:first                           1.1s  0.2%  
+
+idle seconds by rotation.idle reason
+  no_tick                                            179.7s
+  moving:moving                                      165.7s
+  out_of_range:moving                                 47.1s
+  no_rule_matched_no_victim                           28.9s
+  no_rule_matched_no_victim:moving                    22.0s
+  impact_due                                          21.5s
+  out_of_range                                         8.5s
+  hazard_escape:moving                                 4.0s
+  hazard_escape                                        2.5s
+  172:moving                                           1.8s
+  172                                                  1.0s
+  gcd:moving                                           0.8s
+
+cause x reason (top 4 reasons per cause)
+  still:none                   no_tick 60.1, moving:moving 11.5, no_rule_matched_no_victim 5.8, no_rule_matched_no_victim:moving 0.2
+  walk:target_reach_los:echo   out_of_range:moving 32.4, moving:moving 15.3, no_tick 9.4, out_of_range 5.7
+  cast_lost:target_died        no_tick 57.5, moving:moving 4.4
+  hazard_avoid                 moving:moving 27.3, impact_due 11.1, no_tick 2.5, hazard_escape:moving 1.4
+  walk:displacement            moving:moving 21.2, impact_due 8.7, no_tick 6.9, hazard_escape 1.0
+  walk:hazard:echo             moving:moving 20.4, no_rule_matched_no_victim:moving 3.6, out_of_range:moving 3.4, no_tick 2.5
+  walk:displacement:echo       no_rule_matched_no_victim 13.3, moving:moving 7.7, no_rule_matched_no_victim:moving 5.0, no_tick 1.7
+  walk:slot_other              moving:moving 21.3, no_tick 3.9

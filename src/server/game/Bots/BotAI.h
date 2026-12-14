@@ -718,6 +718,9 @@ private:
     /// A point move to (x, y, z) that goes round the encounter's no-go disk (re-issued at most every 500 ms or on a
     /// new point).
     void EncounterMoveTo(float x, float y, float z, char const* why, bool hazards = true);
+    /// A movement ability the bot knows and has ready, used at the start of an encounter walk to (x, y, z) (`WalkAbilities`):
+    /// 0 none used, 1 a speed ability (the walk goes on), 2 a teleport (the walk is issued again from where it lands).
+    uint8 UseWalkAbility(float x, float y, float z, char const* why);
 public:
     /// True while the bot walks out of an encounter cast aimed at it (`UpdateEncounterWalkOut`).
     bool IsEncounterWalkingOut() const { return _encounterWalkOut; }
@@ -1114,6 +1117,9 @@ private:
     uint32 _roleStandStoodRank = 0;
     uint32 _roleStandStoodOf = 0;
     uint32 _roleStandStoodHazards = 0;
+    /// The bot holds a spot off its slot that a move outside the stand carried it to (a hazard escape, a soak).
+    bool _roleStandLoose = false;
+    uint32 _walkAbilityMs = 0;
     uint32 _encounterSampleMs = 0;
     /// What the last threat check decided: true while the bot holds its swing on
     /// `_assistTarget` because of the ceiling. Only the *transition* is logged,

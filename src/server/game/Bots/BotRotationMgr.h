@@ -54,6 +54,7 @@ enum class BotCastCancelSite : uint8
     Moving    = 1,   // Spell::update: the caster moved during a cast that movement breaks
     Replaced  = 2,   // Unit::SetCurrentCastSpell: a new generic cast replaced the running one
     CastEnd   = 3,   // Spell::_cast: the cast-end CheckCast (or a later cast-end check) failed
+    TargetDied = 4,  // BotRotationMgr::UpdateBot: the unit the cast is aimed at died before the cast ended
 };
 
 struct TC_GAME_API BotCastCancelScope

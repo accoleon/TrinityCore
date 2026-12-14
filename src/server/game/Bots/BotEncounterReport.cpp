@@ -1111,7 +1111,10 @@ void BotEncounterReport::OnCast(BotEncounterBook* book, Unit* caster, Spell cons
             Trinity::StringFormat("{} ({}) {}", owner->GetName(), RoleOf(owner), info->SpellName ? (*info->SpellName)[LOCALE_enUS] : "?") });
 
     // active time: [start, start + max(cast or channel time, GCD)], overlaps counted once
-    int64 const castMs = std::max<int64>(spell->GetCastTime(), 0);
+    // A cast pushed back by damage taken ran longer than its cast time: it counts from when its cast bar started.
+    int64 castMs = std::max<int64>(spell->GetCastTime(), 0);
+    if (castMs > 0 && spell->GetCastStartMs())
+        castMs = std::clamp<int64>(getMSTimeDiff(spell->GetCastStartMs(), getMSTime()), castMs, castMs * 2 + 1000);
     int64 const channelMs = std::max<int64>(spell->GetChannelDuration(), 0);
     int64 const gcdLeftMs = std::max<int64>(std::chrono::duration_cast<std::chrono::milliseconds>(
         caster->GetSpellHistory()->GetRemainingGlobalCooldown(spell->GetSpellInfo())).count(), 0);
