@@ -3825,18 +3825,19 @@ class spell_sha_voltaic_blaze : public SpellScript
 
 // 1259471 - Purging Flames
 // Effect 1 procs the Purging Flames buff 1259491 on any harmful spell in the client data (no spell class mask); the buff is
-// Voltaic Blaze's ("Voltaic Blaze unleashes volcanic rage"), so only a Voltaic Blaze cast grants it.
+// Voltaic Blaze's ("Voltaic Blaze unleashes volcanic rage"), so only Voltaic Blaze grants it. The cast 470057 hits with
+// dummy effects only and raises no damage proc; its Nature damage 1259101 does.
 class spell_sha_purging_flames : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE });
+        return ValidateSpellInfo({ SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE, SPELL_SHAMAN_VOLTAIC_BLAZE_NATURE_DAMAGE });
     }
 
     bool CheckProc(ProcEventInfo& eventInfo) const
     {
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        return spellInfo && spellInfo->Id == SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE;
+        return spellInfo && (spellInfo->Id == SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE || spellInfo->Id == SPELL_SHAMAN_VOLTAIC_BLAZE_NATURE_DAMAGE);
     }
 
     void Register() override
