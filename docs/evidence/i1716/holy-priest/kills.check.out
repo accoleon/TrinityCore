@@ -1,0 +1,6 @@
+PASS  2  log  1 == 1  encounter 5 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  3  log  1 == 1  encounter 6 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  5  db  8 == 8  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_14_14_world
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_14_29_chara
+check: 5 passed, 0 failed

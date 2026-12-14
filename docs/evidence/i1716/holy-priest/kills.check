@@ -1,0 +1,7 @@
+# Wave 2 (build 531edf37d5): p-c = encounter 5 (Flolarsiarpw), q-c = encounter 6 (Flolarsiarqx); 25 players, 0 deaths
+log Server.log "encounter 5 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 6 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# The new scripts' rows were applied by the updater
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_pri_mastery_echo_of_light','spell_pri_echo_of_light_heal','spell_pri_holy_word_serenity_talents','spell_pri_ultimate_serenity_heal','spell_pri_benediction_heal','spell_pri_benediction_mending','spell_pri_cosmic_ripple','spell_pri_cosmic_ripple_heal')" == 8
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_14_world_holy_priest_talents.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_29_characters_bot_rotation_holy_priest.sql'" == 1
