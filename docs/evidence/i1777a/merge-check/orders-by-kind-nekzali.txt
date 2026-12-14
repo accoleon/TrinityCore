@@ -1,0 +1,28 @@
+dispel|8|6|8|0
+external|7|7|7|0
+group_cooldown|8|8|8|0
+kick|18|18|17|1
+soak|50|50|50|0
+stand|105|105|105|0
+target|272|272|272|0
+walk_out|2|2|2|0
+outcome dispel landed|8|||
+outcome external cancelled|1|||
+outcome external landed|5|||
+outcome external refused|1|||
+outcome group_cooldown landed|5|||
+outcome group_cooldown missed|1|||
+outcome group_cooldown refused|2|||
+outcome kick -|1|||
+outcome kick cancelled|8|||
+outcome kick landed|8|||
+outcome kick refused|1|||
+outcome soak cancelled|37|||
+outcome soak landed|13|||
+outcome stand cancelled|21|||
+outcome stand landed|59|||
+outcome stand missed|25|||
+outcome target landed|218|||
+outcome target missed|13|||
+outcome target refused|41|||
+outcome walk_out landed|2|||
