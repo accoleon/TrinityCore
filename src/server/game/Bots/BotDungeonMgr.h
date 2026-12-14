@@ -699,6 +699,9 @@ private:
         /// (`Bot.Dungeon.PullTimeoutSeconds`) has been spent and said.
         uint32 EngagedHoldSinceMs = 0;
         bool EngagedHoldGaveUp = false;
+        // The boss-room hold (`PickBossRoomTrash` refused by the density gate): since when, and whether its bound ran out.
+        uint32 BossRoomHoldSinceMs = 0;
+        bool BossRoomHoldGaveUp = false;
         /// The party's conjured objects at the run's first
         /// gather. `ConjurePlaced` is the object each placer put down for the run
         /// (placer guid -> what it placed), recorded once and only while the run
@@ -1454,8 +1457,25 @@ private:
     /// step names no entry, none is in range, or the density gate
     /// refuses it as too dense - the caller then falls back to
     /// `PickNextPack`, so a guide step never stops the run dead.
+    ///
+    /// A boss head is pulled only once its room is clear: a fightable un-engaged creature within
+    /// `Bot.Dungeon.BossRoomClearRange` of the boss, within `BOT_DUNGEON_PATH_AGGRO_HEIGHT` of its height and in its
+    /// line of sight, that is no encounter boss and no guide kill target, is returned instead with its pack (\a bossRoom set).
+    /// When the density gate refuses that pack, the boss is returned with \a bossRoomHold set: the caller holds it for at
+    /// most `Bot.Dungeon.PullTimeoutSeconds`, then pulls it.
     Creature* PickGuideTarget(Player* bot, Run& run, BotGuideStep const& step, PullDensity const& density,
-        std::vector<ObjectGuid>& outPack);
+        std::vector<ObjectGuid>& outPack, bool* bossRoom = nullptr, bool* bossRoomHold = nullptr);
+
+    /// The first boss-room creature (`PickGuideTarget`'s rule) the puller reaches, with its pack in \a outPack;
+    /// nullptr when none is left. \a refused is set when the density gate refused one.
+    Creature* PickBossRoomTrash(Player* bot, Run& run, Creature* boss, std::vector<ObjectGuid> const& bossPack,
+        PullDensity const& density, std::vector<ObjectGuid>& outPack, bool& refused);
+
+    /// The guided walk's boss-room pick: when \a step kills an encounter boss that stands out of combat within
+    /// `Bot.Dungeon.BossRoomClearRange` plus `Bot.Dungeon.WalkClearRange` of the puller, its room's first creature
+    /// (`PickBossRoomTrash`) with its pack, before the walk reaches the step's point. nullptr when there is none.
+    Creature* PickBossRoomTrashAhead(Player* bot, Run& run, BotGuideStep const& step, PullDensity const& density,
+        std::vector<ObjectGuid>& outPack, bool& refused);
 
     /// Fill \a outPack with the fightable creatures within
     /// `Bot.Dungeon.PackRadius` of \a anchor, capped by `Bot.Dungeon.MaxPackSize`
