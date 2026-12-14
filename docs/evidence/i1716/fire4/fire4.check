@@ -1,0 +1,2 @@
+log Server.log "BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\).*closed kill after (15[6-9]|1[6-8][0-9]|19[0-5])\.[0-9] s" >= 2
+log Server.log "BotEncounterReport: encounter [0-9]+ .*closed (wipe|reset)" == 0
