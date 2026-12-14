@@ -2866,7 +2866,10 @@ class spell_dk_reapers_mark_aura : public AuraScript
             Remove();
             return;
         }
+        // A stack does not refresh the mark: it explodes 12 s after it was applied
+        int32 const left = GetDuration();
         ModStackAmount(stacks);
+        SetDuration(left);
     }
 
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
