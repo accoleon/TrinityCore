@@ -205,6 +205,11 @@ namespace BotTargetPlan
         /// before it) and killed on the way (its events the deaths). Boss-through needs its curve's both tests.
         HealthCurveInput BossCurve;
         HealthCurveInput SplitCurve;
+        /// The healing test of boss-through over the projected kill (0: not projected): the healers' projected healing a
+        /// second (gross, their mana included) against the raid's projected damage taken a second with the walking adds'
+        /// rites (the damage besides them, each active rite stack's rate, each rite's direct hit spread over the kill).
+        float HealPerSec = 0.0f;
+        float TakenPerSec = 0.0f;
     };
 
     struct StrategyVerdict
@@ -217,6 +222,8 @@ namespace BotTargetPlan
         float RageSec = 0.0f;           // the projected time to full energy (the boss's enrage)
         float MarginSec = 0.0f;         // RageSec - KillSec * (1 + KillMargin)
         char const* Why = "";
+        bool HealOk = true;             // HealPerSec >= TakenPerSec * HealMargin, or nothing projected
+        bool CurveGates = true;         // the health curve's tests decide too (StrategyConfig::GateOnHealing)
         HealthCurve BossCurve;
         HealthCurve SplitCurve;
     };
@@ -227,13 +234,19 @@ namespace BotTargetPlan
                                         // raid's rate varies about 20% between the pulls of one build
         float MaxKillSec = 300.0f;      // a projection longer than this is no projection
         bool GateOnHealing = true;      // the health curve's tests decide boss-through too (off: only reported)
+        /// Boss-through needs the projected healing this much over the projected damage taken. The healing model's
+        /// leave-one-pull-out check (tools/dps-model check --metric healing, raid finder Nek'zali) puts 78% of the raid's
+        /// pulls within 15% of the projection (mean absolute error 9.9%, about 0.8 of a 12% standard deviation): 1.15
+        /// keeps a raid whose healing falls one such error short of its projection off boss-through.
+        float HealMargin = 1.15f;
         HealthCurveConfig Curve;
     };
 
     /// Boss-through (leave the walking adds to reach the boss's home, every dealer on the focus) when the projected kill
     /// (the health left to take off over the projected rate) times (1 + KillMargin) comes before the boss's full energy at
     /// the projected rite rate (the walking adds alive arrive, then a wave every WaveEverySec), and its health curve's
-    /// healing and floor tests pass; otherwise the add split. A pull with no measured damage rate splits.
+    /// healing and floor tests pass (when `GateOnHealing`), and the projected healing covers the projected damage taken by
+    /// `HealMargin` (when projected); otherwise the add split. A pull with no damage rate splits.
     StrategyVerdict ChooseStrategy(StrategyInput const& input, StrategyConfig const& config);
 
     struct HysteresisConfig

@@ -461,10 +461,14 @@ namespace BotTargetPlan
         input.SplitCurve.HorizonSec = horizon;
         verdict.BossCurve = ProjectHealth(input.BossCurve, config.Curve);
         verdict.SplitCurve = ProjectHealth(input.SplitCurve, config.Curve);
+        verdict.CurveGates = config.GateOnHealing;
+        verdict.HealOk = input.TakenPerSec <= 0.0f || input.HealPerSec >= input.TakenPerSec * config.HealMargin;
         if (verdict.KillSec > config.MaxKillSec)
             verdict.Why = "kill_too_far";
         else if (verdict.MarginSec < 0.0f)
             verdict.Why = "rage_before_kill";
+        else if (!verdict.HealOk)
+            verdict.Why = "healing_short";
         else if (config.GateOnHealing && !verdict.BossCurve.SustainOk)
             verdict.Why = "healing";
         else if (config.GateOnHealing && !verdict.BossCurve.FloorOk)
@@ -491,7 +495,8 @@ namespace BotTargetPlan
         if (current)
         {
             // Off boss-through: a failed health test at once, the margin only once it is clearly gone.
-            bool const healthFailed = !verdict.BossCurve.SustainOk || !verdict.BossCurve.FloorOk;
+            bool const healthFailed = !verdict.HealOk
+                || (verdict.CurveGates && (!verdict.BossCurve.SustainOk || !verdict.BossCurve.FloorOk));
             if (healthFailed || verdict.MarginSec < -config.SwitchMarginSec || verdict.KillSec <= 0.0f)
                 return false;
             why = "hold_margin";

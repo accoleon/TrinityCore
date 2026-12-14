@@ -230,6 +230,7 @@ struct BotTargetBoard
         std::deque<std::pair<uint32, double>> Healing;  // the healers' healing so far, sampled at each plan
         float PeakHealPerSec = 0.0f;    // their highest healing a second over a 5 s window on this pull
         float ManaFrom = 0.0f;          // their mean mana share at the pull
+        bool Projected = false;         // the members' `Group.controller.bot_projection` rows of this pull are written
     };
     /// The strategy a GM forces on this instance (`.bots controller strategy`): auto (the projection decides), boss or split.
     enum class Forced : uint8 { Auto, Boss, Split };

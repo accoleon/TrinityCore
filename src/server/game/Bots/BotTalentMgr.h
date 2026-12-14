@@ -64,6 +64,9 @@ public:
     bool FindNamedBuild(std::string_view name, NamedBuildInfo* info) const;
     /// The character's named build override ("" when none).
     std::string GetOverride(ObjectGuid guid);
+    /// The build the bot's last pass applied for its current spec, as tools/dps-model keys it: a named build's name,
+    /// `export:<first 8 hex digits of the export string's SHA-1>`, or "" for the spec's own build (or none known).
+    std::string BuildKey(Player const* bot) const;
     /// Sets (or with "" clears) the character's override, in memory and in
     /// `bot_talent_override`. The bot's next out-of-combat UpdateBot applies it.
     void SetOverride(ObjectGuid guid, std::string const& name);

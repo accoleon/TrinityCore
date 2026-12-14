@@ -368,6 +368,7 @@ struct BotEncounterBook
     std::unordered_map<ReceivedAuraKey, ReceivedAuraRow, ReceivedAuraKeyHash> Auras;
     std::map<std::pair<uint64, uint64>, TankHealRow> TankHeals;    // (healer, tank) player counters
     std::map<int64, RaidDamageSecond> RaidDamage;                  // by second from the pull
+    std::map<std::pair<uint64, uint32>, int64> DamageByTarget;     // (player counter, enemy entry): the damage it took off
     std::unordered_map<uint64, int64> MaxHealth;                   // each player's maximum health when last hit
     std::unordered_map<uint32, std::string> SpellSource;           // the first enemy seen dealing each spell
     std::vector<HealCooldownRow> HealCooldowns;
@@ -534,6 +535,31 @@ namespace
 
         if (!book.Id || !sBotEventLog->Enabled())
             return;
+
+        // Each player's damage by enemy entry, and its power at the pull's end (the stats row holds it at the start).
+        for (auto const& [key, amount] : book.DamageByTarget)
+        {
+            auto const player = book.Players.find(key.first);
+            BotEvent("Encounter", "pull", "target_damage").GuidCounter(key.first).By("framework").UInt("encounter", book.Id)
+                .UInt("encounter_id", book.EncounterId).UInt("entry", key.second)
+                .Str("target", [&]
+                {
+                    for (auto const& [guid, t] : book.Targets)
+                        if (t.Entry == key.second)
+                            return t.Name;
+                    return std::string();
+                }())
+                .Str("name", player != book.Players.end() ? player->second.Name : std::string()).Int("amount", amount).Emit();
+        }
+        if (map)
+            map->DoOnPlayers([&](Player* player)
+            {
+                BotEvent("Encounter", "pull", "power").Bot(player).By("framework").UInt("encounter", book.Id)
+                    .Str("at", "end").Int("mana", player->GetPower(POWER_MANA)).Int("mana_max", player->GetMaxPower(POWER_MANA))
+                    .Str("power_type", std::to_string(uint32(player->GetPowerType())))
+                    .Int("power", player->GetPower(player->GetPowerType())).Int("power_max", player->GetMaxPower(player->GetPowerType()))
+                    .Emit();
+            });
 
         using SV = BotEventLog::SqlVal;
         int64 const id = int64(book.Id);
@@ -733,6 +759,7 @@ namespace
             .Int("versatility", rating({ CR_VERSATILITY_DAMAGE_DONE }))
             .Int("stamina", std::lround(player->GetStat(STAT_STAMINA)))
             .Real("item_level", std::round(double(player->GetAverageItemLevel()) * 10.0) / 10.0)
+            .Int("mana", player->GetPower(POWER_MANA)).Int("mana_max", player->GetMaxPower(POWER_MANA))
             .Emit();
     }
 
@@ -949,6 +976,7 @@ void BotEncounterReport::OnDamage(BotEncounterBook* book, Unit* attacker, Unit* 
         if (owner)
         {
             t.DamagePlayers += removed;
+            book->DamageByTarget[{ owner->GetGUID().GetCounter(), victim->GetEntry() }] += removed;
             SpellRow& r = book->Row(owner->GetGUID().GetCounter(), SourceEntryOf(attacker), spellId, Kind::Damage);
             book->Ensure(owner, NowMs());
             r.Amount += removed;

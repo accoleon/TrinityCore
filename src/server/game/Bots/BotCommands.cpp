@@ -54,6 +54,7 @@ EndScriptData */
 #include "BotRotationMgr.h"
 #include "BotSpecMgr.h"
 #include "BotTalentMgr.h"
+#include "BotOutputModel.h"
 #include "BotTravelMgr.h"
 #include "BotWalkValidator.h"
 #include "GameObjectModel.h"
@@ -636,6 +637,7 @@ public:
         static ChatCommandTable botsControllerCommandTable =
         {
             { "strategy", HandleBotsControllerStrategyCommand, rbac::RBAC_PERM_COMMAND_BOTS_CONTROLLER, Console::Yes },
+            { "model", HandleBotsControllerModelCommand, rbac::RBAC_PERM_COMMAND_BOTS_CONTROLLER, Console::Yes },
         };
 
         static ChatCommandTable botsCommandTable =
@@ -916,6 +918,30 @@ public:
             ++count;
         }
         handler->PSendSysMessage("Controller strategy: %u instance(s)%s", count, force ? " set" : "");
+        return true;
+    }
+
+    // `.bots controller model [reload | <bot>]`: the learned output tables' row counts (`reload` re-reads them first); with a
+    // bot's name, its damage and healing projection with the row each came from.
+    static bool HandleBotsControllerModelCommand(ChatHandler* handler, Optional<std::string_view> what)
+    {
+        if (what && StringEqualI(*what, "reload"))
+            sBotOutputModel->Load();
+        else if (what)
+        {
+            Player* const bot = FindStagedBot(handler, *what);
+            if (!bot)
+                return false;
+            auto line = [&](char const* kind, BotOutputModel::Projection const& p)
+            {
+                handler->PSendSysMessage("Output model: %s %s spec %u build '%s' x %.1f -> %.0f/s (spread %.0f, %s)", bot->GetName().c_str(), kind,
+                    uint32(bot->GetPrimarySpecialization()), BotOutputModel::Store::BuildKeyOf(bot).c_str(), p.X, p.Rate, p.Spread, p.Source);
+            };
+            line("damage", sBotOutputModel->Damage(bot));
+            line("healing", sBotOutputModel->Healing(bot));
+        }
+        handler->PSendSysMessage("Output model: %u damage rows, %u healing rows, %u rite rows", uint32(sBotOutputModel->DamageRows()),
+            uint32(sBotOutputModel->HealingRows()), uint32(sBotOutputModel->RiteRows()));
         return true;
     }
 
