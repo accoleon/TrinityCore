@@ -106,7 +106,7 @@ namespace BotRotationDsl
         G_TargetProjectedHpPct, G_TargetIncomingPct,
         G_TargetDistance, G_TargetEnemiesWithin,
         // Voidspark's demanded value gates and the value-helper pointer selectors.
-        G_CdRemaining, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
+        G_CdRemaining, G_ReadyMs, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
         G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
         G_MovementIsMounted, G_Resting, G_ReadyForCombat, G_FirstGather, G_MovementIsFlying, G_PetCanBloodlust, G_LustCaster, G_BossFight, G_PetGuid, G_PetHpPct,

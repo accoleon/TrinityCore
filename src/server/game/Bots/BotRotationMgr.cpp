@@ -733,6 +733,7 @@ namespace BotRotationDsl
         { "target_enemies_within",   G_TargetEnemiesWithin,  false },
         // Voidspark's demanded gate surface (mapper emits; engine answers) ---------
         { "cd_remaining",            G_CdRemaining,          false, 1 },
+        { "ready_ms",                G_ReadyMs,              false, 1 },
         { "find_pet_aura",           G_FindPetAura,          false, 1 },
         { "group_has_mechanic",      G_GroupHasMechanic,     false, 1 },
         { "group_tank_guid",         G_GroupTankGuid,        false },
@@ -2814,6 +2815,25 @@ namespace BotRotationDsl
                     SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
                     SpellHistory* const history = bot->GetSpellHistory();
                     return Value::Num((info && history) ? std::max<int32>(0, history->GetRemainingCooldown(info).count()) : 0);
+                }
+                case G_ReadyMs:
+                {
+                    // ms the spell has been ready in this combat, as the rotation saw it (0 on cooldown or out of combat)
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
+                    SpellHistory* const history = bot->GetSpellHistory();
+                    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+                    if (!info || !history || !ai)
+                        return Value::Num(0);
+                    std::unordered_map<uint32, uint32>& since = ai->RotationState().ReadySinceMs;
+                    if (!bot->IsInCombat() || !history->IsReady(info))
+                    {
+                        since.erase(info->Id);
+                        return Value::Num(0);
+                    }
+                    uint32 const now = getMSTime();
+                    return Value::Num(int64(getMSTimeDiff(since.try_emplace(info->Id, now).first->second, now)));
                 }
                 case G_Charges:
                 {

@@ -29,6 +29,7 @@
 #include "Containers.h"
 #include "GameTime.h"
 #include "GridNotifiersImpl.h"
+#include "Group.h"
 #include "Item.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -296,6 +297,81 @@ enum ShamanRestorationTotemicSpells
     SPELL_SHAMAN_ANCESTRAL_SWIFTNESS_RESTO      = 443454,
     SPELL_SHAMAN_SWELLING_TIDES                 = 1312843,
 };
+
+enum ShamanRestorationTalentSpells
+{
+    SPELL_SHAMAN_UNDERCURRENT                   = 382194,
+    SPELL_SHAMAN_RESURGENCE                     = 16196,
+    SPELL_SHAMAN_RESURGENCE_ENERGIZE            = 101033,
+    SPELL_SHAMAN_PRIMAL_TIDE_CORE               = 382045,
+    SPELL_SHAMAN_MANA_SPRING                    = 381930,
+    SPELL_SHAMAN_MANA_SPRING_ENERGIZE           = 404551,
+    SPELL_SHAMAN_LIVING_STREAM                  = 382482,
+    SPELL_SHAMAN_COALESCING_WATER               = 470076,
+    SPELL_SHAMAN_COALESCING_WATER_BUFF          = 470077,
+    SPELL_SHAMAN_TIDEWATERS                     = 462424,
+    SPELL_SHAMAN_TIDEWATERS_HEAL                = 462425,
+    SPELL_SHAMAN_TORRENT                        = 200072,
+    SPELL_SHAMAN_WIND_BARRIER                   = 445031,
+    SPELL_SHAMAN_WIND_BARRIER_ABSORB            = 457387,
+    SPELL_SHAMAN_WIND_BARRIER_COOLDOWN          = 457390,
+    SPELL_SHAMAN_TOTEMIC_REBOUND_TALENT         = 445025,
+    SPELL_SHAMAN_TOTEMIC_REBOUND_CHAIN_HEAL     = 458357,
+    SPELL_SHAMAN_AMPLIFICATION_CORE_TALENT      = 445029,
+    SPELL_SHAMAN_AMPLIFICATION_CORE_AURA        = 456369,
+    SPELL_SHAMAN_SPIRIT_LINK_TOTEM_AURA         = 98007,
+};
+
+// The alive group members of the shaman in its map (the shaman alone when ungrouped).
+static std::vector<Unit*> ShamanGroupMembers(Unit* shaman)
+{
+    std::vector<Unit*> members;
+    Player* player = shaman ? shaman->ToPlayer() : nullptr;
+    Group* group = player ? player->GetGroup() : nullptr;
+    if (!group)
+    {
+        if (shaman && shaman->IsAlive())
+            members.push_back(shaman);
+        return members;
+    }
+    for (GroupReference const& ref : group->GetMembers())
+        if (Player* member = ref.GetSource())
+            if (member->IsInMap(shaman) && member->IsAlive())
+                members.push_back(member);
+    return members;
+}
+
+// The shaman's Riptides active on its group members.
+static uint32 CountActiveRiptides(Unit* shaman)
+{
+    uint32 count = 0;
+    for (Unit* member : ShamanGroupMembers(shaman))
+        if (member->HasAura(SPELL_SHAMAN_RIPTIDE_HEAL, shaman->GetGUID()))
+            ++count;
+    return count;
+}
+
+// The shaman's alive totems (the totem summon slots).
+static std::vector<Creature*> ShamanTotems(Unit const* shaman)
+{
+    std::vector<Creature*> totems;
+    for (uint8 slot = SUMMON_SLOT_TOTEM; slot < MAX_TOTEM_SLOT; ++slot)
+        if (!shaman->m_SummonSlot[slot].IsEmpty())
+            if (Creature* totem = ObjectAccessor::GetCreature(*shaman, shaman->m_SummonSlot[slot]))
+                if (totem->IsTotem() && totem->IsAlive())
+                    totems.push_back(totem);
+    return totems;
+}
+
+// Tidewaters 462424: casting Surging Totem (Healing Rain without it) heals each ally carrying the shaman's Riptide by 462425.
+static void Tidewaters(Unit* shaman)
+{
+    if (!shaman->HasAura(SPELL_SHAMAN_TIDEWATERS))
+        return;
+    for (Unit* member : ShamanGroupMembers(shaman))
+        if (member->HasAura(SPELL_SHAMAN_RIPTIDE_HEAL, shaman->GetGUID()))
+            shaman->CastSpell(member, SPELL_SHAMAN_TIDEWATERS_HEAL, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+}
 
 // Earthliving 382024 on the target, its heal over time at effectivenessPct percent (Whirling Earth's 150).
 static void ApplyEarthliving(Unit* shaman, Unit* target, int32 effectivenessPct = 100)
@@ -1777,8 +1853,18 @@ class spell_sha_healing_rain : public AuraScript
         if (!shaman)
             return;
         AcidRain(shaman, pos);
+        Deluge(shaman, pos);
         if (at)
             ShieldAlliesInRain(shaman, at);
+    }
+
+    // Deluge 200076: Healing Wave and Chain Heal heal more on allies inside the shaman's Healing Rain; each pulse puts the
+    // 200075 marker (2 sec, 11 yd at the rain) on them, which spell_sha_deluge reads.
+    static void Deluge(Unit* shaman, Position const& pos)
+    {
+        if (!shaman->HasAura(SPELL_SHAMAN_DELUGE_TALENT))
+            return;
+        shaman->CastSpell(pos, SPELL_SHAMAN_DELUGE_AURA, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
     }
 
     // Acid Rain (378443): each Healing Rain pulse deals 378597's damage to up to its effect 1 enemies inside the rain.
@@ -1867,6 +1953,15 @@ class spell_sha_surging_totem : public SpellScript
     void HandleCast() const
     {
         Unit* shaman = GetCaster();
+        Tidewaters(shaman);
+        // Amplification Core 445029: damage and healing raised by 456369 while the totem stands (the buff's own duration is
+        // permanent, so it gets the totem's).
+        if (shaman->HasAura(SPELL_SHAMAN_AMPLIFICATION_CORE_TALENT))
+            shaman->CastSpell(shaman, SPELL_SHAMAN_AMPLIFICATION_CORE_AURA, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell(),
+                .SpellValueOverrides = { { SPELLVALUE_DURATION, GetSpellInfo()->CalcDuration(shaman) } }
+            });
         if (Creature* totem = GetSurgingTotem(shaman))
         {
             totem->CastSpell(totem->GetPosition(), SPELL_SHAMAN_HEALING_RAIN, CastSpellExtraArgsInit{
@@ -1956,6 +2051,25 @@ class spell_sha_stream_totem_heal : public SpellScript
     {
         if (_reduced.contains(victim->GetGUID()))
             pctMod *= float(_splitstreamPct) / 100.0f;
+        LivingStream(pctMod);
+    }
+
+    // Living Stream 382482: the totem heals for effect 0's percent more, decaying to nothing over the totem's duration
+    // (Stormstream Totem is the upgraded Healing Stream Totem).
+    void LivingStream(float& pctMod) const
+    {
+        Unit* totem = GetCaster();
+        Unit* shaman = totem->GetOwner();
+        AuraEffect const* living = shaman ? shaman->GetAuraEffect(SPELL_SHAMAN_LIVING_STREAM, EFFECT_0) : nullptr;
+        TempSummon const* summon = totem->ToTempSummon();
+        if (!living || !summon)
+            return;
+        SpellInfo const* summonSpell = sSpellMgr->GetSpellInfo(totem->m_unitData->CreatedBySpell, totem->GetMap()->GetDifficultyID());
+        int32 const duration = summonSpell ? summonSpell->GetMaxDuration() : 0;
+        if (duration <= 0)
+            return;
+        float const remaining = std::clamp(float(summon->GetTimer().count()) / float(duration), 0.0f, 1.0f);
+        AddPct(pctMod, float(living->GetAmount()) * remaining);
     }
 
     void HandlePrimalCatalyst(SpellEffIndex /*effIndex*/) const
@@ -3689,19 +3803,16 @@ class spell_sha_tidal_waves : public AuraScript
         return ValidateSpellInfo({ SPELL_SHAMAN_TIDAL_WAVES });
     }
 
+    // Effect 0's amount is the stacks a Riptide grants; the cast time cut is 53390's own effect 0 (-20 percent).
     void HandleEffectProc(AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/)
     {
         PreventDefaultAction();
 
-        GetTarget()->CastSpell(GetTarget(), SPELL_SHAMAN_TIDAL_WAVES, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringAura = aurEff,
-            .SpellValueOverrides =
-            {
-                { SPELLVALUE_BASE_POINT0, -aurEff->GetAmount() },
-                { SPELLVALUE_BASE_POINT1, aurEff->GetAmount() }
-            }
-        });
+        for (int32 stack = 0; stack < std::max(1, aurEff->GetAmountAsInt()); ++stack)
+            GetTarget()->CastSpell(GetTarget(), SPELL_SHAMAN_TIDAL_WAVES, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringAura = aurEff
+            });
     }
 
     void Register() override
@@ -6167,6 +6278,325 @@ class spell_sha_restoration_totem_summon : public SpellScript
     }
 };
 
+// 77226 - Mastery: Deep Healing
+// Undercurrent 382194: each of the shaman's Riptides active on a group member makes its heals effect 0's percent more
+// effective (its rank curve: 0.5 / 1.0).
+class spell_sha_mastery_deep_healing : public AuraScript
+{
+    void CalcHealingDone(AuraEffect const* /*aurEff*/, Unit* /*victim*/, SpellInfo const* /*spellInfo*/, SpellEffectInfo const& spellEffectInfo, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (spellEffectInfo.IsAura(SPELL_AURA_SCHOOL_ABSORB))
+            return;
+        Unit* shaman = GetUnitOwner();
+        AuraEffect const* undercurrent = shaman->GetAuraEffect(SPELL_SHAMAN_UNDERCURRENT, EFFECT_0);
+        if (!undercurrent)
+            return;
+        if (uint32 const riptides = CountActiveRiptides(shaman))
+            AddPct(pctMod, float(undercurrent->GetAmount()) * float(riptides));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcHealingDone += AuraEffectCalcHealingDoneFn(spell_sha_mastery_deep_healing::CalcHealingDone, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 16196 - Resurgence
+// A critical direct heal of Healing Wave, Riptide or Chain Heal refunds a percent of the shaman's maximum mana (101033).
+// The tooltip's per-spell values are description variables the client tables here do not carry: 1 / 0.6 / 0.25 percent.
+class spell_sha_resurgence : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_RESURGENCE_ENERGIZE });
+    }
+
+    static float ManaPct(SpellInfo const* spellInfo)
+    {
+        if (!spellInfo)
+            return 0.0f;
+        switch (spellInfo->Id)
+        {
+            case SPELL_SHAMAN_HEALING_WAVE_HEAL: return 1.0f;
+            case SPELL_SHAMAN_RIPTIDE_HEAL:      return 0.6f;
+            case SPELL_SHAMAN_CHAIN_HEAL_HEAL:   return 0.25f;
+            default:                             return 0.0f;
+        }
+    }
+
+    static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        return (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) && eventInfo.GetHealInfo() && ManaPct(eventInfo.GetSpellInfo()) > 0.0f;
+    }
+
+    static void HandleProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        Unit* shaman = eventInfo.GetActor();
+        int32 const mana = int32(CalculatePct(float(shaman->GetMaxPower(POWER_MANA)), ManaPct(eventInfo.GetSpellInfo())));
+        if (mana > 0)
+            shaman->EnergizeBySpell(shaman, sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_RESURGENCE_ENERGIZE, DIFFICULTY_NONE), mana, POWER_MANA);
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_sha_resurgence::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_sha_resurgence::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 382045 - Primal Tide Core
+// Every effect 0's count of Riptide casts also applies Riptide to another group member near the Riptide target (the one
+// within 15 yd without the shaman's Riptide at the lowest health; the client data names no radius).
+class spell_sha_primal_tide_core : public AuraScript
+{
+    static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_SHAMAN_RIPTIDE_HEAL && eventInfo.GetActionTarget();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        if (++_riptides < std::max(1, aurEff->GetAmountAsInt()))
+            return;
+        _riptides = 0;
+
+        Unit* shaman = eventInfo.GetActor();
+        Unit* first = eventInfo.GetActionTarget();
+        Unit* second = nullptr;
+        for (Unit* member : ShamanGroupMembers(shaman))
+            if (member != first && member->IsWithinDist(first, 15.0f) && !member->HasAura(SPELL_SHAMAN_RIPTIDE_HEAL, shaman->GetGUID())
+                && (!second || member->GetHealthPct() < second->GetHealthPct()))
+                second = member;
+        if (!second)
+            return;
+        shaman->CastSpell(second, SPELL_SHAMAN_RIPTIDE_HEAL, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringAura = aurEff });
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_sha_primal_tide_core::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_sha_primal_tide_core::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    int32 _riptides = 0;
+};
+
+// 381930 - Mana Spring
+// A Restoration shaman's Riptide restores 404551's mana to the shaman and to effect 0's count of the nearest group members
+// within 40 yd, healers first.
+class spell_sha_mana_spring : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_MANA_SPRING_ENERGIZE });
+    }
+
+    static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        Player const* player = eventInfo.GetActor()->ToPlayer();
+        return player && player->GetPrimarySpecialization() == ChrSpecialization::ShamanRestoration
+            && eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_SHAMAN_RIPTIDE_HEAL;
+    }
+
+    static bool IsHealer(Unit const* unit)
+    {
+        Player const* player = unit->ToPlayer();
+        ChrSpecializationEntry const* spec = player ? player->GetPrimarySpecializationEntry() : nullptr;
+        return spec && spec->Role == 1;
+    }
+
+    static void HandleProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        Unit* shaman = eventInfo.GetActor();
+        std::vector<Unit*> allies;
+        for (Unit* member : ShamanGroupMembers(shaman))
+            if (member != shaman && member->GetPowerType() == POWER_MANA && member->IsWithinDist(shaman, 40.0f))
+                allies.push_back(member);
+        std::sort(allies.begin(), allies.end(), [shaman](Unit const* a, Unit const* b)
+        {
+            if (IsHealer(a) != IsHealer(b))
+                return IsHealer(a);
+            return shaman->GetExactDistSq(a) < shaman->GetExactDistSq(b);
+        });
+        if (allies.size() > size_t(std::max(0, aurEff->GetAmountAsInt())))
+            allies.resize(std::max(0, aurEff->GetAmountAsInt()));
+        allies.push_back(shaman);
+        for (Unit* ally : allies)
+            shaman->CastSpell(ally, SPELL_SHAMAN_MANA_SPRING_ENERGIZE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringAura = aurEff });
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_sha_mana_spring::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_sha_mana_spring::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 77472 - Healing Wave, 1064 - Chain Heal
+// Coalescing Water 470076: each cast adds a stack of 470077 (the next Riptide's initial heal raised; the stack drops on that
+// Riptide through its spell_proc row).
+class spell_sha_coalescing_water : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_COALESCING_WATER);
+    }
+
+    void HandleCast() const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_SHAMAN_COALESCING_WATER_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_coalescing_water::HandleCast);
+    }
+};
+
+// 61295 - Riptide
+// Torrent 200072: effect 1's percent more critical strike chance on the initial heal (its effect 0 raises the heal itself).
+class spell_sha_riptide_torrent : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_TORRENT);
+    }
+
+    void CalcCritChance(Unit const* /*victim*/, float& critChance) const
+    {
+        if (AuraEffect const* torrent = GetCaster()->GetAuraEffect(SPELL_SHAMAN_TORRENT, EFFECT_1))
+            critChance += float(torrent->GetAmount());
+    }
+
+    void Register() override
+    {
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_sha_riptide_torrent::CalcCritChance);
+    }
+};
+
+// 1064 - Chain Heal
+// Totemic Rebound 445025 (not Enhancement): once Chain Heal reaches its last target it jumps to a totem of the shaman within
+// 20 yd of that target (458357 effect 2's radius), and the totem casts Chain Heal 458357 on the most injured group member
+// within its 40 yd range.
+class spell_sha_chain_heal_totemic_rebound : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_TOTEMIC_REBOUND_CHAIN_HEAL });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_TOTEMIC_REBOUND_TALENT) && !IsEnhancementShaman(GetCaster());
+    }
+
+    void RecordLastTarget(std::list<WorldObject*>& targets)
+    {
+        if (!targets.empty())
+            _last = targets.back()->GetGUID();
+    }
+
+    void HandleCast() const
+    {
+        Unit* shaman = GetCaster();
+        Unit* last = _last.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*shaman, _last);
+        if (!last)
+            return;
+        Creature* totem = nullptr;
+        for (Creature* candidate : ShamanTotems(shaman))
+            if (candidate->IsWithinDist(last, 20.0f) && (!totem || candidate->GetExactDistSq(last) < totem->GetExactDistSq(last)))
+                totem = candidate;
+        if (!totem)
+            return;
+        Unit* target = nullptr;
+        for (Unit* member : ShamanGroupMembers(shaman))
+            if (member->IsWithinDist(totem, 40.0f) && member->GetHealthPct() < 100.0f && totem->IsWithinLOSInMap(member)
+                && (!target || member->GetHealthPct() < target->GetHealthPct()))
+                target = member;
+        if (!target)
+            return;
+        totem->CastSpell(target, SPELL_SHAMAN_TOTEMIC_REBOUND_CHAIN_HEAL, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sha_chain_heal_totemic_rebound::RecordLastTarget, EFFECT_0, TARGET_UNIT_TARGET_CHAINHEAL_ALLY);
+        AfterCast += SpellCastFn(spell_sha_chain_heal_totemic_rebound::HandleCast);
+    }
+
+    ObjectGuid _last;
+};
+
+// 445031 - Wind Barrier
+// While a totem of the shaman stands, it grants the shaman a 457387 shield absorbing effect 0's percent of maximum health,
+// once per 457390 (30 sec).
+class spell_sha_wind_barrier : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_WIND_BARRIER_ABSORB, SPELL_SHAMAN_WIND_BARRIER_COOLDOWN });
+    }
+
+    void HandleHeartbeat() const
+    {
+        Unit* shaman = GetTarget();
+        AuraEffect const* barrier = GetEffect(EFFECT_0);
+        if (!barrier || !shaman->IsAlive() || shaman->HasAura(SPELL_SHAMAN_WIND_BARRIER_COOLDOWN) || ShamanTotems(shaman).empty())
+            return;
+        int32 const absorb = int32(CalculatePct(float(shaman->GetMaxHealth()), float(barrier->GetAmount())));
+        shaman->CastSpell(shaman, SPELL_SHAMAN_WIND_BARRIER_ABSORB, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, absorb } }
+        });
+        shaman->CastSpell(shaman, SPELL_SHAMAN_WIND_BARRIER_COOLDOWN, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        OnHeartbeat += AuraHeartbeatFn(spell_sha_wind_barrier::HandleHeartbeat);
+    }
+};
+
+// 98017 - Spirit Link (the Spirit Link Totem's periodic aura on itself)
+// Every tick the health of the group members carrying the totem's 98007 is redistributed so each ends at the same percent
+// of its maximum health.
+class spell_sha_spirit_link : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        Unit* totem = GetTarget();
+        Unit* shaman = totem->GetOwner();
+        if (!shaman)
+            return;
+        std::vector<Unit*> linked;
+        uint64 health = 0;
+        uint64 maxHealth = 0;
+        for (Unit* member : ShamanGroupMembers(shaman))
+            if (member->HasAura(SPELL_SHAMAN_SPIRIT_LINK_TOTEM_AURA, totem->GetGUID()))
+            {
+                linked.push_back(member);
+                health += member->GetHealth();
+                maxHealth += member->GetMaxHealth();
+            }
+        if (linked.size() < 2 || !maxHealth)
+            return;
+        double const pct = double(health) / double(maxHealth);
+        for (Unit* member : linked)
+            member->SetHealth(std::max<uint64>(1, uint64(double(member->GetMaxHealth()) * pct)));
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_sha_spirit_link::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
 void AddSC_shaman_spell_scripts()
 {
     RegisterSpellScript(spell_sha_surging_totem_tremor);
@@ -6248,6 +6678,15 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_swiftness_stormstream);
     RegisterSpellScript(spell_sha_stormstream_totem);
     RegisterSpellScript(spell_sha_restoration_totem_summon);
+    RegisterSpellScript(spell_sha_mastery_deep_healing);
+    RegisterSpellScript(spell_sha_resurgence);
+    RegisterSpellScript(spell_sha_primal_tide_core);
+    RegisterSpellScript(spell_sha_mana_spring);
+    RegisterSpellScript(spell_sha_coalescing_water);
+    RegisterSpellScript(spell_sha_riptide_torrent);
+    RegisterSpellScript(spell_sha_chain_heal_totemic_rebound);
+    RegisterSpellScript(spell_sha_wind_barrier);
+    RegisterSpellScript(spell_sha_spirit_link);
     RegisterSpellScript(spell_sha_hot_hand);
     RegisterSpellScript(spell_sha_ice_strike);
     RegisterSpellScript(spell_sha_ice_strike_proc);
