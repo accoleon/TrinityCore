@@ -1646,7 +1646,8 @@ class spell_sha_healing_rain : public AuraScript
         bool const totem = rain->IsTotem();
         if (!at && !totem)
             return;
-        Position const pos = at ? at->GetPosition() : rain->GetPosition();
+        // A Surging Totem's rain pulses at the totem, so it follows the totem when Totemic Projection moves it.
+        Position const pos = totem ? rain->GetPosition() : at->GetPosition();
         rain->CastSpell(pos, SPELL_SHAMAN_HEALING_RAIN_HEAL, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
         Unit* shaman = totem ? rain->GetOwner() : rain;
         if (!shaman)
@@ -1762,6 +1763,29 @@ class spell_sha_surging_totem : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_sha_surging_totem::HandleCast);
+    }
+};
+
+// 108287 - Totemic Projection
+// Relocates the shaman's active totems to the target location.
+class spell_sha_totemic_projection : public SpellScript
+{
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* shaman = GetCaster();
+        WorldLocation const* dest = GetHitDest();
+        if (!dest)
+            return;
+        for (uint8 slot = SUMMON_SLOT_TOTEM; slot < MAX_TOTEM_SLOT; ++slot)
+            if (!shaman->m_SummonSlot[slot].IsEmpty())
+                if (Creature* totem = ObjectAccessor::GetCreature(*shaman, shaman->m_SummonSlot[slot]))
+                    if (totem->IsTotem() && totem->IsAlive())
+                        totem->NearTeleportTo(Position(dest->GetPositionX(), dest->GetPositionY(), dest->GetPositionZ(), totem->GetOrientation()));
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_sha_totemic_projection::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -6090,6 +6114,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_healing_rain_areatrigger);
     RegisterSpellScript(spell_sha_healing_rain_target_limit);
     RegisterSpellScript(spell_sha_surging_totem);
+    RegisterSpellScript(spell_sha_totemic_projection);
     RegisterSpellScript(spell_sha_healing_stream_totem_heal);
     RegisterSpellScript(spell_sha_stormstream_totem_heal);
     RegisterSpellScript(spell_sha_earthliving_weapon);

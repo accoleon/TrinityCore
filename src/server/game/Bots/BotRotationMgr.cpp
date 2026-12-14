@@ -661,6 +661,9 @@ namespace BotRotationDsl
         { "own_summon_distance",     G_OwnSummonDistance,    false, 1 },
         // Hostile in-combat units within the second argument's yards of the bot's own live summon of the given creature entry; -1 with no such summon.
         { "own_summon_enemies",      G_OwnSummonEnemies,     false, 2 },
+        // Alive group members within the second argument's yards of the bot's own live summon of the given creature entry (the
+        // most over its summons); -1 with no such summon.
+        { "own_summon_allies",       G_OwnSummonAllies,      false, 2 },
         // The victim carries a movement slow from anyone: a second slow on it changes nothing (the strongest one holds).
         { "victim_slowed",           G_VictimSlowed,         false },
         // The victim's stun diminishing level (0 none): a stun on a diminished victim lasts half as long or less.
@@ -795,6 +798,10 @@ namespace BotRotationDsl
         { "lowest_friend",           G_LowestFriend,         false },
         { "prescience_target",       G_PrescienceTarget,     false },
         { "top_damage_ally",         G_TopDamageAlly,        false, 1 },
+        // The group member within the second argument's yards of the bot whose first-argument-yard circle holds the most alive
+        // group members (`FindAllyCluster`), and that member count.
+        { "ally_cluster",            G_AllyCluster,          false, 2 },
+        { "ally_cluster_count",      G_AllyClusterCount,     false, 2 },
         // element fields ---------------------------------------------------------
         { "mana",                    G_ElemMana,             true  },
         { "max_mana",                G_ElemMaxMana,          true  },
@@ -941,7 +948,8 @@ namespace BotRotationDsl
         { "tactic_target",           TargetKind::PointerGate },
         { "lowest_friend",           TargetKind::PointerGate },
         { "prescience_target",       TargetKind::PointerGate },
-        { "top_damage_ally",         TargetKind::PointerGate }
+        { "top_damage_ally",         TargetKind::PointerGate },
+        { "ally_cluster",            TargetKind::PointerGate }
     };
 
     Unit* Context::UnitFor(TargetKind kind) const
@@ -1907,6 +1915,60 @@ namespace BotRotationDsl
             return best;
         }
 
+        /// The alive players of the bot's group on its map within \a radius yd of \a center; \a injured counts those below full
+        /// health.
+        int64 AlliesAround(Player* bot, Position const& center, float radius, int64* injured = nullptr)
+        {
+            Group* const group = bot->GetGroup();
+            int64 n = 0;
+            if (injured)
+                *injured = 0;
+            if (!group)
+                return bot->GetExactDist(center) <= radius ? 1 : 0;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || !member->IsAlive() || member->GetMap() != bot->GetMap() || !member->IsInWorld())
+                    continue;
+                if (member->GetExactDist(center) > radius)
+                    continue;
+                ++n;
+                if (injured && !member->IsFullHealth())
+                    ++*injured;
+            }
+            return n;
+        }
+
+        /// `ally_cluster(radius, range)`: the group member within \a range yd and line of sight of the bot whose \a radius
+        /// circle holds the most alive group members (ties: more of them injured), the centre for a ground area heal;
+        /// \a count is that circle's member count (0 with no member).
+        Unit* FindAllyCluster(Player* bot, float radius, float range, int64& count)
+        {
+            count = 0;
+            Group* const group = bot->GetGroup();
+            if (!group)
+                return nullptr;
+            Player* best = nullptr;
+            int64 bestInjured = -1;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || !member->IsAlive() || member->GetMap() != bot->GetMap() || !member->IsInWorld())
+                    continue;
+                if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member) || InterferenceRefuses(bot, member))
+                    continue;
+                int64 injured = 0;
+                int64 const n = AlliesAround(bot, member->GetPosition(), radius, &injured);
+                if (n > count || (n == count && injured > bestInjured))
+                {
+                    best = member;
+                    count = n;
+                    bestInjured = injured;
+                }
+            }
+            return best;
+        }
+
         /// `PickOffTargetCC`: a genuine multi-attacker pull on the bot, preferring a casting
         /// attacker (the PvE half; the PvP healer/caster scan needs the snapshot's enemy roles).
         Unit* FindCcTarget(Player* bot)
@@ -2411,6 +2473,20 @@ namespace BotRotationDsl
                                 ++n;
                         count = std::max(count, n);
                     }
+                    return Value::Num(count);
+                }
+                case G_OwnSummonAllies:
+                {
+                    if (node.Args.size() < 2)
+                        return Value::Num(-1);
+
+                    std::list<Creature*> summons;
+                    bot->GetCreatureListWithEntryInGrid(summons, uint32(EvalNumber(*node.Args[0], ctx, element)), 100.0f);
+                    float const range = float(EvalNumber(*node.Args[1], ctx, element));
+                    int64 count = -1;
+                    for (Creature* const summon : summons)
+                        if (summon->IsAlive() && summon->GetOwnerGUID() == bot->GetGUID())
+                            count = std::max(count, AlliesAround(bot, summon->GetPosition(), range));
                     return Value::Num(count);
                 }
                 case G_VictimSlowed:        return Value::Num(victim && victim->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED) ? 1 : 0);
@@ -2981,6 +3057,16 @@ namespace BotRotationDsl
                 }
                 case G_TopDamageAlly:
                     return Value::Unit_(FindTopDamageAlly(bot, node.Args.empty() ? 0 : uint32(EvalNumber(*node.Args[0], ctx, element))));
+                case G_AllyCluster:
+                case G_AllyClusterCount:
+                {
+                    if (node.Args.size() < 2)
+                        return gate == G_AllyCluster ? Value::Unit_(nullptr) : Value::Num(0);
+                    int64 count = 0;
+                    Unit* const centre = FindAllyCluster(bot, float(EvalNumber(*node.Args[0], ctx, element)),
+                        float(EvalNumber(*node.Args[1], ctx, element)), count);
+                    return gate == G_AllyCluster ? Value::Unit_(centre) : Value::Num(count);
+                }
                 case G_HammerOfJusticeTarget:
                 {
                     Unit* const caster = ctx.UnitFor(TargetKind::Interruptible);
