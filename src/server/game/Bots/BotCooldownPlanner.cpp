@@ -291,6 +291,10 @@ namespace BotCooldownPlan
             }
             std::sort(picks.begin(), picks.end(), [&](Pick const& a, Pick const& b)
             {
+                bool const aPlanned = !window->Planned.IsEmpty() && a.Agent->Bot == window->Planned;
+                bool const bPlanned = !window->Planned.IsEmpty() && b.Agent->Bot == window->Planned;
+                if (aPlanned != bPlanned)
+                    return aPlanned;
                 if (a.Agent->Healer != b.Agent->Healer)
                     return a.Agent->Healer;
                 if (a.Cooldown->RecoveryMs != b.Cooldown->RecoveryMs)
@@ -420,10 +424,12 @@ namespace BotCooldownPlan
             uint32 const fireMs = fireOf(window->StartMs);
             Agent const* bestAgent = nullptr;
             Cooldown const* bestCooldown = nullptr;
+            bool bestPlanned = false;
             for (Agent const& agent : agents)
             {
                 if (agent.Party != window->Party || !agent.Alive || !agent.Healer)
                     continue;
+                bool const planned = !window->Planned.IsEmpty() && agent.Bot == window->Planned;
                 for (Cooldown const& cooldown : agent.Cooldowns)
                 {
                     if (!cooldown.Raid)
@@ -441,11 +447,16 @@ namespace BotCooldownPlan
                     {
                         bestAgent = &agent;
                         bestCooldown = &cooldown;
+                        bestPlanned = planned;
                         continue;
                     }
                     uint32 const rows = countOf(agent.Bot), bestRows = countOf(bestAgent->Bot);
                     bool better = false;
-                    if (rows != bestRows)
+                    if (planned != bestPlanned)
+                        better = planned;
+                    else if (planned && (cooldown.Spell == window->PlannedSpell) != (bestCooldown->Spell == window->PlannedSpell))
+                        better = cooldown.Spell == window->PlannedSpell;
+                    else if (rows != bestRows)
                         better = rows < bestRows;
                     else if (cooldown.RecoveryMs != bestCooldown->RecoveryMs)
                         better = cooldown.RecoveryMs > bestCooldown->RecoveryMs;
@@ -457,6 +468,7 @@ namespace BotCooldownPlan
                     {
                         bestAgent = &agent;
                         bestCooldown = &cooldown;
+                        bestPlanned = planned;
                     }
                 }
             }

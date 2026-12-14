@@ -80,6 +80,7 @@ namespace BotKickPlan
         uint32 StartMs = 0;
         uint32 EndMs = 0;
         uint8 Danger = 5;
+        ObjectGuid Planned;             // the kicker the pull plan assigned to this cast (`BotPullPlan`): asked first when it can kick
     };
 
     /// The world as the controller read it this tick: the kickers, their reach, the casts to kick, and for the casters
@@ -165,8 +166,9 @@ namespace BotKickPlan
     /// The new orders for the needs no open order covers. Needs are taken by danger, then by end; each goes to the
     /// first kicker in rank order of its group that: is alive, has not failed this cast already, will have its
     /// interrupt back before the cast's last window (its cooldown now and the kicks it is already committed to), and
-    /// reaches the caster (in range first, then a melee step-in that arrives in time). A cast whose caster a tactic stun
-    /// covers (`BotOrder::StunCoversKick`) gets no order.
+    /// reaches the caster (in range first, then a melee step-in that arrives in time). The kicker the pull plan assigned
+    /// (`Need::Planned`) is asked before the ranked ones and takes the cast when it meets the same tests. A cast whose caster a
+    /// tactic stun covers (`BotOrder::StunCoversKick`) gets no order.
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config);
 }
 

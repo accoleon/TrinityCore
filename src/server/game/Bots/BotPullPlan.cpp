@@ -16,6 +16,7 @@
  */
 
 #include "BotPullPlan.h"
+#include "BotSoakPlanner.h"
 #include "StringFormat.h"
 #include <algorithm>
 #include <cstdlib>
@@ -39,15 +40,16 @@ namespace BotPullPlan
         }
 
         /// The member whose ability is ready at \a atMs with the fewest entries of \a kind so far (then the input's order), and
-        /// that ability; null when none is.
+        /// that ability; null when none is. \a healers: healers only (the group cooldown sequence plan orders healers).
         MemberDef const* PickReady(Input const& in, EntryKind kind, uint32 atMs, std::vector<Ability> MemberDef::* list,
-            std::map<std::pair<ObjectGuid, uint32>, uint32>& nextFree, std::map<ObjectGuid, uint32>& assigned, Ability const*& picked)
+            std::map<std::pair<ObjectGuid, uint32>, uint32>& nextFree, std::map<ObjectGuid, uint32>& assigned, Ability const*& picked,
+            bool healers = false)
         {
             MemberDef const* best = nullptr;
             picked = nullptr;
             for (MemberDef const& member : in.Members)
             {
-                if (!member.Alive || IsExcluded(in, member.Guid, kind, atMs))
+                if (!member.Alive || IsExcluded(in, member.Guid, kind, atMs) || (healers && member.RoleOf != Role::Healer))
                     continue;
                 for (Ability const& ability : member.*list)
                 {
@@ -202,6 +204,7 @@ namespace BotPullPlan
         if (previous)
         {
             plan.NextId = previous->NextId;
+            plan.Shifts = previous->Shifts;
             for (Entry const& entry : previous->Entries)
             {
                 bool const phaseWide = entry.Kind == EntryKind::Stand || entry.Kind == EntryKind::Target;
@@ -235,10 +238,12 @@ namespace BotPullPlan
             auto const phase = phases.find(cast.Phase);
             if (phase == phases.end() || cast.Phase < in.Phase)
                 continue;
-            uint32 const at = phase->second->StartMs + cast.PhaseMs;
-            if (at < in.NowMs)
+            int64 at = int64(phase->second->StartMs) + cast.PhaseMs;
+            if (auto const shift = plan.Shifts.find({ cast.Phase, cast.CasterEntry, cast.Spell }); shift != plan.Shifts.end())
+                at += shift->second;
+            if (at < int64(in.NowMs))
                 continue;
-            timed.push_back({ &cast, at });
+            timed.push_back({ &cast, uint32(at) });
         }
         std::stable_sort(timed.begin(), timed.end(), [](Timed const& a, Timed const& b) { return a.AtMs < b.AtMs; });
 
@@ -262,7 +267,8 @@ namespace BotPullPlan
             base.CasterEntry = cast.CasterEntry;
             base.AtMs = t.AtMs;
             base.EndMs = t.AtMs + cast.CastMs;
-            base.PhaseMs = cast.PhaseMs;
+            base.PhaseMs = t.AtMs - std::min(t.AtMs, phaseStart);
+            base.ShiftMs = int32(int64(t.AtMs) - int64(phaseStart) - int64(cast.PhaseMs));
 
             Entry castEntry = base;
             castEntry.Kind = EntryKind::Cast;
@@ -302,7 +308,7 @@ namespace BotPullPlan
                 window.PhaseMs = window.AtMs - phaseStart;
                 Ability const* ability = nullptr;
                 if (MemberDef const* const healer = PickReady(in, EntryKind::GroupCooldown, window.AtMs, &MemberDef::RaidCooldowns,
-                    cooldownFree, cooldownCount, ability))
+                    cooldownFree, cooldownCount, ability, true))
                 {
                     window.Bot = healer->Guid;
                     window.BotName = healer->Name;
@@ -407,11 +413,181 @@ namespace BotPullPlan
                     break;
                 }
 
+        // A soak's or walk-out's members assigned before the re-plan stay assigned, the dead left out.
+        if (previous)
+        {
+            auto const alive = [&in](ObjectGuid guid)
+            {
+                return std::any_of(in.Members.begin(), in.Members.end(), [&](MemberDef const& m) { return m.Guid == guid && m.Alive; });
+            };
+            for (Entry& entry : plan.Entries)
+            {
+                if ((entry.Kind != EntryKind::Soak && entry.Kind != EntryKind::WalkOut) || entry.AtMs < in.NowMs)
+                    continue;
+                for (Entry const& old : previous->Entries)
+                {
+                    if (old.Kind != entry.Kind || old.Spell != entry.Spell || old.CasterEntry != entry.CasterEntry || old.Phase != entry.Phase
+                        || std::abs(int64(old.AtMs) - int64(entry.AtMs)) > int64(MatchSlackMs) || (old.Bot.IsEmpty() && old.Bots.empty()))
+                        continue;
+                    if (!old.Bot.IsEmpty() && alive(old.Bot))
+                    {
+                        entry.Bot = old.Bot;
+                        entry.BotName = old.BotName;
+                    }
+                    for (std::size_t i = 0; i < old.Bots.size(); ++i)
+                        if (alive(old.Bots[i]))
+                        {
+                            entry.Bots.push_back(old.Bots[i]);
+                            entry.BotNames.push_back(i < old.BotNames.size() ? old.BotNames[i] : std::string());
+                        }
+                    entry.Assigned = old.Assigned;
+                    break;
+                }
+            }
+        }
+
         std::stable_sort(plan.Entries.begin(), plan.Entries.end(), [](Entry const& a, Entry const& b)
         {
             return a.AtMs != b.AtMs ? a.AtMs < b.AtMs : a.Id < b.Id;
         });
         return plan;
+    }
+
+    bool Assigns(Entry const& entry, ObjectGuid bot)
+    {
+        if (bot.IsEmpty())
+            return false;
+        return entry.Bot == bot || std::find(entry.Bots.begin(), entry.Bots.end(), bot) != entry.Bots.end();
+    }
+
+    Entry const* Assignee(Plan const& plan, EntryKind kind, uint32 spell, uint32 casterEntry, uint32 atMs)
+    {
+        Entry const* best = nullptr;
+        int64 bestDistance = 0;
+        for (Entry const& entry : plan.Entries)
+        {
+            if (entry.Kind != kind || (entry.Bot.IsEmpty() && entry.Bots.empty()))
+                continue;
+            if (spell && entry.Spell && entry.Spell != spell)
+                continue;
+            if (casterEntry && entry.CasterEntry && entry.CasterEntry != casterEntry)
+                continue;
+            int64 const from = int64(entry.AtMs) - MatchSlackMs;
+            int64 const to = int64(std::max(entry.EndMs, entry.AtMs)) + MatchSlackMs;
+            if (int64(atMs) < from || int64(atMs) > to)
+                continue;
+            int64 distance = std::abs(int64(atMs) - int64(entry.AtMs));
+            if (atMs >= entry.AtMs && atMs <= std::max(entry.EndMs, entry.AtMs))
+                distance = 0;
+            if (!best || distance < bestDistance)
+            {
+                best = &entry;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    bool AssignSoak(Plan& plan, uint32 entryId, std::vector<SoakMember> const& members, SoakProjection const& projection, bool freeze)
+    {
+        auto const found = std::find_if(plan.Entries.begin(), plan.Entries.end(), [entryId](Entry const& e) { return e.Id == entryId; });
+        if (found == plan.Entries.end() || found->Kind != EntryKind::Soak || found->Assigned)
+            return false;
+        Entry& entry = *found;
+
+        // The soak planner's choice on the projection, as its first plan of the cast (an empty lane).
+        BotOrder::Board board;
+        BotSoakPlan::State state;
+        BotSoakPlan::Lane const lane(board, state);
+        BotSoakPlan::Config const config;
+        BotSoakPlan::Snapshot snapshot;
+        ObjectGuid const party = plan.Party;
+        snapshot.Parties.push_back(party);
+        for (SoakMember const& m : members)
+        {
+            BotSoakPlan::Member member;
+            member.Guid = m.Guid;
+            member.Name = m.Name;
+            member.Party = party;
+            member.Bot = m.Bot;
+            member.Alive = m.Alive;
+            member.Tank = m.Tank;
+            member.Healer = m.Healer;
+            member.X = m.X;
+            member.Y = m.Y;
+            member.RunSpeed = m.RunSpeed;
+            snapshot.Members.push_back(member);
+        }
+        BotSoakPlan::Cast cast;
+        cast.Party = party;
+        cast.CasterEntry = entry.CasterEntry;
+        cast.Spell = entry.Spell;
+        cast.Marked = projection.Marked;
+        cast.X = projection.X;
+        cast.Y = projection.Y;
+        cast.Radius = projection.Radius;
+        cast.RuleSoakers = projection.RuleSoakers;
+        cast.AtCaster = projection.AtCaster;
+        cast.RemainingMs = int32(std::min<uint32>(projection.LandInMs, 0x7FFFFFFF));
+        snapshot.Casts.push_back(cast);
+
+        ObjectGuid marked;
+        std::string markedName;
+        std::vector<ObjectGuid> bots;
+        std::vector<std::string> names;
+        for (BotSoakPlan::Order const& order : BotSoakPlan::PlanSoaks(snapshot, lane, config))
+        {
+            if (order.Soak.Marked)
+            {
+                marked = order.Bot;
+                markedName = order.BotName;
+                continue;
+            }
+            bots.push_back(order.Bot);
+            names.push_back(order.BotName);
+        }
+        if (marked.IsEmpty() && !projection.Marked.IsEmpty())
+            for (SoakMember const& m : members)
+                if (m.Guid == projection.Marked)
+                {
+                    marked = m.Guid;
+                    markedName = m.Name;
+                }
+        bool const changed = marked != entry.Bot || bots != entry.Bots;
+        entry.Bot = marked;
+        entry.BotName = markedName;
+        entry.Bots = std::move(bots);
+        entry.BotNames = std::move(names);
+        entry.Count = uint8(std::min<std::size_t>(entry.Bots.size() + (entry.Bot.IsEmpty() ? 0 : 1), 255));
+        entry.Assigned = freeze;
+        return changed;
+    }
+
+    uint32 AssignWalkOut(Plan& plan, uint32 spell, uint32 casterEntry, uint32 atMs, ObjectGuid bot, std::string const& name)
+    {
+        Entry* best = nullptr;
+        int64 bestDistance = 0;
+        for (Entry& entry : plan.Entries)
+        {
+            if (entry.Kind != EntryKind::WalkOut || entry.Spell != spell || entry.Assigned)
+                continue;
+            if (casterEntry && entry.CasterEntry && entry.CasterEntry != casterEntry)
+                continue;
+            int64 const distance = std::abs(int64(atMs) - int64(entry.AtMs));
+            if (distance > int64(MatchSlackMs))
+                continue;
+            if (!best || distance < bestDistance)
+            {
+                best = &entry;
+                bestDistance = distance;
+            }
+        }
+        if (!best)
+            return 0;
+        best->Bot = bot;
+        best->BotName = name;
+        best->Assigned = true;
+        return best->Id;
     }
 
     uint32 Match(Plan& plan, OrderRef const& order)
@@ -435,7 +611,7 @@ namespace BotPullPlan
         {
             if (entry.Kind != kind)
                 continue;
-            bool sameBot = !entry.Bot.IsEmpty() && entry.Bot == order.Bot;
+            bool sameBot = Assigns(entry, order.Bot);
             int64 distance = 0;
             switch (kind)
             {
@@ -488,6 +664,7 @@ namespace BotPullPlan
     {
         Entry* best = nullptr;
         int64 bestDistance = 0;
+        Entry* late = nullptr;      // the earliest unseen entry more than the slack before the cast
         for (Entry& entry : plan.Entries)
         {
             if (entry.Kind != EntryKind::Cast || entry.Spell != spell || entry.ActualMs >= 0)
@@ -496,7 +673,11 @@ namespace BotPullPlan
                 continue;
             int64 const distance = std::abs(int64(atMs) - int64(entry.AtMs));
             if (distance > MatchSlackMs)
+            {
+                if (entry.AtMs < atMs && distance <= int64(LateMatchMs) && (!late || entry.AtMs < late->AtMs))
+                    late = &entry;
                 continue;
+            }
             if (!best || distance < bestDistance)
             {
                 best = &entry;
@@ -504,10 +685,43 @@ namespace BotPullPlan
             }
         }
         if (!best)
+            best = late;
+        if (!best)
             return 0;
         best->ActualMs = atMs;
         best->State = Status::Used;
-        return best->Id;
+        uint32 const matched = best->Id;
+
+        // The caster's later entries of this cast move with it, once its phase's start was seen (a phase's opening cast
+        // moves nothing: its phase is re-planned from the start seen).
+        int64 const delta = int64(atMs) - int64(best->AtMs);
+        bool const phaseSeen = std::any_of(plan.Phases.begin(), plan.Phases.end(), [&](PhaseDef const& p) { return p.Id == best->Phase && p.Seen; });
+        if (std::abs(delta) >= int64(ShiftMinMs) && phaseSeen && best->PhaseMs > 0)
+        {
+            uint32 const from = best->AtMs;
+            uint8 const phase = best->Phase;
+            uint32 const caster = best->CasterEntry;
+            for (Entry& entry : plan.Entries)
+            {
+                if (entry.Id == matched || entry.Spell != spell || entry.Phase != phase || entry.CasterEntry != caster || entry.AtMs < from)
+                    continue;
+                if (entry.Kind == EntryKind::Cast && entry.ActualMs >= 0)
+                    continue;
+                if (entry.Kind == EntryKind::Stand || entry.Kind == EntryKind::Target)
+                    continue;
+                auto const move = [delta](uint32 value) { return uint32(std::max<int64>(0, int64(value) + delta)); };
+                entry.AtMs = move(entry.AtMs);
+                entry.EndMs = move(entry.EndMs);
+                entry.PhaseMs = move(entry.PhaseMs);
+                entry.ShiftMs += int32(delta);
+            }
+            plan.Shifts[{ phase, caster, spell }] = best->ShiftMs + int32(delta);
+            std::stable_sort(plan.Entries.begin(), plan.Entries.end(), [](Entry const& a, Entry const& b)
+            {
+                return a.AtMs != b.AtMs ? a.AtMs < b.AtMs : a.Id < b.Id;
+            });
+        }
+        return matched;
     }
 
     std::string EntriesJson(Plan const& plan)
@@ -527,6 +741,17 @@ namespace BotPullPlan
                 out += Trinity::StringFormat(",\"caster\":{}", entry.CasterEntry);
             if (!entry.Bot.IsEmpty())
                 out += Trinity::StringFormat(",\"bot\":\"{}\",\"bot_guid\":{}", Escape(entry.BotName), entry.Bot.GetCounter());
+            if (!entry.Bots.empty())
+            {
+                out += ",\"bots\":[";
+                for (std::size_t i = 0; i < entry.Bots.size(); ++i)
+                    out += Trinity::StringFormat("{}\"{}\"", i ? "," : "", Escape(i < entry.BotNames.size() ? entry.BotNames[i] : std::string()));
+                out += ']';
+            }
+            if (entry.Assigned)
+                out += ",\"assigned\":true";
+            if (entry.ShiftMs)
+                out += Trinity::StringFormat(",\"shift_ms\":{}", entry.ShiftMs);
             if (entry.BotSpell)
                 out += Trinity::StringFormat(",\"bot_spell\":{}", entry.BotSpell);
             if (entry.Kind == EntryKind::Stand)

@@ -61,6 +61,7 @@ namespace BotCooldownPlan
         uint32 DriverSpell = 0;         // the boss cast of a raid cooldown window (0: group deadly)
         uint32 StartMs = 0;
         uint32 EndMs = 0;               // a group-deadly window: the last time the count was reached plus the hold
+        ObjectGuid Planned;             // the healer the pull plan assigned to it (`BotPullPlan`): the first choice when it can act
     };
 
     /// One group cooldown a member's rotation casts from a row gated by `group_cooldown_claimed`.
@@ -164,6 +165,8 @@ namespace BotCooldownPlan
         uint32 StartMs = 0;             // when the damage (or the rule's window) begins
         uint32 EndMs = 0;
         float Weight = 1.0f;            // the expected damage on one member inside the window (`WindowDamage`)
+        ObjectGuid Planned;             // the healer the pull plan assigned to it (`BotPullPlan`), and its planned cooldown
+        uint32 PlannedSpell = 0;
     };
 
     /// One spell of a boss event that leads to a raid damage window, and what the learned damage store holds for it.
@@ -239,6 +242,8 @@ namespace BotCooldownPlan
     /// healers), then the strongest cooldown (the longest recovery), then the name. \a fixed rows (already issued or
     /// fired) hold their cooldowns and are not planned again. A window no cooldown is ready for gets no row; a window that
     /// overlaps a planned row's window, or that row's cooldown's effect from its order's fire, gets no row of its own.
+    /// A window the pull plan assigned (`UpcomingWindow::Planned`) takes that healer first when it is alive and has a raid
+    /// cooldown ready by then that no other row holds (its planned cooldown first, then the strongest).
     std::vector<PlanRow> PlanSequence(std::vector<UpcomingWindow> const& windows, std::vector<Agent> const& agents, uint32 nowMs,
         uint32 leadMs, std::vector<PlanRow> const& fixed = {});
 
@@ -246,7 +251,8 @@ namespace BotCooldownPlan
     /// best candidate - a party member whose rotation casts a group cooldown for the window's kind, ready now, holding no
     /// other open order and not failed on this window before. Healers rank first; among a rank the cooldown that comes
     /// back soonest is spent, so the longer ones are kept for the next window; then the member ordered least recently.
-    /// A member holding an unfired tactic or external order is busy (`BotOrder::BusyForOtherKind`).
+    /// A member holding an unfired tactic or external order is busy (`BotOrder::BusyForOtherKind`). The member the pull plan
+    /// assigned to the window (`Window::Planned`) ranks before every other candidate.
     /// \a noCandidate receives the windows with no candidate.
     std::vector<Order> PlanCooldowns(Snapshot const& snapshot, Lane const& lane, Config const& config,
         std::vector<std::pair<ObjectGuid, uint64>>& noCandidate);

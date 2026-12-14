@@ -85,6 +85,7 @@ namespace BotSoakPlan
         uint8 RuleSoakers = 0;          // the rule's soaker count (`bot_encounter_soak.soakers`): the cap
         bool AtCaster = false;
         int32 RemainingMs = 0;
+        std::vector<ObjectGuid> Planned;    // the members the pull plan assigned to it ahead (`BotPullPlan`): soakers taken first
     };
 
     struct Snapshot
@@ -190,7 +191,8 @@ namespace BotSoakPlan
     };
 
     /// The new orders: for each cast of the snapshot the lane has not resolved, enough orders that its open orders reach
-    /// `HitsFor` (see the namespace). A replacement of a failed order carries its id in `Replaces` and its attempt + 1.
+    /// `HitsFor` (see the namespace). The members the pull plan assigned (`Cast::Planned`) that reach the circle are taken
+    /// before the others, nearest first within each; another member is chosen only for a planned one dead, refused or out of reach. A replacement of a failed order carries its id in `Replaces` and its attempt + 1.
     std::vector<Order> PlanSoaks(Snapshot const& snapshot, Lane const& lane, Config const& config);
 }
 

@@ -2260,9 +2260,51 @@ private:
 // them (ACTION_EMPOWER): the explorer stands still for 4 s while Mor'zahi's will takes hold, then adds its empowered
 // kit (Iku Frostfire Volley, Nama Mighty Thud, Gebbo Mushroom Toss and Explosive Surprise) for 50 s and returns to
 // Stage One. The three explorers share one health pool: the damage one takes is dealt to the other two.
-struct boss_lost_explorer : public VenomousAbyssBossAI
+namespace LostExplorersTimers
+{
+    // Scrollsage Iku.
+    constexpr Milliseconds IceboundFirst = 0ms;
+    constexpr Milliseconds IceboundFirstRepeat = 36s;
+    constexpr Milliseconds IceboundRepeat = 24s;
+    constexpr Milliseconds BlinkNovaFirst = 10s;
+    constexpr Milliseconds BlinkNovaRepeat = 31s;
+    constexpr Milliseconds ShardsFirst = 30s;
+    constexpr Milliseconds ShardsRepeat = 63s;
+    // First Mate Nama.
+    constexpr Milliseconds ShellSpinFirst = 18s;
+    constexpr Milliseconds ShellSpinRepeat = 15500ms;
+    // Trader Gebbo: two throws 4 s apart, the next pair 31 s after the first.
+    constexpr Milliseconds JunkFirst = 20s;
+    constexpr Milliseconds JunkPairGap = 4s;
+    constexpr Milliseconds JunkPairRepeat = 27s;
+    constexpr Milliseconds JunkFishFirst = 28s;
+    constexpr Milliseconds JunkFishRepeat = 62s;
+    // The fight the bot plan projects: one stage to the kill (Mor'zahi's Command empowers one explorer at a time and leaves
+    // the others' timelines running).
+    constexpr Milliseconds StageOneExpected = 180s;
+}
+
+struct boss_lost_explorer : public VenomousAbyssBossAI, public ScriptedPullTimeline
 {
     boss_lost_explorer(Creature* creature) : VenomousAbyssBossAI(creature) { }
+
+    // The whole encounter, the three explorers' timelines from the pull: each explorer declares all three, so the plan reads
+    // the same from whichever explorer it finds first.
+    void GetPullTimeline(std::vector<PlannedPhase>& phases, std::vector<PlannedCast>& casts) const override
+    {
+        using namespace LostExplorersTimers;
+        phases.push_back({ STAGE_ONE, "Stage One", PhaseStart::Pull, 0.0f, StageOneExpected, {} });
+        // Icebound Flames at the pull, 36 s later, then every 24 s: the first cast apart, the rest one repeat.
+        casts.push_back({ STAGE_ONE, SPELL_ICEBOUND_FLAMES, BOSS_SCROLLSAGE_IKU, IceboundFirst, {} });
+        casts.push_back({ STAGE_ONE, SPELL_ICEBOUND_FLAMES, BOSS_SCROLLSAGE_IKU, IceboundFirst + IceboundFirstRepeat, { IceboundRepeat } });
+        casts.push_back({ STAGE_ONE, SPELL_BLINK_NOVA, BOSS_SCROLLSAGE_IKU, BlinkNovaFirst, { BlinkNovaRepeat } });
+        casts.push_back({ STAGE_ONE, SPELL_SHREDDING_SHARDS, BOSS_SCROLLSAGE_IKU, ShardsFirst, { ShardsRepeat } });
+        casts.push_back({ STAGE_ONE, SPELL_SHELL_SPIN, BOSS_FIRST_MATE_NAMA, ShellSpinFirst, { ShellSpinRepeat } });
+        casts.push_back({ STAGE_ONE, SPELL_THROW_JUNK, BOSS_TRADER_GEBBO, JunkFirst, { JunkPairGap, JunkPairRepeat } });
+        casts.push_back({ STAGE_ONE, SPELL_THROW_JUNK_FISH, BOSS_TRADER_GEBBO, JunkFishFirst, { JunkFishRepeat } });
+    }
+
+    uint8 CurrentPullPhase() const override { return me->IsEngaged() ? uint8(STAGE_ONE) : 0; }
 
     enum Events : uint32
     {
@@ -2320,16 +2362,16 @@ struct boss_lost_explorer : public VenomousAbyssBossAI
         switch (me->GetEntry())
         {
             case BOSS_SCROLLSAGE_IKU:
-                events.ScheduleEvent(EVENT_ICEBOUND_FLAMES, 0ms);
-                events.ScheduleEvent(EVENT_BLINK_NOVA, 10s);
-                events.ScheduleEvent(EVENT_SHREDDING_SHARDS, 30s);
+                events.ScheduleEvent(EVENT_ICEBOUND_FLAMES, LostExplorersTimers::IceboundFirst);
+                events.ScheduleEvent(EVENT_BLINK_NOVA, LostExplorersTimers::BlinkNovaFirst);
+                events.ScheduleEvent(EVENT_SHREDDING_SHARDS, LostExplorersTimers::ShardsFirst);
                 break;
             case BOSS_FIRST_MATE_NAMA:
-                events.ScheduleEvent(EVENT_SHELL_SPIN, 18s);
+                events.ScheduleEvent(EVENT_SHELL_SPIN, LostExplorersTimers::ShellSpinFirst);
                 break;
             case BOSS_TRADER_GEBBO:
-                events.ScheduleEvent(EVENT_THROW_JUNK, 20s);
-                events.ScheduleEvent(EVENT_THROW_JUNK_FISH, 28s);
+                events.ScheduleEvent(EVENT_THROW_JUNK, LostExplorersTimers::JunkFirst);
+                events.ScheduleEvent(EVENT_THROW_JUNK_FISH, LostExplorersTimers::JunkFishFirst);
                 break;
             default:
                 break;
@@ -2450,14 +2492,15 @@ struct boss_lost_explorer : public VenomousAbyssBossAI
                         break;
                     Cast(SPELL_ICEBOUND_FLAMES, RandomTarget(), false);
                     // 0 s, 36 s, then every 24 s.
-                    events.ScheduleEvent(EVENT_ICEBOUND_FLAMES, _iceboundCount++ == 0 ? 36s : 24s);
+                    events.ScheduleEvent(EVENT_ICEBOUND_FLAMES, _iceboundCount++ == 0 ? LostExplorersTimers::IceboundFirstRepeat
+                        : LostExplorersTimers::IceboundRepeat);
                     break;
                 case EVENT_BLINK_NOVA:
                     if (DelayWhileCasting(eventId))
                         break;
                     Cast(SPELL_BLINK_NOVA_MARK, me, true);
                     Cast(SPELL_BLINK_NOVA, me, false);
-                    events.ScheduleEvent(EVENT_BLINK_NOVA, 31s);
+                    events.ScheduleEvent(EVENT_BLINK_NOVA, LostExplorersTimers::BlinkNovaRepeat);
                     break;
                 case EVENT_SHREDDING_SHARDS:
                     if (DelayWhileCasting(eventId))
@@ -2465,7 +2508,7 @@ struct boss_lost_explorer : public VenomousAbyssBossAI
                     Cast(SPELL_SHREDDING_SHARDS, me, true);
                     _shardHits = 0;
                     events.ScheduleEvent(EVENT_SHARD_HIT, 500ms);
-                    events.ScheduleEvent(EVENT_SHREDDING_SHARDS, 63s);
+                    events.ScheduleEvent(EVENT_SHREDDING_SHARDS, LostExplorersTimers::ShardsRepeat);
                     break;
                 case EVENT_SHARD_HIT:
                     if (Unit* tank = TankTarget())
@@ -2477,7 +2520,7 @@ struct boss_lost_explorer : public VenomousAbyssBossAI
                     if (DelayWhileCasting(eventId))
                         break;
                     Cast(SPELL_SHELL_SPIN, RandomTarget(), false);
-                    events.ScheduleEvent(EVENT_SHELL_SPIN, 15500ms);
+                    events.ScheduleEvent(EVENT_SHELL_SPIN, LostExplorersTimers::ShellSpinRepeat);
                     break;
                 case EVENT_THROW_JUNK:
                     if (DelayWhileCasting(eventId))
@@ -2485,7 +2528,7 @@ struct boss_lost_explorer : public VenomousAbyssBossAI
                     Cast(SPELL_THROW_JUNK, me, false);
                     events.ScheduleEvent(EVENT_THROW_JUNK_LANDS, 3s);
                     // Two throws 4 s apart, then the next pair 31 s after the first.
-                    events.ScheduleEvent(EVENT_THROW_JUNK, (_junkCount++ % 2) ? 27s : 4s);
+                    events.ScheduleEvent(EVENT_THROW_JUNK, (_junkCount++ % 2) ? LostExplorersTimers::JunkPairRepeat : LostExplorersTimers::JunkPairGap);
                     break;
                 case EVENT_THROW_JUNK_LANDS:
                     LandPieces(SPELL_THROW_JUNK_PIECE, 7);
@@ -2495,7 +2538,7 @@ struct boss_lost_explorer : public VenomousAbyssBossAI
                         break;
                     Cast(SPELL_THROW_JUNK_FISH, me, false);
                     events.ScheduleEvent(EVENT_THROW_JUNK_FISH_LANDS, 3s);
-                    events.ScheduleEvent(EVENT_THROW_JUNK_FISH, 62s);
+                    events.ScheduleEvent(EVENT_THROW_JUNK_FISH, LostExplorersTimers::JunkFishRepeat);
                     break;
                 case EVENT_THROW_JUNK_FISH_LANDS:
                     LandPieces(SPELL_THROW_JUNK_FISH_PIECE, 1);

@@ -366,8 +366,15 @@ namespace BotSoakPlan
                     continue;
                 candidates.emplace_back(distance, &member);
             }
-            std::sort(candidates.begin(), candidates.end(), [](auto const& a, auto const& b)
+            auto const isPlanned = [&cast](Member const* member)
             {
+                return std::find(cast.Planned.begin(), cast.Planned.end(), member->Guid) != cast.Planned.end();
+            };
+            std::sort(candidates.begin(), candidates.end(), [&](auto const& a, auto const& b)
+            {
+                bool const aPlanned = isPlanned(a.second), bPlanned = isPlanned(b.second);
+                if (aPlanned != bPlanned)
+                    return aPlanned;
                 return a.first != b.first ? a.first < b.first : a.second->Guid < b.second->Guid;
             });
 

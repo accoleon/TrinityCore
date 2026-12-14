@@ -126,6 +126,7 @@ namespace BotExternalPlan
         uint32 SinceMs = 0;
         uint32 LastMs = 0;
         bool NoCandidate = false;       // the last plan found no healer for it
+        ObjectGuid Planned;             // the healer the pull plan assigned to the external window open now (`BotPullPlan`)
     };
 
     /// When an external row asked for a member: the first and last ask of its current run and the asking bot.
@@ -200,7 +201,8 @@ namespace BotExternalPlan
     /// external ready that reaches the member (and may target it). The external that comes back soonest is spent, so the
     /// longer ones are kept for the next need; then the healer ordered least recently. A deadly tank with its own wall
     /// ready waits `WallGraceMs` from the need's start. A healer holding an unfired tactic or group cooldown order is busy
-    /// (`BotOrder::BusyForOtherKind`). \a needs receives the needs with their no-candidate mark.
+    /// (`BotOrder::BusyForOtherKind`). The healer the pull plan assigned (`Need::Planned`) ranks before every other candidate.
+    /// \a needs receives the needs with their no-candidate mark.
     std::vector<Order> PlanExternals(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs);
 }
 

@@ -51,6 +51,13 @@ namespace
     /// A refusing member is left out of its kind's entries for this long.
     constexpr uint32 BOT_PULL_PLAN_REFUSAL_EXCLUDE_MS = 15000;
 
+    /// A soak entry is assigned its members from this long before its cast, again each tick as the members move...
+    constexpr uint32 BOT_PULL_PLAN_SOAK_ASSIGN_MS = 20000;
+    /// ...and the assignment is final from this long before it.
+    constexpr uint32 BOT_PULL_PLAN_SOAK_FREEZE_MS = 2500;
+    /// How far from the anchor a soak's caster is looked for.
+    constexpr float BOT_PULL_PLAN_SOAK_SEARCH_YD = 150.0f;
+
     /// Bloodlust and its equals: the casts, and the buffs they leave on the raid.
     constexpr uint32 LustSpells[] = { 2825, 32182, 80353, 390386, 264667 };
 
@@ -79,6 +86,17 @@ namespace
         for (BotEncounter::Policy const& policy : BotEncounter::Policies())
             if (policy.MapId == mapId && std::find(policy.BossEntries.begin(), policy.BossEntries.end(), entry) != policy.BossEntries.end())
                 return &policy;
+        return nullptr;
+    }
+
+    /// The policy of a walk-out rule \a caster's entry casts on its map.
+    BotEncounter::Policy const* PolicyOfCaster(Creature const* caster)
+    {
+        for (BotEncounter::Policy const& policy : BotEncounter::Policies())
+            if (policy.MapId == caster->GetMapId())
+                for (BotEncounter::WalkOutRule const& rule : policy.WalkOuts)
+                    if (!rule.CasterEntry || rule.CasterEntry == caster->GetEntry())
+                        return &policy;
         return nullptr;
     }
 
@@ -311,6 +329,112 @@ namespace
         EmitPlan(map, party, nowRel);
     }
 
+    void EmitAssign(InstanceMap const* map, ObjectGuid partyGuid, BotPullPlan::Plan const& plan, BotPullPlan::Entry const& entry,
+        uint32 nowRel, char const* how)
+    {
+        std::string bots = "[";
+        for (std::size_t i = 0; i < entry.BotNames.size(); ++i)
+            bots += Trinity::StringFormat("{}\"{}\"", i ? "," : "", entry.BotNames[i]);
+        bots += ']';
+        BotEvent("Group", "controller", "plan_assign").By("framework").UInt("instance", map->GetInstanceId())
+            .UInt("party", partyGuid.GetCounter()).UInt("version", plan.Version).UInt("entry", entry.Id)
+            .Str("kind", BotPullPlan::EntryKindName(entry.Kind)).UInt("spell", entry.Spell).UInt("caster_entry", entry.CasterEntry)
+            .UInt("planned_ms", entry.AtMs).UInt("at_ms", nowRel).Str("how", how).Str("bot", entry.BotName)
+            .Json("bots", bots).Bool("final", entry.Assigned).Emit();
+    }
+
+    /// The soak entries of the next `BOT_PULL_PLAN_SOAK_ASSIGN_MS` get their members from where the party stands now: the
+    /// circle on the member its caster holds (the cast marks its top-threat member), or round the caster; final from
+    /// `BOT_PULL_PLAN_SOAK_FREEZE_MS` before the cast.
+    void AssignSoaks(InstanceMap const* map, BotPullPlanBoard::Party& party, ObjectGuid partyGuid, Creature* boss, Members const& members,
+        uint32 nowRel)
+    {
+        BotEncounter::Policy const* const policy = PolicyOfBoss(boss->GetMapId(), boss->GetEntry());
+        if (!policy || policy->Soaks.empty() || !members.Anchor)
+            return;
+        std::vector<uint32> due;
+        for (BotPullPlan::Entry const& entry : party.Plan.Entries)
+            if (entry.Kind == BotPullPlan::EntryKind::Soak && !entry.Assigned && entry.AtMs > nowRel
+                && entry.AtMs - nowRel <= BOT_PULL_PLAN_SOAK_ASSIGN_MS)
+                due.push_back(entry.Id);
+        if (due.empty())
+            return;
+
+        std::vector<BotPullPlan::SoakMember> soakMembers;
+        for (Player* const player : members.All)
+        {
+            BotPullPlan::SoakMember member;
+            member.Guid = player->GetGUID();
+            member.Name = player->GetName();
+            member.Bot = sBotMgr->IsBotLoggedIn(player->GetGUID());
+            member.Alive = player->IsAlive();
+            member.Tank = sBotLfgMgr->IsPartyTank(player);
+            member.Healer = sBotRotationMgr->IsPartyHealer(player);
+            member.X = player->GetPositionX();
+            member.Y = player->GetPositionY();
+            member.RunSpeed = player->GetSpeed(MOVE_RUN);
+            soakMembers.push_back(member);
+        }
+        for (uint32 const id : due)
+        {
+            auto const entry = std::find_if(party.Plan.Entries.begin(), party.Plan.Entries.end(), [id](BotPullPlan::Entry const& e) { return e.Id == id; });
+            if (entry == party.Plan.Entries.end())
+                continue;
+            BotEncounter::SoakRule const* rule = nullptr;
+            for (BotEncounter::SoakRule const& r : policy->Soaks)
+                if (r.CastSpell == entry->Spell && (!r.CasterEntry || r.CasterEntry == entry->CasterEntry))
+                    rule = &r;
+            if (!rule)
+                continue;
+            Creature* const caster = members.Anchor->FindNearestCreature(entry->CasterEntry, BOT_PULL_PLAN_SOAK_SEARCH_YD, true);
+            if (!caster)
+                continue;
+            BotPullPlan::SoakProjection projection;
+            projection.Radius = rule->Radius;
+            projection.RuleSoakers = rule->Soakers;
+            projection.AtCaster = rule->AtCaster;
+            projection.LandInMs = (entry->AtMs - nowRel) + (entry->EndMs > entry->AtMs ? entry->EndMs - entry->AtMs : 0);
+            if (rule->AtCaster)
+            {
+                projection.X = caster->GetPositionX();
+                projection.Y = caster->GetPositionY();
+            }
+            else
+            {
+                Unit* const victim = caster->GetVictim();
+                Player* const marked = victim ? victim->ToPlayer() : nullptr;
+                if (!marked || !marked->IsAlive() || std::none_of(members.All.begin(), members.All.end(), [marked](Player* p) { return p == marked; }))
+                    continue;
+                projection.Marked = marked->GetGUID();
+                projection.X = marked->GetPositionX();
+                projection.Y = marked->GetPositionY();
+            }
+            bool const freeze = entry->AtMs - nowRel <= BOT_PULL_PLAN_SOAK_FREEZE_MS;
+            bool const first = entry->Bot.IsEmpty() && entry->Bots.empty();
+            bool const changed = BotPullPlan::AssignSoak(party.Plan, id, soakMembers, projection, freeze);
+            auto const after = std::find_if(party.Plan.Entries.begin(), party.Plan.Entries.end(), [id](BotPullPlan::Entry const& e) { return e.Id == id; });
+            if (after != party.Plan.Entries.end() && (freeze || first) && (changed || freeze))
+                EmitAssign(map, partyGuid, party.Plan, *after, nowRel, freeze ? "projected_final" : "projected");
+        }
+    }
+
+    BotPullPlanBoard::Party* PlanOf(BotInstanceController& controller, ObjectGuid party)
+    {
+        BotPullPlanBoard& board = controller.PullPlanBoard();
+        auto const found = board.Parties.find(party);
+        if (found == board.Parties.end() || !found->second.Has)
+            return nullptr;
+        return &found->second;
+    }
+
+    uint32 RelOf(BotPullPlanBoard::Party const& party, uint32 atMs)
+    {
+        if (!party.Engaged)
+            return 0;
+        int64 const rel = int64(int32(atMs - party.PullMs));
+        return uint32(std::max<int64>(0, rel));
+    }
+
     void EndPlan(InstanceMap const* map, BotPullPlanBoard::Party& party, uint32 now, char const* result)
     {
         if (party.Has && party.Engaged)
@@ -423,6 +547,12 @@ namespace BotPullPlanOrders
                 bool const before = party.Has;
                 if (!party.Has)
                     Replan(controller, map, party, groupGuid, boss, members, now, "pull_late");
+                for (BotPullPlan::PhaseDef& phase : party.Plan.Phases)
+                    if (phase.Id == party.Phase)
+                    {
+                        phase.StartMs = 0;
+                        phase.Seen = true;
+                    }
                 BotEvent("Group", "controller", "plan_pull").By("framework").UInt("instance", map->GetInstanceId())
                     .UInt("party", groupGuid.GetCounter()).UInt("encounter", party.Plan.Encounter).UInt("version", party.Plan.Version)
                     .Bool("planned_before", before).UInt("built_before_ms", before ? now - party.BuiltMs : 0).Emit();
@@ -488,6 +618,7 @@ namespace BotPullPlanOrders
                     reason += Trinity::StringFormat(" (+{})", party.PendingReasons.size() - 1);
                 Replan(controller, map, party, groupGuid, boss, members, now, reason);
             }
+            AssignSoaks(map, party, groupGuid, boss, members, nowRel);
         }
     }
 
@@ -553,12 +684,74 @@ namespace BotPullPlanOrders
             if (entry == party.Plan.Entries.end())
                 continue;
             auto const phaseStart = party.PhaseSeen.find(entry->Phase);
+            int32 const shift = [&]
+            {
+                auto const s = party.Plan.Shifts.find({ entry->Phase, entry->CasterEntry, entry->Spell });
+                return s != party.Plan.Shifts.end() ? s->second : 0;
+            }();
             BotEvent("Group", "controller", "plan_actual").By("framework").UInt("instance", caster->GetInstanceId())
                 .UInt("party", partyGuid.GetCounter()).UInt("entry", id).Str("kind", "cast").UInt("spell", entry->Spell)
                 .UInt("caster_entry", caster->GetEntry()).UInt("phase", entry->Phase).UInt("planned_ms", entry->AtMs)
                 .UInt("actual_ms", nowRel).UInt("phase_planned_ms", entry->PhaseMs)
                 .Int("phase_actual_ms", phaseStart != party.PhaseSeen.end() ? int64(nowRel) - int64(phaseStart->second) : -1)
-                .UInt("plan_version", party.Plan.Version).Emit();
+                .Int("shift_ms", shift).UInt("plan_version", party.Plan.Version).Emit();
         }
+
+        // A walk-out cast: its target is the member the boss picked to walk out, named in the plan as the cast begins.
+        BotEncounter::Policy const* const policy = PolicyOfCaster(caster);
+        if (!policy)
+            return;
+        bool walkOut = false;
+        for (BotEncounter::WalkOutRule const& rule : policy->WalkOuts)
+            if (rule.CastSpell == spell->GetSpellInfo()->Id && (!rule.CasterEntry || rule.CasterEntry == caster->GetEntry()))
+                walkOut = true;
+        Unit* const targetUnit = walkOut ? spell->m_targets.GetUnitTarget() : nullptr;
+        Player* const target = targetUnit ? targetUnit->ToPlayer() : nullptr;
+        if (!target || !target->GetGroup())
+            return;
+        auto const found = board.Parties.find(target->GetGroup()->GetGUID());
+        if (found == board.Parties.end() || !found->second.Has || !found->second.Engaged)
+            return;
+        BotPullPlanBoard::Party& party = found->second;
+        uint32 const nowRel = now - party.PullMs;
+        uint32 const id = BotPullPlan::AssignWalkOut(party.Plan, spell->GetSpellInfo()->Id, caster->GetEntry(), nowRel, target->GetGUID(),
+            target->GetName());
+        if (!id)
+            return;
+        auto const entry = std::find_if(party.Plan.Entries.begin(), party.Plan.Entries.end(), [id](BotPullPlan::Entry const& e) { return e.Id == id; });
+        if (entry != party.Plan.Entries.end())
+            EmitAssign(static_cast<InstanceMap const*>(caster->GetMap()), found->first, party.Plan, *entry, nowRel, "cast_target");
+    }
+
+    ObjectGuid PlannedBot(BotInstanceController& controller, ObjectGuid partyGuid, BotPullPlan::EntryKind kind, uint32 spell,
+        uint32 casterEntry, uint32 atMs, uint32* botSpell)
+    {
+        if (botSpell)
+            *botSpell = 0;
+        BotPullPlanBoard::Party const* const party = PlanOf(controller, partyGuid);
+        if (!party)
+            return ObjectGuid::Empty;
+        BotPullPlan::Entry const* const entry = BotPullPlan::Assignee(party->Plan, kind, spell, casterEntry, RelOf(*party, atMs));
+        if (!entry)
+            return ObjectGuid::Empty;
+        if (botSpell)
+            *botSpell = entry->BotSpell;
+        return entry->Bot;
+    }
+
+    std::vector<ObjectGuid> PlannedSoakers(BotInstanceController& controller, ObjectGuid partyGuid, uint32 spell, uint32 casterEntry, uint32 atMs)
+    {
+        std::vector<ObjectGuid> out;
+        BotPullPlanBoard::Party const* const party = PlanOf(controller, partyGuid);
+        if (!party)
+            return out;
+        BotPullPlan::Entry const* const entry = BotPullPlan::Assignee(party->Plan, BotPullPlan::EntryKind::Soak, spell, casterEntry,
+            RelOf(*party, atMs));
+        if (!entry)
+            return out;
+        if (!entry->Bot.IsEmpty())
+            out.push_back(entry->Bot);
+        out.insert(out.end(), entry->Bots.begin(), entry->Bots.end());
+        return out;
     }
 }

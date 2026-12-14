@@ -21,8 +21,10 @@
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <map>
 #include <set>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -122,8 +124,12 @@ namespace BotPullPlan
         uint32 AtMs = 0;                // from the pull: the window's start (the cast's start for a cast and a kick)
         uint32 EndMs = 0;
         uint32 PhaseMs = 0;             // AtMs from the phase's start
-        ObjectGuid Bot;                 // the member assigned (empty: chosen at the cast, such as the nearest soakers)
+        ObjectGuid Bot;                 // the member assigned (a soak: the member the circle is expected on; empty: none yet)
         std::string BotName;
+        std::vector<ObjectGuid> Bots;   // a soak's soakers, assigned ahead of the cast (`AssignSoak`)
+        std::vector<std::string> BotNames;
+        bool Assigned = false;          // a soak's or walk-out's members are set and no longer change before the cast
+        int32 ShiftMs = 0;              // the move of AtMs from the declared timeline (a cast of the same caster seen late or early)
         uint32 BotSpell = 0;            // its ability (kick, cooldown, external, lust)
         BotPullPlan::Role StandRole = BotPullPlan::Role::Ranged;   // a stand's role
         uint8 Slot = 0;                 // a stand's place among its role, a kick's place in its caster's rotation, a target's rank
@@ -150,6 +156,9 @@ namespace BotPullPlan
         std::vector<PhaseDef> Phases;
         std::vector<Entry> Entries;
         uint32 NextId = 1;
+        /// The last seen drift of each (phase, caster entry, cast) from its planned time: a re-plan keeps the later casts
+        /// of that caster moved by it.
+        std::map<std::tuple<uint8, uint32, uint32>, int32> Shifts;
     };
 
     /// The time window round a timed entry within which an order (or the cast seen) counts as that entry's.
@@ -191,8 +200,57 @@ namespace BotPullPlan
     uint32 Match(Plan& plan, OrderRef const& order, bool& sameBot);
 
     /// The boss cast \a spell by \a casterEntry seen starting \a atMs from the pull: the nearest planned `Cast` entry of it
-    /// within `MatchSlackMs` with no cast seen yet takes the time (its id; 0: none).
+    /// with no cast seen yet within `MatchSlackMs` (none: the earliest such entry before it, up to `LateMatchMs`) takes the
+    /// time (its id; 0: none). When the cast is `ShiftMinMs` or more off its entry, the entries of the same caster and cast
+    /// still ahead (its cast, kick, window, soak and walk-out entries) move by the difference, and a re-plan keeps the move.
     uint32 NoteCast(Plan& plan, uint32 spell, uint32 casterEntry, uint32 atMs);
+    /// A cast this far or more from its planned time moves the caster's later entries of it.
+    constexpr uint32 ShiftMinMs = 500;
+    /// How late after its planned time a cast still matches its entry.
+    constexpr uint32 LateMatchMs = 60000;
+
+    /// Whether \a entry assigns \a bot (its member, or one of a soak's soakers).
+    bool Assigns(Entry const& entry, ObjectGuid bot);
+
+    /// The entry of \a kind whose assigned member should carry out an order due \a atMs from the pull: of \a spell when both
+    /// name one (0: any), of \a casterEntry when both name one, with a member assigned, within `MatchSlackMs` of its window
+    /// (inside the window first, then the nearest). Null when none.
+    Entry const* Assignee(Plan const& plan, EntryKind kind, uint32 spell, uint32 casterEntry, uint32 atMs);
+
+    /// One member as the soak assignment sees it ahead of the cast.
+    struct SoakMember
+    {
+        ObjectGuid Guid;
+        std::string Name;
+        bool Bot = true;
+        bool Alive = true;
+        bool Tank = false;
+        bool Healer = false;
+        float X = 0.0f;                 // where it stands now (the projection of its spot at the cast)
+        float Y = 0.0f;
+        float RunSpeed = 7.0f;
+    };
+
+    /// A soak cast projected ahead: the circle's centre at the cast (the member it is expected on, or its caster).
+    struct SoakProjection
+    {
+        ObjectGuid Marked;              // empty: the circle forms round its caster
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+        uint8 RuleSoakers = 0;
+        bool AtCaster = false;
+        uint32 LandInMs = 0;            // from now to the cast's landing
+    };
+
+    /// Assigns the soak entry \a entryId its members from \a projection: the soak planner's own choice (`BotSoakPlan::PlanSoaks`)
+    /// on the members where they stand, as at the cast's first plan. Its marked member becomes the entry's `Bot`, the
+    /// soakers its `Bots`. \a freeze marks the assignment final. Returns whether the assignment changed.
+    bool AssignSoak(Plan& plan, uint32 entryId, std::vector<SoakMember> const& members, SoakProjection const& projection, bool freeze);
+
+    /// Names \a bot the member of the walk-out entry of \a spell by \a casterEntry nearest \a atMs (its cast's target: the
+    /// boss picks it as the cast begins). Returns the entry's id (0: none).
+    uint32 AssignWalkOut(Plan& plan, uint32 spell, uint32 casterEntry, uint32 atMs, ObjectGuid bot, std::string const& name);
 
     /// The plan's entries as one JSON array (the `Group.controller.plan` row).
     std::string EntriesJson(Plan const& plan);

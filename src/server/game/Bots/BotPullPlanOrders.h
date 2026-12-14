@@ -19,6 +19,8 @@
 #define TRINITYCORE_BOT_PULL_PLAN_ORDERS_H
 
 #include "BotOrderBoard.h"
+#include "BotPullPlan.h"
+#include <vector>
 
 class BotInstanceController;
 class InstanceMap;
@@ -33,8 +35,18 @@ namespace BotPullPlanOrders
     void Update(BotInstanceController& controller, InstanceMap* map);
     /// The order board's linker (the controller's lock held): stamps \a order with its plan entry, or as unplanned.
     void Link(BotInstanceController& controller, BotOrder::Order& order);
-    /// A creature's cast starting (`Spell::prepare`): the planned cast entry it fulfils takes its time.
+    /// A creature's cast starting (`Spell::prepare`): the planned cast entry it fulfils takes its time, and a walk-out cast
+    /// names its target the walk-out entry's member.
     void NoteCastStart(Spell const* spell);
+
+    /// The member \a party's pull plan assigned to the entry of \a kind an order due at \a atMs (getMSTime()) carries out
+    /// (`BotPullPlan::Assignee`), and its planned ability in \a botSpell. Empty when the party has no plan or no such entry.
+    /// The controller's lock held.
+    ObjectGuid PlannedBot(BotInstanceController& controller, ObjectGuid party, BotPullPlan::EntryKind kind, uint32 spell,
+        uint32 casterEntry, uint32 atMs, uint32* botSpell = nullptr);
+    /// The members \a party's pull plan assigned to the soak of \a spell by \a casterEntry due at \a atMs (getMSTime()): its
+    /// expected marked member first, then its soakers. Empty when none was assigned.
+    std::vector<ObjectGuid> PlannedSoakers(BotInstanceController& controller, ObjectGuid party, uint32 spell, uint32 casterEntry, uint32 atMs);
 }
 
 #endif // TRINITYCORE_BOT_PULL_PLAN_ORDERS_H

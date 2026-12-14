@@ -23,6 +23,8 @@
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
+#include "BotPullPlanOrders.h"
+#include "Timer.h"
 #include "BotMgr.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
@@ -203,6 +205,14 @@ namespace
                 windows.push_back(upcoming);
             }
         }
+    }
+
+    /// The healer the party's pull plan assigned to the group cooldown window of \a driverSpell starting \a startMs (game time;
+    /// \a now the game time now), and its planned cooldown.
+    ObjectGuid PulledPlanBot(BotInstanceController& controller, ObjectGuid party, uint32 driverSpell, uint32 startMs, uint32 now, uint32* botSpell)
+    {
+        uint32 const at = getMSTime() + uint32(std::max<int64>(0, BotCooldownPlan::Diff(startMs, now)));
+        return BotPullPlanOrders::PlannedBot(controller, party, BotPullPlan::EntryKind::GroupCooldown, driverSpell, 0, at, botSpell);
     }
 
     bool LiveEntry(BotCooldownPlan::PlanEntry const& entry)
@@ -554,6 +564,8 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 sources.emplace_back(key, seen.DueMs);
             }
             std::erase_if(sequence, [](BotCooldownPlan::PlanEntry const& entry) { return !LiveEntry(entry) && entry.Status != BotCooldownPlan::PlanStatus::Fired; });
+            for (BotCooldownPlan::UpcomingWindow& window : windows)
+                window.Planned = PulledPlanBot(controller, party, window.DriverSpell, window.StartMs, now, &window.PlannedSpell);
             for (BotCooldownPlan::PlanRow& row : BotCooldownPlan::PlanSequence(windows, agents, now, BOT_COOLDOWN_PLAN_LEAD_MS, fixed))
             {
                 BotCooldownPlan::PlanEntry entry;
@@ -575,6 +587,28 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
         {
             if (entry.Status == BotCooldownPlan::PlanStatus::Planned && !BotCooldownPlan::After(entry.Row.StartMs - BOT_COOLDOWN_PLAN_LEAD_MS, now))
             {
+                // The pull plan's healer for the window, re-planned since this row was planned, takes it when its raid
+                // cooldown is ready now.
+                uint32 plannedSpell = 0;
+                ObjectGuid const plannedBot = PulledPlanBot(controller, party, entry.Row.DriverSpell, entry.Row.StartMs, now, &plannedSpell);
+                if (!plannedBot.IsEmpty() && plannedBot != entry.Row.Bot)
+                    if (BotCooldownPlan::Agent const* const agent = agentOf(plannedBot); agent && agent->Alive && agent->Healer && agent->CanAct)
+                    {
+                        BotCooldownPlan::Cooldown const* pick = nullptr;
+                        for (BotCooldownPlan::Cooldown const& cooldown : agent->Cooldowns)
+                            if (cooldown.Raid && !cooldown.ReadyInMs && (!pick || cooldown.Spell == plannedSpell))
+                                pick = &cooldown;
+                        if (pick)
+                        {
+                            entry.Row.Bot = agent->Bot;
+                            entry.Row.BotName = agent->Name;
+                            entry.Row.Spell = pick->Spell;
+                            entry.Row.RecoveryMs = pick->RecoveryMs;
+                            entry.Row.EffectMs = pick->EffectMs;
+                            entry.Reason = "pull_plan";
+                            LogPlanEntry(map, party, entry, "plan", now);
+                        }
+                    }
                 BotCooldownPlan::Order order;
                 order.Kind = BotCooldownPlan::OrderKind::GroupCooldown;
                 order.Party = party;
@@ -644,6 +678,8 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
     }
 
     board.Sweep(snapshot, config);
+    for (BotCooldownPlan::Window& window : snapshot.Windows)
+        window.Planned = PulledPlanBot(controller, window.Party, window.DriverSpell, std::max(window.StartMs, now), now, nullptr);
     // A cooldown a healer's planned row needs is not the reactive planner's to spend.
     for (BotCooldownPlan::Agent& agent : snapshot.Agents)
         if (auto const sequence = cooldowns.Sequence.find(agent.Party); sequence != cooldowns.Sequence.end())
