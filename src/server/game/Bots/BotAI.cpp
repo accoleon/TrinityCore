@@ -14110,7 +14110,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float /*z*/, char const* why)
                 refused = "landing_los";
             else if (noGoOn && BotEncounter::InsideNoGo(noGo, lx, ly, me->GetCombatReach() + 1.0f))
                 refused = "landing_no_go";
-            else if (noGoOn && EncounterSpotHazardAhead(me, BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE), noGo.Rule, lx, ly, 3000))
+            else if (EncounterSpotHazardAhead(me, BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE), noGoOn ? noGo.Rule : nullptr, lx, ly, 3000))
                 refused = "landing_hazard";
             else
             {

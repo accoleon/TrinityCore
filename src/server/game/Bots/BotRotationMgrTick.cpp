@@ -7191,7 +7191,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (Spell* const generic = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
         generic && generic->getState() == SPELL_STATE_PREPARING && generic->GetCastTime() > 0)
         if (Unit* const castTarget = generic->m_targets.GetUnitTarget(); castTarget && castTarget != bot && !castTarget->IsAlive()
-            && !generic->GetSpellInfo()->HasAttribute(SPELL_ATTR2_ALLOW_DEAD_TARGET))
+            && !generic->GetSpellInfo()->IsAllowingDeadTarget())
         {
             uint32 const spellId = generic->GetSpellInfo()->Id;
             int32 const leftMs = generic->GetTimer();
