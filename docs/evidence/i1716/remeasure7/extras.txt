@@ -1,0 +1,96 @@
+Healers per copy: raw healing per second (effective + overheal + absorbs) ours / reference player, ratio; effective ratio (diagnostic); mana at the end of the pull (Encounter.pull.power, percent of max)
+spec              bot           copy     raw k/s  ref k/s raw ratio eff ratio mana end %
+Druid-Restoration Baehelkcx     c-x-a      206.7    199.2      1.04      1.27       30.2
+Druid-Restoration Kraenellcx    c-x-a       59.8     55.7      1.08      1.14      100.0
+Monk-Mistweaver   Raereilcx     c-x-a       93.4    106.5      0.88      1.08       95.7
+Priest-Discipline Dunoubrelcx   c-x-a      196.1    220.4      0.89      0.92       96.5
+Paladin-Holy      Nahivlelncx   c-x-a       85.4    158.9      0.54      0.91       99.9
+Druid-Restoration Baehelkcxs    c-x-b      216.5    199.2      1.09      1.41       26.6
+Druid-Restoration Kraenellcxs   c-x-b       65.8     55.7      1.18      1.56      100.0
+Monk-Mistweaver   Raereilcxs    c-x-b      100.7    106.5      0.95      1.22       97.5
+Priest-Discipline Dunoubrelcxs  c-x-b      166.9    220.4      0.76      0.84       98.6
+Paladin-Holy      Nahivlelncxs  c-x-b      100.4    158.9      0.63      1.13      100.0
+Druid-Restoration Baehelkcy     c-y-a      188.7    199.2      0.95      1.05       46.7
+Druid-Restoration Kraenellcy    c-y-a       64.4     55.7      1.16      0.97       98.3
+Monk-Mistweaver   Raereilcy     c-y-a       79.2    106.5      0.74      0.81       94.0
+Priest-Discipline Dunoubrelcy   c-y-a      190.8    220.4      0.87      0.74       95.9
+Paladin-Holy      Nahivlelncy   c-y-a       77.0    158.9      0.48      0.68      100.0
+Druid-Restoration Baehelkcyw    c-y-b      186.8    199.2      0.94      1.13       40.5
+Druid-Restoration Kraenellcyw   c-y-b       78.8     55.7      1.42      1.22      100.0
+Monk-Mistweaver   Raereilcyw    c-y-b       86.5    106.5      0.81      0.98       96.7
+Priest-Discipline Dunoubrelcyw  c-y-b      174.0    220.4      0.79      0.80      100.0
+Paladin-Holy      Nahivlelncyw  c-y-b       66.5    158.9      0.42      0.64       99.6
+Priest-Holy       Flolarsiarp   d-p-a       80.0    253.1      0.32      0.60      100.0
+Paladin-Holy      Getelsithp    d-p-a       72.7     77.4      0.94      0.74       98.2
+Shaman-RestorationHahorxp       d-p-a      160.8    137.8      1.17      2.40       89.3
+Paladin-Holy      Vlishougelsp  d-p-a       52.9     51.7      1.02      1.05      100.0
+Druid-Restoration Breltokp      d-p-a      143.0    146.3      0.98      1.93       24.2
+Druid-Restoration Bezeikp       d-p-a      178.3    161.9      1.10      1.92      100.0
+Priest-Discipline Reglaep       d-p-a      130.9    101.7      1.29      1.51       94.7
+Priest-Holy       Flolarsiarpu  d-p-b      208.3    253.1      0.82      0.32       96.7
+Paladin-Holy      Getelsithpu   d-p-b       25.3     77.4      0.33      0.39       96.2
+Shaman-RestorationHahorxpu      d-p-b      111.9    137.8      0.81      1.20      100.0
+Paladin-Holy      Vlishougelsu  d-p-b       19.4     51.7      0.38      0.42       96.5
+Druid-Restoration Breltokpu     d-p-b      129.8    146.3      0.89      1.12       49.2
+Druid-Restoration Bezeikpu      d-p-b      134.5    161.9      0.83      0.87      100.0
+Priest-Discipline Reglaepu      d-p-b      127.4    101.7      1.25      1.13       99.9
+Priest-Holy       Flolarsiarq   d-q-a      166.2    253.1      0.66      0.57       98.9
+Paladin-Holy      Getelsithq    d-q-a       31.6     77.4      0.41      0.42       96.2
+Shaman-RestorationHahorxq       d-q-a      110.6    137.8      0.80      1.48       97.6
+Paladin-Holy      Vlishougelsq  d-q-a       40.7     51.7      0.79      0.80       95.9
+Druid-Restoration Breltokq      d-q-a      101.5    146.3      0.69      0.92       29.6
+Druid-Restoration Bezeikq       d-q-a      143.1    161.9      0.88      1.32      100.0
+Priest-Discipline Reglaeq       d-q-a      120.2    101.7      1.18      1.10      100.0
+Priest-Holy       Flolarsiarqv  d-q-b      214.5    253.1      0.85      0.43      100.0
+Paladin-Holy      Getelsithqv   d-q-b       21.3     77.4      0.27      0.22       95.3
+Shaman-RestorationHahorxqv      d-q-b      112.6    137.8      0.82      1.42       97.2
+Paladin-Holy      Vlishougelsv  d-q-b       44.5     51.7      0.86      0.73      100.0
+Druid-Restoration Breltokqv     d-q-b      134.0    146.3      0.92      1.12       15.1
+Druid-Restoration Bezeikqv      d-q-b      160.7    161.9      0.99      0.96      100.0
+Priest-Discipline Reglaeqv      d-q-b      125.5    101.7      1.23      1.13       98.5
+
+Bot-level ratio median per healer spec (diagnostic; the verdict is the per-copy spec sum in summary.txt)
+  Druid-Restoration    bots 16  median 0.98  min 0.69  max 1.42
+  Monk-Mistweaver      bots  4  median 0.84  min 0.74  max 0.95
+  Paladin-Holy         bots 12  median 0.51  min 0.27  max 1.02
+  Priest-Discipline    bots  8  median 1.04  min 0.76  max 1.29
+  Priest-Holy          bots  4  median 0.74  min 0.32  max 0.85
+  Shaman-Restoration   bots  4  median 0.81  min 0.80  max 1.17
+
+Breltok (Restoration Druid, the Keeper of the Grove bot) per copy (Yr#1 rosters only):
+  Breltokp      d-p-a  0.98
+  Breltokpu     d-p-b  0.89
+  Breltokq      d-q-a  0.69
+  Breltokqv     d-q-b  0.92
+
+Restoration Shaman per copy:
+  Hahorxp       d-p-a  1.17
+  Hahorxpu      d-p-b  0.81
+  Hahorxq       d-q-a  0.80
+  Hahorxqv      d-q-b  0.82
+
+Active time of the failing specs, ours s / reference s (per bot, per copy)
+  Paladin-Holy          Nahivlelncx   c-x-a    143.7 /   191.6  (75%)  ref Paladin-Holy 1
+  DeathKnight-Frost     Flodimcx      c-x-a    113.4 /   191.0  (59%)  ref DeathKnight-Frost 1
+  DemonHunter-Devourer  Zalamcx       c-x-a    172.5 /   173.1  (100%)  ref DemonHunter-Devourer 1
+  Paladin-Holy          Nahivlelncxs  c-x-b    142.9 /   191.6  (75%)  ref Paladin-Holy 1
+  DeathKnight-Frost     Flodimcxs     c-x-b    113.2 /   191.0  (59%)  ref DeathKnight-Frost 1
+  DemonHunter-Devourer  Zalamcxs      c-x-b    166.3 /   173.1  (96%)  ref DemonHunter-Devourer 1
+  Paladin-Holy          Nahivlelncy   c-y-a    145.2 /   191.6  (76%)  ref Paladin-Holy 1
+  DeathKnight-Frost     Flodimcy      c-y-a    115.4 /   191.0  (60%)  ref DeathKnight-Frost 1
+  DemonHunter-Devourer  Zalamcy       c-y-a    171.4 /   173.1  (99%)  ref DemonHunter-Devourer 1
+  Paladin-Holy          Nahivlelncyw  c-y-b    144.0 /   191.6  (75%)  ref Paladin-Holy 1
+  DeathKnight-Frost     Flodimcyw     c-y-b    114.9 /   191.0  (60%)  ref DeathKnight-Frost 1
+  DemonHunter-Devourer  Zalamcyw      c-y-b    172.8 /   173.1  (100%)  ref DemonHunter-Devourer 1
+  Priest-Holy           Flolarsiarp   d-p-a    106.1 /   148.5  (71%)  ref Priest-Holy 1
+  Paladin-Holy          Getelsithp    d-p-a    130.0 /   154.8  (84%)  ref Paladin-Holy 2
+  Paladin-Holy          Vlishougelsp  d-p-a    101.2 /   155.1  (65%)  ref Paladin-Holy 1
+  Priest-Holy           Flolarsiarpu  d-p-b    108.2 /   148.5  (73%)  ref Priest-Holy 1
+  Paladin-Holy          Getelsithpu   d-p-b     94.5 /   154.8  (61%)  ref Paladin-Holy 2
+  Paladin-Holy          Vlishougelsu  d-p-b     57.7 /   155.1  (37%)  ref Paladin-Holy 1
+  Priest-Holy           Flolarsiarq   d-q-a    106.2 /   148.5  (72%)  ref Priest-Holy 1
+  Paladin-Holy          Getelsithq    d-q-a     96.1 /   154.8  (62%)  ref Paladin-Holy 2
+  Paladin-Holy          Vlishougelsq  d-q-a     94.6 /   155.1  (61%)  ref Paladin-Holy 1
+  Priest-Holy           Flolarsiarqv  d-q-b    103.8 /   148.5  (70%)  ref Priest-Holy 1
+  Paladin-Holy          Getelsithqv   d-q-b    105.0 /   154.8  (68%)  ref Paladin-Holy 2
+  Paladin-Holy          Vlishougelsv  d-q-b     85.7 /   155.1  (55%)  ref Paladin-Holy 1
