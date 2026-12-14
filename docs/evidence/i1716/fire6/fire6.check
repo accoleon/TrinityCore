@@ -1,0 +1,4 @@
+# Two concurrent raid finder Nek'zali the Soulcoiler (3470) pulls of wx.stage close as kills, none as a wipe.
+log "BotEncounterReport.*3470.*closed kill|BotEncounterReport.*closed kill.*3470" == 2
+log "BotEncounterReport.*3470.*closed wipe|BotEncounterReport.*closed wipe.*3470" == 0
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_13_14_characters_bot_rotation_fire_in_flight.sql'" == 1
