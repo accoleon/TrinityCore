@@ -6013,32 +6013,29 @@ class spell_sha_stormstream_totem_talent : public AuraScript
     }
 };
 
-// 1267120 - Stormstream Totem (talent rank): Nature's Swiftness or Ancestral Swiftness grants a Stormstream Totem.
-class spell_sha_stormstream_totem_swiftness : public AuraScript
+// 378081 - Nature's Swiftness
+// 443454 - Ancestral Swiftness
+// With Stormstream Totem 1267120 the spell that consumes the buff grants a Stormstream Totem (the override 1267089).
+class spell_sha_swiftness_stormstream : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE });
+        return ValidateSpellInfo({ SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE, SPELL_SHAMAN_STORMSTREAM_TOTEM_SWIFTNESS });
     }
 
-    bool CheckProc(ProcEventInfo& eventInfo)
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
-        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        return spellInfo && (spellInfo->Id == SPELL_SHAMAN_NATURES_SWIFTNESS_RESTO || spellInfo->Id == SPELL_SHAMAN_ANCESTRAL_SWIFTNESS_RESTO);
-    }
-
-    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
-    {
-        PreventDefaultAction();
-        eventInfo.GetActor()->CastSpell(eventInfo.GetActor(), SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK
-        });
+        AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
+        if (removeMode != AURA_REMOVE_BY_DEFAULT && removeMode != AURA_REMOVE_BY_EXPIRE)
+            return;
+        Unit* shaman = GetTarget();
+        if (shaman->HasAura(SPELL_SHAMAN_STORMSTREAM_TOTEM_SWIFTNESS))
+            shaman->CastSpell(shaman, SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
     }
 
     void Register() override
     {
-        DoCheckProc += AuraCheckProcFn(spell_sha_stormstream_totem_swiftness::CheckProc);
-        OnEffectProc += AuraEffectProcFn(spell_sha_stormstream_totem_swiftness::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_sha_swiftness_stormstream::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -6248,7 +6245,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_earthliving_weapon_proc);
     RegisterSpellScript(spell_sha_chain_heal_whirling_earth);
     RegisterSpellScript(spell_sha_stormstream_totem_talent);
-    RegisterSpellScript(spell_sha_stormstream_totem_swiftness);
+    RegisterSpellScript(spell_sha_swiftness_stormstream);
     RegisterSpellScript(spell_sha_stormstream_totem);
     RegisterSpellScript(spell_sha_restoration_totem_summon);
     RegisterSpellScript(spell_sha_hot_hand);
