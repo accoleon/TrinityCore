@@ -1,0 +1,5 @@
+PASS  1  log  7 >= 2  BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoile
+PASS  2  log  7 >= 7  BotEncounterReport: encounter [0-9]+ .Nek.zali the Soulcoile
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_08_cha
+PASS  4  db  1 == 1  SELECT LOCATE('boss_fight or not is_in_instance', rotation) 
+check: 4 passed, 0 failed
