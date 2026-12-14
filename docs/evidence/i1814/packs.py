@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Per raid finder Soulcoilers raid (one bot-name suffix each): every trash pack's first-to-last aggro spread, trash
 alive or fighting when Nek'zali's encounter opens, the Nek'zali kill time / deaths / result, and the four-pack's fight
-length. A pack member's aggro time is the first event of the raid's bots that names its guid (damage done to it,
-damage taken from it, a pull row's add); its kill is the raid's Group.pull.kill row for its spawn.
+length. A pack member's aggro time is the first combat event of the raid's bots that names its guid (damage done to it,
+damage taken from it, a bot's engage row naming it as its first opponent), or, where the build writes them, its
+Group.pull.engaged row (the tick it first attacks a member); its kill is the raid's Group.pull.kill row for its spawn.
 Usage: packs.py <bots-events.sqlite> <set>=<suffix,suffix,...> ..."""
 import json, sqlite3, statistics, sys
 
@@ -49,13 +50,21 @@ def raid(suffix):
     packs = {}
     for pack, spawns in PACKS.items():
         aggro = {}
+        sources = set()
         for s in spawns:
             g = spawn_guid.get(s)
             if not g:
                 continue
-            row = db.execute(f"select min(t) from event where guid in ({gq}) and payload like ?", (*guids, f"%{g}%")).fetchone()
-            if row[0]:
+            row = db.execute(f"select min(t) from event where guid in ({gq}) and ((subsystem='Combat' and feature='damage') or "
+                             f"(subsystem='Combat' and feature='rotation' and type='engage')) and payload like ?", (*guids, f"%{g}%")).fetchone()
+            eng = db.execute(f"select min(t) from event where guid in ({gq}) and subsystem='Group' and feature='pull' and type='engaged' "
+                             f"and json_extract(payload,'$.guid')=?", (*guids, g)).fetchone()
+            if eng[0]:
+                aggro[s] = eng[0]
+                sources.add("engaged")
+            elif row[0]:
                 aggro[s] = row[0]
+                sources.add("combat")
         if not aggro:
             packs[pack] = None
             continue
@@ -63,6 +72,7 @@ def raid(suffix):
         last_kill = max(spawn_kill.get(s, 0) for s in spawns)
         packs[pack] = {
             "aggro_spread_s": (max(aggro.values()) - first) / 1000,
+            "aggro_from": "+".join(sorted(sources)),
             "per_member_s": {s: round((aggro[s] - first) / 1000, 1) for s in aggro},
             "fight_s": (last_kill - first) / 1000 if last_kill else None,
             "killed": sum(1 for s in spawns if s in spawn_kill),
@@ -92,7 +102,7 @@ for arg in sys.argv[2:]:
             f"#{x['id']} {x['result']} {x['kill_s'] and round(x['kill_s'], 1)} s deaths {x['deaths']}" for x in e))
         for p, v in r["packs"].items():
             if v:
-                print(f"   {p:11s} aggro spread {v['aggro_spread_s']:5.1f} s {v['per_member_s']} fight {v['fight_s'] and round(v['fight_s'], 1)} s "
+                print(f"   {p:11s} aggro spread {v['aggro_spread_s']:5.1f} s ({v['aggro_from']}) {v['per_member_s']} fight {v['fight_s'] and round(v['fight_s'], 1)} s "
                       f"killed {v['killed']} alive at open {v['alive_at_open']} last kill vs open {v['last_kill_vs_open_s'] and round(v['last_kill_vs_open_s'], 1)} s")
     if kills:
         print(f"   Nek'zali kill median {statistics.median(kills):.1f} s, spread {min(kills):.1f}-{max(kills):.1f} (range {max(kills) - min(kills):.1f}), n {len(kills)}; "

@@ -1,0 +1,469 @@
+[
+ {
+  "suffix": "q",
+  "instance": 38,
+  "encounters": [
+   {
+    "id": 31,
+    "opened": 1797272088720,
+    "kill_s": 143.974,
+    "result": "kill",
+    "deaths": 0
+   }
+  ],
+  "packs": {
+   "entrance-2": {
+    "aggro_spread_s": 0.184,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401728": 0.2,
+     "99401729": 0.0
+    },
+    "fight_s": 14.216,
+    "killed": 2,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -131.275
+   },
+   "assassin-6": {
+    "aggro_spread_s": 2.511,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401730": 0.4,
+     "99401731": 1.6,
+     "99401732": 0.0,
+     "99401733": 0.8,
+     "99401734": 1.6,
+     "99401735": 2.5
+    },
+    "fight_s": 11.692,
+    "killed": 6,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -55.003
+   },
+   "jugg-4": {
+    "aggro_spread_s": 1.152,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401736": 0.0,
+     "99401737": 0.1,
+     "99401738": 1.2,
+     "99401739": 0.0
+    },
+    "fight_s": 23.058,
+    "killed": 4,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -8.374
+   },
+   "x295-4": {
+    "aggro_spread_s": 0.272,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401741": 0.0,
+     "99401742": 0.3,
+     "99401743": 0.3,
+     "99401744": 0.3
+    },
+    "fight_s": 13.736,
+    "killed": 4,
+    "alive_at_open": [
+     99401741,
+     99401742,
+     99401743,
+     99401744
+    ],
+    "last_kill_vs_open_s": 172.362
+   },
+   "x366-3": {
+    "aggro_spread_s": 0.27,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401746": 0.0,
+     "99401747": 0.3,
+     "99401748": 0.2
+    },
+    "fight_s": 25.005,
+    "killed": 3,
+    "alive_at_open": [
+     99401746,
+     99401747,
+     99401748
+    ],
+    "last_kill_vs_open_s": 220.237
+   }
+  }
+ },
+ {
+  "suffix": "r",
+  "instance": 39,
+  "encounters": [
+   {
+    "id": 30,
+    "opened": 1797272088245,
+    "kill_s": 142.279,
+    "result": "kill",
+    "deaths": 0
+   }
+  ],
+  "packs": {
+   "entrance-2": {
+    "aggro_spread_s": 0.17,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401728": 0.2,
+     "99401729": 0.0
+    },
+    "fight_s": 13.78,
+    "killed": 2,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -123.566
+   },
+   "assassin-6": {
+    "aggro_spread_s": 2.402,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401730": 0.5,
+     "99401731": 1.7,
+     "99401732": 0.0,
+     "99401733": 1.0,
+     "99401734": 0.7,
+     "99401735": 2.4
+    },
+    "fight_s": 12.054,
+    "killed": 6,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -48.568
+   },
+   "jugg-4": {
+    "aggro_spread_s": 2.173,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401736": 0.0,
+     "99401737": 0.2,
+     "99401738": 2.2,
+     "99401739": 0.0
+    },
+    "fight_s": 24.547,
+    "killed": 4,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -13.517
+   },
+   "x295-4": {
+    "aggro_spread_s": 0.223,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401741": 0.0,
+     "99401742": 0.2,
+     "99401743": 0.2,
+     "99401744": 0.2
+    },
+    "fight_s": 16.32,
+    "killed": 4,
+    "alive_at_open": [
+     99401741,
+     99401742,
+     99401743,
+     99401744
+    ],
+    "last_kill_vs_open_s": 172.101
+   },
+   "x366-3": {
+    "aggro_spread_s": 0.725,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401746": 0.7,
+     "99401747": 0.0,
+     "99401748": 0.0
+    },
+    "fight_s": 25.773,
+    "killed": 3,
+    "alive_at_open": [
+     99401746,
+     99401747,
+     99401748
+    ],
+    "last_kill_vs_open_s": 217.725
+   }
+  }
+ },
+ {
+  "suffix": "s",
+  "instance": 40,
+  "encounters": [
+   {
+    "id": 32,
+    "opened": 1797272094262,
+    "kill_s": 154.813,
+    "result": "kill",
+    "deaths": 0
+   }
+  ],
+  "packs": {
+   "entrance-2": {
+    "aggro_spread_s": 0.102,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401728": 0.1,
+     "99401729": 0.0
+    },
+    "fight_s": 14.73,
+    "killed": 2,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -121.516
+   },
+   "assassin-6": {
+    "aggro_spread_s": 2.434,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401730": 0.5,
+     "99401731": 1.8,
+     "99401732": 0.0,
+     "99401733": 1.0,
+     "99401734": 1.6,
+     "99401735": 2.4
+    },
+    "fight_s": 12.823,
+    "killed": 6,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -36.101
+   },
+   "jugg-4": {
+    "aggro_spread_s": 2.262,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401736": 0.0,
+     "99401737": 1.2,
+     "99401738": 2.3,
+     "99401739": 0.0
+    },
+    "fight_s": 37.514,
+    "killed": 4,
+    "alive_at_open": [
+     99401738
+    ],
+    "last_kill_vs_open_s": 11.869
+   },
+   "x295-4": {
+    "aggro_spread_s": 0.559,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401741": 0.0,
+     "99401742": 0.1,
+     "99401743": 0.6,
+     "99401744": 0.6
+    },
+    "fight_s": 16.233,
+    "killed": 4,
+    "alive_at_open": [
+     99401741,
+     99401742,
+     99401743,
+     99401744
+    ],
+    "last_kill_vs_open_s": 184.524
+   },
+   "x366-3": {
+    "aggro_spread_s": 0.18,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401746": 0.0,
+     "99401747": 0.1,
+     "99401748": 0.2
+    },
+    "fight_s": 19.905,
+    "killed": 3,
+    "alive_at_open": [
+     99401746,
+     99401747,
+     99401748
+    ],
+    "last_kill_vs_open_s": 228.098
+   }
+  }
+ },
+ {
+  "suffix": "t",
+  "instance": 41,
+  "encounters": [
+   {
+    "id": 35,
+    "opened": 1797272119685,
+    "kill_s": 143.183,
+    "result": "kill",
+    "deaths": 0
+   }
+  ],
+  "packs": {
+   "entrance-2": {
+    "aggro_spread_s": 0.002,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401728": 0.0,
+     "99401729": 0.0
+    },
+    "fight_s": 13.044,
+    "killed": 2,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -140.596
+   },
+   "assassin-6": {
+    "aggro_spread_s": 2.602,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401730": 0.9,
+     "99401731": 2.6,
+     "99401732": 0.0,
+     "99401733": 1.0,
+     "99401734": 1.7,
+     "99401735": 2.6
+    },
+    "fight_s": 13.413,
+    "killed": 6,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -54.936
+   },
+   "jugg-4": {
+    "aggro_spread_s": 1.771,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401736": 0.0,
+     "99401737": 0.3,
+     "99401738": 1.8,
+     "99401739": 0.0
+    },
+    "fight_s": 23.962,
+    "killed": 4,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -9.281
+   },
+   "x295-4": {
+    "aggro_spread_s": 0.629,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401741": 0.0,
+     "99401742": 0.1,
+     "99401743": 0.6,
+     "99401744": 0.6
+    },
+    "fight_s": 16.204,
+    "killed": 4,
+    "alive_at_open": [
+     99401741,
+     99401742,
+     99401743,
+     99401744
+    ],
+    "last_kill_vs_open_s": 174.242
+   },
+   "x366-3": {
+    "aggro_spread_s": 0.271,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401746": 0.0,
+     "99401747": 0.3,
+     "99401748": 0.2
+    },
+    "fight_s": 23.679,
+    "killed": 3,
+    "alive_at_open": [
+     99401746,
+     99401747,
+     99401748
+    ],
+    "last_kill_vs_open_s": 221.858
+   }
+  }
+ },
+ {
+  "suffix": "u",
+  "instance": 42,
+  "encounters": [
+   {
+    "id": 37,
+    "opened": 1797272126237,
+    "kill_s": 144.352,
+    "result": "kill",
+    "deaths": 0
+   }
+  ],
+  "packs": {
+   "entrance-2": {
+    "aggro_spread_s": 0.091,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401728": 0.1,
+     "99401729": 0.0
+    },
+    "fight_s": 13.213,
+    "killed": 2,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -140.039
+   },
+   "assassin-6": {
+    "aggro_spread_s": 1.844,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401730": 0.6,
+     "99401731": 1.5,
+     "99401732": 0.0,
+     "99401733": 0.9,
+     "99401734": 1.5,
+     "99401735": 1.8
+    },
+    "fight_s": 13.941,
+    "killed": 6,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -55.818
+   },
+   "jugg-4": {
+    "aggro_spread_s": 1.71,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401736": 0.0,
+     "99401737": 0.2,
+     "99401738": 1.7,
+     "99401739": 0.0
+    },
+    "fight_s": 27.054,
+    "killed": 4,
+    "alive_at_open": [],
+    "last_kill_vs_open_s": -11.24
+   },
+   "x295-4": {
+    "aggro_spread_s": 0.222,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401741": 0.0,
+     "99401742": 0.2,
+     "99401743": 0.2,
+     "99401744": 0.2
+    },
+    "fight_s": 17.963,
+    "killed": 4,
+    "alive_at_open": [
+     99401741,
+     99401742,
+     99401743,
+     99401744
+    ],
+    "last_kill_vs_open_s": 176.462
+   },
+   "x366-3": {
+    "aggro_spread_s": 0.189,
+    "aggro_from": "combat",
+    "per_member_s": {
+     "99401746": 0.0,
+     "99401747": 0.2,
+     "99401748": 0.2
+    },
+    "fight_s": 22.091,
+    "killed": 3,
+    "alive_at_open": [
+     99401746,
+     99401747,
+     99401748
+    ],
+    "last_kill_vs_open_s": 220.372
+   }
+  }
+ }
+]
