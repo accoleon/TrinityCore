@@ -1,0 +1,5 @@
+# After-fix wave (two concurrent raid finder Nek'zali raids, raids-pq.stage): both close as kills.
+log "BotEncounterReport: encounter \d+ 'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\).* closed kill" >= 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 190319 AND ScriptName = 'spell_mage_slow_burn'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_mage_improved_combustion', 'spell_mage_flame_accelerant')" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_13_16_world_i1716_fire_slow_burn.sql'" == 1
