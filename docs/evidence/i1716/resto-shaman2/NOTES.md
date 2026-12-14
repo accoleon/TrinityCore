@@ -28,3 +28,28 @@ Open:
 - Our Healing Rain is one area trigger at a time (spell_sha_healing_rain reads GetAreaTrigger(1298679)); the reference timeline shows a second rain overlapping (32-36 s, 105-110 s, 148-155 s), which the Restoration set 2pc proc (spell_sha_restoration_set_2pc) or the Surging Totem's own rain can explain. Not traced.
 - The other healers lose raw when the shaman heals more: Holy Paladin Getelsith 0.73/0.69 before -> 0.78/0.41 final.
 - Stormstream Totem: 0-2 casts against 3; the grant is 6% per Riptide cast (1267016 effect 0) plus Nature's Swiftness (1267120). With 13 Riptides and 1 Nature's Swiftness the reference's 3 is above the expected 1.8; no DB2 source for more.
+
+## Round 2 (review: drop the 95 percent raid rules, re-measure)
+
+Branch rebased onto bots 69d93958e0. Migrations renumbered past the Restoration Druid slice i1716rd (which holds world 2026_12_14_06 and characters 2026_12_14_11): world 2026_12_14_07_world_resto_shaman_totem_summon.sql, characters 2026_12_14_12_characters_bot_rotation_resto_shaman_raid.sql.
+
+Changes: the raid Chain Heal rule (3 members at 95 percent) and the raid Riptide rule (a member at 95 percent) are gone; Chain Heal and Riptide keep the rules they had before (3 at 90 percent, a member at 85 percent). Kept: Surging Totem at the tank, Flame Shock / Lava Burst only outside a raid, Lively Totems, Swelling Tides. New: the Surging Totem casts its own Healing Rain for the totem's 25 s (the shaman's cast used the 18 s area trigger and the shaman's single Healing Rain aura, which the class set 2pc proc - Healing Wave / Chain Heal, 3 procs a minute, an 8 s rain at the healed ally - refreshed to 8 s and moved); the rain pulses at the totem once its area trigger runs out; 73921 skips totems as targets. The shaman wears 3 Ophidian Oracle pieces (head, shoulder, hands: ItemSetSpell 7734, 2pc 1296629).
+
+Reference idle (ref-idle.txt, refidle.py over the player's Casts events, GCD 1.2 s): busy 64.1 s (41%), idle 92.0 s (59%) of 156.1 s; 22.3 casts and 35.4 s idle a minute; idle windows of 3 s or more: 0-10.8, 21.1-32.1, 52.7-56.3, 57.5-66.1, 73.1-76.8, 95.7-101.7, 107.0-111.5 (48.2 s). Every one of its 9 Chain Heals has the timestamp of a Healing Stream or Stormstream Totem cast: they are the Lively Totems free casts; the player hard-casts no Chain Heal. Lightning Bolt comes in 5 bursts of 2-4 casts (36-41 s, 113-118 s on Echo of Jawae, 124-126, 137-139, 145-155 s on Nek'zali); Riptide in pairs (both charges) about every 15-30 s. The player simply idles; it does not spend idle global cooldowns on another spell.
+
+Final build (b7e8c456ca), fresh rosters (p-e, q-f), files after3-<bot suffix>-*:
+| enc | bot | kill s | players | deaths | raw k/s | raw ratio | eff ratio | damage k/s |
+|---|---|---|---|---|---|---|---|---|
+| 25 | Hahorxqf | 149.2 | 25 | 0 | 124.3 | 0.90 | 2.05 | 40.9 |
+| 26 | Hahorxpe | 142.7 | 25 | 0 | 98.8 | 0.72 | 1.35 | 37.3 |
+
+Casts per minute (enc 25 / 26 ; reference): Lightning Bolt 24.5 / 24.4 ; 6.15. Riptide 6.8 / 4.2 ; 5.0. Chain Heal (hard casts) 5.6 / 1.3 ; 0 hard, 3.46 free. Healing Stream Totem 2.8 / 3.4 ; 2.31. Surging Totem 2.4 / 2.1 ; 1.92. Healing Wave 2.8 / 1.3 ; 1.15. Stormstream 0 / 0.4 ; 1.15. Nature's Swiftness 0.4 / 0.4 ; 0.38. Total 46.6 / 37.8 ; 22.3.
+
+Raw by ability, enc 25 / 26 against the reference (ref-heal.txt): Healing Rain 44.5 / 36.2 (701 / 576 hits) vs 52.3 (851 hits); Chain Heal 29.2 / 20.0 vs 12.8; Riptide 17.1 / 10.9 vs 15.8; Healing Stream Totem 8.7 / 8.4 vs 14.3; Earthliving 8.2 / 8.9 vs 14.1; Stormstream 0 / 3.7 vs 18.6; Healing Wave 6.8 / 3.1 vs 3.4. The 0.72 copy loses on Stormstream (1 cast vs 3), Healing Stream Totem per hit, Earthliving and Riptide (10 casts vs 13).
+
+Other healers, raw ratio (healers-raw-wave3.txt), enc 25 / 26: Priest-Holy 1.05 / 0.89, Paladin-Holy (Getelsith) 0.82 / 0.50, Paladin-Holy (Vlishougels) 1.10 / 0.92, Druid-Restoration 0.83 / 0.98 and 0.81 / 0.51, Discipline 1.13 / 1.11.
+
+Open after round 2:
+- Lightning Bolt fills every global cooldown the heal rules leave (24/min against 6.15; damage 3.9-4.3x the reference); the reference idles 59% of the fight. The DSL has no gate that expresses a healer holding its global cooldown (no rate or time-since-cast gate; last_cast_spell_id is the nearest); this is an engine decision, not a threshold.
+- Healing Stream Totem raw per hit 6.5-7k against 11.6k at the same hit count: not traced (crit rate or mastery Deep Healing on the totem's heal are the candidates).
+- Healing Rain pulses every 2 s unhasted (73920 has neither SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC nor SPELL_ATTR8_MELEE_HASTE_AFFECTS_PERIODIC in our DB2 copy); the reference's pulses are 1.3-1.7 s apart.
