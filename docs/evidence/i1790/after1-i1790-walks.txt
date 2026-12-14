@@ -1,0 +1,27 @@
+enc name          class walks>10yd  gap_s_after_walks  abilities_used (spell:ok/refused)
+  5 Batreglerx        8         6                2.6  {'Shimmer:ok': 4}
+  5 Bogilx            8         6                3.9  {'Shimmer:ok': 4}
+  5 Briafaesx         5         9                8.7  {'Angelic Feather:ok': 3, 'Power Word: Shield (Body and Soul):ok': 1}
+  5 Keiheivlorlx      8         6                2.0  {'Shimmer:ok': 4}
+  5 Mellezelx        11         7                5.7  {}
+  5 Serakrurx         7         6               10.6  {'Ghost Wolf:ok': 2}
+  5 Shasuhiathx      11         7                5.7  {}
+  5 Sithelrirx        8         7                0.0  {'Blink:ok': 1}
+  5 Thaenorx          8         6                0.0  {'Shimmer:ok': 5}
+  5 Zeflarmx          7         7                0.0  {'Ghost Wolf:ok': 2}
+  6 Batreglery        8         5               15.5  {'Shimmer:ok': 4, 'Blink:ok': 1}
+  6 Bogily            8         6               17.1  {'Shimmer:ok': 5, 'Blink:ok': 1}
+  6 Briafaesy         5         8                0.0  {'Angelic Feather:ok': 2}
+  6 Keiheivlorly      8         9               13.4  {'Shimmer:ok': 6, 'Blink:ok': 2}
+  6 Mellezely        11         5                1.6  {}
+  6 Serakrury         7         6                3.0  {'Ghost Wolf:ok': 3}
+  6 Shasuhiathy      11         6                2.5  {}
+  6 Sithelriry        8         8                1.6  {'Blink:ok': 2}
+  6 Thaenory          8         7               14.9  {'Shimmer:ok': 4, 'Blink:ok': 1}
+  6 Zeflarmy          7         4                2.6  {}
+
+per class: walks, gap seconds after walks, abilities used
+  class 5: 17 walks, 8.7 s, {'Angelic Feather:ok': 5, 'Power Word: Shield (Body and Soul):ok': 1}
+  class 7: 23 walks, 16.2 s, {'Ghost Wolf:ok': 7}
+  class 8: 66 walks, 71.1 s, {'Shimmer:ok': 36, 'Blink:ok': 8}
+  class 11: 25 walks, 15.5 s, {}
