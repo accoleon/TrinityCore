@@ -1,0 +1,17 @@
+points used: 2 (3 live requests, 3 cached; 20 of 1000 spent this hour, resets in 2749 s)
+Qd8PDF6ZC7MtLWXG#22 192.0 s
+  Druid-Restoration#136: Symbiotic Blooms apply 28 stack 2 refresh 2 = 32 (10.0/min); bloom ticks 82; source heals WG 798 RG 53 Eff 0 -> 0.0376 blooms per heal
+    Tranquility cast at 37.4 s: 157982 heal hits 338 within 12 s, last at +3.3 s
+  Druid-Restoration#28: Symbiotic Blooms apply 57 stack 18 refresh 17 = 92 (28.8/min); bloom ticks 295; source heals WG 741 RG 477 Eff 174 -> 0.0661 blooms per heal
+
+per-source chance (blooms credited to a heal / heal events of that spell)
+  Qd8PDF6ZC7MtLWXG#22 Druid-Restoration#136: WG 29/798 = 0.0363, RG 0/53 = 0.0000, Eff 0/0 = 0.0000, at a Wild Growth/Swiftmend cast 1, other 0
+  Qd8PDF6ZC7MtLWXG#22 Druid-Restoration#28: WG 22/741 = 0.0297, RG 13/477 = 0.0273, Eff 4/174 = 0.0230, at a Wild Growth/Swiftmend cast 11, other 25
+points used: 2 (3 live requests, 3 cached; 23 of 1000 spent this hour, resets in 2748 s)
+YrXcwT3CxzbGtPQg#1 156.1 s
+  Druid-Restoration#14: Symbiotic Blooms apply 0 stack 0 refresh 0 = 0 (0.0/min); bloom ticks 0; source heals WG 622 RG 284 Eff 170 -> 0.0000 blooms per heal
+    Tranquility cast at 39.5 s: 157982 heal hits 215 within 12 s, last at +3.8 s
+  Druid-Restoration#18: Symbiotic Blooms apply 49 stack 6 refresh 6 = 61 (23.4/min); bloom ticks 161; source heals WG 867 RG 115 Eff 244 -> 0.0498 blooms per heal
+
+per-source chance (blooms credited to a heal / heal events of that spell)
+  YrXcwT3CxzbGtPQg#1 Druid-Restoration#18: WG 13/867 = 0.0150, RG 0/115 = 0.0000, Eff 8/244 = 0.0328, at a Wild Growth/Swiftmend cast 16, other 18

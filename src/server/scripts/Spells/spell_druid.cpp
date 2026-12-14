@@ -2191,23 +2191,19 @@ void BurstingGrowth(Unit* caster, Unit* target, int32 effectivenessPct = 100)
 }
 
 // 439528 - Thriving Growth (Restoration): Wild Growth, Regrowth and Efflorescence healing grows Symbiotic Blooms 439530 on the
-// healed target. The growth is an accumulator (SimulationCraft thriving_growth_rng_t): every heal adds a random amount in
-// [0, 2 * scale * (1 + Green Thumb) / N^exponent] and a bloom grows when the sum reaches 1000. scale is EFFECT_2 (Wild Growth),
-// EFFECT_3 (Regrowth) or EFFECT_4 (Efflorescence), the exponent EFFECT_6 / 100, N the caster's active effects of that spell.
+// healed target. DB2 carries only the growth accumulator's inputs, not the chance it gives; the chance per heal event is the one
+// retail Warcraft Logs show for these heals with Green Thumb 1270565 taken (blooms applied on the healed target at the heal, per
+// heal event of that spell), and Green Thumb's rate bonus scales it.
 class spell_dru_thriving_growth : public AuraScript
 {
-    static constexpr double Threshold = 1000.0;
+    static constexpr float WildGrowthChance = 2.66f;
+    static constexpr float RegrowthChance = 2.02f;
+    static constexpr float EfflorescenceChance = 2.87f;
+    static constexpr float MeasuredGreenThumbPct = 20.0f;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { RestorationBlooms::SPELL_THRIVING_GROWTH, EFFECT_6 } })
-            && ValidateSpellInfo({ RestorationBlooms::SPELL_SYMBIOTIC_BLOOMS });
-    }
-
-    bool Load() override
-    {
-        _count = frand(0.0f, float(Threshold));
-        return true;
+        return ValidateSpellInfo({ RestorationBlooms::SPELL_SYMBIOTIC_BLOOMS });
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)
@@ -2229,30 +2225,19 @@ class spell_dru_thriving_growth : public AuraScript
     void HandleProc(ProcEventInfo& eventInfo)
     {
         Unit* caster = GetTarget();
-        uint32 const spellId = eventInfo.GetHealInfo()->GetSpellInfo()->Id;
-        SpellEffIndex scaleIndex = EFFECT_4;
-        double activeEffects = 1.0;
-        if (spellId != RestorationBlooms::SPELL_EFFLORESCENCE_HEAL)
+        float chance = EfflorescenceChance;
+        switch (eventInfo.GetHealInfo()->GetSpellInfo()->Id)
         {
-            scaleIndex = spellId == RestorationBlooms::SPELL_WILD_GROWTH ? EFFECT_2 : EFFECT_3;
-            int32 count = 0;
-            for (Unit* member : RestorationBlooms::GroupMembers(caster))
-                if (member->HasAura(spellId, caster->GetGUID()))
-                    ++count;
-            activeEffects = std::max(count, 1);
+            case RestorationBlooms::SPELL_WILD_GROWTH: chance = WildGrowthChance; break;
+            case RestorationBlooms::SPELL_REGROWTH: chance = RegrowthChance; break;
+            default: break;
         }
-
-        double scale = GetEffect(scaleIndex)->GetAmount();
+        float greenThumbPct = 0.0f;
         if (AuraEffect const* greenThumb = caster->GetAuraEffect(RestorationBlooms::SPELL_GREEN_THUMB, EFFECT_1))
-            scale *= 1.0 + greenThumb->GetAmount() / 100.0;
-        double const exponent = GetEffect(EFFECT_6)->GetAmount() / 100.0;
-        double const raw = scale / std::pow(activeEffects, exponent);
-        _count += frand(0.0f, float(raw * 2.0));
-        if (_count < Threshold)
-            return;
-
-        _count -= Threshold;
-        RestorationBlooms::GrowSymbioticBloom(caster, eventInfo.GetActionTarget());
+            greenThumbPct = float(greenThumb->GetAmount());
+        chance *= (100.0f + greenThumbPct) / (100.0f + MeasuredGreenThumbPct);
+        if (roll_chance(chance))
+            RestorationBlooms::GrowSymbioticBloom(caster, eventInfo.GetActionTarget());
     }
 
     void Register() override
@@ -2260,8 +2245,6 @@ class spell_dru_thriving_growth : public AuraScript
         DoCheckProc += AuraCheckProcFn(spell_dru_thriving_growth::CheckProc);
         OnProc += AuraProcFn(spell_dru_thriving_growth::HandleProc);
     }
-
-    double _count = 0.0;
 };
 
 // 439530 - Symbiotic Blooms: Rampancy 1270586 gives each 2 s tick a $s2% chance to trigger Bursting Growth at $s4% effectiveness;
