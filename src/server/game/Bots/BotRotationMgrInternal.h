@@ -87,7 +87,7 @@ namespace BotRotationDsl
         G_DamageTakenPct, G_HasPet, G_SelfDispellable, G_MapId,
         G_AoePreference, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
         G_SelfPosX, G_SelfPosY, G_SelfPosZ,
-        G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_AuraStacks, G_EffectValue, G_FindAura,
+        G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_HasMyAura, G_AuraStacks, G_EffectValue, G_FindAura,
         G_HasMechanic, G_BuffsOnSelf,
         G_EnemiesWithin, G_Attackers, G_FightableAttackers, G_AliveNearbyEnemies, G_AliveAttackers,
         G_AttackerMaxHp, G_EnemyWithoutMyAura, G_BossMissingMyAura,

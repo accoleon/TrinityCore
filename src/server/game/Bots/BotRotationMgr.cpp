@@ -637,6 +637,7 @@ namespace BotRotationDsl
         { "ready",                   G_Ready,                false, 1 },
         { "affordable",              G_Affordable,           false, 1 },
         { "has_aura",                G_HasAura,              false, 1 },
+        { "has_my_aura",             G_HasMyAura,            false, 1 },
         { "aura_stacks",             G_AuraStacks,           false, 1 },
         { "effect_value",            G_EffectValue,          false, 2 },
         { "find_aura",               G_FindAura,             false, 1 },
@@ -2325,6 +2326,15 @@ namespace BotRotationDsl
                         return Value::Num(0);
                     Unit* const holder = (element && element->Unit) ? element->Unit : bot;
                     return Value::Num(AnyAuraWith(holder, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                }
+                // `has_my_aura(id)`: the element's (or the bot's) copy of the aura that the bot itself cast - a member
+                // carrying only another healer's Rejuvenation does not count.
+                case G_HasMyAura:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    Unit* const holder = (element && element->Unit) ? element->Unit : bot;
+                    return Value::Num(holder->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)), bot->GetGUID()) ? 1 : 0);
                 }
                 case G_FindAura:            return Value::Num(node.Args.empty() ? 0 : (AnyAuraWith(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
                 case G_AuraStacks:

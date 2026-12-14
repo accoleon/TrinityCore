@@ -56,7 +56,7 @@ when assigned_dispel_spell == 88423 and ready(88423) -> cast 88423 assigned_disp
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(88423) and ready(88423) and in_combat and dispel_target -> cast 88423 dispel_target
 # Item 1130: Swiftmend first on a member projected at or below 45 percent (instant, the largest single heal at level 22).
-when knows(18562) and ready(18562) and target_projected_hp_pct <= 45 -> cast 18562 party_member
+when knows(18562) and ready(18562) -> cast 18562 first(party_members, hp_pct <= 45 and (has_my_aura(774) or has_my_aura(8936) or has_my_aura(48438)))
 # With Lifetreading 1217941 (it replaces the Efflorescence button) Efflorescence grows beneath the Lifebloom target, so
 # Lifebloom stays on the tank through the fight.
 when knows(33763) and knows(1217941) and ready(33763) and in_combat and group_tank and target_aura_remaining(33763) <= 4500 -> cast 33763 group_tank
@@ -69,13 +69,17 @@ when knows(48438) and ready(48438) and in_combat and self_mana_pct >= 20 and cou
 # In a raid (more than five members) Wild Growth goes out on cooldown once three members are hurt at all (95 percent):
 # retail raid Restoration casts it about every 15 to 20 seconds, overhealing half of it.
 when knows(48438) and ready(48438) and in_combat and group_members > 5 and self_mana_pct >= 30 and count(party_members, hp_pct <= 95) >= 3 and target_hp_pct <= 95 -> cast 48438 party_member
+# Keeper of the Grove (Dream Surge 433831) in a raid: Rejuvenation is the Swiftmend setup, not an upkeep. The reference Keeper casts it
+# about 1.9 times a minute, on an injured member, one global cooldown before its Swiftmend; so it goes on the most injured member
+# only while Swiftmend is ready and no injured member carries one of the druid's own heals over time.
+when knows(774) and knows(433831) and ready(774) and ready(18562) and in_combat and group_members > 5 and self_mana_pct >= 30 and not any(party_members, hp_pct <= 90 and (has_my_aura(774) or has_my_aura(8936) or has_my_aura(48438))) -> cast 774 first(party_members, hp_pct <= 90 and not has_my_aura(774))
 # Sylvan Beckoning 1264680 (Keeper of the Grove): the empowered Swiftmend summons a Dryad that casts Tranquility over the group
 # and Regrowth on the lowest ally, so it is spent on the next injured member rather than held for the 90 percent row.
-when knows(18562) and ready(18562) and in_combat and has_aura(1264680) and target_hp_pct <= 95 -> cast 18562 party_member
+when knows(18562) and ready(18562) and in_combat and has_aura(1264680) -> cast 18562 first(party_members, hp_pct <= 95 and (has_my_aura(774) or has_my_aura(8936) or has_my_aura(48438)))
 # In a raid (more than five members) Swiftmend goes out on cooldown on a member at or below 90 percent: with Everbloom 1244470
 # it blooms Lifebloom three times (each bloom splashing to injured allies through Everbloom 1244331) and with Implant 440118 it
 # grows a Symbiotic Bloom, so retail raid Restoration presses it about twice a minute.
-when knows(18562) and ready(18562) and in_combat and group_members > 5 and target_hp_pct <= 90 -> cast 18562 party_member
+when knows(18562) and ready(18562) and in_combat and group_members > 5 -> cast 18562 first(party_members, hp_pct <= 90 and (has_my_aura(774) or has_my_aura(8936) or has_my_aura(48438)))
 # Efflorescence 145205: a 30 s ground heal under the tank, recast only once the bot's own area is gone
 # (no cooldown and no caster aura, so `areatrigger_active` is the only thing that stops a recast every GCD).
 when knows(145205) and ready(145205) and in_combat and group_tank and not areatrigger_active(145205) -> cast_at 145205 at group_tank
@@ -86,7 +90,7 @@ when knows(774) and ready(774) and self_mana_pct >= 40 -> cast 774 first(party_m
 # Item 1130: Regrowth on a member projected at or below 49 percent, below the HoT upkeep rows.
 when knows(8936) and ready(8936) and target_projected_hp_pct <= 49 -> cast 8936 party_member
 # Item 1130: Swiftmend on cooldown on a member at or below 75 percent.
-when knows(18562) and ready(18562) and target_hp_pct <= 75 -> cast 18562 party_member
+when knows(18562) and ready(18562) -> cast 18562 first(party_members, hp_pct <= 75 and (has_my_aura(774) or has_my_aura(8936) or has_my_aura(48438)))
 # In a raid (more than five members) Rejuvenation is kept rolling on the raid first; Regrowth is spent on Clearcasting 16870
 # and on a member at or below 85 percent, as the raid guides order it (Rejuvenation upkeep, then Regrowth on Clearcasting and
 # injured members), ahead of the damage rows that otherwise take the free global cooldowns.
@@ -105,17 +109,17 @@ when knows(8936) and ready(8936) and target_hp_pct <= 85 and (group_members <= 5
 # step 6: 1126 Mark of the Wild
 when knows(1126) and self_level >= 9 and ready(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and not weapon_imbued(1126) and not poison_class_up(1126) and not heal_not_needed(1126) and not dot_still_running(1126) -> cast 1126
 # step 7: 1079 Rip
-when knows(1079) and self_level >= 21 and ready(1079) and in_combat and not own_aura_up(1079) and not weapon_imbued(1079) and not poison_class_up(1079) and not heal_not_needed(1079) and not dot_still_running(1079) and not any(party_members, hp_pct <= 90) -> cast 1079
+when group_members <= 5 and knows(1079) and self_level >= 21 and ready(1079) and in_combat and not own_aura_up(1079) and not weapon_imbued(1079) and not poison_class_up(1079) and not heal_not_needed(1079) and not dot_still_running(1079) and not any(party_members, hp_pct <= 90) -> cast 1079
 # step 8: 22568 Ferocious Bite
-when knows(22568) and self_level >= 7 and ready(22568) and in_combat and not own_aura_up(22568) and not weapon_imbued(22568) and not poison_class_up(22568) and not heal_not_needed(22568) and not dot_still_running(22568) and not any(party_members, hp_pct <= 90) -> cast 22568
+when group_members <= 5 and knows(22568) and self_level >= 7 and ready(22568) and in_combat and not own_aura_up(22568) and not weapon_imbued(22568) and not poison_class_up(22568) and not heal_not_needed(22568) and not dot_still_running(22568) and not any(party_members, hp_pct <= 90) -> cast 22568
 # step 9: 106830 Thrash
-when knows(106830) and self_level >= 10 and ready(106830) and in_combat and not own_aura_up(106830) and not weapon_imbued(106830) and not poison_class_up(106830) and not heal_not_needed(106830) and not dot_still_running(106830) and not any(party_members, hp_pct <= 90) -> cast 106830
+when group_members <= 5 and knows(106830) and self_level >= 10 and ready(106830) and in_combat and not own_aura_up(106830) and not weapon_imbued(106830) and not poison_class_up(106830) and not heal_not_needed(106830) and not dot_still_running(106830) and not any(party_members, hp_pct <= 90) -> cast 106830
 # step 10: 106785 Swipe
-when knows(106785) and self_level >= 10 and ready(106785) and in_combat and not own_aura_up(106785) and not weapon_imbued(106785) and not poison_class_up(106785) and not heal_not_needed(106785) and not dot_still_running(106785) and not any(party_members, hp_pct <= 90) -> cast 106785
+when group_members <= 5 and knows(106785) and self_level >= 10 and ready(106785) and in_combat and not own_aura_up(106785) and not weapon_imbued(106785) and not poison_class_up(106785) and not heal_not_needed(106785) and not dot_still_running(106785) and not any(party_members, hp_pct <= 90) -> cast 106785
 # step 11: 1822 Rake
-when knows(1822) and self_level >= 10 and ready(1822) and in_combat and not own_aura_up(1822) and not weapon_imbued(1822) and not poison_class_up(1822) and not heal_not_needed(1822) and not dot_still_running(1822) and not any(party_members, hp_pct <= 90) -> cast 1822
+when group_members <= 5 and knows(1822) and self_level >= 10 and ready(1822) and in_combat and not own_aura_up(1822) and not weapon_imbued(1822) and not poison_class_up(1822) and not heal_not_needed(1822) and not dot_still_running(1822) and not any(party_members, hp_pct <= 90) -> cast 1822
 # step 12: 5221 Shred
-when knows(5221) and self_level >= 5 and ready(5221) and in_combat and not own_aura_up(5221) and not weapon_imbued(5221) and not poison_class_up(5221) and not heal_not_needed(5221) and not dot_still_running(5221) and not any(party_members, hp_pct <= 90) -> cast 5221
+when group_members <= 5 and knows(5221) and self_level >= 5 and ready(5221) and in_combat and not own_aura_up(5221) and not weapon_imbued(5221) and not poison_class_up(5221) and not heal_not_needed(5221) and not dot_still_running(5221) and not any(party_members, hp_pct <= 90) -> cast 5221
 # step 13: 93402 Sunfire
 when knows(93402) and self_level >= 23 and ready(93402) and in_combat and not own_aura_up(93402) and not weapon_imbued(93402) and not poison_class_up(93402) and not heal_not_needed(93402) and not dot_still_running(93402) and not any(party_members, hp_pct <= 90) -> cast 93402
 # step 14: 8921 Moonfire
