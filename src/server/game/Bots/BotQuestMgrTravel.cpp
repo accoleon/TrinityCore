@@ -1144,11 +1144,13 @@ namespace BotQuestDetail
         for (QuestObjective const& objective : quest->GetObjectives())
         {
             // A PROGRESS_BAR objective is not a bot-side gap and not readable either (see
-            // GetQuestObjectiveTotal): the core fills it from the PART_OF_PROGRESS_BAR objectives
-            // and `CanCompleteQuest` is the derived answer, so it is reported - never credited.
+            // GetQuestObjectiveTotal): the core fills it from the PART_OF_PROGRESS_BAR objectives.
+            // It is reported only while the bar itself is short; a full bar leaves the unmet
+            // non-bar objectives below to be named.
             if (objective.Type == QUEST_OBJECTIVE_PROGRESS_BAR)
             {
-                if (!bot->CanCompleteQuest(questId))
+                uint16 const slot = bot->FindQuestSlot(questId);
+                if (slot < MAX_QUEST_LOG_SIZE && !bot->IsQuestObjectiveProgressBarComplete(slot, quest))
                 {
                     if (!result.empty())
                         result += "; ";
