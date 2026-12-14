@@ -1,0 +1,59 @@
+== Nahivlelncxc active 136.7/170.3 s
+ casts (spell, line): [((20473, 146), 32), ((85222, 134), 28), ((275773, 206), 23), ((20473, 201), 11), ((85222, 135), 8), ((26573, 215), 6), ((82326, 210), 6), ((415091, 212), 6), ((375576, 145), 5), ((31884, 112), 3), ((19750, 167), 3), ((4987, 99), 1), ((31821, 97), 1), ((82326, 181), 1)]
+ not_cast: [(('275773', 'out_of_range'), 8), (('20473', 'out_of_range'), 2), (('82326', 'moving'), 1)]
+ idle (why, spell, line, moving):
+    124 ('no_rule_matched', 0, 0, False)
+    13 ('no_rule_matched', 0, 0, True)
+    8 ('out_of_range', 275773, 206, False)
+    6 ('no_rule_matched_no_victim', 0, 0, False)
+    5 ('out_of_range', 20473, 201, False)
+    3 ('SPELL_FAILED_OUT_OF_RANGE', 6940, 88, False)
+    2 ('moving', 82326, 210, True)
+== Nahivlelncxd active 150.0/175.6 s
+ casts (spell, line): [((20473, 146), 31), ((275773, 206), 27), ((85222, 134), 25), ((20473, 201), 14), ((85222, 135), 11), ((82326, 210), 7), ((26573, 215), 6), ((375576, 145), 5), ((415091, 212), 5), ((31884, 112), 3), ((4987, 99), 1), ((31821, 97), 1), ((6940, 87), 1), ((19750, 167), 1)]
+ not_cast: [(('275773', 'out_of_range'), 4)]
+ idle (why, spell, line, moving):
+    150 ('no_rule_matched', 0, 0, False)
+    7 ('no_rule_matched', 0, 0, True)
+    3 ('out_of_range', 275773, 206, False)
+    1 ('no_rule_matched_no_victim', 0, 0, False)
+== Getelsithpc active 97.0/137.4 s
+ casts (spell, line): [((20473, 146), 24), ((156322, 141), 20), ((275773, 206), 12), ((415091, 212), 6), ((375576, 145), 5), ((19750, 163), 5), ((20473, 201), 4), ((31884, 112), 2), ((26573, 215), 2)]
+ not_cast: [(('275773', 'out_of_range'), 9), (('20473', 'out_of_range'), 8)]
+ idle (why, spell, line, moving):
+    91 ('no_rule_matched', 0, 0, False)
+    18 ('out_of_range', 275773, 206, False)
+    14 ('out_of_range', 20473, 201, False)
+    5 ('no_rule_matched', 0, 0, True)
+    1 ('no_rule_matched_no_victim', 0, 0, False)
+    1 ('SPELL_FAILED_OUT_OF_RANGE', 20473, 121, False)
+== Vlishougelsc active 124.7/137.4 s
+ casts (spell, line): [((20473, 201), 43), ((415091, 173), 33), ((275773, 150), 31), ((415091, 151), 23), ((20473, 165), 9), ((19750, 163), 4), ((85673, 156), 4), ((31884, 112), 3), ((1241413, 150), 2), ((432472, 195), 2), ((432459, 195), 2), ((432459, 194), 2), ((4987, 99), 1), ((200025, 189), 1), ((633, 108), 1), ((432459, 196), 1)]
+ not_cast: [(('20473', 'out_of_range'), 2), (('275773', 'out_of_range'), 2)]
+ idle (why, spell, line, moving):
+    73 ('no_rule_matched', 0, 0, False)
+    40 ('no_rule_matched', 0, 0, True)
+    4 ('out_of_range', 275773, 150, True)
+    2 ('out_of_range', 20473, 201, True)
+== Getelsithpd active 96.5/135.7 s
+ casts (spell, line): [((20473, 146), 23), ((156322, 141), 17), ((275773, 206), 14), ((415091, 212), 7), ((20473, 201), 6), ((375576, 145), 4), ((26573, 215), 3), ((31884, 112), 2), ((19750, 163), 2), ((4987, 99), 1)]
+ not_cast: [(('275773', 'out_of_range'), 8), (('20473', 'out_of_range'), 6), (('19750', 'hazard_escape'), 1)]
+ idle (why, spell, line, moving):
+    91 ('no_rule_matched', 0, 0, False)
+    21 ('out_of_range', 275773, 206, False)
+    7 ('out_of_range', 20473, 201, False)
+    4 ('no_rule_matched', 0, 0, True)
+    2 ('SPELL_FAILED_OUT_OF_RANGE', 20473, 121, False)
+== Vlishougelsd active 110.5/135.7 s
+ casts (spell, line): [((20473, 201), 40), ((415091, 173), 35), ((275773, 150), 30), ((415091, 151), 9), ((85673, 156), 8), ((31884, 112), 4), ((20473, 165), 4), ((432459, 194), 3), ((19750, 163), 3), ((1241413, 150), 2), ((432459, 195), 2), ((4987, 99), 2), ((85673, 174), 2), ((432472, 195), 1), ((432459, 196), 1)]
+ not_cast: [(('275773', 'out_of_range'), 5), (('20473', 'out_of_range'), 4), (('19750', 'hazard_escape'), 1)]
+ idle (why, spell, line, moving):
+    61 ('no_rule_matched', 0, 0, False)
+    43 ('no_rule_matched', 0, 0, True)
+    12 ('out_of_range', 275773, 150, True)
+    2 ('out_of_range', 275773, 150, False)
+    1 ('out_of_range', 20473, 201, True)
+    1 ('hazard_escape', 19750, 163, True)
+    1 ('SPELL_FAILED_OUT_OF_RANGE', 20473, 121, True)
+    1 ('no_rule_matched_no_victim', 0, 0, True)
+    1 ('no_rule_matched_no_victim', 0, 0, False)

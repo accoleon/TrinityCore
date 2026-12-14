@@ -1,0 +1,7 @@
+# Holy Paladin raid heal round 3, slice i1716hp3, final build (wave 2, this Server.log): enc 5 cx-c, 6 cx-d, 7 p-d, 8 p-c; 25 players, 0 deaths each. Wave 1 (enc 1-4, the first rotation edit) closed in the previous Server.log: w1-*-ref-players.txt headers and telemetry-encounters.txt.
+log Server.log "encounter 5 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 6 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 7 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 8 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_31_characters_bot_rotation_holy_paladin_raid_build_rows.sql'" == 1
+db "SELECT boss_melee_from FROM bot_rotation_strategies WHERE name = 'native' AND spec_id = 65" == 432459

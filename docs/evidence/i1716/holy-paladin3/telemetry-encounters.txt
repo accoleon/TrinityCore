@@ -1,0 +1,11 @@
+id  start                     map  encounter                       difficulty   result  duration  players  raid_dps
+ 1  2026-12-14 12:48:46 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:50      25/0      1856706
+ 2  2026-12-14 12:48:50 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:44      25/0      1928252
+ 3  2026-12-14 12:50:02 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:19      25/0      2206768
+ 4  2026-12-14 12:50:02 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:23      25/0      2156505
+ 5  2026-12-14 13:01:15 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:50      25/0      1840748
+ 6  2026-12-14 13:01:17 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:55      25/0      1804844
+ 7  2026-12-14 13:02:38 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:15      25/0      2277078
+ 8  2026-12-14 13:02:43 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:17      25/0      2248269
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1716hp3 encounter <id>
