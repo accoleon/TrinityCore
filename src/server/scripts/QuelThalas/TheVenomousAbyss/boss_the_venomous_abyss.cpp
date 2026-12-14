@@ -195,22 +195,29 @@ enum VenomousAbyssSpells : uint32
     SPELL_TOXIC_FUMES_TICK          = 1294976,
     SPELL_CAUSTIC_DELUGE            = 1289192, // 1 s cast, 5 s aura on the target: a periodic dummy every 500 ms
     SPELL_CAUSTIC_DELUGE_TICK       = 1289237,
-    SPELL_CAUSTIC_DELUGE_SPLASH     = 1289994,
+    SPELL_CAUSTIC_DELUGE_SPLASH     = 1289994, // an acid splash at a point near the target: 4 yd damage and Eternal Venom
+    SPELL_CAUSTIC_GLOBULE           = 1289201, // a globule of each splash strikes a player: damage and Eternal Venom
     SPELL_ENVENOMED                 = 1310360, // 90 s, stacks: damage taken from Caustic Deluge
     SPELL_ETERNAL_VENOM             = 1290336, // stacks; a periodic dummy -> 1290480 every second
-    SPELL_ETERNAL_VENOM_TICK        = 1290480,
+    SPELL_ETERNAL_VENOM_TICK        = 1290480, // damage per stack
+    SPELL_ETERNAL_VENOM_OVERLOAD    = 1303196, // at the stack count of 1290336 effect 1: a share of maximum health and a stun
     SPELL_VENOMOUS_EMERGENCE        = 1291404, // 3 s cast: Spawn of Vexhul rise
     SPELL_VENOMOUS_EMERGENCE_HIT    = 1308122,
     SPELL_STIR_THE_DEPTHS           = 1290956, // 6 s aura on Vexhul: raid damage (1292806) every 2 s
-    SPELL_CONCENTRATED_SPITTLE      = 1295107,
+    SPELL_CONCENTRATED_SPITTLE      = 1295107, // Vexhul's swing at a target out of melee range
+    SPELL_CLOTTED_BOLT              = 1295115, // Ithraz's swing at a target out of melee range
     SPELL_VILE_FLOOD                = 1294293, // 4 s cast, then 14 s of venom in a frontal line
     SPELL_VILE_FLOOD_DAMAGE         = 1294605, // damage over time and slow
     // Ithraz
     SPELL_STONE_BREAKER             = 1288538, // 1.5 s cast: a slam at a point, dummy on the players near it
     SPELL_STONE_BREAKER_DAMAGE      = 1310371,
     SPELL_STONE_BREAKER_VULNERABILITY = 1289092, // 90 s, stacks
+    SPELL_STONE_BREAKER_SHATTER     = 1289153, // a slam that strikes no player: damage to every player
+    SPELL_STONE_BREAKER_KNOCKBACK   = 1289154, // knocks each player away from the slam
     SPELL_COILING_ICHOR             = 1290809, // 3 s cast
-    SPELL_COILING_ICHOR_DEBUFF      = 1290814, // 12 s on several players
+    SPELL_COILING_ICHOR_DEBUFF      = 1290814, // 12 s on several players; a pool of Congealed Gore on expiry
+    SPELL_CONGEALED_GORE            = 1292505, // 120 s pool (areatrigger 42634): 1292552 on the players inside
+    SPELL_CONGEALED_GORE_AURA       = 1292552,
     SPELL_RAVENOUS_FEAST            = 1290516, // 4.25 s cast, then a 3.5 s aura of strikes
     SPELL_RAVENOUS_FEAST_STRIKE     = 1290654, // dummy at a point: damage 1290662 on the players near it
     SPELL_RAVENOUS_FEAST_DAMAGE     = 1290662,
@@ -3183,9 +3190,10 @@ private:
 };
 
 // 257368 - Ithraz, 257361 - Vexhul (DungeonEncounter 3421), Normal abilities. Both twins run two 76 s sets from the pull.
-// Vexhul: Caustic Deluge 10 s, Venomous Emergence 41 s (three Spawn of Vexhul), Stir the Depths 58.5 s, Concentrated
-// Spittle once on a tank out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s, Coiling Ichor 50 s, Ravenous Feast
-// 71 s. The twins submerge at 162.5 s (Ithraz showers the platform with venom), Vexhul's Vile Flood and Ithraz's
+// Vexhul: Caustic Deluge 10 s (from 2 s after it lands, thirteen acid splashes near its target, each throwing a Caustic
+// Globule that strikes a player 1.8 s later), Venomous Emergence 41 s (three Spawn of Vexhul), Stir the Depths 58.5 s,
+// Concentrated Spittle (Ithraz: Clotted Bolt) in place of a swing at a target out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s, Coiling Ichor 50 s
+// (a pool of Congealed Gore where each debuff expires), Ravenous Feast 71 s. The twins submerge at 162.5 s (Ithraz showers the platform with venom), Vexhul's Vile Flood and Ithraz's
 // Sanguine Storm begin at 168.5 s and two sets run again from 169.5 s. The twins fight from their spawn points in the
 // venom off the platform's edge and never move; their melee reaches the platform.
 struct boss_twin_fangs : public VenomousAbyssBossAI
@@ -3202,7 +3210,6 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         EVENT_VENOMOUS_EMERGENCE,
         EVENT_EMERGENCE_SPAWN,
         EVENT_STIR_THE_DEPTHS,
-        EVENT_SPITTLE_CHECK,
         EVENT_STONE_BREAKER,
         EVENT_STONE_BREAKER_IMPACT,
         EVENT_COILING_ICHOR,
@@ -3212,7 +3219,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         EVENT_SUBMERGE,
         EVENT_SUBMERGE_END,
         EVENT_VILE_FLOOD_DAMAGE,
-        EVENT_SANGUINE_STORM_IMPACT
+        EVENT_SANGUINE_STORM_IMPACT,
+        EVENT_CAUSTIC_SPLASH
     };
 
     enum Groups : uint32
@@ -3222,8 +3230,22 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
 
     bool IsVexhul() const { return me->GetEntry() == BOSS_VEXHUL; }
 
+    // Coiling Ichor's players: seven in raid finder (the raid finder reference kill), three on the other difficulties.
+    std::size_t CoilingIchorTargets() const
+    {
+        return me->GetMap()->GetDifficultyID() == DIFFICULTY_LFR_NEW ? 7 : 3;
+    }
+
     // How long a Sanguine Storm glob falls between its marked point and its impact.
     static constexpr uint32 SanguineStormFallMs = 2000;
+
+    // Caustic Deluge's acid splashes: the first 2 s after the deluge lands, then one every 380 ms; each splash's globule
+    // strikes its player 1.8 to 8.6 s after it.
+    static constexpr uint32 CausticSplashes = 13;
+    static constexpr Milliseconds CausticSplashDelay = 2s;
+    static constexpr Milliseconds CausticSplashInterval = 380ms;
+    static constexpr uint32 CausticGlobuleFlightMinMs = 1800;
+    static constexpr uint32 CausticGlobuleFlightMaxMs = 8600;
 
     // Where Venomous Emergence raises the three Spawn of Vexhul, facing the platform.
     static constexpr Position SpawnOfVexhulPoints[3] =
@@ -3236,25 +3258,28 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     void Reset() override
     {
         _Reset();
-        _spittleDone = false;
         _floodTicks = 0;
         _stormImpacts = 0;
         _feastStrikes = 0;
+        _splashesLeft = 0;
+        _delugeTarget.Clear();
         _stoneBreakerTarget = Position();
         _fallingGlobs.clear();
+        _flyingGlobules.clear();
         RemovePlayerAuras();
+        me->SetNoCallAssistance(true);
     }
 
     void JustEngagedWith(Unit* who) override
     {
+        // The twins call no assistance: the Hatchlings of Vexhul in the venom behind them stay out of their pull.
+        me->SetNoCallAssistance(true);
         VenomousAbyssBossAI::JustEngagedWith(who);
         LogStage(me, DATA_TWIN_FANGS, "pull", "Stage One");
         if (IsVexhul())
             Cast(SPELL_TOXIC_FUMES, me, true);
         ScheduleSet(0ms, 2);
         events.ScheduleEvent(EVENT_SUBMERGE, 162500ms);
-        if (IsVexhul())
-            events.ScheduleEvent(EVENT_SPITTLE_CHECK, 1s);
     }
 
     void ScheduleSet(Milliseconds offset, uint32 setsLeft)
@@ -3281,7 +3306,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     void RemovePlayerAuras()
     {
         for (uint32 spellId : { SPELL_ETERNAL_VENOM, SPELL_ENVENOMED, SPELL_STONE_BREAKER_VULNERABILITY, SPELL_FEASTED, SPELL_COILING_ICHOR_DEBUFF,
-                 SPELL_VILE_FLOOD_DAMAGE })
+                 SPELL_VILE_FLOOD_DAMAGE, SPELL_CONGEALED_GORE_AURA })
             instance->DoRemoveAurasDueToSpellOnPlayers(spellId);
     }
 
@@ -3333,6 +3358,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
 
     void UpdateAI(uint32 diff) override
     {
+        // A creature's real combat stop clears the flag; the next victim would call the hatchlings in.
+        me->SetNoCallAssistance(true);
         if (!UpdateVictim() && !me->IsEngaged())
             return;
 
@@ -3343,6 +3370,18 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         {
             CastAt(SPELL_SANGUINE_STORM_IMPACT, _fallingGlobs.front().second);
             _fallingGlobs.pop_front();
+        }
+
+        // The Caustic Globules whose flight is over strike their players.
+        while (!_flyingGlobules.empty() && _flyingGlobules.front().first <= GameTime::GetGameTimeMS())
+        {
+            Player* player = ObjectAccessor::GetPlayer(*me, _flyingGlobules.front().second);
+            _flyingGlobules.pop_front();
+            if (!player || !player->IsAlive())
+                continue;
+            LogAbility(me, DATA_TWIN_FANGS, SPELL_CAUSTIC_GLOBULE, player);
+            me->CastSpell(player, SPELL_CAUSTIC_GLOBULE, Triggered());
+            me->CastSpell(player, SPELL_ETERNAL_VENOM, Triggered());
         }
 
         while (uint32 eventId = events.ExecuteEvent())
@@ -3358,8 +3397,35 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     break;
                 // Vexhul
                 case EVENT_CAUSTIC_DELUGE:
-                    Cast(SPELL_CAUSTIC_DELUGE, TankTarget(), false);
+                {
+                    Unit* target = TankTarget();
+                    _delugeTarget = target ? target->GetGUID() : ObjectGuid::Empty;
+                    Cast(SPELL_CAUSTIC_DELUGE, target, false);
+                    _splashesLeft = CausticSplashes;
+                    // The deluge's 1 s cast, then the first splash.
+                    events.ScheduleEvent(EVENT_CAUSTIC_SPLASH, 1s + CausticSplashDelay);
                     break;
+                }
+                case EVENT_CAUSTIC_SPLASH:
+                {
+                    // An acid splash lands within 12 yd of the deluge's target and throws a globule at a random player.
+                    Unit* target = ObjectAccessor::GetUnit(*me, _delugeTarget);
+                    if (!target || !target->IsAlive())
+                        target = TankTarget();
+                    if (target)
+                    {
+                        Position const splash = RandomFloorPoint(me, target->GetPosition(), 2.0f, 12.0f);
+                        LogAbility(me, DATA_TWIN_FANGS, SPELL_CAUSTIC_DELUGE_SPLASH, nullptr, "acid splash");
+                        me->CastSpell(splash, SPELL_CAUSTIC_DELUGE_SPLASH, Triggered());
+                        for (Player* player : RandomPlayers(me, 1))
+                            _flyingGlobules.push_back({ GameTime::GetGameTimeMS() + urand(CausticGlobuleFlightMinMs, CausticGlobuleFlightMaxMs),
+                                player->GetGUID() });
+                        std::ranges::sort(_flyingGlobules, {}, &std::pair<uint32, ObjectGuid>::first);
+                    }
+                    if (--_splashesLeft > 0)
+                        events.ScheduleEvent(EVENT_CAUSTIC_SPLASH, CausticSplashInterval);
+                    break;
+                }
                 case EVENT_VENOMOUS_EMERGENCE:
                     Cast(SPELL_VENOMOUS_EMERGENCE, me, false);
                     events.ScheduleEvent(EVENT_EMERGENCE_SPAWN, 3s);
@@ -3386,19 +3452,6 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 case EVENT_STIR_THE_DEPTHS:
                     Cast(SPELL_STIR_THE_DEPTHS, me, true);
                     break;
-                case EVENT_SPITTLE_CHECK:
-                {
-                    // Concentrated Spittle: the current target is out of melee range, once in the fight.
-                    Unit* victim = me->GetVictim();
-                    if (victim && !_spittleDone && !me->IsWithinMeleeRange(victim))
-                    {
-                        _spittleDone = true;
-                        Cast(SPELL_CONCENTRATED_SPITTLE, victim, true);
-                    }
-                    if (!_spittleDone)
-                        events.Repeat(1s);
-                    break;
-                }
                 // Ithraz
                 case EVENT_STONE_BREAKER:
                 {
@@ -3418,10 +3471,11 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     break;
                 case EVENT_COILING_ICHOR:
                     Cast(SPELL_COILING_ICHOR, nullptr, false);
-                    events.ScheduleEvent(EVENT_COILING_ICHOR_DEBUFF, 3s);
+                    // The 3 s cast, then the ichor reaches its players a second later.
+                    events.ScheduleEvent(EVENT_COILING_ICHOR_DEBUFF, 4s);
                     break;
                 case EVENT_COILING_ICHOR_DEBUFF:
-                    for (Player* player : RandomPlayers(me, 3))
+                    for (Player* player : RandomPlayers(me, CoilingIchorTargets()))
                         Cast(SPELL_COILING_ICHOR_DEBUFF, player, true);
                     break;
                 case EVENT_RAVENOUS_FEAST:
@@ -3444,7 +3498,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 case EVENT_SUBMERGE:
                 {
                     events.CancelEventGroup(GROUP_SET);
-                    for (uint32 pending : { EVENT_EMERGENCE_SPAWN, EVENT_STONE_BREAKER_IMPACT, EVENT_COILING_ICHOR_DEBUFF, EVENT_RAVENOUS_FEAST_STRIKE })
+                    for (uint32 pending : { EVENT_EMERGENCE_SPAWN, EVENT_STONE_BREAKER_IMPACT, EVENT_COILING_ICHOR_DEBUFF, EVENT_RAVENOUS_FEAST_STRIKE,
+                             EVENT_CAUSTIC_SPLASH })
                         events.CancelEvent(pending);
                     LogStage(me, DATA_TWIN_FANGS, "Stage One", "Submerge");
                     if (!IsVexhul())
@@ -3513,6 +3568,15 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             }
         }
 
+        // A twin's swing at a target out of melee range is its ranged lance.
+        Unit* victim = me->GetVictim();
+        if (victim && !me->HasUnitState(UNIT_STATE_CASTING) && me->isAttackReady() && !me->IsWithinMeleeRange(victim))
+        {
+            Cast(IsVexhul() ? SPELL_CONCENTRATED_SPITTLE : SPELL_CLOTTED_BOLT, victim, true);
+            me->resetAttackTimer();
+            return;
+        }
+
         DoMeleeAttackIfReady();
     }
 
@@ -3521,12 +3585,14 @@ private:
     uint32 _floodTicks = 0;
     float _floodBearing = 0.0f;
     ObjectGuid _floodTarget;
-    bool _spittleDone = false;
     uint32 _stormImpacts = 0;
     uint32 _feastStrikes = 0;
+    uint32 _splashesLeft = 0;
+    ObjectGuid _delugeTarget;
     Position _stoneBreakerTarget;
     std::set<ObjectGuid> _floodHit;
     std::deque<std::pair<uint32, Position>> _fallingGlobs;
+    std::deque<std::pair<uint32, ObjectGuid>> _flyingGlobules;
 };
 
 // 264023 - Spawn of Vexhul: joins the fight where Venomous Emergence calls it, never moves, and spits (Corrosive Spit, a 5 s cast) at
@@ -5819,20 +5885,14 @@ class spell_sszorak_venomous_surge : public AuraScript
     }
 };
 
-// 1289192 - Caustic Deluge: every 500 ms Vexhul's toxin damages the target (1289237) and an acid splash (1289994) lands
-// within 12 yd of it.
+// 1289192 - Caustic Deluge: every 500 ms Vexhul's toxin damages the target (1289237). The acid splashes (1289994) are
+// Vexhul's own timeline (boss_twin_fangs).
 class spell_vexhul_caustic_deluge : public AuraScript
 {
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
     {
-        Unit* caster = GetCaster();
-        if (!caster)
-            return;
-
-        caster->CastSpell(GetTarget(), SPELL_CAUSTIC_DELUGE_TICK, Triggered());
-        Position const splash = RandomFloorPoint(caster, GetTarget()->GetPosition(), 2.0f, 12.0f);
-        LogAbility(caster, DATA_TWIN_FANGS, SPELL_CAUSTIC_DELUGE_SPLASH, nullptr, "acid splash");
-        caster->CastSpell(splash, SPELL_CAUSTIC_DELUGE_SPLASH, Triggered());
+        if (Unit* caster = GetCaster())
+            caster->CastSpell(GetTarget(), SPELL_CAUSTIC_DELUGE_TICK, Triggered());
     }
 
     void Register() override
@@ -5841,9 +5901,15 @@ class spell_vexhul_caustic_deluge : public AuraScript
     }
 };
 
-// 1288538 - Stone Breaker: each player near the slam takes the damage and a stack of the vulnerability.
+// 1288538 - Stone Breaker: each player near the slam takes the damage and a stack of the vulnerability. A slam that
+// strikes no player strikes every player instead (1289153) and knocks them away from it.
 class spell_ithraz_stone_breaker : public SpellScript
 {
+    void CountPlayers(std::list<WorldObject*>& targets)
+    {
+        _playerStruck = std::ranges::any_of(targets, [](WorldObject const* target) { return target->IsPlayer(); });
+    }
+
     void HandleHit(SpellEffIndex /*effIndex*/)
     {
         Unit* caster = GetCaster();
@@ -5853,9 +5919,94 @@ class spell_ithraz_stone_breaker : public SpellScript
         caster->CastSpell(target, SPELL_STONE_BREAKER_VULNERABILITY, Triggered());
     }
 
+    void HandleAfterCast()
+    {
+        WorldLocation const* dest = GetExplTargetDest();
+        if (_playerStruck || !dest)
+            return;
+        Unit* caster = GetCaster();
+        LogAbility(caster, DATA_TWIN_FANGS, SPELL_STONE_BREAKER_SHATTER, nullptr, "the slam struck no player");
+        caster->CastSpell(*dest, SPELL_STONE_BREAKER_SHATTER, Triggered());
+    }
+
     void Register() override
     {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_ithraz_stone_breaker::CountPlayers, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_ithraz_stone_breaker::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_ithraz_stone_breaker::HandleAfterCast);
+    }
+
+    bool _playerStruck = false;
+};
+
+// 1289153 - Stone Breaker (no player struck): each player it damages is knocked away from the slam (1289154).
+class spell_ithraz_stone_breaker_shatter : public SpellScript
+{
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* target = GetHitUnit();
+        WorldLocation const* dest = GetExplTargetDest();
+        if (!target->IsPlayer() || !dest)
+            return;
+        target->CastSpell(*dest, SPELL_STONE_BREAKER_KNOCKBACK, Triggered());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_ithraz_stone_breaker_shatter::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 1290336 - Eternal Venom: every second the bearer takes 1290480 once per stack; at the stack count of effect 1 the venom
+// overloads (1303196: a share of maximum health and a stun) and is gone.
+class spell_twin_fangs_eternal_venom : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster)
+            return;
+
+        uint8 const stacks = GetStackAmount();
+        int32 const overload = GetSpellInfo()->GetEffects().size() > EFFECT_1 ? GetSpellInfo()->GetEffect(EFFECT_1).CalcValueAsInt() : 0;
+        if (overload > 0 && stacks >= overload)
+        {
+            LogAbility(caster, DATA_TWIN_FANGS, SPELL_ETERNAL_VENOM_OVERLOAD, target, Trinity::StringFormat("{} stacks", stacks));
+            caster->CastSpell(target, SPELL_ETERNAL_VENOM_OVERLOAD, Triggered());
+            Remove();
+            return;
+        }
+
+        CastSpellExtraArgs args = Triggered();
+        if (SpellInfo const* tick = sSpellMgr->GetSpellInfo(SPELL_ETERNAL_VENOM_TICK, caster->GetMap()->GetDifficultyID()))
+            args.AddSpellBP0(tick->GetEffect(EFFECT_0).CalcValue(caster) * SpellEffectValue(stacks));
+        caster->CastSpell(target, SPELL_ETERNAL_VENOM_TICK, args);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_twin_fangs_eternal_venom::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 1290814 - Coiling Ichor: when the debuff runs out, the ichor forms a pool of Congealed Gore (1292505) at its bearer.
+class spell_ithraz_coiling_ichor : public AuraScript
+{
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+        Unit* caster = GetCaster();
+        if (!caster || !caster->IsAlive())
+            return;
+        LogAbility(caster, DATA_TWIN_FANGS, SPELL_CONGEALED_GORE, GetTarget(), "pool at the ichor's bearer");
+        caster->CastSpell(GetTarget()->GetPosition(), SPELL_CONGEALED_GORE, Triggered());
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_ithraz_coiling_ichor::AfterRemove, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -6079,12 +6230,14 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_sentinels_unstable_miasma_debuff);
     RegisterSpellScript(spell_vashnik_dripping_fangs);
     RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_target_cast<SPELL_MUTILATED_GASH_TICK>, "spell_sszorak_mutilated_gash");
-    RegisterSpellScriptWithArgs(spell_venomous_abyss_periodic_target_cast<SPELL_ETERNAL_VENOM_TICK>, "spell_twin_fangs_eternal_venom");
+    RegisterSpellScript(spell_twin_fangs_eternal_venom);
     RegisterSpellScript(spell_sszorak_raging_crosswinds);
     RegisterSpellScript(spell_sszorak_venomous_surge);
     RegisterSpellScript(spell_vexhul_caustic_deluge);
     RegisterSpellScriptWithArgs((spell_sentinels_apply_debuff<SPELL_ENVENOMED, SPELL_EFFECT_SCHOOL_DAMAGE, DATA_TWIN_FANGS>), "spell_vexhul_caustic_deluge_tick");
     RegisterSpellScriptWithArgs((spell_sentinels_apply_debuff<SPELL_ETERNAL_VENOM, SPELL_EFFECT_SCHOOL_DAMAGE, DATA_TWIN_FANGS>), "spell_vexhul_caustic_deluge_splash");
     RegisterSpellScript(spell_ithraz_stone_breaker);
+    RegisterSpellScript(spell_ithraz_stone_breaker_shatter);
+    RegisterSpellScript(spell_ithraz_coiling_ichor);
     RegisterSpellScript(spell_ithraz_ravenous_feast_strike);
 }
