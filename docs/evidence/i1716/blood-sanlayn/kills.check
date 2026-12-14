@@ -1,0 +1,3 @@
+log Server.log "closed kill after 164\.2 s: 25 players.*0 deaths" >= 1
+log Server.log "closed kill after 159\.7 s: 25 players.*0 deaths" >= 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dk_vampiric_strike_spec_damage','spell_dk_vampiric_strike_heal','spell_dk_gift_of_the_sanlayn_spec','spell_dk_blood_12_1_class_set_2pc','spell_dk_blood_debt')" == 6
