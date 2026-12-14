@@ -1,0 +1,891 @@
+{
+ "before": [
+  {
+   "encounter": 1,
+   "result": "kill",
+   "kill_s": 205.052,
+   "deaths": 0,
+   "barrage_casts": 2,
+   "barrage_hits": 190,
+   "barrage_total": 9349673,
+   "barrage_per_cast": 4674836.5,
+   "barrage_ks": 45.59659501004624,
+   "stand_rows": {
+    "Melee": 10.936611201061194,
+    "Hollowing Strikes": 7.666309033806059
+   },
+   "avoidable_ks": 31.24266527514972,
+   "soak_casts": [
+    {
+     "caster_entry": 263050,
+     "cast_id": 144736,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 13
+    },
+    {
+     "caster_entry": 263050,
+     "cast_id": 169828,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 12,
+     "landed": 12,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 12
+    }
+   ],
+   "orders": {
+    "soak": {
+     "orders": 26,
+     "acknowledged": 26,
+     "unacknowledged": 0,
+     "refused": {
+      "range": 1
+     },
+     "final": {
+      "landed": 25,
+      "refused{range}": 1
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "marked": 2,
+      "soaker": 24
+     },
+     "walk_s_median": 0.019,
+     "walk_s_total": 13.887
+    }
+   },
+   "refusals": [
+    {
+     "owner": "walk_out",
+     "asker": "assist",
+     "caller": "start_attack",
+     "count": 87
+    }
+   ]
+  },
+  {
+   "encounter": 2,
+   "result": "kill",
+   "kill_s": 204.898,
+   "deaths": 0,
+   "barrage_casts": 2,
+   "barrage_hits": 193,
+   "barrage_total": 10445308,
+   "barrage_per_cast": 5222654.0,
+   "barrage_ks": 50.97808665775167,
+   "stand_rows": {
+    "Melee": 9.483094027272106,
+    "Hollowing Strikes": 8.036759753633515
+   },
+   "avoidable_ks": 30.223311110894205,
+   "soak_casts": [
+    {
+     "caster_entry": 263050,
+     "cast_id": 104116,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 13
+    },
+    {
+     "caster_entry": 263050,
+     "cast_id": 125803,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 13
+    }
+   ],
+   "orders": {
+    "soak": {
+     "orders": 28,
+     "acknowledged": 28,
+     "unacknowledged": 0,
+     "refused": {
+      "range": 2
+     },
+     "final": {
+      "landed": 26,
+      "refused{range}": 2
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "marked": 2,
+      "soaker": 26
+     },
+     "walk_s_median": 0.0085,
+     "walk_s_total": 28.069000000000003
+    }
+   },
+   "refusals": [
+    {
+     "owner": "walk_out",
+     "asker": "assist",
+     "caller": "start_attack",
+     "count": 83
+    }
+   ]
+  },
+  {
+   "encounter": 3,
+   "result": "kill",
+   "kill_s": 201.897,
+   "deaths": 0,
+   "barrage_casts": 2,
+   "barrage_hits": 190,
+   "barrage_total": 9842027,
+   "barrage_per_cast": 4921013.5,
+   "barrage_ks": 48.74776247294413,
+   "stand_rows": {
+    "Melee": 6.374215565362537,
+    "Hollowing Strikes": 5.837357662570519
+   },
+   "avoidable_ks": 47.9425746791681,
+   "soak_casts": [
+    {
+     "caster_entry": 263050,
+     "cast_id": 88097,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 11,
+     "landed": 11,
+     "missed": 0,
+     "unordered": 1,
+     "hits": 12
+    },
+    {
+     "caster_entry": 263050,
+     "cast_id": 115897,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 12,
+     "landed": 12,
+     "missed": 0,
+     "unordered": 1,
+     "hits": 13
+    }
+   ],
+   "orders": {
+    "soak": {
+     "orders": 25,
+     "acknowledged": 25,
+     "unacknowledged": 0,
+     "refused": {
+      "range": 2
+     },
+     "final": {
+      "landed": 23,
+      "refused{range}": 2
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "marked": 2,
+      "soaker": 23
+     },
+     "walk_s_median": 0.014,
+     "walk_s_total": 9.856
+    }
+   },
+   "refusals": [
+    {
+     "owner": "walk_out",
+     "asker": "assist",
+     "caller": "start_attack",
+     "count": 88
+    }
+   ]
+  },
+  {
+   "encounter": 4,
+   "result": "kill",
+   "kill_s": 210.448,
+   "deaths": 0,
+   "barrage_casts": 2,
+   "barrage_hits": 192,
+   "barrage_total": 9543143,
+   "barrage_per_cast": 4771571.5,
+   "barrage_ks": 45.34679825895233,
+   "stand_rows": {
+    "Melee": 9.451817075952254,
+    "Hollowing Strikes": 7.317094959324868
+   },
+   "avoidable_ks": 33.00598247548088,
+   "soak_casts": [
+    {
+     "caster_entry": 263050,
+     "cast_id": 104187,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 12,
+     "landed": 12,
+     "missed": 0,
+     "unordered": 1,
+     "hits": 13
+    },
+    {
+     "caster_entry": 263050,
+     "cast_id": 124933,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 12,
+     "landed": 12,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 12
+    }
+   ],
+   "orders": {
+    "soak": {
+     "orders": 28,
+     "acknowledged": 28,
+     "unacknowledged": 0,
+     "refused": {
+      "range": 4
+     },
+     "final": {
+      "landed": 24,
+      "refused{range}": 4
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "marked": 2,
+      "soaker": 26
+     },
+     "walk_s_median": 2.5895,
+     "walk_s_total": 46.896
+    }
+   },
+   "refusals": [
+    {
+     "owner": "walk_out",
+     "asker": "assist",
+     "caller": "start_attack",
+     "count": 88
+    }
+   ]
+  },
+  {
+   "encounter": 5,
+   "result": "kill",
+   "kill_s": 207.184,
+   "deaths": 0,
+   "barrage_casts": 2,
+   "barrage_hits": 190,
+   "barrage_total": 9770879,
+   "barrage_per_cast": 4885439.5,
+   "barrage_ks": 47.16039365974207,
+   "stand_rows": {
+    "Melee": 10.634329871032513,
+    "Hollowing Strikes": 5.798140783072052
+   },
+   "avoidable_ks": 42.25682002471233,
+   "soak_casts": [
+    {
+     "caster_entry": 263050,
+     "cast_id": 102023,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 1,
+     "hits": 14
+    },
+    {
+     "caster_entry": 263050,
+     "cast_id": 125584,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 13
+    }
+   ],
+   "orders": {
+    "soak": {
+     "orders": 28,
+     "acknowledged": 28,
+     "unacknowledged": 0,
+     "refused": {
+      "range": 2
+     },
+     "final": {
+      "landed": 26,
+      "refused{range}": 2
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "marked": 2,
+      "soaker": 26
+     },
+     "walk_s_median": 2.6449999999999996,
+     "walk_s_total": 65.27
+    }
+   },
+   "refusals": [
+    {
+     "owner": "walk_out",
+     "asker": "assist",
+     "caller": "start_attack",
+     "count": 90
+    }
+   ]
+  }
+ ],
+ "after": [
+  {
+   "encounter": 6,
+   "result": "kill",
+   "kill_s": 203.133,
+   "deaths": 0,
+   "barrage_casts": 2,
+   "barrage_hits": 190,
+   "barrage_total": 8701541,
+   "barrage_per_cast": 4350770.5,
+   "barrage_ks": 42.836668586591045,
+   "stand_rows": {
+    "Melee": 8.857462844540276,
+    "Hollowing Strikes": 5.736222081099575
+   },
+   "avoidable_ks": 19.815505112414034,
+   "soak_casts": [
+    {
+     "caster_entry": 263050,
+     "cast_id": 119946,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 12,
+     "landed": 12,
+     "missed": 0,
+     "unordered": 1,
+     "hits": 13
+    },
+    {
+     "caster_entry": 263050,
+     "cast_id": 138329,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 13
+    }
+   ],
+   "orders": {
+    "stand": {
+     "orders": 46,
+     "acknowledged": 46,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "landed": 33,
+      "missed{range}": 6,
+      "cancelled{other_order}": 4,
+      "cancelled{window_closed}": 3
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "tank": 7,
+      "melee": 22,
+      "ranged": 11,
+      "healer": 6
+     },
+     "walk_s_median": 1.515,
+     "walk_s_total": 68.815
+    },
+    "walk_out": {
+     "orders": 2,
+     "acknowledged": 2,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "landed": 2
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "walk_out": 2
+     },
+     "walk_s_median": 5.208,
+     "walk_s_total": 10.416
+    },
+    "soak": {
+     "orders": 26,
+     "acknowledged": 26,
+     "unacknowledged": 0,
+     "refused": {
+      "range": 1
+     },
+     "final": {
+      "landed": 25,
+      "refused{range}": 1
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "marked": 2,
+      "soaker": 24
+     },
+     "walk_s_median": 0.076,
+     "walk_s_total": 26.855999999999998
+    }
+   },
+   "refusals": [
+    {
+     "owner": "walk_out",
+     "asker": "assist",
+     "caller": "start_attack",
+     "count": 90
+    }
+   ]
+  },
+  {
+   "encounter": 7,
+   "result": "kill",
+   "kill_s": 203.306,
+   "deaths": 0,
+   "barrage_casts": 2,
+   "barrage_hits": 190,
+   "barrage_total": 8890326,
+   "barrage_per_cast": 4445163.0,
+   "barrage_ks": 43.72879305086913,
+   "stand_rows": {
+    "Melee": 6.3674313596253915,
+    "Hollowing Strikes": 4.392157634304939
+   },
+   "avoidable_ks": 38.77340560534366,
+   "soak_casts": [
+    {
+     "caster_entry": 263050,
+     "cast_id": 90837,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 13
+    },
+    {
+     "caster_entry": 263050,
+     "cast_id": 114975,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 13
+    }
+   ],
+   "orders": {
+    "stand": {
+     "orders": 42,
+     "acknowledged": 42,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "landed": 31,
+      "missed{range}": 8,
+      "cancelled{window_closed}": 3
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "tank": 7,
+      "melee": 18,
+      "ranged": 12,
+      "healer": 5
+     },
+     "walk_s_median": 1.3395000000000001,
+     "walk_s_total": 73.242
+    },
+    "walk_out": {
+     "orders": 2,
+     "acknowledged": 2,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "landed": 2
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "walk_out": 2
+     },
+     "walk_s_median": 4.1035,
+     "walk_s_total": 8.207
+    },
+    "soak": {
+     "orders": 26,
+     "acknowledged": 26,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "landed": 26
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "marked": 2,
+      "soaker": 24
+     },
+     "walk_s_median": 0.008,
+     "walk_s_total": 27.187
+    }
+   },
+   "refusals": [
+    {
+     "owner": "walk_out",
+     "asker": "assist",
+     "caller": "start_attack",
+     "count": 83
+    }
+   ]
+  },
+  {
+   "encounter": 8,
+   "result": "kill",
+   "kill_s": 186.497,
+   "deaths": 0,
+   "barrage_casts": 2,
+   "barrage_hits": 188,
+   "barrage_total": 10768870,
+   "barrage_per_cast": 5384435.0,
+   "barrage_ks": 57.74285913446329,
+   "stand_rows": {
+    "Melee": 6.563569387175129,
+    "Hollowing Strikes": 7.3287720445905284
+   },
+   "avoidable_ks": 36.97402639184544,
+   "soak_casts": [
+    {
+     "caster_entry": 263050,
+     "cast_id": 163005,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 13
+    },
+    {
+     "caster_entry": 263050,
+     "cast_id": 187990,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 12,
+     "landed": 12,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 12
+    }
+   ],
+   "orders": {
+    "stand": {
+     "orders": 41,
+     "acknowledged": 41,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "landed": 34,
+      "missed{range}": 3,
+      "cancelled{other_order}": 1,
+      "cancelled{window_closed}": 3
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "tank": 7,
+      "melee": 20,
+      "ranged": 9,
+      "healer": 5
+     },
+     "walk_s_median": 1.6975,
+     "walk_s_total": 84.058
+    },
+    "walk_out": {
+     "orders": 2,
+     "acknowledged": 2,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "landed": 2
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "walk_out": 2
+     },
+     "walk_s_median": 4.0655,
+     "walk_s_total": 8.131
+    },
+    "soak": {
+     "orders": 27,
+     "acknowledged": 27,
+     "unacknowledged": 0,
+     "refused": {
+      "range": 2
+     },
+     "final": {
+      "landed": 25,
+      "refused{range}": 2
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "marked": 2,
+      "soaker": 25
+     },
+     "walk_s_median": 0.009,
+     "walk_s_total": 13.566
+    }
+   },
+   "refusals": [
+    {
+     "owner": "walk_out",
+     "asker": "assist",
+     "caller": "start_attack",
+     "count": 83
+    }
+   ]
+  },
+  {
+   "encounter": 9,
+   "result": "kill",
+   "kill_s": 196.553,
+   "deaths": 0,
+   "barrage_casts": 2,
+   "barrage_hits": 192,
+   "barrage_total": 10384030,
+   "barrage_per_cast": 5192015.0,
+   "barrage_ks": 52.83068688852371,
+   "stand_rows": {
+    "Melee": 9.729192635065353,
+    "Hollowing Strikes": 7.892807537915981
+   },
+   "avoidable_ks": 23.25912603725204,
+   "soak_casts": [
+    {
+     "caster_entry": 263050,
+     "cast_id": 110112,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 12,
+     "landed": 12,
+     "missed": 0,
+     "unordered": 1,
+     "hits": 13
+    },
+    {
+     "caster_entry": 263050,
+     "cast_id": 134326,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 1,
+     "hits": 14
+    }
+   ],
+   "orders": {
+    "stand": {
+     "orders": 66,
+     "acknowledged": 66,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "cancelled{other_order}": 18,
+      "landed": 37,
+      "missed{range}": 8,
+      "cancelled{window_closed}": 3
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "melee": 41,
+      "ranged": 10,
+      "healer": 6,
+      "tank": 9
+     },
+     "walk_s_median": 3.323,
+     "walk_s_total": 158.339
+    },
+    "walk_out": {
+     "orders": 2,
+     "acknowledged": 2,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "landed": 2
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "walk_out": 2
+     },
+     "walk_s_median": 5.2620000000000005,
+     "walk_s_total": 10.524000000000001
+    },
+    "soak": {
+     "orders": 27,
+     "acknowledged": 27,
+     "unacknowledged": 0,
+     "refused": {
+      "range": 2
+     },
+     "final": {
+      "landed": 25,
+      "refused{range}": 2
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "marked": 2,
+      "soaker": 25
+     },
+     "walk_s_median": 0.016,
+     "walk_s_total": 16.604
+    }
+   },
+   "refusals": [
+    {
+     "owner": "walk_out",
+     "asker": "assist",
+     "caller": "start_attack",
+     "count": 87
+    }
+   ]
+  },
+  {
+   "encounter": 10,
+   "result": "kill",
+   "kill_s": 195.016,
+   "deaths": 0,
+   "barrage_casts": 2,
+   "barrage_hits": 191,
+   "barrage_total": 9852854,
+   "barrage_per_cast": 4926427.0,
+   "barrage_ks": 50.52331090782295,
+   "stand_rows": {
+    "Melee": 11.023767280633384,
+    "Hollowing Strikes": 5.363498379620134
+   },
+   "avoidable_ks": 16.82084034130533,
+   "soak_casts": [
+    {
+     "caster_entry": 263050,
+     "cast_id": 74086,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 13
+    },
+    {
+     "caster_entry": 263050,
+     "cast_id": 92993,
+     "spell": 1289855,
+     "planned": 13,
+     "ordered": 13,
+     "landed": 13,
+     "missed": 0,
+     "unordered": 0,
+     "hits": 13
+    }
+   ],
+   "orders": {
+    "stand": {
+     "orders": 37,
+     "acknowledged": 37,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "landed": 32,
+      "missed{range}": 4,
+      "cancelled{window_closed}": 1
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "tank": 4,
+      "melee": 16,
+      "ranged": 12,
+      "healer": 5
+     },
+     "walk_s_median": 1.562,
+     "walk_s_total": 60.454
+    },
+    "walk_out": {
+     "orders": 2,
+     "acknowledged": 2,
+     "unacknowledged": 0,
+     "refused": {},
+     "final": {
+      "landed": 2
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "walk_out": 2
+     },
+     "walk_s_median": 2.796,
+     "walk_s_total": 2.796
+    },
+    "soak": {
+     "orders": 27,
+     "acknowledged": 27,
+     "unacknowledged": 0,
+     "refused": {
+      "range": 1
+     },
+     "final": {
+      "landed": 26,
+      "refused{range}": 1
+     },
+     "no_outcome": 0,
+     "walk_s": null,
+     "roles": {
+      "marked": 2,
+      "soaker": 25
+     },
+     "walk_s_median": 0.008,
+     "walk_s_total": 18.448
+    }
+   },
+   "refusals": [
+    {
+     "owner": "walk_out",
+     "asker": "assist",
+     "caller": "start_attack",
+     "count": 88
+    }
+   ]
+  }
+ ]
+}

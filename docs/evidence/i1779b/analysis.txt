@@ -1,0 +1,26 @@
+== before
+pull  kill_s deaths barrage_casts hits  total_M  per_cast_M  k/s   melee_k/s hollow_k/s avoid_k/s  pyre_hits
+   1   205.1     0        2       190    9.35       4.67   45.6      10.9        7.7      31.2  [13, 12]
+   2   204.9     0        2       193   10.45       5.22   51.0       9.5        8.0      30.2  [13, 13]
+   3   201.9     0        2       190    9.84       4.92   48.7       6.4        5.8      47.9  [12, 13]
+   4   210.4     0        2       192    9.54       4.77   45.3       9.5        7.3      33.0  [13, 12]
+   5   207.2     0        2       190    9.77       4.89   47.2      10.6        5.8      42.3  [14, 13]
+median  205.1 deaths 0; barrage per cast 4.89 M, k/s 47.2; melee 9.5 k/s, Hollowing Strikes 7.3 k/s, avoidable 33.0 k/s
+  walk_out: orders 0 (roles {}), acknowledged 0, unacknowledged 0, refused {}, final {}, open without outcome 0; walk to the spot (issued->fired) 0.0 s in all, 0.00 s per order
+  stand: orders 0 (roles {}), acknowledged 0, unacknowledged 0, refused {}, final {}, open without outcome 0; walk to the spot (issued->fired) 0.0 s in all, 0.00 s per order
+  soak: orders 135 (roles {'marked': 10, 'soaker': 125}), acknowledged 135, unacknowledged 0, refused {'range': 11}, final {'landed': 124, 'refused{range}': 11}, open without outcome 0; walk to the spot (issued->fired) 164.0 s in all, 1.21 s per order
+  Movement.owner.refused (owner(rank) refused asker(rank) at caller: count):
+    walk_out(8) refused assist(3) at start_attack: 436
+== after
+pull  kill_s deaths barrage_casts hits  total_M  per_cast_M  k/s   melee_k/s hollow_k/s avoid_k/s  pyre_hits
+   6   203.1     0        2       190    8.70       4.35   42.8       8.9        5.7      19.8  [13, 13]
+   7   203.3     0        2       190    8.89       4.45   43.7       6.4        4.4      38.8  [13, 13]
+   8   186.5     0        2       188   10.77       5.38   57.7       6.6        7.3      37.0  [13, 12]
+   9   196.6     0        2       192   10.38       5.19   52.8       9.7        7.9      23.3  [13, 14]
+  10   195.0     0        2       191    9.85       4.93   50.5      11.0        5.4      16.8  [13, 13]
+median  196.6 deaths 0; barrage per cast 4.93 M, k/s 50.5; melee 8.9 k/s, Hollowing Strikes 5.7 k/s, avoidable 23.3 k/s
+  walk_out: orders 10 (roles {'walk_out': 10}), acknowledged 10, unacknowledged 0, refused {}, final {'landed': 10}, open without outcome 0; walk to the spot (issued->fired) 40.1 s in all, 4.01 s per order
+  stand: orders 232 (roles {'tank': 34, 'melee': 117, 'ranged': 54, 'healer': 27}), acknowledged 232, unacknowledged 0, refused {}, final {'landed': 167, 'missed{range}': 29, 'cancelled{other_order}': 23, 'cancelled{window_closed}': 13}, open without outcome 0; walk to the spot (issued->fired) 444.9 s in all, 1.92 s per order
+  soak: orders 133 (roles {'marked': 10, 'soaker': 123}), acknowledged 133, unacknowledged 0, refused {'range': 6}, final {'landed': 127, 'refused{range}': 6}, open without outcome 0; walk to the spot (issued->fired) 102.7 s in all, 0.77 s per order
+  Movement.owner.refused (owner(rank) refused asker(rank) at caller: count):
+    walk_out(8) refused assist(3) at start_attack: 431
