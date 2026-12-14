@@ -39,6 +39,7 @@
 #include "SpellScript.h"
 #include "ScriptedCreature.h"
 #include "TemporarySummon.h"
+#include "Totem.h"
 
 enum ShamanSpells
 {
@@ -2073,14 +2074,15 @@ class spell_sha_stream_totem_heal : public SpellScript
         Unit* totem = GetCaster();
         Unit* shaman = totem->GetOwner();
         AuraEffect const* living = shaman ? shaman->GetAuraEffect(SPELL_SHAMAN_LIVING_STREAM, EFFECT_0) : nullptr;
-        TempSummon const* summon = totem->ToTempSummon();
-        if (!living || !summon)
+        Totem const* streamTotem = totem->ToTotem();
+        if (!living || !streamTotem)
             return;
         SpellInfo const* summonSpell = sSpellMgr->GetSpellInfo(totem->m_unitData->CreatedBySpell, totem->GetMap()->GetDifficultyID());
         int32 const duration = summonSpell ? summonSpell->GetMaxDuration() : 0;
         if (duration <= 0)
             return;
-        float const remaining = std::clamp(float(summon->GetTimer().count()) / float(duration), 0.0f, 1.0f);
+        // the totem's own countdown (a totem does not run the temporary summon timer)
+        float const remaining = std::clamp(float(streamTotem->GetTotemDuration().count()) / float(duration), 0.0f, 1.0f);
         AddPct(pctMod, float(living->GetAmount()) * remaining);
         ShamanTalentEvent(shaman, SPELL_SHAMAN_LIVING_STREAM, GetSpellInfo()->Id, nullptr, int64(float(living->GetAmount()) * remaining));
     }
