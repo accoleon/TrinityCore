@@ -1,0 +1,3 @@
+log Server.log "DungeonEncounter 3470\) map 3004 instance [0-9]+ difficulty 17 closed kill after [0-9.]+ s: 25 players, [0-9]+ spell rows, [0-9]+ targets, 0 deaths" >= 4
+log Server.log "DungeonEncounter 3470\) .* closed .*, [1-9][0-9]* deaths" == 0
+log Server.log "DungeonEncounter 3470\) .* closed (wipe|interrupted)" == 0
