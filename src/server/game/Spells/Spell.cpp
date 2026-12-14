@@ -30,6 +30,7 @@
 #include "BotAI.h"
 #include "BotRotationMgr.h"
 #include "BotSoakOrders.h"
+#include "BotPullPlanOrders.h"
 #include "BotHazardMgr.h"
 #include "BotPositionOrders.h"
 #include "CellImpl.h"
@@ -3656,6 +3657,10 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
 
     // set timer base at cast time
     ReSetTimer();
+
+    // A creature's cast in a bot-planned pull: the plan's cast entry takes its time.
+    if (m_caster->IsCreature())
+        BotPullPlanOrders::NoteCastStart(this);
 
     TC_LOG_DEBUG("spells", "Spell::prepare: spell id {} source {} caster {} customCastFlags {} mask {}", m_spellInfo->Id, m_caster->GetEntry(), m_originalCaster ? m_originalCaster->GetEntry() : -1, _triggeredCastFlags, m_targets.GetTargetMask());
 

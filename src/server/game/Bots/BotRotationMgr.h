@@ -35,6 +35,7 @@
 #include <string_view>
 #include <limits>
 #include <unordered_map>
+#include <tuple>
 #include <vector>
 
 class Aura;
@@ -944,6 +945,12 @@ public:
     /// sweeps the board, plans one order per need (`BotExternalPlan::PlanExternals`) and logs every state change
     /// (`Group.controller.order`, kind external). Requires the controller's lock.
     void PlanExternalOrders(BotInstanceController& controller, Map* map);
+    /// The externals \a member's rotation casts (the spells of its reservation rows it knows), each with its recovery and
+    /// the time until it is ready, for the pull plan (`BotPullPlan`). Empty for a member with no rotation.
+    void ExternalsOf(Player* member, std::vector<std::tuple<uint32, uint32, uint32>>& out) const;
+    /// The raid cooldowns \a member's rotation casts for a raid damage window (its `group_cooldown_claimed` rows gated by
+    /// `raid_cooldown_window` it knows), each with its recovery and the time until it is ready, for the pull plan.
+    void RaidCooldownsOf(Player* member, std::vector<std::tuple<uint32, uint32, uint32>>& out) const;
     /// The executor, every engaged tick: \a bot accepts its issued external order or refuses it with the reason, and
     /// refuses an accepted one it can no longer cast or its row has not cast in time.
     void RunExternalOrders(Player* bot);

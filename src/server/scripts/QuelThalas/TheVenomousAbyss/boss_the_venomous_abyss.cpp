@@ -796,7 +796,47 @@ void ApplyNekzaliCrowdControlImmunity(Creature* creature)
 // 259927 - Nek'zali the Soulcoiler (DungeonEncounter 3470), Normal abilities.
 // Stage One until 50% health; the Intermission (Ritual of Awakening) lasts while an Echo of Jawae lives; Stage Two
 // (Uncoiling) until death. Every Soulcoil Rite gives her 5% energy; at full energy she takes Uncoiled Rage.
-struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
+// Nek'zali's timers: the script's schedule and the pull timeline it declares to the bots read the same values.
+namespace NekzaliTimers
+{
+    // Stage One, from the pull.
+    constexpr Milliseconds IgnitionPrecastCast = 3s;
+    // Soulcoil Ignition to Soulcoil Ignition (cast start to cast start): 72.8 s, then 71.9 s.
+    constexpr Milliseconds IgnitionFirstRepeat = 72800ms;
+    constexpr Milliseconds IgnitionRepeat = 71900ms;
+    constexpr Milliseconds EssenceRendFirst = 15s;
+    constexpr Milliseconds EssenceRendRepeat = 40s;
+    constexpr Milliseconds BarrageFirst = 28s;
+    constexpr Milliseconds BarrageRepeat = 36s;
+    constexpr Milliseconds AmaniFirst = 40s;
+    constexpr Milliseconds AmaniRepeat = 68500ms;
+    // The Intermission, from the Ritual of Awakening's cast start.
+    constexpr Milliseconds RitualChannel = 1500ms;
+    constexpr Milliseconds SoulTransfer = 12000ms;
+    constexpr Milliseconds Tether = 23000ms;
+    constexpr Milliseconds IntermissionAmani = 49200ms;
+    constexpr Milliseconds SecondEcho = 34600ms;          // from the Echoes' summon
+    constexpr Milliseconds EchoPyre = 18s;               // an Echo's Hungering Pyre from its Soul Transfer's start
+    // Stage Two, from the Uncoiling.
+    constexpr Milliseconds UncoilingEnergyFirst = 8s;
+    constexpr Milliseconds InvokeFirst = 13s;
+    constexpr Milliseconds InvokeRepeatOdd = 48s;        // after the first, third, ... Invoke
+    constexpr Milliseconds InvokeRepeatEven = 32s;
+    constexpr Milliseconds AmaniTwoFirst = 22500ms;
+    constexpr Milliseconds AmaniTwoRepeat = 40000ms;
+    constexpr Milliseconds BarrageTwoFirst = 45s;
+    constexpr Milliseconds BarrageTwoRepeatOdd = 28s;
+    constexpr Milliseconds BarrageTwoRepeatEven = 52s;
+    constexpr Milliseconds EssenceRendTwoFirst = 54500ms;
+    constexpr Milliseconds EssenceRendTwoRepeat = 80s;
+    // The phase lengths the bot plan projects before a phase's end is seen: Stage One ends at 50% health, the
+    // Intermission when both Echoes of Jawae die, Stage Two at the kill.
+    constexpr Milliseconds StageOneExpected = 45s;
+    constexpr Milliseconds IntermissionExpected = 65s;
+    constexpr Milliseconds StageTwoExpected = 45s;
+}
+
+struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public ScriptedPullTimeline
 {
     boss_nekzali_the_soulcoiler(Creature* creature) : VenomousAbyssBossAI(creature) { }
 
@@ -867,10 +907,44 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         LogStage(STAGE_ONE, me->GetHealthPct());
 
         events.ScheduleEvent(EVENT_IGNITION_PRECAST, 0ms);
-        events.ScheduleEvent(EVENT_ESSENCE_REND, 15s);
-        events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, 28s);
-        events.ScheduleEvent(EVENT_RESTLESS_AMANI, 40s);
+        events.ScheduleEvent(EVENT_ESSENCE_REND, NekzaliTimers::EssenceRendFirst);
+        events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, NekzaliTimers::BarrageFirst);
+        events.ScheduleEvent(EVENT_RESTLESS_AMANI, NekzaliTimers::AmaniFirst);
     }
+
+    // The whole encounter from the timers above: each phase's casts from the phase's start, with the boss's and the
+    // Echoes of Jawae's own repeat intervals.
+    void GetPullTimeline(std::vector<PlannedPhase>& phases, std::vector<PlannedCast>& casts) const override
+    {
+        using namespace NekzaliTimers;
+        phases.push_back({ STAGE_ONE, "Stage One", PhaseStart::Pull, 0.0f, StageOneExpected, { BOSS_NEKZALI, NPC_RESTLESS_AMANI } });
+        phases.push_back({ STAGE_INTERMISSION, "Intermission", PhaseStart::HealthPct, 50.0f, IntermissionExpected,
+            { NPC_ECHO_OF_JAWAE, NPC_RESTLESS_AMANI, BOSS_NEKZALI } });
+        phases.push_back({ STAGE_TWO, "Stage Two", PhaseStart::AfterPrevious, 0.0f, StageTwoExpected, { BOSS_NEKZALI, NPC_RESTLESS_AMANI } });
+
+        casts.push_back({ STAGE_ONE, SPELL_SOULCOIL_IGNITION_PRECAST, 0, 0ms, { IgnitionFirstRepeat, IgnitionRepeat } });
+        casts.push_back({ STAGE_ONE, SPELL_SOULCOIL_IGNITION, 0, IgnitionPrecastCast, { IgnitionFirstRepeat, IgnitionRepeat } });
+        casts.push_back({ STAGE_ONE, SPELL_ESSENCE_REND, 0, EssenceRendFirst, { EssenceRendRepeat } });
+        casts.push_back({ STAGE_ONE, SPELL_POSSESSION_BARRAGE, 0, BarrageFirst, { BarrageRepeat } });
+        casts.push_back({ STAGE_ONE, SPELL_POSSESSION_BARRAGE_CAST, 0, BarrageFirst, { BarrageRepeat } });
+        casts.push_back({ STAGE_ONE, SPELL_RESTLESS_AMANI, 0, AmaniFirst, { AmaniRepeat } });
+
+        casts.push_back({ STAGE_INTERMISSION, SPELL_RITUAL_OF_AWAKENING, 0, 0ms, {} });
+        casts.push_back({ STAGE_INTERMISSION, SPELL_SOUL_TRANSFER, NPC_ECHO_OF_JAWAE, SoulTransfer, {} });
+        casts.push_back({ STAGE_INTERMISSION, SPELL_HUNGERING_PYRE_CAST, NPC_ECHO_OF_JAWAE, SoulTransfer + EchoPyre, {} });
+        casts.push_back({ STAGE_INTERMISSION, SPELL_SOUL_TRANSFER, NPC_ECHO_OF_JAWAE, SoulTransfer + SecondEcho, {} });
+        casts.push_back({ STAGE_INTERMISSION, SPELL_HUNGERING_PYRE_CAST, NPC_ECHO_OF_JAWAE, SoulTransfer + SecondEcho + EchoPyre, {} });
+        casts.push_back({ STAGE_INTERMISSION, SPELL_RESTLESS_AMANI, 0, IntermissionAmani, {} });
+
+        casts.push_back({ STAGE_TWO, SPELL_UNCOILING, 0, 0ms, {} });
+        casts.push_back({ STAGE_TWO, SPELL_INVOKE, 0, InvokeFirst, { InvokeRepeatOdd, InvokeRepeatEven } });
+        casts.push_back({ STAGE_TWO, SPELL_RESTLESS_AMANI, 0, AmaniTwoFirst, { AmaniTwoRepeat } });
+        casts.push_back({ STAGE_TWO, SPELL_POSSESSION_BARRAGE, 0, BarrageTwoFirst, { BarrageTwoRepeatOdd, BarrageTwoRepeatEven } });
+        casts.push_back({ STAGE_TWO, SPELL_POSSESSION_BARRAGE_CAST, 0, BarrageTwoFirst, { BarrageTwoRepeatOdd, BarrageTwoRepeatEven } });
+        casts.push_back({ STAGE_TWO, SPELL_ESSENCE_REND, 0, EssenceRendTwoFirst, { EssenceRendTwoRepeat } });
+    }
+
+    uint8 CurrentPullPhase() const override { return me->IsEngaged() ? _stage : 0; }
 
     static char const* StageName(uint8 stage)
     {
@@ -947,12 +1021,12 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         me->InterruptNonMeleeSpells(false);
         Cast(SPELL_RITUAL_OF_AWAKENING, me, false);
         // The Echoes of Jawae come 10.5 s and the Tether 21.5 s after the Ritual's 1.5 s cast completes.
-        events.ScheduleEvent(EVENT_RITUAL_CHANNEL, 1500ms);
-        events.ScheduleEvent(EVENT_SOUL_TRANSFER, 12000ms);
-        events.ScheduleEvent(EVENT_TETHER, 23000ms);
+        events.ScheduleEvent(EVENT_RITUAL_CHANNEL, NekzaliTimers::RitualChannel);
+        events.ScheduleEvent(EVENT_SOUL_TRANSFER, NekzaliTimers::SoulTransfer);
+        events.ScheduleEvent(EVENT_TETHER, NekzaliTimers::Tether);
         // The Intermission's Restless Amani rise 59.2 s into the Ritual, only while both Echoes of Jawae still live 49.2 s
         // into it.
-        events.ScheduleEvent(EVENT_INTERMISSION_AMANI, 49200ms);
+        events.ScheduleEvent(EVENT_INTERMISSION_AMANI, NekzaliTimers::IntermissionAmani);
     }
 
     void RemoveTethers()
@@ -986,11 +1060,11 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
 
         _barrageCount = 0;
         _invokeCount = 0;
-        events.ScheduleEvent(EVENT_UNCOILING_ENERGY, 8s);
-        events.ScheduleEvent(EVENT_INVOKE, 13s);
-        events.ScheduleEvent(EVENT_RESTLESS_AMANI, 22500ms);
-        events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, 45s);
-        events.ScheduleEvent(EVENT_ESSENCE_REND, 54500ms);
+        events.ScheduleEvent(EVENT_UNCOILING_ENERGY, NekzaliTimers::UncoilingEnergyFirst);
+        events.ScheduleEvent(EVENT_INVOKE, NekzaliTimers::InvokeFirst);
+        events.ScheduleEvent(EVENT_RESTLESS_AMANI, NekzaliTimers::AmaniTwoFirst);
+        events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, NekzaliTimers::BarrageTwoFirst);
+        events.ScheduleEvent(EVENT_ESSENCE_REND, NekzaliTimers::EssenceRendTwoFirst);
     }
 
     void JustDied(Unit* killer) override
@@ -1359,29 +1433,29 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                     if (DelayWhileCasting(eventId))
                         break;
                     Cast(SPELL_SOULCOIL_IGNITION_PRECAST, me, false);
-                    events.ScheduleEvent(EVENT_IGNITION, 3s);
+                    events.ScheduleEvent(EVENT_IGNITION, NekzaliTimers::IgnitionPrecastCast);
                     break;
                 case EVENT_IGNITION:
                 {
                     // Five Rites: the aura ticks as it lands and once a second for its 4 s.
                     Cast(SPELL_SOULCOIL_IGNITION, me, true);
-                    // Soulcoil Ignition to Soulcoil Ignition (cast start to cast start): 72.8 s, then 71.9 s.
-                    Milliseconds const next = ++_ignitionCount == 1 ? 72800ms : 71900ms;
-                    events.ScheduleEvent(EVENT_IGNITION_PRECAST, next - 3s);
+                    Milliseconds const next = ++_ignitionCount == 1 ? NekzaliTimers::IgnitionFirstRepeat : NekzaliTimers::IgnitionRepeat;
+                    events.ScheduleEvent(EVENT_IGNITION_PRECAST, next - NekzaliTimers::IgnitionPrecastCast);
                     break;
                 }
                 case EVENT_ESSENCE_REND:
                     Cast(SPELL_ESSENCE_REND, me, true);
-                    events.ScheduleEvent(EVENT_ESSENCE_REND, _stage == STAGE_TWO ? 80s : 40s);
+                    events.ScheduleEvent(EVENT_ESSENCE_REND, _stage == STAGE_TWO ? NekzaliTimers::EssenceRendTwoRepeat : NekzaliTimers::EssenceRendRepeat);
                     break;
                 case EVENT_POSSESSION_BARRAGE:
                     if (DelayWhileCasting(eventId))
                         break;
                     Cast(SPELL_POSSESSION_BARRAGE, me, true);
                     if (_stage == STAGE_TWO)
-                        events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, (_barrageCount++ % 2) ? 52s : 28s);
+                        events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, (_barrageCount++ % 2) ? NekzaliTimers::BarrageTwoRepeatEven
+                            : NekzaliTimers::BarrageTwoRepeatOdd);
                     else
-                        events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, 36s);
+                        events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, NekzaliTimers::BarrageRepeat);
                     break;
                 case EVENT_RESTLESS_AMANI:
                     Cast(SPELL_RESTLESS_AMANI, me, true, StageName(_stage));
@@ -1391,7 +1465,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                     events.ScheduleEvent(EVENT_AMANI_RISE, 12700ms);
                     events.ScheduleEvent(EVENT_AMANI_RISE, 13900ms);
                     events.ScheduleEvent(EVENT_AMANI_RISE, 15200ms);
-                    events.ScheduleEvent(EVENT_RESTLESS_AMANI, _stage == STAGE_TWO ? 40000ms : 68500ms);
+                    events.ScheduleEvent(EVENT_RESTLESS_AMANI, _stage == STAGE_TWO ? NekzaliTimers::AmaniTwoRepeat : NekzaliTimers::AmaniRepeat);
                     break;
                 case EVENT_INTERMISSION_AMANI:
                 {
@@ -1436,7 +1510,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                         me->SummonCreature(NPC_ECHO_OF_JAWAE, pos, TEMPSUMMON_MANUAL_DESPAWN);
                     }
                     // The second Echo begins its Soul Transfer 34.6 s after the first.
-                    events.ScheduleEvent(EVENT_SECOND_ECHO, 34600ms);
+                    events.ScheduleEvent(EVENT_SECOND_ECHO, NekzaliTimers::SecondEcho);
                     break;
                 case EVENT_TETHER:
                 {
@@ -1482,7 +1556,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                     if (DelayWhileCasting(eventId))
                         break;
                     Cast(SPELL_INVOKE, me->GetVictim(), false);
-                    events.ScheduleEvent(EVENT_INVOKE, (_invokeCount++ % 2) ? 32s : 48s);
+                    events.ScheduleEvent(EVENT_INVOKE, (_invokeCount++ % 2) ? NekzaliTimers::InvokeRepeatEven : NekzaliTimers::InvokeRepeatOdd);
                     break;
                 case EVENT_UNCOILING_ENERGY:
                 {
@@ -1917,7 +1991,7 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
         me->CastSpell(boss ? boss : me, SPELL_SOUL_TRANSFER, CastSpellExtraArgs());
         // Hungering Pyre begins 3 s after the 15 s Soul Transfer completes; a cast begun while Soul Transfer still
         // casts fails.
-        _events.ScheduleEvent(EVENT_HUNGERING_PYRE, 18s);
+        _events.ScheduleEvent(EVENT_HUNGERING_PYRE, NekzaliTimers::EchoPyre);
         _events.ScheduleEvent(EVENT_SOUL_TRANSFER_WARNING, 15s - SoulTransferWarning);
     }
 

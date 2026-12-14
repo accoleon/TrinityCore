@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <algorithm>
+#include <functional>
 #include <ranges>
 #include <string>
 #include <vector>
@@ -239,6 +240,10 @@ namespace BotOrder
         uint32 StateMs = 0;             // when the order entered its state
         uint8 Attempt = 0;              // reassignments of the same cast, link, window or need before this order
         uint64 Replaces = 0;            // the order this one reassigns
+        // The pull plan entry the order carries out (`BotPullPlan`), stamped at its issue by the board's linker: 0 with
+        // `PlanVersion` set is an order no entry planned; `PlanVersion` 0 is an order of a party with no plan.
+        uint32 PlanEntry = 0;
+        uint32 PlanVersion = 0;
 
         KickFields Kick;
         TacticFields Tactic;
@@ -287,11 +292,18 @@ namespace BotOrder
         std::vector<Change> TakeChanges();
         bool HasChanges() const { return !_changes.empty(); }
 
-        void Clear() { _orders.clear(); _changes.clear(); }
+        void Clear() { _orders.clear(); _changes.clear(); _refusals.clear(); }
+
+        /// Called with every order `Issue` adds, before its change is recorded: the pull plan's link (`BotPullPlan`).
+        void SetLinker(std::function<void(Order&)> linker) { _linker = std::move(linker); }
+        /// The orders refused since the last call (a refusal re-plans the pull plan), as they stood then.
+        std::vector<Order> TakeRefusals();
 
     private:
         std::vector<Order> _orders;
         std::vector<Change> _changes;
+        std::vector<Order> _refusals;
+        std::function<void(Order&)> _linker;
         uint64 _nextId = 1;
     };
 

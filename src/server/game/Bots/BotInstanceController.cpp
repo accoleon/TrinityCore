@@ -22,6 +22,7 @@
 #include "BotMgr.h"
 #include "BotRotationMgr.h"
 #include "BotPositionOrders.h"
+#include "BotPullPlanOrders.h"
 #include "BotSoakOrders.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -178,6 +179,8 @@ BotControllerRef BotControllerRef::OfObject(WorldObject const* object)
 
 BotInstanceController::BotInstanceController(uint32 instanceId, uint32 mapId) : _instanceId(instanceId), _mapId(mapId)
 {
+    // Every order the planners issue is stamped with the pull plan entry it carries out.
+    _orderBoard.SetLinker([this](BotOrder::Order& order) { BotPullPlanOrders::Link(*this, order); });
     TC_LOG_DEBUG("bots", "BotInstanceController: created for instance {} (map {})", _instanceId, _mapId);
 }
 
@@ -466,6 +469,9 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     }
 
     uint32 const now = getMSTime();
+    // The pull plans first: the planners' orders below are linked to them.
+    if (map)
+        BotPullPlanOrders::Update(*this, map);
     if (map && getMSTimeDiff(_kickBoard.LastPlanMs, now) >= BOT_INSTANCE_KICK_PLAN_INTERVAL_MS)
     {
         _kickBoard.LastPlanMs = now;

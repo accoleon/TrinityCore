@@ -176,6 +176,8 @@ namespace BotOrder
         order.Why = why;
         order.StateMs = nowMs;
         _changes.push_back(order);
+        if (state == OrderState::Refused && _refusals.size() < 256)
+            _refusals.push_back(order);
     }
 
     bool Board::Ack(uint64 id, Reason refusal, uint32 nowMs)
@@ -207,8 +209,17 @@ namespace BotOrder
     {
         order.IssuedMs = nowMs;
         Order& added = Add(std::move(order));
+        if (_linker)
+            _linker(added);
         SetState(added, OrderState::Issued, Reason::None, nowMs);
         return added;
+    }
+
+    std::vector<Order> Board::TakeRefusals()
+    {
+        std::vector<Order> refusals;
+        refusals.swap(_refusals);
+        return refusals;
     }
 
     std::vector<Change> Board::TakeChanges()
