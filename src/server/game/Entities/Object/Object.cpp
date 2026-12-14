@@ -1251,6 +1251,14 @@ TempSummon* Map::SummonCreature(uint32 entry, Position const& pos, SummonPropert
 
     Unit* summonerUnit = summoner ? summoner->ToUnit() : nullptr;
 
+    // A minion links to its owner only through Unit::SetMinion, which refuses an owner that is not in the world;
+    // created anyway, it would keep a pointer to an owner that never tracks it (a player still loading at login)
+    if (mask != UNIT_MASK_SUMMON && summonerUnit && !summonerUnit->IsInWorld())
+    {
+        TC_LOG_DEBUG("entities.unit", "Map::SummonCreature: summon {} (spell {}) dropped, owner {} is not in world", entry, spellId, summonerUnit->GetGUID().ToString());
+        return nullptr;
+    }
+
     TempSummon* summon = nullptr;
     switch (mask)
     {

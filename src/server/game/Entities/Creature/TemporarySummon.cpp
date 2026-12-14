@@ -637,7 +637,9 @@ void Minion::RemoveFromWorld()
     if (!IsInWorld())
         return;
 
-    GetOwner()->SetMinion(this, false);
+    // An empty owner guid means SetMinion never linked this minion, so its owner pointer may be stale
+    if (!GetOwnerGUID().IsEmpty())
+        GetOwner()->SetMinion(this, false);
     TempSummon::RemoveFromWorld();
 }
 
