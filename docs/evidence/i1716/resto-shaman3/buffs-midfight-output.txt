@@ -1,0 +1,4 @@
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM character_aura a JOIN characters c ON c
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM character_aura a JOIN characters c ON c
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM character_aura a JOIN characters c ON c
+check: 3 passed, 0 failed

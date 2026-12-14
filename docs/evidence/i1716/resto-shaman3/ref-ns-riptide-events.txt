@@ -1,0 +1,742 @@
+points used: 2 (3 live requests, 3 cached; 13 of 1000 spent this hour, resets in 2774 s)
+
+== YrXcwT3CxzbGtPQg#1: Nek'zali the Soulcoiler, raid-finder, 156.1 s, 727 events  (the stored reference kill)
+      t  type         source                     target                        amount       x       y  ability
+    1.9  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+    1.9  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+    2.4  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        40378                  188196 Lightning Bolt
+    2.9  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+    2.9  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+    3.5  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        38777                  188196 Lightning Bolt
+    4.3  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+    4.3  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+    4.8  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        46553                  188196 Lightning Bolt
+    5.3  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+    5.3  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+    5.9  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        47862                  188196 Lightning Bolt
+    7.4  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        87591                  188196 Lightning Bolt
+    8.0  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+    8.0  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+    8.2  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        58821                  188196 Lightning Bolt
+    8.2  begincast    Shaman-Restoration#10      Environment                                           77472 Healing Wave
+    9.6  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+    9.6  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+    9.8  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        57456                  188196 Lightning Bolt
+   11.4  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   11.4  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   11.5  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        48587                  188196 Lightning Bolt
+   11.5  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   12.5  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   12.5  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   13.0  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        93351                  188196 Lightning Bolt
+   13.1  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   13.1  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   13.1  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        41123                  188196 Lightning Bolt
+   13.5  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   14.0  begincast    Shaman-Restoration#10      Environment                                           1064 Chain Heal
+   14.0  cast         Shaman-Restoration#10      Mage-Arcane#15                                        1064 Chain Heal
+   14.0  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        84266                  188196 Lightning Bolt
+   14.0  heal         Shaman-Restoration#10      Druid-Restoration#18            3330                  1064 Chain Heal
+   14.0  heal         Shaman-Restoration#10      Shaman-Elemental#21             7443                  1064 Chain Heal
+   14.0  heal         Shaman-Restoration#10      Druid-Restoration#14           19651                  1064 Chain Heal
+   14.0  heal         Shaman-Restoration#10      Druid-Guardian#20              25341                  1064 Chain Heal
+   14.0  heal         Shaman-Restoration#10      Mage-Arcane#15                  3958                  1064 Chain Heal
+   15.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   15.8  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   16.3  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        62178                  188196 Lightning Bolt
+   16.7  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   16.9  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   17.5  cast         Shaman-Restoration#10      Druid-Guardian#20                                     61295 Riptide
+   17.5  heal         Shaman-Restoration#10      Druid-Guardian#20                  0                  61295 Riptide
+   17.5  applybuff    Shaman-Restoration#10      Druid-Guardian#20                                     61295 Riptide
+   17.5  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   17.6  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   17.8  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   17.8  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   18.0  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        62431                  188196 Lightning Bolt
+   18.3  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler       101203                  188196 Lightning Bolt
+   18.5  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   18.8  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   18.8  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   18.9  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        65235                  188196 Lightning Bolt
+   19.2  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        74863                  188196 Lightning Bolt
+   19.4  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   19.4  heal         Shaman-Restoration#10      Druid-Guardian#20               4160                  61295 Riptide
+   19.7  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   19.7  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   19.9  cast         Shaman-Restoration#10      Druid-Restoration#14                                  61295 Riptide
+   19.9  heal         Shaman-Restoration#10      Druid-Restoration#14             488                  61295 Riptide
+   19.9  applybuff    Shaman-Restoration#10      Druid-Restoration#14                                  61295 Riptide
+   20.1  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        91651                  188196 Lightning Bolt
+   20.2  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   20.3  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   20.6  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   20.6  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        19782                  188196 Lightning Bolt
+   21.1  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        93510                  188196 Lightning Bolt
+   21.2  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   21.4  heal         Shaman-Restoration#10      Druid-Guardian#20               8690                  61295 Riptide
+   21.4  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   21.4  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   21.6  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        58928                  188196 Lightning Bolt
+   21.6  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        19745                  188196 Lightning Bolt
+   21.8  heal         Shaman-Restoration#10      Druid-Restoration#14               0                  61295 Riptide
+   23.3  heal         Shaman-Restoration#10      Druid-Guardian#20               3171                  61295 Riptide
+   23.8  heal         Shaman-Restoration#10      Druid-Restoration#14            5112                  61295 Riptide
+   24.5  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   25.0  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   25.0  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   25.1  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        43112                  188196 Lightning Bolt
+   25.2  heal         Shaman-Restoration#10      Druid-Guardian#20               3182                  61295 Riptide
+   25.5  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   25.7  heal         Shaman-Restoration#10      Druid-Restoration#14            5281                  61295 Riptide
+   26.0  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        25637                  188196 Lightning Bolt
+   26.0  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   26.9  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   27.0  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   27.2  heal         Shaman-Restoration#10      Druid-Guardian#20               7001                  61295 Riptide
+   27.4  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        78272                  188196 Lightning Bolt
+   27.6  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   27.7  heal         Shaman-Restoration#10      Druid-Restoration#14               0                  61295 Riptide
+   27.9  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   28.0  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   28.4  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        69780                  188196 Lightning Bolt
+   28.6  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   29.0  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   29.0  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   29.0  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        19739                  188196 Lightning Bolt
+   29.2  heal         Shaman-Restoration#10      Druid-Guardian#20               3164                  61295 Riptide
+   29.4  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        70206                  188196 Lightning Bolt
+   29.6  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   29.6  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   29.6  heal         Shaman-Restoration#10      Druid-Restoration#14           12900                  61295 Riptide
+   29.7  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   29.7  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        96996                  188196 Lightning Bolt
+   30.0  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   30.4  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        20684                  188196 Lightning Bolt
+   30.7  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   30.7  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   31.1  heal         Shaman-Restoration#10      Druid-Guardian#20               7490                  61295 Riptide
+   31.1  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        66121                  188196 Lightning Bolt
+   31.6  heal         Shaman-Restoration#10      Druid-Restoration#14           13613                  61295 Riptide
+   31.7  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   31.8  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   32.1  begincast    Shaman-Restoration#10      Environment                                           1064 Chain Heal
+   32.1  cast         Shaman-Restoration#10      Priest-Holy#6                                         1064 Chain Heal
+   32.2  heal         Shaman-Restoration#10      Mage-Arcane#15                     0                  1064 Chain Heal
+   32.2  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  1064 Chain Heal
+   32.2  heal         Shaman-Restoration#10      Warrior-Arms#16                    0                  1064 Chain Heal
+   32.2  heal         Shaman-Restoration#10      Shaman-Elemental#12             1738                  1064 Chain Heal
+   32.2  heal         Shaman-Restoration#10      Priest-Holy#6                   1667                  1064 Chain Heal
+   32.2  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        66747                  188196 Lightning Bolt
+   32.7  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   32.9  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   33.0  heal         Shaman-Restoration#10      Druid-Guardian#20               5728                  61295 Riptide
+   33.3  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        19561                  188196 Lightning Bolt
+   33.5  heal         Shaman-Restoration#10      Druid-Restoration#14            9249                  61295 Riptide
+   33.6  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   33.6  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   34.1  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        85750                  188196 Lightning Bolt
+   34.6  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   34.6  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   34.9  heal         Shaman-Restoration#10      Druid-Guardian#20                  0                  61295 Riptide
+   34.9  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   34.9  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   35.0  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        59566                  188196 Lightning Bolt
+   35.0  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        42870                  188196 Lightning Bolt
+   35.0  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+   35.2  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   35.3  heal         Shaman-Restoration#10      Druid-Restoration#14            5924                  61295 Riptide
+   35.5  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   35.5  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   36.0  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        19081                  188196 Lightning Bolt
+   36.2  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   36.3  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   36.3  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+   36.5  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   36.5  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   36.5  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler       125866                  188196 Lightning Bolt
+   36.7  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        19128                  188196 Lightning Bolt
+   36.8  heal         Shaman-Restoration#10      Druid-Guardian#20               2564                  61295 Riptide
+   36.9  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        59830                  188196 Lightning Bolt
+   37.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   37.3  heal         Shaman-Restoration#10      Druid-Restoration#14            8442                  61295 Riptide
+   37.4  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   37.4  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   37.6  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   37.8  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler        58784                  188196 Lightning Bolt
+   37.8  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        18419                  188196 Lightning Bolt
+   38.0  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   38.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   38.4  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+   38.4  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   38.5  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        19914                  188196 Lightning Bolt
+   38.7  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        57541                  188196 Lightning Bolt
+   38.7  heal         Shaman-Restoration#10      Druid-Guardian#20               2868                  61295 Riptide
+   38.8  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        56356                  188196 Lightning Bolt
+   39.0  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   39.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   39.1  heal         Shaman-Restoration#10      Druid-Restoration#14            7146                  61295 Riptide
+   39.5  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        66319                  188196 Lightning Bolt
+   39.6  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   39.7  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+   40.0  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   40.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   40.1  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler        56886                  188196 Lightning Bolt
+   40.1  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   40.5  heal         Shaman-Restoration#10      Druid-Guardian#20               6230                  61295 Riptide
+   40.7  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        21221                  188196 Lightning Bolt
+   40.9  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   41.0  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   41.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   41.0  heal         Shaman-Restoration#10      Druid-Restoration#14               0                  61295 Riptide
+   41.0  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   41.4  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler        60715                  188196 Lightning Bolt
+   41.6  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        56245                  188196 Lightning Bolt
+   41.7  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        69636                  188196 Lightning Bolt
+   42.0  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   42.1  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   42.1  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   42.4  heal         Shaman-Restoration#10      Druid-Guardian#20               5566                  61295 Riptide
+   42.5  begincast    Shaman-Restoration#10      Environment                                           77472 Healing Wave
+   42.5  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   42.5  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   42.6  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        44157                  188196 Lightning Bolt
+   42.6  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        21455                  188196 Lightning Bolt
+   42.7  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler       142069                  188196 Lightning Bolt
+   42.9  heal         Shaman-Restoration#10      Druid-Restoration#14               0                  61295 Riptide
+   42.9  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   42.9  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   43.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   43.4  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler       141158                  188196 Lightning Bolt
+   43.7  cast         Shaman-Restoration#10      Druid-Guardian#20                                     77472 Healing Wave
+   43.7  heal         Shaman-Restoration#10      Druid-Guardian#20                  0                  77472 Healing Wave
+   44.0  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   44.3  heal         Shaman-Restoration#10      Druid-Guardian#20                  0                  61295 Riptide
+   44.5  heal         Shaman-Restoration#10      Druid-Guardian#20                  0                  61295 Riptide
+   44.5  removebuff   Shaman-Restoration#10      Druid-Guardian#20                                     61295 Riptide
+   44.6  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        74246                  188196 Lightning Bolt
+   44.8  heal         Shaman-Restoration#10      Druid-Restoration#14               0                  61295 Riptide
+   44.8  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   44.8  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   45.5  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        54651                  188196 Lightning Bolt
+   45.8  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   45.8  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   45.8  cast         Shaman-Restoration#10      Druid-Restoration#18                                  61295 Riptide
+   45.8  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   45.8  applybuff    Shaman-Restoration#10      Druid-Restoration#18                                  61295 Riptide
+   46.4  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler       181525                  188196 Lightning Bolt
+   46.8  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   46.8  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   46.9  heal         Shaman-Restoration#10      Druid-Restoration#14            8970                  61295 Riptide
+   46.9  removebuff   Shaman-Restoration#10      Druid-Restoration#14                                  61295 Riptide
+   46.9  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        42756                  188196 Lightning Bolt
+   48.0  cast         Shaman-Restoration#10      Paladin-Holy#9                                        61295 Riptide
+   48.0  applybuff    Shaman-Restoration#10      Shaman-Restoration#10                                 1267089 Stormstream Totem
+   48.0  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   48.0  applybuff    Shaman-Restoration#10      Paladin-Holy#9                                        61295 Riptide
+   48.3  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   50.4  heal         Shaman-Restoration#10      Paladin-Holy#9                  1613                  61295 Riptide
+   50.7  heal         Shaman-Restoration#10      Druid-Restoration#18            4808                  61295 Riptide
+   51.2  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   51.2  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   51.3  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        95302                  188196 Lightning Bolt
+   52.7  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   52.9  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   53.2  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   54.0  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   54.4  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        57290                  188196 Lightning Bolt
+   55.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   55.3  heal         Shaman-Restoration#10      Paladin-Holy#9             0 +2151abs                  61295 Riptide
+   55.4  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   55.6  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   56.3  cast         Shaman-Restoration#10      Environment                                           1267068 Stormstream Totem
+   56.3  summon       Shaman-Restoration#10      Stormstream Totem                                     1267068 Stormstream Totem
+   56.3  removebuff   Shaman-Restoration#10      Shaman-Restoration#10                                 1267089 Stormstream Totem
+   56.3  heal         Shaman-Restoration#10      Shaman-Restoration#10              0                  1064 Chain Heal
+   56.3  begincast    Shaman-Restoration#10      Environment                                           1064 Chain Heal
+   56.3  cast         Shaman-Restoration#10      Priest-Shadow#1                                       1064 Chain Heal
+   56.3  heal         Shaman-Restoration#10      Druid-Balance#7                    0                  1064 Chain Heal
+   56.3  heal         Shaman-Restoration#10      DeathKnight-Blood#24               0                  1064 Chain Heal
+   56.3  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  1064 Chain Heal
+   56.3  heal         Shaman-Restoration#10      Priest-Shadow#1                    0                  1064 Chain Heal
+   56.3  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   56.3  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   56.8  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+   56.8  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   56.8  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        19789                  188196 Lightning Bolt
+   57.8  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   58.1  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   59.7  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   60.3  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   60.5  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   61.0  cast         Shaman-Elemental#12        Restless Amani                                        188196 Lightning Bolt
+   61.1  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   61.4  damage       Shaman-Elemental#12        Restless Amani             0 +18102abs                  188196 Lightning Bolt
+   62.4  cast         Shaman-Elemental#12        Restless Amani                                        188196 Lightning Bolt
+   62.7  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   62.7  damage       Shaman-Elemental#12        Restless Amani                 16705                  188196 Lightning Bolt
+   63.0  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   65.2  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   65.5  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   66.1  heal         Shaman-Restoration#10      Shaman-Restoration#10           7611                  1064 Chain Heal
+   66.1  begincast    Shaman-Restoration#10      Environment                                           1064 Chain Heal
+   66.1  cast         Shaman-Restoration#10      Mage-Arcane#15                                        1064 Chain Heal
+   66.1  heal         Shaman-Restoration#10      Shaman-Elemental#21                0                  1064 Chain Heal
+   66.1  heal         Shaman-Restoration#10      Druid-Balance#7                    0                  1064 Chain Heal
+   66.1  heal         Shaman-Restoration#10      Druid-Balance#23                   0                  1064 Chain Heal
+   66.1  heal         Shaman-Restoration#10      Mage-Arcane#15                     0                  1064 Chain Heal
+   67.7  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   68.0  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   68.8  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   69.7  cast         Shaman-Restoration#10      Paladin-Retribution#22                                61295 Riptide
+   69.7  heal         Shaman-Restoration#10      Paladin-Retribution#22        119894                  61295 Riptide
+   69.7  applybuff    Shaman-Restoration#10      Paladin-Retribution#22                                61295 Riptide
+   69.8  heal         Shaman-Restoration#10      Paladin-Retribution#8          32364                  61295 Riptide
+   69.8  applybuff    Shaman-Restoration#10      Paladin-Retribution#8                                 61295 Riptide
+   70.2  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   70.2  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   70.2  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   70.6  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   70.7  damage       Shaman-Elemental#21        Echo of Jawae                  73743                  188196 Lightning Bolt
+   71.0  damage       Shaman-Enhancement#5       Echo of Jawae                  84183                  188196 Lightning Bolt
+   71.5  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   71.5  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   71.9  begincast    Shaman-Restoration#10      Environment                                           1064 Chain Heal
+   71.9  cast         Shaman-Restoration#10      Druid-Balance#23                                      1064 Chain Heal
+   72.0  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  1064 Chain Heal
+   72.0  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  1064 Chain Heal
+   72.0  heal         Shaman-Restoration#10      Druid-Restoration#14               0                  1064 Chain Heal
+   72.0  heal         Shaman-Restoration#10      Paladin-Retribution#3           1090                  1064 Chain Heal
+   72.0  heal         Shaman-Restoration#10      Druid-Balance#23                1223                  1064 Chain Heal
+   72.1  damage       Shaman-Elemental#21        Echo of Jawae                  70223                  188196 Lightning Bolt
+   72.3  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+   72.3  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+   72.4  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   72.8  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   72.9  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   73.2  heal         Shaman-Restoration#10      Druid-Restoration#18            1153                  61295 Riptide
+   73.4  damage       Shaman-Elemental#21        Echo of Jawae                  72182                  188196 Lightning Bolt
+   73.7  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+   73.9  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   73.9  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   73.9  cast         Shaman-Enhancement#5       Echo of Jawae                                         188196 Lightning Bolt
+   74.1  damage       Shaman-Enhancement#5       Echo of Jawae                  56685                  188196 Lightning Bolt
+   74.3  damage       Shaman-Elemental#12        Echo of Jawae                  60200                  188196 Lightning Bolt
+   74.9  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+   74.9  heal         Shaman-Restoration#10      Paladin-Retribution#8           5763                  61295 Riptide
+   75.3  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   75.3  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   75.4  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   75.8  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   75.9  damage       Shaman-Elemental#21        Echo of Jawae                  72295                  188196 Lightning Bolt
+   76.0  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   76.0  cast         Shaman-Enhancement#5       Echo of Jawae                                         188196 Lightning Bolt
+   76.1  damage       Shaman-Enhancement#5       Echo of Jawae                 109254                  188196 Lightning Bolt
+   76.9  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   77.0  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   77.0  cast         Shaman-Enhancement#5       Echo of Jawae                                         188196 Lightning Bolt
+   77.1  damage       Shaman-Enhancement#5       Echo of Jawae                  25170                  188196 Lightning Bolt
+   77.5  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+   77.5  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+   77.9  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   78.0  heal         Shaman-Restoration#10      Paladin-Holy#9                     0                  61295 Riptide
+   78.3  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+   78.3  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   78.8  heal         Shaman-Restoration#10      Druid-Restoration#18               0                  61295 Riptide
+   78.8  removebuff   Shaman-Restoration#10      Druid-Restoration#18                                  61295 Riptide
+   78.8  damage       Shaman-Elemental#12        Echo of Jawae                  17741                  188196 Lightning Bolt
+   79.2  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   79.7  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   79.8  damage       Shaman-Elemental#21        Echo of Jawae                  70996                  188196 Lightning Bolt
+   80.1  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+   80.1  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+   80.1  begincast    Shaman-Restoration#10      Environment                                           77472 Healing Wave
+   80.6  heal         Shaman-Restoration#10      Paladin-Holy#9                  6418                  61295 Riptide
+   80.9  cast         Shaman-Restoration#10      Paladin-Retribution#22                                77472 Healing Wave
+   80.9  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  77472 Healing Wave
+   81.0  heal         Shaman-Restoration#10      Mage-Fire#19                   29615                  77472 Healing Wave
+   81.0  heal         Shaman-Restoration#10      Paladin-Holy#9                  1006                  61295 Riptide
+   81.0  removebuff   Shaman-Restoration#10      Paladin-Holy#9                                        61295 Riptide
+   81.0  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+   81.0  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   81.0  cast         Shaman-Enhancement#5       Echo of Jawae                                         188196 Lightning Bolt
+   81.2  damage       Shaman-Enhancement#5       Echo of Jawae                  55517                  188196 Lightning Bolt
+   81.6  damage       Shaman-Elemental#12        Echo of Jawae                  20695                  188196 Lightning Bolt
+   82.2  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   82.6  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+   82.6  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+   83.5  cast         Shaman-Restoration#10      Priest-Holy#6                                         61295 Riptide
+   83.5  heal         Shaman-Restoration#10      Priest-Holy#6                   3878                  61295 Riptide
+   83.5  applybuff    Shaman-Restoration#10      Priest-Holy#6                                         61295 Riptide
+   83.5  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   84.0  damage       Shaman-Elemental#21        Echo of Jawae                  66953                  188196 Lightning Bolt
+   84.5  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   84.9  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   85.0  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+   85.0  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+   85.0  cast         Shaman-Restoration#10      Paladin-Retribution#8                                 61295 Riptide
+   85.0  applybuff    Shaman-Restoration#10      Shaman-Restoration#10                                 1267089 Stormstream Totem
+   85.0  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+   85.0  refreshbuff  Shaman-Restoration#10      Paladin-Retribution#8                                 61295 Riptide
+   85.8  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+   85.9  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+   86.2  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   86.3  damage       Shaman-Elemental#12        Echo of Jawae                  60302                  188196 Lightning Bolt
+   86.7  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   86.7  damage       Shaman-Elemental#21        Echo of Jawae                  20689                  188196 Lightning Bolt
+   87.1  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+   87.1  cast         Shaman-Enhancement#5       Echo of Jawae                                         188196 Lightning Bolt
+   87.2  damage       Shaman-Enhancement#5       Echo of Jawae                  85519                  188196 Lightning Bolt
+   87.3  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   87.4  heal         Shaman-Restoration#10      Paladin-Retribution#22          3191                  61295 Riptide
+   87.4  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+   87.6  cast         Shaman-Restoration#10      Environment                                           1267068 Stormstream Totem
+   87.6  summon       Shaman-Restoration#10      Stormstream Totem                                     1267068 Stormstream Totem
+   87.6  removebuff   Shaman-Restoration#10      Shaman-Restoration#10                                 1267089 Stormstream Totem
+   87.6  begincast    Shaman-Restoration#10      Environment                                           1064 Chain Heal
+   87.6  cast         Shaman-Restoration#10      Shaman-Elemental#21                                   1064 Chain Heal
+   87.6  heal         Shaman-Restoration#10      Mage-Fire#19                    2368                  1064 Chain Heal
+   87.6  heal         Shaman-Restoration#10      Priest-Shadow#1                    0                  1064 Chain Heal
+   87.6  heal         Shaman-Restoration#10      Shaman-Elemental#12             7880                  1064 Chain Heal
+   87.6  heal         Shaman-Restoration#10      Mage-Arcane#15                  8803                  1064 Chain Heal
+   87.6  heal         Shaman-Restoration#10      Priest-Discipline#25           11124                  1064 Chain Heal
+   87.6  heal         Shaman-Restoration#10      Paladin-Holy#9                   159                  1064 Chain Heal
+   87.6  heal         Shaman-Restoration#10      Druid-Balance#23               13976                  1064 Chain Heal
+   87.6  heal         Shaman-Restoration#10      Shaman-Elemental#21             1178                  1064 Chain Heal
+   87.8  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+   88.0  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   88.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   88.5  damage       Shaman-Elemental#21        Echo of Jawae                  19587                  188196 Lightning Bolt
+   88.6  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+   88.6  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   89.1  damage       Shaman-Elemental#12        Echo of Jawae                  67534                  188196 Lightning Bolt
+   89.3  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   89.3  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   89.3  heal         Shaman-Restoration#10      Paladin-Retribution#22          3192                  61295 Riptide
+   89.3  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+   89.7  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+   90.8  cast         Shaman-Restoration#10      Warrior-Arms#16                                       61295 Riptide
+   90.8  heal         Shaman-Restoration#10      Warrior-Arms#16                13382                  61295 Riptide
+   90.8  applybuff    Shaman-Restoration#10      Warrior-Arms#16                                       61295 Riptide
+   91.3  heal         Shaman-Restoration#10      Paladin-Retribution#22          3191                  61295 Riptide
+   91.3  heal         Shaman-Restoration#10      Paladin-Retribution#8           3180                  61295 Riptide
+   91.6  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+   92.7  heal         Shaman-Restoration#10      Warrior-Arms#16                 5656                  61295 Riptide
+   93.6  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+   93.7  heal         Shaman-Restoration#10      Paladin-Retribution#8           2799                  61295 Riptide
+   94.0  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+   95.3  heal         Shaman-Restoration#10      Warrior-Arms#16                 5784                  61295 Riptide
+   96.2  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+   96.2  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+   96.2  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   96.2  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+   96.3  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   96.3  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   96.6  heal         Shaman-Restoration#10      Priest-Holy#6                   4805                  61295 Riptide
+   96.9  damage       Shaman-Elemental#12        Echo of Jawae                  40304                  188196 Lightning Bolt
+   96.9  damage       Shaman-Elemental#21        Echo of Jawae                 167066                  188196 Lightning Bolt
+   97.2  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+   97.2  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+   97.3  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+   97.3  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+   97.8  heal         Shaman-Restoration#10      Warrior-Arms#16                 5828                  61295 Riptide
+   97.9  damage       Shaman-Elemental#21        Echo of Jawae                 166048                  188196 Lightning Bolt
+   97.9  damage       Shaman-Elemental#12        Echo of Jawae                  41034                  188196 Lightning Bolt
+   98.7  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+   98.7  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+   99.1  heal         Shaman-Restoration#10      Priest-Holy#6                   4782                  61295 Riptide
+   99.7  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+   99.7  removebuff   Shaman-Restoration#10      Paladin-Retribution#22                                61295 Riptide
+  100.3  heal         Shaman-Restoration#10      Warrior-Arms#16                 2676                  61295 Riptide
+  101.3  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  101.7  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  101.8  heal         Shaman-Restoration#10      Shaman-Restoration#10          36908                  1064 Chain Heal
+  101.8  begincast    Shaman-Restoration#10      Environment                                           1064 Chain Heal
+  101.8  cast         Shaman-Restoration#10      Mage-Fire#19                                          1064 Chain Heal
+  101.8  heal         Shaman-Restoration#10      Druid-Balance#7                 2374                  1064 Chain Heal
+  101.8  heal         Shaman-Restoration#10      Shaman-Elemental#21            32528                  1064 Chain Heal
+  101.8  heal         Shaman-Restoration#10      Mage-Arcane#15                 38497                  1064 Chain Heal
+  101.8  heal         Shaman-Restoration#10      Mage-Fire#19                    2243                  1064 Chain Heal
+  102.9  heal         Shaman-Restoration#10      Warrior-Arms#16                    0                  61295 Riptide
+  103.6  cast         Shaman-Restoration#10      Paladin-Retribution#8                                 61295 Riptide
+  103.6  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  103.6  refreshbuff  Shaman-Restoration#10      Paladin-Retribution#8                                 61295 Riptide
+  103.7  damage       Shaman-Enhancement#5       Echo of Jawae                  67106                  188196 Lightning Bolt
+  103.8  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  104.2  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  105.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  105.5  heal         Shaman-Restoration#10      Warrior-Arms#16                    0                  61295 Riptide
+  106.3  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+  106.4  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  106.8  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  106.9  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+  106.9  cast         Shaman-Enhancement#5       Echo of Jawae                                         188196 Lightning Bolt
+  106.9  damage       Shaman-Elemental#21        Echo of Jawae                  66390                  188196 Lightning Bolt
+  107.0  damage       Shaman-Enhancement#5       Echo of Jawae                  40862                  188196 Lightning Bolt
+  107.0  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  108.0  heal         Shaman-Restoration#10      Warrior-Arms#16                    0                  61295 Riptide
+  108.4  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+  108.4  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  109.0  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  109.0  damage       Shaman-Elemental#12        Echo of Jawae                  67344                  188196 Lightning Bolt
+  109.4  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  109.7  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+  109.9  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  110.4  damage       Shaman-Elemental#12        Echo of Jawae                  58378                  188196 Lightning Bolt
+  110.6  heal         Shaman-Restoration#10      Warrior-Arms#16                    0                  61295 Riptide
+  111.0  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+  111.0  cast         Shaman-Enhancement#5       Echo of Jawae                                         188196 Lightning Bolt
+  111.1  damage       Shaman-Enhancement#5       Echo of Jawae                  38420                  188196 Lightning Bolt
+  111.2  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+  111.5  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  111.5  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  111.8  damage       Shaman-Elemental#21        Echo of Jawae                  19262                  188196 Lightning Bolt
+  111.9  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  112.7  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  113.1  heal         Shaman-Restoration#10      Warrior-Arms#16                    0                  61295 Riptide
+  113.2  cast         Shaman-Restoration#10      Echo of Jawae                                         188196 Lightning Bolt
+  113.2  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  113.5  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  113.5  removebuff   Shaman-Restoration#10      Priest-Holy#6                                         61295 Riptide
+  113.8  damage       Shaman-Restoration#10      Echo of Jawae                  57426                  188196 Lightning Bolt
+  114.0  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+  114.1  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  114.3  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  114.6  damage       Shaman-Elemental#21        Echo of Jawae                  20733                  188196 Lightning Bolt
+  114.9  cast         Shaman-Restoration#10      Echo of Jawae                                         188196 Lightning Bolt
+  115.0  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  115.5  damage       Shaman-Restoration#10      Echo of Jawae                  58808                  188196 Lightning Bolt
+  115.6  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+  115.6  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  115.7  heal         Shaman-Restoration#10      Warrior-Arms#16                    0                  61295 Riptide
+  116.3  damage       Shaman-Elemental#12        Echo of Jawae                  18083                  188196 Lightning Bolt
+  116.6  heal         Shaman-Restoration#10      Paladin-Retribution#8          15152                  61295 Riptide
+  116.6  cast         Shaman-Restoration#10      Echo of Jawae                                         188196 Lightning Bolt
+  116.7  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  116.7  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  117.0  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+  117.0  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  117.2  damage       Shaman-Restoration#10      Echo of Jawae                  62038                  188196 Lightning Bolt
+  117.5  damage       Shaman-Elemental#21        Echo of Jawae                  21019                  188196 Lightning Bolt
+  117.8  heal         Shaman-Restoration#10      Warrior-Arms#16                 4713                  61295 Riptide
+  117.8  removebuff   Shaman-Restoration#10      Warrior-Arms#16                                       61295 Riptide
+  118.0  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+  118.0  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  118.3  cast         Shaman-Restoration#10      Echo of Jawae                                         188196 Lightning Bolt
+  118.4  cast         Shaman-Restoration#10      Shaman-Enhancement#5                                  61295 Riptide
+  118.4  heal         Shaman-Restoration#10      Shaman-Enhancement#5           96024                  61295 Riptide
+  118.4  applybuff    Shaman-Restoration#10      Shaman-Enhancement#5                                  61295 Riptide
+  118.4  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+  118.4  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  118.4  heal         Shaman-Restoration#10      Warrior-Fury#4                     0                  61295 Riptide
+  118.4  applybuff    Shaman-Restoration#10      Warrior-Fury#4                                        61295 Riptide
+  118.6  damage       Shaman-Elemental#12        Echo of Jawae                  67149                  188196 Lightning Bolt
+  118.9  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+  118.9  cast         Shaman-Enhancement#5       Echo of Jawae                                         188196 Lightning Bolt
+  118.9  damage       Shaman-Restoration#10      Echo of Jawae                  60087                  188196 Lightning Bolt
+  119.0  damage       Shaman-Elemental#21        Echo of Jawae                  69983                  188196 Lightning Bolt
+  119.0  damage       Shaman-Enhancement#5       Echo of Jawae                  45953                  188196 Lightning Bolt
+  119.1  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  119.3  cast         Shaman-Elemental#12        Echo of Jawae                                         188196 Lightning Bolt
+  119.5  cast         Shaman-Restoration#10      Priest-Holy#6                                         61295 Riptide
+  119.5  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  119.5  applybuff    Shaman-Restoration#10      Priest-Holy#6                                         61295 Riptide
+  119.8  cast         Shaman-Elemental#21        Echo of Jawae                                         188196 Lightning Bolt
+  119.8  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  119.9  damage       Shaman-Elemental#12        Echo of Jawae                  65427                  188196 Lightning Bolt
+  120.4  damage       Shaman-Elemental#21        Echo of Jawae                  21473                  188196 Lightning Bolt
+  120.7  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  120.7  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  61295 Riptide
+  120.7  heal         Shaman-Restoration#10      Warrior-Fury#4                     0                  61295 Riptide
+  121.4  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  121.8  heal         Shaman-Restoration#10      Priest-Holy#6                    592                  61295 Riptide
+  123.0  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  61295 Riptide
+  123.0  heal         Shaman-Restoration#10      Warrior-Fury#4                     0                  61295 Riptide
+  123.0  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  123.7  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  124.1  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  124.6  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  124.6  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  125.1  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler        61202                  188196 Lightning Bolt
+  125.3  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  61295 Riptide
+  125.3  heal         Shaman-Restoration#10      Warrior-Fury#4                     0                  61295 Riptide
+  126.0  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  126.1  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  126.4  heal         Shaman-Restoration#10      Priest-Holy#6                  12912                  61295 Riptide
+  126.6  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler        60296                  188196 Lightning Bolt
+  127.6  heal         Shaman-Restoration#10      Shaman-Enhancement#5            5913                  61295 Riptide
+  127.6  heal         Shaman-Restoration#10      Warrior-Fury#4                 13203                  61295 Riptide
+  128.0  applybuff    Shaman-Restoration#10      Shaman-Restoration#10                                 378081 Nature's Swiftness
+  128.0  cast         Shaman-Restoration#10      Environment                                           378081 Nature's Swiftness
+  128.0  applybuff    Shaman-Restoration#10      Shaman-Restoration#10                                 1267089 Stormstream Totem
+  128.3  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  128.4  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  128.6  begincast    Shaman-Restoration#10      Environment                                           77472 Healing Wave
+  128.6  cast         Shaman-Restoration#10      Druid-Guardian#20                                     77472 Healing Wave
+  128.6  removebuff   Shaman-Restoration#10      Shaman-Restoration#10                                 378081 Nature's Swiftness
+  128.6  heal         Shaman-Restoration#10      Druid-Guardian#20              83631                  77472 Healing Wave
+  128.7  heal         Shaman-Restoration#10      Mage-Fire#19                    2534                  77472 Healing Wave
+  128.7  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  129.5  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  129.6  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  129.8  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        64183                  188196 Lightning Bolt
+  129.9  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+  129.9  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  129.9  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  61295 Riptide
+  129.9  heal         Shaman-Restoration#10      Warrior-Fury#4                     0                  61295 Riptide
+  130.0  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        46087                  188196 Lightning Bolt
+  130.6  heal         Shaman-Restoration#10      Paladin-Retribution#8           2880                  61295 Riptide
+  130.7  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  131.0  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        63684                  188196 Lightning Bolt
+  131.0  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  131.1  cast         Shaman-Restoration#10      Environment                                           1267068 Stormstream Totem
+  131.1  summon       Shaman-Restoration#10      Stormstream Totem                                     1267068 Stormstream Totem
+  131.1  removebuff   Shaman-Restoration#10      Shaman-Restoration#10                                 1267089 Stormstream Totem
+  131.1  heal         Shaman-Restoration#10      Shaman-Restoration#10          16758                  1064 Chain Heal
+  131.1  begincast    Shaman-Restoration#10      Environment                                           1064 Chain Heal
+  131.1  cast         Shaman-Restoration#10      Shaman-Elemental#12                                   1064 Chain Heal
+  131.1  heal         Shaman-Restoration#10      Druid-Balance#7                 1810                  1064 Chain Heal
+  131.1  heal         Shaman-Restoration#10      Mage-Arcane#17                 14999                  1064 Chain Heal
+  131.1  heal         Shaman-Restoration#10      Druid-Guardian#20              20704                  1064 Chain Heal
+  131.1  heal         Shaman-Restoration#10      Shaman-Elemental#12             4548                  1064 Chain Heal
+  131.4  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  131.8  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  132.4  heal         Shaman-Restoration#10      Shaman-Enhancement#5            2733                  61295 Riptide
+  132.4  heal         Shaman-Restoration#10      Warrior-Fury#4                   870                  61295 Riptide
+  132.7  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  132.8  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  132.9  cast         Shaman-Restoration#10      Paladin-Retribution#22                                61295 Riptide
+  132.9  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+  132.9  applybuff    Shaman-Restoration#10      Paladin-Retribution#22                                61295 Riptide
+  132.9  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  133.1  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  133.1  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        25734                  188196 Lightning Bolt
+  133.2  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        18697                  188196 Lightning Bolt
+  133.5  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  134.0  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  134.3  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        61365                  188196 Lightning Bolt
+  134.9  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  61295 Riptide
+  134.9  heal         Shaman-Restoration#10      Warrior-Fury#4                 13954                  61295 Riptide
+  135.3  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  135.4  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+  135.6  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  135.6  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  136.0  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  136.0  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  136.4  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  136.4  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  136.6  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler       115742                  188196 Lightning Bolt
+  136.8  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        65187                  188196 Lightning Bolt
+  137.2  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  137.3  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  137.3  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  137.4  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  61295 Riptide
+  137.4  heal         Shaman-Restoration#10      Warrior-Fury#4                     0                  61295 Riptide
+  137.5  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  137.6  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler        58527                  188196 Lightning Bolt
+  137.6  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+  137.6  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  137.7  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        75253                  188196 Lightning Bolt
+  137.7  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        59711                  188196 Lightning Bolt
+  137.8  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  137.8  removebuff   Shaman-Restoration#10      Paladin-Retribution#8                                 61295 Riptide
+  137.9  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        20248                  188196 Lightning Bolt
+  137.9  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+  138.5  heal         Shaman-Restoration#10      Priest-Holy#6                   3187                  61295 Riptide
+  138.6  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  138.6  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  138.6  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+  138.6  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  138.7  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        40980                  188196 Lightning Bolt
+  138.8  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  138.8  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  138.9  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  138.9  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        50590                  188196 Lightning Bolt
+  139.2  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler       159625                  188196 Lightning Bolt
+  139.3  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler        58687                  188196 Lightning Bolt
+  139.4  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  139.4  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  139.8  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  139.8  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  139.8  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        50404                  188196 Lightning Bolt
+  139.9  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  61295 Riptide
+  140.0  heal         Shaman-Restoration#10      Warrior-Fury#4                     0                  61295 Riptide
+  140.1  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        49301                  188196 Lightning Bolt
+  140.4  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+  140.5  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  141.0  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  141.6  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  141.6  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+  141.6  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  141.7  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler       133502                  188196 Lightning Bolt
+  141.9  damage       Shaman-Elemental#21        Nek'zali the Soulcoiler        82171                  188196 Lightning Bolt
+  142.4  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  61295 Riptide
+  142.5  heal         Shaman-Restoration#10      Warrior-Fury#4                  2651                  61295 Riptide
+  142.9  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+  143.2  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  143.5  heal         Shaman-Restoration#10      Priest-Holy#6                   5425                  61295 Riptide
+  144.9  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  144.9  heal         Shaman-Restoration#10      Shaman-Enhancement#5               0                  61295 Riptide
+  145.0  heal         Shaman-Restoration#10      Warrior-Fury#4                     0                  61295 Riptide
+  145.0  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  145.2  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler        64878                  188196 Lightning Bolt
+  145.4  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+  145.4  heal         Shaman-Restoration#10      Shaman-Enhancement#5            1157                  61295 Riptide
+  145.4  removebuff   Shaman-Restoration#10      Shaman-Enhancement#5                                  61295 Riptide
+  145.4  heal         Shaman-Restoration#10      Warrior-Fury#4                  2304                  61295 Riptide
+  145.4  removebuff   Shaman-Restoration#10      Warrior-Fury#4                                        61295 Riptide
+  145.6  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+  145.6  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  145.7  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        67282                  188196 Lightning Bolt
+  145.9  heal         Shaman-Restoration#10      Priest-Holy#6                    371                  61295 Riptide
+  146.5  heal         Shaman-Restoration#10      Priest-Holy#6                      0                  61295 Riptide
+  146.5  removebuff   Shaman-Restoration#10      Priest-Holy#6                                         61295 Riptide
+  146.6  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  146.9  cast         Shaman-Restoration#10      Paladin-Retribution#8                                 61295 Riptide
+  146.9  heal         Shaman-Restoration#10      Paladin-Retribution#8           9869                  61295 Riptide
+  146.9  applybuff    Shaman-Restoration#10      Paladin-Retribution#8                                 61295 Riptide
+  147.0  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler        66000                  188196 Lightning Bolt
+  147.9  heal         Shaman-Restoration#10      Paladin-Retribution#22          1885                  61295 Riptide
+  148.5  begincast    Shaman-Restoration#10      Environment                                           1064 Chain Heal
+  148.5  cast         Shaman-Restoration#10      Warrior-Fury#4                                        1064 Chain Heal
+  148.5  heal         Shaman-Restoration#10      Paladin-Holy#9                  1103                  1064 Chain Heal
+  148.5  heal         Shaman-Restoration#10      Mage-Arcane#15                  1448                  1064 Chain Heal
+  148.5  heal         Shaman-Restoration#10      Paladin-Retribution#3           1450                  1064 Chain Heal
+  148.5  heal         Shaman-Restoration#10      Paladin-Retribution#22          2600                  1064 Chain Heal
+  148.5  heal         Shaman-Restoration#10      Warrior-Fury#4                  2489                  1064 Chain Heal
+  149.0  begincast    Shaman-Elemental#12        Environment                                           188196 Lightning Bolt
+  149.5  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  150.2  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+  150.2  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  150.3  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler       142735                  188196 Lightning Bolt
+  150.3  cast         Shaman-Elemental#12        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  150.4  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+  150.7  damage       Shaman-Elemental#12        Nek'zali the Soulcoiler        75583                  188196 Lightning Bolt
+  150.8  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  152.0  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  152.5  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  152.8  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler        62260                  188196 Lightning Bolt
+  152.9  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  152.9  heal         Shaman-Restoration#10      Paladin-Retribution#22          6074                  61295 Riptide
+  153.7  begincast    Shaman-Enhancement#5       Environment                                           188196 Lightning Bolt
+  153.7  cast         Shaman-Enhancement#5       Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  153.8  damage       Shaman-Enhancement#5       Nek'zali the Soulcoiler        56707                  188196 Lightning Bolt
+  154.5  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+  154.5  heal         Shaman-Restoration#10      Paladin-Retribution#8              0                  61295 Riptide
+  154.6  cast         Shaman-Restoration#10      Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  154.6  begincast    Shaman-Restoration#10      Environment                                           188196 Lightning Bolt
+  154.9  damage       Shaman-Restoration#10      Nek'zali the Soulcoiler       126932                  188196 Lightning Bolt
+  155.5  heal         Shaman-Restoration#10      Paladin-Retribution#22             0                  61295 Riptide
+  155.7  cast         Shaman-Elemental#21        Nek'zali the Soulcoiler                               188196 Lightning Bolt
+  155.7  begincast    Shaman-Elemental#21        Environment                                           188196 Lightning Bolt
+summary per ability:
+  378081 Nature's Swiftness: first 128.0 s; applybuff 1 cast 1 removebuff 1; casts 1; volleys 1; interval - s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 1)
+  1267068 Stormstream Totem: first 56.3 s; cast 3 summon 3; casts 3; volleys 3; interval 37.4 (31.3-43.5) s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 3)
+  1267089 Stormstream Totem: first 48.0 s; applybuff 3 removebuff 3; casts -; volleys 3; interval 40.0 (37.1-42.9) s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 3)
+  61295 Riptide: first 17.5 s; cast 13 heal 185 applybuff 13 removebuff 11 refreshbuff 2; casts 13; volleys 60; interval 13.1 (1.2-26.0) s; targets per volley 2.5 (1-5); amount per target 0 (0-119894) (n 172)
+  1064 Chain Heal: first 14.0 s; begincast 9 cast 9 heal 48; casts 9; volleys 9; interval 16.5 (5.8-29.4) s; targets per volley 5.0 (5-8); amount per target 1702 (0-38497) (n 48)
+  77472 Healing Wave: first 8.2 s; begincast 4 cast 3 heal 5; casts 3; volleys 3; interval 42.5 (37.2-47.7) s; targets per volley 2.0 (1-2); amount per target 2534 (0-83631) (n 5)
+  188196 Lightning Bolt: first 1.9 s; begincast 142 cast 133 damage 135; casts 133; volleys 114; interval 3.0 (1.0-72.3) s; targets per volley 1.0 (1-1); amount per target 60508 (16705-361227) (n 114)
+  974 Earth Shield: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  52127 Water Shield: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  462854 Skyfury: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
