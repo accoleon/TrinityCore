@@ -24,6 +24,7 @@
 
 class BotInstanceController;
 class InstanceMap;
+class Player;
 class Spell;
 
 /// The controller's glue of the pull plan (`BotPullPlan`): reads the boss's declared timeline (`ScriptedPullTimeline`),
@@ -38,6 +39,10 @@ namespace BotPullPlanOrders
     /// A creature's cast starting (`Spell::prepare`): the planned cast entry it fulfils takes its time, and a walk-out cast
     /// names its target the walk-out entry's member.
     void NoteCastStart(Spell const* spell);
+
+    /// A party member died (the bot's death edge): the next tick re-plans for it, also when a battle resurrection brought it
+    /// back before the tick saw it dead.
+    void NoteDeath(Player* member);
 
     /// The member \a party's pull plan assigned to the entry of \a kind an order due at \a atMs (getMSTime()) carries out
     /// (`BotPullPlan::Assignee`), and its planned ability in \a botSpell. Empty when the party has no plan or no such entry.

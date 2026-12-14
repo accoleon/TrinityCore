@@ -31,6 +31,7 @@
 #include "BotOrderBoard.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
+#include "BotPullPlanOrders.h"
 #include "BotLfgMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPositionOrders.h"
@@ -2928,6 +2929,8 @@ void BotAI::TrackCombat(uint32 now)
                 endFight("died");
             // A retreat still open at death closes before the death row.
             sBotQuestMgr->CloseRetreat(me, "died");
+            // The pull plan re-plans for the death, also when a battle resurrection comes before its next tick.
+            BotPullPlanOrders::NoteDeath(me);
             // The killer is what Unit::Kill saw (NoteKill), never a per-update sample.
             // A death by the Spirit of Redemption aura ending has no Unit::Kill; the absorbed hit's stash is its killer.
             bool const viaSpirit = !_evKill.Valid && _evSpiritKill.Valid;
