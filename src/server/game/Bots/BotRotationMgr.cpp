@@ -4237,10 +4237,17 @@ Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
     if (from != owner->PostureFromBySpec.end() && !bot->HasSpell(from->second))
         return {};
     // `melee_while_aura <spell>` - the bot fights in melee while it carries the aura (a Devourer in Void Metamorphosis,
-    // whose slashes strike around it).
+    // whose slashes strike around it) and its victim is within MELEE_WHILE_AURA_REACH_YD. A victim farther out (an add
+    // across the room) is approached in the row's ranged posture: the encounter's ranged stand walks the bot to it, where
+    // the melee chase beyond that reach left the bot standing.
+    constexpr float MELEE_WHILE_AURA_REACH_YD = 40.0f;
     auto const melee = owner->MeleeWhileAuraBySpec.find(spec);
     if (itr->second && melee != owner->MeleeWhileAuraBySpec.end() && bot->HasAura(melee->second))
-        return false;
+    {
+        Unit const* const victim = bot->GetVictim();
+        if (!victim || victim->GetMap() != bot->GetMap() || bot->GetExactDist2d(victim) <= MELEE_WHILE_AURA_REACH_YD)
+            return false;
+    }
     return itr->second;
 }
 
