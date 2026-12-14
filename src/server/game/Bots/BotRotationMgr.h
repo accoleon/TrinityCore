@@ -305,6 +305,8 @@ struct BotRotationState
     RefusalLogLimiter RefusalLogged;
     /// NO_POWER logs once per 5 s bucket per spell; one bucket per spell (bounded), not a set key per bucket.
     std::unordered_map<uint32, uint32> NoPowerLogBucket;
+    /// `ready_ms`: getMSTime at which the rotation first saw each spell ready in the current combat.
+    std::unordered_map<uint32, uint32> ReadySinceMs;
     /// The open `Combat.rotation.pool` span - a `cast ... pool` rule whose gates pass and whose
     /// spell costs more power than the bot has ends the tick and waits here (one span per wait).
     struct PoolWait
@@ -370,6 +372,7 @@ struct BotRotationState
         SkipLogged.clear();
         RefusalLogged.clear();
         NoPowerLogBucket.clear();
+        ReadySinceMs.clear();
         Pool = PoolWait{};
         Heal = HealReach{};
         IdleWhy.clear();

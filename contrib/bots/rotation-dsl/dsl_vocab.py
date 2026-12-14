@@ -204,6 +204,7 @@ GATES.update({
     "is_in_instance":              ("bool", 0),
     "max_hp":                      ("int",  0),   # the bot's own max health
     "cd_remaining":                ("int",  1),   # ms, arg = spell id
+    "ready_ms":                    ("int",  1),   # ms the spell has been ready in this combat (0 on cooldown or out of combat), arg = spell id
     "movement":                    ("int",  0),   # raw MovementState bitmask
     "movement_is_mounted":         ("bool", 0),   # derived off `movement`
     "movement_is_flying":          ("bool", 0),   # derived off `movement`

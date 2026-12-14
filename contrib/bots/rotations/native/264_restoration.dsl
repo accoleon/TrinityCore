@@ -72,13 +72,16 @@ when knows(61295) and ready(61295) -> cast 61295 first(party_members, incoming_p
 when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 -> cast 61295 party_member
 when knows(61295) and self_level >= 10 and ready(61295) and in_combat and target_hp_pct <= 85 -> cast 61295 party_member
 # Nature's Swiftness 378081 (the next healing or damaging Nature spell instant and free; its cooldown starts when that spell
-# consumes it, and the consuming spell grants a Stormstream Totem): activated in combat and consumed at once - Chain Heal on
-# 3 members at 90 percent, Healing Wave on a member at 80 percent, else Chain Lightning on 2+ enemies or Lightning Bolt.
-when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and (victim or count(party_members, hp_pct <= 80) >= 1) -> cast 378081 self
+# consumes it, and the consuming spell grants a Stormstream Totem): activated when a Chain Heal target (3 members at 90
+# percent) or a Healing Wave target (a member at 80 percent) exists, and consumed at once by that heal. When it has stood
+# ready for 30 s of combat with no heal target, Lightning Bolt (Chain Lightning on 2+ enemies) consumes it, so the
+# cooldown does not sit unused (the reference player YrXcwT3CxzbGtPQg#1 consumes its one Nature's Swiftness with Healing Wave).
+when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and (count(party_members, hp_pct <= 90) >= 3 or count(party_members, hp_pct <= 80) >= 1) -> cast 378081 self
+when knows(378081) and ready_ms(378081) >= 30000 and not has_aura(378081) and victim and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 378081 self
 when has_aura(378081) and knows(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 when has_aura(378081) and knows(8004) and target_hp_pct <= 80 -> cast 8004 party_member
-when has_aura(378081) and knows(188443) and victim and target_enemies_within(10) >= 2 -> cast 188443 victim
-when has_aura(378081) and knows(188196) and victim -> cast 188196 victim
+when has_aura(378081) and knows(188443) and victim and target_enemies_within(10) >= 2 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188443 victim
+when has_aura(378081) and knows(188196) and victim and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188196 victim
 # Item 1033: top off with Healing Surge the member projected below 60 percent (item 1125: was 50).
 when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 party_member
 # Surging Totem 444995 (replaces Healing Rain) in a raid: on cooldown at the densest ally cluster within its 40 yd range
