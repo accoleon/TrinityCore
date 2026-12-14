@@ -3267,13 +3267,10 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _fallingGlobs.clear();
         _flyingGlobules.clear();
         RemovePlayerAuras();
-        me->SetNoCallAssistance(true);
     }
 
     void JustEngagedWith(Unit* who) override
     {
-        // The twins call no assistance: the Hatchlings of Vexhul in the venom behind them stay out of their pull.
-        me->SetNoCallAssistance(true);
         VenomousAbyssBossAI::JustEngagedWith(who);
         LogStage(me, DATA_TWIN_FANGS, "pull", "Stage One");
         if (IsVexhul())
@@ -3358,8 +3355,6 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
 
     void UpdateAI(uint32 diff) override
     {
-        // A creature's real combat stop clears the flag; the next victim would call the hatchlings in.
-        me->SetNoCallAssistance(true);
         if (!UpdateVictim() && !me->IsEngaged())
             return;
 
