@@ -15263,12 +15263,43 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
         return std::hypot(px - creature->GetPositionX(), py - creature->GetPositionY()) <= reachTarget
             && std::hypot(px - other->GetPositionX(), py - other->GetPositionY()) <= reachOther;
     };
+    // A front arc or line (a boss's frontal cast) covering the spot, as the hazard escape measures it: the arc's radius
+    // and the line's half width grow by the bot's reach. `EncounterSpotInHazard` leaves these to the escape.
+    auto const inFront = [&](float px, float py)
+    {
+        constexpr float FrontMarginYd = 2.0f;
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!hazard.Source || !hazard.Frontal)
+                continue;
+            float cx = 0.0f;
+            float cy = 0.0f;
+            BotHazard::GetCentre(hazard, cx, cy);
+            float const dx = px - cx;
+            float const dy = py - cy;
+            float const radius = hazard.Radius + me->GetCombatReach() + FrontMarginYd;
+            if (hazard.HalfWidth > 0.0f)
+            {
+                float const along = dx * std::cos(hazard.Facing) + dy * std::sin(hazard.Facing);
+                float const across = -dx * std::sin(hazard.Facing) + dy * std::cos(hazard.Facing);
+                if (along >= -FrontMarginYd && along <= radius && std::fabs(across) <= hazard.HalfWidth + me->GetCombatReach() + FrontMarginYd)
+                    return true;
+                continue;
+            }
+            if (std::hypot(dx, dy) > radius)
+                continue;
+            if (std::fabs(Position::NormalizeOrientation(std::atan2(dy, dx) - hazard.Facing + float(M_PI)) - float(M_PI))
+                <= hazard.HalfAngle + 0.15f)
+                return true;
+        }
+        return false;
+    };
 
     uint32 const now = getMSTime();
     bool const samePair = _cleaveSpot.Has && ((_cleaveSpot.Target == creature->GetGUID() && _cleaveSpot.Other == other->GetGUID())
         || (_cleaveSpot.Target == other->GetGUID() && _cleaveSpot.Other == creature->GetGUID()));
     if (!samePair || getMSTimeDiff(_cleaveSpot.Ms, now) >= CleaveRepickMs || !reachesBoth(_cleaveSpot.X, _cleaveSpot.Y)
-        || EncounterSpotInHazard(me, hazards, policy, _cleaveSpot.X, _cleaveSpot.Y))
+        || EncounterSpotInHazard(me, hazards, policy, _cleaveSpot.X, _cleaveSpot.Y) || inFront(_cleaveSpot.X, _cleaveSpot.Y))
     {
         // The spots on the line through the two bosses' midpoint square to the line between them, each member a little
         // apart along it: the one nearest the bot that reaches both, on the bosses' floor and out of every ground hazard.
@@ -15288,7 +15319,7 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
         {
             float const px = mx + ux * lateral + nx * along;
             float const py = my + uy * lateral + ny * along;
-            if (!reachesBoth(px, py) || EncounterSpotInHazard(me, hazards, policy, px, py)
+            if (!reachesBoth(px, py) || EncounterSpotInHazard(me, hazards, policy, px, py) || inFront(px, py)
                 || SpotOffTargetFloor(me, creature, px, py, CleaveSpotFloorStepYd))
                 continue;
             float const yd = me->GetExactDist2d(px, py);
@@ -15316,7 +15347,8 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
 
     float const away = me->GetExactDist2d(_cleaveSpot.X, _cleaveSpot.Y);
     bool const inPlace = reachesBoth(me->GetPositionX(), me->GetPositionY()) && away <= 4.0f
-        && !EncounterSpotInHazard(me, hazards, policy, me->GetPositionX(), me->GetPositionY());
+        && !EncounterSpotInHazard(me, hazards, policy, me->GetPositionX(), me->GetPositionY())
+        && !inFront(me->GetPositionX(), me->GetPositionY());
     if (!_cleaveSpotLogMs || getMSTimeDiff(_cleaveSpotLogMs, now) >= 5000)
     {
         _cleaveSpotLogMs = now ? now : 1;
