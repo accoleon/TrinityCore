@@ -110,7 +110,7 @@ namespace BotRotationDsl
         G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
         G_MovementIsMounted, G_Resting, G_ReadyForCombat, G_FirstGather, G_MovementIsFlying, G_PetCanBloodlust, G_LustCaster, G_BossFight, G_PetGuid, G_PetHpPct,
-        G_PetHasSpell, G_PetIsSummonOf, G_PetAuraRemaining, G_Charges, G_AreaTriggerActive,
+        G_PetHasSpell, G_PetIsSummonOf, G_PetAuraRemaining, G_Charges, G_InFlight, G_AreaTriggerActive,
         G_VictimInfoX, G_VictimInfoY, G_VictimInfoZ, G_KickTargetGuid, G_HamstringTargetHp,
         G_LowestManaCasterGuid, G_LowestManaCasterMana, G_LowestManaCasterMaxMana,
         G_LowestFriendGuid, G_LowestFriendValid, G_LowestFriendHpPct,

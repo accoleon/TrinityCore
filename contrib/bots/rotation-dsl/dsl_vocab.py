@@ -230,6 +230,7 @@ GATES.update({
     "areatrigger_active":          ("bool", 1),   # arg = spell id; 1 iff the bot owns an area trigger created by that spell (Unit::GetAreaTrigger) - Efflorescence 145205
     "pet_has_spell":               ("bool", 1),   # local://voidspark266-undeclared-names.txt - arg = spell id; closes the two-emitter pet idiom (does the pet's own spellbook have it?)
     "charges":                     ("int",  1),   # local://voidspark266-undeclared-names.txt - arg = spell id; the bot's banked charges (BARBED_SHOT >= 2, ShouldBarbedShot)
+    "in_flight":                   ("int",  1),   # args = spell ids (up to 8); the bot's own launched casts of those ids whose missile has not hit yet (SPELL_STATE_LAUNCHED with travel time on its event queue) - SimulationCraft hot_streak_spells_in_flight
     # value-helper selectors (pointer gates; action targets via `at`, §5)
     "lowest_friend":               ("ptr",  0),
     "lowest_friend_hp_pct":        ("int",  0),

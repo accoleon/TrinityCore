@@ -108,6 +108,10 @@ target  := 'victim' | 'current_target' | 'untaunted' | 'interruptible' | 'kick'
   for that spell (the family's `BARBED_SHOT >= 2`). `pet_is_summon_of` is 1 iff the bot's pet has the
   creature entry of that spell's `SPELL_EFFECT_SUMMON_PET` effect (the core's own same-pet test, set
   synchronously, unlike the spellbook `pet_has_spell` reads, which a pet loads asynchronously).
+* **`in_flight(<spell id>, ...)`** counts the bot's own launched casts of any listed spell id (up to eight) whose
+  missile has not hit yet: the Spell is in `SPELL_STATE_LAUNCHED` with a travel time on the caster's event queue
+  until its last target is processed. It is SimulationCraft's `hot_streak_spells_in_flight` when given the
+  Fire spells that can crit into Hot Streak! (`in_flight(11366, 133, 257541, 2948, 431044)`).
 * **`noop`** is an action that fires nothing: `when is_alive -> noop` is the family's
   `AlwaysAlive -> DoNothing`, kept so a rotation ends with an explicit idle rule instead of "no rule
   matched". It takes no spell id and no target.
