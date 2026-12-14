@@ -18,6 +18,7 @@
 #include "BotPositionOrders.h"
 #include "BotAI.h"
 #include "BotEncounter.h"
+#include "BotHazardMgr.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -30,10 +31,13 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Spell.h"
+#include "SpellAuras.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "Timer.h"
 #include <algorithm>
 #include <list>
+#include <tuple>
 
 namespace
 {
@@ -46,6 +50,48 @@ namespace BotPositionOrders
     bool PlansWalkOut(float ruleYd, bool holdsCaster)
     {
         return ruleYd >= BotPositionPlan::Config().FullWalkOutYd || !holdsCaster;
+    }
+
+    bool PlansCarriedRow(BotHazard::SpellAreaRow const& row, BotEncounter::Policy const* policy)
+    {
+        return policy && !row.GatherEntry && policy->Carried.Aura != row.TriggerSpellId;
+    }
+
+    bool SharedArea(uint32 areaSpellId)
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(areaSpellId, DIFFICULTY_NONE);
+        return info && info->HasAttribute(SPELL_ATTR0_CU_SHARE_DAMAGE);
+    }
+
+    void NoteAreaHit(WorldObject* caster, uint32 spellId, Unit* target)
+    {
+        if (!caster || !target || !caster->GetMap() || !caster->GetMap()->IsDungeon())
+            return;
+        BotControllerRef const controller = BotControllerRef::OfObject(caster);
+        if (!controller)
+            return;
+        // How far from its expiry an aura's area is taken for the order's landing.
+        constexpr int64 LANDING_WINDOW_MS = 1500;
+        uint32 const now = getMSTime();
+        BotPositionPlan::Lane lane = controller->PositionLane();
+        std::vector<std::tuple<uint64, bool, float, float>> hits;
+        for (BotOrder::Order const& order : controller->OrderBoard().All())
+        {
+            if ((order.Kind != BotOrder::OrderKind::Spread && order.Kind != BotOrder::OrderKind::Stack) || order.Position.AreaSpell != spellId
+                || !BotOrder::IsOpen(order.State) || std::abs(BotOrder::Diff(now, order.Position.DeadlineMs)) > LANDING_WINDOW_MS)
+                continue;
+            Player* const bot = ObjectAccessor::GetPlayer(*caster, order.Bot);
+            if (!bot)
+                continue;
+            if (bot == target)
+                hits.emplace_back(order.Id, true, bot->GetPositionX(), bot->GetPositionY());
+            // A spread's area that reached another member: within the area and both reaches of the bearer.
+            else if (order.Kind == BotOrder::OrderKind::Spread
+                && bot->GetExactDist2d(target) <= order.Position.AreaYd + bot->GetCombatReach() + target->GetCombatReach())
+                hits.emplace_back(order.Id, false, 0.0f, 0.0f);
+        }
+        for (auto const& [id, onBot, x, y] : hits)
+            lane.NoteLanding(id, onBot, x, y);
     }
 
     void Plan(BotInstanceController& controller, Map* map)
@@ -83,7 +129,54 @@ namespace BotPositionOrders
             BotEncounter::NoGo noGo;
             bool const hasNoGo = BotEncounter::ActiveNoGo(anchor, noGo);
             bool const hasStand = hasNoGo && policy->Stand.BossYd > 0.0f && noGo.Boss && noGo.Boss->IsAlive();
-            if (!hasStand && policy->WalkOuts.empty())
+
+            // The auras on the members whose expiry lands an area the controller places.
+            std::size_t const spreadsBefore = snapshot.Spreads.size();
+            for (Player* const player : members)
+            {
+                BotHazard::CarriedArea carried;
+                if (!player->IsAlive() || !BotHazard::GetCarriedArea(player, carried) || !PlansCarriedRow(*carried.Row, policy))
+                    continue;
+                Aura const* const aura = player->GetAura(carried.Row->TriggerSpellId);
+                BotPositionPlan::SpreadNeed need;
+                need.Party = groupGuid;
+                need.Bearer = player->GetGUID();
+                need.CastId = carried.AuraCastId;
+                if (aura)
+                {
+                    need.AuraCaster = aura->GetCasterGUID();
+                    if (Unit const* const caster = aura->GetCaster(); caster && caster->IsCreature())
+                        need.AuraCasterEntry = caster->GetEntry();
+                }
+                need.Spell = carried.Row->TriggerSpellId;
+                need.AreaSpell = carried.Row->AreaSpellId;
+                need.AreaYd = carried.Radius;
+                need.RemainingMs = carried.RemainingMs;
+                need.Stack = SharedArea(carried.Row->AreaSpellId);
+                Creature const* const centre = hasStand ? noGo.Boss : boss;
+                if (centre)
+                {
+                    need.HasCentre = true;
+                    need.CentreX = centre->GetPositionX();
+                    need.CentreY = centre->GetPositionY();
+                }
+                if (hasNoGo)
+                {
+                    need.HasNoGo = true;
+                    need.NoGoX = noGo.X;
+                    need.NoGoY = noGo.Y;
+                    need.NoGoRadius = noGo.Radius;
+                }
+                if (policy->Arena.Radius > 0.0f)
+                {
+                    need.HasArena = true;
+                    need.ArenaX = policy->Arena.X;
+                    need.ArenaY = policy->Arena.Y;
+                    need.ArenaRadius = policy->Arena.Radius;
+                }
+                snapshot.Spreads.push_back(need);
+            }
+            if (!hasStand && policy->WalkOuts.empty() && snapshot.Spreads.size() == spreadsBefore)
                 continue;
             snapshot.Parties.push_back(groupGuid);
 
@@ -192,8 +285,10 @@ namespace BotPositionOrders
             return bot && BotAI::WalkOutSpotUsable(bot, x, y);
         };
         std::vector<BotPositionPlan::Order> orders = BotPositionPlan::PlanWalkOuts(snapshot, lane, config, usable);
+        std::vector<BotPositionPlan::Order> areas = BotPositionPlan::PlanSpreads(snapshot, lane, config, usable);
+        orders.insert(orders.end(), std::make_move_iterator(areas.begin()), std::make_move_iterator(areas.end()));
         std::vector<BotPositionPlan::Order> stands = BotPositionPlan::PlanStands(snapshot, lane, config);
-        // A bot given a walk-out now holds no stand until it closes.
+        // A bot given a walk-out, a spread or a stack now holds no stand until it closes.
         std::erase_if(stands, [&orders](BotPositionPlan::Order const& stand)
         {
             return std::any_of(orders.begin(), orders.end(), [&stand](BotPositionPlan::Order const& walkOut) { return walkOut.Bot == stand.Bot; });

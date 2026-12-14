@@ -3408,7 +3408,10 @@ void BotAI::UpdateInstanceParty()
         return active;
     };
     AckPositionOrders();
-    if (mechanic(MoveOwner::Soak, "UpdateEncounterSoak", UpdateEncounterSoak()))
+    // A member gathering into another's stack is placed as a soaker is.
+    bool const soaking = UpdateEncounterSoak();
+    bool const stacking = !soaking && UpdateEncounterStack();
+    if (mechanic(MoveOwner::Soak, stacking ? "UpdateEncounterStack" : "UpdateEncounterSoak", soaking || stacking))
         return;
 
     if (mechanic(MoveOwner::Intercept, "UpdateEncounterIntercept", UpdateEncounterIntercept()))
@@ -10036,8 +10039,6 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     constexpr float CARRIED_MEMBER_RANGE = 60.0f;
     constexpr float CARRIED_GATHER_RANGE = 40.0f;
     constexpr float CARRIED_AWAY_RANGE = 150.0f;
-    constexpr float CARRIED_SPOT_ARRIVED_YD = 1.5f;
-    constexpr int32 CARRIED_CAST_GRACE_MS = 500;
 
     if (!_carriedActive || _carriedAuraCast != carried.AuraCastId)
     {
@@ -10050,6 +10051,19 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         _carriedRefusedLogged = false;
         _carriedNarrow = false;
         _carriedLeastBad = false;
+        _carriedOrderId = 0;
+    }
+
+    // Where the controller places this area, the spot is its order's; the bearer picks none of its own.
+    if (Optional<bool> const ordered = ExecuteCarriedOrder(carried))
+    {
+        if (!*ordered)
+        {
+            _carriedHasSpot = false;
+            _carriedMoving = false;
+            return false;
+        }
+        return MoveToCarriedSpot();
     }
 
     BotHazard::CarriedQuery query;
@@ -10396,6 +10410,14 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             .Real("min_from_yd", query.HasMinFrom ? std::hypot(x - query.MinFromX, y - query.MinFromY) : -1.0f).Emit();
     }
 
+    return MoveToCarriedSpot();
+}
+
+bool BotAI::MoveToCarriedSpot()
+{
+    constexpr float CARRIED_SPOT_ARRIVED_YD = 1.5f;
+    constexpr int32 CARRIED_CAST_GRACE_MS = 500;
+
     float z = me->GetPositionZ();
     me->UpdateAllowedPositionZ(_carriedX, _carriedY, z);
     bool const arrived = BotTravelMgr::InReach(me, _carriedX, _carriedY, z, CARRIED_SPOT_ARRIVED_YD);
@@ -10417,6 +10439,153 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         }
 
     BotSteer::MoveTo(me, _carriedX, _carriedY, z, "carried_area");
+    return true;
+}
+
+Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
+{
+    // An area the controller has not ordered this long after the aura landed is taken away by the bearer's own choice.
+    constexpr int32 CARRIED_ORDER_WAIT_MS = 1000;
+
+    Group const* const group = me->GetGroup();
+    if (!group)
+        return {};
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
+    if (!BotPositionOrders::PlansCarriedRow(*carried.Row, policy))
+        return {};
+    Optional<BotOrder::Order> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return {};
+        BotPositionPlan::Lane lane = controller->PositionLane();
+        if (!lane.Planned(group->GetGUID()))
+            return {};
+        if (BotOrder::Order const* const order = lane.AreaOrderOf(me->GetGUID(), me->GetGUID(), carried.AuraCastId))
+            mine = *order;
+    }
+    if (!mine)
+    {
+        Aura const* const aura = me->GetAura(carried.Row->TriggerSpellId);
+        if (aura && aura->GetMaxDuration() - aura->GetDuration() > CARRIED_ORDER_WAIT_MS)
+            return {};
+        return false;
+    }
+    if (!BotOrder::IsOpen(mine->State))
+        return false;
+
+    // The executor's check while the order is unfired: held in place, or the spot out of the run's reach before the area
+    // lands. A stack's bearer holds its own place.
+    uint32 const now = getMSTime();
+    float const spotYd = me->GetExactDist2d(mine->Position.X, mine->Position.Y);
+    bool const arrived = spotYd <= std::min(1.5f, mine->Position.ToleranceYd);
+    BotOrder::Reason refusal = BotOrder::Reason::None;
+    if (BotOrder::IsUnfired(mine->State) && !arrived)
+    {
+        float const runSeconds = float(std::max<int64>(BotOrder::Diff(mine->Position.DeadlineMs, now), 0)) / 1000.0f;
+        if (!me->IsAlive())
+            refusal = BotOrder::Reason::Dead;
+        else if (me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT))
+            refusal = BotOrder::Reason::Stunned;
+        else if (spotYd > mine->Position.ToleranceYd + me->GetSpeed(MOVE_RUN) * runSeconds)
+            refusal = BotOrder::Reason::Range;
+    }
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return {};
+        BotOrder::Board& board = controller->OrderBoard();
+        if (mine->State == BotOrder::OrderState::Issued || refusal != BotOrder::Reason::None)
+            board.Ack(mine->Id, refusal, now);
+        if (refusal == BotOrder::Reason::None && arrived && BotOrder::IsUnfired(mine->State))
+            controller->PositionLane().Fire(mine->Id, now);
+        BotOrder::EmitChanges(board, me->GetMap());
+    }
+    if (refusal != BotOrder::Reason::None)
+        return false;
+
+    _carriedHasSpot = true;
+    _carriedX = mine->Position.X;
+    _carriedY = mine->Position.Y;
+    if (_carriedOrderId != mine->Id)
+    {
+        _carriedOrderId = mine->Id;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried").UInt("spell_id", carried.Row->TriggerSpellId)
+            .Str("spell", BotHazard::GetSpellName(carried.Row->TriggerSpellId)).UInt("area_spell_id", carried.Row->AreaSpellId)
+            .Real("radius", carried.Radius).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0)))
+            .Str("chosen", mine->Kind == BotOrder::OrderKind::Stack ? "order_stack" : "order_spread").Real("spot_x", _carriedX)
+            .Real("spot_y", _carriedY).Real("travel_yd", spotYd).Real("nearest_member_yd", mine->Position.ClearYd)
+            .UInt("order_id", mine->Id).UInt("attempt", mine->Attempt).Emit();
+    }
+    return true;
+}
+
+bool BotAI::UpdateEncounterStack()
+{
+    // A walk order to the stack's point is not re-issued sooner than this.
+    constexpr uint32 STACK_MOVE_REPEAT_MS = 500;
+
+    Group const* const group = me->GetGroup();
+    if (!group)
+        return false;
+    Optional<BotOrder::Order> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return false;
+        BotPositionPlan::Lane lane = controller->PositionLane();
+        if (!lane.Planned(group->GetGUID()))
+            return false;
+        if (BotOrder::Order const* const order = lane.OpenStackOf(me->GetGUID()))
+            mine = *order;
+    }
+    if (!mine)
+        return false;
+
+    uint32 const now = getMSTime();
+    float const spotYd = me->GetExactDist2d(mine->Position.X, mine->Position.Y);
+    // Inside the area with a yard to spare.
+    bool const arrived = spotYd <= std::max(mine->Position.ToleranceYd - 1.0f, 1.0f);
+    BotOrder::Reason refusal = BotOrder::Reason::None;
+    if (BotOrder::IsUnfired(mine->State) && !arrived)
+    {
+        float const runSeconds = float(std::max<int64>(BotOrder::Diff(mine->Position.DeadlineMs, now), 0)) / 1000.0f;
+        if (!me->IsAlive())
+            refusal = BotOrder::Reason::Dead;
+        else if (me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT))
+            refusal = BotOrder::Reason::Stunned;
+        else if (spotYd > mine->Position.ToleranceYd + me->GetSpeed(MOVE_RUN) * runSeconds)
+            refusal = BotOrder::Reason::Range;
+    }
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return false;
+        BotOrder::Board& board = controller->OrderBoard();
+        if (mine->State == BotOrder::OrderState::Issued || refusal != BotOrder::Reason::None)
+            board.Ack(mine->Id, refusal, now);
+        if (refusal == BotOrder::Reason::None && arrived && BotOrder::IsUnfired(mine->State))
+            controller->PositionLane().Fire(mine->Id, now);
+        BotOrder::EmitChanges(board, me->GetMap());
+    }
+    if (refusal != BotOrder::Reason::None || BotOrder::After(now, mine->Position.DeadlineMs))
+        return false;
+    if (arrived)
+    {
+        if (me->isMoving())
+            me->StopMoving();
+        return true;
+    }
+    if (_stackMoveMs && getMSTimeDiff(_stackMoveMs, now) < STACK_MOVE_REPEAT_MS)
+        return true;
+    _stackMoveMs = now ? now : 1;
+    float x = mine->Position.X;
+    float y = mine->Position.Y;
+    float z = me->GetPositionZ();
+    me->UpdateAllowedPositionZ(x, y, z);
+    BotEncounter::DetourFor(me, x, y, z);
+    if (UseWalkAbility(x, y, z, "stack") != 2)
+        me->GetMotionMaster()->MovePoint(0, x, y, z);
     return true;
 }
 
@@ -14373,7 +14542,8 @@ void BotAI::AckPositionOrders()
     BotOrder::Board& board = controller->OrderBoard();
     std::vector<uint64> ids;
     for (BotOrder::Order const& order : board.All())
-        if ((order.Kind == BotOrder::OrderKind::WalkOut || order.Kind == BotOrder::OrderKind::Stand) && order.Bot == me->GetGUID()
+        if ((order.Kind == BotOrder::OrderKind::WalkOut || order.Kind == BotOrder::OrderKind::Stand
+                || order.Kind == BotOrder::OrderKind::Spread || order.Kind == BotOrder::OrderKind::Stack) && order.Bot == me->GetGUID()
             && order.State == BotOrder::OrderState::Issued)
             ids.push_back(order.Id);
     if (ids.empty())

@@ -49,6 +49,21 @@
 /// The outcome is read from the bot's position at the order's deadline (the walk at run speed and a margin); a missed
 /// or stunned-refused stand is given again after `StandRetryMs`, a dead member's slot goes to the others by the new plan.
 ///
+/// A spread need is one aura on a member whose expiry lands an area spell round its bearer (a `bot_hazard_spell_area`
+/// aura row). The planner gives every bearer of the party one `Spread` order: a spot the run reaches before the aura
+/// expires, clear of every other member by the area's radius and both combat reaches and `SpreadClearYd`, and clear of
+/// every other bearer's spot the same way, so each area lands on its bearer alone. The bearers with the least reach are
+/// placed first; a spot on a ring round the fight's boss (or round the bearer) ranks by its walk and its distance from
+/// the boss; the world answers whether a spot is walkable. When no spot is clear the one with the fewest members inside
+/// the area is ordered. An area whose damage is shared (`Stack`) instead forms on its bearer: the bearer holds still and
+/// the nearest members that reach it before it lands get a `Stack` order to stand inside it.
+/// A spread refused for its walk (range), unanswered or refused while held in place (once it moves) is given again to its
+/// bearer with another spot while the aura leaves time; a refused or dead stack member's place goes to the next nearest
+/// member. The outcome is read when the area lands (its deadline and `SpreadOutcomeMs`): the bot's position at the
+/// landing (`NoteLanding`, else at the sweep) within the order's tolerance of its spot is `Landed`, else `Missed{range}`;
+/// the hits the landing dealt are recorded on the order. An aura that ends before its time (dispelled, the bearer left)
+/// cancels its orders (need_gone).
+///
 /// Nothing here reads the world: the controller builds a `Snapshot` on the instance map's worker, the planner is a
 /// function of it and the board, and each bot's tick acknowledges and carries the order out (`BotAI::UpdateEncounterWalkOut`,
 /// `UpdateEncounterTankStand`, `UpdateEncounterMeleeRim`, `UpdateEncounterRoleStand`). Times are `getMSTime()` ms.
@@ -126,6 +141,32 @@ namespace BotPositionPlan
         float HealerArc = 0.0f;
     };
 
+    /// One aura on a member whose expiry lands an area spell round the bearer.
+    struct SpreadNeed
+    {
+        ObjectGuid Party;
+        ObjectGuid Bearer;
+        ObjectGuid CastId;              // the aura's cast instance
+        ObjectGuid AuraCaster;
+        uint32 AuraCasterEntry = 0;
+        uint32 Spell = 0;               // the aura
+        uint32 AreaSpell = 0;           // the area its expiry lands round the bearer
+        float AreaYd = 0.0f;            // the area's radius
+        int32 RemainingMs = 0;          // the aura's time left
+        bool Stack = false;             // the area's damage is shared: the members gather on the bearer
+        bool HasCentre = false;         // the boss the party fights: the spread spots ring it
+        float CentreX = 0.0f;
+        float CentreY = 0.0f;
+        bool HasNoGo = false;
+        float NoGoX = 0.0f;
+        float NoGoY = 0.0f;
+        float NoGoRadius = 0.0f;
+        bool HasArena = false;
+        float ArenaX = 0.0f;
+        float ArenaY = 0.0f;
+        float ArenaRadius = 0.0f;
+    };
+
     struct Snapshot
     {
         uint32 NowMs = 0;
@@ -133,8 +174,10 @@ namespace BotPositionPlan
         std::vector<Member> Members;
         std::vector<WalkOutNeed> WalkOuts;
         std::vector<StandNeed> Stands;
+        std::vector<SpreadNeed> Spreads;
 
         Member const* FindMember(ObjectGuid guid) const;
+        SpreadNeed const* FindSpread(ObjectGuid bearer, ObjectGuid castId) const;
         WalkOutNeed const* FindWalkOut(ObjectGuid caster, ObjectGuid castId) const;
         StandNeed const* FindStand(ObjectGuid party) const;
     };
@@ -163,6 +206,14 @@ namespace BotPositionPlan
         uint32 StandMaxMs = 15000;
         uint32 StandRetryMs = 10000;    // a missed or stunned-refused stand is given again after this
         uint32 KeepMs = 60000;          // a closed record stays this long
+        float SpreadClearYd = 3.0f;     // a spread spot clears every other member by the area, both reaches and this
+        float SpreadToleranceYd = 2.5f;
+        float SpreadCentreWeight = 0.35f;   // a spread spot's score: its walk and this per yard from the boss
+        float SpreadMaxCentreYd = 38.0f;    // the outer ring round the boss
+        uint32 SpreadReactionMs = 600;  // kept off the aura's time left when sizing the walk a spot may need
+        uint32 SpreadOutcomeMs = 500;   // the outcome is read this long after the aura's expiry (its area lands then)
+        uint32 SpreadLateMs = 1500;     // no spread is given again once the aura ends within this
+        uint32 StackMax = 0;            // the members a stack orders besides its bearer (0: every one that reaches it)
     };
 
     /// The world's answer for a walk-out spot: whether \a bot can stand at (x, y) (a floor, a path, no ground hazard).
@@ -190,6 +241,14 @@ namespace BotPositionPlan
     Spot ChooseWalkOutSpot(WalkOutNeed const& need, Member const& member, std::vector<Member> const& others,
         std::vector<std::pair<float, float>> const& avoid, Config const& config, UsableFn const& usable);
 
+    /// The spot for \a need's bearer (\a member): clear of \a others (the members that stay where they stand) and of
+    /// \a taken (the spots already given to the other bearers of the party), within the run's reach before the aura
+    /// expires; \a avoid are spots refused for the aura already. Not `Found` when no candidate is reachable; `ClearYd` < 0
+    /// when the best one still has members inside the area (the least-bad spot).
+    Spot ChooseSpreadSpot(SpreadNeed const& need, Member const& member, std::vector<Member> const& others,
+        std::vector<std::pair<float, float>> const& taken, std::vector<std::pair<float, float>> const& avoid, Config const& config,
+        UsableFn const& usable);
+
     /// The tank's stand: the rule's bearing, `BossYd` plus the tank's melee reach less a yard (at least 2) from the centre.
     float TankStandYd(StandNeed const& need, Member const& tank);
 
@@ -202,6 +261,8 @@ namespace BotPositionPlan
         BotOrder::Board const& Board() const { return _board; }
         auto WalkOuts() const { return std::as_const(_board).Of(OrderKind::WalkOut); }
         auto Stands() const { return std::as_const(_board).Of(OrderKind::Stand); }
+        auto Spreads() const { return std::as_const(_board).Of(OrderKind::Spread); }
+        auto Stacks() const { return std::as_const(_board).Of(OrderKind::Stack); }
         Order* Find(uint64 id);
 
         /// Whether the last plan covered \a party.
@@ -210,11 +271,21 @@ namespace BotPositionPlan
         Order const* WalkOutOf(ObjectGuid bot, ObjectGuid caster, ObjectGuid castId) const;
         /// The newest open walk-out order \a bot holds, null when none.
         Order const* OpenWalkOutOf(ObjectGuid bot) const;
+        /// The newest spread or stack order \a bot holds for the aura \a castId on \a bearer (any state), null when none.
+        Order const* AreaOrderOf(ObjectGuid bot, ObjectGuid bearer, ObjectGuid castId) const;
+        /// The newest open stack order \a bot holds as a member of another's stack, null when none.
+        Order const* OpenStackOf(ObjectGuid bot) const;
+        /// Whether \a bot holds an open walk-out, spread or stack order (it holds no stand meanwhile).
+        bool HoldsMoveOrder(ObjectGuid bot) const;
         /// \a bot's current stand: its newest stand order that was not refused or cancelled, null when none.
         Order const* StandOf(ObjectGuid bot) const;
 
         /// The executor carries \a id out (the bot stands at its spot): Accepted -> Fired.
         bool Fire(uint64 id, uint32 nowMs);
+
+        /// The area of order \a id landed: \a onBot it hit the order's own bot (standing at \a x, \a y), else another member
+        /// within its reach of the bot.
+        void NoteLanding(uint64 id, bool onBot, float x, float y);
 
         /// The controller's sweep: ack timeouts, members gone or dead, casts that stopped, and the outcome of each order
         /// whose deadline passed (the member's position against the spot).
@@ -224,6 +295,8 @@ namespace BotPositionPlan
         void Commit(Snapshot const& snapshot, std::vector<Order> orders);
 
     private:
+        void SweepArea(Order& order, Snapshot const& snapshot, Config const& config);
+
         BotOrder::Board& _board;
         State& _state;
     };
@@ -233,6 +306,8 @@ namespace BotPositionPlan
     std::vector<Order> PlanWalkOuts(Snapshot const& snapshot, Lane const& lane, Config const& config, UsableFn const& usable);
     /// The new stand orders (see the namespace).
     std::vector<Order> PlanStands(Snapshot const& snapshot, Lane const& lane, Config const& config);
+    /// The new spread and stack orders (see the namespace).
+    std::vector<Order> PlanSpreads(Snapshot const& snapshot, Lane const& lane, Config const& config, UsableFn const& usable);
 }
 
 #endif // TRINITYCORE_BOT_POSITION_PLANNER_H

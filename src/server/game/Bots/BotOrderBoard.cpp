@@ -31,6 +31,8 @@ namespace BotOrder
             case OrderKind::Soak:          return "soak";
             case OrderKind::WalkOut:       return "walk_out";
             case OrderKind::Stand:         return "stand";
+            case OrderKind::Spread:        return "spread";
+            case OrderKind::Stack:         return "stack";
         }
         return "unknown";
     }
@@ -44,6 +46,8 @@ namespace BotOrder
             case PositionRole::Melee:   return "melee";
             case PositionRole::Ranged:  return "ranged";
             case PositionRole::Healer:  return "healer";
+            case PositionRole::Spread:  return "spread";
+            case PositionRole::Stack:   return "stack";
         }
         return "unknown";
     }
@@ -208,7 +212,7 @@ namespace BotOrder
     {
         for (Order const& order : board.All())
             if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != OrderKind::Soak && order.Kind != OrderKind::WalkOut
-                && order.Kind != OrderKind::Stand && order.Kind != own
+                && order.Kind != OrderKind::Stand && order.Kind != OrderKind::Spread && order.Kind != OrderKind::Stack && order.Kind != own
                 && IsUnfired(order.State))
                 return true;
         return false;

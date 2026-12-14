@@ -369,6 +369,7 @@ namespace BotHazard
         SpellAreaCentre Centre = SpellAreaCentre::Bearer;
         uint32 AreaSpellId = 0;
         uint32 GatherEntry = 0;         // aura rows: the creature an earlier expiry left behind, a bearer drops beside one
+        float AreaYd = 0.0f;            // the area's radius when the area spell's data names none (a scripted area); 0: the spell's
         float LineLength = 0.0f;        // cast_line rows: the areatrigger polygon's reach along its x axis
         float LineHalfWidth = 0.0f;     // cast_line rows: the polygon's largest |y|
         float LineHalfAngle = 0.0f;     // cast_line rows whose polygon is a wedge from the caster: its half angle (0: a line)
@@ -378,6 +379,8 @@ namespace BotHazard
     void LoadSpellAreas();
     /// The largest area radius any spell-area row lands (0 with none): a boss encounter's members spread wider than it.
     float GetLargestAreaRadius();
+    /// Whether \a areaSpellId is the area an aura row lands round its bearer.
+    bool IsAuraAreaSpell(uint32 areaSpellId);
 
     /// The largest area radius of `areaSpellId`'s effects (MIN_RADIUS when it names none).
     float GetAreaSpellRadius(uint32 areaSpellId, WorldObject const* caster);

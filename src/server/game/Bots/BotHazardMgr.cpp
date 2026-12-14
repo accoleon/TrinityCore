@@ -870,7 +870,7 @@ void BotHazard::LoadSpellAreas()
     g_spotAreas.clear();
     g_lineAreas.clear();
     uint32 count = 0;
-    if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry FROM bot_hazard_spell_area"))
+    if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry, area_yd FROM bot_hazard_spell_area"))
     {
         do
         {
@@ -880,6 +880,7 @@ void BotHazard::LoadSpellAreas()
             std::string const kind = fields[1].GetString();
             row.AreaSpellId = fields[2].GetUInt32();
             row.GatherEntry = fields[3].GetUInt32();
+            row.AreaYd = fields[4].GetFloat();
             if (!sSpellMgr->GetSpellInfo(row.TriggerSpellId, DIFFICULTY_NONE) || !sSpellMgr->GetSpellInfo(row.AreaSpellId, DIFFICULTY_NONE))
             {
                 TC_LOG_ERROR("bots", "bot_hazard_spell_area: trigger spell {} or area spell {} does not exist, row skipped", row.TriggerSpellId, row.AreaSpellId);
@@ -963,6 +964,14 @@ float BotHazard::GetAreaSpellRadius(uint32 areaSpellId, WorldObject const* caste
     return std::max(radius, MIN_RADIUS);
 }
 
+bool BotHazard::IsAuraAreaSpell(uint32 areaSpellId)
+{
+    for (auto const& [spellId, row] : g_auraAreas)
+        if (row.AreaSpellId == areaSpellId)
+            return true;
+    return false;
+}
+
 bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
 {
     if (g_auraAreas.empty())
@@ -975,7 +984,7 @@ bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
         Unit const* const caster = aura->GetCaster();
         carried.Row = &row;
         carried.AuraCastId = aura->GetCastId();
-        carried.Radius = GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot);
+        carried.Radius = std::max(row.AreaYd, GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot));
         carried.RemainingMs = aura->GetDuration();
         return true;
     }

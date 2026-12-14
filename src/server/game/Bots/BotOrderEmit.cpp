@@ -17,6 +17,7 @@
 
 #include "BotOrderEmit.h"
 #include "BotEventLog.h"
+#include <cmath>
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -89,6 +90,18 @@ namespace BotOrder
                         .Int("deadline_in_ms", Diff(order.Position.DeadlineMs, order.StateMs)).Real("bearing", order.Position.Bearing)
                         .Real("radius", order.Position.RadiusYd).UInt("slot", order.Position.Slot).UInt("of", order.Position.Of)
                         .Bool("edge", order.Position.Edge).Real("travel", order.Position.TravelYd).Real("clear", order.Position.ClearYd);
+                    break;
+                case OrderKind::Spread:
+                case OrderKind::Stack:
+                    event.Str("role", PositionRoleName(order.Position.Role)).UInt("cast_id", order.Position.CastId.GetCounter())
+                        .Str("bearer", order.Target == order.Bot ? order.BotName : "").UInt("bearer_guid", order.Target.GetCounter())
+                        .UInt("area_spell", order.Position.AreaSpell).Real("area_yd", order.Position.AreaYd)
+                        .Real("spot_x", order.Position.X).Real("spot_y", order.Position.Y).Real("tolerance", order.Position.ToleranceYd)
+                        .Int("land_in_ms", Diff(order.Position.DeadlineMs, order.StateMs)).UInt("slot", order.Position.Slot)
+                        .UInt("of", order.Position.Of).Real("travel", order.Position.TravelYd).Real("clear", order.Position.ClearYd)
+                        .Bool("land_seen", order.Position.LandSeen)
+                        .Real("land_spot_yd", order.Position.LandSeen ? std::hypot(order.Position.LandX - order.Position.X, order.Position.LandY - order.Position.Y) : -1.0f)
+                        .UInt("hits", order.Position.Hits).UInt("other_hits", order.Position.OtherHits);
                     break;
             }
             event.Emit();

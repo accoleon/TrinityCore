@@ -30,6 +30,8 @@
 #include "BotAI.h"
 #include "BotRotationMgr.h"
 #include "BotSoakOrders.h"
+#include "BotHazardMgr.h"
+#include "BotPositionOrders.h"
 #include "CellImpl.h"
 #include "CharmInfo.h"
 #include "CollectionMgr.h"
@@ -4017,6 +4019,13 @@ void Spell::_cast(bool skipCheck)
                 hit.push_back(target.TargetGUID);
         BotSoakOrders::NoteCastLanded(m_caster, m_castId, m_spellInfo->Id, hit);
     }
+
+    // The area an aura lands round its bearer hits a player: the controller's spread and stack orders record the landing.
+    if (m_caster->IsCreature() && m_caster->GetMap()->IsDungeon() && BotHazard::IsAuraAreaSpell(m_spellInfo->Id))
+        for (TargetInfo const& target : m_UniqueTargetInfo)
+            if (target.TargetGUID.IsPlayer())
+                if (Unit* const unit = ObjectAccessor::GetUnit(*m_caster, target.TargetGUID))
+                    BotPositionOrders::NoteAreaHit(m_caster, m_spellInfo->Id, unit);
 
     // CAST SPELL
     m_spellState = SPELL_STATE_LAUNCHED;
