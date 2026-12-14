@@ -1,0 +1,320 @@
+pulls compared (a column group per pull, in the order given):
+pull      encounter       difficulty   result      s  group
+i1712b:1  The Twin Fangs  Raid Finder  kill    229.3     25
+i1712b:5  The Twin Fangs  Raid Finder  kill    229.1     25
+
+Per spec: players, and damage / healing / damage taken per player and second
+spec                 role    n[0]  n[1]    dps[0]    dps[1]    hps[0]    hps[1]  dtps[0]  dtps[1]
+DeathKnight-Blood    tank       1     1  102844.1  104568.8   25454.0   26717.0  28607.2  46865.8
+Paladin-Protection   tank       1     1   38323.6   50702.1    5070.6    9238.4  31190.3  43924.4
+Paladin-Holy         healer     1     1   19388.4   15610.3   28639.3   61702.7  19502.3  25292.7
+Priest-Discipline    healer     1     1   24917.5   25053.6   96167.3  117175.9  21168.8  30488.8
+Priest-Holy          healer     1     1   13321.4   13982.7  153987.7  191763.7  18685.3  29104.5
+Shaman-Restoration   healer     2     2   47494.2   40035.0   91009.0  108412.4  19396.2  25014.8
+DeathKnight-Frost    dps        2     2  100204.0   93381.3   15667.7   13228.9  19911.9  21290.1
+Druid-Balance        dps        1     1  151944.3  142592.4     736.6    1900.4  19576.4  23216.5
+Hunter-BeastMastery  dps        3     3  158016.6  155600.4       0.0    1158.3  19717.1  22833.6
+Hunter-Marksmanship  dps        2     2   56230.1   53817.1       0.0     596.5  18669.0  22949.0
+Mage-Arcane          dps        1     1  175105.6  195596.4       0.0    4752.1  16764.6  27537.1
+Mage-Frost           dps        1     1   62138.2   60480.4    2485.3    4565.4  20403.8  28025.5
+Paladin-Retribution  dps        2     2  109743.6  112790.5     665.0    2738.0  20014.3  24408.7
+Priest-Shadow        dps        1     1   96239.2  102495.3   10864.8   15023.8  19720.8  28586.8
+Rogue-Assassination  dps        1     1   44044.7   43818.5       0.0       0.0  22622.7  28358.7
+Shaman-Elemental     dps        1     1  161404.4  159552.6    3642.6    5023.9  19039.4  27102.2
+Warrior-Arms         dps        2     2  113163.3  156473.5    1546.2    2974.9  18278.3  28418.4
+Warrior-Fury         dps        1     1  235189.1  191015.2    1845.8    1661.0  21379.5  21602.9
+
+Spells per spec (top 10 per spec and kind): casts, amount per cast and amount of the spec's players summed
+spec                 kind      spell  ability                     casts[0]  casts[1]  per_cast[0]  per_cast[1]  amount[0]  amount[1]
+DeathKnight-Blood    damage    49998  Death Strike                      55        41        80674       106430    4437072    4363618
+DeathKnight-Blood    damage        0  Melee                                                                       4416994    3418638
+DeathKnight-Blood    damage  1306604  Guillotine                                                                  3353188    4279857
+DeathKnight-Blood    damage   433895  Vampiric Strike                   43        32        60703        94231    2610213    3015384
+DeathKnight-Blood    damage   206930  Heart Strike                      52        35        40837        60477    2123521    2116695
+DeathKnight-Blood    damage    50842  Blood Boil                        53        59        31218        32856    1654545    1938484
+DeathKnight-Blood    damage  1305374  Devour Morsel                                                               1910071    1368969
+DeathKnight-Blood    damage    55078  Blood Plague                                                                 903933    1128780
+DeathKnight-Blood    damage    52212  Death and Decay                                                              745787     857173
+DeathKnight-Blood    damage   434144  Infliction of Sorrow                                                         755346     827198
+DeathKnight-Blood    absorb   207203  Frost Shield                                                                4918702    3903859
+DeathKnight-Blood    heal      45470  Death Strike                                                                 174389    1266797
+DeathKnight-Blood    heal      55078  Blood Plague                                                                 268954     640650
+DeathKnight-Blood    absorb    77535  Blood Shield                                                                 415842     176434
+DeathKnight-Blood    heal     434422  Vampiric Strike                                                               58254     134349
+Paladin-Protection   damage   275779  Judgment                          61        61        49684        61465    3030722    3749363
+Paladin-Protection   damage    53600  Shield of the Righteous           39        49        21497        33189     838388    1626256
+Paladin-Protection   damage        0  Melee                                                                       1217912     991612
+Paladin-Protection   damage    31935  Avenger's Shield                  25        24        40233        49260    1005825    1182229
+Paladin-Protection   damage   433808  Divine Guidance                                                              794889    1101910
+Paladin-Protection   damage    81297  Consecration                                                                 647059     825060
+Paladin-Protection   damage  1269224  Blaze of Glory                                                               161362     782527
+Paladin-Protection   damage  1269175  Glory of the Vanguard                                                        300529     521469
+Paladin-Protection   damage   204301  Blessed Hammer                                                               432206     490252
+Paladin-Protection   damage  1286970  Rune of Unleashed Fire                                                       274555     268170
+Paladin-Protection   heal     403460  Lightforged Blessing                                                         593523     709476
+Paladin-Protection   heal    1310389  Divine Guidance                                                              367819     564226
+Paladin-Protection   heal     378412  Light of the Titans                                                                     285200
+Paladin-Protection   heal      85673  Word of Glory                                1                    276359                276359
+Paladin-Protection   heal     407467  Lightforged Blessing                                                          83808     152340
+Paladin-Protection   absorb   204301  Blessed Hammer                                                               117444     129338
+Paladin-Holy         damage  1241413  Hammer of Wrath                   13        12        74751        71874     971757     862485
+Paladin-Holy         damage   275773  Judgment                          31        26        30418        28533     942955     741857
+Paladin-Holy         damage    25912  Holy Shock                                                                   867408     580030
+Paladin-Holy         damage   415091  Shield of the Righteous           21        16        26147        28158     549087     450529
+Paladin-Holy         damage   414448  Shining Righteousness                                                        525794     346346
+Paladin-Holy         damage    81297  Consecration                                                                 258748     317218
+Paladin-Holy         damage  1286970  Rune of Unleashed Fire                                                       145000     153338
+Paladin-Holy         damage        0  Melee                                                                        132390      65084
+Paladin-Holy         damage  1287663  Rune of Lingering                                                             52264      60160
+Paladin-Holy         heal      25914  Holy Shock                                                                  1394351    3714285
+Paladin-Holy         heal     156322  Eternal Flame                     29        43        48584        79050    1408936    3399140
+Paladin-Holy         heal      53652  Beacon of Light                                                             1110466    2645692
+Paladin-Holy         absorb  1245369  Beacon of the Savior                                                         805440     848183
+Paladin-Holy         heal      19750  Flash of Light                     3        12        32257        65355      96770     784265
+Paladin-Holy         heal    1265595  Brought to Light                                                             247913     417790
+Paladin-Holy         absorb   414019  Greater Judgment                                                             386762     241195
+Paladin-Holy         heal     403460  Lightforged Blessing                                                         349365     354397
+Paladin-Holy         heal     471195  Lay on Hands                                 1                    337613                337613
+Paladin-Holy         heal    1263002  Rune of Unleashed Fire                                                       284202     323368
+Paladin-Holy         heal      85222  Light of Dawn                                2                    140470                280940
+Paladin-Holy         heal     431381  Dawnlight                                                                     87507     259054
+Priest-Discipline    damage    47666  Penance                                                                     1820661    1740817
+Priest-Discipline    damage      585  Smite                             84        88        16935        17192    1422571    1512860
+Priest-Discipline    damage  1253828  Void Shield                                                                  835665     731425
+Priest-Discipline    damage      589  Shadow Word: Pain                 10        14        63518        43732     635183     612255
+Priest-Discipline    damage    32379  Shadow Word: Death                 4         5        75545        94238     302180     471192
+Priest-Discipline    damage  1280134  Searing Light                                                                328563     311917
+Priest-Discipline    damage  1286970  Rune of Unleashed Fire                                                       190834     200602
+Priest-Discipline    damage     8092  Mind Blast                        12        10        10084         9180     121008      91805
+Priest-Discipline    damage  1287663  Rune of Lingering                                                             56400      68056
+Priest-Discipline    damage        0  Melee                                                                            64
+Priest-Discipline    heal      81751  Atonement                                                                   7306872   11268272
+Priest-Discipline    absorb  1253593  Void Shield                       25        18       339122       411735    8478054    7411233
+Priest-Discipline    heal     443126  Piety                                                                       3383708    2954898
+Priest-Discipline    absorb    47753  Divine Aegis                                                                1679050    1804021
+Priest-Discipline    heal     186263  Shadow Mend                       14        17        51770        84418     724773    1435110
+Priest-Discipline    heal     194509  Power Word: Radiance               1         7        79104       139651      79104     977560
+Priest-Discipline    heal     368276  Binding Heal                                                                  42509     318236
+Priest-Discipline    heal      47750  Penance                                                                                 288373
+Priest-Discipline    absorb       17  Power Word: Shield                 3         3        69637        89550     208912     268651
+Priest-Discipline    heal    1263002  Rune of Unleashed Fire                                                        78012      39814
+Priest-Discipline    heal      33110  Prayer of Mending                                                             55907      69207
+Priest-Discipline    heal    1287665  Rune of Lingering                                                             12528      15010
+Priest-Discipline    heal      19236  Desperate Prayer                   1         1            0            0          0          0
+Priest-Holy          damage      585  Smite                             37        38        46853        45542    1733565    1730605
+Priest-Holy          damage    14914  Holy Fire                         15        14        57427        66136     861409     925898
+Priest-Holy          damage    88625  Holy Word: Chastise               10        10        38434        33520     384337     335200
+Priest-Holy          damage   132157  Holy Nova                                    1                    166934                166934
+Priest-Holy          damage  1286970  Rune of Unleashed Fire                                                        53492      33406
+Priest-Holy          damage  1287663  Rune of Lingering                                                             21056      12032
+Priest-Holy          damage        0  Melee                                                                           502
+Priest-Holy          heal      77489  Echo of Light                                                               7213226    9402565
+Priest-Holy          heal     443126  Piety                                                                       6058658    6990474
+Priest-Holy          heal        139  Renew                                                                       3787286    4522744
+Priest-Holy          heal    1250581  Ultimate Serenity                                                           3530927    3723815
+Priest-Holy          heal      33110  Prayer of Mending                                                           3597558    3164114
+Priest-Holy          heal     243241  Cosmic Ripple                                                               2541373    3103513
+Priest-Holy          heal    1262763  Benediction                       37        38        42885        67932    1586761    2581418
+Priest-Holy          heal       2050  Holy Word: Serenity               17        21       118212       117483    2009609    2467153
+Priest-Holy          heal       2061  Flash Heal                        37        39        37250        51499    1378232    2008474
+Priest-Holy          absorb  1307578  Soulcoil Barrier                                                            1540296    1701625
+Priest-Holy          heal    1215266  Dispersing Light                                                             853564    1208305
+Priest-Holy          absorb   114214  Angelic Bulwark                                                                         253330
+Shaman-Restoration   damage   188196  Lightning Bolt                   210       176        82595        78928   17344933   13891281
+Shaman-Restoration   damage   378597  Acid Rain                                                                   4203407    4240988
+Shaman-Restoration   damage  1286970  Rune of Unleashed Fire                                                       133292     120617
+Shaman-Restoration   damage  1287663  Rune of Lingering                                                             62792      57904
+Shaman-Restoration   damage  1303048  Rune of Echoes                                                                30842      32238
+Shaman-Restoration   damage        0  Melee                                                                          3862       4711
+Shaman-Restoration   heal      73921  Healing Rain                                                               12878550   13839723
+Shaman-Restoration   heal       1064  Chain Heal                         7        16      1031361       696656    7219524   11146497
+Shaman-Restoration   heal      52042  Healing Stream Totem                                                        4911571    4821154
+Shaman-Restoration   heal      61295  Riptide                           25        46       100222       105777    2505539    4865729
+Shaman-Restoration   absorb  1307578  Soulcoil Barrier                                                            3901587    1937848
+Shaman-Restoration   heal    1267745  Stormstream Totem                                                           2715123    2104547
+Shaman-Restoration   heal     382024  Earthliving Weapon                                                          1847867    2279659
+Shaman-Restoration   absorb  1300642  Condensation                                                                1844404    1602761
+Shaman-Restoration   heal      77472  Healing Wave                       1         8        72758       176396      72758    1411167
+Shaman-Restoration   absorb   457387  Wind Barrier                                                                 965496     965424
+Shaman-Restoration   heal        379  Earth Shield                                                                 632831     919740
+Shaman-Restoration   heal     458357  Chain Heal                                                                   563742     823118
+Shaman-Restoration   heal     462425  Tidewaters                                                                   400841     798554
+DeathKnight-Frost    damage        0  Melee                                                                      10207024    8040980
+DeathKnight-Frost    damage   196771  Remorseless Winter                                                          5623165    6689598
+DeathKnight-Frost    damage    49184  Howling Blast                     57        47        98238       116579    5599594    5479222
+DeathKnight-Frost    damage    55095  Frost Fever                                                                 3479854    3903116
+DeathKnight-Frost    damage   222026  Frost Strike                                                                2385792    1684773
+DeathKnight-Frost    damage    47568  Empower Rune Weapon               34        28        55356        82077    1882120    2298162
+DeathKnight-Frost    damage  1306604  Guillotine                                                                  1424641    2008143
+DeathKnight-Frost    damage  1264082  Obliterate                                                                  1997608    1367405
+DeathKnight-Frost    damage   441424  Exterminate                                                                 1950389     896594
+DeathKnight-Frost    damage   436304  Reaper's Mark                                                               1840171    1652265
+DeathKnight-Frost    absorb   207203  Frost Shield                                                                7184666    6062685
+Druid-Balance        damage    78674  Starsurge                         63        49       172186       185169   10847696    9073260
+Druid-Balance        damage   194153  Starfire                          71        55       120780       140652    8575372    7735836
+Druid-Balance        damage   164815  Sunfire                                                                     3331001    3519182
+Druid-Balance        damage   202497  Shooting Stars                                                              3309040    3152836
+Druid-Balance        damage  1263250  Astral Smolder                                                              2917890    3118241
+Druid-Balance        damage   164812  Moonfire                                                                    2659069    3016519
+Druid-Balance        damage  1263137  Lunar Bolt                                                                   920570     962680
+Druid-Balance        damage  1280212  Sunseeker Mushroom                                                           802332     321098
+Druid-Balance        damage   274283  Full Moon                                                                    718008     739696
+Druid-Balance        damage   211545  Fury of Elune                                                                117594     492979
+Druid-Balance        heal     474683  Aessina's Renewal                                                            168897     231929
+Druid-Balance        absorb   385787  Matted Fur                                                                              203539
+Hunter-BeastMastery  damage   321538  Bloodshed                                                                  19767662   16862848
+Hunter-BeastMastery  damage   217200  Barbed Shot                       91        93       186499       186559   16971375   17349970
+Hunter-BeastMastery  damage    83381  Kill Command                                                               16723818   16604846
+Hunter-BeastMastery  damage   193455  Cobra Shot                       175       137        81541        82842   14269750   11349385
+Hunter-BeastMastery  damage        0  Melee                                                                      12694689   11488161
+Hunter-BeastMastery  damage   201754  Stomp                                                                       7043479    7824979
+Hunter-BeastMastery  damage       75  Auto Shot                          9        14       811141       532454    7300272    7454359
+Hunter-BeastMastery  damage  1264355  Wild Thrash                                                                 2183382    6485110
+Hunter-BeastMastery  damage    16827  Claw                             198       193        19977        19160    3955536    3697843
+Hunter-BeastMastery  damage   344572  Bestial Wrath                                                               2111448    3332978
+Hunter-BeastMastery  heal     109304  Exhilaration                                 2                    284374                568748
+Hunter-BeastMastery  heal     385540  Rejuvenating Wind                                                                       227496
+Hunter-Marksmanship  damage   185358  Arcane Shot                      140       137        33928        35388    4749905    4848198
+Hunter-Marksmanship  damage    19434  Aimed Shot                        59        56        75101        69283    4430962    3879850
+Hunter-Marksmanship  damage       75  Auto Shot                          5         7       674654       528341    3373269    3698387
+Hunter-Marksmanship  damage   257045  Rapid Fire                                                                  3348099    2921152
+Hunter-Marksmanship  damage   212431  Explosive Shot                    16        16       157958       131641    2527325    2106256
+Hunter-Marksmanship  damage    56641  Steady Shot                       68        73        30049        31690    2043339    2313372
+Hunter-Marksmanship  damage   257620  Multi-Shot                        40        38        45480        44106    1819191    1676027
+Hunter-Marksmanship  damage        0  Melee                                                                       1040065     791464
+Hunter-Marksmanship  damage   269576  Master Marksman                                                              979862    1007794
+Hunter-Marksmanship  damage    53351  Kill Shot                          7         7        66340        45682     464382     319775
+Hunter-Marksmanship  heal     109304  Exhilaration                                 1                    200408                200408
+Hunter-Marksmanship  heal     385540  Rejuvenating Wind                                                                        72946
+Mage-Arcane          damage     7268  Arcane Missiles                                                            11287282   12539668
+Mage-Arcane          damage    44425  Arcane Barrage                    50        51       159184       162165    7959219    8270394
+Mage-Arcane          damage  1295924  Prismatic Bolt                    20        20       378434       344474    7568686    6889484
+Mage-Arcane          damage   210833  Touch of the Magi                                                           3852037    5429165
+Mage-Arcane          damage   153640  Arcane Orb                                                                  3307435    3642322
+Mage-Arcane          damage  1295939  Prismatic Bolt                                                              2028294    3094570
+Mage-Arcane          damage    30451  Arcane Blast                      24        30        90187       102185    2164482    3065548
+Mage-Arcane          damage   450499  Arcane Barrage                                                               582061     585532
+Mage-Arcane          damage   450461  Pyroblast                                                                    402143     354873
+Mage-Arcane          damage   453326  Arcane Surge                                                                 215562     242849
+Mage-Arcane          heal    1244092  Temporal Realignment                                                                   1088925
+Mage-Frost           damage  1246949  Shatter                                                                     4213960    4744048
+Mage-Frost           damage   228600  Glacial Spike                                                               3512149    2405260
+Mage-Frost           damage   228597  Frostbolt                                                                   2154390    2284810
+Mage-Frost           damage   228354  Flurry                                                                      1476538    1630069
+Mage-Frost           damage   205021  Ray of Frost                       4         4       336020       321166    1344082    1284666
+Mage-Frost           damage   228598  Ice Lance                                                                   1306170    1235016
+Mage-Frost           damage  1286970  Rune of Unleashed Fire                                                       180096     199392
+Mage-Frost           damage  1287663  Rune of Lingering                                                             59784      75576
+Mage-Frost           heal    1244092  Temporal Realignment                                                                    760980
+Mage-Frost           absorb    11426  Ice Barrier                        2         1       284922       285154     569845     285154
+Paladin-Retribution  damage   383328  Final Verdict                    146       125        51881        55437    7574632    6929578
+Paladin-Retribution  damage   408385  Crusading Strikes                                                           6444568    7472999
+Paladin-Retribution  damage  1261160  Light Within                                                                6596077    6394835
+Paladin-Retribution  damage  1306923  Divine Arbiter                                                              4083965    4742062
+Paladin-Retribution  damage   431380  Dawnlight                                                                   4253092    4342278
+Paladin-Retribution  damage   184575  Blade of Justice                 109        96        35233        34799    3840437    3340707
+Paladin-Retribution  damage    53385  Divine Storm                      54        57        56173        62812    3033361    3580310
+Paladin-Retribution  damage   383346  Expurgation                                                                 2841627    3208623
+Paladin-Retribution  damage    24275  Hammer of Wrath                   34        32        83590        86697    2842055    2774306
+Paladin-Retribution  damage    20271  Judgment                          50        38        45217        55238    2260863    2099042
+Paladin-Retribution  heal     156322  Eternal Flame                                2                    425580                851160
+Paladin-Retribution  heal     407467  Lightforged Blessing                                                         161371     278791
+Paladin-Retribution  heal     431381  Dawnlight                                                                    118798     103947
+Paladin-Retribution  absorb  1287955  Rune of Void-Tainted Shell                                                    20912      20912
+Paladin-Retribution  heal    1287665  Rune of Lingering                                                              2370
+Paladin-Retribution  heal    1263002  Rune of Unleashed Fire                                                         1488
+Priest-Shadow        damage   335467  Shadow Word: Madness              75        74        88717        94284    6653776    6977011
+Priest-Shadow        damage  1242189  Void Volley                                                                 3175275    3284417
+Priest-Shadow        damage     8092  Mind Blast                        17        16       168027       167324    2856463    2677188
+Priest-Shadow        damage    32379  Shadow Word: Death                 7         8       247094       347352    1729661    2778812
+Priest-Shadow        damage   391403  Mind Flay: Insanity               15        12       158572       148078    2378573    1776935
+Priest-Shadow        damage  1231479  Shadeburst                                                                  1449617    1624966
+Priest-Shadow        damage   390964  Halo                                                                         969007    1214381
+Priest-Shadow        damage   413231  Shadowy Apparition                                                           890188     804438
+Priest-Shadow        damage    15407  Mind Flay                          5         6       108774       147455     543870     884728
+Priest-Shadow        damage    34914  Vampiric Touch                    13        14        47581        47220     618554     661077
+Priest-Shadow        heal     390971  Halo                                                                        1370844    1501559
+Priest-Shadow        heal     335467  Shadow Word: Madness              75        74        13503        17773    1012708    1315181
+Priest-Shadow        absorb   114214  Angelic Bulwark                                                                         236055
+Priest-Shadow        heal      19236  Desperate Prayer                             1                    226895                226895
+Priest-Shadow        heal      34914  Vampiric Touch                    13        14         8274        11639     107560     162944
+Rogue-Assassination  damage  1297908  Font of Venomous Rage              1         1      2160970      3058456    2160970    3058456
+Rogue-Assassination  damage        0  Melee                                                                       2845592    2477792
+Rogue-Assassination  damage    51723  Fan of Knives                    158       159        10444        12176    1650080    1935985
+Rogue-Assassination  damage      703  Garrote                            4         4       246583       250374     986333    1001496
+Rogue-Assassination  damage     2818  Deadly Poison                                                                671933
+Rogue-Assassination  damage  1305374  Devour Morsel                                                                599405     641769
+Rogue-Assassination  damage   113780  Deadly Poison                                                                358640
+Rogue-Assassination  damage  1286970  Rune of Unleashed Fire                                                       294238     214730
+Rogue-Assassination  damage   385627  Kingsbane                          4         4        60683        57998     242731     231990
+Rogue-Assassination  damage   360194  Deathmark                          2         2        73830        80658     147660     161316
+Shaman-Elemental     damage   117014  Elemental Blast                   26        25       251137       228671    6529558    5716787
+Shaman-Elemental     damage   188196  Lightning Bolt                    82        65        67181        69551    5508882    4520804
+Shaman-Elemental     damage   447419  Lava Burst                                                                  4645076    5227534
+Shaman-Elemental     damage   285452  Lava Burst                                                                  5137337    5118553
+Shaman-Elemental     damage   120588  Elemental Blast Overload                                                    3764414    3554418
+Shaman-Elemental     damage   285466  Lava Burst Overload                                                         2174561    2009505
+Shaman-Elemental     damage    45297  Chain Lightning Overload                                                    1756082    1907623
+Shaman-Elemental     damage   188389  Flame Shock                                                                 1560145    1867808
+Shaman-Elemental     damage  1259101  Voltaic Blaze                                                               1314900    1758584
+Shaman-Elemental     damage    45284  Lightning Bolt Overload                                                     1280702    1050237
+Shaman-Elemental     heal        379  Earth Shield                                                                 835180     769541
+Shaman-Elemental     heal      31616  Nature's Guardian                                                                       381672
+Warrior-Arms         damage    12294  Mortal Strike                     78        76       120136       200170    9370632   15212932
+Warrior-Arms         damage     7384  Overpower                         75        67        99623       155510    7471707   10419179
+Warrior-Arms         damage  1269383  Heroic Strike                     38        51       136115       193721    5172357    9879776
+Warrior-Arms         damage   260798  Execute                                                                     7770180    9878407
+Warrior-Arms         damage        0  Melee                                                                       4870129    4841992
+Warrior-Arms         damage    50622  Bladestorm                                                                  4040068    4712503
+Warrior-Arms         damage  1300660  Concussive Slam                                                             2085528    3771955
+Warrior-Arms         damage   445579  Slayer's Strike                                                             2546689    2875509
+Warrior-Arms         damage   446005  Reap the Storm                                                              1983836    2579301
+Warrior-Arms         damage   262115  Deep Wounds                                                                 1490961    2131442
+Warrior-Arms         heal     383104  Fueled by Violence                                                           560933     998966
+Warrior-Arms         heal     441387  Second Wind                                                                  135580     335834
+Warrior-Arms         heal     458245  Second Wind                                                                              18885
+Warrior-Arms         heal     382551  Pain and Gain                                                                 12525       9669
+Warrior-Fury         damage  1299944  Rampaging Ruin                                                              7438336    8192164
+Warrior-Fury         damage   446005  Reap the Storm                                                              4705589    2600575
+Warrior-Fury         damage   201363  Rampage                                                                     4377260    3172257
+Warrior-Fury         damage        0  Melee                                                                       3976549    2782426
+Warrior-Fury         damage   201364  Rampage                                                                     3799729    2839906
+Warrior-Fury         damage   184709  Rampage                                                                     3401732    2565719
+Warrior-Fury         damage   445579  Slayer's Strike                                                             3354144    1424578
+Warrior-Fury         damage   280849  Execute                                                                     2852075    1625130
+Warrior-Fury         damage   184707  Rampage                                                                     2820854    2241940
+Warrior-Fury         damage   335096  Bloodbath                         26        24        99476       117085    2586368    2810036
+Warrior-Fury         heal     117313  Bloodthirst Heal                                                             423205     380610
+
+Damage taken by ability per second (top 10)
+  spell  ability             attacker  taken/s[0]  taken/s[1]
+1294976  Toxic Fumes         Vexhul      230162.4    376131.5
+1294976  Toxic Fumes         Ithraz      151019.9
+1294605  Vile Flood          Vexhul                  114504.8
+1290480  Eternal Venom       Vexhul       22082.3     43772.3
+1292806  Stir the Depths     Vexhul       29658.5     37295.5
+1289994  Caustic Deluge      Vexhul        4467.2     24598.1
+1290878  Coiling Ichor       Ithraz       17614.2     12480.1
+1289237  Caustic Deluge      Vexhul        9452.0     16819.0
+1308122  Venomous Emergence  Vexhul        7903.4     12485.1
+1290662  Ravenous Feast      Ithraz        9318.9      8803.4
+
+Interrupts per enemy spell: cast bars begun, interrupted, interrupted fraction, kicks fired, doubled kicks, wasted kicks
+  spell  ability                begun[0]  begun[1]  interrupted[0]  interrupted[1]  fraction[0]  fraction[1]  kicks[0]  kicks[1]  doubled[0]  doubled[1]  wasted[0]  wasted[1]
+1303375  Spew Venom                   12        11              12              10          1.0          0.9         8         8           0           0          0          0
+1291478  Corrosive Spit                4        10               0               0          0.0          0.0         0         0           0           0          1          4
+      0  (no cast)                     0         0               0               0                                   0         0           0           0         27         25
+   6940  Blessing of Sacrifice                   0                               0                                             0                       0                     0
+  31821  Aura Mastery                            0                               0                                             0                       0                     0
+  33206  Pain Suppression                        0                               0                                             0                       0                     0
+  47788  Guardian Spirit                         0                               0                                             0                       0                     0
+  98008  Spirit Link Totem             0         0               0               0                                   0         0           0           0          0          0
+1289192  Caustic Deluge                0         0               0               0                                   0         0           0           0          2          0
+1290516  Ravenous Feast                          0                               0                                             0                       0                     0
+1290809  Coiling Ichor                 0                         0                                                   0                     0                      1
+1290956  Stir the Depths               0         0               0               0                                   0         0           0           0          2          2
+1291404  Venomous Emergence            0         0               0               0                                   0         0           0           0          0          0
+1294293  Vile Flood                              0                               0                                             0                       0                     1
+1306872  Sanguine Storm                          0                               0                                             0                       0                     1
+
+[0] = i1712b:1  [1] = i1712b:5
