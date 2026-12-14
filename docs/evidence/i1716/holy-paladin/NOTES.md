@@ -13,7 +13,7 @@ Sides:
 - before (c74d0eae73, the slice base): encounters 1, 2, 3 (suffix a, b, c).
 - after1 (b151cc99d3, IsPartyHealer by specialization for a stage-seated off-role bot): encounters 9, 10, 11 (d, e, f).
 - after2 (c9b0ff4e32, + raid spenders by hero tree + Beacon of the Savior absorb on transfer): encounters 20, 21, 22 (g, h, i).
-- after3 (final, d1ad2b4 tree commit "Shield of the Righteous rows need the victim in melee range"): encounters 31 (k),
+- after3 (final, tree 5d77e3a3b3: the c9b0ff4e32 binary with migration 2026_12_14_01 recompiled, hash 4331B4B5A5EA3EA14155E17D6708D16BCB3A5802): encounters 31 (k),
   32 (j), 33 (l), 42 (n), 43 (m), 44 (o). In band: 31 (184.8 s, 19 targets), 42 (168.9 s, 17 targets), 44 (157.8 s,
   10 targets); 32, 33, 43 killed under the band with 10-17 targets (target choice, item 1777).
 
