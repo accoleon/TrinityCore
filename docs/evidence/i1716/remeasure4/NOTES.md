@@ -1,0 +1,13 @@
+Remeasure 4 (bots 97425aba60), four concurrent raid finder Nek'zali raids from remeasure4.stage = remeasure3.stage plus the reference players' pre-pull flask lines, Bot.Stage.SkipFinderItemLevel = 1 and Bot.Raid.Enabled = 1 in the slice's bots.conf. Staging: 830 lines, 830 ok, 0 failed, 0 refused, 0 timed out; no item level refusal.
+
+Flask lines added (22 `.bots give <bot> <item> 1`, from docs/reference/wcl/3470-raid-finder-nekzali-Qd8PDF6ZC7MtLWXG-22.stage and 3470-raid-finder-nekzali.stage, names respelled with the copy suffix as stage-library cuts them to 12 characters): cx and cy: Kriadrar 241324, Zalam 241327, Horechaex 241322; p and q: Thaedrelx 241324, Hahorx 241324, Brebroularx 241322, Shasuhiath 241322 + 241311, Zeflarm 241327, Bogil 241321, Keiheivlorl 241324.
+Flask aura check (`bots stats <bot>` on the console after the pull, aura list): all 20 flasked bots of the four copies carry one Flask aura (Blood Knights, Shattered Sun, Magisters or Thalassian Resistance), and all 7 flasked bots of the re-pull copy do; Shasuhiath held two flask items and carries the Magisters aura only (one flask at a time, BotConsumables::UsePrePullFlask). No Items.consumable telemetry row exists for the flask (the pre-pull path emits none), so the stats read is the evidence.
+
+Kills (Server.log `BotEncounterReport ... closed kill`):
+- enc 1 c-x (Qd8 #22, suffix cx): 193.1 s, 0 deaths, band 192.0 - 240.0 s, in band
+- enc 2 c-y (Qd8 #22, suffix cy): 219.5 s, 0 deaths, in band
+- enc 3 d-p (Yr #1, suffix p): 165.1 s, 0 deaths, band 156.1 - 195.2 s, in band
+- enc 4 d-q (Yr #1, suffix q): 145.1 s, 0 deaths, faster than the band (9 targets; d-p had 17), re-pulled once
+- enc 5 d-q re-pull (fresh copy suffix r, q-repull-r.stage = q block through `stack.sh stage --suffix r`): 146.5 s, 0 deaths, also faster than the band (9 targets); the one allowed re-pull is used, so d-q in summary.txt is enc 5 flagged out of band; d-q-outofband-enc4-* is enc 4's output.
+
+Files: <copy>-ref-players.{txt,json} = `telemetry encounter <id> --ref <ref> --players --stage <roster>.stage`; <copy>-wcl.{txt,json} = `telemetry encounter <id> --wcl --difficulty raid-finder`; ref Qd8PDF6ZC7MtLWXG#22 for c-x and c-y, YrXcwT3CxzbGtPQg#1 (the default) for d-p and d-q. summarize.py (run from this directory, reads remeasure3-summary.txt) writes summary.txt. Note: Warrior-Arms against the Qd8 reference player is 7x because that reference player's Arms damage is tiny (Qd8 players of the Arms slot did little), the median column is the usable one; Mage-Frost and Warrior-Fury over 1.25 are over-performance, not damage lost.
