@@ -25,6 +25,7 @@
 #include "BotKickPlanner.h"
 #include "BotOrderBoard.h"
 #include "BotPositionPlanner.h"
+#include "BotPullPlan.h"
 #include "BotSoakPlanner.h"
 #include "BotTacticPlanner.h"
 #include "BotTargetPlanner.h"
@@ -246,6 +247,33 @@ struct BotTargetBoard
     }
 };
 
+/// The pull plans of one instance (`BotPullPlan`), one per party: the boss it was planned for, the pull's clock, the phase
+/// and the members seen dead, and the refusals that keep a member out of one kind's entries. Written by
+/// `BotPullPlanOrders` (the plan and its re-plans, the order link, the casts seen).
+struct BotPullPlanBoard
+{
+    struct Party
+    {
+        BotPullPlan::Plan Plan;
+        bool Has = false;               // a plan stands
+        ObjectGuid Boss;
+        uint32 BossEntry = 0;
+        bool Engaged = false;
+        uint32 PullMs = 0;              // getMSTime() of the pull
+        uint32 BuiltMs = 0;             // getMSTime() of the first plan of this pull
+        uint8 Phase = 0;
+        std::map<uint8, uint32> PhaseSeen;              // bot-state: owner BotPullPlanBoard - phase -> start from the pull
+        std::set<ObjectGuid> Dead;                      // bot-state: owner BotPullPlanBoard
+        std::vector<BotPullPlan::Input::Exclusion> Excluded;
+        std::vector<std::string> PendingReasons;        // re-plan reasons waiting for the throttle
+        uint32 LastReplanMs = 0;
+        bool LustSpent = false;
+        uint32 SearchMs = 0;            // the next boss search, getMSTime()
+    };
+    std::map<ObjectGuid, Party> Parties;   // bot-state: owner BotPullPlanBoard
+    uint32 LastPlanMs = 0;
+};
+
 /// The per-instance owner of the bot dungeon runs on one `InstanceMap`: one `BotDungeonMgr::Run` per group that
 /// runs the instance (a raid normally has one), and each member's place in its run.
 ///
@@ -373,6 +401,7 @@ public:
     BotSoakPlan::Lane SoakLane() { return BotSoakPlan::Lane(_orderBoard, _soakBoard.Plan); }
     BotPositionPlan::Lane PositionLane() { return BotPositionPlan::Lane(_orderBoard, _positionBoard.Plan); }
     BotTargetBoard& TargetBoard() { return _targetBoard; }
+    BotPullPlanBoard& PullPlanBoard() { return _pullPlanBoard; }
     BotTargetPlan::Lane TargetLane() { return BotTargetPlan::Lane(_orderBoard, _targetBoard.Plan); }
 
 private:
@@ -405,6 +434,7 @@ private:
     BotSoakBoard _soakBoard;
     BotPositionBoard _positionBoard;
     BotTargetBoard _targetBoard;
+    BotPullPlanBoard _pullPlanBoard;
     BotOrder::Board _orderBoard;
 };
 

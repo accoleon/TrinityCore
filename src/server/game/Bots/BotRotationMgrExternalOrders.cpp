@@ -471,3 +471,20 @@ bool BotRotationMgr::ExternalWallFirst(Player* bot) const
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     return controller && controller->ExternalLane().Planned(group->GetGUID());
 }
+
+void BotRotationMgr::ExternalsOf(Player* member, std::vector<std::tuple<uint32, uint32, uint32>>& out) const
+{
+    BotRotationDsl::Program const* const program = ProgramOf(member);
+    if (!program)
+        return;
+    for (ExternalRow const& row : ExternalRowsOf(*program))
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE);
+        if (!info || !member->HasSpell(row.Spell))
+            continue;
+        uint32 readyIn = 0;
+        if (!member->GetSpellHistory()->IsReady(info))
+            readyIn = uint32(std::max<int64>(1, std::chrono::duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+        out.emplace_back(row.Spell, RecoveryMsOf(info, member), readyIn);
+    }
+}

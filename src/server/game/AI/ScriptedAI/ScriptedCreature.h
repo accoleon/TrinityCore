@@ -332,6 +332,44 @@ struct TC_GAME_API ScriptedCastTimeline
     virtual ~ScriptedCastTimeline() = default;
 };
 
+/// A boss script that declares its whole encounter ahead of the pull: its phases and, per phase, the casts of the boss
+/// and its adds from the phase's start, each with its repeat intervals. The bot instance controller reads it through
+/// dynamic_cast (CreatureAI gains no virtual) to plan a pull before it starts, and reads `CurrentPullPhase` to re-plan at
+/// a phase change.
+struct TC_GAME_API ScriptedPullTimeline
+{
+    enum class PhaseStart : uint8
+    {
+        Pull,           // the pull itself
+        HealthPct,      // the boss's health falls to StartHealthPct
+        AfterPrevious   // the previous phase has lasted its ExpectedMs (an end the script decides, such as adds killed)
+    };
+
+    struct PlannedPhase
+    {
+        uint8 Id = 0;
+        char const* Name = "";
+        PhaseStart Start = PhaseStart::Pull;
+        float StartHealthPct = 0.0f;
+        Milliseconds ExpectedMs = 0ms;  // the phase's expected length (the last one: to the kill)
+        std::vector<uint32> TargetOrder; // the creature entries the raid damages in this phase, first to last
+    };
+
+    struct PlannedCast
+    {
+        uint8 Phase = 0;
+        uint32 SpellId = 0;             // the cast the bots see (its cast bar, or the event's own spell)
+        uint32 CasterEntry = 0;         // 0: the boss itself
+        Milliseconds First = 0ms;       // from the phase's start
+        std::vector<Milliseconds> Repeats; // the intervals after each cast, cycled (empty: cast once)
+    };
+
+    virtual void GetPullTimeline(std::vector<PlannedPhase>& phases, std::vector<PlannedCast>& casts) const = 0;
+    /// The phase the encounter is in (0 while not engaged).
+    virtual uint8 CurrentPullPhase() const = 0;
+    virtual ~ScriptedPullTimeline() = default;
+};
+
 class TC_GAME_API BossAI : public ScriptedAI
 {
     public:

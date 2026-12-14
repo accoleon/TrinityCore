@@ -44,6 +44,10 @@ namespace BotOrder
                 .Str("spell_name", info ? (*info->SpellName)[LOCALE_enUS] : "")
                 .Str("state", StateName(order.State)).Str("reason", ReasonName(order.Why))
                 .UInt("attempt", order.Attempt).UInt("replaces", order.Replaces);
+            // The pull plan entry the order carries out: planned (an entry), unplanned (a plan with no entry), or no plan.
+            if (order.PlanVersion)
+                event.UInt("plan_entry", order.PlanEntry).UInt("plan_version", order.PlanVersion)
+                    .Str("plan", order.PlanEntry ? "planned" : "unplanned");
             bool const own = order.Why == Reason::Own;
             switch (order.Kind)
             {

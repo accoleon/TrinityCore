@@ -801,3 +801,23 @@ uint64 BotRotationMgr::FireCooldownOrder(Player* bot, SpellInfo const* info)
     BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
     return id;
 }
+
+void BotRotationMgr::RaidCooldownsOf(Player* member, std::vector<std::tuple<uint32, uint32, uint32>>& out) const
+{
+    if (!member || !sBotMgr->IsBotLoggedIn(member->GetGUID()))
+        return;
+    uint32 const spec = GetRotationSpec(member);
+    BotRotationDsl::Program const* const program = spec ? ResolveRotationProgram(member, spec) : nullptr;
+    if (!program)
+        return;
+    for (GroupCooldownRow const& row : GroupCooldownRowsOf(*program))
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE);
+        if (!row.Raid || !info || !member->HasSpell(row.Spell))
+            continue;
+        uint32 readyIn = 0;
+        if (!member->GetSpellHistory()->IsReady(info))
+            readyIn = uint32(std::max<int64>(1, std::chrono::duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+        out.emplace_back(row.Spell, RecoveryMsOf(info), readyIn);
+    }
+}
