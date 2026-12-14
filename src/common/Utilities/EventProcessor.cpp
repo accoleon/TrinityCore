@@ -37,6 +37,11 @@ EventProcessor::~EventProcessor()
     KillAllEvents(true);
 }
 
+static thread_local uint32 scriptScopeDepth = 0;
+void SpellScriptScope::Enter() { ++scriptScopeDepth; }
+void SpellScriptScope::Leave() { if (scriptScopeDepth) --scriptScopeDepth; }
+bool SpellScriptScope::Active() { return scriptScopeDepth != 0; }
+
 void EventProcessor::Update(uint32 p_time)
 {
     // update time
@@ -52,7 +57,16 @@ void EventProcessor::Update(uint32 p_time)
 
         if (event->IsRunning())
         {
-            if (event->Execute(m_time, p_time))
+            bool deleteEvent;
+            if (event->m_createdInScript)
+            {
+                SpellScriptScope scriptScope;
+                deleteEvent = event->Execute(m_time, p_time);
+            }
+            else
+                deleteEvent = event->Execute(m_time, p_time);
+
+            if (deleteEvent)
             {
                 // completely destroy event if it is not re-added
                 delete event;

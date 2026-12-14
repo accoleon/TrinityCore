@@ -8529,11 +8529,6 @@ bool Spell::CheckEffectTarget(Item const* /*target*/, SpellEffectInfo const& /*s
     return true;
 }
 
-static thread_local uint32 scriptScopeDepth = 0;
-void SpellScriptScope::Enter() { ++scriptScopeDepth; }
-void SpellScriptScope::Leave() { if (scriptScopeDepth) --scriptScopeDepth; }
-bool SpellScriptScope::Active() { return scriptScopeDepth != 0; }
-
 bool Spell::IsTriggered() const
 {
     return (!m_fromClient && (_triggeredCastFlags & TRIGGERED_IS_TRIGGERED_MASK) != 0)
