@@ -1,0 +1,6 @@
+# The 25 bots of the Nek'zali raid finder stage after a worldserver restart with the raid inside map 3004 (run after saveall).
+db "SELECT COUNT(*) FROM characters WHERE online = 1 AND name IN ('Fetrus','Reitris','Barkorneix','Silouk','Sarflichim','Korhelkrur','Gaflonaem','Muzivlaem','Bitriavarr','Thavakarth','Biadakelm','Vleigliadrer','Breidar','Glegliath','Belglarth','Vegla','Haenoux','Flesharnian','Geninarn','Kriabrell','Hikreifleik','Thegei','Treikrobrarl','Saeshu','Sokodreik')" == 25
+db "SELECT COUNT(*) FROM characters WHERE online = 1 AND map = 3004 AND name IN ('Fetrus','Reitris','Barkorneix','Silouk','Sarflichim','Korhelkrur','Gaflonaem','Muzivlaem','Bitriavarr','Thavakarth','Biadakelm','Vleigliadrer','Breidar','Glegliath','Belglarth','Vegla','Haenoux','Flesharnian','Geninarn','Kriabrell','Hikreifleik','Thegei','Treikrobrarl','Saeshu','Sokodreik')" == 25
+log Bots.log "Stage '3470-raid-finder-nekzali.*waited 120 s on '.*' to log in" == 0
+log Bots.log "Staged group .*entered finder dungeon 3316 .*: 25 members" >= 1
+log Bots.log "Stage '3470-raid-finder-nekzali.*done: 177 lines, 177 ok" >= 1
