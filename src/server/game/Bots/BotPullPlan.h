@@ -248,6 +248,25 @@ namespace BotPullPlan
     /// soakers its `Bots`. \a freeze marks the assignment final. Returns whether the assignment changed.
     bool AssignSoak(Plan& plan, uint32 entryId, std::vector<SoakMember> const& members, SoakProjection const& projection, bool freeze);
 
+    /// One kicker as the kick assignment sees it ahead of the cast.
+    struct KickCandidate
+    {
+        ObjectGuid Guid;
+        std::string Name;
+        uint32 Spell = 0;
+        uint8 Rank = 0xFF;              // the interrupt rank (lower first)
+        uint32 ReadyAtMs = 0;           // from the pull: when its interrupt is back
+        uint32 RecoveryMs = 0;
+        bool InRange = false;           // its interrupt reaches the caster from where it stands
+    };
+
+    /// Assigns the kick entry \a entryId the kicker that will carry it out: its member while that one reaches the caster and
+    /// has its interrupt back before the cast's last `KickLeftMs`, else the best-ranked candidate that does, with no other
+    /// kick entry of its own closer than its recovery. \a freeze marks the assignment final. Returns whether it changed.
+    bool AssignKick(Plan& plan, uint32 entryId, std::vector<KickCandidate> const& candidates, bool freeze);
+    /// A kick lands with at least this much of the cast left.
+    constexpr uint32 KickLeftMs = 350;
+
     /// Names \a bot the member of the walk-out entry of \a spell by \a casterEntry nearest \a atMs (its cast's target: the
     /// boss picks it as the cast begins). Returns the entry's id (0: none).
     uint32 AssignWalkOut(Plan& plan, uint32 spell, uint32 casterEntry, uint32 atMs, ObjectGuid bot, std::string const& name);

@@ -1,0 +1,56 @@
+== encounter 18 instance 16 party 22: kill 165.7 s, deaths 0
+   versions 3: v1 pre -1 pull; v2 74172 refusal:Bortralu:group_cooldown:cooldown; v3 106318 refusal:Bortralu:group_cooldown:cooldown
+   orders issued (counted kinds) 15, from a plan entry 12 = 80.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy other
+     external             7       7      0      0 |        7     0    0       0    0     0
+     group_cooldown       5       2      3      0 |        2     0    0       0    0     0
+     kick                 3       3      0      0 |        2     0    0       0    0     1
+     target              23       0     23      0 | 
+     unexplained: {'t_ms': 278, 'kind': 'kick', 'bot': 'Thesorsu', 'entry': 2, 'planned': ['Gardrelvaru'], 'reason': ''}
+== encounter 19 instance 18 party 26: kill 166.3 s, deaths 0
+   versions 5: v1 pre -1 pull; v2 74041 refusal:Bortralw:group_cooldown:cooldown; v3 105948 refusal:Bortralw:group_cooldown:cooldown; v4 133909 refusal:Bortralw:group_cooldown:cooldown; v5 155970 refusal:Bortralw:external:busy
+   orders issued (counted kinds) 17, from a plan entry 13 = 76.5%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy other
+     external             6       6      0      0 |        6     0    0       0    0     0
+     group_cooldown       6       2      4      0 |        2     0    0       0    0     0
+     kick                 5       5      0      0 |        2     0    0       0    0     3
+     target              72       0     72      0 | 
+     unexplained: {'t_ms': 364, 'kind': 'kick', 'bot': 'Farvlarw', 'entry': 2, 'planned': ['Gardrelvarw'], 'reason': ''}
+     unexplained: {'t_ms': 108505, 'kind': 'kick', 'bot': 'Brorzelviaxw', 'entry': 168, 'planned': ['Gardrelvarw'], 'reason': ''}
+     unexplained: {'t_ms': 156693, 'kind': 'kick', 'bot': 'Brorzelviaxw', 'entry': 269, 'planned': ['Gardrelvarw'], 'reason': ''}
+== encounter 20 instance 19 party 28: kill 178.8 s, deaths 0
+   versions 4: v1 pre -1 pull; v2 3769 refusal:Farvlarx:kick:cooldown; v3 74083 refusal:Bortralx:group_cooldown:cooldown; v4 106018 refusal:Bortralx:group_cooldown:cooldown
+   orders issued (counted kinds) 16, from a plan entry 12 = 75.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy other
+     external             6       6      0      0 |        4     2    0       0    0     0
+     group_cooldown       6       2      4      0 |        2     0    0       0    0     0
+     kick                 4       4      0      0 |        2     0    0       0    0     2
+     target              70       0     70      0 | 
+     unexplained: {'t_ms': 446, 'kind': 'kick', 'bot': 'Farvlarx', 'entry': 2, 'planned': ['Gardrelvarx'], 'reason': ''}
+     unexplained: {'t_ms': 110459, 'kind': 'kick', 'bot': 'Brorzelviaxx', 'entry': 260, 'planned': ['Gardrelvarx'], 'reason': ''}
+== encounter 21 instance 20 party 30: kill 188.7 s, deaths 0
+   versions 3: v1 pre -1 pull; v2 133996 refusal:Bortraly:group_cooldown:cooldown; v3 166074 refusal:Bortraly:group_cooldown:cooldown
+   orders issued (counted kinds) 16, from a plan entry 14 = 87.5%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy other
+     external             7       7      0      0 |        5     0    0       0    0     2
+     group_cooldown       6       4      2      0 |        4     0    0       0    0     0
+     kick                 3       3      0      0 |        1     0    0       0    0     2
+     target              71       0     71      0 | 
+     unexplained: {'t_ms': 404, 'kind': 'kick', 'bot': 'Farvlary', 'entry': 2, 'planned': ['Gardrelvary'], 'reason': ''}
+     unexplained: {'t_ms': 26531, 'kind': 'external', 'bot': 'Bortraly', 'entry': 6, 'planned': ['Gaeflarry'], 'reason': ''}
+     unexplained: {'t_ms': 145752, 'kind': 'external', 'bot': 'Saegluky', 'entry': 100, 'planned': ['Bortraly'], 'reason': ''}
+     unexplained: {'t_ms': 176618, 'kind': 'kick', 'bot': 'Brorzelviaxy', 'entry': 154, 'planned': ['Gardrelvary'], 'reason': ''}
+== encounter 22 instance 17 party 24: kill 228.5 s, deaths 0
+   versions 4: v1 pre -1 pull; v2 73964 refusal:Bortralv:group_cooldown:cooldown; v3 105958 refusal:Bortralv:group_cooldown:cooldown; v4 194113 refusal:Bortralv:group_cooldown:cooldown
+   orders issued (counted kinds) 14, from a plan entry 8 = 57.1%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy other
+     external             3       3      0      0 |        3     0    0       0    0     0
+     group_cooldown       8       2      6      0 |        2     0    0       0    0     0
+     kick                 3       3      0      0 |        2     0    0       0    0     1
+     target              47       0     47      0 | 
+     unexplained: {'t_ms': 246, 'kind': 'kick', 'bot': 'Farvlarv', 'entry': 2, 'planned': ['Gardrelvarv'], 'reason': ''}
+== pooled: 5 pulls; kill median 178.8 s, worst 228.5 s; deaths 0; re-plans after a death 0
+   orders 78, from a plan entry 59 = 75.6%
+   external        planned   29  same bot   25 = 86.2%  (none 2, dead 0, refused 0, busy 0, other 2)
+   group_cooldown  planned   12  same bot   12 = 100.0%  (none 0, dead 0, refused 0, busy 0, other 0)
+   kick            planned   18  same bot    9 = 50.0%  (none 0, dead 0, refused 0, busy 0, other 9)
