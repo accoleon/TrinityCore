@@ -1,0 +1,7 @@
+# Rune-fix wave (build bd3355fa19, current boot): counted kills are 25 players, 0 deaths
+log Server.log "encounter 25 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 28 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# not counted: deaths
+log Server.log "encounter 26 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 3 deaths" == 1
+log Server.log "encounter 27 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 1 deaths" == 1
+log Server.log "closed wipe" == 0
