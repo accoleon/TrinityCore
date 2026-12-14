@@ -486,6 +486,10 @@ struct VenomousAbyssBossAI : public BossAI
             return;
         }
 
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) engaged by {} ({}) at {:.1f} yd, instance {}",
+            me->GetName(), me->GetEntry(), who ? who->GetName() : "?", who ? who->GetEntry() : 0,
+            who ? me->GetExactDist(who) : 0.0f, me->GetInstanceId());
+
         BossAI::JustEngagedWith(who);
 
         for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
