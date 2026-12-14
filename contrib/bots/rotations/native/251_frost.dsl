@@ -45,11 +45,12 @@ when in_combat and victim and knows(49998) and self_hp_pct <= 60 and ready(49998
 when in_combat and victim and knows(196770) and enemies_within(8) >= 1 and (ready(51271) or not knows(51271) or target_enemies_within(8) >= 2) and ready(196770) and affordable(196770) -> cast 196770
 when in_combat and victim and knows(51271) and enemies_within(8) >= 1 and ready(51271) -> cast 51271
 # Frostwyrm's Fury right after Pillar.
-when in_combat and victim and knows(279302) and has_aura(51271) and ready(279302) -> cast 279302
+# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
+when in_combat and victim and knows(279302) and has_aura(51271) and ready(279302) and (boss_fight or not is_in_instance) -> cast 279302
 # Empower Rune Weapon at 2 charges, or with Breath of Sindragosa ready and under 60 Runic Power.
 when in_combat and victim and knows(47568) and (charges(47568) >= 2 or (knows(1249658) and ready(1249658) and power(6) < 600)) and ready(47568) -> cast 47568
 # Breath of Sindragosa only inside Pillar.
-when in_combat and victim and knows(1249658) and has_aura(51271) and ready(1249658) and affordable(1249658) -> cast 1249658
+when in_combat and victim and knows(1249658) and has_aura(51271) and ready(1249658) and affordable(1249658) and (boss_fight or not is_in_instance) -> cast 1249658
 when in_combat and victim and knows(439843) and ready(439843) and affordable(439843) -> cast 439843 victim
 
 # AoE (3+ enemies at the target).
@@ -81,4 +82,4 @@ when in_combat and victim and knows(49020) and ready(49020) and affordable(49020
 when in_combat and victim and knows(316239) and not knows(49020) and ready(316239) and affordable(316239) -> cast 316239 victim
 when in_combat and victim and knows(49143) and ready(49143) and affordable(49143) -> cast 49143 victim
 # Raise Dead 46585 (the temporary ghoul).
-when in_combat and victim and knows(46585) and ready(46585) -> cast 46585
+when in_combat and victim and knows(46585) and ready(46585) and (boss_fight or not is_in_instance) -> cast 46585

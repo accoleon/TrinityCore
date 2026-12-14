@@ -36,10 +36,11 @@ when knows(1227280) and ready(1227280) and victim and in_combat and target_aura_
 when knows(34914) and ready(34914) and victim and in_combat and target_aura_remaining(34914) <= 4000 and not ready(1227280) -> cast 34914 victim
 # 2. Halo. 3. Power Infusion.
 when knows(120644) and ready(120644) and in_combat and victim -> cast 120644
-when knows(10060) and self_level >= 58 and ready(10060) and in_combat and victim and not own_aura_up(10060) -> cast 10060
+# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
+when knows(10060) and self_level >= 58 and ready(10060) and in_combat and victim and not own_aura_up(10060) and (boss_fight or not is_in_instance) -> cast 10060
 # Voidform once Vampiric Touch and Shadow Word: Pain are up (SimulationCraft cds: voidform,if=dots up); while a Void
 # Volley charge is up (Voidform 1242171, Crushing Void 1279437) this button is Void Volley, spent at once.
-when knows(228260) and ready(228260) and in_combat and victim and (has_aura(1242171) or has_aura(1279437) or (target_aura_remaining(34914) > 0 and target_aura_remaining(589) > 0)) -> cast 228260 victim
+when knows(228260) and ready(228260) and in_combat and victim and (has_aura(1242171) or has_aura(1279437) or ((boss_fight or not is_in_instance) and target_aura_remaining(34914) > 0 and target_aura_remaining(589) > 0)) -> cast 228260 victim
 # 4. Shadow Word: Madness when it is not on the target or about to fall off, when Insanity is about to cap (raw power,
 # 100 per point: 65 of 100), and during Voidform.
 when knows(335467) and ready(335467) and affordable(335467) and in_combat and victim and (target_aura_remaining(335467) <= 3000 or power(13) >= 6500 or has_aura(194249)) -> cast 335467 victim
