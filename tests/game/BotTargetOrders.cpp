@@ -129,6 +129,68 @@ TEST_CASE("Target planner: the boss is the focus with no add", "[bottarget]")
         REQUIRE(order.State == OrderState::Issued);
 }
 
+namespace
+{
+    ObjectGuid const Vexhul = Guid(510);
+    ObjectGuid const Ithraz = Guid(511);
+
+    Enemy MakeTwin(ObjectGuid guid, uint32 entry, uint64 health, float x, float y)
+    {
+        Enemy enemy = MakeEnemy(guid, entry, UnitKind::Boss, 0, health);
+        enemy.MaxHealth = 1000000;
+        enemy.X = x;
+        enemy.Y = y;
+        enemy.CombatReach = 28.0f;
+        return enemy;
+    }
+}
+
+TEST_CASE("Target planner: two bosses within reach of one another share the dealers by health left", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 10; ++i)
+        dealers.push_back(MakeDealer(i, i % 2 == 0, 100.0f, { Vexhul, Ithraz }));
+    // The Twin Fangs: centres 32 yd apart, each body 28 yd.
+    std::vector<Order> const plan = f.PlanAndCommit(Fight({ MakeTwin(Vexhul, 257361, 1000000, 691.6f, -16.2f),
+        MakeTwin(Ithraz, 257368, 1000000, 691.3f, 15.9f) }, dealers));
+    REQUIRE(CountOn(plan, Vexhul, BotOrder::TargetRole::Focus) == 5);
+    REQUIRE(CountOn(plan, Ithraz, BotOrder::TargetRole::Focus) == 5);
+
+    // Ithraz falls behind to 60% of Vexhul's health left: the dealers move until each boss's rate matches its share
+    // (Vexhul 10/16 of the rate, about 6 of the 10), and the rest keep their boss and their order.
+    std::vector<Order> const later = f.PlanAndCommit(Fight({ MakeTwin(Vexhul, 257361, 1000000, 691.6f, -16.2f),
+        MakeTwin(Ithraz, 257368, 600000, 691.3f, 15.9f) }, dealers, Now + 2000));
+    REQUIRE(CountOn(later, Vexhul, BotOrder::TargetRole::Focus) == 6);
+    REQUIRE(CountOn(later, Ithraz, BotOrder::TargetRole::Focus) == 4);
+    std::size_t kept = 0;
+    for (Order const& order : later)
+        if (order.Id != 0)
+            ++kept;
+    REQUIRE(kept == 9);
+
+    // Within the tolerance nobody moves.
+    std::vector<Order> const steady = f.PlanAndCommit(Fight({ MakeTwin(Vexhul, 257361, 950000, 691.6f, -16.2f),
+        MakeTwin(Ithraz, 257368, 600000, 691.3f, 15.9f) }, dealers, Now + 4000));
+    for (Order const& order : steady)
+        REQUIRE(order.Id != 0);
+}
+
+TEST_CASE("Target planner: bosses far apart keep one focus, the one with the most health left", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 4; ++i)
+        dealers.push_back(MakeDealer(i, true, 100.0f, { Vexhul, Ithraz }));
+    Enemy near = MakeTwin(Vexhul, 1, 800000, 0.0f, 0.0f);
+    Enemy far = MakeTwin(Ithraz, 2, 900000, 100.0f, 0.0f);
+    near.CombatReach = 2.0f;
+    far.CombatReach = 2.0f;
+    std::vector<Order> const plan = f.PlanAndCommit(Fight({ near, far }, dealers));
+    REQUIRE(CountOn(plan, Ithraz, BotOrder::TargetRole::Focus) == 4);
+    REQUIRE(CountOn(plan, Vexhul, BotOrder::TargetRole::Focus) == 0);
+}
+
 TEST_CASE("Target planner: the first priority add is the focus, the shielded boss is held", "[bottarget]")
 {
     Fixture f;
