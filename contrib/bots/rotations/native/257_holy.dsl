@@ -67,8 +67,10 @@ when knows(204883) and ready(204883) and count(party_members, hp_pct <= 80) >= 3
 when knows(596) and ready(596) and count(party_members, hp_pct <= 75) >= 3 and target_hp_pct <= 75 -> cast 596 party_member
 # step 8: a Surge of Light 114255 charge makes Flash Heal instant at half cost - spent on any member at 85 percent.
 when knows(2061) and ready(2061) and has_aura(114255) and target_hp_pct <= 85 -> cast 2061 party_member
-# step 9: Flash Heal (sustained tank damage; each cast cuts Serenity by 6 s): at 80 percent with half the mana, 70 percent with a quarter, 45 percent below that.
-when knows(2061) and ready(2061) and self_mana_pct >= 50 and target_hp_pct <= 80 -> cast 2061 party_member
+# step 9: Flash Heal (sustained damage; each cast cuts Serenity by 6 s, so the Flash Heals are what keep Serenity, its
+# Benediction and its Renews coming): at 90 percent with half the mana, 70 percent with a quarter, 45 percent below that.
+# Holy turns no damage into healing, so a global spent on Smite while a member is at 90 percent is a Flash Heal lost.
+when knows(2061) and ready(2061) and self_mana_pct >= 50 and target_hp_pct <= 90 -> cast 2061 party_member
 when knows(2061) and ready(2061) and self_mana_pct >= 25 and target_hp_pct <= 70 -> cast 2061 party_member
 when knows(2061) and ready(2061) and target_hp_pct <= 45 -> cast 2061 party_member
 # step 10: escaping a hazard - only instants start (the engine holds back cast-time spells), so pick the

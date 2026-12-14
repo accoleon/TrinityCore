@@ -945,7 +945,10 @@ class spell_pri_benediction : public SpellScript
     {
         if (AuraEffect const* benediction = GetCaster()->GetAuraEffect(SPELL_PRIEST_BENEDICTION, EFFECT_0))
             if (roll_chance(benediction->GetAmount()))
-                GetCaster()->CastSpell(GetHitUnit(), SPELL_PRIEST_RENEW, TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);
+                GetCaster()->CastSpell(GetHitUnit(), SPELL_PRIEST_RENEW, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
     }
 
     void Register() override
@@ -2892,10 +2895,26 @@ class spell_pri_lasting_words : public SpellScript
         if (!lastingWordsEff)
             return;
 
-        caster->CastSpell(GetHitUnit(), SPELL_PRIEST_RENEW, CastSpellExtraArgsInit{
+        // "Applies N sec of Renew": the seconds take Renew's duration modifiers (Preemptive Care) and are added to a Renew the
+        // target already has from the priest; with none, a Renew of that duration is applied.
+        int32 duration = lastingWordsEff->GetAmountAsInt();
+        if (Player* modOwner = caster->GetSpellModOwner())
+            modOwner->ApplySpellMod(sSpellMgr->AssertSpellInfo(SPELL_PRIEST_RENEW, GetCastDifficulty()), SpellModOp::Duration, duration);
+
+        Unit* target = GetHitUnit();
+        if (Aura* renew = target->GetAura(SPELL_PRIEST_RENEW, caster->GetGUID()))
+        {
+            int32 const extended = renew->GetDuration() + duration;
+            if (extended > renew->GetMaxDuration())
+                renew->SetMaxDuration(extended);
+            renew->SetDuration(extended);
+            return;
+        }
+
+        caster->CastSpell(target, SPELL_PRIEST_RENEW, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD | TRIGGERED_IGNORE_POWER_COST | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringSpell = GetSpell(),
-            .SpellValueOverrides = { { SPELLVALUE_DURATION, lastingWordsEff->GetAmountAsInt() } }
+            .SpellValueOverrides = { { SPELLVALUE_DURATION, duration } }
         });
     }
 
