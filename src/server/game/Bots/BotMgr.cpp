@@ -1808,7 +1808,7 @@ std::string BotMgr::GenerateBotName(uint8 race, uint8 gender)
     // see. Retry because a single draw can be reserved or already taken.
     for (uint32 attempt = 0; attempt < 50; ++attempt)
     {
-        std::string name = sDB2Manager.GetNameGenEntry(race, gender);
+        std::string name(sDB2Manager.GetNameGenEntry(race, gender, NameType::Name));
         if (name.empty())
             continue;
 
@@ -3144,7 +3144,7 @@ bool BotMgr::InviteBotToGroup(Player* inviter, std::string const& name, std::str
     // group full, level requirement, ...) apply, then let HandleBotGroupInvite
     // accept on the bot's behalf.
     WorldPackets::Party::PartyInviteClient packet((WorldPacket(CMSG_PARTY_INVITE)));
-    packet.TargetName = bot->GetName();
+    packet.Target.Name = bot->GetName();
     inviteBy = "gm";
     inviter->GetSession()->HandlePartyInviteOpcode(packet);
     inviteBy = "bot";
