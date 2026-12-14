@@ -5294,6 +5294,14 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx15 |= SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS;
     });
 
+    // Ironfur (Guardian): each cast is its own stack that falls off at the end of its own duration (retail combat logs
+    // show a removebuffstack per expired cast). A cast does not renew the stacks already up, so the armor follows the
+    // casts of the last few seconds rather than climbing to the stack cap (DB2 SpellMisc has no Attributes15 bit for it)
+    ApplySpellFix({ 192081 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx15 |= SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS;
+    });
+
     // Judgment (Retribution Divine Toll): spell_pal_divine_toll casts it as a triggered spell at up to 5 enemies all
     // around the paladin; DB2 FacingCasterFlags 1 would fail every target behind the caster with UNIT_NOT_INFRONT
     // (Spell::CheckRange checks facing on triggered casts too). Only Divine Toll casts 406957; Judgment 20271 keeps it.
