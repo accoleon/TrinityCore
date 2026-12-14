@@ -2814,7 +2814,12 @@ class spell_dk_reapers_mark_aura : public AuraScript
         if (_exploded || eventInfo.GetActor()->GetGUID() != GetCasterGUID())
             return false;
         DamageInfo const* damage = eventInfo.GetDamageInfo();
-        if (!damage || !damage->GetDamage() || !(damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FROST)))
+        if (!damage || !damage->GetDamage())
+            return false;
+        // Death Strike is physical but counts as Shadowfrost while Dark Talons is active
+        bool const deathStrike = damage->GetSpellInfo() && damage->GetSpellInfo()->Id == DeathStrike
+            && DarkTalonsActive(eventInfo.GetActor());
+        if (!deathStrike && !(damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FROST)))
             return false;
         // The off-hand Obliterate hits, Hyperpyrexia and Icy Death Torrent add no stack
         static constexpr uint32 NoStack[] = { 66198, 1264083, 458169, 439539 };
@@ -2822,14 +2827,16 @@ class spell_dk_reapers_mark_aura : public AuraScript
         return !spell || std::find(std::begin(NoStack), std::end(NoStack), spell->Id) == std::end(NoStack);
     }
 
-    // Dark Talons: Runic Power spending abilities (the Frost Strike hits) count as Shadowfrost while Icy Talons is active
-    static bool CountsAsShadowfrost(Unit const* caster, SpellInfo const* spell)
+    static constexpr uint32 DeathStrike = 49998;
+
+    // Dark Talons: while Icy Talons is active every Shadow or Frost hit, and Death Strike, counts as Shadowfrost
+    // (SimulationCraft's Dark Talons model; the reference kills add 2 or 4 stacks on Obliterate, Howling Blast and
+    // Frost Fever hits as well as on the Runic Power spenders)
+    static bool DarkTalonsActive(Unit const* caster)
     {
         static constexpr uint32 DarkTalons = 436687;
         static constexpr uint32 IcyTalonsBuff = 194879;
-        static constexpr uint32 FrostStrikeHits[] = { 222026, 66196, 325464 };
-        return spell && std::find(std::begin(FrostStrikeHits), std::end(FrostStrikeHits), spell->Id) != std::end(FrostStrikeHits)
-            && caster->HasAura(DarkTalons) && caster->HasAura(IcyTalonsBuff, caster->GetGUID());
+        return caster && caster->HasAura(DarkTalons) && caster->HasAura(IcyTalonsBuff, caster->GetGUID());
     }
 
     int32 StacksFor(ProcEventInfo const& eventInfo) const
@@ -2839,7 +2846,7 @@ class spell_dk_reapers_mark_aura : public AuraScript
         Unit* caster = GetCaster();
         if (!damage || !caster || !caster->HasAura(DeathbringerReapersMark::BindInDarkness))
             return 1;
-        if ((damage->GetSchoolMask() & shadowfrost) != shadowfrost && !CountsAsShadowfrost(caster, damage->GetSpellInfo()))
+        if ((damage->GetSchoolMask() & shadowfrost) != shadowfrost && !DarkTalonsActive(caster))
             return 1;
         return (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) ? 4 : 2;
     }
@@ -2849,6 +2856,9 @@ class spell_dk_reapers_mark_aura : public AuraScript
         PreventDefaultAction();
         int32 const maxStacks = int32(GetSpellInfo()->StackAmount);
         int32 const stacks = StacksFor(eventInfo);
+        TC_LOG_DEBUG("spells.dk", "Reaper's Mark: {} on {} +{} from {} ({} -> {})", eventInfo.GetActor()->GetName(),
+            GetTarget()->GetName(), stacks, eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, GetStackAmount(),
+            std::min<int32>(GetStackAmount() + stacks, maxStacks));
         if (GetStackAmount() + stacks >= maxStacks)
         {
             ModStackAmount(maxStacks - GetStackAmount());
@@ -2861,8 +2871,51 @@ class spell_dk_reapers_mark_aura : public AuraScript
 
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
-        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
+        AuraRemoveMode const mode = GetTargetApplication()->GetRemoveMode();
+        TC_LOG_DEBUG("spells.dk", "Reaper's Mark: removed from {} at {} stacks, mode {}, {} ms left", GetTarget()->GetName(),
+            GetStackAmount(), uint32(mode), GetDuration());
+        if (mode == AURA_REMOVE_BY_EXPIRE)
             Explode();
+        else if (mode == AURA_REMOVE_BY_DEATH && !_exploded)
+            Travel();
+    }
+
+    // "Reaper's Mark travels to an unmarked enemy nearby if the target dies": the stacks and the time left go with it.
+    // DB2 gives no radius; TravelRadius is chosen.
+    void Travel()
+    {
+        static constexpr float TravelRadius = 20.0f;
+        Unit* caster = GetCaster();
+        Unit* dead = GetTarget();
+        int32 const stacks = GetStackAmount();
+        int32 const left = GetDuration();
+        if (!caster || !caster->IsAlive() || left <= 0)
+            return;
+
+        std::list<Unit*> nearby;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(dead, caster, TravelRadius);
+        Trinity::UnitListSearcher searcher(dead, nearby, check);
+        Cell::VisitAllObjects(dead, searcher, TravelRadius);
+        Unit* next = nullptr;
+        for (Unit* unit : nearby)
+        {
+            if (unit == dead || !unit->IsAlive() || !unit->IsInCombat() || !caster->IsValidAttackTarget(unit)
+                || unit->HasAura(GetId(), caster->GetGUID()))
+                continue;
+            if (!next || dead->GetExactDist2dSq(unit) < dead->GetExactDist2dSq(next))
+                next = unit;
+        }
+        if (!next)
+            return;
+
+        caster->CastSpell(next, GetId(), CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        if (Aura* mark = next->GetAura(GetId(), caster->GetGUID()))
+        {
+            mark->SetStackAmount(uint8(std::max(1, stacks)));
+            mark->SetDuration(left);
+        }
+        TC_LOG_DEBUG("spells.dk", "Reaper's Mark: {} died, the mark travels to {} with {} stacks, {} ms left", dead->GetName(),
+            next->GetName(), stacks, left);
     }
 
     void Explode()
@@ -2874,10 +2927,12 @@ class spell_dk_reapers_mark_aura : public AuraScript
         Unit* target = GetTarget();
         if (!caster || !target->IsAlive())
             return;
-        caster->CastSpell(target, DeathbringerReapersMark::Explosion, CastSpellExtraArgsInit{
+        SpellCastResult const result = caster->CastSpell(target, DeathbringerReapersMark::Explosion, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .CustomArg = int32(GetStackAmount())
         });
+        TC_LOG_DEBUG("spells.dk", "Reaper's Mark: {} explodes on {} at {} stacks, cast result {}", caster->GetName(),
+            target->GetName(), GetStackAmount(), uint32(result));
         if (AuraEffect const* exterminate = caster->GetAuraEffect(DeathbringerReapersMark::ExterminateTalent, EFFECT_2))
             DeathbringerReapersMark::GrantExterminate(caster, exterminate->GetAmountAsInt());
     }
