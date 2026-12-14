@@ -18,6 +18,7 @@
 #include "tc_catch2.h"
 #include "BotOrderBoard.h"
 #include "BotTargetPlanner.h"
+#include "BotOutputModel.h"
 #include <cmath>
 #include <string>
 
@@ -501,4 +502,121 @@ TEST_CASE("Target planner: healers take the focus, a tank only a priority focus 
     REQUIRE(CountOn(bossPlan, Nekzali, BotOrder::TargetRole::Focus) == 2);
     for (Order const& order : bossPlan)
         REQUIRE(order.Bot != freeTank.Bot);
+}
+
+TEST_CASE("Target strategy: boss-through needs the projected healing over the projected damage taken by the margin", "[bottarget]")
+{
+    StrategyInput input;
+    input.PriorRatePerSec = 2000000.0f;
+    input.WorkLeft = 100e6;
+    input.MaxEnergy = 100.0f;
+    input.EnergyPerSec = 4.0f / 9.0f;
+    input.EnergyPerAdd = 5.0f;
+    input.AddsPerWave = 6;
+    input.WaveEverySec = 40.0f;
+    StrategyConfig config;
+    config.GateOnHealing = false;
+    REQUIRE(ChooseStrategy(input, config).BossThrough);     // nothing projected: the damage test alone
+
+    input.TakenPerSec = 600000.0f;
+    input.HealPerSec = 600000.0f * 1.15f + 1.0f;
+    StrategyVerdict verdict = ChooseStrategy(input, config);
+    REQUIRE(verdict.BossThrough);
+    REQUIRE(verdict.HealOk);
+
+    input.HealPerSec = 600000.0f * 1.10f;                   // covers the damage, not by the margin
+    verdict = ChooseStrategy(input, config);
+    REQUIRE(!verdict.BossThrough);
+    REQUIRE(!verdict.HealOk);
+    REQUIRE(std::string(verdict.Why) == "healing_short");
+
+    // The damage test comes first: too slow is rage_before_kill whatever the healing.
+    input.HealPerSec = 2e6f;
+    input.WorkLeft = 200e6;
+    verdict = ChooseStrategy(input, config);
+    REQUIRE(std::string(verdict.Why) == "rage_before_kill");
+
+    // A held boss-through leaves at once when the healing test fails.
+    HysteresisConfig const hysteresis;
+    StrategyVerdict held;
+    held.KillSec = 50.0f;
+    held.MarginSec = 2.0f;
+    held.HealOk = false;
+    held.CurveGates = false;
+    char const* why = "";
+    REQUIRE(!KeepStrategy(true, true, held, 60.0f, 1.0f, hysteresis, why));
+    held.HealOk = true;
+    held.BossCurve.SustainOk = false;                       // the curve only reports
+    REQUIRE(KeepStrategy(true, true, held, 60.0f, 1.0f, hysteresis, why));
+}
+
+TEST_CASE("Output model: a build row overrides the spec row, x is clamped, a spec with no row takes its role's median", "[bottarget]")
+{
+    using namespace BotOutputModel;
+    Table table;
+    Row arcane;
+    arcane.Spec = 62;
+    arcane.Build = "*";
+    arcane.A = -337642.0;
+    arcane.B = 1293.6;
+    arcane.XMin = 276.8;
+    arcane.XMax = 330.8;
+    arcane.Spread = 18000.0;
+    table.Add(arcane, Role::Damage);
+    Row build = arcane;
+    build.Build = "export:09b81271";
+    build.A = 100000.0;
+    build.B = 0.0;
+    table.Add(build, Role::Damage);
+    Row fire;
+    fire.Spec = 63;
+    fire.Build = "*";
+    fire.A = 30000.0;
+    fire.XMin = 278.0;
+    fire.XMax = 330.0;
+    table.Add(fire, Role::Damage);
+    Row frost = fire;
+    frost.Spec = 64;
+    frost.A = 46000.0;
+    table.Add(frost, Role::Damage);
+
+    Projection p = table.Project(62, "", Role::Damage, 320.0, 0.0);
+    REQUIRE(std::string(p.Source) == "spec");
+    REQUIRE(std::fabs(p.Rate - (-337642.0 + 1293.6 * 320.0)) < 1.0);
+    // Below the fitted range the line would be negative: x is clamped to x_min.
+    p = table.Project(62, "", Role::Damage, 62.0, 0.0);
+    REQUIRE(std::fabs(p.Rate - (-337642.0 + 1293.6 * 276.8)) < 1.0);
+    REQUIRE(p.Rate > 0.0);
+    p = table.Project(62, "export:09b81271", Role::Damage, 320.0, 0.0);
+    REQUIRE(std::string(p.Source) == "build");
+    REQUIRE(std::fabs(p.Rate - 100000.0) < 1.0);
+    p = table.Project(62, "export:unknown", Role::Damage, 320.0, 0.0);
+    REQUIRE(std::string(p.Source) == "spec");
+    // Spec 66 has no row: the median of the three damage rows at x 320 (30000, 46000, 76310).
+    p = table.Project(66, "", Role::Damage, 320.0, 0.0);
+    REQUIRE(std::string(p.Source) == "role");
+    REQUIRE(std::fabs(p.Rate - 46000.0) < 1.0);
+    REQUIRE(table.Project(66, "", Role::Tank, 320.0, 0.0).Rate == 0.0);
+}
+
+TEST_CASE("Output model: a healer's mana over the kill and the rites' stacks", "[bottarget]")
+{
+    using namespace BotOutputModel;
+    Row healer;
+    healer.ManaSpentPerSec = 2000.0;
+    healer.ManaRegenPerSec = 1000.0;
+    REQUIRE(ManaShareOverHorizon(healer, 250000.0, 200.0) == 1.0);    // dry at 250 s
+    // Dry at 100 s of 200: the second half at regeneration's share (0.5).
+    REQUIRE(std::fabs(ManaShareOverHorizon(healer, 100000.0, 200.0) - 0.75) < 1e-9);
+    healer.ManaSpentPerSec = -1.0;                                      // no mana logged
+    REQUIRE(ManaShareOverHorizon(healer, 0.0, 200.0) == 1.0);
+
+    // Two rites 10 s apart lasting 44 s, over 60 s: one stack 10-20 s, two 20-54 s, one 54-60 s... (refresh: both end at 64).
+    RiteLoad load = LoadOfRites({ 10.0f, 20.0f }, 60.0, 44.0, 99);
+    REQUIRE(load.Events == 2);
+    REQUIRE(load.MaxStacks == 2);
+    REQUIRE(std::fabs(load.MeanStacks - (10.0 * 1 + 40.0 * 2) / 60.0) < 1e-9);
+    load = LoadOfRites({ 10.0f, 70.0f }, 60.0, 44.0, 99);       // the second after the horizon
+    REQUIRE(load.Events == 1);
+    REQUIRE(std::fabs(load.MeanStacks - 44.0 / 60.0) < 1e-9);
 }

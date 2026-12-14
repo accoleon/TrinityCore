@@ -25,6 +25,7 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotOutputModel.h"
 #include "BotRotationMgr.h"
 #include "BotTargetPlanner.h"
 #include "Creature.h"
@@ -114,37 +115,12 @@ namespace
           0.385f, 263050, 20200.0f, 76900.0f / 25.0f, 204000.0f / 25.0f },
     };
 
-    /// A healer spec's effective healing a second against its item level (clamped to the fitted range) and its overheal
-    /// share, from tools/dps-model `fit --metric healing` over raid finder Nek'zali kills: the capacity is the gross rate,
-    /// healing over (1 - overheal share).
-    struct HealerPrior { uint32 Spec; float A; float B; float MinIlvl; float MaxIlvl; float Overheal; };
-    HealerPrior const HealerPriors[] =
+    /// A healer's projected gross healing a second (its effective rate over 1 - its overheal share: the capacity a heavier
+    /// damage intake can use), from `bot_heal_model`.
+    double ModelGrossHealing(BotOutputModel::Projection const& projection)
     {
-        { 65, -272652.4f, 1079.8576f, 275.7f, 332.3f, 0.4056f },
-        { 105, -116321.8f, 537.7900f, 263.0f, 328.9f, 0.4991f },
-        { 256, -85516.0f, 530.9155f, 273.6f, 331.1f, 0.5765f },
-        { 257, 56720.5f, 0.0f, 278.7f, 329.6f, 0.6942f },
-        { 264, 41986.5f, 0.0f, 277.8f, 331.2f, 0.2087f },
-        { 270, 55060.2f, 0.0f, 292.0f, 327.8f, 0.4246f },
-        { 1468, 6669.2f, 74.8684f, 254.4f, 330.2f, 0.3867f },
-    };
-
-    HealerPrior const* HealerPriorOf(Player const* healer)
-    {
-        uint32 const spec = uint32(healer->GetPrimarySpecialization());
-        for (HealerPrior const& prior : HealerPriors)
-            if (prior.Spec == spec)
-                return &prior;
-        return nullptr;
-    }
-
-    float PriorGrossHealing(Player const* healer)
-    {
-        HealerPrior const* const prior = HealerPriorOf(healer);
-        if (!prior)
-            return 0.0f;
-        float const ilvl = std::clamp(healer->GetAverageItemLevel(), prior->MinIlvl, prior->MaxIlvl);
-        return std::max(0.0f, prior->A + prior->B * ilvl) / (1.0f - prior->Overheal);
+        double const overheal = projection.HasRow ? std::clamp(projection.Fit.Overheal, 0.0, 0.9) : 0.4;
+        return projection.Rate / (1.0 - overheal);
     }
 
     /// What one cast of \a direct (and its damage over time \a dot, 0: the same spell) does to one player, from the spell
@@ -185,28 +161,15 @@ namespace
         return nullptr;
     }
 
-    /// The party's damage a second expected before a pull: the sum of its members' per-spec rates. The rates are the
-    /// median damage a second per player of each spec measured on raid finder Nek'zali kills; a spec not listed counts
-    /// its role's floor. A learned per-spec model replaces this function.
+    /// The party's damage a second expected before a pull: the sum of its living members' projected single-target damage
+    /// (`bot_dps_model`: spec, talent build, item level or primary stat) times their role's presence factor.
     float PriorRaidRate(std::vector<Player*> const& members)
     {
-        static std::unordered_map<uint32, float> const perSpec =
-        {
-            { 250, 46.8f }, { 102, 98.5f }, { 104, 42.1f }, { 105, 5.9f }, { 62, 153.7f }, { 63, 65.7f }, { 64, 77.9f },
-            { 65, 18.2f }, { 70, 104.4f }, { 256, 15.2f }, { 257, 16.4f }, { 258, 86.0f }, { 262, 190.4f }, { 263, 153.4f },
-            { 264, 34.3f }, { 71, 73.4f }, { 72, 63.3f },
-        };
-        float total = 0.0f;
+        double total = 0.0;
         for (Player* const member : members)
-        {
-            if (!member->IsAlive())
-                continue;
-            auto const itr = perSpec.find(uint32(member->GetPrimarySpecialization()));
-            float const kps = itr != perSpec.end() ? itr->second
-                : sBotLfgMgr->IsPartyTank(member) ? 40.0f : sBotRotationMgr->IsPartyHealer(member) ? 15.0f : 80.0f;
-            total += kps * 1000.0f;
-        }
-        return total;
+            if (member->IsAlive())
+                total += sBotOutputModel->Damage(member).Rate * sBotOutputModel->DamagePresence(member);
+        return float(total);
     }
 
     /// The pull's measured rate replaces the prior over its first this many seconds.
@@ -261,6 +224,7 @@ namespace
         uint32 overhealN = 0;
         double mana = 0.0;
         double maxMana = 0.0;
+        std::vector<std::pair<Player*, BotOutputModel::Projection>> healers;
         input.PriorRatePerSec = PriorRaidRate(members);
         for (Player* const member : members)
         {
@@ -278,12 +242,14 @@ namespace
             {
                 if (ai)
                     healed += double(ai->FightHealing());
-                priorCapacity += PriorGrossHealing(member);
-                if (HealerPrior const* const prior = HealerPriorOf(member))
+                BotOutputModel::Projection projection = sBotOutputModel->Healing(member);
+                priorCapacity += ModelGrossHealing(projection);
+                if (projection.HasRow)
                 {
-                    overhealSum += prior->Overheal;
+                    overhealSum += projection.Fit.Overheal;
                     ++overhealN;
                 }
+                healers.push_back({ member, std::move(projection) });
                 if (member->GetMaxPower(POWER_MANA) > 0)
                 {
                     mana += member->GetPower(POWER_MANA);
@@ -424,13 +390,45 @@ namespace
                         if (to > 0.0f)
                             common.CooldownSec.emplace_back(std::max(0.0f, from), to);
                     }
-        // Boss-through: each arrival a rite (the measured priors' amounts; the spell data's tick, duration and stack cap).
+        // A rite's cost: `bot_rite_model` (the raid's measured totals, per player), else the encounter's priors.
+        BotOutputModel::RiteRow riteModel;
+        bool const riteModelled = sBotOutputModel->Rite(rite.RiteSpell, riteModel) && riteModel.Players > 0.0;
+        float const riteBurstPerPlayer = riteModelled ? float(riteModel.Burst / riteModel.Players) : rite.RiteBurstPerPlayer;
+        float const riteDotPerPlayerSec = riteModelled ? float(riteModel.PerStackPerSec / riteModel.Players) : rite.RiteDotPerPlayerSec;
+        float const riteDotSec = riteModelled && riteModel.DotSec > 0.0 ? float(riteModel.DotSec)
+            : riteData.DotSec > 0.0f ? riteData.DotSec : 44.0f;
+
+        // The healing test over the projected kill (the boss and the phase adds left, at the projected rate): the healers'
+        // projected gross healing a second, each cut by its mana over the kill, against the damage taken a second besides
+        // the rites, each active rite stack's rate and each rite's direct hit over the kill, every walking add arriving.
+        float const projectedRate = input.MeasuredRatePerSec > 0.0f ? input.MeasuredWeight * input.MeasuredRatePerSec
+            + (1.0f - input.MeasuredWeight) * input.PriorRatePerSec : input.PriorRatePerSec;
+        BotTargetPlan::StrategyConfig strategyConfig;
+        strategyConfig.GateOnHealing = false;
+        float const killSec = projectedRate > 0.0f ? std::min(float(killWork / projectedRate), strategyConfig.MaxKillSec) : 0.0f;
+        double modelHealing = 0.0;
+        float lowestManaShare = 1.0f;
+        for (auto const& [healer, projection] : healers)
+        {
+            float const share = projection.HasRow
+                ? float(BotOutputModel::ManaShareOverHorizon(projection.Fit, healer->GetPower(POWER_MANA), killSec)) : 1.0f;
+            lowestManaShare = std::min(lowestManaShare, share);
+            modelHealing += ModelGrossHealing(projection) * share;
+        }
+        BotOutputModel::RiteLoad const riteLoad = BotOutputModel::LoadOfRites(arrivals, killSec, riteDotSec, riteData.MaxStacks);
+        float const ritePerStack = riteDotPerPlayerSec * float(members.size());
+        float const riteBurst = riteBurstPerPlayer * float(members.size());
+        input.HealPerSec = std::max(measuredCapacity, float(modelHealing));
+        input.TakenPerSec = killSec > 0.0f ? baseTaken + ritePerStack * float(riteLoad.MeanStacks)
+            + riteBurst * float(riteLoad.Events) / killSec : 0.0f;
+
+        // Boss-through: each arrival a rite (the measured amounts; the spell data's tick and stack cap).
         input.BossCurve = common;
         input.BossCurve.EventSec = arrivals;
-        input.BossCurve.BurstPct = rite.RiteBurstPerPlayer * toPct;
+        input.BossCurve.BurstPct = riteBurstPerPlayer * toPct;
         input.BossCurve.DotTickSec = riteData.TickSec;
-        input.BossCurve.DotPctPerTick = rite.RiteDotPerPlayerSec * riteData.TickSec * toPct;
-        input.BossCurve.DotSec = riteData.DotSec > 0.0f ? riteData.DotSec : 44.0f;
+        input.BossCurve.DotPctPerTick = riteDotPerPlayerSec * riteData.TickSec * toPct;
+        input.BossCurve.DotSec = riteDotSec;
         input.BossCurve.DotMaxStacks = riteData.MaxStacks;
         // The split: each add killed on its walk, its death a blight (the spell data's amounts).
         input.SplitCurve = common;
@@ -442,7 +440,7 @@ namespace
         input.SplitCurve.DotSec = blight.DotSec;
         input.SplitCurve.DotMaxStacks = blight.MaxStacks;
 
-        BotTargetPlan::StrategyVerdict const verdict = BotTargetPlan::ChooseStrategy(input, BotTargetPlan::StrategyConfig());
+        BotTargetPlan::StrategyVerdict const verdict = BotTargetPlan::ChooseStrategy(input, strategyConfig);
         char const* why = verdict.Why;
         bool chosen = BotTargetPlan::KeepStrategy(strategy.Known, strategy.BossThrough, verdict, fightSec, input.MeasuredWeight,
             BotTargetPlan::HysteresisConfig(), why);
@@ -456,8 +454,7 @@ namespace
             chosen = false;
             why = "forced_split";
         }
-        float const rate = input.MeasuredRatePerSec > 0.0f ? input.MeasuredWeight * input.MeasuredRatePerSec
-            + (1.0f - input.MeasuredWeight) * input.PriorRatePerSec : input.PriorRatePerSec;
+        float const rate = projectedRate;
         bool const changed = !strategy.Known || strategy.BossThrough != chosen;
         auto curveFields = [&](BotEvent& ev, char const* prefix, BotTargetPlan::HealthCurve const& curve)
         {
@@ -498,6 +495,47 @@ namespace
             BotEvent ev("Group", "controller", "target_strategy");
             fill(ev);
             ev.Bool("changed", strategy.Known).Emit();
+        }
+        if (changed)
+        {
+            bool const damageOk = verdict.KillSec > 0.0f && verdict.KillSec <= strategyConfig.MaxKillSec && verdict.MarginSec >= 0.0f;
+            BotEvent("Group", "controller", "strategy").Bot(reader).By("framework").UInt("party", groupGuid.GetCounter())
+                .UInt("encounter", encounter).Real("fight_s", fightSec)
+                .Real("raid_dps", rate).Real("prior_dps", input.PriorRatePerSec).Real("measured_dps", input.MeasuredRatePerSec)
+                .Real("measured_weight", input.MeasuredWeight).Real("boss_health", double(boss->GetHealth()))
+                .Real("echo_health", phaseAddsWork).Real("kill_work", killWork).Str("phase", beforePhase ? "stage_one" : phaseAddsAlive ? "intermission" : "stage_two")
+                .Real("kill_eta", killSec).Real("horizon_eta", verdict.KillSec).Real("rage_eta", verdict.RageSec)
+                .Real("kill_margin", strategyConfig.KillMargin).Real("margin_s", verdict.MarginSec).Bool("damage_ok", damageOk)
+                .Real("heal_ps", input.HealPerSec).Real("heal_model_ps", modelHealing).Real("heal_measured_ps", measuredCapacity)
+                .UInt("healers", uint32(healers.size())).Real("mana_share_min", lowestManaShare)
+                .Real("taken_ps", input.TakenPerSec).Real("base_taken_ps", baseTaken).Real("stacks", riteLoad.MeanStacks)
+                .UInt("max_stacks", riteLoad.MaxStacks).UInt("rites", riteLoad.Events).Real("rite_per_stack_ps", ritePerStack)
+                .Real("rite_burst", riteBurst).Bool("rite_model", riteModelled)
+                .Real("margin", strategyConfig.HealMargin).Bool("heal_ok", verdict.HealOk)
+                .Str("verdict", verdict.BossThrough ? "boss" : "split").Str("choice", chosen ? "boss" : "split").Str("why", why)
+                .Bool("changed", strategy.Known).Emit();
+        }
+        // Each member's projection, once a pull: what the raid's prior is the sum of.
+        if (!strategy.Projected)
+        {
+            strategy.Projected = true;
+            for (Player* const member : members)
+            {
+                BotOutputModel::Projection const damage = sBotOutputModel->Damage(member);
+                BotEvent ev("Group", "controller", "bot_projection");
+                ev.Bot(member).By("framework").UInt("party", groupGuid.GetCounter()).UInt("encounter", encounter)
+                    .UInt("spec", uint32(member->GetPrimarySpecialization())).Str("build", BotOutputModel::Store::BuildKeyOf(member))
+                    .Real("item_level", member->GetAverageItemLevel()).Bool("alive", member->IsAlive())
+                    .Real("dps", damage.Rate).Real("dps_spread", damage.Spread).Str("dps_source", damage.Source)
+                    .Real("presence", sBotOutputModel->DamagePresence(member));
+                if (sBotRotationMgr->IsPartyHealer(member))
+                {
+                    BotOutputModel::Projection const healing = sBotOutputModel->Healing(member);
+                    ev.Real("hps", healing.Rate).Real("hps_gross", ModelGrossHealing(healing)).Real("hps_spread", healing.Spread)
+                        .Str("hps_source", healing.Source).Int("mana", member->GetPower(POWER_MANA)).Int("mana_max", member->GetMaxPower(POWER_MANA));
+                }
+                ev.Emit();
+            }
         }
         if (changed || getMSTimeDiff(strategy.LoggedMs, now) >= 5000)
         {

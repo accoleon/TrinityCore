@@ -26,6 +26,7 @@
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotEncounterReport.h"
+#include "BotOutputModel.h"
 #include "BotHealPredict.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
@@ -263,6 +264,8 @@ void BotMgr::Initialize()
     sBotHealPredict->LoadLearned();
     // The (ScriptName, EventMap event id) -> spell table of the boss-script prediction.
     sBotHealPredict->LoadBossEvents();
+    // The learned damage, healing and rite tables of the instance controller's projection (bot_dps_model and its kin).
+    sBotOutputModel->Load();
     // The auras and casts that end in an area spell at a known centre (bot_hazard_spell_area).
     BotHazard::LoadSpellAreas();
     // The creatures kept away from and stood in the way of (bot_hazard_creature_reach / _charge).

@@ -9,6 +9,7 @@
 
 #include "BotTalentMgr.h"
 #include "BotEventLog.h"
+#include "CryptoHash.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Log.h"
@@ -21,6 +22,7 @@
 #include "StringFormat.h"
 #include "Util.h"
 #include <algorithm>
+#include <cctype>
 #include <limits>
 #include <map>
 #include <mutex>
@@ -567,6 +569,25 @@ bool BotTalentMgr::FindNamedBuild(std::string_view name, NamedBuildInfo* info) c
     if (build && info)
         *info = build->Info;
     return build != nullptr;
+}
+
+std::string BotTalentMgr::BuildKey(Player const* bot) const
+{
+    std::string build;
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        auto const itr = _checked.find(bot->GetGUID());
+        if (itr == _checked.end() || itr->second.Spec != uint32(bot->GetPrimarySpecialization()))
+            return std::string();
+        build = itr->second.Build;
+    }
+    if (build.empty() || build == "spec")
+        return std::string();
+    if (FindNamed(build))
+        return build;
+    std::string hex = ByteArrayToHexStr(Trinity::Crypto::SHA1::GetDigestOf(build));
+    std::transform(hex.begin(), hex.end(), hex.begin(), [](char c) { return char(std::tolower(uint8(c))); });
+    return "export:" + hex.substr(0, 8);
 }
 
 std::string BotTalentMgr::GetOverride(ObjectGuid guid)
