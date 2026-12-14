@@ -5060,7 +5060,10 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
     // damage, and a damage-seated bot specced into a healer is not this run's
     // healer. `PLAYER_ROLE_LEADER` is queue bookkeeping, not a role, so it is
     // masked out before the role is asked whether it says anything at all.
-    uint8 const role = sBotLfgMgr->GetRole(bot);
+    // A bot a stage file seated apart from its specialization (`finder_role`) keeps its spec and rotation
+    // (`BotLfgMgr::ApplyQueuedRoleSpec`) and plays that spec as a player who queues off-role does: a
+    // healer specialization seated as damage still heals the party, so the specialization decides.
+    uint8 const role = sBotLfgMgr->GetStagedFinderRole(bot->GetGUID()) ? uint8(0) : sBotLfgMgr->GetRole(bot);
     if (role)
         return (role & lfg::PLAYER_ROLE_HEALER) != 0;
 
