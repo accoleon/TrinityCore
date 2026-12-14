@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_20_world_i1712_twin_fangs_fidelity.sql'" == 1
+db world "SELECT BaseAttackTime FROM creature_template WHERE entry=257368" == 2750
+db world "SELECT DamageModifier FROM creature_template_difficulty WHERE Entry=257368 AND DifficultyID=17" == 33
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (99401771,99401772)" == 0
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (1289153,1290814)" == 2
