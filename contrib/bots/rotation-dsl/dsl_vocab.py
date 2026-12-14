@@ -77,6 +77,7 @@ GATES: dict[str, tuple[str, int]] = {
     "ready": ("bool", 1),
     "affordable": ("bool", 1),          # the bot can pay the spell's cost now (SpellInfo::CalcPowerCost with the bot's modifiers)
     "has_aura": ("bool", 1),
+    "has_my_aura": ("bool", 1),   # inside a quantifier: the element carries the aura cast by the bot itself
     "aura_stacks": ("int", 1),
     "effect_value": ("int", 2),         # (spell, effect index): the effect's amount as the bot would cast it now (SpellEffectInfo::CalcValue with the bot as caster); 0 for an unknown spell or index
     "find_aura": ("bool", 1),
