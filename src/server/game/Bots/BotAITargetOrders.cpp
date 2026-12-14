@@ -186,9 +186,8 @@ namespace
     }
 
     /// The party's damage a second expected before a pull: the sum of its members' per-spec rates. The rates are the
-    /// median damage a second per player of each spec over five raid finder Nek'zali kills on the bots tip
-    /// (docs/evidence/i1777a/prior-per-spec.txt); a spec not listed counts its role's floor. A learned per-spec model
-    /// replaces this function.
+    /// median damage a second per player of each spec measured on raid finder Nek'zali kills; a spec not listed counts
+    /// its role's floor. A learned per-spec model replaces this function.
     float PriorRaidRate(std::vector<Player*> const& members)
     {
         static std::unordered_map<uint32, float> const perSpec =
