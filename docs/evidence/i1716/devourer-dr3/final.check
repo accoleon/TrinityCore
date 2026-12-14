@@ -1,0 +1,6 @@
+# Final build e9d567962c (boot of the 2026_12_14_05 re-apply): raid finder Nek'zali kills in the band with 25 players
+# and 0 deaths; no wipe; the form-entry conversion fired; the Devourer row carries both entry gates.
+log Server.log "BotEncounterReport: encounter .*Nek'zali.* closed kill after (19[2-9]|2[0-3][0-9]|240)\.[0-9] s: 25 players, .* 0 deaths" >= 2
+log Server.log "BotEncounterReport: encounter .*Nek'zali.* closed (wipe|fail)" == 0
+log Server.log "enters Void Metamorphosis with Hungering Slash: Reaper's Toll granted" >= 3
+db "SELECT LOCATE('not has_aura(1217607) and not has_aura(1239525) -> cast 1245412 victim', rotation) > 0 AND LOCATE('has_aura(1217607) or not knows(1217605)', rotation) > 0 FROM bot_rotation_strategies WHERE name='native' AND spec_id=1480" == 1
