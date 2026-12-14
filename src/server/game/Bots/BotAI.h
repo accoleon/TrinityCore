@@ -1176,6 +1176,7 @@ private:
     uint32 _encounterMoveLogMs = 0;
     /// The last stand line per kind (tank, melee rim, role) and the last 5 s sample.
     uint32 _encounterStandLogMs = 0;
+    uint32 _encounterTankHeldLogMs = 0;        // the last tank_held_boss stand line
     uint8 _encounterStandKind = 0;
     /// The ranged or healer encounter stand: whether a walk to the slot is under way, and the fight as the bot last stood
     /// still in it (position, target, rank among its posture, member count, hazard count), read to name what starts a walk.
