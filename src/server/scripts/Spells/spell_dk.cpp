@@ -2161,10 +2161,15 @@ class spell_dk_infliction_of_sorrow : public SpellScript
         if (!tick || !tick->GetPeriod())
             return;
 
+        // Blood Plague's tick has no base points, only an attack power coefficient: the tick amount with the caster's damage bonuses is
+        // the estimated amount, the raw amount is 0.
         AuraEffect const* talent = caster->GetAuraEffect(SPELL_INFLICTION_OF_SORROW, EFFECT_1);
         AuraEffect const* extend = caster->GetAuraEffect(SPELL_INFLICTION_OF_SORROW, EFFECT_2);
-        int32 const remainingTicks = plague->GetDuration() / tick->GetPeriod();
-        int32 const damage = talent ? CalculatePct(tick->GetAmount() * remainingTicks, talent->GetAmount()) : 0;
+        int32 const remainingTicks = tick->GetRemainingTicks();
+        float const tickAmount = tick->GetEstimatedAmount().value_or(tick->GetAmount());
+        int32 const damage = talent ? int32(CalculatePct(tickAmount * remainingTicks, talent->GetAmount())) : 0;
+        TC_LOG_DEBUG("spells.dk", "Infliction of Sorrow: {} on {}: plague tick {:.0f} x {} remaining ticks, {}% = {}", caster->GetName(),
+            target->GetName(), tickAmount, remainingTicks, talent ? talent->GetAmount() : 0, damage);
 
         if (extend)
         {
@@ -2179,7 +2184,87 @@ class spell_dk_infliction_of_sorrow : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_dk_infliction_of_sorrow::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        // EFFECT_4 is Blood's damage effect (spell_dk_vampiric_strike_spec_damage)
+        OnEffectHitTarget += SpellEffectFn(spell_dk_infliction_of_sorrow::HandleHit, EFFECT_4, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 433895 - Vampiric Strike: the tooltip deals $?a137007[$s1][$s5]. EFFECT_0 (single target) is Unholy's damage, EFFECT_4 (the target and
+// enemies near it) every other spec's, Blood's included; a rune weapon (no spec aura) strikes with EFFECT_4 like its Blood owner.
+class spell_dk_vampiric_strike_spec_damage : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 } }) && ValidateSpellInfo({ SPELL_DK_UNHOLY });
+    }
+
+    void PreventUnholyEffect(SpellEffIndex effIndex)
+    {
+        if (!GetCaster()->HasAura(SPELL_DK_UNHOLY))
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void PreventOtherSpecEffect(SpellEffIndex effIndex)
+    {
+        if (GetCaster()->HasAura(SPELL_DK_UNHOLY))
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_dk_vampiric_strike_spec_damage::PreventUnholyEffect, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectLaunchTarget += SpellEffectFn(spell_dk_vampiric_strike_spec_damage::PreventOtherSpecEffect, EFFECT_4, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 434422 - Vampiric Strike (heal): heals $?a137007[$434422s2][$434422s3]% of maximum health; EFFECT_0 (heal pct) has no base points, the
+// percent is EFFECT_1 for Unholy and EFFECT_2 for the other specs.
+class spell_dk_vampiric_strike_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } }) && ValidateSpellInfo({ SPELL_DK_UNHOLY });
+    }
+
+    void HandleHeal(SpellEffIndex /*effIndex*/)
+    {
+        SpellEffIndex const pctIndex = GetCaster()->HasAura(SPELL_DK_UNHOLY) ? EFFECT_1 : EFFECT_2;
+        SetEffectValue(GetEffectInfo(pctIndex).CalcValue(GetCaster()));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dk_vampiric_strike_heal::HandleHeal, EFFECT_0, SPELL_EFFECT_HEAL_PCT);
+    }
+};
+
+// 434153 - Gift of the San'layn: increases Essence of the Blood Queen's effectiveness by $?a137007[$434153s1][$434153s4]%. EFFECT_0, 1, 6
+// and 8 (80%) are Unholy's modifiers, EFFECT_3, 4 and 7 (200%) every other spec's; the other spec's set is zeroed so they do not multiply.
+class spell_dk_gift_of_the_sanlayn_spec : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_8 } }) && ValidateSpellInfo({ SPELL_DK_UNHOLY });
+    }
+
+    void ZeroUnlessUnholy(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        if (!GetUnitOwner()->HasAura(SPELL_DK_UNHOLY))
+            amount = 0;
+    }
+
+    void ZeroIfUnholy(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        if (GetUnitOwner()->HasAura(SPELL_DK_UNHOLY))
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        for (SpellEffIndex unholy : { EFFECT_0, EFFECT_1, EFFECT_6, EFFECT_8 })
+            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_gift_of_the_sanlayn_spec::ZeroUnlessUnholy, unholy, SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL);
+        for (SpellEffIndex other : { EFFECT_3, EFFECT_4, EFFECT_7 })
+            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_gift_of_the_sanlayn_spec::ZeroIfUnholy, other, SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL);
     }
 };
 
@@ -3517,6 +3602,9 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_vampiric_strike_buff);
     RegisterSpellScript(spell_dk_vampiric_strike);
     RegisterSpellScript(spell_dk_infliction_of_sorrow);
+    RegisterSpellScript(spell_dk_vampiric_strike_spec_damage);
+    RegisterSpellScript(spell_dk_vampiric_strike_heal);
+    RegisterSpellScript(spell_dk_gift_of_the_sanlayn_spec);
     RegisterSpellScript(spell_dk_dark_transformation_gift);
     RegisterSpellScript(spell_dk_reaper_of_souls);
     RegisterSpellScript(spell_dk_rime);
