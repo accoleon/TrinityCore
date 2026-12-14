@@ -16,6 +16,8 @@
  */
 
 #include "TotemAI.h"
+#include "BotDungeonMgr.h"
+#include "BotEventLog.h"
 #include "CellImpl.h"
 #include "Creature.h"
 #include "GridNotifiers.h"
@@ -75,8 +77,20 @@ void TotemAI::UpdateAI(uint32 diff)
         victim = nullptr;
         float extraSearchRadius = max_range > 0.0f ? EXTRA_CELL_SEARCH_RADIUS : 0.0f;
         Trinity::NearestAttackableUnitInObjectRangeCheck u_check(me, me->GetCharmerOrOwnerOrSelf(), max_range);
-        Trinity::UnitLastSearcher<Trinity::NearestAttackableUnitInObjectRangeCheck> checker(me, victim, u_check);
-        Cell::VisitAllObjects(me, checker, max_range + extraSearchRadius);
+        // A bot's totem in a dungeon run opens on nothing its owner may not open on (`BotDungeonMgr::OpenAllowed`):
+        // the nearest creature the party is not fighting (a boss beside the pack) is passed over.
+        Player* const botOwner = me->GetOwner() && BotDoorRows::AsBot(me->GetOwner()) ? me->GetOwner()->ToPlayer() : nullptr;
+        if (botOwner)
+        {
+            auto const check = [&](Unit* unit) { return sBotDungeonMgr->OpenAllowed(botOwner, unit, "totem") && u_check(unit); };
+            Trinity::UnitLastSearcher<decltype(check)> checker(me, victim, check);
+            Cell::VisitAllObjects(me, checker, max_range + extraSearchRadius);
+        }
+        else
+        {
+            Trinity::UnitLastSearcher<Trinity::NearestAttackableUnitInObjectRangeCheck> checker(me, victim, u_check);
+            Cell::VisitAllObjects(me, checker, max_range + extraSearchRadius);
+        }
     }
 
     // If have target
