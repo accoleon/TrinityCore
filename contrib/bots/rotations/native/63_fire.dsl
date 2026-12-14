@@ -47,8 +47,10 @@ when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >=
 # around the target and only with Fuel the Fire 416094 talented (`variable.sf_filler_flamestrike` is
 # 3 + 999 * !talent.fuel_the_fire). Fireball is the filler; Fire Blast turns Heating Up 48107 into Hot Streak!.
 # The engine starts no rule while the bot casts, so Fire Blast fires between casts instead of `use_while_casting`.
-# Combustion on cooldown at a boss-size target or a pack.
-when knows(190319) and self_level >= 29 and ready(190319) and in_combat and victim and not has_aura(190319) and (victim_max_hp >= 5000000 or target_enemies_within(8) >= 3) -> cast 190319
+# Combustion on cooldown in a boss fight (`boss_fight`); outside an instance also at a boss-size target or a pack. Inside a
+# dungeon or raid it waits for the boss like Arcane Surge, so a raid boss pull opens with it instead of finding it spent
+# on the trash before the pull.
+when knows(190319) and self_level >= 29 and ready(190319) and in_combat and victim and not has_aura(190319) and (boss_fight or (not is_in_instance and (victim_max_hp >= 5000000 or target_enemies_within(8) >= 3))) -> cast 190319
 # Meteor inside Combustion, or on cooldown when Combustion is more than 30 s away.
 when knows(153561) and ready(153561) and in_combat and victim and (has_aura(190319) or not knows(190319) or cd_remaining(190319) > 30000) -> cast 153561
 # Hot Streak! (and Hyperthermia 383874): Flamestrike at 3+ enemies with Fuel the Fire, else Pyroblast.
