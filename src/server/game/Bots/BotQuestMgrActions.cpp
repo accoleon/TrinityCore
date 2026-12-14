@@ -9773,6 +9773,9 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, step.QuestId ? "used_no_credit" : "used").Str("kind", "plain_use").Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
+    // A goober that answers the use with a gossip menu: the option the step names is the interaction.
+    if (StepNamesGossipOption(step))
+        SelectGameObjectGossipOption(bot, go, step.GossipOptionId, step.QuestId, step.GossipOptionText);
 
     // A use whose spell the bot now casts, for a quest still open: the credit comes with the spell (its effects, or the
     // walk away that a held pull's aura waits for, WalkOutOfHeldPull), so the step holds for it as a lock key cast does,
