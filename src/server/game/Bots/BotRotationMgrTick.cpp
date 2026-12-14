@@ -7902,7 +7902,19 @@ void BotRotationMgr::NoteRotationIdle(Player* bot, uint32 now)
         .UInt("motion", uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
         .Bool("victim", victim != nullptr)
         .Real("bot_hp", bot->GetHealthPct())
-        .UInt("mana", bot->GetPower(POWER_MANA));
+        .UInt("mana", bot->GetPower(POWER_MANA))
+        .Int("power", bot->GetPower(bot->GetPowerType()))
+        .Int("runes", bot->GetClass() == CLASS_DEATH_KNIGHT ? bot->GetPower(POWER_RUNES) : -1)
+        .Int("runic_power", bot->GetClass() == CLASS_DEATH_KNIGHT ? bot->GetPower(POWER_RUNIC_POWER) : -1)
+        .Real("haste_regen", bot->m_unitData->ModHasteRegen);
+    // The auras that scale the haste-regen field (global cooldowns under SPELL_AURA_MOD_GLOBAL_COOLDOWN_BY_HASTE_REGEN, rune
+    // regeneration): spell:amount pairs.
+    std::string hasteAuras;
+    for (AuraType type : { SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_RANGED_HASTE, SPELL_AURA_MOD_MELEE_RANGED_HASTE,
+        SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE })
+        for (AuraEffect const* effect : bot->GetAuraEffectsByType(type))
+            hasteAuras += Trinity::StringFormat("{}{}:{}", hasteAuras.empty() ? "" : ",", effect->GetId(), effect->GetAmount());
+    ev.Str("haste_auras", hasteAuras);
     if (victim)
         ev.Str("victim_name", victim->GetName()).Real("victim_distance", bot->GetDistance(victim))
             .Bool("victim_los", bot->IsWithinLOSInMap(victim));

@@ -3233,6 +3233,21 @@ namespace FrostKillingMachine
     }
 }
 
+// 1230916 - Killing Streak (haste): effect 0 holds tenths of a percent (Killing Streak 1230153: "${$1230916s1/10}.1% Haste
+// for each stack consumed"), 1.5% Haste per stack.
+class spell_dk_killing_streak_haste : public AuraScript
+{
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        amount /= 10;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_killing_streak_haste::CalcAmount, EFFECT_0, SPELL_AURA_MOD_MELEE_RANGED_HASTE);
+    }
+};
+
 // 49020 - Obliterate, 207230 - Frostscythe: consume all Killing Machine stacks
 class spell_dk_killing_machine_consume : public SpellScript
 {
@@ -3721,6 +3736,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_gift_of_the_sanlayn_spec);
     RegisterSpellScript(spell_dk_blood_12_1_class_set_2pc);
     RegisterSpellScript(spell_dk_blood_debt);
+    RegisterSpellScript(spell_dk_killing_streak_haste);
     RegisterSpellScript(spell_dk_dark_transformation_gift);
     RegisterSpellScript(spell_dk_reaper_of_souls);
     RegisterSpellScript(spell_dk_rime);
