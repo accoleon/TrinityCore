@@ -523,6 +523,8 @@ m_spellValue(new SpellValue(m_spellInfo, caster)), _spellEvent(nullptr)
     if (Player const* modOwner = caster->GetSpellModOwner())
     {
         modOwner->ApplySpellMod(info, SpellModOp::Doses, m_spellValue->AuraStackAmount, this);
+        // a negative modifier (Therazane's Resilience -99 on Earth Shield and Water Shield) removes the charges, not the aura
+        m_spellValue->AuraStackAmount = std::max(m_spellValue->AuraStackAmount, 1);
         modOwner->ApplySpellMod(info, SpellModOp::MaxTargets, m_spellValue->MaxAffectedTargets, this);
     }
 

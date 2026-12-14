@@ -14,3 +14,8 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_sha_stormstream_t
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (378081, 'spell_sha_swiftness_stormstream'),
 (443454, 'spell_sha_swiftness_stormstream');
+-- Nature's Swiftness 378081: the next spell its modifiers change consumes the charge (as Ancestral Swiftness 443454's row);
+-- an add-percent-modifier aura gets no proc entry by default, so the buff never dropped.
+DELETE FROM `spell_proc` WHERE `SpellId` = 378081;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `SpellFamilyMask3`, `ProcFlags`, `ProcFlags2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(378081, 0, 11, 0, 0, 0, 0, 0, 0, 7, 1, 0, 8, 0, 0, 0, 0, 0);
