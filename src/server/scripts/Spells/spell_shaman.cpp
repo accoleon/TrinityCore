@@ -266,6 +266,54 @@ static bool IsEnhancementShaman(Unit const* unit)
     return player && player->GetPrimarySpecialization() == ChrSpecialization::ShamanEnhancement;
 }
 
+enum ShamanRestorationTotemicSpells
+{
+    SPELL_SHAMAN_EARTHLIVING_WEAPON             = 382021,
+    SPELL_SHAMAN_EARTHLIVING_WEAPON_PROC        = 382022,
+    SPELL_SHAMAN_EARTHLIVING_WEAPON_ENCHANT     = 382023,
+    SPELL_SHAMAN_EARTHLIVING_HEAL               = 382024,
+    SPELL_SHAMAN_STORMSTREAM_TOTEM_TALENT       = 1267016,
+    SPELL_SHAMAN_STORMSTREAM_TOTEM              = 1267068,
+    SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE     = 1267089,
+    SPELL_SHAMAN_STORMSTREAM_TOTEM_SWIFTNESS    = 1267120,
+    SPELL_SHAMAN_STORMSTREAM_TOTEM_HEAL         = 1267745,
+    SPELL_SHAMAN_STORMSWELL                     = 1268684,
+    SPELL_SHAMAN_HEALING_STREAM_TOTEM_RESTO     = 5394,
+    SPELL_SHAMAN_RIPTIDE_HEAL                   = 61295,
+    SPELL_SHAMAN_HEALING_WAVE_HEAL              = 77472,
+    SPELL_SHAMAN_HEALING_SURGE_HEAL             = 8004,
+    SPELL_SHAMAN_CHAIN_HEAL_HEAL                = 1064,
+    SPELL_SHAMAN_WHIRLING_EARTH_RESTO           = 453406,
+    SPELL_SHAMAN_NATURES_SWIFTNESS_RESTO        = 378081,
+    SPELL_SHAMAN_ANCESTRAL_SWIFTNESS_RESTO      = 443454,
+};
+
+// Earthliving 382024 on the target, its heal over time at effectivenessPct percent (Whirling Earth's 150).
+static void ApplyEarthliving(Unit* shaman, Unit* target, int32 effectivenessPct = 100)
+{
+    if (!shaman || !target || !target->IsAlive())
+        return;
+
+    shaman->CastSpell(target, SPELL_SHAMAN_EARTHLIVING_HEAL, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK
+    });
+
+    if (effectivenessPct == 100)
+        return;
+
+    if (Aura* earthliving = target->GetAura(SPELL_SHAMAN_EARTHLIVING_HEAL, shaman->GetGUID()))
+        if (AuraEffect* heal = earthliving->GetEffect(EFFECT_0))
+            heal->ChangeAmount(CalculatePct(heal->GetAmount(), effectivenessPct));
+}
+
+// Splitstream 445035: a Healing Stream or Stormstream Totem heals one more ally at effect 2's percent.
+static int32 SplitstreamPct(Unit const* shaman)
+{
+    if (AuraEffect const* splitstream = shaman ? shaman->GetAuraEffect(SPELL_SHAMAN_SPLITSTREAM, EFFECT_2) : nullptr)
+        return splitstream->GetAmountAsInt();
+    return 0;
+}
+
 struct spell_sha_maelstrom_weapon_base
 {
     static bool Validate();
@@ -1711,18 +1759,57 @@ class spell_sha_healing_rain_target_limit : public SpellScript
 };
 
 // 52042 - Healing Stream Totem
-class spell_sha_healing_stream_totem_heal : public SpellScript
+// 1267745 - Stormstream Totem (the totem's heal)
+// One injured ally, Stormstream Totem 1267016 effect 2's more at full effectiveness (Stormstream only), and with
+// Splitstream 445035 one more at its effect 2 percent. Primal Catalyst 1260874 puts Earthliving on a healed ally at its
+// effect 1 chance.
+template <bool Stormstream>
+class spell_sha_stream_totem_heal : public SpellScript
 {
-    static void SelectTargets(SpellScript const&, std::list<WorldObject*>& targets)
+    void SelectTargets(std::list<WorldObject*>& targets)
     {
-        Trinity::SelectRandomInjuredTargets(targets, 1, true);
+        Unit* shaman = GetCaster()->GetOwner();
+        size_t fullTargets = 1;
+        if (Stormstream && shaman)
+            if (AuraEffect const* stormstream = shaman->GetAuraEffect(SPELL_SHAMAN_STORMSTREAM_TOTEM_TALENT, EFFECT_2))
+                fullTargets += stormstream->GetAmountAsInt();
+        _splitstreamPct = SplitstreamPct(shaman);
+        size_t const total = fullTargets + (_splitstreamPct > 0 ? 1 : 0);
+
+        Trinity::SelectRandomInjuredTargets(targets, total, true);
+        size_t index = 0;
+        for (WorldObject const* target : targets)
+            if (index++ >= fullTargets)
+                _reduced.insert(target->GetGUID());
+    }
+
+    void CalcSplitstream(SpellEffectInfo const& /*effectInfo*/, Unit* victim, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (_reduced.contains(victim->GetGUID()))
+            pctMod *= float(_splitstreamPct) / 100.0f;
+    }
+
+    void HandlePrimalCatalyst(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* shaman = GetCaster()->GetOwner();
+        AuraEffect const* catalyst = shaman ? shaman->GetAuraEffect(SPELL_SHAMAN_PRIMAL_CATALYST, EFFECT_1) : nullptr;
+        if (catalyst && roll_chance(catalyst->GetAmount()))
+            ApplyEarthliving(shaman, GetHitUnit());
     }
 
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sha_healing_stream_totem_heal::SelectTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sha_stream_totem_heal::SelectTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+        CalcHealing += SpellCalcHealingFn(spell_sha_stream_totem_heal::CalcSplitstream);
+        OnEffectHitTarget += SpellEffectFn(spell_sha_stream_totem_heal::HandlePrimalCatalyst, EFFECT_0, SPELL_EFFECT_HEAL);
     }
+
+    int32 _splitstreamPct = 0;
+    GuidUnorderedSet _reduced;
 };
+
+using spell_sha_healing_stream_totem_heal = spell_sha_stream_totem_heal<false>;
+using spell_sha_stormstream_totem_heal = spell_sha_stream_totem_heal<true>;
 
 // 201900 - Hot Hand
 class spell_sha_hot_hand : public AuraScript
@@ -5164,7 +5251,7 @@ class spell_sha_totemic_rebound : public AuraScript
     }
 };
 
-// 444995 - Surging Totem: Whirling Elements 445024 puts Whirling Air 453409 on the shaman
+// 444995 - Surging Totem: Whirling Elements 445024 puts Whirling Air 453409 (and, for a healer, Whirling Earth 453406) on the shaman
 class spell_sha_surging_totem_whirling_elements : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -5183,6 +5270,13 @@ class spell_sha_surging_totem_whirling_elements : public SpellScript
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
+
+        // A healer's motes also hold Earth: Whirling Earth 453406, spent by the next Chain Heal (spell_sha_chain_heal_whirling_earth).
+        if (!IsEnhancementShaman(GetCaster()))
+            GetCaster()->CastSpell(GetCaster(), SPELL_SHAMAN_WHIRLING_EARTH_RESTO, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
     }
 
     void Register() override
@@ -5617,6 +5711,220 @@ class spell_sha_primordial_lightning : public SpellScript
     bool _handled = false;
 };
 
+// 382021 - Earthliving Weapon: the imbue puts the Earthliving enchant 382023 (its equip aura 382022) on the main hand.
+class spell_sha_earthliving_weapon : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_EARTHLIVING_WEAPON_ENCHANT });
+    }
+
+    void ApplyEnchant(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player)
+            return;
+
+        Item* weapon = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        if (!weapon || !weapon->GetTemplate()->IsWeapon())
+            return;
+
+        player->CastSpell(weapon, SPELL_SHAMAN_EARTHLIVING_WEAPON_ENCHANT, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_sha_earthliving_weapon::ApplyEnchant, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 382022 - Earthliving Weapon (the enchant's aura)
+// Riptide, Healing Wave, Healing Surge and Chain Heal healing has effect 1's chance to put Earthliving 382024 on the
+// healed ally; the client data's trigger effect names no spell.
+class spell_sha_earthliving_weapon_proc : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_EARTHLIVING_HEAL });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || !eventInfo.GetHealInfo() || !eventInfo.GetActionTarget())
+            return false;
+
+        switch (spellInfo->Id)
+        {
+            case SPELL_SHAMAN_RIPTIDE_HEAL:
+            case SPELL_SHAMAN_HEALING_WAVE_HEAL:
+            case SPELL_SHAMAN_HEALING_SURGE_HEAL:
+            case SPELL_SHAMAN_CHAIN_HEAL_HEAL:
+                break;
+            default:
+                return false;
+        }
+
+        AuraEffect const* chance = GetEffect(EFFECT_1);
+        return chance && roll_chance(chance->GetAmount());
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        ApplyEarthliving(eventInfo.GetActor(), eventInfo.GetActionTarget());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_earthliving_weapon_proc::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_sha_earthliving_weapon_proc::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 1064 - Chain Heal: Whirling Earth 453406 makes it put Earthliving on every ally it heals at effect 1's percent, and
+// the cast spends the mote.
+class spell_sha_chain_heal_whirling_earth : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_WHIRLING_EARTH_RESTO) && !IsEnhancementShaman(GetCaster());
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        AuraEffect const* whirlingEarth = GetCaster()->GetAuraEffect(SPELL_SHAMAN_WHIRLING_EARTH_RESTO, EFFECT_1);
+        ApplyEarthliving(GetCaster(), GetHitUnit(), whirlingEarth ? whirlingEarth->GetAmountAsInt() : 100);
+    }
+
+    void Spend() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_SHAMAN_WHIRLING_EARTH_RESTO);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_sha_chain_heal_whirling_earth::HandleHit, EFFECT_0, SPELL_EFFECT_HEAL);
+        AfterCast += SpellCastFn(spell_sha_chain_heal_whirling_earth::Spend);
+    }
+};
+
+// 1267016 - Stormstream Totem (talent): a Riptide cast has effect 0's chance to turn the next Healing Stream Totem
+// into Stormstream Totem (1267089, the button override).
+class spell_sha_stormstream_totem_talent : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE });
+    }
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || spellInfo->Id != SPELL_SHAMAN_RIPTIDE_HEAL || !eventInfo.GetHealInfo())
+            return false;
+        // the direct heal only: one roll per cast
+        if (eventInfo.GetTypeMask() & PROC_FLAG_DEAL_HELPFUL_PERIODIC)
+            return false;
+        return roll_chance(aurEff->GetAmount());
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        eventInfo.GetActor()->CastSpell(eventInfo.GetActor(), SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_sha_stormstream_totem_talent::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_sha_stormstream_totem_talent::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1267120 - Stormstream Totem (talent rank): Nature's Swiftness or Ancestral Swiftness grants a Stormstream Totem.
+class spell_sha_stormstream_totem_swiftness : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && (spellInfo->Id == SPELL_SHAMAN_NATURES_SWIFTNESS_RESTO || spellInfo->Id == SPELL_SHAMAN_ANCESTRAL_SWIFTNESS_RESTO);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        eventInfo.GetActor()->CastSpell(eventInfo.GetActor(), SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_stormstream_totem_swiftness::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_sha_stormstream_totem_swiftness::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1267068 - Stormstream Totem
+// The cast spends the override 1267089 and, without 1267120, a Healing Stream Totem charge; it heals effect 1's injured
+// allies (one more with Splitstream) for Stormswell 1268684. The totem 256196 heals through 1267765 -> 1267745.
+class spell_sha_stormstream_totem : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
+            && ValidateSpellInfo({ SPELL_SHAMAN_STORMSWELL, SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE, SPELL_SHAMAN_HEALING_STREAM_TOTEM_RESTO });
+    }
+
+    void HandleCast() const
+    {
+        Unit* shaman = GetCaster();
+        shaman->RemoveAurasDueToSpell(SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE);
+
+        if (!shaman->HasAura(SPELL_SHAMAN_STORMSTREAM_TOTEM_SWIFTNESS))
+            if (SpellInfo const* healingStream = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_HEALING_STREAM_TOTEM_RESTO, shaman->GetMap()->GetDifficultyID()))
+                if (healingStream->ChargeCategoryId)
+                    shaman->GetSpellHistory()->ConsumeCharge(healingStream->ChargeCategoryId);
+
+        size_t count = size_t(std::max(int32(GetEffectInfo(EFFECT_1).CalcValue(shaman)), 0));
+        if (SplitstreamPct(shaman) > 0)
+            ++count;
+        if (!count)
+            return;
+
+        float const range = 40.0f;
+        std::list<Unit*> allies;
+        Trinity::AnyGroupedUnitInObjectRangeCheck check(shaman, shaman, range, true, false);
+        Trinity::UnitListSearcher searcher(shaman, allies, check);
+        Cell::VisitAllObjects(shaman, searcher, range);
+
+        std::list<WorldObject*> targets;
+        for (Unit* ally : allies)
+            if (ally->IsAlive())
+                targets.push_back(ally);
+        Trinity::SelectRandomInjuredTargets(targets, count, true);
+
+        for (WorldObject* target : targets)
+            shaman->CastSpell(target->ToUnit(), SPELL_SHAMAN_STORMSWELL, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_stormstream_totem::HandleCast);
+    }
+};
+
 void AddSC_shaman_spell_scripts()
 {
     RegisterSpellScript(spell_sha_surging_totem_tremor);
@@ -5686,6 +5994,13 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_healing_rain_target_limit);
     RegisterSpellScript(spell_sha_surging_totem);
     RegisterSpellScript(spell_sha_healing_stream_totem_heal);
+    RegisterSpellScript(spell_sha_stormstream_totem_heal);
+    RegisterSpellScript(spell_sha_earthliving_weapon);
+    RegisterSpellScript(spell_sha_earthliving_weapon_proc);
+    RegisterSpellScript(spell_sha_chain_heal_whirling_earth);
+    RegisterSpellScript(spell_sha_stormstream_totem_talent);
+    RegisterSpellScript(spell_sha_stormstream_totem_swiftness);
+    RegisterSpellScript(spell_sha_stormstream_totem);
     RegisterSpellScript(spell_sha_hot_hand);
     RegisterSpellScript(spell_sha_ice_strike);
     RegisterSpellScript(spell_sha_ice_strike_proc);
