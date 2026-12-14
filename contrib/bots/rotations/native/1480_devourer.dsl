@@ -3,6 +3,10 @@ spec 1480
 comment compiled Single Button Assistant rotation + the config's own combat rules
 hold_tank_swing 0
 out_of_melee_rotation 0
+# Devourer casts from range (Consume, Reap, Void Ray and Collapsing Star reach 25 yd). Its soul fragments land beside the
+# enemy and a Devourer collects one by walking into it, so a bot that fights in melee walks over them and its Reap, Cull
+# and Eradicate gather none (Soulshaper adds each gathered soul's percent to the strike).
+posture ranged
 
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
