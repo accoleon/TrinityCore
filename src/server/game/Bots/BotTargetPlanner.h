@@ -38,7 +38,11 @@
 ///     dealer, at most `MaxPerAdd`). Dealers already on it are kept first, then ranged dealers that reach it from where
 ///     they stand, nearest first, then the nearest others. While the focus is a priority add (the unit whose death ends
 ///     the phase and stops the adds that rise while it lives), a walking add gets at most `MaxPerAddWhileFocusAdd`;
-///   * every other dealer stays on the focus;
+///   * every other dealer stays on the focus; while the focus is a boss and other bosses of the encounter stand within
+///     `BossSplitGapYd` of it (their bodies, so one melee spot and one area spell reach them all), the dealers are split
+///     between those bosses by damage rate in proportion to each boss's health left, so they die together and every
+///     area spell lands on all of them. A dealer keeps its boss while its boss's rate stays within `BossSplitTolerance`
+///     of its share; the focus is the boss with the most health left;
 ///   * a unit that takes no damage now has a hold order for the dealers with no other target.
 /// A dealer holds at most one open order. It acknowledges on its next tick (`Accepted`, or `Refused` with the reason the
 /// executor found: dead, stunned, out of range, the target dead); a dealer that refused a target is not ordered to it again
@@ -76,6 +80,9 @@ namespace BotTargetPlan
         uint64 MaxHealth = 0;
         bool NoDamage = false;          // it takes no damage now (the boss under the encounter's shield aura)
         float EtaSec = 0.0f;            // Walking: seconds before it reaches the boss's home (0: there, or not moving)
+        float X = 0.0f;
+        float Y = 0.0f;
+        float CombatReach = 0.0f;
     };
 
     /// One enemy a dealer reaches, and how.
@@ -134,6 +141,8 @@ namespace BotTargetPlan
         uint32 MaxPerAdd = 5;
         uint32 MaxPerAddWhileFocusAdd = 1;  // while the focus is a priority add (it ends the phase), a walking add gets this many
         float DefaultRatePerSec = 0.0f; // a dealer with no measured rate counts the party's median, else this
+        float BossSplitGapYd = 10.0f;   // bosses whose bodies (centres less both combat reaches) lie this close share the dealers
+        float BossSplitTolerance = 0.1f; // a boss's dealers move only while its damage rate is off its share by this much of the whole
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
 
@@ -320,6 +329,8 @@ namespace BotTargetPlan
 
     /// The focus of \a party (null: none takes damage).
     Enemy const* FocusOf(Party const& party);
+    /// The bosses that share the dealers with the focus boss (`BossSplitGapYd`), the focus among them; empty when fewer than two.
+    std::vector<Enemy const*> SplitBosses(Party const& party, Enemy const& focus, float gapYd);
 }
 
 #endif // TRINITYCORE_BOT_TARGET_PLANNER_H

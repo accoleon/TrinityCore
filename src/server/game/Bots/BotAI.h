@@ -768,6 +768,10 @@ private:
     /// A melee member whose target is near the encounter's no-go disk stands round it outside the disk, or at the
     /// disk's rim when every melee spot is inside; true while that owns the movement.
     bool UpdateEncounterMeleeRim(Unit* target);
+    /// A melee damage dealer whose target is a boss of the engaged encounter with another of its bosses standing still
+    /// within reach of the same spot stands where its melee reaches both, so it changes between them without a walk and
+    /// its area spells land on both; true while that owns the movement.
+    bool UpdateEncounterCleaveSpot(Unit* target);
     /// A ranged damage dealer or a healer takes its slot on the encounter's arc round the no-go disk; true while that
     /// owns the movement (false when the slot does not reach the target and the ordinary stand runs).
     bool UpdateEncounterRoleStand(Unit* target, CombatPosture posture);
@@ -1178,6 +1182,18 @@ private:
     uint32 _encounterStandLogMs = 0;
     uint32 _encounterTankHeldLogMs = 0;        // the last tank_held_boss stand line
     uint8 _encounterStandKind = 0;
+    /// The spot `UpdateEncounterCleaveSpot` picked, for its pair of bosses, and when (re-picked every 2 s).
+    struct CleaveSpot
+    {
+        ObjectGuid Target;
+        ObjectGuid Other;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Z = 0.0f;
+        uint32 Ms = 0;
+        bool Has = false;
+    } _cleaveSpot;
+    uint32 _cleaveSpotLogMs = 0;
     /// The ranged or healer encounter stand: whether a walk to the slot is under way, and the fight as the bot last stood
     /// still in it (position, target, rank among its posture, member count, hazard count), read to name what starts a walk.
     bool _roleStandWalking = false;

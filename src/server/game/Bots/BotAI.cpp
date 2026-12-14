@@ -8046,6 +8046,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // A melee member's target near an encounter's no-go disk: a spot round it outside the disk.
         if (!stepping && !isTank && UpdateEncounterMeleeRim(target))
             return;
+        // A melee member's target is one of two bosses a single spot reaches: the spot that reaches both.
+        if (!stepping && !isTank && UpdateEncounterCleaveSpot(target))
+            return;
 
         bool tankGated = false;
         if (!stepping && isTank && sBotDungeonMgr->TankHoldsSpot(me, target, &tankGated))
@@ -15207,6 +15210,138 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
         me->StopMoving();
     }
     FaceForAction(me, boss);
+    return true;
+}
+
+bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
+{
+    // The bodies of the two bosses (centres less both combat reaches) lie within this of one another.
+    constexpr float CleaveGapYd = 10.0f;
+    // The spot stands this share of the bot's melee range from each boss: a boss's step keeps it in reach.
+    constexpr float CleaveReachShare = 0.8f;
+    constexpr float CleaveSearchYd = 20.0f;
+    constexpr float CleaveSpotFloorStepYd = 2.0f;
+    constexpr uint32 CleaveRepickMs = 2000;
+
+    Creature* const creature = target ? target->ToCreature() : nullptr;
+    if (!creature || !creature->IsAlive() || creature->isMoving())
+    {
+        _cleaveSpot.Has = false;
+        return false;
+    }
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
+    if (!policy || policy->BossEntries.size() < 2
+        || std::find(policy->BossEntries.begin(), policy->BossEntries.end(), creature->GetEntry()) == policy->BossEntries.end())
+    {
+        _cleaveSpot.Has = false;
+        return false;
+    }
+    Creature* other = nullptr;
+    float otherGap = 0.0f;
+    for (Creature* const boss : BotEncounter::EngagedBosses(me, *policy))
+    {
+        if (boss == creature || !boss->IsAlive() || boss->isMoving() || !me->IsValidAttackTarget(boss))
+            continue;
+        float const gap = creature->GetExactDist2d(boss) - creature->GetCombatReach() - boss->GetCombatReach();
+        if (gap <= CleaveGapYd && (!other || gap < otherGap))
+        {
+            other = boss;
+            otherGap = gap;
+        }
+    }
+    if (!other)
+    {
+        _cleaveSpot.Has = false;
+        return false;
+    }
+
+    float const reachTarget = me->GetMeleeRange(creature) * CleaveReachShare;
+    float const reachOther = me->GetMeleeRange(other) * CleaveReachShare;
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    auto const reachesBoth = [&](float px, float py)
+    {
+        return std::hypot(px - creature->GetPositionX(), py - creature->GetPositionY()) <= reachTarget
+            && std::hypot(px - other->GetPositionX(), py - other->GetPositionY()) <= reachOther;
+    };
+
+    uint32 const now = getMSTime();
+    bool const samePair = _cleaveSpot.Has && ((_cleaveSpot.Target == creature->GetGUID() && _cleaveSpot.Other == other->GetGUID())
+        || (_cleaveSpot.Target == other->GetGUID() && _cleaveSpot.Other == creature->GetGUID()));
+    if (!samePair || getMSTimeDiff(_cleaveSpot.Ms, now) >= CleaveRepickMs || !reachesBoth(_cleaveSpot.X, _cleaveSpot.Y)
+        || EncounterSpotInHazard(me, hazards, policy, _cleaveSpot.X, _cleaveSpot.Y))
+    {
+        // The spots on the line through the two bosses' midpoint square to the line between them, each member a little
+        // apart along it: the one nearest the bot that reaches both, on the bosses' floor and out of every ground hazard.
+        float const mx = (creature->GetPositionX() + other->GetPositionX()) * 0.5f;
+        float const my = (creature->GetPositionY() + other->GetPositionY()) * 0.5f;
+        float const span = std::max(creature->GetExactDist2d(other), 0.1f);
+        float const ux = (other->GetPositionX() - creature->GetPositionX()) / span;
+        float const uy = (other->GetPositionY() - creature->GetPositionY()) / span;
+        float const nx = -uy;
+        float const ny = ux;
+        float const lateral = (float(me->GetGUID().GetCounter() % 5) - 2.0f) * 1.5f;
+        bool found = false;
+        float bestYd = 0.0f;
+        float bx = 0.0f;
+        float by = 0.0f;
+        for (float along = -CleaveSearchYd; along <= CleaveSearchYd; along += 1.0f)
+        {
+            float const px = mx + ux * lateral + nx * along;
+            float const py = my + uy * lateral + ny * along;
+            if (!reachesBoth(px, py) || EncounterSpotInHazard(me, hazards, policy, px, py)
+                || SpotOffTargetFloor(me, creature, px, py, CleaveSpotFloorStepYd))
+                continue;
+            float const yd = me->GetExactDist2d(px, py);
+            if (!found || yd < bestYd)
+            {
+                found = true;
+                bestYd = yd;
+                bx = px;
+                by = py;
+            }
+        }
+        if (!found)
+        {
+            _cleaveSpot.Has = false;
+            return false;
+        }
+        _cleaveSpot.Has = true;
+        _cleaveSpot.Target = creature->GetGUID();
+        _cleaveSpot.Other = other->GetGUID();
+        _cleaveSpot.X = bx;
+        _cleaveSpot.Y = by;
+        _cleaveSpot.Z = EncounterSpotFloor(me, bx, by);
+        _cleaveSpot.Ms = now ? now : 1;
+    }
+
+    float const away = me->GetExactDist2d(_cleaveSpot.X, _cleaveSpot.Y);
+    bool const inPlace = reachesBoth(me->GetPositionX(), me->GetPositionY()) && away <= 4.0f
+        && !EncounterSpotInHazard(me, hazards, policy, me->GetPositionX(), me->GetPositionY());
+    if (!_cleaveSpotLogMs || getMSTimeDiff(_cleaveSpotLogMs, now) >= 5000)
+    {
+        _cleaveSpotLogMs = now ? now : 1;
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "cleave").UInt("encounter", policy->DungeonEncounterId)
+            .Str("target", creature->GetName()).Str("other", other->GetName())
+            .Real("spot_x", _cleaveSpot.X).Real("spot_y", _cleaveSpot.Y).Real("spot_yd", away)
+            .Real("target_yd", me->GetExactDist2d(creature)).Real("other_yd", me->GetExactDist2d(other))
+            .Bool("in_place", inPlace).Emit();
+    }
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (!inPlace)
+    {
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+            motion->Remove(CHASE_MOTION_TYPE);
+        EncounterMoveTo(_cleaveSpot.X, _cleaveSpot.Y, _cleaveSpot.Z, "cleave_spot");
+        return true;
+    }
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (active == CHASE_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        me->StopMoving();
+    }
+    _meleeChaseGenerator = nullptr;
+    FaceForAction(me, creature);
     return true;
 }
 

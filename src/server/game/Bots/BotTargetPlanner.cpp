@@ -17,6 +17,7 @@
 
 #include "BotTargetPlanner.h"
 #include <algorithm>
+#include <cmath>
 #include <set>
 
 namespace BotTargetPlan
@@ -190,10 +191,29 @@ namespace BotTargetPlan
         }
         if (focus)
             return focus;
+        // The boss with the most health left (the first on a tie).
         for (Enemy const& enemy : party.Enemies)
-            if (enemy.Kind == UnitKind::Boss && !enemy.NoDamage && enemy.Health)
-                return &enemy;
-        return nullptr;
+            if (enemy.Kind == UnitKind::Boss && !enemy.NoDamage && enemy.Health && (!focus || enemy.Health > focus->Health))
+                focus = &enemy;
+        return focus;
+    }
+
+    std::vector<Enemy const*> SplitBosses(Party const& party, Enemy const& focus, float gapYd)
+    {
+        std::vector<Enemy const*> bosses;
+        if (focus.Kind != UnitKind::Boss)
+            return bosses;
+        for (Enemy const& enemy : party.Enemies)
+        {
+            if (enemy.Kind != UnitKind::Boss || enemy.NoDamage || !enemy.Health)
+                continue;
+            float const gap = std::hypot(enemy.X - focus.X, enemy.Y - focus.Y) - enemy.CombatReach - focus.CombatReach;
+            if (&enemy == &focus || gap <= gapYd)
+                bosses.push_back(&enemy);
+        }
+        if (bosses.size() < 2)
+            bosses.clear();
+        return bosses;
     }
 
     namespace
@@ -334,6 +354,102 @@ namespace BotTargetPlan
                 if (enemy.NoDamage && enemy.Health)
                     held = &enemy;
             uint8 focusShare = 0;
+            std::vector<Enemy const*> const split = focus ? SplitBosses(party, *focus, config.BossSplitGapYd) : std::vector<Enemy const*>();
+            if (!split.empty())
+            {
+                // The dealers split between the bosses by rate, each boss's share its part of their health left.
+                std::vector<Dealer const*> pool;
+                for (Dealer const* dealer : free)
+                    if (!taken.count(dealer->Bot))
+                        pool.push_back(dealer);
+                auto const weight = [&](Dealer const& dealer) { float const rate = rateOf(dealer); return rate > 0.0f ? rate : 1.0f; };
+                float healthSum = 0.0f;
+                for (Enemy const* boss : split)
+                    healthSum += float(boss->Health);
+                float rateSum = 0.0f;
+                for (Dealer const* dealer : pool)
+                    rateSum += weight(*dealer);
+                std::vector<float> want(split.size(), 0.0f);
+                std::vector<float> load(split.size(), 0.0f);
+                for (std::size_t i = 0; i < split.size(); ++i)
+                    want[i] = healthSum > 0.0f ? rateSum * float(split[i]->Health) / healthSum : 0.0f;
+                std::vector<int> on(pool.size(), -1);
+                // A dealer whose open focus order is on one of the bosses keeps it.
+                for (std::size_t d = 0; d < pool.size(); ++d)
+                    if (Order const* const open = lane.OpenOrderOf(pool[d]->Bot); open && open->Pick.Role == TargetRole::Focus && open->Party == party.Guid)
+                        for (std::size_t i = 0; i < split.size(); ++i)
+                            if (split[i]->Guid == open->Target && !Refused(lane, pool[d]->Bot, split[i]->Guid, now))
+                            {
+                                on[d] = int(i);
+                                load[i] += weight(*pool[d]);
+                            }
+                // The others, the fastest first, to the boss furthest under its share.
+                std::vector<std::size_t> pending;
+                for (std::size_t d = 0; d < pool.size(); ++d)
+                    if (on[d] < 0)
+                        pending.push_back(d);
+                std::sort(pending.begin(), pending.end(), [&](std::size_t a, std::size_t b)
+                {
+                    return weight(*pool[a]) != weight(*pool[b]) ? weight(*pool[a]) > weight(*pool[b]) : pool[a]->Bot < pool[b]->Bot;
+                });
+                for (std::size_t const d : pending)
+                {
+                    int best = -1;
+                    for (std::size_t i = 0; i < split.size(); ++i)
+                        if (!Refused(lane, pool[d]->Bot, split[i]->Guid, now) && (best < 0 || want[i] - load[i] > want[best] - load[best]))
+                            best = int(i);
+                    if (best < 0)
+                        continue;
+                    on[d] = best;
+                    load[best] += weight(*pool[d]);
+                }
+                // A boss over its share by more than the tolerance gives the dealer that best closes the gap to the boss
+                // furthest under its share.
+                float const tolerance = config.BossSplitTolerance * rateSum;
+                for (std::size_t moves = 0; moves < pool.size(); ++moves)
+                {
+                    std::size_t over = 0;
+                    std::size_t under = 0;
+                    for (std::size_t i = 1; i < split.size(); ++i)
+                    {
+                        if (load[i] - want[i] > load[over] - want[over])
+                            over = i;
+                        if (want[i] - load[i] > want[under] - load[under])
+                            under = i;
+                    }
+                    float const surplus = load[over] - want[over];
+                    float const deficit = want[under] - load[under];
+                    if (over == under || surplus <= tolerance || deficit <= tolerance)
+                        break;
+                    int pick = -1;
+                    float pickGap = 0.0f;
+                    for (std::size_t d = 0; d < pool.size(); ++d)
+                    {
+                        if (on[d] != int(over) || Refused(lane, pool[d]->Bot, split[under]->Guid, now))
+                            continue;
+                        float const rate = weight(*pool[d]);
+                        if (rate >= surplus + deficit)
+                            continue;
+                        float const gap = std::max(std::fabs(surplus - rate), std::fabs(deficit - rate));
+                        if (pick < 0 || gap < pickGap)
+                        {
+                            pick = int(d);
+                            pickGap = gap;
+                        }
+                    }
+                    if (pick < 0)
+                        break;
+                    load[over] -= weight(*pool[pick]);
+                    load[under] += weight(*pool[pick]);
+                    on[pick] = int(under);
+                }
+                for (std::size_t d = 0; d < pool.size(); ++d)
+                {
+                    taken.insert(pool[d]->Bot);
+                    if (on[d] >= 0)
+                        give(*pool[d], *split[on[d]], TargetRole::Focus, ++focusShare, 0, 0.0f);
+                }
+            }
             for (Dealer const* dealer : free)
             {
                 if (taken.count(dealer->Bot))

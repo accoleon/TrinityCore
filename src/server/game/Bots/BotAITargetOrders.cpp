@@ -599,6 +599,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             enemy.SpawnOrder = creature->GetGUID().GetCounter();
             enemy.Health = creature->GetHealth();
             enemy.MaxHealth = creature->GetMaxHealth();
+            enemy.X = creature->GetPositionX();
+            enemy.Y = creature->GetPositionY();
+            enemy.CombatReach = creature->GetCombatReach();
             enemy.NoDamage = (kind == BotTargetPlan::UnitKind::Boss && policy->BossShieldAura && creature->HasAura(policy->BossShieldAura))
                 || creature->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL);
             // A walking add held in place (a stun or root of the tactic orders) walks on when the hold ends: its time
