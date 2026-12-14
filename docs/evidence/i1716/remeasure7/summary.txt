@@ -1,0 +1,89 @@
+Item 1716 remeasure 7 (final): two waves of four concurrent raid finder Nek'zali raids (waveA.stage = remeasure6.stage; waveB.stage = the same four rosters with suffixes s, t, u, v; one re-pull of cy as suffix w), slice i1716m8
+
+Kill time against the reference band (clean 25-player pull of each copy)
+  c-x-a: enc 3: 179.8 s, band 192.0 - 240.0 s: faster than the refe
+  c-x-b: enc 6: 175.7 s, band 192.0 - 240.0 s: faster than the refe
+  c-y-a: enc 2: 181.1 s, band 192.0 - 240.0 s: faster than the refe
+  c-y-b: enc 9: 184.0 s, band 192.0 - 240.0 s: faster than the refe
+  d-p-a: enc 1: 151.7 s, band 156.1 - 195.2 s: faster than the refe
+  d-p-b: enc 8: 141.5 s, band 156.1 - 195.2 s: faster than the refe
+  d-q-a: enc 4: 142.9 s, band 156.1 - 195.2 s: faster than the refe
+  d-q-b: enc 5: 136.4 s, band 156.1 - 195.2 s: faster than the refe
+
+Per spec. ref = ours / own reference player (damage: dps; Devourer: the representative player; healers: raw healing per second = effective + overheal, absorbs included), med = ours / raid finder spec median (healers: raid share / median share), per copy; * = outside 0.80-1.25. "r6" = remeasure 6 median (same measures). diag = healers: total effective healing ours / reference player; Devourer: ratio to Zalam. shr = healers: raid healing share ratio (diagnostic).
+spec                    n   c-x-a ref  c-x-a med  c-x-b ref  c-x-b med  c-y-a ref  c-y-a med  c-y-b ref  c-y-b med  d-p-a ref  d-p-a med  d-p-b ref  d-p-b med  d-q-a ref  d-q-a med  d-q-b ref  d-q-b med  ref median  med median   r6 ref   r6 med     diag    shr  verdict
+DeathKnight-Blood     1/1/1/1                                                                                                0.98       0.99       0.90       0.91       0.91       0.92       0.99       1.00        0.95        0.95   0.74 *   0.75 *                  pass
+DeathKnight-Frost     1/1/1/1      0.75 *     0.51 *     0.73 *     0.49 *     0.70 *     0.47 *     0.79 *     0.53 *                                                                                              0.74 *      0.50 *     0.87   0.58 *                  FAIL
+DemonHunter-Devourer  1/1/1/1      0.78 *     1.35 *     0.67 *       1.16     0.73 *     1.26 *       0.81     1.39 *                                                                                              0.76 *      1.31 *     0.83   1.43 *     0.50         FAIL
+Druid-Balance         1/1/1/1/2/2/2/2        1.07       1.02       1.13       1.07       1.08       1.02       0.99       0.94       1.10     1.92 *       1.09     1.92 *       1.22     2.15 *       1.04     1.83 *        1.08      1.45 *     0.95   1.28 *                  pass
+Druid-Guardian        1/1/1/1/1/1/1/1        1.11       1.05       1.02       0.97       1.13       1.07       1.05       1.00     1.75 *       1.00     1.95 *       1.11     1.57 *       0.90     1.81 *       1.03      1.35 *        1.02     1.19     0.94                  pass
+Druid-Restoration     2/2/2/2/2/2/2/2        1.05     1.54 *       1.11     1.55 *       0.99     1.56 *       1.04     1.59 *       1.04     1.37 *       0.86     1.27 *     0.79 *       1.17       0.96     1.26 *        1.02      1.45 *   0.71 *     1.07     1.14   1.33  pass
+Evoker-Devastation    1/1/1/1        0.96     0.60 *       0.93     0.59 *       1.07     0.67 *       1.10     0.69 *                                                                                                1.01      0.64 *     1.02   0.64 *                  pass
+Hunter-BeastMastery   6/6/6/6        1.10       1.06       1.12       1.08       1.10       1.06       1.13       1.09                                                                                                1.11        1.07     1.17     1.13                  pass
+Mage-Arcane           1/1/1/1/3/3/3/3        1.05       1.00       1.03       0.98       1.04       0.99       0.93       0.89       1.24       1.18       1.13       1.08     1.26 *       1.19       1.16       1.10        1.09        1.04     1.11     1.05                  pass
+Mage-Fire             1/1/1/1                                                                                                1.01       1.05       0.89       0.92       0.96       0.99       1.00       1.03        0.98        1.01     0.99     1.03                  pass
+Mage-Frost            1/1/1/1                                                                                              1.48 *       1.11     1.51 *       1.13     1.62 *       1.20     1.56 *       1.16      1.53 *        1.14   1.59 *     1.18                  pass
+Monk-Mistweaver       1/1/1/1        0.88       1.00       0.95       0.97     0.74 *       0.91       0.81       1.00                                                                                                0.84        0.99     0.95     1.14     1.03   1.12  pass
+Paladin-Holy          1/1/1/1/2/2/2/2      0.54 *     0.77 *     0.63 *       0.82     0.48 *     0.71 *     0.42 *     0.61 *       0.97     0.29 *     0.35 *     0.24 *     0.56 *     0.27 *     0.51 *     0.23 *      0.52 *      0.45 *     0.81   0.56 *     0.66   0.70  FAIL
+Paladin-Retribution   4/4/4/4/3/3/3/3        1.20     0.77 *       1.19     0.76 *       1.21     0.78 *       1.17     0.75 *       0.81     1.28 *       0.83     1.32 *       0.85     1.35 *       0.91     1.44 *        1.04        1.03     1.04     1.03                  pass
+Priest-Discipline     1/1/1/1/1/1/1/1        0.89     1.46 *     0.76 *       1.15       0.87     1.45 *     0.79 *     1.42 *     1.29 *     0.78 *     1.25 *       1.06       1.18       0.84       1.23       1.00        1.04        1.11     0.97     1.12     1.01   1.06  pass
+Priest-Holy           1/1/1/1                                                                                              0.32 *     0.60 *       0.82     0.58 *     0.66 *       0.83       0.85     0.72 *      0.74 *      0.66 *     0.83     1.11     0.50   0.51  FAIL
+Priest-Shadow         1/1/1/1                                                                                              1.30 *     1.33 *       0.92       0.94       1.12       1.14       0.98       1.00        1.05        1.07     1.00     1.02                  pass
+Shaman-Elemental      2/2/2/2                                                                                                1.05       1.12       0.97       1.04       1.06       1.13       1.02       1.09        1.04        1.10     1.05     1.12                  pass
+Shaman-Enhancement    1/1/1/1                                                                                                1.03     1.37 *       0.93     1.25 *       0.91       1.22       0.90       1.21        0.92        1.24     0.94     1.25                  pass
+Shaman-Restoration    1/1/1/1                                                                                                1.17     1.83 *       0.81     1.65 *       0.80     1.65 *       0.82     1.83 *        0.81      1.74 *   0.61 *   1.33 *     1.45   1.75  pass
+Warrior-Arms          1/1/1/1/1/1/1/1     16.80 *       0.83    17.39 *       0.85    17.63 *       0.87    18.17 *       0.89     1.87 *       0.96     1.85 *       0.95     2.13 *       1.09     2.03 *       1.04      9.46 *        0.92   9.87 *     0.89                  pass
+Warrior-Fury          2/2/2/2/1/1/1/1        1.16       1.19       1.07       1.10       1.17       1.21       1.03       1.06     2.20 *     1.28 *     1.94 *       1.13     2.43 *     1.42 *     2.00 *       1.17      1.56 *        1.18   1.45 *     1.15                  pass
+Warrior-Protection    1/1/1/1        1.00     0.39 *       0.87     0.34 *       0.96     0.38 *       0.91     0.36 *                                                                                                0.93      0.37 *     0.92   0.36 *                  pass
+
+Failing specs: DeathKnight-Frost, DemonHunter-Devourer, Paladin-Holy, Priest-Holy
+
+Gap per spec in k/s, mean per copy (damage specs: reference damage minus ours, Devourer against the representative player, Arms: raid finder median minus ours; healers: reference raw healing minus ours); sorted
+  Priest-Holy               85.8   FAIL
+  Paladin-Holy              64.3   FAIL
+  DemonHunter-Devourer      47.9   FAIL
+  Monk-Mistweaver           16.5   pass
+  Shaman-Restoration        13.8   pass
+  DeathKnight-Frost         13.5   FAIL
+  Paladin-Retribution        9.5   pass
+  Shaman-Enhancement         9.3   pass
+  Druid-Restoration          7.5   pass
+  Priest-Discipline          7.1   pass
+  Warrior-Arms               7.1   pass
+  DeathKnight-Blood          3.9   pass
+  Mage-Fire                  2.5   pass
+  Warrior-Protection         1.8   pass
+  Evoker-Devastation        -0.9   pass
+  Priest-Shadow             -7.0   pass
+  Shaman-Elemental          -8.8   pass
+  Druid-Balance            -14.1   pass
+  Druid-Guardian           -14.5   pass
+  Mage-Frost               -26.5   pass
+  Warrior-Fury             -30.5   pass
+  Mage-Arcane              -41.0   pass
+  Hunter-BeastMastery      -69.8   pass
+
+Top 3 abilities by damage lost: DeathKnight-Frost (4 bot-copies; k/s per bot, mean over bot-copies; reference = the bot's own reference player; lost = reference - ours; healing rows are effective healing)
+  ability                       ours k/s   ref k/s  lost k/s
+  Obliterate                        8.06     12.20      4.14
+  Reaper's Mark                     2.71      5.88      3.17
+  Exterminate                       2.31      4.78      2.47
+
+Top 3 abilities by damage lost: DemonHunter-Devourer (4 bot-copies; k/s per bot, mean over bot-copies; reference = the bot's own reference player; lost = reference - ours; healing rows are effective healing)
+  ability                       ours k/s   ref k/s  lost k/s
+  Reap                             17.57     29.22     11.65
+  The Hunt                          7.46     18.18     10.72
+  Collapsing Star                  13.88     21.84      7.96
+
+Top 3 abilities by healing lost: Paladin-Holy (12 bot-copies; k/s per bot, mean over bot-copies; reference = the bot's own reference player; lost = reference - ours; healing rows are effective healing)
+  ability                       ours k/s   ref k/s  lost k/s
+  Light of Dawn                     0.83      4.64      3.82
+  Holy Shock                        4.39      7.65      3.26
+  Beacon of the Savior              2.19      5.25      3.06
+
+Top 3 abilities by healing lost: Priest-Holy (4 bot-copies; k/s per bot, mean over bot-copies; reference = the bot's own reference player; lost = reference - ours; healing rows are effective healing)
+  ability                       ours k/s   ref k/s  lost k/s
+  Echo of Light                     0.00     12.92     12.92
+  Piety                             4.69     14.61      9.91
+  Prayer of Mending                 8.07     15.62      7.54
+

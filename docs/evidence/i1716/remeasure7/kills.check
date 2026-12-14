@@ -1,0 +1,22 @@
+# Remeasure 7 counted kills: 25 players, 0 deaths (encounter 7 = cy-t, 1 death, re-pulled as cy-w = encounter 9, not counted)
+# enc 3: cx a
+log Server.log "encounter 3 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# enc 6: cx b (s)
+log Server.log "encounter 6 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# enc 2: cy a
+log Server.log "encounter 2 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# enc 9: cy b re-pull (w)
+log Server.log "encounter 9 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# enc 1: p a
+log Server.log "encounter 1 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# enc 8: p b (u)
+log Server.log "encounter 8 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# enc 4: q a
+log Server.log "encounter 4 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# enc 5: q b (v)
+log Server.log "encounter 5 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# not counted: encounter 7 (cy-t) closed with 1 death
+log Server.log "encounter 7 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 1 deaths" == 1
+# no other Nek'zali encounter closed
+log Server.log "BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoiler' .* closed" == 9
+log Server.log "closed wipe" == 0
