@@ -2615,6 +2615,25 @@ class spell_dru_grove_single_heal : public SpellScript
     }
 };
 
+// 1264659 - Tranquility (Dryad): "Heals all allies within $a2 yards": the druid's group members, not their pets and guardians.
+class spell_dru_dryad_tranquility : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit const* owner = GetOriginalCaster();
+        targets.remove_if([owner](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || !unit->IsPlayer() || (owner && !unit->IsInRaidWith(owner));
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dru_dryad_tranquility::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ALLY);
+    }
+};
+
 // 1264614 - Sylvan Beckoning (Restoration): "Your periodic heals have a chance to empower your next Swiftmend" (1264680). The
 // chance is the talent's DB2 procs per minute (SpellProcsPerMinute 86: 1, hasted) on the druid's periodic heals.
 class spell_dru_sylvan_beckoning : public AuraScript
@@ -5466,6 +5485,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_dream_bloom);
     RegisterSpellScript(spell_dru_grove_single_heal);
     RegisterSpellScript(spell_dru_sylvan_beckoning);
+    RegisterSpellScript(spell_dru_dryad_tranquility);
     RegisterSpellScript(spell_dru_cenarius_might);
     RegisterCreatureAI(npc_dru_grove_guardian);
     RegisterCreatureAI(npc_dru_sylvan_dryad);
