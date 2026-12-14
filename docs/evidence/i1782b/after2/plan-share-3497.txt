@@ -1,0 +1,48 @@
+== encounter 35 instance 27 party 24: kill 156.5 s, deaths 0
+   versions 8: v1 pre -1 pull; v2 60138 refusal:Gardrelvarb:kick:range; v3 62142 refusal:Feldridelxb:kick:range; v4 73798 refusal:Bortralb:group_cooldown:cooldown; v5 104036 spent:Gaeflarrb:group_cooldown; v6 106273 refusal:Bortralb:group_cooldown:cooldown; v7 133848 refusal:Bortralb:group_cooldown:cooldown; v8 145028 spent:Gaeflarrb:external
+   orders issued (counted kinds) 17, from a plan entry 11 = 64.7%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy other
+     external             5       5      0      0 |        5     0    0       0    0     0
+     group_cooldown       7       1      6      0 |        1     0    0       0    0     0
+     kick                 5       5      0      0 |        3     0    0       1    0     1
+     target              47       0     47      0 | 
+     unexplained: {'t_ms': 60134, 'kind': 'kick', 'bot': 'Gardrelvarb', 'entry': 23, 'planned': ['Feldridelxb'], 'reason': ''}
+== encounter 36 instance 26 party 22: kill 160.0 s, deaths 0
+   versions 2: v1 pre -1 pull; v2 133975 refusal:Bortrala:group_cooldown:cooldown
+   orders issued (counted kinds) 11, from a plan entry 10 = 90.9%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy other
+     external             3       3      0      0 |        2     0    0       0    0     1
+     group_cooldown       5       4      1      0 |        4     0    0       0    0     0
+     kick                 3       3      0      0 |        2     0    0       0    0     1
+     target              71       0     71      0 | 
+     unexplained: {'t_ms': 115659, 'kind': 'external', 'bot': 'Bortrala', 'entry': 40, 'planned': ['Gaeflarra'], 'reason': ''}
+     unexplained: {'t_ms': 145345, 'kind': 'kick', 'bot': 'Brorzelviaxa', 'entry': 102, 'planned': ['Gardrelvara'], 'reason': ''}
+== encounter 37 instance 29 party 28: kill 172.5 s, deaths 0
+   versions 5: v1 pre -1 pull; v2 73849 refusal:Bortrald:group_cooldown:cooldown; v3 103317 spent:Gaeflarrd:group_cooldown; v4 105848 refusal:Bortrald:group_cooldown:cooldown; v5 110213 spent:Saeglukd:external
+   orders issued (counted kinds) 14, from a plan entry 10 = 71.4%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy other
+     external             4       4      0      0 |        4     0    0       0    0     0
+     group_cooldown       6       2      4      0 |        2     0    0       0    0     0
+     kick                 4       4      0      0 |        4     0    0       0    0     0
+     target              48       0     48      0 | 
+== encounter 38 instance 30 party 30: kill 164.9 s, deaths 0
+   versions 6: v1 pre -1 pull; v2 73949 refusal:Bortrale:group_cooldown:cooldown; v3 103325 spent:Gaeflarre:group_cooldown; v4 105946 refusal:Bortrale:group_cooldown:cooldown; v5 123538 spent:Saegluke:external; v6 133957 refusal:Bortrale:group_cooldown:cooldown
+   orders issued (counted kinds) 14, from a plan entry 10 = 71.4%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy other
+     external             5       5      0      0 |        5     0    0       0    0     0
+     group_cooldown       6       2      4      0 |        2     0    0       0    0     0
+     kick                 3       3      0      0 |        3     0    0       0    0     0
+     target              49       0     49      0 | 
+== encounter 39 instance 28 party 26: kill 181.0 s, deaths 0
+   versions 4: v1 pre -1 pull; v2 116221 spent:Saeglukc:group_cooldown; v3 133837 refusal:Bortralc:group_cooldown:cooldown; v4 166809 refusal:Bortralc:group_cooldown:cooldown
+   orders issued (counted kinds) 13, from a plan entry 11 = 84.6%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy other
+     external             4       4      0      0 |        4     0    0       0    0     0
+     group_cooldown       5       3      2      0 |        3     0    0       0    0     0
+     kick                 4       4      0      0 |        4     0    0       0    0     0
+     target              74       0     74      0 | 
+== pooled: 5 pulls; kill median 164.9 s, worst 181.0 s; deaths 0; re-plans after a death 0
+   orders 69, from a plan entry 52 = 75.4%
+   external        planned   21  same bot   20 = 95.2%  (none 0, dead 0, refused 0, busy 0, other 1)
+   group_cooldown  planned   12  same bot   12 = 100.0%  (none 0, dead 0, refused 0, busy 0, other 0)
+   kick            planned   19  same bot   16 = 84.2%  (none 0, dead 0, refused 1, busy 0, other 2)
