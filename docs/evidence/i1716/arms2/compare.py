@@ -6,7 +6,9 @@ rp = [p for p in REF['players'] if p['actor_id'] == 21][0]
 rdur = REF['duration_s']
 PULLS = [('before', 'base (Yr#1 build, ilvl 284)', 1), ('before', 'median build', 2), ('before', 'median build', 5),
          ('before', 'median build', 6), ('after', 'base (Yr#1 build, ilvl 284)', 15), ('after', 'median build', 14),
-         ('after', 'median build', 16), ('after', 'median build', 17)]
+         ('after', 'median build', 16), ('after', 'median build', 17),
+         ('after', 'median build, Qd8#22 roster', 18), ('after', 'median build, Qd8#22 roster', 20),
+         ('after', 'median build, Qd8#22 roster', 28), ('after', 'median build, Qd8#22 roster', 29)]
 # our damage spell -> the reference's id for the same ability (Warcraft Logs names Execute's damage 5308)
 MAP = {260798: '5308', 0: '1'}
 rcasts = {int(k): v['n'] for k, v in rp['cast_counts'].items()}
