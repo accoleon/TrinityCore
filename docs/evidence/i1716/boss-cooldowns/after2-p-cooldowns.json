@@ -1,0 +1,1120 @@
+[
+{
+"bot": "Batreglerph",
+"spec": 62,
+"spell": 365350,
+"name": "Arcane Surge",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 4.5,
+"boss_casts": 2,
+"boss_t": [
+4.5,
+96.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Batreglerph",
+"spec": 62,
+"spell": 321507,
+"name": "Touch of the Magi",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 3.6,
+"boss_casts": 4,
+"boss_t": [
+3.6,
+50.1,
+95.9,
+141.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Batreglerph",
+"spec": 62,
+"spell": 80353,
+"name": "Time Warp",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Bogilph",
+"spec": 62,
+"spell": 365350,
+"name": "Arcane Surge",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 3.3,
+"boss_casts": 2,
+"boss_t": [
+3.3,
+95.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Bogilph",
+"spec": 62,
+"spell": 321507,
+"name": "Touch of the Magi",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 4.3,
+"boss_casts": 4,
+"boss_t": [
+4.3,
+49.3,
+94.9,
+140.5
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Bogilph",
+"spec": 62,
+"spell": 80353,
+"name": "Time Warp",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Thaenorph",
+"spec": 62,
+"spell": 365350,
+"name": "Arcane Surge",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 4.6,
+"boss_casts": 2,
+"boss_t": [
+4.6,
+97.0
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Thaenorph",
+"spec": 62,
+"spell": 321507,
+"name": "Touch of the Magi",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 5.3,
+"boss_casts": 4,
+"boss_t": [
+5.3,
+50.5,
+96.1,
+141.1
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Thaenorph",
+"spec": 62,
+"spell": 80353,
+"name": "Time Warp",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Keiheivlorlh",
+"spec": 63,
+"spell": 190319,
+"name": "Combustion",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 1.9,
+"boss_casts": 3,
+"boss_t": [
+1.9,
+64.7,
+123.7
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Sithelrirph",
+"spec": 64,
+"spell": 84714,
+"name": "Frozen Orb",
+"trash_casts": 2,
+"trash_t": [
+-138.0,
+-55.7
+],
+"first_boss_s": 4.6,
+"boss_casts": 3,
+"boss_t": [
+4.6,
+64.8,
+125.8
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Sithelrirph",
+"spec": 64,
+"spell": 205021,
+"name": "Ray of Frost",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Sithelrirph",
+"spec": 64,
+"spell": 80353,
+"name": "Time Warp",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 4.4,
+"boss_casts": 1,
+"boss_t": [
+4.4
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Getelsithph",
+"spec": 65,
+"spell": 31884,
+"name": "Avenging Wrath",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 4.4,
+"boss_casts": 2,
+"boss_t": [
+4.4,
+124.4
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Getelsithph",
+"spec": 65,
+"spell": 216331,
+"name": "Avenging Crusader",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Getelsithph",
+"spec": 65,
+"spell": 375576,
+"name": "Divine Toll",
+"trash_casts": 2,
+"trash_t": [
+-131.0,
+-1.4
+],
+"first_boss_s": 37.2,
+"boss_casts": 3,
+"boss_t": [
+37.2,
+76.5,
+118.4
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Vlishougelsh",
+"spec": 65,
+"spell": 31884,
+"name": "Avenging Wrath",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 0.5,
+"boss_casts": 2,
+"boss_t": [
+0.5,
+120.8
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Vlishougelsh",
+"spec": 65,
+"spell": 216331,
+"name": "Avenging Crusader",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Vlishougelsh",
+"spec": 65,
+"spell": 375576,
+"name": "Divine Toll",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Buteiph",
+"spec": 70,
+"spell": 31884,
+"name": "Avenging Wrath",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 0.6,
+"boss_casts": 3,
+"boss_t": [
+0.6,
+60.6,
+120.8
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Buteiph",
+"spec": 70,
+"spell": 343527,
+"name": "Execution Sentence",
+"trash_casts": 2,
+"trash_t": [
+-137.8,
+-55.7
+],
+"first_boss_s": 6.6,
+"boss_casts": 3,
+"boss_t": [
+6.6,
+66.8,
+134.1
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Buteiph",
+"spec": 70,
+"spell": 375576,
+"name": "Divine Toll",
+"trash_casts": 2,
+"trash_t": [
+-132.5,
+-51.8
+],
+"first_boss_s": 9.2,
+"boss_casts": 3,
+"boss_t": [
+9.2,
+69.6,
+134.8
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Buteiph",
+"spec": 70,
+"spell": 255937,
+"name": "Wake of Ashes",
+"trash_casts": 3,
+"trash_t": [
+-137.1,
+-54.9,
+-12.8
+],
+"first_boss_s": 18.8,
+"boss_casts": 5,
+"boss_t": [
+18.8,
+50.7,
+81.4,
+111.6,
+141.7
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Gedorzeixph",
+"spec": 70,
+"spell": 31884,
+"name": "Avenging Wrath",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 0.6,
+"boss_casts": 3,
+"boss_t": [
+0.6,
+60.7,
+120.9
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Gedorzeixph",
+"spec": 70,
+"spell": 343527,
+"name": "Execution Sentence",
+"trash_casts": 2,
+"trash_t": [
+-137.8,
+-55.5
+],
+"first_boss_s": 4.8,
+"boss_casts": 3,
+"boss_t": [
+4.8,
+65.9,
+131.9
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Gedorzeixph",
+"spec": 70,
+"spell": 375576,
+"name": "Divine Toll",
+"trash_casts": 2,
+"trash_t": [
+-134.4,
+-52.1
+],
+"first_boss_s": 8.2,
+"boss_casts": 3,
+"boss_t": [
+8.2,
+68.6,
+132.7
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Gedorzeixph",
+"spec": 70,
+"spell": 255937,
+"name": "Wake of Ashes",
+"trash_casts": 3,
+"trash_t": [
+-137.0,
+-54.8,
+-12.8
+],
+"first_boss_s": 18.8,
+"boss_casts": 5,
+"boss_t": [
+18.8,
+49.4,
+81.1,
+111.3,
+141.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Tharmaxph",
+"spec": 70,
+"spell": 31884,
+"name": "Avenging Wrath",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 0.5,
+"boss_casts": 3,
+"boss_t": [
+0.5,
+60.6,
+120.8
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Tharmaxph",
+"spec": 70,
+"spell": 343527,
+"name": "Execution Sentence",
+"trash_casts": 2,
+"trash_t": [
+-137.7,
+-55.5
+],
+"first_boss_s": 4.7,
+"boss_casts": 3,
+"boss_t": [
+4.7,
+65.0,
+149.2
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Tharmaxph",
+"spec": 70,
+"spell": 375576,
+"name": "Divine Toll",
+"trash_casts": 2,
+"trash_t": [
+-128.2,
+-48.5
+],
+"first_boss_s": 13.5,
+"boss_casts": 3,
+"boss_t": [
+13.5,
+74.6,
+151.2
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Tharmaxph",
+"spec": 70,
+"spell": 255937,
+"name": "Wake of Ashes",
+"trash_casts": 3,
+"trash_t": [
+-137.0,
+-54.8,
+-10.5
+],
+"first_boss_s": 20.5,
+"boss_casts": 5,
+"boss_t": [
+20.5,
+50.8,
+81.5,
+111.5,
+141.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Saeleitouph",
+"spec": 71,
+"spell": 107574,
+"name": "Avatar",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 0.6,
+"boss_casts": 2,
+"boss_t": [
+0.6,
+90.8
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Saeleitouph",
+"spec": 71,
+"spell": 228920,
+"name": "Ravager",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Saeleitouph",
+"spec": 71,
+"spell": 167105,
+"name": "Colossus Smash",
+"trash_casts": 3,
+"trash_t": [
+-136.1,
+-53.7,
+-11.3
+],
+"first_boss_s": 13.3,
+"boss_casts": 6,
+"boss_t": [
+13.3,
+40.8,
+70.2,
+99.8,
+126.3,
+153.5
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Saeleitouph",
+"spec": 71,
+"spell": 262161,
+"name": "Warbreaker",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Saeleitouph",
+"spec": 71,
+"spell": 227847,
+"name": "Bladestorm",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Kiatoxph",
+"spec": 72,
+"spell": 1719,
+"name": "Recklessness",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 0.5,
+"boss_casts": 4,
+"boss_t": [
+0.5,
+54.1,
+105.7,
+155.7
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Kiatoxph",
+"spec": 72,
+"spell": 107574,
+"name": "Avatar",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 0.7,
+"boss_casts": 2,
+"boss_t": [
+0.7,
+90.8
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Kiatoxph",
+"spec": 72,
+"spell": 227847,
+"name": "Bladestorm",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Kiatoxph",
+"spec": 72,
+"spell": 385059,
+"name": "Odyn's Fury",
+"trash_casts": 3,
+"trash_t": [
+-134.1,
+-51.7,
+-4.9
+],
+"first_boss_s": 40.9,
+"boss_casts": 3,
+"boss_t": [
+40.9,
+86.0,
+132.5
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Mellezelph",
+"spec": 102,
+"spell": 194223,
+"name": "Celestial Alignment",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 1.7,
+"boss_casts": 3,
+"boss_t": [
+1.7,
+18.4,
+123.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Mellezelph",
+"spec": 102,
+"spell": 205636,
+"name": "Force of Nature",
+"trash_casts": 3,
+"trash_t": [
+-136.1,
+-56.0,
+-10.9
+],
+"first_boss_s": 34.6,
+"boss_casts": 3,
+"boss_t": [
+34.6,
+80.0,
+129.1
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Mellezelph",
+"spec": 102,
+"spell": 202770,
+"name": "Fury of Elune",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Mellezelph",
+"spec": 102,
+"spell": 391528,
+"name": "Convoke the Spirits",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 3.3,
+"boss_casts": 3,
+"boss_t": [
+3.3,
+66.8,
+126.7
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Mellezelph",
+"spec": 102,
+"spell": 274281,
+"name": "New Moon",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Shasuhiathph",
+"spec": 102,
+"spell": 194223,
+"name": "Celestial Alignment",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Shasuhiathph",
+"spec": 102,
+"spell": 205636,
+"name": "Force of Nature",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Shasuhiathph",
+"spec": 102,
+"spell": 202770,
+"name": "Fury of Elune",
+"trash_casts": 3,
+"trash_t": [
+-135.0,
+-52.6,
+-9.9
+],
+"first_boss_s": 12.3,
+"boss_casts": 6,
+"boss_t": [
+12.3,
+35.0,
+58.1,
+91.7,
+116.0,
+142.2
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Shasuhiathph",
+"spec": 102,
+"spell": 391528,
+"name": "Convoke the Spirits",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Shasuhiathph",
+"spec": 102,
+"spell": 274281,
+"name": "New Moon",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Doukrathph",
+"spec": 104,
+"spell": 50334,
+"name": "Berserk",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Doukrathph",
+"spec": 104,
+"spell": 102558,
+"name": "Incarnation: Guardian of Ursoc",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 0.5,
+"boss_casts": 1,
+"boss_t": [
+0.5
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Doukrathph",
+"spec": 104,
+"spell": 204066,
+"name": "Lunar Beam",
+"trash_casts": 2,
+"trash_t": [
+-135.7,
+-53.5
+],
+"first_boss_s": 6.9,
+"boss_casts": 3,
+"boss_t": [
+6.9,
+67.7,
+128.7
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Reglaeph",
+"spec": 256,
+"spell": 10060,
+"name": "Power Infusion",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 0.4,
+"boss_casts": 2,
+"boss_t": [
+0.4,
+121.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Reglaeph",
+"spec": 256,
+"spell": 472433,
+"name": "Evangelism",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 3.5,
+"boss_casts": 1,
+"boss_t": [
+3.5
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Flolarsiarph",
+"spec": 257,
+"spell": 64843,
+"name": "Divine Hymn",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 158.5,
+"boss_casts": 1,
+"boss_t": [
+158.5
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Briafaesph",
+"spec": 258,
+"spell": 10060,
+"name": "Power Infusion",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 0.8,
+"boss_casts": 2,
+"boss_t": [
+0.8,
+120.9
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Briafaesph",
+"spec": 258,
+"spell": 120644,
+"name": "Halo",
+"trash_casts": 2,
+"trash_t": [
+-131.1,
+-54.3
+],
+"first_boss_s": 10.0,
+"boss_casts": 3,
+"boss_t": [
+10.0,
+90.1,
+155.4
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Briafaesph",
+"spec": 258,
+"spell": 228260,
+"name": "Voidform",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 10.9,
+"boss_casts": 2,
+"boss_t": [
+10.9,
+132.0
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Briafaesph",
+"spec": 258,
+"spell": 1227280,
+"name": "Tentacle Slam",
+"trash_casts": 6,
+"trash_t": [
+-136.7,
+-135.3,
+-53.8,
+-52.4,
+-11.3,
+-9.9
+],
+"first_boss_s": 1.6,
+"boss_casts": 11,
+"boss_t": [
+1.6,
+32.4,
+34.1,
+53.0,
+62.5,
+80.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Briafaesph",
+"spec": 258,
+"spell": 263165,
+"name": "Void Torrent",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": null,
+"boss_casts": 0,
+"boss_t": [],
+"trash_window_s": 203.5
+},
+{
+"bot": "Serakrurph",
+"spec": 262,
+"spell": 191634,
+"name": "Stormkeeper",
+"trash_casts": 3,
+"trash_t": [
+-132.9,
+-54.2,
+-4.7
+],
+"first_boss_s": 40.2,
+"boss_casts": 3,
+"boss_t": [
+40.2,
+80.8,
+119.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Serakrurph",
+"spec": 262,
+"spell": 114050,
+"name": "Ascendance",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 1.9,
+"boss_casts": 2,
+"boss_t": [
+1.9,
+122.8
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Serakrurph",
+"spec": 262,
+"spell": 443454,
+"name": "Ancestral Swiftness",
+"trash_casts": 3,
+"trash_t": [
+-137.9,
+-54.2,
+-13.3
+],
+"first_boss_s": 24.1,
+"boss_casts": 5,
+"boss_t": [
+24.1,
+53.0,
+83.4,
+115.9,
+146.5
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Zeflarmph",
+"spec": 262,
+"spell": 191634,
+"name": "Stormkeeper",
+"trash_casts": 3,
+"trash_t": [
+-132.7,
+-54.3,
+-11.6
+],
+"first_boss_s": 32.3,
+"boss_casts": 3,
+"boss_t": [
+32.3,
+77.7,
+124.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Zeflarmph",
+"spec": 262,
+"spell": 114050,
+"name": "Ascendance",
+"trash_casts": 0,
+"trash_t": [],
+"first_boss_s": 2.6,
+"boss_casts": 2,
+"boss_t": [
+2.6,
+124.6
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Zeflarmph",
+"spec": 262,
+"spell": 443454,
+"name": "Ancestral Swiftness",
+"trash_casts": 3,
+"trash_t": [
+-137.7,
+-54.3,
+-13.3
+],
+"first_boss_s": 21.5,
+"boss_casts": 5,
+"boss_t": [
+21.5,
+52.3,
+83.7,
+116.9,
+147.2
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Brebroularxh",
+"spec": 263,
+"spell": 384352,
+"name": "Doom Winds",
+"trash_casts": 2,
+"trash_t": [
+-138.2,
+-55.5
+],
+"first_boss_s": 4.7,
+"boss_casts": 3,
+"boss_t": [
+4.7,
+64.8,
+124.9
+],
+"trash_window_s": 203.5
+},
+{
+"bot": "Brebroularxh",
+"spec": 263,
+"spell": 444995,
+"name": "Surging Totem",
+"trash_casts": 2,
+"trash_t": [
+-133.6,
+-54.5
+],
+"first_boss_s": 5.6,
+"boss_casts": 3,
+"boss_t": [
+5.6,
+66.6,
+135.9
+],
+"trash_window_s": 203.5
+}
+]

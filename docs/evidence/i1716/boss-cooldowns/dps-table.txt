@@ -1,0 +1,45 @@
+DPS per spec: median k/s per player of the spec (telemetry encounter --ref), ratio = ours / the reference spec's
+
+== cx roster against Qd8PDF6ZC7MtLWXG#22
+  before: encounter 1: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 2:52 (172.4 s), group 25, started 2026-12-14 08:47:16 PST
+  after g: encounter 7: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 2:45 (165.1 s), group 25, started 2026-12-14 09:01:25 PST
+  after h: encounter 11: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 3:00 (180.5 s), group 25, started 2026-12-14 09:08:59 PST
+  spec                    ref k/s   before  ratio  after g  ratio  after h  ratio
+  DeathKnight-Frost          52.5     54.1   1.03     38.8   0.74     45.2   0.86
+  DemonHunter-Devourer      288.7    144.7   0.50    150.1   0.52    135.0   0.47
+  Druid-Balance              58.0     60.5   1.04     60.9   1.05     63.7   1.10
+  Druid-Guardian             53.6     50.8   0.95     60.0   1.12     49.8   0.93
+  Druid-Restoration           1.9      4.5   2.40      3.2   1.74      3.6   1.92
+  Evoker-Devastation         65.4     66.5   1.02     72.1   1.10     58.0   0.89
+  Hunter-BeastMastery       105.1    117.4   1.12    123.6   1.18    123.4   1.17
+  Mage-Arcane               135.1    144.8   1.07    150.7   1.12    145.2   1.08
+  Monk-Mistweaver            10.2     14.6   1.43      6.6   0.65      7.8   0.76
+  Paladin-Holy                3.3      7.5   2.31      8.3   2.55      8.9   2.72
+  Paladin-Retribution        58.9     62.1   1.06     64.6   1.10     59.0   1.00
+  Priest-Discipline          23.7     23.7   1.00     24.0   1.01     23.5   0.99
+  Warrior-Arms                5.4    103.7  19.14    116.6  21.52     87.1  16.07
+  Warrior-Fury               71.0     74.5   1.05     87.1   1.23     74.8   1.05
+  Warrior-Protection         27.6     22.7   0.82     28.6   1.04     27.0   0.98
+
+== p roster against YrXcwT3CxzbGtPQg#1
+  before: encounter 2: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 2:24 (144.0 s), group 25, started 2026-12-14 08:48:25 PST
+  after g: encounter 8: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 2:24 (145.0 s), group 25, started 2026-12-14 09:01:47 PST
+  after h: encounter 9: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 2:39 (159.1 s), group 25, started 2026-12-14 09:08:46 PST
+  spec                    ref k/s   before  ratio  after g  ratio  after h  ratio
+  DeathKnight-Blood          69.4     54.8   0.79     61.8   0.89     68.4   0.99
+  Druid-Balance             107.8     95.5   0.89    114.2   1.06    112.0   1.04
+  Druid-Guardian             32.2     51.0   1.58     53.6   1.66     50.0   1.55
+  Druid-Restoration          10.9      8.3   0.76      8.0   0.73      4.1   0.38
+  Mage-Arcane               131.0    134.5   1.03    141.8   1.08    172.2   1.31
+  Mage-Fire                  73.2     64.6   0.88     65.5   0.89     66.2   0.90
+  Mage-Frost                 48.8     74.9   1.53     71.1   1.46     85.0   1.74
+  Paladin-Holy               10.2     11.8   1.16     14.9   1.46     11.1   1.09
+  Paladin-Retribution       155.8    129.1   0.83    111.7   0.72    100.5   0.64
+  Priest-Discipline          11.9     15.8   1.33     15.7   1.32     16.8   1.42
+  Priest-Holy                 6.1     20.9   3.45     17.7   2.92     14.2   2.35
+  Priest-Shadow              90.7     82.1   0.91     94.0   1.04     82.3   0.91
+  Shaman-Elemental          180.8    188.9   1.05    182.8   1.01    175.2   0.97
+  Shaman-Enhancement        164.7    157.9   0.96    161.9   0.98    120.0   0.73
+  Shaman-Restoration          9.6     38.2   3.97     30.3   3.14     33.2   3.45
+  Warrior-Arms               56.4    112.0   1.99    102.0   1.81    111.6   1.98
+  Warrior-Fury               40.2     73.3   1.82     73.0   1.82     74.2   1.85
