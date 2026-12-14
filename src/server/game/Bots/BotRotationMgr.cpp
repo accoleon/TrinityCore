@@ -61,6 +61,7 @@
 #include "Util.h"
 #include <unordered_set>
 #include <algorithm>
+#include <array>
 #include <limits>
 #include <mutex>
 #include <set>
@@ -764,6 +765,10 @@ namespace BotRotationDsl
         // effect with no aura on the caster and no cooldown is recast only once its area is gone.
         { "areatrigger_active",      G_AreaTriggerActive,    false, 1 },
         { "charges",                 G_Charges,              false, 1 },
+        // The bot's own casts of the named spell ids that are launched and have not hit yet (a missile
+        // with travel time: its Spell sits in SPELL_STATE_LAUNCHED on the caster's event queue until
+        // the last target is processed).
+        { "in_flight",               G_InFlight,             false, 1 },
         { "victim_info_x",           G_VictimInfoX,          false },
         { "victim_info_y",           G_VictimInfoY,          false },
         { "victim_info_z",           G_VictimInfoZ,          false },
@@ -2730,6 +2735,25 @@ namespace BotRotationDsl
                         return Value::Num(0);
                     SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
                     return Value::Num(info ? bot->GetSpellHistory()->GetCharges(info->ChargeCategoryId) : 0);
+                }
+                case G_InFlight:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    std::array<uint32, 8> ids{};
+                    size_t const idCount = std::min(node.Args.size(), ids.size());
+                    for (size_t i = 0; i < idCount; ++i)
+                        ids[i] = uint32(EvalNumber(*node.Args[i], ctx, element));
+                    int64 inFlight = 0;
+                    for (std::pair<uint64 const, BasicEvent*> const& event : bot->m_Events.GetEvents())
+                    {
+                        Spell const* const spell = Spell::ExtractSpellFromEvent(event.second);
+                        if (!spell || spell->getState() != SPELL_STATE_LAUNCHED || !spell->GetDelayMoment())
+                            continue;
+                        if (std::find(ids.begin(), ids.begin() + idCount, spell->GetSpellInfo()->Id) != ids.begin() + idCount)
+                            ++inFlight;
+                    }
+                    return Value::Num(inFlight);
                 }
                 case G_FindPetAura:
                 {
