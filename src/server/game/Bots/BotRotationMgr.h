@@ -147,6 +147,9 @@ struct BotStrategy
     /// bot knows it, the row has no posture (`StrategyRangedPosture` answers none, so the bot takes its role /
     /// class posture - the party healer's spot). A spec without the directive has no entry.
     std::map<uint32, uint32> PostureFromBySpec;
+    /// Spec id -> the row's `melee_while_aura` column: while the bot carries that aura it fights in the melee posture,
+    /// whatever the row's `posture` (`StrategyRangedPosture`). A spec without the directive has no entry.
+    std::map<uint32, uint32> MeleeWhileAuraBySpec;
     /// Spec id -> the row's `ready` column parsed as one rule (`when <ready> -> noop`),
     /// the `ready_for_combat` gate's condition. Every row carries one (spec 0 included).
     std::map<uint32, BotRotationDsl::Program> ReadyBySpec;

@@ -3341,6 +3341,20 @@ void BotRotationMgr::Load()
                 }
             }
 
+            // The row's `melee_while_aura` - the aura that puts the bot in the melee posture while it carries it, whatever
+            // the row's `posture` (NULL: the posture holds always).
+            if (!f[12].IsNull())
+            {
+                uint32 const meleeAura = f[12].GetUInt32();
+                if (meleeAura && sSpellMgr->GetSpellInfo(meleeAura, DIFFICULTY_NONE))
+                    strategy.MeleeWhileAuraBySpec[specId] = meleeAura;
+                else
+                {
+                    BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "bad_melee_while_aura").Str("strategy", name).UInt("spec", specId)
+                        .UInt("melee_while_aura", meleeAura).Emit();
+                }
+            }
+
             // The row's `ready` condition, parsed once as one rule (`when <ready> ->
             // noop`). Every row keeps one - the policy row (spec 0) is the spec's fallback - and a row
             // whose text is empty or does not parse is named and plays the compiled default instead.
@@ -4222,6 +4236,11 @@ Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
     auto const from = owner->PostureFromBySpec.find(spec);
     if (from != owner->PostureFromBySpec.end() && !bot->HasSpell(from->second))
         return {};
+    // `melee_while_aura <spell>` - the bot fights in melee while it carries the aura (a Devourer in Void Metamorphosis,
+    // whose slashes strike around it).
+    auto const melee = owner->MeleeWhileAuraBySpec.find(spec);
+    if (itr->second && melee != owner->MeleeWhileAuraBySpec.end() && bot->HasAura(melee->second))
+        return false;
     return itr->second;
 }
 

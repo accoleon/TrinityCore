@@ -258,6 +258,7 @@ order the engine's `CHAR_SEL_BOT_ROTATION_STRATEGIES` reads), and the rules are 
 | `out_of_melee_rotation` | `out_of_melee_rotation` | `0` |
 | `posture` (`melee` or `ranged`) | `posture` | `NULL` — the engine's class/spec posture (`BotAI::ResolveCombatPosture`); a party tank or healer role still wins over the row |
 | `posture_from <spell id>` | `posture_from` | `NULL` — the row's `posture` always applies; with an id, it applies once the bot knows that spell and the engine's role/class posture holds before |
+| `melee_while_aura <spell id>` | `melee_while_aura` | `NULL` — the row's `posture` always applies; with an id, the bot fights in melee while it carries that aura (`BotRotationMgr::StrategyRangedPosture`) |
 | `ready <condition>` | `ready` | the one line of `_shared/ready.dsl`; never NULL |
 | — | `rotation` | the file's rules, one per line; never NULL |
 

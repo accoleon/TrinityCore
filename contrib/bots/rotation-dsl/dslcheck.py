@@ -635,6 +635,9 @@ DIRECTIVES = {
     # `posture_from <spell id>`: the row's `posture` applies once the bot knows this spell; before
     # that the bot takes the engine's role/class posture, as if the row had none (NULL = always).
     "posture_from": "int",
+    # `melee_while_aura <spell id>`: while the bot carries this aura it fights in melee, whatever the row's `posture`
+    # (NULL = the posture holds always).
+    "melee_while_aura": "int",
     # Item 810: `target <situation> <block>` maps one of the target layer's situations to a block
     # of `contrib/bots/rotations/_targeting/` - a `bot_target_strategies` row, not a column; repeatable,
     # once per situation.
@@ -650,7 +653,8 @@ SITUATIONS = ("travelling", "objective_area", "grinding", "grab_and_go", "approa
 POSTURES = ("melee", "ranged")
 REQUIRED_DIRECTIVES = ("strategy", "spec")
 POLICY_DIRECTIVES = ("threat_ceiling", "threat_ceiling_aoe", "hold_tank_swing",
-                     "wait_for_attack_ms", "out_of_melee_rotation", "posture", "posture_from")
+                     "wait_for_attack_ms", "out_of_melee_rotation", "posture", "posture_from",
+                     "melee_while_aura")
 
 
 def split_document(text):
