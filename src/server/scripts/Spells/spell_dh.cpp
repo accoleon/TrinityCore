@@ -2924,9 +2924,6 @@ struct at_dh_shattered_souls : public AreaTriggerAI
         // Consume Soul itself and take its heal (1223423 effect 2 -> 1266301, 1% of its health).
         if (unit->GetGUID() != at->GetCasterGuid())
             return;
-        if constexpr (SpellId == SPELL_DH_CONSUME_SOUL_DEVOURER)
-            TC_LOG_INFO("spells.cast", "Devourer: {} walks into a soul fragment{}", unit->GetName(),
-                unit->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF) ? " in the form" : "");
         unit->CastSpell(at->GetPosition(), SpellId, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
         at->Remove();
     }
