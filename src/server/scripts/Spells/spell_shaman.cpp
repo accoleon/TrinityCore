@@ -1027,6 +1027,7 @@ class spell_sha_downpour : public SpellScript
 
     static void FilterTargets(SpellScript const&, std::list<WorldObject*>& targets)
     {
+        targets.remove_if([](WorldObject const* target) { Unit const* unit = target->ToUnit(); return unit && unit->IsTotem(); });
         Trinity::SelectRandomInjuredTargets(targets, 6, true);
     }
 
@@ -1625,7 +1626,11 @@ static void ShamanSetBonusEvent(Unit* shaman, uint32 setSpellId, uint32 spellId,
         .Str("target", target ? target->GetName() : "").Emit();
 }
 
+static Creature* GetSurgingTotem(Unit const* shaman);
+
 // 73920 - Healing Rain (Aura)
+// A Surging Totem's rain (the totem carries the aura) pulses at the totem once its area trigger has run out, for the
+// totem's whole duration; the talents and the set bonus are the owning shaman's.
 class spell_sha_healing_rain : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1636,32 +1641,37 @@ class spell_sha_healing_rain : public AuraScript
 
     void HandleEffectPeriodic(AuraEffect const* /*aurEff*/) const
     {
-        AreaTrigger* at = GetTarget()->GetAreaTrigger(SPELL_SHAMAN_HEALING_RAIN_AT);
-        if (!at)
+        Unit* rain = GetTarget();
+        AreaTrigger* at = rain->GetAreaTrigger(SPELL_SHAMAN_HEALING_RAIN_AT);
+        bool const totem = rain->IsTotem();
+        if (!at && !totem)
             return;
-        GetTarget()->CastSpell(at->GetPosition(), SPELL_SHAMAN_HEALING_RAIN_HEAL, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
-        AcidRain(at);
-        ShieldAlliesInRain(at);
+        Position const pos = at ? at->GetPosition() : rain->GetPosition();
+        rain->CastSpell(pos, SPELL_SHAMAN_HEALING_RAIN_HEAL, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        Unit* shaman = totem ? rain->GetOwner() : rain;
+        if (!shaman)
+            return;
+        AcidRain(shaman, pos);
+        if (at)
+            ShieldAlliesInRain(shaman, at);
     }
 
     // Acid Rain (378443): each Healing Rain pulse deals 378597's damage to up to its effect 1 enemies inside the rain.
-    void AcidRain(AreaTrigger const* at) const
+    static void AcidRain(Unit* shaman, Position const& pos)
     {
-        Unit* shaman = GetTarget();
         if (!shaman->HasAura(SPELL_SHAMAN_ACID_RAIN_TALENT))
             return;
 
-        SpellInfo const* damage = sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_ACID_RAIN_DAMAGE, GetAura()->GetCastDifficulty());
+        SpellInfo const* damage = sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_ACID_RAIN_DAMAGE, shaman->GetMap()->GetDifficultyID());
         CastSpellExtraArgs args(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
         args.AddSpellMod(SPELLVALUE_MAX_TARGETS, damage->GetEffect(EFFECT_1).CalcValueAsInt(shaman));
-        shaman->CastSpell(at->GetPosition(), SPELL_SHAMAN_ACID_RAIN_DAMAGE, args);
+        shaman->CastSpell(pos, SPELL_SHAMAN_ACID_RAIN_DAMAGE, args);
     }
 
     // The Restoration 12.1 class set 4pc: at each Healing Rain pulse, effect 1's count of allies inside the rain that carry
     // no watery shield from this shaman gain one.
-    void ShieldAlliesInRain(AreaTrigger* at) const
+    static void ShieldAlliesInRain(Unit* shaman, AreaTrigger* at)
     {
-        Unit* shaman = GetTarget();
         AuraEffect const* set = shaman->GetAuraEffect(SPELL_SHAMAN_RESTORATION_SET_4PC, EFFECT_1);
         if (!set)
             return;
@@ -1713,7 +1723,9 @@ class spell_sha_healing_rain_areatrigger : public SpellScript
     }
 };
 
-// 444995 - Surging Totem (replaces Healing Rain): the totem keeps a Healing Rain at its own position
+// 444995 - Surging Totem (replaces Healing Rain): the totem keeps a Healing Rain at its own position for its whole
+// duration. The totem casts the rain, so it is its own Healing Rain, apart from the shaman's one (the Restoration class set
+// 2pc places that one at a healed ally while the totem's rain goes on).
 class spell_sha_surging_totem : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1727,21 +1739,29 @@ class spell_sha_surging_totem : public SpellScript
         return !IsEnhancementShaman(GetCaster());
     }
 
-    void HandleSummon(SpellEffIndex /*effIndex*/) const
+    void HandleCast() const
     {
-        WorldLocation const* dest = GetHitDest();
-        if (!dest)
+        Unit* shaman = GetCaster();
+        if (Creature* totem = GetSurgingTotem(shaman))
+        {
+            totem->CastSpell(totem->GetPosition(), SPELL_SHAMAN_HEALING_RAIN, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell(),
+                .SpellValueOverrides = { { SPELLVALUE_DURATION, GetSpellInfo()->CalcDuration(shaman) } }
+            });
             return;
+        }
 
-        GetCaster()->CastSpell(*dest, SPELL_SHAMAN_HEALING_RAIN, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = GetSpell()
-        });
+        if (WorldLocation const* dest = GetExplTargetDest())
+            shaman->CastSpell(*dest, SPELL_SHAMAN_HEALING_RAIN, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
     }
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(spell_sha_surging_totem::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON);
+        AfterCast += SpellCastFn(spell_sha_surging_totem::HandleCast);
     }
 };
 
