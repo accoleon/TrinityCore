@@ -124,7 +124,7 @@ target  := 'victim' | 'current_target' | 'untaunted' | 'interruptible' | 'kick'
   directive below, default `_shared/ready.dsl`) holds. It is usable in rotation rules and in
   target-block rules.
 * **`use_item <category>`** uses the strongest usable item of a consumable
-  category (`drink`, `food`, `heal_potion`, `mana_potion`, `healthstone`; `ITEM_CATEGORIES` in
+  category (`drink`, `food`, `heal_potion`, `mana_potion`, `healthstone`, `flask`; `ITEM_CATEGORIES` in
   `dslcheck.py`) from the bot's bags on the bot itself, and falls through to the next rule when none
   is usable (empty bags, item cooldown, its aura already up). No item id and no target: the engine
   picks the item, so vendor stock (Phase 3) needs no DSL change. The rules are in

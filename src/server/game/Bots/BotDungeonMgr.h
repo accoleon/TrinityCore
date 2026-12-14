@@ -677,6 +677,8 @@ private:
         std::set<ObjectGuid> EntryQuestDone;   // bot-state: owner Run
         uint32 EntryQuestHoldSinceMs = 0;
         bool EntryQuestTimedOut = false;
+        /// When each member last looked for a carried flask to use out of combat (guid -> getMSTime).
+        std::map<ObjectGuid, uint32> FlaskCheckMs;   // bot-state: owner Run
         GatherClock WalkGather;
         GatherClock PullGather;
         GatherClock LinkGather;

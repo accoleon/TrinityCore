@@ -23,6 +23,7 @@
 #include "Random.h"
 #include "BotSteer.h"
 #include "BotCombatMetrics.h"
+#include "BotConsumables.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "AbstractFollower.h"
@@ -253,6 +254,8 @@ namespace
     constexpr float BOT_DUNGEON_ENTRY_QUEST_RADIUS = 60.0f;
     /// The walk and the interaction of one member are dropped after this long.
     constexpr uint32 BOT_DUNGEON_ENTRY_QUEST_WALK_MS = 25000;
+    /// How often a member out of combat looks for a carried flask whose aura it lacks.
+    constexpr uint32 BOT_DUNGEON_FLASK_CHECK_MS = 5000;
     /// The party's first-pull hold for the members that still owe an entry quest.
     constexpr uint32 BOT_DUNGEON_ENTRY_QUEST_HOLD_MS = 30000;
     /// A walk hold, once begun, ends only when every member is within this fraction of the gather radius
@@ -1701,6 +1704,17 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // progress owns the member's movement for the tick.
     if (UpdateEntryQuests(bot, run, now, movementOverridden))
         return;
+
+    // A carried flask goes on out of combat before a pull, as a player drinks one in the raid.
+    if (!bot->IsInCombat())
+    {
+        uint32& flaskCheck = run.FlaskCheckMs[bot->GetGUID()];
+        if (!flaskCheck || getMSTimeDiff(flaskCheck, now) >= BOT_DUNGEON_FLASK_CHECK_MS)
+        {
+            flaskCheck = now ? now : 1;
+            BotConsumables::UsePrePullFlask(bot);
+        }
+    }
 
     if (UpdateConjure(bot, run, now, movementOverridden))
         return;

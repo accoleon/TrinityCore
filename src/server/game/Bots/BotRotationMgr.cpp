@@ -1310,7 +1310,7 @@ namespace BotRotationDsl
                 }
 
                 // `carries(<category>)` takes a use_item category **name**
-                // (drink|food|heal_potion|mana_potion|healthstone), resolved here to its number;
+                // (drink|food|heal_potion|mana_potion|healthstone|flask), resolved here to its number;
                 // an unknown name refuses the rotation like an unknown set.
                 if (called && gateInfo->Id == G_Carries)
                 {
@@ -1318,7 +1318,7 @@ namespace BotRotationDsl
                     BotConsumables::Category category;
                     if (AtEnd() || Current().Type != Token::Kind::Name
                         || !BotConsumables::ParseCategory(Current().Text, category))
-                        throw ParseError{ Trinity::StringFormat("'carries'() needs a category (drink|food|heal_potion|mana_potion|healthstone), got '{}'",
+                        throw ParseError{ Trinity::StringFormat("'carries'() needs a category (drink|food|heal_potion|mana_potion|healthstone|flask), got '{}'",
                             AtEnd() ? "<end of rule>" : Current().Text) };
                     ++_index;
                     if (AtEnd() || Current().Text != ")")
@@ -1430,10 +1430,10 @@ namespace BotRotationDsl
                 if (verb == "use_item")
                 {
                     if (AtEnd() || Current().Type != Token::Kind::Name)
-                        throw ParseError{ "use_item needs a category (drink, food, heal_potion, mana_potion or healthstone)" };
+                        throw ParseError{ "use_item needs a category (drink, food, heal_potion, mana_potion, healthstone or flask)" };
                     BotConsumables::Category category;
                     if (!BotConsumables::ParseCategory(Current().Text, category))
-                        throw ParseError{ Trinity::StringFormat("unknown use_item category '{}' (expected drink, food, heal_potion, mana_potion or healthstone)", Current().Text) };
+                        throw ParseError{ Trinity::StringFormat("unknown use_item category '{}' (expected drink, food, heal_potion, mana_potion, healthstone or flask)", Current().Text) };
                     ++_index;
                     action.Kind = ActionKind::UseItem;
                     action.ItemCategory = uint8(category);
