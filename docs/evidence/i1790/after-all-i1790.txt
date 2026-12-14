@@ -1,0 +1,81 @@
+enc name          spec  present  active  act%   idle   req  out-req%  pushback  (on fixed metric: act% and out-req% are corrected; on the baseline the metric is raw)
+  5 Batreglerx      62   194.6   185.7  95.4    3.7   0.0   95.4    15.0   walk:first 2.6, still:none 1.0
+  5 Bogilx          62   194.6   185.2  95.2    6.1   1.8   96.0    10.3   still:none 2.2, walk:first 2.2, walk:hazard 1.8
+  5 Briafaesx      258   194.6   174.0  89.4   16.2   8.7   93.6     3.0   walk:hazard 6.9, still:none 4.9, still:moving 2.6, soak 1.8
+  5 Keiheivlorlx    63   194.6   177.5  91.2    9.7   5.8   94.0    10.7   walk:hazard 3.4, hazard_avoid 2.4, still:none 2.4, cast_lost:interrupted 1.5
+  5 Mellezelx      102   194.6   172.6  88.7   19.4  11.3   94.2    12.0   hazard_avoid 7.4, walk:target_reach_los:echo 2.8, still:none 2.2, still:moving 2.0
+  5 Serakrurx      262   194.6   175.8  90.3   14.7   4.7   92.6    15.6   walk:first 4.4, walk:target_reach_los:echo 3.7, hazard_avoid 2.3, still:out_of_range 1.8
+  5 Shasuhiathx    102   194.6   179.9  92.5   11.8   7.7   96.3     8.9   hazard_avoid 3.2, still:none 2.8, soak 2.5, walk:hazard 2.0
+  5 Sithelrirx      64   194.6   191.5  98.4    1.4   0.0   98.4     2.0   still:none 1.4
+  5 Thaenorx        62   194.6   185.6  95.4    4.7   1.6   96.2     6.5   still:none 3.0, hazard_avoid 1.6
+  5 Zeflarmx       262   194.6   179.7  92.3    8.7   8.7   96.7    14.3   hazard_avoid 8.7
+  6 Batreglery      62   161.6   144.0  89.1   15.5  11.8   96.2     5.3   soak 8.3, walk:target_reach_los:echo 3.6, walk:hazard 3.5
+  6 Bogily          62   161.6   140.1  86.7   18.7  15.0   95.6     4.2   soak 13.4, walk:target_reach_los:echo 3.7, walk:hazard 1.7
+  6 Briafaesy      258   161.6   153.1  94.7    7.5   0.0   94.7     2.3   still:none 6.1, still:out_of_range 1.4
+  6 Keiheivlorly    63   161.6   128.4  79.5   26.9  20.5   91.0     5.7   hazard_avoid 11.0, walk:hazard 9.5, walk:target_reach_los:echo 2.2, walk:target_reach_los 1.6
+  6 Mellezely      102   161.6   150.4  93.1    7.4   1.6   94.0     6.3   cast_lost:interrupted 3.5, soak 1.6, still:moving 1.2, still:out_of_range 1.0
+  6 Serakrury      262   161.6   143.8  89.0   12.0   9.0   94.2     4.2   hazard_avoid 9.0, walk:target_reach_los:echo 3.0
+  6 Shasuhiathy    102   161.6   145.1  89.8   11.9   6.9   93.8     5.6   hazard_avoid 5.3, still:none 2.5, walk:target_reach_los:echo 2.5, walk:hazard 1.6
+  6 Sithelriry      64   161.6   157.7  97.6    1.6   0.0   97.6     0.0   walk:target_reach_los 1.6
+  6 Thaenory        62   161.6   136.0  84.2   20.6  17.2   94.2     5.2   soak 14.9, still:moving 3.5, walk:hazard 2.2
+  6 Zeflarmy       262   161.6   142.5  88.2   16.1   7.9   92.7     9.3   hazard_avoid 5.0, still:none 4.6, walk:target_reach_los:echo 3.6, walk:hazard 2.8
+  8 Batreglerw      62   190.4   169.3  88.9   13.0   3.9   90.8     7.7   still:moving 3.1, hazard_avoid 2.8, walk:target_reach_los:echo 2.6, still:none 2.0
+  8 Bogilw          62   190.4   170.6  89.6   13.3   3.9   91.5     7.1   cast_lost:interrupted 3.2, walk:target_reach_los:echo 2.7, hazard_avoid 2.4, still:out_of_range 2.0
+  8 Briafaesw      258   190.4   176.2  92.5   11.5   4.3   94.7     1.2   still:none 5.9, hazard_avoid 4.3, still:out_of_range 1.3
+  8 Keiheivlorlw    63   190.4   169.2  88.9   13.1   6.5   92.0     8.4   hazard_avoid 6.5, walk:target_reach_los:echo 5.1, walk:target_reach_los 1.5
+  8 Mellezelw      102   190.4   173.8  91.3   10.6   6.6   94.5     6.4   hazard_avoid 5.1, walk:first 2.0, walk:target_reach_los:echo 2.0, soak 1.4
+  8 Serakrurw      262   190.4   173.8  91.3   11.5   5.1   93.8    13.3   walk:target_reach_los:echo 4.5, hazard_avoid 2.8, arena_walk_in 2.2, still:none 2.0
+  8 Shasuhiathw    102   190.4   171.8  90.2   15.1   5.3   92.8     5.4   walk:first 4.9, walk:hazard 3.5, walk:target_reach_los:echo 2.6, cast_lost:interrupted 2.2
+  8 Sithelrirw      64   190.4   184.5  96.9    2.4   0.0   96.9     1.6   walk:target_reach_los:echo 1.4, still:none 1.0
+  8 Thaenorw        62   190.4   175.1  91.9    9.6   0.0   91.9     6.4   still:none 2.8, walk:target_reach_los:echo 2.4, walk:target_slot 2.4, still:out_of_range 2.0
+  8 Zeflarmw       262   190.4   166.7  87.5   20.1   8.2   91.5     8.6   still:none 5.2, hazard_avoid 4.6, walk:hazard 3.5, walk:first 3.0
+  9 Batreglerz      62   160.1   151.2  94.4    6.5   4.9   97.4     7.6   walk:hazard 4.9, still:none 1.6
+  9 Bogilz          62   160.1   144.3  90.1   13.4  12.4   97.7     8.1   soak 7.1, walk:hazard 3.1, hazard_avoid 2.2, still:out_of_range 1.0
+  9 Briafaesz      258   160.1   152.4  95.2    6.4   0.0   95.2     0.5   still:none 5.3, still:moving 1.2
+  9 Keiheivlorlz    63   160.1   143.8  89.8   11.8   7.3   94.1     5.6   hazard_avoid 6.1, walk:target_reach_los:echo 3.1, still:none 1.4, soak 1.2
+  9 Mellezelz      102   160.1   145.7  91.0   10.1   7.7   95.6     7.3   walk:hazard 4.6, walk:target_reach_los:echo 2.4, hazard_avoid 2.1, soak 1.0
+  9 Serakrurz      262   160.1   140.0  87.4   17.0  12.5   94.8     6.6   walk:hazard 6.7, hazard_avoid 5.8, walk:target_reach_los:echo 4.5
+  9 Shasuhiathz    102   160.1   149.1  93.1    7.4   1.9   94.2     6.2   walk:target_reach_los:echo 4.5, hazard_avoid 1.9, still:none 1.1
+  9 Sithelrirz      64   160.1   156.4  97.7    1.7   1.7   98.7     1.3   walk:hazard 1.7
+  9 Thaenorz        62   160.1   152.7  95.4    5.1   1.3   96.1     3.5   walk:target_reach_los:echo 2.7, walk:hazard 1.3, still:moving 1.0
+  9 Zeflarmz       262   160.1   140.5  87.7   14.2   9.5   93.3     9.5   hazard_avoid 7.1, walk:target_reach_los:echo 3.6, walk:hazard 2.4, still:moving 1.1
+
+out-req% with the pushback taken back out (the metric before its fix; meaningful on a fixed-metric wave): min 84.4 median 90.6; 25/40 at >= 90%
+
+outside-required active%: min 90.8 median 94.5; 40/40 at >= 90%
+
+idle seconds by cause (total 448.7 s)
+  hazard_avoid                       111.8s 24.9%  required
+  walk:target_reach_los:echo          71.7s 16.0%  
+  walk:hazard                         71.2s 15.9%  required
+  still:none                          64.1s 14.3%  
+  soak                                56.1s 12.5%  required
+  walk:first                          19.2s  4.3%  
+  still:moving                        18.5s  4.1%  
+  cast_lost:interrupted               11.8s  2.6%  
+  still:out_of_range                  10.6s  2.4%  
+  walk:target_reach_los                4.8s  1.1%  
+  arena_walk_in                        4.2s  0.9%  required
+  walk:target_slot                     2.4s  0.5%  
+  walk:displacement                    2.2s  0.5%  
+
+idle seconds by rotation.idle reason
+  moving:moving                                      132.1s
+  no_tick                                             92.1s
+  no_rule_matched_no_victim                           67.5s
+  out_of_range:moving                                 46.3s
+  impact_due                                          45.6s
+  no_rule_matched_no_victim:moving                    24.0s
+  hazard_escape:moving                                17.5s
+  out_of_range                                        15.4s
+  hazard_escape                                        8.1s
+
+cause x reason (top 4 reasons per cause)
+  hazard_avoid                 impact_due 43.4, moving:moving 39.1, hazard_escape:moving 12.3, no_tick 5.8
+  walk:target_reach_los:echo   out_of_range:moving 31.1, out_of_range 15.2, no_tick 14.0, moving:moving 11.4
+  walk:hazard                  moving:moving 29.8, no_tick 23.4, no_rule_matched_no_victim:moving 10.1, no_rule_matched_no_victim 3.2
+  still:none                   no_tick 28.7, no_rule_matched_no_victim 23.7, out_of_range:moving 4.5, moving:moving 4.0
+  soak                         no_rule_matched_no_victim 38.6, moving:moving 9.0, no_rule_matched_no_victim:moving 5.7, no_tick 2.7
+  walk:first                   moving:moving 9.7, no_tick 5.1, hazard_escape:moving 2.8, hazard_escape 1.6
+  still:moving                 moving:moving 16.5, no_tick 2.0
+  cast_lost:interrupted        no_tick 8.0, moving:moving 3.4, hazard_escape 0.4
