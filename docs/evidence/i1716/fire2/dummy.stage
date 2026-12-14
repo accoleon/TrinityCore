@@ -1,0 +1,28 @@
+# Fire Mage per-cast window: the Mage-Fire 1 bot of p.stage (talents, gear) on the Raider's Training Dummy spawn 850249.
+defaults
+  level 90
+  goal none
+
+bot Keiheivlord Draenei Male Mage Fire 90
+  runes none
+  talents C8DAAAAAAAAAAAAAAAAAAAAAAMzwYZmxswMzIzMzAAAwAAmZmmltlZAA2MzY2mxYmBAAAAA2MzMzMAAYGjZMzYmZzAYmBYMMAjB
+  gear
+    head=,id=271564,bonus_id=6652/12830/13332/13696/13692/13698/1548
+    neck=,id=144180,bonus_id=6652/8811/12817/7756/13668
+    shoulder=,id=258917,bonus_id=6652/13663/12820
+    back=,id=144147,bonus_id=6652/12817/7756
+    chest=,id=251147,bonus_id=12820/13438/6652/13663/12698
+    shirt=,id=3342
+    wrist=,id=251154,bonus_id=12820/13438/6652/13696/13663/12698
+    hands=,id=271565,bonus_id=13691/12828/13438/6652/13697
+    waist=,id=251222,bonus_id=12820/13438/6652/13695/13663/12698
+    legs=,id=271563,bonus_id=12828/6652/13332/13693/13698/1542
+    feet=,id=258913,bonus_id=12817/6652/13663
+    finger1=,id=144133,bonus_id=6652/8812/12817/7756/13668
+    finger2=,id=144139,bonus_id=6652/8812/12817/7756/13668
+    trinket1=,id=241340,bonus_id=12214/13667/8960/12497/13751/14001
+    trinket2=,id=245752,bonus_id=12245/13760/12497/13763/13762
+    main_hand=,id=268205,bonus_id=6652/13333/12835
+  at 0 -8747 358.6 101.4
+  .bots teleport Keiheivlord -8747 358.6 101.4 0
+  .bots target Keiheivlord victim spawn 850249
