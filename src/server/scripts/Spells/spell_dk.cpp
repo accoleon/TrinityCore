@@ -3233,6 +3233,32 @@ namespace FrostKillingMachine
     }
 }
 
+// 81229 - Runic Empowerment: each Runic Power a spell spends has effect 0 / 10 percent chance to grant a Rune
+class spell_dk_runic_empowerment : public AuraScript
+{
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!procSpell)
+            return false;
+        // Runic Power costs are stored x10: one Runic Power is 10.
+        int32 const spent = procSpell->GetPowerTypeCostAmount(POWER_RUNIC_POWER).value_or(0) / 10;
+        return spent > 0 && roll_chance(aurEff->GetAmount() / 10.0 * spent);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/) const
+    {
+        Unit* caster = GetTarget();
+        caster->EnergizeBySpell(caster, GetSpellInfo(), 1, POWER_RUNES);
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dk_runic_empowerment::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_dk_runic_empowerment::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // 1230916 - Killing Streak (haste): effect 0 holds tenths of a percent (Killing Streak 1230153: "${$1230916s1/10}.1% Haste
 // for each stack consumed"), 1.5% Haste per stack.
 class spell_dk_killing_streak_haste : public AuraScript
@@ -3737,6 +3763,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_blood_12_1_class_set_2pc);
     RegisterSpellScript(spell_dk_blood_debt);
     RegisterSpellScript(spell_dk_killing_streak_haste);
+    RegisterSpellScript(spell_dk_runic_empowerment);
     RegisterSpellScript(spell_dk_dark_transformation_gift);
     RegisterSpellScript(spell_dk_reaper_of_souls);
     RegisterSpellScript(spell_dk_rime);
