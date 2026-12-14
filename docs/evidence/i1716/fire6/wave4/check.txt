@@ -1,0 +1,4 @@
+PASS  3  log  4 >= 2  BotEncounterReport.*3470.*closed kill|BotEncounterReport.*cl
+PASS  4  log  0 == 0  BotEncounterReport.*3470.*closed wipe|BotEncounterReport.*cl
+PASS  5  db  3 == 3  SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_13_14_c
+check: 3 passed, 0 failed
