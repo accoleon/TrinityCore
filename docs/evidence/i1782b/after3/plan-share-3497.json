@@ -1,0 +1,579 @@
+[
+ {
+  "encounter": 50,
+  "instance": 37,
+  "party": 32,
+  "result": "kill",
+  "duration_s": 166.5,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 97
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bortralg:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 134002,
+    "entries": 97
+   }
+  ],
+  "orders": {
+   "target": {
+    "issued": 48,
+    "planned": 0,
+    "unplanned": 48,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "kick": {
+    "issued": 3,
+    "planned": 3,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 3,
+    "planned": 3,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 5,
+    "planned": 4,
+    "unplanned": 1,
+    "no_plan": 0,
+    "same": 4,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   }
+  },
+  "counted_issued": 11,
+  "counted_planned": 10,
+  "share": 0.9091,
+  "death_replans": 0,
+  "unexplained": []
+ },
+ {
+  "encounter": 51,
+  "instance": 36,
+  "party": 30,
+  "result": "kill",
+  "duration_s": 159.1,
+  "deaths": 1,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 97
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bortralf:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 73902,
+    "entries": 97
+   },
+   {
+    "version": 3,
+    "reason": "spent:Gaeflarrf:group_cooldown",
+    "before_pull": false,
+    "at_ms": 103726,
+    "entries": 97
+   },
+   {
+    "version": 4,
+    "reason": "refusal:Bortralf:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 105951,
+    "entries": 97
+   },
+   {
+    "version": 5,
+    "reason": "spent:Gaeflarrf:external",
+    "before_pull": false,
+    "at_ms": 111288,
+    "entries": 97
+   },
+   {
+    "version": 6,
+    "reason": "spent:Saeglukf:group_cooldown",
+    "before_pull": false,
+    "at_ms": 134707,
+    "entries": 97
+   }
+  ],
+  "orders": {
+   "kick": {
+    "issued": 6,
+    "planned": 6,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 6,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "target": {
+    "issued": 71,
+    "planned": 0,
+    "unplanned": 71,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 5,
+    "planned": 5,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 4,
+    "none": 1,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 6,
+    "planned": 4,
+    "unplanned": 2,
+    "no_plan": 0,
+    "same": 2,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 2
+   }
+  },
+  "counted_issued": 17,
+  "counted_planned": 15,
+  "share": 0.8824,
+  "death_replans": 0,
+  "unexplained": [
+   {
+    "t_ms": 103091,
+    "kind": "group_cooldown",
+    "bot": "Gaeflarrf",
+    "entry": 98,
+    "planned": [
+     "Bortralf"
+    ],
+    "reason": ""
+   },
+   {
+    "t_ms": 134031,
+    "kind": "group_cooldown",
+    "bot": "Saeglukf",
+    "entry": 281,
+    "planned": [
+     "Bortralf"
+    ],
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "encounter": 52,
+  "instance": 38,
+  "party": 34,
+  "result": "kill",
+  "duration_s": 158.4,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 97
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bortralh:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 73864,
+    "entries": 97
+   },
+   {
+    "version": 3,
+    "reason": "spent:Gaeflarrh:group_cooldown",
+    "before_pull": false,
+    "at_ms": 103882,
+    "entries": 97
+   },
+   {
+    "version": 4,
+    "reason": "refusal:Bortralh:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 106114,
+    "entries": 97
+   },
+   {
+    "version": 5,
+    "reason": "refusal:Bortralh:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 133901,
+    "entries": 97
+   }
+  ],
+  "orders": {
+   "kick": {
+    "issued": 4,
+    "planned": 4,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 4,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "target": {
+    "issued": 21,
+    "planned": 0,
+    "unplanned": 21,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 6,
+    "planned": 6,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 6,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 7,
+    "planned": 4,
+    "unplanned": 3,
+    "no_plan": 0,
+    "same": 2,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 1,
+    "other": 1
+   }
+  },
+  "counted_issued": 17,
+  "counted_planned": 14,
+  "share": 0.8235,
+  "death_replans": 0,
+  "unexplained": [
+   {
+    "t_ms": 103111,
+    "kind": "group_cooldown",
+    "bot": "Gaeflarrh",
+    "entry": 98,
+    "planned": [
+     "Bortralh"
+    ],
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "encounter": 53,
+  "instance": 39,
+  "party": 36,
+  "result": "kill",
+  "duration_s": 169.3,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 97
+   },
+   {
+    "version": 2,
+    "reason": "spent:Saegluki:group_cooldown",
+    "before_pull": false,
+    "at_ms": 116089,
+    "entries": 97
+   },
+   {
+    "version": 3,
+    "reason": "refusal:Bortrali:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 133817,
+    "entries": 97
+   },
+   {
+    "version": 4,
+    "reason": "refusal:Bortrali:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 165853,
+    "entries": 97
+   }
+  ],
+  "orders": {
+   "kick": {
+    "issued": 4,
+    "planned": 4,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 4,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "target": {
+    "issued": 49,
+    "planned": 0,
+    "unplanned": 49,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 5,
+    "planned": 3,
+    "unplanned": 2,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 4,
+    "planned": 4,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 1
+   }
+  },
+  "counted_issued": 13,
+  "counted_planned": 11,
+  "share": 0.8462,
+  "death_replans": 0,
+  "unexplained": [
+   {
+    "t_ms": 114914,
+    "kind": "external",
+    "bot": "Bortrali",
+    "entry": 40,
+    "planned": [
+     "Gaeflarri"
+    ],
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "encounter": 54,
+  "instance": 40,
+  "party": 38,
+  "result": "kill",
+  "duration_s": 156.7,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 97
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bortralj:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 73958,
+    "entries": 97
+   },
+   {
+    "version": 3,
+    "reason": "spent:Saeglukj:external",
+    "before_pull": false,
+    "at_ms": 89253,
+    "entries": 97
+   },
+   {
+    "version": 4,
+    "reason": "spent:Gaeflarrj:group_cooldown",
+    "before_pull": false,
+    "at_ms": 103255,
+    "entries": 97
+   },
+   {
+    "version": 5,
+    "reason": "refusal:Bortralj:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 105935,
+    "entries": 97
+   },
+   {
+    "version": 6,
+    "reason": "spent:Saeglukj:group_cooldown",
+    "before_pull": false,
+    "at_ms": 134967,
+    "entries": 97
+   },
+   {
+    "version": 7,
+    "reason": "spent:Gaeflarrj:external",
+    "before_pull": false,
+    "at_ms": 145636,
+    "entries": 97
+   }
+  ],
+  "orders": {
+   "target": {
+    "issued": 24,
+    "planned": 0,
+    "unplanned": 24,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 0
+   },
+   "kick": {
+    "issued": 4,
+    "planned": 4,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 1
+   },
+   "group_cooldown": {
+    "issued": 6,
+    "planned": 4,
+    "unplanned": 2,
+    "no_plan": 0,
+    "same": 2,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 2
+   },
+   "external": {
+    "issued": 7,
+    "planned": 7,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 4,
+    "none": 2,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "other": 1
+   }
+  },
+  "counted_issued": 17,
+  "counted_planned": 15,
+  "share": 0.8824,
+  "death_replans": 0,
+  "unexplained": [
+   {
+    "t_ms": 103028,
+    "kind": "group_cooldown",
+    "bot": "Gaeflarrj",
+    "entry": 167,
+    "planned": [
+     "Bortralj"
+    ],
+    "reason": ""
+   },
+   {
+    "t_ms": 110192,
+    "kind": "kick",
+    "bot": "Brorzelviaxj",
+    "entry": 290,
+    "planned": [
+     "Gardrelvarj"
+    ],
+    "reason": ""
+   },
+   {
+    "t_ms": 119248,
+    "kind": "external",
+    "bot": "Noubathj",
+    "entry": 173,
+    "planned": [
+     "Bortralj"
+    ],
+    "reason": ""
+   },
+   {
+    "t_ms": 134058,
+    "kind": "group_cooldown",
+    "bot": "Saeglukj",
+    "entry": 287,
+    "planned": [
+     "Bortralj"
+    ],
+    "reason": ""
+   }
+  ]
+ }
+]
