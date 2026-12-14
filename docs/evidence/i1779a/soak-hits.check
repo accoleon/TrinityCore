@@ -1,0 +1,4 @@
+# Hungering Pyre hits per cast on this boot (after2): each landing's boss-script line names its soaker count.
+# Band 0.75-1.33 of the reference's 13.0 hits per cast: 10..17.
+log Server.log "Hungering Pyre: 1[0-7] soaker" >= 10
+log Server.log "Hungering Pyre: ([0-9]|1[89]|2[0-9]) soaker" == 0
