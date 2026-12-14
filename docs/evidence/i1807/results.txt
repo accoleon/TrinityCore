@@ -1,0 +1,22 @@
+Nek'zali (3470) raid finder, telemetry --ref melee row (ability 1, all sources; reference YrXcwT3CxzbGtPQg#1, 16.9 k/s; band 0.75-1.33)
+
+side    pull (encounter)  kill s  deaths  melee k/s  ratio  flag
+before  6                 184.3   0        9.8       0.58   low
+before  7                 192.6   0        8.7       0.51   low
+before  8                 195.4   0        8.7       0.52   low
+before  9                 197.1   0        7.0       0.41   low
+before  10                200.7   0        9.7       0.57   low
+after   1                 217.0   0       13.0       0.77   ok
+after   2                 194.5   0       13.8       0.81   ok
+after   3                 201.9   0       16.0       0.95   ok
+after   4                 199.2   0       17.1       1.01   ok
+after   5                 201.4   0       13.6       0.80   ok
+
+pooled  before: kills 5/5, deaths 0, kill median 195.4 s (worst 200.7), melee ratio median 0.52 (worst 0.41)
+pooled  after:  kills 5/5, deaths 0, kill median 201.4 s (worst 217.0), melee ratio median 0.81 (worst 0.77)
+
+Per tank (scripts/tank_melee.py, Nek'zali's swings only; before/tank-melee.txt, after/tank-melee.txt):
+                     before                                   after                                    retail (reference-tank-melee.txt)
+Guardian landed/raw  0.114 med, armor med 35585 max 73023     0.235 med, armor med 9081 max 13762     0.219-0.366 (#227, same player: 0.226)
+Warrior landed/raw   0.130 med, armor 6838                    0.130 med, armor 6792-6838              0.087-0.132 (#211, same player: 0.132; armor 6883)
+raw swing (est.)     ~350-380 k, one hand, every 2.4 s        same                                    main hand 363-494 k + off hand half, every ~3.6 s each
