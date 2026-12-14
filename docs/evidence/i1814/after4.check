@@ -1,0 +1,9 @@
+# item 1814 after-4 wave (build with the totem guard), run with --since-boot
+# the formations migration is applied and links the 21 pack members
+db world "SELECT state FROM updates WHERE name='2026_12_14_06_world_venomous_abyss_trash_formations.sql'" == RELEASED
+db world "SELECT COUNT(*) FROM creature_formations WHERE memberGUID BETWEEN 99401728 AND 99401750 AND groupAI=3" == 21
+# five Nek'zali pulls, none opened by a totem
+log "Nek'zali the Soulcoiler \(259927\) engaged by" == 5
+log "Nek'zali the Soulcoiler \(259927\) engaged by .*Totem" == 0
+# no crash or assertion this boot
+log "ASSERTION FAILED|Segmentation fault|Crash" == 0
