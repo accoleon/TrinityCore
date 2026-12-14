@@ -1,0 +1,23 @@
+pull result kill_s deaths  boss_dps  proj_dps   err%   all_dps  taken_ps healed_ps proj_src
+  22 kill    148.3      0   1503332   1369795   -8.9   2372594    540300    567538 roster  
+  23 kill    143.5      0   1554521   1369795  -11.9   2153054    287130    302865 roster  
+  24 kill    149.0      0   1496925   1369795   -8.5   2073299    290982    307070 roster  
+  25 kill    148.6      0   1500853   1369795   -8.7   2130873    334416    352633 roster  
+  26 kill    148.1      0   1506318   1369795   -9.1   2086493    329910    352947 roster  
+  27 kill    147.3      0   1514141   1369795   -9.5   2097424    300710    326788 roster  
+
+pull 22: first target_strategy row (bots tip) at 6.5 s: prior 2074800, kill_total_s 140.9 (actual 148.3), rage_s 113.3, margin_s 5.3 -> add_split (healing)
+   changes: [(6.5, 'add_split', 'healing'), (28.1, 'boss_through', 'affordable'), (104.4, 'add_split', 'health_floor'), (105.9, 'boss_through', 'affordable')]
+pull 23: first target_strategy row (bots tip) at 0.2 s: prior 2074800, kill_total_s 148.9 (actual 143.5), rage_s 113.3, margin_s -0.8 -> add_split (rage_before_kill)
+   changes: [(0.2, 'add_split', 'rage_before_kill'), (22.9, 'boss_through', 'affordable')]
+pull 24: first target_strategy row (bots tip) at 0.2 s: prior 2074800, kill_total_s 148.4 (actual 149.0), rage_s 113.3, margin_s -0.3 -> add_split (rage_before_kill)
+   changes: [(0.2, 'add_split', 'rage_before_kill'), (25.9, 'boss_through', 'affordable')]
+pull 25: first target_strategy row (bots tip) at 4.5 s: prior 2074800, kill_total_s 158.4 (actual 148.6), rage_s 113.3, margin_s -8.1 -> add_split (rage_before_kill)
+   changes: [(4.5, 'add_split', 'rage_before_kill'), (28.7, 'boss_through', 'affordable')]
+pull 26: first target_strategy row (bots tip) at 0.1 s: prior 2074800, kill_total_s 148.9 (actual 148.1), rage_s 113.3, margin_s -0.8 -> add_split (rage_before_kill)
+   changes: [(0.1, 'add_split', 'rage_before_kill'), (22.3, 'boss_through', 'affordable')]
+pull 27: first target_strategy row (bots tip) at 0.0 s: prior 2074800, kill_total_s 148.9 (actual 147.3), rage_s 113.3, margin_s -0.8 -> add_split (rage_before_kill)
+   changes: [(0.0, 'add_split', 'rage_before_kill'), (26.7, 'boss_through', 'affordable')]
+
+kill median 148.2 s, worst 149.0 s, n 6
+raid projection within 15% of the measured boss damage a second: 6/6
