@@ -540,16 +540,17 @@ namespace
         for (auto const& [key, amount] : book.DamageByTarget)
         {
             auto const player = book.Players.find(key.first);
+            std::string targetName;
+            for (auto const& [guid, t] : book.Targets)
+                if (t.Entry == key.second)
+                {
+                    targetName = t.Name;
+                    break;
+                }
+            std::string const playerName = player != book.Players.end() ? player->second.Name : std::string();
             BotEvent("Encounter", "pull", "target_damage").GuidCounter(key.first).By("framework").UInt("encounter", book.Id)
                 .UInt("encounter_id", book.EncounterId).UInt("entry", key.second)
-                .Str("target", [&]
-                {
-                    for (auto const& [guid, t] : book.Targets)
-                        if (t.Entry == key.second)
-                            return t.Name;
-                    return std::string();
-                }())
-                .Str("name", player != book.Players.end() ? player->second.Name : std::string()).Int("amount", amount).Emit();
+                .Str("target", targetName).Str("name", playerName).Int("amount", amount).Emit();
         }
         if (map)
             map->DoOnPlayers([&](Player* player)
