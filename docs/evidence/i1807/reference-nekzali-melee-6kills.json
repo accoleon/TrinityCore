@@ -1,0 +1,3922 @@
+{
+"encounter": 3470,
+"encounter_name": null,
+"difficulty": "raid-finder",
+"abilities": [
+1
+],
+"types": null,
+"kills": [
+{
+"report": "vNkXcCVTYx2p8BZD",
+"fight": 3,
+"reference": false,
+"duration_s": 141.211,
+"events": [
+{
+"t_s": 9.67,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 9.67,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 187163,
+"unmitigatedAmount": 442373
+},
+{
+"t_s": 11.382,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 11.382,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 62903,
+"unmitigatedAmount": 207350
+},
+{
+"t_s": 13.242,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 13.242,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 18.597,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 18.597,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 37412,
+"unmitigatedAmount": 194610
+},
+{
+"t_s": 20.443,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 20.443,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 22.215,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 22.215,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 24.042,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 24.042,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 67978,
+"unmitigatedAmount": 359072
+},
+{
+"t_s": 25.793,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 25.793,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 27.636,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 27.637,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 57467,
+"absorbed": 57466,
+"unmitigatedAmount": 442691
+},
+{
+"t_s": 37.642,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 37.642,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 25878,
+"absorbed": 25877,
+"unmitigatedAmount": 425038
+},
+{
+"t_s": 116.536,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 116.552,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 109634,
+"absorbed": 13599,
+"unmitigatedAmount": 402873
+},
+{
+"t_s": 118.334,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 118.334,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 47237,
+"unmitigatedAmount": 198146
+},
+{
+"t_s": 120.152,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 120.153,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 89870,
+"unmitigatedAmount": 396832
+},
+{
+"t_s": 121.949,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 121.949,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 123.745,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 123.745,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 84018,
+"unmitigatedAmount": 370984
+},
+{
+"t_s": 125.551,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 125.551,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 36388,
+"unmitigatedAmount": 186310
+},
+{
+"t_s": 127.361,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 127.361,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 72886,
+"absorbed": 15487,
+"unmitigatedAmount": 370706
+},
+{
+"t_s": 129.156,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 129.156,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 35401,
+"absorbed": 357,
+"unmitigatedAmount": 183087
+},
+{
+"t_s": 130.974,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 130.975,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 11714,
+"absorbed": 72443,
+"unmitigatedAmount": 376410
+},
+{
+"t_s": 132.767,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 132.768,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#227",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 33798,
+"absorbed": 341,
+"unmitigatedAmount": 186926
+},
+{
+"t_s": 134.585,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 134.585,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 136.359,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 136.36,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 13313,
+"absorbed": 13313,
+"unmitigatedAmount": 219301
+},
+{
+"t_s": 138.184,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 138.184,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 27346,
+"absorbed": 27346,
+"unmitigatedAmount": 414417
+},
+{
+"t_s": 139.979,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 139.979,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#211",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 12762,
+"absorbed": 16064,
+"unmitigatedAmount": 217172
+}
+]
+},
+{
+"report": "4FPYv9xTKHgcLfrM",
+"fight": 2,
+"reference": false,
+"duration_s": 137.027,
+"events": [
+{
+"t_s": 8.394,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 8.394,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 10.193,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 10.204,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 46959,
+"unmitigatedAmount": 244229
+},
+{
+"t_s": 11.993,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 12.125,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 90968,
+"unmitigatedAmount": 484333
+},
+{
+"t_s": 13.801,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 13.801,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 17.4,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 17.4,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 19.198,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 19.198,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 21.003,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 21.003,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 50565,
+"unmitigatedAmount": 248365
+},
+{
+"t_s": 22.813,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 22.813,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 116269,
+"unmitigatedAmount": 494233
+},
+{
+"t_s": 24.608,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 24.608,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 26.41,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 26.41,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#8",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 122963,
+"unmitigatedAmount": 498029
+},
+{
+"t_s": 37.644,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 37.644,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 37.868,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 37.868,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 111.674,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 111.682,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 117271,
+"unmitigatedAmount": 502669
+},
+{
+"t_s": 114.745,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 114.745,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 115.267,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 115.267,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 114949,
+"unmitigatedAmount": 482145
+},
+{
+"t_s": 118.347,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 118.347,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 118.883,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 118.883,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 111675,
+"unmitigatedAmount": 499261
+},
+{
+"t_s": 121.957,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 121.957,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 122.488,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 122.488,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 125.556,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 125.556,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 126.087,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 126.087,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 116608,
+"unmitigatedAmount": 480302
+},
+{
+"t_s": 129.176,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 129.176,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 129.688,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 129.688,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 132.782,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 132.782,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 53665,
+"unmitigatedAmount": 243749
+},
+{
+"t_s": 133.296,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 133.296,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 136.386,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 136.403,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 57786,
+"unmitigatedAmount": 247874
+},
+{
+"t_s": 136.9,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 136.901,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#7",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 115301,
+"unmitigatedAmount": 490757
+}
+]
+},
+{
+"report": "YrXcwT3CxzbGtPQg",
+"fight": 1,
+"reference": false,
+"duration_s": 156.125,
+"events": [
+{
+"t_s": 8.458,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 8.483,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 122636,
+"absorbed": 7092,
+"unmitigatedAmount": 386959
+},
+{
+"t_s": 10.281,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 10.281,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 50221,
+"unmitigatedAmount": 190204
+},
+{
+"t_s": 12.073,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 12.073,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 95504,
+"unmitigatedAmount": 359347
+},
+{
+"t_s": 13.886,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 13.886,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 27852,
+"absorbed": 11915,
+"unmitigatedAmount": 181425
+},
+{
+"t_s": 17.482,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 17.482,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 47928,
+"unmitigatedAmount": 184019
+},
+{
+"t_s": 19.287,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 19.288,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 62207,
+"absorbed": 34393,
+"unmitigatedAmount": 370891
+},
+{
+"t_s": 21.082,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 21.083,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 40462,
+"unmitigatedAmount": 188361
+},
+{
+"t_s": 22.895,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 22.895,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 94239,
+"absorbed": 1282,
+"unmitigatedAmount": 366749
+},
+{
+"t_s": 24.697,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 24.697,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 26.49,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 26.49,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 79017,
+"absorbed": 1107,
+"unmitigatedAmount": 375457
+},
+{
+"t_s": 39.794,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 39.814,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 117816,
+"absorbed": 998,
+"unmitigatedAmount": 364754
+},
+{
+"t_s": 127.5,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 127.519,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 102490,
+"absorbed": 6157,
+"unmitigatedAmount": 423826
+},
+{
+"t_s": 129.081,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 129.081,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 130.769,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 130.77,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 189233,
+"unmitigatedAmount": 421856
+},
+{
+"t_s": 132.48,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 132.481,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#20",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 88284,
+"unmitigatedAmount": 205859
+},
+{
+"t_s": 134.291,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 134.292,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 128393,
+"unmitigatedAmount": 487594
+},
+{
+"t_s": 136.071,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 136.071,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 137.9,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 137.92,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 115677,
+"unmitigatedAmount": 488675
+},
+{
+"t_s": 139.697,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 139.697,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 141.513,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 141.513,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 115268,
+"unmitigatedAmount": 491404
+},
+{
+"t_s": 143.3,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 143.3,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 145.105,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 145.105,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 105298,
+"unmitigatedAmount": 483916
+},
+{
+"t_s": 146.9,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 146.9,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 148.735,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 148.737,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 105837,
+"unmitigatedAmount": 498617
+},
+{
+"t_s": 150.507,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 150.507,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 55280,
+"unmitigatedAmount": 245602
+},
+{
+"t_s": 152.335,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 152.336,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 109346,
+"unmitigatedAmount": 495544
+},
+{
+"t_s": 154.112,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 154.112,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 155.932,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 155.932,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "DeathKnight-Blood#24",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+}
+]
+},
+{
+"report": "4XywCMHbAdz9fcKr",
+"fight": 15,
+"reference": false,
+"duration_s": 204.31,
+"events": [
+{
+"t_s": 9.361,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 9.382,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 69652,
+"unmitigatedAmount": 465356
+},
+{
+"t_s": 11.161,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 11.161,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 12.991,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 12.992,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 35702,
+"absorbed": 31257,
+"unmitigatedAmount": 418857
+},
+{
+"t_s": 18.36,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 18.361,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 37488,
+"unmitigatedAmount": 210536
+},
+{
+"t_s": 20.178,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 20.178,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 87394,
+"unmitigatedAmount": 415825
+},
+{
+"t_s": 21.966,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 21.966,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 45020,
+"unmitigatedAmount": 214776
+},
+{
+"t_s": 23.786,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 23.786,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 31785,
+"absorbed": 54760,
+"unmitigatedAmount": 412880
+},
+{
+"t_s": 25.587,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 25.587,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 50430,
+"unmitigatedAmount": 232017
+},
+{
+"t_s": 27.39,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 27.391,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 100736,
+"unmitigatedAmount": 463467
+},
+{
+"t_s": 37.621,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 37.622,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 87050,
+"unmitigatedAmount": 412832
+},
+{
+"t_s": 39.122,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 39.123,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 43756,
+"unmitigatedAmount": 205376
+},
+{
+"t_s": 41.221,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#128",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 41.221,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#128",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 130254,
+"unmitigatedAmount": 368346
+},
+{
+"t_s": 42.716,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#128",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 42.717,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#128",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 51948,
+"absorbed": 37440,
+"unmitigatedAmount": 188179
+},
+{
+"t_s": 44.85,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#128",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 44.851,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#128",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 179236,
+"absorbed": 2068,
+"unmitigatedAmount": 381681
+},
+{
+"t_s": 46.322,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#128",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 46.322,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#128",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 89567,
+"absorbed": 994,
+"unmitigatedAmount": 190649
+},
+{
+"t_s": 49.429,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 49.429,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 49.933,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 49.933,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 53.037,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 53.037,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 101627,
+"unmitigatedAmount": 459576
+},
+{
+"t_s": 53.528,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 53.529,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 52138,
+"unmitigatedAmount": 235777
+},
+{
+"t_s": 57.136,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 57.136,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 60.233,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 60.233,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 60.713,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 60.734,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 13276,
+"absorbed": 7961,
+"unmitigatedAmount": 206171
+},
+{
+"t_s": 63.845,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 63.845,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 30433,
+"absorbed": 14685,
+"unmitigatedAmount": 422922
+},
+{
+"t_s": 158.667,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 158.667,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 160.414,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 160.415,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 33129,
+"absorbed": 14198,
+"unmitigatedAmount": 213960
+},
+{
+"t_s": 162.281,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 162.282,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 94111,
+"absorbed": 1204,
+"unmitigatedAmount": 430913
+},
+{
+"t_s": 164.005,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 164.038,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 38829,
+"unmitigatedAmount": 207069
+},
+{
+"t_s": 165.881,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 165.882,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 123593,
+"absorbed": 10836,
+"unmitigatedAmount": 418529
+},
+{
+"t_s": 167.62,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 167.62,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 169.492,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 169.493,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 84229,
+"absorbed": 55475,
+"unmitigatedAmount": 431602
+},
+{
+"t_s": 171.232,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 171.232,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 173.1,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 173.1,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 174.843,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 174.845,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 45397,
+"unmitigatedAmount": 208751
+},
+{
+"t_s": 176.696,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 176.721,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 90310,
+"unmitigatedAmount": 415274
+},
+{
+"t_s": 178.428,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 178.428,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 26543,
+"unmitigatedAmount": 211180
+},
+{
+"t_s": 180.319,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 180.319,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 35183,
+"unmitigatedAmount": 417453
+},
+{
+"t_s": 182.038,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 182.041,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 33129,
+"unmitigatedAmount": 229490
+},
+{
+"t_s": 183.904,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 183.905,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 36738,
+"unmitigatedAmount": 429738
+},
+{
+"t_s": 185.642,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 185.643,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 30043,
+"unmitigatedAmount": 208875
+},
+{
+"t_s": 187.513,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 187.513,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 57877,
+"absorbed": 31163,
+"unmitigatedAmount": 425767
+},
+{
+"t_s": 189.249,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 189.252,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 24450,
+"absorbed": 4993,
+"unmitigatedAmount": 207300
+},
+{
+"t_s": 191.116,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 191.116,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 192.871,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 192.873,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 19410,
+"absorbed": 476,
+"unmitigatedAmount": 234950
+},
+{
+"t_s": 194.721,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 194.722,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 41672,
+"unmitigatedAmount": 475062
+},
+{
+"t_s": 196.459,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 196.459,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Paladin-Protection#261",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+}
+]
+},
+{
+"report": "c8N64RMyFKbCwGJD",
+"fight": 2,
+"reference": false,
+"duration_s": 194.027,
+"events": [
+{
+"t_s": 8.435,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 8.436,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 108330,
+"unmitigatedAmount": 395280
+},
+{
+"t_s": 9.236,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 9.236,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 51734,
+"unmitigatedAmount": 188910
+},
+{
+"t_s": 12.035,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 12.036,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 43414,
+"absorbed": 73305,
+"unmitigatedAmount": 383311
+},
+{
+"t_s": 12.839,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 12.839,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 45105,
+"absorbed": 11853,
+"unmitigatedAmount": 187189
+},
+{
+"t_s": 19.249,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 19.279,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 106819,
+"unmitigatedAmount": 350820
+},
+{
+"t_s": 20.063,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 20.066,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 86704,
+"absorbed": 3603,
+"unmitigatedAmount": 178085
+},
+{
+"t_s": 22.855,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 22.855,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 121804,
+"absorbed": 7786,
+"unmitigatedAmount": 344090
+},
+{
+"t_s": 23.663,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 23.663,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 66842,
+"unmitigatedAmount": 177610
+},
+{
+"t_s": 26.458,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 26.458,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 130082,
+"unmitigatedAmount": 345396
+},
+{
+"t_s": 27.26,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 27.26,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 66014,
+"unmitigatedAmount": 175412
+},
+{
+"t_s": 37.621,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 37.622,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 9848,
+"absorbed": 9847,
+"unmitigatedAmount": 412833
+},
+{
+"t_s": 39.334,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 39.36,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 4917,
+"absorbed": 4916,
+"unmitigatedAmount": 212496
+},
+{
+"t_s": 41.239,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 41.24,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 33948,
+"absorbed": 33947,
+"unmitigatedAmount": 430959
+},
+{
+"t_s": 42.937,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 42.937,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 4473,
+"absorbed": 4473,
+"unmitigatedAmount": 210125
+},
+{
+"t_s": 44.844,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 44.844,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 46.54,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 46.559,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 3312,
+"absorbed": 3311,
+"unmitigatedAmount": 194477
+},
+{
+"t_s": 48.446,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 48.446,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 24499,
+"absorbed": 24498,
+"unmitigatedAmount": 388753
+},
+{
+"t_s": 50.155,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 50.155,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 11856,
+"absorbed": 11856,
+"unmitigatedAmount": 188136
+},
+{
+"t_s": 52.056,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 52.056,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 6607,
+"absorbed": 6606,
+"unmitigatedAmount": 387936
+},
+{
+"t_s": 53.757,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 53.757,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 57.363,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 57.364,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 15603,
+"absorbed": 15603,
+"unmitigatedAmount": 198084
+},
+{
+"t_s": 59.278,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 59.278,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Warrior-Protection#9",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 20160,
+"absorbed": 52281,
+"unmitigatedAmount": 423029
+},
+{
+"t_s": 148.421,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 148.421,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 188070,
+"absorbed": 18270,
+"unmitigatedAmount": 406558
+},
+{
+"t_s": 149.218,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 149.218,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 152.022,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 152.022,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 204274,
+"absorbed": 399,
+"unmitigatedAmount": 403278
+},
+{
+"t_s": 152.796,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 152.812,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 102736,
+"unmitigatedAmount": 202559
+},
+{
+"t_s": 155.615,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 155.615,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 120711,
+"unmitigatedAmount": 396411
+},
+{
+"t_s": 156.409,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 156.409,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 8092,
+"absorbed": 34773,
+"unmitigatedAmount": 189813
+},
+{
+"t_s": 159.265,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 159.267,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 70396,
+"absorbed": 711,
+"unmitigatedAmount": 395811
+},
+{
+"t_s": 160.025,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 160.025,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 34145,
+"absorbed": 920,
+"unmitigatedAmount": 195321
+},
+{
+"t_s": 162.833,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 162.833,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 64711,
+"absorbed": 1467,
+"unmitigatedAmount": 368389
+},
+{
+"t_s": 163.621,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 163.621,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 166.458,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 166.459,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 83120,
+"absorbed": 839,
+"unmitigatedAmount": 371532
+},
+{
+"t_s": 167.224,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 167.224,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 39372,
+"absorbed": 2358,
+"unmitigatedAmount": 184795
+},
+{
+"t_s": 170.057,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 170.057,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 184732,
+"absorbed": 1865,
+"unmitigatedAmount": 367684
+},
+{
+"t_s": 170.83,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 170.833,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 91762,
+"absorbed": 926,
+"unmitigatedAmount": 182773
+},
+{
+"t_s": 173.653,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 173.653,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 130787,
+"absorbed": 1321,
+"unmitigatedAmount": 361121
+},
+{
+"t_s": 174.429,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 174.429,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 58955,
+"absorbed": 3656,
+"unmitigatedAmount": 171291
+},
+{
+"t_s": 177.256,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 177.257,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 124565,
+"absorbed": 1258,
+"unmitigatedAmount": 343955
+},
+{
+"t_s": 178.029,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 178.029,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 64573,
+"absorbed": 652,
+"unmitigatedAmount": 178429
+},
+{
+"t_s": 180.862,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 180.887,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 127879,
+"absorbed": 1291,
+"unmitigatedAmount": 353096
+},
+{
+"t_s": 181.647,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 181.647,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 85374,
+"absorbed": 1733,
+"unmitigatedAmount": 176848
+},
+{
+"t_s": 184.473,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 184.474,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 86147,
+"absorbed": 89643,
+"unmitigatedAmount": 356625
+},
+{
+"t_s": 185.258,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 185.259,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#89",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 40946,
+"absorbed": 42605,
+"unmitigatedAmount": 178554
+}
+]
+},
+{
+"report": "vA1kCT6mPNJVq8yc",
+"fight": 4,
+"reference": false,
+"duration_s": 200.911,
+"events": [
+{
+"t_s": 8.67,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 8.671,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 77814,
+"absorbed": 44538,
+"unmitigatedAmount": 419969
+},
+{
+"t_s": 9.949,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 9.975,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 59206,
+"absorbed": 1179,
+"unmitigatedAmount": 205957
+},
+{
+"t_s": 12.266,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 12.267,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 117837,
+"absorbed": 2008,
+"unmitigatedAmount": 405424
+},
+{
+"t_s": 13.555,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 13.555,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 45484,
+"unmitigatedAmount": 204361
+},
+{
+"t_s": 17.163,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 17.185,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 25739,
+"unmitigatedAmount": 192739
+},
+{
+"t_s": 19.479,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 19.479,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 20.776,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 20.777,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 15690,
+"unmitigatedAmount": 176178
+},
+{
+"t_s": 23.071,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 23.072,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 36531,
+"unmitigatedAmount": 349063
+},
+{
+"t_s": 24.371,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 24.372,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 7708,
+"absorbed": 10409,
+"unmitigatedAmount": 174538
+},
+{
+"t_s": 26.699,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 26.7,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 24748,
+"absorbed": 6153,
+"unmitigatedAmount": 352017
+},
+{
+"t_s": 27.988,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 27.991,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 12648,
+"absorbed": 2769,
+"unmitigatedAmount": 177095
+},
+{
+"t_s": 41.032,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 41.065,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 33226,
+"absorbed": 6673,
+"unmitigatedAmount": 355664
+},
+{
+"t_s": 42.843,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 42.843,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 44.643,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 44.644,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 102959,
+"absorbed": 2537,
+"unmitigatedAmount": 357576
+},
+{
+"t_s": 46.437,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 46.438,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 33137,
+"unmitigatedAmount": 172560
+},
+{
+"t_s": 48.239,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 48.24,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 75759,
+"absorbed": 1193,
+"unmitigatedAmount": 347676
+},
+{
+"t_s": 50.06,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 50.062,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 28136,
+"absorbed": 1508,
+"unmitigatedAmount": 173751
+},
+{
+"t_s": 51.873,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 51.874,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 58726,
+"absorbed": 1188,
+"unmitigatedAmount": 357088
+},
+{
+"t_s": 53.672,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 53.673,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 23690,
+"absorbed": 1961,
+"unmitigatedAmount": 171126
+},
+{
+"t_s": 57.273,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 57.274,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 14328,
+"absorbed": 1188,
+"unmitigatedAmount": 171100
+},
+{
+"t_s": 59.069,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 59.069,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 150.283,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 150.284,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 43269,
+"absorbed": 47566,
+"unmitigatedAmount": 399008
+},
+{
+"t_s": 153.721,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 153.721,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 153.83,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 153.856,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 72807,
+"absorbed": 946,
+"unmitigatedAmount": 402147
+},
+{
+"t_s": 157.322,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 157.323,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0,
+"absorbed": 29820,
+"unmitigatedAmount": 193352
+},
+{
+"t_s": 157.445,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 157.445,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 160.949,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 160.949,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 161.05,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 161.05,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 0
+},
+{
+"t_s": 164.541,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 164.543,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 40260,
+"absorbed": 2243,
+"unmitigatedAmount": 189458
+},
+{
+"t_s": 164.66,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 164.661,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 83787,
+"absorbed": 946,
+"unmitigatedAmount": 377691
+},
+{
+"t_s": 168.161,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 168.163,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 26465,
+"absorbed": 12887,
+"unmitigatedAmount": 179395
+},
+{
+"t_s": 168.273,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 168.274,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 78380,
+"absorbed": 937,
+"unmitigatedAmount": 361594
+},
+{
+"t_s": 171.751,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 171.752,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 39322,
+"absorbed": 937,
+"unmitigatedAmount": 183533
+},
+{
+"t_s": 171.859,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 171.859,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 78689,
+"absorbed": 937,
+"unmitigatedAmount": 362998
+},
+{
+"t_s": 175.36,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 175.361,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 38975,
+"absorbed": 946,
+"unmitigatedAmount": 181577
+},
+{
+"t_s": 175.476,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 175.476,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 79599,
+"absorbed": 946,
+"unmitigatedAmount": 366346
+},
+{
+"t_s": 178.955,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 178.957,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 51960,
+"absorbed": 946,
+"unmitigatedAmount": 179336
+},
+{
+"t_s": 179.085,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 179.086,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 107628,
+"absorbed": 1003,
+"unmitigatedAmount": 365856
+},
+{
+"t_s": 182.557,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 182.558,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 53014,
+"absorbed": 1003,
+"unmitigatedAmount": 184913
+},
+{
+"t_s": 182.688,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 182.689,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 102520,
+"absorbed": 1003,
+"unmitigatedAmount": 354386
+},
+{
+"t_s": 186.283,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 186.284,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 114685,
+"absorbed": 1149,
+"unmitigatedAmount": 420507
+},
+{
+"t_s": 186.692,
+"type": "cast",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee"
+},
+{
+"t_s": 186.693,
+"type": "damage",
+"source": "Nek'zali the Soulcoiler",
+"target": "Druid-Guardian#3",
+"ability": 1,
+"ability_name": "Melee",
+"amount": 55515,
+"absorbed": 1041,
+"unmitigatedAmount": 205314
+}
+]
+}
+],
+"ability_names": {
+"1": "Melee"
+}
+}
