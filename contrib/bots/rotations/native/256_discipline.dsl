@@ -15,7 +15,8 @@ include _shared/leaving_priest.dsl
 when knows(15487) and self_level >= 26 and ready(15487) and victim and in_combat and interruptible_caster -> cast 15487 victim
 # Power Infusion 10060 (off the global cooldown) on the group's top recent damage dealer that carries no Power Infusion
 # from any priest: retail Discipline casts it on cooldown in a raid fight.
-when knows(10060) and ready(10060) and in_combat and group_members >= 2 and top_damage_ally(10060) -> cast 10060 top_damage_ally(10060)
+# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
+when knows(10060) and ready(10060) and in_combat and group_members >= 2 and top_damage_ally(10060) and (boss_fight or not is_in_instance) -> cast 10060 top_damage_ally(10060)
 # Movement and defensives. Angelic Feather 121536 on the bot itself once a walk of 10 yd or more starts (a hazard
 # escape, a soak, a stand walk, a reach walk): cast at its own feet it grants 121557 (40 percent speed, 5 s) at once,
 # so the bot is back at cast-time spells sooner; a charge is spent whenever one is ready and no speed buff is up.

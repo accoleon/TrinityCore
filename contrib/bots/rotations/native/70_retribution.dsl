@@ -41,7 +41,8 @@ when in_combat and knows(85673) and self_hp_pct <= 50 and power(9) >= 3 and read
 # Toll, Blade of Justice, a spender at 3 Holy Power, Judgment (Hammer of Wrath through its override), Crusader Strike.
 # A spender is Divine Storm while the 12.1 class set's Divine Arbiter waits for it (aura_stacks(1296661) == 2: a Verdict
 # consumed Divine Purpose) or on three or more enemies, else Templar's Verdict (Final Verdict through its override).
-when knows(31884) and ready(31884) and in_combat and victim and not has_aura(31884) -> cast 31884 self
+# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
+when knows(31884) and ready(31884) and in_combat and victim and not has_aura(31884) and (boss_fight or not is_in_instance) -> cast 31884 self
 when knows(343527) and ready(343527) and in_combat and victim -> cast 343527 victim
 # Hammer of Light 427453 (Templar): Wake of Ashes 255937 turns into it for 20 s (427441) and it costs 3 Holy Power, or none
 # under Light's Deliverance 433732; it goes ahead of the 5 Holy Power spenders, as SimulationCraft casts it before Final Verdict.

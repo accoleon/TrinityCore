@@ -76,16 +76,17 @@ when knows(388615) and ready(388615) and in_combat and group_members <= 5 and co
 # Item 1188: Invoke Chi-Ji 325197 (2 min, 25 s): the fistweaving healing cooldown - its gusts come from Blackout Kick, Rising Sun Kick and
 # Spinning Crane Kick, so it is cast in combat with an enemy to kick once Ancient Teachings puts the monk in melee and a member is at or
 # below 80 percent.
-when knows(325197) and knows(388023) and ready(325197) and in_combat and victim and any(party_members, hp_pct <= 80) -> cast 325197
+# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
+when knows(325197) and knows(388023) and ready(325197) and in_combat and victim and any(party_members, hp_pct <= 80) and (boss_fight or not is_in_instance) -> cast 325197
 # Invoke Yu'lon, the Jade Serpent 322118 (2 min, 25 s): Yu'lon's Soothing Breath heals three injured allies at a time and Enveloping
 # Mist costs 30 percent less while it is out. Retail raid Mistweaver opens the fight with it and casts it again on cooldown: in combat
 # once a member is at or below 90 percent.
-when knows(322118) and ready(322118) and in_combat and any(party_members, hp_pct <= 90) -> cast 322118
+when knows(322118) and ready(322118) and in_combat and any(party_members, hp_pct <= 90) and (boss_fight or not is_in_instance) -> cast 322118
 # Item 1189: Celestial Conduit 443028 (Conduit of the Celestials, 90 s): a 4 s channel that heals up to 5 injured allies within 20 yd
 # every second (the engine resolves it through Unity Within's override 443592 -> 443591 while that is up), in combat when 3 members are
 # at or below 90 percent: in Den of Nalorakk that held in 11 of 14 boss fights and 2 of 417 trash pulls (3 at 80: 4 boss fights, no
 # trash pull; docs/evidence/i1189/conduit-threshold.txt).
-when knows(443028) and ready(443028) and in_combat and count(party_members, hp_pct <= 90) >= 3 -> cast 443028
+when knows(443028) and ready(443028) and in_combat and count(party_members, hp_pct <= 90) >= 3 and (boss_fight or not is_in_instance) -> cast 443028
 
 # Emergency: Vivify on a member projected below 50 percent (any mana); in a raid (more than five members) below 36 percent.
 when knows(116670) and ready(116670) and target_projected_hp_pct <= 49 and (group_members <= 5 or target_projected_hp_pct <= 35) -> cast 116670 party_member
@@ -142,7 +143,7 @@ when knows(115151) and ready(115151) and in_combat and self_mana_pct >= 30 -> ca
 when knows(115294) and ready(115294) and aura_stacks(115867) >= 1 and max_power(0) - power(0) >= effect_value(115294, 0) and not any(party_members, hp_pct <= 60) -> cast 115294 self
 # Touch of Death 322109 (3 min): on an enemy with less health than the monk's maximum health, or (Improved Touch of Death 322113) at
 # or below 15 percent: a boss's execute, ahead of the fistweaving rows (a member below 90 percent no longer holds it back).
-when knows(322109) and ready(322109) and in_combat and victim_info and victim_hp > 0 and (victim_hp < max_hp or (knows(322113) and victim_hp <= victim_max_hp / 100 * 15)) -> cast 322109 victim
+when knows(322109) and ready(322109) and in_combat and victim_info and victim_hp > 0 and (victim_hp < max_hp or (knows(322113) and victim_hp <= victim_max_hp / 100 * 15)) and (boss_fight or not is_in_instance) -> cast 322109 victim
 # Fistweaving with Ancient Teachings 388023 (Tiger Palm, Blackout Kick, Rising Sun Kick heal through the damage): the Maxroll
 # Midnight Mythic+ melee priority.
 # Item 1188: Blackout Kick at the 4-stack cap of Teachings of the Monastery 202090 (Celestial Harmony grants 4 on Invoke Chi-Ji) before
