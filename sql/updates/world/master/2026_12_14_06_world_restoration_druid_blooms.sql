@@ -10,3 +10,5 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (774, 'spell_dru_rejuvenation_bursting_growth'),
 (18562, 'spell_dru_swiftmend_blooms'),
 (48438, 'spell_dru_wild_growth_implant');
+DELETE FROM `spell_script_names` WHERE `ScriptName`='spell_dru_tranquility_aura';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (740, 'spell_dru_tranquility_aura');
