@@ -5517,6 +5517,10 @@ bool BotQuestMgr::IsBoundStepDone(Player* bot, BotGuideStep const& step) const
     if (step.Action == BotGuideAction::Click && step.GameObjectId && step.QuestId
         && ChestSourcesShortItemObjective(bot, step.QuestId, step.GameObjectId))
         return false;
+    // A `click` row whose quest holds the full hidden item objective a later row of its step collects or uses is done.
+    if (step.Action == BotGuideAction::Click && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
+        && BotQuestDetail::StepLaterItemObjectiveFull(bot, step, step.QuestId))
+        return true;
     // Every `|q` pair of the step is full, or its quest is not INCOMPLETE in this bot's log.
     return EvaluateBotGuideBoundDone(bot, step);
 }

@@ -166,6 +166,9 @@ struct BotGuideStep
     bool AcceptOr = false;
     std::vector<uint32> OrQuests;
     bool HasOnly = false;                               // at least one `only` row
+    /// Item ids of the later rows of the same Zygor step (filled at route load for a `click` row): the items the step goes
+    /// on to collect or use.
+    std::vector<uint32> LaterItemIds;
     std::vector<BotGuideStepCondition> Conditions;
     uint32 Order = 0;                                   // guide step_order (the "step" group)
     BotGuideAction Action = BotGuideAction::None;

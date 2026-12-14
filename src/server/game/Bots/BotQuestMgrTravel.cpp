@@ -1985,7 +1985,24 @@ namespace BotQuestDetail
         QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
         if (!objective)
             return false;
-        return IsGuideQuestObjectiveDone(bot, questId, *objective);
+        return IsGuideQuestObjectiveDone(bot, questId, *objective) || StepLaterItemObjectiveFull(bot, step, questId);
+    }
+
+    /// A `click` row whose quest has a full hidden ITEM objective for an item a later row of the same Zygor step collects or
+    /// uses: the click only sourced that item, and the visible objective the row names is made by those later rows.
+    bool StepLaterItemObjectiveFull(Player* bot, BotGuideStep const& step, uint32 questId)
+    {
+        if (step.Action != BotGuideAction::Click || step.LaterItemIds.empty() || !questId || step.QuestId != questId)
+            return false;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return false;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_ITEM && (objective.Flags & QUEST_OBJECTIVE_FLAG_HIDDEN)
+                && std::find(step.LaterItemIds.begin(), step.LaterItemIds.end(), uint32(objective.ObjectID)) != step.LaterItemIds.end()
+                && IsGuideQuestObjectiveDone(bot, questId, objective))
+                return true;
+        return false;
     }
 
     /// How many of a source item the step collects - Zygor's count on the row, 1 without one.

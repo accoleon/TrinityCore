@@ -1327,6 +1327,17 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                     step.OrQuests.push_back(other.QuestId);
         }
 
+        // A `click` row knows the items the later rows of its Zygor step collect or use (StepLaterItemObjectiveFull).
+        for (size_t i = 0; i < route.Steps.size(); ++i)
+        {
+            BotGuideStep& step = route.Steps[i];
+            if (step.Action != BotGuideAction::Click)
+                continue;
+            for (size_t j = i + 1; j < route.Steps.size() && route.Steps[j].Order == step.Order; ++j)
+                if (uint32 itemId = route.Steps[j].ItemId)
+                    step.LaterItemIds.push_back(itemId);
+        }
+
         LoadRouteJumps(route);
 
         // The guide's map: the most frequent map_id among the steps. A canonical guide
