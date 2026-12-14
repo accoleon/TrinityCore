@@ -3896,7 +3896,8 @@ class spell_mage_ignite_intensifying_flame : public AuraScript
         if (!maxTargets || !pct || IgniteCount(GetCasterGUID(), 0) > int32(maxTargets->GetAmount()))
             return;
 
-        SpellEffectValue const amount = CalculatePct(aurEff->GetAmount(), pct->GetAmount());
+        // The tick amount of a rolling Ignite is its estimate: the latest application's own amount plus the carried ticks.
+        SpellEffectValue const amount = CalculatePct(aurEff->GetEstimatedAmount().value_or(aurEff->GetAmount()), pct->GetAmount());
         if (amount <= 0)
             return;
 
