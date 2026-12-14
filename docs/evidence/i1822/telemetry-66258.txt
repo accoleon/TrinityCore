@@ -1,0 +1,21 @@
+file     run  time                  id  event                        by   att  trip  payload
+current    2  12-14 14:43:03.935  1885  Guide.quest.staged           gm              {"quest":66258,"verb":"add","status":3}
+current    2  12-14 14:43:06.928  1934  Guide.quest.objective        bot  114        {"step":424,"quest":66258,"objective":428839,"objective_type":0,"object":192233,"from":0,"to":1,"required":1}
+current    2  12-14 14:43:16.987  2036  Guide.quest.objective        bot  114        {"step":424,"quest":66258,"objective":428859,"objective_type":0,"object":192236,"from":0,"to":1,"required":8}
+current    2  12-14 14:43:46.904  2232  Guide.quest.objective        bot  114        {"step":424,"quest":66258,"objective":428864,"objective_type":0,"object":195657,"from":0,"to":1,"required":1}
+current    2  12-14 14:44:03.743  2300  Guide.quest.objective        bot  114        {"step":424,"quest":66258,"objective":428857,"objective_type":0,"object":192238,"from":0,"to":1,"required":50}
+current    2  12-14 14:44:17.815  2410  Guide.quest.objective        bot  114        {"step":424,"quest":66258,"objective":428859,"objective_type":0,"object":192236,"from":1,"to":2,"required":8}
+current    2  12-14 14:44:26.862  2424  Guide.quest.objective        bot  114        {"step":424,"quest":66258,"objective":428869,"objective_type":0,"object":195681,"from":0,"to":1,"required":1}
+current    2  12-14 14:44:37.991  2557  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":428857,"objective_type":0,"object":192238,"from":1,"to":2,"required":50}
+current    2  12-14 14:44:38.493  2576  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":428857,"objective_type":0,"object":192238,"from":2,"to":3,"required":50}
+current    2  12-14 14:45:30.095  2809  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":428859,"objective_type":0,"object":192236,"from":2,"to":3,"required":8}
+current    2  12-14 14:45:41.140  2929  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":428859,"objective_type":0,"object":192236,"from":3,"to":4,"required":8}
+current    2  12-14 14:45:43.907  2949  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":428859,"objective_type":0,"object":192236,"from":4,"to":5,"required":8}
+current    2  12-14 14:45:46.919  2961  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":428871,"objective_type":0,"object":195682,"from":0,"to":1,"required":1}
+current    2  12-14 14:46:02.985  3051  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":428859,"objective_type":0,"object":192236,"from":5,"to":6,"required":8}
+current    2  12-14 14:46:21.826  3155  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":428859,"objective_type":0,"object":192236,"from":6,"to":7,"required":8}
+current    2  12-14 14:46:31.129  3229  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":428857,"objective_type":0,"object":192238,"from":3,"to":4,"required":50}
+current    2  12-14 14:47:00.782  3363  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":428859,"objective_type":0,"object":192236,"from":7,"to":8,"required":8}
+current    2  12-14 14:47:03.802  3369  Guide.quest.objective        bot  114     1  {"step":424,"quest":66258,"objective":430830,"objective_type":0,"object":195966,"from":0,"to":1,"required":1}
+current    2  12-14 14:47:03.802  3370  Guide.quest.objectives_done  bot  114     1  {"step":424,"quest":66258}
+current    2  12-14 14:47:18.443  3408  Guide.quest.turned_in        bot  130        {"step":426,"quest":66258,"quest_level":33,"to":"npc","entry":195024,"xp":5650,"reward_item":0}

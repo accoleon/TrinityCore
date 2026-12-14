@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_19_world_ohnahra_boku_event.sql'" == 1
+db world "SELECT ScriptName='quest_oh_no_ohnahra' FROM quest_template_addon WHERE ID=66258" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Kalvin' AND r.quest=66258" == 1
+log Server.log "ERROR.*(194796|195745|66258|quest_oh_no_ohnahra)" == 0
+log DBErrors.log "SmartAIMgr: Entry (194796|195745) .*(not exist|invalid|Invalid|not valid|non-existing)" == 0

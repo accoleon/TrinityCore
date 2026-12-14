@@ -1,0 +1,6 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_14_19_world
+PASS  2  db  1 == 1  SELECT ScriptName='quest_oh_no_ohnahra' FROM quest_template_
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  log  0 == 0  ERROR.*(194796|195745|66258|quest_oh_no_ohnahra)
+PASS  5  log  0 == 0  SmartAIMgr: Entry (194796|195745) .*(not exist|invalid|Inval
+check: 5 passed, 0 failed
