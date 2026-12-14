@@ -2007,6 +2007,38 @@ class spell_dru_inner_peace : public SpellScript
     }
 };
 
+// 740 - Tranquility (aura): "Roots form around you while channeling, absorbing up to $s6% of your health in damage". The absorb
+// effect has no base points in DB2; without its amount the first hit on the druid breaks the shield and ends the raid heal with it.
+class spell_dru_tranquility_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_5 } });
+    }
+
+    void CalculateAbsorb(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (Unit* caster = GetCaster())
+            amount = CalculatePct(double(caster->GetMaxHealth()), GetEffectInfo(EFFECT_5).CalcValue(caster));
+    }
+
+    void AfterRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE || GetCasterGUID() != target->GetGUID())
+            return;
+        TC_LOG_INFO("spells.cast", "Tranquility 740 of {} ended after {} ms of {}: remove mode {}, ticks {}",
+            target->GetName(), GetMaxDuration() - GetDuration(), GetMaxDuration(), uint32(GetTargetApplication()->GetRemoveMode()),
+            aurEff->GetTickNumber());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_tranquility_aura::CalculateAbsorb, EFFECT_4, SPELL_AURA_SCHOOL_ABSORB);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dru_tranquility_aura::AfterRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 40442 - Druid Tier 6 Trinket
 class spell_dru_item_t6_trinket : public AuraScript
 {
@@ -5140,6 +5172,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_item_t6_trinket);
     RegisterSpellScript(spell_dru_lifebloom);
     RegisterSpellScript(spell_dru_lifebloom_refresh);
+    RegisterSpellScript(spell_dru_tranquility_aura);
     RegisterSpellScript(spell_dru_lifebloom_bloom_everbloom);
     RegisterSpellScript(spell_dru_thriving_growth);
     RegisterSpellScript(spell_dru_symbiotic_blooms);

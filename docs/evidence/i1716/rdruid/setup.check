@@ -1,6 +1,7 @@
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_06_world_restoration_druid_blooms.sql'" == 1
-db "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_09_characters_bot_rotation_restoration_druid_raid.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_11_characters_bot_rotation_restoration_druid_raid.sql'" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dru_lifebloom_refresh','spell_dru_lifebloom_bloom_everbloom','spell_dru_thriving_growth','spell_dru_symbiotic_blooms','spell_dru_bursting_growth_heal','spell_dru_rejuvenation_bursting_growth','spell_dru_swiftmend_blooms','spell_dru_wild_growth_implant')" == 8
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=105 AND rotation LIKE '%group_members > 5 and target_hp_pct <= 90 -> cast 18562%'" == 1
 log Server.log "spell_dru_(thriving|symbiotic|lifebloom_refresh|lifebloom_bloom|swiftmend_blooms|bursting|rejuvenation_bursting|wild_growth_implant)" == 0
-db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=105 AND rotation LIKE '%target_hp_pct <= 99 -> cast 8936%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=105 AND rotation LIKE '%target_hp_pct <= 85 -> cast 8936%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=105 AND rotation LIKE '%own_aura_up(740) -> noop%'" == 1
