@@ -1,0 +1,106 @@
+reference median player: xaWRKvnCAwPkVhg2#1 Warrior-Arms 1, item level 324, 116.6 k/s over 161.0 s, active 88%
+reference casts per minute: Mortal Strike 13.0, Overpower 8.6, Execute 8.6, Slam 5.6, Heroic Strike 4.8, Colossus Smash 1.9, Sweeping Strikes 1.5, Bladestorm 1.5, Charge 0.7, Rend 0.7, Cleave 0.7, Heroic Leap 0.7, Avatar 0.7, Charge 0.7, Spell Reflection 0.4, Impending Victory 0.4, Seed of the Devouring Wild 0.4
+
+before, base (Yr#1 build, ilvl 284): encounter 1, Saeleitoupa, kill 176.1 s, Saeleitoupa 67.9 k/s, ratio to the spec median 0.62, active 79%, deaths 0
+  ability                 casts cast/min ref c/min   per hit     crit%       k/s
+  Execute                     -      0.0         -     80465        58      14.2   ref 17.9 k/s, per cast 125196
+  Mortal Strike              25      8.5      13.0     59761        30       9.2   ref 15.7 k/s, per cast 72314
+  Slayer's Strike             -      0.0         -     55895        26       8.6   ref 11.3 k/s, per cast 0
+  Melee                       -      0.0         -     19152        27       7.2   ref 11.8 k/s, per cast 0
+  Overpower                  18      6.1       8.6     48100        33       5.7   ref 16.2 k/s, per cast 113675
+  Reap the Storm              -      0.0         -     47210        20       5.4
+  Heroic Strike              13      4.4       4.8     58539        20       5.0
+  Bladestorm                  -      0.0         -     23738        34       4.7
+  Concussive Slam             -      0.0         -     13487        52       1.9
+  Deep Wounds                 -      0.0         -      3472        28       1.9
+
+before, median build: encounter 2, Saeleitoupb, kill 136.6 s, Saeleitoupb 98.2 k/s, ratio to the spec median 0.89, active 89%, deaths 0
+  ability                 casts cast/min ref c/min   per hit     crit%       k/s
+  Mortal Strike              25     11.0      13.0     74337        44      13.6   ref 15.7 k/s, per cast 72314
+  Execute                     -      0.0         -     86975        52      13.4   ref 17.9 k/s, per cast 125196
+  Heroic Strike              14      6.1       4.8    119611        71      12.3
+  Slayer's Strike             -      0.0         -     70984        30      11.9   ref 11.3 k/s, per cast 0
+  Overpower                  26     11.4       8.6     59199        38      11.3   ref 16.2 k/s, per cast 113675
+  Melee                       -      0.0         -     22827        27      10.7   ref 11.8 k/s, per cast 0
+  Reap the Storm              -      0.0         -     72786        47       8.0
+  Slam                       12      5.3       5.6     50175        42       4.4
+  Concussive Slam             -      0.0         -     17461        54       3.3
+  Bladestorm                  -      0.0         -     40393        36       3.3
+
+before, median build: encounter 5, Saeleitoupc, kill 162.6 s, Saeleitoupc 107.8 k/s, ratio to the spec median 0.98, active 82%, deaths 0
+  ability                 casts cast/min ref c/min   per hit     crit%       k/s
+  Execute                     -      0.0         -     97628        43      18.0   ref 17.9 k/s, per cast 125196
+  Mortal Strike              26      9.6      13.0     87358        45      15.6   ref 15.7 k/s, per cast 72314
+  Slayer's Strike             -      0.0         -     71284        26      15.3   ref 11.3 k/s, per cast 0
+  Overpower                  25      9.2       8.6     67153        54      11.6   ref 16.2 k/s, per cast 113675
+  Reap the Storm              -      0.0         -     74784        44      11.5
+  Heroic Strike              14      5.2       4.8    105861        38      10.4
+  Melee                       -      0.0         -     26538        40      10.3   ref 11.8 k/s, per cast 0
+  Bladestorm                  -      0.0         -     43605        50       3.2
+  Concussive Slam             -      0.0         -     15354        31       3.0
+  Deep Wounds                 -      0.0         -      4084        36       2.6
+
+before, median build: encounter 6, Saeleitoupd, kill 139.7 s, Saeleitoupd 106.4 k/s, ratio to the spec median 0.97, active 89%, deaths 0
+  ability                 casts cast/min ref c/min   per hit     crit%       k/s
+  Execute                     -      0.0         -     95791        52      17.1   ref 17.9 k/s, per cast 125196
+  Slayer's Strike             -      0.0         -     76100        41      15.8   ref 11.3 k/s, per cast 0
+  Overpower                  26     11.2       8.6     73097        58      13.6   ref 16.2 k/s, per cast 113675
+  Melee                       -      0.0         -     25479        39      12.9   ref 11.8 k/s, per cast 0
+  Heroic Strike              14      6.0       4.8    121513        64      12.2
+  Mortal Strike              28     12.0      13.0     60098        21      12.0   ref 15.7 k/s, per cast 72314
+  Reap the Storm              -      0.0         -     69485        43       7.0
+  Slam                       13      5.6       5.6     47761        46       4.4
+  Concussive Slam             -      0.0         -     16760        46       3.1
+  Bladestorm                  -      0.0         -     32133        36       2.5
+
+after, base (Yr#1 build, ilvl 284): encounter 15, Saeleitouph, kill 146.1 s, Saeleitouph 76.1 k/s, ratio to the spec median 0.69, active 89%, deaths 0
+  ability                 casts cast/min ref c/min   per hit     crit%       k/s
+  Mortal Strike              20      8.2      13.0     83576        52      12.0   ref 15.7 k/s, per cast 72314
+  Overpower                  26     10.7       8.6     62656        48      11.6   ref 16.2 k/s, per cast 113675
+  Execute                     -      0.0         -     69914        48      11.0   ref 17.9 k/s, per cast 125196
+  Melee                       -      0.0         -     19481        26       9.1   ref 11.8 k/s, per cast 0
+  Slayer's Strike             -      0.0         -     48547        20       8.3   ref 11.3 k/s, per cast 0
+  Heroic Strike              11      4.5       4.8     76536        33       6.3
+  Reap the Storm              -      0.0         -     47683        18       3.6
+  Slam                       13      5.3       5.6     36619        46       3.3
+  Concussive Slam             -      0.0         -     13394        31       2.4
+  Bladestorm                  -      0.0         -     26660        42       2.2
+
+after, median build: encounter 14, Saeleitoupe, kill 151.7 s, Saeleitoupe 101.0 k/s, ratio to the spec median 0.92, active 87%, deaths 0
+  ability                 casts cast/min ref c/min   per hit     crit%       k/s
+  Mortal Strike              27     10.7      13.0     80801        29      14.9   ref 15.7 k/s, per cast 72314
+  Execute                     -      0.0         -     93247        48      14.1   ref 17.9 k/s, per cast 125196
+  Slayer's Strike             -      0.0         -     74613        32      13.8   ref 11.3 k/s, per cast 0
+  Overpower                  25      9.9       8.6     70412        40      11.6   ref 16.2 k/s, per cast 113675
+  Melee                       -      0.0         -     23990        32      10.4   ref 11.8 k/s, per cast 0
+  Reap the Storm              -      0.0         -     76335        44       9.1
+  Heroic Strike              13      5.1       4.8     91658        38       7.9
+  Bladestorm                  -      0.0         -     32141        42       5.1
+  Cleave                     14      5.5       0.7     29322        36       2.7
+  Deep Wounds                 -      0.0         -      4616        38       2.3
+
+after, median build: encounter 16, Saeleitoupf, kill 145.7 s, Saeleitoupf 107.5 k/s, ratio to the spec median 0.98, active 92%, deaths 0
+  ability                 casts cast/min ref c/min   per hit     crit%       k/s
+  Execute                     -      0.0         -     95721        48      19.1   ref 17.9 k/s, per cast 125196
+  Mortal Strike              27     11.1      13.0     95344        37      17.7   ref 15.7 k/s, per cast 72314
+  Melee                       -      0.0         -     27445        51      13.6   ref 11.8 k/s, per cast 0
+  Slayer's Strike             -      0.0         -     72737        31      13.0   ref 11.3 k/s, per cast 0
+  Overpower                  20      8.2       8.6     82819        50      11.4   ref 16.2 k/s, per cast 113675
+  Reap the Storm              -      0.0         -     74388        47       9.7
+  Heroic Strike              12      4.9       4.8     73464        25       6.1
+  Slam                       11      4.5       5.6     46736        36       3.5
+  Deep Wounds                 -      0.0         -      3593        22       2.4
+  Concussive Slam             -      0.0         -     14054        27       2.1
+
+after, median build: encounter 17, Saeleitoupg, kill 146.4 s, Saeleitoupg 116.9 k/s, ratio to the spec median 1.06, active 93%, deaths 0
+  ability                 casts cast/min ref c/min   per hit     crit%       k/s
+  Execute                     -      0.0         -    109593        63      22.5   ref 17.9 k/s, per cast 125196
+  Mortal Strike              25     10.2      13.0     93584        35      16.6   ref 15.7 k/s, per cast 72314
+  Slayer's Strike             -      0.0         -     74580        33      13.8   ref 11.3 k/s, per cast 0
+  Overpower                  23      9.4       8.6     82543        50      13.5   ref 16.2 k/s, per cast 113675
+  Melee                       -      0.0         -     26131        41      12.7   ref 11.8 k/s, per cast 0
+  Reap the Storm              -      0.0         -     76259        44       9.4
+  Heroic Strike              14      5.7       4.8     94918        43       9.1
+  Bladestorm                  -      0.0         -     36178        21       3.5
+  Deep Wounds                 -      0.0         -      4434        37       2.8
+  Concussive Slam             -      0.0         -     17959        48       2.6

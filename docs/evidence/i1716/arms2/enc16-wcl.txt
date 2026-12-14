@@ -1,0 +1,543 @@
+encounter 16: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 2:25 (145.7 s), group 25, started 2026-12-14 01:11:19 PST
+
+Damage done
+player        spec                 role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths  ref_dps  vs_ref  ref_share%  ref_n
+Serakrurpf    Shaman-Elemental     dps     329.6  bot  29516797  202642     9.5     94.3      62.6       0   169454    1.20         7.7     38
+Zeflarmpf     Shaman-Elemental     dps     326.9  bot  26318870  180687     8.5     90.2      59.3       0   169454    1.07         7.7     38
+Bogilpf       Mage-Arcane          dps     326.1  bot  23532409  161557     7.6     97.4      48.2       0   141517    1.14         5.4     43
+Brebroularxf  Shaman-Enhancement   dps     324.5  bot  22475935  154304     7.3     86.9      54.0       0   122861    1.26         4.9     12
+Batreglerpf   Mage-Arcane          dps     328.8  bot  21140116  145133     6.8     94.4      49.8       0   141517    1.03         5.4     43
+Gedorzeixpf   Paladin-Retribution  dps     327.9  bot  20727242  142299     6.7     83.9      56.4       0    89894    1.58         3.9     57
+Thaenorpf     Mage-Arcane          dps     314.1  bot  20335062  139606     6.6     94.6      47.0       0   141517    0.99         5.4     43
+Buteipf       Paladin-Retribution  dps     328.8  bot  17404409  119487     5.6     78.4      51.5       0    89894    1.33         3.9     57
+Shasuhiathpf  Druid-Balance        dps     321.6  bot  16643518  114263     5.4     90.2      46.5       0    61377    1.86         3.2     18
+Saeleitoupf   Warrior-Arms         dps     324.6  bot  15651598  107453     5.1     92.1      54.0       0   109893    0.98         4.9     27
+Tharmaxpf     Paladin-Retribution  dps     327.4  bot  14113308   96892     4.6     73.6      48.2       0    89894    1.08         3.9     57
+Briafaespf    Priest-Shadow        dps     323.1  bot  13092373   89883     4.2     92.1      48.6       0    88591    1.01         4.5     15
+Mellezelpf    Druid-Balance        dps     314.4  bot  10472671   71898     3.4     88.3      54.8       0    61377    1.17         3.2     18
+Sithelrirpf   Mage-Frost           dps     283.2  bot   9993899   68611     3.2     99.0      51.5       0    65500    1.05         3.5     13
+Kiatoxpf      Warrior-Fury         dps     291.8  bot   9881872   67842     3.2     86.2      48.2       0    68831    0.99         3.4     21
+Keiheivlorlf  Mage-Fire            dps     278.2  bot   9836255   67529     3.2     87.7      63.4       0    70830    0.95         3.2      8
+Doukrathpf    Druid-Guardian       tank    320.2  bot   6403799   43964     2.1     74.4      55.2       0    56566    0.78         2.8     14
+Thaedrelxpf   DeathKnight-Blood    tank    327.8  bot   5695363   39100     1.8     69.7      52.7       0    68761    0.57         3.1     10
+Hahorxpf      Shaman-Restoration   healer  330.0  bot   4779310   32811     1.5     80.0      45.7       0    17050    1.92         0.8     29
+Vlishougelsf  Paladin-Holy         healer  302.6  bot   3397660   23326     1.1     92.6      53.5       0    11299    2.06         0.6     35
+Flolarsiarpf  Priest-Holy          healer  326.1  bot   2519362   17296     0.8     74.9      47.0       0     3891    4.44         0.2     21
+Reglaepf      Priest-Discipline    healer  273.6  bot   2256611   15492     0.7     90.8      54.8       0    15550    1.00         1.1     12
+Getelsithpf   Paladin-Holy         healer  275.7  bot   1956926   13435     0.6     91.9      42.0       0    11299    1.19         0.6     35
+Bezeikpf      Druid-Restoration    healer  325.8  bot    873949    6000     0.3     93.5      50.3       0     3782    1.59         0.2     19
+Breltokpf     Druid-Restoration    healer  310.6  bot    828444    5688     0.3     72.5      40.0       0     3782    1.50         0.2     19
+
+Healing done
+player        spec                 role     ilvl   amount    hps  share%  overheal%  ref_hps  vs_ref  ref_share%  ref_ovh%  ref_n
+Flolarsiarpf  Priest-Holy          healer  326.1  9804524  67311    17.0       76.1    64928    1.04        16.2      66.2     29
+Hahorxpf      Shaman-Restoration   healer  330.0  8994066  61747    15.6       25.6    45395    1.36        11.3      57.0     31
+Reglaepf      Priest-Discipline    healer  273.6  8635606  59286    15.0       54.9    70225    0.84        17.0      57.4     12
+Breltokpf     Druid-Restoration    healer  310.6  7527887  51681    13.1       56.4    36144    1.43        11.1      76.9     19
+Bezeikpf      Druid-Restoration    healer  325.8  5720091  39270     9.9       65.2    36144    1.09        11.1      76.9     19
+Vlishougelsf  Paladin-Holy         healer  302.6  5141461  35298     8.9       40.8    55600    0.63        16.2      60.9     35
+Doukrathpf    Druid-Guardian       tank    320.2  3329069  22855     5.8       75.7    12249    1.87         2.9      61.6     14
+Getelsithpf   Paladin-Holy         healer  275.7  2314815  15892     4.0       27.7    55600    0.29        16.2      60.9     35
+Briafaespf    Priest-Shadow        dps     323.1  1886395  12951     3.3       66.8     7645    1.69         2.0      68.9     15
+Thaedrelxpf   DeathKnight-Blood    tank    327.8  1823458  12519     3.2       98.6    11429    1.10         3.0      83.9     10
+Gedorzeixpf   Paladin-Retribution  dps     327.9   995051   6831     1.7       72.2     5163    1.32         1.2      47.3     57
+Kiatoxpf      Warrior-Fury         dps     291.8   383767   2635     0.7       56.7     4515    0.58         1.1      52.8     21
+Mellezelpf    Druid-Balance        dps     314.4   346077   2376     0.6       51.1     1655    1.44         0.4      17.5     18
+Sithelrirpf   Mage-Frost           dps     283.2   212463   1459     0.4                2358    0.62         0.7       0.8     10
+Saeleitoupf   Warrior-Arms         dps     324.6   110873    761     0.2       61.6     4165    0.18         1.2      38.8     27
+Tharmaxpf     Paladin-Retribution  dps     327.4    99855    686     0.2       61.0     5163    0.13         1.2      47.3     57
+Shasuhiathpf  Druid-Balance        dps     321.6    72052    495     0.1       82.6     1655    0.30         0.4      17.5     18
+Buteipf       Paladin-Retribution  dps     328.8    68603    471     0.1       66.9     5163    0.09         1.2      47.3     57
+Keiheivlorlf  Mage-Fire            dps     278.2    63861    438     0.1                2782    0.16         0.6      15.5      6
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Doukrathpf    tank    4246605    411616  29154       0
+Thaedrelxpf   tank    2695248   1763208  18504       0
+Vlishougelsf  healer  2541792    377254  17450       0
+Getelsithpf   healer  2501990    194419  17177       0
+Kiatoxpf      dps     2497489    301657  17146       0
+Zeflarmpf     dps     2491818    167114  17107       0
+Saeleitoupf   dps     2371680    177901  16282       0
+Buteipf       dps     2206331    279544  15147       0
+Tharmaxpf     dps     2132475    203133  14640       0
+Gedorzeixpf   dps     2129685    859479  14621       0
+Brebroularxf  dps     2117844    177245  14540       0
+Mellezelpf    dps     2071510     97689  14222       0
+Keiheivlorlf  dps     2015113    339155  13834       0
+Reglaepf      healer  1999833    830359  13729       0
+Breltokpf     healer  1902933    186739  13064       0
+Bezeikpf      healer  1897427    102930  13026       0
+Serakrurpf    dps     1873636    115434  12863       0
+Hahorxpf      healer  1849677    193243  12699       0
+Batreglerpf   dps     1764411     15301  12113       0
+Thaenorpf     dps     1719667    270994  11806       0
+Shasuhiathpf  dps     1688212    391349  11590       0
+Bogilpf       dps     1671686    138256  11477       0
+Briafaespf    dps     1659245    116911  11391       0
+Flolarsiarpf  healer  1576240     84868  10821       0
+Sithelrirpf   dps     1566232    288053  10753       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  22731564    42.7   4050715   974    38164       25
+1288554  Latent Cultist      Nek'zali the Soulcoiler   7104890    13.4    664434    81   103212       17
+1292034  Possession Barrage  Nek'zali the Soulcoiler   5568238    10.5    477717    99    70151       25
+1294933  Slithering Flame    Echo of Jawae             3996794     7.5    337446   231    85455       11
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   3972264     7.5    548901    26   174596       20
+1292315  Uncoiling           Nek'zali the Soulcoiler   3175003     6.0    954289  1215     2973       25
+1289855  Hungering Pyre      Echo of Jawae             2034142     3.8     39628    14   185782       14
+      0  Melee               Nek'zali the Soulcoiler   1438366     2.7    288045    14   212104        2
+1295085  Soul Transfer       Echo of Jawae              954962     1.8    232844     4   248790        4
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    730820     1.4    136100    25    54259        2
+
+Spells (top 10 per player)
+player        kind    source        spell  name                       amount  share%  hits  crit%     avg  casts  ref_share%  ref_used%
+Doukrathpf    damage              1297908  Font of Venomous Rage     1974864    30.8     5   20.0  394973      1
+Doukrathpf    damage                33917  Mangle                     805563    12.6    20   35.0   40278     20        10.3       92.9
+Doukrathpf    damage                77758  Thrash                     781733    12.2    26   19.2   30067     28        34.7      100.0
+Doukrathpf    damage                    0  Melee                      772640    12.1    65   26.2   11887
+Doukrathpf    damage               164812  Moonfire                   656200    10.2   106   20.8    6191
+Doukrathpf    damage               213771  Swipe                      346342     5.4    32   21.9   10823     34
+Doukrathpf    damage               192090  Thrash                     346000     5.4    52   21.2    6654
+Doukrathpf    damage              1305374  Devour Morsel              262002     4.1    18   11.1   14556
+Doukrathpf    damage               414613  Lunar Beam                 161589     2.5    24   25.0    6733
+Doukrathpf    damage              1286970  Rune of Unleashed Fire     133876     2.1    18    0.0    7438
+Thaedrelxpf   damage                    0  Melee                      981802    17.2    69   37.7   14229
+Thaedrelxpf   damage                49998  Death Strike               976737    17.1    21   42.9   46511     21         9.4      100.0
+Thaedrelxpf   damage               206930  Heart Strike               539040     9.5    25   44.0   21562     25         3.4       50.0
+Thaedrelxpf   damage               433895  Vampiric Strike            528604     9.3     8   37.5   66076      8         3.0       50.0
+Thaedrelxpf   damage                50842  Blood Boil                 490302     8.6    29   51.7   16907     30         3.1       50.0
+Thaedrelxpf   damage  pet 26125         0  Melee                      413384     7.3    38   36.8   10879
+Thaedrelxpf   damage              1305374  Devour Morsel              411051     7.2    24   45.8   17127
+Thaedrelxpf   damage                55078  Blood Plague               221630     3.9    61   29.5    3633                0.0       40.0
+Thaedrelxpf   damage              1286970  Rune of Unleashed Fire     188078     3.3    30    0.0    6269
+Thaedrelxpf   damage                52212  Death and Decay            165792     2.9   110   47.3    1507
+Flolarsiarpf  damage                  585  Smite                     1616904    64.2    42   16.7   38498     41        29.8       61.9
+Flolarsiarpf  damage                14914  Holy Fire                  414860    16.5    79   22.8    5251      9        26.1       66.7
+Flolarsiarpf  damage                88625  Holy Word: Chastise        306364    12.2     7   57.1   43766      7        11.1       76.2
+Flolarsiarpf  damage               132157  Holy Nova                  101732     4.0     1  100.0  101732      1         0.0       19.0
+Flolarsiarpf  damage              1286970  Rune of Unleashed Fire      61256     2.4     9    0.0    6806
+Flolarsiarpf  damage              1287663  Rune of Lingering           17296     0.7    46    0.0     376
+Flolarsiarpf  damage                    0  Melee                         950     0.0     8   50.0     119
+Flolarsiarpf  heal                  33110  Prayer of Mending         1709844    17.4   165   27.3   10363               18.1       86.2
+Flolarsiarpf  heal                   2061  Flash Heal                1545424    15.8    15   33.3  103028     15         0.0        6.9
+Flolarsiarpf  heal                  64844  Divine Hymn               1382510    14.1   199   22.6    6947
+Getelsithpf   damage                25912  Holy Shock                 620898    31.7    30   36.7   20697
+Getelsithpf   damage              1241413  Hammer of Wrath            344022    17.6     6   66.7   57337      6         0.0       37.1
+Getelsithpf   damage              1308824  Breath of Jan'alai         337288    17.2    12   33.3   28107
+Getelsithpf   damage               275773  Judgment                   282133    14.4    14   21.4   20152     14        27.0      100.0
+Getelsithpf   damage               415091  Shield of the Righteous    250935    12.8    14   21.4   17924     14         1.4       51.4
+Getelsithpf   damage                    0  Melee                       79676     4.1    55   45.5    1449
+Getelsithpf   damage                81297  Consecration                41974     2.1    78   25.6     538
+Getelsithpf   heal                  85222  Light of Dawn             1387214    59.9    50    0.0   27744     10        12.2       62.9
+Getelsithpf   heal                  53652  Beacon of Light            496930    21.5    65    0.0    7645                9.7       71.4
+Getelsithpf   absorb              1245369  Beacon of the Savior        88882     3.8    30    0.0    2963               11.0       94.3
+Hahorxpf      damage               188196  Lightning Bolt            2126815    44.5    26   38.5   81801     26        22.6       72.4
+Hahorxpf      damage               285452  Lava Burst                1798323    37.6    18  100.0   99907
+Hahorxpf      damage               188389  Flame Shock                553982    11.6    97   41.2    5711               10.8       96.6
+Hahorxpf      damage               378597  Acid Rain                  234681     4.9    15   20.0   15645
+Hahorxpf      damage              1286970  Rune of Unleashed Fire      47085     1.0     7    0.0    6726
+Hahorxpf      damage              1287663  Rune of Lingering           18424     0.4    49    0.0     376
+Hahorxpf      heal                   1064  Chain Heal                3173786    35.3    71   31.0   44701     10        17.5       93.5
+Hahorxpf      heal                  73921  Healing Rain              1912559    21.3   362   31.8    5283               31.1      100.0
+Hahorxpf      heal                  61295  Riptide                   1546365    17.2   190   28.9    8139     15         0.0       45.2
+Hahorxpf      heal    pet 3527      52042  Healing Stream Totem       779325     8.7   100   33.0    7793
+Vlishougelsf  damage                25912  Holy Shock                 687078    20.2    35   28.6   19631
+Vlishougelsf  damage               415091  Shield of the Righteous    639821    18.8    26   38.5   24608     27         1.4       51.4
+Vlishougelsf  damage               414448  Shining Righteousness      622125    18.3    26   30.8   23928
+Vlishougelsf  damage               433808  Divine Guidance            511055    15.0    13   23.1   39312
+Vlishougelsf  damage              1241413  Hammer of Wrath            439568    12.9     7   57.1   62795      7         0.0       37.1
+Vlishougelsf  damage               275773  Judgment                   332843     9.8    13   30.8   25603     13        27.0      100.0
+Vlishougelsf  damage                    0  Melee                      102073     3.0    62   35.5    1646
+Vlishougelsf  damage                81297  Consecration                63097     1.9   113   18.6     558
+Vlishougelsf  heal                  85222  Light of Dawn             2423503    47.1    79    0.0   30677     16        12.2       62.9
+Vlishougelsf  heal                  53652  Beacon of Light            784925    15.3   130    0.0    6038                9.7       71.4
+Breltokpf     damage                 5221  Shred                      404824    48.9    11   18.2   36802     11         0.0       10.5
+Breltokpf     damage               164815  Sunfire                    333919    40.3   110   37.3    3036                0.0       10.5
+Breltokpf     damage              1286970  Rune of Unleashed Fire      55832     6.7     8    0.0    6979
+Breltokpf     damage              1287663  Rune of Lingering           17672     2.1    47    0.0     376
+Breltokpf     damage                    0  Melee                       16197     2.0    13   38.5    1246
+Breltokpf     heal                    774  Rejuvenation              1785093    23.7   316   28.8    5649     33        19.5       89.5
+Breltokpf     heal                  48438  Wild Growth               1677009    22.3   418   32.8    4012      5        15.9       89.5
+Breltokpf     absorb              1307578  Soulcoil Barrier          1260820    16.7   100    0.0   12608
+Breltokpf     heal                 157982  Tranquility                689661     9.2    77   20.8    8957                0.0       36.8
+Breltokpf     heal                  18562  Swiftmend                  591130     7.9    11   36.4   53739      5
+Bezeikpf      damage               164812  Moonfire                   703815    80.5   154   15.6    4570
+Bezeikpf      damage                 5176  Wrath                      101087    11.6     4    0.0   25272               31.3       78.9
+Bezeikpf      damage              1286970  Rune of Unleashed Fire      50309     5.8     7    0.0    7187
+Bezeikpf      damage              1287663  Rune of Lingering           14288     1.6    38    0.0     376
+Bezeikpf      damage                    0  Melee                        4450     0.5     4    0.0    1112
+Bezeikpf      heal                    774  Rejuvenation              2058283    36.0   358   18.2    5749     40        19.5       89.5
+Bezeikpf      heal                  48438  Wild Growth               1636992    28.6   480   17.9    3410      5        15.9       89.5
+Bezeikpf      heal                   8936  Regrowth                   853018    14.9    78   64.1   10936      1         0.0       47.4
+Bezeikpf      heal                  81269  Efflorescence              378842     6.6   124   12.9    3055                7.7       52.6
+Bezeikpf      heal                  18562  Swiftmend                  352109     6.2     7   14.3   50301      4
+Reglaepf      damage                  585  Smite                      776625    34.4    62   25.8   12526     63        12.4      100.0
+Reglaepf      damage                47666  Penance                    673523    29.8    88   20.5    7654
+Reglaepf      damage                  589  Shadow Word: Pain          207859     9.2   107   22.4    1943      4         9.8      100.0
+Reglaepf      damage                32379  Shadow Word: Death         205389     9.1     2   50.0  102694      2         0.0       25.0
+Reglaepf      damage              1253828  Void Shield                193485     8.6   173    0.0    1118                8.7       66.7
+Reglaepf      damage              1280134  Searing Light              109689     4.9    42    0.0    2612
+Reglaepf      damage                 8092  Mind Blast                  90041     4.0     6    0.0   15007      6         4.5       58.3
+Reglaepf      heal                  81751  Atonement                 4073550    47.2  3396    0.0    1200               27.1      100.0
+Reglaepf      absorb              1253593  Void Shield               1974865    22.9   175    0.0   11285     10        26.9      100.0
+Reglaepf      heal                 443126  Piety                      961412    11.1   668   22.8    1439                0.0       41.7
+Briafaespf    damage               335467  Shadow Word: Madness      3743440    28.6    88   27.3   42539     36        18.1      100.0
+Briafaespf    damage              1242189  Void Volley               2246970    17.2   220   23.2   10214                8.3       60.0
+Briafaespf    damage                32379  Shadow Word: Death        2244276    17.1     5   20.0  448855      5
+Briafaespf    damage                 8092  Mind Blast                1406262    10.7     9  100.0  156251      9        14.0      100.0
+Briafaespf    damage               391403  Mind Flay: Insanity       1227855     9.4    31   19.4   39608      8         8.6       60.0
+Briafaespf    damage               413231  Shadowy Apparition         445162     3.4    41   22.0   10858
+Briafaespf    damage              1231479  Shadeburst                 434519     3.3    41   12.2   10598
+Briafaespf    damage               390964  Halo                       372344     2.8     8   25.0   46543
+Briafaespf    damage                34914  Vampiric Touch             318980     2.4    50   26.0    6380      6         0.0       26.7
+Briafaespf    damage                  589  Shadow Word: Pain          307930     2.4    96   26.0    3208      1         0.0        6.7
+Sithelrirpf   damage               153596  Comet Storm               8062750    80.7   576   23.1   13998
+Sithelrirpf   damage               228600  Glacial Spike              484917     4.9     4   25.0  121229
+Sithelrirpf   damage               228354  Flurry                     457617     4.6    42   14.3   10896
+Sithelrirpf   damage              1246949  Shatter                    400232     4.0    38   34.2   10532               25.8      100.0
+Sithelrirpf   damage              1308824  Breath of Jan'alai         378125     3.8     8   37.5   47266
+Sithelrirpf   damage               228598  Ice Lance                  208827     2.1    19   26.3   10991
+Sithelrirpf   damage                    0  Melee                        1431     0.0     9    0.0     159
+Sithelrirpf   absorb                11426  Ice Barrier                212463   100.0     6    0.0   35410      1        95.9       90.0
+Gedorzeixpf   damage               383328  Final Verdict             4237134    20.4    46   39.1   92112     46        21.7      100.0
+Gedorzeixpf   damage              1261160  Light Within              2260042    10.9    21   47.6  107621
+Gedorzeixpf   damage              1306923  Divine Arbiter            2164635    10.4    13   46.2  166510                0.0       42.1
+Gedorzeixpf   damage               427453  Hammer of Light           2042884     9.9    10   40.0  204288     10         0.0       40.4
+Gedorzeixpf   damage               408385  Crusading Strikes         1747781     8.4    85   40.0   20562                8.3       80.7
+Gedorzeixpf   damage               431398  Empyrean Hammer           1549021     7.5   184   43.5    8419                0.0       43.9
+Gedorzeixpf   damage               184575  Blade of Justice          1283597     6.2    28   32.1   45843     28        14.9       96.5
+Gedorzeixpf   damage                20271  Judgment                   882822     4.3    15   46.7   58855     15         0.0        7.0
+Gedorzeixpf   damage                24275  Hammer of Wrath            664935     3.2     9   44.4   73882      9         0.0       19.3
+Gedorzeixpf   damage               387113  Execution Sentence         653299     3.2     2    0.0  326650
+Kiatoxpf      damage              1297908  Font of Venomous Rage     1383540    14.0     5   20.0  276708      1         0.0        4.8
+Kiatoxpf      damage                    0  Melee                     1146178    11.6   140   32.9    8187
+Kiatoxpf      damage                23881  Bloodthirst               1082319    11.0    16   50.0   67645     16         0.0       28.6
+Kiatoxpf      damage               335096  Bloodbath                  799225     8.1    11   45.5   72657     11         0.0       28.6
+Kiatoxpf      damage               201363  Rampage                    736581     7.5    35   51.4   21045
+Kiatoxpf      damage                96103  Raging Blow                684853     6.9    21   23.8   32612
+Kiatoxpf      damage               201364  Rampage                    658951     6.7    35   54.3   18827
+Kiatoxpf      damage               184709  Rampage                    610740     6.2    37   54.1   16506
+Kiatoxpf      damage               184707  Rampage                    497790     5.0    37   45.9   13454
+Kiatoxpf      damage                85384  Raging Blow                372865     3.8    21   33.3   17755
+Brebroularxf  damage                60103  Lava Lash                 2805291    12.5    38   21.1   73823     38
+Brebroularxf  damage               333977  Fire Nova                 2092174     9.3    44   22.7   47549                8.6       75.0
+Brebroularxf  damage               195592  Crash Lightning           1686235     7.5    62   29.0   27197
+Brebroularxf  damage               188196  Lightning Bolt            1627071     7.2    26   23.1   62580     14        12.6       91.7
+Brebroularxf  damage               458267  Surging Bolt              1335782     5.9    30   20.0   44526
+Brebroularxf  damage                    0  Melee                     1301548     5.8   188   21.8    6923
+Brebroularxf  damage               467283  Sundering                 1283375     5.7    33   15.2   38890
+Brebroularxf  damage  pet 225409   455622  Tremor                    1160350     5.2    39   15.4   29753
+Brebroularxf  damage                10444  Flametongue Attack        1112608     5.0   667   43.0    1668
+Brebroularxf  damage                25504  Windfury Attack           1066648     4.7   213   16.0    5008
+Shasuhiathpf  damage                78674  Starsurge                 6181264    37.1    52   32.7  118870     37        24.8       94.4
+Shasuhiathpf  damage               194153  Starfire                  3575138    21.5    38   44.7   94083     38        17.5       66.7
+Shasuhiathpf  damage               164812  Moonfire                  1461676     8.8   128   35.9   11419
+Shasuhiathpf  damage              1263250  Astral Smolder            1397278     8.4    62    0.0   22537                0.0       27.8
+Shasuhiathpf  damage               211545  Fury of Elune             1252796     7.5   162   32.1    7733
+Shasuhiathpf  damage               164815  Sunfire                    975569     5.9   137   25.5    7121                0.0       44.4
+Shasuhiathpf  damage               202497  Shooting Stars             959754     5.8    57   36.8   16838                9.7       77.8
+Shasuhiathpf  damage              1263137  Lunar Bolt                 289462     1.7    15  100.0   19297
+Shasuhiathpf  damage              1280212  Sunseeker Mushroom         198841     1.2     5   20.0   39768
+Shasuhiathpf  damage              1261573  Solar Bolt                 126136     0.8     1  100.0  126136
+Tharmaxpf     damage               383328  Final Verdict             3177301    22.5    42   45.2   75650     42        21.7      100.0
+Tharmaxpf     damage               431380  Dawnlight                 1627305    11.5    60   50.0   27122
+Tharmaxpf     damage               408385  Crusading Strikes         1542867    10.9    75   44.0   20572                8.3       80.7
+Tharmaxpf     damage              1261160  Light Within              1260238     8.9    14   42.9   90017
+Tharmaxpf     damage              1306923  Divine Arbiter            1232755     8.7     8   37.5  154094                0.0       42.1
+Tharmaxpf     damage                24275  Hammer of Wrath           1006740     7.1    12   58.3   83895     12         0.0       19.3
+Tharmaxpf     damage               184575  Blade of Justice           827198     5.9    24   25.0   34467     24        14.9       96.5
+Tharmaxpf     damage                20271  Judgment                   549340     3.9    12   16.7   45778     12         0.0        7.0
+Tharmaxpf     damage               383921  Highlord's Judgment        468777     3.3    12   25.0   39065
+Tharmaxpf     damage               387113  Execution Sentence         467603     3.3     2    0.0  233802
+Thaenorpf     damage                 7268  Arcane Missiles           7847031    38.6   304   22.7   25813               31.9      100.0
+Thaenorpf     damage              1295924  Prismatic Bolt            4062755    20.0    11   45.5  369341     11        16.9       90.7
+Thaenorpf     damage                44425  Arcane Barrage            3608237    17.7    31   32.3  116395     31        21.3       97.7
+Thaenorpf     damage               210833  Touch of the Magi         1479438     7.3     3    0.0  493146                4.6       53.5
+Thaenorpf     damage               153640  Arcane Orb                1022564     5.0    46   26.1   22230
+Thaenorpf     damage                30451  Arcane Blast              1019823     5.0    15   33.3   67988     15         7.9       74.4
+Thaenorpf     damage               449569  Meteorite                  668214     3.3   111   23.4    6020                5.4       65.1
+Thaenorpf     damage               450461  Pyroblast                  190993     0.9    14    0.0   13642
+Thaenorpf     damage               450499  Arcane Barrage             171685     0.8    14    0.0   12263
+Thaenorpf     damage               450421  Greater Pyroblast          130244     0.6     3    0.0   43415
+Zeflarmpf     damage               117014  Elemental Blast           6204016    23.6    19   57.9  326527     19        27.0       92.1
+Zeflarmpf     damage  pet 221177   447419  Lava Burst                4037016    15.3   132  100.0   30583
+Zeflarmpf     damage               188196  Lightning Bolt            3846283    14.6    59   61.0   65191     60        16.8      100.0
+Zeflarmpf     damage               285452  Lava Burst                3669688    13.9    40  100.0   91742
+Zeflarmpf     damage               120588  Elemental Blast Overload  2322179     8.8    20   55.0  116109
+Zeflarmpf     damage               285466  Lava Burst Overload       1313768     5.0    37  100.0   35507
+Zeflarmpf     damage                45284  Lightning Bolt Overload   1122456     4.3    71   53.5   15809
+Zeflarmpf     damage  pet 61029     57984  Fire Blast                1074165     4.1    22   40.9   48826     23
+Zeflarmpf     damage               188389  Flame Shock                781979     3.0   177   55.4    4418                0.0       36.8
+Zeflarmpf     damage              1259101  Voltaic Blaze              651913     2.5    11  100.0   59265                0.0       18.4
+Batreglerpf   damage                 7268  Arcane Missiles           7869412    37.2   284   33.1   27709               31.9      100.0
+Batreglerpf   damage                44425  Arcane Barrage            4356072    20.6    29   51.7  150209     29        21.3       97.7
+Batreglerpf   damage              1295924  Prismatic Bolt            2598183    12.3     9    0.0  288687      9        16.9       90.7
+Batreglerpf   damage                30451  Arcane Blast              2217150    10.5    27   25.9   82117     27         7.9       74.4
+Batreglerpf   damage               210833  Touch of the Magi         1655881     7.8     3    0.0  551960                4.6       53.5
+Batreglerpf   damage               153640  Arcane Orb                 878467     4.2    36   13.9   24402
+Batreglerpf   damage               449569  Meteorite                  613470     2.9    87   20.7    7051                5.4       65.1
+Batreglerpf   damage               450461  Pyroblast                  233230     1.1    15    0.0   15549
+Batreglerpf   damage               450499  Arcane Barrage             206697     1.0    15    0.0   13780
+Batreglerpf   damage               450421  Greater Pyroblast          196483     0.9     4    0.0   49121
+Saeleitoupf   damage               260798  Execute                   2775914    17.7    29   48.3   95721
+Saeleitoupf   damage                12294  Mortal Strike             2574282    16.4    27   37.0   95344     27        16.5      100.0
+Saeleitoupf   damage                    0  Melee                     1976035    12.6    72   51.4   27445
+Saeleitoupf   damage               445579  Slayer's Strike           1891167    12.1    26   30.8   72737               10.4       85.2
+Saeleitoupf   damage                 7384  Overpower                 1656384    10.6    20   50.0   82819     20        10.1       66.7
+Saeleitoupf   damage               446005  Reap the Storm            1413371     9.0    19   47.4   74388                0.0        7.4
+Saeleitoupf   damage              1269383  Heroic Strike              881567     5.6    12   25.0   73464     12         0.0       18.5
+Saeleitoupf   damage                 1464  Slam                       514100     3.3    11   36.4   46736     11
+Saeleitoupf   damage               262115  Deep Wounds                352116     2.2    98   22.4    3593
+Saeleitoupf   damage              1300660  Concussive Slam            309194     2.0    22   27.3   14054
+Bogilpf       damage                 7268  Arcane Missiles           8746650    37.2   268   34.3   32637               31.9      100.0
+Bogilpf       damage              1295924  Prismatic Bolt            4436242    18.9    12   25.0  369687     12        16.9       90.7
+Bogilpf       damage                44425  Arcane Barrage            4243282    18.0    32   46.9  132603     33        21.3       97.7
+Bogilpf       damage               210833  Touch of the Magi         1849785     7.9     3    0.0  616595                4.6       53.5
+Bogilpf       damage                30451  Arcane Blast              1504488     6.4    18   50.0   83583     18         7.9       74.4
+Bogilpf       damage               153640  Arcane Orb                1124547     4.8    38   44.7   29593
+Bogilpf       damage               449569  Meteorite                  658145     2.8    90   28.9    7313                5.4       65.1
+Bogilpf       damage               450499  Arcane Barrage             297648     1.3    21    0.0   14174
+Bogilpf       damage              1286970  Rune of Unleashed Fire     173857     0.7    23    0.0    7559
+Bogilpf       damage               450461  Pyroblast                  156071     0.7    10    0.0   15607
+Keiheivlorlf  damage                11366  Pyroblast                 4922905    50.0    59   71.2   83439     60        34.6      100.0
+Keiheivlorlf  damage                12654  Ignite                    1485281    15.1   144    0.0   10314               19.5      100.0
+Keiheivlorlf  damage                  133  Fireball                   976143     9.9    37   51.4   26382     38         0.0       37.5
+Keiheivlorlf  damage               449569  Meteorite                  749832     7.6    75   74.7    9998                0.0       37.5
+Keiheivlorlf  damage               108853  Fire Blast                 687892     7.0    44  100.0   15634     44         7.6       75.0
+Keiheivlorlf  damage               419800  Intensifying Flame         497424     5.1   144    0.0    3454
+Keiheivlorlf  damage               450461  Pyroblast                  122375     1.2    10    0.0   12238
+Keiheivlorlf  damage               450421  Greater Pyroblast          111389     1.1     3    0.0   37130
+Keiheivlorlf  damage               450499  Arcane Barrage             105125     1.1    12    0.0    8760
+Keiheivlorlf  damage               460475  Pyroblast                   77991     0.8     3   66.7   25997
+Serakrurpf    damage  pet 221177   447419  Lava Burst                6476958    21.9   204  100.0   31750
+Serakrurpf    damage               188196  Lightning Bolt            5347981    18.1    67   56.7   79821     68        16.8      100.0
+Serakrurpf    damage               117014  Elemental Blast           4328063    14.7    17   47.1  254592     17        27.0       92.1
+Serakrurpf    damage               285452  Lava Burst                4281905    14.5    42  100.0  101950
+Serakrurpf    damage               120588  Elemental Blast Overload  1914768     6.5    15   60.0  127651
+Serakrurpf    damage               285466  Lava Burst Overload       1844475     6.2    47  100.0   39244
+Serakrurpf    damage                45284  Lightning Bolt Overload   1351243     4.6    77   64.9   17549
+Serakrurpf    damage  pet 61029     57984  Fire Blast                1059154     3.6    21   42.9   50436     22
+Serakrurpf    damage               188389  Flame Shock                816932     2.8   182   58.8    4489                0.0       36.8
+Serakrurpf    damage              1259101  Voltaic Blaze              589092     2.0    10  100.0   58909                0.0       18.4
+Buteipf       damage               383328  Final Verdict             3542662    20.4    43   46.5   82387     43        21.7      100.0
+Buteipf       damage              1306923  Divine Arbiter            1916601    11.0    11   45.5  174236                0.0       42.1
+Buteipf       damage               408385  Crusading Strikes         1649748     9.5    74   44.6   22294                8.3       80.7
+Buteipf       damage               431380  Dawnlight                 1551859     8.9    56   53.6   27712
+Buteipf       damage              1261160  Light Within              1381045     7.9    15   26.7   92070
+Buteipf       damage               184575  Blade of Justice          1089980     6.3    23   39.1   47390     23        14.9       96.5
+Buteipf       damage                24275  Hammer of Wrath           1049029     6.0    14   35.7   74931     14         0.0       19.3
+Buteipf       damage              1306604  Guillotine                 924720     5.3     8   50.0  115590
+Buteipf       damage                20271  Judgment                   749342     4.3    14   28.6   53524     15         0.0        7.0
+Buteipf       damage               383921  Highlord's Judgment        742156     4.3    14   50.0   53011
+Mellezelpf    damage               190984  Wrath                     2702962    25.8    70   24.3   38614     68         0.0       22.2
+Mellezelpf    damage                78674  Starsurge                 2582782    24.7    30   10.0   86093     28        24.8       94.4
+Mellezelpf    damage               164815  Sunfire                   1127019    10.8   168   22.0    6708                0.0       44.4
+Mellezelpf    damage               164812  Moonfire                  1096262    10.5   160   23.1    6852
+Mellezelpf    damage               202497  Shooting Stars            1066964    10.2    79   26.6   13506                9.7       77.8
+Mellezelpf    damage              1261573  Solar Bolt                 684014     6.5     7  100.0   97716
+Mellezelpf    damage              1263250  Astral Smolder             481083     4.6    61    0.0    7887                0.0       27.8
+Mellezelpf    damage  pet 103822        0  Melee                      337625     3.2    28   14.3   12058
+Mellezelpf    damage               191037  Starfall                   103324     1.0    17   17.6    6078
+Mellezelpf    damage              1286970  Rune of Unleashed Fire      89726     0.9    26    0.0    3451
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown         190319.0  Keiheivlorlf (dps) Combustion
+0:00  cooldown        1250533.0  Bogilpf (dps) Freightrunner's Flask
+0:00  cooldown        1293316.0  Brebroularxf (dps) Empowering Venom
+0:00  cooldown        1291894.0  Breltokpf (healer) Soulcoiler Ritual Vessel
+0:00  cooldown        1297908.0  Doukrathpf (tank) Font of Venomous Rage
+0:00  cooldown        1250533.0  Reglaepf (healer) Freightrunner's Flask
+0:00  cooldown        1293316.0  Serakrurpf (dps) Empowering Venom
+0:00  cooldown        1250533.0  Batreglerpf (dps) Freightrunner's Flask
+0:00  cooldown        1293316.0  Shasuhiathpf (dps) Empowering Venom
+0:00  cooldown        1293316.0  Briafaespf (dps) Empowering Venom
+0:00  cooldown        1250533.0  Thaenorpf (dps) Freightrunner's Flask
+0:00  cooldown          80353.0  Sithelrirpf (dps) Time Warp
+0:00  cooldown        1291894.0  Flolarsiarpf (healer) Soulcoiler Ritual Vessel
+0:00  cooldown        1297761.0  Thaedrelxpf (tank) Voracious Heart of Ula'tek
+0:00  cooldown        1297761.0  Tharmaxpf (dps) Voracious Heart of Ula'tek
+0:00  cooldown        1293316.0  Hahorxpf (healer) Empowering Venom
+0:00  cooldown        1308728.0  Getelsithpf (healer) Breath of Jan'alai
+0:00  cooldown        1297761.0  Buteipf (dps) Voracious Heart of Ula'tek
+0:00  cooldown        1297908.0  Kiatoxpf (dps) Font of Venomous Rage
+0:00  cooldown        1293316.0  Zeflarmpf (dps) Empowering Venom
+0:00  cooldown        1297761.0  Gedorzeixpf (dps) Voracious Heart of Ula'tek
+0:00  cooldown        1308728.0  Sithelrirpf (dps) Breath of Jan'alai
+0:01  cooldown         114050.0  Serakrurpf (dps) Ascendance
+0:01  cooldown         114050.0  Zeflarmpf (dps) Ascendance
+0:01  cooldown        1250580.0  Saeleitoupf (dps) Seed of the Devouring Wild
+0:01  cooldown         365350.0  Batreglerpf (dps) Arcane Surge
+0:01  cooldown         365350.0  Bogilpf (dps) Arcane Surge
+0:01  cooldown         365350.0  Thaenorpf (dps) Arcane Surge
+0:02  cooldown            740.0  Bezeikpf (healer) Tranquility
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:03  cooldown          19236.0  Reglaepf (healer) Desperate Prayer
+0:03  cooldown         472433.0  Reglaepf (healer) Evangelism
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:06  cooldown          73325.0  Reglaepf (healer) Leap of Faith
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:07  cooldown         391528.0  Bezeikpf (healer) Convoke the Spirits
+0:07  cooldown         391528.0  Breltokpf (healer) Convoke the Spirits
+0:09  cooldown         228260.0  Briafaespf (dps) Voidform
+0:09  cooldown         194249.0  Briafaespf (dps) Voidform
+0:16  cooldown          79206.0  Zeflarmpf (dps) Spiritwalker's Grace
+0:20  cooldown        1297761.0  Brebroularxf (dps) Voracious Heart of Ula'tek
+0:20  cooldown        1297761.0  Doukrathpf (tank) Voracious Heart of Ula'tek
+0:20  cooldown        1297145.0  Kiatoxpf (dps) Spirit-Rending Poison
+0:20  cooldown        1297145.0  Sithelrirpf (dps) Spirit-Rending Poison
+0:23  essence_rend          1.0  dispelled on Buteipf, 40.9 yd from the well
+0:24  essence_rend          1.0  dispelled on Getelsithpf, 40.8 yd from the well
+0:24  essence_rend          1.0  dispelled on Sithelrirpf, 41.0 yd from the well
+0:32  essence_rend          1.0  dispelled on Zeflarmpf, 41.0 yd from the well
+0:32  cooldown            740.0  Breltokpf (healer) Tranquility
+0:37  cooldown         114052.0  Hahorxpf (healer) Ascendance
+0:37  cooldown         102342.0  Bezeikpf (healer) Ironbark
+0:38  stage                25.0  Stage One -> Intermission at 50.0% health, energy 25
+0:38  cooldown         102342.0  Breltokpf (healer) Ironbark
+0:40  cooldown          98008.0  Hahorxpf (healer) Spirit Link Totem
+0:45  cooldown           1719.0  Kiatoxpf (dps) Recklessness
+0:51  cooldown          79206.0  Serakrurpf (dps) Spiritwalker's Grace
+0:54  cooldown          31884.0  Tharmaxpf (dps) Avenging Wrath
+0:54  cooldown          31884.0  Gedorzeixpf (dps) Avenging Wrath
+0:54  cooldown          31884.0  Buteipf (dps) Avenging Wrath
+0:55  cooldown         391528.0  Mellezelpf (dps) Convoke the Spirits
+0:55  cooldown         107574.0  Kiatoxpf (dps) Avatar
+0:55  cooldown         107574.0  Saeleitoupf (dps) Avatar
+0:58  cooldown          49028.0  Thaedrelxpf (tank) Dancing Rune Weapon
+1:00  cooldown         446035.0  Saeleitoupf (dps) Bladestorm
+1:02  cooldown         190319.0  Keiheivlorlf (dps) Combustion
+1:02  cooldown          55233.0  Thaedrelxpf (tank) Vampiric Blood
+1:06  cooldown         102558.0  Doukrathpf (tank) Incarnation: Guardian of Ursoc
+1:08  cooldown          64843.0  Flolarsiarpf (healer) Divine Hymn
+1:13  cooldown          19236.0  Reglaepf (healer) Desperate Prayer
+1:15  hungering_pyre       14.0  14 soaker(s), Slithering Flame on 11 player(s)
+1:16  cooldown           6940.0  Vlishougelsf (healer) Blessing of Sacrifice
+1:17  cooldown         391528.0  Breltokpf (healer) Convoke the Spirits
+1:17  cooldown         391528.0  Bezeikpf (healer) Convoke the Spirits
+1:30  cooldown        1297761.0  Thaedrelxpf (tank) Voracious Heart of Ula'tek
+1:30  cooldown        1250533.0  Batreglerpf (dps) Freightrunner's Flask
+1:30  cooldown        1250533.0  Bogilpf (dps) Freightrunner's Flask
+1:30  cooldown        1297761.0  Tharmaxpf (dps) Voracious Heart of Ula'tek
+1:30  cooldown        1297761.0  Buteipf (dps) Voracious Heart of Ula'tek
+1:30  cooldown        1250533.0  Thaenorpf (dps) Freightrunner's Flask
+1:30  cooldown        1297761.0  Gedorzeixpf (dps) Voracious Heart of Ula'tek
+1:30  cooldown        1250533.0  Reglaepf (healer) Freightrunner's Flask
+1:31  cooldown        1250580.0  Saeleitoupf (dps) Seed of the Devouring Wild
+1:34  cooldown         365350.0  Bogilpf (dps) Arcane Surge
+1:34  cooldown         365350.0  Batreglerpf (dps) Arcane Surge
+1:34  cooldown         365350.0  Thaenorpf (dps) Arcane Surge
+1:39  cooldown           1719.0  Kiatoxpf (dps) Recklessness
+1:46  stage                25.0  Intermission -> Stage Two at 38.2% health, energy 25
+1:49  cooldown         102342.0  Breltokpf (healer) Ironbark
+1:49  cooldown         194223.0  Mellezelpf (dps) Celestial Alignment
+1:49  cooldown          31884.0  Getelsithpf (healer) Avenging Wrath
+1:49  cooldown          31884.0  Vlishougelsf (healer) Avenging Wrath
+1:49  cooldown          10060.0  Briafaespf (dps) Power Infusion
+1:50  cooldown        1297761.0  Brebroularxf (dps) Voracious Heart of Ula'tek
+1:50  cooldown        1297761.0  Doukrathpf (tank) Voracious Heart of Ula'tek
+1:50  cooldown          10060.0  Reglaepf (healer) Power Infusion
+1:51  cooldown          46585.0  Thaedrelxpf (tank) Raise Dead
+1:53  cooldown         390414.0  Shasuhiathpf (dps) Incarnation: Chosen of Elune
+1:54  cooldown          79206.0  Zeflarmpf (dps) Spiritwalker's Grace
+1:54  cooldown          31884.0  Tharmaxpf (dps) Avenging Wrath
+1:54  cooldown          31884.0  Gedorzeixpf (dps) Avenging Wrath
+1:54  cooldown          31884.0  Buteipf (dps) Avenging Wrath
+1:56  cooldown         391528.0  Mellezelpf (dps) Convoke the Spirits
+2:00  cooldown        1293316.0  Shasuhiathpf (dps) Empowering Venom
+2:00  cooldown        1293316.0  Brebroularxf (dps) Empowering Venom
+2:00  cooldown        1293316.0  Serakrurpf (dps) Empowering Venom
+2:00  cooldown        1293316.0  Zeflarmpf (dps) Empowering Venom
+2:00  cooldown        1291894.0  Breltokpf (healer) Soulcoiler Ritual Vessel
+2:00  cooldown        1291894.0  Flolarsiarpf (healer) Soulcoiler Ritual Vessel
+2:00  cooldown        1293316.0  Briafaespf (dps) Empowering Venom
+2:00  cooldown        1293316.0  Hahorxpf (healer) Empowering Venom
+2:00  cooldown        1308728.0  Getelsithpf (healer) Breath of Jan'alai
+2:00  cooldown        1308728.0  Sithelrirpf (dps) Breath of Jan'alai
+2:01  cooldown         114050.0  Serakrurpf (dps) Ascendance
+2:02  cooldown         114050.0  Zeflarmpf (dps) Ascendance
+2:02  cooldown         190319.0  Keiheivlorlf (dps) Combustion
+2:04  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+2:11  cooldown         228260.0  Briafaespf (dps) Voidform
+2:11  cooldown         194249.0  Briafaespf (dps) Voidform
+
+Encounter note counts
+key               n
+cooldown        107
+essence_rend      4
+hungering_pyre    1
+rite              6
+stage             3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613       123987      851085               0       0.0       6.9       0
+261509  Restless Amani              1908191       252890      252890          252890     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+Damage by target per phase (players' damage_done rows); phase source: stage notes
+phase  stage         t           entry  name                         M     k/s
+    1  Stage One     0:00-0:38  259927  Nek'zali the Soulcoiler  111.5  2908.8
+    2  Intermission  0:38-1:46  263050  Echo of Jawae             85.9  1252.5
+    2  Intermission  0:38-1:46  259927  Nek'zali the Soulcoiler   26.3   383.3
+    3  Stage Two     1:46-2:25  259927  Nek'zali the Soulcoiler   85.2  2198.6
+    3  Stage Two     1:46-2:25  261509  Restless Amani             0.3     6.5
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                     unit    first_s  death_s  life_s
+263050  Echo of Jawae            1          51.0  78.2     27.2
+263050  Echo of Jawae            2          55.9  106.9    51.0
+263050  Echo of Jawae            median           0 alive  39.1
+259927  Nek'zali the Soulcoiler  1           0.0  145.7    145.7
+259927  Nek'zali the Soulcoiler  median           0 alive  145.7
+261509  Restless Amani           1         144.8  alive    0.9
+261509  Restless Amani           median           1 alive  -
+
+check: health lost over the targets 309264805, damage_all 309991903, damage_players 309140818; player damage rows (amount only, absorbs and overkill excluded) 309140818
+reference: Warcraft Logs encounter 3470 difficulty 1, 30 kill fights; 2 live queries, 95 cached; 1.0 points
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability                begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1289855  Hungering Pyre             2            0       0.0      0                           0       0
+    339  Entangling Roots           0            0                0                           0       0
+    527  Purify                     0            0                0                           0       0
+    740  Tranquility                0            0                0                           0       0
+   4987  Cleanse                    0            0                0                           0       0
+   6940  Blessing of Sacrifice      0            0                0                           0       0
+  64843  Divine Hymn                0            0                0                           0       0
+  77130  Purify Spirit              0            0                0                           0       0
+  98008  Spirit Link Totem          0            0                0                           0       0
+ 102342  Ironbark                   0            0                0                           0       0
+ 102359  Mass Entanglement          0            0                0                           0       0
+ 132469  Typhoon                    0            0                0                           0       0
+1284103  Possession Barrage         0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability                issued  refused  expired  reassigned  landed  missed
+1289855  Hungering Pyre             26  0              0           0      13       0
+    339  Entangling Roots            1  0              0           0       1       0
+    527  Purify                      2  0              0           0       2       0
+    740  Tranquility                 2  0              0           0       2       0
+   4987  Cleanse                     1  0              0           0       1       0
+   6940  Blessing of Sacrifice       1  0              0           0       1       1
+  64843  Divine Hymn                 1  0              0           0       1       0
+  77130  Purify Spirit               1  0              0           0       1       0
+  98008  Spirit Link Totem           0  0              0           0       0       0
+ 102342  Ironbark                    3  0              0           0       3       0
+ 102359  Mass Entanglement           1  0              0           0       1       0
+ 132469  Typhoon                     1  0              0           0       0       0
+1284103  Possession Barrage          1  0              0           0       1       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1716ar2 encounter 16 --json)
