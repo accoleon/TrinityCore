@@ -2,6 +2,6 @@
 db "SELECT COUNT(*) FROM bot_dps_model" == 134
 db "SELECT COUNT(*) FROM bot_heal_model" == 29
 db "SELECT COUNT(*) FROM bot_rite_model" == 1
-db "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_08_characters_bot_dps_model.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_09_characters_bot_dps_model.sql'" == 1
 log Server.log "Bot output model: loaded 134 damage rows \(bot_dps_model\), 29 healing rows \(bot_heal_model\), 1 rite rows \(bot_rite_model\)" >= 1
 log Server.log "Segmentation fault|SIGSEGV|ASSERTION FAILED|Program received signal" == 0
