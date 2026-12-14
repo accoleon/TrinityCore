@@ -1,0 +1,5 @@
+PASS  2  log  2 >= 2  DungeonEncounter 3470.* closed kill
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 190
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_13_16_wor
+check: 4 passed, 0 failed
