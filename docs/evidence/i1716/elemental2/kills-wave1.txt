@@ -1,0 +1,4 @@
+PASS  1  log  2 >= 2  BotEncounterReport: encounter [0-9]+ 'Nek.zali the Soulcoile
+check: 1 passed, 0 failed
+INFO BotEncounterReport: encounter 7 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 3 difficulty 17 closed kill after 180.6 s: 25 players, 1039 spell rows, 20 targets, 0 deaths, 142 notes; hooks 78743 calls, mean 880 ns
+INFO BotEncounterReport: encounter 6 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 4 difficulty 17 closed kill after 189.9 s: 25 players, 1045 spell rows, 20 targets, 0 deaths, 150 notes; hooks 83081 calls, mean 894 ns
