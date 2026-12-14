@@ -13826,43 +13826,44 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     Unit* const centre = mine->Marked ? me : ObjectAccessor::GetUnit(*me, mine->Centre);
     float const distance = centre ? me->GetExactDist2d(centre) : 0.0f;
 
-    // The executor's check: the reasons it cannot carry the order out before the cast lands.
+    // The executor's check, on every tick until the bot stands in the circle: the reasons it cannot carry the order out
+    // before the cast lands. A soaker still outside the circle that can no longer reach it in the time left refuses, so
+    // the controller gives the soak to a member that can.
+    bool const inside = mine->Marked || (centre && distance <= mine->Radius);
     BotOrder::Reason refusal = BotOrder::Reason::None;
-    if (mine->State == BotOrder::OrderState::Issued)
+    if (mine->State != BotOrder::OrderState::Fired)
     {
         if (!me->IsAlive())
             refusal = BotOrder::Reason::Dead;
-        else if (me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
-            refusal = BotOrder::Reason::Stunned;
         else if (!centre || !centre->IsAlive() || centre->GetMap() != me->GetMap())
             refusal = BotOrder::Reason::TargetGone;
-        else if (!mine->Marked && distance > mine->Radius)
+        else if (!inside)
         {
             float const runSeconds = float(std::max<int64>(BotOrder::Diff(mine->LandMs, now) - BOT_SOAK_ORDER_REACTION_MS, 0)) / 1000.0f;
-            if (me->HasUnitState(UNIT_STATE_ROOT))
+            if (me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT))
                 refusal = BotOrder::Reason::Stunned;
             else if (distance > mine->Radius + me->GetSpeed(MOVE_RUN) * runSeconds)
                 refusal = BotOrder::Reason::Range;
         }
     }
 
-    bool fire = false;
+    // Accepted while it walks in; fired once it stands in the circle (the marked member at once).
     {
         BotControllerRef const controller = BotControllerRef::OfObject(me);
         if (!controller)
             return {};
         BotOrder::Board& board = controller->OrderBoard();
-        if (mine->State == BotOrder::OrderState::Issued)
+        if (mine->State == BotOrder::OrderState::Issued || refusal != BotOrder::Reason::None)
             board.Ack(mine->Id, refusal, now);
-        if (refusal == BotOrder::Reason::None && mine->State != BotOrder::OrderState::Fired)
-            fire = controller->SoakLane().Fire(mine->Id, now);
+        if (refusal == BotOrder::Reason::None && mine->State != BotOrder::OrderState::Fired && inside)
+            controller->SoakLane().Fire(mine->Id, now);
         BotOrder::EmitChanges(board, me->GetMap());
     }
     // A bot that dies or loses its centre after accepting holds nothing; the controller's sweep closes the order.
     if (refusal != BotOrder::Reason::None || !centre || !me->IsAlive())
         return false;
 
-    if (fire || _encounterSoakCaster != mine->Caster)
+    if (_encounterSoakCaster != mine->Caster)
     {
         _encounterSoakCaster = mine->Caster;
         _encounterSoakMarked = mine->Centre;

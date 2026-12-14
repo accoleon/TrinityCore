@@ -1,0 +1,718 @@
+{
+ "sides": {
+  "before": {
+   "pulls": [
+    {
+     "encounter": 1,
+     "result": "kill",
+     "duration_s": 206.726,
+     "deaths": 0,
+     "pyre_casts": 2,
+     "hits_per_cast": [
+      16,
+      16
+     ],
+     "flamed_per_cast": [
+      9,
+      9
+     ],
+     "pyre_hits": 32,
+     "pyre_per_target": 107343.0,
+     "pyre_pct": 13.79921993093086,
+     "pyre_total": 3684934,
+     "flame_targets": 18,
+     "flame_per_target": 324348.5,
+     "flame_pct": 38.72953175115158,
+     "flame_total": 5860638,
+     "avoidable": {
+      "1295085": 1042371,
+      "1288554": 17166579,
+      "1292899": 0,
+      "1294846": 4458471
+     },
+     "avoidable_total": 22667421,
+     "avoidable_kps": 109.64958931145574
+    },
+    {
+     "encounter": 2,
+     "result": "kill",
+     "duration_s": 194.802,
+     "deaths": 0,
+     "pyre_casts": 2,
+     "hits_per_cast": [
+      15,
+      16
+     ],
+     "flamed_per_cast": [
+      10,
+      9
+     ],
+     "pyre_hits": 31,
+     "pyre_per_target": 169625,
+     "pyre_pct": 19.031362227030403,
+     "pyre_total": 4613788,
+     "flame_targets": 19,
+     "flame_per_target": 336473,
+     "flame_pct": 40.55638817572595,
+     "flame_total": 6035249,
+     "avoidable": {
+      "1295085": 1505016,
+      "1288554": 2619992,
+      "1292899": 0,
+      "1294846": 955854
+     },
+     "avoidable_total": 5080862,
+     "avoidable_kps": 26.082186014517305
+    },
+    {
+     "encounter": 3,
+     "result": "kill",
+     "duration_s": 196.555,
+     "deaths": 0,
+     "pyre_casts": 2,
+     "hits_per_cast": [
+      16,
+      16
+     ],
+     "flamed_per_cast": [
+      9,
+      9
+     ],
+     "pyre_hits": 32,
+     "pyre_per_target": 165617.5,
+     "pyre_pct": 18.86590751935045,
+     "pyre_total": 4958606,
+     "flame_targets": 18,
+     "flame_per_target": 360095.5,
+     "flame_pct": 43.03180670349939,
+     "flame_total": 6581402,
+     "avoidable": {
+      "1295085": 1227232,
+      "1288554": 4537256,
+      "1292899": 112604,
+      "1294846": 2110520
+     },
+     "avoidable_total": 7987612,
+     "avoidable_kps": 40.63805041845794
+    },
+    {
+     "encounter": 4,
+     "result": "kill",
+     "duration_s": 194.577,
+     "deaths": 0,
+     "pyre_casts": 2,
+     "hits_per_cast": [
+      17,
+      17
+     ],
+     "flamed_per_cast": [
+      8,
+      8
+     ],
+     "pyre_hits": 34,
+     "pyre_per_target": 122082.5,
+     "pyre_pct": 14.247140211652933,
+     "pyre_total": 3970680,
+     "flame_targets": 16,
+     "flame_per_target": 368127.0,
+     "flame_pct": 41.94848466737879,
+     "flame_total": 5823103,
+     "avoidable": {
+      "1295085": 1396155,
+      "1288554": 2366529,
+      "1292899": 0,
+      "1294846": 2468068
+     },
+     "avoidable_total": 6230752,
+     "avoidable_kps": 32.0220375481172
+    },
+    {
+     "encounter": 5,
+     "result": "kill",
+     "duration_s": 191.81,
+     "deaths": 0,
+     "pyre_casts": 2,
+     "hits_per_cast": [
+      16,
+      17
+     ],
+     "flamed_per_cast": [
+      9,
+      8
+     ],
+     "pyre_hits": 33,
+     "pyre_per_target": 102366,
+     "pyre_pct": 11.760613423803411,
+     "pyre_total": 3682866,
+     "flame_targets": 17,
+     "flame_per_target": 338388,
+     "flame_pct": 39.22247722372905,
+     "flame_total": 5583192,
+     "avoidable": {
+      "1295085": 2635960,
+      "1288554": 818800,
+      "1292899": 0,
+      "1294846": 2083438
+     },
+     "avoidable_total": 5538198,
+     "avoidable_kps": 28.873353839737238
+    }
+   ],
+   "summary": {
+    "n": 5,
+    "hits_per_cast": 16.0,
+    "hits_mean": 16.2,
+    "flamed_per_cast": 9.0,
+    "pyre_per_target": 122082.5,
+    "pyre_pct": 14.247140211652933,
+    "pyre_total": 3970680,
+    "flame_per_target": 338388,
+    "flame_pct": 40.55638817572595,
+    "flame_total": 5860638,
+    "avoidable_kps": 32.0220375481172,
+    "duration_s": 194.802,
+    "pyre_casts": 2
+   },
+   "orders": {
+    "orders": 0,
+    "accepted": 0,
+    "refused": {},
+    "unacknowledged": 0,
+    "no_outcome": 0,
+    "final": {},
+    "replaced": 0,
+    "casts": [],
+    "refusals": [
+     {
+      "encounter": 1,
+      "owner": "walk_out",
+      "asker": "assist",
+      "caller": "start_attack",
+      "count": 90
+     },
+     {
+      "encounter": 2,
+      "owner": "walk_out",
+      "asker": "assist",
+      "caller": "start_attack",
+      "count": 74
+     },
+     {
+      "encounter": 3,
+      "owner": "walk_out",
+      "asker": "assist",
+      "caller": "start_attack",
+      "count": 82
+     },
+     {
+      "encounter": 4,
+      "owner": "walk_out",
+      "asker": "assist",
+      "caller": "start_attack",
+      "count": 87
+     },
+     {
+      "encounter": 5,
+      "owner": "walk_out",
+      "asker": "assist",
+      "caller": "start_attack",
+      "count": 83
+     }
+    ]
+   }
+  },
+  "after": {
+   "pulls": [
+    {
+     "encounter": 11,
+     "result": "kill",
+     "duration_s": 208.989,
+     "deaths": 0,
+     "pyre_casts": 2,
+     "hits_per_cast": [
+      13,
+      10
+     ],
+     "flamed_per_cast": [
+      12,
+      15
+     ],
+     "pyre_hits": 23,
+     "pyre_per_target": 173616,
+     "pyre_pct": 19.959265870291546,
+     "pyre_total": 3797157,
+     "flame_targets": 27,
+     "flame_per_target": 318032,
+     "flame_pct": 41.66024421377134,
+     "flame_total": 7766703,
+     "avoidable": {
+      "1295085": 1118645,
+      "1288554": 1920503,
+      "1292899": 0,
+      "1294846": 1185537
+     },
+     "avoidable_total": 4224685,
+     "avoidable_kps": 20.214867768160044
+    },
+    {
+     "encounter": 12,
+     "result": "kill",
+     "duration_s": 196.85,
+     "deaths": 0,
+     "pyre_casts": 2,
+     "hits_per_cast": [
+      14,
+      13
+     ],
+     "flamed_per_cast": [
+      11,
+      12
+     ],
+     "pyre_hits": 27,
+     "pyre_per_target": 208127,
+     "pyre_pct": 23.257255936675463,
+     "pyre_total": 4883233,
+     "flame_targets": 23,
+     "flame_per_target": 357754,
+     "flame_pct": 42.148166742657494,
+     "flame_total": 8052898,
+     "avoidable": {
+      "1295085": 2155124,
+      "1288554": 1269195,
+      "1292899": 0,
+      "1294846": 2819445
+     },
+     "avoidable_total": 6243764,
+     "avoidable_kps": 31.718384556769113
+    },
+    {
+     "encounter": 13,
+     "result": "kill",
+     "duration_s": 203.779,
+     "deaths": 0,
+     "pyre_casts": 2,
+     "hits_per_cast": [
+      13,
+      13
+     ],
+     "flamed_per_cast": [
+      12,
+      12
+     ],
+     "pyre_hits": 26,
+     "pyre_per_target": 215528.0,
+     "pyre_pct": 23.17444463844695,
+     "pyre_total": 5553538,
+     "flame_targets": 24,
+     "flame_per_target": 356727.5,
+     "flame_pct": 44.833176348020416,
+     "flame_total": 8173086,
+     "avoidable": {
+      "1295085": 932062,
+      "1288554": 1415617,
+      "1292899": 0,
+      "1294846": 4112673
+     },
+     "avoidable_total": 6460352,
+     "avoidable_kps": 31.702736788383497
+    },
+    {
+     "encounter": 14,
+     "result": "kill",
+     "duration_s": 193.068,
+     "deaths": 0,
+     "pyre_casts": 1,
+     "hits_per_cast": [
+      13
+     ],
+     "flamed_per_cast": [
+      12
+     ],
+     "pyre_hits": 13,
+     "pyre_per_target": 165359,
+     "pyre_pct": 21.520076481835563,
+     "pyre_total": 2102158,
+     "flame_targets": 12,
+     "flame_per_target": 374235.5,
+     "flame_pct": 42.98109895759192,
+     "flame_total": 4365002,
+     "avoidable": {
+      "1295085": 1662392,
+      "1288554": 1714810,
+      "1292899": 0,
+      "1294846": 1879761
+     },
+     "avoidable_total": 5256963,
+     "avoidable_kps": 27.228556777922805
+    },
+    {
+     "encounter": 15,
+     "result": "kill",
+     "duration_s": 212.598,
+     "deaths": 0,
+     "pyre_casts": 2,
+     "hits_per_cast": [
+      14,
+      13
+     ],
+     "flamed_per_cast": [
+      11,
+      12
+     ],
+     "pyre_hits": 27,
+     "pyre_per_target": 185388,
+     "pyre_pct": 21.505853062879975,
+     "pyre_total": 4603675,
+     "flame_targets": 23,
+     "flame_per_target": 369259,
+     "flame_pct": 44.10948443261405,
+     "flame_total": 7981017,
+     "avoidable": {
+      "1295085": 212406,
+      "1288554": 4201078,
+      "1292899": 0,
+      "1294846": 2931203
+     },
+     "avoidable_total": 7344687,
+     "avoidable_kps": 34.54730053904552
+    }
+   ],
+   "summary": {
+    "n": 5,
+    "hits_per_cast": 13,
+    "hits_mean": 12.88888888888889,
+    "flamed_per_cast": 12,
+    "pyre_per_target": 185388,
+    "pyre_pct": 21.520076481835563,
+    "pyre_total": 4603675,
+    "flame_per_target": 357754,
+    "flame_pct": 42.98109895759192,
+    "flame_total": 7981017,
+    "avoidable_kps": 31.702736788383497,
+    "duration_s": 203.779,
+    "pyre_casts": 2
+   },
+   "orders": {
+    "orders": 131,
+    "accepted": 130,
+    "refused": {
+     "range": 1
+    },
+    "unacknowledged": 0,
+    "no_outcome": 0,
+    "final": {
+     "landed": 113,
+     "missed{range}": 4,
+     "refused{range}": 1,
+     "cancelled{cast_ended}": 13
+    },
+    "replaced": 1,
+    "casts": [
+     {
+      "caster_entry": 263050,
+      "cast_id": 84126,
+      "spell": 1289855,
+      "planned": 13,
+      "ordered": 13,
+      "landed": 13,
+      "missed": 0,
+      "unordered": 0,
+      "hits": 13,
+      "encounter": 11
+     },
+     {
+      "caster_entry": 263050,
+      "cast_id": 96821,
+      "spell": 1289855,
+      "planned": 13,
+      "ordered": 13,
+      "landed": 9,
+      "missed": 4,
+      "unordered": 1,
+      "hits": 10,
+      "encounter": 11
+     },
+     {
+      "caster_entry": 263050,
+      "cast_id": 96874,
+      "spell": 1289855,
+      "planned": 13,
+      "ordered": 13,
+      "landed": 13,
+      "missed": 0,
+      "unordered": 1,
+      "hits": 14,
+      "encounter": 12
+     },
+     {
+      "caster_entry": 263050,
+      "cast_id": 115133,
+      "spell": 1289855,
+      "planned": 13,
+      "ordered": 13,
+      "landed": 13,
+      "missed": 0,
+      "unordered": 0,
+      "hits": 13,
+      "encounter": 12
+     },
+     {
+      "caster_entry": 263050,
+      "cast_id": 85482,
+      "spell": 1289855,
+      "planned": 13,
+      "ordered": 13,
+      "landed": 13,
+      "missed": 0,
+      "unordered": 0,
+      "hits": 13,
+      "encounter": 13
+     },
+     {
+      "caster_entry": 263050,
+      "cast_id": 105685,
+      "spell": 1289855,
+      "planned": 13,
+      "ordered": 13,
+      "landed": 13,
+      "missed": 0,
+      "unordered": 0,
+      "hits": 13,
+      "encounter": 13
+     },
+     {
+      "caster_entry": 263050,
+      "cast_id": 89453,
+      "spell": 1289855,
+      "planned": 13,
+      "ordered": 13,
+      "landed": 13,
+      "missed": 0,
+      "unordered": 0,
+      "hits": 13,
+      "encounter": 14
+     },
+     {
+      "caster_entry": 263050,
+      "cast_id": 102336,
+      "spell": 1289855,
+      "planned": 13,
+      "ordered": 13,
+      "landed": 13,
+      "missed": 0,
+      "unordered": 1,
+      "hits": 14,
+      "encounter": 15
+     },
+     {
+      "caster_entry": 263050,
+      "cast_id": 121963,
+      "spell": 1289855,
+      "planned": 13,
+      "ordered": 13,
+      "landed": 13,
+      "missed": 0,
+      "unordered": 0,
+      "hits": 13,
+      "encounter": 15
+     }
+    ],
+    "refusals": [
+     {
+      "encounter": 11,
+      "owner": "walk_out",
+      "asker": "assist",
+      "caller": "start_attack",
+      "count": 87
+     },
+     {
+      "encounter": 12,
+      "owner": "walk_out",
+      "asker": "assist",
+      "caller": "start_attack",
+      "count": 82
+     },
+     {
+      "encounter": 13,
+      "owner": "walk_out",
+      "asker": "assist",
+      "caller": "start_attack",
+      "count": 83
+     },
+     {
+      "encounter": 14,
+      "owner": "walk_out",
+      "asker": "assist",
+      "caller": "start_attack",
+      "count": 92
+     },
+     {
+      "encounter": 15,
+      "owner": "walk_out",
+      "asker": "assist",
+      "caller": "start_attack",
+      "count": 83
+     }
+    ]
+   }
+  }
+ },
+ "hp_per_stamina": 20.180592873188566,
+ "reference": {
+  "kills": [
+   {
+    "kill": "vNkXcCVTYx2p8BZD#3",
+    "duration_s": 141.211,
+    "pyre_casts": 2,
+    "hits_per_cast": [
+     13,
+     13
+    ],
+    "flamed_per_cast": [
+     12,
+     12
+    ],
+    "pyre_per_target": 146257.5,
+    "pyre_pct": 16.917325200612325,
+    "pyre_total": 3560283,
+    "flame_targets": 24,
+    "flame_per_target": 368346.0,
+    "flame_pct": 47.896609038007824,
+    "flame_total": 8718735,
+    "avoidable_total": 9676261,
+    "avoidable_kps": 68.52342239627224,
+    "stamina_known": true
+   },
+   {
+    "kill": "4FPYv9xTKHgcLfrM#2",
+    "duration_s": 137.027,
+    "pyre_casts": 2,
+    "hits_per_cast": [
+     14,
+     12
+    ],
+    "flamed_per_cast": [
+     11,
+     1
+    ],
+    "pyre_per_target": 144104.0,
+    "pyre_pct": 15.904092284620763,
+    "pyre_total": 3755863,
+    "flame_targets": 12,
+    "flame_per_target": 366322.5,
+    "flame_pct": 46.93756458641213,
+    "flame_total": 4262532,
+    "avoidable_total": 5806454,
+    "avoidable_kps": 42.37452472870311,
+    "stamina_known": true
+   },
+   {
+    "kill": "YrXcwT3CxzbGtPQg#1",
+    "duration_s": 156.125,
+    "pyre_casts": 2,
+    "hits_per_cast": [
+     6,
+     9
+    ],
+    "flamed_per_cast": [
+     19,
+     16
+    ],
+    "pyre_per_target": 233747,
+    "pyre_pct": 24.078520983268056,
+    "pyre_total": 3609616,
+    "flame_targets": 35,
+    "flame_per_target": 348142,
+    "flame_pct": 42.3079377811636,
+    "flame_total": 12340125,
+    "avoidable_total": 10532238,
+    "avoidable_kps": 67.46029143314651,
+    "stamina_known": true
+   },
+   {
+    "kill": "4XywCMHbAdz9fcKr#15",
+    "duration_s": 204.31,
+    "pyre_casts": 2,
+    "hits_per_cast": [
+     12,
+     15
+    ],
+    "flamed_per_cast": [
+     13,
+     10
+    ],
+    "pyre_per_target": 132062,
+    "pyre_pct": 19.689804136153917,
+    "pyre_total": 3609369,
+    "flame_targets": 23,
+    "flame_per_target": 355968,
+    "flame_pct": 54.705034899967664,
+    "flame_total": 8197115,
+    "avoidable_total": 15796295,
+    "avoidable_kps": 77.31532964612599,
+    "stamina_known": true
+   },
+   {
+    "kill": "c8N64RMyFKbCwGJD#2",
+    "duration_s": 194.027,
+    "pyre_casts": 2,
+    "hits_per_cast": [
+     14,
+     14
+    ],
+    "flamed_per_cast": [
+     11,
+     11
+    ],
+    "pyre_per_target": 125326.5,
+    "pyre_pct": 17.259554459547523,
+    "pyre_total": 3401321,
+    "flame_targets": 22,
+    "flame_per_target": 327176.5,
+    "flame_pct": 51.92267978799683,
+    "flame_total": 7171672,
+    "avoidable_total": 14468249,
+    "avoidable_kps": 74.56822504084484,
+    "stamina_known": true
+   },
+   {
+    "kill": "vA1kCT6mPNJVq8yc#4",
+    "duration_s": 200.911,
+    "pyre_casts": 2,
+    "hits_per_cast": [
+     11,
+     10
+    ],
+    "flamed_per_cast": [
+     14,
+     15
+    ],
+    "pyre_per_target": 172606,
+    "pyre_pct": 21.843834148145092,
+    "pyre_total": 3376745,
+    "flame_targets": 29,
+    "flame_per_target": 356578,
+    "flame_pct": 42.675759660666316,
+    "flame_total": 10327430,
+    "avoidable_total": 22520376,
+    "avoidable_kps": 112.09130410977995,
+    "stamina_known": true
+   }
+  ],
+  "summary": {
+   "n": 6,
+   "hits_per_cast": 12.5,
+   "hits_mean": 11.916666666666666,
+   "flamed_per_cast": 12.0,
+   "pyre_per_target": 145180.75,
+   "pyre_pct": 18.47467929785072,
+   "pyre_total": 3584826.0,
+   "flame_per_target": 356273.0,
+   "flame_pct": 47.41708681220997,
+   "flame_total": 8457925.0,
+   "avoidable_kps": 71.54582371855854,
+   "duration_s": 175.076,
+   "pyre_casts": 2.0
+  }
+ }
+}

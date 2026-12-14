@@ -76,16 +76,16 @@ namespace
         return cast;
     }
 
-    /// A raid of 25: the marked tank at the centre, two other tanks beside it, healers at 20-24 yd, damage dealers at
-    /// 2..37 yd (member 10 + n at 2 + 2n yards).
+    /// A raid of 25: the marked tank at the centre, two other tanks at 30 and 31 yd, healers at 20-24 yd, damage dealers
+    /// at 2..34 yd (member 10 + n at 2 + 2n yards).
     BotSoakPlan::Snapshot Raid25(uint32 now = Now)
     {
         BotSoakPlan::Snapshot snapshot;
         snapshot.NowMs = now;
         snapshot.Parties = { Raid };
         snapshot.Members.push_back(MemberAt(1, 0.0f, true));
-        snapshot.Members.push_back(MemberAt(2, 1.0f, true));
-        snapshot.Members.push_back(MemberAt(3, 1.5f, true));
+        snapshot.Members.push_back(MemberAt(2, 30.0f, true));
+        snapshot.Members.push_back(MemberAt(3, 31.0f, true));
         for (uint64 n = 0; n < 5; ++n)
             snapshot.Members.push_back(MemberAt(4 + n, 20.0f + float(n), false, true));
         for (uint64 n = 0; n < 17; ++n)
@@ -246,6 +246,75 @@ TEST_CASE("Soak planner: a human is counted, never ordered", "[botsoak]")
     REQUIRE(orders.size() == 12);
     for (BotSoakPlan::Order const* order : orders)
         REQUIRE(order->Bot != Guid(10));
+}
+
+TEST_CASE("Soak planner: a tank in the circle is counted, never ordered", "[botsoak]")
+{
+    Fixture f;
+    BotSoakPlan::Snapshot snapshot = Raid25();
+    snapshot.Members[1].X = 1.0f;   // member 2, a tank, stands beside the marked tank
+    snapshot.Casts.push_back(Pyre(CastA));
+    Plan(f, snapshot);
+    std::vector<BotSoakPlan::Order const*> const orders = OpenOrders(f.Lane);
+    REQUIRE(orders.size() == 12);
+    for (BotSoakPlan::Order const* order : orders)
+        REQUIRE(order->Bot != Guid(2));
+}
+
+TEST_CASE("Soak planner: a replacement late in the cast must reach the circle in the time left", "[botsoak]")
+{
+    Fixture f;
+    f.Config.MinHits = 0;
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    snapshot.Members.push_back(MemberAt(1, 0.0f, true));
+    snapshot.Members.push_back(MemberAt(2, 5.0f));
+    snapshot.Members.push_back(MemberAt(3, 8.0f));
+    snapshot.Members.push_back(MemberAt(4, 18.0f));
+    snapshot.Members.push_back(MemberAt(5, 25.0f));
+    snapshot.Members.push_back(MemberAt(6, 40.0f));
+    snapshot.Casts.push_back(Pyre(CastA));
+    Plan(f, snapshot);
+    // 6 living: 3 hits, the marked tank and the two nearest.
+    std::set<ObjectGuid> first;
+    for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
+    {
+        first.insert(order->Bot);
+        REQUIRE(f.Orders.Ack(order->Id, BotSoakPlan::Reason::None, Now + 100));
+    }
+    REQUIRE(first == std::set<ObjectGuid>{ Guid(1), Guid(2), Guid(3) });
+
+    // 3 s before it lands member 2, still walking, refuses: out of reach. In 1.5 s of run (7 yd/s) a member reaches
+    // 10 + 10.5 yd: member 4 at 18 yd does, member 5 at 25 yd (within the first plan's 30 yd) does not.
+    auto refuse = [&](ObjectGuid bot, uint32 at)
+    {
+        for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
+            if (order->Bot == bot)
+                REQUIRE(f.Orders.Ack(order->Id, BotSoakPlan::Reason::Range, at));
+    };
+    refuse(Guid(2), Now + 4400);
+    BotSoakPlan::Snapshot late = snapshot;
+    late.NowMs = Now + 4500;
+    late.Casts[0].RemainingMs = 3000;
+    Plan(f, late);
+    std::set<ObjectGuid> second;
+    for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
+        second.insert(order->Bot);
+    REQUIRE(second == std::set<ObjectGuid>{ Guid(1), Guid(3), Guid(4) });
+
+    // Member 4 refuses too: no member left reaches the circle, and none is ordered.
+    for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
+        if (order->Bot == Guid(4))
+            REQUIRE(f.Orders.Ack(order->Id, BotSoakPlan::Reason::Range, Now + 4550));
+    BotSoakPlan::Snapshot later = late;
+    later.NowMs = Now + 4600;
+    later.Casts[0].RemainingMs = 2900;
+    Plan(f, later);
+    std::set<ObjectGuid> third;
+    for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
+        third.insert(order->Bot);
+    REQUIRE(third == std::set<ObjectGuid>{ Guid(1), Guid(3) });
 }
 
 TEST_CASE("Soak planner: reassignment after a refusal", "[botsoak]")

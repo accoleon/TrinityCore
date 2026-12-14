@@ -211,19 +211,22 @@ namespace BotSoakPlan
             return std::hypot(member.X - cast.X, member.Y - cast.Y);
         }
 
-        /// Whether \a member reaches the circle of \a cast before it lands.
-        bool Reaches(Member const& member, Cast const& cast, float distance, Config const& config)
+        /// Whether \a member reaches the circle of \a cast before it lands. The cast's first plan takes every member
+        /// within `MaxWalkYd` (a healer never further); a replacement, ordered later in the cast, only one whose run in
+        /// the time left reaches the circle.
+        bool Reaches(Member const& member, Cast const& cast, float distance, Config const& config, bool replacement)
         {
             if (distance <= cast.Radius)
                 return true;
             if (!member.CanMove)
                 return false;
+            float const runSeconds = float(std::max<int32>(cast.RemainingMs - int32(config.ReactionMs), 0)) / 1000.0f;
+            bool const runReaches = distance <= cast.Radius + member.RunSpeed * runSeconds;
+            if (replacement)
+                return runReaches && (!member.Healer || distance <= config.MaxWalkYd);
             if (distance <= config.MaxWalkYd)
                 return true;
-            if (member.Healer)
-                return false;
-            float const runSeconds = float(std::max<int32>(cast.RemainingMs - int32(config.ReactionMs), 0)) / 1000.0f;
-            return distance <= cast.Radius + member.RunSpeed * runSeconds;
+            return !member.Healer && runReaches;
         }
 
         Order MakeOrder(Member const& member, Cast const& cast, uint32 planned, uint8 rank, bool marked, float distance, uint32 now)
@@ -320,12 +323,12 @@ namespace BotSoakPlan
             }
 
             // The marked member is hit wherever it stands: it is ordered to hold still (a human is counted, not ordered).
-            uint32 humans = 0;
+            uint32 present = 0;
             if (!cast.AtCaster)
                 if (Member const* const marked = snapshot.FindMember(cast.Marked); marked && marked->Alive)
                 {
                     if (!marked->Bot)
-                        ++humans;
+                        ++present;
                     else if (!known && std::find(busy.begin(), busy.end(), marked->Guid) == busy.end()
                         && std::find(failedBots.begin(), failedBots.end(), marked->Guid) == failedBots.end())
                     {
@@ -346,13 +349,20 @@ namespace BotSoakPlan
                 {
                     // A human is not ordered; one standing in the circle is a hit the plan counts on.
                     if (distance <= cast.Radius)
-                        ++humans;
+                        ++present;
                     continue;
                 }
-                if (member.Tank || std::find(busy.begin(), busy.end(), member.Guid) != busy.end()
+                if (member.Tank)
+                {
+                    // A tank keeps its spot: one already in the circle is a hit the plan counts on.
+                    if (distance <= cast.Radius)
+                        ++present;
+                    continue;
+                }
+                if (std::find(busy.begin(), busy.end(), member.Guid) != busy.end()
                     || std::find(failedBots.begin(), failedBots.end(), member.Guid) != failedBots.end())
                     continue;
-                if (!Reaches(member, cast, distance, config))
+                if (!Reaches(member, cast, distance, config, known))
                     continue;
                 candidates.emplace_back(distance, &member);
             }
@@ -361,7 +371,7 @@ namespace BotSoakPlan
                 return a.first != b.first ? a.first < b.first : a.second->Guid < b.second->Guid;
             });
 
-            uint32 const have = open + humans;
+            uint32 const have = open + present;
             if (have >= planned)
                 continue;
             // Late in the cast no new soaker is walked in; the first plan of a cast always orders.

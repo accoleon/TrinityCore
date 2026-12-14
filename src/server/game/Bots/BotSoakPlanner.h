@@ -31,9 +31,10 @@
 /// A need is one soak cast in progress (its caster and cast instance). The planner chooses how many hits the cast takes
 /// (`HitsFor`) and gives each chosen member one `Soak` order: the member the circle forms on (the marked member) holds
 /// still, every other soaker walks into the circle. The soakers are the living non-tank members nearest the circle that
-/// reach it before the cast lands; a healer is not walked more than `MaxWalkYd` for it. An order its bot refuses (dead,
-/// stunned, out of reach) or does not acknowledge is given to the next candidate while the cast still leaves time to
-/// walk in. The outcome comes from the cast itself: as it lands, the members its area hits are reported (`Landed`), an
+/// reach it before the cast lands; a healer is not walked more than `MaxWalkYd` for it. A human, or a tank, already in
+/// the circle is a hit the plan counts on and is not ordered. An order its bot refuses (dead, stunned, or out of reach:
+/// the executor checks on every tick until it stands in the circle) or does not acknowledge is given to the nearest
+/// member whose run in the time left reaches the circle, while the cast still leaves time to walk in. The outcome comes from the cast itself: as it lands, the members its area hits are reported (`Landed`), an
 /// ordered member it does not hit is `Missed`; a cast that stops before it lands cancels its orders, and one that ends
 /// with no report expires them.
 ///
