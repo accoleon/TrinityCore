@@ -1,0 +1,5 @@
+# Final build (wave 2): two fresh 25-player raid finder Nek'zali kills with 0 deaths, and the build's migrations applied.
+log Server.log "DungeonEncounter 3470.* closed kill after .* 25 players, .* 0 deaths" >= 2
+log Server.log "DungeonEncounter 3470.* closed kill after .* players, .* [1-9][0-9]* deaths" == 0
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_11_characters_bot_rotation_resto_shaman_raid.sql' AND hash = '7EE4C9C179F2CD103EACECBA9EFE19E8E3B37FC0'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName = 'spell_sha_restoration_totem_summon'" == 4
