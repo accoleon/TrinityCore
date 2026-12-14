@@ -1,0 +1,8 @@
+log "SetMinion: Minion being added to owner not in world" == 0
+log "SetMinion: Minion .* is not the minion of owner" == 0
+log "rejoins raid finder group" >= 100
+log "Map::SummonCreature: summon .* dropped, owner .* is not in world" >= 1
+log "SetMinion 250373 for 0, apply true" >= 1
+log "SetMinion 250373 for 0, apply false" >= 1
+log "BotEncounterReport: encounter .*Nek'zali.* closed kill" == 5
+log "BotEncounterReport: encounter .*Nek'zali.* closed (wipe|interrupted)" == 0

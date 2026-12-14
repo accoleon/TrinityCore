@@ -1,0 +1,18 @@
+# before: bots tip abf546c76e plus two temporary diagnostic log lines (Map::SummonCreature, Unit::ProcSkillsAndAuras), no fix
+## Server.log.2026-12-14_14-29-48
+FATALSetMinion: Minion being added to owner not in world. Minion: Creature-0-1-3004-0-250373-0000000003, Owner: Map name: 'The Venomous Abyss' MapID: 3004 X: -45 Y: 0 Z: 557.83 O: 0
+FATALSetMinion: Minion 250373 is not the minion of owner 0
+## Server.log.2026-12-14_14-31-11
+ERRORI1810DIAG summon 250373 spell 1250385 mask 4 by summoner not in world Briafaesba
+FATALSetMinion: Minion being added to owner not in world. Minion: Creature-0-1-0-0-250373-00000001ED, Owner: Map name: 'Eastern Kingdoms' MapID: 0 X: -6230.57 Y: 328.95612 Z: 383.02002 O: 4.595436
+FATALSetMinion: Minion 250373 is not the minion of owner 0
+ERRORI1810DIAG proc before world: actor Briafaesba spell 199579 typeMaskActor 0x4000 spellPhase 4 target none
+ERRORI1810DIAG proc before world: actor Briafaesba spell 199579 typeMaskActor 0x20000000 spellPhase 0 target none
+ERRORI1810DIAG proc before world: actor Briafaesba spell 1251905 typeMaskActor 0x4000 spellPhase 2 target Briafaesba
+## after: 77fe1375e3, boot that re-logged 112 bots into their raid finder instances
+DEBUGMap::SummonCreature: summon 250373 (spell 1250385) dropped, owner Player-1-00000068 is not in world
+DEBUGMap::SummonCreature: summon 250373 (spell 1250385) dropped, owner Player-1-0000009A is not in world
+DEBUGMap::SummonCreature: summon 250373 (spell 1250385) dropped, owner Player-1-000000B3 is not in world
+DEBUGMap::SummonCreature: summon 250373 (spell 1250385) dropped, owner Player-1-000000CC is not in world
+DEBUGMap::SummonCreature: summon 250373 (spell 1250385) dropped, owner Player-1-000000E5 is not in world
+DEBUGMap::SummonCreature: summon 250373 (spell 1250385) dropped, owner Player-1-00000081 is not in world

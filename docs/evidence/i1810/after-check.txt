@@ -1,0 +1,9 @@
+PASS  1  log  0 == 0  SetMinion: Minion being added to owner not in world
+PASS  2  log  0 == 0  SetMinion: Minion .* is not the minion of owner
+PASS  3  log  112 >= 100  rejoins raid finder group
+PASS  4  log  6 >= 1  Map::SummonCreature: summon .* dropped, owner .* is not in w
+PASS  5  log  2225 >= 1  SetMinion 250373 for 0, apply true
+PASS  6  log  2204 >= 1  SetMinion 250373 for 0, apply false
+PASS  7  log  5 == 5  BotEncounterReport: encounter .*Nek'zali.* closed kill
+PASS  8  log  0 == 0  BotEncounterReport: encounter .*Nek'zali.* closed (wipe|inte
+check: 8 passed, 0 failed
