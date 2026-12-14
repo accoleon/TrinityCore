@@ -5212,8 +5212,11 @@ bool BotAI::IsMeleeHealer(Player* bot)
         return false;
     Optional<bool> const rowPosture = sBotRotationMgr->StrategyRangedPosture(bot);
     // In a boss encounter the party healer takes the healer band (its heal reach, line of sight) whatever
-    // its strategy row's posture: a melee healer stands in every area the boss lands on the tank.
-    return rowPosture && !*rowPosture && !InBossEncounter(bot, bot->GetVictim());
+    // its strategy row's posture: a melee healer stands in every area the boss lands on the tank. A row with
+    // `boss_melee_from <spell>` keeps a healer that knows the spell in melee there too (a build whose rotation spends
+    // its resources on melee-range damage abilities).
+    return rowPosture && !*rowPosture
+        && (!InBossEncounter(bot, bot->GetVictim()) || sBotRotationMgr->KeepsMeleeInBossEncounter(bot));
 }
 
 bool BotAI::HoldsHealerPosture(Player* bot)

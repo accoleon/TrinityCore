@@ -150,6 +150,9 @@ struct BotStrategy
     /// Spec id -> the row's `melee_while_aura` column: while the bot carries that aura it fights in the melee posture,
     /// whatever the row's `posture` (`StrategyRangedPosture`). A spec without the directive has no entry.
     std::map<uint32, uint32> MeleeWhileAuraBySpec;
+    /// Spec id -> the row's `boss_melee_from` column: a healer whose row says `posture melee` keeps that posture in a boss
+    /// encounter while it knows the spell (`BotAI::IsMeleeHealer`). A spec without the directive has no entry.
+    std::map<uint32, uint32> BossMeleeFromBySpec;
     /// Spec id -> the row's `ready` column parsed as one rule (`when <ready> -> noop`),
     /// the `ready_for_combat` gate's condition. Every row carries one (spec 0 included).
     std::map<uint32, BotRotationDsl::Program> ReadyBySpec;
@@ -729,6 +732,9 @@ public:
 
     /// The bot's strategy row posture (`posture` column): true = ranged, false = melee, unset = none.
     Optional<bool> StrategyRangedPosture(Player* bot) const;
+    /// True when the bot's row carries `boss_melee_from <spell>` and the bot knows that spell: its melee posture holds in a
+    /// boss encounter too.
+    bool KeepsMeleeInBossEncounter(Player* bot) const;
 
     /// The out-of-melee book one bot's fight is kept in: the
     /// counter the two strategies are A/B'd on. `UpdateBot` calls it on every
