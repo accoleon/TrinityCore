@@ -4164,7 +4164,7 @@ class spell_dh_void_metamorphosis_buff : public AuraScript
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ DevourerVoidMetamorphosis::CollapsingStarCounter, DevourerVoidMetamorphosis::CollapsingStarReady,
-            DevourerVoidMetamorphosis::Demonsurge });
+            DevourerVoidMetamorphosis::Demonsurge, SPELL_DH_HUNGERING_SLASH_ENABLER, SPELL_DH_REAPERS_TOLL_ENABLER });
     }
 
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
@@ -4185,6 +4185,19 @@ class spell_dh_void_metamorphosis_buff : public AuraScript
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         _appliedMs = GameTime::GetGameTimeMS();
+        // A Hungering Slash 1239525 still up when the form begins becomes Reaper's Toll 1245523: the form's Voidblade button
+        // is Pierce the Veil, which Reaper's Toll replaces.
+        Unit* target = GetTarget();
+        if (target->HasAura(SPELL_DH_HUNGERING_SLASH_ENABLER))
+        {
+            target->RemoveAurasDueToSpell(SPELL_DH_HUNGERING_SLASH_ENABLER);
+            target->CastSpell(target, SPELL_DH_REAPERS_TOLL_ENABLER, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringAura = GetEffect(EFFECT_0)
+            });
+            TC_LOG_INFO("spells.cast", "Devourer: {} enters Void Metamorphosis with Hungering Slash: Reaper's Toll {}", target->GetName(),
+                target->HasAura(SPELL_DH_REAPERS_TOLL_ENABLER) ? "granted" : "missing");
+        }
         AuraEffect const* masteryBonus = GetEffect(EFFECT_3);
         TC_LOG_INFO("spells.cast", "Devourer: {} form damage bonus {:.2f}% at {} Fury", GetTarget()->GetName(), masteryBonus ? float(masteryBonus->GetAmount()) : 0.0f,
             GetTarget()->GetPower(POWER_FURY));
