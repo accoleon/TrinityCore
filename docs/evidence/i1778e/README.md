@@ -46,8 +46,8 @@ Plan outcomes (rows; every entry reached one; 0 group cooldown orders missed{no_
 ## The Twin Fangs windows with 2 group cooldowns (after: pulls 16, 38, 39)
 
 Each is the Toxic Fumes window of 56-67 s (pull 39: 56-71 s): the planned Power Word: Barrier ordered at 56.6-57.6 s, then
-the Holy Paladin's own Aura Mastery 10.1-10.9 s later (66.8 s pull 16, 66.9 s pull 38, 68.3 s pull 39; wave 4 pull pa 67.3 s,
-waves 2 and 4 pulls na, ne at 68.6 and 68.4 s fall in no counted window). The gate now holds the own Aura Mastery until
+the Holy Paladin's own Aura Mastery 10.1-10.9 s later (66.8 s pull 16, 66.9 s pull 38, 68.3 s pull 39). The same own Aura Mastery 10-11 s after the Barrier occurs in other
+pulls (na 68.6 s, ne 68.4 s, pa 67.3 s) without being counted in the Barrier's window. The gate now holds the own Aura Mastery until
 the Barrier's 10 s effect ends, and releases right after; the window (the damage span, up to 15 s) is still open, so
 `cd_pulls.py` counts 2. The two cooldowns do not overlap; the change does what it says (the gate holds for the effect)
 and the metric "2 cooldowns in one window" is not met while a window outlasts a cooldown's effect. Holding until the
@@ -60,4 +60,4 @@ The 3 windows lost against base are the last Possession Barrage window (175-185 
 Paladin's own Aura Mastery fired at 42.0 / 41.7 s (before the window at 175 s; its 3 minute recovery ends at 222 s) and the
 Barrier (1.2 s) returns at 181-182 s, after the window opens; in ne Tranquility was spent own at 109 s. That own
 Aura Mastery at 42 s is outside any plan row's window and is not a cast the gate holds (no group cooldown effect ran).
-The after wave 4 has 10 of 10 of the last windows covered. The loss is not traced to the gate; one wave of five.
+The loss is not traced to the gate; one wave of five.
