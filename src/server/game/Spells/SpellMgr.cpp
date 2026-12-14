@@ -5702,6 +5702,12 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(5, 0, {}, EFFECT_4, {}, {});
     });
 
+    // Divine Hymn: "Healing reduced beyond $64843s5 targets"
+    ApplySpellFix({ 64844 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 64843, EFFECT_4, {}, {});
+    });
+
     // Tranquility: "Healing decreased beyond $740s3 targets"
     ApplySpellFix({ 157982 }, [](SpellInfo* spellInfo)
     {
