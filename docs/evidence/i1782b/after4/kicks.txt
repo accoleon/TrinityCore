@@ -1,0 +1,30 @@
+pull 63 (instance 43, kill 169.9 s): 1286922 cast bars 2 (Server.log cast attempts 6), interrupted 2, fraction of bars 1.0, kicks fired 2, per interrupted 1.0, doubled 0, landed twice 0
+  kick orders issued 2; states {'accepted/-': 2, 'fired/-': 2, 'issued/-': 2, 'landed/-': 2}
+  kickers {'Broudukn 32747': 1, 'Gardrelvarn 31935': 1}
+  wasted ordered kicks 0 []
+  missed with no order (rotation interrupt effects) {'31935 not_casting': 51, '31935 not_interruptible': 16}
+  deaths []
+pull 64 (instance 42, kill 164.9 s): 1286922 cast bars 3 (Server.log cast attempts 7), interrupted 1, fraction of bars 0.33, kicks fired 1, per interrupted 1.0, doubled 0, landed twice 0
+  kick orders issued 4; states {'accepted/-': 4, 'cancelled/cast_ended': 1, 'cancelled/caster_dead': 1, 'fired/-': 1, 'issued/-': 4, 'landed/-': 1, 'refused/range': 1}
+  kickers {'Shatreltiamm 147362': 1}
+  wasted ordered kicks 0 []
+  missed with no order (rotation interrupt effects) {'31935 not_casting': 32, '31935 not_interruptible': 13}
+  deaths []
+pull 65 (instance 44, kill 156.6 s): 1286922 cast bars 4 (Server.log cast attempts 6), interrupted 3, fraction of bars 0.75, kicks fired 3, per interrupted 1.0, doubled 0, landed twice 0
+  kick orders issued 4; states {'accepted/-': 4, 'cancelled/cast_ended': 1, 'cancelled/other_interrupt': 3, 'fired/own': 3, 'issued/-': 4, 'landed/-': 3}
+  kickers {'Gardrelvaro 31935 own': 3}
+  wasted ordered kicks 0 []
+  missed with no order (rotation interrupt effects) {'31935 not_casting': 33, '31935 not_interruptible': 9}
+  deaths []
+pull 66 (instance 45, kill 162.2 s): 1286922 cast bars 6 (Server.log cast attempts 6), interrupted 6, fraction of bars 1.0, kicks fired 6, per interrupted 1.0, doubled 0, landed twice 0
+  kick orders issued 6; states {'accepted/-': 6, 'cancelled/other_interrupt': 3, 'fired/-': 3, 'fired/own': 3, 'issued/-': 6, 'landed/-': 6}
+  kickers {'Gardrelvarz 31935 own': 3, 'Brorzelviaxz 93985': 1, 'Feldridelxz 116705': 1, 'Gardrelvarz 96231': 1}
+  wasted ordered kicks 0 []
+  missed with no order (rotation interrupt effects) {'31935 not_casting': 35, '31935 not_interruptible': 14}
+  deaths [(1208, 1291935, 'Trader Gebbo')]
+pull 67 (instance 41, kill 156.1 s): 1286922 cast bars 5 (Server.log cast attempts 6), interrupted 5, fraction of bars 1.0, kicks fired 5, per interrupted 1.0, doubled 0, landed twice 0
+  kick orders issued 6; states {'accepted/-': 6, 'cancelled/other_interrupt': 2, 'fired/-': 3, 'fired/own': 2, 'issued/-': 6, 'landed/-': 5, 'refused/range': 1}
+  kickers {'Gardrelvarl 31935 own': 2, 'Brorzelviaxl 93985': 2, 'Gardrelvarl 96231': 1}
+  wasted ordered kicks 0 []
+  missed with no order (rotation interrupt effects) {'31935 not_casting': 41, '31935 not_interruptible': 13}
+  deaths []

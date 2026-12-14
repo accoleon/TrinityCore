@@ -1,56 +1,5 @@
-Matching test cases:
-  Pull plan: a late cast moves the caster's later entries of it, and a re-plan
-  keeps the move
-      [botpullplan]
-  Pull plan: the soak planner takes the assigned soakers first, another only
-  for one out of reach
-      [botpullplan]
-  Pull plan: every cast gets its entries before the pull
-      [botpullplan]
-  Pull plan: the kick planner asks the planned kicker before the ranked ones
-      [botpullplan]
-  Pull plan: raid cooldown windows go to the healers in turn
-      [botpullplan]
-  Pull plan: a soak is assigned ahead from where the members stand, the soak
-  planner's choice
-      [botpullplan]
-  Pull plan: orders match their entries by cast and time, or are unplanned
-      [botpullplan]
-  Pull plan: the external planner asks the planned healer first
-      [botpullplan]
-  Pull plan: the kick rotation takes the ranked kickers in turn, each once its
-  interrupt is back
-      [botpullplan]
-  Pull plan: a refusal keeps its bot out of its kind's entries until the
-  exclusion ends
-      [botpullplan]
-  Pull plan: a re-plan after a death keeps the past and leaves the dead member
-  out
-      [botpullplan]
-  Pull plan: an order's assignee is the entry's member around its time, of its
-  cast
-      [botpullplan]
-  Pull plan: the plan row's JSON names each entry
-      [botpullplan]
-  Pull plan: a cast seen takes the nearest planned cast entry once
-      [botpullplan]
-  Pull plan: the sequence plan takes the pull plan's healer when it can act,
-  the usual choice otherwise
-      [botpullplan]
-  Pull plan: group cooldown windows go to healers only
-      [botpullplan]
-  Pull plan: a tank's melee rim stand is its planned stand
-      [botpullplan]
-  Pull plan: The Lost Explorers - a kick rotation on Icebound Flames, each cast
-  its own kicker
-      [botpullplan]
-  Pull plan: Expand cycles the repeats to the phase's end
-      [botpullplan]
-  Pull plan: a walk-out entry names the cast's target as the cast begins
-      [botpullplan]
-20 matching test cases
+# tests binary at 1abbd5417a (cmake --build /build/.dev-loop-tests --target tests)
+All tests passed (203 assertions in 22 test cases)
 
-All tests passed (184 assertions in 20 test cases)
-
-All tests passed (3022 assertions in 176 test cases)
+All tests passed (3041 assertions in 178 test cases)
 
