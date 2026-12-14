@@ -55,6 +55,9 @@ when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(6129
 # Healing Rain on the most hurt member with 3+ at 90 percent or less, Healing Stream Totem and Surging Totem on cooldown
 # once two members are hurt, Chain Heal from 3 members at 90 percent.
 when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
+# Stormstream Totem 1267068: a Riptide or Nature's Swiftness grant (the override 1267089 on Healing Stream Totem) is cast
+# at once, whether or not a Healing Stream Totem charge is ready; the button resolves to the override.
+when knows(5394) and has_aura(1267089) and in_combat -> cast 5394 self
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 5394 self
 when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
