@@ -1,0 +1,40 @@
+kill seconds: before-p 178.0 s  before-q 175.7 s  after-u 153.9 s  after-v 163.1 s  after-w 159.2 s  after-x 164.9 s
+spec                    before-p  before-q   after-u   after-v   after-w   after-x
+DeathKnight-Blood           1.00      0.88      0.51      0.85      0.83      0.81
+Druid-Balance               0.87      0.89      0.83      0.82      0.80      0.99
+Druid-Guardian              1.66      1.70      1.48      1.37      1.14      1.49
+Druid-Restoration           0.84      0.78      0.96      0.77      1.03      0.78
+Mage-Arcane                 1.24      1.03      1.16      1.12      1.25      1.20
+Mage-Fire                   0.76      0.76      0.73      0.94      0.78      0.87
+Mage-Frost                  1.86      1.47      1.49      1.67      1.69      1.61
+Paladin-Holy                1.69      1.60      1.78      1.83      1.73      1.94
+Paladin-Retribution         0.74      0.68      0.82      0.81      0.71      0.77
+Priest-Discipline           1.09      1.36      1.35      1.12      1.08      1.12
+Priest-Holy                 0.88      0.61      0.43      0.79      0.56      0.54
+Priest-Shadow               0.96      1.06      1.02      0.96      0.97      1.07
+Shaman-Elemental            0.94      0.91      1.01      0.95      0.88      0.88
+Shaman-Enhancement          0.94      0.88      0.88      0.92      0.93      0.97
+Shaman-Restoration          0.80      0.82      0.90      0.89      0.76      0.88
+Warrior-Arms                1.50      1.20      1.21      1.43      1.45      1.30
+Warrior-Fury                2.04      1.66      1.76      1.67      1.82      1.87
+median across specs         0.96      0.91      1.01      0.95      0.97      0.99
+
+per cast (ours / reference): casts, ref casts, per cast, ref per cast
+  before-p Mage-Fire 1            Keiheivlorlp   casts  58/67  per cast   69259 /   93105  ratio 0.74
+  before-p Shaman-Elemental 1     Serakrurp      casts  41/37  per cast  240133 /  309333  ratio 0.78
+  before-p Shaman-Elemental 2     Zeflarmp       casts  41/35  per cast  233843 /  271826  ratio 0.86
+  before-q Mage-Fire 1            Keiheivlorlq   casts  64/67  per cast   74149 /   93105  ratio 0.80
+  before-q Shaman-Elemental 1     Serakrurq      casts  44/37  per cast  244426 /  309333  ratio 0.79
+  before-q Shaman-Elemental 2     Zeflarmq       casts  42/35  per cast  239162 /  271826  ratio 0.88
+  after-u  Mage-Fire 1            Keiheivlorlu   casts  54/67  per cast   70461 /   93105  ratio 0.76
+  after-u  Shaman-Elemental 1     Serakruru      casts  40/37  per cast  244305 /  309333  ratio 0.79
+  after-u  Shaman-Elemental 2     Zeflarmu       casts  42/35  per cast  261309 /  271826  ratio 0.96
+  after-v  Mage-Fire 1            Keiheivlorlv   casts  73/67  per cast   80955 /   93105  ratio 0.87
+  after-v  Shaman-Elemental 1     Serakrurv      casts  36/37  per cast  254045 /  309333  ratio 0.82
+  after-v  Shaman-Elemental 2     Zeflarmv       casts  36/35  per cast  264426 /  271826  ratio 0.97
+  after-w  Mage-Fire 1            Keiheivlorlw   casts  59/67  per cast   79328 /   93105  ratio 0.85
+  after-w  Shaman-Elemental 1     Serakrurw      casts  35/37  per cast  255078 /  309333  ratio 0.82
+  after-w  Shaman-Elemental 2     Zeflarmw       casts  37/35  per cast  224281 /  271826  ratio 0.83
+  after-x  Mage-Fire 1            Keiheivlorlx   casts  66/67  per cast   87941 /   93105  ratio 0.94
+  after-x  Shaman-Elemental 1     Serakrurx      casts  39/37  per cast  231123 /  309333  ratio 0.75
+  after-x  Shaman-Elemental 2     Zeflarmx       casts  40/35  per cast  220409 /  271826  ratio 0.81
