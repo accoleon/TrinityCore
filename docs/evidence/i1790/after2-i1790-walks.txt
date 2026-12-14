@@ -1,0 +1,27 @@
+enc name          class walks>10yd  gap_s_after_walks  abilities_used (spell:ok/refused)
+  8 Batreglerw        8         9                3.7  {'Shimmer:ok': 4, 'Shimmer:landing_hazard': 1}
+  8 Bogilw            8         6                4.2  {'Shimmer:ok': 4}
+  8 Briafaesw         5         7                0.0  {'Angelic Feather:ok': 1, 'Power Word: Shield (Body and Soul):ok': 1}
+  8 Keiheivlorlw      8         6                5.1  {'Shimmer:ok': 5, 'Blink:ok': 1, 'Shimmer:landing_hazard': 1}
+  8 Mellezelw        11         6                5.5  {}
+  8 Serakrurw         7         6                4.5  {'Ghost Wolf:ok': 2}
+  8 Shasuhiathw      11         6               11.1  {}
+  8 Sithelrirw        8         9                1.4  {'Blink:ok': 2}
+  8 Thaenorw          8         7                4.8  {'Shimmer:ok': 4, 'Blink:ok': 1}
+  8 Zeflarmw          7         7                8.8  {}
+  9 Batreglerz        8         7                4.9  {'Shimmer:ok': 3}
+  9 Bogilz            8         6               10.2  {'Shimmer:ok': 3, 'Blink:ok': 1}
+  9 Briafaesz         5         6                0.0  {'Angelic Feather:ok': 1, 'Power Word: Shield (Body and Soul):ok': 1}
+  9 Keiheivlorlz      8         7                4.3  {'Shimmer:ok': 6, 'Blink:ok': 2, 'Blink:landing_hazard': 1}
+  9 Mellezelz        11         5                8.0  {}
+  9 Serakrurz         7         7               11.2  {'Ghost Wolf:ok': 1}
+  9 Shasuhiathz      11         7                4.5  {}
+  9 Sithelrirz        8         6                1.7  {'Blink:ok': 3}
+  9 Thaenorz          8         7                4.0  {'Shimmer:ok': 4, 'Blink:ok': 2, 'Shimmer:landing_hazard': 1}
+  9 Zeflarmz          7         5                6.1  {}
+
+per class: walks, gap seconds after walks, abilities used
+  class 5: 13 walks, 0.0 s, {'Angelic Feather:ok': 2, 'Power Word: Shield (Body and Soul):ok': 2}
+  class 7: 25 walks, 30.5 s, {'Ghost Wolf:ok': 3}
+  class 8: 70 walks, 44.4 s, {'Shimmer:ok': 33, 'Shimmer:landing_hazard': 3, 'Blink:ok': 12, 'Blink:landing_hazard': 1}
+  class 11: 24 walks, 29.1 s, {}
