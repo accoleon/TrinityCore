@@ -53,3 +53,15 @@ Open after round 2:
 - Lightning Bolt fills every global cooldown the heal rules leave (24/min against 6.15; damage 3.9-4.3x the reference); the reference idles 59% of the fight. The DSL has no gate that expresses a healer holding its global cooldown (no rate or time-since-cast gate; last_cast_spell_id is the nearest); this is an engine decision, not a threshold.
 - Healing Stream Totem raw per hit 6.5-7k against 11.6k at the same hit count: not traced (crit rate or mastery Deep Healing on the totem's heal are the candidates).
 - Healing Rain pulses every 2 s unhasted (73920 has neither SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC nor SPELL_ATTR8_MELEE_HASTE_AFFECTS_PERIODIC in our DB2 copy); the reference's pulses are 1.3-1.7 s apart.
+
+## Round 3: does retail keep the Surging Totem's rain beside a set 2pc rain (log check, no run)
+
+`tools/wcl-ref/wcl-ref events 3470 --difficulty raid-finder --ref YrXcwT3CxzbGtPQg#1 --ability 444995,73920,73921,1298679,1307888,77472,1064 --limit 0` -> ref-rain-events.txt (696 events); ref-rain-window-32-40.txt is the 31.5-40.4 s window. The tool prints every 73921 heal with the player as source (646 of 646), so the two rains are told apart by pulse time and target set, not by source.
+
+Duration: Healing Rain 1307888 applybuff / removebuff per Surging Totem: 10.8 / 35.8, 51.5 / 76.5, 76.8 / 101.8, 105.8 / 130.8, 139.0 / (fight end 156.1): 25.0 s each, the totem's duration; last pulses 35.8, 76.5, 101.8, 130.9, 155.9. Not the 18 s area trigger.
+
+Coexistence: in each of the three windows where a Chain Heal lands inside or just before a totem's rain (the free Lively Totems Chain Heal at 32.1, 101.8, 148.5), a second pulse series on another target set runs beside the totem's, about 8 s long (the 2pc's 8000 ms):
+- 32.1 Chain Heal (with the 32.1 Healing Stream Totem). Totem series: 31.6, 32.9, 34.1, 35.4, 35.8 (Mage-Frost#2, Priest-Discipline#25, Druid-Restoration#18, Shaman-Elemental#21, Paladin-Holy#9), removebuff 35.8. Second series: 32.2, 33.5, 34.7, 36.0, 37.2, 38.5, 39.7, 40.3 (Paladin-Holy#13, Paladin-Retribution#3, Mage-Arcane#15, Paladin-Retribution#22, Druid-Balance#7), 8.1 s.
+- 101.8 Chain Heal as the third totem's rain ends. Second series 101.8, 103.5, 105.2, 106.9, 108.6; the fourth totem (105.8) pulses 105.8 (12 hits), 107.6, 109.3, 111.0, 112.7 beside it.
+- 148.5 Chain Heal inside the fifth totem's rain (139.0): series 148.5, 150.2, 151.9, 153.6, 155.3 and 149.1, 150.8, 152.5, 154.2, 155.9, six hits each.
+The 2pc rain does not end or move the totem's: the totem series keeps its cadence and runs to its 25 s removebuff. The change on b7e8c456ca (the totem casts its own 25 s rain; the shaman's 2pc rain is separate) matches the log; no revert.
