@@ -28,6 +28,6 @@ for arg in sys.argv[2:]:
         encs = db.execute(f"select name, result, opened_ms, ended_ms from encounter where id in (select encounter from encounter_player "
                           f"where lower(name) in ({q})) order by opened_ms", [n.lower() for n in ns]).fetchall()
         dur = f"{(end[0] - start) / 1000:.0f} s" if end and start else "-"
-        print(f"party {s}: run {dur}, end {end[1].get('result') if end else 'none'}, pulls {len(order)} {pickers}")
+        print(f"party {s}: run {dur}, end {(end[1].get('ended_by'), 'deaths', end[1].get('deaths'), 'wipes', end[1].get('wipes'), 'killed', end[1].get('killed')) if end else 'none'}, pulls {len(order)} {pickers}")
         print("   bosses: " + ", ".join(f"{n} {r}" for n, r, o, e in encs))
         print("   order: " + " > ".join(order))

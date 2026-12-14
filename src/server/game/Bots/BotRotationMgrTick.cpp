@@ -140,6 +140,9 @@ namespace
     // more often). Fast enough to cast on every global cooldown, slow enough to
     // keep the grid scans cheap.
     constexpr uint32 ROTATION_INTERVAL_MS = 200;
+    /// How far a caster may walk while its own caster-centred area aura (Starfall 191034, a periodic trigger round the
+    /// caster) still ticks: the area-open test reaches this much further for such a spell.
+    constexpr float BOT_FOLLOWING_AREA_WALK_YD = 15.0f;
 
     // A spell on the universal global cooldown category (StartRecoveryCategory 133, Crusader Strike);
     // only its category is read, to ask how long the bot's running global cooldown has left.
@@ -5165,7 +5168,16 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // tank's too (`AreaOpenAllowed` lets the tank's pack and whatever fights the party through).
         {
             bool casterCentered = false;
-            float const areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);
+            float areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);
+            // An area that ticks round the caster for the aura's duration moves with it: the walk the caster may make
+            // meanwhile is part of what it reaches.
+            if (areaRadius > 0.0f && (casterCentered || castTarget == bot) && castInfo->GetDuration() > 0
+                && std::any_of(castInfo->GetEffects().begin(), castInfo->GetEffects().end(), [](SpellEffectInfo const& effect)
+                    {
+                        return effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE)
+                            || effect.IsAura(SPELL_AURA_AREA_TRIGGER);
+                    }))
+                areaRadius += BOT_FOLLOWING_AREA_WALK_YD;
             Unit const* const centre = casterCentered || castTarget == bot ? static_cast<Unit const*>(bot) : castTarget;
             if (areaRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, centre->GetPositionX(), centre->GetPositionY(),
                     centre->GetPositionZ(), areaRadius, "rotation_area", castInfo->Id, true, bot, castTarget))
