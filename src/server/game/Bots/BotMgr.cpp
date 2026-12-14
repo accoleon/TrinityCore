@@ -353,6 +353,14 @@ void BotMgr::Update(uint32 diff)
                 BotEvent("Pool", "hold", "kept").Guid(guid).By("bot").Str("reason", reason).Emit();
                 continue;
             }
+            // A staged bot stopped on a guide step stays online and halted where it stopped: the pool does not log a
+            // stopped bot in again (`BotPoolMgr::Reconcile`), and the stage that owns it reads it online for its next
+            // lines and its next run. A relog retry still logs it out, the pool logs it back in.
+            if (sBotPoolMgr->IsBotStaged(guid) && sBotQuestMgr->IsStepStopped(guid))
+            {
+                BotEvent("Pool", "hold", "kept").Guid(guid).By("framework").Str("reason", reason).Str("why", "staged").Emit();
+                continue;
+            }
             // A pool bot a Dungeon Finder wait's fill holds keeps its session until the hold drops. The
             // logout is deferred, not dropped: the failed step left the route halted, and only the relog (or the
             // stop's own logout) moves it on.
