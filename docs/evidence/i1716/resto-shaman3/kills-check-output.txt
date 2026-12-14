@@ -1,0 +1,6 @@
+PASS  2  log  2 >= 2  DungeonEncounter 3470.* closed kill after .* 25 players, .* 
+PASS  3  log  0 == 0  DungeonEncounter 3470.* closed kill after .* players, .* [1-
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_14_08_w
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_22_cha
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM spell_proc WHERE SpellId = 378081 AND A
+check: 5 passed, 0 failed

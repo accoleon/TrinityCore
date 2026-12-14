@@ -1,0 +1,4 @@
+# Mid-fight snapshot (saveall at 89 s of the first final-wave pull): the Restoration Shamans' own buffs, one stack each.
+db "SELECT COUNT(*) FROM character_aura a JOIN characters c ON c.guid=a.guid WHERE c.name IN ('Hahorxpm','Hahorxqn') AND a.spell=52127 AND a.stackCount=1" == 2
+db "SELECT COUNT(*) FROM character_aura a JOIN characters c ON c.guid=a.guid WHERE c.name IN ('Hahorxpm','Hahorxqn') AND a.spell=383648 AND a.stackCount=1" == 2
+db "SELECT COUNT(*) FROM character_aura a JOIN characters c ON c.guid=a.guid WHERE c.name IN ('Hahorxpm','Hahorxqn') AND a.spell=382022" == 2
