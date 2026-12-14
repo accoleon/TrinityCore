@@ -190,6 +190,8 @@ enum ShamanSpells
     SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE           = 470057,
     SPELL_SHAMAN_VOLTAIC_BLAZE_OVERRIDE         = 470058,
     SPELL_SHAMAN_VOLTAIC_BLAZE_NATURE_DAMAGE    = 1259101,
+    SPELL_SHAMAN_PURGING_FLAMES_TALENT          = 1259471,
+    SPELL_SHAMAN_PURGING_FLAMES                 = 1259491,
     SPELL_SHAMAN_WINDFURY_ATTACK                = 25504,
     SPELL_SHAMAN_WINDFURY_AURA                  = 319773,
     SPELL_SHAMAN_WINDFURY_ENCHANTMENT           = 334302,
@@ -3801,6 +3803,17 @@ class spell_sha_voltaic_blaze : public SpellScript
         spell_sha_maelstrom_weapon_base::GenerateMaelstromWeapon(GetCaster(), GetEffectValueAsInt());
     }
 
+    // Purging Flames: the cast readies the next Lava Burst.
+    void GrantPurgingFlames() const
+    {
+        Unit* caster = GetCaster();
+        if (caster->HasAura(SPELL_SHAMAN_PURGING_FLAMES_TALENT))
+            caster->CastSpell(caster, SPELL_SHAMAN_PURGING_FLAMES, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
     void Register() override
     {
         // Effect 0 of 470057 is a Dummy in the client's SpellEffect.db2 (the
@@ -3820,24 +3833,20 @@ class spell_sha_voltaic_blaze : public SpellScript
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sha_voltaic_blaze::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_sha_voltaic_blaze::ApplyFlameShock, EFFECT_0, SPELL_EFFECT_DUMMY);
         OnEffectHitTarget += SpellEffectFn(spell_sha_voltaic_blaze::EnergizeMaelstrom, EFFECT_1, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_sha_voltaic_blaze::GrantPurgingFlames);
     }
 };
 
 // 1259471 - Purging Flames
 // Effect 1 procs the Purging Flames buff 1259491 on any harmful spell in the client data (no spell class mask); the buff is
-// Voltaic Blaze's ("Voltaic Blaze unleashes volcanic rage"), so only Voltaic Blaze grants it. The cast 470057 hits with
-// dummy effects only and raises no damage proc; its Nature damage 1259101 does.
+// Voltaic Blaze's ("Voltaic Blaze unleashes volcanic rage"), so Voltaic Blaze grants it (spell_sha_voltaic_blaze) and the
+// generic proc never fires. Voltaic Blaze raises no proc of its own: its hits are dummy effects and its Nature damage is
+// cast fully triggered.
 class spell_sha_purging_flames : public AuraScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE, SPELL_SHAMAN_VOLTAIC_BLAZE_NATURE_DAMAGE });
-    }
-
-    bool CheckProc(ProcEventInfo& eventInfo) const
-    {
-        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        return spellInfo && (spellInfo->Id == SPELL_SHAMAN_VOLTAIC_BLAZE_DAMAGE || spellInfo->Id == SPELL_SHAMAN_VOLTAIC_BLAZE_NATURE_DAMAGE);
+        return false;
     }
 
     void Register() override
