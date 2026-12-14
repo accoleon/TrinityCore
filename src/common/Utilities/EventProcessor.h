@@ -27,6 +27,19 @@
 
 class EventProcessor;
 
+// Depth of the spell, aura and AreaTrigger script hooks running on this thread. A Spell constructed inside one is a
+// script's cast; a BasicEvent created inside one runs its Execute inside the scope again, so its casts are too.
+struct TC_COMMON_API SpellScriptScope
+{
+    SpellScriptScope() { Enter(); }
+    ~SpellScriptScope() { Leave(); }
+    SpellScriptScope(SpellScriptScope const&) = delete;
+    SpellScriptScope& operator=(SpellScriptScope const&) = delete;
+    static void Enter();
+    static void Leave();
+    static bool Active();
+};
+
 // Note. All times are in milliseconds here.
 
 class TC_COMMON_API BasicEvent
@@ -42,7 +55,7 @@ class TC_COMMON_API BasicEvent
 
     public:
         BasicEvent()
-          : m_abortState(AbortState::STATE_RUNNING), m_addTime(0), m_execTime(0) { }
+          : m_abortState(AbortState::STATE_RUNNING), m_addTime(0), m_execTime(0), m_createdInScript(SpellScriptScope::Active()) { }
 
         virtual ~BasicEvent() { }                           // override destructor to perform some actions on event removal
 
@@ -69,6 +82,7 @@ class TC_COMMON_API BasicEvent
         // these can be used for time offset control
         uint64 m_addTime;                                   // time when the event was added to queue, filled by event handler
         uint64 m_execTime;                                  // planned time of next execution, filled by event handler
+        bool m_createdInScript;                             // created inside a spell/aura/AreaTrigger script hook
 };
 
 template<typename T>

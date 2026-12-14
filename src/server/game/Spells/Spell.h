@@ -21,6 +21,7 @@
 #include "Concepts.h"
 #include "ConditionMgr.h"
 #include "DBCEnums.h"
+#include "EventProcessor.h"
 #include "Duration.h"
 #include "ModelIgnoreFlags.h"
 #include "ObjectGuid.h"
@@ -295,18 +296,6 @@ enum SpellEffectHandleMode
 typedef std::vector<std::pair<uint32, ObjectGuid>> DispelList;
 
 static const uint32 SPELL_INTERRUPT_NONPLAYER = 32747;
-
-// Depth of the spell/aura/AreaTrigger script hooks running on this thread: a spell constructed inside one is a script's cast.
-struct TC_GAME_API SpellScriptScope
-{
-    SpellScriptScope() { Enter(); }
-    ~SpellScriptScope() { Leave(); }
-    SpellScriptScope(SpellScriptScope const&) = delete;
-    SpellScriptScope& operator=(SpellScriptScope const&) = delete;
-    static void Enter();
-    static void Leave();
-    static bool Active();
-};
 
 class TC_GAME_API Spell
 {

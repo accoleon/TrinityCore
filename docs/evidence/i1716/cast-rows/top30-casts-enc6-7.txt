@@ -1,0 +1,65 @@
+== encounter 6 top 30 cast rows (spell|rows|players casting|name)
+188196|172|4| Lightning Bolt
+383328|165|3| Final Verdict
+51505|122|3| Lava Burst
+93402|115|3| Sunfire
+585|113|2| Smite
+44425|110|3| Arcane Barrage
+153595|102|1| Comet Storm
+8921|98|4| Moonfire
+5143|95|3| Arcane Missiles
+184575|92|3| Blade of Justice
+30451|91|3| Arcane Blast
+78674|85|2| Starsurge
+20473|85|2| Holy Shock
+774|81|2| Rejuvenation
+190984|73|2| Wrath
+20271|73|3| Judgment
+133|52|1| Fireball
+108853|51|1| Fire Blast
+11366|51|1| Pyroblast
+213771|50|1| Swipe
+415091|48|2| Shield of the Righteous
+335467|48|1| Shadow Word: Madness
+60103|44|1| Lava Lash
+470057|43|3| Voltaic Blaze
+1295924|42|3| Prismatic Bolt
+184367|42|1| Rampage
+117014|41|2| Elemental Blast
+50842|41|1| Blood Boil
+24275|40|3| Hammer of Wrath
+== encounter 7 top 30 cast rows (spell|rows|players casting|name)
+34026|355|6| Kill Command
+193455|348|6| Cobra Shot
+383328|213|4| Final Verdict
+8921|186|3| Moonfire
+217200|179|6| Barbed Shot
+17253|161|3| Bite
+16827|130|3| Claw
+184575|122|4| Blade of Justice
+184367|119|2| Rampage
+20271|83|4| Judgment
+774|82|2| Rejuvenation
+93402|72|2| Sunfire
+585|67|1| Smite
+61684|60|6| Dash
+24275|59|4| Hammer of Wrath
+6572|52|1| Revenge
+194153|49|1| Starfire
+280735|48|2| Execute
+361469|45|1| Living Flame
+78674|44|1| Starsurge
+49020|43|1| Obliterate
+23881|43|2| Bloodthirst
+85288|40|2| Raging Blow
+49143|39|1| Frost Strike
+467307|37|1| Rushing Wind Kick
+335096|37|2| Bloodbath
+281000|37|1| Execute
+77758|37|1| Thrash
+356995|36|1| Disintegrate
+6 item spells (trinket candidates) sample: [(1242173, 24)]
+7 item spells (trinket candidates) sample: []
+
+trinket uses present (ItemEffect spells): 1297761 Voracious Heart of Ula'tek 22, 1293316 Empowering Venom 16 (encounters 6+7)
+script children among the top 30: none found. Overrides that stay counted: Voltaic Blaze 470057, Prismatic Bolt 1295924, Bloodbath 335096, Execute 281000, Comet Storm 153595 (cast by the player's press)
