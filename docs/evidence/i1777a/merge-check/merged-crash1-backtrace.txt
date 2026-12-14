@@ -1,0 +1,12 @@
+#0  0x000055e251185dc0 in Unit::UpdatePetCombatState() ()
+#1  0x000055e2511847ba in Unit::SetMinion(Minion*, bool) ()
+#2  0x000055e250fbe1de in Minion::RemoveFromWorld() ()
+#3  0x000055e25119278b in Unit::CleanupBeforeRemoveFromMap(bool) ()
+#4  0x000055e25119289e in Unit::CleanupsBeforeDelete(bool) ()
+#5  0x000055e25125a656 in void ObjectGridCleaner::Visit<Creature>(GridRefManager<Creature>&) ()
+#6  0x000055e251389df3 in void NGrid<...>(TypeContainerVisitor<ObjectGridCleaner, TypeListContainer<GridRefManagerContainer, GameObject, Creature, DynamicObject, Corpse, 
+#7  0x000055e25137a4a1 in Map::UnloadGrid(NGrid<8u, TypeListContainer<GridRefManagerContainer, Player, Creature, Corpse, DynamicObject>, TypeListContainer<GridRefManagerC
+#8  0x000055e251257a87 in RemovalState::Update(Map&, NGrid<8u, TypeListContainer<GridRefManagerContainer, Player, Creature, Corpse, DynamicObject>, TypeListContainer<Grid
+#9  0x000055e25137f9f4 in Map::DelayedUpdate(unsigned int) ()
+#10 0x000055e2513929fd in MapManager::Update(unsigned int) ()
+#11 0x000055e2516b3a4d in World::Update(unsigned int) ()
