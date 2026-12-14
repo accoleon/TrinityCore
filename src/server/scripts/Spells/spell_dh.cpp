@@ -2093,10 +2093,6 @@ class spell_dh_hungering_slash : public AuraScript
         args.TriggeringAura = aurEff;
 
         target->CastSpell(target, SPELL_DH_VOIDSTEP, args);
-        if (Unit const* victim = target->GetVictim() ? target->GetVictim() : (target->IsPlayer() ? target->ToPlayer()->GetSelectedUnit() : nullptr))
-            TC_LOG_INFO("spells.cast", "Devourer: {} slash {} at victim {} dist {:.1f} 2d {:.1f} dz {:.1f} reach {:.1f} charging {} moving {}",
-                target->GetName(), GetId(), victim->GetName(), target->GetDistance(victim), target->GetExactDist2d(victim),
-                victim->GetPositionZ() - target->GetPositionZ(), victim->GetCombatReach(), target->HasUnitState(UNIT_STATE_CHARGING), target->isMoving());
         target->CastSpell(target->GetPosition(), SPELL_DH_HUNGERING_SLASH_DAMAGE, args);
         target->CastSpell(target, SPELL_DH_HUNGERING_SLASH_ENERGIZE, args);
 
@@ -2150,14 +2146,8 @@ class spell_dh_hungering_slash_damage : public SpellScript
             AddPct(pctMod, singularStrikes->GetAmount());
     }
 
-    void LogTargets(std::list<WorldObject*>& targets) const
-    {
-        TC_LOG_INFO("spells.cast", "Devourer: {} slash damage targets {}", GetCaster()->GetName(), targets.size());
-    }
-
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dh_hungering_slash_damage::LogTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_dh_hungering_slash_damage::HandleSoulFragments, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         CalcDamage += SpellCalcDamageFn(spell_dh_hungering_slash_damage::HandleSingularStrikes);
     }
