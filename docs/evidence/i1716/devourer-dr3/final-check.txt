@@ -1,0 +1,5 @@
+PASS  3  log  3 >= 2  BotEncounterReport: encounter .*Nek'zali.* closed kill after
+PASS  4  log  0 == 0  BotEncounterReport: encounter .*Nek'zali.* closed (wipe|fail
+PASS  5  log  31 >= 3  enters Void Metamorphosis with Hungering Slash: Reaper's Tol
+PASS  6  db  1 == 1  SELECT LOCATE('not has_aura(1217607) and not has_aura(123952
+check: 4 passed, 0 failed
