@@ -66,10 +66,11 @@ when knows(20473) and ready(20473) -> cast 20473 first(party_members, incoming_p
 # (Eternal Flame under Herald of the Sun) is the default, Light of Dawn only when many allies are hurt (4+ below 80 percent
 # inside its 15 yd radius), Shield of the Righteous when nobody needs healing. Lightsmith "trades some healing for more
 # damage" (Icy Veins): in a raid finder raid its Holy Power goes to Shield of the Righteous unless a member is below 60
-# percent (Word of Glory) or Light of Dawn's band holds. Retail raid finder Holy Paladins cast Shield of the Righteous a
+# percent (Word of Glory) or Light of Dawn's band holds; it needs the victim in melee range (a boss encounter holds the
+# party healer in the healer band, `BotAI::IsMeleeHealer`), else the Word of Glory rows spend. Retail raid finder Holy Paladins cast Shield of the Righteous a
 # median 6.7 times per minute, Eternal Flame 3.8 and Light of Dawn 2.5 (Warcraft Logs, ten ranked Nek'zali kills).
 when group_members >= 10 and knows(85222) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 80 and distance <= 15) >= 4 -> cast 85222
-when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and power(9) >= 5 and group_lowest_hp_pct >= 60 -> cast 415091 victim
+when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 5 and group_lowest_hp_pct >= 60 -> cast 415091 victim
 # Light of Dawn: 5 Holy Power, 3+ hurt members inside its 15 yd radius around the paladin (a party; the raid row is above).
 when group_members < 10 and knows(85222) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 95 and distance <= 15) >= 3 -> cast 85222
 # Eternal Flame (Herald of the Sun) / Word of Glory at 5 Holy Power on the hurt member.
@@ -90,7 +91,7 @@ when group_members >= 10 and knows(85222) and ready(85222) and power(9) >= 3 and
 when group_members < 10 and knows(85222) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 90 and distance <= 15) >= 3 -> cast 85222
 when knows(156322) and ready(156322) and power(9) >= 3 and target_projected_hp_pct < 85 -> cast 156322 party_member
 when group_members >= 10 and knows(432459) and knows(85673) and ready(85673) and power(9) >= 3 and target_projected_hp_pct < 60 -> cast 85673 party_member
-when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and power(9) >= 3 -> cast 415091 victim
+when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 -> cast 415091 victim
 when knows(85673) and ready(85673) and power(9) >= 3 and target_projected_hp_pct < 85 -> cast 85673 party_member
 # Holy Light (7 percent mana, 32.5 spell power, 2 s) is the situational big heal: a member projected below 75 percent
 # with 30 percent mana while Holy Shock is on cooldown and no Infusion of Light is up (a plain Flash of Light would not lift
@@ -110,8 +111,8 @@ when knows(432459) and ready(432459) and in_combat and not has_aura(432478) and 
 when knows(432459) and ready(432459) and in_combat and has_aura(432478) and any(party_members, role == damage) -> cast 432459 first(party_members, role == damage)
 when knows(432459) and ready(432459) and in_combat and has_aura(432478) -> cast 432459 self
 # Damage while no member is below 85 percent: Shield of the Righteous (it returns mana: item 1129) at 5 Holy Power (415091 is Holy's override of 53600).
-when knows(415091) and ready(415091) and victim and in_combat and power(9) >= 5 and group_lowest_hp_pct >= 85 -> cast 415091 victim
-when not knows(415091) and knows(53600) and ready(53600) and victim and in_combat and power(9) >= 5 and group_lowest_hp_pct >= 85 -> cast 53600 victim
+when knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 5 and group_lowest_hp_pct >= 85 -> cast 415091 victim
+when not knows(415091) and knows(53600) and ready(53600) and victim and in_combat and victim_distance <= 5 and power(9) >= 5 and group_lowest_hp_pct >= 85 -> cast 53600 victim
 # Holy Shock offensively.
 when knows(20473) and ready(20473) and victim and in_combat and group_lowest_hp_pct >= 85 -> cast 20473 victim
 # Judgment on cooldown (Righteous Judgment 414113 drops Consecration at the target). With the Hammer of Wrath talent
@@ -120,8 +121,8 @@ when knows(20473) and ready(20473) and victim and in_combat and group_lowest_hp_
 # Hammer of Wrath outside Avenging Wrath (24275 is Retribution's and is never known).
 when knows(275773) and ready(275773) and victim and in_combat -> cast 275773 victim
 # Shield of the Righteous at 3+.
-when knows(415091) and ready(415091) and victim and in_combat and power(9) >= 3 and group_lowest_hp_pct >= 85 -> cast 415091 victim
-when not knows(415091) and knows(53600) and ready(53600) and victim and in_combat and power(9) >= 3 and group_lowest_hp_pct >= 85 -> cast 53600 victim
+when knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 and group_lowest_hp_pct >= 85 -> cast 415091 victim
+when not knows(415091) and knows(53600) and ready(53600) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 and group_lowest_hp_pct >= 85 -> cast 53600 victim
 # Consecration by hand only before Righteous Judgment is known.
 when knows(26573) and not knows(414113) and ready(26573) and in_combat and enemies_within(8) >= 1 and not own_aura_up(26573) -> cast 26573
 # Item 1170: the filler for the topped-off window (no member in a heal band, Holy Shock and Judgment recharging, Holy Power
