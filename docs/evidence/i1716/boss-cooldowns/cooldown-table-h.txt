@@ -1,0 +1,73 @@
+spec | cooldown | gate | ref first cast s (per reference player) | before: trash casts / first boss cast s | after: trash casts / first boss cast s
+
+== cx roster against Qd8PDF6ZC7MtLWXG#22
+DeathKnight-Frost      | Raise Dead                     | gated   | 38.0             | 2/69.7                                   | 0/0.5
+DeathKnight-Frost      | Empower Rune Weapon            | -       | not cast         | 8/11.7                                   | 7/15.8
+DeathKnight-Frost      | Pillar of Frost                | -       | 3.1              | 3/26.4                                   | 3/21.1
+DeathKnight-Frost      | Frostwyrm's Fury               | gated   | 0.1              | 2/71.8                                   | 0/21.3
+DeathKnight-Frost      | Reaper's Mark                  | -       | 2.1              | 2/10.4                                   | 3/26.8
+DeathKnight-Frost      | Breath of Sindragosa           | gated   | 37.2             | 2/80.5                                   | 0/22.9
+DemonHunter-Devourer   | Void Metamorphosis             | already | not cast         | 0/16.2                                   | 0/16.9
+DemonHunter-Devourer   | The Hunt                       | already | not cast         | 0/16.5                                   | 0/17.3
+Druid-Balance          | Fury of Elune                  | -       | 6.3              | 4/12.7                                   | 4/14.7
+Druid-Guardian         | Incarnation: Guardian of Ursoc | gated   | 79.0             | 1/71.5                                   | 0/5.6
+Druid-Guardian         | Lunar Beam                     | -       | 4.6              | 3/13.6                                   | 3/12.1
+Evoker-Devastation     | Deep Breath                    | gated   | 63.1             | 1/67.6                                   | 0/-
+Evoker-Devastation     | Tip the Scales                 | gated   | 101.3            | 1/21.4                                   | 0/5.8
+Evoker-Devastation     | Dragonrage                     | gated   | 167.5            | 1/11.7                                   | 0/0.7
+Hunter-BeastMastery    | Bestial Wrath                  | -       | 1.4, 2.0, 2.0, 2.7, 3.0, 10.5 | 4/19.9, 4/20.6, 4/19.4, 4/19.6, 4/20.2, 4/19.6 | 4/20.8, 4/21.0, 4/19.9, 4/20.4, 4/19.6, 4/21.1
+Mage-Arcane            | Time Warp                      | already | 3.2              | 0/0.3                                    | 0/0.5
+Mage-Arcane            | Touch of the Magi              | -       | 5.7              | 0/3.2                                    | 0/3.5
+Mage-Arcane            | Arcane Surge                   | already | 0.9              | 0/3.2                                    | 0/3.5
+Monk-Mistweaver        | Touch of Death                 | gated   | 176.2            | 1/158.6                                  | 0/-
+Monk-Mistweaver        | Invoke Yu'lon                  | gated   | not cast         | 1/50.1                                   | 0/6.1
+Monk-Mistweaver        | Celestial Conduit              | gated   | 87.1             | 1/77.2                                   | 0/12.2
+Paladin-Holy           | Avenging Wrath                 | gated   | 186.6            | 1/9.4                                    | 0/0.3
+Paladin-Holy           | Divine Toll                    | -       | 5.4              | 1/9.6                                    | 1/39.2
+Paladin-Retribution    | Avenging Wrath                 | gated   | 1.5, 2.9         | 0/-, 0/-, 2/19.1, 2/19.3                 | 0/-, 0/-, 0/0.5, 0/0.6
+Paladin-Retribution    | Wake of Ashes                  | -       | not cast         | 4/20.7, 4/22.6, 3/12.2, 3/11.9           | 3/5.0, 3/5.0, 4/23.8, 4/23.7
+Paladin-Retribution    | Execution Sentence             | -       | 1.1, 2.9, 9.3    | 2/19.9, 0/-, 2/20.5, 2/20.0              | 3/50.4, 0/-, 3/51.3, 3/50.8
+Paladin-Retribution    | Divine Toll                    | -       | 4.6, 9.9, 10.3, 16.8 | 1/3.3, 2/0.6, 2/3.2, 1/0.6               | 2/6.9, 2/6.9, 2/2.5, 2/1.8
+Priest-Discipline      | Power Infusion                 | gated   | 9.7              | 1/11.7                                   | 0/0.7
+Priest-Discipline      | Evangelism                     | already | 185.8            | 0/3.8                                    | 0/5.9
+Warrior-Arms           | Avatar                         | gated   | not cast         | 2/70.1                                   | 0/0.4
+Warrior-Arms           | Colossus Smash                 | -       | 88.1             | 4/19.7                                   | 4/14.9
+Warrior-Fury           | Recklessness                   | gated   | 3.1, 5.4         | 3/40.2, 3/41.9                           | 0/0.5, 0/0.5
+Warrior-Fury           | Odyn's Fury                    | -       | 3.6, 21.1        | 2/0.3, 3/35.3                            | 3/27.8, 3/27.1
+Warrior-Protection     | Avatar                         | gated   | not cast         | 2/24.6                                   | 0/1.0
+
+== p roster against YrXcwT3CxzbGtPQg#1
+Druid-Balance          | Celestial Alignment            | gated   | 22.0             | 3/94.9, 0/-                              | 0/1.7, 0/-
+Druid-Balance          | Fury of Elune                  | -       | 5.8              | 0/-, 3/7.3                               | 0/-, 3/12.3
+Druid-Balance          | Force of Nature                | -       | 33.7             | 3/25.6, 0/-                              | 3/34.6, 0/-
+Druid-Balance          | Convoke the Spirits            | gated   | 6.3              | 2/2.2, 0/-                               | 0/3.3, 0/-
+Druid-Guardian         | Incarnation: Guardian of Ursoc | gated   | 3.6              | 1/36.7                                   | 0/0.5
+Druid-Guardian         | Lunar Beam                     | -       | 2.9              | 2/5.1                                    | 2/6.9
+Mage-Arcane            | Touch of the Magi              | -       | 5.6, 6.1, 19.9   | 0/3.0, 0/3.3, 0/3.1                      | 0/3.6, 0/4.3, 0/5.3
+Mage-Arcane            | Arcane Surge                   | already | 3.8, 4.3, 4.8    | 0/3.2, 0/3.2, 0/3.2                      | 0/4.5, 0/3.3, 0/4.6
+Mage-Fire              | Combustion                     | already | 7.4              | 0/0.5                                    | 0/1.9
+Mage-Frost             | Time Warp                      | already | not cast         | 0/0.5                                    | 0/4.4
+Mage-Frost             | Frozen Orb                     | -       | 18.4             | 2/4.7                                    | 2/4.6
+Paladin-Holy           | Avenging Wrath                 | gated   | 8.0              | 2/95.7, 2/94.4                           | 0/4.4, 0/0.5
+Paladin-Holy           | Divine Toll                    | -       | not cast         | 0/7.7, 0/-                               | 2/37.2, 0/-
+Paladin-Retribution    | Avenging Wrath                 | gated   | 3.4, 3.8, 7.5    | 2/0.7, 2/0.7, 2/0.7                      | 0/0.6, 0/0.6, 0/0.5
+Paladin-Retribution    | Wake of Ashes                  | -       | not cast         | 3/1.6, 3/1.7, 3/1.6                      | 3/18.8, 3/18.8, 3/20.5
+Paladin-Retribution    | Execution Sentence             | -       | 3.4, 5.4, 7.8    | 2/0.9, 2/0.9, 2/0.9                      | 2/6.6, 2/4.8, 2/4.7
+Paladin-Retribution    | Divine Toll                    | -       | 6.5, 11.0, 46.5  | 2/5.0, 2/3.5, 2/3.5                      | 2/9.2, 2/8.2, 2/13.5
+Priest-Discipline      | Power Infusion                 | gated   | not cast         | 2/96.5                                   | 0/0.4
+Priest-Discipline      | Evangelism                     | already | not cast         | 0/6.3                                    | 0/3.5
+Priest-Holy            | Divine Hymn                    | -       | not cast         | 0/66.0                                   | 0/158.5
+Priest-Shadow          | Power Infusion                 | gated   | 83.2             | 2/94.9                                   | 0/0.8
+Priest-Shadow          | Halo                           | -       | 3.9              | 2/7.3                                    | 2/10.0
+Priest-Shadow          | Voidform                       | gated   | 85.4             | 2/110.3                                  | 0/10.9
+Priest-Shadow          | Tentacle Slam                  | -       | not cast         | 7/1.7                                    | 6/1.6
+Shaman-Elemental       | Ascendance                     | already | 3.9, 6.2         | 0/1.5, 0/1.4                             | 0/1.9, 0/2.6
+Shaman-Elemental       | Stormkeeper                    | -       | 1.5, 4.3         | 3/17.4, 3/23.3                           | 3/40.2, 3/32.3
+Shaman-Elemental       | Ancestral Swiftness            | -       | 1.2, 1.6         | 3/0.9, 3/0.9                             | 3/24.1, 3/21.5
+Shaman-Enhancement     | Doom Winds                     | -       | 4.4              | 2/0.6                                    | 2/4.7
+Shaman-Enhancement     | Surging Totem                  | -       | not cast         | 2/1.3                                    | 2/5.6
+Warrior-Arms           | Avatar                         | gated   | 8.8              | 2/34.6                                   | 0/0.6
+Warrior-Arms           | Colossus Smash                 | -       | 8.6              | 3/1.5                                    | 3/13.3
+Warrior-Fury           | Recklessness                   | gated   | 3.2              | 3/39.0                                   | 0/0.5
+Warrior-Fury           | Avatar                         | gated   | 2.8              | 2/35.1                                   | 0/0.7
+Warrior-Fury           | Odyn's Fury                    | -       | not cast         | 3/33.0                                   | 3/40.9
