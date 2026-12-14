@@ -1,0 +1,25 @@
+Reference YrXcwT3CxzbGtPQg#1 (156.1 s), DeathKnight-Blood#24 and its pets, summed from `wcl-ref events 3470 --difficulty raid-finder --ability ... --json` damage/cast events
+ability_id ability source | damage(amount+absorbed) damage_events casts per_event
+49998 Death Strike | DeathKnight-Blood#24 | 4108225 38 37 108111
+1 Melee | DeathKnight-Blood#24 | 1291195 90 90 14346
+49998 Death Strike | Rune Weapon | 733041 29 0 25277
+50842 Blood Boil | DeathKnight-Blood#24 | 703633 42 33 16753
+206930 Heart Strike | DeathKnight-Blood#24 | 659676 36 36 18324
+433895 Vampiric Strike | DeathKnight-Blood#24 | 613599 25 24 24543
+55078 Blood Plague | DeathKnight-Blood#24 | 298596 53 0 5633
+433895 Vampiric Strike | Rune Weapon | 271505 36 0 7541
+55078 Blood Plague | Rune Weapon | 269400 132 0 2040
+50842 Blood Boil | Rune Weapon | 241810 39 0 6200
+52212 Death and Decay | DeathKnight-Blood#24 | 189008 126 0 1500
+1 Melee | Blood Beast | 84910 33 33 2573
+1 Melee | Rune Weapon | 71438 73 73 978
+1 Melee | Risen Ghoul | 58554 75 75 780
+43265 Death and Decay | DeathKnight-Blood#24 | 0 0 10 0
+434144 Infliction of Sorrow | DeathKnight-Blood#24 | 332059 25 25 13282
+1305374 Devour Morsel | DeathKnight-Blood#24 | 231657 25 0 9266
+1286970 Rune of Unleashed Fire | DeathKnight-Blood#24 | 135666 24 0 5652
+1287663 Rune of Lingering | DeathKnight-Blood#24 | 42868 117 0 366
+195292 Death's Caress | DeathKnight-Blood#24 | 33815 9 9 3757
+195182 Marrowrend | DeathKnight-Blood#24 | 16112 1 1 16112
+195182 Marrowrend | Rune Weapon | 4960 1 0 4960
+195292 Death's Caress | Rune Weapon | 4202 3 0 1400
