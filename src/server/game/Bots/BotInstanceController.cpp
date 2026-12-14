@@ -20,6 +20,7 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotRotationMgr.h"
+#include "BotPositionOrders.h"
 #include "BotSoakOrders.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -47,6 +48,8 @@ namespace
     constexpr uint32 BOT_INSTANCE_DISPEL_PLAN_INTERVAL_MS = 100;
     /// The soak orders are planned this often.
     constexpr uint32 BOT_INSTANCE_SOAK_PLAN_INTERVAL_MS = 100;
+    /// The walk-out and stand orders are planned this often.
+    constexpr uint32 BOT_INSTANCE_POSITION_PLAN_INTERVAL_MS = 100;
 
     /// The controllers this thread holds, innermost last.
     thread_local std::vector<BotInstanceController*> tHeld;
@@ -489,6 +492,11 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _soakBoard.LastPlanMs = now;
         BotSoakOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_positionBoard.LastPlanMs, now) >= BOT_INSTANCE_POSITION_PLAN_INTERVAL_MS)
+    {
+        _positionBoard.LastPlanMs = now;
+        BotPositionOrders::Plan(*this, map);
     }
     if (_nextCloseMs && now < _nextCloseMs)
         return;

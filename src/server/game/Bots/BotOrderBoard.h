@@ -26,7 +26,7 @@
 #include <vector>
 
 /// The one order board of an instance: every order the instance controller gives a bot - a kick, a tactic, a group
-/// cooldown, an external, a dispel, a soak - as one record (`Order`) with one id sequence, one state machine, one reason enum and one
+/// cooldown, an external, a dispel, a soak, a walk-out, a stand - as one record (`Order`) with one id sequence, one state machine, one reason enum and one
 /// change stream.
 ///
 /// A record holds the fields every kind has and, in the member of its kind, the fields only that kind uses. The kinds'
@@ -38,7 +38,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -170,6 +170,29 @@ namespace BotOrder
         float DistanceYd = 0.0f;        // the bot's distance from the centre when the order was issued
     };
 
+    /// The place a position order (`WalkOut`, `Stand`) gives its bot.
+    enum class PositionRole : uint8 { WalkOut, Tank, Melee, Ranged, Healer };
+    char const* PositionRoleName(PositionRole role);
+
+    /// The fields of a position order. A walk-out's `Target` is the caster and its `Spell` the walk-out cast; a stand's
+    /// `Target` is the boss.
+    struct PositionFields
+    {
+        PositionRole Role = PositionRole::WalkOut;
+        ObjectGuid CastId;              // a walk-out's cast instance (Spell::m_castId)
+        float X = 0.0f;                 // the spot
+        float Y = 0.0f;
+        float ToleranceYd = 3.0f;       // the bot stands within this of the spot: reached
+        uint32 DeadlineMs = 0;          // reach by: the outcome is read from the bot's position then
+        float Bearing = 0.0f;           // a stand's bearing from the no-go centre (a melee slot: its turn off the boss's back)
+        float RadiusYd = 0.0f;          // a stand's distance from the no-go centre (a melee slot: from the boss)
+        uint8 Slot = 0;                 // the bot's place among the members of its role (0 first)
+        uint8 Of = 0;                   // the members of its role
+        bool Edge = false;              // a walk-out to the arena's edge: the spot is held until the cast's last impact
+        float TravelYd = 0.0f;          // from the bot to the spot when the order was issued
+        float ClearYd = 0.0f;           // a walk-out spot's distance to the nearest other member when it was issued
+    };
+
     struct Order
     {
         uint64 Id = 0;                  // one sequence for every kind
@@ -193,6 +216,7 @@ namespace BotOrder
         ExternalFields External;
         DispelFields Dispel;
         SoakFields Soak;
+        PositionFields Position;
     };
 
     /// One state change, as the order stood after it.
@@ -243,8 +267,9 @@ namespace BotOrder
     // ---- the rules between kinds -----------------------------------------------------------------------------------
 
     /// Whether \a bot holds an unfired (Issued, Accepted) tactic, group cooldown or external order of a kind other than
-    /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown) and soak
-    /// orders (where the bot stands, not what it casts) neither make a bot busy nor are blocked by this rule.
+    /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown) and soak,
+    /// walk-out and stand orders (where the bot stands, not what it casts) neither make a bot busy nor are blocked by this
+    /// rule.
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
 
     /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun

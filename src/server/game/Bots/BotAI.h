@@ -33,6 +33,13 @@
 namespace BotEncounter
 {
     struct Policy;
+    struct WalkOutRule;
+}
+
+namespace BotOrder
+{
+    enum class PositionRole : uint8;
+    struct Order;
 }
 
 class Player;
@@ -608,6 +615,9 @@ private:
 public:
     /// The current victim of \a mob's threat list, else its plain victim.
     static Unit* ThreatVictimOf(Unit* mob);
+    /// Whether \a bot can stand at the walk-out spot (x, y): a floor it reaches, outside the fight's ground hazards (the
+    /// controller's walk-out plan asks it of its best spots, `BotPositionOrders::Plan`).
+    static bool WalkOutSpotUsable(Player* bot, float x, float y);
     /// The party member other than \a bot (and not another party tank) that \a mob's
     /// current victim is, or nullptr: the "loose" test the tank view and the rotation's
     /// `untaunted` target, `target_loose` and `loose_enemies` gates share.
@@ -712,8 +722,22 @@ private:
     bool UpdateEncounterArena();
     bool _encounterArenaOut = false;
     /// The target of an encounter's walk-out cast (or the carrier of its aura) walks the rule's yards from the other
-    /// members until the cast and the aura end; true while that owns the bot's movement.
+    /// members until the cast and the aura end; true while that owns the bot's movement. On an instance whose controller
+    /// plans the bot's party the spot is the controller's walk-out order (`ExecuteWalkOutOrder`); elsewhere the bot picks
+    /// it itself.
     bool UpdateEncounterWalkOut();
+    /// The executor of the bot's walk-out order for \a caster's cast of \a rule (`BotPositionPlan`): refuses it while it
+    /// is not fired when the bot is held in place or cannot reach the spot before the cast ends, takes the order's spot as
+    /// the walk-out's and fires it once the bot stands there. No value when the controller does not plan the bot's party;
+    /// false when the order is refused, closed without a spot, or not yet given.
+    Optional<bool> ExecuteWalkOutOrder(BotEncounter::WalkOutRule const& rule, Unit* caster, bool landed);
+    /// Acknowledges the bot's new walk-out and stand orders (accepted, or refused when it is held in place); the
+    /// executors carry them out.
+    void AckPositionOrders();
+    /// The bot's current stand order (`BotPositionPlan::Lane::StandOf`) when its place is \a role; no value otherwise.
+    Optional<BotOrder::Order> StandOrder(BotOrder::PositionRole role);
+    /// Fires the bot's stand order \a id: it stands at its place.
+    void FireStandOrder(uint64 id);
     /// The tank the encounter's boss is on holds it at the encounter's stand (the rule's distance from the no-go disk's
     /// centre on its bearing); a party tank whose boss is on the other tank stands as melee. True while that owns the
     /// movement.
@@ -1087,6 +1111,7 @@ private:
     uint32 _encounterWalkOutHoldUntilMs = 0;  // an edge walk keeps its spot until then: the cast's last echo has landed
     uint32 _encounterWalkOutRepickMs = 0;     // the last time the edge spot was re-checked
     bool _encounterWalkOutRefusedLogged = false;
+    bool _encounterWalkOutOrdered = false;     // the walk-out's spot is the controller's order: the bot picks none itself
     /// The other tank walks back into taunt range of a boss casting a walk-out cast at the tank that holds it.
     bool _encounterTauntReturn = false;
     /// A tank's taunt reaches this far; a tank coming back for a walk-out cast stops this close.

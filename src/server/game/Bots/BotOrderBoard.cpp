@@ -29,6 +29,21 @@ namespace BotOrder
             case OrderKind::External:      return "external";
             case OrderKind::Dispel:        return "dispel";
             case OrderKind::Soak:          return "soak";
+            case OrderKind::WalkOut:       return "walk_out";
+            case OrderKind::Stand:         return "stand";
+        }
+        return "unknown";
+    }
+
+    char const* PositionRoleName(PositionRole role)
+    {
+        switch (role)
+        {
+            case PositionRole::WalkOut: return "walk_out";
+            case PositionRole::Tank:    return "tank";
+            case PositionRole::Melee:   return "melee";
+            case PositionRole::Ranged:  return "ranged";
+            case PositionRole::Healer:  return "healer";
         }
         return "unknown";
     }
@@ -192,7 +207,8 @@ namespace BotOrder
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own)
     {
         for (Order const& order : board.All())
-            if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != OrderKind::Soak && order.Kind != own
+            if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != OrderKind::Soak && order.Kind != OrderKind::WalkOut
+                && order.Kind != OrderKind::Stand && order.Kind != own
                 && IsUnfired(order.State))
                 return true;
         return false;

@@ -32,6 +32,7 @@
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotOrderEmit.h"
+#include "BotPositionOrders.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
 #include "BotFightMgr.h"
@@ -3406,6 +3407,7 @@ void BotAI::UpdateInstanceParty()
             ReleaseMove(owner);
         return active;
     };
+    AckPositionOrders();
     if (mechanic(MoveOwner::Soak, "UpdateEncounterSoak", UpdateEncounterSoak()))
         return;
 
@@ -14347,6 +14349,147 @@ void BotAI::SampleEncounterStand()
         .Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Emit();
 }
 
+bool BotAI::WalkOutSpotUsable(Player* bot, float x, float y)
+{
+    if (!bot || !bot->IsInWorld())
+        return false;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot);
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE);
+    if (EncounterSpotInHazard(bot, hazards, policy, x, y))
+        return false;
+    VictimHold const noHold;
+    float z = 0.0f;
+    return EscapeSpotUsable(bot, noHold, x, y, z);
+}
+
+void BotAI::AckPositionOrders()
+{
+    Group const* const group = me->GetGroup();
+    if (!group)
+        return;
+    BotControllerRef const controller = BotControllerRef::OfObject(me);
+    if (!controller || !controller->PositionLane().Planned(group->GetGUID()))
+        return;
+    BotOrder::Board& board = controller->OrderBoard();
+    std::vector<uint64> ids;
+    for (BotOrder::Order const& order : board.All())
+        if ((order.Kind == BotOrder::OrderKind::WalkOut || order.Kind == BotOrder::OrderKind::Stand) && order.Bot == me->GetGUID()
+            && order.State == BotOrder::OrderState::Issued)
+            ids.push_back(order.Id);
+    if (ids.empty())
+        return;
+    bool const held = me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT);
+    BotOrder::Reason const refusal = !me->IsAlive() ? BotOrder::Reason::Dead : held ? BotOrder::Reason::Stunned : BotOrder::Reason::None;
+    uint32 const now = getMSTime();
+    for (uint64 const id : ids)
+        board.Ack(id, refusal, now);
+    BotOrder::EmitChanges(board, me->GetMap());
+}
+
+Optional<BotOrder::Order> BotAI::StandOrder(BotOrder::PositionRole role)
+{
+    Group const* const group = me->GetGroup();
+    if (!group)
+        return {};
+    BotControllerRef const controller = BotControllerRef::OfObject(me);
+    if (!controller)
+        return {};
+    BotPositionPlan::Lane lane = controller->PositionLane();
+    if (!lane.Planned(group->GetGUID()))
+        return {};
+    BotOrder::Order const* const order = lane.StandOf(me->GetGUID());
+    if (!order || order->Position.Role != role)
+        return {};
+    return *order;
+}
+
+void BotAI::FireStandOrder(uint64 id)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(me);
+    if (controller && controller->PositionLane().Fire(id, getMSTime()))
+        BotOrder::EmitChanges(controller->OrderBoard(), me->GetMap());
+}
+
+Optional<bool> BotAI::ExecuteWalkOutOrder(BotEncounter::WalkOutRule const& rule, Unit* caster, bool landed)
+{
+    Group const* const group = me->GetGroup();
+    if (!group || !caster)
+        return {};
+    Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+    if (!spell || spell->GetSpellInfo()->Id != rule.CastSpell || !BotPositionOrders::PlansWalkOut(rule.Yards, ThreatVictimOf(caster) == me))
+        return {};
+    Optional<BotOrder::Order> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return {};
+        BotPositionPlan::Lane lane = controller->PositionLane();
+        if (!lane.Planned(group->GetGUID()))
+            return {};
+        if (BotOrder::Order const* const order = lane.WalkOutOf(me->GetGUID(), caster->GetGUID(), spell->m_castId))
+            mine = *order;
+    }
+    // The controller plans this walk-out: the bot picks no spot of its own for the cast.
+    _encounterWalkOutOrdered = true;
+    if (!mine || mine->State == BotOrder::OrderState::Refused || mine->State == BotOrder::OrderState::Cancelled
+        || mine->State == BotOrder::OrderState::Expired)
+        return false;
+
+    // The executor's check, on every tick until the bot stands at the spot: held in place, or the spot out of the run's
+    // reach in the time the order leaves.
+    uint32 const now = getMSTime();
+    float const spotYd = me->GetExactDist2d(mine->Position.X, mine->Position.Y);
+    bool const arrived = spotYd <= 1.5f;
+    BotOrder::Reason refusal = BotOrder::Reason::None;
+    if (BotOrder::IsUnfired(mine->State) && !arrived)
+    {
+        float const runSeconds = float(std::max<int64>(BotOrder::Diff(mine->Position.DeadlineMs, now), 0)) / 1000.0f;
+        if (!me->IsAlive())
+            refusal = BotOrder::Reason::Dead;
+        else if (me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT))
+            refusal = BotOrder::Reason::Stunned;
+        else if (spotYd > mine->Position.ToleranceYd + me->GetSpeed(MOVE_RUN) * runSeconds)
+            refusal = BotOrder::Reason::Range;
+    }
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return {};
+        BotOrder::Board& board = controller->OrderBoard();
+        if (mine->State == BotOrder::OrderState::Issued || refusal != BotOrder::Reason::None)
+            board.Ack(mine->Id, refusal, now);
+        if (refusal == BotOrder::Reason::None && arrived && BotOrder::IsUnfired(mine->State))
+            controller->PositionLane().Fire(mine->Id, now);
+        BotOrder::EmitChanges(board, me->GetMap());
+    }
+    if (refusal != BotOrder::Reason::None)
+    {
+        // The bot gives the spot up; the controller orders another one, or none.
+        _encounterWalkOut = false;
+        return false;
+    }
+
+    if (!_encounterWalkOut || _encounterWalkOutSpell != rule.CastSpell
+        || std::hypot(_encounterWalkOutX - mine->Position.X, _encounterWalkOutY - mine->Position.Y) > 0.5f)
+    {
+        _encounterWalkOut = true;
+        _encounterWalkOutSpell = rule.CastSpell;
+        _encounterWalkOutX = mine->Position.X;
+        _encounterWalkOutY = mine->Position.Y;
+        _encounterWalkOutZ = EncounterSpotFloor(me, mine->Position.X, mine->Position.Y);
+        _encounterWalkOutEdge = mine->Position.Edge;
+        _encounterWalkOutLanded = landed;
+        BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
+        BotEvent("Combat", "encounter", "walk_out").Bot(me).UInt("encounter", policy ? policy->DungeonEncounterId : 0)
+            .UInt("spell", rule.CastSpell).Str("result", mine->Position.Edge ? "order_edge" : "order").Str("caster", caster->GetName())
+            .Bool("casting", true).Real("spot_boss_yd", caster->GetExactDist2d(_encounterWalkOutX, _encounterWalkOutY))
+            .Bool("boss_on_me", ThreatVictimOf(caster) == me).Real("spot_x", _encounterWalkOutX).Real("spot_y", _encounterWalkOutY)
+            .Real("travel_yd", spotYd).Real("nearest_member_yd", mine->Position.ClearYd).UInt("order_id", mine->Id)
+            .UInt("attempt", mine->Attempt).Emit();
+    }
+    return true;
+}
+
 bool BotAI::UpdateEncounterWalkOut()
 {
     auto release = [this](char const* why)
@@ -14369,6 +14512,7 @@ bool BotAI::UpdateEncounterWalkOut()
         _encounterWalkOutRefusedLogged = false;
         _encounterWalkOutHoldUntilMs = 0;
         _encounterWalkOutRepickMs = 0;
+        _encounterWalkOutOrdered = false;
         return false;
     };
 
@@ -14474,6 +14618,11 @@ bool BotAI::UpdateEncounterWalkOut()
             .Real("spot_yd", std::hypot(me->GetPositionX() - _encounterWalkOutX, me->GetPositionY() - _encounterWalkOutY)).Emit();
     }
 
+    // On an instance whose controller plans the walk-out, the spot is its order's.
+    if (casting && caster && !holding)
+        if (Optional<bool> const ordered = ExecuteWalkOutOrder(*rule, caster, landed); ordered && !*ordered)
+            return false;
+
     // The target that holds the casting boss walks out for the cast, and the other tank taunts the boss when the cast
     // lands (UpdateEncounterTankSwap), so the boss stays at its stand. Without another tank whose taunt is ready by then,
     // it steps only a few yards out on the side away from the disk: the boss, which follows it when the cast ends, stays
@@ -14535,7 +14684,10 @@ bool BotAI::UpdateEncounterWalkOut()
             _encounterWalkOutRepickMs = holdNow ? holdNow : 1;
         }
     }
-    if (!_encounterWalkOut || _encounterWalkOutSpell != rule->CastSpell || repick)
+    // A walk-out the controller ordered keeps the order's spot; only the re-pick while echoes are in flight is the bot's.
+    if (_encounterWalkOutOrdered && !_encounterWalkOut)
+        return false;
+    if ((!_encounterWalkOutOrdered && (!_encounterWalkOut || _encounterWalkOutSpell != rule->CastSpell)) || repick)
     {
         float sumX = 0.0f;
         float sumY = 0.0f;
@@ -14747,17 +14899,28 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
     // boss, which comes to melee reach of it, stops about BossYd from the centre.
     float const reach = me->GetMeleeRange(boss);
     float standYd = noGo.Rule->Stand.BossYd + std::max(reach - 1.0f, 2.0f);
+    float bearing = noGo.Rule->Stand.Bearing;
+    // On an instance whose controller plans the stand, the place is the tank's stand order's.
+    Optional<BotOrder::Order> const order = StandOrder(BotOrder::PositionRole::Tank);
+    bool const ordered = order && order->Target == boss->GetGUID();
+    if (ordered)
+    {
+        standYd = order->Position.RadiusYd;
+        bearing = order->Position.Bearing;
+    }
     // A boss left farther out than its stand (it followed a member out) comes back in only when its tank stands nearer
     // the centre by as much: it walks no closer than melee reach of the tank.
     float const bossOut = std::hypot(boss->GetPositionX() - noGo.X, boss->GetPositionY() - noGo.Y) - noGo.Rule->Stand.BossYd;
     if (victim == me && bossOut > 3.0f)
         standYd = std::max(standYd - bossOut, noGo.Radius + me->GetCombatReach() + 1.5f);
-    float const x = noGo.X + std::cos(noGo.Rule->Stand.Bearing) * standYd;
-    float const y = noGo.Y + std::sin(noGo.Rule->Stand.Bearing) * standYd;
+    float const x = noGo.X + std::cos(bearing) * standYd;
+    float const y = noGo.Y + std::sin(bearing) * standYd;
     float const z = EncounterSpotFloor(me, x, y);
 
     uint32 const now = getMSTime();
     float const away = me->GetExactDist2d(x, y);
+    if (ordered && order->State == BotOrder::OrderState::Accepted && away <= 1.5f)
+        FireStandOrder(order->Id);
     if (_encounterStandKind != 1 || getMSTimeDiff(_encounterStandLogMs, now) >= 5000)
     {
         _encounterStandKind = 1;
@@ -14830,7 +14993,15 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
     // turned until it is outside the disk; each member a little apart from the others.
     Unit* const targetVictim = target->GetVictim();
     float base = (targetVictim && targetVictim != me) ? target->GetOrientation() + float(M_PI) : target->GetAbsoluteAngle(me);
-    base += (float(me->GetGUID().GetCounter() % 5) - 2.0f) * 0.2f;
+    // On an instance whose controller plans the stand, the turn is the bot's melee stand order's.
+    Optional<BotOrder::Order> const order = StandOrder(BotOrder::PositionRole::Melee);
+    bool const ordered = order && order->Target == target->GetGUID();
+    base += ordered ? order->Position.Bearing : (float(me->GetGUID().GetCounter() % 5) - 2.0f) * 0.2f;
+    auto fireOrder = [&]()
+    {
+        if (ordered && order->State == BotOrder::OrderState::Accepted)
+            FireStandOrder(order->Id);
+    };
     // Close in at the target, as players stand at a large boss (its own reach puts the rim of a melee swing yards out):
     // a stand at the rim of the reach falls out of it at the target's first step.
     constexpr float MeleeRimStandYd = 5.0f;
@@ -14995,6 +15166,7 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
             }
             _meleeChaseGenerator = nullptr;
             FaceForAction(me, target);
+            fireOrder();
             return true;
         }
     }
@@ -15012,6 +15184,7 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
         me->StopMoving();
     }
     FaceForAction(me, target);
+    fireOrder();
     return true;
 }
 
@@ -15095,6 +15268,10 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     std::size_t const rank = std::size_t(self - same.begin());
     float const offset = same.size() > 1 ? -arc + 2.0f * arc * float(rank) / float(same.size() - 1) : 0.0f;
     float bearing = noGo.Rule->Stand.Bearing + offset;
+    // On an instance whose controller plans the stand, the slot is the bot's stand order's.
+    Optional<BotOrder::Order> const order = StandOrder(healer ? BotOrder::PositionRole::Healer : BotOrder::PositionRole::Ranged);
+    if (order)
+        bearing = order->Position.Bearing;
 
     // A slot in a ground hazard (a Latent Cultist left on the floor), or on the way a walking hazard (a Latent Cultist
     // circling the well with its area, a Restless Amani) takes over the next EncounterStandSweepMs, moves along the arc or out from it.
@@ -15279,6 +15456,8 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
     else
         return release(found ? "slot_no_los" : "no_slot");
     _roleStandReleased = false;
+    if (order && order->State == BotOrder::OrderState::Accepted && standHere)
+        FireStandOrder(order->Id);
 
     uint32 const now = getMSTime();
     uint8 const kindKey = healer ? 5 : 4;
