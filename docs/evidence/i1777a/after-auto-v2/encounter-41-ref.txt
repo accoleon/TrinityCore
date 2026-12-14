@@ -1,0 +1,745 @@
+encounter 41: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 2:29 (149.8 s), group 25, started 2026-12-14 00:35:03 PST
+
+Damage done
+player        spec                 role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Serakrurak    Shaman-Elemental     dps     329.6  bot  29530405  197165     9.6     91.6      59.7       0
+Zeflarmak     Shaman-Elemental     dps     326.9  bot  27097190  180919     8.8     89.8      57.7       0
+Batreglerak   Mage-Arcane          dps     328.8  bot  23362629  155985     7.6     93.6      46.9       0
+Bogilak       Mage-Arcane          dps     326.1  bot  22527464  150409     7.3     92.6      43.3       0
+Brebroularak  Shaman-Enhancement   dps     324.5  bot  21539701  143814     7.0     87.0      54.1       0
+Gedorzeixak   Paladin-Retribution  dps     327.9  bot  20923524  139700     6.8     84.7      56.1       0
+Thaenorak     Mage-Arcane          dps     314.1  bot  20235120  135103     6.5     95.5      47.3       0
+Buteiak       Paladin-Retribution  dps     328.8  bot  19755172  131899     6.4     86.0      55.7       0
+Tharmaxak     Paladin-Retribution  dps     327.4  bot  16144034  107789     5.2     80.4      52.5       0
+Shasuhiathak  Druid-Balance        dps     321.6  bot  15264197  101914     4.9     94.5      48.1       0
+Briafaesak    Priest-Shadow        dps     323.1  bot  12691981   84740     4.1     94.6      48.1       0
+Saeleitouak   Warrior-Arms         dps     284.0  bot  12470735   83263     4.0     85.1      50.5       0
+Mellezelak    Druid-Balance        dps     314.4  bot  11813488   78875     3.8     94.0      56.9       0
+Sithelrirak   Mage-Frost           dps     283.2  bot  10831979   72322     3.5     94.9      48.9       0
+Keiheivlorak  Mage-Fire            dps     278.2  bot   9288522   62017     3.0     83.0      58.5       0
+Doukrathak    Druid-Guardian       tank    320.2  bot   7595152   50710     2.5     80.9      61.3       0
+Kiatoxak      Warrior-Fury         dps     291.8  bot   7493076   50029     2.4     51.9      30.4       0
+Thaedrelxak   DeathKnight-Blood    tank    327.8  bot   6372388   42546     2.1     69.6      50.1       0
+Hahorxak      Shaman-Restoration   healer  330.0  bot   4504195   30073     1.5     71.5      38.9       0
+Vlishougelak  Paladin-Holy         healer  302.6  bot   2844907   18995     0.9     79.4      46.1       0
+Reglaeak      Priest-Discipline    healer  273.6  bot   2368222   15812     0.8     89.5      52.1       0
+Getelsithak   Paladin-Holy         healer  275.7  bot   1775799   11856     0.6     78.7      36.1       1
+Flolarsiarak  Priest-Holy          healer  326.1  bot   1524984   10182     0.5     56.5      34.9       0
+Bezeikak      Druid-Restoration    healer  325.8  bot    688024    4594     0.2     74.5      41.7       0
+Breltokak     Druid-Restoration    healer  310.6  bot    375266    2506     0.1     70.2      37.7       0
+
+Healing done
+player        spec                 role     ilvl   amount    hps  share%  overheal%
+Reglaeak      Priest-Discipline    healer  273.6  8695834  58059    17.6       61.4
+Flolarsiarak  Priest-Holy          healer  326.1  7523746  50234    15.2       74.3
+Breltokak     Druid-Restoration    healer  310.6  6791298  45343    13.7       66.5
+Hahorxak      Shaman-Restoration   healer  330.0  5363536  35811    10.8       32.8
+Bezeikak      Druid-Restoration    healer  325.8  5335226  35622    10.8       50.7
+Vlishougelak  Paladin-Holy         healer  302.6  4460594  29782     9.0       36.9
+Doukrathak    Druid-Guardian       tank    320.2  2938025  19616     5.9       83.5
+Getelsithak   Paladin-Holy         healer  275.7  2034381  13583     4.1       31.1
+Briafaesak    Priest-Shadow        dps     323.1  1974129  13181     4.0       67.1
+Thaedrelxak   DeathKnight-Blood    tank    327.8  1926205  12861     3.9       81.5
+Gedorzeixak   Paladin-Retribution  dps     327.9   734169   4902     1.5       76.3
+Sithelrirak   Mage-Frost           dps     283.2   592086   3953     1.2
+Kiatoxak      Warrior-Fury         dps     291.8   347479   2320     0.7       34.5
+Saeleitouak   Warrior-Arms         dps     284.0   255990   1709     0.5       39.0
+Mellezelak    Druid-Balance        dps     314.4   198794   1327     0.4       70.7
+Buteiak       Paladin-Retribution  dps     328.8   103084    688     0.2       43.0
+Tharmaxak     Paladin-Retribution  dps     327.4    93754    626     0.2       20.1
+Shasuhiathak  Druid-Balance        dps     321.6    52069    348     0.1       87.4
+Keiheivlorak  Mage-Fire            dps     278.2    15407    103     0.0
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Doukrathak    tank    3218830    526979  21491       0
+Thaedrelxak   tank    3008185   1244315  20085       0
+Getelsithak   healer  2453021    159514  16378       1
+Saeleitouak   dps     2261075     93172  15096       0
+Buteiak       dps     2062326    283092  13769       0
+Brebroularak  dps     2051816    482181  13699       0
+Flolarsiarak  healer  1936477     37521  12929       0
+Vlishougelak  healer  1898034    503308  12673       0
+Reglaeak      healer  1855480    875886  12388       0
+Breltokak     healer  1854227    130890  12380       0
+Gedorzeixak   dps     1810983    829293  12091       0
+Hahorxak      healer  1763212     87820  11772       0
+Keiheivlorak  dps     1674463    209015  11180       0
+Tharmaxak     dps     1659497    208178  11080       0
+Mellezelak    dps     1647401    274504  10999       0
+Shasuhiathak  dps     1597403    409403  10665       0
+Briafaesak    dps     1590575    338773  10620       0
+Serakrurak    dps     1572416     87506  10499       0
+Zeflarmak     dps     1544971     70969  10315       0
+Batreglerak   dps     1511508    126870  10092       0
+Sithelrirak   dps     1434637    730335   9579       0
+Thaenorak     dps     1417221    123735   9462       0
+Kiatoxak      dps     1361977    280960   9093       0
+Bogilak       dps     1303464    158276   8703       0
+Bezeikak      healer  1237895     67226   8265       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  21752782    47.6   4533830   948    35988       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler   5345516    11.7    279099    96    75520       25
+1294933  Slithering Flame    Echo of Jawae             3625181     7.9    402992   210    88084       10
+1292315  Uncoiling           Nek'zali the Soulcoiler   3369592     7.4   1204632  1295     3187       25
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   2498403     5.5    268258    16   169549       12
+1288554  Latent Cultist      Nek'zali the Soulcoiler   2150836     4.7     56163    25    99765       10
+1289855  Hungering Pyre      Echo of Jawae             2053863     4.5    241398    12   201632       12
+1295085  Soul Transfer       Echo of Jawae             1800238     3.9     46115     8   247493        5
+      0  Melee               Nek'zali the Soulcoiler   1507276     3.3    619312    11   183193        2
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler    604664     1.3    199738    22    53996        2
+
+Spells (top 10 per player)
+player        kind    source        spell  name                       amount  share%  hits  crit%     avg  casts
+Doukrathak    damage              1297908  Font of Venomous Rage     1973598    26.0     5   20.0  394720      1
+Doukrathak    damage                33917  Mangle                     978545    12.9    24   37.5   40773     24
+Doukrathak    damage               164812  Moonfire                   916507    12.1   145   22.8    6321
+Doukrathak    damage                77758  Thrash                     855598    11.3    27   22.2   31689     28
+Doukrathak    damage                    0  Melee                      842043    11.1    72   29.2   11695
+Doukrathak    damage              1308093  Spirit's Wrath             437258     5.8    11   18.2   39751
+Doukrathak    damage               192090  Thrash                     411727     5.4    59   16.9    6978
+Doukrathak    damage               213771  Swipe                      354750     4.7    35   11.4   10136     38
+Doukrathak    damage              1305374  Devour Morsel              333435     4.4    22   13.6   15156
+Doukrathak    damage              1286970  Rune of Unleashed Fire     186083     2.5    25    0.0    7443
+Thaedrelxak   damage                    0  Melee                      995082    15.6    74   36.5   13447
+Thaedrelxak   damage                49998  Death Strike               981897    15.4    21   28.6   46757     21
+Thaedrelxak   damage               433895  Vampiric Strike            631381     9.9    10   30.0   63138     10
+Thaedrelxak   damage  pet 26125         0  Melee                      532222     8.4    42   57.1   12672
+Thaedrelxak   damage  pet 27893     49998  Death Strike               473995     7.4    16    0.0   29625
+Thaedrelxak   damage               206930  Heart Strike               439110     6.9    21   33.3   20910     21
+Thaedrelxak   damage  pet 27893    433895  Vampiric Strike            422435     6.6    11    0.0   38403
+Thaedrelxak   damage                50842  Blood Boil                 368311     5.8    22   50.0   16741     25
+Thaedrelxak   damage              1305374  Devour Morsel              326328     5.1    22   27.3   14833
+Thaedrelxak   damage                55078  Blood Plague               202160     3.2    52   26.9    3888
+Flolarsiarak  damage                  585  Smite                      945321    62.0    21   38.1   45015     21
+Flolarsiarak  damage                14914  Holy Fire                  334896    22.0    63   20.6    5316      7
+Flolarsiarak  damage                88625  Holy Word: Chastise        186506    12.2     6   16.7   31084      5
+Flolarsiarak  damage              1286970  Rune of Unleashed Fire      40594     2.7     6    0.0    6766
+Flolarsiarak  damage              1287663  Rune of Lingering           17296     1.1    46    0.0     376
+Flolarsiarak  damage                    0  Melee                         371     0.0     5    0.0      74
+Flolarsiarak  heal                  33110  Prayer of Mending         1304182    17.3   129   22.5   10110
+Flolarsiarak  absorb              1307578  Soulcoil Barrier          1191241    15.8    84    0.0   14181
+Flolarsiarak  heal                   2050  Holy Word: Serenity       1158205    15.4     7   42.9  165458      7
+Flolarsiarak  heal                    139  Renew                     1076045    14.3   232   25.4    4638
+Getelsithak   damage                25912  Holy Shock                 579556    32.6    27   44.4   21465
+Getelsithak   damage              1308824  Breath of Jan'alai         421610    23.7    15   33.3   28107
+Getelsithak   damage               275773  Judgment                   371373    20.9    16   37.5   23211     16
+Getelsithak   damage               415091  Shield of the Righteous    196283    11.1    10   30.0   19628     11
+Getelsithak   damage              1241413  Hammer of Wrath            104403     5.9     2   50.0   52202      2
+Getelsithak   damage                    0  Melee                       71997     4.1    54   35.2    1333
+Getelsithak   damage                81297  Consecration                30577     1.7    53   39.6     577
+Getelsithak   heal                  85222  Light of Dawn             1129082    55.5    42    0.0   26883      9
+Getelsithak   heal                  53652  Beacon of Light            341101    16.8    53    0.0    6436
+Getelsithak   absorb               414019  Greater Judgment           119290     5.9    19    0.0    6278
+Hahorxak      damage               188196  Lightning Bolt            2020337    44.9    25   36.0   80813     25
+Hahorxak      damage               285452  Lava Burst                1884843    41.8    19  100.0   99202
+Hahorxak      damage               188389  Flame Shock                433966     9.6    82   28.0    5292
+Hahorxak      damage              1286970  Rune of Unleashed Fire      88103     2.0    13    0.0    6777
+Hahorxak      damage               378597  Acid Rain                   51754     1.1     4    0.0   12938
+Hahorxak      damage              1287663  Rune of Lingering           25192     0.6    67    0.0     376
+Hahorxak      heal                  73921  Healing Rain              1528204    28.5   280   30.7    5458
+Hahorxak      heal                   1064  Chain Heal                1386949    25.9    33   42.4   42029      6
+Hahorxak      heal                  61295  Riptide                   1051092    19.6   154   27.3    6825     12
+Hahorxak      heal    pet 3527      52042  Healing Stream Totem       690211    12.9    99   36.4    6972
+Vlishougelak  damage                25912  Holy Shock                 781199    27.5    33   54.5   23673
+Vlishougelak  damage               275773  Judgment                   553196    19.4    18   55.6   30733     18
+Vlishougelak  damage               433808  Divine Guidance            446767    15.7    14   28.6   31912
+Vlishougelak  damage               414448  Shining Righteousness      326092    11.5    14   28.6   23292
+Vlishougelak  damage               415091  Shield of the Righteous    282012     9.9    14   21.4   20144     14
+Vlishougelak  damage              1241413  Hammer of Wrath            240528     8.5     4   50.0   60132      4
+Vlishougelak  damage                    0  Melee                      113084     4.0    68   36.8    1663
+Vlishougelak  damage                81297  Consecration               102029     3.6   164   29.3     622
+Vlishougelak  heal                  85222  Light of Dawn             2488913    55.8    83    0.0   29987     17
+Vlishougelak  heal                  53652  Beacon of Light            635836    14.3   105    0.0    6056
+Breltokak     damage               164815  Sunfire                    330219    88.0   112   33.0    2948
+Breltokak     damage              1286970  Rune of Unleashed Fire      34895     9.3     5    0.0    6979
+Breltokak     damage              1287663  Rune of Lingering           10152     2.7    27    0.0     376
+Breltokak     heal                    774  Rejuvenation              1734019    25.5   280   32.5    6193     29
+Breltokak     heal                  48438  Wild Growth               1716406    25.3   347   28.8    4946      4
+Breltokak     heal                 157982  Tranquility                987957    14.5   180   37.2    5489
+Breltokak     absorb              1307578  Soulcoil Barrier           590835     8.7    88    0.0    6714
+Breltokak     heal                  81269  Efflorescence              508503     7.5   114   34.2    4461
+Breltokak     heal                   8936  Regrowth                   377880     5.6    42   40.5    8997      2
+Breltokak     heal                  33763  Lifebloom                  312985     4.6   176   33.0    1778     22
+Bezeikak      damage               164812  Moonfire                   580316    84.3   131   12.2    4430
+Bezeikak      damage                 5176  Wrath                       50674     7.4     2    0.0   25337
+Bezeikak      damage              1286970  Rune of Unleashed Fire      43122     6.3     6    0.0    7187
+Bezeikak      damage              1287663  Rune of Lingering           13912     2.0    37    0.0     376
+Bezeikak      heal                    774  Rejuvenation              1763292    33.0   303   22.8    5819     34
+Bezeikak      heal                  48438  Wild Growth               1119069    21.0   322   13.4    3475      5
+Bezeikak      heal                   8936  Regrowth                   611228    11.5    59   55.9   10360      3
+Bezeikak      heal                  81269  Efflorescence              484950     9.1   131   19.1    3702
+Bezeikak      heal                  18562  Swiftmend                  425973     8.0     6   16.7   70996      2
+Bezeikak      heal                  33763  Lifebloom                  408848     7.7   203   18.2    2014     11
+Reglaeak      damage                47666  Penance                    803090    33.9    98   30.6    8195
+Reglaeak      damage                  585  Smite                      708256    29.9    54   29.6   13116     55
+Reglaeak      damage              1253828  Void Shield                221730     9.4   230    0.0     964
+Reglaeak      damage                  589  Shadow Word: Pain          193892     8.2   105   16.2    1847      3
+Reglaeak      damage                32379  Shadow Word: Death         175775     7.4     3   33.3   58592      3
+Reglaeak      damage                 8092  Mind Blast                 136840     5.8     6   50.0   22807      6
+Reglaeak      damage              1280134  Searing Light              128639     5.4    43    0.0    2992
+Reglaeak      heal                  81751  Atonement                 3676067    42.3  3826    0.0     961
+Reglaeak      absorb              1253593  Void Shield               2311841    26.6   243    0.0    9514     12
+Reglaeak      heal                 443126  Piety                     1116704    12.8   719   22.7    1553
+Briafaesak    damage               335467  Shadow Word: Madness      3506851    27.6    75   21.3   46758     34
+Briafaesak    damage              1242189  Void Volley               2452365    19.3   230   25.2   10662
+Briafaesak    damage                32379  Shadow Word: Death        2119705    16.7     5   20.0  423941      5
+Briafaesak    damage               391403  Mind Flay: Insanity       1334206    10.5    31   35.5   43039      8
+Briafaesak    damage                 8092  Mind Blast                1221294     9.6     8  100.0  152662      8
+Briafaesak    damage              1231479  Shadeburst                 475692     3.7    40   27.5   11892
+Briafaesak    damage               413231  Shadowy Apparition         399153     3.1    40   15.0    9979
+Briafaesak    damage                34914  Vampiric Touch             303722     2.4    51    9.8    5955      8
+Briafaesak    damage                  589  Shadow Word: Pain          277898     2.2    83   27.7    3348
+Briafaesak    damage                15407  Mind Flay                  268503     2.1    12   16.7   22375      2
+Sithelrirak   damage               153596  Comet Storm               9885001    91.3   675   27.9   14644
+Sithelrirak   damage               228600  Glacial Spike              481861     4.4     4   25.0  120465
+Sithelrirak   damage               228354  Flurry                     230138     2.1    18   27.8   12785
+Sithelrirak   damage              1246949  Shatter                    182787     1.7    14   64.3   13056
+Sithelrirak   damage               228598  Ice Lance                   52192     0.5     4   50.0   13048
+Sithelrirak   absorb                11426  Ice Barrier                592086   100.0    62    0.0    9550      2
+Gedorzeixak   damage               383328  Final Verdict             4251942    20.3    45   44.4   94488     45
+Gedorzeixak   damage              1261160  Light Within              1984405     9.5    19   42.1  104442
+Gedorzeixak   damage               427453  Hammer of Light           1980124     9.5    10   40.0  198012     10
+Gedorzeixak   damage               408385  Crusading Strikes         1798736     8.6    82   46.3   21936
+Gedorzeixak   damage              1306923  Divine Arbiter            1697724     8.1    12   33.3  141477
+Gedorzeixak   damage               431398  Empyrean Hammer           1469322     7.0   172   36.0    8543
+Gedorzeixak   damage               184575  Blade of Justice          1341083     6.4    27   44.4   49670     27
+Gedorzeixak   damage                24275  Hammer of Wrath           1215148     5.8    15   53.3   81010     15
+Gedorzeixak   damage               387113  Execution Sentence         954828     4.6     3    0.0  318276
+Gedorzeixak   damage                20271  Judgment                   829434     4.0    14   50.0   59245     14
+Kiatoxak      damage              1297908  Font of Venomous Rage     1859840    24.8     5   60.0  371968      1
+Kiatoxak      damage                    0  Melee                      738610     9.9    83   37.3    8899
+Kiatoxak      damage               335096  Bloodbath                  699244     9.3     8   62.5   87406      8
+Kiatoxak      damage                23881  Bloodthirst                547334     7.3    10   30.0   54733     10
+Kiatoxak      damage               201363  Rampage                    515831     6.9    22   59.1   23447
+Kiatoxak      damage                96103  Raging Blow                421484     5.6    11   45.5   38317
+Kiatoxak      damage               201364  Rampage                    413325     5.5    22   45.5   18788
+Kiatoxak      damage               335098  Crushing Blow              395587     5.3     6   66.7   65931
+Kiatoxak      damage               184707  Rampage                    343581     4.6    23   52.2   14938
+Kiatoxak      damage               184709  Rampage                    319858     4.3    22   27.3   14539
+Brebroularak  damage                60103  Lava Lash                 2576281    12.0    40    7.5   64407     40
+Brebroularak  damage               333977  Fire Nova                 1861929     8.6    44    9.1   42317
+Brebroularak  damage               188196  Lightning Bolt            1609071     7.5    28   17.9   57467     16
+Brebroularak  damage               195592  Crash Lightning           1484995     6.9    63   28.6   23571
+Brebroularak  damage               467283  Sundering                 1233505     5.7    33   15.2   37379
+Brebroularak  damage                    0  Melee                     1218054     5.7   184   20.1    6620
+Brebroularak  damage               211094  Chain Lightning           1044509     4.8    64   31.2   16320
+Brebroularak  damage                10444  Flametongue Attack         993857     4.6   596   44.1    1668
+Brebroularak  damage  pet 225409   455622  Tremor                     932159     4.3    38   18.4   24530
+Brebroularak  damage               458267  Surging Bolt               736917     3.4    21    9.5   35091
+Shasuhiathak  damage                78674  Starsurge                 6013670    39.4    50   26.0  120273     41
+Shasuhiathak  damage               194153  Starfire                  2743515    18.0    37   27.0   74149     37
+Shasuhiathak  damage               164812  Moonfire                  1434931     9.4   128   35.2   11210
+Shasuhiathak  damage               211545  Fury of Elune             1214411     8.0   154   35.7    7886
+Shasuhiathak  damage               202497  Shooting Stars            1016181     6.7    59   37.3   17223
+Shasuhiathak  damage              1263250  Astral Smolder             967627     6.3    57    0.0   16976
+Shasuhiathak  damage               164815  Sunfire                    956996     6.3   137   25.5    6985
+Shasuhiathak  damage              1280212  Sunseeker Mushroom         334140     2.2     8   25.0   41768
+Shasuhiathak  damage              1263137  Lunar Bolt                 300768     2.0    15  100.0   20051
+Shasuhiathak  damage              1286970  Rune of Unleashed Fire      87698     0.6    26    0.0    3373
+Tharmaxak     damage               383328  Final Verdict             3352587    20.8    48   31.2   69846     48
+Tharmaxak     damage              1261160  Light Within              1715682    10.6    20   20.0   85784
+Tharmaxak     damage               408385  Crusading Strikes         1680777    10.4    79   46.8   21276
+Tharmaxak     damage               431380  Dawnlight                 1261879     7.8    50   46.0   25238
+Tharmaxak     damage                24275  Hammer of Wrath           1241732     7.7    15   60.0   82782     15
+Tharmaxak     damage               184575  Blade of Justice          1164664     7.2    26   30.8   44795     26
+Tharmaxak     damage              1306923  Divine Arbiter            1053467     6.5     6   66.7  175578
+Tharmaxak     damage               383921  Highlord's Judgment        859635     5.3    17   58.8   50567
+Tharmaxak     damage               387113  Execution Sentence         854508     5.3     3    0.0  284836
+Tharmaxak     damage                20271  Judgment                   792733     4.9    16   31.2   49546     16
+Thaenorak     damage                 7268  Arcane Missiles           8239163    40.7   307   24.8   26838
+Thaenorak     damage                44425  Arcane Barrage            3847653    19.0    29   41.4  132678     29
+Thaenorak     damage              1295924  Prismatic Bolt            3506278    17.3    14    7.1  250448     15
+Thaenorak     damage               210833  Touch of the Magi         1421729     7.0     3    0.0  473910
+Thaenorak     damage               153640  Arcane Orb                1085147     5.4    49   24.5   22146
+Thaenorak     damage                30451  Arcane Blast               780324     3.9    12   33.3   65027     12
+Thaenorak     damage               449569  Meteorite                  670462     3.3   109   24.8    6151
+Thaenorak     damage               450461  Pyroblast                  220042     1.1    16    0.0   13753
+Thaenorak     damage               450499  Arcane Barrage             190223     0.9    15    0.0   12682
+Thaenorak     damage               453326  Arcane Surge               106258     0.5     3    0.0   35419
+Zeflarmak     damage               188196  Lightning Bolt            5198244    19.2    63   60.3   82512     63
+Zeflarmak     damage  pet 221177   447419  Lava Burst                4769956    17.6   151  100.0   31589
+Zeflarmak     damage               117014  Elemental Blast           4651909    17.2    16   43.8  290744     16
+Zeflarmak     damage               285452  Lava Burst                4107694    15.2    44  100.0   93357
+Zeflarmak     damage               285466  Lava Burst Overload       2009096     7.4    58  100.0   34640
+Zeflarmak     damage               120588  Elemental Blast Overload  1664171     6.1    17   35.3   97892
+Zeflarmak     damage                45284  Lightning Bolt Overload   1254059     4.6    72   58.3   17417
+Zeflarmak     damage  pet 61029     57984  Fire Blast                 881808     3.3    19   31.6   46411     19
+Zeflarmak     damage               188389  Flame Shock                774807     2.9   177   55.4    4377
+Zeflarmak     damage              1259101  Voltaic Blaze              499052     1.8     8  100.0   62382
+Batreglerak   damage                 7268  Arcane Missiles           8522377    36.5   316   30.4   26970
+Batreglerak   damage              1295924  Prismatic Bolt            4551724    19.5    12   25.0  379310     13
+Batreglerak   damage                44425  Arcane Barrage            4111576    17.6    27   33.3  152281     28
+Batreglerak   damage                30451  Arcane Blast              1772607     7.6    19   31.6   93295     19
+Batreglerak   damage               210833  Touch of the Magi         1557656     6.7     2    0.0  778828
+Batreglerak   damage               153640  Arcane Orb                1178069     5.0    42   31.0   28049
+Batreglerak   damage               449569  Meteorite                  667586     2.9    99   19.2    6743
+Batreglerak   damage               450461  Pyroblast                  349889     1.5    22    0.0   15904
+Batreglerak   damage              1286970  Rune of Unleashed Fire     206883     0.9    28    0.0    7389
+Batreglerak   damage               450421  Greater Pyroblast          150189     0.6     3    0.0   50063
+Saeleitouak   damage               260798  Execute                   2088637    16.7    27   63.0   77357
+Saeleitouak   damage               445579  Slayer's Strike           2006531    16.1    32   43.8   62704
+Saeleitouak   damage                12294  Mortal Strike             1748979    14.0    28   42.9   62464     28
+Saeleitouak   damage                    0  Melee                     1533898    12.3    69   43.5   22230
+Saeleitouak   damage                 7384  Overpower                 1287902    10.3    24   50.0   53663     24
+Saeleitouak   damage              1269383  Heroic Strike             1034460     8.3    15   26.7   68964     15
+Saeleitouak   damage               446005  Reap the Storm             911578     7.3    19   26.3   47978
+Saeleitouak   damage                50622  Bladestorm                 480619     3.9    24   12.5   20026
+Saeleitouak   damage                 1464  Slam                       442931     3.6    12   50.0   36911     12
+Saeleitouak   damage              1300660  Concussive Slam            367401     2.9    26   53.8   14131
+Bogilak       damage                 7268  Arcane Missiles           9816484    43.6   308   32.8   31872
+Bogilak       damage              1295924  Prismatic Bolt            4601289    20.4    14   21.4  328664     14
+Bogilak       damage                44425  Arcane Barrage            3623672    16.1    26   46.2  139372     26
+Bogilak       damage               210833  Touch of the Magi         1340435     6.0     3    0.0  446812
+Bogilak       damage               153640  Arcane Orb                1119678     5.0    39   38.5   28710
+Bogilak       damage                30451  Arcane Blast               561945     2.5     8   25.0   70243      8
+Bogilak       damage               449569  Meteorite                  528954     2.3    77   26.0    6870
+Bogilak       damage               450461  Pyroblast                  296452     1.3    19    0.0   15603
+Bogilak       damage               450499  Arcane Barrage             166653     0.7    12    0.0   13888
+Bogilak       damage              1286970  Rune of Unleashed Fire     151180     0.7    20    0.0    7559
+Keiheivlorak  damage                11366  Pyroblast                 4920103    53.0    62   71.0   79356     63
+Keiheivlorak  damage                12654  Ignite                    1386157    14.9   158    0.0    8773
+Keiheivlorak  damage                  133  Fireball                   972761    10.5    31   64.5   31379     31
+Keiheivlorak  damage               108853  Fire Blast                 643818     6.9    43  100.0   14973     43
+Keiheivlorak  damage               419800  Intensifying Flame         465048     5.0   158    0.0    2943
+Keiheivlorak  damage               449569  Meteorite                  426626     4.6    49   61.2    8707
+Keiheivlorak  damage               450461  Pyroblast                  122092     1.3    10    0.0   12209
+Keiheivlorak  damage               450499  Arcane Barrage             107929     1.2    13    0.0    8302
+Keiheivlorak  damage               453326  Arcane Surge               101896     1.1     5    0.0   20379
+Keiheivlorak  damage               460475  Pyroblast                   89543     1.0     3  100.0   29848
+Serakrurak    damage  pet 221177   447419  Lava Burst                5437042    18.4   168  100.0   32363
+Serakrurak    damage               117014  Elemental Blast           5048994    17.1    18   55.6  280500     19
+Serakrurak    damage               188196  Lightning Bolt            4682130    15.9    64   57.8   73158     64
+Serakrurak    damage               285452  Lava Burst                4374203    14.8    43  100.0  101726
+Serakrurak    damage               120588  Elemental Blast Overload  2811652     9.5    21   71.4  133888
+Serakrurak    damage               285466  Lava Burst Overload       2095094     7.1    55  100.0   38093
+Serakrurak    damage                45284  Lightning Bolt Overload   1390565     4.7    75   72.0   18541
+Serakrurak    damage  pet 61029     57984  Fire Blast                1072307     3.6    22   36.4   48741     22
+Serakrurak    damage               188389  Flame Shock                781327     2.6   180   55.0    4341
+Serakrurak    damage              1259101  Voltaic Blaze              528685     1.8     9  100.0   58743
+Buteiak       damage               383328  Final Verdict             3730436    18.9    50   30.0   74609     50
+Buteiak       damage               408385  Crusading Strikes         1958780     9.9    85   47.1   23044
+Buteiak       damage              1306923  Divine Arbiter            1655048     8.4    12   16.7  137921
+Buteiak       damage              1261160  Light Within              1629212     8.2    19   15.8   85748
+Buteiak       damage               431380  Dawnlight                 1594112     8.1    51   54.9   31257
+Buteiak       damage                24275  Hammer of Wrath           1460126     7.4    16   62.5   91258     16
+Buteiak       damage               184575  Blade of Justice          1397777     7.1    26   46.2   53761     26
+Buteiak       damage               387113  Execution Sentence        1033439     5.2     3    0.0  344480
+Buteiak       damage              1306604  Guillotine                 891045     4.5     9   22.2   99005
+Buteiak       damage               383921  Highlord's Judgment        870808     4.4    15   60.0   58054
+Mellezelak    damage                78674  Starsurge                 3541466    30.0    38   21.1   93196     31
+Mellezelak    damage               190984  Wrath                     3167796    26.8    83   27.7   38166     75
+Mellezelak    damage               164812  Moonfire                  1115092     9.4   167   20.4    6677
+Mellezelak    damage               164815  Sunfire                   1096478     9.3   171   17.0    6412
+Mellezelak    damage               202497  Shooting Stars             978570     8.3    73   26.0   13405
+Mellezelak    damage              1263250  Astral Smolder             672256     5.7    57    0.0   11794
+Mellezelak    damage              1261573  Solar Bolt                 580088     4.9     6  100.0   96681
+Mellezelak    damage  pet 103822        0  Melee                      353133     3.0    28   17.9   12612
+Mellezelak    damage              1286970  Rune of Unleashed Fire      93177     0.8    27    0.0    3451
+Mellezelak    damage              1280212  Sunseeker Mushroom          81423     0.7     3    0.0   27141
+
+Deaths
+t     player         spell  ability         killer
+1:11  Getelsithak  1288554  Latent Cultist  Nek'zali the Soulcoiler
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown        1297761.0  Buteiak (dps) Voracious Heart of Ula'tek
+0:00  cooldown        1293316.0  Serakrurak (dps) Empowering Venom
+0:00  cooldown         190319.0  Keiheivlorak (dps) Combustion
+0:00  cooldown        1250533.0  Bogilak (dps) Freightrunner's Flask
+0:00  cooldown        1250533.0  Batreglerak (dps) Freightrunner's Flask
+0:00  cooldown        1293316.0  Zeflarmak (dps) Empowering Venom
+0:00  cooldown        1250533.0  Thaenorak (dps) Freightrunner's Flask
+0:00  cooldown        1297761.0  Tharmaxak (dps) Voracious Heart of Ula'tek
+0:00  cooldown        1293316.0  Shasuhiathak (dps) Empowering Venom
+0:00  cooldown        1293316.0  Brebroularak (dps) Empowering Venom
+0:00  cooldown        1297761.0  Gedorzeixak (dps) Voracious Heart of Ula'tek
+0:00  cooldown          80353.0  Sithelrirak (dps) Time Warp
+0:00  cooldown        1293316.0  Briafaesak (dps) Empowering Venom
+0:00  cooldown        1250533.0  Reglaeak (healer) Freightrunner's Flask
+0:00  cooldown        1293316.0  Hahorxak (healer) Empowering Venom
+0:00  cooldown        1297761.0  Thaedrelxak (tank) Voracious Heart of Ula'tek
+0:00  cooldown        1297908.0  Kiatoxak (dps) Font of Venomous Rage
+0:00  cooldown        1291894.0  Breltokak (healer) Soulcoiler Ritual Vessel
+0:00  cooldown        1308728.0  Getelsithak (healer) Breath of Jan'alai
+0:00  cooldown        1291894.0  Flolarsiarak (healer) Soulcoiler Ritual Vessel
+0:00  cooldown        1297908.0  Doukrathak (tank) Font of Venomous Rage
+0:00  cooldown        1308728.0  Sithelrirak (dps) Breath of Jan'alai
+0:01  cooldown         114050.0  Serakrurak (dps) Ascendance
+0:01  cooldown         365350.0  Batreglerak (dps) Arcane Surge
+0:01  cooldown         365350.0  Thaenorak (dps) Arcane Surge
+0:01  cooldown         365350.0  Bogilak (dps) Arcane Surge
+0:02  cooldown         114050.0  Zeflarmak (dps) Ascendance
+0:02  cooldown            740.0  Breltokak (healer) Tranquility
+0:02  cooldown          31884.0  Buteiak (dps) Avenging Wrath
+0:02  cooldown          31884.0  Gedorzeixak (dps) Avenging Wrath
+0:02  cooldown          31884.0  Tharmaxak (dps) Avenging Wrath
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:03  cooldown          19236.0  Reglaeak (healer) Desperate Prayer
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:04  cooldown         391528.0  Mellezelak (dps) Convoke the Spirits
+0:05  cooldown         472433.0  Reglaeak (healer) Evangelism
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:05  cooldown         228260.0  Briafaesak (dps) Voidform
+0:05  cooldown         194249.0  Briafaesak (dps) Voidform
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:07  cooldown         102342.0  Breltokak (healer) Ironbark
+0:20  cooldown        1297145.0  Kiatoxak (dps) Spirit-Rending Poison
+0:20  cooldown        1297761.0  Doukrathak (tank) Voracious Heart of Ula'tek
+0:20  cooldown        1297761.0  Brebroularak (dps) Voracious Heart of Ula'tek
+0:20  cooldown        1297145.0  Sithelrirak (dps) Spirit-Rending Poison
+0:22  essence_rend          1.0  dispelled on Hahorxak, 41.4 yd from the well
+0:22  cooldown           1719.0  Kiatoxak (dps) Recklessness
+0:23  essence_rend          1.0  dispelled on Reglaeak, 40.7 yd from the well
+0:23  essence_rend          1.0  dispelled on Keiheivlorak, 40.8 yd from the well
+0:23  essence_rend          1.0  dispelled on Flolarsiarak, 40.9 yd from the well
+0:32  cooldown            740.0  Bezeikak (healer) Tranquility
+0:34  cooldown         107574.0  Saeleitouak (dps) Avatar
+0:34  cooldown         107574.0  Kiatoxak (dps) Avatar
+0:36  cooldown          79206.0  Zeflarmak (dps) Spiritwalker's Grace
+0:37  cooldown         102558.0  Doukrathak (tank) Incarnation: Guardian of Ursoc
+0:37  cooldown         391528.0  Bezeikak (healer) Convoke the Spirits
+0:37  cooldown         391528.0  Breltokak (healer) Convoke the Spirits
+0:37  cooldown         446035.0  Saeleitouak (dps) Bladestorm
+0:38  stage                25.0  Stage One -> Intermission at 50.0% health, energy 25
+0:41  cooldown          49028.0  Thaedrelxak (tank) Dancing Rune Weapon
+0:51  cooldown          79206.0  Serakrurak (dps) Spiritwalker's Grace
+1:00  cooldown         190319.0  Keiheivlorak (dps) Combustion
+1:02  cooldown          31884.0  Buteiak (dps) Avenging Wrath
+1:02  cooldown          31884.0  Tharmaxak (dps) Avenging Wrath
+1:02  cooldown          31884.0  Gedorzeixak (dps) Avenging Wrath
+1:06  cooldown         391528.0  Mellezelak (dps) Convoke the Spirits
+1:08  cooldown          64843.0  Flolarsiarak (healer) Divine Hymn
+1:12  cooldown           1719.0  Kiatoxak (dps) Recklessness
+1:14  cooldown          19236.0  Reglaeak (healer) Desperate Prayer
+1:16  hungering_pyre       13.0  13 soaker(s), Slithering Flame on 11 player(s)
+1:18  cooldown         391054.0  Vlishougelak (healer) Intercession
+1:18  cooldown           6940.0  Vlishougelak (healer) Blessing of Sacrifice
+1:30  cooldown        1250533.0  Batreglerak (dps) Freightrunner's Flask
+1:30  cooldown        1297761.0  Thaedrelxak (tank) Voracious Heart of Ula'tek
+1:30  cooldown        1297761.0  Buteiak (dps) Voracious Heart of Ula'tek
+1:30  cooldown        1297761.0  Tharmaxak (dps) Voracious Heart of Ula'tek
+1:30  cooldown        1297761.0  Gedorzeixak (dps) Voracious Heart of Ula'tek
+1:30  cooldown        1250533.0  Bogilak (dps) Freightrunner's Flask
+1:30  cooldown        1250533.0  Reglaeak (healer) Freightrunner's Flask
+1:30  cooldown        1250533.0  Thaenorak (dps) Freightrunner's Flask
+1:34  cooldown          31884.0  Vlishougelak (healer) Avenging Wrath
+1:34  cooldown         365350.0  Thaenorak (dps) Arcane Surge
+1:34  cooldown         194223.0  Mellezelak (dps) Celestial Alignment
+1:34  cooldown          10060.0  Briafaesak (dps) Power Infusion
+1:34  cooldown          31884.0  Getelsithak (healer) Avenging Wrath
+1:34  cooldown         365350.0  Batreglerak (dps) Arcane Surge
+1:35  cooldown         365350.0  Bogilak (dps) Arcane Surge
+1:35  cooldown          10060.0  Reglaeak (healer) Power Infusion
+1:37  cooldown          46585.0  Thaedrelxak (tank) Raise Dead
+1:38  cooldown         390414.0  Shasuhiathak (dps) Incarnation: Chosen of Elune
+1:40  cooldown         102342.0  Bezeikak (healer) Ironbark
+1:40  cooldown         391528.0  Breltokak (healer) Convoke the Spirits
+1:48  stage                25.0  Intermission -> Stage Two at 36.4% health, energy 25
+1:50  cooldown        1297761.0  Brebroularak (dps) Voracious Heart of Ula'tek
+1:50  cooldown        1297761.0  Doukrathak (tank) Voracious Heart of Ula'tek
+1:59  cooldown          73325.0  Reglaeak (healer) Leap of Faith
+2:00  cooldown        1293316.0  Briafaesak (dps) Empowering Venom
+2:00  cooldown        1293316.0  Brebroularak (dps) Empowering Venom
+2:00  cooldown        1293316.0  Serakrurak (dps) Empowering Venom
+2:00  cooldown        1293316.0  Hahorxak (healer) Empowering Venom
+2:00  cooldown        1308728.0  Getelsithak (healer) Breath of Jan'alai
+2:00  cooldown        1293316.0  Shasuhiathak (dps) Empowering Venom
+2:00  cooldown        1291894.0  Flolarsiarak (healer) Soulcoiler Ritual Vessel
+2:00  cooldown         190319.0  Keiheivlorak (dps) Combustion
+2:00  cooldown        1308728.0  Sithelrirak (dps) Breath of Jan'alai
+2:00  cooldown        1291894.0  Breltokak (healer) Soulcoiler Ritual Vessel
+2:01  cooldown        1293316.0  Zeflarmak (dps) Empowering Venom
+2:01  cooldown         114050.0  Serakrurak (dps) Ascendance
+2:02  cooldown         114050.0  Zeflarmak (dps) Ascendance
+2:02  cooldown          31884.0  Gedorzeixak (dps) Avenging Wrath
+2:02  cooldown          31884.0  Buteiak (dps) Avenging Wrath
+2:02  cooldown          31884.0  Tharmaxak (dps) Avenging Wrath
+2:04  cooldown         107574.0  Saeleitouak (dps) Avatar
+2:05  cooldown         107574.0  Kiatoxak (dps) Avatar
+2:06  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+2:07  cooldown         391528.0  Mellezelak (dps) Convoke the Spirits
+2:07  cooldown         228260.0  Briafaesak (dps) Voidform
+2:07  cooldown         194249.0  Briafaesak (dps) Voidform
+2:07  cooldown         446035.0  Saeleitouak (dps) Bladestorm
+2:12  cooldown          49028.0  Thaedrelxak (tank) Dancing Rune Weapon
+2:21  cooldown          79206.0  Serakrurak (dps) Spiritwalker's Grace
+
+Encounter note counts
+key               n
+cooldown        109
+essence_rend      4
+hungering_pyre    1
+rite              6
+stage             3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223019344   223019344       223019344     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+259417  Lady Liadrin                1852613        44711     1348201               0       0.0      30.2       0
+261509  Restless Amani              1908191        47353       47353           47353     100.0       1.0       0
+261509  Restless Amani              1908191        14928       14928           14928     100.0       1.0       0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+261509  Restless Amani              1908191            0           0               0                           0
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                     unit    first_s  death_s  life_s
+261509  Restless Amani           1         147.0  alive    2.8
+261509  Restless Amani           2         147.7  alive    2.1
+261509  Restless Amani           median           2 alive  -
+263050  Echo of Jawae            1          51.2  82.1     30.9
+263050  Echo of Jawae            2          53.8  108.7    54.9
+263050  Echo of Jawae            median           0 alive  42.9
+259927  Nek'zali the Soulcoiler  1           0.0  149.8    149.8
+259927  Nek'zali the Soulcoiler  median           0 alive  149.8
+
+check: health lost over the targets 308994920, damage_all 310298410, damage_players 308950209; player damage rows (amount only, absorbs and overkill excluded) 308950209
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability                begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1289855  Hungering Pyre             2            0       0.0      0                           0       0
+    527  Purify                     0            0                0                           0       0
+    740  Tranquility                0            0                0                           0       0
+   6940  Blessing of Sacrifice      0            0                0                           0       0
+  64843  Divine Hymn                0            0                0                           0       0
+  77130  Purify Spirit              0            0                0                           0       0
+  88423  Nature's Cure              0            0                0                           0       0
+ 102342  Ironbark                   0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability                issued  refused  expired  reassigned  landed  missed
+1289855  Hungering Pyre             24  0              0           0      12       0
+    527  Purify                      0  0              0           0       1       0
+    740  Tranquility                 2  0              0           0       2       0
+   6940  Blessing of Sacrifice       1  0              0           0       1       1
+  64843  Divine Hymn                 1  0              0           0       1       0
+  77130  Purify Spirit               1  0              0           0       1       0
+  88423  Nature's Cure               1  0              0           0       2       0
+ 102342  Ironbark                    2  0              0           0       2       0
+
+Interrupts against the reference (Warcraft Logs, one kill; compare the rates, not the counts)
+  spell  ability                fraction  ref_fraction  kicks/interrupted  ref_kicks/interrupted  ref_begun
+1289855  Hungering Pyre              0.0           0.0                                                    2
+    527  Purify
+    740  Tranquility
+   6940  Blessing of Sacrifice
+  64843  Divine Hymn
+  77130  Purify Spirit
+  88423  Nature's Cure
+ 102342  Ironbark
+reference interrupts per kicker spec: none
+reference kick casts that did not land: no kick cast of a known kick spell in the log: the fraction cannot be read
+
+Reference kill: Warcraft Logs YrXcwT3CxzbGtPQg#1 (/home/accoleon/wowmidnight/docs/reference/wcl/3470-raid-finder-nekzali.json)
+kill time 149.8 s against the reference 156.1 s, band 156.1 - 195.2 s (x1.25): faster than the reference: mechanics missing or broken
+
+Damage taken by ability against the reference (Warcraft Logs' grouping: one row per ability id, every source merged, melee = 1; amount + absorbed; ratio = ours k/s / reference k/s; low < 0.75, high > 1.33)
+spell    ref_spell  ability                     source                                                   match        k/s  ref_k/s  ratio  flag                                                        hits  ref_hits  players  ref_players
+1288772  1288772    Soulcoil Rite               Nek'zali the Soulcoiler                                  id         145.2    151.4   0.96  ok                                                           948       950       25  5+
+1294933  1294933    Slithering Flame            Echo of Jawae                                            id          24.2     78.2   0.31  low (review: missing or weak mechanic, or positioning)       210       735       10  5+
+1288554  1288554    Latent Cultist              Nek'zali the Soulcoiler                                  id          14.4     47.9   0.30  low (review: missing or weak mechanic, or positioning)        25        85       10  5+
+1292034  1292034    Possession Barrage          Nek'zali the Soulcoiler                                  id          35.7     35.3   1.01  ok                                                            96       100       25  5+
+1289855  1289855    Hungering Pyre              Echo of Jawae                                            id          13.7     23.1   0.59  low (review: missing or weak mechanic, or positioning)        12        15       12  5+
+1        1          Melee                       Echo of Jawae, Nek'zali the Soulcoiler                   id          12.3     16.9   0.72  low (review: missing or weak mechanic, or positioning)        14        34        2  5+
+1292315  1292315    Uncoiling                   Nek'zali the Soulcoiler                                  id          22.5     15.6   1.44  high                                                        1295       950       25  5+
+         1307939    Corpse Blight               Nek'zali the Soulcoiler                                  ref only     0.0     10.8   0.00  missing (review: missing or weak mechanic, or positioning)     0       851        0  5+
+1295085  1295085    Soul Transfer               Echo of Jawae                                            id          12.0      8.3   1.45  high                                                           8         6        5  5+
+1294846  1294846    Anguished Echoes            Nek'zali the Soulcoiler                                  id          16.7      5.9   2.83  high                                                          16         6       12  5+
+1284109  1284109    Hollowing Strikes           Nek'zali the Soulcoiler                                  id           4.0      5.7   0.71  low (review: missing or weak mechanic, or positioning)        22        30        2  2
+         1292899    Latent Cultist              Nek'zali the Soulcoiler                                  ref only     0.0      5.4   0.00  missing (review: missing or weak mechanic, or positioning)     0         5        0  4
+         1294729    Corpse Blight               Restless Amani                                           ref only     0.0      5.2   0.00  missing (review: missing or weak mechanic, or positioning)     0       125        0  5+
+1287434  1287434    Essence Rend                Nek'zali the Soulcoiler                                  id           2.5      5.0   0.50  low (review: missing or weak mechanic, or positioning)        11        28        4  4
+         1309786    Refraction                  Mage-Arcane                                              ref only     0.0      3.6   0.00  missing (review: missing or weak mechanic, or positioning)     0       408        0  3
+         1292299    Seriously Sharp Seashell    Shaman-Elemental, Shaman-Restoration, Druid-Restoration  ref only     0.0      0.8   0.00  missing (review: missing or weak mechanic, or positioning)     0        72        0  4
+32409    32409      Shadow Word: Death          player                                                   id           1.0      0.7   1.42  high                                                           8         5        2  2
+         1302265    Omnium Folio                Paladin-Retribution, Druid-Guardian, DeathKnight-Blood   ref only     0.0      0.6   0.00  missing (review: missing or weak mechanic, or positioning)     0       106        0  5+
+         1290390    Soulcoil Well               Nek'zali the Soulcoiler                                  ref only     0.0      0.6   0.00  missing (review: missing or weak mechanic, or positioning)     0         2        0  1
+186439              Shadow Mend                 player                                                   ours only    0.7      0.0         high                                                          33         0        5
+1287955             Rune of Void-Tainted Shell  player                                                   ours only    0.4      0.0         high                                                          70         0        5
+total 305.3 k/s against the reference 421.1 k/s: ratio 0.72 low (review: missing or weak mechanic, or positioning) (ref_players 5+: Warcraft Logs lists at most 5 targets per ability)
+boss casts whose spell id is no row above (a cast id differs from the id that deals the damage):
+  1285681 Soulcoil Ignition: n 1
+  1293664 Soulcoil Ignition: n 1
+  1284103 Possession Barrage: n 1; the damage row of the same name: 1292034
+  1295124 Ritual of Awakening: n 1
+  1287533 Gravebound Advance: n 6
+  1289902 Soul Transfer: n 2; the damage row of the same name: 1295085
+  1293211 Soul Transfer: n 1; the damage row of the same name: 1295085
+  1292248 Soul Transfer: n 2; the damage row of the same name: 1295085
+  1294742 Hungering Pyre: n 2; the damage row of the same name: 1289855
+  1299673 Invoke: n 1
+
+Raid damage done 2063.2 k/s against the reference 2042.5 k/s: ratio 1.01
+by target (ours = damage_players: health removed by players and pets; reference = Warcraft Logs' total)
+ entry  name                     units      M  ref_M  ratio  flag
+259927  Nek'zali the Soulcoiler      1  223.0  223.0   1.00  ok
+263050  Echo of Jawae                2   85.9   85.9   1.00  ok
+261509  Restless Amani               5    0.1   10.0   0.01  low
+259417  Lady Liadrin                 1    0.0    0.0         ok
+
+Spawns: enemy NPC units per entry, ours (hostile creatures that took damage in the pull; a creature nothing damaged is not counted) against the reference's Warcraft Logs instanceCount; per kill and per minute (ours 149.8 s, the reference 156.1 s); ratio = ours per minute / reference per minute; low < 0.75, high > 1.33
+ entry  name                     units  ref_units  ratio/kill  /min  ref_/min  ratio/min  flag
+261509  Restless Amani               5          6         0.8   2.0       2.3       0.87  ok
+263050  Echo of Jawae                2          2         1.0   0.8       0.8       1.04  ok
+259927  Nek'zali the Soulcoiler      1          1         1.0   0.4       0.4       1.04  ok
+263473  Summoner Jawae               0          1         0.0   0.0       0.4       0.00  missing
+259417  Lady Liadrin                 1          0               0.4       0.0             high
+
+Damage by target per phase, ours (players' damage_done rows); phase source: stage notes
+phase  stage         t           entry  name                         M     k/s
+    1  Stage One     0:00-0:38  259927  Nek'zali the Soulcoiler  111.2  2893.5
+    2  Intermission  0:38-1:48  263050  Echo of Jawae             85.9  1222.8
+    2  Intermission  0:38-1:48  259927  Nek'zali the Soulcoiler   30.6   435.2
+    3  Stage Two     1:48-2:29  259927  Nek'zali the Soulcoiler   81.2  1975.8
+    3  Stage Two     1:48-2:29  261509  Restless Amani             0.1     1.5
+
+Damage by target per phase against the reference (phases pair by position; ours cut by stage notes; ratio = ours M / reference M, ratio/s = ours k/s / reference k/s; low < 0.75, high > 1.33, minor = under 1% of the kill's damage)
+phase  stage         ref_phase   entry  name                         M  ref_M  ratio     k/s  ref_k/s  ratio/s  flag
+    1  Stage One             1  259927  Nek'zali the Soulcoiler  111.2  143.1   0.78  2893.5   2233.9      1.3  ok
+    1  Stage One             1  263050  Echo of Jawae              0.0    4.3   0.00     0.0     67.3      0.0  missing
+    1  Stage One             1  261509  Restless Amani             0.0    2.7   0.00     0.0     42.3      0.0  minor
+    2  Intermission          2  263050  Echo of Jawae             85.9   81.6   1.05  1222.8   1426.7      0.9  ok
+    2  Intermission          2  261509  Restless Amani             0.0    7.3   0.00     0.0    127.8      0.0  missing
+    2  Intermission          2  259927  Nek'zali the Soulcoiler   30.6    0.0          435.2      0.0           high
+    3  Stage Two             3  259927  Nek'zali the Soulcoiler   81.2   79.9   1.02  1975.8   2289.2      0.9  ok
+    3  Stage Two             3  263050  Echo of Jawae              0.0    0.1   0.00     0.0      1.6      0.0  minor
+    3  Stage Two             3  261509  Restless Amani             0.1    0.0            1.5      0.0           minor
+
+Enemy unit lifetimes against the reference: median seconds from first damage taken to death over the units that died (units alive at the kill are counted apart); ratio = ours / reference; low < 0.75, high > 1.33
+ entry  name                     units  ref_units  alive  ref_alive  median_s  ref_median_s  ratio  flag
+261509  Restless Amani               2          6      2          1                    14.5         n/a
+263050  Echo of Jawae                2          2      0          0      42.9          32.7   1.31  ok
+259927  Nek'zali the Soulcoiler      1          1      0          1     149.8                       n/a
+
+Reference enemy units (s into the kill)
+ entry  name                     unit    first_s  death_s  life_s
+261509  Restless Amani           1          54.4  69.0     14.5
+261509  Restless Amani           3          55.6  alive    100.5
+261509  Restless Amani           2          58.9  66.1     7.2
+261509  Restless Amani           6          62.4  79.9     17.5
+261509  Restless Amani           5          64.7  76.1     11.4
+261509  Restless Amani           4          65.1  84.1     19.0
+261509  Restless Amani           median           1 alive  14.5
+263050  Echo of Jawae            1          53.2  89.8     36.6
+263050  Echo of Jawae            2          92.4  121.2    28.8
+263050  Echo of Jawae            median           0 alive  32.7
+259927  Nek'zali the Soulcoiler  0           0.0  alive    156.1
+259927  Nek'zali the Soulcoiler  median           1 alive  -
+
+DPS per spec (median over the spec's players) against the reference kill's same spec
+spec                 n    k/s  ref_n  ref_k/s  ratio  flag
+Shaman-Elemental     2  189.0      2    180.8   1.05  ok
+Mage-Arcane          3  150.4      3    131.0   1.15  ok
+Shaman-Enhancement   1  143.8      1    164.7   0.87  ok
+Paladin-Retribution  3  131.9      3    155.8   0.85  ok
+Druid-Balance        2   90.4      2    107.8   0.84  ok
+Priest-Shadow        1   84.7      1     90.7   0.93  ok
+Warrior-Arms         1   83.3      1     56.4   1.48  high
+Mage-Frost           1   72.3      1     48.8   1.48  high
+Mage-Fire            1   62.0      1     73.2   0.85  ok
+Druid-Guardian       1   50.7      1     32.2   1.57  high
+Warrior-Fury         1   50.0      1     40.2   1.24  ok
+DeathKnight-Blood    1   42.5      1     69.4   0.61  low
+Shaman-Restoration   1   30.1      1      9.6   3.12  high
+Priest-Discipline    1   15.8      1     11.9   1.33  high
+Paladin-Holy         2   15.4      2     10.2   1.51  high
+Priest-Holy          1   10.2      1      6.1   1.68  high
+Druid-Restoration    2    3.5      1     10.9   0.32  low
+
+Raid totals against the reference (k/s: ours over 149.8 s, the reference over 156.1 s)
+metric     k/s  ref_k/s  ratio  flag
+DPS     2063.2   2042.5   1.01
+HPS      330.1    419.8   0.79
+DTPS     305.3    421.1   0.72  low (review)
+median item level: ours 323.1, reference 323.0
+
+Per role: players and summed k/s (DPS damage done, HPS healing done, DTPS damage taken)
+role       n  ref_n     dps  ref_dps  ratio    hps  ref_hps  ratio   dtps  ref_dtps  ratio  flags
+tank       2      2    93.3    101.6   0.92   32.5     36.3   0.90   41.6      61.8   0.67  dtps low (review)
+healer     5      5    63.2     38.5   1.64  225.1    270.0   0.83   57.7      74.8   0.77  dps high (review)
+dps       16     16  1875.9   1882.0   1.00   29.2     53.5   0.55  176.9     252.1   0.70  hps low, dtps low (review)
+off-role   2      2    30.9     20.4   1.51   43.4     60.1   0.72   29.1      32.4   0.90
+
+Per spec: players and median k/s per player
+spec                 role            n  ref_n    dps  ref_dps  ratio   hps  ref_hps  ratio  dtps  ref_dtps  ratio
+DeathKnight-Blood    tank            1      1   42.5     69.4   0.61  12.9     19.4   0.66  20.1      23.6   0.85
+Druid-Guardian       tank            1      1   50.7     32.2   1.57  19.6     16.9   1.16  21.5      38.2   0.56
+Druid-Restoration    healer          2      2    3.5      5.5   0.65  40.5     43.0   0.94  10.3      14.1   0.73
+Priest-Discipline    healer          1      1   15.8     11.9   1.33  58.1     48.4   1.20  12.4      17.7   0.70
+Priest-Holy          healer          1      1   10.2      6.1   1.68  50.2     88.6   0.57  12.9      13.6   0.95
+Shaman-Restoration   healer          1      1   30.1      9.6   3.12  35.8     47.0   0.76  11.8      15.3   0.77
+Druid-Balance        dps             2      2   90.4    107.8   0.84   0.8      3.1   0.27  10.8      14.4   0.75
+Mage-Arcane          dps             3      3  150.4    131.0   1.15   0.0      0.6   0.00   9.5      12.5   0.76
+Mage-Fire            dps             1      1   62.0     73.2   0.85   0.1      1.2   0.09  11.2      13.6   0.82
+Mage-Frost           dps             1      1   72.3     48.8   1.48   4.0      0.0          9.6      13.2   0.73
+Paladin-Retribution  dps             3      3  131.9    155.8   0.85   0.7      4.8   0.14  12.1      17.3   0.70
+Priest-Shadow        dps             1      1   84.7     90.7   0.93  13.2     15.4   0.85  10.6      13.3   0.80
+Shaman-Elemental     dps             2      2  189.0    180.8   1.05   0.0      0.8   0.00  10.4      13.6   0.76
+Shaman-Enhancement   dps             1      1  143.8    164.7   0.87   0.0      2.3   0.00  13.7      17.1   0.80
+Warrior-Arms         dps             1      1   83.3     56.4   1.48   1.7      3.3   0.52  15.1      28.4   0.53
+Warrior-Fury         dps             1      1   50.0     40.2   1.24   2.3      3.4   0.68   9.1      17.8   0.51
+Paladin-Holy         off-role (dps)  2      2   15.4     10.2   1.51  21.7     30.0   0.72  14.5      16.2   0.90
+
+Cooldowns used per spec: casts of spells with a DB2 cooldown of 60 s or more, summed over the spec's players; /min = casts per player per minute of the fight (ours 150 s, the reference 156 s); a spell another cast triggers is not a cast
+spec                 n  ref_n  ours                                                                                                                                                                                                    reference                                                                                                                                                                                                                                                           ratio per minute
+DeathKnight-Blood    1      1  Dancing Rune Weapon 2 (0.80/min), Voracious Heart of Ula'tek 2 (0.80/min), Raise Dead 1 (0.40/min)                                                                                                      Anti-Magic Shell 3 (1.15/min), Dancing Rune Weapon 2 (0.77/min), Raise Dead 2 (0.77/min), Voracious Heart of Ula'tek 2 (0.77/min)                                                                                                                                   Dancing Rune Weapon 1.04, Voracious Heart of Ula'tek 1.04, Raise Dead 0.52
+Druid-Guardian       1      1  Lunar Beam 3 (1.20/min), Voracious Heart of Ula'tek 2 (0.80/min), Barkskin 1 (0.40/min), Font of Venomous Rage 1 (0.40/min), Incarnation: Guardian of Ursoc 1 (0.40/min)                                Lunar Beam 3 (1.15/min), Incarnation: Guardian of Ursoc 2 (0.77/min), Stampeding Roar 1 (0.38/min)                                                                                                                                                                  Lunar Beam 1.04, Voracious Heart of Ula'tek  high (review), Barkskin  high (review), Font of Venomous Rage  high (review), Incarnation: Guardian of Ursoc 0.52
+Druid-Restoration    2      2  Nature's Swiftness 4 (0.80/min), Convoke the Spirits 3 (0.60/min), Ironbark 2 (0.40/min), Soulcoiler Ritual Vessel 2 (0.40/min), Tranquility 2 (0.40/min)                                               Convoke the Spirits 3 (0.58/min), Nature's Swiftness 1 (0.19/min), Tranquility 1 (0.19/min)                                                                                                                                                                         Nature's Swiftness 4.17 high (review), Convoke the Spirits 1.04, Ironbark  high (review), Soulcoiler Ritual Vessel  high (review), Tranquility 2.08 high (review)
+Priest-Discipline    1      1  Desperate Prayer 2 (0.80/min), Freightrunner's Flask 2 (0.80/min), Evangelism 1 (0.40/min), Leap of Faith 1 (0.40/min), Power Infusion 1 (0.40/min)                                                     Freightrunner's Flask 2 (0.77/min)                                                                                                                                                                                                                                  Desperate Prayer  high (review), Freightrunner's Flask 1.04, Evangelism  high (review), Leap of Faith  high (review), Power Infusion  high (review)
+Priest-Holy          1      1  Holy Word: Serenity 7 (2.80/min), Holy Word: Chastise 5 (2.00/min), Soulcoiler Ritual Vessel 2 (0.80/min), Divine Hymn 1 (0.40/min)                                                                     Holy Word: Serenity 8 (3.07/min), Soulcoiler Ritual Vessel 1 (0.38/min)                                                                                                                                                                                             Holy Word: Serenity 0.91, Holy Word: Chastise  high (review), Soulcoiler Ritual Vessel 2.08 high (review), Divine Hymn  high (review)
+Shaman-Restoration   1      1  Empowering Venom 2 (0.80/min)                                                                                                                                                                           Nature's Swiftness 1 (0.38/min), Wind Rush Totem 1 (0.38/min)                                                                                                                                                                                                       Empowering Venom  high (review)
+Druid-Balance        2      2  Fury of Elune 6 (1.20/min), Convoke the Spirits 3 (0.60/min), Force of Nature 3 (0.60/min), Empowering Venom 2 (0.40/min), Celestial Alignment 1 (0.20/min), Incarnation: Chosen of Elune 1 (0.20/min)  Fury of Elune 6 (1.15/min), Convoke the Spirits 3 (0.58/min), Celestial Alignment 2 (0.38/min), Empowering Venom 2 (0.38/min), Force of Nature 2 (0.38/min), Incarnation: Chosen of Elune 2 (0.38/min), Barkskin 1 (0.19/min), Potion of Recklessness 1 (0.19/min)  Fury of Elune 1.04, Convoke the Spirits 1.04, Force of Nature 1.56 high (review), Empowering Venom 1.04, Celestial Alignment 0.52, Incarnation: Chosen of Elune 0.52
+Mage-Arcane          3      3  Arcane Surge 6 (0.80/min), Freightrunner's Flask 6 (0.80/min)                                                                                                                                           Arcane Surge 6 (0.77/min), Freightrunner's Flask 4 (0.51/min), Light's Potential 1 (0.13/min), Time Warp 1 (0.13/min)                                                                                                                                               Arcane Surge 1.04, Freightrunner's Flask 1.56 high (review)
+Mage-Fire            1      1  Combustion 3 (1.20/min)                                                                                                                                                                                 Combustion 3 (1.15/min)                                                                                                                                                                                                                                             Combustion 1.04
+Mage-Frost           1      1  Frozen Orb 3 (1.20/min), Breath of Jan'alai 2 (0.80/min), Spirit-Rending Poison 1 (0.40/min), Time Warp 1 (0.40/min)                                                                                    Ray of Frost 4 (1.54/min), Frozen Orb 1 (0.38/min)                                                                                                                                                                                                                  Frozen Orb 3.13 high (review), Breath of Jan'alai  high (review), Spirit-Rending Poison  high (review), Time Warp  high (review)
+Paladin-Retribution  3      3  Avenging Wrath 9 (1.20/min), Divine Toll 9 (1.20/min), Execution Sentence 9 (1.20/min), Divine Protection 6 (0.80/min), Voracious Heart of Ula'tek 6 (0.80/min)                                         Avenging Wrath 8 (1.02/min), Execution Sentence 8 (1.02/min), Divine Toll 7 (0.90/min), Voracious Heart of Ula'tek 6 (0.77/min), Divine Protection 1 (0.13/min), Light's Potential 1 (0.13/min)                                                                     Avenging Wrath 1.17, Divine Toll 1.34 high (review), Execution Sentence 1.17, Divine Protection 6.25 high (review), Voracious Heart of Ula'tek 1.04
+Priest-Shadow        1      1  Voidform 4 (1.60/min), Halo 3 (1.20/min), Empowering Venom 2 (0.80/min), Power Infusion 1 (0.40/min)                                                                                                    Halo 3 (1.15/min), Power Infusion 1 (0.38/min), Voidform 1 (0.38/min)                                                                                                                                                                                               Voidform 4.17 high (review), Halo 1.04, Empowering Venom  high (review), Power Infusion 1.04
+Shaman-Elemental     2      2  Stormkeeper 7 (1.40/min), Ascendance 4 (0.80/min), Empowering Venom 4 (0.80/min), Spiritwalker's Grace 3 (0.60/min)                                                                                     Stormkeeper 8 (1.54/min), Ascendance 4 (0.77/min), Empowering Venom 4 (0.77/min), Spiritwalker's Grace 2 (0.38/min), Astral Shift 1 (0.19/min), Light's Potential 1 (0.19/min)                                                                                      Stormkeeper 0.91, Ascendance 1.04, Empowering Venom 1.04, Spiritwalker's Grace 1.56 high (review)
+Shaman-Enhancement   1      1  Doom Winds 3 (1.20/min), Empowering Venom 2 (0.80/min), Voracious Heart of Ula'tek 2 (0.80/min)                                                                                                         Doom Winds 3 (1.15/min), Voracious Heart of Ula'tek 2 (0.77/min), Astral Shift 1 (0.38/min), Empowering Venom 1 (0.38/min), Light's Potential 1 (0.38/min), Spirit Walk 1 (0.38/min)                                                                                Doom Winds 1.04, Empowering Venom 2.08 high (review), Voracious Heart of Ula'tek 1.04
+Warrior-Arms         1      1  Avatar 2 (0.80/min), Bladestorm 2 (0.80/min)                                                                                                                                                            Avatar 3 (1.15/min), Bladestorm 3 (1.15/min)                                                                                                                                                                                                                        Avatar 0.69, Bladestorm 0.69
+Warrior-Fury         1      1  Avatar 2 (0.80/min), Recklessness 2 (0.80/min), Font of Venomous Rage 1 (0.40/min), Spirit-Rending Poison 1 (0.40/min)                                                                                  Avatar 2 (0.77/min), Recklessness 2 (0.77/min), Enraged Regeneration 1 (0.38/min)                                                                                                                                                                                   Avatar 1.04, Recklessness 1.04, Font of Venomous Rage  high (review), Spirit-Rending Poison  high (review)
+
+Boss casts: the reference timeline (s into the fight)
+  spell  name                 n  times
+1285681  Soulcoil Ignition    1  3.0
+1293664  Soulcoil Ignition    1  3.0
+1284103  Possession Barrage   1  34.0
+1295124  Ritual of Awakening  1  42.5
+1287533  Gravebound Advance   6  52.7, 52.7, 53.9, 53.9, 55.2, 55.2
+1289902  Soul Transfer        2  53.1, 53.1
+1293211  Soul Transfer        1  60.0
+1292248  Soul Transfer        2  68.1, 105.8
+1294742  Hungering Pyre       2  71.1, 108.8
+1289855  Hungering Pyre       2  78.6, 116.3
+1299673  Invoke               1  139.3
+ours: our tables carry no per-cast times: encounter_spell `cast` rows count the players' own casts and carry no time, and the boss's casts are not recorded. Below: our stage notes beside the reference phases, then the timed boss-script notes.
+phase  ref_t  ref_s  t         s
+    1  0:00     0.0  0:00    0.0
+    2  1:04    64.0  0:38   38.4
+    3  2:01   121.2  1:48  108.7
+t     key             text
+0:00  stage           pull -> Stage One at 100.0% health, energy 0
+0:03  rite            Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite            Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite            Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite            Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite            Soulcoil Ignition in Stage One, energy 20 -> 25
+0:22  essence_rend    dispelled on Hahorxak, 41.4 yd from the well
+0:23  essence_rend    dispelled on Reglaeak, 40.7 yd from the well
+0:23  essence_rend    dispelled on Keiheivlorak, 40.8 yd from the well
+0:23  essence_rend    dispelled on Flolarsiarak, 40.9 yd from the well
+0:38  stage           Stage One -> Intermission at 50.0% health, energy 25
+1:16  hungering_pyre  13 soaker(s), Slithering Flame on 11 player(s)
+1:48  stage           Intermission -> Stage Two at 36.4% health, energy 25
+2:06  rite            Invoke in Stage Two, energy 5 -> 10
+
+review: 18 items where ours is better than the reference beyond 1.33 (damage taken under 0.75) (13 ability, 2 raid, 3 role); an unverified sandbox value, not good play; --json: ref.review
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1777a encounter 41 --json)

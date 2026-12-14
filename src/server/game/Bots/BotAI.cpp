@@ -28,6 +28,7 @@
 #include "BotGroupEvent.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
+#include "BotOrderBoard.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
@@ -2404,6 +2405,14 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
             NoteGroupCooldownHit(healerPlayer, ObjectGuid::Empty, ObjectGuid::Empty, healInfo.GetSpellInfo()->Id, healInfo.GetTarget());
         }
     }
+    // The fight's effective healing: the target planner's strategy reads the healers' rate.
+    if (Player* const credited = CreditedBot(healInfo.GetHealer()); credited && healInfo.GetEffectiveHeal())
+        if (BotAI* const ai = dynamic_cast<BotAI*>(credited->GetAI()))
+        {
+            if (!ai->_fightHealingSinceMs)
+                ai->_fightHealingSinceMs = getMSTime() ? getMSTime() : 1;
+            ai->_fightHealing += healInfo.GetEffectiveHeal();
+        }
     if (!sBotEventLog->HealAmountsEnabled())
         return;
     Unit* const healer = healInfo.GetHealer();
@@ -2435,10 +2444,20 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
 void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed)
 {
     sBotRotationMgr->NoteDamageDealt(attacker, victim, amount);
-    if (!sBotEventLog->HealAmountsEnabled() || !victim)
+    if (!victim)
         return;
     Player* const bot = CreditedBot(attacker);
     if (!bot)
+        return;
+    // The fight's damage and the damage per unit: a target order's outcome and the dealer's rate the target planner reads.
+    if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()); ai && victim != bot)
+    {
+        if (!ai->_fightDamageSinceMs)
+            ai->_fightDamageSinceMs = getMSTime() ? getMSTime() : 1;
+        ai->_fightDamage += amount;
+        ai->_damageByUnit[victim->GetGUID()] += amount;
+    }
+    if (!sBotEventLog->HealAmountsEnabled())
         return;
     char const* kind = "melee";
     switch (DamageEffectType(damageType))
@@ -3380,6 +3399,10 @@ void BotAI::UpdateInstanceParty()
     // frame.
     Player* const anchor = ResolvePartyAnchor();
 
+    // A member answers its target order every tick, before a mechanic below can consume the tick: the acknowledgement
+    // and the damage report do not wait for the assist (`UpdatePartyAssist` reads the result).
+    RunTargetOrder();
+
     // A party member also *fights* for the party. The assist
     // runs before the follow so that while the party is fighting the chase owns
     // the movement generator; the follow is re-issued (and re-resolves the
@@ -3896,6 +3919,23 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
     Group* const group = me->GetGroup();
     if (!group)
         return pick;
+
+    // A member that holds an accepted target order of the instance controller damages its target (`RunTargetOrder`, run
+    // by `UpdateInstanceParty` this tick); with none it picks as below.
+    if (_targetOrder.Accepted)
+    {
+        Unit* const ordered = BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold ? nullptr
+            : ObjectAccessor::GetUnit(*me, _targetOrder.Target);
+        if (ordered && IsAssistTargetInReach(ordered))
+        {
+            pick.Target = ordered;
+            pick.Aided = anchor ? anchor : me;
+            pick.Reason = Trinity::StringFormat("the controller's {} order {}",
+                BotOrder::TargetRoleName(BotOrder::TargetRole(_targetOrder.Role)), _targetOrder.Id);
+            pick.Ordered = true;
+            return pick;
+        }
+    }
     // A creature that targets nobody - a pull target that has not aggroed, or one the pull
     // gave up on - is not the party's fight while another creature is hitting a member. Assisting it
     // walked the party after it, the fight trailing behind (Shadowfang Keep: the healer and a rogue
@@ -4890,8 +4930,19 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         target = nullptr;
     }
 
+    // A damage dealer reads its target order first: an accepted order's target replaces whatever it fights, and a hold
+    // order's unit is let go.
+    Unit* const ordered = _targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold
+        ? ObjectAccessor::GetUnit(*me, _targetOrder.Target) : nullptr;
+    if (target && _targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold
+        && target->GetGUID() == _targetOrder.Target)
+    {
+        StopPartyAssist("the controller holds damage on it");
+        return false;
+    }
+
     // A non-tank also re-picks while it holds a target, to switch to a higher-ranked marked enemy.
-    if (!target || isTank || !AssistMarkList().empty())
+    if (!target || isTank || !AssistMarkList().empty() || (ordered && ordered != target))
     {
         AssistPick const pick = ResolvePartyAssistTarget(anchor, target);
         if (!target && !pick.Target)
@@ -4903,8 +4954,10 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
             && AssistMarkRank(pick.Target) < AssistMarkRank(target);
         // A damage dealer's share of the encounter's walking adds replaces whatever it fights.
         bool const spreadSwitch = !isTank && pick.Spread && target && pick.Target != target;
+        // So does the target of its controller's order.
+        bool const orderSwitch = pick.Ordered && target && pick.Target != target;
 
-        if (pick.Target && (!target || (isTank && pick.Target != target) || markBetter || spreadSwitch))
+        if (pick.Target && (!target || (isTank && pick.Target != target) || markBetter || spreadSwitch || orderSwitch))
         {
             if (target)
                 StopPartyAssist(Trinity::StringFormat("it switches to '{}' (entry {})", pick.Target->GetName(),

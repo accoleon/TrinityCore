@@ -30,6 +30,7 @@ EndScriptData */
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
 #include "BotDungeonMgr.h"
+#include "BotInstanceController.h"
 #include "BotEncounter.h"
 #include "BotGuideMgr.h"
 #include "BotRouter.h"
@@ -632,8 +633,14 @@ public:
             { "seat", HandleBotsRaidSeatCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
         };
 
+        static ChatCommandTable botsControllerCommandTable =
+        {
+            { "strategy", HandleBotsControllerStrategyCommand, rbac::RBAC_PERM_COMMAND_BOTS_CONTROLLER, Console::Yes },
+        };
+
         static ChatCommandTable botsCommandTable =
         {
+            { "controller", botsControllerCommandTable },
             { "raid", botsRaidCommandTable },
             { "guide", botsGuideCommandTable },
             // `.bots quest <bot> add|complete|reward|remove <questId>` - staging on a named
@@ -869,6 +876,49 @@ public:
 
     // `.bots raid seat <Name>[,<Name>...] <subgroup 1-8>` - moves the named members of one raid group into a
     // subgroup, each swapping places with a member of that subgroup who is not named; prints the subgroup table.
+    // `.bots controller strategy [auto|boss|split] [instanceId]`: the walking-add strategy the target lane uses on an
+    // instance's controller (every controller when no instance is named; with no mode, each one's current setting): auto
+    // lets the projection decide, boss forces boss-through, split forces the add split.
+    static bool HandleBotsControllerStrategyCommand(ChatHandler* handler, Optional<std::string_view> mode, Optional<uint32> instanceId)
+    {
+        Optional<BotTargetBoard::Forced> force;
+        if (mode)
+        {
+            if (*mode == "auto")
+                force = BotTargetBoard::Forced::Auto;
+            else if (*mode == "boss")
+                force = BotTargetBoard::Forced::Boss;
+            else if (*mode == "split")
+                force = BotTargetBoard::Forced::Split;
+            else
+            {
+                handler->SendSysMessage("Usage: .bots controller strategy [auto|boss|split] [instanceId]");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+        }
+        auto name = [](BotTargetBoard::Forced value)
+        {
+            return value == BotTargetBoard::Forced::Boss ? "boss" : value == BotTargetBoard::Forced::Split ? "split" : "auto";
+        };
+        uint32 count = 0;
+        for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+        {
+            if (instanceId && controller->GetInstanceId() != *instanceId)
+                continue;
+            BotInstanceController::Lock const lock(*controller);
+            if (!lock.Owns())
+                continue;
+            if (force)
+                controller->TargetBoard().Force = *force;
+            handler->PSendSysMessage("Controller strategy: instance %u map %u: %s", controller->GetInstanceId(), controller->GetMapId(),
+                name(controller->TargetBoard().Force));
+            ++count;
+        }
+        handler->PSendSysMessage("Controller strategy: %u instance(s)%s", count, force ? " set" : "");
+        return true;
+    }
+
     static bool HandleBotsRaidSeatCommand(ChatHandler* handler, std::string_view names, uint8 subgroup)
     {
         if (subgroup < 1 || subgroup > MAX_RAID_SUBGROUPS)

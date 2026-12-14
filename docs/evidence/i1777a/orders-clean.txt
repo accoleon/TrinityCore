@@ -1,0 +1,12 @@
+orders|2090
+acknowledged|2090
+not acknowledged (timeout)|0
+with an outcome|2090
+still open|0
+outcome landed focus|1637
+outcome missed focus|45
+outcome refused focus|408
+refused, reassigned (a later order replaces it)|77
+refusal reasons: line_of_sight|7
+refusal reasons: range|121
+refusal reasons: target_dead|280

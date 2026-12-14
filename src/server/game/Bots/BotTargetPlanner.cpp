@@ -1,0 +1,505 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotTargetPlanner.h"
+#include <algorithm>
+#include <set>
+
+namespace BotTargetPlan
+{
+    Enemy const* Party::FindEnemy(ObjectGuid guid) const
+    {
+        for (Enemy const& enemy : Enemies)
+            if (enemy.Guid == guid)
+                return &enemy;
+        return nullptr;
+    }
+
+    Dealer const* Party::FindDealer(ObjectGuid bot) const
+    {
+        for (Dealer const& dealer : Dealers)
+            if (dealer.Bot == bot)
+                return &dealer;
+        return nullptr;
+    }
+
+    Party const* Snapshot::FindParty(ObjectGuid guid) const
+    {
+        for (Party const& party : Parties)
+            if (party.Guid == guid)
+                return &party;
+        return nullptr;
+    }
+
+    // ---- Lane -------------------------------------------------------------------------------------------------------
+
+    Order const* Lane::OpenOrderOf(ObjectGuid bot) const
+    {
+        for (Order const& order : Orders())
+            if (order.Bot == bot && IsOpen(order.State))
+                return &order;
+        return nullptr;
+    }
+
+    void Lane::ReportDamage(uint64 id, uint64 damage, uint32 nowMs)
+    {
+        Order* const order = _board.Find(id);
+        if (!order || order->Kind != OrderKind::Target || !IsOpen(order->State) || damage <= order->Pick.Damage)
+            return;
+        order->Pick.Damage = damage;
+        if (!order->Pick.FirstDamageMs)
+            order->Pick.FirstDamageMs = nowMs;
+    }
+
+    void Lane::Ack(uint64 id, Reason refusal, uint32 nowMs)
+    {
+        Order* const order = _board.Find(id);
+        if (!order || order->Kind != OrderKind::Target)
+            return;
+        _board.Ack(id, refusal, nowMs);
+    }
+
+    void Lane::Close(Order& order, Reason why, uint32 nowMs)
+    {
+        if (!IsOpen(order.State))
+            return;
+        if (order.Pick.Role == TargetRole::Hold)
+        {
+            // A hold is kept when its bot dealt no damage to the unit.
+            _board.SetState(order, order.Pick.Damage ? OrderState::Missed : OrderState::Landed, why, nowMs);
+            return;
+        }
+        _board.SetState(order, order.Pick.Damage ? OrderState::Landed : OrderState::Missed, order.Pick.Damage ? why : Reason::NoOutcome,
+            nowMs);
+    }
+
+    void Lane::Sweep(Snapshot const& snapshot, Config const& config)
+    {
+        uint32 const now = snapshot.NowMs;
+        for (Order& order : _board.Of(OrderKind::Target))
+        {
+            if (!IsOpen(order.State))
+                continue;
+            Party const* const party = snapshot.FindParty(order.Party);
+            Dealer const* const dealer = party ? party->FindDealer(order.Bot) : nullptr;
+            Enemy const* const enemy = party ? party->FindEnemy(order.Target) : nullptr;
+            if (!party)
+            {
+                Close(order, Reason::NeedGone, now);
+                continue;
+            }
+            if (!dealer || !dealer->Alive)
+            {
+                if (IsUnfired(order.State) && !order.Pick.Damage)
+                    _board.SetState(order, OrderState::Refused, Reason::Dead, now);
+                else
+                    Close(order, Reason::Dead, now);
+                continue;
+            }
+            if (!enemy)
+            {
+                Close(order, Reason::TargetGone, now);
+                continue;
+            }
+            if (order.State == OrderState::Issued && Diff(now, order.StateMs) > int64(config.AckTimeoutMs))
+            {
+                _board.SetState(order, OrderState::Refused, Reason::Unknown, now);
+                continue;
+            }
+            if (order.State == OrderState::Accepted && order.Pick.Damage && order.Pick.Role != TargetRole::Hold)
+                _board.SetState(order, OrderState::Fired, Reason::None, now);
+        }
+
+        // Refusals: every refused order not yet noted.
+        for (Order const& order : Orders())
+        {
+            if (order.State != OrderState::Refused)
+                continue;
+            bool known = false;
+            for (Refusal const& refusal : _state.Refusals)
+                if (refusal.OrderId == order.Id)
+                    known = true;
+            if (!known)
+                _state.Refusals.push_back({ order.Bot, order.Target, now + config.RetryHoldMs, order.Id, order.Attempt, false });
+        }
+        std::erase_if(_state.Refusals, [&](Refusal const& refusal)
+        {
+            return !After(refusal.UntilMs, now) && (refusal.Replaced || Diff(now, refusal.UntilMs) > int64(config.KeepMs));
+        });
+        _board.EraseIf([&](Order const& order)
+        {
+            return order.Kind == OrderKind::Target && !IsOpen(order.State) && Diff(now, order.StateMs) > int64(config.KeepMs);
+        });
+    }
+
+    void Lane::Commit(Snapshot const& snapshot, std::vector<Order> const& plan, Config const& /*config*/)
+    {
+        uint32 const now = snapshot.NowMs;
+        std::set<uint64> kept;
+        for (Order const& order : plan)
+            if (order.Id)
+                kept.insert(order.Id);
+        for (Order& order : _board.Of(OrderKind::Target))
+            if (IsOpen(order.State) && !kept.count(order.Id))
+                Close(order, Reason::OtherOrder, now);
+        for (Order const& order : plan)
+        {
+            if (order.Id)
+                continue;
+            if (order.Replaces)
+                for (Refusal& refusal : _state.Refusals)
+                    if (refusal.OrderId == order.Replaces)
+                        refusal.Replaced = true;
+            _board.Issue(order, now);
+        }
+        _state.Parties.clear();
+        for (Party const& party : snapshot.Parties)
+            _state.Parties.push_back(party.Guid);
+    }
+
+    bool Lane::Planned(ObjectGuid party) const
+    {
+        return std::find(_state.Parties.begin(), _state.Parties.end(), party) != _state.Parties.end();
+    }
+
+    // ---- the plan ---------------------------------------------------------------------------------------------------
+
+    Enemy const* FocusOf(Party const& party)
+    {
+        Enemy const* focus = nullptr;
+        for (Enemy const& enemy : party.Enemies)
+        {
+            if (enemy.Kind != UnitKind::Priority || enemy.NoDamage || !enemy.Health)
+                continue;
+            if (!focus || enemy.Rank < focus->Rank || (enemy.Rank == focus->Rank && enemy.SpawnOrder < focus->SpawnOrder))
+                focus = &enemy;
+        }
+        if (focus)
+            return focus;
+        for (Enemy const& enemy : party.Enemies)
+            if (enemy.Kind == UnitKind::Boss && !enemy.NoDamage && enemy.Health)
+                return &enemy;
+        return nullptr;
+    }
+
+    namespace
+    {
+        bool Refused(Lane const& lane, ObjectGuid bot, ObjectGuid target, uint32 now)
+        {
+            for (Refusal const& refusal : lane.Lanes().Refusals)
+                if (refusal.Bot == bot && refusal.Target == target && After(refusal.UntilMs, now))
+                    return true;
+            return false;
+        }
+
+        Reach const* ReachOf(Dealer const& dealer, ObjectGuid enemy)
+        {
+            for (Reach const& reach : dealer.Reaches)
+                if (reach.Enemy == enemy)
+                    return &reach;
+            return nullptr;
+        }
+    }
+
+    std::vector<Order> Plan(Snapshot const& snapshot, Lane const& lane, Config const& config)
+    {
+        std::vector<Order> plan;
+        uint32 const now = snapshot.NowMs;
+        std::set<uint64> replacedTaken;
+        for (Party const& party : snapshot.Parties)
+        {
+            std::vector<Dealer const*> free;
+            std::vector<float> rates;
+            std::vector<Dealer const*> others;  // healers and tanks: the focus only
+            for (Dealer const& dealer : party.Dealers)
+                if (dealer.Alive && dealer.CanAct)
+                {
+                    if (dealer.Role != MemberRole::Dealer)
+                    {
+                        others.push_back(&dealer);
+                        continue;
+                    }
+                    free.push_back(&dealer);
+                    if (dealer.RatePerSec > 0.0f)
+                        rates.push_back(dealer.RatePerSec);
+                }
+            float median = config.DefaultRatePerSec;
+            if (!rates.empty())
+            {
+                std::sort(rates.begin(), rates.end());
+                median = rates[rates.size() / 2];
+            }
+            auto const rateOf = [&](Dealer const& dealer) { return dealer.RatePerSec > 0.0f ? dealer.RatePerSec : median; };
+
+            // A new order on \a target, or the bot's open order when it already holds it in the same role.
+            auto const give = [&](Dealer const& dealer, Enemy const& target, TargetRole role, uint8 share, uint32 needRate, float etaSec)
+            {
+                Order order;
+                if (Order const* const open = lane.OpenOrderOf(dealer.Bot); open && open->Target == target.Guid
+                    && open->Pick.Role == role && open->Party == party.Guid)
+                {
+                    order = *open;
+                    plan.push_back(order);
+                    return;
+                }
+                order.Kind = OrderKind::Target;
+                order.Bot = dealer.Bot;
+                order.BotName = dealer.Name;
+                order.Party = party.Guid;
+                order.Target = target.Guid;
+                order.TargetEntry = target.Entry;
+                order.Pick.Role = role;
+                order.Pick.TargetName = target.Name;
+                order.Pick.Share = share;
+                order.Pick.NeedRate = needRate;
+                order.Pick.EtaMs = uint32(std::max(0.0f, etaSec) * 1000.0f);
+                // The slot a refused dealer left on this target: this order reassigns it.
+                for (Refusal const& refusal : lane.Lanes().Refusals)
+                    if (!refusal.Replaced && refusal.Target == target.Guid && refusal.Bot != dealer.Bot && !replacedTaken.count(refusal.OrderId))
+                    {
+                        order.Replaces = refusal.OrderId;
+                        order.Attempt = uint8(refusal.Attempt + 1);
+                        replacedTaken.insert(refusal.OrderId);
+                        break;
+                    }
+                plan.push_back(order);
+            };
+
+            // The walking adds, in order of arrival (none under the boss-through strategy).
+            std::vector<Enemy const*> walking;
+            for (Enemy const& enemy : party.Enemies)
+                if (!party.BossThrough && enemy.Kind == UnitKind::Walking && enemy.Health && !enemy.NoDamage)
+                    walking.push_back(&enemy);
+            std::sort(walking.begin(), walking.end(), [](Enemy const* a, Enemy const* b)
+            {
+                return a->EtaSec != b->EtaSec ? a->EtaSec < b->EtaSec : a->SpawnOrder < b->SpawnOrder;
+            });
+
+            Enemy const* const focus = FocusOf(party);
+            uint32 const maxPerAdd = focus && focus->Kind == UnitKind::Priority ? std::min(config.MaxPerAdd, config.MaxPerAddWhileFocusAdd)
+                : config.MaxPerAdd;
+            std::set<ObjectGuid> taken;
+            for (Enemy const* add : walking)
+            {
+                float const seconds = std::max(add->EtaSec - config.ReactionSec, config.MinSec);
+                float const need = float(add->Health) / seconds * config.Margin;
+                // Candidates: the dealers on it now, then ranged that reach it from their spot (nearest first), then the
+                // nearest others.
+                struct Candidate { Dealer const* D; int Tier; float Yd; };
+                std::vector<Candidate> candidates;
+                for (Dealer const* dealer : free)
+                {
+                    if (taken.count(dealer->Bot) || Refused(lane, dealer->Bot, add->Guid, now))
+                        continue;
+                    Reach const* const reach = ReachOf(*dealer, add->Guid);
+                    if (!reach)
+                        continue;
+                    Order const* const open = lane.OpenOrderOf(dealer->Bot);
+                    int const tier = open && open->Target == add->Guid && open->Pick.Role == TargetRole::Add ? 0
+                        : dealer->Ranged && reach->FromSpot ? 1 : 2;
+                    candidates.push_back({ dealer, tier, reach->DistanceYd });
+                }
+                std::sort(candidates.begin(), candidates.end(), [](Candidate const& a, Candidate const& b)
+                {
+                    return a.Tier != b.Tier ? a.Tier < b.Tier : a.Yd != b.Yd ? a.Yd < b.Yd : a.D->Bot < b.D->Bot;
+                });
+                float sum = 0.0f;
+                uint8 share = 0;
+                for (Candidate const& candidate : candidates)
+                {
+                    if (share >= maxPerAdd || (share > 0 && sum >= need))
+                        break;
+                    taken.insert(candidate.D->Bot);
+                    sum += rateOf(*candidate.D);
+                    give(*candidate.D, *add, TargetRole::Add, ++share, uint32(need), add->EtaSec);
+                }
+            }
+
+            Enemy const* held = nullptr;
+            for (Enemy const& enemy : party.Enemies)
+                if (enemy.NoDamage && enemy.Health)
+                    held = &enemy;
+            uint8 focusShare = 0;
+            for (Dealer const* dealer : free)
+            {
+                if (taken.count(dealer->Bot))
+                    continue;
+                if (focus && !Refused(lane, dealer->Bot, focus->Guid, now))
+                    give(*dealer, *focus, TargetRole::Focus, ++focusShare, 0, 0.0f);
+                else if (!focus && held)
+                    give(*dealer, *held, TargetRole::Hold, 0, 0, 0.0f);
+            }
+            // Healers damage only the focus; a tank is moved onto it only while it is a priority add (the phase's add
+            // whose kill ends the phase) and the tank holds no other enemy on itself.
+            for (Dealer const* member : others)
+            {
+                if (!focus || Refused(lane, member->Bot, focus->Guid, now))
+                    continue;
+                if (member->Role == MemberRole::Tank && (focus->Kind != UnitKind::Priority || (!member->Tanking.IsEmpty() && member->Tanking != focus->Guid)))
+                    continue;
+                give(*member, *focus, TargetRole::Focus, ++focusShare, 0, 0.0f);
+            }
+        }
+        return plan;
+    }
+
+    HealthCurve ProjectHealth(HealthCurveInput const& input, HealthCurveConfig const& config)
+    {
+        HealthCurve curve;
+        uint32 const steps = uint32(std::clamp(input.HorizonSec, 0.0f, 600.0f));
+        std::vector<float> events = input.EventSec;
+        std::sort(events.begin(), events.end());
+        std::vector<float> taken(steps, 0.0f);
+        std::vector<float> sustained(steps, 0.0f);
+        std::vector<float> capacity(steps, 0.0f);
+        float health = input.RaidHealthPct;
+        uint32 stacks = 0;
+        float dotUntil = 0.0f;
+        std::size_t next = 0;
+        curve.LowestHealthPct = health;
+        for (uint32 i = 0; i < steps; ++i)
+        {
+            float const t = float(i);
+            float burst = 0.0f;
+            while (next < events.size() && events[next] < t + 1.0f)
+            {
+                if (events[next] >= dotUntil)
+                    stacks = 0;
+                burst += input.BurstPct;
+                stacks = std::min(stacks + 1, std::max(input.DotMaxStacks, 1u));
+                dotUntil = events[next] + input.DotSec;
+                ++next;
+            }
+            if (t >= dotUntil)
+                stacks = 0;
+            curve.MaxStacks = std::max(curve.MaxStacks, stacks);
+            float const dot = input.DotTickSec > 0.0f ? float(stacks) * input.DotPctPerTick / input.DotTickSec : 0.0f;
+            sustained[i] = input.BaseTakenPctPerSec + dot;
+            taken[i] = sustained[i] + burst;
+            float cap = input.HealPctPerSec * (t < input.ManaSec ? 1.0f : input.ManaOutShare);
+            for (auto const& [from, to] : input.CooldownSec)
+                if (t >= from && t < to)
+                    cap += input.HealPctPerSec * input.CooldownBoost;
+            capacity[i] = cap;
+            if (!curve.ManaOutSec && t >= input.ManaSec)
+                curve.ManaOutSec = t;
+            health = std::min(100.0f, health - taken[i] + std::min(cap, 100.0f - health + taken[i]));
+            if (health < curve.LowestHealthPct)
+            {
+                curve.LowestHealthPct = health;
+                curve.LowestAtSec = t + 1.0f;
+            }
+        }
+        uint32 const window = std::max(1u, uint32(config.WindowSec));
+        for (uint32 i = 0; i < steps; ++i)
+        {
+            uint32 const end = std::min(steps, i + window);
+            float sumTaken = 0.0f, sumSustained = 0.0f, sumCapacity = 0.0f;
+            for (uint32 j = i; j < end; ++j)
+            {
+                sumTaken += taken[j];
+                sumSustained += sustained[j];
+                sumCapacity += capacity[j];
+            }
+            float const n = float(end - i);
+            if (sumTaken / n > curve.PeakTakenPctPerSec)
+            {
+                curve.PeakTakenPctPerSec = sumTaken / n;
+                curve.PeakAtSec = float(i);
+                curve.CapacityAtPeakPctPerSec = sumCapacity / n;
+                curve.SustainedAtPeakPctPerSec = sumSustained / n;
+            }
+            if (sumCapacity < sumSustained * config.SustainMargin)
+                curve.SustainOk = false;
+        }
+        curve.LowestMemberPct = curve.LowestHealthPct - input.SpreadPct;
+        curve.FloorOk = curve.LowestMemberPct >= config.FloorPct;
+        return curve;
+    }
+
+    StrategyVerdict ChooseStrategy(StrategyInput const& in, StrategyConfig const& config)
+    {
+        StrategyInput input = in;
+        if (input.RaidRatePerSec <= 0.0f)
+        {
+            float const weight = std::clamp(input.MeasuredWeight, 0.0f, 1.0f);
+            input.RaidRatePerSec = input.MeasuredRatePerSec > 0.0f
+                ? weight * input.MeasuredRatePerSec + (1.0f - weight) * input.PriorRatePerSec : input.PriorRatePerSec;
+        }
+        StrategyVerdict verdict;
+        if (input.RaidRatePerSec <= 0.0f || input.WorkLeft <= 0.0)
+        {
+            verdict.Why = "no_rate";
+            return verdict;
+        }
+        verdict.KillSec = float(input.WorkLeft / double(input.RaidRatePerSec));
+        verdict.RiteRatePerSec = input.WaveEverySec > 0.0f ? float(input.AddsPerWave) / input.WaveEverySec : 0.0f;
+        float const gainPerSec = input.EnergyPerSec + input.EnergyPerAdd * verdict.RiteRatePerSec;
+        float const room = input.MaxEnergy - input.Energy - input.EnergyPerAdd * float(input.AddsWalking);
+        verdict.RageSec = input.MaxEnergy <= 0.0f ? config.MaxKillSec : room <= 0.0f ? 0.0f
+            : gainPerSec > 0.0f ? room / gainPerSec : config.MaxKillSec;
+        verdict.MarginSec = verdict.RageSec - verdict.KillSec * (1.0f + config.KillMargin);
+        float const waves = input.WaveEverySec > 0.0f ? float(uint32(verdict.KillSec / input.WaveEverySec)) : 0.0f;
+        verdict.Arrivals = float(input.AddsWalking) + waves * float(input.AddsPerWave);
+        verdict.EnergyAtKill = input.Energy + input.EnergyPerSec * verdict.KillSec + input.EnergyPerAdd * verdict.Arrivals;
+        float const horizon = std::min(verdict.KillSec, config.MaxKillSec);
+        input.BossCurve.HorizonSec = horizon;
+        input.SplitCurve.HorizonSec = horizon;
+        verdict.BossCurve = ProjectHealth(input.BossCurve, config.Curve);
+        verdict.SplitCurve = ProjectHealth(input.SplitCurve, config.Curve);
+        if (verdict.KillSec > config.MaxKillSec)
+            verdict.Why = "kill_too_far";
+        else if (verdict.MarginSec < 0.0f)
+            verdict.Why = "rage_before_kill";
+        else if (config.GateOnHealing && !verdict.BossCurve.SustainOk)
+            verdict.Why = "healing";
+        else if (config.GateOnHealing && !verdict.BossCurve.FloorOk)
+            verdict.Why = "health_floor";
+        else
+        {
+            verdict.BossThrough = true;
+            verdict.Why = "affordable";
+        }
+        return verdict;
+    }
+
+    bool KeepStrategy(bool known, bool current, StrategyVerdict const& verdict, float fightSec, float measuredWeight,
+        HysteresisConfig const& config, char const*& why)
+    {
+        why = verdict.Why;
+        if (!known || current == verdict.BossThrough)
+            return verdict.BossThrough;
+        if (fightSec < config.SettleSec && measuredWeight < config.SettleWeight)
+        {
+            why = "settling";
+            return current;
+        }
+        if (current)
+        {
+            // Off boss-through: a failed health test at once, the margin only once it is clearly gone.
+            bool const healthFailed = !verdict.BossCurve.SustainOk || !verdict.BossCurve.FloorOk;
+            if (healthFailed || verdict.MarginSec < -config.SwitchMarginSec || verdict.KillSec <= 0.0f)
+                return false;
+            why = "hold_margin";
+            return true;
+        }
+        if (verdict.MarginSec > config.SwitchMarginSec)
+            return true;
+        why = "hold_margin";
+        return false;
+    }
+}

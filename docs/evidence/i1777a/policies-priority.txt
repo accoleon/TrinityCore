@@ -1,0 +1,5 @@
+dungeon_encounter_id	map_id	GROUP_CONCAT(CONCAT(u.kind,':',u.entry) ORDER BY u.kind, u.idx)
+3421	3004	priority:264023
+3445	3004	priority:260766
+3455	3004	priority:261679,priority:260905,priority:259408
+3470	3004	priority:263050,priority:261509
