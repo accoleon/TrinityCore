@@ -64,13 +64,26 @@ when knows(216331) and self_level >= 10 and ready(216331) and in_combat and not 
 # Item 1033: pre-Holy Shock: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
 when knows(20473) and ready(20473) -> cast 20473 first(party_members, incoming_pct(lead_heal) >= 15)
 # Raid (10+ members) Holy Power spending, from the Method and Icy Veins Holy Paladin guides: the single-target spender
-# (Eternal Flame under Herald of the Sun) is the default, Light of Dawn only when many allies are hurt (4+ below 80 percent
-# inside its 15 yd radius), Shield of the Righteous when nobody needs healing. Lightsmith "trades some healing for more
+# (Eternal Flame under Herald of the Sun) is the default, Light of Dawn only when many allies are hurt (Lightsmith: 4+ below
+# 80 percent inside its 40 yd radius), Shield of the Righteous when nobody needs healing. Lightsmith "trades some healing for more
 # damage" (Icy Veins): in a raid finder raid its Holy Power goes to Shield of the Righteous unless a member is below 60
 # percent (Word of Glory) or Light of Dawn's band holds; it needs the victim in melee range (a boss encounter holds the
 # party healer in the healer band, `BotAI::IsMeleeHealer`), else the Word of Glory rows spend. Retail raid finder Holy Paladins cast Shield of the Righteous a
 # median 6.7 times per minute, Eternal Flame 3.8 and Light of Dawn 2.5 (Warcraft Logs, ten ranked Nek'zali kills).
-when group_members >= 10 and knows(85222) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 80 and distance <= 15) >= 4 -> cast 85222
+# Herald of the Sun in a raid (Holy Bulwark 432459 unknown): Light of Dawn heals up to 5 injured allies within 40 yd of
+# the paladin (DB2 85222 effect 0 radius 40), so it is the spender whenever 3 members inside that radius are below 90
+# percent, else Eternal Flame on the hurt member; a member below 60 percent takes the Eternal Flame first. The raid finder
+# Holy Paladins this rotation is measured against spend 6.3 Light of Dawn per minute (Qd8PDF6ZC7MtLWXG#22) or 3.8 Eternal
+# Flame (YrXcwT3CxzbGtPQg#1), with their spender's overheal accepted.
+when group_members >= 10 and not knows(432459) and knows(156322) and ready(156322) and power(9) >= 3 and target_projected_hp_pct < 60 -> cast 156322 party_member
+when group_members >= 10 and not knows(432459) and knows(85222) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 90 and distance <= 40) >= 3 -> cast 85222
+when group_members >= 10 and not knows(432459) and knows(156322) and ready(156322) and power(9) >= 3 and target_projected_hp_pct < 99 -> cast 156322 party_member
+# Herald of the Sun in a raid: Divine Toll on cooldown while any member is hurt (its five Holy Shocks heal the most injured
+# allies in 30 yd first; the reference players cast it every 30-36 s from the pull), and Holy Shock on the most urgent
+# injured member whenever a charge is ready, as the reference players do (overheal included).
+when group_members >= 10 and not knows(432459) and knows(375576) and ready(375576) and in_combat and target_projected_hp_pct < 99 -> cast 375576 party_member
+when group_members >= 10 and not knows(432459) and knows(20473) and ready(20473) and in_combat and target_projected_hp_pct < 99 -> cast 20473 party_member
+when group_members >= 10 and knows(432459) and knows(85222) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 80 and distance <= 40) >= 4 -> cast 85222
 when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 5 and group_lowest_hp_pct >= 60 -> cast 415091 victim
 # Light of Dawn: 5 Holy Power, 3+ hurt members inside its 15 yd radius around the paladin (a party; the raid row is above).
 when group_members < 10 and knows(85222) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 95 and distance <= 15) >= 3 -> cast 85222
@@ -88,7 +101,7 @@ when knows(20473) and ready(20473) and target_projected_hp_pct < 90 -> cast 2047
 # Flash of Light: the emergency heal.
 when knows(19750) and ready(19750) and target_projected_hp_pct < 50 -> cast 19750 party_member
 # The Holy Power spenders at 3+ (raid: the band above; Lightsmith's Word of Glory only below 60 percent, else Shield of the Righteous).
-when group_members >= 10 and knows(85222) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 80 and distance <= 15) >= 4 -> cast 85222
+when group_members >= 10 and knows(85222) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 80 and distance <= 40) >= 4 -> cast 85222
 when group_members < 10 and knows(85222) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 90 and distance <= 15) >= 3 -> cast 85222
 when knows(156322) and ready(156322) and power(9) >= 3 and target_projected_hp_pct < 85 -> cast 156322 party_member
 when group_members >= 10 and knows(432459) and knows(85673) and ready(85673) and power(9) >= 3 and target_projected_hp_pct < 60 -> cast 85673 party_member
@@ -121,6 +134,11 @@ when knows(20473) and ready(20473) and victim and in_combat and group_lowest_hp_
 # (Judgment's charge category 1663, no health requirement); this row casts what the button casts now. Holy has no
 # Hammer of Wrath outside Avenging Wrath (24275 is Retribution's and is never known).
 when knows(275773) and ready(275773) and victim and in_combat -> cast 275773 victim
+# Herald of the Sun in a raid, with Holy Shock, the spenders and Judgment waiting: Holy Light (2 s) on the hurt member while
+# mana is above 40 percent, as the reference players spend their mana (Qd8PDF6ZC7MtLWXG#22: 6 Holy Light casts, mana
+# from 87 to 46 percent over the pull), else Flash of Light.
+when group_members >= 10 and not knows(432459) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 40 and target_projected_hp_pct < 95 -> cast 82326 party_member
+when group_members >= 10 and not knows(432459) and knows(19750) and ready(19750) and in_combat and target_projected_hp_pct < 99 -> cast 19750 party_member
 # Shield of the Righteous at 3+.
 when knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 and group_lowest_hp_pct >= 85 -> cast 415091 victim
 when not knows(415091) and knows(53600) and ready(53600) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 and group_lowest_hp_pct >= 85 -> cast 53600 victim

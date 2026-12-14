@@ -5088,11 +5088,17 @@ class spell_pal_divine_toll : public SpellScript
         if (cap <= 0)
             cap = 5;
 
-        std::vector<Unit*> targets = _enemies;
+        // Holy's Holy Shocks heal: the injured allies in range come first, the most injured first, and enemies take
+        // only the shocks left over; the other specs' Avenger's Shield and Judgment strike enemies.
+        std::vector<Unit*> targets;
         if (holy)
+        {
             for (Unit* ally : _allies)
-                if (ally->IsFullHealth() == false)
+                if (!ally->IsFullHealth())
                     targets.push_back(ally);
+            std::ranges::sort(targets, [](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
+        }
+        targets.insert(targets.end(), _enemies.begin(), _enemies.end());
 
         if (targets.size() > uint32(cap))
             targets.resize(cap);
