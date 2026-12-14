@@ -817,7 +817,7 @@ private:
     /// The health this bot's heals restored in the current fight (overheal out), since `_fightHealingSinceMs`.
     uint64 _fightHealing = 0;
     uint32 _fightHealingSinceMs = 0;
-    std::unordered_map<ObjectGuid, uint64> _damageByUnit;   // bot-state: owner BotAI (keyed by the enemy unit; dies with the bot's AI)
+    std::unordered_map<ObjectGuid, uint64> _damageByUnit;   // keyed by the enemy unit, dies with the bot's AI; bot-state: owner BotAI
     /// Whether `target`, a non-boss unit of the engaged encounter, stands on another floor than the boss's that the
     /// navmesh does not join to it: more than a step above or below the boss, and the path from the boss's spot ends short
     /// of it or detours far around. A tank or melee member leaves such a unit (a walking add on a ledge over the room) to
