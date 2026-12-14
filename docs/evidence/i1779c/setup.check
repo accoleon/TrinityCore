@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_01_characters_bot_hazard_spell_area_radius.sql'" == 1
+db "SELECT COUNT(*) FROM bot_hazard_spell_area WHERE trigger_spell_id IN (1285425,1285453) AND area_yd=8" == 2
