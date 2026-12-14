@@ -1,0 +1,59 @@
+reference (Warcraft Logs, six execution-ranked raid finder kills):
+  LAbBQ2Cdt7NfK3Zv#2      138.1 s  waves 2  hits/wave  14.0  others/wave  4.0  per hit  101.5 k  per wave  1.39 M  per kill  2.78 M  bearers [10, 10]
+  MQvLW4jHcFwf7D1r#6      204.1 s  waves 2  hits/wave  11.5  others/wave  0.5  per hit  102.9 k  per wave  1.20 M  per kill  2.39 M  bearers [10, 10]
+  VBwmFdhNpcCMWz9a#50     275.7 s  waves 4  hits/wave  15.5  others/wave  3.5  per hit  104.5 k  per wave  1.64 M  per kill  6.52 M  bearers [10, 10, 10, 10]
+  zrG1KwxhtqMYaLCy#11     252.8 s  waves 3  hits/wave  20.0  others/wave  0.0  per hit  101.4 k  per wave  2.18 M  per kill  5.87 M  bearers [10, 10, 10]
+  4XywCMHbAdz9fcKr#30     403.4 s  waves 5  hits/wave  18.0  others/wave  4.0  per hit  102.1 k  per wave  1.78 M  per kill  9.84 M  bearers [10, 10, 10, 10, 10]
+  TpKMFQ3Cd8NyXh1w#56     358.3 s  waves 4  hits/wave  15.0  others/wave  3.0  per hit  104.4 k  per wave  1.51 M  per kill  6.77 M  bearers [10, 10, 10, 10]
+  median: hits/wave 15.2, others/wave 3.2, per hit 102.5 k, per wave 1.57 M, per kill 6.20 M, kill 264.2 s
+
+== before (encounters [6, 7, 8, 9])
+  enc   6 kill   197.6 s deaths 0  waves [57.5s b10 h27 o7 2.57M] [116.0s b10 h35 o3 3.76M]  per hit 110.5 k (12.0% hp)  per kill 6.34 M  avoidable 18.2 k/s
+           refused move: walk_out over assist (start_attack) x67
+  enc   7 kill   206.1 s deaths 0  waves [57.5s b10 h29 o9 2.84M] [116.0s b10 h16 o0 1.81M]  per hit 111.5 k (11.9% hp)  per kill 4.64 M  avoidable 29.3 k/s
+           refused move: walk_out over assist (start_attack) x126
+  enc   8 kill   194.7 s deaths 0  waves [57.5s b10 h33 o15 3.63M] [116.3s b10 h26 o8 2.74M]  per hit 110.7 k (11.5% hp)  per kill 6.37 M  avoidable 29.2 k/s
+           refused move: walk_out over assist (start_attack) x116
+  enc   9 kill   206.6 s deaths 0  waves [57.5s b10 h32 o0 3.20M] [116.0s b10 h30 o12 3.33M]  per hit 111.4 k (12.5% hp)  per kill 6.53 M  avoidable 24.6 k/s
+           refused move: walk_out over assist (start_attack) x79
+  median: kill 201.8 s; hits/wave 30.2 (1.98); others/wave 5.5; per hit 111.0 k (1.08); per wave 3.18 M (2.02); per kill 6.36 M (1.03); avoidable 26.9 k/s; deaths 0; kills 4/4; waves 8
+  per kill against the reference kills with the same 2 waves (2 kills, median 2.59 M): 2.46; worst pull 2.53, best 1.80; per wave worst 2.39, best 1.15
+  orders: {'orders': 0, 'accepted': 0, 'unacked': 0, 'no_outcome': 0, 'replaced': 0} refused {} final {}; walk (issued->fired) median nan s, max nan s; issued->outcome median nan s
+
+== after1 (encounters [15, 16, 17, 18, 19])
+  enc  15 kill   186.0 s deaths 0  waves [57.5s b10 h34 o4 3.71M] [116.0s b10 h19 o3 1.99M]  per hit 110.5 k (11.8% hp)  per kill 5.70 M  avoidable 20.7 k/s
+           orders 20 {'spread': 20} accepted 20 refused {} unacked 0 replaced 0 final {'landed': 1, 'missed{range}': 19} no_outcome 0 hits 147 other_hits 101 walk nan s window 8.5 s
+           refused move: walk_out over assist (start_attack) x87
+  enc  16 kill   199.9 s deaths 0  waves [57.5s b10 h32 o6 2.91M] [116.0s b10 h20 o2 2.13M]  per hit 112.2 k (11.7% hp)  per kill 5.04 M  avoidable 21.2 k/s
+           orders 30 {'spread': 30} accepted 30 refused {} unacked 0 replaced 0 final {'missed{range}': 20, 'cancelled{window_closed}': 10} no_outcome 0 hits 132 other_hits 88 walk 0.0 s window 8.5 s
+           refused move: walk_out over assist (start_attack) x90
+  enc  17 kill   195.2 s deaths 0  waves [57.5s b10 h28 o2 2.93M] [116.0s b10 h31 o7 3.39M]  per hit 112.1 k (11.8% hp)  per kill 6.32 M  avoidable 29.6 k/s
+           orders 20 {'spread': 20} accepted 20 refused {} unacked 0 replaced 0 final {'missed{range}': 19, 'landed': 1} no_outcome 0 hits 181 other_hits 131 walk nan s window 8.5 s
+           refused move: walk_out over assist (start_attack) x35
+  enc  18 kill   196.9 s deaths 0  waves [57.5s b10 h30 o8 2.77M] [116.0s b10 h21 o1 2.09M]  per hit 110.7 k (11.3% hp)  per kill 4.87 M  avoidable 22.9 k/s
+           orders 20 {'spread': 20} accepted 20 refused {} unacked 0 replaced 0 final {'missed{range}': 18, 'landed': 2} no_outcome 0 hits 111 other_hits 69 walk 3.7 s window 8.5 s
+           refused move: walk_out over assist (start_attack) x76
+  enc  19 kill   199.6 s deaths 0  waves [57.5s b10 h49 o17 5.26M] [116.0s b10 h26 o2 2.93M]  per hit 108.8 k (12.3% hp)  per kill 8.19 M  avoidable 26.7 k/s
+           orders 20 {'spread': 20} accepted 20 refused {} unacked 0 replaced 0 final {'missed{range}': 19, 'landed': 1} no_outcome 0 hits 271 other_hits 215 walk nan s window 8.5 s
+           refused move: walk_out over assist (start_attack) x33
+  median: kill 196.9 s; hits/wave 26.5 (1.74); others/wave 4.5; per hit 110.7 k (1.08); per wave 2.85 M (1.81); per kill 5.70 M (0.92); avoidable 22.9 k/s; deaths 0; kills 5/5; waves 10
+  per kill against the reference kills with the same 2 waves (2 kills, median 2.59 M): 2.20; worst pull 3.17, best 1.88; per wave worst 3.34, best 1.26
+  orders: {'orders': 110, 'accepted': 110, 'unacked': 0, 'no_outcome': 0, 'replaced': 0} refused {} final {'landed': 5, 'missed{range}': 95, 'cancelled{window_closed}': 10}; walk (issued->fired) median 1.9 s, max 3.7 s; issued->outcome median 8.5 s
+
+== after2 (encounters [25, 26, 27, 28, 29])
+  enc  25 kill   192.7 s deaths 0  waves [57.5s b10 h23 o13 2.43M] [115.9s b10 h13 o3 1.44M]  per hit 110.8 k (11.9% hp)  per kill 3.87 M  avoidable 29.3 k/s
+           orders 20 {'spread': 20} accepted 20 refused {} unacked 0 replaced 0 final {'landed': 19, 'missed{range}': 1} no_outcome 0 hits 44 other_hits 24 walk 2.9 s window 8.5 s
+           refused move: walk_out over assist (start_attack) x46
+  enc  26 kill   194.9 s deaths 0  waves [57.5s b10 h14 o4 1.53M] [116.0s b10 h16 o6 1.78M]  per hit 112.1 k (12.0% hp)  per kill 3.31 M  avoidable 32.4 k/s
+           orders 20 {'spread': 20} accepted 20 refused {} unacked 0 replaced 0 final {'landed': 20} no_outcome 0 hits 35 other_hits 15 walk 2.6 s window 8.5 s
+  enc  27 kill   202.9 s deaths 0  waves [57.5s b10 h10 o0 1.12M] [116.0s b10 h15 o1 1.54M]  per hit 111.4 k (12.1% hp)  per kill 2.66 M  avoidable 17.2 k/s
+           orders 32 {'spread': 32} accepted 32 refused {'range': 3} unacked 0 replaced 2 final {'landed': 19, 'refused{range}': 3, 'cancelled{window_closed}': 10} no_outcome 0 hits 29 other_hits 7 walk 2.3 s window 8.4 s
+  enc  28 kill   195.8 s deaths 0  waves [57.5s b10 h10 o0 1.10M] [116.0s b10 h17 o5 1.77M]  per hit 110.7 k (11.4% hp)  per kill 2.87 M  avoidable 23.5 k/s
+           orders 21 {'spread': 21} accepted 21 refused {'range': 1} unacked 0 replaced 1 final {'landed': 19, 'refused{range}': 1, 'missed{range}': 1} no_outcome 0 hits 39 other_hits 17 walk 2.2 s window 8.5 s
+  enc  29 kill   196.2 s deaths 0  waves [57.5s b10 h19 o7 1.88M] [116.0s b10 h19 o7 2.09M]  per hit 111.0 k (11.7% hp)  per kill 3.98 M  avoidable 24.7 k/s
+           orders 22 {'spread': 22} accepted 22 refused {'range': 3} unacked 0 replaced 2 final {'landed': 17, 'refused{range}': 3, 'missed{range}': 2} no_outcome 0 hits 44 other_hits 22 walk 2.2 s window 8.5 s
+           refused move: walk_out over assist (start_attack) x50
+  median: kill 195.8 s; hits/wave 15.0 (0.98); others/wave 5.0; per hit 111.0 k (1.08); per wave 1.66 M (1.05); per kill 3.31 M (0.53); avoidable 24.7 k/s; deaths 0; kills 5/5; waves 10
+  per kill against the reference kills with the same 2 waves (2 kills, median 2.59 M): 1.28; worst pull 1.54, best 1.03; per wave worst 1.54, best 0.70
+  orders: {'orders': 115, 'accepted': 115, 'unacked': 0, 'no_outcome': 0, 'replaced': 5} refused {'range': 7} final {'landed': 94, 'missed{range}': 4, 'refused{range}': 7, 'cancelled{window_closed}': 10}; walk (issued->fired) median 2.5 s, max 6.4 s; issued->outcome median 8.5 s
+
