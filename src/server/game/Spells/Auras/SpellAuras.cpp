@@ -1151,6 +1151,9 @@ uint32 Aura::CalcMaxStackAmount() const
         if (Player* modOwner = caster->GetSpellModOwner())
             modOwner->ApplySpellMod(m_spellInfo, SpellModOp::MaxAuraStacks, maxStackAmount);
 
+    // a stacking aura keeps at least one stack under a negative modifier (Therazane's Resilience -99)
+    if (m_spellInfo->StackAmount > 0)
+        maxStackAmount = std::max(maxStackAmount, 1);
     return maxStackAmount;
 }
 
