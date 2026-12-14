@@ -1,0 +1,6 @@
+PASS  2  log  1 == 1  encounter 25 'Nek'zali the Soulcoiler' .* closed kill after 
+PASS  3  log  1 == 1  encounter 28 'Nek'zali the Soulcoiler' .* closed kill after 
+PASS  5  log  1 == 1  encounter 26 'Nek'zali the Soulcoiler' .* closed kill after 
+PASS  6  log  1 == 1  encounter 27 'Nek'zali the Soulcoiler' .* closed kill after 
+PASS  7  log  0 == 0  closed wipe
+check: 5 passed, 0 failed

@@ -1,0 +1,69 @@
+Flodimcxi encounter 25: 164.9 s, active 115.1 s (70%)
+  Stage One        44.1 s, idle rows  20.6 s
+      no_rule_matched in_melee            10.3 s
+      out_of_range                         6.0 s
+      no_rule_matched in_melee moving      4.1 s
+      casts: 49020x13, 49143x11, 49184x6, 47568x4, 48265x1, 51271x1, 1249658x1, 439843x1
+  Intermission     70.2 s, idle rows  37.2 s
+      out_of_range                        20.9 s
+      no_rule_matched in_melee            13.2 s
+      no_rule_matched away moving          1.5 s
+      no_rule_matched in_melee moving      1.5 s
+      casts: 49020x13, 49143x6, 47568x4, 49184x4, 49998x4, 51271x2, 48265x2, 439843x1, 48792x1, 1249658x1
+  Stage Two        50.6 s, idle rows  25.8 s
+      no_rule_matched in_melee            21.1 s
+      no_rule_matched in_melee moving      2.3 s
+      out_of_range                         1.2 s
+      no_rule_matched away moving          1.2 s
+      casts: 49143x11, 49020x11, 49184x6, 47568x3, 48265x1, 439843x1, 51271x1, 207230x1
+Flodimcyj encounter 26: 190.8 s, active 52.2 s (27%)
+  Stage One        46.2 s, idle rows  19.0 s
+      no_rule_matched in_melee            16.0 s
+      no_rule_matched in_melee moving      1.7 s
+      no_rule_matched away moving          0.7 s
+      out_of_range                         0.6 s
+      casts: 49020x14, 49143x13, 49184x9, 47568x5, 48265x1, 51271x1, 1249658x1, 439843x1
+  Intermission     84.6 s, idle rows  38.4 s
+      out_of_range                        24.7 s
+      out_of_sight                         6.9 s
+      no_rule_matched in_melee             6.7 s
+      casts: 49020x4, 49184x2, 49143x2, 48265x2, 51271x1, 47568x1, 48792x1
+  Stage Two        60.0 s, idle rows   0.0 s
+      casts: 
+Flodimcxk encounter 27: 167.0 s, active 110.3 s (66%)
+  Stage One        45.1 s, idle rows  25.5 s
+      no_rule_matched in_melee            12.9 s
+      out_of_range                         8.0 s
+      no_rule_matched in_melee moving      4.6 s
+      casts: 49020x12, 49143x9, 49184x4, 47568x2, 48265x1, 51271x1, 439843x1
+  Intermission     72.7 s, idle rows  39.6 s
+      out_of_range                        21.3 s
+      no_rule_matched in_melee            14.2 s
+      no_rule_matched in_melee moving      2.4 s
+      no_rule_matched away moving          1.8 s
+      casts: 49020x13, 49143x9, 49184x5, 47568x4, 51271x2, 439843x2, 48265x2
+  Stage Two        49.2 s, idle rows  23.3 s
+      no_rule_matched in_melee            18.6 s
+      no_rule_matched in_melee moving      2.3 s
+      out_of_range                         1.9 s
+      casts: 49143x11, 49020x11, 49184x5, 47568x2, 48792x1, 48265x1, 51271x1, 439843x1
+Flodimcyl encounter 28: 165.4 s, active 118.6 s (72%)
+  Stage One        43.4 s, idle rows  19.8 s
+      no_rule_matched in_melee            14.3 s
+      no_rule_matched in_melee moving      3.8 s
+      out_of_range                         1.0 s
+      no_rule_matched away moving          0.7 s
+      casts: 49020x14, 49143x12, 49184x7, 47568x4, 48265x1, 51271x1, 1249658x1, 439843x1
+  Intermission     67.6 s, idle rows  36.7 s
+      out_of_range                        11.7 s
+      no_rule_matched in_melee            11.4 s
+      no_rule_matched in_melee moving      8.3 s
+      no_rule_matched away moving          3.0 s
+      no_rule_matched away                 2.0 s
+      casts: 49020x14, 49143x9, 49184x4, 47568x3, 51271x2, 48265x2, 439843x1, 1249658x1
+  Stage Two        54.4 s, idle rows  26.8 s
+      no_rule_matched in_melee            19.1 s
+      no_rule_matched in_melee moving      3.4 s
+      out_of_range                         3.0 s
+      no_rule_matched away moving          1.3 s
+      casts: 49143x12, 49020x9, 49184x6, 47568x4, 207230x2, 439843x1, 51271x1
