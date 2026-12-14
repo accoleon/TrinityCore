@@ -61,6 +61,10 @@ when knows(33763) and ready(33763) and group_tank and target_hp_pct <= 90 and ta
 when knows(774) and ready(774) and group_tank and target_hp_pct <= 90 and self_mana_pct >= 30 and target_aura_remaining(774) <= 3600 -> cast 774 group_tank
 # Wild Growth above every blanket Rejuvenation: 3+ members at 90 percent or less.
 when knows(48438) and ready(48438) and in_combat and self_mana_pct >= 20 and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 48438 party_member
+# In a raid (more than five members) Swiftmend goes out on cooldown on a member at or below 90 percent: with Everbloom 1244470
+# it blooms Lifebloom three times (each bloom splashing to injured allies through Everbloom 1244331) and with Implant 440118 it
+# grows a Symbiotic Bloom, so retail raid Restoration presses it about twice a minute.
+when knows(18562) and ready(18562) and in_combat and group_members > 5 and target_hp_pct <= 90 -> cast 18562 party_member
 # Efflorescence 145205: a 30 s ground heal under the tank, recast only once the bot's own area is gone
 # (no cooldown and no caster aura, so `areatrigger_active` is the only thing that stops a recast every GCD).
 when knows(145205) and ready(145205) and in_combat and group_tank and not areatrigger_active(145205) -> cast_at 145205 at group_tank
@@ -73,10 +77,10 @@ when knows(8936) and ready(8936) and target_projected_hp_pct <= 49 -> cast 8936 
 # Item 1130: Swiftmend on cooldown on a member at or below 75 percent.
 when knows(18562) and ready(18562) and target_hp_pct <= 75 -> cast 18562 party_member
 # In a raid (more than five members) Rejuvenation is kept rolling on the raid and Regrowth goes on a member at or below
-# 75 percent, as retail raid Restoration does (a Rejuvenation every five seconds, a Regrowth every seven), ahead of the
-# damage rows that otherwise take the free global cooldowns.
+# 90 percent, as retail raid Restoration does (a Rejuvenation every five seconds, a Regrowth every seven, most of both
+# overhealing), ahead of the damage rows that otherwise take the free global cooldowns.
 when knows(774) and ready(774) and in_combat and group_members > 5 and self_mana_pct >= 30 -> cast 774 first(party_members, hp_pct <= 95 and not has_aura(774))
-when knows(8936) and ready(8936) and in_combat and group_members > 5 and self_mana_pct >= 30 and target_hp_pct <= 75 -> cast 8936 party_member
+when knows(8936) and ready(8936) and in_combat and group_members > 5 and self_mana_pct >= 30 and target_hp_pct <= 90 -> cast 8936 party_member
 # Rejuvenation spread to hurt members, only while mana holds above 40 percent.
 when knows(774) and ready(774) and in_combat and self_mana_pct >= 40 -> cast 774 first(party_members, hp_pct <= 85 and not has_aura(774))
 # Item 1130: Regrowth is the filler on a member projected at or below 85 percent. In a raid (more than five members) a

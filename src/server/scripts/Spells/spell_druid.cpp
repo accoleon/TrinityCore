@@ -2111,6 +2111,350 @@ class spell_dru_lifebloom : public AuraScript
     }
 };
 
+namespace RestorationBlooms
+{
+enum : uint32
+{
+    SPELL_LIFEBLOOM                 = 33763,
+    SPELL_LIFEBLOOM_BLOOM           = 33778,
+    SPELL_REGROWTH                  = 8936,
+    SPELL_WILD_GROWTH               = 48438,
+    SPELL_EFFLORESCENCE_HEAL        = 81269,
+    SPELL_SWIFTMEND                 = 18562,
+    SPELL_EVERBLOOM_SPLASH_TALENT   = 1244331,
+    SPELL_EVERBLOOM_SPLASH          = 1244341,
+    SPELL_EVERBLOOM_FRENZY_TALENT   = 1244470,
+    SPELL_THRIVING_GROWTH           = 439528,
+    SPELL_SYMBIOTIC_BLOOMS          = 439530,
+    SPELL_GREEN_THUMB               = 1270565,
+    SPELL_TWIN_SPROUTS              = 440117,
+    SPELL_IMPLANT                   = 440118,
+    SPELL_BURSTING_GROWTH_TALENT    = 440120,
+    SPELL_BURSTING_GROWTH_HEAL      = 440121,
+    SPELL_RAMPANCY                  = 1270586,
+};
+
+// The caster's living group members in its map (the caster alone without a group).
+std::vector<Unit*> GroupMembers(Unit* caster)
+{
+    std::vector<Unit*> members;
+    Player* player = caster->ToPlayer();
+    Group* group = player ? player->GetGroup() : nullptr;
+    if (!group)
+    {
+        members.push_back(caster);
+        return members;
+    }
+
+    for (GroupReference const& ref : group->GetMembers())
+        if (Player* member = ref.GetSource())
+            if (member->IsInMap(caster) && member->IsAlive())
+                members.push_back(member);
+    return members;
+}
+
+// Grows one Symbiotic Bloom on the target; Twin Sprouts grows a second one on another injured member nearby.
+void GrowSymbioticBloom(Unit* caster, Unit* target, bool twin = true)
+{
+    if (!target || !target->IsAlive())
+        return;
+
+    caster->CastSpell(target, SPELL_SYMBIOTIC_BLOOMS, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+
+    if (!twin)
+        return;
+    AuraEffect const* twinSprouts = caster->GetAuraEffect(SPELL_TWIN_SPROUTS, EFFECT_0);
+    if (!twinSprouts || !roll_chance(twinSprouts->GetAmountAsInt()))
+        return;
+
+    std::vector<Unit*> candidates;
+    for (Unit* member : GroupMembers(caster))
+        if (member != target && member->IsWithinDistInMap(target, 40.0f) && !member->IsFullHealth())
+            candidates.push_back(member);
+    if (!candidates.empty())
+        GrowSymbioticBloom(caster, Trinity::Containers::SelectRandomContainerElement(candidates), false);
+}
+
+// Bursting Growth 440120: flowers grow around the target, healing it and up to $440121s2 nearby allies.
+void BurstingGrowth(Unit* caster, Unit* target, int32 effectivenessPct = 100)
+{
+    if (!target || !caster->HasAura(SPELL_BURSTING_GROWTH_TALENT))
+        return;
+
+    CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+    args.SetOriginalCaster(caster->GetGUID());
+    if (effectivenessPct != 100)
+        if (SpellInfo const* heal = sSpellMgr->GetSpellInfo(SPELL_BURSTING_GROWTH_HEAL, caster->GetMap()->GetDifficultyID()))
+            args.AddSpellMod(SPELLVALUE_BASE_POINT0, CalculatePct(heal->GetEffect(EFFECT_0).CalcValue(caster), effectivenessPct));
+    caster->CastSpell(target, SPELL_BURSTING_GROWTH_HEAL, args);
+}
+}
+
+// 439528 - Thriving Growth (Restoration): Wild Growth, Regrowth and Efflorescence healing grows Symbiotic Blooms 439530 on the
+// healed target. The growth is an accumulator (SimulationCraft thriving_growth_rng_t): every heal adds a random amount in
+// [0, 2 * scale * (1 + Green Thumb) / N^exponent] and a bloom grows when the sum reaches 1000. scale is EFFECT_2 (Wild Growth),
+// EFFECT_3 (Regrowth) or EFFECT_4 (Efflorescence), the exponent EFFECT_6 / 100, N the caster's active effects of that spell.
+class spell_dru_thriving_growth : public AuraScript
+{
+    static constexpr double Threshold = 1000.0;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { RestorationBlooms::SPELL_THRIVING_GROWTH, EFFECT_6 } })
+            && ValidateSpellInfo({ RestorationBlooms::SPELL_SYMBIOTIC_BLOOMS });
+    }
+
+    bool Load() override
+    {
+        _count = frand(0.0f, float(Threshold));
+        return true;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        HealInfo const* healInfo = eventInfo.GetHealInfo();
+        if (!healInfo || !healInfo->GetSpellInfo() || !eventInfo.GetActionTarget())
+            return false;
+        switch (healInfo->GetSpellInfo()->Id)
+        {
+            case RestorationBlooms::SPELL_WILD_GROWTH:
+            case RestorationBlooms::SPELL_REGROWTH:
+            case RestorationBlooms::SPELL_EFFLORESCENCE_HEAL:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Unit* caster = GetTarget();
+        uint32 const spellId = eventInfo.GetHealInfo()->GetSpellInfo()->Id;
+        SpellEffIndex scaleIndex = EFFECT_4;
+        double activeEffects = 1.0;
+        if (spellId != RestorationBlooms::SPELL_EFFLORESCENCE_HEAL)
+        {
+            scaleIndex = spellId == RestorationBlooms::SPELL_WILD_GROWTH ? EFFECT_2 : EFFECT_3;
+            int32 count = 0;
+            for (Unit* member : RestorationBlooms::GroupMembers(caster))
+                if (member->HasAura(spellId, caster->GetGUID()))
+                    ++count;
+            activeEffects = std::max(count, 1);
+        }
+
+        double scale = GetEffect(scaleIndex)->GetAmount();
+        if (AuraEffect const* greenThumb = caster->GetAuraEffect(RestorationBlooms::SPELL_GREEN_THUMB, EFFECT_1))
+            scale *= 1.0 + greenThumb->GetAmount() / 100.0;
+        double const exponent = GetEffect(EFFECT_6)->GetAmount() / 100.0;
+        double const raw = scale / std::pow(activeEffects, exponent);
+        _count += frand(0.0f, float(raw * 2.0));
+        if (_count < Threshold)
+            return;
+
+        _count -= Threshold;
+        RestorationBlooms::GrowSymbioticBloom(caster, eventInfo.GetActionTarget());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_thriving_growth::CheckProc);
+        OnProc += AuraProcFn(spell_dru_thriving_growth::HandleProc);
+    }
+
+    double _count = 0.0;
+};
+
+// 439530 - Symbiotic Blooms: Rampancy 1270586 gives each 2 s tick a $s2% chance to trigger Bursting Growth at $s4% effectiveness;
+// Bursting Growth 440120 grows its flowers when the bloom expires.
+class spell_dru_symbiotic_blooms : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        if (AuraEffect const* rampancy = caster->GetAuraEffect(RestorationBlooms::SPELL_RAMPANCY, EFFECT_1))
+            if (roll_chance(rampancy->GetAmountAsInt()))
+                if (AuraEffect const* effectiveness = caster->GetAuraEffect(RestorationBlooms::SPELL_RAMPANCY, EFFECT_3))
+                    RestorationBlooms::BurstingGrowth(caster, GetTarget(), effectiveness->GetAmountAsInt());
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+        if (Unit* caster = GetCaster())
+            RestorationBlooms::BurstingGrowth(caster, GetTarget());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_symbiotic_blooms::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dru_symbiotic_blooms::AfterRemove, EFFECT_0, SPELL_AURA_PERIODIC_HEAL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 440121 - Bursting Growth: the target and up to $s2 injured allies within the radius.
+class spell_dru_bursting_growth_heal : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        WorldObject* primary = GetExplTargetUnit();
+        int32 const others = GetEffectInfo(EFFECT_1).CalcValueAsInt(GetCaster());
+        if (primary)
+            targets.remove(primary);
+        Trinity::SelectRandomInjuredTargets(targets, others, true, GetCaster());
+        if (primary)
+            targets.push_back(primary);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dru_bursting_growth_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+// 774 - Rejuvenation: cast on a target carrying the druid's Symbiotic Blooms, Bursting Growth 440120 grows its flowers.
+class spell_dru_rejuvenation_bursting_growth : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(RestorationBlooms::SPELL_BURSTING_GROWTH_TALENT);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* target = GetHitUnit();
+        if (target && target->HasAura(RestorationBlooms::SPELL_SYMBIOTIC_BLOOMS, GetCaster()->GetGUID()))
+            RestorationBlooms::BurstingGrowth(GetCaster(), target);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_rejuvenation_bursting_growth::HandleHit, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
+    }
+};
+
+// 18562 - Swiftmend: Everbloom 1244470 makes the druid's Lifebloom bloom $1244470s1 times; Implant 440118 grows a Symbiotic Bloom
+// on the target.
+class spell_dru_swiftmend_blooms : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (AuraEffect const* frenzy = caster->GetAuraEffect(RestorationBlooms::SPELL_EVERBLOOM_FRENZY_TALENT, EFFECT_0))
+        {
+            std::vector<Unit*> lifebloomTargets;
+            for (Aura const* aura : caster->GetSingleCastAuras())
+                if (aura->GetId() == RestorationBlooms::SPELL_LIFEBLOOM && aura->GetUnitOwner() && aura->GetUnitOwner()->IsAlive())
+                    lifebloomTargets.push_back(aura->GetUnitOwner());
+            for (Unit* target : lifebloomTargets)
+                for (int32 i = 0; i < frenzy->GetAmountAsInt(); ++i)
+                    caster->CastSpell(target, RestorationBlooms::SPELL_LIFEBLOOM_BLOOM, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        }
+
+        if (caster->HasAura(RestorationBlooms::SPELL_IMPLANT))
+            if (Unit* target = GetExplTargetUnit())
+                RestorationBlooms::GrowSymbioticBloom(caster, target);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_swiftmend_blooms::HandleAfterCast);
+    }
+};
+
+// 48438 - Wild Growth: Implant 440118 grows a Symbiotic Bloom on the target.
+class spell_dru_wild_growth_implant : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->HasAura(RestorationBlooms::SPELL_IMPLANT);
+    }
+
+    void HandleAfterCast() const
+    {
+        if (Unit* target = GetExplTargetUnit())
+            RestorationBlooms::GrowSymbioticBloom(GetCaster(), target);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_wild_growth_implant::HandleAfterCast);
+    }
+};
+
+// 33763 - Lifebloom: refreshed or re-applied with 30 percent or less of its duration left, it blooms (33778) first.
+class spell_dru_lifebloom_refresh : public SpellScript
+{
+    void HandleBeforeHit(SpellMissInfo missInfo) const
+    {
+        Unit* target = GetHitUnit();
+        if (missInfo != SPELL_MISS_NONE || !target)
+            return;
+        Aura const* lifebloom = target->GetAura(RestorationBlooms::SPELL_LIFEBLOOM, GetCaster()->GetGUID());
+        if (!lifebloom || lifebloom->GetMaxDuration() <= 0 || lifebloom->GetDuration() * 10 > lifebloom->GetMaxDuration() * 3)
+            return;
+        GetCaster()->CastSpell(target, RestorationBlooms::SPELL_LIFEBLOOM_BLOOM, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_dru_lifebloom_refresh::HandleBeforeHit);
+    }
+};
+
+// 33778 - Lifebloom (bloom): Everbloom 1244331 heals up to $1244331s3 injured allies within $1244341a1 yd of the target for
+// $1244331s2 percent of the bloom (Everbloom 1244341), the most injured first.
+class spell_dru_lifebloom_bloom_everbloom : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { RestorationBlooms::SPELL_EVERBLOOM_SPLASH_TALENT, EFFECT_2 } })
+            && ValidateSpellInfo({ RestorationBlooms::SPELL_EVERBLOOM_SPLASH });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(RestorationBlooms::SPELL_EVERBLOOM_SPLASH_TALENT);
+    }
+
+    void HandleAfterHit() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        AuraEffect const* pct = caster->GetAuraEffect(RestorationBlooms::SPELL_EVERBLOOM_SPLASH_TALENT, EFFECT_1);
+        AuraEffect const* count = caster->GetAuraEffect(RestorationBlooms::SPELL_EVERBLOOM_SPLASH_TALENT, EFFECT_2);
+        int32 const bloom = GetHitHeal();
+        if (!target || !pct || !count || bloom <= 0)
+            return;
+        SpellInfo const* splash = sSpellMgr->GetSpellInfo(RestorationBlooms::SPELL_EVERBLOOM_SPLASH, caster->GetMap()->GetDifficultyID());
+        if (!splash)
+            return;
+        float const radius = splash->GetEffect(EFFECT_0).CalcRadius(caster, SpellTargetIndex::TargetB).Max;
+
+        std::vector<Unit*> injured;
+        for (Unit* member : RestorationBlooms::GroupMembers(caster))
+            if (member != target && !member->IsFullHealth() && member->IsWithinDistInMap(target, radius))
+                injured.push_back(member);
+        std::sort(injured.begin(), injured.end(), [](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
+        if (injured.size() > size_t(std::max(count->GetAmountAsInt(), 0)))
+            injured.resize(count->GetAmountAsInt());
+
+        uint32 const amount = uint32(CalculatePct(bloom, pct->GetAmount()));
+        for (Unit* ally : injured)
+        {
+            HealInfo healInfo(caster, ally, amount, splash, splash->GetSchoolMask());
+            caster->HealBySpell(healInfo);
+        }
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_dru_lifebloom_bloom_everbloom::HandleAfterHit);
+    }
+};
+
 // 202770 - Fury of Elune (areatrigger 6887)
 // The beam follows the spell's target and damages every enemy around it each half second for the aura's 8 s.
 struct at_dru_fury_of_elune : AreaTriggerAI
@@ -4812,6 +5156,14 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_innervate);
     RegisterSpellScript(spell_dru_item_t6_trinket);
     RegisterSpellScript(spell_dru_lifebloom);
+    RegisterSpellScript(spell_dru_lifebloom_refresh);
+    RegisterSpellScript(spell_dru_lifebloom_bloom_everbloom);
+    RegisterSpellScript(spell_dru_thriving_growth);
+    RegisterSpellScript(spell_dru_symbiotic_blooms);
+    RegisterSpellScript(spell_dru_bursting_growth_heal);
+    RegisterSpellScript(spell_dru_rejuvenation_bursting_growth);
+    RegisterSpellScript(spell_dru_swiftmend_blooms);
+    RegisterSpellScript(spell_dru_wild_growth_implant);
     RegisterAreaTriggerAI(at_dru_lunar_beam);
     RegisterAreaTriggerAI(at_dru_fury_of_elune);
     RegisterSpellScript(spell_dru_ascendant_stars_grant);
