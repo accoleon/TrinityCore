@@ -10442,6 +10442,18 @@ bool BotAI::MoveToCarriedSpot()
     return true;
 }
 
+bool BotAI::CarriedPlacedByController(uint32 auraSpellId)
+{
+    BotHazard::CarriedArea carried;
+    if (!BotHazard::GetCarriedArea(me, carried) || carried.Row->TriggerSpellId != auraSpellId)
+        return false;
+    Group const* const group = me->GetGroup();
+    if (!group || !BotPositionOrders::PlansCarriedRow(*carried.Row, BotEncounter::ActivePolicy(me)))
+        return false;
+    BotControllerRef const controller = BotControllerRef::OfObject(me);
+    return controller && controller->PositionLane().Planned(group->GetGUID());
+}
+
 Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
 {
     // An area the controller has not ordered this long after the aura landed is taken away by the bearer's own choice.
@@ -14728,7 +14740,9 @@ bool BotAI::UpdateEncounterWalkOut()
                 break;
             }
         }
-        if (!rule && me->HasAura(candidate.CastSpell))
+        // An aura whose area the controller places (a spread or stack order) is walked by that order
+        // (`ExecuteCarriedOrder`, under the carried-area layer), not by this rule.
+        if (!rule && me->HasAura(candidate.CastSpell) && !CarriedPlacedByController(candidate.CastSpell))
         {
             rule = &candidate;
             caster = boss;
