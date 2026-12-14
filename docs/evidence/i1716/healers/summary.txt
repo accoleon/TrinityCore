@@ -1,0 +1,47 @@
+Item 1716 healers: Nek'zali the Soulcoiler (3470) raid finder, reference YrXcwT3CxzbGtPQg#1 (156.1 s, band 156.1-195.2 s)
+Build: slice i1716h, bots f7e9d601d8 + 08f40d51ae. Two concurrent copies of the reference stage, suffixes x and y.
+Kills: x = encounter 4, 158.3 s (in band); y = encounter 3, 188.6 s (in band).
+baseline-a = encounter 1, 156.9 s, the same stage on f7e9d601d8 before the fix (one copy, used for the trace).
+Encounter 2 is copy a re-pulling after the restart (23 players, leftover state): not measured.
+
+Raid damage taken, k/s (tank / healer / dps), reference 61.8 / 74.8 / 252.1:
+  x 43.0 / 55.1 / 196.6   y 51.4 / 68.2 / 194.6   baseline-a 40.1 / 58.1 / 173.2   remeasure2 d-p 61.8 / 70.0 / 206.8
+
+Discipline Priest (Reglae*), k/s ours / reference player (ratio); against the spec median 70.2 k/s
+  Atonement   baseline-a 24.37 / 8.91 (2.74)   x 19.44 / 8.91 (2.18)   y 27.42 / 8.91 (3.08)
+  total heal  baseline-a 58.4 / 48.4 (1.21)    x 46.5 / 48.4 (0.96)    y 59.9 / 48.4 (1.24)
+  vs median   baseline-a 0.83                  x 0.66                  y 0.85
+  Atonement members per damage event: baseline-a 8.1, x 6.3, y 7.3; reference 4.9 (time-weighted, its 194384 buff events)
+  Void Shield targets: reference = the priest + 2 allies on every cast; ours now the same (before: 3 others).
+  Power Word: Radiance: reference 5 casts; ours baseline-a 8, x 7, y 8 (Evangelism adds 2 at the pull).
+  Penance healing: 0 in every kill (reference 3.1 k/s, see below).
+
+Why the Atonement gap stays (trace, baseline-a encounter 1, Bot.Debug.SpellHits rows of Reglaea):
+  - Transfer per hit matches: our Atonement heal per target over the damage that caused it, scaled back to 5 targets
+    ((n/5)^0.75), is Penance 0.844, Shadow Word: Pain 0.732, Mind Blast 0.734, Smite 0.844; the reference's (largest
+    heal of a volley over the damage event) is Penance 0.854-0.888, Shadow Word: Pain 0.743-0.773, Mind Blast 0.743-0.772.
+  - Raw Atonement over damage is about 4.0 across all targets on both sides; our damage is 1.17x the reference's and
+    the extra members add the fourth root of the count (1.10x): raw Atonement about 1.29x the reference's.
+  - The rest is overheal: 41 percent of our raw Atonement lands (9.22 M raw, 3.82 M effective, 24.4 k/s), the
+    reference's effective Atonement is 0.95 M in its events (1.39 M in its healing table) of an estimated 7 M raw.
+    Our raid takes less damage than the reference's (above), so this is not demand: our Atonement members are more
+    often hurt when the heal lands. Radiance (any spec) and Void Shield (spell_pri_void_shield: explicit target first,
+    then the most injured) both choose injured members; the reference's Void Shield allies are not visibly the
+    injured ones. Not changed in this run.
+Penance healing: the reference's 482,283 "Penance" healing (Warcraft Logs Healing table, guid 47540) has no heal event
+  of its own: its Penance heal events (47750) are 8 bolts on the priest itself at 90.7-92.3 s and 121.8-123.3 s, all 0
+  effective. The table amount is not in the event stream (Warcraft Logs attributes it; Atonement events total 0.95 M
+  against 1.39 M in the table). Ours casts ally Penance only at projected 35 percent in a raid: none happened.
+
+Restoration Shaman (Hahorx*): Healing Rain damage is the Acid Rain talent (378443, in the staged talents; damage spell
+  378597). Warcraft Logs lists 378597 under "Healing Rain" in its table; its events name it Acid Rain (23 hits, 19
+  volleys, 1 target each, 14.1 k per hit). Ours had no script: 0 damage. Now each Healing Rain pulse casts 378597.
+  Acid Rain    baseline-a 0 / 2.59   x 4.03 / 2.59 (1.55)   y 4.91 / 2.59 (1.89)
+               hits: x 40 on Nek'zali (15.9 k each); y 30 on Nek'zali (17.1 k) + 27 on Restless Amani (15.3 k)
+               per hit 1.13-1.21x the reference; the reference's rain had the boss inside on 19 of about 58 pulses.
+  total heal  baseline-a 40.8 / 47.0 (0.87)    x 37.5 / 47.0 (0.80)    y 46.4 / 47.0 (0.99)
+  vs median   baseline-a 0.90                  x 0.83                  y 1.02   (spec median 45.4 k/s)
+
+Other specs: compare.txt (ours over the reference player, before = remeasure2 d-p/d-q median, after = x/y median).
+  Restoration Druid 1.02 -> 0.77 (0.93 on baseline-a, this slice, unfixed build): healing is demand-driven and this
+  slice's raids took 0.85-0.90 of remeasure2's damage.

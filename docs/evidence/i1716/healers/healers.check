@@ -1,0 +1,2 @@
+# Item 1716 healers: the rotation migration is applied by the slice's updater
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_13_11_characters_bot_rotation_discipline_raid_atonement.sql'" == 1
