@@ -1,0 +1,4 @@
+# after-2 boot (cc54c2cb33): the five raids' Nek'zali pulls, read with `observe i1782a check --since-boot`
+log Server.log "Nek'zali the Soulcoiler' .*closed kill after" >= 5
+log Server.log "Nek'zali the Soulcoiler' .*closed wipe after" == 0
+log Server.log "SIGSEGV|ASSERTION FAILED|terminate called" == 0

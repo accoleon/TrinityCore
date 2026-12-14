@@ -1,0 +1,127 @@
+== encounter 16 instance 15 party 13: kill 146.6 s, deaths 0
+   plan written before the pull: True (45882 ms before); versions 5
+     v1   pre at      -1 ms  entries  114  pull
+     v2   at    3531 ms  entries  114  refusal:Bezeikl:group_cooldown:busy
+     v3   at    6210 ms  entries  120  refusal:Flolarsiarl:group_cooldown:busy
+     v4   at   39596 ms  entries  113  phase:2
+     v5   at  109798 ms  entries  114  phase:3
+   orders issued in the pull (counted kinds): 87, from a plan entry 87 = 100.0%
+     dispel          issued     3  planned     0  unplanned     3  no plan    0  (not counted)
+     group_cooldown  issued     5  planned     5  unplanned     0  no plan    0
+     soak            issued    26  planned    26  unplanned     0  no plan    0
+     stand           issued    55  planned    55  unplanned     0  no plan    0
+     target          issued   169  planned   169  unplanned     0  no plan    0  (not counted)
+     walk_out        issued     1  planned     1  unplanned     0  no plan    0
+   lust: planned 0.0 s, actual 0.3 s
+   planned casts: spell  n  |actual-planned| from the pull (median, max)  from the phase start (median, max)
+      1284103  1     0.0    0.0      0.0    0.0
+      1285681  1     0.0    0.0      0.0    0.0
+      1287426  1     0.0    0.0      0.0    0.0
+      1289855  2     0.0    0.0      0.0    0.0
+      1290003  1     5.1    5.1
+      1292036  1     0.0    0.0      0.0    0.0
+      1292248  2     0.0    0.0      0.0    0.0
+      1293664  1     0.0    0.0      0.0    0.0
+      1295397  1     0.1    0.1      0.1    0.1
+      1299673  1     0.1    0.1      0.1    0.1
+== encounter 17 instance 14 party 11: kill 139.7 s, deaths 0
+   plan written before the pull: True (53936 ms before); versions 3
+     v1   pre at      -1 ms  entries  114  pull
+     v2   at   34652 ms  entries  113  phase:2
+     v3   at  103291 ms  entries  114  phase:3
+   orders issued in the pull (counted kinds): 72, from a plan entry 72 = 100.0%
+     dispel          issued     3  planned     0  unplanned     3  no plan    0  (not counted)
+     external        issued     1  planned     1  unplanned     0  no plan    0
+     group_cooldown  issued     3  planned     3  unplanned     0  no plan    0
+     soak            issued    25  planned    25  unplanned     0  no plan    0
+     stand           issued    42  planned    42  unplanned     0  no plan    0
+     target          issued   126  planned   126  unplanned     0  no plan    0  (not counted)
+     walk_out        issued     1  planned     1  unplanned     0  no plan    0
+   lust: planned 0.0 s, actual 0.0 s
+   planned casts: spell  n  |actual-planned| from the pull (median, max)  from the phase start (median, max)
+      1284103  1     0.2    0.2      0.2    0.2
+      1285681  1     0.2    0.2      0.2    0.2
+      1287426  1     0.2    0.2      0.2    0.2
+      1289855  2     0.2    0.2      0.2    0.2
+      1290003  1     3.5    3.5
+      1292036  1     0.2    0.2      0.2    0.2
+      1292248  2     0.2    0.2      0.2    0.2
+      1295397  1     0.1    0.1      0.1    0.1
+      1299673  1     0.1    0.1      0.1    0.1
+== encounter 18 instance 16 party 15: kill 153.5 s, deaths 0
+   plan written before the pull: True (47028 ms before); versions 5
+     v1   pre at      -1 ms  entries  114  pull
+     v2   at    3331 ms  entries  114  refusal:Bezeikm:group_cooldown:busy
+     v3   at    5978 ms  entries  120  refusal:Flolarsiarm:group_cooldown:busy
+     v4   at   40158 ms  entries  114  phase:2
+     v5   at  111132 ms  entries  115  phase:3
+   orders issued in the pull (counted kinds): 70, from a plan entry 70 = 100.0%
+     dispel          issued     3  planned     0  unplanned     3  no plan    0  (not counted)
+     external        issued     1  planned     1  unplanned     0  no plan    0
+     group_cooldown  issued     5  planned     5  unplanned     0  no plan    0
+     soak            issued    24  planned    24  unplanned     0  no plan    0
+     stand           issued    39  planned    39  unplanned     0  no plan    0
+     target          issued   183  planned   183  unplanned     0  no plan    0  (not counted)
+     walk_out        issued     1  planned     1  unplanned     0  no plan    0
+   lust: planned 0.0 s, actual 3.8 s
+   planned casts: spell  n  |actual-planned| from the pull (median, max)  from the phase start (median, max)
+      1284103  1     0.2    0.2      0.2    0.2
+      1285681  1     0.2    0.2      0.2    0.2
+      1287426  1     0.2    0.2      0.2    0.2
+      1289855  2     0.1    0.1      0.1    0.1
+      1290003  1     5.8    5.8
+      1292036  1     0.2    0.2      0.2    0.2
+      1292248  2     0.1    0.1      0.1    0.1
+      1295397  2     0.2    0.2      0.2    0.2
+      1299673  1     0.2    0.2      0.2    0.2
+== encounter 19 instance 18 party 19: kill 148.3 s, deaths 0
+   plan written before the pull: True (37714 ms before); versions 5
+     v1   pre at      -1 ms  entries  114  pull
+     v2   at    3396 ms  entries  114  refusal:Bezeiko:group_cooldown:busy
+     v3   at    6050 ms  entries  120  refusal:Flolarsiaro:group_cooldown:busy
+     v4   at   40182 ms  entries  114  phase:2
+     v5   at  108919 ms  entries  115  phase:3
+   orders issued in the pull (counted kinds): 81, from a plan entry 81 = 100.0%
+     dispel          issued     2  planned     0  unplanned     2  no plan    0  (not counted)
+     external        issued     3  planned     3  unplanned     0  no plan    0
+     group_cooldown  issued     5  planned     5  unplanned     0  no plan    0
+     soak            issued    24  planned    24  unplanned     0  no plan    0
+     stand           issued    48  planned    48  unplanned     0  no plan    0
+     target          issued   165  planned   165  unplanned     0  no plan    0  (not counted)
+     walk_out        issued     1  planned     1  unplanned     0  no plan    0
+   lust: planned 0.0 s, actual 0.0 s
+   planned casts: spell  n  |actual-planned| from the pull (median, max)  from the phase start (median, max)
+      1284103  1     0.2    0.2      0.2    0.2
+      1285681  1     0.2    0.2      0.2    0.2
+      1287426  1     0.2    0.2      0.2    0.2
+      1289855  2     0.1    0.1      0.1    0.1
+      1290003  1     3.6    3.6
+      1292036  1     0.2    0.2      0.2    0.2
+      1292248  2     0.1    0.1      0.1    0.1
+      1295397  2     0.2    0.2      0.2    0.2
+      1299673  1     0.1    0.1      0.1    0.1
+== encounter 20 instance 17 party 17: kill 142.7 s, deaths 0
+   plan written before the pull: True (56641 ms before); versions 3
+     v1   pre at      -1 ms  entries  114  pull
+     v2   at   36489 ms  entries  113  phase:2
+     v3   at  105072 ms  entries  114  phase:3
+   orders issued in the pull (counted kinds): 80, from a plan entry 80 = 100.0%
+     dispel          issued     3  planned     0  unplanned     3  no plan    0  (not counted)
+     group_cooldown  issued     3  planned     3  unplanned     0  no plan    0
+     soak            issued    26  planned    26  unplanned     0  no plan    0
+     stand           issued    50  planned    50  unplanned     0  no plan    0
+     target          issued   126  planned   126  unplanned     0  no plan    0  (not counted)
+     walk_out        issued     1  planned     1  unplanned     0  no plan    0
+   lust: planned 0.0 s, actual 0.0 s
+   planned casts: spell  n  |actual-planned| from the pull (median, max)  from the phase start (median, max)
+      1284103  1     0.2    0.2      0.2    0.2
+      1285681  1     0.2    0.2      0.2    0.2
+      1287426  1     0.2    0.2      0.2    0.2
+      1289855  2     0.1    0.1      0.1    0.1
+      1290003  1     3.3    3.3
+      1292036  1     0.2    0.2      0.2    0.2
+      1292248  2     0.1    0.1      0.1    0.1
+      1295124  1     8.6    8.6
+      1295397  1     0.2    0.2      0.2    0.2
+      1299673  1     0.2    0.2      0.2    0.2
+== pooled: 5 pulls, orders 390, planned 390 = 100.0%; per pull median 100.0%, worst 100.0%; kill median 146.6 s, worst 153.5 s; deaths 0; re-plans after a death 0

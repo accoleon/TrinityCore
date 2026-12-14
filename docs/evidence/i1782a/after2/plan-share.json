@@ -1,0 +1,1108 @@
+[
+ {
+  "encounter": 16,
+  "instance": 15,
+  "party": 13,
+  "result": "kill",
+  "duration_s": 146.6,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 114,
+    "t_rel_ms": -45872
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bezeikl:group_cooldown:busy",
+    "before_pull": false,
+    "at_ms": 3531,
+    "entries": 114,
+    "t_rel_ms": 3541
+   },
+   {
+    "version": 3,
+    "reason": "refusal:Flolarsiarl:group_cooldown:busy",
+    "before_pull": false,
+    "at_ms": 6210,
+    "entries": 120,
+    "t_rel_ms": 6220
+   },
+   {
+    "version": 4,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 39596,
+    "entries": 113,
+    "t_rel_ms": 39606
+   },
+   {
+    "version": 5,
+    "reason": "phase:3",
+    "before_pull": false,
+    "at_ms": 109798,
+    "entries": 114,
+    "t_rel_ms": 109808
+   }
+  ],
+  "planned_before_pull": true,
+  "built_before_ms": 45882,
+  "orders": {
+   "stand": {
+    "issued": 55,
+    "planned": 55,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "group_cooldown": {
+    "issued": 5,
+    "planned": 5,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "target": {
+    "issued": 169,
+    "planned": 169,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "dispel": {
+    "issued": 3,
+    "planned": 0,
+    "unplanned": 3,
+    "no_plan": 0
+   },
+   "walk_out": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "soak": {
+    "issued": 26,
+    "planned": 26,
+    "unplanned": 0,
+    "no_plan": 0
+   }
+  },
+  "counted_issued": 87,
+  "counted_planned": 87,
+  "share": 1.0,
+  "death_replans": 0,
+  "casts": [
+   {
+    "kind": "cast",
+    "spell": 1293664,
+    "phase": 1,
+    "planned_ms": 0,
+    "actual_ms": 2,
+    "phase_planned_ms": 0,
+    "phase_actual_ms": 2,
+    "plan_version": 1
+   },
+   {
+    "kind": "lust",
+    "spell": 32182,
+    "phase": null,
+    "planned_ms": 0,
+    "actual_ms": 256,
+    "phase_planned_ms": null,
+    "phase_actual_ms": null,
+    "plan_version": null
+   },
+   {
+    "kind": "cast",
+    "spell": 1285681,
+    "phase": 1,
+    "planned_ms": 3000,
+    "actual_ms": 3004,
+    "phase_planned_ms": 3000,
+    "phase_actual_ms": 3004,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1287426,
+    "phase": 1,
+    "planned_ms": 15000,
+    "actual_ms": 14994,
+    "phase_planned_ms": 15000,
+    "phase_actual_ms": 14994,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1292036,
+    "phase": 1,
+    "planned_ms": 28000,
+    "actual_ms": 27990,
+    "phase_planned_ms": 28000,
+    "phase_actual_ms": 27990,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1284103,
+    "phase": 1,
+    "planned_ms": 28000,
+    "actual_ms": 27990,
+    "phase_planned_ms": 28000,
+    "phase_actual_ms": 27990,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1292248,
+    "phase": 2,
+    "planned_ms": 51596,
+    "actual_ms": 51583,
+    "phase_planned_ms": 12000,
+    "phase_actual_ms": 11987,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1289855,
+    "phase": 2,
+    "planned_ms": 69596,
+    "actual_ms": 69574,
+    "phase_planned_ms": 30000,
+    "phase_actual_ms": 29978,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1292248,
+    "phase": 2,
+    "planned_ms": 86196,
+    "actual_ms": 86222,
+    "phase_planned_ms": 46600,
+    "phase_actual_ms": 46626,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1289855,
+    "phase": 2,
+    "planned_ms": 104196,
+    "actual_ms": 104220,
+    "phase_planned_ms": 64600,
+    "phase_actual_ms": 64624,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1290003,
+    "phase": 3,
+    "planned_ms": 104596,
+    "actual_ms": 109693,
+    "phase_planned_ms": 0,
+    "phase_actual_ms": -1,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1299673,
+    "phase": 3,
+    "planned_ms": 122798,
+    "actual_ms": 122691,
+    "phase_planned_ms": 13000,
+    "phase_actual_ms": 12893,
+    "plan_version": 5
+   },
+   {
+    "kind": "cast",
+    "spell": 1295397,
+    "phase": 3,
+    "planned_ms": 132298,
+    "actual_ms": 132188,
+    "phase_planned_ms": 22500,
+    "phase_actual_ms": 22390,
+    "plan_version": 5
+   }
+  ]
+ },
+ {
+  "encounter": 17,
+  "instance": 14,
+  "party": 11,
+  "result": "kill",
+  "duration_s": 139.7,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 114,
+    "t_rel_ms": -53702
+   },
+   {
+    "version": 2,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 34652,
+    "entries": 113,
+    "t_rel_ms": 34886
+   },
+   {
+    "version": 3,
+    "reason": "phase:3",
+    "before_pull": false,
+    "at_ms": 103291,
+    "entries": 114,
+    "t_rel_ms": 103525
+   }
+  ],
+  "planned_before_pull": true,
+  "built_before_ms": 53936,
+  "orders": {
+   "stand": {
+    "issued": 42,
+    "planned": 42,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "target": {
+    "issued": 126,
+    "planned": 126,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "group_cooldown": {
+    "issued": 3,
+    "planned": 3,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "dispel": {
+    "issued": 3,
+    "planned": 0,
+    "unplanned": 3,
+    "no_plan": 0
+   },
+   "walk_out": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "external": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "soak": {
+    "issued": 25,
+    "planned": 25,
+    "unplanned": 0,
+    "no_plan": 0
+   }
+  },
+  "counted_issued": 72,
+  "counted_planned": 72,
+  "share": 1.0,
+  "death_replans": 0,
+  "casts": [
+   {
+    "kind": "lust",
+    "spell": 32182,
+    "phase": null,
+    "planned_ms": 0,
+    "actual_ms": 0,
+    "phase_planned_ms": null,
+    "phase_actual_ms": null,
+    "plan_version": null
+   },
+   {
+    "kind": "cast",
+    "spell": 1285681,
+    "phase": 1,
+    "planned_ms": 3000,
+    "actual_ms": 2779,
+    "phase_planned_ms": 3000,
+    "phase_actual_ms": 2779,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1287426,
+    "phase": 1,
+    "planned_ms": 15000,
+    "actual_ms": 14775,
+    "phase_planned_ms": 15000,
+    "phase_actual_ms": 14775,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1292036,
+    "phase": 1,
+    "planned_ms": 28000,
+    "actual_ms": 27769,
+    "phase_planned_ms": 28000,
+    "phase_actual_ms": 27769,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1284103,
+    "phase": 1,
+    "planned_ms": 28000,
+    "actual_ms": 27769,
+    "phase_planned_ms": 28000,
+    "phase_actual_ms": 27769,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1292248,
+    "phase": 2,
+    "planned_ms": 46652,
+    "actual_ms": 46446,
+    "phase_planned_ms": 12000,
+    "phase_actual_ms": 11794,
+    "plan_version": 2
+   },
+   {
+    "kind": "cast",
+    "spell": 1289855,
+    "phase": 2,
+    "planned_ms": 64652,
+    "actual_ms": 64442,
+    "phase_planned_ms": 30000,
+    "phase_actual_ms": 29790,
+    "plan_version": 2
+   },
+   {
+    "kind": "cast",
+    "spell": 1292248,
+    "phase": 2,
+    "planned_ms": 81252,
+    "actual_ms": 81054,
+    "phase_planned_ms": 46600,
+    "phase_actual_ms": 46402,
+    "plan_version": 2
+   },
+   {
+    "kind": "cast",
+    "spell": 1289855,
+    "phase": 2,
+    "planned_ms": 99252,
+    "actual_ms": 99057,
+    "phase_planned_ms": 64600,
+    "phase_actual_ms": 64405,
+    "plan_version": 2
+   },
+   {
+    "kind": "cast",
+    "spell": 1290003,
+    "phase": 3,
+    "planned_ms": 99652,
+    "actual_ms": 103184,
+    "phase_planned_ms": 0,
+    "phase_actual_ms": -1,
+    "plan_version": 2
+   },
+   {
+    "kind": "cast",
+    "spell": 1299673,
+    "phase": 3,
+    "planned_ms": 116291,
+    "actual_ms": 116176,
+    "phase_planned_ms": 13000,
+    "phase_actual_ms": 12885,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1295397,
+    "phase": 3,
+    "planned_ms": 125791,
+    "actual_ms": 125681,
+    "phase_planned_ms": 22500,
+    "phase_actual_ms": 22390,
+    "plan_version": 3
+   }
+  ]
+ },
+ {
+  "encounter": 18,
+  "instance": 16,
+  "party": 15,
+  "result": "kill",
+  "duration_s": 153.5,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 114,
+    "t_rel_ms": -46814
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bezeikm:group_cooldown:busy",
+    "before_pull": false,
+    "at_ms": 3331,
+    "entries": 114,
+    "t_rel_ms": 3545
+   },
+   {
+    "version": 3,
+    "reason": "refusal:Flolarsiarm:group_cooldown:busy",
+    "before_pull": false,
+    "at_ms": 5978,
+    "entries": 120,
+    "t_rel_ms": 6192
+   },
+   {
+    "version": 4,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 40158,
+    "entries": 114,
+    "t_rel_ms": 40372
+   },
+   {
+    "version": 5,
+    "reason": "phase:3",
+    "before_pull": false,
+    "at_ms": 111132,
+    "entries": 115,
+    "t_rel_ms": 111346
+   }
+  ],
+  "planned_before_pull": true,
+  "built_before_ms": 47028,
+  "orders": {
+   "stand": {
+    "issued": 39,
+    "planned": 39,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "target": {
+    "issued": 183,
+    "planned": 183,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "group_cooldown": {
+    "issued": 5,
+    "planned": 5,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "dispel": {
+    "issued": 3,
+    "planned": 0,
+    "unplanned": 3,
+    "no_plan": 0
+   },
+   "walk_out": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "soak": {
+    "issued": 24,
+    "planned": 24,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "external": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0
+   }
+  },
+  "counted_issued": 70,
+  "counted_planned": 70,
+  "share": 1.0,
+  "death_replans": 0,
+  "casts": [
+   {
+    "kind": "cast",
+    "spell": 1285681,
+    "phase": 1,
+    "planned_ms": 3000,
+    "actual_ms": 2794,
+    "phase_planned_ms": 3000,
+    "phase_actual_ms": 2794,
+    "plan_version": 1
+   },
+   {
+    "kind": "lust",
+    "spell": 32182,
+    "phase": null,
+    "planned_ms": 0,
+    "actual_ms": 3834,
+    "phase_planned_ms": null,
+    "phase_actual_ms": null,
+    "plan_version": null
+   },
+   {
+    "kind": "cast",
+    "spell": 1287426,
+    "phase": 1,
+    "planned_ms": 15000,
+    "actual_ms": 14781,
+    "phase_planned_ms": 15000,
+    "phase_actual_ms": 14781,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1292036,
+    "phase": 1,
+    "planned_ms": 28000,
+    "actual_ms": 27778,
+    "phase_planned_ms": 28000,
+    "phase_actual_ms": 27778,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1284103,
+    "phase": 1,
+    "planned_ms": 28000,
+    "actual_ms": 27778,
+    "phase_planned_ms": 28000,
+    "phase_actual_ms": 27778,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1295397,
+    "phase": 1,
+    "planned_ms": 40000,
+    "actual_ms": 39785,
+    "phase_planned_ms": 40000,
+    "phase_actual_ms": 39785,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1292248,
+    "phase": 2,
+    "planned_ms": 52158,
+    "actual_ms": 52074,
+    "phase_planned_ms": 12000,
+    "phase_actual_ms": 11916,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1289855,
+    "phase": 2,
+    "planned_ms": 70158,
+    "actual_ms": 70066,
+    "phase_planned_ms": 30000,
+    "phase_actual_ms": 29908,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1292248,
+    "phase": 2,
+    "planned_ms": 86758,
+    "actual_ms": 86681,
+    "phase_planned_ms": 46600,
+    "phase_actual_ms": 46523,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1289855,
+    "phase": 2,
+    "planned_ms": 104758,
+    "actual_ms": 104690,
+    "phase_planned_ms": 64600,
+    "phase_actual_ms": 64532,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1290003,
+    "phase": 3,
+    "planned_ms": 105158,
+    "actual_ms": 110916,
+    "phase_planned_ms": 0,
+    "phase_actual_ms": -1,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1299673,
+    "phase": 3,
+    "planned_ms": 124132,
+    "actual_ms": 123921,
+    "phase_planned_ms": 13000,
+    "phase_actual_ms": 12789,
+    "plan_version": 5
+   },
+   {
+    "kind": "cast",
+    "spell": 1295397,
+    "phase": 3,
+    "planned_ms": 133632,
+    "actual_ms": 133418,
+    "phase_planned_ms": 22500,
+    "phase_actual_ms": 22286,
+    "plan_version": 5
+   }
+  ]
+ },
+ {
+  "encounter": 19,
+  "instance": 18,
+  "party": 19,
+  "result": "kill",
+  "duration_s": 148.3,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 114,
+    "t_rel_ms": -37524
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bezeiko:group_cooldown:busy",
+    "before_pull": false,
+    "at_ms": 3396,
+    "entries": 114,
+    "t_rel_ms": 3585
+   },
+   {
+    "version": 3,
+    "reason": "refusal:Flolarsiaro:group_cooldown:busy",
+    "before_pull": false,
+    "at_ms": 6050,
+    "entries": 120,
+    "t_rel_ms": 6239
+   },
+   {
+    "version": 4,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 40182,
+    "entries": 114,
+    "t_rel_ms": 40372
+   },
+   {
+    "version": 5,
+    "reason": "phase:3",
+    "before_pull": false,
+    "at_ms": 108919,
+    "entries": 115,
+    "t_rel_ms": 109109
+   }
+  ],
+  "planned_before_pull": true,
+  "built_before_ms": 37714,
+  "orders": {
+   "stand": {
+    "issued": 48,
+    "planned": 48,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "group_cooldown": {
+    "issued": 5,
+    "planned": 5,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "target": {
+    "issued": 165,
+    "planned": 165,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "dispel": {
+    "issued": 2,
+    "planned": 0,
+    "unplanned": 2,
+    "no_plan": 0
+   },
+   "walk_out": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "soak": {
+    "issued": 24,
+    "planned": 24,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "external": {
+    "issued": 3,
+    "planned": 3,
+    "unplanned": 0,
+    "no_plan": 0
+   }
+  },
+  "counted_issued": 81,
+  "counted_planned": 81,
+  "share": 1.0,
+  "death_replans": 0,
+  "casts": [
+   {
+    "kind": "lust",
+    "spell": 32182,
+    "phase": null,
+    "planned_ms": 0,
+    "actual_ms": 0,
+    "phase_planned_ms": null,
+    "phase_actual_ms": null,
+    "plan_version": null
+   },
+   {
+    "kind": "cast",
+    "spell": 1285681,
+    "phase": 1,
+    "planned_ms": 3000,
+    "actual_ms": 2823,
+    "phase_planned_ms": 3000,
+    "phase_actual_ms": 2823,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1287426,
+    "phase": 1,
+    "planned_ms": 15000,
+    "actual_ms": 14817,
+    "phase_planned_ms": 15000,
+    "phase_actual_ms": 14817,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1292036,
+    "phase": 1,
+    "planned_ms": 28000,
+    "actual_ms": 27811,
+    "phase_planned_ms": 28000,
+    "phase_actual_ms": 27811,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1284103,
+    "phase": 1,
+    "planned_ms": 28000,
+    "actual_ms": 27811,
+    "phase_planned_ms": 28000,
+    "phase_actual_ms": 27811,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1295397,
+    "phase": 1,
+    "planned_ms": 40000,
+    "actual_ms": 39816,
+    "phase_planned_ms": 40000,
+    "phase_actual_ms": 39816,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1292248,
+    "phase": 2,
+    "planned_ms": 52182,
+    "actual_ms": 52125,
+    "phase_planned_ms": 12000,
+    "phase_actual_ms": 11943,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1289855,
+    "phase": 2,
+    "planned_ms": 70182,
+    "actual_ms": 70124,
+    "phase_planned_ms": 30000,
+    "phase_actual_ms": 29942,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1292248,
+    "phase": 2,
+    "planned_ms": 86782,
+    "actual_ms": 86728,
+    "phase_planned_ms": 46600,
+    "phase_actual_ms": 46546,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1289855,
+    "phase": 2,
+    "planned_ms": 104782,
+    "actual_ms": 104737,
+    "phase_planned_ms": 64600,
+    "phase_actual_ms": 64555,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1290003,
+    "phase": 3,
+    "planned_ms": 105182,
+    "actual_ms": 108784,
+    "phase_planned_ms": 0,
+    "phase_actual_ms": -1,
+    "plan_version": 4
+   },
+   {
+    "kind": "cast",
+    "spell": 1299673,
+    "phase": 3,
+    "planned_ms": 121919,
+    "actual_ms": 121776,
+    "phase_planned_ms": 13000,
+    "phase_actual_ms": 12857,
+    "plan_version": 5
+   },
+   {
+    "kind": "cast",
+    "spell": 1295397,
+    "phase": 3,
+    "planned_ms": 131419,
+    "actual_ms": 131275,
+    "phase_planned_ms": 22500,
+    "phase_actual_ms": 22356,
+    "plan_version": 5
+   }
+  ]
+ },
+ {
+  "encounter": 20,
+  "instance": 17,
+  "party": 17,
+  "result": "kill",
+  "duration_s": 142.7,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 114,
+    "t_rel_ms": -56459
+   },
+   {
+    "version": 2,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 36489,
+    "entries": 113,
+    "t_rel_ms": 36670
+   },
+   {
+    "version": 3,
+    "reason": "phase:3",
+    "before_pull": false,
+    "at_ms": 105072,
+    "entries": 114,
+    "t_rel_ms": 105254
+   }
+  ],
+  "planned_before_pull": true,
+  "built_before_ms": 56641,
+  "orders": {
+   "stand": {
+    "issued": 50,
+    "planned": 50,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "target": {
+    "issued": 126,
+    "planned": 126,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "group_cooldown": {
+    "issued": 3,
+    "planned": 3,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "dispel": {
+    "issued": 3,
+    "planned": 0,
+    "unplanned": 3,
+    "no_plan": 0
+   },
+   "walk_out": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0
+   },
+   "soak": {
+    "issued": 26,
+    "planned": 26,
+    "unplanned": 0,
+    "no_plan": 0
+   }
+  },
+  "counted_issued": 80,
+  "counted_planned": 80,
+  "share": 1.0,
+  "death_replans": 0,
+  "casts": [
+   {
+    "kind": "lust",
+    "spell": 32182,
+    "phase": null,
+    "planned_ms": 0,
+    "actual_ms": 0,
+    "phase_planned_ms": null,
+    "phase_actual_ms": null,
+    "plan_version": null
+   },
+   {
+    "kind": "cast",
+    "spell": 1285681,
+    "phase": 1,
+    "planned_ms": 3000,
+    "actual_ms": 2834,
+    "phase_planned_ms": 3000,
+    "phase_actual_ms": 2834,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1287426,
+    "phase": 1,
+    "planned_ms": 15000,
+    "actual_ms": 14820,
+    "phase_planned_ms": 15000,
+    "phase_actual_ms": 14820,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1292036,
+    "phase": 1,
+    "planned_ms": 28000,
+    "actual_ms": 27816,
+    "phase_planned_ms": 28000,
+    "phase_actual_ms": 27816,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1284103,
+    "phase": 1,
+    "planned_ms": 28000,
+    "actual_ms": 27817,
+    "phase_planned_ms": 28000,
+    "phase_actual_ms": 27817,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1295124,
+    "phase": 2,
+    "planned_ms": 45000,
+    "actual_ms": 36371,
+    "phase_planned_ms": 0,
+    "phase_actual_ms": -1,
+    "plan_version": 1
+   },
+   {
+    "kind": "cast",
+    "spell": 1292248,
+    "phase": 2,
+    "planned_ms": 48489,
+    "actual_ms": 48364,
+    "phase_planned_ms": 12000,
+    "phase_actual_ms": 11875,
+    "plan_version": 2
+   },
+   {
+    "kind": "cast",
+    "spell": 1289855,
+    "phase": 2,
+    "planned_ms": 66489,
+    "actual_ms": 66358,
+    "phase_planned_ms": 30000,
+    "phase_actual_ms": 29869,
+    "plan_version": 2
+   },
+   {
+    "kind": "cast",
+    "spell": 1292248,
+    "phase": 2,
+    "planned_ms": 83089,
+    "actual_ms": 82969,
+    "phase_planned_ms": 46600,
+    "phase_actual_ms": 46480,
+    "plan_version": 2
+   },
+   {
+    "kind": "cast",
+    "spell": 1289855,
+    "phase": 2,
+    "planned_ms": 101089,
+    "actual_ms": 100971,
+    "phase_planned_ms": 64600,
+    "phase_actual_ms": 64482,
+    "plan_version": 2
+   },
+   {
+    "kind": "cast",
+    "spell": 1290003,
+    "phase": 3,
+    "planned_ms": 101489,
+    "actual_ms": 104831,
+    "phase_planned_ms": 0,
+    "phase_actual_ms": -1,
+    "plan_version": 2
+   },
+   {
+    "kind": "cast",
+    "spell": 1299673,
+    "phase": 3,
+    "planned_ms": 118072,
+    "actual_ms": 117827,
+    "phase_planned_ms": 13000,
+    "phase_actual_ms": 12755,
+    "plan_version": 3
+   },
+   {
+    "kind": "cast",
+    "spell": 1295397,
+    "phase": 3,
+    "planned_ms": 127572,
+    "actual_ms": 127329,
+    "phase_planned_ms": 22500,
+    "phase_actual_ms": 22257,
+    "plan_version": 3
+   }
+  ]
+ }
+]

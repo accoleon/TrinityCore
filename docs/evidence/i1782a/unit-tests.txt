@@ -1,0 +1,33 @@
+tests binary at slice/i1782a cc54c2cb33, BUILD_TESTING=1 build in /build/.dev-loop-tests of wow-i1782a-builder (dev-loop's cmake arguments plus -DBUILD_TESTING=1, TOOLS=0)
+Matching test cases:
+  Pull plan: raid cooldown windows go to the healers in turn
+      [botpullplan]
+  Pull plan: Expand cycles the repeats to the phase's end
+      [botpullplan]
+  Pull plan: a cast seen takes the nearest planned cast entry once
+      [botpullplan]
+  Pull plan: orders match their entries by cast and time, or are unplanned
+      [botpullplan]
+  Pull plan: every cast gets its entries before the pull
+      [botpullplan]
+  Pull plan: a re-plan after a death keeps the past and leaves the dead member
+  out
+      [botpullplan]
+  Pull plan: a refusal keeps its bot out of its kind's entries until the
+  exclusion ends
+      [botpullplan]
+  Pull plan: a tank's melee rim stand is its planned stand
+      [botpullplan]
+  Pull plan: the plan row's JSON names each entry
+      [botpullplan]
+  Pull plan: the kick rotation takes the ranked kickers in turn, each once its
+  interrupt is back
+      [botpullplan]
+10 matching test cases
+
+--- tests [botpullplan]
+All tests passed (67 assertions in 10 test cases)
+
+--- tests (whole binary)
+All tests passed (2905 assertions in 166 test cases)
+
