@@ -264,6 +264,7 @@ struct BotPullPlanBoard
         uint8 Phase = 0;
         std::map<uint8, uint32> PhaseSeen;              // bot-state: owner BotPullPlanBoard - phase -> start from the pull
         std::set<ObjectGuid> Dead;                      // bot-state: owner BotPullPlanBoard
+        std::vector<ObjectGuid> DeathsSeen;             // bot-state: owner BotPullPlanBoard - deaths reported since the last tick
         std::vector<BotPullPlan::Input::Exclusion> Excluded;
         std::vector<std::string> PendingReasons;        // re-plan reasons waiting for the throttle
         std::set<uint32> SpentNoted;                    // bot-state: owner BotPullPlanBoard - entries whose member spent its ability off the plan

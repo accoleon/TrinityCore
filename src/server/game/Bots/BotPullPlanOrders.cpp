@@ -675,7 +675,18 @@ namespace BotPullPlanOrders
                 Replan(controller, map, party, groupGuid, boss, members, now, Trinity::StringFormat("phase:{}", phase));
             }
 
-            // A death re-plans at once, one plan per death.
+            // A death re-plans at once, one plan per death: the deaths reported by the bots' death edge (a member a battle
+            // resurrection brought back before this tick is planned as it stands now), then the members seen dead.
+            for (ObjectGuid const& guid : party.DeathsSeen)
+            {
+                auto const member = std::find_if(members.All.begin(), members.All.end(), [&guid](Player* p) { return p->GetGUID() == guid; });
+                if (member == members.All.end() || party.Dead.count(guid))
+                    continue;
+                if (!(*member)->IsAlive())
+                    party.Dead.insert(guid);
+                Replan(controller, map, party, groupGuid, boss, members, now, "death:" + (*member)->GetName());
+            }
+            party.DeathsSeen.clear();
             for (Player* const member : members.All)
             {
                 if (member->IsAlive())
@@ -809,6 +820,20 @@ namespace BotPullPlanOrders
         auto const entry = std::find_if(party.Plan.Entries.begin(), party.Plan.Entries.end(), [id](BotPullPlan::Entry const& e) { return e.Id == id; });
         if (entry != party.Plan.Entries.end())
             EmitAssign(static_cast<InstanceMap const*>(caster->GetMap()), found->first, party.Plan, *entry, nowRel, "cast_target");
+    }
+
+    void NoteDeath(Player* member)
+    {
+        if (!member || !member->GetGroup() || !member->GetMap() || !member->GetMap()->IsDungeon())
+            return;
+        BotControllerRef const controller = BotControllerRef::OfObject(member);
+        if (!controller)
+            return;
+        BotPullPlanBoard& board = controller->PullPlanBoard();
+        auto const found = board.Parties.find(member->GetGroup()->GetGUID());
+        if (found == board.Parties.end() || !found->second.Has || !found->second.Engaged)
+            return;
+        found->second.DeathsSeen.push_back(member->GetGUID());
     }
 
     ObjectGuid PlannedBot(BotInstanceController& controller, ObjectGuid partyGuid, BotPullPlan::EntryKind kind, uint32 spell,
