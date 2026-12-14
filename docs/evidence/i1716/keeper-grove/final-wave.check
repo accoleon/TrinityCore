@@ -1,0 +1,3 @@
+log Server.log "encounter (27|28|29|30) 'Nek'zali the Soulcoiler'.*closed kill after .*: 25 players, .* 0 deaths" == 4
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dru_grove_guardians','spell_dru_dream_bloom','spell_dru_grove_single_heal','spell_dru_dryad_tranquility','spell_dru_sylvan_beckoning','spell_dru_cenarius_might')" == 9
+db world "SELECT COUNT(*) FROM creature_template WHERE (entry=54983 AND ScriptName='npc_dru_grove_guardian') OR (entry=255261 AND ScriptName='npc_dru_sylvan_dryad')" == 2
