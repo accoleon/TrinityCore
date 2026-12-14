@@ -51,6 +51,9 @@ when knows(527) and ready(527) and in_combat and dispel_candidate(1) -> cast 527
 when knows(2050) and ready(2050) and in_combat and target_projected_hp_pct <= 59 -> cast 2050 party_member
 when knows(2050) and ready(2050) and target_hp_pct <= 65 -> cast 2050 party_member
 when knows(2050) and ready(2050) and charges(2050) >= 2 and target_hp_pct <= 85 -> cast 2050 party_member
+# step 4b: Benediction 1262766 (from Holy Word: Serenity and Prayer of Mending heals) upgrades Flash Heal 2061 to
+# Benediction 1262763 (the engine resolves the override); each one also emits a Cosmic Ripple - spent on any member at 90 percent.
+when knows(2061) and ready(2061) and has_aura(1262766) and target_hp_pct <= 90 -> cast 2061 party_member
 # step 5: 33076 Prayer of Mending on cooldown on the tank (it jumps to the next member it heals).
 when knows(33076) and ready(33076) and in_combat and group_tank -> cast 33076 group_tank
 when knows(33076) and ready(33076) and in_combat and target_hp_pct <= 95 -> cast 33076 party_member
