@@ -101,7 +101,6 @@ enum MageSpells
     SPELL_MAGE_FIREBALL                          = 133,
     SPELL_MAGE_FIRESTARTER                       = 205026,
     SPELL_MAGE_FLAMESTRIKE                       = 2120,
-    SPELL_MAGE_FLAME_ACCELERANT                  = 453283,
     SPELL_MAGE_FLAME_PATCH_AREATRIGGER           = 205470,
     SPELL_MAGE_FLAME_PATCH_DAMAGE                = 205472,
     SPELL_MAGE_FLAME_PATCH_TALENT                = 205037,
@@ -116,7 +115,7 @@ enum MageSpells
     SPELL_MAGE_ICE_BLOCK                         = 45438,
     SPELL_MAGE_IGNITE                            = 12654,
     SPELL_MAGE_IGNITION_BURST                    = 1217359,
-    SPELL_MAGE_IMPROVED_COMBUSTION               = 383967,
+    SPELL_MAGE_SLOW_BURN                         = 383967,
     SPELL_MAGE_IMPROVED_SCORCH                   = 383608,
     SPELL_MAGE_INCANTERS_FLOW                    = 116267,
     SPELL_MAGE_LIVING_BOMB_EXPLOSION             = 44461,
@@ -146,6 +145,7 @@ enum MageSpells
     SPELL_MAGE_MANA_CASCADE_FIRE_BUFF            = 449314,
     SPELL_MAGE_PYROMANIAC                        = 451466,
     SPELL_MAGE_PYROMANIAC_PYROBLAST              = 460475,
+    SPELL_MAGE_PYROMANIAC_FLAMESTRIKE            = 460476,
     SPELL_MAGE_HYPERTHERMIA                      = 383874,
     SPELL_MAGE_HYPERTHERMIA_DAMAGE               = 1242220,
     SPELL_MAGE_FROM_THE_ASHES                    = 342344,
@@ -1813,26 +1813,6 @@ class spell_mage_fireball_pyrocosm : public SpellScript
     }
 };
 
-// 453282 - Flame Accelerant
-class spell_mage_flame_accelerant : public AuraScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_MAGE_FLAME_ACCELERANT });
-    }
-
-    void HandlePeriodicTick(AuraEffect const* /*aurEff*/) const
-    {
-        Unit* target = GetTarget();
-        target->CastSpell(target, SPELL_MAGE_FLAME_ACCELERANT, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
-    }
-
-    void Register() override
-    {
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_flame_accelerant::HandlePeriodicTick, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
-    }
-};
-
 // 205029 - Flame On
 class spell_mage_flame_on : public AuraScript
 {
@@ -2208,6 +2188,10 @@ class spell_mage_hot_streak : public AuraScript
 
         if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
         {
+            // A crit while Hot Streak! is up is wasted: it neither starts Heating Up nor refreshes anything.
+            if (caster->HasAura(SPELL_MAGE_HOT_STREAK))
+                return;
+
             CastSpellExtraArgs args;
             args.TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR;
 
@@ -2222,8 +2206,13 @@ class spell_mage_hot_streak : public AuraScript
                     ArcaneProcs::AddOverlappingStacks(caster, SPELL_MAGE_BRAINSTORM_BUFF, 1);
             }
         }
-        else
-            caster->RemoveAura(SPELL_MAGE_HEATING_UP);
+        else if (Aura const* heatingUp = caster->GetAura(SPELL_MAGE_HEATING_UP))
+        {
+            // A non-crit removes Heating Up only once it has been up for more than 200 ms: a non-crit that lands right
+            // after the crit that granted it (two spells landing together) keeps it.
+            if (heatingUp->GetMaxDuration() - heatingUp->GetDuration() > 200)
+                caster->RemoveAura(SPELL_MAGE_HEATING_UP);
+        }
     }
 
     void Register() override
@@ -2331,26 +2320,43 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
         if (!_affectedByHotStreak)
             return;
 
+        HotStreakConsumed(caster, GetSpell());
+
+        // Pyromaniac 451466: casting Pyroblast or Flamestrike while Hot Streak! is active has effect 0's chance to repeat
+        // the cast half a second later as 460475 (Pyroblast) or 460476 (Flamestrike), whose own coefficients carry effect
+        // 1's effectiveness. The repeat counts as consuming Hot Streak!.
+        if (AuraEffect const* pyromaniac = caster->GetAuraEffect(SPELL_MAGE_PYROMANIAC, EFFECT_0))
+            if (roll_chance(pyromaniac->GetAmount()))
+            {
+                bool const flamestrike = GetSpellInfo()->Id != SPELL_MAGE_PYROBLAST;
+                Unit* target = GetExplTargetUnit();
+                if (!flamestrike && !target)
+                    return;
+
+                HotStreakConsumed(caster, GetSpell(), false);
+                ObjectGuid const targetGuid = target ? target->GetGUID() : ObjectGuid::Empty;
+                Position const dest = GetExplTargetDest() ? GetExplTargetDest()->GetPosition() : caster->GetPosition();
+                caster->m_Events.AddEventAtOffset([caster, targetGuid, dest, flamestrike]()
+                {
+                    if (flamestrike)
+                        caster->CastSpell(dest, SPELL_MAGE_PYROMANIAC_FLAMESTRIKE, TRIGGERED_FULL_MASK);
+                    else if (Unit* victim = ObjectAccessor::GetUnit(*caster, targetGuid); victim && victim->IsAlive() && caster->IsValidAttackTarget(victim))
+                        caster->CastSpell(victim, SPELL_MAGE_PYROMANIAC_PYROBLAST, TRIGGERED_FULL_MASK);
+                }, 500ms);
+            }
+    }
+
+    // What consuming Hot Streak! grants: Mana Cascade, the Pyroclasm roll (not for a Pyromaniac repeat), Fired Up and
+    // Spellfire Spheres.
+    static void HotStreakConsumed(Unit* caster, Spell const* spell, bool rollPyroclasm = true)
+    {
         // Mana Cascade 449293 (Fire): consuming Hot Streak! grants a haste stack of 449314.
         ArcaneProcs::AddManaCascade(caster, 1);
 
-        // Pyromaniac 451466: consuming Hot Streak! has effect 0's chance to repeat the cast as 460475 (Pyroblast) half a
-        // second later.
-        if (GetSpellInfo()->Id == SPELL_MAGE_PYROBLAST)
-            if (AuraEffect const* pyromaniac = caster->GetAuraEffect(SPELL_MAGE_PYROMANIAC, EFFECT_0))
-                if (Unit* target = GetExplTargetUnit(); target && roll_chance(pyromaniac->GetAmount()))
-                {
-                    ObjectGuid const targetGuid = target->GetGUID();
-                    caster->m_Events.AddEventAtOffset([caster, targetGuid]()
-                    {
-                        if (Unit* victim = ObjectAccessor::GetUnit(*caster, targetGuid); victim && victim->IsAlive() && caster->IsValidAttackTarget(victim))
-                            caster->CastSpell(victim, SPELL_MAGE_PYROMANIAC_PYROBLAST, TRIGGERED_FULL_MASK);
-                    }, 500ms);
-                }
-
-        if (AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_PYROCLASM_TALENT, EFFECT_0))
-            if (roll_chance(talent->GetAmount()))
-                caster->CastSpell(caster, SPELL_MAGE_PYROCLASM_BUFF, GetSpell());
+        if (rollPyroclasm)
+            if (AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_PYROCLASM_TALENT, EFFECT_0))
+                if (roll_chance(talent->GetAmount()))
+                    caster->CastSpell(caster, SPELL_MAGE_PYROCLASM_BUFF, spell);
 
         // Fired Up 1257343: "Consuming Hot Streak has a $s1% chance to grant you a stack of Fired Up".
         // Gaining it shortens the Fire Blast recharge by 1257349 effect 0 (milliseconds) and, with 1257348, extends a
@@ -2360,7 +2366,7 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
             {
                 if (Aura const* combustion = caster->GetAura(SPELL_MAGE_COMBUSTION); combustion && caster->HasAura(SPELL_MAGE_FIRED_UP_COMBUSTION))
                     CombustionFiredUp(caster, combustion, 1);
-                caster->CastSpell(caster, SPELL_MAGE_FIRED_UP_BUFF, GetSpell());
+                caster->CastSpell(caster, SPELL_MAGE_FIRED_UP_BUFF, spell);
                 if (AuraEffect const* fireBlast = caster->GetAuraEffect(SPELL_MAGE_FIRED_UP_FIRE_BLAST, EFFECT_0))
                     caster->GetSpellHistory()->ModifyChargeRecoveryTime(sSpellMgr->AssertSpellInfo(SPELL_MAGE_FIRE_BLAST, DIFFICULTY_NONE)->ChargeCategoryId,
                         -Milliseconds(int32(fireBlast->GetAmount())));
@@ -2379,9 +2385,9 @@ class spell_mage_hot_streak_ignite_marker : public SpellScript
         if (AuraEffect const* spheres = caster->GetAuraEffect(SPELL_MAGE_SPELLFIRE_SPHERES, EFFECT_1))
             if (roll_chance(spheres->GetAmount()))
             {
-                caster->CastSpell(caster, SPELL_MAGE_SPELLFIRE_SPHERE, GetSpell());
+                caster->CastSpell(caster, SPELL_MAGE_SPELLFIRE_SPHERE, spell);
                 if (caster->HasAura(SPELL_MAGE_GLORIOUS_INCANDESCENCE))
-                    caster->CastSpell(caster, SPELL_MAGE_GLORIOUS_INCANDESCENCE_FIRE, GetSpell());
+                    caster->CastSpell(caster, SPELL_MAGE_GLORIOUS_INCANDESCENCE_FIRE, spell);
             }
     }
 
@@ -2767,6 +2773,11 @@ class spell_mage_ignite : public AuraScript
                 AddPct(pct, inflame->GetAmount());
         }
 
+        // Slow Burn 383967: while Combustion is up, Ignite is applied at effect 1's percent increased effectiveness.
+        if (caster->HasAura(SPELL_MAGE_COMBUSTION))
+            if (AuraEffect const* slowBurn = caster->GetAuraEffect(SPELL_MAGE_SLOW_BURN, EFFECT_1))
+                AddPct(pct, slowBurn->GetAmount());
+
         // Controlled Destruction 383669: each Fireball, Pyroblast or Flamestrike hit adds a 453268 stack on the target, and
         // each stack raises the Ignite the target takes by effect 1 / 100 percent.
         if (AuraEffect const* controlled = caster->GetAuraEffect(SPELL_MAGE_CONTROLLED_DESTRUCTION, EFFECT_1))
@@ -2846,20 +2857,28 @@ class spell_mage_imp_mana_gems : public AuraScript
     }
 };
 
-// 383967 - Improved Combustion (attached to 190319 - Combustion)
-class spell_mage_improved_combustion : public AuraScript
+// 383967 - Slow Burn (attached to 190319 - Combustion)
+// Combustion grants mastery rating (its effect 1) equal to Slow Burn effect 0's percent of the critical strike rating,
+// re-read on Combustion's 500 ms periodic effect 4.
+class spell_mage_slow_burn : public AuraScript
 {
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { SPELL_MAGE_SLOW_BURN, EFFECT_0 }, { spellInfo->Id, EFFECT_4 } });
+    }
+
     bool Load() override
     {
-        return GetUnitOwner()->HasAura(SPELL_MAGE_IMPROVED_COMBUSTION);
+        return GetUnitOwner()->IsPlayer() && GetUnitOwner()->HasAura(SPELL_MAGE_SLOW_BURN);
     }
 
     void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool const& /*canBeRecalculated*/) const
     {
-        if (AuraEffect const* amountHolder = GetEffect(EFFECT_2))
+        amount = 0;
+        if (AuraEffect const* slowBurn = GetUnitOwner()->GetAuraEffect(SPELL_MAGE_SLOW_BURN, EFFECT_0))
         {
             int32 critRating = GetUnitOwner()->ToPlayer()->m_activePlayerData->CombatRatings[CR_CRIT_SPELL];
-            amount = CalculatePct(critRating, amountHolder->GetAmount());
+            amount = CalculatePct(critRating, slowBurn->GetAmount());
         }
     }
 
@@ -2871,8 +2890,8 @@ class spell_mage_improved_combustion : public AuraScript
 
     void Register() override
     {
-        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_mage_improved_combustion::CalcAmount, EFFECT_1, SPELL_AURA_MOD_RATING);
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_improved_combustion::UpdatePeriodic, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_mage_slow_burn::CalcAmount, EFFECT_1, SPELL_AURA_MOD_RATING);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_slow_burn::UpdatePeriodic, EFFECT_4, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
 
@@ -4118,7 +4137,6 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_firestarter);
     RegisterSpellScript(spell_mage_firestarter_dots);
     RegisterSpellScript(spell_mage_fire_blast);
-    RegisterSpellScript(spell_mage_flame_accelerant);
     RegisterSpellScript(spell_mage_flame_on);
     RegisterSpellScript(spell_mage_flame_patch);
     RegisterAreaTriggerAI(at_mage_flame_patch);
@@ -4153,7 +4171,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_combustion_arcane_phoenix);
     RegisterSpellScript(spell_mage_ignition_burst);
     RegisterSpellScript(spell_mage_imp_mana_gems);
-    RegisterSpellScript(spell_mage_improved_combustion);
+    RegisterSpellScript(spell_mage_slow_burn);
     RegisterSpellScript(spell_mage_improved_scorch);
     RegisterSpellScript(spell_mage_incanters_flow);
     RegisterSpellScript(spell_mage_living_bomb);
