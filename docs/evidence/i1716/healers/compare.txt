@@ -1,0 +1,19 @@
+kill s: d-p 182.4, d-q 187.2, x 158.3, y 188.6  (reference 156.1, band 156.1-195.2)
+spec                       d-p     d-q       x       y   before   after  flag
+DeathKnight-Blood         0.32    0.47    0.64    0.92     0.40    0.78  
+Druid-Balance             0.91    0.94    0.85    0.89     0.92    0.87  
+Druid-Guardian            1.51    1.43    1.49    1.29     1.47    1.39  
+Druid-Restoration         1.01    1.02    0.77    0.77     1.02    0.77  worse
+Mage-Arcane               1.04    0.99    1.15    0.97     1.01    1.06  
+Mage-Fire                 0.72    0.59    0.66    0.56     0.66    0.61  
+Mage-Frost                1.78    2.13    1.43    1.58     1.95    1.50  
+Paladin-Holy              0.80    0.74    0.83    0.67     0.77    0.75  
+Paladin-Retribution       0.79    0.89    0.87    0.75     0.84    0.81  
+Priest-Discipline         1.33    1.24    0.96    1.24     1.29    1.10  
+Priest-Holy               0.87    0.92    0.83    0.83     0.89    0.83  
+Priest-Shadow             1.13    0.98    1.03    1.00     1.05    1.01  
+Shaman-Elemental          0.85    0.89    0.85    0.78     0.87    0.81  
+Shaman-Enhancement        0.80    0.86    0.96    0.74     0.83    0.85  
+Shaman-Restoration        0.94    0.90    0.80    0.99     0.92    0.89  
+Warrior-Arms              1.35    1.31    1.38    1.03     1.33    1.21  
+Warrior-Fury              1.95    2.55    1.76    1.84     2.25    1.80  
