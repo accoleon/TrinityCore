@@ -644,6 +644,12 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
     }
 
     board.Sweep(snapshot, config);
+    // A cooldown a healer's planned row needs is not the reactive planner's to spend.
+    for (BotCooldownPlan::Agent& agent : snapshot.Agents)
+        if (auto const sequence = cooldowns.Sequence.find(agent.Party); sequence != cooldowns.Sequence.end())
+            for (BotCooldownPlan::Cooldown& cooldown : agent.Cooldowns)
+                if (!cooldown.ReadyInMs && BotCooldownPlan::HoldsOwnCooldowns(sequence->second, agent.Bot, cooldown.Spell, now, BOT_COOLDOWN_PLAN_LEAD_MS))
+                    cooldown.ReadyInMs = 1;
     std::vector<std::pair<ObjectGuid, uint64>> noCandidate;
     std::vector<BotCooldownPlan::Order> orders = BotCooldownPlan::PlanCooldowns(snapshot, board, config, noCandidate);
     // A window whose planned order is issued this tick is that order's: the reactive planner gives it none.
@@ -746,6 +752,9 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot, uint32 spell)
                 if (LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS)
                     && BotCooldownPlan::After(entry.Row.EndMs, now))
                     return true;
+        // A group cooldown's effect still runs on the party: one raid cooldown at a time, as the reactive planner keeps.
+        if (board.EffectRunning(party, now))
+            return true;
         bool noCandidate = false;
         if (board.OpenWindow(party, noCandidate))
         {
