@@ -20,4 +20,17 @@ ok  fight_s   27.6 horizon   41.3 rage   55.3 margin_s     5.7 heal   1284245 ta
 ok  fight_s   23.8 horizon   36.7 rage   50.3 margin_s     6.2 heal   1115511 taken    549514 x1.15 -> verdict boss  choice boss  (affordable)
 ok  fight_s   23.7 horizon   37.2 rage   50.3 margin_s     5.6 heal   1110960 taken    532173 x1.15 -> verdict boss  choice boss  (affordable)
 ok  fight_s    0.2 horizon  140.9 rage  113.3 margin_s   -55.7 heal    584034 taken    460102 x1.15 -> verdict split choice boss  (forced_boss)
-22 rows, 22 follow their inputs, 0 do not
+ok  fight_s   15.2 horizon   98.4 rage  113.3 margin_s    -4.7 heal    656468 taken    471338 x1.15 -> verdict split choice split (rage_before_kill)
+ok  fight_s   17.2 horizon   88.8 rage  113.3 margin_s     6.8 heal    661782 taken    434762 x1.15 -> verdict boss  choice boss  (affordable)
+ok  fight_s    5.9 horizon  115.1 rage  113.3 margin_s   -24.8 heal    657094 taken    470334 x1.15 -> verdict split choice split (rage_before_kill)
+ok  fight_s    0.2 horizon  103.7 rage  113.3 margin_s   -11.1 heal    661073 taken    431399 x1.15 -> verdict split choice split (rage_before_kill)
+ok  fight_s   20.2 horizon   83.9 rage   24.9 margin_s   -75.7 heal    663642 taken    524148 x1.15 -> verdict split choice split (rage_before_kill)
+ok  fight_s    0.0 horizon  104.0 rage  113.3 margin_s   -11.5 heal    659009 taken    431321 x1.15 -> verdict split choice split (rage_before_kill)
+ok  fight_s   11.3 horizon   88.6 rage  113.3 margin_s     7.1 heal    664785 taken    376734 x1.15 -> verdict boss  choice boss  (affordable)
+ok  fight_s   15.3 horizon   92.5 rage  102.0 margin_s    -9.1 heal    664785 taken    535917 x1.15 -> verdict split choice split (rage_before_kill)
+ok  fight_s   29.1 horizon   36.8 rage   49.4 margin_s     5.3 heal   1582818 taken    652774 x1.15 -> verdict boss  choice boss  (affordable)
+ok  fight_s   42.4 horizon   41.9 rage   55.2 margin_s     5.0 heal   1617290 taken    354989 x1.15 -> verdict boss  choice boss  (affordable)
+ok  fight_s   22.8 horizon   35.9 rage   48.6 margin_s     5.5 heal   1377888 taken    548716 x1.15 -> verdict boss  choice boss  (affordable)
+ok  fight_s   26.7 horizon   41.2 rage   54.5 margin_s     5.1 heal   1565876 taken    560482 x1.15 -> verdict boss  choice boss  (affordable)
+ok  fight_s   36.0 horizon   38.7 rage   51.7 margin_s     5.3 heal   2161492 taken    734453 x1.15 -> verdict boss  choice boss  (affordable)
+35 rows, 35 follow their inputs, 0 do not

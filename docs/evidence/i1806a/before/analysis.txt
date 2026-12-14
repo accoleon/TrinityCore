@@ -1,9 +1,9 @@
 pull result kill_s deaths  boss_dps  proj_dps   err%   all_dps  taken_ps healed_ps proj_src
-   1 kill    155.9      0   1430547   1172461  -18.0   2341498    469542    492115 roster  
-   2 kill    145.9      0   1528404   1369796  -10.4   2157091    329522    352965 roster  
-   3 kill    147.2      0   1515170   1369796   -9.6   2174101    496155    529343 roster  
-   4 kill    148.8      0   1499259   1369796   -8.6   2108793    497639    522867 roster  
-   5 kill    145.9      0   1529069   1369796  -10.4   2117918    287970    306111 roster  
+   1 kill    155.9      0   1430547   1369795   -4.2   2341498    469542    492115 roster  
+   2 kill    145.9      0   1528404   1369795  -10.4   2157091    329522    352965 roster  
+   3 kill    147.2      0   1515170   1369795   -9.6   2174101    496155    529343 roster  
+   4 kill    148.8      0   1499259   1369795   -8.6   2108793    497639    522867 roster  
+   5 kill    145.9      0   1529069   1369795  -10.4   2117918    287970    306111 roster  
 
 pull 1: first target_strategy row (bots tip) at 4.0 s: prior 2074800, kill_total_s 169.9 (actual 155.9), rage_s 113.3, margin_s -16.9 -> add_split (rage_before_kill)
    changes: [(4.0, 'add_split', 'rage_before_kill'), (25.2, 'boss_through', 'affordable')]
@@ -17,4 +17,4 @@ pull 5: first target_strategy row (bots tip) at 0.3 s: prior 2074800, kill_total
    changes: [(0.3, 'add_split', 'rage_before_kill'), (24.4, 'boss_through', 'affordable')]
 
 kill median 147.2 s, worst 155.9 s, n 5
-raid projection within 15% of the measured boss damage a second: 4/5
+raid projection within 15% of the measured boss damage a second: 5/5

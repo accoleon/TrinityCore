@@ -1,0 +1,7 @@
+PASS  2  db  134 == 134  SELECT COUNT(*) FROM bot_dps_model
+PASS  3  db  29 == 29  SELECT COUNT(*) FROM bot_heal_model
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM bot_rite_model
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_14_05_chara
+PASS  6  log  1 >= 1  Bot output model: loaded 134 damage rows \(bot_dps_model\), 
+PASS  7  log  0 == 0  Segmentation fault|SIGSEGV|ASSERTION FAILED|Program received
+check: 6 passed, 0 failed

@@ -19,8 +19,15 @@ db.row_factory = sqlite3.Row
 ids = [int(a) for a in sys.argv[2:]]
 
 
+ROSTER = ("Doukrath,Thaedrelx,Flolarsiar,Getelsith,Hahorx,Vlishougels,Breltok,Bezeik,Reglae,Briafaes,Sithelrir,Gedorzeix,"
+          "Kiatox,Brebroularx,Shasuhiath,Tharmax,Thaenor,Zeflarm,Batregler,Saeleitou,Bogil,Keiheivlorl,Serakrur,Butei,"
+          "Mellezel").split(",")
+
+
 def base(name):
-    return re.sub(r"[a-j]$", "", name) if name else name
+    """The stage file's roster name a suffixed copy was made from (base + one letter)."""
+    hits = [r for r in ROSTER if name and name.startswith(r) and len(name) - len(r) <= 1]
+    return max(hits, key=len) if hits else name
 
 
 # projections by base name from every pull that has them

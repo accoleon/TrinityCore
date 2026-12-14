@@ -1,0 +1,4 @@
+before (1-5, 23-27) n=10 median 147.7 mean 148.0
+before incl. 22 n=11 median 148.1 mean 148.0
+after (11-15, 17-21) n=10 median 150.0 mean 149.1 worst 154.7
+Mann-Whitney after vs before n=10: U, z, p (62.0, 0.91, 0.36)
