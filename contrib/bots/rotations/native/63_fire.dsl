@@ -56,11 +56,15 @@ when knows(1254851) and knows(416094) and in_combat and victim and (has_aura(481
 when knows(2120) and not knows(1254851) and knows(416094) and in_combat and victim and (has_aura(48108) or has_aura(383874)) and target_enemies_within(8) >= 3 -> cast 2120
 when knows(11366) and ready(11366) and in_combat and victim and (has_aura(48108) or has_aura(383874)) -> cast 11366 victim
 # Fire Blast without Hot Streak! (SimulationCraft's fireblast list): `in_flight` counts this mage's Pyroblast, Fireball,
-# Phoenix Flames, Scorch and Frostfire Bolt still travelling (`hot_streak_spells_in_flight`). On Heating Up with none in
-# flight it completes Hot Streak!; inside Combustion or Hyperthermia it fires when in flight + Heating Up is exactly one,
-# so a travelling crit and Fire Blast make one Hot Streak! between them. Fire Blast on Heating Up with a crit in flight
-# would put Hot Streak! up before that crit lands, and spell_mage_hot_streak drops a crit under Hot Streak!.
-when knows(108853) and self_level >= 32 and ready(108853) and in_combat and victim and not has_aura(48108) and (has_aura(48107) or has_aura(190319) or has_aura(383874)) and in_flight(11366, 133, 257541, 2948, 431044) + has_aura(48107) == 1 -> cast 108853 victim
+# Phoenix Flames, Scorch and Frostfire Bolt still travelling (`hot_streak_spells_in_flight`). A crit that lands while
+# Hot Streak! is up is lost (spell_mage_hot_streak), so Fire Blast does not complete Hot Streak! ahead of a travelling crit.
+# Inside Combustion or Hyperthermia every hit crits: Fire Blast fires while in flight + Heating Up is at most one, and with
+# two or more the bot holds until the travelling spell lands and makes Hot Streak!. Outside them Fire Blast fires on
+# Heating Up with nothing in flight; SimulationCraft casts it during the next Fireball (`use_while_casting`), but this
+# engine starts no rule while the bot casts, so between casts the bot's own last Fireball is always in flight: with two
+# or more charges banked it fires anyway rather than let a charge recharge unused.
+when knows(108853) and self_level >= 32 and ready(108853) and in_combat and victim and not has_aura(48108) and (((has_aura(190319) or has_aura(383874)) and in_flight(11366, 133, 257541, 2948, 431044) + has_aura(48107) <= 1) or (not has_aura(190319) and not has_aura(383874) and has_aura(48107) and (in_flight(11366, 133, 257541, 2948, 431044) == 0 or charges(108853) >= 2))) -> cast 108853 victim
+when in_combat and victim and (has_aura(190319) or has_aura(383874)) and not has_aura(48108) and in_flight(11366, 133, 257541, 2948, 431044) + has_aura(48107) >= 2 -> noop
 # Item 1317: Fire Blast (319836) until the level-32 Fire Blast 108853 replaces it; Arcane Explosion on two melee enemies.
 when knows(319836) and not knows(108853) and ready(319836) and victim and in_combat -> cast 319836 victim
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
