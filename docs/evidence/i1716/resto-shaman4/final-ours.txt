@@ -1,0 +1,65 @@
+enc 5 Hahorxpg  148.2 s
+  ability                   casts per_min |    ref ref/min
+  Lightning Bolt               49   19.83 |     16    6.15
+  Riptide                      18    7.29 |     13    5.00
+  Chain Heal                   13    5.26 |      9    3.46
+  Healing Stream Totem          7    2.83 |      6    2.31
+  Surging Totem                 6    2.43 |      5    1.92
+  Healing Wave                  5    2.02 |      3    1.15
+  Stormstream Totem             2    0.81 |      3    1.15
+  Totemic Projection            3    1.21 |      1    0.38
+  Nature's Swiftness            2    0.81 |      1    0.38
+  Wind Rush Totem               0    0.00 |      1    0.38
+  Purify Spirit                 1    0.40 |      0    0.00
+  Ascendance                    1    0.40 |      0    0.00
+  TOTAL                       107   43.31 |     58   22.29
+  spell     heal                        raw_k/s  eff_k/s  ovh%   hits
+  73921     heal                           47.6     29.5    38    717
+  1064      heal                           37.7     27.6    27    113
+  61295     heal                           31.1     20.5    34    316
+  382024    heal                           14.3      8.2    43    586
+  52042     heal                           13.9     11.0    21    174
+  1267745   heal                            6.7      5.2    23     66
+  77472     heal                            6.5      5.8     9      5
+  462425    heal                            6.2      1.1    83     32
+  1300642   absorb                          4.6      4.6     0    104
+  458357    heal                            4.3      3.2    25     51
+  1268684   heal                            3.2      1.2    63      6
+  1263002   heal                            2.4      1.7    29     24
+  457387    absorb                          2.0      2.0     0     29
+  379       heal                            1.7      1.4    14     34
+  1287665   heal                            0.8      0.5    41    150
+  294020    heal                            0.7      0.6    11     18
+  TOTAL raw 183.9 k/s eff 124.2 k/s overheal 32%; damage 33.6 k/s
+enc 6 Hahorxqh  139.4 s
+  ability                   casts per_min |    ref ref/min
+  Lightning Bolt               47   20.23 |     16    6.15
+  Riptide                       8    3.44 |     13    5.00
+  Healing Stream Totem          7    3.01 |      6    2.31
+  Chain Heal                    3    1.29 |      9    3.46
+  Surging Totem                 6    2.58 |      5    1.92
+  Stormstream Totem             2    0.86 |      3    1.15
+  Nature's Swiftness            2    0.86 |      1    0.38
+  Healing Wave                  0    0.00 |      3    1.15
+  Totemic Projection            1    0.43 |      1    0.38
+  Wind Rush Totem               0    0.00 |      1    0.38
+  Purify Spirit                 1    0.43 |      0    0.00
+  Ascendance                    1    0.43 |      0    0.00
+  TOTAL                        78   33.57 |     58   22.29
+  spell     heal                        raw_k/s  eff_k/s  ovh%   hits
+  73921     heal                           38.4     20.0    48    591
+  1064      heal                           21.1     15.7    26     61
+  61295     heal                           13.4      7.6    43    136
+  52042     heal                           12.0      6.8    43    152
+  382024    heal                            8.0      3.6    55    324
+  1267745   heal                            6.6      4.6    30     66
+  1268684   heal                            4.8      2.3    52      6
+  1300642   absorb                          3.3      3.3     0     89
+  462425    heal                            3.0      0.7    78     14
+  458357    heal                            2.2      1.8    21     24
+  1263002   heal                            2.0      0.8    62     17
+  294020    heal                            1.7      1.4    19     66
+  457387    absorb                          1.5      1.5     0     31
+  379       heal                            1.3      1.0    28     26
+  1287665   heal                            0.6      0.3    56     98
+  TOTAL raw 119.8 k/s eff 71.1 k/s overheal 41%; damage 30.0 k/s

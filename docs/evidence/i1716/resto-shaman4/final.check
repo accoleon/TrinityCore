@@ -1,0 +1,10 @@
+# Final build (Living Stream on the totem countdown): two fresh 25-player raid finder Nek'zali kills with 0 deaths since this
+# boot, the build's migrations applied, the Spirit Link Totem spells and the Coalescing Water proc row in place, and the
+# talent proof events of this boot (Bot.Debug.SpellHits = 1).
+log Server.log "DungeonEncounter 3470.* closed kill after .* 25 players, .* 0 deaths" >= 2
+log Server.log "DungeonEncounter 3470.* closed kill after .* players, .* [1-9][0-9]* deaths" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_12_world_resto_shaman_talents.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_25_characters_bot_rotation_resto_shaman_swiftness.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_sha_mastery_deep_healing','spell_sha_resurgence','spell_sha_primal_tide_core','spell_sha_mana_spring','spell_sha_coalescing_water','spell_sha_riptide_torrent','spell_sha_chain_heal_totemic_rebound','spell_sha_wind_barrier','spell_sha_spirit_link')" == 10
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId = 470077 AND AttributesMask = 8 AND Charges = 1" == 1
+db world "SELECT COUNT(*) FROM creature_template_spell WHERE CreatureID = 53006 AND Spell IN (98007, 98017)" == 2
