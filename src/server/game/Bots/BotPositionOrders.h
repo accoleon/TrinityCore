@@ -22,6 +22,19 @@
 
 class BotInstanceController;
 class Map;
+class Player;
+class Unit;
+class WorldObject;
+
+namespace BotEncounter
+{
+    struct Policy;
+}
+
+namespace BotHazard
+{
+    struct SpellAreaRow;
+}
 
 /// The world side of the positions lane (`BotPositionPlan`): the controller's snapshot and plan.
 namespace BotPositionOrders
@@ -34,6 +47,19 @@ namespace BotPositionOrders
     /// every one but a short rule's cast at the caster's own tank, which steps aside only as far as the other tank's
     /// taunt allows (`BotAI::UpdateEncounterWalkOut`).
     bool PlansWalkOut(float ruleYd, bool holdsCaster);
+
+    /// Whether the controller plans the area an aura row (\a row) lands round its bearer in \a policy's encounter (a
+    /// spread, or a stack when the area's damage is shared): every row but one that leaves a creature behind
+    /// (`gather_entry`) and the encounter's own carried aura, which keep the bearer's own choice
+    /// (`BotAI::UpdateCarriedAreaAvoidance`).
+    bool PlansCarriedRow(BotHazard::SpellAreaRow const& row, BotEncounter::Policy const* policy);
+
+    /// Whether the area of \a areaSpellId shares its damage among the members it hits (a stack).
+    bool SharedArea(uint32 areaSpellId);
+
+    /// \a caster's area spell \a spellId hit \a target: the open spread and stack orders whose aura lands it now record the
+    /// hit (`BotPositionPlan::Lane::NoteLanding`): on the order's own bot, or on another member within the area's reach of it.
+    void NoteAreaHit(WorldObject* caster, uint32 spellId, Unit* target);
 }
 
 #endif // TRINITYCORE_BOT_POSITION_ORDERS_H

@@ -38,7 +38,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -170,12 +170,13 @@ namespace BotOrder
         float DistanceYd = 0.0f;        // the bot's distance from the centre when the order was issued
     };
 
-    /// The place a position order (`WalkOut`, `Stand`) gives its bot.
-    enum class PositionRole : uint8 { WalkOut, Tank, Melee, Ranged, Healer };
+    /// The place a position order (`WalkOut`, `Stand`, `Spread`, `Stack`) gives its bot.
+    enum class PositionRole : uint8 { WalkOut, Tank, Melee, Ranged, Healer, Spread, Stack };
     char const* PositionRoleName(PositionRole role);
 
     /// The fields of a position order. A walk-out's `Target` is the caster and its `Spell` the walk-out cast; a stand's
-    /// `Target` is the boss.
+    /// `Target` is the boss; a spread's or a stack's `Target` is the member carrying the aura (the spread's own bot) and its
+    /// `Spell` the aura, whose expiry lands `AreaSpell` round the bearer.
     struct PositionFields
     {
         PositionRole Role = PositionRole::WalkOut;
@@ -191,6 +192,14 @@ namespace BotOrder
         bool Edge = false;              // a walk-out to the arena's edge: the spot is held until the cast's last impact
         float TravelYd = 0.0f;          // from the bot to the spot when the order was issued
         float ClearYd = 0.0f;           // a walk-out spot's distance to the nearest other member when it was issued
+        // Spread and stack orders: `CastId` is the aura's cast instance and `DeadlineMs` its expiry (the area lands then).
+        uint32 AreaSpell = 0;           // the area spell the aura's expiry lands round the bearer
+        float AreaYd = 0.0f;            // its radius
+        bool LandSeen = false;          // the area landed (its first hit was reported) while the order was open
+        float LandX = 0.0f;             // the bot's position when the area landed
+        float LandY = 0.0f;
+        uint16 Hits = 0;                // the area's hits on members within its reach of the bearer at the landing
+        uint16 OtherHits = 0;           // of them, the hits on members other than the bearer (a spread's are the damage it let through)
     };
 
     struct Order

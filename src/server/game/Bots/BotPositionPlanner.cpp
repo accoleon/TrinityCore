@@ -45,6 +45,14 @@ namespace BotPositionPlan
         return nullptr;
     }
 
+    SpreadNeed const* Snapshot::FindSpread(ObjectGuid bearer, ObjectGuid castId) const
+    {
+        for (SpreadNeed const& need : Spreads)
+            if (need.Bearer == bearer && need.CastId == castId)
+                return &need;
+        return nullptr;
+    }
+
     namespace
     {
         constexpr float Pi = 3.14159265358979323846f;
@@ -58,6 +66,11 @@ namespace BotPositionPlan
             float t = len2 > 0.0f ? ((cx - ax) * dx + (cy - ay) * dy) / len2 : 0.0f;
             t = std::clamp(t, 0.0f, 1.0f);
             return std::hypot(ax + t * dx - cx, ay + t * dy - cy) < radius;
+        }
+
+        bool IsPositionKind(OrderKind kind)
+        {
+            return kind == OrderKind::WalkOut || kind == OrderKind::Stand || kind == OrderKind::Spread || kind == OrderKind::Stack;
         }
 
         float NearestOther(std::vector<Member> const& others, float x, float y)
@@ -182,12 +195,159 @@ namespace BotPositionPlan
         return need.BossYd + std::max(tank.MeleeReachYd - 1.0f, 2.0f);
     }
 
+    Spot ChooseSpreadSpot(SpreadNeed const& need, Member const& member, std::vector<Member> const& others,
+        std::vector<std::pair<float, float>> const& taken, std::vector<std::pair<float, float>> const& avoid, Config const& config,
+        UsableFn const& usable)
+    {
+        struct Candidate
+        {
+            float X;
+            float Y;
+            float Score;
+            float Margin;       // the least distance past the area's reach of a member or a taken spot (< 0: inside)
+            uint32 Inside;      // the members and taken spots the area would hit
+            float Travel;
+        };
+        std::vector<Candidate> candidates;
+        float const reach = member.RunSpeed * float(std::max<int32>(need.RemainingMs - int32(config.SpreadReactionMs), 0)) / 1000.0f;
+
+        auto consider = [&](float x, float y)
+        {
+            if (need.HasNoGo && std::hypot(x - need.NoGoX, y - need.NoGoY) < need.NoGoRadius + member.CombatReach)
+                return;
+            if (need.HasArena && std::hypot(x - need.ArenaX, y - need.ArenaY) > need.ArenaRadius - member.CombatReach)
+                return;
+            for (auto const& [ax, ay] : avoid)
+                if (std::hypot(x - ax, y - ay) < config.RefusedSpotYd)
+                    return;
+            float const travel = std::hypot(x - member.X, y - member.Y);
+            if (travel > reach)
+                return;
+            float const centreYd = need.HasCentre ? std::hypot(x - need.CentreX, y - need.CentreY) : 0.0f;
+            // A walk ends within the outer ring round the boss (its casters keep it in reach); the bearer's own place stays.
+            if (travel > 0.5f && centreYd > config.SpreadMaxCentreYd)
+                return;
+            float margin = 1000.0f;
+            uint32 inside = 0;
+            for (Member const& other : others)
+            {
+                float const hit = need.AreaYd + member.CombatReach + other.CombatReach;
+                float const yd = std::hypot(other.X - x, other.Y - y) - hit;
+                margin = std::min(margin, yd);
+                if (yd < 0.0f)
+                    ++inside;
+            }
+            for (auto const& [tx, ty] : taken)
+            {
+                float const yd = std::hypot(tx - x, ty - y) - (need.AreaYd + 2.0f * member.CombatReach);
+                margin = std::min(margin, yd);
+                if (yd < 0.0f)
+                    ++inside;
+            }
+            candidates.push_back({ x, y, travel + config.SpreadCentreWeight * centreYd, margin, inside, travel });
+        };
+
+        consider(member.X, member.Y);
+        if (need.HasCentre)
+            for (float radius = std::max(need.AreaYd + 4.0f, 6.0f); radius <= config.SpreadMaxCentreYd; radius += 3.0f)
+                for (uint32 i = 0; i < 40; ++i)
+                {
+                    float const angle = 2.0f * Pi * float(i) / 40.0f;
+                    consider(need.CentreX + std::cos(angle) * radius, need.CentreY + std::sin(angle) * radius);
+                }
+        for (float const distance : { need.AreaYd * 0.5f, need.AreaYd + 3.0f, 2.0f * need.AreaYd + 3.0f, 3.0f * need.AreaYd + 3.0f })
+            for (uint32 i = 0; i < 24; ++i)
+            {
+                float const angle = 2.0f * Pi * float(i) / 24.0f;
+                consider(member.X + std::cos(angle) * distance, member.Y + std::sin(angle) * distance);
+            }
+
+        // The clear spots by their score first; then, when none is clear, the fewest members inside, the widest margin.
+        std::stable_sort(candidates.begin(), candidates.end(), [&config](Candidate const& a, Candidate const& b)
+        {
+            bool const aClear = a.Margin >= config.SpreadClearYd;
+            bool const bClear = b.Margin >= config.SpreadClearYd;
+            if (aClear != bClear)
+                return aClear;
+            if (aClear)
+                return a.Score < b.Score;
+            if (a.Inside != b.Inside)
+                return a.Inside < b.Inside;
+            if (std::abs(a.Margin - b.Margin) > 0.5f)
+                return a.Margin > b.Margin;
+            return a.Score < b.Score;
+        });
+
+        Spot spot;
+        uint32 queries = 0;
+        for (Candidate const& candidate : candidates)
+        {
+            if (queries++ >= config.UsableQueries)
+                break;
+            // The bot's own place needs no walk.
+            if (candidate.Travel > 0.5f && usable && !usable(member.Guid, candidate.X, candidate.Y))
+                continue;
+            spot.X = candidate.X;
+            spot.Y = candidate.Y;
+            spot.TravelYd = candidate.Travel;
+            spot.ClearYd = candidate.Margin;
+            spot.Found = true;
+            break;
+        }
+        return spot;
+    }
+
     // ---- Lane --------------------------------------------------------------------------------------------------------
 
     Order* Lane::Find(uint64 id)
     {
         Order* const order = _board.Find(id);
-        return order && (order->Kind == OrderKind::WalkOut || order->Kind == OrderKind::Stand) ? order : nullptr;
+        return order && IsPositionKind(order->Kind) ? order : nullptr;
+    }
+
+    Order const* Lane::AreaOrderOf(ObjectGuid bot, ObjectGuid bearer, ObjectGuid castId) const
+    {
+        Order const* found = nullptr;
+        for (Order const& order : _board.All())
+            if ((order.Kind == OrderKind::Spread || order.Kind == OrderKind::Stack) && order.Bot == bot && order.Target == bearer
+                && order.Position.CastId == castId)
+                found = &order;
+        return found;
+    }
+
+    Order const* Lane::OpenStackOf(ObjectGuid bot) const
+    {
+        Order const* found = nullptr;
+        for (Order const& order : Stacks())
+            if (order.Bot == bot && order.Target != bot && IsOpen(order.State))
+                found = &order;
+        return found;
+    }
+
+    bool Lane::HoldsMoveOrder(ObjectGuid bot) const
+    {
+        for (Order const& order : _board.All())
+            if ((order.Kind == OrderKind::WalkOut || order.Kind == OrderKind::Spread || order.Kind == OrderKind::Stack) && order.Bot == bot
+                && IsOpen(order.State))
+                return true;
+        return false;
+    }
+
+    void Lane::NoteLanding(uint64 id, bool onBot, float x, float y)
+    {
+        Order* const order = Find(id);
+        if (!order)
+            return;
+        if (order->Position.Hits < 0xFFFF)
+            ++order->Position.Hits;
+        if (onBot)
+        {
+            order->Position.LandSeen = true;
+            order->Position.LandX = x;
+            order->Position.LandY = y;
+        }
+        else if (order->Position.OtherHits < 0xFFFF)
+            ++order->Position.OtherHits;
     }
 
     bool Lane::Planned(ObjectGuid party) const
@@ -238,11 +398,16 @@ namespace BotPositionPlan
         uint32 const now = snapshot.NowMs;
         std::vector<uint64> ids;
         for (Order const& order : _board.All())
-            if ((order.Kind == OrderKind::WalkOut || order.Kind == OrderKind::Stand) && IsOpen(order.State))
+            if (IsPositionKind(order.Kind) && IsOpen(order.State))
                 ids.push_back(order.Id);
         for (uint64 const id : ids)
         {
             Order* const order = Find(id);
+            if (order->Kind == OrderKind::Spread || order->Kind == OrderKind::Stack)
+            {
+                SweepArea(*order, snapshot, config);
+                continue;
+            }
             bool const walkOut = order->Kind == OrderKind::WalkOut;
             if (std::find(snapshot.Parties.begin(), snapshot.Parties.end(), order->Party) == snapshot.Parties.end())
             {
@@ -293,7 +458,7 @@ namespace BotPositionPlan
         // Closed records go after KeepMs, except a bot's newest stand while its party is planned (its current slot).
         _board.EraseIf([&](Order const& order)
         {
-            if ((order.Kind != OrderKind::WalkOut && order.Kind != OrderKind::Stand) || IsOpen(order.State)
+            if (!IsPositionKind(order.Kind) || IsOpen(order.State)
                 || Diff(now, order.StateMs) <= int64(config.KeepMs))
                 return false;
             if (order.Kind == OrderKind::Stand
@@ -303,6 +468,45 @@ namespace BotPositionPlan
                         return newer.Id != order.Id;
             return true;
         });
+    }
+
+    void Lane::SweepArea(Order& order, Snapshot const& snapshot, Config const& config)
+    {
+        uint32 const now = snapshot.NowMs;
+        int64 const toLand = Diff(order.Position.DeadlineMs, now);
+        bool const early = !order.Position.LandSeen && toLand > int64(config.OutcomeGraceMs);
+        if (std::find(snapshot.Parties.begin(), snapshot.Parties.end(), order.Party) == snapshot.Parties.end() && early)
+        {
+            // The encounter is over for the party before the area landed.
+            _board.SetState(order, OrderState::Cancelled, Reason::WindowClosed, now);
+            return;
+        }
+        Member const* const member = snapshot.FindMember(order.Bot);
+        if (!member || !member->Alive)
+        {
+            _board.SetState(order, IsUnfired(order.State) ? OrderState::Refused : OrderState::Missed, Reason::Dead, now);
+            return;
+        }
+        if (order.State == OrderState::Issued && Diff(now, order.IssuedMs) > int64(config.AckTimeoutMs))
+        {
+            _board.SetState(order, OrderState::Refused, Reason::Unknown, now);
+            return;
+        }
+        if (early && !snapshot.FindSpread(order.Target, order.Position.CastId))
+        {
+            // The aura ended before its time (dispelled, or its bearer left): nothing lands.
+            _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
+            return;
+        }
+        if (Diff(now, order.Position.DeadlineMs) < int64(config.SpreadOutcomeMs) || order.State == OrderState::Issued)
+            return;
+        // The outcome: where the bot stood when the area landed (else now).
+        float const x = order.Position.LandSeen ? order.Position.LandX : member->X;
+        float const y = order.Position.LandSeen ? order.Position.LandY : member->Y;
+        bool const reached = std::hypot(x - order.Position.X, y - order.Position.Y) <= order.Position.ToleranceYd
+            // A stack member the area hit stood inside it.
+            || (order.Kind == OrderKind::Stack && order.Target != order.Bot && order.Position.LandSeen);
+        _board.SetState(order, reached ? OrderState::Landed : OrderState::Missed, reached ? Reason::None : Reason::Range, now);
     }
 
     void Lane::Commit(Snapshot const& snapshot, std::vector<Order> orders)
@@ -425,8 +629,8 @@ namespace BotPositionPlan
             {
                 if (!member.Bot)
                     return;
-                // A bot walking out holds no stand until its walk-out closes.
-                if (lane.OpenWalkOutOf(member.Guid))
+                // A bot walking out (or taking an area away, or into a stack) holds no stand until that order closes.
+                if (lane.HoldsMoveOrder(member.Guid))
                     return;
                 Order const* newest = nullptr;
                 for (Order const& order : lane.Stands())
@@ -502,6 +706,195 @@ namespace BotPositionPlan
             };
             arc(ranged, PositionRole::Ranged, need.RangedYd, need.RangedArc);
             arc(healers, PositionRole::Healer, need.HealerYd, need.HealerArc);
+        }
+        return out;
+    }
+
+    std::vector<Order> PlanSpreads(Snapshot const& snapshot, Lane const& lane, Config const& config, UsableFn const& usable)
+    {
+        std::vector<Order> out;
+        uint32 const now = snapshot.NowMs;
+        for (ObjectGuid const& party : snapshot.Parties)
+        {
+            std::vector<SpreadNeed const*> spreads;
+            std::vector<SpreadNeed const*> stacks;
+            for (SpreadNeed const& need : snapshot.Spreads)
+                if (need.Party == party)
+                    (need.Stack ? stacks : spreads).push_back(&need);
+            if (spreads.empty() && stacks.empty())
+                continue;
+
+            auto base = [&](SpreadNeed const& need, Member const& member, OrderKind kind)
+            {
+                Order order;
+                order.Kind = kind;
+                order.Bot = member.Guid;
+                order.BotName = member.Name;
+                order.Party = party;
+                order.Target = need.Bearer;
+                order.TargetEntry = need.AuraCasterEntry;
+                order.Spell = need.Spell;
+                order.Position.Role = kind == OrderKind::Spread ? PositionRole::Spread : PositionRole::Stack;
+                order.Position.CastId = need.CastId;
+                order.Position.DeadlineMs = now + uint32(std::max(need.RemainingMs, 0));
+                order.Position.AreaSpell = need.AreaSpell;
+                order.Position.AreaYd = need.AreaYd;
+                return order;
+            };
+
+            // Spread: the spots already given stand; the bearers still to place, the least reach first.
+            std::vector<std::pair<float, float>> taken;
+            std::vector<std::pair<SpreadNeed const*, Order const*>> todo;
+            std::vector<ObjectGuid> bearers;
+            for (SpreadNeed const* const need : spreads)
+            {
+                Member const* const member = snapshot.FindMember(need->Bearer);
+                if (!member || !member->Alive || member->Party != party)
+                    continue;
+                bearers.push_back(member->Guid);
+                if (!member->Bot)
+                {
+                    taken.emplace_back(member->X, member->Y);
+                    continue;
+                }
+                Order const* const last = lane.AreaOrderOf(member->Guid, need->Bearer, need->CastId);
+                if (last && IsOpen(last->State))
+                {
+                    taken.emplace_back(last->Position.X, last->Position.Y);
+                    continue;
+                }
+                if (last)
+                {
+                    // A refusal for the walk or an unanswered order is given again; a stunned one once the bearer moves.
+                    if (last->State != OrderState::Refused || last->Why == Reason::Dead || (last->Why == Reason::Stunned && !member->CanMove))
+                        continue;
+                    if (need->RemainingMs < int32(config.SpreadLateMs) || last->Attempt + 1 >= config.MaxAttempts)
+                        continue;
+                }
+                todo.emplace_back(need, last);
+            }
+            std::stable_sort(todo.begin(), todo.end(), [&snapshot](auto const& a, auto const& b)
+            {
+                Member const* const ma = snapshot.FindMember(a.first->Bearer);
+                Member const* const mb = snapshot.FindMember(b.first->Bearer);
+                float const ra = ma->RunSpeed * float(a.first->RemainingMs);
+                float const rb = mb->RunSpeed * float(b.first->RemainingMs);
+                if (std::abs(ra - rb) > 1.0f)
+                    return ra < rb;
+                return a.first->Bearer < b.first->Bearer;
+            });
+            std::vector<Member> stay;
+            for (Member const& member : snapshot.Members)
+                if (member.Party == party && member.Alive && std::find(bearers.begin(), bearers.end(), member.Guid) == bearers.end())
+                    stay.push_back(member);
+            uint8 slot = 0;
+            for (auto const& [need, last] : todo)
+            {
+                Member const& member = *snapshot.FindMember(need->Bearer);
+                std::vector<std::pair<float, float>> avoid;
+                for (Order const& order : lane.Spreads())
+                    if (order.Bot == member.Guid && order.Position.CastId == need->CastId && IsFailed(order.State))
+                        avoid.emplace_back(order.Position.X, order.Position.Y);
+                Spot const spot = ChooseSpreadSpot(*need, member, stay, taken, avoid, config, usable);
+                if (!spot.Found)
+                    continue;
+                taken.emplace_back(spot.X, spot.Y);
+                Order order = base(*need, member, OrderKind::Spread);
+                order.Position.X = spot.X;
+                order.Position.Y = spot.Y;
+                order.Position.ToleranceYd = config.SpreadToleranceYd;
+                order.Position.TravelYd = spot.TravelYd;
+                order.Position.ClearYd = spot.ClearYd;
+                order.Position.Slot = slot++;
+                order.Position.Of = uint8(std::min<std::size_t>(bearers.size(), 255));
+                if (last)
+                {
+                    order.Replaces = last->Id;
+                    order.Attempt = uint8(std::min<uint32>(last->Attempt + 1u, 255));
+                }
+                out.push_back(std::move(order));
+            }
+
+            // Stack: the bearer holds still and the nearest members that reach it gather on it.
+            for (SpreadNeed const* const need : stacks)
+            {
+                Member const* const bearer = snapshot.FindMember(need->Bearer);
+                if (!bearer || !bearer->Alive || bearer->Party != party)
+                    continue;
+                Order const* const marked = lane.AreaOrderOf(bearer->Guid, bearer->Guid, need->CastId);
+                float const pointX = marked ? marked->Position.X : bearer->X;
+                float const pointY = marked ? marked->Position.Y : bearer->Y;
+                if (bearer->Bot && !marked)
+                {
+                    Order order = base(*need, *bearer, OrderKind::Stack);
+                    order.Position.X = pointX;
+                    order.Position.Y = pointY;
+                    order.Position.ToleranceYd = config.SpreadToleranceYd;
+                    out.push_back(std::move(order));
+                }
+                // The member orders of this stack so far, and the failed ones no later order replaces.
+                std::vector<ObjectGuid> asked;
+                std::vector<Order const*> unreplaced;
+                for (Order const& order : lane.Stacks())
+                    if (order.Target == bearer->Guid && order.Position.CastId == need->CastId && order.Bot != bearer->Guid)
+                        asked.push_back(order.Bot);
+                for (Order const& order : lane.Stacks())
+                {
+                    if (order.Target != bearer->Guid || order.Position.CastId != need->CastId || order.Bot == bearer->Guid
+                        || order.State != OrderState::Refused)
+                        continue;
+                    bool replaced = false;
+                    for (Order const& later : lane.Stacks())
+                        if (later.Replaces == order.Id)
+                            replaced = true;
+                    if (!replaced)
+                        unreplaced.push_back(&order);
+                }
+                float const tolerance = std::max(need->AreaYd - 1.0f, 1.0f);
+                std::vector<std::pair<float, Member const*>> candidates;
+                for (Member const& member : snapshot.Members)
+                {
+                    if (member.Party != party || !member.Alive || !member.Bot || member.Guid == bearer->Guid || member.Role == PositionRole::Tank
+                        || std::find(asked.begin(), asked.end(), member.Guid) != asked.end()
+                        || std::find(bearers.begin(), bearers.end(), member.Guid) != bearers.end())
+                        continue;
+                    float const yd = std::hypot(member.X - pointX, member.Y - pointY);
+                    float const reach = member.RunSpeed * float(std::max<int32>(need->RemainingMs - int32(config.SpreadReactionMs), 0)) / 1000.0f;
+                    if (yd > tolerance + reach)
+                        continue;
+                    candidates.emplace_back(yd, &member);
+                }
+                std::stable_sort(candidates.begin(), candidates.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+                auto issue = [&](Member const& member, float yd, Order const* replaces)
+                {
+                    Order order = base(*need, member, OrderKind::Stack);
+                    order.Position.X = pointX;
+                    order.Position.Y = pointY;
+                    order.Position.ToleranceYd = tolerance;
+                    order.Position.TravelYd = yd;
+                    if (replaces)
+                    {
+                        order.Replaces = replaces->Id;
+                        order.Attempt = uint8(std::min<uint32>(replaces->Attempt + 1u, 255));
+                    }
+                    out.push_back(std::move(order));
+                };
+                std::size_t next = 0;
+                if (asked.empty())
+                {
+                    std::size_t const wanted = config.StackMax ? std::min<std::size_t>(config.StackMax, candidates.size()) : candidates.size();
+                    for (; next < wanted; ++next)
+                        issue(*candidates[next].second, candidates[next].first, nullptr);
+                }
+                else if (need->RemainingMs >= int32(config.SpreadLateMs))
+                    for (Order const* const failed : unreplaced)
+                    {
+                        if (next >= candidates.size())
+                            break;
+                        issue(*candidates[next].second, candidates[next].first, failed);
+                        ++next;
+                    }
+            }
         }
         return out;
     }

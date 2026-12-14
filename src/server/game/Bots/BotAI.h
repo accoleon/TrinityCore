@@ -734,6 +734,14 @@ private:
     /// Acknowledges the bot's new walk-out and stand orders (accepted, or refused when it is held in place); the
     /// executors carry them out.
     void AckPositionOrders();
+    /// A member of another's stack (`BotPositionPlan`, `Stack` order) walks into the area before it lands and holds there;
+    /// it acknowledges (refused dead, stunned or range while it cannot reach the point in time) and fires on arrival.
+    /// False when the bot holds no open stack order of a planned party.
+    bool UpdateEncounterStack();
+    /// The controller's spread or stack order for the area \a carried lands round the bot: the bot's spot (a spread's) or
+    /// its own place (a stack's bearer holds still). Empty where no controller places the area (the bearer's own choice
+    /// runs); false while the bot has no usable order (none yet, or refused): it takes no spot of its own then.
+    Optional<bool> ExecuteCarriedOrder(BotHazard::CarriedArea const& carried);
     /// The bot's current stand order (`BotPositionPlan::Lane::StandOf`) when its place is \a role; no value otherwise.
     Optional<BotOrder::Order> StandOrder(BotOrder::PositionRole role);
     /// Fires the bot's stand order \a id: it stands at its place.
@@ -919,6 +927,8 @@ private:
     /// the area to a spot more than its radius plus a margin from every other member before the aura expires.
     /// \a query is the tick's hazard query (the effect shapes); @return true while it owns the movement.
     bool UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& query);
+    /// Walks to the carried area's spot (`_carriedX`, `_carriedY`); true while the bot is there or on its way.
+    bool MoveToCarriedSpot();
     /// A non-tank bot stands on the path of a creature charging a target (a `bot_hazard_creature_charge`
     /// row), one bot per charger from the party's shared plan (`BotHazard::PlanChargeBlocks`); @return true while it
     /// owns the movement.
@@ -1631,6 +1641,8 @@ private:
     bool _carriedRefusedLogged = false;
     bool _carriedNarrow = false;
     bool _carriedLeastBad = false;      // the spot is a boss encounter's least-bad drop
+    uint64 _carriedOrderId = 0;         // the controller's spread or stack order the spot is from (0: the bot's own)
+    uint32 _stackMoveMs = 0;            // UpdateEncounterStack's last walk order
     /// The charge-block episode (one per charger the plan gives this bot).
     struct ReachSeen
     {

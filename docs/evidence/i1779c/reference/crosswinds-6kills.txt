@@ -1,0 +1,420 @@
+
+== LAbBQ2Cdt7NfK3Zv#2: 3420, raid-finder, 138.1 s, 248 events
+      t  type         source                     target                        amount       x       y  ability
+   49.5  cast         Sszorak                    DemonHunter-Devourer#24                               1285425 Raging Crosswinds
+   49.5  cast         Sszorak                    Hunter-BeastMastery#7                                 1285453 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    DemonHunter-Devourer#24                               1285425 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    Hunter-BeastMastery#7                                 1285453 Raging Crosswinds
+   49.6  cast         Sszorak                    Priest-Holy#11                                        1285425 Raging Crosswinds
+   49.6  cast         Sszorak                    DeathKnight-Frost#46                                  1285453 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    Priest-Holy#11                                        1285425 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    DeathKnight-Frost#46                                  1285453 Raging Crosswinds
+   49.7  cast         Sszorak                    Shaman-Elemental#23                                   1285425 Raging Crosswinds
+   49.7  cast         Sszorak                    Rogue-Subtlety#22                                     1285453 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Shaman-Elemental#23                                   1285425 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Rogue-Subtlety#22                                     1285453 Raging Crosswinds
+   49.8  cast         Sszorak                    Hunter-BeastMastery#34                                1285425 Raging Crosswinds
+   49.8  cast         Sszorak                    Warrior-Fury#9                                        1285453 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    Hunter-BeastMastery#34                                1285425 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    Warrior-Fury#9                                        1285453 Raging Crosswinds
+   49.9  cast         Sszorak                    Hunter-BeastMastery#49                                1285425 Raging Crosswinds
+   49.9  cast         Sszorak                    Mage-Arcane#39                                        1285453 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Hunter-BeastMastery#49                                1285425 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Mage-Arcane#39                                        1285453 Raging Crosswinds
+   50.5  damage       Sszorak                    DemonHunter-Devourer#24         5973                  1312219 Raging Crosswinds
+   50.5  damage       Sszorak                    Hunter-BeastMastery#7           7183                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    Priest-Holy#11                  6024                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    DeathKnight-Frost#46       0 +6574abs                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Shaman-Elemental#23        3222 +3222abs                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Rogue-Subtlety#22          3164 +3164abs                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    Warrior-Fury#9             0 +6269abs                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    Hunter-BeastMastery#34          7371                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Mage-Arcane#39             6001 +666abs                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Hunter-BeastMastery#49     3362 +3362abs                  1312219 Raging Crosswinds
+   51.5  damage       Sszorak                    Hunter-BeastMastery#7           7182                  1312219 Raging Crosswinds
+   51.5  damage       Sszorak                    DemonHunter-Devourer#24         6099                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    DeathKnight-Frost#46       0 +6573abs                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    Priest-Holy#11                  6024                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Shaman-Elemental#23        3222 +3221abs                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Rogue-Subtlety#22          3164 +3164abs                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    Hunter-BeastMastery#34          6928                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    Warrior-Fury#9                  5893                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Mage-Arcane#39             6001 +666abs                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Hunter-BeastMastery#49     3362 +3362abs                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    DemonHunter-Devourer#24         5972                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    Hunter-BeastMastery#7           7182                  1312219 Raging Crosswinds
+   52.6  damage       Sszorak                    DeathKnight-Frost#46       0 +6574abs                  1312219 Raging Crosswinds
+   52.6  damage       Sszorak                    Priest-Holy#11                  5872                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Shaman-Elemental#23        3222 +3222abs                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Rogue-Subtlety#22          1562 +4766abs                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    Hunter-BeastMastery#34          6929                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    Warrior-Fury#9                  5893                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Mage-Arcane#39             6001 +666abs                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Hunter-BeastMastery#49     3577 +3576abs                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    Hunter-BeastMastery#7      0 +7183abs                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    DemonHunter-Devourer#24         5972                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    Priest-Holy#11                  5872                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    DeathKnight-Frost#46       0 +6617abs                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Rogue-Subtlety#22          3516 +3516abs                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Shaman-Elemental#23        3428 +3427abs                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    Warrior-Fury#9                  5893                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    Hunter-BeastMastery#34          6928                  1312219 Raging Crosswinds
+   53.9  damage       Sszorak                    Mage-Arcane#39             6001 +666abs                  1312219 Raging Crosswinds
+   53.9  damage       Sszorak                    Hunter-BeastMastery#49     3362 +3362abs                  1312219 Raging Crosswinds
+... 188 more events (--limit 0 prints all; --json has every one)
+summary per ability:
+  1285425 Raging Crosswinds: first 49.5 s; cast 10 applydebuff 10 removedebuff 10; casts 2; volleys 2; interval 58.8 (58.8-58.8) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 10)
+  1285453 Raging Crosswinds: first 49.5 s; cast 10 applydebuff 10 removedebuff 10; casts 2; volleys 2; interval 58.8 (58.8-58.8) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 10)
+  1285616 Raging Crosswinds: first 57.5 s; damage 28; casts -; volleys 2; interval 58.8 (58.8-58.8) s; targets per volley 13.5 (12-15); amount per target 102228 (65240-197914) (n 27)
+  1312219 Raging Crosswinds: first 50.5 s; damage 160; casts -; volleys 2; interval 58.7 (58.7-58.7) s; targets per volley 10.0 (10-10); amount per target 53730 (43978-60761) (n 20)
+
+== MQvLW4jHcFwf7D1r#6: 3420, raid-finder, 204.1 s, 283 events
+      t  type         source                     target                        amount       x       y  ability
+   49.5  cast         Sszorak                    Hunter-BeastMastery#13                                1285453 Raging Crosswinds
+   49.5  cast         Sszorak                    Shaman-Restoration#5                                  1285425 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    Hunter-BeastMastery#13                                1285453 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    Shaman-Restoration#5                                  1285425 Raging Crosswinds
+   49.6  cast         Sszorak                    DemonHunter-Havoc#24                                  1285453 Raging Crosswinds
+   49.6  cast         Sszorak                    Hunter-BeastMastery#23                                1285425 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    DemonHunter-Havoc#24                                  1285453 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    Hunter-BeastMastery#23                                1285425 Raging Crosswinds
+   49.7  cast         Sszorak                    Shaman-Elemental#136                                  1285453 Raging Crosswinds
+   49.7  cast         Sszorak                    Warlock-Destruction#8                                 1285425 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Shaman-Elemental#136                                  1285453 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Warlock-Destruction#8                                 1285425 Raging Crosswinds
+   49.8  cast         Sszorak                    DeathKnight-Unholy#16                                 1285453 Raging Crosswinds
+   49.8  cast         Sszorak                    Paladin-Holy#7                                        1285425 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    DeathKnight-Unholy#16                                 1285453 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    Paladin-Holy#7                                        1285425 Raging Crosswinds
+   49.9  cast         Sszorak                    Mage-Frost#21                                         1285453 Raging Crosswinds
+   49.9  cast         Sszorak                    Warlock-Demonology#1                                  1285425 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Mage-Frost#21                                         1285453 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Warlock-Demonology#1                                  1285425 Raging Crosswinds
+   50.5  damage       Sszorak                    Hunter-BeastMastery#13          7587                  1312219 Raging Crosswinds
+   50.5  damage       Sszorak                    Shaman-Restoration#5            6809                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    Hunter-BeastMastery#23     5340 +706abs                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    DemonHunter-Havoc#24            6013                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Shaman-Elemental#136            6230                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Warlock-Destruction#8      1834 +5966abs                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    DeathKnight-Unholy#16      6028 +1206abs                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    Paladin-Holy#7                  6447                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Mage-Frost#21              0 +6948abs                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Warlock-Demonology#1       3824 +2980abs                  1312219 Raging Crosswinds
+   51.5  damage       Sszorak                    Hunter-BeastMastery#13          6705                  1312219 Raging Crosswinds
+   51.5  damage       Sszorak                    Shaman-Restoration#5            6810                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    Hunter-BeastMastery#23     5307 +739abs                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    DemonHunter-Havoc#24            6013                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Warlock-Destruction#8      0 +7799abs                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Shaman-Elemental#136            6975                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    Paladin-Holy#7                  6859                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    DeathKnight-Unholy#16           7234                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Mage-Frost#21              0 +7018abs                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Warlock-Demonology#1       4120 +3043abs                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    Hunter-BeastMastery#13          6704                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    Shaman-Restoration#5            6809                  1312219 Raging Crosswinds
+   52.6  damage       Sszorak                    DemonHunter-Havoc#24            6013                  1312219 Raging Crosswinds
+   52.6  damage       Sszorak                    Hunter-BeastMastery#23          7202                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Shaman-Elemental#136            6976                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Warlock-Destruction#8      4856 +2943abs                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    DeathKnight-Unholy#16           6873                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    Paladin-Holy#7             5674 +773abs                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Warlock-Demonology#1       3112 +4050abs                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Mage-Frost#21              0 +7030abs                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    Hunter-BeastMastery#13          6704                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    Shaman-Restoration#5            6810                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    Hunter-BeastMastery#23     0 +6482abs                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    DemonHunter-Havoc#24            5713                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Warlock-Destruction#8      5391 +2019abs                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Shaman-Elemental#136            6627                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    DeathKnight-Unholy#16      6017 +855abs                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    Paladin-Holy#7                  6858                  1312219 Raging Crosswinds
+   53.9  damage       Sszorak                    Warlock-Demonology#1       3920 +2477abs                  1312219 Raging Crosswinds
+   53.9  damage       Sszorak                    Mage-Frost#21              0 +7085abs                  1312219 Raging Crosswinds
+... 223 more events (--limit 0 prints all; --json has every one)
+summary per ability:
+  1285425 Raging Crosswinds: first 49.5 s; cast 15 applydebuff 15 removedebuff 10; casts 3; volleys 3; interval 76.0 (58.7-93.3) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 15)
+  1285453 Raging Crosswinds: first 49.5 s; cast 15 applydebuff 15 removedebuff 10; casts 3; volleys 3; interval 76.0 (58.7-93.3) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 15)
+  1285616 Raging Crosswinds: first 57.5 s; damage 23; casts -; volleys 2; interval 58.8 (58.8-58.8) s; targets per volley 10.5 (10-11); amount per target 102911 (96212-221869) (n 21)
+  1312219 Raging Crosswinds: first 50.5 s; damage 180; casts -; volleys 3; interval 76.0 (58.7-93.3) s; targets per volley 10.0 (10-10); amount per target 53280 (12732-59481) (n 30)
+
+== VBwmFdhNpcCMWz9a#50: 3420, raid-finder, 275.7 s, 503 events
+      t  type         source                     target                        amount       x       y  ability
+   49.5  cast         Sszorak                    Hunter-BeastMastery#615                               1285425 Raging Crosswinds
+   49.5  cast         Sszorak                    DeathKnight-Frost#695                                 1285453 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    Hunter-BeastMastery#615                               1285425 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    DeathKnight-Frost#695                                 1285453 Raging Crosswinds
+   49.6  cast         Sszorak                    Paladin-Holy#690                                      1285453 Raging Crosswinds
+   49.6  cast         Sszorak                    Priest-Shadow#692                                     1285425 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    Paladin-Holy#690                                      1285453 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    Priest-Shadow#692                                     1285425 Raging Crosswinds
+   49.7  cast         Sszorak                    Paladin-Retribution#713                               1285453 Raging Crosswinds
+   49.7  cast         Sszorak                    Druid-Feral#691                                       1285425 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Paladin-Retribution#713                               1285453 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Druid-Feral#691                                       1285425 Raging Crosswinds
+   49.8  cast         Sszorak                    Warrior-Arms#467                                      1285453 Raging Crosswinds
+   49.8  cast         Sszorak                    Rogue-Assassination#638                               1285425 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    Warrior-Arms#467                                      1285453 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    Rogue-Assassination#638                               1285425 Raging Crosswinds
+   49.9  cast         Sszorak                    Shaman-Elemental#693                                  1285453 Raging Crosswinds
+   49.9  cast         Sszorak                    Druid-Balance#627                                     1285425 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Shaman-Elemental#693                                  1285453 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Druid-Balance#627                                     1285425 Raging Crosswinds
+   50.5  damage       Sszorak                    Hunter-BeastMastery#615         7169                  1312219 Raging Crosswinds
+   50.5  damage       Sszorak                    DeathKnight-Frost#695           6385                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    Priest-Shadow#692               6652                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    Paladin-Holy#690                7213                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Druid-Feral#691                 6546                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Paladin-Retribution#713         7556                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    Warrior-Arms#467                7540                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    Rogue-Assassination#638    5818 +62abs                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Druid-Balance#627               6851                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Shaman-Elemental#693            6253                  1312219 Raging Crosswinds
+   51.5  damage       Sszorak                    DeathKnight-Frost#695      5188 +1095abs                  1312219 Raging Crosswinds
+   51.5  damage       Sszorak                    Hunter-BeastMastery#615    6492 +677abs                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    Priest-Shadow#692          5935 +717abs                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    Paladin-Holy#690           6409 +804abs                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Druid-Feral#691            5704 +842abs                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Paladin-Retribution#713    6714 +842abs                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    Warrior-Arms#467           6698 +842abs                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    Rogue-Assassination#638    6040 +837abs                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Shaman-Elemental#693       5814 +768abs                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Druid-Balance#627          6059 +792abs                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    DeathKnight-Frost#695      4573 +1397abs                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    Hunter-BeastMastery#615         7169                  1312219 Raging Crosswinds
+   52.6  damage       Sszorak                    Priest-Shadow#692          5683 +969abs                  1312219 Raging Crosswinds
+   52.6  damage       Sszorak                    Paladin-Holy#690                7214                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Druid-Feral#691                 6220                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Paladin-Retribution#713         7480                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    Rogue-Assassination#638         6533                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    Warrior-Arms#467                7540                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Druid-Balance#627               6850                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Shaman-Elemental#693            6253                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    DeathKnight-Frost#695      0 +5373abs                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    Hunter-BeastMastery#615         7169                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    Paladin-Holy#690                7214                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    Priest-Shadow#692               6652                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Paladin-Retribution#713         7209                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Druid-Feral#691                 6220                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    Warrior-Arms#467                7540                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    Rogue-Assassination#638         6877                  1312219 Raging Crosswinds
+   53.9  damage       Sszorak                    Druid-Balance#627               6851                  1312219 Raging Crosswinds
+   53.9  damage       Sszorak                    Shaman-Elemental#693            6253                  1312219 Raging Crosswinds
+... 443 more events (--limit 0 prints all; --json has every one)
+summary per ability:
+  1285425 Raging Crosswinds: first 49.5 s; cast 20 applydebuff 20 removedebuff 20; casts 4; volleys 4; interval 58.8 (58.8-93.3) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 20)
+  1285453 Raging Crosswinds: first 49.5 s; cast 20 applydebuff 20 removedebuff 20; casts 4; volleys 4; interval 58.8 (58.8-93.3) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 20)
+  1285616 Raging Crosswinds: first 57.5 s; damage 63; casts -; volleys 4; interval 58.8 (58.8-93.3) s; targets per volley 13.0 (11-15); amount per target 105252 (50262-310965) (n 52)
+  1312219 Raging Crosswinds: first 50.5 s; damage 320; casts -; volleys 4; interval 58.8 (58.8-93.2) s; targets per volley 10.0 (10-10); amount per target 54918 (48287-60320) (n 40)
+
+== zrG1KwxhtqMYaLCy#11: 3420, raid-finder, 252.8 s, 386 events
+      t  type         source                     target                        amount       x       y  ability
+   49.5  cast         Sszorak                    DemonHunter-Havoc#22                                  1285453 Raging Crosswinds
+   49.5  cast         Sszorak                    Warrior-Arms#217                                      1285425 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    DemonHunter-Havoc#22                                  1285453 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    Warrior-Arms#217                                      1285425 Raging Crosswinds
+   49.6  cast         Sszorak                    Paladin-Retribution#143                               1285453 Raging Crosswinds
+   49.6  cast         Sszorak                    Mage-Frost#156                                        1285425 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    Paladin-Retribution#143                               1285453 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    Mage-Frost#156                                        1285425 Raging Crosswinds
+   49.7  cast         Sszorak                    Warrior-Fury#199                                      1285425 Raging Crosswinds
+   49.7  cast         Sszorak                    Monk-Windwalker#140                                   1285453 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Warrior-Fury#199                                      1285425 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Monk-Windwalker#140                                   1285453 Raging Crosswinds
+   49.8  cast         Sszorak                    Paladin-Retribution#8                                 1285453 Raging Crosswinds
+   49.8  cast         Sszorak                    DeathKnight-Unholy#136                                1285425 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    Paladin-Retribution#8                                 1285453 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    DeathKnight-Unholy#136                                1285425 Raging Crosswinds
+   49.9  cast         Sszorak                    Shaman-Restoration#198                                1285453 Raging Crosswinds
+   49.9  cast         Sszorak                    DemonHunter-Havoc#20                                  1285425 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Shaman-Restoration#198                                1285453 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    DemonHunter-Havoc#20                                  1285425 Raging Crosswinds
+   50.5  damage       Sszorak                    DemonHunter-Havoc#22            6242                  1312219 Raging Crosswinds
+   50.5  damage       Sszorak                    Warrior-Arms#217                7389                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    Mage-Frost#156                  7402                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    Paladin-Retribution#143         8008                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Warrior-Fury#199                6769                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Monk-Windwalker#140        0 +6906abs                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    DeathKnight-Unholy#136          7148                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    Paladin-Retribution#8      0 +6521abs                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Shaman-Restoration#198          6853                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    DemonHunter-Havoc#20       4842 +957abs                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    DemonHunter-Havoc#22            6242                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    Warrior-Arms#217                6946                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    Paladin-Retribution#143         7928                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    Mage-Frost#156                  6958                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Monk-Windwalker#140             6903                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Warrior-Fury#199                6770                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    Paladin-Retribution#8      0 +6520abs                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    DeathKnight-Unholy#136          7149                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Shaman-Restoration#198          6442                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    DemonHunter-Havoc#20       0 +6104abs                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    DemonHunter-Havoc#22            5575                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    Warrior-Arms#217                6598                  1312219 Raging Crosswinds
+   52.6  damage       Sszorak                    Paladin-Retribution#143    0 +5681abs                  1312219 Raging Crosswinds
+   52.6  damage       Sszorak                    Mage-Frost#156                  6958                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Monk-Windwalker#140             6558                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Warrior-Fury#199                6769                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    Paladin-Retribution#8      0 +6521abs                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    DeathKnight-Unholy#136          7149                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Shaman-Restoration#198          6055                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    DemonHunter-Havoc#20       0 +6425abs                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    DemonHunter-Havoc#22            5574                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    Warrior-Arms#217                7020                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    Mage-Frost#156                  6957                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    Paladin-Retribution#143    0 +5738abs                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Warrior-Fury#199                5982                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Monk-Windwalker#140             6559                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    DeathKnight-Unholy#136     0 +7149abs                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    Paladin-Retribution#8      0 +7302abs                  1312219 Raging Crosswinds
+   54.0  damage       Sszorak                    Shaman-Restoration#198          6055                  1312219 Raging Crosswinds
+   54.0  damage       Sszorak                    DemonHunter-Havoc#20       3011 +3414abs                  1312219 Raging Crosswinds
+... 326 more events (--limit 0 prints all; --json has every one)
+summary per ability:
+  1285425 Raging Crosswinds: first 49.5 s; cast 15 applydebuff 15 removedebuff 15; casts 3; volleys 3; interval 76.0 (58.7-93.3) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 15)
+  1285453 Raging Crosswinds: first 49.5 s; cast 15 applydebuff 15 removedebuff 15; casts 3; volleys 3; interval 76.0 (58.7-93.3) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 15)
+  1285616 Raging Crosswinds: first 57.5 s; damage 56; casts -; volleys 3; interval 76.0 (58.7-93.3) s; targets per volley 10.0 (10-14); amount per target 112422 (92719-357550) (n 34)
+  1312219 Raging Crosswinds: first 50.5 s; damage 240; casts -; volleys 3; interval 76.0 (58.8-93.3) s; targets per volley 10.0 (10-10); amount per target 55588 (46871-62886) (n 30)
+
+== 4XywCMHbAdz9fcKr#30: 3420, raid-finder, 403.4 s, 648 events
+      t  type         source                     target                        amount       x       y  ability
+   49.5  cast         Sszorak                    DeathKnight-Unholy#379                                1285425 Raging Crosswinds
+   49.5  cast         Sszorak                    Rogue-Subtlety#381                                    1285453 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    DeathKnight-Unholy#379                                1285425 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    Rogue-Subtlety#381                                    1285453 Raging Crosswinds
+   49.6  cast         Sszorak                    Priest-Discipline#356                                 1285453 Raging Crosswinds
+   49.6  cast         Sszorak                    DeathKnight-Unholy#368                                1285425 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    Priest-Discipline#356                                 1285453 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    DeathKnight-Unholy#368                                1285425 Raging Crosswinds
+   49.7  cast         Sszorak                    Warrior-Fury#383                                      1285453 Raging Crosswinds
+   49.7  cast         Sszorak                    Mage-Frost#369                                        1285425 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Warrior-Fury#383                                      1285453 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Mage-Frost#369                                        1285425 Raging Crosswinds
+   49.8  cast         Sszorak                    Hunter-BeastMastery#436                               1285453 Raging Crosswinds
+   49.8  cast         Sszorak                    Paladin-Retribution#365                               1285425 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    Hunter-BeastMastery#436                               1285453 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    Paladin-Retribution#365                               1285425 Raging Crosswinds
+   49.9  cast         Sszorak                    Paladin-Holy#88                                       1285425 Raging Crosswinds
+   49.9  cast         Sszorak                    Hunter-Survival#275                                   1285453 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Paladin-Holy#88                                       1285425 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Hunter-Survival#275                                   1285453 Raging Crosswinds
+   50.5  damage       Sszorak                    DeathKnight-Unholy#379          7096                  1312219 Raging Crosswinds
+   50.5  damage       Sszorak                    Rogue-Subtlety#381         0 +5952abs                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    Priest-Discipline#356           6989                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    DeathKnight-Unholy#368          6939                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Warrior-Fury#383                6144                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Mage-Frost#369             0 +5856abs                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    Hunter-BeastMastery#436         6968                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    Paladin-Retribution#365         7014                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Paladin-Holy#88                 6991                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Hunter-Survival#275             6894                  1312219 Raging Crosswinds
+   51.5  damage       Sszorak                    DeathKnight-Unholy#379          7096                  1312219 Raging Crosswinds
+   51.5  damage       Sszorak                    Rogue-Subtlety#381         5122 +830abs                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    DeathKnight-Unholy#368          7180                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    Priest-Discipline#356           6989                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Mage-Frost#369             0 +5856abs                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Warrior-Fury#383                6144                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    Hunter-BeastMastery#436         6968                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    Paladin-Retribution#365         6943                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Paladin-Holy#88                 6921                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Hunter-Survival#275             6895                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    DeathKnight-Unholy#379          7096                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    Rogue-Subtlety#381              5951                  1312219 Raging Crosswinds
+   52.6  damage       Sszorak                    DeathKnight-Unholy#368          7181                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Priest-Discipline#356           6989                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Warrior-Fury#383           0 +6144abs                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Mage-Frost#369             0 +5856abs                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    Paladin-Retribution#365         6943                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    Hunter-BeastMastery#436         6968                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Paladin-Holy#88                 6921                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Hunter-Survival#275             6895                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    DeathKnight-Unholy#379     132 +6965abs                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    Rogue-Subtlety#381         5037 +915abs                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    Priest-Discipline#356           6989                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    DeathKnight-Unholy#368     1882 +5298abs                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Warrior-Fury#383           0 +6679abs                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Mage-Frost#369             0 +5902abs                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    Hunter-BeastMastery#436         6969                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    Paladin-Retribution#365         6943                  1312219 Raging Crosswinds
+   53.9  damage       Sszorak                    Hunter-Survival#275             6895                  1312219 Raging Crosswinds
+   53.9  damage       Sszorak                    Paladin-Holy#88                 6920                  1312219 Raging Crosswinds
+... 588 more events (--limit 0 prints all; --json has every one)
+summary per ability:
+  1285425 Raging Crosswinds: first 49.5 s; cast 25 applydebuff 25 removedebuff 25; casts 5; volleys 5; interval 76.0 (58.7-93.3) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 25)
+  1285453 Raging Crosswinds: first 49.5 s; cast 25 applydebuff 25 removedebuff 25; casts 5; volleys 5; interval 76.0 (58.7-93.3) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 25)
+  1285616 Raging Crosswinds: first 57.5 s; damage 98; casts -; volleys 5; interval 76.0 (58.7-93.3) s; targets per volley 13.0 (11-14); amount per target 108270 (55033-511265) (n 64)
+  1312219 Raging Crosswinds: first 50.5 s; damage 400; casts -; volleys 5; interval 76.0 (58.7-93.3) s; targets per volley 10.0 (10-10); amount per target 54328 (44833-59996) (n 50)
+
+== TpKMFQ3Cd8NyXh1w#56: 3420, raid-finder, 358.3 s, 566 events
+      t  type         source                     target                        amount       x       y  ability
+   49.5  cast         Sszorak                    Warrior-Arms#613                                      1285425 Raging Crosswinds
+   49.5  cast         Sszorak                    Warlock-Affliction#636                                1285453 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    Warrior-Arms#613                                      1285425 Raging Crosswinds
+   49.5  applydebuff  Sszorak                    Warlock-Affliction#636                                1285453 Raging Crosswinds
+   49.6  cast         Sszorak                    Mage-Frost#611                                        1285453 Raging Crosswinds
+   49.6  cast         Sszorak                    Monk-Windwalker#605                                   1285425 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    Mage-Frost#611                                        1285453 Raging Crosswinds
+   49.6  applydebuff  Sszorak                    Monk-Windwalker#605                                   1285425 Raging Crosswinds
+   49.7  cast         Sszorak                    Warrior-Arms#627                                      1285453 Raging Crosswinds
+   49.7  cast         Sszorak                    Shaman-Restoration#634                                1285425 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Warrior-Arms#627                                      1285453 Raging Crosswinds
+   49.7  applydebuff  Sszorak                    Shaman-Restoration#634                                1285425 Raging Crosswinds
+   49.8  cast         Sszorak                    Hunter-BeastMastery#713                               1285453 Raging Crosswinds
+   49.8  cast         Sszorak                    Evoker-Preservation#621                               1285425 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    Hunter-BeastMastery#713                               1285453 Raging Crosswinds
+   49.8  applydebuff  Sszorak                    Evoker-Preservation#621                               1285425 Raging Crosswinds
+   49.9  cast         Sszorak                    Priest-Holy#616                                       1285453 Raging Crosswinds
+   49.9  cast         Sszorak                    Mage-Arcane#609                                       1285425 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Priest-Holy#616                                       1285453 Raging Crosswinds
+   49.9  applydebuff  Sszorak                    Mage-Arcane#609                                       1285425 Raging Crosswinds
+   50.5  damage       Sszorak                    Warrior-Arms#613                7360                  1312219 Raging Crosswinds
+   50.5  damage       Sszorak                    Warlock-Affliction#636          7110                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    Mage-Frost#611                  6412                  1312219 Raging Crosswinds
+   50.6  damage       Sszorak                    Monk-Windwalker#605             6032                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Warrior-Arms#627                7157                  1312219 Raging Crosswinds
+   50.7  damage       Sszorak                    Shaman-Restoration#634          6188                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    Evoker-Preservation#621    7006 +70abs                  1312219 Raging Crosswinds
+   50.8  damage       Sszorak                    Hunter-BeastMastery#713         7066                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Priest-Holy#616                 6842                  1312219 Raging Crosswinds
+   50.9  damage       Sszorak                    Mage-Arcane#609            6141 +682abs                  1312219 Raging Crosswinds
+   51.5  damage       Sszorak                    Warrior-Arms#613                7360                  1312219 Raging Crosswinds
+   51.5  damage       Sszorak                    Warlock-Affliction#636          6684                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    Mage-Frost#611                  6412                  1312219 Raging Crosswinds
+   51.6  damage       Sszorak                    Monk-Windwalker#605             6417                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Warrior-Arms#627                7157                  1312219 Raging Crosswinds
+   51.7  damage       Sszorak                    Shaman-Restoration#634          6188                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    Hunter-BeastMastery#713         6642                  1312219 Raging Crosswinds
+   51.8  damage       Sszorak                    Evoker-Preservation#621    7006 +70abs                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Priest-Holy#616                 7279                  1312219 Raging Crosswinds
+   51.9  damage       Sszorak                    Mage-Arcane#609            6140 +682abs                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    Warrior-Arms#613                6919                  1312219 Raging Crosswinds
+   52.5  damage       Sszorak                    Warlock-Affliction#636          6683                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Mage-Frost#611                  6412                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Monk-Windwalker#605             6417                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Warrior-Arms#627                7158                  1312219 Raging Crosswinds
+   52.7  damage       Sszorak                    Shaman-Restoration#634     0 +6188abs                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    Evoker-Preservation#621    7006 +70abs                  1312219 Raging Crosswinds
+   52.8  damage       Sszorak                    Hunter-BeastMastery#713         6642                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Priest-Holy#616                 7278                  1312219 Raging Crosswinds
+   52.9  damage       Sszorak                    Mage-Arcane#609            6141 +682abs                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    Warlock-Affliction#636          6684                  1312219 Raging Crosswinds
+   53.5  damage       Sszorak                    Warrior-Arms#613                6919                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    Mage-Frost#611                  6412                  1312219 Raging Crosswinds
+   53.6  damage       Sszorak                    Monk-Windwalker#605             6417                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Warrior-Arms#627                7158                  1312219 Raging Crosswinds
+   53.7  damage       Sszorak                    Shaman-Restoration#634     4385 +1803abs                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    Hunter-BeastMastery#713         6642                  1312219 Raging Crosswinds
+   53.8  damage       Sszorak                    Evoker-Preservation#621    7006 +70abs                  1312219 Raging Crosswinds
+   53.9  damage       Sszorak                    Mage-Arcane#609            6141 +682abs                  1312219 Raging Crosswinds
+   53.9  damage       Sszorak                    Priest-Holy#616                 7278                  1312219 Raging Crosswinds
+... 506 more events (--limit 0 prints all; --json has every one)
+summary per ability:
+  1285425 Raging Crosswinds: first 49.5 s; cast 25 applydebuff 25 removedebuff 20; casts 5; volleys 5; interval 76.0 (58.7-93.3) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 25)
+  1285453 Raging Crosswinds: first 49.5 s; cast 25 applydebuff 25 removedebuff 20; casts 5; volleys 5; interval 76.0 (58.7-93.3) s; targets per volley 5.0 (5-5); amount per target 0 (0-0) (n 25)
+  1285616 Raging Crosswinds: first 57.5 s; damage 66; casts -; volleys 4; interval 58.8 (58.7-93.3) s; targets per volley 12.0 (11-15); amount per target 105738 (59392-408302) (n 50)
+  1312219 Raging Crosswinds: first 50.5 s; damage 360; casts -; volleys 5; interval 76.0 (58.7-93.3) s; targets per volley 10.0 (10-10); amount per target 53512 (25810-58922) (n 50)
+
+== over 6 kills (median of each kill's value)
+  1285425 Raging Crosswinds: in 6 kills; first 49.5 s; events per kill 52; interval 76.0 s; targets per volley 5.0; amount per target 0
+  1285453 Raging Crosswinds: in 6 kills; first 49.5 s; events per kill 52; interval 76.0 s; targets per volley 5.0; amount per target 0
+  1285616 Raging Crosswinds: in 6 kills; first 57.5 s; events per kill 60; interval 58.8 s; targets per volley 12.5; amount per target 105495
+  1312219 Raging Crosswinds: in 6 kills; first 50.5 s; events per kill 280; interval 76.0 s; targets per volley 10.0; amount per target 54029
