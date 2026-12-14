@@ -1,0 +1,43 @@
+# reference aZvACfgMB32thFwY#7 Devourer#197: souls consumed (Consume Soul 1223628 resourcechange) between each Reap 1226019 cast and its 1225823 hit
+   1.8 souls  5 craving_recent 0 dmg 140218 
+   5.4 souls  4 craving_recent 0 dmg 371896 
+   8.3 souls  9 craving_recent 1 dmg 184261 
+  11.5 souls  2 craving_recent 1 dmg 122445 
+  61.4 souls  4 craving_recent 1 dmg 412858 
+  69.0 souls  0 craving_recent 0 dmg 306159 
+  74.9 souls  4 craving_recent 1 dmg 192702 
+  79.2 souls  4 craving_recent 1 dmg 401293 
+  83.0 souls  4 craving_recent 1 dmg 150657 
+  85.1 souls  7 craving_recent 1 dmg 179070 
+  89.4 souls  2 craving_recent 1 dmg 127005 
+  93.3 souls  5 craving_recent 1 dmg 149406 
+  95.2 souls  6 craving_recent 1 dmg 422315 
+  98.7 souls  3 craving_recent 1 dmg - 
+ 144.1 souls  3 craving_recent 1 dmg 364610 
+ 147.8 souls  4 craving_recent 1 dmg 158666 
+ 151.1 souls  8 craving_recent 1 dmg 186718 
+ 154.9 souls  5 craving_recent 1 dmg 172138 
+ 159.7 souls  4 craving_recent 1 dmg 138197 
+ 164.6 souls  8 craving_recent 1 dmg 499652 
+ 168.6 souls  4 craving_recent 1 dmg 381069 
+{'t_s': 2.429, 'type': 'damage', 'source': 'DemonHunter-Devourer#197', 'target': "Nek'zali the Soulcoiler", 'ability': 1225823, 'ability_name': 'Reap', 'amount': 140218, 'unmitigatedAmount': 132169}
+
+# ours, before copy cx (encounter 1, Zalamcx): Server.log 'gathers N of up to M souls' paired in order with the Reap 1225823 damage rows (38 gathers, 38 hits)
+# souls|t_s|amount
+5|3.8|141934
+3|6.7|129557
+7|11.4|162441
+4|58.1|132991
+9|66.8|167375
+0|67.9|260702
+10|77.5|416943
+0|79.8|101296
+4|86.2|308783
+8|89.8|162145
+0|121.0|91436
+0|122.1|91436
+6|132.3|137699
+1|134.7|110385
+9|141.1|406300
+1|143.5|110385
+11|153.1|458307

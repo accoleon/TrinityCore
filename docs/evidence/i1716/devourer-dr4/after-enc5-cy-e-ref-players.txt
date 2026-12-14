@@ -1,0 +1,1440 @@
+encounter 5: Nek'zali the Soulcoiler (3470), Raid Finder, map 3004, kill, 2:50 (170.5 s), group 25, started 2026-12-14 08:19:51 PST
+
+Damage done
+player        spec                  role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Horechaexcye  Hunter-BeastMastery   dps     328.6  bot  29992747  175889     9.0     94.3      50.0       0
+Nouvialelthe  Hunter-BeastMastery   dps     322.3  bot  27919098  163728     8.4     95.4      50.0       0
+Zalamcye      DemonHunter-Devourer  dps     327.6  bot  26233712  153844     7.9     91.4      50.7       0
+Kriadrarcye   Mage-Arcane           dps     312.1  bot  24062401  141111     7.2     96.8      49.6       0
+Riahixcye     Hunter-BeastMastery   dps     323.3  bot  22284450  130684     6.7     91.4      52.1       0
+Shellorrcye   Paladin-Retribution   dps     322.3  bot  18101067  106152     5.4     83.9      53.8       0
+Horbroumcye   Warrior-Fury          dps     305.7  bot  18030679  105739     5.4     91.6      63.3       0
+Brachorhouce  Hunter-BeastMastery   dps     283.5  bot  17531623  102812     5.3     94.7      47.1       0
+Lelkraelcye   Warrior-Arms          dps     324.6  bot  16643517   97604     5.0     87.2      51.7       0
+Fuselncye     Hunter-BeastMastery   dps     297.3  bot  15991200   93778     4.8     93.6      50.3       0
+Flodrarcye    Hunter-BeastMastery   dps     273.8  bot  14749704   86498     4.4     93.6      49.3       0
+Zeithaethcye  Warrior-Fury          dps     290.4  bot  13586249   79675     4.1     91.4      57.7       0
+Zelkakorthce  Evoker-Devastation    dps     318.9  bot  12604679   73919     3.8     88.2      37.6       0
+Hizeiscye     Paladin-Retribution   dps     275.0  bot  11436707   67069     3.4     87.4      51.4       0
+Beltranuscye  Paladin-Retribution   dps     288.3  bot  11046053   64778     3.3     89.0      51.7       0
+Muvlellcye    Paladin-Retribution   dps     277.3  bot  10988794   64442     3.3     90.8      60.2       0
+Thaetharscye  Druid-Balance         dps     267.6  bot   9670645   56712     2.9     92.3      46.8       0
+Vorgufencye   Druid-Guardian        tank    330.7  bot   9360702   54895     2.8     96.3      72.8       0
+Flodimcye     DeathKnight-Frost     dps     275.9  bot   7637737   44791     2.3     65.2      43.6       0
+Hornarbrisce  Warrior-Protection    tank    293.4  bot   5924454   34743     1.8     96.2      60.2       0
+Dunoubrelcye  Priest-Discipline     healer  317.7  bot   4200832   24635     1.3     91.0      55.9       0
+Raereilcye    Monk-Mistweaver       healer  294.7  bot   3049603   17884     0.9     56.4      33.4       0
+Nahivlelncye  Paladin-Holy          healer  294.0  bot   1190885    6984     0.4     77.9      41.2       0
+Baehelkcye    Druid-Restoration     healer  328.9  bot   1125821    6602     0.3     84.2      46.8       0
+Kraenellcye   Druid-Restoration     healer  263.0  bot    407715    2391     0.1     85.5      41.5       0
+
+Healing done
+player        spec                  role     ilvl    amount    hps  share%  overheal%
+Dunoubrelcye  Priest-Discipline     healer  317.7  15446110  90582    25.4       61.8
+Baehelkcye    Druid-Restoration     healer  328.9  11526875  67598    18.9       39.5
+Raereilcye    Monk-Mistweaver       healer  294.7  11198098  65670    18.4       36.7
+Nahivlelncye  Paladin-Holy          healer  294.0   7472078  43819    12.3       52.4
+Kraenellcye   Druid-Restoration     healer  263.0   4500305  26392     7.4       44.1
+Vorgufencye   Druid-Guardian        tank    330.7   2676336  15695     4.4       67.8
+Flodimcye     DeathKnight-Frost     dps     275.9   2116344  12411     3.5        0.0
+Zalamcye      DemonHunter-Devourer  dps     327.6   1412593   8284     2.3       66.2
+Muvlellcye    Paladin-Retribution   dps     277.3    825325   4840     1.4       46.9
+Beltranuscye  Paladin-Retribution   dps     288.3    754068   4422     1.2       43.0
+Hornarbrisce  Warrior-Protection    tank    293.4    729258   4277     1.2       23.2
+Hizeiscye     Paladin-Retribution   dps     275.0    637405   3738     1.0       57.5
+Horbroumcye   Warrior-Fury          dps     305.7    602241   3532     1.0       38.6
+Zeithaethcye  Warrior-Fury          dps     290.4    372633   2185     0.6       47.7
+Brachorhouce  Hunter-BeastMastery   dps     283.5    253473   1486     0.4        0.0
+Lelkraelcye   Warrior-Arms          dps     324.6    172641   1012     0.3       32.5
+Shellorrcye   Paladin-Retribution   dps     322.3    113628    666     0.2       24.6
+Thaetharscye  Druid-Balance         dps     267.6     59052    346     0.1       80.2
+Zelkakorthce  Evoker-Devastation    dps     318.9     24805    145     0.0
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Vorgufencye   tank    4781857    695245  28043       0
+Baehelkcye    healer  2669018    322430  15652       0
+Hornarbrisce  tank    2633323    809443  15443       0
+Shellorrcye   dps     2391283    524432  14023       0
+Zeithaethcye  dps     2361581    289871  13849       0
+Raereilcye    healer  2346009    521136  13758       0
+Nahivlelncye  healer  2340657    364700  13727       0
+Flodimcye     dps     2340468   2018711  13725       0
+Zalamcye      dps     2312996    370795  13564       0
+Lelkraelcye   dps     2285395    228394  13402       0
+Thaetharscye  dps     2266076    723698  13289       0
+Dunoubrelcye  healer  2221987   1794856  13031       0
+Kraenellcye   healer  2221446    360653  13027       0
+Fuselncye     dps     2214560    309591  12987       0
+Riahixcye     dps     2184707    481599  12812       0
+Muvlellcye    dps     2177988    983177  12773       0
+Flodrarcye    dps     2136230    611890  12528       0
+Nouvialelthe  dps     2113597    688612  12395       0
+Horechaexcye  dps     2104679    179863  12343       0
+Beltranuscye  dps     2063774    549369  12103       0
+Hizeiscye     dps     2007276    821085  11771       0
+Kriadrarcye   dps     1977909    310076  11599       0
+Zelkakorthce  dps     1949371    495648  11432       0
+Horbroumcye   dps     1935015     89325  11348       0
+Brachorhouce  dps     1868414    329348  10957       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker                   amount  share%  absorbed  hits  max_hit  victims
+1288772  Soulcoil Rite       Nek'zali the Soulcoiler  30067354    51.9   8993680  1718    36154       25
+1292034  Possession Barrage  Nek'zali the Soulcoiler   5452087     9.4    594934    96    70378       25
+1294933  Slithering Flame    Echo of Jawae             4341924     7.5    977980   252    91158       12
+1292315  Uncoiling           Nek'zali the Soulcoiler   4143222     7.2   1528293  1583     3054       25
+1289855  Hungering Pyre      Echo of Jawae             2150985     3.7         0    11   233046       11
+1307939  Corpse Blight       Nek'zali the Soulcoiler   2025414     3.5    460484   937     3788       25
+      0  Melee               Nek'zali the Soulcoiler   1721273     3.0    174604    23   236322        2
+1294846  Anguished Echoes    Nek'zali the Soulcoiler   1504824     2.6    368881    16   159770       15
+1284109  Hollowing Strikes   Nek'zali the Soulcoiler   1210088     2.1    157881    38    53969        2
+1294729  Corpse Blight       Restless Amani             955667     1.7    245592   142     7923       25
+
+Spells (top 10 per player)
+player        kind    source        spell  name                         amount  share%  hits  crit%     avg  casts
+Vorgufencye   damage               164812  Moonfire                    2144852    22.9   307   36.2    6986
+Vorgufencye   damage                77758  Thrash                      1869561    20.0    51   19.6   36658     37
+Vorgufencye   damage                    0  Melee                        907778     9.7    69   34.8   13156
+Vorgufencye   damage               192090  Thrash                       902099     9.6   104   30.8    8674
+Vorgufencye   damage                33917  Mangle                       901072     9.6    29   13.8   31071     29
+Vorgufencye   damage              1308093  Spirit's Wrath               758899     8.1    20   20.0   37945
+Vorgufencye   damage              1270292  Lunar Beam                   571728     6.1    41    0.0   13945
+Vorgufencye   damage               414613  Lunar Beam                   564347     6.0    42   23.8   13437
+Vorgufencye   damage              1286970  Rune of Unleashed Fire       241232     2.6    33    0.0    7310
+Vorgufencye   damage               211545  Fury of Elune                213668     2.3    51   37.3    4190
+Hornarbrisce  damage                 6572  Revenge                     1092000    18.4    52   32.7   21000     44
+Hornarbrisce  damage                 6343  Thunder Clap                1077154    18.2    44   25.0   24481     16
+Hornarbrisce  damage                23922  Shield Slam                  855428    14.4    26   46.2   32901     26
+Hornarbrisce  damage               435791  Lightning Strike             625224    10.6    33   21.2   18946
+Hornarbrisce  damage               236282  Devastator                   591101    10.0    79   24.1    7482
+Hornarbrisce  damage               435222  Thunder Blast                488913     8.3    13   30.8   37609      9
+Hornarbrisce  damage               260798  Execute                      351810     5.9     7   42.9   50259
+Hornarbrisce  damage                    0  Melee                        325280     5.5    79   29.1    4117
+Hornarbrisce  damage               385954  Shield Charge                292437     4.9     4   50.0   73109
+Hornarbrisce  damage              1250580  Seed of the Devouring Wild   125230     2.1     2    0.0   62615      2
+Baehelkcye    damage               164812  Moonfire                     773428    68.7   180   10.0    4297
+Baehelkcye    damage               155722  Rake                         231153    20.5    34    5.9    6799
+Baehelkcye    damage                 5176  Wrath                         73282     6.5     3    0.0   24427
+Baehelkcye    damage                 1822  Rake                          24654     2.2     5    0.0    4931      5
+Baehelkcye    damage                    0  Melee                         23304     2.1    11    0.0    2119
+Baehelkcye    heal                    774  Rejuvenation                3769750    32.7   424   14.4    8891     49
+Baehelkcye    heal                  48438  Wild Growth                 3016467    26.2   511   16.2    5903      7
+Baehelkcye    absorb              1307578  Soulcoil Barrier            1014906     8.8   140    0.0    7249
+Baehelkcye    heal                  33763  Lifebloom                    946067     8.2   219   13.7    4320     11
+Baehelkcye    heal                  81269  Efflorescence                890781     7.7   203   10.3    4388
+Kraenellcye   damage               164815  Sunfire                      344891    84.6   127    7.1    2716
+Kraenellcye   damage              1286970  Rune of Unleashed Fire        47238    11.6     6    0.0    7873
+Kraenellcye   damage              1287663  Rune of Lingering             12784     3.1    34    0.0     376
+Kraenellcye   damage                    0  Melee                          2802     0.7     2    0.0    1401
+Kraenellcye   heal                    774  Rejuvenation                1096210    24.4   292   11.3    3754     42
+Kraenellcye   heal                  48438  Wild Growth                 1033938    23.0   391   15.3    2644      7
+Kraenellcye   heal                 157982  Tranquility                  363274     8.1    44   13.6    8256
+Kraenellcye   heal                  81269  Efflorescence                352404     7.8   124    8.9    2842
+Kraenellcye   heal                1263002  Rune of Unleashed Fire       323664     7.2    26    0.0   12449
+Kraenellcye   heal                  18562  Swiftmend                    304245     6.8     6    0.0   50708      6
+Raereilcye    damage               468179  Rushing Wind Kick           2067855    67.8    44   25.0   46997
+Raereilcye    damage               322109  Touch of Death               214186     7.0     1    0.0  214186      1
+Raereilcye    damage  pet 165374        0  Melee                        149905     4.9    18   11.1    8328
+Raereilcye    damage               457917  Courage of the White Tiger   145846     4.8     5   40.0   29169
+Raereilcye    damage               228649  Blackout Kick                 99284     3.3    12   16.7    8274
+Raereilcye    damage               443038  Celestial Conduit             92966     3.0     5    0.0   18593
+Raereilcye    damage               100780  Tiger Palm                    89680     2.9    14   57.1    6406     14
+Raereilcye    damage                    0  Melee                         73203     2.4    19   21.1    3853
+Raereilcye    damage              1286970  Rune of Unleashed Fire        58834     1.9     8    0.0    7354
+Raereilcye    damage               100784  Blackout Kick                 42428     1.4     5   20.0    8486      5
+Dunoubrelcye  damage                47666  Penance                     1275147    30.4    98   14.3   13012
+Dunoubrelcye  damage                  585  Smite                       1162474    27.7    67   19.4   17350     67
+Dunoubrelcye  damage                  589  Shadow Word: Pain            514542    12.2   176   19.9    2924      8
+Dunoubrelcye  damage              1253828  Void Shield                  411654     9.8   377    0.0    1092
+Dunoubrelcye  damage                32379  Shadow Word: Death           317771     7.6     4    0.0   79443      4
+Dunoubrelcye  damage                 8092  Mind Blast                   284855     6.8     9   44.4   31651      9
+Dunoubrelcye  damage              1286970  Rune of Unleashed Fire       188892     4.5    27    0.0    6996
+Dunoubrelcye  damage              1287663  Rune of Lingering             45496     1.1   121    0.0     376
+Dunoubrelcye  damage                    0  Melee                             1     0.0     1    0.0       1
+Dunoubrelcye  heal                  81751  Atonement                   5829330    37.7  6288    0.0     927
+Nahivlelncye  damage                25912  Holy Shock                   547675    46.0    24   45.8   22820
+Nahivlelncye  damage               275773  Judgment                     494624    41.5    21   28.6   23554     21
+Nahivlelncye  damage              1286970  Rune of Unleashed Fire        47677     4.0     7    0.0    6811
+Nahivlelncye  damage               415091  Shield of the Righteous       29230     2.5     1  100.0   29230      1
+Nahivlelncye  damage                81297  Consecration                  27147     2.3    39   41.0     696
+Nahivlelncye  damage                    0  Melee                         26108     2.2    17   41.2    1536
+Nahivlelncye  damage              1287663  Rune of Lingering             18424     1.5    49    0.0     376
+Nahivlelncye  heal                  53652  Beacon of Light             1761490    23.6   149    0.0   11822
+Nahivlelncye  heal                 156322  Eternal Flame               1127049    15.1   158   24.7    7133     21
+Nahivlelncye  heal                  25914  Holy Shock                  1029729    13.8    20   30.0   51486
+Flodimcye     damage                49184  Howling Blast               1091094    14.3    22   36.4   49595     19
+Flodimcye     damage                    0  Melee                       1006291    13.2    86   24.4   11701
+Flodimcye     damage              1264084  Obliterate                   985576    12.9    42   88.1   23466
+Flodimcye     damage               325464  Frost Strike                 820485    10.7    35   25.7   23442
+Flodimcye     damage               325461  Obliterate                   693525     9.1    42   90.5   16512
+Flodimcye     damage               436304  Reaper's Mark                538425     7.0     4   25.0  134606
+Flodimcye     damage                55095  Frost Fever                  486705     6.4    84   31.0    5794
+Flodimcye     damage               196771  Remorseless Winter           439827     5.8    42   26.2   10472
+Flodimcye     damage               441424  Exterminate                  343823     4.5    12    8.3   28652
+Flodimcye     damage  pet 26125         0  Melee                        287945     3.8    25   44.0   11518
+Muvlellcye    damage               383328  Final Verdict               1993586    18.1    47   34.0   42417     47
+Muvlellcye    damage               427453  Hammer of Light             1372212    12.5    11   45.5  124747     11
+Muvlellcye    damage                    0  Melee                        951907     8.7    77   50.6   12362
+Muvlellcye    damage              1261160  Light Within                 928699     8.5    19   26.3   48879
+Muvlellcye    damage                24275  Hammer of Wrath              769644     7.0    26   38.5   29602     18
+Muvlellcye    damage               431398  Empyrean Hammer              743672     6.8   172   47.1    4324
+Muvlellcye    damage               184575  Blade of Justice             642880     5.9    28   25.0   22960     28
+Muvlellcye    damage               387113  Execution Sentence           573954     5.2     3    0.0  191318
+Muvlellcye    damage                20271  Judgment                     465241     4.2    20   20.0   23262     19
+Muvlellcye    damage               406647  Templar Slash                460725     4.2    14  100.0   32909     12
+Brachorhouce  damage  pet 271298   321538  Bloodshed                   2448775    14.0   131    0.0   18693
+Brachorhouce  damage               217200  Barbed Shot                 2235673    12.8    92   31.5   24301     24
+Brachorhouce  damage  pet 271298        0  Melee                       2185508    12.5   109   22.9   20051
+Brachorhouce  damage  pet 271298    83381  Kill Command                1519181     8.7    65   29.2   23372
+Brachorhouce  damage  pet 42720    321538  Bloodshed                   1512882     8.6    71    0.0   21308
+Brachorhouce  damage               193455  Cobra Shot                  1266250     7.2    44   50.0   28778     45
+Brachorhouce  damage  pet 42720     83381  Kill Command                1215780     6.9    45   31.1   27017
+Brachorhouce  damage              1297908  Font of Venomous Rage       1126395     6.4     5    0.0  225279      1
+Brachorhouce  damage                   75  Auto Shot                   1119140     6.4    65   24.6   17218
+Brachorhouce  damage  pet 271298   201754  Stomp                        642197     3.7    74   28.4    8678
+Kriadrarcye   damage                 7268  Arcane Missiles             7455670    31.0   309   21.0   24128
+Kriadrarcye   damage              1295924  Prismatic Bolt              4829494    20.1    15   20.0  321966     15
+Kriadrarcye   damage                44425  Arcane Barrage              3831312    15.9    36   27.8  106425     28
+Kriadrarcye   damage                30451  Arcane Blast                2240367     9.3    34   20.6   65893     34
+Kriadrarcye   damage               210833  Touch of the Magi           2129630     8.9     4    0.0  532408
+Kriadrarcye   damage               153640  Arcane Orb                  1348149     5.6    58   29.3   23244
+Kriadrarcye   damage               449569  Meteorite                    614865     2.6   104   25.0    5912
+Kriadrarcye   damage              1295939  Prismatic Bolt               589995     2.5     3   66.7  196665
+Kriadrarcye   damage               450499  Arcane Barrage               234666     1.0    20    0.0   11733
+Kriadrarcye   damage              1286970  Rune of Unleashed Fire       228624     1.0    33    0.0    6928
+Hizeiscye     damage               383328  Final Verdict               2284491    20.0    55   32.7   41536     55
+Hizeiscye     damage               427453  Hammer of Light             1494730    13.1    11   45.5  135885     11
+Hizeiscye     damage              1261160  Light Within                1187563    10.4    24   20.8   49482
+Hizeiscye     damage               408385  Crusading Strikes           1169264    10.2    99   34.3   11811
+Hizeiscye     damage               431398  Empyrean Hammer              977329     8.5   186   36.6    5254
+Hizeiscye     damage               184575  Blade of Justice             897116     7.8    32   40.6   28035     32
+Hizeiscye     damage                24275  Hammer of Wrath              598899     5.2    18   27.8   33272     14
+Hizeiscye     damage                20271  Judgment                     504949     4.4    18   38.9   28053     15
+Hizeiscye     damage               198137  Divine Hammer                438200     3.8    31   25.8   14135
+Hizeiscye     damage               383346  Expurgation                  371297     3.2    81   33.3    4584
+Zalamcye      damage              1245455  Cull                        4121691    15.7    15   20.0  274779
+Zalamcye      damage              1221162  Collapsing Star             3269209    12.5     6  100.0  544868
+Zalamcye      damage              1225823  Reap                        2991895    11.4    17   23.5  175994
+Zalamcye      damage              1214595  Void Ray                    2845457    10.8   206   34.0   13813
+Zalamcye      damage              1217610  Devour                      2626387    10.0    25   32.0  105055     25
+Zalamcye      damage               473662  Consume                     1775055     6.8    19   42.1   93424     19
+Zalamcye      damage              1246160  Voidsurge                   1763401     6.7    10   30.0  176340
+Zalamcye      damage              1239127  Hungering Slash             1631507     6.2    13   30.8  125501
+Zalamcye      damage              1213649  Void Ray                    1454607     5.5   156   42.3    9324
+Zalamcye      damage              1245654  Burning Blades              1125651     4.3    29    0.0   38816
+Nouvialelthe  damage               217200  Barbed Shot                 4315993    15.5   109   46.8   39596     24
+Nouvialelthe  damage               193455  Cobra Shot                  3318022    11.9    51   66.7   65059     51
+Nouvialelthe  damage  pet 271298   321538  Bloodshed                   3035526    10.9   104    0.0   29188
+Nouvialelthe  damage  pet 271298        0  Melee                       2977202    10.7   109   40.4   27314
+Nouvialelthe  damage  pet 271298    83381  Kill Command                2546843     9.1    68   30.9   37454
+Nouvialelthe  damage  pet 42710    321538  Bloodshed                   2296193     8.2    70    0.0   32803
+Nouvialelthe  damage  pet 42710     83381  Kill Command                2273218     8.1    49   38.8   46392
+Nouvialelthe  damage                   75  Auto Shot                   1902314     6.8    69   29.0   27570
+Nouvialelthe  damage  pet 271298   201754  Stomp                       1015004     3.6    67   34.3   15149
+Nouvialelthe  damage  pet 42710     17253  Bite                         883488     3.2    45   46.7   19633     47
+Flodrarcye    damage  pet 271298   321538  Bloodshed                   2227050    15.1   142    0.0   15683
+Flodrarcye    damage               217200  Barbed Shot                 2168448    14.7   101   28.7   21470     25
+Flodrarcye    damage  pet 271298        0  Melee                       2044032    13.9   107   29.9   19103
+Flodrarcye    damage  pet 271298    83381  Kill Command                1392302     9.4    73   27.4   19073
+Flodrarcye    damage  pet 42721    321538  Bloodshed                   1296051     8.8    71    0.0   18254
+Flodrarcye    damage               193455  Cobra Shot                  1159802     7.9    48   47.9   24163     50
+Flodrarcye    damage                   75  Auto Shot                   1103945     7.5    71   23.9   15549
+Flodrarcye    damage  pet 42721     83381  Kill Command                 938561     6.4    43   23.3   21827
+Flodrarcye    damage  pet 271298   201754  Stomp                        492181     3.3    73   15.1    6742
+Flodrarcye    damage  pet 42721    344572  Bestial Wrath                454187     3.1     7   71.4   64884
+Riahixcye     damage               217200  Barbed Shot                 3852850    17.3   112   26.8   34400     29
+Riahixcye     damage  pet 271298    83381  Kill Command                2795399    12.5    74   35.1   37776
+Riahixcye     damage  pet 271298   321538  Bloodshed                   2756444    12.4   116    0.0   23762
+Riahixcye     damage               193455  Cobra Shot                  2209032     9.9    49   28.6   45082     49
+Riahixcye     damage                   75  Auto Shot                   1927026     8.6    76   27.6   25356
+Riahixcye     damage  pet 271298        0  Melee                       1885440     8.5    85   30.6   22182
+Riahixcye     damage  pet 42720     83381  Kill Command                1717542     7.7    46   21.7   37338
+Riahixcye     damage  pet 42720    321538  Bloodshed                   1529667     6.9    58    0.0   26374
+Riahixcye     damage  pet 271298   201754  Stomp                        996201     4.5    77   36.4   12938
+Riahixcye     damage  pet 42720    201754  Stomp                        540258     2.4    46   13.0   11745
+Shellorrcye   damage               383328  Final Verdict               3696973    20.4    58   44.8   63741     58
+Shellorrcye   damage              1261160  Light Within                1933837    10.7    26   38.5   74378
+Shellorrcye   damage               408385  Crusading Strikes           1880376    10.4   107   43.9   17574
+Shellorrcye   damage              1306604  Guillotine                  1536323     8.5    19   47.4   80859
+Shellorrcye   damage               184575  Blade of Justice            1220078     6.7    34   35.3   35885     34
+Shellorrcye   damage              1306923  Divine Arbiter              1198847     6.6    10   30.0  119885
+Shellorrcye   damage               431380  Dawnlight                   1168476     6.5    55   34.5   21245
+Shellorrcye   damage               387113  Execution Sentence           947228     5.2     3    0.0  315743
+Shellorrcye   damage                24275  Hammer of Wrath              929376     5.1    19   47.4   48915     14
+Shellorrcye   damage                20271  Judgment                     669748     3.7    16   37.5   41859     15
+Lelkraelcye   damage                 7384  Overpower                   2576848    15.5    35   37.1   73624     31
+Lelkraelcye   damage                12294  Mortal Strike               2244265    13.5    26   30.8   86318     24
+Lelkraelcye   damage               260798  Execute                     2214454    13.3    26   42.3   85171
+Lelkraelcye   damage              1269383  Heroic Strike               1969538    11.8    20   40.0   98477     16
+Lelkraelcye   damage               445579  Slayer's Strike             1637396     9.8    24   29.2   68225
+Lelkraelcye   damage                    0  Melee                       1563465     9.4    67   26.9   23335
+Lelkraelcye   damage               446005  Reap the Storm              1076612     6.5    18   22.2   59812
+Lelkraelcye   damage                50622  Bladestorm                   871943     5.2    22   36.4   39634
+Lelkraelcye   damage              1300660  Concussive Slam              602165     3.6    37   40.5   16275
+Lelkraelcye   damage               262115  Deep Wounds                  361138     2.2   104   33.7    3472
+Zelkakorthce  damage               356995  Disintegrate                5951526    47.2   175   22.9   34009     25
+Zelkakorthce  damage               361500  Living Flame                1586019    12.6    41   39.0   38683
+Zelkakorthce  damage               359077  Eternity Surge              1472271    11.7    40   20.0   36807
+Zelkakorthce  damage              1265804  Shattering Star             1258610    10.0    40   20.0   31465
+Zelkakorthce  damage               434481  Bombardments                 860582     6.8    40   22.5   21515
+Zelkakorthce  damage               357209  Fire Breath                  439780     3.5    82   26.8    5363
+Zelkakorthce  damage               362969  Azure Strike                 424573     3.4    16   31.2   26536     16
+Zelkakorthce  damage               353759  Deep Breath                  251094     2.0     5   60.0   50219
+Zelkakorthce  damage              1286970  Rune of Unleashed Fire       136307     1.1    30    0.0    4544
+Zelkakorthce  damage               441172  Melt Armor                    88239     0.7     6    0.0   14706
+Beltranuscye  damage               383328  Final Verdict               1733942    15.7    35   42.9   49541     35
+Beltranuscye  damage                    0  Melee                       1117272    10.1    75   65.3   14897
+Beltranuscye  damage               427453  Hammer of Light             1113994    10.1    10   10.0  111399     10
+Beltranuscye  damage              1261160  Light Within                 856203     7.8    15   26.7   57080
+Beltranuscye  damage               184575  Blade of Justice             748082     6.8    26   38.5   28772     26
+Beltranuscye  damage              1306923  Divine Arbiter               694887     6.3     9   22.2   77210
+Beltranuscye  damage               431398  Empyrean Hammer              627754     5.7   143   39.2    4390
+Beltranuscye  damage               406647  Templar Slash                614790     5.6    16  100.0   38424     14
+Beltranuscye  damage               387113  Execution Sentence           554163     5.0     3    0.0  184721
+Beltranuscye  damage                24275  Hammer of Wrath              484863     4.4    10   60.0   48486      9
+Horechaexcye  damage  pet 271298   321538  Bloodshed                   4171355    13.9   140    0.0   29795
+Horechaexcye  damage               217200  Barbed Shot                 3933044    13.1    95   35.8   41400     24
+Horechaexcye  damage  pet 271298        0  Melee                       3182424    10.6   110   43.6   28931
+Horechaexcye  damage               193455  Cobra Shot                  3127685    10.4    48   56.2   65160     51
+Horechaexcye  damage  pet 271298    83381  Kill Command                3096411    10.3    71   45.1   43611
+Horechaexcye  damage  pet 42710    321538  Bloodshed                   2366991     7.9    70    0.0   33814
+Horechaexcye  damage  pet 42710     83381  Kill Command                2140774     7.1    47   29.8   45548
+Horechaexcye  damage                   75  Auto Shot                   1997351     6.7    69   31.9   28947
+Horechaexcye  damage  pet 42710     17253  Bite                        1095845     3.7    46   30.4   23823     48
+Horechaexcye  damage  pet 271298   201754  Stomp                       1064278     3.5    69   30.4   15424
+Horbroumcye   damage               445579  Slayer's Strike             2307427    12.8    31   29.0   74433
+Horbroumcye   damage               446005  Reap the Storm              1585119     8.8    20   50.0   79256
+Horbroumcye   damage                    0  Melee                       1406024     7.8   173   20.8    8127
+Horbroumcye   damage                23881  Bloodthirst                 1344592     7.5    25   40.0   53784     22
+Horbroumcye   damage               280849  Execute                     1226506     6.8    29   27.6   42293
+Horbroumcye   damage               201363  Rampage                     1185260     6.6    67   35.8   17690
+Horbroumcye   damage               201364  Rampage                     1031256     5.7    67   35.8   15392
+Horbroumcye   damage               335096  Bloodbath                    995299     5.5    17   47.1   58547     15
+Horbroumcye   damage               184709  Rampage                      940378     5.2    71   35.2   13245
+Horbroumcye   damage               184707  Rampage                      842635     4.7    70   41.4   12038
+Zeithaethcye  damage               445579  Slayer's Strike             1754353    12.9    27   37.0   64976
+Zeithaethcye  damage               446005  Reap the Storm              1355620    10.0    21   42.9   64553
+Zeithaethcye  damage                23881  Bloodthirst                 1287897     9.5    30   20.0   42930     25
+Zeithaethcye  damage               280849  Execute                     1191431     8.8    29   37.9   41084
+Zeithaethcye  damage                    0  Melee                       1114026     8.2   159   25.2    7006
+Zeithaethcye  damage               201363  Rampage                      889019     6.5    57   43.9   15597
+Zeithaethcye  damage               201364  Rampage                      755706     5.6    57   40.4   13258
+Zeithaethcye  damage               184709  Rampage                      732555     5.4    58   50.0   12630
+Zeithaethcye  damage               335096  Bloodbath                    622589     4.6    10   50.0   62259     10
+Zeithaethcye  damage               184707  Rampage                      591637     4.4    61   37.7    9699
+Fuselncye     damage               217200  Barbed Shot                 2383089    14.9   110   36.4   21664     25
+Fuselncye     damage               193455  Cobra Shot                  2244508    14.0    51   60.8   44010     52
+Fuselncye     damage  pet 271298   321538  Bloodshed                   2037142    12.7   118    0.0   17264
+Fuselncye     damage  pet 271298        0  Melee                       1907187    11.9   104   20.2   18338
+Fuselncye     damage  pet 271298    83381  Kill Command                1572216     9.8    72   30.6   21836
+Fuselncye     damage                   75  Auto Shot                   1373978     8.6    72   20.8   19083
+Fuselncye     damage  pet 42719    321538  Bloodshed                   1160773     7.3    59    0.0   19674
+Fuselncye     damage  pet 42719     83381  Kill Command                1073041     6.7    42   33.3   25549
+Fuselncye     damage  pet 271298   201754  Stomp                        440472     2.8    66   22.7    6674
+Fuselncye     damage  pet 42719    201754  Stomp                        324490     2.0    41   29.3    7914
+Thaetharscye  damage                78674  Starsurge                   2405908    24.9    56   14.3   42963     42
+Thaetharscye  damage               194153  Starfire                    2184168    22.6    61   27.9   35806     51
+Thaetharscye  damage               164812  Moonfire                    1081675    11.2   171   29.2    6326
+Thaetharscye  damage               202497  Shooting Stars               904361     9.4   103   29.1    8780
+Thaetharscye  damage               164815  Sunfire                      785320     8.1   203   19.7    3869
+Thaetharscye  damage              1263250  Astral Smolder               539649     5.6    88    0.0    6132
+Thaetharscye  damage               211545  Fury of Elune                440974     4.6   112   30.4    3937
+Thaetharscye  damage              1263137  Lunar Bolt                   336875     3.5    27  100.0   12477
+Thaetharscye  damage               191037  Starfall                     249126     2.6    74   29.7    3367
+Thaetharscye  damage              1280212  Sunseeker Mushroom           210813     2.2     9   33.3   23424
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key                 value  text
+0:00  stage                 0.0  pull -> Stage One at 100.0% health, energy 0
+0:00  cooldown        1293316.0  Vorgufencye (tank) Empowering Venom
+0:00  cooldown        1297761.0  Nouvialelthe (dps) Voracious Heart of Ula'tek
+0:00  cooldown        1250533.0  Dunoubrelcye (healer) Freightrunner's Flask
+0:00  cooldown         267402.0  Beltranuscye (dps) Noxious Venom Gland
+0:00  cooldown        1297761.0  Horechaexcye (dps) Voracious Heart of Ula'tek
+0:00  cooldown        1293326.0  Horbroumcye (dps) Tattered Amani War Banner
+0:00  cooldown        1293316.0  Zelkakorthce (dps) Empowering Venom
+0:00  cooldown        1250533.0  Zalamcye (dps) Freightrunner's Flask
+0:00  cooldown          80353.0  Kriadrarcye (dps) Time Warp
+0:00  cooldown        1291894.0  Baehelkcye (healer) Soulcoiler Ritual Vessel
+0:00  cooldown        1297908.0  Brachorhouce (dps) Font of Venomous Rage
+0:00  cooldown        1250533.0  Kriadrarcye (dps) Freightrunner's Flask
+0:00  cooldown        1250580.0  Lelkraelcye (dps) Seed of the Devouring Wild
+0:01  cooldown        1250580.0  Hornarbrisce (tank) Seed of the Devouring Wild
+0:02  cooldown         365350.0  Kriadrarcye (dps) Arcane Surge
+0:02  cooldown        1307641.0  Raereilcye (healer) Latent Purifier
+0:03  rite                  5.0  Soulcoil Ignition in Stage One, energy 0 -> 5
+0:03  cooldown         264735.0  Fuselncye (dps) Survival of the Fittest
+0:03  cooldown         264735.0  Nouvialelthe (dps) Survival of the Fittest
+0:03  cooldown         264735.0  Flodrarcye (dps) Survival of the Fittest
+0:03  cooldown         264735.0  Riahixcye (dps) Survival of the Fittest
+0:03  cooldown         264735.0  Brachorhouce (dps) Survival of the Fittest
+0:03  cooldown         264735.0  Horechaexcye (dps) Survival of the Fittest
+0:04  rite                 10.0  Soulcoil Ignition in Stage One, energy 5 -> 10
+0:04  cooldown          19236.0  Dunoubrelcye (healer) Desperate Prayer
+0:04  cooldown         472433.0  Dunoubrelcye (healer) Evangelism
+0:05  rite                 15.0  Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite                 20.0  Soulcoil Ignition in Stage One, energy 15 -> 20
+0:06  cooldown          19574.0  Fuselncye (dps) Bestial Wrath
+0:06  cooldown          31884.0  Shellorrcye (dps) Avenging Wrath
+0:06  cooldown          31884.0  Muvlellcye (dps) Avenging Wrath
+0:06  cooldown          19574.0  Nouvialelthe (dps) Bestial Wrath
+0:06  cooldown          31821.0  Nahivlelncye (healer) Aura Mastery
+0:06  cooldown          19574.0  Riahixcye (dps) Bestial Wrath
+0:07  rite                 25.0  Soulcoil Ignition in Stage One, energy 20 -> 25
+0:07  cooldown          19574.0  Flodrarcye (dps) Bestial Wrath
+0:07  cooldown          19574.0  Brachorhouce (dps) Bestial Wrath
+0:07  cooldown          19574.0  Horechaexcye (dps) Bestial Wrath
+0:11  cooldown         264735.0  Nouvialelthe (dps) Survival of the Fittest
+0:11  cooldown         264735.0  Riahixcye (dps) Survival of the Fittest
+0:11  cooldown         264735.0  Flodrarcye (dps) Survival of the Fittest
+0:11  cooldown         264735.0  Fuselncye (dps) Survival of the Fittest
+0:11  cooldown         264735.0  Horechaexcye (dps) Survival of the Fittest
+0:11  cooldown         264735.0  Brachorhouce (dps) Survival of the Fittest
+0:11  cooldown         107574.0  Hornarbrisce (tank) Avatar
+0:13  cooldown         370553.0  Zelkakorthce (dps) Tip the Scales
+0:15  cooldown        1246167.0  Zalamcye (dps) The Hunt
+0:20  cooldown        1250580.0  Beltranuscye (dps) Seed of the Devouring Wild
+0:23  essence_rend          1.0  dispelled on Baehelkcye, 42.1 yd from the well
+0:23  essence_rend          1.0  dispelled on Flodimcye, 48.3 yd from the well
+0:24  essence_rend          1.0  dispelled on Shellorrcye, 40.8 yd from the well
+0:24  essence_rend          1.0  dispelled on Hizeiscye, 48.0 yd from the well
+0:25  cooldown        1291894.0  Raereilcye (healer) Soulcoiler Ritual Vessel
+0:25  cooldown         102342.0  Baehelkcye (healer) Ironbark
+0:25  cooldown           1719.0  Horbroumcye (dps) Recklessness
+0:27  cooldown        1259431.0  Zalamcye (dps) Predator's Wake
+0:30  cooldown           1719.0  Zeithaethcye (dps) Recklessness
+0:32  cooldown            740.0  Baehelkcye (healer) Tranquility
+0:36  cooldown          19574.0  Fuselncye (dps) Bestial Wrath
+0:37  cooldown          19574.0  Nouvialelthe (dps) Bestial Wrath
+0:37  cooldown         116849.0  Raereilcye (healer) Life Cocoon
+0:37  cooldown         102342.0  Kraenellcye (healer) Ironbark
+0:37  cooldown          19574.0  Flodrarcye (dps) Bestial Wrath
+0:37  cooldown          19574.0  Riahixcye (dps) Bestial Wrath
+0:37  cooldown        1259431.0  Zalamcye (dps) Predator's Wake
+0:37  cooldown          19574.0  Brachorhouce (dps) Bestial Wrath
+0:37  cooldown          19574.0  Horechaexcye (dps) Bestial Wrath
+0:44  cooldown         443028.0  Raereilcye (healer) Celestial Conduit
+0:47  stage                25.0  Stage One -> Intermission at 50.0% health, energy 25
+0:49  cooldown         102558.0  Vorgufencye (tank) Incarnation: Guardian of Ursoc
+0:55  cooldown         386071.0  Hornarbrisce (tank) Disrupting Shout
+0:55  cooldown          46585.0  Flodimcye (dps) Raise Dead
+0:55  cooldown         107574.0  Lelkraelcye (dps) Avatar
+0:58  cooldown        1259431.0  Zalamcye (dps) Predator's Wake
+0:58  cooldown         446035.0  Lelkraelcye (dps) Bladestorm
+1:06  cooldown          31884.0  Shellorrcye (dps) Avenging Wrath
+1:06  cooldown          19574.0  Fuselncye (dps) Bestial Wrath
+1:06  cooldown          31884.0  Muvlellcye (dps) Avenging Wrath
+1:06  cooldown           1719.0  Horbroumcye (dps) Recklessness
+1:07  cooldown          19574.0  Nouvialelthe (dps) Bestial Wrath
+1:08  cooldown          19574.0  Flodrarcye (dps) Bestial Wrath
+1:08  cooldown          19574.0  Horechaexcye (dps) Bestial Wrath
+1:08  cooldown          19574.0  Riahixcye (dps) Bestial Wrath
+1:08  cooldown         446035.0  Horbroumcye (dps) Bladestorm
+1:08  cooldown          19574.0  Brachorhouce (dps) Bestial Wrath
+1:11  cooldown         107574.0  Hornarbrisce (tank) Avatar
+1:16  cooldown           1719.0  Zeithaethcye (dps) Recklessness
+1:18  cooldown          62618.0  Dunoubrelcye (healer) Power Word: Barrier
+1:18  cooldown         446035.0  Zeithaethcye (dps) Bladestorm
+1:19  amani_at_well         2.0  Intermission
+1:19  rite                 30.0  Restless Amani at the well in Intermission, energy 25 -> 30
+1:20  amani_at_well         2.0  Intermission
+1:20  rite                 35.0  Restless Amani at the well in Intermission, energy 30 -> 35
+1:26  cooldown         279302.0  Flodimcye (dps) Frostwyrm's Fury
+1:26  hungering_pyre       13.0  13 soaker(s), Slithering Flame on 12 player(s)
+1:27  cooldown         391528.0  Baehelkcye (healer) Convoke the Spirits
+1:27  cooldown         109304.0  Brachorhouce (dps) Exhilaration
+1:30  cooldown        1293326.0  Horbroumcye (dps) Tattered Amani War Banner
+1:30  cooldown        1297761.0  Horechaexcye (dps) Voracious Heart of Ula'tek
+1:30  cooldown        1297761.0  Nouvialelthe (dps) Voracious Heart of Ula'tek
+1:30  cooldown        1250533.0  Zalamcye (dps) Freightrunner's Flask
+1:30  cooldown        1250533.0  Dunoubrelcye (healer) Freightrunner's Flask
+1:30  cooldown        1250533.0  Kriadrarcye (dps) Freightrunner's Flask
+1:36  cooldown        1250580.0  Hornarbrisce (tank) Seed of the Devouring Wild
+1:36  cooldown          19574.0  Fuselncye (dps) Bestial Wrath
+1:36  cooldown         365350.0  Kriadrarcye (dps) Arcane Surge
+1:38  cooldown          19574.0  Flodrarcye (dps) Bestial Wrath
+1:38  cooldown          19574.0  Horechaexcye (dps) Bestial Wrath
+1:38  cooldown          19574.0  Riahixcye (dps) Bestial Wrath
+1:38  cooldown          19574.0  Nouvialelthe (dps) Bestial Wrath
+1:38  cooldown          19574.0  Brachorhouce (dps) Bestial Wrath
+1:41  cooldown         357210.0  Zelkakorthce (dps) Deep Breath
+1:43  cooldown        1250580.0  Lelkraelcye (dps) Seed of the Devouring Wild
+1:47  cooldown          31884.0  Nahivlelncye (healer) Avenging Wrath
+1:48  cooldown          10060.0  Dunoubrelcye (healer) Power Infusion
+1:49  cooldown         102560.0  Thaetharscye (dps) Incarnation: Chosen of Elune
+1:49  cooldown         375087.0  Zelkakorthce (dps) Dragonrage
+1:50  cooldown        1250580.0  Beltranuscye (dps) Seed of the Devouring Wild
+1:55  cooldown         322118.0  Raereilcye (healer) Invoke Yu'lon, the Jade Serpent
+1:55  cooldown           1719.0  Horbroumcye (dps) Recklessness
+1:58  cooldown        1259431.0  Zalamcye (dps) Predator's Wake
+1:58  stage                35.0  Intermission -> Stage Two at 40.2% health, energy 35
+2:00  cooldown        1293316.0  Vorgufencye (tank) Empowering Venom
+2:00  cooldown         267402.0  Beltranuscye (dps) Noxious Venom Gland
+2:00  cooldown        1291894.0  Baehelkcye (healer) Soulcoiler Ritual Vessel
+2:01  cooldown        1293316.0  Zelkakorthce (dps) Empowering Venom
+2:06  cooldown          31884.0  Shellorrcye (dps) Avenging Wrath
+2:06  cooldown          31884.0  Muvlellcye (dps) Avenging Wrath
+2:07  cooldown           1719.0  Zeithaethcye (dps) Recklessness
+2:07  cooldown          19574.0  Fuselncye (dps) Bestial Wrath
+2:08  cooldown          19574.0  Flodrarcye (dps) Bestial Wrath
+2:08  cooldown        1307641.0  Raereilcye (healer) Latent Purifier
+2:08  cooldown          19574.0  Brachorhouce (dps) Bestial Wrath
+2:09  cooldown          19574.0  Nouvialelthe (dps) Bestial Wrath
+2:09  cooldown          19574.0  Horechaexcye (dps) Bestial Wrath
+2:09  cooldown        1249658.0  Flodimcye (dps) Breath of Sindragosa
+2:09  cooldown          19574.0  Riahixcye (dps) Bestial Wrath
+2:16  cooldown        1259431.0  Zalamcye (dps) Predator's Wake
+2:16  rite                 10.0  Invoke in Stage Two, energy 5 -> 10
+2:21  cooldown         107574.0  Hornarbrisce (tank) Avatar
+2:25  cooldown        1291894.0  Raereilcye (healer) Soulcoiler Ritual Vessel
+2:25  cooldown         107574.0  Lelkraelcye (dps) Avatar
+2:26  cooldown          46585.0  Flodimcye (dps) Raise Dead
+2:29  cooldown         446035.0  Lelkraelcye (dps) Bladestorm
+2:32  cooldown         322109.0  Raereilcye (healer) Touch of Death
+2:33  cooldown         370553.0  Zelkakorthce (dps) Tip the Scales
+2:38  cooldown           1719.0  Horbroumcye (dps) Recklessness
+2:38  cooldown          19574.0  Fuselncye (dps) Bestial Wrath
+2:38  cooldown          19574.0  Flodrarcye (dps) Bestial Wrath
+2:39  cooldown          19574.0  Brachorhouce (dps) Bestial Wrath
+2:39  cooldown          19574.0  Riahixcye (dps) Bestial Wrath
+2:40  cooldown         446035.0  Horbroumcye (dps) Bladestorm
+2:40  cooldown          19574.0  Horechaexcye (dps) Bestial Wrath
+2:40  cooldown          19574.0  Nouvialelthe (dps) Bestial Wrath
+2:48  cooldown            740.0  Kraenellcye (healer) Tranquility
+2:50  cooldown         264735.0  Riahixcye (dps) Survival of the Fittest
+2:50  cooldown         264735.0  Nouvialelthe (dps) Survival of the Fittest
+2:50  cooldown         264735.0  Horechaexcye (dps) Survival of the Fittest
+2:50  cooldown         264735.0  Brachorhouce (dps) Survival of the Fittest
+2:50  cooldown         264735.0  Fuselncye (dps) Survival of the Fittest
+2:50  cooldown         264735.0  Flodrarcye (dps) Survival of the Fittest
+
+Encounter note counts
+key               n
+amani_at_well     2
+cooldown        144
+essence_rend      4
+hungering_pyre    1
+rite              8
+stage             3
+
+Targets
+ entry  name                     max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+259927  Nek'zali the Soulcoiler   223019344    223012825   223012825       223012825     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+263050  Echo of Jawae              42934292     42934292    42934292        42934292     100.0       1.0       1
+261477  Venomfang Juggernaut       14019607     14019607    14019607        14019607     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+261509  Restless Amani              1908191      1908191     1908191         1908191     100.0       1.0       1
+259417  Lady Liadrin                1852613       363579     1211347               0       0.0       3.3       0
+261509  Restless Amani              1908191       286417      286417          286417     100.0       1.0       0
+261509  Restless Amani              1908191        23797       23797           23797     100.0       1.0       0
+261509  Restless Amani              1908191        22144       22144           22144     100.0       1.0       0
+261509  Restless Amani              1908191        18075       18075           18075     100.0       1.0       0
+261509  Restless Amani              1908191        14542       14542           14542     100.0       1.0       0
+261509  Restless Amani              1908191         9634        9634            9634     100.0       1.0       0
+261509  Restless Amani              1908191         6939        6939            6939     100.0       1.0       0
+261509  Restless Amani              1908191         6916        6916            6916     100.0       1.0       0
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                     unit    first_s  death_s  life_s
+261509  Restless Amani           1          54.4  100.7      46.3
+261509  Restless Amani           2          56.9  101.9      45.1
+261509  Restless Amani           3          57.5  90.5       33.0
+261509  Restless Amani           4          57.5  99.1       41.6
+261509  Restless Amani           5          63.6  alive     106.9
+261509  Restless Amani           6          64.8  alive     105.7
+261509  Restless Amani           7         163.0  alive       7.5
+261509  Restless Amani           8         166.3  alive       4.2
+261509  Restless Amani           9         166.3  alive       4.2
+261509  Restless Amani           10        166.3  alive       4.2
+261509  Restless Amani           11        166.3  alive       4.2
+261509  Restless Amani           12        166.3  alive       4.2
+261509  Restless Amani           median           8 alive    43.4
+263050  Echo of Jawae            1          60.5  89.3       28.8
+263050  Echo of Jawae            2          61.7  119.0      57.2
+263050  Echo of Jawae            median           0 alive    43.0
+259927  Nek'zali the Soulcoiler  1           0.1  170.5     170.4
+259927  Nek'zali the Soulcoiler  median           0 alive   170.4
+261477  Venomfang Juggernaut     1           1.0  31.7       30.7
+261477  Venomfang Juggernaut     median           0 alive    30.7
+
+check: health lost over the targets 331285823, damage_all 332133591, damage_players 330922244; player damage rows (amount only, absorbs and overkill excluded) 330922244
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability              begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1289855  Hungering Pyre           2            0       0.0      0                           0       0
+1290138  Rending Slash            2            0       0.0      0                           0       0
+1303951  Savage Bellow            1            0       0.0      0                           0       0
+      0  (no cast)                0            0                0                           0       1
+    527  Purify                   0            0                0                           0       0
+    740  Tranquility              0            0                0                           0       0
+    853  Hammer of Justice        0            0                0                           0       0
+   4987  Cleanse                  0            0                0                           0       0
+   5116  Concussive Shot          0            0                0                           0       0
+  19577  Intimidation             0            0                0                           0       0
+  31821  Aura Mastery             0            0                0                           0       0
+  62618  Power Word: Barrier      0            0                0                           0       0
+  88423  Nature's Cure            0            0                0                           0       0
+ 102342  Ironbark                 0            0                0                           0       0
+ 107570  Storm Bolt               0            0                0                           0       0
+ 115450  Detox                    0            0                0                           0       0
+ 116849  Life Cocoon              0            0                0                           0       0
+1284103  Possession Barrage       0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability              issued  refused                  expired  reassigned  landed  missed
+1289855  Hungering Pyre           25  0                              0           0      13       0
+      0  (no cast)               353  range 39, target_dead 2        0          93     183      74
+    527  Purify                    1  0                              0           0       1       0
+    740  Tranquility               4  busy 2                         0           0       2       0
+    853  Hammer of Justice         1  0                              0           0       0       0
+   4987  Cleanse                   1  0                              0           0       1       0
+   5116  Concussive Shot           1  0                              0           0       0       0
+  19577  Intimidation              6  0                              0           0       5       1
+  31821  Aura Mastery              1  0                              0           1       1       0
+  62618  Power Word: Barrier       1  0                              0           0       1       0
+  88423  Nature's Cure             2  0                              0           1       2       0
+ 102342  Ironbark                  2  0                              0           0       2       0
+ 107570  Storm Bolt                1  0                              0           1       0       1
+ 115450  Detox                     1  busy 1                         0           0       0       0
+ 116849  Life Cocoon               1  0                              0           0       1       0
+1284103  Possession Barrage        2  0                              0           0       1       0
+
+Interrupts against the reference (Warcraft Logs, one kill; compare the rates, not the counts)
+  spell  ability              fraction  ref_fraction  kicks/interrupted  ref_kicks/interrupted  ref_begun
+1289855  Hungering Pyre            0.0           0.0                                                    2
+1290138  Rending Slash             0.0
+1303951  Savage Bellow             0.0
+      0  (no cast)
+    527  Purify
+    740  Tranquility
+    853  Hammer of Justice
+   4987  Cleanse
+   5116  Concussive Shot
+  19577  Intimidation
+  31821  Aura Mastery
+  62618  Power Word: Barrier
+  88423  Nature's Cure
+ 102342  Ironbark
+ 107570  Storm Bolt
+ 115450  Detox
+ 116849  Life Cocoon
+1284103  Possession Barrage                      0.0                                                    1
+reference interrupts per kicker spec: none
+reference kick casts that did not land: 1.00
+
+Reference kill: Warcraft Logs aZvACfgMB32thFwY#7 (stacks/active/i1716dr4/tree/docs/evidence/i1716/devourer-dr4/nekzali-the-soulcoiler-aZvACfgMB32thFwY-7.json)
+kill time 170.5 s against the reference 173.2 s, band 173.2 - 216.5 s (x1.25): faster than the reference: mechanics missing or broken
+
+Damage taken by ability against the reference (Warcraft Logs' grouping: one row per ability id, every source merged, melee = 1; amount + absorbed; ratio = ours k/s / reference k/s; low < 0.75, high > 1.33)
+spell    ref_spell  ability                     source                                                                        match        k/s  ref_k/s  ratio  flag                                                        hits  ref_hits  players  ref_players
+1288772  1288772    Soulcoil Rite               Nek'zali the Soulcoiler                                                       id         176.3    173.1   1.02  ok                                                          1718      1225       25  5+
+1294933  1294933    Slithering Flame            Echo of Jawae                                                                 id          25.5     63.8   0.40  low (review: missing or weak mechanic, or positioning)       252       629       12  5+
+1288554  1288554    Latent Cultist              Nek'zali the Soulcoiler                                                       id           3.5     38.9   0.09  low (review: missing or weak mechanic, or positioning)         7        75        6  5+
+1292034  1292034    Possession Barrage          Nek'zali the Soulcoiler                                                       id          32.0     32.2   0.99  ok                                                            96       100       25  5+
+1289855  1289855    Hungering Pyre              Echo of Jawae                                                                 id          12.6     21.2   0.59  low (review: missing or weak mechanic, or positioning)        11        20       11  5+
+1292315  1292315    Uncoiling                   Nek'zali the Soulcoiler                                                       id          24.3     19.8   1.23  ok                                                          1583      1224       25  5+
+1307939  1307939    Corpse Blight               Nek'zali the Soulcoiler                                                       id          11.9     13.2   0.90  ok                                                           937       994       25  5+
+1        1          Melee                       Echo of Jawae, Nek'zali the Soulcoiler, Restless Amani, Venomfang Juggernaut  id          15.0     10.7   1.39  high                                                          64        33        2  5+
+1294729  1294729    Corpse Blight               Restless Amani                                                                id           5.6      9.1   0.61  low (review: missing or weak mechanic, or positioning)       142       225       25  5+
+1295085  1295085    Soul Transfer               Echo of Jawae                                                                 id           2.5      8.9   0.28  low (review: missing or weak mechanic, or positioning)         2         8        2  5+
+1294846  1294846    Anguished Echoes            Nek'zali the Soulcoiler                                                       id           8.8      8.2   1.08  ok                                                            16         9       15  5+
+         124255     Stagger                     Monk-Brewmaster                                                               ref only     0.0      7.4   0.00  missing (review: missing or weak mechanic, or positioning)     0       314        0  1
+1284109  1284109    Hollowing Strikes           Nek'zali the Soulcoiler                                                       id           7.1      6.0   1.19  ok                                                            38        35        2  2
+1287434  1287434    Essence Rend                Nek'zali the Soulcoiler                                                       id           2.9      5.4   0.54  low (review: missing or weak mechanic, or positioning)        16        36        4  4
+         1290390    Soulcoil Well               Nek'zali the Soulcoiler                                                       ref only     0.0      2.0   0.00  missing (review: missing or weak mechanic, or positioning)     0         8        0  5+
+         387846     Fel Armor                   Warlock-Affliction, Warlock-Demonology, Warlock-Destruction                   ref only     0.0      1.9   0.00  missing (review: missing or weak mechanic, or positioning)     0       848        0  3
+         1309786    Refraction                  Mage-Arcane                                                                   ref only     0.0      1.7   0.00  missing (review: missing or weak mechanic, or positioning)     0       147        0  1
+32409    32409      Shadow Word: Death          player                                                                        id           0.8      1.6   0.51  low (review: missing or weak mechanic, or positioning)         4        12        1  2
+         1302265    Omnium Folio                Hunter-BeastMastery, Shaman-Elemental, DemonHunter-Devourer                   ref only     0.0      0.1   0.00  missing (review: missing or weak mechanic, or positioning)     0        30        0  3
+         1292299    Seriously Sharp Seashell    DemonHunter-Devourer                                                          ref only     0.0      0.1   0.00  missing (review: missing or weak mechanic, or positioning)     0        11        0  1
+1290138             Rending Slash               Venomfang Juggernaut                                                          ours only    5.5      0.0         high                                                          36         0        9
+1303951             Savage Bellow               Venomfang Juggernaut                                                          ours only    2.8      0.0         high                                                          21         0       21
+186439              Shadow Mend                 player                                                                        ours only    1.3      0.0         high                                                          33         0        4
+1292899             Latent Cultist              Nek'zali the Soulcoiler                                                       ours only    0.9      0.0         high                                                           1         0        1
+1287955             Rune of Void-Tainted Shell  player                                                                        ours only    0.4      0.0         high                                                          74         0        4
+         1306593    [DNT] Increase Drumming     Ritual Drummer                                                                ref only     0.0      0.0         ok                                                             0         0        0  0
+total 339.6 k/s against the reference 425.1 k/s: ratio 0.80 ok (ref_players 5+: Warcraft Logs lists at most 5 targets per ability)
+boss casts whose spell id is no row above (a cast id differs from the id that deals the damage):
+  1285681 Soulcoil Ignition: n 1
+  1293664 Soulcoil Ignition: n 1
+  1284103 Possession Barrage: n 1; the damage row of the same name: 1292034
+  1295124 Ritual of Awakening: n 1
+  1287533 Gravebound Advance: n 16
+  1289902 Soul Transfer: n 2; the damage row of the same name: 1295085
+  1293211 Soul Transfer: n 1; the damage row of the same name: 1295085
+  1292248 Soul Transfer: n 2; the damage row of the same name: 1295085
+  1294742 Hungering Pyre: n 2; the damage row of the same name: 1289855
+  1299673 Invoke: n 1
+
+Raid damage done 1957.4 k/s against the reference 1886.5 k/s: ratio 1.04
+by target (ours = damage_players: health removed by players and pets; reference = Warcraft Logs' total)
+ entry  name                     units      M  ref_M  ratio  flag
+259927  Nek'zali the Soulcoiler      1  223.0  223.0   1.00  ok
+263050  Echo of Jawae                2   85.9   85.9   1.00  ok
+261509  Restless Amani              12    8.0   17.9   0.45  low
+261477  Venomfang Juggernaut         1   14.0    0.0         high
+259417  Lady Liadrin                 1    0.0    0.0         ok
+
+Spawns: enemy NPC units per entry, ours (hostile creatures that took damage in the pull; a creature nothing damaged is not counted) against the reference's Warcraft Logs instanceCount; per kill and per minute (ours 170.5 s, the reference 173.2 s); ratio = ours per minute / reference per minute; low < 0.75, high > 1.33
+ entry  name                     units  ref_units  ratio/kill  /min  ref_/min  ratio/min  flag
+261509  Restless Amani              12         16         0.8   4.2       5.5       0.76  ok
+263050  Echo of Jawae                2          2         1.0   0.7       0.7       1.02  ok
+259927  Nek'zali the Soulcoiler      1          1         1.0   0.4       0.3       1.02  ok
+263473  Summoner Jawae               0          1         0.0   0.0       0.3       0.00  missing
+259417  Lady Liadrin                 1          0               0.4       0.0             high
+261477  Venomfang Juggernaut         1          0               0.4       0.0             high
+
+Damage by target per phase, ours (players' damage_done rows); phase source: stage notes
+phase  stage         t           entry  name                         M     k/s
+    1  Stage One     0:00-0:47  259927  Nek'zali the Soulcoiler  111.4  2321.1
+    1  Stage One     0:00-0:47  261477  Venomfang Juggernaut      14.0   292.1
+    2  Intermission  0:47-1:58  263050  Echo of Jawae             85.9  1209.7
+    2  Intermission  0:47-1:58  259927  Nek'zali the Soulcoiler   21.9   308.3
+    2  Intermission  0:47-1:58  261509  Restless Amani             7.7   108.2
+    3  Stage Two     1:58-2:50  259927  Nek'zali the Soulcoiler   89.7  1740.8
+    3  Stage Two     1:58-2:50  261509  Restless Amani             0.3     6.6
+
+Damage by target per phase against the reference (phases pair by position; ours cut by stage notes; ratio = ours M / reference M, ratio/s = ours k/s / reference k/s; low < 0.75, high > 1.33, minor = under 1% of the kill's damage)
+phase  stage         ref_phase   entry  name                         M  ref_M  ratio     k/s  ref_k/s  ratio/s  flag
+    1  Stage One             1  259927  Nek'zali the Soulcoiler  111.4  142.0   0.78  2321.1   1993.0      1.2  ok
+    1  Stage One             1  261509  Restless Amani             0.0    7.5   0.00     0.0    105.8      0.0  missing
+    1  Stage One             1  263050  Echo of Jawae              0.0    1.5   0.00     0.0     20.4      0.0  minor
+    1  Stage One             1  261477  Venomfang Juggernaut      14.0    0.0          292.1      0.0           high
+    2  Intermission          2  263050  Echo of Jawae             85.9   84.4   1.02  1209.7   1468.5      0.8  ok
+    2  Intermission          2  261509  Restless Amani             7.7    3.4   2.27   108.2     58.7      1.8  high
+    2  Intermission          2  259927  Nek'zali the Soulcoiler   21.9    0.0          308.3      0.0           high
+    3  Stage Two             3  259927  Nek'zali the Soulcoiler   89.7   80.9   1.11  1740.8   1820.2      1.0  ok
+    3  Stage Two             3  261509  Restless Amani             0.3    7.0   0.05     6.6    157.6      0.0  low
+    3  Stage Two             3  263050  Echo of Jawae              0.0    0.0   0.00     0.0      0.2      0.0  minor
+
+Enemy unit lifetimes against the reference: median seconds from first damage taken to death over the units that died (units alive at the kill are counted apart); ratio = ours / reference; low < 0.75, high > 1.33
+ entry  name                     units  ref_units  alive  ref_alive  median_s  ref_median_s  ratio  flag
+261509  Restless Amani              12         13      8          4      43.4          12.1   3.58  high
+263050  Echo of Jawae                2          2      0          0      43.0          30.5   1.41  high
+259927  Nek'zali the Soulcoiler      1          1      0          1     170.4                       n/a
+261477  Venomfang Juggernaut         1          0      0          0      30.7                       n/a
+
+Reference enemy units (s into the kill)
+ entry  name                     unit    first_s  death_s  life_s
+261509  Restless Amani           1          57.3  69.4     12.1
+261509  Restless Amani           3          59.6  71.2     11.6
+261509  Restless Amani           2          61.9  69.4     7.5
+261509  Restless Amani           4          63.5  71.5     8.0
+261509  Restless Amani           5         114.5  134.8    20.4
+261509  Restless Amani           10        117.4  138.3    20.9
+261509  Restless Amani           8         118.6  133.4    14.8
+261509  Restless Amani           7         119.5  136.1    16.6
+261509  Restless Amani           9         123.2  alive    50.0
+261509  Restless Amani           6         126.3  135.8    9.6
+261509  Restless Amani           14        166.1  alive    7.1
+261509  Restless Amani           13        170.2  alive    3.0
+261509  Restless Amani           11        171.8  alive    1.4
+261509  Restless Amani           median           4 alive  12.1
+263050  Echo of Jawae            1          64.6  99.1     34.5
+263050  Echo of Jawae            2         102.1  128.8    26.6
+263050  Echo of Jawae            median           0 alive  30.5
+259927  Nek'zali the Soulcoiler  0           0.0  alive    173.2
+259927  Nek'zali the Soulcoiler  median           1 alive  -
+
+DPS per spec (median over the spec's players) against the reference kill's same spec
+spec                  n    k/s  ref_n  ref_k/s  ratio  flag
+DemonHunter-Devourer  1  153.8      1    190.8   0.81  ok
+Mage-Arcane           1  141.1      1     56.0   2.52  high
+Hunter-BeastMastery   6  116.7      2    159.4   0.73  low
+Warrior-Arms          1   97.6      2     62.1   1.57  high
+Warrior-Fury          2   92.7      1     26.8   3.46  high
+Evoker-Devastation    1   73.9      0                  n/a
+Paladin-Retribution   4   65.9      0                  n/a
+Druid-Balance         1   56.7      0                  n/a
+Druid-Guardian        1   54.9      0                  n/a
+DeathKnight-Frost     1   44.8      1     29.1   1.54  high
+Warrior-Protection    1   34.7      0                  n/a
+Priest-Discipline     1   24.6      1     15.2   1.62  high
+Monk-Mistweaver       1   17.9      2     36.2   0.49  low
+Paladin-Holy          1    7.0      0                  n/a
+Druid-Restoration     2    4.5      0                  n/a
+reference specs absent from the pull: DeathKnight-Unholy, DemonHunter-Havoc, DemonHunter-Vengeance, Mage-Frost, Monk-Brewmaster, Priest-Shadow, Rogue-Subtlety, Shaman-Elemental, Shaman-Restoration, Warlock-Affliction, Warlock-Demonology, Warlock-Destruction
+
+Raid totals against the reference (k/s: ours over 170.5 s, the reference over 173.2 s)
+metric     k/s  ref_k/s  ratio  flag
+DPS     1957.4   1886.5   1.04
+HPS      357.1    436.7   0.82
+DTPS     339.6    425.1   0.80
+median item level: ours 297.3, reference 302.0
+
+Per role: players and summed k/s (DPS damage done, HPS healing done, DTPS damage taken)
+role     n  ref_n     dps  ref_dps  ratio    hps  ref_hps  ratio   dtps  ref_dtps  ratio  flags
+tank     2      2    89.6     85.8   1.04   20.0     30.5   0.65   43.5      47.8   0.91  hps low
+healer   5      5    58.5    147.6   0.40  294.1    314.2   0.94   69.2      79.6   0.87  dps low
+dps     18     18  1809.2   1653.1   1.09   43.1     92.0   0.47  226.9     297.8   0.76  hps low
+
+Per spec: players and median k/s per player
+spec                   role    n  ref_n    dps  ref_dps  ratio   hps  ref_hps  ratio  dtps  ref_dtps  ratio
+DemonHunter-Vengeance  tank    0      1            50.2                  17.3                   23.8
+Druid-Guardian         tank    1      0   54.9                  15.7                  28.0
+Monk-Brewmaster        tank    0      1            35.6                  13.2                   24.0
+Warrior-Protection     tank    1      0   34.7                   4.3                  15.4
+Druid-Restoration      healer  2      0    4.5                  47.0                  14.3
+Monk-Mistweaver        healer  1      2   17.9     36.2   0.49  65.7     71.7   0.92  13.8      17.0   0.81
+Paladin-Holy           healer  1      0    7.0                  43.8                  13.7
+Priest-Discipline      healer  1      1   24.6     15.2   1.62  90.6     63.7   1.42  13.0      15.9   0.82
+Shaman-Restoration     healer  0      2            30.0                  53.5                   14.9
+DeathKnight-Frost      dps     1      1   44.8     29.1   1.54  12.4      6.8   1.83  13.7      19.0   0.72
+DeathKnight-Unholy     dps     0      1            28.0                   5.5                   20.9
+DemonHunter-Devourer   dps     1      1  153.8    190.8   0.81   8.3      9.0   0.93  13.6      13.4   1.02
+DemonHunter-Havoc      dps     0      1            82.7                   5.8                   16.4
+Druid-Balance          dps     1      0   56.7                   0.3                  13.3
+Evoker-Devastation     dps     1      0   73.9                   0.1                  11.4
+Hunter-BeastMastery    dps     6      2  116.7    159.4   0.73   0.0      1.5   0.00  12.5      16.2   0.77
+Mage-Arcane            dps     1      1  141.1     56.0   2.52   0.0      0.3   0.00  11.6      14.6   0.80
+Mage-Frost             dps     0      1            53.8                   3.5                   16.3
+Paladin-Retribution    dps     4      0   65.9                   4.1                  12.4
+Priest-Shadow          dps     0      1           120.9                  16.0                   15.7
+Rogue-Subtlety         dps     0      1           227.0                   9.7                   18.0
+Shaman-Elemental       dps     0      2            93.8                   1.2                   14.5
+Warlock-Affliction     dps     0      1           116.8                   8.7                   16.4
+Warlock-Demonology     dps     0      1            53.6                   7.5                   18.4
+Warlock-Destruction    dps     0      1            37.1                   4.6                   16.9
+Warrior-Arms           dps     1      2   97.6     62.1   1.57   1.0      3.7   0.28  13.4      16.6   0.81
+Warrior-Fury           dps     2      1   92.7     26.8   3.46   2.9      1.7   1.64  12.6      17.3   0.73
+
+Cooldowns used per spec: casts of spells with a DB2 cooldown of 60 s or more, summed over the spec's players; /min = casts per player per minute of the fight (ours 171 s, the reference 173 s); a spell another cast triggers is not a cast
+spec                   n  ref_n  ours                                                                                                                                                                                                      reference                                                                                                                                                                                                                                                                          ratio per minute
+DemonHunter-Vengeance  0      1  -                                                                                                                                                                                                         Fiery Brand 3 (1.04/min), Metamorphosis 3 (1.04/min), Sigil of Spite 3 (1.04/min)                                                                                                                                                                                                  -
+Druid-Guardian         1      0  Lunar Beam 4 (1.41/min), Empowering Venom 2 (0.70/min), Incarnation: Guardian of Ursoc 1 (0.35/min)                                                                                                       -                                                                                                                                                                                                                                                                                  Lunar Beam  high (review), Empowering Venom  high (review), Incarnation: Guardian of Ursoc  high (review)
+Monk-Brewmaster        0      1  -                                                                                                                                                                                                         Celestial Infusion 3 (1.04/min), Exploding Keg 3 (1.04/min), Invoke Niuzao, the Black Ox 2 (0.69/min), Touch of Death 1 (0.35/min)                                                                                                                                                 -
+Warrior-Protection     1      0  Avatar 3 (1.06/min), Seed of the Devouring Wild 2 (0.70/min), Disrupting Shout 1 (0.35/min)                                                                                                               -                                                                                                                                                                                                                                                                                  Avatar  high (review), Seed of the Devouring Wild  high (review), Disrupting Shout  high (review)
+Druid-Restoration      2      0  Nature's Swiftness 4 (0.70/min), Ironbark 2 (0.35/min), Soulcoiler Ritual Vessel 2 (0.35/min), Tranquility 2 (0.35/min), Convoke the Spirits 1 (0.18/min)                                                 -                                                                                                                                                                                                                                                                                  Nature's Swiftness  high (review), Ironbark  high (review), Soulcoiler Ritual Vessel  high (review), Tranquility  high (review), Convoke the Spirits  high (review)
+Monk-Mistweaver        1      2  Latent Purifier 2 (0.70/min), Soulcoiler Ritual Vessel 2 (0.70/min), Celestial Conduit 1 (0.35/min), Invoke Yu'lon, the Jade Serpent 1 (0.35/min), Life Cocoon 1 (0.35/min), Touch of Death 1 (0.35/min)  Invoke Chi-Ji, the Red Crane 3 (0.52/min), Touch of Death 3 (0.52/min), Freightrunner's Flask 2 (0.35/min), Celestial Conduit 1 (0.17/min), Fortifying Brew 1 (0.17/min), Revival 1 (0.17/min)                                                                                     Latent Purifier  high (review), Soulcoiler Ritual Vessel  high (review), Celestial Conduit 2.03 high (review), Invoke Yu'lon, the Jade Serpent  high (review), Life Cocoon  high (review), Touch of Death 0.68
+Paladin-Holy           1      0  Divine Toll 3 (1.06/min), Aura Mastery 1 (0.35/min), Avenging Wrath 1 (0.35/min)                                                                                                                          -                                                                                                                                                                                                                                                                                  Divine Toll  high (review), Aura Mastery  high (review), Avenging Wrath  high (review)
+Priest-Discipline      1      1  Freightrunner's Flask 2 (0.70/min), Desperate Prayer 1 (0.35/min), Evangelism 1 (0.35/min), Power Infusion 1 (0.35/min), Power Word: Barrier 1 (0.35/min)                                                 Power Infusion 1 (0.35/min), Ultimate Penitence 1 (0.35/min)                                                                                                                                                                                                                       Freightrunner's Flask  high (review), Desperate Prayer  high (review), Evangelism  high (review), Power Infusion 1.02, Power Word: Barrier  high (review)
+Shaman-Restoration     0      2  -                                                                                                                                                                                                         Nature's Swiftness 4 (0.69/min), Soulcoiler Ritual Vessel 2 (0.35/min), Ascendance 1 (0.17/min), Berserking 1 (0.17/min), Bloodlust 1 (0.17/min), Capacitor Totem 1 (0.17/min), Earth Elemental 1 (0.17/min), Healing Tide Totem 1 (0.17/min), Ophidian Bone Whistle 1 (0.17/min)  -
+DeathKnight-Frost      1      1  Raise Dead 2 (0.70/min), Breath of Sindragosa 1 (0.35/min), Frostwyrm's Fury 1 (0.35/min)                                                                                                                 Frostwyrm's Fury 3 (1.04/min), Anti-Magic Shell 2 (0.69/min), Breath of Sindragosa 1 (0.35/min), Spirit-Rending Poison 1 (0.35/min)                                                                                                                                                Raise Dead  high (review), Breath of Sindragosa 1.02, Frostwyrm's Fury 0.34
+DeathKnight-Unholy     0      1  -                                                                                                                                                                                                         Army of the Dead 2 (0.69/min), Anti-Magic Shell 1 (0.35/min)                                                                                                                                                                                                                       -
+DemonHunter-Devourer   1      1  Soul Immolation 8 (2.81/min), Predator's Wake 5 (1.76/min), Freightrunner's Flask 2 (0.70/min), The Hunt 1 (0.35/min)                                                                                     Soul Immolation 6 (2.08/min), Predator's Wake 5 (1.73/min), Freightrunner's Flask 2 (0.69/min), The Hunt 2 (0.69/min)                                                                                                                                                              Soul Immolation 1.35 high (review), Predator's Wake 1.02, Freightrunner's Flask 1.02, The Hunt 0.51
+DemonHunter-Havoc      0      1  -                                                                                                                                                                                                         The Hunt 3 (1.04/min)                                                                                                                                                                                                                                                              -
+Druid-Balance          1      0  Fury of Elune 6 (2.11/min), Incarnation: Chosen of Elune 1 (0.35/min)                                                                                                                                     -                                                                                                                                                                                                                                                                                  Fury of Elune  high (review), Incarnation: Chosen of Elune  high (review)
+Evoker-Devastation     1      0  Empowering Venom 2 (0.70/min), Tip the Scales 2 (0.70/min), Deep Breath 1 (0.35/min), Dragonrage 1 (0.35/min)                                                                                             -                                                                                                                                                                                                                                                                                  Empowering Venom  high (review), Tip the Scales  high (review), Deep Breath  high (review), Dragonrage  high (review)
+Hunter-BeastMastery    6      2  Bestial Wrath 36 (2.11/min), Survival of the Fittest 18 (1.06/min), Intimidation 6 (0.35/min), Voracious Heart of Ula'tek 4 (0.23/min), Exhilaration 1 (0.06/min), Font of Venomous Rage 1 (0.06/min)     Bestial Wrath 12 (2.08/min), Voracious Heart of Ula'tek 4 (0.69/min), Blood Fury 2 (0.35/min), Nalorakk's Strength Charm 1 (0.17/min)                                                                                                                                              Bestial Wrath 1.02, Survival of the Fittest  high (review), Intimidation  high (review), Voracious Heart of Ula'tek 0.34, Exhilaration  high (review), Font of Venomous Rage  high (review)
+Mage-Arcane            1      1  Arcane Surge 2 (0.70/min), Freightrunner's Flask 2 (0.70/min), Time Warp 1 (0.35/min)                                                                                                                     Arcane Surge 2 (0.69/min), Mirror Image 2 (0.69/min)                                                                                                                                                                                                                               Arcane Surge 1.02, Freightrunner's Flask  high (review), Time Warp  high (review)
+Mage-Frost             0      1  -                                                                                                                                                                                                         Frozen Orb 1 (0.35/min), The King's Unyielding Wind 1 (0.35/min)                                                                                                                                                                                                                   -
+Paladin-Retribution    4      0  Divine Toll 18 (1.58/min), Divine Protection 12 (1.06/min), Execution Sentence 9 (0.79/min), Avenging Wrath 6 (0.53/min), Noxious Venom Gland 2 (0.18/min), Seed of the Devouring Wild 2 (0.18/min)       -                                                                                                                                                                                                                                                                                  Divine Toll  high (review), Divine Protection  high (review), Execution Sentence  high (review), Avenging Wrath  high (review), Noxious Venom Gland  high (review), Seed of the Devouring Wild  high (review)
+Priest-Shadow          0      1  -                                                                                                                                                                                                         Freightrunner's Flask 2 (0.69/min), Halo 2 (0.69/min), Power Infusion 2 (0.69/min), Voidform 2 (0.69/min), Berserking 1 (0.35/min), Vampiric Embrace 1 (0.35/min)                                                                                                                  -
+Rogue-Subtlety         0      1  -                                                                                                                                                                                                         Shadow Blades 2 (0.69/min), Sprint 2 (0.69/min), Vanish 2 (0.69/min), Voracious Heart of Ula'tek 2 (0.69/min), Ancestral Call 1 (0.35/min)                                                                                                                                         -
+Shaman-Elemental       0      2  -                                                                                                                                                                                                         Stormkeeper 8 (1.39/min), Ascendance 3 (0.52/min), Freightrunner's Flask 2 (0.35/min), Astral Shift 1 (0.17/min), Font of Venomous Rage 1 (0.17/min), Spiritwalker's Grace 1 (0.17/min)                                                                                            -
+Warlock-Affliction     0      1  -                                                                                                                                                                                                         Blood Fury 2 (0.69/min), Malevolence 2 (0.69/min), Summon Darkglare 2 (0.69/min), Ophidian Bone Whistle 1 (0.35/min)                                                                                                                                                               -
+Warlock-Demonology     0      1  -                                                                                                                                                                                                         Summon Demonic Tyrant 3 (1.04/min), Grimoire: Imp Lord 2 (0.69/min)                                                                                                                                                                                                                -
+Warlock-Destruction    0      1  -                                                                                                                                                                                                         Malevolence 3 (1.04/min), Summon Infernal 2 (0.69/min)                                                                                                                                                                                                                             -
+Warrior-Arms           1      2  Avatar 2 (0.70/min), Bladestorm 2 (0.70/min), Seed of the Devouring Wild 2 (0.70/min)                                                                                                                     Bladestorm 6 (1.04/min), Avatar 5 (0.87/min), Blood Fury 4 (0.69/min), Die by the Sword 1 (0.17/min), Potion of Recklessness 1 (0.17/min), Rallying Cry 1 (0.17/min)                                                                                                               Avatar 0.81, Bladestorm 0.68, Seed of the Devouring Wild  high (review)
+Warrior-Fury           2      1  Recklessness 7 (1.23/min), Bladestorm 3 (0.53/min), Tattered Amani War Banner 2 (0.35/min)                                                                                                                -                                                                                                                                                                                                                                                                                  Recklessness  high (review), Bladestorm  high (review), Tattered Amani War Banner  high (review)
+
+Each bot against its own reference player (stage files: stacks/active/i1716dr4/tree/docs/evidence/i1716/devourer-dr4/cy-e.stage)
+
+Raereilcye  Monk-Mistweaver  against Monk-Mistweaver 1  (item level 294.7 / 312.0)
+  reference stats: Intellect 2837, crit 1052, haste 799, mastery 748, versatility 65
+  our stats: encounter 5, primary Intellect, primary_value 2531, crit 772, haste 911, mastery 768, versatility 128, stamina 30581, item_level 294.7
+  active 96.1 s / 170.0 s   damage 17.9 / 40.8 k/s   healing 65.7 / 76.5 k/s   (ours / reference)
+ability                       kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Rising Sun Kick               damage       0         47                   73594             0      19970     0.00    58.5  missing     <<
+Ancient Teachings             healing      0          0                                  3619      33928     0.11    52.4  amount low  <<
+Gust of Mists                 healing      0          0                                  2678      13641     0.20    21.1  amount low  <<
+Jadefire Stomp                damage       0          0                                     0       5938     0.00    17.4  missing     <<
+Blackout Kick                 damage       5         26     28342         22424    1.3    831       3366     0.25     9.9  casts low   <<
+Invoke Chi-Ji, the Red Crane  healing      0          1                 1086285             0       6272     0.00     9.7  missing     <<
+Spinning Crane Kick           damage       0         13                   42140             0       3163     0.00     9.3  missing     <<
+Way of the Crane              healing      0          0                                     0       5658     0.00     8.7  missing     <<
+Spiritfont                    healing      0          0                                     0       5255     0.00     8.1  missing     <<
+Melee                         damage       0          0                                  1308       1708     0.77     5.0  amount low  <<
+  cooldown casts (ours / reference): Freightrunner's Flask 0/2 (0.00/0.69 per min) MISSING, Invoke Chi-Ji, the Red Crane 0/1 (0.00/0.35 per min) MISSING, Revival 0/1 (0.00/0.35 per min) MISSING, Touch of Death 1/1 (0.35/0.35 per min), Celestial Conduit 1/0 (0.35/0.00 per min), Invoke Yu'lon, the Jade Serpent 1/0 (0.35/0.00 per min), Latent Purifier 2/0 (0.70/0.00 per min), Life Cocoon 1/0 (0.35/0.00 per min), Soulcoiler Ritual Vessel 2/0 (0.70/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                             spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Yu'lon's Grace                   414143   16.2                   48.8                 none=45, pull=1
+Dance of the Wind                432180   15.5                  100.0                 none=43, pull=1
+Rune of Burning Haste            1287774  12.0                   94.7                 proc:1279599/119611=26, proc:1279599/124682=2, proc:1279599/343737=2
+Vivacious Vivification           392883   10.6                   85.7                 proc:388812/467307=28, proc:388812/468179=2
+Teachings of the Monastery       202090    4.9                   13.8                 proc:116645/100780=14
+Mana Tea                         115867    3.9                   86.0                 proc:115869/124682=3, proc:115869/115151=2, proc:115869/116670=2
+Chi-Ji's Swiftness               443569    3.9                   14.4                 spell:457917=6, proc:443294/116680=3, proc:1262667/116670=1
+Venomcursed Haste                1307927   3.9                   64.1                 proc:1307928/100780=3, proc:1307928/115151=2, proc:1307928/100784=1
+Rising Sun Kick                  1296687   3.2                   14.7                 spell:467307=9
+Renewing Mist                    119611    2.5                   17.0                 spell:467307=4, none=2, spell:115151=1
+Strength of the Black Ox         443112    2.5                   58.9                 proc:443087/100780=2, proc:443087/116670=2, proc:460127/100780=1
+Secret Infusion                  388497    2.1                   54.8                 proc:116680/115151=6
+Heart of the Jade Serpent        443421    2.1                   22.6                 proc:443294/116680=3, proc:1262667/116670=1, pull=1
+Ox Stance                        443574    2.1                   28.1                 none=6
+Tiger Stance                     443575    2.1                   24.2                 none=5, pull=1
+Serpent Stance                   443576    2.1                   24.2                 none=6
+Venomcursed Ascendance           1317581   2.1                   43.8                 proc:1317582/115151=2, proc:1317582/116680=1, proc:1317582/1291894=1
+Crane Stance                     443572    1.8                   23.5                 none=5
+Spiritfont                       1260565   1.8                   52.9                 proc:1260680/116680=3, proc:1260511/116670=1, pull=1
+Rune of Lingering                1287665   1.8                   23.4                 proc:1279599/119611=2, proc:1279599/343737=2, proc:1279599/124682=1
+Thunder Focus Tea                116680    1.4                   16.6                 none=3, pull=1
+Mana Tea                         115294    0.7                    2.0                 none=2
+Invoke Yu'lon, the Jade Serpent  322118    0.7                   26.5                 none=1, pull=1
+Secret Infusion                  388498    0.7                   43.4                 proc:116680/124682=2
+Courage of the White Tiger       460127    0.7                   31.8                 pull=1, spell:322118=1
+Spiritfont                       1260670   0.7                    9.4                 proc:1260565/124682=2
+Soulcoiler Ritual Vessel         1291894   0.7                    2.0                 none=2
+Latent Purifier                  1307641   0.7                    7.0                 none=2
+Lifecycles                       197916    0.4                    8.8                 spell:124682=1
+Secret Infusion                  388496    0.4                  100.0                 pull=1
+Flight Style: Steady             404468    0.4                  100.0                 pull=1
+Celestial Conduit                443028    0.4                    1.8                 none=1
+Unity Within                     443592    0.4                    0.9                 spell:443028=1
+Soothing Mist                    1260617   0.4                    4.7                 proc:1260565/124682=1
+Chi Cocoon                       1260681   0.4                    0.7                 proc:1260565/124682=1
+Fury of the Dead                 1296934   0.4                  100.0                 pull=1
+Ward of the Uncoiled             1305773   0.4                  100.0                 pull=1
+
+Dunoubrelcye  Priest-Discipline  against Priest-Discipline 1  (item level 317.7 / 293.0)
+  reference stats: Intellect 2641, crit 751, haste 671, mastery 663, versatility 371
+  our stats: encounter 5, primary Intellect, primary_value 3291, crit 498, haste 821, mastery 1212, versatility 361, stamina 40992, item_level 317.7
+  active 155.1 s / 169.7 s   damage 24.6 / 15.2 k/s   healing 90.6 / 63.7 k/s   (ours / reference)
+ability                         kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Void Shield                     healing     18         13    298900        262199    1.1  31552      19679     1.60    40.1  casts high     <<
+Penance                         damage      27         26     47228         34525    1.4   7478       5182     1.44    40.0  per-cast high  <<
+Atonement                       healing      0          0                                 34185      11601     2.95    23.7  amount high    <<
+Ultimate Penitence              damage       0          1                  415707             0       2400     0.00    18.5  missing        <<
+Smite                           damage      67         39     17350          9916    1.7   6817       2233     3.05    17.2  casts high     <<
+Piety                           healing      0          0                                 12922       6477     2.00    13.2  amount high    <<
+Void Shield                     damage      18         13     22870         20897    1.1   2414       1568     1.54    12.1  casts high     <<
+Shadow Word: Pain               damage       8          5     64318         54208    1.2   3017       1565     1.93    12.1  casts high     <<
+Power Word: Shield              healing      3         10     57417        102346    0.6   1010       5909     0.17    12.1  casts low      <<
+Void Shield (Unfolding Vision)  healing      0          0                                  2240       5359     0.42    10.9  amount low     <<
+  cooldown casts (ours / reference): Power Infusion 1/1 (0.35/0.35 per min), Ultimate Penitence 0/1 (0.00/0.35 per min) MISSING, Desperate Prayer 1/0 (0.35/0.00 per min), Evangelism 1/0 (0.35/0.00 per min), Freightrunner's Flask 2/0 (0.70/0.00 per min), Power Word: Barrier 1/0 (0.35/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                    spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Twist of Fate           390978   38.7                   66.4                 proc:390972/47666=24, proc:390972/443126=20, proc:390972/1253828=18
+Weal and Woe            390787   35.5                   67.1                 proc:390786/47666=96, proc:390786/47750=4, pull=1
+Rune of Burning Haste   1287774  10.9                   89.5                 proc:1279599/589=12, proc:1279599/47666=5, proc:1279599/81751=4
+Borrowed Time           390692    7.4                   49.5                 proc:390691/1253593=18, proc:390691/17=3
+Atonement               194384    7.0                  100.0                 spell:1253593=18, pull=1, spell:194509=1
+Master the Darkness     1253591   6.7                   19.3                 proc:1253590/47540=10, proc:1253590/8092=9
+Void Shield             1253593   6.7                   83.2                 none=18, pull=1
+Power of the Dark Side  198069    4.6                   29.2                 spell:8092=9, proc:198068/589=4
+Power of the Dark Side  225795    3.9                   29.2                 spell:198069=11
+Frenzied Focus          1241762   3.9                   72.5                 proc:1241723/81751=6, proc:1241723/1253593=1, proc:1241723/47666=1
+Arcanoweave Insight     1229746   3.2                   73.0                 proc:1229511/589=3, proc:1229511/1287663=2, proc:1229511/1253828=1
+Dark Transference       1307795   3.2                    4.1                 spell:8092=9
+Surge of Light          114255    2.8                   20.5                 proc:109186/585=7, proc:109186/1253593=1
+Fade                    586       1.8                   29.3                 none=5
+Angelic Feather         121557    1.1                    8.8                 spell:121536=3
+Power Infusion          10060     0.7                   10.5                 none=1, pull=1
+Harsh Discipline        373183    0.7                    6.1                 spell:194509=2
+Freightrunner's Flask   1250533   0.7                   17.6                 none=2
+Desperate Prayer        19236     0.4                    5.9                 none=1
+Power Word: Fortitude   21562     0.4                  100.0                 pull=1
+Penance                 47757     0.4                    0.7                 none=1
+Archangel               81700     0.4                   10.6                 spell:472433=1
+Power Word: Barrier     81782     0.4                    6.5                 none=1
+Flight Style: Steady    404468    0.4                  100.0                 pull=1
+Evangelism              472433    0.4                   97.4                 none=1
+Hunter's Ritual Stone   1295897   0.4                  100.0                 pull=1
+Fury of the Dead        1296934   0.4                  100.0                 pull=1
+
+Flodimcye  DeathKnight-Frost  against DeathKnight-Frost 1  (item level 275.9 / 275.0)
+  reference stats: Strength 1749, crit 741, haste 659, mastery 552, versatility 211
+  our stats: encounter 5, primary Strength, primary_value 2249, crit 874, haste 156, mastery 373, versatility 536, stamina 25364, item_level 275.9
+  active 111.2 s / 155.9 s   damage 44.8 / 29.1 k/s   healing 12.4 / 6.8 k/s   (ours / reference)
+ability                  kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Frost Shield             healing      0          0                                 11613       3050     3.81    49.4  amount high  <<
+Obliterate               damage      42         29     39979         30316    1.3   9847       5076     1.94    27.3  casts high   <<
+Melee                    damage       0          0                                  7590       4835     1.57    26.0  amount high  <<
+Anti-Magic Shell         healing      0          2                  112596             0       1300     0.00    21.0  missing      <<
+Frost Strike             damage      36         29     22791         20375    1.1   4812       3411     1.41    18.3  casts high   <<
+Howling Blast            damage      19         26     57426         18701    3.1   6399       2807     2.28    15.1  casts low    <<
+Death Pact               healing      0          0                                     0        833     0.00    13.5  missing      <<
+Frost Fever              damage       0          0                                  2854       2465     1.16    13.3
+Holy Retributor's Order  healing      0          0                                     0        655     0.00    10.6  missing      <<
+Leech                    healing      0          0                                     0        342     0.00     5.5  missing      <<
+  cooldown casts (ours / reference): Frostwyrm's Fury 1/3 (0.35/1.04 per min), Anti-Magic Shell 0/2 (0.00/0.69 per min) MISSING, Breath of Sindragosa 1/1 (0.35/0.35 per min), Spirit-Rending Poison 0/1 (0.00/0.35 per min) MISSING, Raise Dead 2/0 (0.70/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                         spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Freezing Tempest             1297365  40.8                   89.1                 proc:1296652/196771=32, proc:1296652/195975=22, proc:1296652/49184=18
+Frost Shield                 207203   30.6                   93.8                 proc:207200/swing=86, pull=1
+Killing Machine              51124    22.5                   54.8                 none=21, proc:51128/swing=16, spell:441424=12
+Devastating Power            1310414  20.8                  100.0                 proc:1310404/49020=19, proc:1310404/49143=14, proc:1310404/196771=9
+Bonegrinder                  377101   19.7                   79.8                 none=45, spell:439843=11
+Killing Streak               1230916  19.0                   85.4                 none=53, pull=1
+Icy Talons                   194879   14.1                   92.7                 proc:194878/49143=36, proc:194878/49998=2, proc:194878/1249658=1
+Bind in Darkness             443532   10.6                  100.0                 proc:440031/59052=29, pull=1
+Rime                         59052    10.2                   39.8                 proc:59057/325461=28, proc:59057/207230=1
+Empower Rune Weapon          1230959   3.9                   88.3                 none=11
+Precision of the Dragonhawk  1241761   3.9                   61.9                 proc:1241722/49020=6, proc:1241722/49143=3, proc:1241722/48265=1
+Bonegrinder                  377103    3.2                   48.9                 none=8, spell:439843=1
+Light's Justice              1309766   3.2                   45.3                 proc:1309762/55095=3, proc:1309762/swing=3, proc:1309762/196771=1
+Exterminate                  441416    2.8                   21.5                 spell:439843=4, proc:434765/1264084=3, proc:434765/325464=1
+Frozen Dominion              377253    1.8                   35.8                 spell:196771=4, pull=1
+Pillar of Frost              51271     1.4                   24.0                 none=3, pull=1
+Obliteration                 207256    1.4                   24.0                 proc:281238/51271=3, pull=1
+Enduring Strength            377192    1.4                   24.0                 proc:377190/51271=3, pull=1
+Enduring Strength            377195    1.4                   24.6                 none=4
+Remorseless Winter           1233152   1.4                   24.0                 spell:51271=3, pull=1
+Swift and Painful            469169    1.1                   14.1                 spell:436304=3
+Death's Advance              48265     0.7                   11.7                 none=2
+Recently Used Death Strike   180612    0.7                    2.3                 spell:49998=2
+March of Darkness            391547    0.7                    3.5                 proc:391546/48265=2
+Breath of Sindragosa         1249658   0.7                    5.4                 none=1, pull=1
+Flight Style: Steady         404468    0.4                  100.0                 pull=1
+Fury of the Dead             1296934   0.4                  100.0                 pull=1
+
+Kriadrarcye  Mage-Arcane  against Mage-Arcane 1  (item level 312.1 / 284.0)
+  reference stats: Intellect 2359, crit 704, haste 783, mastery 685, versatility 224
+  our stats: encounter 5, primary Intellect, primary_value 3090, crit 598, haste 997, mastery 1149, versatility 303, stamina 36658, item_level 312.1
+  active 165.1 s / 166.6 s   damage 141.1 / 56.0 k/s   healing 0.0 / 0.3 k/s   (ours / reference)
+ability                 kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Leech                   healing      0          0                                     0        242     0.00    87.4  missing     <<
+Arcane Missiles         damage      38         30    196202        112046    1.8  43723      19407     2.25    42.3  casts high  <<
+Arcane Barrage          damage      28         21    145214         92040    1.6  23844      11159     2.14    24.3  casts high  <<
+Prismatic Bolt          damage      15          8    361299        196276    1.8  31782       9065     3.51    19.8  casts high  <<
+Omnium Folio            healing      0          0                                     0         35     0.00    12.6  missing     <<
+Arcane Blast            damage      34         11     65893         58394    1.1  13138       3708     3.54     8.1  casts high  <<
+Touch of the Magi       damage       4          3    532408        144551    3.7  12489       2504     4.99     5.5  casts high  <<
+Arcane Orb              damage       8          0    168519                        7906          0              0.0
+Meteorite               damage       0          0                                  3787          0              0.0
+Rune of Unleashed Fire  damage       0          0                                  1341          0              0.0
+  cooldown casts (ours / reference): Arcane Surge 2/2 (0.70/0.69 per min), Mirror Image 0/2 (0.00/0.69 per min) MISSING, Freightrunner's Flask 2/0 (0.70/0.00 per min), Time Warp 1/0 (0.35/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                        spell     /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Cumulative Power            1296930  106.6                   62.9                 none=303
+Clearcasting                263725    15.5                   41.9                 spell:1295924=15, spell:44425=8, spell:449569=5
+Brainstorm                  461531    15.5                   85.3                 spell:1295924=15, spell:44425=8, spell:449569=5
+Rune of Critical Power      1287772   12.0                   92.6                 proc:1279599/30451=11, proc:1279599/1295924=7, proc:1279599/7268=5
+Overflowing Energy          394195     7.4                   80.2                 proc:390218/44425=21
+Arcane Salvo                1242974    7.0                   79.1                 none=11, spell:1295924=4, spell:153626=3
+Prismatic Bolt!             1295942    6.7                   47.7                 spell:44425=18, pull=1
+Intuition                   1223797    6.0                   11.2                 none=9, spell:30451=5, spell:1295924=3
+Akil'zon's Rite             1297664    3.9                   76.8                 proc:1297654/7268=4, proc:1297654/30451=3, proc:1297654/1295924=2
+Spellfire Sphere            448604     3.5                   81.1                 proc:448601/5143=4, proc:448601/30451=2, proc:448601/44425=2
+Arcanoweave Insight         1229746    2.8                   58.6                 proc:1229511/1287663=4, proc:1229511/7268=3, proc:1229511/321507=1
+Overpowered Missiles        1277009    2.1                    9.2                 spell:1295924=4, none=1, proc:79684/30451=1
+Shimmer                     212653     1.8                    1.9                 none=5
+Mana Cascade                449322     1.4                   94.4                 none=1, spell:1295924=1, spell:30451=1
+Prismatic Barrier           235450     0.7                    1.0                 none=2
+Arcane Surge                365362     0.7                   23.2                 spell:365350=2
+Arcane Phoenix              448659     0.7                   23.2                 spell:365350=2
+Arcane Soul                 451038     0.7                    4.7                 none=2
+Freightrunner's Flask       1250533    0.7                   17.6                 none=2
+Arcane Intellect            1459       0.4                  100.0                 pull=1
+Flight Style: Steady        404468     0.4                  100.0                 pull=1
+Flask of the Blood Knights  1235110    0.4                  100.0                 pull=1
+Powerful Eversong Diamond   1258209    0.4                  100.0                 pull=1
+Fury of the Dead            1296934    0.4                  100.0                 pull=1
+Halazzi's Rite              1297663    0.4                    8.8                 proc:1297654/1295924=1
+Ward of the Uncoiled        1305773    0.4                  100.0                 pull=1
+
+Zalamcye  DemonHunter-Devourer  against DemonHunter-Devourer 1  (item level 327.6 / 327.0)
+  reference stats: Intellect 4069, crit 975, haste 773, mastery 1058, versatility 117
+  our stats: encounter 5, primary Intellect, primary_value 3998, crit 882, haste 984, mastery 822, versatility 628, stamina 43178, item_level 327.6
+  active 155.9 s / 173.1 s   damage 153.8 / 190.8 k/s   healing 8.3 / 9.0 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Leech               healing      0          0                                     0       4367     0.00    48.8  missing       <<
+Consume Soul        healing      0          0                                  5184       2804     1.85    31.3  amount high   <<
+Cull                damage      15         18    274779        293868    0.9  24171      30539     0.79    25.7  amount low    <<
+Reap                damage      17         21    175994        241016    0.7  17546      29221     0.60    24.6  per-cast low  <<
+Collapsing Star     damage       5          6    653842        630469    1.0  19172      21840     0.88    18.4
+Void Ray            damage      15         13    286671        251396    1.1  25217      18868     1.34    15.9  amount high   <<
+The Hunt            damage       1          2   1519995       1574144    1.0   8914      18176     0.49    15.3  amount low    <<
+Soul Immolation     healing      8          6     60327         38033    1.6   2830       1317     2.15    14.7  casts high    <<
+First In, Last Out  healing      0          0                                     0        243     0.00     2.7  missing       <<
+Omnium Folio        healing      0          0                                     0        224     0.00     2.5  missing       <<
+  cooldown casts (ours / reference): Soul Immolation 8/6 (2.81/2.08 per min), Predator's Wake 5/5 (1.76/1.73 per min), Freightrunner's Flask 2/2 (0.70/0.69 per min), The Hunt 1/2 (0.35/0.69 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                       spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Soul Fragments             1245577  90.8                   91.3                 spell:1223412=257, pull=1
+Soul Fragments             1245584  90.8                  100.0                 none=257, pull=1
+Feast of Souls             1232310  89.0                   96.7                 spell:1223628=253
+Rune of Critical Power     1287772   8.8                   90.8                 proc:1279599/473662=5, proc:1279599/1213649=3, proc:1279599/1217610=3
+Moment of Craving          1238495   6.0                   10.2                 none=15, spell:1217610=1, spell:473662=1
+Void Ray                   473728    5.3                   19.8                 none=15
+Vengeful Retreat           232709    4.2                    0.6                 none=12
+Reaper's Toll              1245523   4.2                   10.9                 spell:1245483=5, spell:1259431=5, spell:1217607=2
+Voidstep                   1223157   3.9                    1.3                 spell:1245470=11
+Reaper's Toll              1245470   3.9                    6.5                 none=11
+Venomcursed Ascendance     1317581   3.9                   65.6                 proc:1317582/1217610=2, proc:1317582/1221150=1, proc:1317582/1223423=1
+Voidrush                   1272778   3.5                    8.8                 spell:1245483=5, spell:1259431=5
+Soul Immolation            1241937   2.8                   22.9                 none=8
+Halazzi's Rite             1297663   2.5                   39.4                 proc:1297654/1221150=2, proc:1297654/1214595=1, proc:1297654/1217610=1
+Venomcursed Haste          1307927   2.5                   46.1                 proc:1307928/1242475=2, proc:1307928/1214595=1, proc:1307928/1241532=1
+The Hunt                   370967    2.1                    5.3                 none=6
+Arcanoweave Insight        1229746   2.1                   52.7                 proc:1229511/1242475=2, proc:1229511/1287663=2, proc:1229511/1217610=1
+Collapsing Star            1221171   1.8                   24.1                 spell:1223423=3, spell:1217605=2
+Collapsing Star            1227702   1.8                   48.4                 spell:1223423=5
+Jan'alai's Rite            1297655   1.4                   25.8                 proc:1297654/1213649=1, proc:1297654/1214595=1, proc:1297654/473662=1
+Enduring Torment           453314    1.1                   47.2                 none=2, pull=1
+Void Metamorphosis         1225789   1.1                   47.2                 spell:1223423=2, pull=1
+Soulburst                  1297433   1.1                    8.0                 spell:1226019=2, spell:1245453=1
+Metamorphosis              201453    0.7                    1.2                 none=2
+Can Metamorphosis          1213809   0.7                    2.3                 spell:1223423=2
+Void Metamorphosis         1217607   0.7                   52.5                 none=2
+Impending Apocalypse       1227338   0.7                   38.9                 spell:1221150=2
+Hungering Slash            1239525   0.7                    1.3                 spell:1245412=2
+Emptiness                  1242504   0.7                   49.3                 spell:1223423=2
+Demonsurge                 1245496   0.7                   52.5                 spell:1217605=2
+Freightrunner's Flask      1250533   0.7                   17.6                 none=2
+Volatile Instinct          1272462   0.7                    3.7                 spell:1217605=2
+Flight Style: Steady       404468    0.4                  100.0                 pull=1
+Monster Rising             452550    0.4                  100.0                 pull=1
+Powerful Eversong Diamond  1258209   0.4                  100.0                 pull=1
+Hunter's Ritual Stone      1295897   0.4                  100.0                 pull=1
+Fury of the Dead           1296934   0.4                  100.0                 pull=1
+Akil'zon's Rite            1297664   0.4                    2.1                 pull=1
+Ward of the Uncoiled       1305773   0.4                  100.0                 pull=1
+Eye of the Lynx            1315099   0.4                  100.0                 pull=1
+
+Nouvialelthe  Hunter-BeastMastery  against Hunter-BeastMastery 1  (item level 322.3 / 331.0)
+  reference stats: Agility 2603, crit 1463, haste 541, mastery 1004, versatility 252
+  our stats: encounter 5, primary Agility, primary_value 2336, crit 886, haste 1060, mastery 1190, versatility 267, stamina 40488, item_level 322.3
+  active 162.6 s / 169.7 s   damage 163.7 / 193.1 k/s   healing 0.0 / 0.4 k/s   (ours / reference)
+ability       kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Leech         healing      0          0                                     0        375     0.00   100.0  missing       <<
+Kill Command  damage      50         53     96401        113011    0.9  28267      34580     0.82    27.5
+Barbed Shot   damage      24         31    179833        180163    1.0  25311      32245     0.78    25.6  casts low     <<
+Cobra Shot    damage      51         47     65059         91514    0.7  19458      24832     0.78    19.7  per-cast low  <<
+Bloodshed     damage       0          0                                 31267      19914     1.57    15.8  amount high   <<
+Melee         damage       0          0                                 19263      14312     1.35    11.4  amount high   <<
+Auto Shot     damage       0          0                                 11156          0              0.0
+Stomp         damage       0          0                                  9636          0              0.0
+Boar Charge   damage       0          0                                  6621          0              0.0
+Bite          damage       0          0                                  5181          0              0.0
+  cooldown casts (ours / reference): Bestial Wrath 6/6 (2.11/2.08 per min), Blood Fury 0/2 (0.00/0.69 per min) MISSING, Voracious Heart of Ula'tek 2/2 (0.70/0.69 per min), Intimidation 1/0 (0.35/0.00 per min), Survival of the Fittest 3/0 (1.06/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                         spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Cobra Fang                   1299389  37.6                   39.4                 spell:201754=107
+Devastating Power            1310414  19.7                  100.0                 proc:1310404/193455=35, proc:1310404/217200=11, proc:1310404/1264359=3
+Rune of Critical Power       1287772   9.1                   91.9                 proc:1279599/217200=14, proc:1279599/34026=7, proc:1279599/193455=3
+Barbed Shot                  246152    8.8                   93.8                 spell:217200=24, pull=1
+Devoured Strength            1305376   7.0                   42.4                 proc:1297761/75=10, proc:1297761/1305374=8, proc:1297761/193455=2
+Howl of the Pack Leader      471877    4.2                   85.5                 spell:34026=12
+Akil'zon's Rite              1297664   3.9                   56.7                 proc:1297654/193455=5, proc:1297654/217200=3, proc:1297654/34026=2
+Arcanoweave Insight          1229746   2.5                   55.6                 proc:1229511/1287663=3, proc:1229511/217200=3, proc:1229511/34026=1
+Bestial Wrath                19574     2.1                   50.6                 none=6
+Bloody Frenzy                1265063   2.1                   35.2                 proc:407412/19574=6
+Venomcursed Ascendance       1317581   2.1                   31.7                 proc:1317582/34026=3, proc:1317582/1297761=1, proc:1317582/217200=1
+Venomcursed Critical Strike  1307910   1.8                   32.6                 proc:1307906/193455=2, proc:1307906/217200=2, proc:1307906/1264359=1
+Wyvern's Cry                 471881    1.4                   32.9                 spell:34026=4
+Hogstrider                   472640    1.4                    7.1                 spell:34026=4
+Venomcursed Mastery          1307922   1.4                   28.6                 proc:1307923/193455=4
+Survival of the Fittest      264735    1.1                    9.7                 none=3
+Halazzi's Rite               1297663   1.1                   17.3                 proc:1297654/193455=2, pull=1
+Voracious Heart of Ula'tek   1297761   0.7                   23.5                 none=2
+Flight Style: Steady         404468    0.4                  100.0                 pull=1
+Blinky's Collar              1282029   0.4                  100.0                 pull=1
+Fury of the Dead             1296934   0.4                  100.0                 pull=1
+Ward of the Uncoiled         1305773   0.4                  100.0                 pull=1
+  received Power Infusion: reference 1x, 15 s from Priest-Discipline 1; ours 0x, 0 s from - MISSING
+
+Lelkraelcye  Warrior-Arms  against Warrior-Arms 1  (item level 324.6 / 302.0)
+  reference stats: Strength 2504, crit 379, haste 783, mastery 913, versatility 626
+  our stats: encounter 5, primary Strength, primary_value 2778, crit 1418, haste 866, mastery 703, versatility 162, stamina 45464, item_level 324.6
+  active 148.7 s / 169.5 s   damage 97.6 / 80.1 k/s   healing 1.0 / 3.8 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Fueled by Violence  healing      0          0                                  1012       1639     0.62    42.9  amount low     <<
+Pain and Gain       healing      0          0                                     0       1059     0.00    27.7  missing        <<
+Leech               healing      0          0                                     0        989     0.00    25.9  missing        <<
+Mortal Strike       damage      24         33     93511         67057    1.4  13161      12776     1.03    25.2  casts low      <<
+Execute             damage      28         22     79088         81433    1.0  12986      10343     1.26    20.4  casts high     <<
+Slayer's Strike     damage       0          0                                  9602       9276     1.04    18.3
+Melee               damage       0          0                                  9169       9240     0.99    18.2
+Overpower           damage      31         28     83124         55895    1.5  15112       9036     1.67    17.8  per-cast high  <<
+Death Drive         healing      0          0                                     0        137     0.00     3.6  missing        <<
+Heroic Strike       damage      16          0    123096                       11550          0              0.0
+  cooldown casts (ours / reference): Bladestorm 2/4 (0.70/1.39 per min), Avatar 2/2 (0.70/0.69 per min), Blood Fury 0/2 (0.00/0.69 per min) MISSING, Potion of Recklessness 0/1 (0.00/0.35 per min) MISSING, Rallying Cry 0/1 (0.00/0.35 per min) MISSING, Seed of the Devouring Wild 2/0 (0.70/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                         spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Winding Up                   1300670  19.0                   66.7                 proc:1296644/7384=31, proc:1296644/12294=23
+Rune of Critical Power       1287772  12.0                   95.4                 proc:1279599/262115=12, proc:1279599/388539=6, proc:1279599/7384=3
+Tactician                    199854   10.6                   26.4                 proc:184783/281000=14, proc:184783/845=7, proc:184783/12294=5
+Executioner's Precision      386633    8.8                   47.9                 proc:386634/281000=24, pull=1
+Executioner                  445584    8.8                   86.9                 none=24, pull=1
+Sudden Death                 52437     6.7                   17.0                 proc:444767/7384=4, proc:29725/7384=3, proc:29725/12294=2
+Master of Warfare            1269391   6.7                   53.1                 proc:1269314/12294=5, proc:1269314/1464=5, proc:1269314/260798=2
+Imminent Demise              445606    6.3                   86.0                 proc:52437/281000=17, pull=1
+Wild Strikes                 392778    5.6                   86.2                 proc:382946/swing=15, pull=1
+Master of Warfare            1269394   5.6                   94.6                 none=16
+Focus of Ula'tek             1295582   5.6                   83.0                 proc:1292065/swing=6, proc:1292065/7384=4, proc:1292065/260798=2
+War Machine                  262232    3.2                   25.3                 proc:262231/t0=8, pull=1
+Halazzi's Rite               1297663   3.2                   59.3                 proc:1297654/12294=2, proc:1297654/1269383=2, proc:1297654/100=1
+In For The Kill              248622    2.1                   35.2                 spell:167105=6
+Venomcursed Critical Strike  1307910   1.8                   31.1                 proc:1307906/100=1, proc:1307906/12294=1, proc:1307906/1464=1
+Sweeping Strikes             260708    1.4                   42.7                 none=3, pull=1
+Second Wind                  202147    1.1                   15.3                 none=2, pull=1
+Avatar                       107574    0.7                   23.5                 none=2
+Bladestorm                   446035    0.7                    6.9                 none=2
+Seed of the Devouring Wild   1259352   0.7                   11.7                 spell:1250580=2
+Violent Euphoria             1270731   0.7                    9.4                 none=2
+Victorious                   32216     0.4                   11.7                 proc:32215/t2=1
+Flight Style: Steady         404468    0.4                  100.0                 pull=1
+Second Wind                  458245    0.4                  100.0                 pull=1
+Flask of the Blood Knights   1235110   0.4                  100.0                 pull=1
+Hunter's Ritual Stone        1295897   0.4                  100.0                 pull=1
+Fury of the Dead             1296934   0.4                  100.0                 pull=1
+
+Horechaexcye  Hunter-BeastMastery  against Hunter-BeastMastery 2  (item level 328.6 / 323.0)
+  reference stats: Agility 2478, crit 828, haste 390, mastery 1453, versatility 357
+  our stats: encounter 5, primary Agility, primary_value 2465, crit 989, haste 602, mastery 1817, versatility 225, stamina 42210, item_level 328.6
+  active 160.7 s / 168.7 s   damage 175.9 / 125.7 k/s   healing 0.0 / 2.7 k/s   (ours / reference)
+ability       kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Leech         healing      0          0                                     0       2606     0.00    95.9  missing      <<
+Kill Command  damage      50         46    104744         97009    1.1  30713      25763     1.19    32.4
+Barbed Shot   damage      24         24    163877        163036    1.0  23065      22591     1.02    28.4
+Cobra Shot    damage      51         19     61327         99906    0.6  18342      10959     1.67    13.8  casts high   <<
+Bloodshed     damage       0          0                                 38343      10312     3.72    13.0  amount high  <<
+Auto Shot     damage       0          0                                 11713      10002     1.17    12.6
+Omnium Folio  healing      0          0                                     0        112     0.00     4.1  missing      <<
+Melee         damage       0          0                                 20344          0              0.0
+Stomp         damage       0          0                                 10392          0              0.0
+Boar Charge   damage       0          0                                  7241          0              0.0
+  cooldown casts (ours / reference): Bestial Wrath 6/6 (2.11/2.08 per min), Voracious Heart of Ula'tek 2/2 (0.70/0.69 per min), Nalorakk's Strength Charm 0/1 (0.00/0.35 per min) MISSING, Intimidation 1/0 (0.35/0.00 per min), Survival of the Fittest 3/0 (1.06/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                        spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Cobra Fang                  1299389  39.1                   45.8                 spell:201754=110, pull=1
+Devastating Power           1310414  19.7                  100.0                 proc:1310404/193455=38, proc:1310404/217200=11, proc:1310404/1264359=4
+Barbed Shot                 246152    8.8                   92.1                 spell:217200=24, pull=1
+Devoured Strength           1305376   5.3                   42.0                 proc:1297761/75=9, proc:1297761/1305374=3, proc:1297761/193455=3
+Howl of the Pack Leader     471877    4.2                   85.5                 spell:34026=12
+Akil'zon's Rite             1297664   3.9                   52.0                 proc:1297654/217200=3, proc:1297654/193455=2, proc:1297654/34026=2
+Arcanoweave Insight         1229746   2.8                   62.9                 proc:1229511/34026=4, proc:1229511/193455=2, proc:1229511/264735=1
+Bestial Wrath               19574     2.1                   50.4                 none=6
+Venomcursed Ascendance      1317581   1.8                   32.8                 proc:1317582/34026=3, proc:1317582/193455=1, pull=1
+Wyvern's Cry                471881    1.4                   32.9                 spell:34026=4
+Hogstrider                  472640    1.4                    6.0                 spell:34026=4
+Survival of the Fittest     264735    1.1                    9.7                 none=3
+Voracious Heart of Ula'tek  1297761   0.7                   23.5                 none=2
+Flight Style: Steady        404468    0.4                  100.0                 pull=1
+Flask of the Magisters      1235108   0.4                  100.0                 pull=1
+Hunter's Ritual Stone       1295897   0.4                  100.0                 pull=1
+Fury of the Dead            1296934   0.4                  100.0                 pull=1
+Ward of the Uncoiled        1305773   0.4                  100.0                 pull=1
+  received Power Infusion: reference 2x, 30 s from Priest-Shadow 1; ours 1x, 15 s from Dunoubrelcye
+
+Horbroumcye  Warrior-Fury  against Warrior-Fury 1  (item level 305.7 / 272.0)
+  reference stats: Strength 2088, crit 758, haste 292, mastery 649, versatility 660
+  our stats: encounter 5, primary Strength, primary_value 2593, crit 641, haste 784, mastery 950, versatility 270, stamina 41005, item_level 305.7
+  active 156.1 s / 158.3 s   damage 105.7 / 26.8 k/s   healing 3.5 / 1.7 k/s   (ours / reference)
+ability           kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Bloodthirst       healing     22         24         0          5007    0.0      0        694     0.00    39.8  missing        <<
+Pain and Gain     healing      0          0                                     0        684     0.00    39.3  missing        <<
+Bloodthirst       damage      22         24     61118         32347    1.9   7885       4482     1.76    24.8  per-cast high  <<
+Melee             damage       0          0                                  8245       4244     1.94    23.5  amount high    <<
+Rampage           damage      59         20     67789         34632    2.0  23455       3999     5.87    22.2  casts high     <<
+Leech             healing      0          0                                     0        291     0.00    16.7  missing        <<
+Raging Blow       damage      17         13     51399         36954    1.4   5124       2774     1.85    15.4  casts high     <<
+Lightning Strike  damage       0          0                                     0       2551     0.00    14.1  missing        <<
+Gushing Wound     healing      0          0                                  2056         74    27.75     4.3  amount high    <<
+Slayer's Strike   damage       0          0                                 13532          0              0.0
+  cooldown casts (ours / reference): Bladestorm 2/0 (0.70/0.00 per min), Recklessness 4/0 (1.41/0.00 per min), Tattered Amani War Banner 2/0 (0.70/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                       spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Berserk                    1269349  58.4                   99.8                 proc:1269308/184367=46, proc:1269308/201364=35, proc:1269308/280735=16
+Enrage                     184362   26.0                   93.8                 proc:184361/184367=55, spell:23881=11, spell:335096=7
+Frenzy                     335082   19.7                   98.2                 proc:335077/184367=55, pull=1
+Executioner's Wrath        1265575  18.6                   57.4                 proc:1265570/280735=52, pull=1
+Hack and Slash             383873   17.9                   94.9                 proc:383877/184707=50, pull=1
+Bloodborne                 1265406  15.1                   90.8                 proc:385703/23881=25, proc:385703/335096=17, pull=1
+Executioner                445584   11.3                   96.1                 none=31, pull=1
+Rampage!                   209697    9.1                    4.0                 none=11, spell:280735=5, spell:23881=3
+Sudden Death               52437     7.4                   20.0                 proc:444767/184367=6, proc:29725/201364=3, proc:29725/23881=2
+Imminent Demise            445606    7.0                   92.0                 proc:52437/280735=19, pull=1
+Wild Strikes               392778    6.7                   96.1                 proc:382946/swing=18, pull=1
+Whirlwind                  85739     3.9                   23.7                 spell:190411=11
+War Machine                262232    3.2                   25.3                 proc:262231/t0=8, pull=1
+Improved Raging Blow       280270    2.1                    6.4                 spell:335097=3, spell:85288=3
+Recklessness               1719      1.8                   50.2                 none=4, pull=1
+Halazzi's Swiftness        1247578   1.4                   23.0                 proc:1247569/100=1, proc:1247569/201364=1, proc:1247569/385060=1
+Bladestorm                 446035    0.7                    4.2                 none=2
+Brutal Finish              446918    0.7                    0.9                 none=2
+Violent Euphoria           1270731   0.7                    8.9                 none=2
+Tattered Amani War Banner  1293326   0.7                   17.6                 none=2
+Battle Fervor              1295735   0.7                   17.6                 spell:1293326=2
+Battle Shout               6673      0.4                  100.0                 pull=1
+Berserker Stance           386196    0.4                  100.0                 pull=1
+Flight Style: Steady       404468    0.4                  100.0                 pull=1
+Fury of the Dead           1296934   0.4                  100.0                 pull=1
+Falco Strikes              1315100   0.4                  100.0                 pull=1
+
+no reference player in the stage files for: Vorgufencye (Druid-Guardian), Hornarbrisce (Warrior-Protection), Baehelkcye (Druid-Restoration), Kraenellcye (Druid-Restoration), Nahivlelncye (Paladin-Holy), Muvlellcye (Paladin-Retribution), Brachorhouce (Hunter-BeastMastery), Hizeiscye (Paladin-Retribution), Flodrarcye (Hunter-BeastMastery), Riahixcye (Hunter-BeastMastery), Shellorrcye (Paladin-Retribution), Zelkakorthce (Evoker-Devastation), Beltranuscye (Paladin-Retribution), Zeithaethcye (Warrior-Fury), Fuselncye (Hunter-BeastMastery), Thaetharscye (Druid-Balance)
+
+Biggest mechanical gaps over the raid: 133, 80 of them review (missing cooldowns and external buffs first, then the same ability with casts within 20% and amount per cast off by more than 25%, and the review entries, where ours beats the reference beyond 1.33 or takes under 0.75 of its damage or casts a cooldown more than the reference + 1, by k/s moved)
+  #  bot           spec                  ability                         kind                      ours                       reference                                   k/s  note
+  1  Flodimcye     DeathKnight-Frost     Anti-Magic Shell                cooldown                  0 casts                    2 casts                                          cooldown never cast
+  2  Kriadrarcye   Mage-Arcane           Mirror Image                    cooldown                  0 casts                    2 casts                                          cooldown never cast
+  3  Lelkraelcye   Warrior-Arms          Blood Fury                      cooldown                  0 casts                    2 casts                                          cooldown never cast
+  4  Nouvialelthe  Hunter-BeastMastery   Blood Fury                      cooldown                  0 casts                    2 casts                                          cooldown never cast
+  5  Raereilcye    Monk-Mistweaver       Freightrunner's Flask           cooldown                  0 casts                    2 casts                                          cooldown never cast
+  6  Dunoubrelcye  Priest-Discipline     Ultimate Penitence              cooldown                  0 casts                    1 casts                                          cooldown never cast
+  7  Flodimcye     DeathKnight-Frost     Spirit-Rending Poison           cooldown                  0 casts                    1 casts                                          cooldown never cast
+  8  Horechaexcye  Hunter-BeastMastery   Nalorakk's Strength Charm       cooldown                  0 casts                    1 casts                                          cooldown never cast
+  9  Lelkraelcye   Warrior-Arms          Potion of Recklessness          cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 10  Lelkraelcye   Warrior-Arms          Rallying Cry                    cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 11  Nouvialelthe  Hunter-BeastMastery   Power Infusion                  buff                      no cast by our raid        1 received, 15 s from Priest-Discipline 1        external buff never cast
+ 12  Raereilcye    Monk-Mistweaver       Invoke Chi-Ji, the Red Crane    cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 13  Raereilcye    Monk-Mistweaver       Revival                         cooldown                  0 casts                    1 casts                                          cooldown never cast
+ 14  Kriadrarcye   Mage-Arcane           dps                             review: dps high          141.1 k/s                  56.0 k/s                                   85.1  damage per second high: check the damage numbers and modifiers of the abilities above
+ 15  Horbroumcye   Warrior-Fury          dps                             review: dps high          105.7 k/s                  26.8 k/s                                   78.9  damage per second high: check the damage numbers and modifiers of the abilities above
+ 16  Horechaexcye  Hunter-BeastMastery   dps                             review: dps high          175.9 k/s                  125.7 k/s                                  50.2  damage per second high: check the damage numbers and modifiers of the abilities above
+ 17  Raereilcye    Monk-Mistweaver       Ancient Teachings               amount                    3619 per s, 0 casts        33928 per s, 0 casts                       30.3  amount per second x0.11
+ 18  Horechaexcye  Hunter-BeastMastery   Bloodshed                       review: amount high       38343 per s, 0 casts       10312 per s, 0 casts                       28.0  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 19  Dunoubrelcye  Priest-Discipline     hps                             review: hps high          90.6 k/s                   63.7 k/s                                   26.8  healing per second high: check the healing numbers and modifiers of the abilities above
+ 20  Kriadrarcye   Mage-Arcane           Arcane Missiles                 review: amount high       43723 per s, 38 casts      19407 per s, 30 casts                      24.3  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 21  Kriadrarcye   Mage-Arcane           Prismatic Bolt                  review: amount high       31782 per s, 15 casts      9065 per s, 8 casts                        22.7  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 22  Dunoubrelcye  Priest-Discipline     Atonement                       review: amount high       34185 per s, 0 casts       11601 per s, 0 casts                       22.6  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 23  Raereilcye    Monk-Mistweaver       Rising Sun Kick                 amount                    0 per s, 0 casts           19970 per s, 47 casts                      20.0  amount per second 0
+ 24  Horbroumcye   Warrior-Fury          Rampage                         review: amount high       23455 per s, 59 casts      3999 per s, 20 casts                       19.5  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 25  Kriadrarcye   Mage-Arcane           Arcane Missiles                 review: per-cast high     38 casts, 196202 per cast  30 casts, 112046 per cast                  18.8  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 26  Flodimcye     DeathKnight-Frost     dps                             review: dps high          44.8 k/s                   29.1 k/s                                   15.7  damage per second high: check the damage numbers and modifiers of the abilities above
+ 27  Horbroumcye   Warrior-Fury          Rampage                         review: casts high        59 casts                   20 casts                                   15.5  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 28  Kriadrarcye   Mage-Arcane           Prismatic Bolt                  review: casts high        15 casts                   8 casts                                    14.8  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 29  Kriadrarcye   Mage-Arcane           Prismatic Bolt                  review: per-cast high     15 casts, 361299 per cast  8 casts, 196276 per cast                   14.5  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 30  Kriadrarcye   Mage-Arcane           Arcane Barrage                  review: amount high       23844 per s, 28 casts      11159 per s, 21 casts                      12.7  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 31  Dunoubrelcye  Priest-Discipline     Void Shield                     review: amount high       31552 per s, 18 casts      19679 per s, 13 casts                      11.9  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 32  Zalamcye      DemonHunter-Devourer  Reap                            amount                    17546 per s, 17 casts      29221 per s, 21 casts                      11.7  amount per second x0.60
+ 33  Horechaexcye  Hunter-BeastMastery   Cobra Shot                      review: casts high        51 casts                   19 casts                                   11.5  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 34  Horbroumcye   Warrior-Fury          Rampage                         review: per-cast high     59 casts, 67789 per cast   20 casts, 34632 per cast                   11.5  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 35  Nouvialelthe  Hunter-BeastMastery   Bloodshed                       review: amount high       31267 per s, 0 casts       19914 per s, 0 casts                       11.4  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 36  Raereilcye    Monk-Mistweaver       Gust of Mists                   amount                    2678 per s, 0 casts        13641 per s, 0 casts                       11.0  amount per second x0.20
+ 37  Kriadrarcye   Mage-Arcane           Touch of the Magi               review: amount high       12489 per s, 4 casts       2504 per s, 3 casts                        10.0  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 38  Dunoubrelcye  Priest-Discipline     dps                             review: dps high          24.6 k/s                   15.2 k/s                                    9.5  damage per second high: check the damage numbers and modifiers of the abilities above
+ 39  Kriadrarcye   Mage-Arcane           Arcane Blast                    review: amount high       13138 per s, 34 casts      3708 per s, 11 casts                        9.4  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 40  Zalamcye      DemonHunter-Devourer  The Hunt                        amount                    8914 per s, 1 casts        18176 per s, 2 casts                        9.3  amount per second x0.49
+ 41  Kriadrarcye   Mage-Arcane           Touch of the Magi               review: per-cast high     4 casts, 532408 per cast   3 casts, 144551 per cast                    9.1  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 42  Kriadrarcye   Mage-Arcane           Arcane Blast                    review: casts high        34 casts                   11 casts                                    8.9  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 43  Dunoubrelcye  Priest-Discipline     Void Shield                     review: casts high        18 casts                   13 casts                                    8.8  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 44  Kriadrarcye   Mage-Arcane           Arcane Barrage                  review: per-cast high     28 casts, 145214 per cast  21 casts, 92040 per cast                    8.7  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 45  Flodimcye     DeathKnight-Frost     Frost Shield                    review: amount high       11613 per s, 0 casts       3050 per s, 0 casts                         8.6  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 46  Nouvialelthe  Hunter-BeastMastery   Cobra Shot                      per-cast                  51 casts, 65059 per cast   47 casts, 91514 per cast                    7.9  amount per cast x0.71
+ 47  Horechaexcye  Hunter-BeastMastery   Cobra Shot                      review: amount high       18342 per s, 51 casts      10959 per s, 19 casts                       7.4  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 48  Nouvialelthe  Hunter-BeastMastery   Barbed Shot                     amount                    25311 per s, 24 casts      32245 per s, 31 casts                       6.9  amount per second x0.78
+ 49  Zalamcye      DemonHunter-Devourer  Reap                            per-cast                  17 casts, 175994 per cast  21 casts, 241016 per cast                   6.5  amount per cast x0.73
+ 50  Dunoubrelcye  Priest-Discipline     Piety                           review: amount high       12922 per s, 0 casts       6477 per s, 0 casts                         6.4  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 51  Zalamcye      DemonHunter-Devourer  Cull                            amount                    24171 per s, 15 casts      30539 per s, 18 casts                       6.4  amount per second x0.79
+ 52  Zalamcye      DemonHunter-Devourer  Void Ray                        review: amount high       25217 per s, 15 casts      18868 per s, 13 casts                       6.3  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 53  Raereilcye    Monk-Mistweaver       Invoke Chi-Ji, the Red Crane    amount                    0 per s, 0 casts           6272 per s, 1 casts                         6.3  amount per second 0
+ 54  Lelkraelcye   Warrior-Arms          Overpower                       review: amount high       15112 per s, 31 casts      9036 per s, 28 casts                        6.1  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 55  Kriadrarcye   Mage-Arcane           Arcane Barrage                  review: casts high        28 casts                   21 casts                                    6.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 56  Horbroumcye   Warrior-Fury          dtps                            review: damage taken low  11.3 k/s                   17.3 k/s                                    6.0  damage taken low: check positioning and the boss mechanics that should hit this player
+ 57  Raereilcye    Monk-Mistweaver       Jadefire Stomp                  amount                    0 per s, 0 casts           5938 per s, 0 casts                         5.9  amount per second 0
+ 58  Horechaexcye  Hunter-BeastMastery   dtps                            review: damage taken low  12.3 k/s                   18.0 k/s                                    5.7  damage taken low: check positioning and the boss mechanics that should hit this player
+ 59  Raereilcye    Monk-Mistweaver       Way of the Crane                amount                    0 per s, 0 casts           5658 per s, 0 casts                         5.7  amount per second 0
+ 60  Flodimcye     DeathKnight-Frost     hps                             review: hps high          12.4 k/s                   6.8 k/s                                     5.6  healing per second high: check the healing numbers and modifiers of the abilities above
+ 61  Nouvialelthe  Hunter-BeastMastery   Cobra Shot                      amount                    19458 per s, 51 casts      24832 per s, 47 casts                       5.4  amount per second x0.78
+ 62  Raereilcye    Monk-Mistweaver       Spiritfont                      amount                    0 per s, 0 casts           5255 per s, 0 casts                         5.3  amount per second 0
+ 63  Flodimcye     DeathKnight-Frost     dtps                            review: damage taken low  13.7 k/s                   19.0 k/s                                    5.2  damage taken low: check positioning and the boss mechanics that should hit this player
+ 64  Raereilcye    Monk-Mistweaver       dtps                            review: damage taken low  13.8 k/s                   18.7 k/s                                    5.0  damage taken low: check positioning and the boss mechanics that should hit this player
+ 65  Nouvialelthe  Hunter-BeastMastery   Melee                           review: amount high       19263 per s, 0 casts       14312 per s, 0 casts                        5.0  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 66  Lelkraelcye   Warrior-Arms          Overpower                       review: per-cast high     31 casts, 83124 per cast   28 casts, 55895 per cast                    5.0  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 67  Dunoubrelcye  Priest-Discipline     Power Word: Shield              amount                    1010 per s, 3 casts        5909 per s, 10 casts                        4.9  amount per second x0.17
+ 68  Flodimcye     DeathKnight-Frost     Obliterate                      review: amount high       9847 per s, 42 casts       5076 per s, 29 casts                        4.8  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 69  Dunoubrelcye  Priest-Discipline     Smite                           review: amount high       6817 per s, 67 casts       2233 per s, 39 casts                        4.6  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 70  Zalamcye      DemonHunter-Devourer  Leech                           amount                    0 per s, 0 casts           4367 per s, 0 casts                         4.4  amount per second 0
+ 71  Flodimcye     DeathKnight-Frost     Howling Blast                   review: per-cast high     19 casts, 57426 per cast   26 casts, 18701 per cast                    4.3  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 72  Horbroumcye   Warrior-Fury          Melee                           review: amount high       8245 per s, 0 casts        4244 per s, 0 casts                         4.0  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 73  Lelkraelcye   Warrior-Arms          Mortal Strike                   review: per-cast high     24 casts, 93511 per cast   33 casts, 67057 per cast                    3.7  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 74  Horbroumcye   Warrior-Fury          Bloodthirst                     review: per-cast high     22 casts, 61118 per cast   24 casts, 32347 per cast                    3.7  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 75  Flodimcye     DeathKnight-Frost     Howling Blast                   review: amount high       6399 per s, 19 casts       2807 per s, 26 casts                        3.6  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 76  Horbroumcye   Warrior-Fury          Bloodthirst                     review: amount high       7885 per s, 22 casts       4482 per s, 24 casts                        3.4  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 77  Raereilcye    Monk-Mistweaver       Spinning Crane Kick             amount                    0 per s, 0 casts           3163 per s, 13 casts                        3.2  amount per second 0
+ 78  Kriadrarcye   Mage-Arcane           Touch of the Magi               review: casts high        4 casts                    3 casts                                     3.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 79  Dunoubrelcye  Priest-Discipline     Void Shield (Unfolding Vision)  amount                    2240 per s, 0 casts        5359 per s, 0 casts                         3.1  amount per second x0.42
+ 80  Flodimcye     DeathKnight-Frost     Obliterate                      review: casts high        42 casts                   29 casts                                    3.0  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 81  Dunoubrelcye  Priest-Discipline     Smite                           review: per-cast high     67 casts, 17350 per cast   39 casts, 9916 per cast                     2.9  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 82  Dunoubrelcye  Priest-Discipline     Smite                           review: casts high        67 casts                   39 casts                                    2.8  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+ 83  Flodimcye     DeathKnight-Frost     Melee                           review: amount high       7590 per s, 0 casts        4835 per s, 0 casts                         2.8  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 84  Lelkraelcye   Warrior-Arms          Execute                         review: amount high       12986 per s, 28 casts      10343 per s, 22 casts                       2.6  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 85  Horechaexcye  Hunter-BeastMastery   Leech                           amount                    0 per s, 0 casts           2606 per s, 0 casts                         2.6  amount per second 0
+ 86  Horbroumcye   Warrior-Fury          Lightning Strike                amount                    0 per s, 0 casts           2551 per s, 0 casts                         2.6  amount per second 0
+ 87  Raereilcye    Monk-Mistweaver       Blackout Kick                   amount                    831 per s, 5 casts         3366 per s, 26 casts                        2.5  amount per second x0.25
+ 88  Dunoubrelcye  Priest-Discipline     Ultimate Penitence              amount                    0 per s, 0 casts           2400 per s, 1 casts                         2.4  amount per second 0
+ 89  Zalamcye      DemonHunter-Devourer  Consume Soul                    review: amount high       5184 per s, 0 casts        2804 per s, 0 casts                         2.4  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 90  Horbroumcye   Warrior-Fury          Raging Blow                     review: amount high       5124 per s, 17 casts       2774 per s, 13 casts                        2.4  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 91  Dunoubrelcye  Priest-Discipline     Penance                         review: amount high       7478 per s, 27 casts       5182 per s, 26 casts                        2.3  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 92  Dunoubrelcye  Priest-Discipline     Penance                         review: per-cast high     27 casts, 47228 per cast   26 casts, 34525 per cast                    2.0  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 93  Horbroumcye   Warrior-Fury          Gushing Wound                   review: amount high       2056 per s, 0 casts        74 per s, 0 casts                           2.0  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 94  Horbroumcye   Warrior-Fury          hps                             review: hps high          3.5 k/s                    1.7 k/s                                     1.8  healing per second high: check the healing numbers and modifiers of the abilities above
+ 95  Zalamcye      DemonHunter-Devourer  Soul Immolation                 review: amount high       2830 per s, 8 casts        1317 per s, 6 casts                         1.5  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 96  Dunoubrelcye  Priest-Discipline     Shadow Word: Pain               review: amount high       3017 per s, 8 casts        1565 per s, 5 casts                         1.5  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 97  Horbroumcye   Warrior-Fury          Raging Blow                     review: per-cast high     17 casts, 51399 per cast   13 casts, 36954 per cast                    1.4  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+ 98  Flodimcye     DeathKnight-Frost     Frost Strike                    review: amount high       4812 per s, 36 casts       3411 per s, 29 casts                        1.4  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+ 99  Flodimcye     DeathKnight-Frost     Anti-Magic Shell                amount                    0 per s, 0 casts           1300 per s, 2 casts                         1.3  amount per second 0
+100  Dunoubrelcye  Priest-Discipline     Shadow Word: Pain               review: casts high        8 casts                    5 casts                                     1.1  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+101  Lelkraelcye   Warrior-Arms          Pain and Gain                   amount                    0 per s, 0 casts           1059 per s, 0 casts                         1.1  amount per second 0
+102  Zalamcye      DemonHunter-Devourer  Soul Immolation                 review: per-cast high     8 casts, 60327 per cast    6 casts, 38033 per cast                     1.0  per-cast high: check the spell's numbers (wowdb2 spell ID) and modifiers
+103  Lelkraelcye   Warrior-Arms          Leech                           amount                    0 per s, 0 casts           989 per s, 0 casts                          1.0  amount per second 0
+104  Dunoubrelcye  Priest-Discipline     Void Shield                     review: amount high       2414 per s, 18 casts       1568 per s, 13 casts                        0.8  amount per second high: check the spell's numbers (wowdb2 spell ID), modifiers and what else credits it
+105  Flodimcye     DeathKnight-Frost     Death Pact                      amount                    0 per s, 0 casts           833 per s, 0 casts                          0.8  amount per second 0
+106  Zalamcye      DemonHunter-Devourer  Soul Immolation                 review: casts high        8 casts                    6 casts                                     0.7  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+107  Horbroumcye   Warrior-Fury          Bloodthirst                     amount                    0 per s, 22 casts          694 per s, 24 casts                         0.7  amount per second 0
+108  Horbroumcye   Warrior-Fury          Pain and Gain                   amount                    0 per s, 0 casts           684 per s, 0 casts                          0.7  amount per second 0
+109  Dunoubrelcye  Priest-Discipline     Void Shield                     review: casts high        18 casts                   13 casts                                    0.7  casts high: check the spell's cooldown, cost and the rotation's gating (wowdb2 spell ID)
+110  Flodimcye     DeathKnight-Frost     Holy Retributor's Order         amount                    0 per s, 0 casts           655 per s, 0 casts                          0.7  amount per second 0
+111  Lelkraelcye   Warrior-Arms          Fueled by Violence              amount                    1012 per s, 0 casts        1639 per s, 0 casts                         0.6  amount per second x0.62
+112  Raereilcye    Monk-Mistweaver       Melee                           amount                    1308 per s, 0 casts        1708 per s, 0 casts                         0.4  amount per second x0.77
+113  Nouvialelthe  Hunter-BeastMastery   Leech                           amount                    0 per s, 0 casts           375 per s, 0 casts                          0.4  amount per second 0
+114  Flodimcye     DeathKnight-Frost     Leech                           amount                    0 per s, 0 casts           342 per s, 0 casts                          0.3  amount per second 0
+115  Horbroumcye   Warrior-Fury          Leech                           amount                    0 per s, 0 casts           291 per s, 0 casts                          0.3  amount per second 0
+116  Zalamcye      DemonHunter-Devourer  First In, Last Out              amount                    0 per s, 0 casts           243 per s, 0 casts                          0.2  amount per second 0
+117  Kriadrarcye   Mage-Arcane           Leech                           amount                    0 per s, 0 casts           242 per s, 0 casts                          0.2  amount per second 0
+118  Zalamcye      DemonHunter-Devourer  Omnium Folio                    amount                    0 per s, 0 casts           224 per s, 0 casts                          0.2  amount per second 0
+119  Lelkraelcye   Warrior-Arms          Death Drive                     amount                    0 per s, 0 casts           137 per s, 0 casts                          0.1  amount per second 0
+120  Horechaexcye  Hunter-BeastMastery   Omnium Folio                    amount                    0 per s, 0 casts           112 per s, 0 casts                          0.1  amount per second 0
+121  Kriadrarcye   Mage-Arcane           Omnium Folio                    amount                    0 per s, 0 casts           35 per s, 0 casts                           0.0  amount per second 0
+122  Dunoubrelcye  Priest-Discipline     Freightrunner's Flask           review: cooldown high     2 casts, 0.70/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+123  Flodimcye     DeathKnight-Frost     Raise Dead                      review: cooldown high     2 casts, 0.70/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+124  Horbroumcye   Warrior-Fury          Bladestorm                      review: cooldown high     2 casts, 0.70/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+125  Horbroumcye   Warrior-Fury          Recklessness                    review: cooldown high     4 casts, 1.41/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+126  Horbroumcye   Warrior-Fury          Tattered Amani War Banner       review: cooldown high     2 casts, 0.70/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+127  Horechaexcye  Hunter-BeastMastery   Survival of the Fittest         review: cooldown high     3 casts, 1.06/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+128  Kriadrarcye   Mage-Arcane           Freightrunner's Flask           review: cooldown high     2 casts, 0.70/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+129  Lelkraelcye   Warrior-Arms          Seed of the Devouring Wild      review: cooldown high     2 casts, 0.70/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+130  Nouvialelthe  Hunter-BeastMastery   Survival of the Fittest         review: cooldown high     3 casts, 1.06/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+131  Raereilcye    Monk-Mistweaver       Latent Purifier                 review: cooldown high     2 casts, 0.70/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+132  Raereilcye    Monk-Mistweaver       Soulcoiler Ritual Vessel        review: cooldown high     2 casts, 0.70/min          0 casts, 0.00/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+133  Zalamcye      DemonHunter-Devourer  Soul Immolation                 review: cooldown high     8 casts, 2.81/min          6 casts, 2.08/min                                cooldown casts high: check the spell's cooldown (wowdb2 spell ID) and the rotation's use
+
+Boss casts: the reference timeline (s into the fight)
+  spell  name                  n  times
+1285681  Soulcoil Ignition     1  3.0
+1293664  Soulcoil Ignition     1  3.0
+1284103  Possession Barrage    1  34.0
+1295124  Ritual of Awakening   1  49.8
+1287533  Gravebound Advance   16  52.7, 52.7, 55.2, 55.2, 107.5, 107.5, 108.8, 108.8, 109.9, 109.9, 164.0, 164.0, 165.2, 165.2, 166.5, 166.5
+1289902  Soul Transfer         2  60.3, 60.3
+1293211  Soul Transfer         1  67.3
+1292248  Soul Transfer         2  75.3, 115.0
+1294742  Hungering Pyre        2  78.3, 118.1
+1289855  Hungering Pyre        2  85.8, 125.6
+1299673  Invoke                1  146.8
+ours: our tables carry no per-cast times: encounter_spell `cast` rows count the players' own casts and carry no time, and the boss's casts are not recorded. Below: our stage notes beside the reference phases, then the timed boss-script notes.
+phase  ref_t  ref_s  t         s
+    1  0:00     0.0  0:00    0.0
+    2  1:11    71.3  0:47   48.0
+    3  2:08   128.7  1:58  119.0
+t     key             text
+0:00  stage           pull -> Stage One at 100.0% health, energy 0
+0:03  rite            Soulcoil Ignition in Stage One, energy 0 -> 5
+0:04  rite            Soulcoil Ignition in Stage One, energy 5 -> 10
+0:05  rite            Soulcoil Ignition in Stage One, energy 10 -> 15
+0:06  rite            Soulcoil Ignition in Stage One, energy 15 -> 20
+0:07  rite            Soulcoil Ignition in Stage One, energy 20 -> 25
+0:23  essence_rend    dispelled on Baehelkcye, 42.1 yd from the well
+0:23  essence_rend    dispelled on Flodimcye, 48.3 yd from the well
+0:24  essence_rend    dispelled on Shellorrcye, 40.8 yd from the well
+0:24  essence_rend    dispelled on Hizeiscye, 48.0 yd from the well
+0:47  stage           Stage One -> Intermission at 50.0% health, energy 25
+1:19  amani_at_well   Intermission
+1:19  rite            Restless Amani at the well in Intermission, energy 25 -> 30
+1:20  amani_at_well   Intermission
+1:20  rite            Restless Amani at the well in Intermission, energy 30 -> 35
+1:26  hungering_pyre  13 soaker(s), Slithering Flame on 12 player(s)
+1:58  stage           Intermission -> Stage Two at 40.2% health, energy 35
+2:16  rite            Invoke in Stage Two, energy 5 -> 10
+
+review: 93 items where ours is better than the reference beyond 1.33 (damage taken under 0.75) (13 ability, 80 bot); an unverified sandbox value, not good play; --json: ref.review
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1716dr4 encounter 5 --json)

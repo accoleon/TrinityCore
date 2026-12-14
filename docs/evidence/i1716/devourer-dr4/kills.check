@@ -1,0 +1,4 @@
+log Server.log "BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" >= 2
+log Server.log "BotEncounterReport: encounter [0-9]+ .Nek.zali the Soulcoiler. .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" >= 7
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_08_characters_bot_rotation_devourer_boss_entry.sql'" == 1
+db "SELECT LOCATE('boss_fight or not is_in_instance', rotation) > 0 FROM bot_rotation_strategies WHERE name = 'native' AND spec_id = 1480" == 1
