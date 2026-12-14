@@ -5696,6 +5696,12 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(5, 0, {}, EFFECT_4, {}, {});
     });
 
+    // Tranquility: "Healing decreased beyond $740s3 targets"
+    ApplySpellFix({ 157982 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 740, EFFECT_2, {}, {});
+    });
+
     // Restoral
     ApplySpellFix({ 388615 }, [](SpellInfo* spellInfo)
     {
