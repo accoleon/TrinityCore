@@ -7,9 +7,14 @@ out_of_melee_rotation 0
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
+# Tranquility 740 is a 6 s aura on the druid that heals the raid every second; any other action of the druid ends it (its
+# interrupt flags), so the druid does nothing else while it runs.
+when own_aura_up(740) -> noop
+
 include _shared/recovery.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_druid.dsl
+
 
 # step 0: 106839 Skull Bash
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own
@@ -79,11 +84,12 @@ when knows(774) and ready(774) and self_mana_pct >= 40 -> cast 774 first(party_m
 when knows(8936) and ready(8936) and target_projected_hp_pct <= 49 -> cast 8936 party_member
 # Item 1130: Swiftmend on cooldown on a member at or below 75 percent.
 when knows(18562) and ready(18562) and target_hp_pct <= 75 -> cast 18562 party_member
-# In a raid (more than five members) Rejuvenation is kept rolling on the raid and Regrowth goes on the most injured
-# member, as retail raid Restoration does (a Rejuvenation every five seconds, a Regrowth every seven, most of both
-# overhealing, no damage spells), ahead of the damage rows that otherwise take the free global cooldowns.
+# In a raid (more than five members) Rejuvenation is kept rolling on the raid first; Regrowth is spent on Clearcasting 16870
+# and on a member at or below 85 percent, as the raid guides order it (Rejuvenation upkeep, then Regrowth on Clearcasting and
+# injured members), ahead of the damage rows that otherwise take the free global cooldowns.
 when knows(774) and ready(774) and in_combat and group_members > 5 and self_mana_pct >= 30 -> cast 774 first(party_members, hp_pct <= 95 and not has_aura(774))
-when knows(8936) and ready(8936) and in_combat and group_members > 5 and self_mana_pct >= 30 and target_hp_pct <= 99 -> cast 8936 party_member
+when knows(8936) and ready(8936) and in_combat and has_aura(16870) and target_hp_pct <= 95 -> cast 8936 party_member
+when knows(8936) and ready(8936) and in_combat and group_members > 5 and self_mana_pct >= 30 and target_hp_pct <= 85 -> cast 8936 party_member
 # Rejuvenation spread to hurt members, only while mana holds above 40 percent.
 when knows(774) and ready(774) and in_combat and self_mana_pct >= 40 -> cast 774 first(party_members, hp_pct <= 85 and not has_aura(774))
 # Item 1130: Regrowth is the filler on a member projected at or below 85 percent. In a raid (more than five members) a
