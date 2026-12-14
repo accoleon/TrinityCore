@@ -96,8 +96,8 @@ Seconds off target: the walk from issue to arrival is 2.5 s per order (median; m
 spot until the landing, 8.5 s after the issue. A ranged bearer keeps casting at its spot (every spot is within 38 yd of
 Sszorak); a melee bearer is off the boss for the whole 8.5 s. Kill time did not get slower (201.8 -> 195.8 s).
 
-Movement.owner.refused (the pulls' players): only walk_out (rank 8) over assist (rank 3) at start_attack - the per-bot
-walk-out of Venomous Surge 1305963, as before (before 67-126 a pull; after2 46 and 50 in two pulls); no refusal of a
+Movement.owner.refused (the pulls' players): only walk_out (rank 8) over assist (rank 3) at start_attack - the per-bot walk-out layer
+(Sszorak's other walk_out rules, Venomous Surge 1305963), as before (before 67-126 a pull; after2 46 and 50 in two pulls); no refusal of a
 higher-ranked asker.
 
 Per role (k/s, median; ratio to LAbBQ2Cdt7NfK3Zv#2), before -> after2: tank damage 117.7 (0.77) -> 123.2 (0.80), healing
