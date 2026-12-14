@@ -2548,49 +2548,66 @@ class spell_sha_mastery_elemental_overload : public AuraScript
         });
     }
 
-    static bool CheckProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
     {
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
         if (!spellInfo || !eventInfo.GetProcSpell())
             return false;
 
-        if (!GetTriggeredSpellId(spellInfo->Id))
-            return false;
+        return GetTriggeredSpellId(spellInfo->Id) != 0;
+    }
+
+    // One Overload source: the Overload itself and, with Feedback Loop, its effect 0 percent chance of one more that
+    // does not roll again.
+    static int32 RollFeedbackLoop(Unit const* caster)
+    {
+        if (AuraEffect const* feedbackLoop = caster->GetAuraEffect(SPELL_SHAMAN_FEEDBACK_LOOP, EFFECT_0))
+            if (roll_chance(feedbackLoop->GetAmount()))
+                return 2;
+        return 1;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& procInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* caster = procInfo.GetActor();
+        Spell const* procSpell = procInfo.GetProcSpell();
+        SpellInfo const* spellInfo = procInfo.GetSpellInfo();
 
         SpellEffectValue chance = aurEff->GetAmount();   // Mastery % amount
 
         if (spellInfo->Id == SPELL_SHAMAN_CHAIN_LIGHTNING)
             chance /= 3.0;
 
-        if (Aura* stormkeeper = eventInfo.GetActor()->GetAura(SPELL_SHAMAN_STORMKEEPER))
-            if (eventInfo.GetProcSpell()->m_appliedMods.contains(stormkeeper))
+        if (Aura* stormkeeper = caster->GetAura(SPELL_SHAMAN_STORMKEEPER))
+            if (procSpell->m_appliedMods.contains(stormkeeper))
                 chance = 100.0;
 
-        return roll_chance(chance);
-    }
+        int32 overloads = 0;
+        if (roll_chance(chance))
+            overloads += RollFeedbackLoop(caster);
 
-    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& procInfo)
-    {
-        PreventDefaultAction();
-
-        Unit* caster = procInfo.GetActor();
-
-        // Ascendance (Elemental) adds its effect 8 count of Overloads to each one.
-        int32 overloads = 1;
+        // Ascendance (Elemental): each spell the mastery affects causes its effect 8 count of Overloads more, whether or
+        // not the mastery rolled one; a Chain Lightning only at its primary target.
         if (AuraEffect const* ascendance = caster->GetAuraEffect(SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, EFFECT_8))
-            overloads += std::max<int32>(0, ascendance->GetAmountAsInt());
+        {
+            Unit const* actionTarget = procInfo.GetActionTarget();
+            ObjectGuid primaryTarget = procSpell->m_targets.GetUnitTargetGUID();
+            if (primaryTarget.IsEmpty() || (actionTarget && actionTarget->GetGUID() == primaryTarget))
+                for (int32 i = 0; i < ascendance->GetAmountAsInt(); ++i)
+                    overloads += RollFeedbackLoop(caster);
+        }
 
-        // Feedback Loop: an Overload has its effect 0 percent chance to cause one more; the extra one does not roll again.
-        if (AuraEffect const* feedbackLoop = caster->GetAuraEffect(SPELL_SHAMAN_FEEDBACK_LOOP, EFFECT_0))
-            if (roll_chance(feedbackLoop->GetAmount()))
-                ++overloads;
+        if (overloads <= 0)
+            return;
 
-        std::any customArg = procInfo.GetProcSpell()->m_customArg;
+        std::any customArg = procSpell->m_customArg;
         for (int32 i = 0; i < overloads; ++i)
             caster->m_Events.AddEventAtOffset([caster,
                 targets = CastSpellTargetArg(procInfo.GetActionTarget()),
-                overloadSpellId = GetTriggeredSpellId(procInfo.GetSpellInfo()->Id),
-                originalCastId = procInfo.GetProcSpell()->m_castId,
+                overloadSpellId = GetTriggeredSpellId(spellInfo->Id),
+                originalCastId = procSpell->m_castId,
                 customArg]() mutable
             {
                 if (!targets.Targets)
