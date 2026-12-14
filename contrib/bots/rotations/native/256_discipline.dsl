@@ -59,6 +59,10 @@ when knows(527) and ready(527) and in_combat and dispel_candidate(1) -> cast 527
 # step 1b: 33206 Pain Suppression
 # Item 766: the emergency external on a falling projection - the member whose health 2.5 s ahead is at or below 30 percent.
 when knows(33206) and ready(33206) and in_combat and target_projected_hp_pct <= 30 and not target_external_claimed -> cast 33206 party_member
+# In a raid (more than five members) Void Shield (Power Word: Shield while Master the Darkness 1253591 is up) goes on the
+# priest itself: every Void Shield of the Warcraft Logs reference Discipline priest (YrXcwT3CxzbGtPQg#1) shields the
+# priest and two allies, so it keeps the priest's own Atonement up and adds Atonement to two allies, not three.
+when knows(17) and ready(17) and in_combat and group_members >= 6 and has_aura(1253591) -> cast 17 self
 # step 1c: 17 Power Word: Shield before a predicted hit
 # Item 1033: no `in_combat` guard - a healer whose tank alone is engaged is not itself in combat. Item 995: the first party member, shield not up, with enemy casts landing within Bot.Heal.LeadMs.Absorb worth 15 percent of its health - the tank about to take a Shadow Bolt, not only the lowest member.
 # In a raid (more than five members) only as Void Shield (Master the Darkness 1253591 up): a raid member always has a
@@ -83,10 +87,12 @@ when knows(17) and ready(17) and has_aura(81749) and (group_members <= 5 or has_
 when knows(17) and ready(17) and in_combat and group_members >= 6 -> cast 17 first(party_members, role == tank and not has_aura(17) and not has_aura(194384) and hp_pct <= 85)
 # Atonement first - Power Word: Radiance on the first member without it, then Power Word: Shield on members with
 # neither Atonement nor Weakened Soul (6788) - until a few members carry it; the damage rules below then heal through it.
-# Power Word: Radiance spreads Atonement on its charges in a party and in a raid (retail raid Discipline casts it outside
-# Evangelism every 14-25 s, 3.0-4.5 a minute); Evangelism adds its two casts in the raid damage window. Power Word: Shield
-# spreads Atonement only in a party.
-when knows(194509) and ready(194509) and in_combat and has_aura(81749) and self_mana_pct >= 30 and count(party_members, has_aura(194384)) < 6 -> cast 194509 first(party_members, not has_aura(194384))
+# Power Word: Radiance spreads Atonement on its charges in a party; Evangelism adds its two casts in the raid damage
+# window. Power Word: Shield spreads Atonement only in a party.
+# In a raid the reference priest casts Power Word: Radiance about every 32 s (5 in a 156 s kill), once fewer than four
+# members carry Atonement (4.9 members on average over its kill), on itself: the four injured allies take the Atonement.
+when knows(194509) and ready(194509) and in_combat and has_aura(81749) and self_mana_pct >= 30 and group_members <= 5 and count(party_members, has_aura(194384)) < 6 -> cast 194509 first(party_members, not has_aura(194384))
+when knows(194509) and ready(194509) and in_combat and has_aura(81749) and self_mana_pct >= 30 and group_members >= 6 and count(party_members, has_aura(194384)) < 4 -> cast 194509 self
 # In a raid Void Shield (Power Word: Shield while Master the Darkness 1253591 is up) spreads Atonement: it shields three
 # allies and applies Atonement to each, so it goes out as soon as Master the Darkness is up, on a member without Atonement.
 when knows(17) and ready(17) and in_combat and has_aura(81749) and has_aura(1253591) and group_members >= 6 -> cast 17 first(party_members, not has_aura(194384))

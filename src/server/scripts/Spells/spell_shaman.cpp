@@ -109,6 +109,8 @@ enum ShamanSpells
     SPELL_SHAMAN_GHOST_WOLF                     = 2645,
     SPELL_SHAMAN_HAILSTORM_BUFF                 = 334196,
     SPELL_SHAMAN_HAILSTORM_TALENT               = 334195,
+    SPELL_SHAMAN_ACID_RAIN_TALENT               = 378443,
+    SPELL_SHAMAN_ACID_RAIN_DAMAGE               = 378597,
     SPELL_SHAMAN_HEALING_RAIN                   = 73920,
     SPELL_SHAMAN_HEALING_RAIN_ACTIVE_AURA       = 1307888,
     SPELL_SHAMAN_HEALING_RAIN_AT                = 1298679,
@@ -1577,7 +1579,8 @@ class spell_sha_healing_rain : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_HEALING_RAIN_HEAL, SPELL_SHAMAN_HEALING_RAIN_AT });
+        return ValidateSpellInfo({ SPELL_SHAMAN_HEALING_RAIN_HEAL, SPELL_SHAMAN_HEALING_RAIN_AT })
+            && ValidateSpellEffect({ { SPELL_SHAMAN_ACID_RAIN_DAMAGE, EFFECT_1 } });
     }
 
     void HandleEffectPeriodic(AuraEffect const* /*aurEff*/) const
@@ -1586,7 +1589,21 @@ class spell_sha_healing_rain : public AuraScript
         if (!at)
             return;
         GetTarget()->CastSpell(at->GetPosition(), SPELL_SHAMAN_HEALING_RAIN_HEAL, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        AcidRain(at);
         ShieldAlliesInRain(at);
+    }
+
+    // Acid Rain (378443): each Healing Rain pulse deals 378597's damage to up to its effect 1 enemies inside the rain.
+    void AcidRain(AreaTrigger const* at) const
+    {
+        Unit* shaman = GetTarget();
+        if (!shaman->HasAura(SPELL_SHAMAN_ACID_RAIN_TALENT))
+            return;
+
+        SpellInfo const* damage = sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_ACID_RAIN_DAMAGE, GetAura()->GetCastDifficulty());
+        CastSpellExtraArgs args(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        args.AddSpellMod(SPELLVALUE_MAX_TARGETS, damage->GetEffect(EFFECT_1).CalcValueAsInt(shaman));
+        shaman->CastSpell(at->GetPosition(), SPELL_SHAMAN_ACID_RAIN_DAMAGE, args);
     }
 
     // The Restoration 12.1 class set 4pc: at each Healing Rain pulse, effect 1's count of allies inside the rain that carry
