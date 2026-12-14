@@ -1,0 +1,4 @@
+db world "SELECT AttributesMask FROM spell_proc WHERE SpellId = 263725" == 24
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_13_13_world_clearcasting_stacks.sql'" == 1
+log Server.log "BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\).* closed kill after (19[2-9]|2[0-3][0-9])\." == 1
+log Server.log "BotEncounterReport: encounter 2 'Nek'zali the Soulcoiler' \(DungeonEncounter 3470\).* closed kill after (15[6-9]|1[6-8][0-9]|19[0-5])\." == 1
