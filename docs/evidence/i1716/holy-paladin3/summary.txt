@@ -1,0 +1,48 @@
+## wave 1 (commit 570223b590: build split, boss_melee_from)
+w1-c-x-a Nahivlelncxa  ref Paladin-Holy 1  raw  144.8/ 158.9 = 0.91  eff 1.55  active 160.2/170.1 s ( 94%; ref 192/192)  mana end 77.7%  LoD hits/cast 4.4
+        casts/min ours/ref: HolyShock 13.8/14.1  LoD 15.5/6.3  EtFlame 0.0/0.3  WoG 0.0/0.0  SotR 0.7/0.0  HolyLt 0.7/1.9  FoL 5.3/0.0  Judgm 8.8/3.4  HoW 0.0/0.0  DivToll 1.8/1.9  AvWrath 0.7/0.3  BoVirtue 0.0/0.0
+w1-c-x-a copy spec-sum raw ratio 144.8/158.9 = 0.91
+
+w1-c-x-b Nahivlelncxb  ref Paladin-Holy 1  raw  115.6/ 158.9 = 0.73  eff 1.34  active 135.4/164.8 s ( 82%; ref 192/192)  mana end 73.3%  LoD hits/cast 4.3
+        casts/min ours/ref: HolyShock 13.5/14.1  LoD 14.2/6.3  EtFlame 0.0/0.3  WoG 0.0/0.0  SotR 0.0/0.0  HolyLt 1.1/1.9  FoL 2.5/0.0  Judgm 8.7/3.4  HoW 0.0/0.0  DivToll 1.8/1.9  AvWrath 0.7/0.3  BoVirtue 0.0/0.0
+w1-c-x-b copy spec-sum raw ratio 115.6/158.9 = 0.73
+
+w1-d-p-a Getelsithpa   ref Paladin-Holy 2  raw   77.5/  77.4 = 1.00  eff 0.53  active  93.0/140.0 s ( 66%; ref 155/156)  mana end 100.0%  LoD hits/cast 0.0
+        casts/min ours/ref: HolyShock 11.6/6.9  LoD 0.0/1.2  EtFlame 5.6/3.8  WoG 0.0/0.0  SotR 3.0/0.0  HolyLt 0.0/0.0  FoL 0.4/2.3  Judgm 2.6/4.2  HoW 3.4/0.0  DivToll 2.1/0.0  AvWrath 0.9/0.0  BoVirtue 0.0/0.8
+w1-d-p-a Vlishougelsa  ref Paladin-Holy 1  raw   46.9/  51.7 = 0.91  eff 1.02  active 123.4/140.0 s ( 88%; ref 155/156)  mana end 99.4%  LoD hits/cast 0.0
+        casts/min ours/ref: HolyShock 19.3/12.3  LoD 0.0/0.8  EtFlame 0.0/0.0  WoG 0.4/0.0  SotR 18.0/5.0  HolyLt 0.0/0.8  FoL 2.6/0.4  Judgm 3.0/7.7  HoW 3.0/2.7  DivToll 0.0/0.0  AvWrath 0.9/0.4  BoVirtue 0.4/0.8
+w1-d-p-a copy spec-sum raw ratio 124.4/129.1 = 0.96
+
+w1-d-p-b Getelsithpb   ref Paladin-Holy 2  raw   77.1/  77.4 = 1.00  eff 0.54  active  84.1/143.3 s ( 59%; ref 155/156)  mana end 97.9%  LoD hits/cast 0.0
+        casts/min ours/ref: HolyShock 10.0/6.9  LoD 0.0/1.2  EtFlame 7.1/3.8  WoG 0.0/0.0  SotR 0.0/0.0  HolyLt 0.0/0.0  FoL 0.0/2.3  Judgm 2.9/4.2  HoW 3.3/0.0  DivToll 2.1/0.0  AvWrath 0.8/0.0  BoVirtue 0.0/0.8
+w1-d-p-b Vlishougelsb  ref Paladin-Holy 1  raw   38.7/  51.7 = 0.75  eff 0.77  active 121.3/143.3 s ( 85%; ref 155/156)  mana end 100.0%  LoD hits/cast 5.0
+        casts/min ours/ref: HolyShock 19.3/12.3  LoD 0.4/0.8  EtFlame 0.0/0.0  WoG 0.4/0.0  SotR 16.7/5.0  HolyLt 0.0/0.8  FoL 0.8/0.4  Judgm 4.2/7.7  HoW 2.9/2.7  DivToll 0.0/0.0  AvWrath 0.8/0.4  BoVirtue 0.0/0.8
+w1-d-p-b copy spec-sum raw ratio 115.7/129.1 = 0.90
+
+copies: w1-c-x-a 0.91, w1-c-x-b 0.73, w1-d-p-a 0.96, w1-d-p-b 0.90 | median 0.90 worst-low 0.73 worst-high 0.96 | all in 0.80-1.25: False
+
+## wave 2 (final, commit fd7c13b3d6: + Lightsmith raid Judgment row, Light of Dawn build without Infusion Flash of Light)
+w2-c-x-c Nahivlelncxc  ref Paladin-Holy 1  raw  122.1/ 158.9 = 0.77  eff 1.36  active 136.7/170.3 s ( 80%; ref 192/192)  mana end 47.5%  LoD hits/cast 4.8
+        casts/min ours/ref: HolyShock 13.0/14.1  LoD 11.3/6.3  EtFlame 0.0/0.3  WoG 0.0/0.0  SotR 2.1/0.0  HolyLt 2.5/1.9  FoL 1.1/0.0  Judgm 7.4/3.4  HoW 0.0/0.0  DivToll 1.8/1.9  AvWrath 0.7/0.3  BoVirtue 0.0/0.0
+w2-c-x-c copy spec-sum raw ratio 122.1/158.9 = 0.77
+
+w2-c-x-d Nahivlelncxd  ref Paladin-Holy 1  raw  116.6/ 158.9 = 0.73  eff 1.43  active 150.0/175.6 s ( 85%; ref 192/192)  mana end 36.9%  LoD hits/cast 4.6
+        casts/min ours/ref: HolyShock 14.4/14.1  LoD 12.0/6.3  EtFlame 0.0/0.3  WoG 0.0/0.0  SotR 1.7/0.0  HolyLt 2.4/1.9  FoL 0.3/0.0  Judgm 8.9/3.4  HoW 0.0/0.0  DivToll 1.7/1.9  AvWrath 0.7/0.3  BoVirtue 0.0/0.0
+w2-c-x-d copy spec-sum raw ratio 116.6/158.9 = 0.73
+
+w2-d-p-c Getelsithpc   ref Paladin-Holy 2  raw  103.3/  77.4 = 1.33  eff 0.48  active  97.0/137.4 s ( 71%; ref 155/156)  mana end 97.0%  LoD hits/cast 0.0
+        casts/min ours/ref: HolyShock 11.8/6.9  LoD 0.0/1.2  EtFlame 7.9/3.8  WoG 0.0/0.0  SotR 1.7/0.0  HolyLt 0.0/0.0  FoL 2.2/2.3  Judgm 2.6/4.2  HoW 2.6/0.0  DivToll 2.2/0.0  AvWrath 0.9/0.0  BoVirtue 0.0/0.8
+w2-d-p-c Vlishougelsc  ref Paladin-Holy 1  raw   63.5/  51.7 = 1.23  eff 1.11  active 124.7/137.4 s ( 91%; ref 155/156)  mana end 100.0%  LoD hits/cast 0.0
+        casts/min ours/ref: HolyShock 16.2/12.3  LoD 0.0/0.8  EtFlame 0.0/0.0  WoG 0.9/0.0  SotR 18.3/5.0  HolyLt 0.0/0.8  FoL 0.9/0.4  Judgm 7.0/7.7  HoW 4.4/2.7  DivToll 0.0/0.0  AvWrath 0.9/0.4  BoVirtue 0.4/0.8
+w2-d-p-c copy spec-sum raw ratio 166.8/129.1 = 1.29
+
+w2-d-p-d Getelsithpd   ref Paladin-Holy 2  raw   84.0/  77.4 = 1.08  eff 0.58  active  96.5/135.7 s ( 71%; ref 155/156)  mana end 99.2%  LoD hits/cast 0.0
+        casts/min ours/ref: HolyShock 12.4/6.9  LoD 0.0/1.2  EtFlame 6.6/3.8  WoG 0.0/0.0  SotR 2.7/0.0  HolyLt 0.0/0.0  FoL 0.9/2.3  Judgm 2.7/4.2  HoW 3.1/0.0  DivToll 1.8/0.0  AvWrath 0.9/0.0  BoVirtue 0.0/0.8
+w2-d-p-d Vlishougelsd  ref Paladin-Holy 1  raw   42.4/  51.7 = 0.82  eff 0.83  active 110.5/135.7 s ( 81%; ref 155/156)  mana end 100.0%  LoD hits/cast 0.0
+        casts/min ours/ref: HolyShock 14.2/12.3  LoD 0.0/0.8  EtFlame 0.0/0.0  WoG 2.2/0.0  SotR 15.9/5.0  HolyLt 0.0/0.8  FoL 0.9/0.4  Judgm 6.2/7.7  HoW 4.4/2.7  DivToll 0.0/0.0  AvWrath 0.9/0.4  BoVirtue 0.0/0.8
+w2-d-p-d copy spec-sum raw ratio 126.4/129.1 = 0.98
+
+copies: w2-c-x-c 0.77, w2-c-x-d 0.73, w2-d-p-c 1.29, w2-d-p-d 0.98 | median 0.87 worst-low 0.73 worst-high 1.29 | all in 0.80-1.25: False
+
+pooled 8 copies (both builds): [0.73, 0.73, 0.77, 0.9, 0.91, 0.96, 0.98, 1.29] median 0.905
+final build (wave 2) 4 copies: [0.73, 0.77, 0.98, 1.29] median 0.875 worst-low 0.73 worst-high 1.29
