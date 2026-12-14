@@ -1,3 +1,5 @@
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_05_world_resto_shaman_earthliving_stormstream.sql'" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (382021,382022,1267016,1267120,1267068,1267745) OR ScriptName='spell_sha_chain_heal_whirling_earth'" == 7
 db world "SELECT COUNT(*) FROM creature_template_spell WHERE CreatureID=256196 AND Spell=1267765" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_05_characters_bot_rotation_restoration_shaman_stormstream.sql'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=264 AND rotation LIKE '%has_aura(1267089)%'" == 1
