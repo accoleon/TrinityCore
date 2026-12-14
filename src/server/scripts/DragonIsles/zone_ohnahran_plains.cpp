@@ -51,7 +51,7 @@ enum OhNoOhnahra
     SPELL_KILL_CREDIT_DELAY        = 387268
 };
 
-// 66258 - Oh No, Ohn'ahra!
+// Oh No, Ohn'ahra!
 // Ohn'ahra is freed once Boku has dispelled all three runes and the "Protect Boku from enemies" bar is full,
 // whichever of the two comes last; the delayed kill credit spell grants "Ohn'ahra freed".
 class quest_oh_no_ohnahra : public QuestScript
