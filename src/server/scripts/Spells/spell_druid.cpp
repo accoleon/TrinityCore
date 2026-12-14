@@ -37,6 +37,7 @@
 #include "SpellAuraEffects.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
+#include "ScriptedCreature.h"
 #include "SpellScript.h"
 #include "TaskScheduler.h"
 
@@ -2468,6 +2469,276 @@ class spell_dru_lifebloom_bloom_everbloom : public SpellScript
     {
         AfterHit += SpellHitFn(spell_dru_lifebloom_bloom_everbloom::HandleAfterHit);
     }
+};
+
+namespace KeeperOfTheGrove
+{
+enum : uint32
+{
+    SPELL_SWIFTMEND                 = 18562,
+    SPELL_GROVE_GUARDIANS_TALENT    = 1226140,
+    SPELL_GROVE_GUARDIANS_SUMMON    = 102693,
+    SPELL_DREAM_SURGE               = 433831,
+    SPELL_POWER_OF_THE_DREAM        = 434220,
+    SPELL_DREAM_BLOOM               = 434141,
+    SPELL_HARMONY_OF_THE_GROVE      = 428731,
+    SPELL_HARMONY_OF_THE_GROVE_BUFF = 428737,
+    SPELL_TREANT_SWIFTMEND          = 142421,
+    SPELL_TREANT_NOURISH            = 422090,
+    SPELL_SYLVAN_BECKONING_EMPOWER  = 1264680,
+    SPELL_SYLVAN_BECKONING_DRYAD    = 1264618,
+    SPELL_DRYAD_TRANQUILITY         = 1264659,
+    SPELL_DRYAD_REGROWTH            = 1264664,
+};
+
+// "${$1236573s1*5} over $d": the Dryad's Tranquility heals five times.
+constexpr uint32 DryadTranquilityTicks = 5;
+constexpr Milliseconds DryadTranquilityInterval = 1s;
+
+// A heal a Grove Guardian or Dryad casts for its druid: the druid is the original caster, so the heal scales with the druid's
+// spell power, critical strike, versatility and healing modifiers.
+CastSpellExtraArgs OwnerHealArgs(Unit const* owner, TriggerCastFlags flags = TRIGGERED_FULL_MASK)
+{
+    CastSpellExtraArgs args(flags);
+    args.SetOriginalCaster(owner->GetGUID());
+    return args;
+}
+
+// Grove Guardians 1226140: "Casting Swiftmend or Wild Growth summons a Treant"; Dream Surge 433831: "When Grove Guardians are
+// summoned, they grow Dream Petals on your target" (Dream Bloom 434141).
+void SummonGroveGuardian(Unit* caster, Unit* target)
+{
+    if (!target || !target->IsAlive() || !caster->HasAura(SPELL_GROVE_GUARDIANS_TALENT))
+        return;
+
+    caster->CastSpell(target, SPELL_GROVE_GUARDIANS_SUMMON, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    if (caster->HasAura(SPELL_DREAM_SURGE))
+        caster->CastSpell(target, SPELL_DREAM_BLOOM, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+}
+}
+
+// 18562 - Swiftmend
+// 48438 - Wild Growth
+// Grove Guardians 1226140 summons a Treant on the spell's target; a Swiftmend empowered by Sylvan Beckoning 1264680 also summons a
+// Dryad (1264618) and spends one empowerment.
+class spell_dru_grove_guardians : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ KeeperOfTheGrove::SPELL_GROVE_GUARDIANS_SUMMON, KeeperOfTheGrove::SPELL_DREAM_BLOOM,
+            KeeperOfTheGrove::SPELL_SYLVAN_BECKONING_DRYAD });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(KeeperOfTheGrove::SPELL_GROVE_GUARDIANS_TALENT)
+            || GetCaster()->HasAura(KeeperOfTheGrove::SPELL_SYLVAN_BECKONING_EMPOWER);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        KeeperOfTheGrove::SummonGroveGuardian(caster, GetExplTargetUnit());
+
+        if (GetSpellInfo()->Id != KeeperOfTheGrove::SPELL_SWIFTMEND)
+            return;
+        if (Aura* empower = caster->GetAura(KeeperOfTheGrove::SPELL_SYLVAN_BECKONING_EMPOWER))
+        {
+            caster->CastSpell(caster, KeeperOfTheGrove::SPELL_SYLVAN_BECKONING_DRYAD, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            empower->ModStackAmount(-1);
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_grove_guardians::HandleAfterCast);
+    }
+};
+
+// 434141 - Dream Bloom: up to Dream Surge's $433831s2 allies near the target, plus Power of the Dream's $434220s2, the injured first.
+class spell_dru_dream_bloom : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { KeeperOfTheGrove::SPELL_DREAM_SURGE, EFFECT_1 }, { KeeperOfTheGrove::SPELL_POWER_OF_THE_DREAM, EFFECT_1 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit* caster = GetCaster();
+        int32 count = sSpellMgr->AssertSpellInfo(KeeperOfTheGrove::SPELL_DREAM_SURGE, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValueAsInt();
+        if (AuraEffect const* powerOfTheDream = caster->GetAuraEffect(KeeperOfTheGrove::SPELL_POWER_OF_THE_DREAM, EFFECT_1))
+            count += powerOfTheDream->GetAmountAsInt();
+        Trinity::SelectRandomInjuredTargets(targets, std::max(count, 1), true, caster);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dru_dream_bloom::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+// 422090 - Nourish (Grove Guardian)
+// 142421 - Swiftmend (Grove Guardian)
+// 1264664 - Regrowth (Dryad)
+// "Heals a friendly target": the single druid's group member with the lowest health percentage in the spell's radius.
+class spell_dru_grove_single_heal : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit const* owner = GetOriginalCaster();
+        if (!owner)
+            owner = GetCaster()->ToUnit() ? GetCaster()->ToUnit()->GetCharmerOrOwnerOrSelf() : nullptr;
+
+        WorldObject* lowest = nullptr;
+        float lowestPct = 101.0f;
+        for (WorldObject* target : targets)
+        {
+            Unit* unit = target->ToUnit();
+            if (!unit || !unit->IsAlive() || !unit->IsPlayer() || (owner && !unit->IsInRaidWith(owner)))
+                continue;
+            if (unit->GetHealthPct() < lowestPct)
+            {
+                lowest = unit;
+                lowestPct = unit->GetHealthPct();
+            }
+        }
+
+        targets.clear();
+        if (lowest)
+            targets.push_back(lowest);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dru_grove_single_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+// 1264614 - Sylvan Beckoning (Restoration): "Your periodic heals have a chance to empower your next Swiftmend" (1264680). The
+// chance is the talent's DB2 procs per minute (SpellProcsPerMinute 86: 1, hasted) on the druid's periodic heals.
+class spell_dru_sylvan_beckoning : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ KeeperOfTheGrove::SPELL_SYLVAN_BECKONING_EMPOWER });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        Player const* druid = GetTarget()->ToPlayer();
+        return eventInfo.GetHealInfo() && druid && druid->GetPrimarySpecialization() == ChrSpecialization::DruidRestoration;
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/) const
+    {
+        GetTarget()->CastSpell(GetTarget(), KeeperOfTheGrove::SPELL_SYLVAN_BECKONING_EMPOWER, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringAura = aurEff });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_sylvan_beckoning::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_sylvan_beckoning::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 54983 - Treant (Grove Guardians 102693): on arrival it casts Swiftmend 142421 and, with Harmony of the Grove 428731, raises its
+// druid's healing (428737 on the summoner); then it casts Nourish 422090 until it leaves. Its casts run at the druid's casting
+// speed and its heals are the druid's (KeeperOfTheGrove::OwnerHealArgs).
+struct npc_dru_grove_guardian : public ScriptedAI
+{
+    using ScriptedAI::ScriptedAI;
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        Unit* owner = summoner->ToUnit();
+        if (!owner)
+            return;
+
+        me->SetReactState(REACT_PASSIVE);
+        me->SetModCastingSpeed(owner->m_unitData->ModCastingSpeed);
+        me->CastSpell(me, KeeperOfTheGrove::SPELL_TREANT_SWIFTMEND, KeeperOfTheGrove::OwnerHealArgs(owner));
+        if (owner->HasAura(KeeperOfTheGrove::SPELL_HARMONY_OF_THE_GROVE))
+            me->CastSpell(owner, KeeperOfTheGrove::SPELL_HARMONY_OF_THE_GROVE_BUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+    void AttackStart(Unit* /*who*/) override { }
+    void EnterEvadeMode(EvadeReason /*why*/) override { }
+
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        Unit* owner = me->GetOwner();
+        if (!owner || !owner->IsAlive())
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
+        me->CastSpell(me, KeeperOfTheGrove::SPELL_TREANT_NOURISH, KeeperOfTheGrove::OwnerHealArgs(owner,
+            TriggerCastFlags(TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD | TRIGGERED_IGNORE_POWER_COST | TRIGGERED_IGNORE_CASTER_AURASTATE)));
+    }
+};
+
+// 255261 - Dryad (Sylvan Beckoning 1264618): it casts Regrowth 1264664 on the lowest health ally and Tranquility 1264659 five times,
+// one a second at the druid's haste, then leaves and its buff on the druid ends.
+struct npc_dru_sylvan_dryad : public ScriptedAI
+{
+    using ScriptedAI::ScriptedAI;
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        Unit* owner = summoner->ToUnit();
+        if (!owner)
+            return;
+
+        me->SetReactState(REACT_PASSIVE);
+        me->CastSpell(me, KeeperOfTheGrove::SPELL_DRYAD_REGROWTH, KeeperOfTheGrove::OwnerHealArgs(owner));
+        Tranquility(owner);
+    }
+
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+    void AttackStart(Unit* /*who*/) override { }
+    void EnterEvadeMode(EvadeReason /*why*/) override { }
+
+    void Tranquility(Unit* owner)
+    {
+        me->CastSpell(me, KeeperOfTheGrove::SPELL_DRYAD_TRANQUILITY, KeeperOfTheGrove::OwnerHealArgs(owner));
+        ++_ticks;
+        _timer = Milliseconds(int64(float(KeeperOfTheGrove::DryadTranquilityInterval.count()) * float(owner->m_unitData->ModSpellHaste)));
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        Unit* owner = me->GetOwner();
+        if (!owner || !owner->IsAlive())
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+
+        if (_ticks >= KeeperOfTheGrove::DryadTranquilityTicks)
+            return;
+
+        _timer -= Milliseconds(diff);
+        if (_timer > 0ms)
+            return;
+
+        Tranquility(owner);
+        if (_ticks >= KeeperOfTheGrove::DryadTranquilityTicks)
+        {
+            owner->RemoveAurasDueToSpell(KeeperOfTheGrove::SPELL_SYLVAN_BECKONING_DRYAD, owner->GetGUID());
+            me->DespawnOrUnsummon(1s);
+        }
+    }
+
+private:
+    uint32 _ticks = 0;
+    Milliseconds _timer = 0ms;
 };
 
 // 202770 - Fury of Elune (areatrigger 6887)
@@ -5174,6 +5445,12 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_lifebloom_refresh);
     RegisterSpellScript(spell_dru_tranquility_aura);
     RegisterSpellScript(spell_dru_lifebloom_bloom_everbloom);
+    RegisterSpellScript(spell_dru_grove_guardians);
+    RegisterSpellScript(spell_dru_dream_bloom);
+    RegisterSpellScript(spell_dru_grove_single_heal);
+    RegisterSpellScript(spell_dru_sylvan_beckoning);
+    RegisterCreatureAI(npc_dru_grove_guardian);
+    RegisterCreatureAI(npc_dru_sylvan_dryad);
     RegisterSpellScript(spell_dru_thriving_growth);
     RegisterSpellScript(spell_dru_symbiotic_blooms);
     RegisterSpellScript(spell_dru_bursting_growth_heal);
