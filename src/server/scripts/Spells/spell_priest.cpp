@@ -24,9 +24,11 @@
 #include "ScriptMgr.h"
 #include "AreaTriggerAI.h"
 #include "BotAI.h"
+#include "CellImpl.h"
 #include "Containers.h"
 #include "G3DPosition.hpp"
 #include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
 #include "Group.h"
 #include "Log.h"
 #include "MoveSplineInitArgs.h"
@@ -263,6 +265,16 @@ enum PriestSpells
     SPELL_PRIEST_TWIST_OF_FATE_EFFECT               = 390978,
     SPELL_PRIEST_PIETY                              = 1246802,
     SPELL_PRIEST_PIETY_HEAL                         = 443126,
+    SPELL_PRIEST_ECHO_OF_LIGHT_HEAL                 = 77489,
+    SPELL_PRIEST_PRISMATIC_ECHOES                   = 390967,
+    SPELL_PRIEST_TWINSIGHT                          = 440742,
+    SPELL_PRIEST_BENEDICTION_TALENT                 = 1262760,
+    SPELL_PRIEST_BENEDICTION_HEAL                   = 1262763,
+    SPELL_PRIEST_BENEDICTION_BUFF                   = 1262766,
+    SPELL_PRIEST_COSMIC_RIPPLE                      = 238136,
+    SPELL_PRIEST_COSMIC_RIPPLE_HEAL                 = 243241,
+    SPELL_PRIEST_ULTIMATE_SERENITY                  = 1246517,
+    SPELL_PRIEST_ULTIMATE_SERENITY_HEAL             = 1250581,
     SPELL_PRIEST_CHAOS_BRAND                        = 1490,
     SPELL_PRIEST_TRANQUIL_LIGHT                     = 196816,
     SPELL_PRIEST_THE_PENITENT_AURA                  = 200347,
@@ -2625,11 +2637,19 @@ class spell_pri_holy_words : public AuraScript
         {
             case SPELL_PRIEST_HEAL:
             case SPELL_PRIEST_FLASH_HEAL: // reduce Holy Word: Serenity cd by 6 seconds
+            case SPELL_PRIEST_BENEDICTION_HEAL: // Benediction is the upgraded Flash Heal
                 targetSpellId = SPELL_PRIEST_HOLY_WORD_SERENITY;
                 cdReductionEffIndex = EFFECT_1;
                 // cdReduction = sSpellMgr->GetSpellInfo(SPELL_PRIEST_HOLY_WORD_SERENITY, GetCastDifficulty())->GetEffect(EFFECT_1)->CalcValueAsInt(player);
                 break;
             case SPELL_PRIEST_PRAYER_OF_HEALING: // reduce Holy Word: Sanctify cd by 6 seconds
+                // Ultimate Serenity replaces Sanctify: Prayer of Healing cuts Serenity by Serenity's own reduction.
+                if (GetTarget()->HasAura(SPELL_PRIEST_ULTIMATE_SERENITY))
+                {
+                    targetSpellId = SPELL_PRIEST_HOLY_WORD_SERENITY;
+                    cdReductionEffIndex = EFFECT_1;
+                    break;
+                }
                 targetSpellId = SPELL_PRIEST_HOLY_WORD_SANCTIFY;
                 cdReductionEffIndex = EFFECT_2;
                 break;
@@ -4149,6 +4169,27 @@ class spell_pri_prayer_of_mending_dummy : public spell_pri_prayer_of_mending_Spe
         uint8 stackAmount = target->HasAura(SPELL_PRIEST_PRAYER_OF_MENDING_AURA, caster->GetGUID()) ? GetEffectValueAsInt() : GetEffectValueAsInt() + 1;
 
         CastPrayerOfMendingAura(caster, target, caster, stackAmount, true);
+
+        // Twinsight 440742 (Holy): effect 0 more stacks go on a second ally within effect 1's radius, an injured one first.
+        if (AuraEffect const* twinsight = caster->GetAuraEffect(SPELL_PRIEST_TWINSIGHT, EFFECT_0))
+        {
+            float const radius = sSpellMgr->AssertSpellInfo(SPELL_PRIEST_TWINSIGHT, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcRadius(caster, SpellTargetIndex::TargetB).Max;
+            std::list<Unit*> allies;
+            Trinity::AnyFriendlyUnitInObjectRangeCheck check(target, caster, radius, true);
+            Trinity::UnitListSearcher searcher(target, allies, check);
+            Cell::VisitAllObjects(target, searcher, radius);
+            allies.remove_if([&](Unit const* ally)
+            {
+                return ally == target || !ally->IsInRaidWith(caster) || ally->HasAura(SPELL_PRIEST_PRAYER_OF_MENDING_AURA, caster->GetGUID());
+            });
+            if (!allies.empty())
+            {
+                std::list<WorldObject*> picks(allies.begin(), allies.end());
+                Trinity::SelectRandomInjuredTargets(picks, 1, true);
+                if (Unit* second = picks.front()->ToUnit())
+                    CastPrayerOfMendingAura(caster, second, caster, twinsight->GetAmountAsInt(), true);
+            }
+        }
 
         // Note: Epiphany talent.
         if (caster->HasAura(SPELL_PRIEST_EPIPHANY))
@@ -6243,6 +6284,285 @@ class spell_pri_mind_blast_tier_set : public SpellScript
     }
 };
 
+// 77485 - Mastery: Echo of Light
+// A direct heal leaves Echo of Light 77489 on its target: effect 0 percent of the heal (Prismatic Echoes 390967 raises the
+// percent by its effect 0) spread over the heal-over-time's ticks. Echo of Light rolls (SPELL_ATTR10_ROLLING_PERIODIC),
+// so a new echo on a target that still has one adds the old echo's remaining healing.
+class spell_pri_mastery_echo_of_light : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_PRIEST_ECHO_OF_LIGHT_HEAL, EFFECT_0 } })
+            && sSpellMgr->AssertSpellInfo(SPELL_PRIEST_ECHO_OF_LIGHT_HEAL, DIFFICULTY_NONE)->GetEffect(EFFECT_0).GetPeriodicTickCount() > 0;
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        HealInfo const* healInfo = eventInfo.GetHealInfo();
+        return healInfo && healInfo->GetHeal() && eventInfo.GetActionTarget()
+            && healInfo->GetSpellInfo() && healInfo->GetSpellInfo()->Id != SPELL_PRIEST_ECHO_OF_LIGHT_HEAL;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        Unit* caster = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        SpellEffectInfo const& echo = sSpellMgr->AssertSpellInfo(SPELL_PRIEST_ECHO_OF_LIGHT_HEAL, GetCastDifficulty())->GetEffect(EFFECT_0);
+
+        double pct = aurEff->GetAmount();
+        if (AuraEffect const* prismaticEchoes = caster->GetAuraEffect(SPELL_PRIEST_PRISMATIC_ECHOES, EFFECT_0))
+            AddPct(pct, prismaticEchoes->GetAmount());
+
+        // The heal before overhealing, as the retail mastery reads it.
+        int32 const perTick = int32(CalculatePct(double(eventInfo.GetHealInfo()->GetHeal()), pct) / echo.GetPeriodicTickCount());
+        if (perTick <= 0)
+            return;
+
+        caster->CastSpell(target, SPELL_PRIEST_ECHO_OF_LIGHT_HEAL, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, perTick } }
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pri_mastery_echo_of_light::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pri_mastery_echo_of_light::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 77489 - Echo of Light
+// The echo carries a share of a heal that already had the priest's healing done modifiers and its critical strike: the
+// ticks take neither again.
+class spell_pri_echo_of_light_heal : public AuraScript
+{
+    static void CalcHealing(AuraScript const&, AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod)
+    {
+        pctMod = 1.0f;
+    }
+
+    static void CalcCritChance(AuraScript const&, AuraEffect const* /*aurEff*/, Unit const* /*victim*/, float& critChance)
+    {
+        critChance = 0.0f;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_pri_echo_of_light_heal::CalcHealing, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+        DoEffectCalcCritChance += AuraEffectCalcCritChanceFn(spell_pri_echo_of_light_heal::CalcCritChance, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+};
+
+// 2050 - Holy Word: Serenity
+// Ultimate Serenity 1246517: Serenity also heals effect 1 of 1250581 injured allies near its target (1250581).
+// Benediction 1262760: Serenity has effect 1 percent chance to upgrade the next Flash Heal to Benediction (1262766).
+class spell_pri_holy_word_serenity_talents : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_ULTIMATE_SERENITY_HEAL, SPELL_PRIEST_BENEDICTION_BUFF })
+            && ValidateSpellEffect({ { SPELL_PRIEST_BENEDICTION_TALENT, EFFECT_1 } });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        if (caster->HasAura(SPELL_PRIEST_ULTIMATE_SERENITY))
+            caster->CastSpell(GetHitUnit(), SPELL_PRIEST_ULTIMATE_SERENITY_HEAL, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS,
+                .TriggeringSpell = GetSpell()
+            });
+
+        if (AuraEffect const* benediction = caster->GetAuraEffect(SPELL_PRIEST_BENEDICTION_TALENT, EFFECT_1))
+            if (roll_chance(benediction->GetAmount()))
+                caster->CastSpell(caster, SPELL_PRIEST_BENEDICTION_BUFF, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pri_holy_word_serenity_talents::HandleHit, EFFECT_0, SPELL_EFFECT_HEAL);
+    }
+};
+
+// 1250581 - Ultimate Serenity (heal)
+// Up to effect 1 injured allies around the Serenity target, the Serenity target itself excluded, the most injured first.
+class spell_pri_ultimate_serenity_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        WorldObject const* primary = GetExplTargetWorldObject();
+        targets.remove_if([primary](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return target == primary || !unit || unit->IsFullHealth();
+        });
+
+        uint32 const maxTargets = uint32(GetSpellInfo()->GetEffect(EFFECT_1).CalcValueAsInt());
+        if (maxTargets && targets.size() > maxTargets)
+        {
+            targets.sort([](WorldObject const* a, WorldObject const* b)
+            {
+                return a->ToUnit()->GetHealthPct() < b->ToUnit()->GetHealthPct();
+            });
+            targets.resize(maxTargets);
+        }
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_ultimate_serenity_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+// 1262763 - Benediction (the upgraded Flash Heal)
+// Each cast spends one stack of 1262766 and emits a Cosmic Ripple 243241.
+class spell_pri_benediction_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_BENEDICTION_BUFF, SPELL_PRIEST_COSMIC_RIPPLE_HEAL });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (Aura* buff = caster->GetAura(SPELL_PRIEST_BENEDICTION_BUFF))
+            buff->ModStackAmount(-1);
+
+        caster->CastSpell(caster, SPELL_PRIEST_COSMIC_RIPPLE_HEAL, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pri_benediction_heal::HandleAfterCast);
+    }
+};
+
+// 33110 - Prayer of Mending (Heal)
+// Benediction 1262760: Prayer of Mending heals can upgrade the next Flash Heal to Benediction (1262766). DB2 holds no
+// chance for this; 10 percent per heal is fitted to the Warcraft Logs reference YrXcwT3CxzbGtPQg#1 (16 grants following
+// a Prayer of Mending heal over 176 heals).
+class spell_pri_benediction_mending : public SpellScript
+{
+    static constexpr int32 GrantChance = 10;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_BENEDICTION_BUFF });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_PRIEST_BENEDICTION_TALENT);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        if (roll_chance(GrantChance))
+            GetCaster()->CastSpell(GetCaster(), SPELL_PRIEST_BENEDICTION_BUFF, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pri_benediction_mending::HandleHit, EFFECT_0, SPELL_EFFECT_HEAL);
+    }
+};
+
+// 238136 - Cosmic Ripple
+// When a Holy Word: Serenity charge comes back (its cooldown finishes, by time or by a reduction), the priest emits
+// Cosmic Ripple 243241. The talent aura polls Serenity's banked charges.
+class spell_pri_cosmic_ripple : public AuraScript
+{
+    static constexpr int32 PollMs = 250;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_HOLY_WORD_SERENITY, SPELL_PRIEST_COSMIC_RIPPLE_HEAL });
+    }
+
+    static void CalcPeriodic(AuraScript const&, AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = PollMs;
+    }
+
+    int32 ReadyCharges(Unit const* priest) const
+    {
+        SpellInfo const* serenity = sSpellMgr->AssertSpellInfo(SPELL_PRIEST_HOLY_WORD_SERENITY, GetCastDifficulty());
+        if (serenity->ChargeCategoryId)
+            return priest->GetSpellHistory()->GetCharges(serenity->ChargeCategoryId);
+        return priest->GetSpellHistory()->HasCooldown(serenity) ? 0 : 1;
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit* priest = GetTarget();
+        int32 const ready = ReadyCharges(priest);
+        if (_lastReady >= 0 && ready > _lastReady && priest->IsAlive())
+            priest->CastSpell(priest, SPELL_PRIEST_COSMIC_RIPPLE_HEAL, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS
+            });
+        _lastReady = ready;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_pri_cosmic_ripple::CalcPeriodic, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pri_cosmic_ripple::HandlePeriodic, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    int32 _lastReady = -1;
+};
+
+// 243241 - Cosmic Ripple (heal)
+// Up to Cosmic Ripple 238136's effect 0 injured allies, the most injured first.
+class spell_pri_cosmic_ripple_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_PRIEST_COSMIC_RIPPLE, EFFECT_0 } });
+    }
+
+    static void FilterTargets(SpellScript const&, std::list<WorldObject*>& targets)
+    {
+        targets.remove_if([](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || unit->IsFullHealth();
+        });
+
+        uint32 const maxTargets = uint32(sSpellMgr->AssertSpellInfo(SPELL_PRIEST_COSMIC_RIPPLE, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValueAsInt());
+        if (maxTargets && targets.size() > maxTargets)
+        {
+            targets.sort([](WorldObject const* a, WorldObject const* b)
+            {
+                return a->ToUnit()->GetHealthPct() < b->ToUnit()->GetHealthPct();
+            });
+            targets.resize(maxTargets);
+        }
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_cosmic_ripple_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
 void AddSC_priest_spell_scripts()
 {
     RegisterSpellScript(spell_pri_penance_tier_set);
@@ -6391,6 +6711,14 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_twist_of_fate_talent);
     RegisterSpellScript(spell_pri_piety);
     RegisterSpellScript(spell_pri_piety_heal);
+    RegisterSpellScript(spell_pri_mastery_echo_of_light);
+    RegisterSpellScript(spell_pri_echo_of_light_heal);
+    RegisterSpellScript(spell_pri_holy_word_serenity_talents);
+    RegisterSpellScript(spell_pri_ultimate_serenity_heal);
+    RegisterSpellScript(spell_pri_benediction_heal);
+    RegisterSpellScript(spell_pri_benediction_mending);
+    RegisterSpellScript(spell_pri_cosmic_ripple);
+    RegisterSpellScript(spell_pri_cosmic_ripple_heal);
     RegisterSpellAndAuraScriptPair(spell_pri_ultimate_penitence, spell_pri_ultimate_penitence_aura);
     RegisterSpellScript(spell_pri_ultimate_penitence_channel);
     RegisterSpellScript(spell_pri_ultimate_penitence_jump);
