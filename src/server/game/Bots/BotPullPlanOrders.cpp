@@ -32,7 +32,9 @@
 #include "ScriptedCreature.h"
 #include "Spell.h"
 #include "SpellInfo.h"
+#include "SpellHistory.h"
 #include "SpellMgr.h"
+#include "ObjectAccessor.h"
 #include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
@@ -57,6 +59,10 @@ namespace
     constexpr uint32 BOT_PULL_PLAN_SOAK_FREEZE_MS = 2500;
     /// How far from the anchor a soak's caster is looked for.
     constexpr float BOT_PULL_PLAN_SOAK_SEARCH_YD = 150.0f;
+    /// A kick entry is assigned the kicker that reaches its caster from this long before its cast, each tick...
+    constexpr uint32 BOT_PULL_PLAN_KICK_ASSIGN_MS = 10000;
+    /// ...and the assignment is final from this long before it.
+    constexpr uint32 BOT_PULL_PLAN_KICK_FREEZE_MS = 1500;
 
     /// Bloodlust and its equals: the casts, and the buffs they leave on the raid.
     constexpr uint32 LustSpells[] = { 2825, 32182, 80353, 390386, 264667 };
@@ -418,6 +424,85 @@ namespace
         }
     }
 
+    /// The kick entries of the next `BOT_PULL_PLAN_KICK_ASSIGN_MS` get the kicker that reaches the caster from where it stands
+    /// now (its planned kicker while that one does); final from `BOT_PULL_PLAN_KICK_FREEZE_MS` before the cast.
+    void AssignKicks(BotInstanceController& controller, InstanceMap const* map, BotPullPlanBoard::Party& party, ObjectGuid partyGuid,
+        Members const& members, uint32 nowRel)
+    {
+        if (!members.Anchor)
+            return;
+        std::vector<uint32> due;
+        for (BotPullPlan::Entry const& entry : party.Plan.Entries)
+            if (entry.Kind == BotPullPlan::EntryKind::Kick && !entry.Assigned && entry.AtMs >= nowRel
+                && entry.AtMs - nowRel <= BOT_PULL_PLAN_KICK_ASSIGN_MS)
+                due.push_back(entry.Id);
+        if (due.empty())
+            return;
+        BotKickBoard const& kicks = controller.KickBoard();
+        for (uint32 const id : due)
+        {
+            auto const entry = std::find_if(party.Plan.Entries.begin(), party.Plan.Entries.end(), [id](BotPullPlan::Entry const& e) { return e.Id == id; });
+            if (entry == party.Plan.Entries.end())
+                continue;
+            Creature* const caster = members.Anchor->FindNearestCreature(entry->CasterEntry, BOT_PULL_PLAN_SOAK_SEARCH_YD, true);
+            if (!caster)
+                continue;
+            std::vector<BotPullPlan::KickCandidate> candidates;
+            for (Player* const player : members.All)
+            {
+                if (!player->IsAlive() || !sBotMgr->IsBotLoggedIn(player->GetGUID()))
+                    continue;
+                uint32 left = 0, recovery = 0;
+                SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(player, left, recovery);
+                if (!kick)
+                    continue;
+                BotPullPlan::KickCandidate candidate;
+                candidate.Guid = player->GetGUID();
+                candidate.Name = player->GetName();
+                candidate.Spell = kick->Id;
+                auto const rank = kicks.InterruptRank.find(player->GetGUID());
+                candidate.Rank = rank != kicks.InterruptRank.end() ? rank->second : uint8(0xFE);
+                candidate.ReadyAtMs = nowRel + left;
+                candidate.RecoveryMs = recovery;
+                candidate.InRange = player->GetDistance(caster) <= kick->GetMaxRange(false, player) && player->IsWithinLOSInMap(caster);
+                candidates.push_back(std::move(candidate));
+            }
+            bool const freeze = party.Engaged && entry->AtMs - nowRel <= BOT_PULL_PLAN_KICK_FREEZE_MS;
+            if (BotPullPlan::AssignKick(party.Plan, id, candidates, freeze))
+            {
+                auto const after = std::find_if(party.Plan.Entries.begin(), party.Plan.Entries.end(), [id](BotPullPlan::Entry const& e) { return e.Id == id; });
+                if (after != party.Plan.Entries.end())
+                    EmitAssign(map, partyGuid, party.Plan, *after, nowRel, "reach");
+            }
+        }
+    }
+
+    /// A planned group cooldown or external whose member's ability will not be back by its window (spent off the plan): a
+    /// re-plan reason, once per entry.
+    void FindSpent(InstanceMap const* map, BotPullPlanBoard::Party& party, uint32 nowRel)
+    {
+        for (BotPullPlan::Entry const& entry : party.Plan.Entries)
+        {
+            if ((entry.Kind != BotPullPlan::EntryKind::GroupCooldown && entry.Kind != BotPullPlan::EntryKind::External)
+                || entry.State != BotPullPlan::Status::Planned || entry.Bot.IsEmpty() || !entry.BotSpell || entry.AtMs <= nowRel)
+                continue;
+            if (!party.SpentNoted.insert(entry.Id).second)
+                continue;
+            Player* const player = ObjectAccessor::GetPlayer(map, entry.Bot);
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.BotSpell, DIFFICULTY_NONE);
+            bool spent = false;
+            if (player && info && !player->GetSpellHistory()->IsReady(info))
+            {
+                int64 const left = std::chrono::duration_cast<Milliseconds>(player->GetSpellHistory()->GetRemainingCooldown(info)).count();
+                spent = left > int64(std::max(entry.EndMs, entry.AtMs)) - int64(nowRel);
+            }
+            if (spent)
+                party.PendingReasons.push_back(Trinity::StringFormat("spent:{}:{}", entry.BotName, BotPullPlan::EntryKindName(entry.Kind)));
+            else
+                party.SpentNoted.erase(entry.Id);
+        }
+    }
+
     BotPullPlanBoard::Party* PlanOf(BotInstanceController& controller, ObjectGuid party)
     {
         BotPullPlanBoard& board = controller.PullPlanBoard();
@@ -535,6 +620,7 @@ namespace BotPullPlanOrders
                 else if (!deaths.empty())
                     for (std::string const& name : deaths)
                         Replan(controller, map, party, groupGuid, boss, members, now, "death:" + name);
+                AssignKicks(controller, map, party, groupGuid, members, 0);
                 continue;
             }
 
@@ -611,6 +697,7 @@ namespace BotPullPlanOrders
                         BotOrder::ReasonName(order.Why)));
                 }
             std::erase_if(party.Excluded, [nowRel](BotPullPlan::Input::Exclusion const& e) { return e.UntilMs <= nowRel; });
+            FindSpent(map, party, nowRel);
             if (!party.PendingReasons.empty() && getMSTimeDiff(party.LastReplanMs, now) >= BOT_PULL_PLAN_REFUSAL_REPLAN_MS)
             {
                 std::string reason = party.PendingReasons.front();
@@ -619,6 +706,7 @@ namespace BotPullPlanOrders
                 Replan(controller, map, party, groupGuid, boss, members, now, reason);
             }
             AssignSoaks(map, party, groupGuid, boss, members, nowRel);
+            AssignKicks(controller, map, party, groupGuid, members, nowRel);
         }
     }
 

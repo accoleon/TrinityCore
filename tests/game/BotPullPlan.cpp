@@ -659,3 +659,47 @@ TEST_CASE("Pull plan: a late cast moves the caster's later entries of it, and a 
     for (Entry const* kick : later)
         REQUIRE(kick->Bot != Guid(4));
 }
+
+TEST_CASE("Pull plan: a kick goes to its planned kicker while it reaches the caster, else the best-ranked one that does", "[botpullplan]")
+{
+    Plan plan = Build(LostExplorers());
+    Entry const* const second = Of(plan, EntryKind::Kick)[1];     // 36 s, planned for member 5
+    uint32 const id = second->Id;
+    REQUIRE(second->Bot == Guid(5));
+    auto candidate = [](uint64 low, uint8 rank, bool inRange, uint32 readyAt = 0)
+    {
+        KickCandidate c;
+        c.Guid = Guid(low);
+        c.Name = "M" + std::to_string(low);
+        c.Spell = 1766;
+        c.Rank = rank;
+        c.InRange = inRange;
+        c.ReadyAtMs = readyAt;
+        c.RecoveryMs = 15000;
+        return c;
+    };
+    // The planned kicker reaches: kept.
+    REQUIRE(!AssignKick(plan, id, { candidate(4, 0, true), candidate(5, 1, true), candidate(6, 2, true) }, false));
+    REQUIRE(Of(plan, EntryKind::Kick)[1]->Bot == Guid(5));
+    // It stands out of range: the best-ranked kicker in range whose interrupt is back and that holds no kick within its
+    // recovery (member 4 kicks at 0 s and 84 s: free).
+    REQUIRE(AssignKick(plan, id, { candidate(4, 0, true), candidate(5, 1, false), candidate(6, 2, true) }, false));
+    REQUIRE(Of(plan, EntryKind::Kick)[1]->Bot == Guid(4));
+    // Its interrupt is not back before the cast's last 350 ms: the next one.
+    REQUIRE(AssignKick(plan, id, { candidate(4, 0, true, 39800), candidate(6, 2, true) }, true));
+    REQUIRE(Of(plan, EntryKind::Kick)[1]->Bot == Guid(6));
+    REQUIRE(Of(plan, EntryKind::Kick)[1]->Assigned);
+    // Final: no later assignment moves it.
+    REQUIRE(!AssignKick(plan, id, { candidate(4, 0, true) }, false));
+    REQUIRE(Of(plan, EntryKind::Kick)[1]->Bot == Guid(6));
+    // A kick order from the assigned kicker is the plan's own.
+    OrderRef order;
+    order.Kind = BotOrder::OrderKind::Kick;
+    order.Bot = Guid(6);
+    order.Spell = IceboundFlames;
+    order.TargetEntry = Iku;
+    order.AtMs = 36200;
+    bool same = false;
+    REQUIRE(Match(plan, order, same) == id);
+    REQUIRE(same);
+}

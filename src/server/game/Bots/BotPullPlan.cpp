@@ -563,6 +563,40 @@ namespace BotPullPlan
         return changed;
     }
 
+    bool AssignKick(Plan& plan, uint32 entryId, std::vector<KickCandidate> const& candidates, bool freeze)
+    {
+        auto const found = std::find_if(plan.Entries.begin(), plan.Entries.end(), [entryId](Entry const& e) { return e.Id == entryId; });
+        if (found == plan.Entries.end() || found->Kind != EntryKind::Kick || found->Assigned)
+            return false;
+        Entry& entry = *found;
+        uint32 const latest = std::max(entry.EndMs, entry.AtMs + KickLeftMs) - KickLeftMs;
+        auto const fits = [&](KickCandidate const& c)
+        {
+            if (!c.InRange || c.ReadyAtMs > latest)
+                return false;
+            for (Entry const& other : plan.Entries)
+                if (other.Kind == EntryKind::Kick && other.Id != entry.Id && other.Bot == c.Guid
+                    && std::abs(int64(other.AtMs) - int64(entry.AtMs)) < int64(c.RecoveryMs))
+                    return false;
+            return true;
+        };
+        KickCandidate const* pick = nullptr;
+        for (KickCandidate const& c : candidates)
+            if (c.Guid == entry.Bot && fits(c))
+                pick = &c;
+        if (!pick)
+            for (KickCandidate const& c : candidates)
+                if (fits(c) && (!pick || c.Rank < pick->Rank || (c.Rank == pick->Rank && c.Name < pick->Name)))
+                    pick = &c;
+        entry.Assigned = freeze;
+        if (!pick || pick->Guid == entry.Bot)
+            return false;
+        entry.Bot = pick->Guid;
+        entry.BotName = pick->Name;
+        entry.BotSpell = pick->Spell;
+        return true;
+    }
+
     uint32 AssignWalkOut(Plan& plan, uint32 spell, uint32 casterEntry, uint32 atMs, ObjectGuid bot, std::string const& name)
     {
         Entry* best = nullptr;

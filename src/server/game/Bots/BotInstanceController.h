@@ -266,6 +266,7 @@ struct BotPullPlanBoard
         std::set<ObjectGuid> Dead;                      // bot-state: owner BotPullPlanBoard
         std::vector<BotPullPlan::Input::Exclusion> Excluded;
         std::vector<std::string> PendingReasons;        // re-plan reasons waiting for the throttle
+        std::set<uint32> SpentNoted;                    // bot-state: owner BotPullPlanBoard - entries whose member spent its ability off the plan
         uint32 LastReplanMs = 0;
         bool LustSpent = false;
         uint32 SearchMs = 0;            // the next boss search, getMSTime()
