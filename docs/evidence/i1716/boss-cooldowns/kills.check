@@ -1,0 +1,5 @@
+# After-build raid finder Nek'zali kills (encounters 7 cx-g, 8 p-g): 25 players, 0 deaths. The before kills (encounters 1, 2) closed in the previous worldserver run: before-closed-kill-lines.txt.
+log Server.log "encounter 7 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 8 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_20_characters_bot_rotation_boss_cooldowns.sql'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'native' AND spec_id IN (65,70,71,72,73,102,104,251,256,258,270,1467) AND rotation LIKE '%boss_fight or not is_in_instance%'" == 12
