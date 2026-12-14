@@ -82,6 +82,14 @@ namespace BotOrder
                         .UInt("planned", order.Soak.Planned).Real("radius", order.Soak.Radius)
                         .Real("distance", order.Soak.DistanceYd).Int("land_in_ms", Diff(order.Soak.LandMs, order.StateMs));
                     break;
+                case OrderKind::WalkOut:
+                case OrderKind::Stand:
+                    event.Str("role", PositionRoleName(order.Position.Role)).UInt("cast_id", order.Position.CastId.GetCounter())
+                        .Real("spot_x", order.Position.X).Real("spot_y", order.Position.Y).Real("tolerance", order.Position.ToleranceYd)
+                        .Int("deadline_in_ms", Diff(order.Position.DeadlineMs, order.StateMs)).Real("bearing", order.Position.Bearing)
+                        .Real("radius", order.Position.RadiusYd).UInt("slot", order.Position.Slot).UInt("of", order.Position.Of)
+                        .Bool("edge", order.Position.Edge).Real("travel", order.Position.TravelYd).Real("clear", order.Position.ClearYd);
+                    break;
             }
             event.Emit();
         }
