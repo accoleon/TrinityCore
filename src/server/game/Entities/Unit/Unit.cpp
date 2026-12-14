@@ -9078,6 +9078,12 @@ int32 Unit::ModifyPower(Powers power, int32 dVal, bool withPowerUpdate /*= true*
     if (dVal > 0)
         dVal *= GetTotalAuraMultiplierByMiscValue(SPELL_AURA_MOD_POWER_GAIN_PCT, power);
 
+    // A rune is ready when its rune state bit is set (the rune cost check and the power value read it): a rune
+    // energize makes recharging runes ready instead of writing the power value.
+    if (power == POWER_RUNES && dVal > 0)
+        if (Player* player = ToPlayer())
+            return player->ActivateRunes(dVal);
+
     int32 curPower = GetPower(power);
 
     int32 val = dVal + curPower;

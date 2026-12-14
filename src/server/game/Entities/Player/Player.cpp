@@ -28587,6 +28587,19 @@ void Player::SetTitle(CharTitlesEntry const* title, bool lost)
     SendDirectMessage(packet.Write());
 }
 
+int32 Player::ActivateRunes(int32 count)
+{
+    int32 activated = 0;
+    if (!m_runes)
+        return activated;
+    while (activated < count && !m_runes->CooldownOrder.empty())
+    {
+        SetRuneCooldown(m_runes->CooldownOrder.front(), 1.0f);
+        ++activated;
+    }
+    return activated;
+}
+
 uint8 Player::GetRunesState() const
 {
     return uint8(m_runes->RuneState & ((1 << GetMaxPower(POWER_RUNES)) - 1));

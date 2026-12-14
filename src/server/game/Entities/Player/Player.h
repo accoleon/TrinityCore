@@ -3066,6 +3066,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         float GetRuneCooldown(uint8 index) const { return m_runes->Cooldown[index]; }
         void SetRuneCooldown(uint8 index, float cooldown);
         void ResyncRunes() const;
+        /// Makes up to `count` recharging runes ready, the furthest-recharged first (a rune energize); returns the runes made ready.
+        int32 ActivateRunes(int32 count);
         void InitRunes();
 
         void SendRespondInspectAchievements(Player* player) const;
