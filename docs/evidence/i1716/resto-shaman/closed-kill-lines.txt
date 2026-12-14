@@ -1,0 +1,7 @@
+INFO BotEncounterReport: encounter 6 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 8 difficulty 17 closed kill after 145.6 s: 25 players, 1060 spell rows, 13 targets, 0 deaths, 139 notes; hooks 65555 calls, mean 957 ns
+INFO BotEncounterReport: encounter 5 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 7 difficulty 17 closed kill after 154.0 s: 25 players, 972 spell rows, 13 targets, 0 deaths, 121 notes; hooks 63310 calls, mean 1013 ns
+INFO BotEncounterReport: encounter 11 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 9 difficulty 17 closed kill after 154.4 s: 25 players, 1077 spell rows, 20 targets, 0 deaths, 141 notes; hooks 71110 calls, mean 1013 ns
+INFO BotEncounterReport: encounter 12 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 10 difficulty 17 closed kill after 144.2 s: 25 players, 927 spell rows, 4 targets, 0 deaths, 117 notes; hooks 58928 calls, mean 985 ns
+# previous boot (before copies p, q; Server.log of that run, printed by observe wait at 07:37 PST):
+INFO BotEncounterReport: encounter 1 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 1 difficulty 17 closed kill after 147.8 s: 25 players, 917 spell rows, 8 targets, 0 deaths, 125 notes; hooks 59612 calls, mean 976 ns
+INFO BotEncounterReport: encounter 2 'Nek'zali the Soulcoiler' (DungeonEncounter 3470) map 3004 instance 2 difficulty 17 closed kill after 142.0 s: 25 players, 902 spell rows, 7 targets, 0 deaths, 116 notes; hooks 57342 calls, mean 1042 ns
