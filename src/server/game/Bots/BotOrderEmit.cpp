@@ -47,7 +47,7 @@ namespace BotOrder
             // The pull plan entry the order carries out: planned (an entry), unplanned (a plan with no entry), or no plan.
             if (order.PlanVersion)
                 event.UInt("plan_entry", order.PlanEntry).UInt("plan_version", order.PlanVersion)
-                    .Str("plan", order.PlanEntry ? "planned" : "unplanned");
+                    .Str("plan", order.PlanEntry ? "planned" : "unplanned").Bool("plan_same_bot", order.PlanSameBot);
             bool const own = order.Why == Reason::Own;
             switch (order.Kind)
             {

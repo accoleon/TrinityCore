@@ -94,7 +94,8 @@ namespace BotPullPlan
             switch (position)
             {
                 case BotOrder::PositionRole::Tank: return role == Role::Tank;
-                case BotOrder::PositionRole::Melee: return role == Role::Melee;
+                // A tank that does not hold the boss stands on the melee rim.
+                case BotOrder::PositionRole::Melee: return role == Role::Melee || role == Role::Tank;
                 case BotOrder::PositionRole::Ranged: return role == Role::Ranged;
                 case BotOrder::PositionRole::Healer: return role == Role::Healer;
                 default: return false;
@@ -415,6 +416,13 @@ namespace BotPullPlan
 
     uint32 Match(Plan& plan, OrderRef const& order)
     {
+        bool sameBot = false;
+        return Match(plan, order, sameBot);
+    }
+
+    uint32 Match(Plan& plan, OrderRef const& order, bool& sameBotOut)
+    {
+        sameBotOut = false;
         bool known = false;
         EntryKind const kind = EntryKindOf(order.Kind, known);
         if (!known)
@@ -469,6 +477,7 @@ namespace BotPullPlan
         ++best->Orders;
         if (bestSameBot)
             ++best->SameBot;
+        sameBotOut = bestSameBot;
         if (best->FirstOrderMs < 0)
             best->FirstOrderMs = order.AtMs;
         best->State = Status::Used;
