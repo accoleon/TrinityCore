@@ -1,0 +1,7 @@
+PASS  1  log  1 >= 1  closed kill after 149\.8 s: 25 players.*0 deaths
+PASS  2  log  1 >= 1  closed kill after 164\.6 s: 25 players.*0 deaths
+PASS  3  log  1 >= 1  closed kill after 165\.7 s: 25 players.*0 deaths
+PASS  4  log  1 >= 1  closed kill after 147\.8 s: 25 players.*0 deaths
+PASS  5  db  1 == 1  SELECT LOCATE('boss_fight or not is_in_instance', rotation) 
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_14_05_chara
+check: 6 passed, 0 failed

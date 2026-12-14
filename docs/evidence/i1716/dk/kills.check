@@ -1,0 +1,6 @@
+log Server.log "closed kill after 149\.8 s: 25 players.*0 deaths" >= 1
+log Server.log "closed kill after 164\.6 s: 25 players.*0 deaths" >= 1
+log Server.log "closed kill after 165\.7 s: 25 players.*0 deaths" >= 1
+log Server.log "closed kill after 147\.8 s: 25 players.*0 deaths" >= 1
+db "SELECT LOCATE('boss_fight or not is_in_instance', rotation) > 0 FROM bot_rotation_strategies WHERE name='native' AND spec_id=250" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_05_characters_bot_rotation_blood_drw_boss.sql'" == 1
