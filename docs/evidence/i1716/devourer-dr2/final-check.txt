@@ -1,0 +1,4 @@
+PASS  3  log  2 >= 2  BotEncounterReport: encounter .*Nek'zali.* closed kill after
+PASS  4  log  0 == 0  BotEncounterReport: encounter .*Nek'zali.* closed (wipe|fail
+PASS  5  db  1217607 == 1217607  SELECT melee_while_aura FROM bot_rotation_strategies WHERE n
+check: 3 passed, 0 failed

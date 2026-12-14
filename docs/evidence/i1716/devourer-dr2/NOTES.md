@@ -49,3 +49,27 @@ Lead 3, per-hit damage:
   mask 2) match Voidblade 1245414, Pierce the Veil 1245483, The Hunt 1246167/1246169, Predator's Wake 1259431; its
   EffectSpellClassMask (mask 2 bit 31) covers Voidblade 1245414 and The Hunt 1246169 among others (not enumerated). Stacks follow those hits, which
   rise with the charge casts above.
+
+Result (Zalam k/s from `telemetry i1716dr2 encounter N --ref`, the bot's dps column; ratio of Zalam's 288.7; HS =
+Hungering Slash 1239127 hits, VR = Vengeful Retreat strike 198813 hits, VS = Voidsurge 1246160 hits; Zalam 19 / 21 / 12):
+
+| build | copy | enc | kill s | raid deaths | k/s | ratio | Reaper's Toll casts | HS | VR | VS | The Hunt casts |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| before fd4804de8a | xa | 1 | 182.5 | 0 | 169.7 | 0.59 | 11 | 7 | 3 | 10 | 0 |
+| before fd4804de8a | xb | 2 | 194.2 | 0 | 151.7 | 0.53 | 9 | 6 | 3 | 4 | 0 |
+| after1 28f433c58f | ya | 3 | 197.1 | 0 | 201.2 | 0.70 | 12 | 14 | 13 | 12 | 0 |
+| after1 28f433c58f | yc | 4 | 191.2 | 0 | 163.3 | 0.57 | 9 | 17 | 14 | 22 | 0 |
+| after1 28f433c58f | yb | 5 | 188.9 | 0 | 165.3 | 0.57 | 8 | 11 | 9 | 13 | 2 |
+| final ccd8a68906 | za | 6 | 198.3 | 0 | 165.9 | 0.57 | 11 | 16 | 10 | 16 | 0 |
+| final ccd8a68906 | zb | 7 | 187.6 | 0 | 194.9 | 0.68 | 12 | 14 | 12 | 11 | 1 |
+| final ccd8a68906 | zc | 8 | 189.9 | 0 | 178.9 | 0.62 | 11 | 12 | 12 | 10 | 1 |
+| final ccd8a68906 | zd | 9 | 217.2 | 4 | 168.5 | 0.58 | 10 | 14 | 12 | 12 | 0 |
+| final ccd8a68906 | zf | 10 | 204.9 | 0 | 187.0 | 0.65 | 12 | 15 | 14 | 12 | 0 |
+| final ccd8a68906 | ze | 11 | 199.3 | 1 | 192.3 | 0.67 | 13 | 16 | 15 | 12 | 0 |
+
+Pooled: before median 160.7 k/s (0.56), worst 0.53. Fix builds (9 copies) median 178.9 (0.62), worst 163.3 (0.57); final
+build (6 copies) median 183.0 (0.63), worst 0.57. Zalam itself took no death in any pull; the raid deaths in 9 and 11
+are other members. In-band kills with 0 deaths on the final build: encounters 6 and 10 (final-check.txt).
+
+Still below Zalam per hit in the form (after2-*-compare.txt): The Hunt 0.67, Collapsing Star 0.8-0.85, Reap 0.6, Cull
+Eradicate 1279200 count 10 vs 15; Reaper's Toll casts 10-13 vs 18 (Pierce the Veil 6-7 vs 8, Predator's Wake 4-6 vs 7).
