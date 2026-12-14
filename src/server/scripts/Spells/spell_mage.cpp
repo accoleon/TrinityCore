@@ -3937,9 +3937,9 @@ class spell_mage_ignite_intensifying_flame : public AuraScript
 
 // 383810 - Fevered Incantation
 // Each direct damage critical strike of a mage spell adds a stack of 383811 (critical strike damage), a hit that does not
-// crit removes it. Spells that ignore the caster's modifiers cannot crit and neither build nor break the streak: the
-// Intensifying Flame 419800 hit of every Ignite tick and the Arcane Phoenix spells cast from the mage. Spells of other
-// families (item and enchant procs) do not count either.
+// crit removes it. A spell that cannot crit neither builds nor breaks the streak: the Intensifying Flame 419800 hit of
+// every Ignite tick and the Arcane Phoenix spells cast from the mage. Spells of other families (item and enchant procs)
+// do not count either.
 class spell_mage_fevered_incantation : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -3955,7 +3955,7 @@ class spell_mage_fevered_incantation : public AuraScript
 
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
         return spellInfo && spellInfo->SpellFamilyName == SPELLFAMILY_MAGE
-            && !spellInfo->HasAttribute(SPELL_ATTR3_IGNORE_CASTER_MODIFIERS);
+            && !spellInfo->HasAttribute(SPELL_ATTR2_CANT_CRIT);
     }
 
     void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo) const
