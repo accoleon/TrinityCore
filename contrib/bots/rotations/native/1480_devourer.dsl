@@ -7,6 +7,9 @@ out_of_melee_rotation 0
 # enemy and a Devourer collects one by walking into it, so a bot that fights in melee walks over them and its Reap, Cull
 # and Eradicate gather none (Soulshaper adds each gathered soul's percent to the strike).
 posture ranged
+# In Void Metamorphosis 1217607 it fights in melee: Reaper's Toll's Hungering Slash strikes within 8 yards of the bot and
+# Vengeful Retreat's strike hits around the spot it leaps from, and the reference Devourer lands both on nearly every cast.
+melee_while_aura 1217607
 
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
@@ -25,7 +28,9 @@ when knows(198589) and self_level >= 18 and ready(198589) and in_combat and self
 # Vengeful Retreat and The Hunt while The Hunt is ready, then the form - the form resets Voidblade's cooldown, and The
 # Hunt's strike lands as the form begins (SimulationCraft's voidscarred_hunt_entry; the reference Devourer opens each
 # window this way).
-when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) -> cast 1245412 victim
+# Hungering Slash 1239525 / Reaper's Toll 1245523 take the Voidblade button; their slash strikes within 8 yards of the bot,
+# so the button is pressed for them only within 5 yards of the victim.
+when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) and (not has_aura(1239525) or victim_distance <= 5) -> cast 1245412 victim
 when knows(198793) and knows(1246167) and ready(198793) and ready(1246167) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) -> cast 198793
 when knows(1246167) and ready(1246167) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) -> cast 1246167 victim
 # Void Metamorphosis: Vengeful Retreat while Voidstep 1223157 (from Reaper's Toll) gives it a charge; it is off the global
@@ -38,7 +43,7 @@ when knows(1217605) and self_level >= 10 and ready(1217605) and in_combat and no
 # charge puts the bot beside its target, where Reaper's Toll's slash reaches.
 # Reaper's Toll's slash strikes within 8 yards of the bot, so it waits for the charge that granted it to land.
 when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1245523) and victim_distance <= 5 -> cast 1245412
-when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1217607) and not has_aura(1245523) -> cast 1245412
+when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1217607) and not has_aura(1245523) and (not has_aura(1239525) or victim_distance <= 5) -> cast 1245412
 # Void Metamorphosis: Predator's Wake (The Hunt's override in the form) ahead of Void Ray, which is free in the form and
 # otherwise takes every free global cooldown: each Collapsing Star resets Predator's Wake, and the reference Devourer casts
 # it 1-4 s after every Collapsing Star.
@@ -49,7 +54,7 @@ when knows(473728) and self_level >= 10 and ready(473728) and in_combat and not 
 when knows(1226019) and self_level >= 10 and ready(1226019) and in_combat and not own_aura_up(1226019) and not weapon_imbued(1226019) and not poison_class_up(1226019) and not heal_not_needed(1226019) and not dot_still_running(1226019) -> cast 1226019
 # step 5: 1246167 The Hunt - out of the form only as the form's entry (above)
 # step 6: 1245412 Voidblade
-when knows(1245412) and self_level >= 10 and ready(1245412) and in_combat and not own_aura_up(1245412) and not weapon_imbued(1245412) and not poison_class_up(1245412) and not heal_not_needed(1245412) and not dot_still_running(1245412) -> cast 1245412
+when knows(1245412) and self_level >= 10 and ready(1245412) and in_combat and ((not has_aura(1239525) and not has_aura(1245523)) or victim_distance <= 5) and not own_aura_up(1245412) and not weapon_imbued(1245412) and not poison_class_up(1245412) and not heal_not_needed(1245412) and not dot_still_running(1245412) -> cast 1245412
 # step 7: 258920 Immolation Aura (Soul Immolation 1241937 for the Devourer). In Void Metamorphosis 1217607 it is cast only
 # with every charge banked, so the charge Violent Transformation restores on entering the form is spent when the recharge
 # would otherwise be lost: retail Devourers on Nek'zali never cast it at form entry (cast 7-23 s later with both charges
