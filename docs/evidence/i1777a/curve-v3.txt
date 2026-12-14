@@ -1,0 +1,11 @@
+pull inst     strategy changes proj_peak_k meas_peak_k proj_low_mean meas_low_mean proj_low_member meas_low_member cap_peak_k             verdicts
+  60   13 boss_through       1        1311        1619          69.7          73.7            52.4            49.4       2278 affordable:25 hold_margin:1 rage_before_kill:4
+  62   14 boss_through       1        1221        1640          81.6          76.6            68.6            48.7       2025 affordable:25 rage_before_kill:5
+  63   16 boss_through       5        1735        1375          77.0          74.1             5.8             1.8       1697 affordable:25 health_floor:4 hold_margin:1 rage_before_kill:5
+  64   17 boss_through       3        1145        1523          79.3          78.3            49.9            49.6       2174 affordable:24 rage_before_kill:7
+  65   18 boss_through       7        1737        1614          79.3          75.9            65.9            45.8       1491 affordable:28 healing:3 hold_margin:1 rage_before_kill:5
+  59   15 boss_through       1        1270        1597          78.1          76.8            67.0            63.1       1841 affordable:16 forced_boss:8 hold_margin:1 rage_before_kill:5
+  61   20 boss_through       1        1425        1473          80.1          73.4            38.5            27.5       3645 affordable:6 forced_boss:18 healing:1 hold_margin:2 rage_before_kill:5
+  66   19 boss_through       0        1289        1470          73.0          76.9            47.3            28.5       2138       forced_boss:31
+  67   21 boss_through       0        1273        1617          81.5          73.3            33.4            33.0       1766       forced_boss:30
+  68   22 boss_through       0        1275        1660          71.7          68.1            38.2            21.9       1964       forced_boss:30

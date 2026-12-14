@@ -23,6 +23,8 @@
 #include "BotHazardMgr.h"
 #include <memory>
 #include "PlayerAI.h"
+
+class BotInstanceController;
 #include <memory>
 #include <string>
 #include <vector>
@@ -152,6 +154,16 @@ public:
     /// One `Combat.damage.done` row per hit a bot (or its pet or guardian) deals (`Unit::DealDamage`): the applied
     /// amount, the figure `BotCombatMetrics::OnDamage` adds to `dealt` for the bot itself. A non-bot attacker returns after the owner lookup.
     static void NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed);
+    /// This bot's damage a second in its current fight (0: no damage yet); the target planner sizes add shares by it.
+    float FightDamageRate() const;
+    /// This bot's effective healing a second in its current fight (0: none yet).
+    float FightHealingRate() const;
+    /// This bot's effective healing in its current fight, and since when it measures the fight (0: out of combat).
+    uint64 FightHealing() const { return _fightHealing; }
+    uint32 FightSinceMs() const { return _fightDamageSinceMs ? _fightDamageSinceMs : _fightHealingSinceMs; }
+    /// The target lane's plan of one instance (the controller's tick on the instance map's worker): the snapshot of each
+    /// run party fighting an engaged encounter, `BotTargetPlan::Plan`, and the board's change rows.
+    static void PlanTargetOrders(BotInstanceController& controller, Map* map);
 
     /// `Combat.damage.taken`, one row per combat log packet the core builds for a hit on a bot, written from
     /// the packet's own fields (`Bot.EventLog.HealAmounts`; a non-bot victim returns after one bool read and the
@@ -563,6 +575,7 @@ private:
         Player* Aided = nullptr;
         std::string Reason;
         bool Spread = false;    // the encounter's spread add (`EncounterSpreadPick`)
+        bool Ordered = false;   // the target of the instance controller's target order (`RunTargetOrder`)
     };
 
     /// Non-tanks join the anchor's/tank's fight. The in-instance party tank
@@ -782,6 +795,29 @@ private:
     /// `EncounterSpreadPick` gave this melee or hunter dealer no add while it fights a walking add whose barrier holds:
     /// the boss it returned replaces that add.
     bool _spreadRelease = false;
+
+    /// The target order this dealer holds on the instance controller's board (`BotTargetPlan`), as its last tick read it.
+    struct HeldTargetOrder
+    {
+        uint64 Id = 0;
+        ObjectGuid Target;
+        uint8 Role = 0;             // BotOrder::TargetRole
+        bool Accepted = false;
+        uint64 Baseline = 0;        // the damage dealt to the target before the order
+    };
+    /// The executor of the target lane: reads this bot's open target order, acknowledges it (accepted, or refused with the
+    /// reason it cannot), reports the damage dealt to its target and keeps `_targetOrder`. Returns the accepted order's
+    /// target to damage (null: no order, a refusal or a hold).
+    Unit* RunTargetOrder();
+    HeldTargetOrder _targetOrder;
+    /// The damage this bot and its pets dealt in the current fight, since `_fightDamageSinceMs`, and per unit since the
+    /// unit's first hit (the target order's outcome).
+    uint64 _fightDamage = 0;
+    uint32 _fightDamageSinceMs = 0;
+    /// The health this bot's heals restored in the current fight (overheal out), since `_fightHealingSinceMs`.
+    uint64 _fightHealing = 0;
+    uint32 _fightHealingSinceMs = 0;
+    std::unordered_map<ObjectGuid, uint64> _damageByUnit;
     /// Whether `target`, a non-boss unit of the engaged encounter, stands on another floor than the boss's that the
     /// navmesh does not join to it: more than a step above or below the boss, and the path from the boss's spot ends short
     /// of it or detours far around. A tank or melee member leaves such a unit (a walking add on a ledge over the room) to

@@ -1,0 +1,504 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotOrderBoard.h"
+#include "BotTargetPlanner.h"
+#include <cmath>
+#include <string>
+
+namespace
+{
+    using namespace BotTargetPlan;
+
+    ObjectGuid Guid(uint64 low)
+    {
+        ObjectGuid guid;
+        guid.SetRawValue(1, low);
+        return guid;
+    }
+
+    ObjectGuid const Raid = Guid(900);
+    ObjectGuid const Nekzali = Guid(500);
+    ObjectGuid const Echo1 = Guid(601);
+    ObjectGuid const Echo2 = Guid(602);
+    ObjectGuid const Amani1 = Guid(701);
+    ObjectGuid const Amani2 = Guid(702);
+    constexpr uint32 Now = 100000;
+
+    struct Fixture
+    {
+        BotOrder::Board Orders;
+        State LaneState;
+        Lane TheLane{ Orders, LaneState };
+        Config Cfg = []
+        {
+            Config config;
+            config.ReactionSec = 3.0f;
+            config.Margin = 1.3f;
+            return config;
+        }();
+
+        std::vector<Order> PlanAndCommit(Snapshot const& snapshot)
+        {
+            TheLane.Sweep(snapshot, Cfg);
+            std::vector<Order> plan = Plan(snapshot, TheLane, Cfg);
+            TheLane.Commit(snapshot, plan, Cfg);
+            return plan;
+        }
+
+        Order const* OpenOf(ObjectGuid bot) const { return TheLane.OpenOrderOf(bot); }
+    };
+
+    Enemy MakeEnemy(ObjectGuid guid, uint32 entry, UnitKind kind, int32 rank, uint64 health, bool noDamage = false, float eta = 0.0f)
+    {
+        Enemy enemy;
+        enemy.Guid = guid;
+        enemy.Entry = entry;
+        enemy.Name = "unit";
+        enemy.Kind = kind;
+        enemy.Rank = rank;
+        enemy.SpawnOrder = guid.GetCounter();
+        enemy.Health = health;
+        enemy.MaxHealth = health;
+        enemy.NoDamage = noDamage;
+        enemy.EtaSec = eta;
+        return enemy;
+    }
+
+    Dealer MakeDealer(uint64 low, bool ranged, float rate, std::vector<ObjectGuid> const& reach, float yd = 20.0f)
+    {
+        Dealer dealer;
+        dealer.Bot = Guid(low);
+        dealer.Name = "dealer" + std::to_string(low);
+        dealer.Ranged = ranged;
+        dealer.RatePerSec = rate;
+        for (ObjectGuid const& enemy : reach)
+            dealer.Reaches.push_back({ enemy, yd + float(low) * 0.1f, true });
+        return dealer;
+    }
+
+    Snapshot Fight(std::vector<Enemy> enemies, std::vector<Dealer> dealers, uint32 now = Now)
+    {
+        Snapshot snapshot;
+        snapshot.NowMs = now;
+        Party party;
+        party.Guid = Raid;
+        party.Encounter = 3470;
+        party.Enemies = std::move(enemies);
+        party.Dealers = std::move(dealers);
+        snapshot.Parties.push_back(std::move(party));
+        return snapshot;
+    }
+
+    std::size_t CountOn(std::vector<Order> const& plan, ObjectGuid target, BotOrder::TargetRole role)
+    {
+        std::size_t n = 0;
+        for (Order const& order : plan)
+            if (order.Target == target && order.Pick.Role == role)
+                ++n;
+        return n;
+    }
+}
+
+TEST_CASE("Target planner: the boss is the focus with no add", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 4; ++i)
+        dealers.push_back(MakeDealer(i, true, 100.0f, { Nekzali }));
+    std::vector<Order> const plan = f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000) }, dealers));
+    REQUIRE(plan.size() == 4);
+    REQUIRE(CountOn(plan, Nekzali, BotOrder::TargetRole::Focus) == 4);
+    for (Order const& order : f.TheLane.Orders())
+        REQUIRE(order.State == OrderState::Issued);
+}
+
+TEST_CASE("Target planner: the first priority add is the focus, the shielded boss is held", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 3; ++i)
+        dealers.push_back(MakeDealer(i, i != 3, 100.0f, { Nekzali, Echo1, Echo2 }));
+    // The second Echo has the lower rank tie broken by its spawn order: Echo1 is summoned first.
+    std::vector<Order> const plan = f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 500000, true),
+        MakeEnemy(Echo2, 263050, UnitKind::Priority, 0, 400000), MakeEnemy(Echo1, 263050, UnitKind::Priority, 0, 400000) }, dealers));
+    REQUIRE(CountOn(plan, Echo1, BotOrder::TargetRole::Focus) == 3);
+    REQUIRE(CountOn(plan, Echo2, BotOrder::TargetRole::Focus) == 0);
+    REQUIRE(CountOn(plan, Nekzali, BotOrder::TargetRole::Focus) == 0);
+}
+
+TEST_CASE("Target planner: only a unit that takes no damage gives hold orders", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Order> const plan = f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 500000, true) },
+        { MakeDealer(1, true, 100.0f, { Nekzali }) }));
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Pick.Role == BotOrder::TargetRole::Hold);
+    REQUIRE(plan[0].Target == Nekzali);
+}
+
+TEST_CASE("Target planner: a walking add is given the dealers its health and time need, the rest stay on the focus", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 10; ++i)
+        dealers.push_back(MakeDealer(i, true, 1000.0f, { Nekzali, Amani1 }));
+    // 10000 health, 13 s to the well: (13 - 3) s, need 10000 / 10 * 1.3 = 1300/s -> two dealers of 1000/s.
+    std::vector<Order> const plan = f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000),
+        MakeEnemy(Amani1, 261509, UnitKind::Walking, 1, 10000, false, 13.0f) }, dealers));
+    REQUIRE(CountOn(plan, Amani1, BotOrder::TargetRole::Add) == 2);
+    REQUIRE(CountOn(plan, Nekzali, BotOrder::TargetRole::Focus) == 8);
+    // The nearest dealers take it.
+    for (Order const& order : plan)
+        if (order.Target == Amani1)
+            REQUIRE((order.Bot == Guid(1) || order.Bot == Guid(2)));
+}
+
+TEST_CASE("Target planner: the add that arrives first is sized first, capped per add", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 8; ++i)
+        dealers.push_back(MakeDealer(i, true, 100.0f, { Nekzali, Amani1, Amani2 }));
+    Config const& cfg = f.Cfg;
+    std::vector<Order> const plan = f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000),
+        MakeEnemy(Amani1, 261509, UnitKind::Walking, 1, 100000, false, 20.0f),
+        MakeEnemy(Amani2, 261509, UnitKind::Walking, 1, 100000, false, 5.0f) }, dealers));
+    REQUIRE(CountOn(plan, Amani2, BotOrder::TargetRole::Add) == cfg.MaxPerAdd);
+    REQUIRE(CountOn(plan, Amani1, BotOrder::TargetRole::Add) == 3);
+    REQUIRE(CountOn(plan, Nekzali, BotOrder::TargetRole::Focus) == 0);
+}
+
+TEST_CASE("Target planner: while the focus is a priority add a walking add gets one dealer", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 8; ++i)
+        dealers.push_back(MakeDealer(i, true, 100.0f, { Nekzali, Echo1, Amani1 }));
+    std::vector<Order> const plan = f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000, true),
+        MakeEnemy(Echo1, 263050, UnitKind::Priority, 0, 400000), MakeEnemy(Amani1, 261509, UnitKind::Walking, 1, 100000, false, 5.0f) }, dealers));
+    REQUIRE(CountOn(plan, Amani1, BotOrder::TargetRole::Add) == f.Cfg.MaxPerAddWhileFocusAdd);
+    REQUIRE(CountOn(plan, Echo1, BotOrder::TargetRole::Focus) == 8 - f.Cfg.MaxPerAddWhileFocusAdd);
+}
+
+TEST_CASE("Target planner: a kept order keeps its id, the dealers on an add stay on it", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 4; ++i)
+        dealers.push_back(MakeDealer(i, true, 1000.0f, { Nekzali, Amani1 }));
+    auto const enemies = [](float eta) { return std::vector<Enemy>{ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000),
+        MakeEnemy(Amani1, 261509, UnitKind::Walking, 1, 5000, false, eta) }; };
+    std::vector<Order> const first = f.PlanAndCommit(Fight(enemies(13.0f), dealers));
+    ObjectGuid onAdd;
+    for (Order const& order : first)
+        if (order.Target == Amani1)
+            onAdd = order.Bot;
+    REQUIRE(!onAdd.IsEmpty());
+    uint64 const id = f.OpenOf(onAdd)->Id;
+    // The dealer on it now stands farther than the others: it keeps the add.
+    for (Dealer& dealer : dealers)
+        if (dealer.Bot == onAdd)
+            for (Reach& reach : dealer.Reaches)
+                reach.DistanceYd = 40.0f;
+    std::vector<Order> const second = f.PlanAndCommit(Fight(enemies(12.0f), dealers, Now + 500));
+    REQUIRE(f.OpenOf(onAdd)->Id == id);
+    REQUIRE(CountOn(second, Amani1, BotOrder::TargetRole::Add) == 1);
+}
+
+TEST_CASE("Target lane: acknowledgement, the first damage fires, the close takes the outcome from the damage", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers = { MakeDealer(1, true, 100.0f, { Nekzali, Echo1 }), MakeDealer(2, true, 100.0f, { Nekzali, Echo1 }) };
+    f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000) }, dealers));
+    uint64 const a = f.OpenOf(Guid(1))->Id;
+    uint64 const b = f.OpenOf(Guid(2))->Id;
+    f.TheLane.Ack(a, Reason::None, Now + 100);
+    f.TheLane.Ack(b, Reason::None, Now + 100);
+    f.TheLane.ReportDamage(a, 5000, Now + 300);
+    f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000) }, dealers, Now + 500));
+    REQUIRE(f.Orders.Find(a)->State == OrderState::Fired);
+    REQUIRE(f.Orders.Find(b)->State == OrderState::Accepted);
+    // An Echo joins and takes the focus: both Boss orders close, the one with damage Landed, the other Missed.
+    f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000), MakeEnemy(Echo1, 263050, UnitKind::Priority, 0, 400000) },
+        dealers, Now + 1000));
+    REQUIRE(f.Orders.Find(a)->State == OrderState::Landed);
+    REQUIRE(f.Orders.Find(b)->State == OrderState::Missed);
+    REQUIRE(f.Orders.Find(b)->Why == Reason::NoOutcome);
+    REQUIRE(f.OpenOf(Guid(1))->Target == Echo1);
+    REQUIRE(f.OpenOf(Guid(2))->Target == Echo1);
+}
+
+TEST_CASE("Target lane: an unacknowledged order is refused{unknown}", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers = { MakeDealer(1, true, 100.0f, { Nekzali }) };
+    f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000) }, dealers));
+    uint64 const id = f.OpenOf(Guid(1))->Id;
+    f.TheLane.Sweep(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000) }, dealers, Now + f.Cfg.AckTimeoutMs + 1), f.Cfg);
+    REQUIRE(f.Orders.Find(id)->State == OrderState::Refused);
+    REQUIRE(f.Orders.Find(id)->Why == Reason::Unknown);
+}
+
+TEST_CASE("Target planner: a refused add share is reassigned to the next dealer, the refuser is not asked again", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 4; ++i)
+        dealers.push_back(MakeDealer(i, true, 1000.0f, { Nekzali, Amani1 }));
+    auto const enemies = std::vector<Enemy>{ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000),
+        MakeEnemy(Amani1, 261509, UnitKind::Walking, 1, 5000, false, 13.0f) };
+    std::vector<Order> const first = f.PlanAndCommit(Fight(enemies, dealers));
+    REQUIRE(CountOn(first, Amani1, BotOrder::TargetRole::Add) == 1);
+    Order const* const share = f.OpenOf(Guid(1));
+    REQUIRE(share->Target == Amani1);
+    uint64 const refused = share->Id;
+    f.TheLane.Ack(refused, Reason::Range, Now + 100);
+
+    std::vector<Order> const second = f.PlanAndCommit(Fight(enemies, dealers, Now + 500));
+    REQUIRE(f.Orders.Find(refused)->State == OrderState::Refused);
+    REQUIRE(f.Orders.Find(refused)->Why == Reason::Range);
+    Order const* replacement = nullptr;
+    for (Order const& order : f.TheLane.Orders())
+        if (order.Target == Amani1 && BotOrder::IsOpen(order.State))
+            replacement = &order;
+    REQUIRE(replacement);
+    REQUIRE(replacement->Bot != Guid(1));
+    REQUIRE(replacement->Replaces == refused);
+    REQUIRE(replacement->Attempt == 1);
+    // The refuser takes the focus meanwhile.
+    REQUIRE(f.OpenOf(Guid(1))->Target == Nekzali);
+
+    // Past the retry hold, with the replacement gone, it may be asked again; its refusal is replaced only once.
+    std::vector<Order> const third = f.PlanAndCommit(Fight(enemies, dealers, Now + 1000));
+    std::size_t replaces = 0;
+    for (Order const& order : f.TheLane.Orders())
+        if (order.Replaces == refused)
+            ++replaces;
+    REQUIRE(replaces == 1);
+}
+
+TEST_CASE("Target lane: a dead dealer's unfired order is refused{dead} and its target gone closes the rest", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers = { MakeDealer(1, true, 100.0f, { Echo1 }), MakeDealer(2, true, 100.0f, { Echo1 }) };
+    f.PlanAndCommit(Fight({ MakeEnemy(Echo1, 263050, UnitKind::Priority, 0, 400000) }, dealers));
+    uint64 const a = f.OpenOf(Guid(1))->Id;
+    uint64 const b = f.OpenOf(Guid(2))->Id;
+    f.TheLane.Ack(b, Reason::None, Now + 100);
+    f.TheLane.ReportDamage(b, 1000, Now + 200);
+    dealers[0].Alive = false;
+    // The Echo died: it is no longer in the snapshot.
+    f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000) }, dealers, Now + 500));
+    REQUIRE(f.Orders.Find(a)->State == OrderState::Refused);
+    REQUIRE(f.Orders.Find(a)->Why == Reason::Dead);
+    REQUIRE(f.Orders.Find(b)->State == OrderState::Landed);
+    REQUIRE(f.Orders.Find(b)->Why == Reason::TargetGone);
+}
+
+TEST_CASE("Target lane: a party that leaves the encounter has its orders closed", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers = { MakeDealer(1, true, 100.0f, { Nekzali }) };
+    f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000) }, dealers));
+    uint64 const id = f.OpenOf(Guid(1))->Id;
+    Snapshot empty;
+    empty.NowMs = Now + 500;
+    f.PlanAndCommit(empty);
+    REQUIRE(!BotOrder::IsOpen(f.Orders.Find(id)->State));
+    REQUIRE(!f.TheLane.Planned(Raid));
+}
+
+TEST_CASE("Target orders are not busy for the other kinds' planners", "[bottarget]")
+{
+    BotOrder::Board board;
+    Order order;
+    order.Kind = OrderKind::Target;
+    order.Bot = Guid(1);
+    board.Issue(order, Now);
+    REQUIRE(!BotOrder::BusyForOtherKind(board, Guid(1), OrderKind::Tactic));
+    REQUIRE(std::string(BotOrder::KindName(OrderKind::Target)) == "target");
+}
+
+TEST_CASE("Target planner: boss-through gives no walking add an order", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 4; ++i)
+        dealers.push_back(MakeDealer(i, true, 1000.0f, { Nekzali, Amani1 }));
+    Snapshot snapshot = Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000),
+        MakeEnemy(Amani1, 261509, UnitKind::Walking, 1, 100000, false, 5.0f) }, dealers);
+    snapshot.Parties[0].BossThrough = true;
+    std::vector<Order> const plan = f.PlanAndCommit(snapshot);
+    REQUIRE(CountOn(plan, Amani1, BotOrder::TargetRole::Add) == 0);
+    REQUIRE(CountOn(plan, Nekzali, BotOrder::TargetRole::Focus) == 4);
+}
+
+TEST_CASE("Target strategy: boss-through when the projected kill comes before full energy", "[bottarget]")
+{
+    StrategyInput input;
+    input.PriorRatePerSec = 2000000.0f;
+    input.WorkLeft = 100e6;                 // 50 s at the prior
+    input.Energy = 0.0f;
+    input.MaxEnergy = 100.0f;
+    input.EnergyPerSec = 4.0f / 9.0f;
+    input.EnergyPerAdd = 5.0f;
+    input.AddsWalking = 0;
+    input.AddsPerWave = 6;
+    input.WaveEverySec = 40.0f;             // 0.15 arrivals a second: 0.75 + 0.44 energy a second, full in 84 s
+    StrategyConfig const config;
+    StrategyVerdict verdict = ChooseStrategy(input, config);
+    REQUIRE(verdict.BossThrough);
+    REQUIRE(std::fabs(verdict.KillSec - 50.0f) < 0.01f);
+    REQUIRE(std::fabs(verdict.RageSec - 100.0f / (4.0f / 9.0f + 0.75f)) < 0.01f);
+    REQUIRE(verdict.MarginSec > 0.0f);
+
+    // The measured rate replaces the prior by its weight: at half the prior the kill (100 s) passes full energy.
+    input.MeasuredRatePerSec = 1000000.0f;
+    input.MeasuredWeight = 1.0f;
+    verdict = ChooseStrategy(input, config);
+    REQUIRE(!verdict.BossThrough);
+    REQUIRE(std::string(verdict.Why) == "rage_before_kill");
+
+    // Six adds already walking take 30 energy of the room.
+    input.MeasuredWeight = 0.0f;
+    input.WorkLeft = 120e6;                 // 60 s * 1.2 = 72 s
+    REQUIRE(ChooseStrategy(input, config).BossThrough);
+    input.AddsWalking = 6;                  // (100 - 30) / 1.19 = 59 s
+    REQUIRE(!ChooseStrategy(input, config).BossThrough);
+
+    // Fast enough, but the rites' damage over time outgrows the healing: 10 rites at once, 3.1% a second a stack.
+    input.AddsWalking = 0;
+    input.WorkLeft = 100e6;
+    input.BossCurve.RaidHealthPct = 90.0f;
+    input.BossCurve.BaseTakenPctPerSec = 1.0f;
+    input.BossCurve.HealPctPerSec = 6.0f;
+    input.BossCurve.BurstPct = 2.5f;
+    input.BossCurve.DotTickSec = 2.0f;
+    input.BossCurve.DotPctPerTick = 0.6f;    // 0.3% a second a stack
+    input.BossCurve.DotSec = 44.0f;
+    input.BossCurve.DotMaxStacks = 99;
+    input.BossCurve.EventSec = { 5.0f, 5.0f, 6.0f, 6.0f, 7.0f, 7.0f };
+    verdict = ChooseStrategy(input, config);
+    REQUIRE(verdict.BossThrough);           // 6 stacks: 1 + 1.8 = 2.8 a second against 6
+    REQUIRE(verdict.BossCurve.MaxStacks == 6);
+    REQUIRE(verdict.BossCurve.SustainOk);
+    input.BossCurve.EventSec.insert(input.BossCurve.EventSec.end(), { 20.0f, 20.0f, 21.0f, 21.0f, 22.0f, 22.0f, 30.0f, 30.0f, 31.0f, 31.0f, 32.0f, 32.0f });
+    verdict = ChooseStrategy(input, config);  // 18 stacks: 1 + 5.4 = 6.4 > 6 / 1.1
+    REQUIRE(!verdict.BossThrough);
+    REQUIRE(std::string(verdict.Why) == "healing");
+    REQUIRE(!verdict.BossCurve.SustainOk);
+    StrategyConfig reported;
+    reported.GateOnHealing = false;
+    REQUIRE(ChooseStrategy(input, reported).BossThrough);
+
+    // The health floor: a spread raid whose burst of rites drops its lowest member under 30%.
+    input.BossCurve.EventSec = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+    input.BossCurve.BurstPct = 8.0f;
+    input.BossCurve.SpreadPct = 25.0f;      // 95 - 50.8 + 6 = 50.2, - 25 = 25.2
+    verdict = ChooseStrategy(input, config);
+    REQUIRE(!verdict.BossThrough);
+    REQUIRE(std::string(verdict.Why) == "health_floor");
+    REQUIRE(verdict.BossCurve.LowestMemberPct < 30.0f);
+    input.BossCurve.SpreadPct = 0.0f;
+    REQUIRE(ChooseStrategy(input, config).BossThrough);
+
+    // The mana: out of mana at 10 s, the capacity falls to 30% (1.8 a second) under the 6 stacks' 2.8.
+    input.BossCurve.BurstPct = 2.5f;
+    input.BossCurve.EventSec = { 5.0f, 5.0f, 6.0f, 6.0f, 7.0f, 7.0f };
+    input.BossCurve.ManaSec = 10.0f;
+    verdict = ChooseStrategy(input, config);
+    REQUIRE(!verdict.BossThrough);
+    REQUIRE(verdict.BossCurve.ManaOutSec == 10.0f);
+    input.BossCurve.ManaSec = 1e9f;
+
+    // No rate at all: split.
+    input.PriorRatePerSec = 0.0f;
+    input.MeasuredRatePerSec = 0.0f;
+    REQUIRE(!ChooseStrategy(input, config).BossThrough);
+}
+
+TEST_CASE("Target strategy: the hysteresis keeps a strategy inside the margin band", "[bottarget]")
+{
+    HysteresisConfig const config;
+    StrategyVerdict verdict;
+    char const* why = "";
+    verdict.BossThrough = false;
+    verdict.Why = "rage_before_kill";
+    verdict.KillSec = 50.0f;
+
+    // No strategy yet: the verdict.
+    REQUIRE(!KeepStrategy(false, true, verdict, 0.0f, 0.0f, config, why));
+
+    // Boss-through holds while the margin is under 0 by less than 5 s, and leaves past it.
+    verdict.MarginSec = -3.0f;
+    REQUIRE(KeepStrategy(true, true, verdict, 60.0f, 1.0f, config, why));
+    REQUIRE(std::string(why) == "hold_margin");
+    verdict.MarginSec = -6.0f;
+    REQUIRE(!KeepStrategy(true, true, verdict, 60.0f, 1.0f, config, why));
+
+    // A failed health test leaves boss-through at once.
+    verdict.MarginSec = -1.0f;
+    verdict.BossCurve.SustainOk = false;
+    REQUIRE(!KeepStrategy(true, true, verdict, 60.0f, 1.0f, config, why));
+    verdict.BossCurve.SustainOk = true;
+
+    // The split goes to boss-through only past +5 s.
+    verdict.BossThrough = true;
+    verdict.Why = "affordable";
+    verdict.MarginSec = 3.0f;
+    REQUIRE(!KeepStrategy(true, false, verdict, 60.0f, 1.0f, config, why));
+    verdict.MarginSec = 8.0f;
+    REQUIRE(KeepStrategy(true, false, verdict, 60.0f, 1.0f, config, why));
+
+    // In the first 20 s nothing changes until half the rate is measured.
+    REQUIRE(!KeepStrategy(true, false, verdict, 8.0f, 0.4f, config, why));
+    REQUIRE(std::string(why) == "settling");
+    REQUIRE(KeepStrategy(true, false, verdict, 12.0f, 0.6f, config, why));
+}
+
+TEST_CASE("Target planner: healers take the focus, a tank only a priority focus it does not tank another enemy against", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers;
+    dealers.push_back(MakeDealer(1, true, 100.0f, { Nekzali, Echo1, Echo2 }));
+    Dealer healer = MakeDealer(2, true, 0.0f, { Nekzali, Echo1, Echo2 });
+    healer.Role = MemberRole::Healer;
+    Dealer freeTank = MakeDealer(3, false, 50.0f, { Nekzali, Echo1, Echo2 });
+    freeTank.Role = MemberRole::Tank;
+    Dealer echoTank = MakeDealer(4, false, 50.0f, { Nekzali, Echo1, Echo2 });
+    echoTank.Role = MemberRole::Tank;
+    echoTank.Tanking = Echo2;
+    dealers.push_back(healer);
+    dealers.push_back(freeTank);
+    dealers.push_back(echoTank);
+    std::vector<Order> const plan = f.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 500000, true),
+        MakeEnemy(Echo1, 263050, UnitKind::Priority, 0, 400000), MakeEnemy(Echo2, 263050, UnitKind::Priority, 0, 400000) }, dealers));
+    REQUIRE(CountOn(plan, Echo1, BotOrder::TargetRole::Focus) == 3);  // the dealer, the healer, the free tank
+    REQUIRE(CountOn(plan, Echo2, BotOrder::TargetRole::Focus) == 0);
+    for (Order const& order : plan)
+        REQUIRE(order.Bot != echoTank.Bot);
+
+    // On the boss the tanks get no order; the healer does.
+    Fixture g;
+    std::vector<Dealer> bossDealers = { dealers[0], healer, freeTank };
+    std::vector<Order> const bossPlan = g.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 500000) }, bossDealers));
+    REQUIRE(CountOn(bossPlan, Nekzali, BotOrder::TargetRole::Focus) == 2);
+    for (Order const& order : bossPlan)
+        REQUIRE(order.Bot != freeTank.Bot);
+}

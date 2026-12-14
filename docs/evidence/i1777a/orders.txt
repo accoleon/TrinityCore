@@ -1,0 +1,41 @@
+== after-split (1797236199267..1797236461885)
+orders|471
+acknowledged|471
+not acknowledged (timeout)|0
+with an outcome|471
+still open|0
+outcome landed add|57
+outcome landed focus|372
+outcome missed add|18
+outcome missed focus|5
+outcome refused add|12
+outcome refused focus|7
+refused, reassigned (a later order replaces it)|2
+refusal reasons: range|2
+refusal reasons: target_dead|17
+== after-auto-v1 (1797236681462..1797237004657)
+orders|553
+acknowledged|553
+not acknowledged (timeout)|0
+with an outcome|553
+still open|0
+outcome landed add|74
+outcome landed focus|381
+outcome missed add|55
+outcome missed focus|7
+outcome refused add|31
+outcome refused focus|5
+refused, reassigned (a later order replaces it)|15
+refusal reasons: range|16
+refusal reasons: target_dead|20
+== after-auto-v2 (1797237287545..1797237530987)
+orders|382
+acknowledged|382
+not acknowledged (timeout)|0
+with an outcome|382
+still open|0
+outcome landed focus|361
+outcome missed add|20
+outcome refused add|1
+refused, reassigned (a later order replaces it)|0
+refusal reasons: range|1

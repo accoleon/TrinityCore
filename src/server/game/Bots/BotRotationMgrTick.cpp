@@ -7586,7 +7586,8 @@ void BotRotationMgr::PlanTacticOrders(BotInstanceController& controller, Map* ma
         if (member->IsAlive() && member->IsInCombat())
             if ((policy = BotEncounter::ActivePolicy(member, &boss)))
                 break;
-    if (policy && boss && !policy->Tactics.empty())
+    // Under the target lane's boss-through strategy the walking adds are left to walk: no slow, root or stun order on them.
+    if (policy && boss && !policy->Tactics.empty() && !controller.TargetBoard().BossThrough())
     {
         for (BotEncounter::TacticRule const& rule : policy->Tactics)
             snapshot.Rules.push_back({ BotTacticPlan::Verb(rule.Verb), rule.Roles, rule.Conditions });

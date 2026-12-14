@@ -103,6 +103,12 @@ namespace BotOrder
                         .Real("land_spot_yd", order.Position.LandSeen ? std::hypot(order.Position.LandX - order.Position.X, order.Position.LandY - order.Position.Y) : -1.0f)
                         .UInt("hits", order.Position.Hits).UInt("other_hits", order.Position.OtherHits);
                     break;
+                case OrderKind::Target:
+                    event.Str("target", order.Pick.TargetName).Str("role", TargetRoleName(order.Pick.Role))
+                        .UInt("damage", order.Pick.Damage).UInt("share", order.Pick.Share).UInt("need_rate", order.Pick.NeedRate)
+                        .UInt("eta_ms", order.Pick.EtaMs)
+                        .Int("first_damage_in_ms", order.Pick.FirstDamageMs ? Diff(order.Pick.FirstDamageMs, order.IssuedMs) : -1);
+                    break;
             }
             event.Emit();
         }

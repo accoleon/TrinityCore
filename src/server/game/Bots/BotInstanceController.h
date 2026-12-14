@@ -27,9 +27,11 @@
 #include "BotPositionPlanner.h"
 #include "BotSoakPlanner.h"
 #include "BotTacticPlanner.h"
+#include "BotTargetPlanner.h"
 #include "BotTimeline.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <deque>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -203,6 +205,46 @@ struct BotPositionBoard
     uint32 LastPlanMs = 0;
 };
 
+/// The target coordination of one instance: the lane's state (`BotTargetPlan`). Written by `BotAI` (`PlanTargetOrders`,
+/// the executor `RunTargetOrder`).
+struct BotTargetBoard
+{
+    BotTargetPlan::State Plan;
+    /// When the controller last planned (`BotAI::PlanTargetOrders`), getMSTime().
+    uint32 LastPlanMs = 0;
+    /// The strategy of the walking adds, per party: boss-through (no target or tactic order on a walking add) or the add
+    /// split, when its `Group.controller.target_strategy` row was last written, and the boss's energy samples the strategy
+    /// measures its gain by.
+    struct Strategy
+    {
+        bool BossThrough = false;
+        bool Known = false;
+        uint32 LoggedMs = 0;            // the last `Group.controller.target_projection` row
+        float EnergyFrom = 0.0f;
+        uint32 EnergyFromMs = 0;
+        uint32 FightFromMs = 0;         // the pull's start, the Stage Two start, the last wave of walking adds seen
+        uint32 StageTwoMs = 0;
+        uint32 WaveMs = 0;
+        float WalkSec = 0.0f;           // the longest walk to the boss's home a walking add was first seen with
+        std::set<ObjectGuid> Walkers;   // the walking adds seen
+        std::deque<std::pair<uint32, double>> Healing;  // the healers' healing so far, sampled at each plan
+        float PeakHealPerSec = 0.0f;    // their highest healing a second over a 5 s window on this pull
+        float ManaFrom = 0.0f;          // their mean mana share at the pull
+    };
+    /// The strategy a GM forces on this instance (`.bots controller strategy`): auto (the projection decides), boss or split.
+    enum class Forced : uint8 { Auto, Boss, Split };
+    Forced Force = Forced::Auto;
+    std::map<ObjectGuid, Strategy> Strategies;   // bot-state: owner BotTargetBoard
+    /// Whether any party of the instance fights under boss-through (the tactic lane gives the walking adds no order then).
+    bool BossThrough() const
+    {
+        for (auto const& [party, strategy] : Strategies)
+            if (strategy.BossThrough)
+                return true;
+        return false;
+    }
+};
+
 /// The per-instance owner of the bot dungeon runs on one `InstanceMap`: one `BotDungeonMgr::Run` per group that
 /// runs the instance (a raid normally has one), and each member's place in its run.
 ///
@@ -303,7 +345,7 @@ public:
 
     /// The instance map's tick (its worker, end of `InstanceMap::Update`): plans the kick orders of the runs' parties
     /// (`BotRotationMgr::PlanKickOrders`), their tactic orders (`BotRotationMgr::PlanTacticOrders`) and their group cooldown
-    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`), and closes the runs whose party is gone, throttled to one check every two seconds.
+    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`), and closes the runs whose party is gone, throttled to one check every two seconds.
     void Update(InstanceMap* map, uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------
@@ -329,6 +371,8 @@ public:
     BotDispelPlan::Lane DispelLane() { return BotDispelPlan::Lane(_orderBoard, _dispelBoard.Plan); }
     BotSoakPlan::Lane SoakLane() { return BotSoakPlan::Lane(_orderBoard, _soakBoard.Plan); }
     BotPositionPlan::Lane PositionLane() { return BotPositionPlan::Lane(_orderBoard, _positionBoard.Plan); }
+    BotTargetBoard& TargetBoard() { return _targetBoard; }
+    BotTargetPlan::Lane TargetLane() { return BotTargetPlan::Lane(_orderBoard, _targetBoard.Plan); }
 
 private:
     friend class BotDungeonMgr;
@@ -359,6 +403,7 @@ private:
     BotDispelBoard _dispelBoard;
     BotSoakBoard _soakBoard;
     BotPositionBoard _positionBoard;
+    BotTargetBoard _targetBoard;
     BotOrder::Board _orderBoard;
 };
 

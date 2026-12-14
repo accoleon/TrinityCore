@@ -33,6 +33,7 @@ namespace BotOrder
             case OrderKind::Stand:         return "stand";
             case OrderKind::Spread:        return "spread";
             case OrderKind::Stack:         return "stack";
+            case OrderKind::Target:        return "target";
         }
         return "unknown";
     }
@@ -118,6 +119,17 @@ namespace BotOrder
             case Verb::Grip:      return "grip";
             default:              return "unknown";
         }
+    }
+
+    char const* TargetRoleName(TargetRole role)
+    {
+        switch (role)
+        {
+            case TargetRole::Focus: return "focus";
+            case TargetRole::Add:   return "add";
+            case TargetRole::Hold:  return "hold";
+        }
+        return "unknown";
     }
 
     char const* WindowKindName(WindowKind kind)
@@ -212,7 +224,8 @@ namespace BotOrder
     {
         for (Order const& order : board.All())
             if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != OrderKind::Soak && order.Kind != OrderKind::WalkOut
-                && order.Kind != OrderKind::Stand && order.Kind != OrderKind::Spread && order.Kind != OrderKind::Stack && order.Kind != own
+                && order.Kind != OrderKind::Stand && order.Kind != OrderKind::Spread && order.Kind != OrderKind::Stack
+                && order.Kind != OrderKind::Target && order.Kind != own
                 && IsUnfired(order.State))
                 return true;
         return false;

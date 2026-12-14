@@ -38,7 +38,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -202,6 +202,27 @@ namespace BotOrder
         uint16 OtherHits = 0;           // of them, the hits on members other than the bearer (a spread's are the damage it let through)
     };
 
+    /// What a target order asks of its damage dealer.
+    enum class TargetRole : uint8
+    {
+        Focus,      // the party's focus: the unit every dealer not given another target damages
+        Add,        // a share of a walking add: the dealers sized to kill it before it reaches the boss's home
+        Hold        // no damage on the order's target (it takes none now, or its death must wait)
+    };
+    char const* TargetRoleName(TargetRole role);
+
+    /// The fields of a target order. The order's `Target` is the unit to damage (to leave alone for `Hold`).
+    struct TargetFields
+    {
+        TargetRole Role = TargetRole::Focus;
+        std::string TargetName;
+        uint64 Damage = 0;              // what the bot dealt to the target while it held the order (its executor's count)
+        uint32 FirstDamageMs = 0;       // when that damage began (0: none yet)
+        uint32 NeedRate = 0;            // Add: the damage a second the add's share must deal
+        uint32 EtaMs = 0;               // Add: the add's time left before it reaches the boss's home when the order was issued
+        uint8 Share = 0;                // the order's place among the dealers given the same target (1st, 2nd, ...)
+    };
+
     struct Order
     {
         uint64 Id = 0;                  // one sequence for every kind
@@ -226,6 +247,7 @@ namespace BotOrder
         DispelFields Dispel;
         SoakFields Soak;
         PositionFields Position;
+        TargetFields Pick;
     };
 
     /// One state change, as the order stood after it.
@@ -276,9 +298,9 @@ namespace BotOrder
     // ---- the rules between kinds -----------------------------------------------------------------------------------
 
     /// Whether \a bot holds an unfired (Issued, Accepted) tactic, group cooldown or external order of a kind other than
-    /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown) and soak,
-    /// walk-out and stand orders (where the bot stands, not what it casts) neither make a bot busy nor are blocked by this
-    /// rule.
+    /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown), soak,
+    /// walk-out and stand orders (where the bot stands, not what it casts) and target orders (what the bot damages between
+    /// its other actions) neither make a bot busy nor are blocked by this rule.
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
 
     /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun
