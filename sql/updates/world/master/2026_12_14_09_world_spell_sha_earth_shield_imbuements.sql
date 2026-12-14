@@ -8,3 +8,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (974, 'spell_sha_earth_shield_elemental_orbit'),
 (52127, 'spell_sha_instinctive_imbuements'),
 (192106, 'spell_sha_instinctive_imbuements');
+-- Nature's Swiftness 378081 / Ancestral Swiftness 443454: the spell that consumes the buff grants the Stormstream Totem
+-- (1267120), not the activation.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_sha_stormstream_totem_swiftness', 'spell_sha_swiftness_stormstream');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(378081, 'spell_sha_swiftness_stormstream'),
+(443454, 'spell_sha_swiftness_stormstream');

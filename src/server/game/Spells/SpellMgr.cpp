@@ -3463,6 +3463,12 @@ void SpellMgr::LoadSpellInfoCorrections()
 {
     uint32 oldMSTime = getMSTime();
 
+    // Nature's Swiftness (Restoration): the cooldown starts when the next spell consumes the buff
+    ApplySpellFix({ 378081 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->Attributes |= SPELL_ATTR0_COOLDOWN_ON_EVENT;
+    });
+
     // Some spells have no amplitude set
     {
         ApplySpellFix({

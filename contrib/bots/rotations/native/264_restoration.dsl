@@ -68,10 +68,17 @@ when knows(108287) and ready(108287) and in_combat and group_members >= 10 and o
 when knows(5394) and has_aura(1267089) and in_combat -> cast 5394 self
 # Item 1033: pre-Riptide: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
 when knows(61295) and ready(61295) -> cast 61295 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(61295))
+# Riptide on cooldown, spread first: a member at 85 percent or less without the bot's Riptide, else one with it.
 when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 -> cast 61295 party_member
-# Nature's Swiftness 378081 (the next Healing Wave instant) on a member at 70 percent or less; the projected-below-60
-# Healing Wave follows it.
-when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and count(party_members, hp_pct <= 70) >= 1 -> cast 378081 self
+when knows(61295) and self_level >= 10 and ready(61295) and in_combat and target_hp_pct <= 85 -> cast 61295 party_member
+# Nature's Swiftness 378081 (the next healing or damaging Nature spell instant and free; its cooldown starts when that spell
+# consumes it, and the consuming spell grants a Stormstream Totem): activated in combat and consumed at once - Chain Heal on
+# 3 members at 90 percent, Healing Wave on a member at 80 percent, else Chain Lightning on 2+ enemies or Lightning Bolt.
+when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and (victim or count(party_members, hp_pct <= 80) >= 1) -> cast 378081 self
+when has_aura(378081) and knows(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
+when has_aura(378081) and knows(8004) and target_hp_pct <= 80 -> cast 8004 party_member
+when has_aura(378081) and knows(188443) and victim and target_enemies_within(10) >= 2 -> cast 188443 victim
+when has_aura(378081) and knows(188196) and victim -> cast 188196 victim
 # Item 1033: top off with Healing Surge the member projected below 60 percent (item 1125: was 50).
 when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 party_member
 # Surging Totem 444995 (replaces Healing Rain) in a raid: on cooldown at the densest ally cluster within its 40 yd range
