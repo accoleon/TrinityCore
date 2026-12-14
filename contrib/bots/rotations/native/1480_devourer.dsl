@@ -30,14 +30,17 @@ when knows(198589) and self_level >= 18 and ready(198589) and in_combat and self
 # window this way).
 # Hungering Slash 1239525 takes the Voidblade button; at the entry it is not pressed, since the form turns the held
 # Hungering Slash into Reaper's Toll (the reference never casts Hungering Slash between the entry Voidblade and the form).
-when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) and not has_aura(1239525) -> cast 1245412 victim
-when knows(198793) and knows(1246167) and ready(198793) and ready(1246167) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) -> cast 198793
-when knows(1246167) and ready(1246167) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) -> cast 1246167 victim
+# Inside an instance the entry waits for a boss fight (`boss_fight`): the form's Predator's Wake shares The Hunt's
+# cooldown category 2427, so a form entered on the trash before the boss leaves The Hunt on cooldown at the pull, and the
+# reference Devourer opens the boss with The Hunt and the form.
+when knows(1245412) and ready(1245412) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) and not has_aura(1239525) and (boss_fight or not is_in_instance) -> cast 1245412 victim
+when knows(198793) and knows(1246167) and ready(198793) and ready(1246167) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) and (boss_fight or not is_in_instance) -> cast 198793
+when knows(1246167) and ready(1246167) and in_combat and victim and has_aura(1213809) and not has_aura(1217607) and (boss_fight or not is_in_instance) -> cast 1246167 victim
 # Void Metamorphosis: Vengeful Retreat while Voidstep 1223157 (from Reaper's Toll) gives it a charge; it is off the global
 # cooldown.
 when knows(198793) and ready(198793) and in_combat and has_aura(1217607) and has_aura(1223157) -> cast 198793
-# step 2: 1217605 Void Metamorphosis
-when knows(1217605) and self_level >= 10 and ready(1217605) and in_combat and not own_aura_up(1217605) and not weapon_imbued(1217605) and not poison_class_up(1217605) and not heal_not_needed(1217605) and not dot_still_running(1217605) -> cast 1217605
+# step 2: 1217605 Void Metamorphosis (inside an instance only in a boss fight, as the entry above)
+when knows(1217605) and self_level >= 10 and ready(1217605) and in_combat and (boss_fight or not is_in_instance) and not own_aura_up(1217605) and not weapon_imbued(1217605) and not poison_class_up(1217605) and not heal_not_needed(1217605) and not dot_still_running(1217605) -> cast 1217605
 # Void Metamorphosis: Reaper's Toll while the window Pierce the Veil or Predator's Wake opens (1245523) lasts, then Pierce
 # the Veil on every Voidblade charge. The Voidblade button resolves to whichever form override is up; Pierce the Veil's
 # charge puts the bot beside its target, where Reaper's Toll's slash reaches.
