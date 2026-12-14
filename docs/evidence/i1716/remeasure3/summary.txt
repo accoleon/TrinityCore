@@ -1,0 +1,86 @@
+Item 1716 remeasure 3: four concurrent raid finder Nek'zali raids, one build (bots bad55cf5f9)
+copies: c-x = Qd8PDF6ZC7MtLWXG#22 suffix x (encounter 1), c-y = same suffix y (encounter 10, fresh copy t after re-pulls: encounter 2 191.3 s and encounter 9 190.2 s were faster than the reference band), d-p = YrXcwT3CxzbGtPQg#1 suffix p (3), d-q = same suffix q (4)
+
+Kill time against the reference band
+  c-x (Qd8 x): 192.0 s, reference 192.0 s, band 192.0 - 240.0 s: in band
+  c-y (Qd8 y): 206.1 s, reference 192.0 s, band 192.0 - 240.0 s: in band
+  d-p (default p): 181.2 s, reference 156.1 s, band 156.1 - 195.2 s: in band
+  d-q (default q): 185.6 s, reference 156.1 s, band 156.1 - 195.2 s: in band
+
+Per spec. Ratio = ours / reference, summed over the spec's bots in the copy. "ref" = against the bot's own reference player, "med" = against the Warcraft Logs raid finder spec median (10 kills). Damage k/s for damage and tank specs, healing k/s for healer specs. * = outside 0.80-1.25
+spec                  n(copies) measure    c-x ref    c-x med    c-y ref    c-y med    d-p ref    d-p med    d-q ref    d-q med  ref median  med median
+DeathKnight-Blood      0/0/1/1 damage                                                  0.68 *     0.69 *     0.63 *     0.63 *      0.65 *      0.66 *
+DeathKnight-Frost      1/1/0/0 damage        0.97     0.65 *       0.86     0.58 *                                                    0.92      0.61 *
+DemonHunter-Devourer   1/1/0/0 damage      0.58 *     1.51 *     0.57 *     1.48 *                                                  0.57 *      1.50 *
+Druid-Balance          1/1/2/2 damage        1.09       1.03       0.86       0.82       0.81     1.43 *       0.82     1.44 *        0.84        1.23
+Druid-Guardian         1/1/1/1 damage        1.06       1.00       0.96       0.91       1.04     0.59 *     1.57 *       0.90        1.05        0.91
+Druid-Restoration      2/2/2/2 heal          0.84     1.27 *       1.23     1.88 *       0.89       1.05       1.02       1.22        0.95        1.25
+Evoker-Devastation     1/1/0/0 damage        0.92     0.58 *       1.02     0.64 *                                                    0.97      0.61 *
+Hunter-BeastMastery    6/6/0/0 damage        1.12       1.08       1.10       1.06                                                    1.11        1.07
+Mage-Arcane            1/1/3/3 damage      0.80 *     0.76 *     0.75 *     0.71 *       0.80     0.76 *       1.04       0.99      0.80 *      0.76 *
+Mage-Fire              0/0/1/1 damage                                                  0.57 *     0.59 *     0.56 *     0.58 *      0.56 *      0.58 *
+Mage-Frost             0/0/1/1 damage                                                  1.63 *       1.22     1.70 *     1.26 *      1.66 *        1.24
+Monk-Mistweaver        1/1/0/0 heal          0.99       1.06     1.34 *     1.44 *                                                    1.17        1.25
+Paladin-Holy           1/1/2/2 heal          0.85       0.84     1.40 *     1.38 *     0.64 *     0.35 *     0.77 *     0.41 *        0.81      0.63 *
+Paladin-Retribution    4/4/3/3 damage        1.23     0.79 *       1.16     0.75 *     0.79 *     1.26 *     0.79 *       1.25        0.98        1.02
+Priest-Discipline      1/1/1/1 heal          0.82     1.26 *       0.91     1.40 *       1.22       0.84       1.21       0.83        1.06        1.05
+Priest-Holy            0/0/1/1 heal                                                    0.54 *     0.74 *       0.83       1.13      0.69 *        0.93
+Priest-Shadow          0/0/1/1 damage                                                    0.96       0.99       0.96       0.98        0.96        0.98
+Shaman-Elemental       0/0/2/2 damage                                                    0.87       0.94     0.77 *       0.81        0.82        0.88
+Shaman-Enhancement     0/0/1/1 damage                                                    0.89       1.19       0.88       1.18        0.89        1.19
+Shaman-Restoration     0/0/1/1 heal                                                      0.90       0.94       1.13       1.17        1.01        1.05
+Warrior-Arms           1/1/1/1 damage      7.59 *     0.37 *     7.65 *     0.38 *     1.51 *     0.77 *     1.31 *     0.67 *      4.55 *      0.53 *
+Warrior-Fury           2/2/1/1 damage        1.07       1.10       1.08       1.11     1.76 *       1.03     2.12 *       1.24      1.42 *        1.11
+Warrior-Protection     1/1/0/0 damage        0.95     0.37 *       0.82     0.32 *                                                    0.88      0.34 *
+
+Specs outside 0.80-1.25 on either measure (median over the four copies): ref / med
+  DeathKnight-Blood: 0.65 * / 0.66 *
+  DeathKnight-Frost: 0.92 / 0.61 *
+  DemonHunter-Devourer: 0.57 * / 1.50 *
+  Evoker-Devastation: 0.97 / 0.61 *
+  Mage-Arcane: 0.80 * / 0.76 *
+  Mage-Fire: 0.56 * / 0.58 *
+  Mage-Frost: 1.66 * / 1.24
+  Paladin-Holy: 0.81 / 0.63 *
+  Priest-Holy: 0.69 * / 0.93
+  Warrior-Arms: 4.55 * / 0.53 *
+  Warrior-Fury: 1.42 * / 1.11
+  Warrior-Protection: 0.88 / 0.34 *
+
+Damage gap against the reference player, k/s summed over the spec's bots in the four copies (reference minus ours)
+  DemonHunter-Devourer      246.5 k/s
+  Shaman-Elemental          130.1 k/s
+  Mage-Arcane               123.5 k/s
+  Paladin-Retribution        88.9 k/s
+  Druid-Balance              82.5 k/s
+  Mage-Fire                  64.1 k/s
+  DeathKnight-Blood          48.1 k/s
+  Shaman-Enhancement         37.4 k/s
+  DeathKnight-Frost           8.7 k/s
+  Priest-Shadow               6.9 k/s
+  Warrior-Protection          6.6 k/s
+  Evoker-Devastation          4.5 k/s
+  Druid-Guardian            -20.6 k/s
+  Mage-Frost                -64.8 k/s
+  Warrior-Fury              -97.1 k/s
+  Warrior-Arms             -117.5 k/s
+  Hunter-BeastMastery      -133.0 k/s
+
+Top abilities by missing damage: DemonHunter-Devourer (2 bot-copies; ability rows are each bot's top 10 by share, damage kind with casts counted; casts, per cast, total summed/averaged over the bot-copies; missing = reference total - ours)
+  ability                   casts ref_casts  per_cast ref_per_cast        total    ref_total      missing
+  Collapsing Star              12        16    631585       754694      7579020     12075104      4496084
+  Void Ray                     35        40    217334       300100      7606674     12004000      4397326
+  Cull                         17        26    373256       351323      6345347      9134398      2789051
+
+Top abilities by missing damage: Shaman-Elemental (4 bot-copies; ability rows are each bot's top 10 by share, damage kind with casts counted; casts, per cast, total summed/averaged over the bot-copies; missing = reference total - ours)
+  ability                   casts ref_casts  per_cast ref_per_cast        total    ref_total      missing
+  Lava Burst                  177       288    198901       145550     35205539     41918536      6712997
+  Elemental Blast              79        84    399116       412749     31530155     34670952      3140797
+  Voltaic Blaze                43         0     70174            0      3017469            0     -3017469
+
+Top abilities by missing damage: Mage-Arcane (8 bot-copies; ability rows are each bot's top 10 by share, damage kind with casts counted; casts, per cast, total summed/averaged over the bot-copies; missing = reference total - ours)
+  ability                   casts ref_casts  per_cast ref_per_cast        total    ref_total      missing
+  Arcane Missiles             226       294    235346       211407     53188282     62153560      8965278
+  Arcane Barrage              296       290    123901       138082     36674649     40043740      3369091
+  Arcane Surge                  6         0    109569            0       657414            0      -657414
+
