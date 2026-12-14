@@ -104,6 +104,7 @@ GATES: dict[str, tuple[str, int]] = {
     "victim_walking_add": ("bool", 0),
     "own_summon_distance": ("int", 1),        # yards from the bot's own live summon (creature entry) to its victim; -1 when none
     "own_summon_enemies": ("int", 2),         # hostile in-combat units within N yd of the bot's own live summon (creature entry); -1 when none
+    "own_summon_allies": ("int", 2),          # alive group members within N yd of the bot's own live summon (creature entry); -1 when none
     "victim_distance": ("int", 0),            # yards from the bot to its victim, edge to edge
     # The victim carries a movement slow from anyone (a second slow changes nothing: the strongest one holds).
     "victim_slowed": ("bool", 0),
@@ -239,6 +240,10 @@ GATES.update({
     # The group's top recent damage dealer (pets included; not the bot, a tank or a healer) within 40 yd that carries
     # no aura `Args[0]` from any caster (Power Infusion's target).
     "top_damage_ally":             ("ptr",  1),
+    # The group member within Args[1] yd of the bot whose Args[0]-yard circle holds the most alive group members (a ground
+    # area heal's centre), and that member count.
+    "ally_cluster":                ("ptr",  2),
+    "ally_cluster_count":          ("int",  2),
     "hammer_of_justice_target":    ("ptr",  0),
     "hamstring_target":            ("ptr",  0),
     # The walking add of the bot's encounter a grip pulls away from the boss's home, never onto the ranged stand.
