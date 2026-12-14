@@ -1,0 +1,29 @@
+after1: planned against actual per boss cast, pooled over 6 pulls (seconds; pull = from the pull, phase = from the phase start seen)
+   spell  name                          n  planned phase s  actual phase s med  |d| pull med/max  |d| phase med/max  reference (WCL YrXcwT3CxzbGtPQg#1, s into the fight)
+ 1285681  Soulcoil Ignition             6              3.0                 2.9     0.1/  0.2          0.1/  0.2  3.0
+ 1287426  Essence Rend                  6             15.0                14.9     0.1/  0.2          0.1/  0.2  
+ 1292036  Possession Barrage (event)    6             28.0                27.9     0.1/  0.2          0.1/  0.2  
+ 1284103  Possession Barrage (cast)     6             28.0                27.9     0.1/  0.2          0.1/  0.2  34.0
+ 1295397  Restless Amani                7        22.5,40.0                22.5     0.1/  0.2          0.1/  0.2  
+ 1295124  Ritual of Awakening           5              0.0    phase-start cast     7.9/  9.2                  -  42.5
+ 1292248  Soul Transfer                12        12.0,46.6                29.2     0.1/  0.2          0.1/  0.2  68.1, 105.8 (Ritual +25.6, +63.3)
+ 1289855  Hungering Pyre               12        30.0,64.6                47.2     0.1/  0.2          0.1/  0.2  78.6, 116.3 (Ritual +36.1, +73.8)
+ 1290003  Uncoiling                     6              0.0    phase-start cast     3.0/  4.9                  -  
+ 1299673  Invoke                        6             13.0                13.0     0.0/  0.2          0.0/  0.2  139.3 (Stage Two +18.1)
+lust: planned at the pull (0.0 s); seen at 0.0, 0.3, 0.0, 3.9, 0.0, 0.0 s
+
+after2: planned against actual per boss cast, pooled over 5 pulls (seconds; pull = from the pull, phase = from the phase start seen)
+   spell  name                          n  planned phase s  actual phase s med  |d| pull med/max  |d| phase med/max  reference (WCL YrXcwT3CxzbGtPQg#1, s into the fight)
+ 1293664  ?                             1              0.0                 0.0     0.0/  0.0          0.0/  0.0  
+ 1285681  Soulcoil Ignition             5              3.0                 2.8     0.2/  0.2          0.2/  0.2  3.0
+ 1287426  Essence Rend                  5             15.0                14.8     0.2/  0.2          0.2/  0.2  
+ 1292036  Possession Barrage (event)    5             28.0                27.8     0.2/  0.2          0.2/  0.2  
+ 1284103  Possession Barrage (cast)     5             28.0                27.8     0.2/  0.2          0.2/  0.2  34.0
+ 1295397  Restless Amani                7        22.5,40.0                22.4     0.2/  0.2          0.2/  0.2  
+ 1295124  Ritual of Awakening           1              0.0    phase-start cast     8.6/  8.6                  -  42.5
+ 1292248  Soul Transfer                10        12.0,46.6                29.2     0.1/  0.2          0.1/  0.2  68.1, 105.8 (Ritual +25.6, +63.3)
+ 1289855  Hungering Pyre               10        30.0,64.6                47.2     0.1/  0.2          0.1/  0.2  78.6, 116.3 (Ritual +36.1, +73.8)
+ 1290003  Uncoiling                     5              0.0    phase-start cast     3.6/  5.8                  -  
+ 1299673  Invoke                        5             13.0                12.9     0.1/  0.2          0.1/  0.2  139.3 (Stage Two +18.1)
+lust: planned at the pull (0.0 s); seen at 0.3, 0.0, 3.8, 0.0, 0.0 s
+

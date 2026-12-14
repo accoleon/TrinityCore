@@ -1,0 +1,4 @@
+PASS  2  log  5 >= 5  Nek'zali the Soulcoiler' .*closed kill after
+PASS  3  log  0 == 0  Nek'zali the Soulcoiler' .*closed wipe after
+PASS  4  log  0 == 0  SIGSEGV|ASSERTION FAILED|terminate called
+check: 3 passed, 0 failed
