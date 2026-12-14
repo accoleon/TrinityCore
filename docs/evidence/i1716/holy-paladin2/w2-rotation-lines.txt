@@ -1,0 +1,56 @@
+== Nahivlelncxm active 147.1/163.0 s
+ casts (spell, line): [((20473, 139), 29), ((85222, 133), 21), ((275773, 190), 16), ((156322, 134), 14), ((19750, 152), 14), ((20473, 185), 9), ((156322, 132), 6), ((375576, 138), 5), ((19750, 195), 5), ((19750, 170), 4), ((82326, 168), 4), ((31884, 110), 3), ((6940, 85), 2), ((26573, 200), 2), ((19750, 204), 2), ((471195, 106), 1), ((633, 106), 1), ((4987, 97), 1), ((31821, 95), 1), ((82326, 194), 1)]
+ not_cast: [(('19750', 'hazard_escape'), 1), (('82326', 'moving'), 1), (('19750', 'impact_due'), 1)]
+ idle (why, spell, line, moving):
+    125 ('no_rule_matched', 0, 0, False)
+    13 ('no_rule_matched_no_victim', 0, 0, False)
+    5 ('no_rule_matched', 0, 0, True)
+== Getelsithpn active 114.7/139.8 s
+ casts (spell, line): [((156322, 134), 25), ((20473, 139), 17), ((20473, 185), 13), ((275773, 190), 10), ((53563, 173), 6), ((375576, 138), 4), ((26573, 200), 4), ((19750, 204), 4), ((82326, 194), 3), ((85222, 133), 3), ((31884, 110), 2), ((1241413, 190), 2), ((415091, 197), 2), ((4987, 100), 2), ((19750, 170), 2), ((200025, 173), 1), ((19750, 195), 1)]
+ not_cast: [(('275773', 'out_of_range'), 8), (('20473', 'out_of_range'), 6), (('19750', 'moving'), 1)]
+ idle (why, spell, line, moving):
+    85 ('no_rule_matched', 0, 0, False)
+    17 ('SPELL_FAILED_OUT_OF_RANGE', 200025, 173, False)
+    9 ('no_rule_matched', 0, 0, True)
+    5 ('out_of_range', 275773, 190, False)
+    2 ('SPELL_FAILED_OUT_OF_RANGE', 20473, 119, False)
+    1 ('no_rule_matched_no_victim', 0, 0, False)
+== Vlishougelsn active 92.7/139.8 s
+ casts (spell, line): [((20473, 185), 25), ((415091, 162), 18), ((275773, 190), 14), ((85673, 146), 9), ((19750, 204), 9), ((53563, 173), 7), ((20473, 154), 5), ((31884, 110), 2), ((432459, 179), 2), ((432459, 178), 2), ((415091, 141), 2), ((4987, 97), 1), ((1241413, 190), 1)]
+ not_cast: [(('275773', 'out_of_range'), 10), (('20473', 'out_of_range'), 10)]
+ idle (why, spell, line, moving):
+    77 ('no_rule_matched', 0, 0, False)
+    24 ('SPELL_FAILED_OUT_OF_RANGE', 200025, 173, False)
+    13 ('out_of_range', 20473, 185, False)
+    4 ('no_rule_matched', 0, 0, True)
+    1 ('no_rule_matched_no_victim', 0, 0, False)
+    1 ('out_of_range', 275773, 190, False)
+    1 ('SPELL_FAILED_OUT_OF_RANGE', 20473, 119, False)
+== Getelsithpr active 118.3/137.9 s
+ casts (spell, line): [((156322, 134), 27), ((20473, 139), 18), ((275773, 190), 10), ((19750, 195), 9), ((20473, 185), 7), ((53563, 173), 6), ((375576, 138), 4), ((19750, 204), 4), ((31884, 110), 2), ((19750, 170), 2), ((19750, 152), 2), ((85222, 133), 2), ((1241413, 190), 1), ((4987, 97), 1), ((20473, 119), 1)]
+ not_cast: [(('275773', 'out_of_range'), 9), (('20473', 'out_of_range'), 1)]
+ idle (why, spell, line, moving):
+    94 ('no_rule_matched', 0, 0, False)
+    15 ('SPELL_FAILED_OUT_OF_RANGE', 200025, 173, False)
+    4 ('no_rule_matched', 0, 0, True)
+    4 ('out_of_range', 275773, 190, False)
+    1 ('no_rule_matched_no_victim', 0, 0, False)
+== Vlishougelsr active 90.6/137.9 s
+ casts (spell, line): [((20473, 185), 28), ((415091, 162), 23), ((275773, 190), 13), ((19750, 204), 7), ((53563, 173), 7), ((85673, 146), 6), ((432459, 179), 3), ((19750, 152), 3), ((31884, 110), 2), ((415091, 141), 2), ((4987, 100), 2), ((432459, 178), 2), ((19750, 170), 1), ((20473, 154), 1)]
+ not_cast: [(('275773', 'out_of_range'), 10), (('20473', 'out_of_range'), 7)]
+ idle (why, spell, line, moving):
+    71 ('no_rule_matched', 0, 0, False)
+    22 ('SPELL_FAILED_OUT_OF_RANGE', 200025, 173, False)
+    13 ('out_of_range', 20473, 185, False)
+    7 ('no_rule_matched', 0, 0, True)
+    4 ('out_of_range', 275773, 190, False)
+    3 ('SPELL_FAILED_OUT_OF_RANGE', 432459, 178, False)
+    2 ('SPELL_FAILED_OUT_OF_RANGE', 20473, 119, False)
+== Nahivlelncxo active 153.0/159.9 s
+ casts (spell, line): [((20473, 139), 25), ((275773, 190), 21), ((156322, 134), 20), ((20473, 185), 14), ((85222, 133), 14), ((19750, 152), 10), ((19750, 195), 8), ((375576, 138), 7), ((156322, 132), 6), ((31884, 110), 3), ((82326, 194), 3), ((26573, 200), 3), ((19750, 170), 3), ((415091, 182), 3), ((19750, 156), 2), ((4987, 97), 1), ((31821, 95), 1), ((633, 106), 1), ((6940, 85), 1), ((19750, 204), 1)]
+ not_cast: [(('82326', 'moving'), 1), (('19750', 'moving'), 1), (('19750', 'impact_due'), 1), (('82326', 'impact_due'), 1)]
+ idle (why, spell, line, moving):
+    134 ('no_rule_matched', 0, 0, False)
+    5 ('no_rule_matched', 0, 0, True)
+    2 ('impact_due', 19750, 195, False)
+    1 ('SPELL_FAILED_OUT_OF_RANGE', 19750, 204, False)

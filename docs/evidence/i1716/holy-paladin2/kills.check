@@ -1,0 +1,11 @@
+# Holy Paladin raid heal, slice i1716hp2: eight raid finder Nek'zali kills (wave 1: enc 1 cx-s, 2 cx, 3 p-u, 4 p; wave 2: enc 5 cx-m, 6 p-n, 7 p-r, 8 cx-o)
+log Server.log "encounter 1 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 2 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 3 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 4 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+# enc 5 (cx-m): a kill with 1 death (Lelkraelcxm, Warrior-Arms)
+log Server.log "encounter 5 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 1 deaths" == 1
+log Server.log "encounter 6 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 7 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "encounter 8 'Nek'zali the Soulcoiler' .* closed kill after [0-9.]+ s: 25 players, .* 0 deaths" == 1
+log Server.log "BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoiler' .* closed kill" == 8

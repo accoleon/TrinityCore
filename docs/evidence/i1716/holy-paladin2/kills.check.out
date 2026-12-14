@@ -1,0 +1,10 @@
+PASS  2  log  1 == 1  encounter 1 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  3  log  1 == 1  encounter 2 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  4  log  1 == 1  encounter 3 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  5  log  1 == 1  encounter 4 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  7  log  1 == 1  encounter 5 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  8  log  1 == 1  encounter 6 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  9  log  1 == 1  encounter 7 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  10  log  1 == 1  encounter 8 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  11  log  8 == 8  BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoile
+check: 9 passed, 0 failed
