@@ -90,11 +90,14 @@ when knows(18562) and ready(18562) and target_hp_pct <= 75 -> cast 18562 party_m
 # In a raid (more than five members) Rejuvenation is kept rolling on the raid first; Regrowth is spent on Clearcasting 16870
 # and on a member at or below 85 percent, as the raid guides order it (Rejuvenation upkeep, then Regrowth on Clearcasting and
 # injured members), ahead of the damage rows that otherwise take the free global cooldowns.
-when knows(774) and ready(774) and in_combat and group_members > 5 and self_mana_pct >= 30 -> cast 774 first(party_members, hp_pct <= 95 and not has_aura(774))
+# Keeper of the Grove (Dream Surge 433831) does not roll Rejuvenation on the raid: the reference Keeper player casts it 1.9 times a
+# minute (Wildstalker 16.9, for Symbiotic Blooms), and its mana goes to Wild Growth and Swiftmend (each summons a Grove Guardian and
+# Dream Bloom) and to Regrowth (5.4 a minute).
+when knows(774) and ready(774) and in_combat and group_members > 5 and not knows(433831) and self_mana_pct >= 30 -> cast 774 first(party_members, hp_pct <= 95 and not has_aura(774))
 when knows(8936) and ready(8936) and in_combat and has_aura(16870) and target_hp_pct <= 95 -> cast 8936 party_member
 when knows(8936) and ready(8936) and in_combat and group_members > 5 and self_mana_pct >= 30 and target_hp_pct <= 85 -> cast 8936 party_member
 # Rejuvenation spread to hurt members, only while mana holds above 40 percent.
-when knows(774) and ready(774) and in_combat and self_mana_pct >= 40 -> cast 774 first(party_members, hp_pct <= 85 and not has_aura(774))
+when knows(774) and ready(774) and in_combat and not (group_members > 5 and knows(433831)) and self_mana_pct >= 40 -> cast 774 first(party_members, hp_pct <= 85 and not has_aura(774))
 # Item 1130: Regrowth is the filler on a member projected at or below 85 percent. In a raid (more than five members) a
 # member is always that low, so there it is cast on Clearcasting 16870 only: retail raid Restoration spends Regrowth on
 # Clearcasting and on the low member, Rejuvenation and Wild Growth do the rest.
