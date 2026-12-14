@@ -1,0 +1,196 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_SOAK_PLANNER_H
+#define TRINITYCORE_BOT_SOAK_PLANNER_H
+
+#include "BotOrderBoard.h"
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <string>
+#include <utility>
+#include <vector>
+
+/// The soak lane of the instance's order board (`BotOrder::Board`): which members stand in an encounter's soak circle
+/// (`bot_encounter_soak`) for each soak cast, and where.
+///
+/// A need is one soak cast in progress (its caster and cast instance). The planner chooses how many hits the cast takes
+/// (`HitsFor`) and gives each chosen member one `Soak` order: the member the circle forms on (the marked member) holds
+/// still, every other soaker walks into the circle. The soakers are the living non-tank members nearest the circle that
+/// reach it before the cast lands; a healer is not walked more than `MaxWalkYd` for it. An order its bot refuses (dead,
+/// stunned, out of reach) or does not acknowledge is given to the next candidate while the cast still leaves time to
+/// walk in. The outcome comes from the cast itself: as it lands, the members its area hits are reported (`Landed`), an
+/// ordered member it does not hit is `Missed`; a cast that stops before it lands cancels its orders, and one that ends
+/// with no report expires them.
+///
+/// Nothing here reads the world: the controller builds a `Snapshot` on the instance map's worker, the planner is a
+/// function of it and the board, each bot's tick (`BotAI::UpdateEncounterSoak`) acknowledges and carries the order out,
+/// and the spell's target selection reports the hit. Times are `getMSTime()` milliseconds.
+namespace BotSoakPlan
+{
+    using BotOrder::After;
+    using BotOrder::Change;
+    using BotOrder::Diff;
+    using BotOrder::IsFailed;
+    using BotOrder::IsOpen;
+    using BotOrder::IsUnfired;
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+
+    /// One member of a run party on the instance.
+    struct Member
+    {
+        ObjectGuid Guid;
+        std::string Name;
+        ObjectGuid Party;
+        bool Bot = true;                // a human is never ordered
+        bool Alive = true;
+        bool CanMove = true;            // not stunned, rooted, feared or confused
+        bool Tank = false;
+        bool Healer = false;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float RunSpeed = 7.0f;          // yards per second
+    };
+
+    /// One soak cast in progress.
+    struct Cast
+    {
+        ObjectGuid Party;               // the run party whose encounter rule it answers
+        ObjectGuid Caster;
+        uint32 CasterEntry = 0;
+        ObjectGuid CastId;
+        uint32 Spell = 0;
+        ObjectGuid Marked;              // the member the circle forms on (empty: the circle is round the caster)
+        float X = 0.0f;                 // the circle's centre now
+        float Y = 0.0f;
+        float Radius = 0.0f;
+        uint8 RuleSoakers = 0;          // the rule's soaker count (`bot_encounter_soak.soakers`): the cap
+        bool AtCaster = false;
+        int32 RemainingMs = 0;
+    };
+
+    struct Snapshot
+    {
+        uint32 NowMs = 0;
+        std::vector<ObjectGuid> Parties;    // the parties planned this tick
+        std::vector<Member> Members;
+        std::vector<Cast> Casts;
+
+        Member const* FindMember(ObjectGuid guid) const;
+        Cast const* FindCast(ObjectGuid caster, ObjectGuid castId) const;
+    };
+
+    struct Config
+    {
+        /// A circle that forms on a marked member takes about this share of the living raid. Its damage is split among the
+        /// members it hits and every living member it misses takes the follow-up hit instead (Nek'zali's Hungering Pyre and
+        /// Slithering Flame), so the share trades the split's size against the follow-ups; the retail raid finder kills
+        /// of Nek'zali stand 13.0 hits against 11.8 Slithering Flames per cast, half the raid.
+        float MarkedShare = 0.5f;
+        /// The fewest hits a marked circle is planned for while that many members live: fewer leave each soaker a share it
+        /// does not survive.
+        uint8 MinHits = 8;
+        uint32 ReactionMs = 1500;       // a soaker turns and starts this long after its order
+        float MaxWalkYd = 30.0f;        // a soaker within this always reaches; a healer is never walked further
+        uint32 LateMs = 1000;           // no new soaker is ordered once the cast lands within this
+        uint32 AckTimeoutMs = 600;      // an order not acknowledged within this (a few bot ticks): refused{unknown}
+        uint32 OutcomeMs = 1500;        // a cast past its end with no hit reported this long: its orders expire{no_outcome}
+        uint32 KeepMs = 60000;          // a closed record stays this long
+    };
+
+    /// One cast the lane tracks: its key, when it lands and whether its hit was reported.
+    struct Tracked
+    {
+        ObjectGuid Party;
+        ObjectGuid Caster;
+        ObjectGuid CastId;
+        uint32 Spell = 0;
+        uint32 LandMs = 0;
+        uint8 Planned = 0;
+        bool Resolved = false;
+        uint32 ResolvedMs = 0;
+    };
+
+    /// The soak lane's own state: the casts it tracks and the parties the last plan covered.
+    struct State
+    {
+        std::vector<Tracked> Casts;             // bot-state: owner State
+        std::vector<ObjectGuid> Parties;        // bot-state: owner State
+    };
+
+    /// What a cast's landing did to its orders.
+    struct LandResult
+    {
+        bool Tracked = false;
+        uint32 Planned = 0;
+        uint32 Ordered = 0;             // open orders when it landed
+        uint32 Landed = 0;              // ordered members it hit
+        uint32 Missed = 0;              // ordered members it did not hit
+        uint32 Unordered = 0;           // members it hit with no order
+    };
+
+    /// The hits planned for \a cast with \a alive living members in its party: a marked circle takes `MarkedShare` of
+    /// them (rounded up), at least `MinHits` (never more than live), at most the rule's soakers plus the marked member; a
+    /// circle round its caster takes the rule's soakers.
+    uint32 HitsFor(Cast const& cast, uint32 alive, Config const& config);
+
+    /// The soak records of a board. The ids, the acknowledgement and the change stream are the board's.
+    class Lane
+    {
+    public:
+        Lane(BotOrder::Board& board, State& state) : _board(board), _state(state) { }
+
+        BotOrder::Board const& Board() const { return _board; }
+        auto Orders() const { return std::as_const(_board).Of(OrderKind::Soak); }
+        std::vector<Tracked> const& Casts() const { return _state.Casts; }
+        Order* Find(uint64 id);
+
+        /// The open (unfired or fired) soak order \a bot holds, null when none.
+        Order const* OpenOrderOf(ObjectGuid bot) const;
+        /// Whether the last plan covered \a party.
+        bool Planned(ObjectGuid party) const;
+        /// Whether \a caster's cast \a castId is a cast the lane tracks and has not resolved.
+        bool Tracks(ObjectGuid caster, ObjectGuid castId) const;
+
+        /// The executor carries \a id out (its move is installed, or it stands in the circle): Accepted -> Fired.
+        bool Fire(uint64 id, uint32 nowMs);
+        /// \a caster's cast \a castId landed and its area hit \a hit: each open order of the cast -> Landed when its bot
+        /// is in \a hit, Missed{range} otherwise.
+        LandResult Land(ObjectGuid caster, ObjectGuid castId, std::vector<ObjectGuid> const& hit, uint32 nowMs);
+
+        /// The controller's sweep: ack timeouts, bots gone or dead, casts that stopped or ended with no report.
+        void Sweep(Snapshot const& snapshot, Config const& config);
+        /// Adds the planner's new orders (ids and the issue time are given here) and tracks the snapshot's casts.
+        void Commit(Snapshot const& snapshot, std::vector<Order> orders);
+
+    private:
+        Tracked* FindTracked(ObjectGuid caster, ObjectGuid castId);
+        Tracked const* FindTracked(ObjectGuid caster, ObjectGuid castId) const;
+
+        BotOrder::Board& _board;
+        State& _state;
+    };
+
+    /// The new orders: for each cast of the snapshot the lane has not resolved, enough orders that its open orders reach
+    /// `HitsFor` (see the namespace). A replacement of a failed order carries its id in `Replaces` and its attempt + 1.
+    std::vector<Order> PlanSoaks(Snapshot const& snapshot, Lane const& lane, Config const& config);
+}
+
+#endif // TRINITYCORE_BOT_SOAK_PLANNER_H

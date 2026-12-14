@@ -693,8 +693,16 @@ private:
     /// Whether another party tank within taunt range and sight of `boss` has its taunt ready within `withinMs`.
     bool OtherTankCanTaunt(Creature* boss, uint32 withinMs) const;
     /// A member chosen to soak a cast at a party member stands within the soak radius of that member until the cast
-    /// ends; true while the soak owns the bot's movement.
+    /// ends; true while the soak owns the bot's movement. On an instance whose controller plans the bot's party the
+    /// choice is the controller's soak order (`ExecuteSoakOrder`); elsewhere the bot computes the soakers itself.
     bool UpdateEncounterSoak();
+    /// The executor of the bot's soak order (`BotSoakPlan`): acknowledges it (accepted, or refused when the bot is dead,
+    /// held in place or out of reach before the cast lands), walks into the circle (the marked member holds still) and
+    /// marks it fired. No value when the controller does not plan the bot's party.
+    Optional<bool> ExecuteSoakOrder();
+    /// Walks the bot to within the soak circle round \a centre (a yard and a half off it, on the bot's side), at most
+    /// every half second; stops it once it stands within \a keepYd.
+    void MoveIntoSoak(Unit const* centre, float offsetYd, float keepYd);
     /// A member sent to step on one of the encounter's intercept adds walks onto it; true while that owns the bot's
     /// movement.
     bool UpdateEncounterIntercept();
