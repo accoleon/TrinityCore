@@ -1,0 +1,69 @@
+health per stamina (our victims, median max_hp / stamina): 20.18
+
+per pull
+side       pull result  dur_s deaths casts hits/cast      flamed/cast     pyre/tgt pyre%hp  pyre_tot flame/tgt flame%hp flame_tot avoid k/s
+before        1 kill    206.7      0     2 [16, 16]       [9, 9]            107343    13.8   3684934    324348     38.7   5860638     109.6
+before        2 kill    194.8      0     2 [15, 16]       [10, 9]           169625    19.0   4613788    336473     40.6   6035249      26.1
+before        3 kill    196.6      0     2 [16, 16]       [9, 9]            165618    18.9   4958606    360096     43.0   6581402      40.6
+before        4 kill    194.6      0     2 [17, 17]       [8, 8]            122082    14.2   3970680    368127     41.9   5823103      32.0
+before        5 kill    191.8      0     2 [16, 17]       [9, 8]            102366    11.8   3682866    338388     39.2   5583192      28.9
+after1       11 kill    209.0      0     2 [13, 10]       [12, 15]          173616    20.0   3797157    318032     41.7   7766703      20.2
+after1       12 kill    196.8      0     2 [14, 13]       [11, 12]          208127    23.3   4883233    357754     42.1   8052898      31.7
+after1       13 kill    203.8      0     2 [13, 13]       [12, 12]          215528    23.2   5553538    356728     44.8   8173086      31.7
+after1       14 kill    193.1      0     1 [13]           [12]              165359    21.5   2102158    374236     43.0   4365002      27.2
+after1       15 kill    212.6      0     2 [14, 13]       [11, 12]          185388    21.5   4603675    369259     44.1   7981017      34.5
+after2       21 kill    201.8      0     2 [13, 13]       [12, 12]          192502    21.8   4663275    363870     43.8   8726944      25.4
+after2       22 kill    198.8      0     2 [13, 13]       [12, 12]          141292    14.5   3598642    348888     39.6   7453920      35.8
+after2       23 kill    193.4      0     2 [14, 13]       [11, 12]          125704    13.4   3671568    362061     42.5   8381630      41.0
+after2       24 kill    198.8      0     2 [14, 13]       [11, 12]          127148    16.5   3692600    353010     40.2   7651309      23.5
+after2       25 kill    194.3      0     2 [13, 14]       [12, 11]          168796    20.4   4344040    352816     40.9   7582394      29.7
+reference      vNkXcCVTYx2p8BZD#3  141.2     2 [13, 13]       [12, 12]          146258    16.9   3560283    368346     47.9   8718735      68.5
+reference      4FPYv9xTKHgcLfrM#2  137.0     2 [14, 12]       [11, 1]           144104    15.9   3755863    366322     46.9   4262532      42.4
+reference      YrXcwT3CxzbGtPQg#1  156.1     2 [6, 9]         [19, 16]          233747    24.1   3609616    348142     42.3  12340125      67.5
+reference     4XywCMHbAdz9fcKr#15  204.3     2 [12, 15]       [13, 10]          132062    19.7   3609369    355968     54.7   8197115      77.3
+reference      c8N64RMyFKbCwGJD#2  194.0     2 [14, 14]       [11, 11]          125326    17.3   3401321    327176     51.9   7171672      74.6
+reference      vA1kCT6mPNJVq8yc#4  200.9     2 [11, 10]       [14, 15]          172606    21.8   3376745    356578     42.7  10327430     112.1
+
+medians, and the ratio ours / reference (band 0.75-1.33)
+metric                              reference       before  ratio       after1  ratio       after2  ratio
+pyre hits per cast                       12.5         16.0   1.28 ok         13.0   1.04 ok         13.0   1.04 ok 
+flame targets per cast                   12.0          9.0   0.75 ok         12.0   1.00 ok         12.0   1.00 ok 
+pyre % max health per target             18.5         14.2   0.77 ok         21.5   1.16 ok         16.5   0.89 ok 
+pyre total per kill                 3584826.0    3970680.0   1.11 ok    4603675.0   1.28 ok    3692600.0   1.03 ok 
+flame % max health per target            47.4         40.6   0.86 ok         43.0   0.91 ok         40.9   0.86 ok 
+flame total per kill                8457925.0    5860638.0   0.69 OUT   7981017.0   0.94 ok    7651309.0   0.90 ok 
+pyre per target                      145180.8     122082.5   0.84 ok     185388.0   1.28 ok     141291.5   0.97 ok 
+flame per target                     356273.0     338388.0   0.95 ok     357754.0   1.00 ok     353010.0   0.99 ok 
+avoidable damage k/s                     71.5         32.0   0.45            31.7   0.44            29.7   0.41    
+kill time s                             175.1        194.8   1.11           203.8   1.16           198.8   1.14    
+
+before: soak orders 0 (accepted 0, refused {}, unacknowledged 0, reassignments 0); final states {}; without an outcome 0
+  Movement.owner.refused (owner rank > asker rank: ordered by the rank table):
+    walk_out(8) refused assist(3) at start_attack: 416
+
+after1: soak orders 131 (accepted 130, refused {'range': 1}, unacknowledged 0, reassignments 1); final states {'landed': 113, 'missed{range}': 4, 'refused{range}': 1, 'cancelled{cast_ended}': 13}; without an outcome 0
+  pull 11 cast 84126: planned 13 ordered 13 landed 13 missed 0 unordered 0 hits 13
+  pull 11 cast 96821: planned 13 ordered 13 landed 9 missed 4 unordered 1 hits 10
+  pull 12 cast 96874: planned 13 ordered 13 landed 13 missed 0 unordered 1 hits 14
+  pull 12 cast 115133: planned 13 ordered 13 landed 13 missed 0 unordered 0 hits 13
+  pull 13 cast 85482: planned 13 ordered 13 landed 13 missed 0 unordered 0 hits 13
+  pull 13 cast 105685: planned 13 ordered 13 landed 13 missed 0 unordered 0 hits 13
+  pull 14 cast 89453: planned 13 ordered 13 landed 13 missed 0 unordered 0 hits 13
+  pull 15 cast 102336: planned 13 ordered 13 landed 13 missed 0 unordered 1 hits 14
+  pull 15 cast 121963: planned 13 ordered 13 landed 13 missed 0 unordered 0 hits 13
+  Movement.owner.refused (owner rank > asker rank: ordered by the rank table):
+    walk_out(8) refused assist(3) at start_attack: 427
+
+after2: soak orders 131 (accepted 127, refused {'range': 4}, unacknowledged 0, reassignments 4); final states {'landed': 127, 'refused{range}': 4}; without an outcome 0
+  pull 21 cast 136219: planned 13 ordered 13 landed 13 missed 0 unordered 0 hits 13
+  pull 21 cast 155372: planned 13 ordered 13 landed 13 missed 0 unordered 0 hits 13
+  pull 22 cast 122908: planned 13 ordered 12 landed 12 missed 0 unordered 1 hits 13
+  pull 22 cast 139805: planned 13 ordered 12 landed 12 missed 0 unordered 1 hits 13
+  pull 23 cast 108841: planned 13 ordered 13 landed 13 missed 0 unordered 1 hits 14
+  pull 23 cast 127668: planned 13 ordered 12 landed 12 missed 0 unordered 1 hits 13
+  pull 24 cast 111772: planned 13 ordered 13 landed 13 missed 0 unordered 1 hits 14
+  pull 24 cast 133570: planned 13 ordered 13 landed 13 missed 0 unordered 0 hits 13
+  pull 25 cast 88745: planned 13 ordered 13 landed 13 missed 0 unordered 0 hits 13
+  pull 25 cast 111277: planned 13 ordered 13 landed 13 missed 0 unordered 1 hits 14
+  Movement.owner.refused (owner rank > asker rank: ordered by the rank table):
+    walk_out(8) refused assist(3) at start_attack: 439

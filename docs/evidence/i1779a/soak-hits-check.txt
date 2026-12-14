@@ -1,0 +1,3 @@
+PASS  3  log  10 >= 10  Hungering Pyre: 1[0-7] soaker
+PASS  4  log  0 == 0  Hungering Pyre: ([0-9]|1[89]|2[0-9]) soaker
+check: 2 passed, 0 failed
