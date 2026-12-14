@@ -1,0 +1,11 @@
+PASS  2  log  1 == 1  encounter 9 'Nek'zali the Soulcoiler' .* closed kill after [
+PASS  3  log  1 == 1  encounter 10 'Nek'zali the Soulcoiler' .* closed kill after 
+PASS  4  log  1 == 1  encounter 11 'Nek'zali the Soulcoiler' .* closed kill after 
+PASS  5  log  1 == 1  encounter 12 'Nek'zali the Soulcoiler' .* closed kill after 
+PASS  7  log  0 == 0  spell_pri_eternal_sanctity|spell_pri_guardian_spirit
+PASS  8  db  0 == 0  SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 121
+PASS  9  db  1 == 1  SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 440
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_15_wor
+PASS  11  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_30_cha
+PASS  12  db  1 == 1  SELECT LOCATE('self_mana_pct >= 50 and target_hp_pct <= 95 -
+check: 10 passed, 0 failed

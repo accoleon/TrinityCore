@@ -1,0 +1,150 @@
+Reference Priest-Holy 1: raw 253.1 k/s, effective 88.6 k/s over 156.1 s; Echo of Light 14.6% of effective, 17.6% of raw
+
+== p-i encounter 9 (kill, 148.1 s) Flolarsiarpi: raw 288.1 / 253.1 k/s = 1.14; effective 105.0 / 88.6 k/s = 1.19; active 119.8 s; mana at end 96.1%
+   Echo of Light share: effective 15.0% (ref 14.6%), raw 21.9% (ref 17.6%)
+   ability                       id  raw k/s  ref raw  eff k/s  ref eff  hits ref hits
+   Echo of Light              77489    63.04    44.55    15.79    12.92   925        0
+   Renew                        139    37.06    51.63    14.52    13.63   470        0
+   Holy Word: Serenity         2050    24.41    34.65     3.67    11.81     7       40
+   Prayer of Mending          33110    15.53    41.68    11.76    15.62   186      255
+   Piety                     443126    34.10    20.61    24.48    14.61   718      598
+   Benediction              1262763    31.75    20.82     3.37     2.99    25       17
+   Cosmic Ripple             243241    11.31    14.81     9.17     7.73   133      125
+   Flash Heal                  2061    16.72     7.36     1.53     0.65    21        9
+   Dispersing Light         1215266     9.68     5.64     2.80     2.94   184      104
+   Prompt Prognosis         1246798    14.52     0.00     0.09     0.00    19        0
+   Binding Heal              368276     9.69     3.82     1.36     0.95    46       20
+   Ultimate Serenity        1250581     9.15     0.00     6.96     0.00    23        0
+   Soulcoil Barrier         1307578     8.41     0.00     8.41     0.00   101        0
+   Leech                     143924     0.00     3.88     0.00     2.70     0       37
+   Omnium Folio             1302265     0.00     2.38     0.00     0.80     0       22
+   1263002                  1263002     1.95     0.00     0.83     0.00    21        0
+   Soulcoiler Ritual Vessel 1291894     0.00     1.23     0.00     1.23     0       61
+   1287665                  1287665     0.73     0.00     0.23     0.00   140        0
+   Prayer of Mending as Warcraft Logs groups it (33110 + Prompt Prognosis 1246798): raw 30.05 / 41.68 k/s; 33110 raw per heal 12.4 k over 186 heals (reference events: 13.8 k over 176); 1246798 raw per heal 113.2 k over 19 (reference 199.0 k over 17)
+   Renew: 470 ticks = 3.17/s (reference 614 = 3.93/s), raw per tick 11.7 k (reference 13.1 k)
+   casts per minute (ours / reference):
+     Benediction                1262763   10.9 /   6.1   (27 / 16 casts)
+     Smite                          585   11.7 /   4.2   (29 / 11 casts)
+     Prayer of Mending            33076    7.7 /   6.5   (19 / 17 casts)
+     Flash Heal                    2061    8.5 /   3.1   (21 / 8 casts)
+     Holy Word: Serenity           2050    2.8 /   3.1   (7 / 8 casts)
+     Holy Fire                    14914    3.6 /   1.9   (9 / 5 casts)
+     586                            586    2.0 /   0.0   (5 / 0 casts)
+     Holy Word: Chastise          88625    2.0 /   0.0   (5 / 0 casts)
+     Purify                         527    0.0 /   0.4   (0 / 1 casts)
+     Soulcoiler Ritual Vessel   1291894    0.0 /   0.4   (0 / 1 casts)
+
+== q-j encounter 10 (kill, 148.5 s) Flolarsiarqj: raw 427.4 / 253.1 k/s = 1.69; effective 185.0 / 88.6 k/s = 2.09; active 137.9 s; mana at end 57.6%
+   Echo of Light share: effective 19.2% (ref 14.6%), raw 21.5% (ref 17.6%)
+   ability                       id  raw k/s  ref raw  eff k/s  ref eff  hits ref hits
+   Echo of Light              77489    91.73    44.55    35.49    12.92  1299        0
+   Renew                        139    39.28    51.63    15.13    13.63   496        0
+   Holy Word: Serenity         2050    40.71    34.65     8.07    11.81    12       40
+   Piety                     443126    52.16    20.61    36.47    14.61   956      598
+   Prayer of Mending          33110    17.63    41.68    14.12    15.62   207      255
+   Benediction              1262763    35.09    20.82     7.31     2.99    30       17
+   Divine Hymn                64844    48.44     0.00    17.82     0.00   271        0
+   Flash Heal                  2061    22.76     7.36     6.77     0.65    30        9
+   Cosmic Ripple             243241    14.77    14.81    13.04     7.73   176      125
+   Dispersing Light         1215266    11.93     5.64     4.23     2.94   240      104
+   Binding Heal              368276    11.93     3.82     4.19     0.95    60       20
+   Prompt Prognosis         1246798    15.46     0.00     1.97     0.00    20        0
+   Ultimate Serenity        1250581    14.61     0.00    10.65     0.00    41        0
+   Soulcoil Barrier         1307578     8.16     0.00     8.16     0.00    85        0
+   Leech                     143924     0.00     3.88     0.00     2.70     0       37
+   Omnium Folio             1302265     0.00     2.38     0.00     0.80     0       22
+   1263002                  1263002     2.06     0.00     1.28     0.00    22        0
+   Soulcoiler Ritual Vessel 1291894     0.00     1.23     0.00     1.23     0       61
+   1287665                  1287665     0.69     0.00     0.31     0.00   133        0
+   Prayer of Mending as Warcraft Logs groups it (33110 + Prompt Prognosis 1246798): raw 33.09 / 41.68 k/s; 33110 raw per heal 12.6 k over 207 heals (reference events: 13.8 k over 176); 1246798 raw per heal 114.8 k over 20 (reference 199.0 k over 17)
+   Renew: 496 ticks = 3.34/s (reference 614 = 3.93/s), raw per tick 11.8 k (reference 13.1 k)
+   casts per minute (ours / reference):
+     Benediction                1262763   12.1 /   6.1   (30 / 16 casts)
+     Flash Heal                    2061   12.1 /   3.1   (30 / 8 casts)
+     Prayer of Mending            33076    8.1 /   6.5   (20 / 17 casts)
+     Smite                          585    8.5 /   4.2   (21 / 11 casts)
+     Holy Word: Serenity           2050    4.8 /   3.1   (12 / 8 casts)
+     Holy Fire                    14914    3.2 /   1.9   (8 / 5 casts)
+     586                            586    2.8 /   0.0   (7 / 0 casts)
+     Holy Word: Chastise          88625    2.0 /   0.0   (5 / 0 casts)
+     121536                      121536    0.4 /   0.0   (1 / 0 casts)
+     Divine Hymn                  64843    0.4 /   0.0   (1 / 0 casts)
+     Purify                         527    0.0 /   0.4   (0 / 1 casts)
+     Soulcoiler Ritual Vessel   1291894    0.0 /   0.4   (0 / 1 casts)
+
+== p-k encounter 11 (kill, 137.3 s) Flolarsiarpk: raw 256.7 / 253.1 k/s = 1.01; effective 90.8 / 88.6 k/s = 1.03; active 108.4 s; mana at end 93.4%
+   Echo of Light share: effective 12.9% (ref 14.6%), raw 21.7% (ref 17.6%)
+   ability                       id  raw k/s  ref raw  eff k/s  ref eff  hits ref hits
+   Echo of Light              77489    55.75    44.55    11.73    12.92   913        0
+   Renew                        139    25.41    51.63     7.59    13.63   285        0
+   Holy Word: Serenity         2050    29.70    34.65     5.71    11.81     8       40
+   Prayer of Mending          33110    15.22    41.68    11.45    15.62   175      255
+   Piety                     443126    28.27    20.61    19.28    14.61   716      598
+   Benediction              1262763    14.24    20.82     5.76     2.99    15       17
+   Cosmic Ripple             243241     8.92    14.81     7.63     7.73   100      125
+   Divine Hymn                64844    20.99     0.00     0.00     0.00   120        0
+   Flash Heal                  2061    12.57     7.36     1.99     0.65    18        9
+   Prompt Prognosis         1246798    15.71     0.00     2.35     0.00    19        0
+   Dispersing Light         1215266     5.48     5.64     1.62     2.94   132      104
+   Ultimate Serenity        1250581    10.52     0.00     8.05     0.00    24        0
+   Binding Heal              368276     5.39     3.82     1.47     0.95    32       20
+   Soulcoil Barrier         1307578     5.10     0.00     5.10     0.00    77        0
+   Leech                     143924     0.00     3.88     0.00     2.70     0       37
+   Omnium Folio             1302265     0.00     2.38     0.00     0.80     0       22
+   1263002                  1263002     2.52     0.00     0.84     0.00    26        0
+   Soulcoiler Ritual Vessel 1291894     0.00     1.23     0.00     1.23     0       61
+   1287665                  1287665     0.86     0.00     0.27     0.00   152        0
+   Prayer of Mending as Warcraft Logs groups it (33110 + Prompt Prognosis 1246798): raw 30.94 / 41.68 k/s; 33110 raw per heal 11.9 k over 175 heals (reference events: 13.8 k over 176); 1246798 raw per heal 113.5 k over 19 (reference 199.0 k over 17)
+   Renew: 285 ticks = 2.08/s (reference 614 = 3.93/s), raw per tick 12.2 k (reference 13.1 k)
+   casts per minute (ours / reference):
+     Smite                          585   12.2 /   4.2   (28 / 11 casts)
+     Prayer of Mending            33076    8.3 /   6.5   (19 / 17 casts)
+     Benediction                1262763    6.6 /   6.1   (15 / 16 casts)
+     Flash Heal                    2061    7.9 /   3.1   (18 / 8 casts)
+     Holy Word: Serenity           2050    3.5 /   3.1   (8 / 8 casts)
+     Holy Fire                    14914    3.1 /   1.9   (7 / 5 casts)
+     586                            586    3.1 /   0.0   (7 / 0 casts)
+     Holy Word: Chastise          88625    2.2 /   0.0   (5 / 0 casts)
+     121536                      121536    0.4 /   0.0   (1 / 0 casts)
+     Divine Hymn                  64843    0.4 /   0.0   (1 / 0 casts)
+     Purify                         527    0.0 /   0.4   (0 / 1 casts)
+     Soulcoiler Ritual Vessel   1291894    0.0 /   0.4   (0 / 1 casts)
+
+== q-m encounter 12 (kill, 147.8 s) Flolarsiarqm: raw 282.5 / 253.1 k/s = 1.12; effective 89.3 / 88.6 k/s = 1.01; active 117.3 s; mana at end 97.7%
+   Echo of Light share: effective 15.6% (ref 14.6%), raw 21.4% (ref 17.6%)
+   ability                       id  raw k/s  ref raw  eff k/s  ref eff  hits ref hits
+   Echo of Light              77489    60.39    44.55    13.90    12.92   996        0
+   Renew                        139    32.33    51.63     8.79    13.63   403        0
+   Prayer of Mending          33110    18.15    41.68    13.37    15.62   216      255
+   Holy Word: Serenity         2050    17.42    34.65     6.05    11.81     8       40
+   Piety                     443126    26.31    20.61    17.29    14.61   757      598
+   Benediction              1262763    23.56    20.82     4.23     2.99    23       17
+   Divine Hymn                64844    41.25     0.00     0.00     0.00   243        0
+   Cosmic Ripple             243241    11.73    14.81     9.46     7.73   141      125
+   Flash Heal                  2061     7.38     7.36     0.51     0.65    10        9
+   Prompt Prognosis         1246798    14.85     0.00     0.40     0.00    20        0
+   Dispersing Light         1215266     6.35     5.64     2.16     2.94   132      104
+   Binding Heal              368276     6.32     3.82     1.29     0.95    33       20
+   Ultimate Serenity        1250581     8.25     0.00     5.25     0.00    24        0
+   Soulcoil Barrier         1307578     5.31     0.00     5.31     0.00    56        0
+   Leech                     143924     0.00     3.88     0.00     2.70     0       37
+   Omnium Folio             1302265     0.00     2.38     0.00     0.80     0       22
+   1263002                  1263002     2.10     0.00     1.07     0.00    22        0
+   Soulcoiler Ritual Vessel 1291894     0.00     1.23     0.00     1.23     0       61
+   1287665                  1287665     0.77     0.00     0.25     0.00   146        0
+   Prayer of Mending as Warcraft Logs groups it (33110 + Prompt Prognosis 1246798): raw 33.00 / 41.68 k/s; 33110 raw per heal 12.4 k over 216 heals (reference events: 13.8 k over 176); 1246798 raw per heal 109.8 k over 20 (reference 199.0 k over 17)
+   Renew: 403 ticks = 2.73/s (reference 614 = 3.93/s), raw per tick 11.9 k (reference 13.1 k)
+   casts per minute (ours / reference):
+     Smite                          585   13.4 /   4.2   (33 / 11 casts)
+     Benediction                1262763    9.3 /   6.1   (23 / 16 casts)
+     Prayer of Mending            33076    8.1 /   6.5   (20 / 17 casts)
+     Flash Heal                    2061    4.1 /   3.1   (10 / 8 casts)
+     Holy Word: Serenity           2050    3.2 /   3.1   (8 / 8 casts)
+     Holy Fire                    14914    3.7 /   1.9   (9 / 5 casts)
+     586                            586    2.4 /   0.0   (6 / 0 casts)
+     Holy Word: Chastise          88625    2.4 /   0.0   (6 / 0 casts)
+     Purify                         527    0.4 /   0.4   (1 / 1 casts)
+     121536                      121536    0.4 /   0.0   (1 / 0 casts)
+     Divine Hymn                  64843    0.4 /   0.0   (1 / 0 casts)
+     Soulcoiler Ritual Vessel   1291894    0.0 /   0.4   (0 / 1 casts)
