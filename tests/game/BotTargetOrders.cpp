@@ -160,7 +160,7 @@ TEST_CASE("Target planner: two bosses within reach of one another share the deal
     // Ithraz falls behind to 60% of Vexhul's health left: the dealers move until each boss's rate matches its share
     // (Vexhul 10/16 of the rate, about 6 of the 10), and the rest keep their boss and their order.
     std::vector<Order> const later = f.PlanAndCommit(Fight({ MakeTwin(Vexhul, 257361, 1000000, 691.6f, -16.2f),
-        MakeTwin(Ithraz, 257368, 600000, 691.3f, 15.9f) }, dealers, Now + 2000));
+        MakeTwin(Ithraz, 257368, 600000, 691.3f, 15.9f) }, dealers, Now + 500));
     REQUIRE(CountOn(later, Vexhul, BotOrder::TargetRole::Focus) == 6);
     REQUIRE(CountOn(later, Ithraz, BotOrder::TargetRole::Focus) == 4);
     std::size_t kept = 0;
@@ -171,7 +171,7 @@ TEST_CASE("Target planner: two bosses within reach of one another share the deal
 
     // Within the tolerance nobody moves.
     std::vector<Order> const steady = f.PlanAndCommit(Fight({ MakeTwin(Vexhul, 257361, 950000, 691.6f, -16.2f),
-        MakeTwin(Ithraz, 257368, 600000, 691.3f, 15.9f) }, dealers, Now + 4000));
+        MakeTwin(Ithraz, 257368, 600000, 691.3f, 15.9f) }, dealers, Now + 1000));
     for (Order const& order : steady)
         REQUIRE(order.Id != 0);
 }
