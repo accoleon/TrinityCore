@@ -68,6 +68,7 @@ char const* Name(Category category)
         case Category::HealPotion:  return "heal_potion";
         case Category::ManaPotion:  return "mana_potion";
         case Category::Healthstone: return "healthstone";
+        case Category::Flask:       return "flask";
         default:                    return "?";
     }
 }
@@ -103,6 +104,10 @@ uint32 Classify(ItemTemplate const* proto)
     SpellInfo const* spell = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
     if (!spell)
         return 0;
+
+    // A flask (consumable subclass 3) is a timed self buff of its own spell, used before a pull.
+    if (proto->GetSubClass() == ITEM_SUBCLASS_FLASK)
+        return spell->HasEffect(SPELL_EFFECT_APPLY_AURA) ? BIT(Category::Flask) : 0;
 
     // The healthstone family: the warlock stone (5512) and any later one by name; its spell is a
     // percentage heal, which no potion uses.
@@ -312,6 +317,32 @@ UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spell
         return UseResult::Used;
     }
     return anyCooldown ? UseResult::Cooldown : UseResult::Empty;
+}
+
+bool UsePrePullFlask(Player* bot)
+{
+    if (!bot || !bot->IsAlive() || bot->IsInCombat() || bot->IsNonMeleeSpellCast(false) || !bot->GetMap()->IsDungeon())
+        return false;
+
+    // One flask aura at a time: an aura cast from any carried flask's spell means the bot is already flasked.
+    bool carries = false;
+    bool flasked = false;
+    bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+    {
+        ItemTemplate const* proto = item ? item->GetTemplate() : nullptr;
+        if (!proto || !(Classify(proto) & BIT(Category::Flask)))
+            return ItemSearchCallbackResult::Continue;
+        carries = true;
+        if (bot->HasAura(UseSpell(proto)))
+            flasked = true;
+        return ItemSearchCallbackResult::Continue;
+    });
+    if (!carries || flasked)
+        return false;
+
+    uint32 itemEntry = 0;
+    uint32 spellId = 0;
+    return Use(bot, Category::Flask, false, itemEntry, spellId) == UseResult::Used;
 }
 
 uint32 RecuperateHealSpell()

@@ -32,7 +32,7 @@ struct ItemTemplate;
 /// one-shot use with its fall-through reasons.
 namespace BotConsumables
 {
-    enum class Category : uint8 { Drink = 0, Food, HealPotion, ManaPotion, Healthstone, Count };
+    enum class Category : uint8 { Drink = 0, Food, HealPotion, ManaPotion, Healthstone, Flask, Count };
 
     char const* Name(Category category);
     bool ParseCategory(std::string_view text, Category& out);
@@ -60,6 +60,10 @@ namespace BotConsumables
     /// How many usable items of \a category \a bot carries (stack counts summed), walking the
     /// bags as `Use` does but without its cooldown/aura checks. The rotation DSL's `carries(<category>)`.
     uint32 Count(Player const* bot, Category category);
+
+    /// Before a pull, out of combat inside an instance: use a carried flask whose aura the bot lacks (one flask
+    /// aura at a time, as the game keeps it). Returns true when one was used.
+    bool UsePrePullFlask(Player* bot);
 
     /// The heal-over-time aura of the Recuperate channel (spell 1231411), read once from that spell's
     /// SPELL_EFFECT_TRIGGER_SPELL; 0 when the spell or the effect is missing.
