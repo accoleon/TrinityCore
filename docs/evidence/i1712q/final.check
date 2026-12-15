@@ -1,0 +1,11 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_31_world_demonology_diabolist.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_35_characters_bot_rotation_demonology_diabolist.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_warl_diabolic_ritual_stage','spell_warl_ruination','spell_warl_infernal_bolt','spell_warl_wicked_cleave','spell_warl_chaos_salvo')" == 7
+db world "SELECT COUNT(*) FROM creature_template WHERE (entry=228575 AND ScriptName='npc_warl_overlord') OR (entry=228576 AND ScriptName='npc_warl_mother_of_chaos')" == 2
+log Server.log "Diabolic Ritual 43[0-9]+: owner .* starts \(Demonic Art spent 432795\)" >= 3
+log Server.log "Diabolist demon 228575 of .* casts 432113 .*result 0" >= 3
+log Server.log "Diabolist demon 228576 of .* casts 432569 .*result 0" >= 3
+log DmgCalc.log "spell 434636 eff 0" >= 3
+log DmgCalc.log "caster 228575 owner .* spell 432120 " >= 3
+log DmgCalc.log "caster 250289 owner .* spell 1264093 .*mods\[429581:p70\]" >= 10
+log DmgCalc.log "caster 143622 owner .* spell 104318 " >= 10

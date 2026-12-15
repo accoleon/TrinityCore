@@ -1,0 +1,12 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_14_31_world
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_14_35_chara
+PASS  3  db  7 == 7  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM creature_template WHERE (entry=228575 A
+PASS  5  log  9 >= 3  Diabolic Ritual 43[0-9]+: owner .* starts \(Demonic Art spen
+PASS  6  log  12 >= 3  Diabolist demon 228575 of .* casts 432113 .*result 0
+PASS  7  log  10 >= 3  Diabolist demon 228576 of .* casts 432569 .*result 0
+PASS  8  log  15 >= 3  spell 434636 eff 0
+PASS  9  log  20 >= 3  caster 228575 owner .* spell 432120 
+PASS  10  log  63 >= 10  caster 250289 owner .* spell 1264093 .*mods\[429581:p70\]
+PASS  11  log  6614 >= 10  caster 143622 owner .* spell 104318 
+check: 11 passed, 0 failed
