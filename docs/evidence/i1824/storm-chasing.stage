@@ -1,0 +1,11 @@
+# Live Kalvin (guid 94): Human Male Warrior. Ohn'ahran Plains guide step_order 276 (quest-less
+# "Enter the cave" objective row) with quest 66684 Storm Chasing held, at the graveyard the live bot
+# revived at. The bot carries only a shirt so the Primalist Stormreavers at the cave win the fight
+# and the outmatched give-up is reached at a solo level 34.
+bot Kalvin Human Male Warrior Arms 34
+  gear
+    shirt=,id=38
+  quest 66684 held
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 276
+  at 2444 -942.0 1072.0 427.5
+  goal questing
