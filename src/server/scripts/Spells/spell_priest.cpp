@@ -6146,6 +6146,73 @@ class spell_pri_tentacle_slam_class_set : public SpellScript
     }
 };
 
+// 1227280 - Tentacle Slam
+// "Summons a massive shadowy appendage to slam the ground, dealing 1227621 Shadow damage in front of you and $s1 yds around your
+// target. Applies Vampiric Touch to up to $s3 enemies, prioritizing ones without Vampiric Touch." Effects 0 and 2 are dummies:
+// the slam lands SlamDelay after the cast (retail logs its damage and the Vampiric Touch applications 0.9 s after the cast),
+// casts the damage 1227621 at the target's position and applies Vampiric Touch to the enemies within effect 0's yards of it,
+// those without the priest's Vampiric Touch first, then the ones whose Vampiric Touch has the least time left. The
+// application is the aura alone: a Vampiric Touch from the slam grants no Insanity.
+class spell_pri_tentacle_slam : public SpellScript
+{
+    static constexpr uint32 SPELL_PRIEST_TENTACLE_SLAM_DAMAGE = 1227621;
+    static constexpr Milliseconds SlamDelay = 900ms;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_TENTACLE_SLAM_DAMAGE, SPELL_PRIEST_VAMPIRIC_TOUCH })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void HandleHitTarget(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        float const radius = float(GetEffectInfo(EFFECT_0).CalcValue(caster));
+        int32 const maxTargets = int32(GetEffectInfo(EFFECT_2).CalcValue(caster));
+
+        caster->m_Events.AddEventAtOffset([caster, targetGuid = target->GetGUID(), dest = target->GetPosition(), radius, maxTargets]
+        {
+            Position slam = dest;
+            if (Unit* target = ObjectAccessor::GetUnit(*caster, targetGuid))
+                slam = target->GetPosition();
+
+            caster->CastSpell(slam, SPELL_PRIEST_TENTACLE_SLAM_DAMAGE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK
+            });
+
+            std::vector<Unit*> enemies;
+            // The search reaches past the slam radius by a large creature's combat reach; the distance check below uses each one's.
+            float const searchRange = caster->GetExactDist(slam) + radius + 20.0f;
+            Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, searchRange);
+            Trinity::UnitListSearcher searcher(caster, enemies, check);
+            Cell::VisitAllObjects(caster, searcher, searchRange);
+            std::erase_if(enemies, [&](Unit const* enemy)
+            {
+                return !enemy->IsInDist(&slam, radius + enemy->GetCombatReach()) || !caster->IsValidAttackTarget(enemy)
+                    || !caster->IsInCombatWith(enemy);
+            });
+
+            auto remaining = [caster](Unit const* enemy)
+            {
+                Aura const* touch = enemy->GetAura(SPELL_PRIEST_VAMPIRIC_TOUCH, caster->GetGUID());
+                return touch ? touch->GetDuration() : 0;
+            };
+            std::ranges::stable_sort(enemies, {}, remaining);
+            if (enemies.size() > size_t(std::max(maxTargets, 0)))
+                enemies.resize(size_t(std::max(maxTargets, 0)));
+
+            for (Unit* enemy : enemies)
+                caster->AddAura(SPELL_PRIEST_VAMPIRIC_TOUCH, enemy);
+        }, SlamDelay);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pri_tentacle_slam::HandleHitTarget, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 // 205385 - Shadow Crash
 class spell_pri_whispering_shadows : public SpellScript
 {
@@ -6738,6 +6805,7 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_mind_flay_insanity);
     RegisterSpellScript(spell_pri_voidform_buff);
     RegisterSpellScript(spell_pri_tentacle_slam_class_set);
+    RegisterSpellScript(spell_pri_tentacle_slam);
     RegisterSpellScript(spell_pri_whispering_shadows);
     RegisterSpellScript(spell_pri_whispering_shadows_effect);
 }

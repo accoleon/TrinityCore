@@ -4972,11 +4972,56 @@ class spell_pal_dawnlight_charges : public AuraScript
         return ValidateSpellInfo({ SPELL_PALADIN_DAWNLIGHT_DAMAGE, SPELL_PALADIN_DAWNLIGHT_HEAL });
     }
 
-    // Checked for the whole aura: effect 1 is a dummy too, and its proc alone would start the proc cooldown.
+    // Checked for the whole aura: effect 1 is a dummy too, and its proc alone would start the proc cooldown. The aura's proc
+    // cooldown (900 ms) makes it one charge per spender. A harmful spender's event on a friendly unit (Final Verdict's
+    // effect on the paladin) is not the spender's target. An enemy that carries this paladin's Dawnlight passes the charge
+    // to another enemy within the spender's area that has none; when every one has it, the first target's Dawnlight is
+    // extended by its full duration (SimulationCraft holy_power_consumer_t::impact, dawnlight_t DOT_EXTEND).
     bool CheckProc(ProcEventInfo& eventInfo)
     {
+        _target = nullptr;
         Spell const* procSpell = eventInfo.GetProcSpell();
-        return procSpell && procSpell->HasPowerTypeCost(POWER_HOLY_POWER) && eventInfo.GetActionTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!procSpell || !procSpell->HasPowerTypeCost(POWER_HOLY_POWER) || !target)
+            return false;
+
+        Unit* caster = eventInfo.GetActor();
+        if (caster->IsFriendlyTo(target))
+        {
+            if (!procSpell->GetSpellInfo()->IsPositive())
+                return false;
+            _target = target;
+            return true;
+        }
+
+        _target = target;
+        if (!target->HasAura(SPELL_PALADIN_DAWNLIGHT_DAMAGE, caster->GetGUID()))
+            return true;
+
+        float radius = 0.0f;
+        for (SpellEffectInfo const& effect : procSpell->GetSpellInfo()->GetEffects())
+            if (effect.IsTargetingArea())
+                radius = std::max(radius, effect.CalcRadius(caster).Max);
+        if (radius <= 0.0f)
+            return true;
+
+        struct WithoutDawnlight
+        {
+            Unit const* Caster;
+            float Range;
+            bool operator()(Unit const* candidate) const
+            {
+                return candidate->IsAlive() && candidate->IsInCombat() && Caster->IsWithinDist(candidate, Range, true)
+                    && Caster->IsValidAttackTarget(candidate)
+                    && !candidate->HasAura(SPELL_PALADIN_DAWNLIGHT_DAMAGE, Caster->GetGUID());
+            }
+        } check{ caster, radius };
+        std::vector<Unit*> candidates;
+        Trinity::UnitListSearcher searcher(caster, candidates, check);
+        Cell::VisitAllObjects(caster, searcher, radius);
+        if (!candidates.empty())
+            _target = candidates.front();
+        return true;
     }
 
     void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
@@ -4984,14 +5029,24 @@ class spell_pal_dawnlight_charges : public AuraScript
         PreventDefaultAction();
 
         Unit* caster = eventInfo.GetActor();
-        Unit* target = eventInfo.GetActionTarget();
+        Unit* target = _target ? _target : eventInfo.GetActionTarget();
         uint32 const spellId = caster->IsFriendlyTo(target) ? SPELL_PALADIN_DAWNLIGHT_HEAL : SPELL_PALADIN_DAWNLIGHT_DAMAGE;
-        caster->CastSpell(target, spellId, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = eventInfo.GetProcSpell()
-        });
-        TC_LOG_DEBUG("spells.paladin", "Dawnlight 431522 consumed: caster {} spender {} -> {} on {}", caster->GetName(),
-            eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, spellId, target->GetName());
+        Aura* existing = target->GetAura(spellId, caster->GetGUID());
+        if (existing)
+        {
+            int32 const duration = existing->GetDuration() + existing->GetSpellInfo()->GetMaxDuration();
+            if (duration > existing->GetMaxDuration())
+                existing->SetMaxDuration(duration);
+            existing->SetDuration(duration);
+        }
+        else
+            caster->CastSpell(target, spellId, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = eventInfo.GetProcSpell()
+            });
+        TC_LOG_DEBUG("spells.paladin", "Dawnlight 431522 consumed: caster {} spender {} -> {} on {}{}", caster->GetName(),
+            eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, spellId, target->GetName(),
+            existing ? Trinity::StringFormat(" extended to {} ms", existing->GetDuration()) : std::string());
         ModStackAmount(-1);
     }
 
@@ -5000,6 +5055,8 @@ class spell_pal_dawnlight_charges : public AuraScript
         DoCheckProc += AuraCheckProcFn(spell_pal_dawnlight_charges::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_pal_dawnlight_charges::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
+
+    Unit* _target = nullptr;
 };
 
 // 255937 - Wake of Ashes
