@@ -6162,8 +6162,13 @@ class spell_twin_fangs_eternal_venom : public AuraScript
         }
 
         CastSpellExtraArgs args = Triggered();
+        int32 perStack = 0;
         if (SpellInfo const* tick = sSpellMgr->GetSpellInfo(SPELL_ETERNAL_VENOM_TICK, caster->GetMap()->GetDifficultyID()))
-            args.AddSpellBP0(tick->GetEffect(EFFECT_0).CalcValue(caster) * SpellEffectValue(stacks));
+            perStack = tick->GetEffect(EFFECT_0).CalcValue(caster);
+        args.AddSpellBP0(perStack * SpellEffectValue(stacks));
+        if (InstanceScript const* instance = caster->GetInstanceScript())
+            TC_LOG_DEBUG("scripts.venomous_abyss.venom", "The Venomous Abyss: [3421 t={:.1f}s i{}] Eternal Venom tick on {}: {} stack(s), {} per stack",
+                instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_TWIN_FANGS) / 1000.0f, caster->GetInstanceId(), target->GetName(), stacks, perStack);
         caster->CastSpell(target, SPELL_ETERNAL_VENOM_TICK, args);
     }
 
