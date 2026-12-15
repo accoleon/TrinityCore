@@ -163,7 +163,8 @@ enum WarlockDemonologySummons
     SPELL_WARLOCK_TO_HELL_AND_BACK                  = 1281511,
     SPELL_WARLOCK_UNSTABLE_SOUL                     = 1281512,
     SPELL_WARLOCK_DEMONOLOGY_12_1_CLASS_SET_4PC     = 1296574,
-    SPELL_WARLOCK_ISOLATED_IMPLOSION_DAMAGE         = 1306077
+    SPELL_WARLOCK_ISOLATED_IMPLOSION_DAMAGE         = 1306077,
+    SPELL_WARLOCK_WILD_IMP_COUNTER                  = 296553
 };
 
 enum WarlockDemonologyCreatures
@@ -1049,6 +1050,35 @@ namespace spell_warl_hellbent_commander_impl
     }
 }
 
+// Wild Imp 296553: the owner's count of its Wild Imps (effect 0), which Implosion and Power Siphon require (CasterAuraSpell)
+namespace spell_warl_wild_imp_counter_impl
+{
+    void Refresh(Unit* owner, Unit const* leaving)
+    {
+        if (!owner || !owner->IsInWorld())
+            return;
+
+        int32 imps = 0;
+        for (Unit const* controlled : owner->m_Controlled)
+            if (controlled && controlled != leaving && controlled->IsAlive() && controlled->IsInWorld()
+                && !controlled->IsDuringRemoveFromWorld()
+                && (controlled->GetEntry() == NPC_WARLOCK_WILD_IMP || controlled->GetEntry() == NPC_WARLOCK_WILD_IMP_EMPOWERED))
+                ++imps;
+
+        if (!imps)
+        {
+            owner->RemoveAurasDueToSpell(SPELL_WARLOCK_WILD_IMP_COUNTER);
+            return;
+        }
+
+        if (!owner->HasAura(SPELL_WARLOCK_WILD_IMP_COUNTER))
+            owner->CastSpell(owner, SPELL_WARLOCK_WILD_IMP_COUNTER, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        if (AuraEffect* counter = owner->GetAuraEffect(SPELL_WARLOCK_WILD_IMP_COUNTER, EFFECT_0))
+            if (counter->GetAmount() != imps)
+                counter->ChangeAmount(imps);
+    }
+}
+
 // Demonology guardians fight the enemy their owner fights: the owner's victim, then its selection,
 // then the enemy in combat with the owner that it has the most threat on. They never pick a fight
 // of their own (no line-of-sight aggro), and with nothing to fight they follow the owner.
@@ -1061,6 +1091,7 @@ struct npc_warl_demonology_guardian : public ScriptedAI
     void IsSummonedBy(WorldObject* summoner) override
     {
         spell_warl_hellbent_commander_impl::Refresh(summoner->ToUnit(), nullptr);
+        spell_warl_wild_imp_counter_impl::Refresh(summoner->ToUnit(), nullptr);
     }
 
     // the owner's Hellbent Commander count: once a second, and without this guardian on its last update
@@ -1074,6 +1105,7 @@ struct npc_warl_demonology_guardian : public ScriptedAI
         }
         _hellbentTimer = 1000;
         spell_warl_hellbent_commander_impl::Refresh(owner, leaving ? me : nullptr);
+        spell_warl_wild_imp_counter_impl::Refresh(owner, leaving ? me : nullptr);
     }
 
     bool CanAIAttack(Unit const* who) const override
@@ -1231,6 +1263,7 @@ struct npc_warl_wild_imp : public npc_warl_demonology_guardian
                 TryIsolatedImplosion(owner);
                 Depart(owner, spell_warl_demonic_core_impl::Source::ImpEnergyOut);
                 spell_warl_hellbent_commander_impl::Refresh(owner, me);
+                spell_warl_wild_imp_counter_impl::Refresh(owner, me);
                 me->DespawnOrUnsummon();
                 return;
             }
@@ -1576,6 +1609,7 @@ class spell_warl_power_siphon : public SpellScript
         }
 
         spell_warl_wild_imps_impl::ToHellAndBack(caster, sacrificed, GetSpell());
+        spell_warl_wild_imp_counter_impl::Refresh(caster, nullptr);
     }
 
     void Register() override
@@ -1647,6 +1681,7 @@ class spell_warl_implosion : public SpellScript
         }
 
         spell_warl_wild_imps_impl::ToHellAndBack(caster, uint32(imps.size()), GetSpell());
+        spell_warl_wild_imp_counter_impl::Refresh(caster, nullptr);
     }
 
     void Register() override
