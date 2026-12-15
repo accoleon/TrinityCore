@@ -52,8 +52,9 @@ when in_combat and knows(107574) and enemies_within(8) >= 1 and ready(107574) an
 when victim and knows(100) and target_distance > 8 and target_distance <= 25 and ready(100) and (not in_combat or not knows(103827) or charges(100) >= 2) -> cast 100 victim
 when victim and knows(57755) and target_distance > 8 and ready(57755) -> cast 57755 victim
 
-# 8. AoE threat on a pack: Thunder Clap 6343 and Revenge 6572 above Shield Slam at 3+ enemies.
-when in_combat and knows(6343) and enemies_within(8) >= 3 and ready(6343) -> cast 6343
+# 8. AoE threat: Thunder Clap 6343 on cooldown above Shield Slam from 2 enemies (SimulationCraft keeps it on cooldown at 2+
+#    targets); Revenge 6572 above Shield Slam at 3+ enemies.
+when in_combat and knows(6343) and enemies_within(8) >= 2 and ready(6343) -> cast 6343
 when victim and knows(6572) and enemies_within(8) >= 3 and (has_aura(5302) or power(1) >= 400) and ready(6572) -> cast 6572 victim
 
 # 10. Procs: Revenge! 5302 makes Revenge free.
