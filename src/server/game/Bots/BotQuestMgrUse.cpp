@@ -6675,6 +6675,149 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
     return true;
 }
 
+namespace
+{
+    /// \a spellInfo and the spells it triggers or forces (TRIGGER_SPELL, TRIGGER_MISSILE, FORCE_CAST), up to three links
+    /// deep: the spells whose hit a creature may take from one cast of it.
+    void CollectSpellHitChain(SpellInfo const* spellInfo, Difficulty difficulty, std::vector<SpellInfo const*>& chain, uint32 depth = 0)
+    {
+        if (!spellInfo || depth > 3 || std::ranges::find(chain, spellInfo) != chain.end())
+            return;
+        chain.push_back(spellInfo);
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if ((effect.Effect == SPELL_EFFECT_TRIGGER_SPELL || effect.Effect == SPELL_EFFECT_TRIGGER_MISSILE
+                || effect.Effect == SPELL_EFFECT_FORCE_CAST) && effect.TriggerSpell)
+                CollectSpellHitChain(sSpellMgr->GetSpellInfo(effect.TriggerSpell, difficulty), difficulty, chain, depth + 1);
+    }
+}
+
+bool BotQuestMgr::CastOverrideSpellAtQuestCreature(Player* bot, State& state, Quest const* quest)
+{
+    if (!bot || !quest)
+        return false;
+    uint32 const questId = quest->GetQuestId();
+    uint16 const slot = bot->FindQuestSlot(questId);
+    if (slot >= MAX_QUEST_LOG_SIZE)
+        return false;
+    Difficulty const difficulty = bot->GetMap()->GetDifficultyID();
+
+    // One bar spell, the open objective it credits, the creature entries whose hit credits it and the spell of the
+    // chain that hit is.
+    struct Aim
+    {
+        uint32 OverrideId = 0;
+        uint32 AuraSpell = 0;
+        SpellInfo const* Spell = nullptr;
+        QuestObjective const* Objective = nullptr;
+        std::vector<std::pair<uint32, uint32>> Creatures;   // entry, hit spell
+    };
+    std::vector<Aim> aims;
+    for (AuraEffect const* aurEff : bot->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_SPELLS))
+    {
+        OverrideSpellDataEntry const* data = sOverrideSpellDataStore.LookupEntry(uint32(aurEff->GetMiscValue()));
+        if (!data)
+            continue;
+        for (uint32 barSpell : data->Spells)
+        {
+            SpellInfo const* barInfo = barSpell ? sSpellMgr->GetSpellInfo(barSpell, difficulty) : nullptr;
+            if (!barInfo)
+                continue;
+            std::vector<SpellInfo const*> chain;
+            CollectSpellHitChain(barInfo, difficulty, chain);
+            for (QuestObjective const& objective : quest->GetObjectives())
+            {
+                if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0 || objective.StorageIndex < 0
+                    || bot->IsQuestObjectiveComplete(slot, quest, objective) || !bot->IsQuestObjectiveCompletable(slot, quest, objective))
+                    continue;
+                Aim aim{ uint32(aurEff->GetMiscValue()), aurEff->GetId(), barInfo, &objective, {} };
+                for (SpellInfo const* hit : chain)
+                {
+                    std::vector<uint32> entries = SpellConditionCreatureEntries(hit);
+                    if (std::ranges::find(entries, uint32(objective.ObjectID)) == entries.end())
+                        entries.push_back(uint32(objective.ObjectID));
+                    for (uint32 entry : entries)
+                        if (SpellHitCreditsEntry(entry, hit->Id, uint32(objective.ObjectID)))
+                            aim.Creatures.emplace_back(entry, hit->Id);
+                }
+                if (!aim.Creatures.empty())
+                    aims.push_back(std::move(aim));
+            }
+        }
+    }
+    if (aims.empty())
+        return false;
+
+    // The cast in flight, and the moment after it while its missile flies and the credit lands.
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return true;
+    uint32 const now = getMSTime();
+    if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
+        return true;
+
+    Aim const* chosen = nullptr;
+    Creature* target = nullptr;
+    for (Aim const& aim : aims)
+        for (auto const& [entry, hitSpell] : aim.Creatures)
+        {
+            std::list<Creature*> candidates;
+            bot->GetCreatureListWithEntryInGrid(candidates, entry, BOT_QUEST_ITEM_SEARCH_RANGE);
+            for (Creature* candidate : candidates)
+                if (candidate->IsAlive() && candidate->IsInWorld() && bot->InSamePhase(candidate)
+                    && CreatureSpellHitCredits(candidate, hitSpell, uint32(aim.Objective->ObjectID))
+                    && !state.ItemUseUnreachable.count(candidate->GetGUID())
+                    && (!target || bot->GetDistance(candidate) < bot->GetDistance(target)))
+                {
+                    target = candidate;
+                    chosen = &aim;
+                }
+        }
+    if (!target)
+    {
+        DiagStep(bot, state, "the override bar's spell credits on a creature's spell hit, none is in range",
+            Trinity::StringFormat("spell {} objective {}", aims.front().Spell->Id, aims.front().Objective->ID));
+        return false;
+    }
+
+    float const reach = std::clamp(chosen->Spell->GetMaxRange(false, bot) - 5.0f, BOT_QUEST_ITEM_RANGE, 25.0f);
+    float const distance = bot->GetDistance(target);
+    if (distance > reach || !bot->IsWithinLOSInMap(target))
+    {
+        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+            + ") to aim the override bar's spell " + std::to_string(chosen->Spell->Id) + " at it",
+            std::to_string(uint32(distance)) + " yd away");
+        if (ItemUseApproachStalled(bot, state, target, questId))
+            return true;
+        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return true;
+    }
+    ResetItemUseApproach(state);
+
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        bot->GetMotionMaster()->MoveIdle();
+    bot->StopMoving();
+    state.HasMoveTarget = false;
+    if (HoldForLanding(bot, state))
+        return true;    // no dismount in the air: wait for the landing
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    if (!bot->GetSpellHistory()->IsReady(chosen->Spell))
+        return true;
+    state.LastItemUseMs = now;
+
+    BotAI::FaceForAction(bot, target);
+    float destYd = -1.0f;
+    SpellCastTargets targets = ItemSpellTargetsAt(bot, chosen->Spell, target, /*unitByDefault*/ true, destYd);
+    int32 const before = GetQuestObjectiveTotal(bot, questId);
+    SpellCastResult const result = bot->CastSpell(CastSpellTargetArg(std::move(targets)), chosen->Spell->Id, CastSpellExtraArgs(TRIGGERED_NONE));
+    int32 const after = GetQuestObjectiveTotal(bot, questId);
+    InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId,
+        result == SPELL_CAST_OK ? (after != before ? "credited" : "cast") : "cast_failed")
+        .Str("kind", "override_spell_aimed").UInt("spell", chosen->Spell->Id).UInt("override", chosen->OverrideId)
+        .UInt("aura", chosen->AuraSpell).UInt("objective", chosen->Objective->ID).Int("cast_result", int32(result))
+        .Real("yd", distance).Real("dest_yd", destYd).Emit();
+    return true;
+}
+
 bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId)
 {
     if (!bot || !questId)
