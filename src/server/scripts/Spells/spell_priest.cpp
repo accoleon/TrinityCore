@@ -6146,6 +6146,87 @@ class spell_pri_tentacle_slam_class_set : public SpellScript
     }
 };
 
+// 199484 - Psychic Link
+// "Your direct damage spells inflict $s1% of their damage on all other targets afflicted by your Vampiric Touch within $199486A2
+// yards." The spells that link are SimulationCraft's trigger_psychic_link callers: Mind Blast, Mind Flay and Mind Flay: Insanity
+// ticks, Shadow Word: Madness (hit and ticks), Mindgames, Void Torrent ticks and Shadow Word: Death. The link 199486 deals the
+// percent of the damage dealt to every enemy within its radius that carries the priest's Vampiric Touch, the struck one excluded.
+class spell_pri_psychic_link : public AuraScript
+{
+    static constexpr uint32 SPELL_PRIEST_PSYCHIC_LINK_DAMAGE = 199486;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_PSYCHIC_LINK_DAMAGE });
+    }
+
+    static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetDamage() || !damageInfo->GetSpellInfo() || !eventInfo.GetActionTarget())
+            return false;
+
+        switch (damageInfo->GetSpellInfo()->Id)
+        {
+            case 8092:      // Mind Blast
+            case 15407:     // Mind Flay
+            case 391403:    // Mind Flay: Insanity
+            case 335467:    // Shadow Word: Madness
+            case 375901:    // Mindgames
+            case 263165:    // Void Torrent
+            case 32379:     // Shadow Word: Death
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        Unit* caster = eventInfo.GetActor();
+        caster->CastSpell(nullptr, SPELL_PRIEST_PSYCHIC_LINK_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0,
+                SpellEffectValue(CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), aurEff->GetAmount())) } },
+            .CustomArg = TriggerArgs{ .TargetToExclude = eventInfo.GetActionTarget()->GetGUID() }
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pri_psychic_link::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pri_psychic_link::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+public:
+    struct TriggerArgs
+    {
+        ObjectGuid TargetToExclude;
+    };
+};
+
+// 199486 - Psychic Link (damage): only the enemies with the priest's Vampiric Touch, the linked spell's target excluded.
+class spell_pri_psychic_link_damage : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        spell_pri_psychic_link::TriggerArgs const* args = std::any_cast<spell_pri_psychic_link::TriggerArgs>(&GetSpell()->m_customArg);
+        ObjectGuid const casterGuid = GetCaster()->GetGUID();
+        targets.remove_if([&](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || (args && unit->GetGUID() == args->TargetToExclude)
+                || !unit->HasAura(SPELL_PRIEST_VAMPIRIC_TOUCH, casterGuid);
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_psychic_link_damage::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+    }
+};
+
 // 1227280 - Tentacle Slam
 // "Summons a massive shadowy appendage to slam the ground, dealing 1227621 Shadow damage in front of you and $s1 yds around your
 // target. Applies Vampiric Touch to up to $s3 enemies, prioritizing ones without Vampiric Touch." Effects 0 and 2 are dummies:
@@ -6806,6 +6887,8 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_voidform_buff);
     RegisterSpellScript(spell_pri_tentacle_slam_class_set);
     RegisterSpellScript(spell_pri_tentacle_slam);
+    RegisterSpellScript(spell_pri_psychic_link);
+    RegisterSpellScript(spell_pri_psychic_link_damage);
     RegisterSpellScript(spell_pri_whispering_shadows);
     RegisterSpellScript(spell_pri_whispering_shadows_effect);
 }

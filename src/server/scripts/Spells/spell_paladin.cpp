@@ -4998,27 +4998,26 @@ class spell_pal_dawnlight_charges : public AuraScript
         if (!target->HasAura(SPELL_PALADIN_DAWNLIGHT_DAMAGE, caster->GetGUID()))
             return true;
 
-        float radius = 0.0f;
-        for (SpellEffectInfo const& effect : procSpell->GetSpellInfo()->GetEffects())
+        SpellInfo const* spellInfo = procSpell->GetSpellInfo();
+        SpellRange radius;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
             if (effect.IsTargetingArea())
-                radius = std::max(radius, effect.CalcRadius(caster).Max);
-        if (radius <= 0.0f)
+                radius.Max = std::max(radius.Max, effect.CalcRadius(caster).Max);
+        if (radius.Max <= 0.0f)
             return true;
 
-        struct WithoutDawnlight
-        {
-            Unit const* Caster;
-            float Range;
-            bool operator()(Unit const* candidate) const
-            {
-                return candidate->IsAlive() && candidate->IsInCombat() && Caster->IsWithinDist(candidate, Range, true)
-                    && Caster->IsValidAttackTarget(candidate)
-                    && !candidate->HasAura(SPELL_PALADIN_DAWNLIGHT_DAMAGE, Caster->GetGUID());
-            }
-        } check{ caster, radius };
+        // The spender's own area check, so the enemies are the ones its area strikes.
+        Trinity::WorldObjectSpellAreaTargetCheck check(radius, caster, caster, caster, spellInfo, TARGET_CHECK_ENEMY, nullptr,
+            TARGET_OBJECT_TYPE_UNIT);
         std::vector<Unit*> candidates;
         Trinity::UnitListSearcher searcher(caster, candidates, check);
-        Cell::VisitAllObjects(caster, searcher, radius);
+        Spell::SearchTargets(searcher, GRID_MAP_TYPE_MASK_CREATURE | GRID_MAP_TYPE_MASK_PLAYER, caster, caster,
+            radius.Max + EXTRA_CELL_SEARCH_RADIUS);
+        std::erase_if(candidates, [caster](Unit const* candidate)
+        {
+            return !candidate->IsAlive() || !caster->IsInCombatWith(candidate)
+                || candidate->HasAura(SPELL_PALADIN_DAWNLIGHT_DAMAGE, caster->GetGUID());
+        });
         if (!candidates.empty())
             _target = candidates.front();
         return true;
@@ -5255,7 +5254,9 @@ class spell_pal_divine_toll : public SpellScript
             DispatchPulse(caster);
         else
         {
-            ApplyDawnlightCharges(caster, GetSpell());
+            // Dawnlight: "Casting Holy Prism or Divine Toll" for Holy, Wake of Ashes alone for Retribution.
+            if (caster->GetPrimarySpecialization() == ChrSpecialization::PaladinHoly)
+                ApplyDawnlightCharges(caster, GetSpell());
             DispatchToll(caster);
         }
     }
