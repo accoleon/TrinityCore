@@ -3203,7 +3203,7 @@ private:
 // Vexhul: Caustic Deluge 10 s (from 2 s after it lands, thirteen acid splashes near its target, each throwing a Caustic
 // Globule that strikes a player 1.8 s later), Venomous Emergence 41 s (three Spawn of Vexhul), Stir the Depths 58.5 s,
 // Concentrated Spittle (Ithraz: Clotted Bolt) in place of a swing at a target out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s
-// (at the first slam Ithraz roars and knocks the players near its tank away from it; the three slams land one after
+// (at the first slam Ithraz roars and knocks its tank back; the three slams land one after
 // another at three points of the platform its tank must stand in, or the slam strikes the whole raid), Coiling Ichor 50 s
 // (a pool of Congealed Gore where each debuff expires), Ravenous Feast 71 s. The twins' energy fills from the pull (and from
 // each emergence) to 100 in 162.5 s; at 100 they submerge (Ithraz showers the platform with venom), and 6 s later Vexhul rises
@@ -3293,12 +3293,11 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     static constexpr float StirWaveReach = 100.0f;
     static constexpr uint32 StirWaveAreaTrigger = 42316;
 
-    // Stone Breaker's roar at a set's first slam: the players within StoneBreakerRoarYd of Ithraz's tank are knocked away
-    // from Ithraz toward the middle of the platform ring. The first slam lands where the tank stood, each next one StoneBreakerStepMinYd to StoneBreakerStepMaxYd
+    // Stone Breaker's roar at a set's first slam: Ithraz's tank is knocked back toward the middle of the platform ring.
+    // The first slam lands where the tank stood, each next one StoneBreakerStepMinYd to StoneBreakerStepMaxYd
     // (StoneBreakerStepFarYd when no such point is found) from the slam before it on the platform, out of the venom
     // (retail raid finder kills: no player soaks a slam in the venom), never nearer Ithraz.
     static constexpr uint32 StoneBreakerSlams = 3;
-    static constexpr float StoneBreakerRoarYd = 10.0f;
     static constexpr float StoneBreakerRoarSpeedXY = 7.0f;
     static constexpr float StoneBreakerRoarSpeedZ = 7.0f;
     static constexpr float StoneBreakerStepMinYd = 4.0f;
@@ -3396,23 +3395,18 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         return Position::NormalizeOrientation(_floodBearing + _floodDirection * FloodTurnRate * float(elapsedMs) / 1000.0f);
     }
 
-    // Stone Breaker's roar: the players within StoneBreakerRoarYd of the first slam's point are pushed away from Ithraz
-    // toward the middle of the platform ring, never off its edge (retail raid finder kills: no player enters the venom
-    // after a roar, only after a slam that struck nobody).
-    void StoneBreakerRoar(Position const& point)
+    // Stone Breaker's roar: Ithraz's tank is knocked back from the first slam's point toward the middle of the platform
+    // ring, never off its edge, and walks back into the slam; the players beside it are not moved (retail raid finder
+    // kills: the first slam of a set strikes its tank alone, and no player enters the venom after a roar).
+    void StoneBreakerRoar(Unit* tank)
     {
-        uint32 knocked = 0;
-        for (Player* player : LivingPlayers(me))
+        float const inward = tank->GetAbsoluteAngle(ArenaCentre.GetPositionX(), ArenaCentre.GetPositionY());
+        if (Player* const player = tank->ToPlayer())
         {
-            if (player->GetExactDist2d(point) > StoneBreakerRoarYd)
-                continue;
-            float const inward = player->GetAbsoluteAngle(ArenaCentre.GetPositionX(), ArenaCentre.GetPositionY());
             Position const origin(player->GetPositionX() - std::cos(inward), player->GetPositionY() - std::sin(inward), player->GetPositionZ());
             player->KnockbackFrom(origin, StoneBreakerRoarSpeedXY, StoneBreakerRoarSpeedZ);
-            ++knocked;
         }
-        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("Stone Breaker roar: {} player(s) within {:.0f} yd of the first slam knocked away",
-            knocked, StoneBreakerRoarYd));
+        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("Stone Breaker roar: {} knocked back", tank->GetName()));
     }
 
     // The next slam of a Stone Breaker set: a point StoneBreakerStepMinYd to StoneBreakerStepMaxYd from the last one
@@ -3665,7 +3659,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         BotHazard::NotePendingImpact(me, _stoneBreakerTarget.GetPositionX(), _stoneBreakerTarget.GetPositionY(),
                             BotHazard::GetAreaSpellRadius(SPELL_STONE_BREAKER, me), SPELL_STONE_BREAKER, 1500, target->GetGUID());
                         if (slam == 0)
-                            StoneBreakerRoar(point);
+                            StoneBreakerRoar(target);
                     }
                     break;
                 }
