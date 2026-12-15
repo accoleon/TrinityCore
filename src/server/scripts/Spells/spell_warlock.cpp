@@ -1774,8 +1774,10 @@ private:
 
 // 250289 - Demonic Tyrant (Antoran Armaments)
 // Antoran Armaments 1251000 makes its auto attack Burning Cleave 1264093; Demonic Power 1276788 raises its damage by effect 0
-// for each Wild Imp and Dreadstalker its owner has when it arrives. Its spell power is its owner's (SimulationCraft's
-// Demonic Tyrant owner coefficient), which Burning Cleave's effect 0 coefficient adds to its weapon damage.
+// for each Wild Imp and Dreadstalker its owner has out while it is: an imp or Dreadstalker that arrives adds a share, one that
+// leaves takes it away (SimulationCraft's demonic_power buff, triggered on their arise and decremented on their demise). Its
+// spell power is its owner's (SimulationCraft's Demonic Tyrant owner coefficient), which Burning Cleave's effect 0
+// coefficient adds to its weapon damage.
 struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
 {
     npc_warl_demonic_tyrant(Creature* creature) : npc_warl_demonology_guardian(creature, 0.0f) { }
@@ -1797,20 +1799,7 @@ struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
         me->SetBaseAttackTime(BASE_ATTACK, uint32(me->GetBaseAttackTime(BASE_ATTACK) * std::clamp(*owner->m_unitData->ModSpellHaste, 0.25f, 1.0f)));
         me->setAttackTimer(BASE_ATTACK, 0);
 
-        int32 empowering = 0;
-        for (Unit const* controlled : owner->m_Controlled)
-            if (controlled && controlled->IsAlive() && controlled->IsInWorld()
-                && (controlled->GetEntry() == NPC_WARLOCK_WILD_IMP || controlled->GetEntry() == NPC_WARLOCK_WILD_IMP_EMPOWERED
-                    || controlled->GetEntry() == NPC_WARLOCK_DREADSTALKER))
-                ++empowering;
-
-        if (!empowering)
-            return;
-
-        SpellInfo const* demonicPower = sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_DEMONIC_POWER_TYRANT, me->GetMap()->GetDifficultyID());
-        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
-        args.AddSpellMod(SPELLVALUE_BASE_POINT0, demonicPower->GetEffect(EFFECT_0).CalcValue(me) * empowering);
-        me->CastSpell(me, SPELL_WARLOCK_DEMONIC_POWER_TYRANT, args);
+        UpdateDemonicPower(owner);
     }
 
     void UpdateAI(uint32 diff) override
@@ -1823,8 +1812,41 @@ struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
         }
 
         UpdateHellbentCommander(owner, diff);
+        if (_demonicPowerTimer <= diff)
+            UpdateDemonicPower(owner);
+        else
+            _demonicPowerTimer -= diff;
         UpdateOwnerVictim(owner);
     }
+
+private:
+    // Demonic Power's amount: effect 0 for each Wild Imp and Dreadstalker its owner has out now, read again every 250 ms
+    void UpdateDemonicPower(Unit* owner)
+    {
+        _demonicPowerTimer = 250;
+
+        int32 empowering = 0;
+        for (Unit const* controlled : owner->m_Controlled)
+            if (controlled && controlled->IsAlive() && controlled->IsInWorld() && !controlled->IsDuringRemoveFromWorld()
+                && (controlled->GetEntry() == NPC_WARLOCK_WILD_IMP || controlled->GetEntry() == NPC_WARLOCK_WILD_IMP_EMPOWERED
+                    || controlled->GetEntry() == NPC_WARLOCK_DREADSTALKER))
+                ++empowering;
+
+        SpellInfo const* demonicPower = sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_DEMONIC_POWER_TYRANT, me->GetMap()->GetDifficultyID());
+        int32 const amount = demonicPower->GetEffect(EFFECT_0).CalcValue(me) * empowering;
+        if (AuraEffect* effect = me->GetAuraEffect(SPELL_WARLOCK_DEMONIC_POWER_TYRANT, EFFECT_0))
+        {
+            if (effect->GetAmount() != amount)
+                effect->ChangeAmount(amount);
+            return;
+        }
+
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, amount);
+        me->CastSpell(me, SPELL_WARLOCK_DEMONIC_POWER_TYRANT, args);
+    }
+
+    uint32 _demonicPowerTimer = 0;
 };
 
 // 228575 - Overlord (Diabolist): charges its owner's target once; the Charge 432113 triggers Wicked Cleave 432120 on arrival

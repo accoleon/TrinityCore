@@ -6249,6 +6249,21 @@ class spell_deadly_venom_liquid : public AuraScript
     }
 };
 
+// 1315732 - Deadly Venom: the venom liquid's contact aura (LiquidType 1294 SpellID) holds on players only, as its damage
+// 1297338 says ("while players are within it"); a pet or guardian standing in the venom takes nothing.
+class spell_deadly_venom_liquid_contact : public SpellScript
+{
+    SpellCastResult CheckCast()
+    {
+        return GetCaster()->IsPlayer() ? SPELL_CAST_OK : SPELL_FAILED_DONT_REPORT;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_deadly_venom_liquid_contact::CheckCast);
+    }
+};
+
 // 1290336 - Eternal Venom: every second the bearer takes 1290480 once per stack; at the stack count of effect 1 the venom
 // overloads (1303196: a share of maximum health and a stun) and is gone.
 class spell_twin_fangs_eternal_venom : public AuraScript
@@ -6578,4 +6593,5 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_ithraz_coiling_ichor);
     RegisterSpellScript(spell_ithraz_ravenous_feast_strike);
     RegisterSpellScript(spell_deadly_venom_liquid);
+    RegisterSpellScript(spell_deadly_venom_liquid_contact);
 }
