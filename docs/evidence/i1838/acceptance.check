@@ -1,0 +1,4 @@
+# quest 70129 objective 1 (StorageIndex 0, Toejam the Terrible 193733) credited to Kalvin (guid 94); read after saveall
+db "SELECT COALESCE(MAX(data),0) FROM character_queststatus_objectives WHERE guid=94 AND quest=70129 AND objective=0" >= 1
+# Toejam is not aggressive to the bot before the gossip (faction 14 attacks on sight)
+db world "SELECT faction FROM creature_template WHERE entry=193733" != 14
