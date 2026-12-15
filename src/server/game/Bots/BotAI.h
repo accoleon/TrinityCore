@@ -780,6 +780,8 @@ private:
     /// its area spells land on both; true while that owns the movement. A tank takes the spot for two bosses that hold
     /// their ground (no combat movement), so the swings of both land on it in their reach whichever of them it holds.
     bool UpdateEncounterCleaveSpot(Unit* target);
+    /// A tank under a point impact announced for it (Stone Breaker) walks into the point and stands there until it lands.
+    bool UpdateEncounterSlamSoak(Unit* target);
     /// A hunter's pet whose victim is a boss of the engaged encounter, with another of its bosses standing still within
     /// reach of the same spot, stands where its melee reaches both, so its area attacks (Wild Thrash) land on both.
     void UpdatePetCleaveSpot(Pet* pet);
@@ -1206,6 +1208,8 @@ private:
         bool Has = false;
     } _cleaveSpot;
     uint32 _cleaveSpotLogMs = 0;
+    /// When the slam soak logged the slam it walks into (0: no slam pending).
+    uint32 _slamSoakLogMs = 0;
     uint32 _cleaveHoldLogMs = 0;
     /// The spot `UpdatePetCleaveSpot` moved the pet to, and when it was picked (re-picked every second).
     struct PetCleaveSpot
