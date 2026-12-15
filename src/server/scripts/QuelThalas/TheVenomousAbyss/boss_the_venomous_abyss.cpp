@@ -3605,13 +3605,14 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     break;
                 case EVENT_RAVENOUS_FEAST_STRIKE:
                 {
-                    // The strikes fall within the 3.5 s aura, each at a player.
+                    // The strikes fall within the 3.5 s aura at the start, 2 s and 3.5 s, each at Ithraz's tank: retail raid
+                    // finder kills strike the same group of players three times, the tank among them every time.
                     SpellInfo const* feast = sSpellMgr->GetSpellInfo(SPELL_RAVENOUS_FEAST, DIFFICULTY_NONE);
                     uint32 const strikes = feast ? uint32(feast->GetEffect(EFFECT_0).CalcValue()) : 3;
-                    for (Player* player : RandomPlayers(me, 1))
-                        CastAt(SPELL_RAVENOUS_FEAST_STRIKE, player->GetPosition(), Trinity::StringFormat("strike {}", _feastStrikes + 1));
+                    if (Unit* tank = TankTarget())
+                        CastAt(SPELL_RAVENOUS_FEAST_STRIKE, tank->GetPosition(), Trinity::StringFormat("strike {} at {}", _feastStrikes + 1, tank->GetName()));
                     if (++_feastStrikes < strikes)
-                        events.ScheduleEvent(EVENT_RAVENOUS_FEAST_STRIKE, 1100ms);
+                        events.ScheduleEvent(EVENT_RAVENOUS_FEAST_STRIKE, _feastStrikes == 1 ? 2000ms : 1500ms);
                     break;
                 }
                 // The submerge and the final abilities
