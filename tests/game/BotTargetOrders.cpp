@@ -176,19 +176,25 @@ TEST_CASE("Target planner: two bosses within reach of one another share the deal
         REQUIRE(order.Id != 0);
 }
 
-TEST_CASE("Target planner: bosses far apart keep one focus, the one with the most health left", "[bottarget]")
+TEST_CASE("Target planner: bosses far apart keep the first boss as the focus while their health order changes", "[bottarget]")
 {
     Fixture f;
     std::vector<Dealer> dealers;
     for (uint64 i = 1; i <= 4; ++i)
         dealers.push_back(MakeDealer(i, true, 100.0f, { Vexhul, Ithraz }));
-    Enemy near = MakeTwin(Vexhul, 1, 800000, 0.0f, 0.0f);
-    Enemy far = MakeTwin(Ithraz, 2, 900000, 100.0f, 0.0f);
-    near.CombatReach = 2.0f;
-    far.CombatReach = 2.0f;
-    std::vector<Order> const plan = f.PlanAndCommit(Fight({ near, far }, dealers));
-    REQUIRE(CountOn(plan, Ithraz, BotOrder::TargetRole::Focus) == 4);
-    REQUIRE(CountOn(plan, Vexhul, BotOrder::TargetRole::Focus) == 0);
+    auto const fight = [&](uint64 firstHealth, uint64 secondHealth, uint32 now)
+    {
+        Enemy first = MakeTwin(Vexhul, 1, firstHealth, 0.0f, 0.0f);
+        Enemy second = MakeTwin(Ithraz, 2, secondHealth, 100.0f, 0.0f);
+        first.CombatReach = 2.0f;
+        second.CombatReach = 2.0f;
+        return Fight({ first, second }, dealers, now);
+    };
+    std::vector<Order> const plan = f.PlanAndCommit(fight(800000, 900000, Now));
+    REQUIRE(CountOn(plan, Vexhul, BotOrder::TargetRole::Focus) == 4);
+    std::vector<Order> const later = f.PlanAndCommit(fight(950000, 600000, Now + 500));
+    REQUIRE(CountOn(later, Vexhul, BotOrder::TargetRole::Focus) == 4);
+    REQUIRE(CountOn(later, Ithraz, BotOrder::TargetRole::Focus) == 0);
 }
 
 TEST_CASE("Target planner: the first priority add is the focus, the shielded boss is held", "[bottarget]")
