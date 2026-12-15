@@ -1,0 +1,2417 @@
+{
+ "encounter": 3421,
+ "encounter_name": "The Twin Fangs",
+ "difficulty": "raid-finder",
+ "abilities": [
+  5221,
+  1822,
+  1079,
+  22568,
+  106785,
+  202028,
+  106830,
+  285381,
+  5217,
+  106951,
+  102543,
+  274837,
+  441591,
+  8936,
+  339,
+  391528,
+  1243807,
+  1244258,
+  5215,
+  8921,
+  155625
+ ],
+ "types": [
+  "cast"
+ ],
+ "kills": [
+  {
+   "report": "vNkXcCVTYx2p8BZD",
+   "fight": 1,
+   "reference": true,
+   "duration_s": 160.208,
+   "events": [
+    {
+     "t_s": 0.618,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 5215,
+     "ability_name": "Prowl"
+    },
+    {
+     "t_s": 2.902,
+     "type": "cast",
+     "source": "Druid-Balance#3",
+     "target": "Vexhul",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 3.647,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 5217,
+     "ability_name": "Tiger's Fury"
+    },
+    {
+     "t_s": 3.83,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 4.879,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 6.182,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 7.31,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 274837,
+     "ability_name": "Feral Frenzy"
+    },
+    {
+     "t_s": 7.342,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Warrior-Protection#15",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 8.034,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106951,
+     "ability_name": "Berserk"
+    },
+    {
+     "t_s": 8.475,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Vexhul",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 9.762,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 10.848,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 391528,
+     "ability_name": "Convoke the Spirits"
+    },
+    {
+     "t_s": 14.151,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 22568,
+     "ability_name": "Ferocious Bite"
+    },
+    {
+     "t_s": 15.185,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 16.199,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 17.243,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 18.258,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 19.267,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 20.363,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 21.366,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 21.606,
+     "type": "cast",
+     "source": "Druid-Balance#3",
+     "target": "Vexhul",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 22.622,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 22.688,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Shaman-Elemental#2",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 23.662,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 22568,
+     "ability_name": "Ferocious Bite"
+    },
+    {
+     "t_s": 23.722,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Druid-Restoration#11",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 24.726,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 24.789,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 25.535,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 22568,
+     "ability_name": "Ferocious Bite"
+    },
+    {
+     "t_s": 25.803,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Hunter-BeastMastery#10",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 26.672,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 26.868,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Paladin-Retribution#25",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 27.666,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Vexhul",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 27.686,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 27.886,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Mage-Arcane#9",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 28.702,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 29.768,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 30.45,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Environment",
+     "ability": 391528,
+     "ability_name": "Convoke the Spirits"
+    },
+    {
+     "t_s": 31.535,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 32.597,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 5221,
+     "ability_name": "Shred"
+    },
+    {
+     "t_s": 33.586,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 34.675,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 22568,
+     "ability_name": "Ferocious Bite"
+    },
+    {
+     "t_s": 35.035,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 5217,
+     "ability_name": "Tiger's Fury"
+    },
+    {
+     "t_s": 35.719,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 36.151,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "DeathKnight-Unholy#12",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 36.763,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 37.856,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 38.902,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 38.967,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Vexhul",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 39.963,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 274837,
+     "ability_name": "Feral Frenzy"
+    },
+    {
+     "t_s": 41.092,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 42.079,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 22568,
+     "ability_name": "Ferocious Bite"
+    },
+    {
+     "t_s": 43.09,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 44.084,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 44.29,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Warrior-Protection#22",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 45.264,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 45.599,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Mage-Arcane#17",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 46.116,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 46.356,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 47.421,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 47.675,
+     "type": "cast",
+     "source": "Druid-Restoration#11",
+     "target": "Spawn of Vexhul",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 48.464,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 49.459,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 50.537,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 50.866,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Druid-Restoration#11",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 51.541,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 52.125,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 52.614,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 52.666,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 22568,
+     "ability_name": "Ferocious Bite"
+    },
+    {
+     "t_s": 53.506,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "DeathKnight-Unholy#12",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 53.67,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 53.816,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 54.517,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 54.672,
+     "type": "cast",
+     "source": "Druid-Restoration#13",
+     "target": "DeathKnight-Unholy#12",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 55.58,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 56.739,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 57.659,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 57.905,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 58.868,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 59.004,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 59.989,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 61.178,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 62.245,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 62.99,
+     "type": "cast",
+     "source": "Druid-Restoration#13",
+     "target": "Paladin-Retribution#6",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 63.307,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 65.17,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 5217,
+     "ability_name": "Tiger's Fury"
+    },
+    {
+     "t_s": 65.43,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 65.935,
+     "type": "cast",
+     "source": "Druid-Restoration#11",
+     "target": "Druid-Restoration#11",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 66.437,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 67.427,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 68.468,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 22568,
+     "ability_name": "Ferocious Bite"
+    },
+    {
+     "t_s": 69.004,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 69.493,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 69.674,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Paladin-Retribution#25",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 70.477,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 70.97,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Mage-Arcane#9",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 71.593,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 22568,
+     "ability_name": "Ferocious Bite"
+    },
+    {
+     "t_s": 72.63,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 274837,
+     "ability_name": "Feral Frenzy"
+    },
+    {
+     "t_s": 72.631,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 73.83,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 74.031,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 74.891,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Shaman-Restoration#19",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 75.134,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 391528,
+     "ability_name": "Convoke the Spirits"
+    },
+    {
+     "t_s": 76.178,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Hunter-BeastMastery#10",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 77.44,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 77.554,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Druid-Balance#3",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 78.567,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 78.643,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 79.636,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 80.632,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 81.645,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 82.031,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Shaman-Elemental#2",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 82.226,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 82.769,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 83.241,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Priest-Shadow#8",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 83.407,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 83.829,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 84.842,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 85.869,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 86.844,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 87.866,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 88.922,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 89.796,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 91.681,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 92.686,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 92.737,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 93.179,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Warrior-Protection#15",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 93.818,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 94.785,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Environment",
+     "ability": 391528,
+     "ability_name": "Convoke the Spirits"
+    },
+    {
+     "t_s": 95.483,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 95.596,
+     "type": "cast",
+     "source": "Druid-Restoration#13",
+     "target": "Druid-Restoration#13",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 95.699,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 5217,
+     "ability_name": "Tiger's Fury"
+    },
+    {
+     "t_s": 96.313,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 96.601,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 96.977,
+     "type": "cast",
+     "source": "Druid-Restoration#13",
+     "target": "Warrior-Protection#15",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 97.522,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 97.702,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 98.711,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 99.719,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 100.784,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 101.843,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 101.859,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 102.975,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 104.056,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 104.507,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 105.091,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 274837,
+     "ability_name": "Feral Frenzy"
+    },
+    {
+     "t_s": 105.5,
+     "type": "cast",
+     "source": "Druid-Restoration#13",
+     "target": "Shaman-Elemental#2",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 106.431,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 107.479,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 108.149,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 108.235,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 109.183,
+     "type": "cast",
+     "source": "Druid-Restoration#11",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 109.334,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 109.365,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 110.33,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 111.328,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 112.371,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 112.987,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 113.384,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 114.181,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 114.421,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 114.925,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Druid-Restoration#13",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 115.483,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 116.492,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 117.561,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 117.818,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 118.44,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 119.011,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 119.454,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 120.449,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 121.458,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 22568,
+     "ability_name": "Ferocious Bite"
+    },
+    {
+     "t_s": 122.236,
+     "type": "cast",
+     "source": "Druid-Balance#3",
+     "target": "Spawn of Vexhul",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 122.491,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 123.248,
+     "type": "cast",
+     "source": "Druid-Balance#3",
+     "target": "Spawn of Vexhul",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 124.026,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 124.13,
+     "type": "cast",
+     "source": "Druid-Restoration#13",
+     "target": "Mage-Frost#18",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 124.178,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 124.212,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Shaman-Enhancement#1",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 124.882,
+     "type": "cast",
+     "source": "Druid-Restoration#11",
+     "target": "Spawn of Vexhul",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 125.253,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 125.366,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Mage-Frost#18",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 126.3,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 126.91,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 5217,
+     "ability_name": "Tiger's Fury"
+    },
+    {
+     "t_s": 127.325,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 127.655,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 128.404,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 128.853,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 129.39,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Vexhul",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 130.301,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106951,
+     "ability_name": "Berserk"
+    },
+    {
+     "t_s": 130.593,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 131.702,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 132.537,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 132.807,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 133.734,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 133.849,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 134.718,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 135.52,
+     "type": "cast",
+     "source": "Druid-Restoration#11",
+     "target": "Environment",
+     "ability": 391528,
+     "ability_name": "Convoke the Spirits"
+    },
+    {
+     "t_s": 135.707,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 136.429,
+     "type": "cast",
+     "source": "Druid-Balance#3",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 136.429,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Paladin-Retribution#25",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 136.8,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 106785,
+     "ability_name": "Swipe"
+    },
+    {
+     "t_s": 137.784,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Shaman-Elemental#2",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 140.191,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Hunter-BeastMastery#10",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 140.828,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 141.633,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Paladin-Retribution#6",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 143.927,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 22568,
+     "ability_name": "Ferocious Bite"
+    },
+    {
+     "t_s": 144.93,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 145.048,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 145.63,
+     "type": "cast",
+     "source": "Druid-Restoration#11",
+     "target": "Druid-Guardian#16",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 146.006,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 285381,
+     "ability_name": "Primal Wrath"
+    },
+    {
+     "t_s": 146.619,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Shaman-Elemental#2",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 147.046,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 274837,
+     "ability_name": "Feral Frenzy"
+    },
+    {
+     "t_s": 148.116,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 148.676,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 149.104,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 391528,
+     "ability_name": "Convoke the Spirits"
+    },
+    {
+     "t_s": 149.876,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 152.625,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 153.515,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 153.758,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 154.697,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 154.746,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1079,
+     "ability_name": "Rip"
+    },
+    {
+     "t_s": 155.105,
+     "type": "cast",
+     "source": "Druid-Restoration#21",
+     "target": "Environment",
+     "ability": 391528,
+     "ability_name": "Convoke the Spirits"
+    },
+    {
+     "t_s": 155.656,
+     "type": "cast",
+     "source": "Druid-Restoration#13",
+     "target": "Druid-Feral#23",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 155.938,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 5221,
+     "ability_name": "Shred"
+    },
+    {
+     "t_s": 156.878,
+     "type": "cast",
+     "source": "Druid-Restoration#13",
+     "target": "Hunter-BeastMastery#10",
+     "ability": 8936,
+     "ability_name": "Regrowth"
+    },
+    {
+     "t_s": 156.949,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 5221,
+     "ability_name": "Shred"
+    },
+    {
+     "t_s": 157.777,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Environment",
+     "ability": 5217,
+     "ability_name": "Tiger's Fury"
+    },
+    {
+     "t_s": 157.956,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 441591,
+     "ability_name": "Ravage"
+    },
+    {
+     "t_s": 158.314,
+     "type": "cast",
+     "source": "Druid-Guardian#16",
+     "target": "Ithraz",
+     "ability": 8921,
+     "ability_name": "Moonfire"
+    },
+    {
+     "t_s": 158.942,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 1822,
+     "ability_name": "Rake"
+    },
+    {
+     "t_s": 160.032,
+     "type": "cast",
+     "source": "Druid-Feral#23",
+     "target": "Ithraz",
+     "ability": 5221,
+     "ability_name": "Shred"
+    }
+   ],
+   "summary": {
+    "5221": {
+     "first_s": 32.597,
+     "events": 4,
+     "types": {
+      "cast": 4
+     },
+     "casts": 4,
+     "volleys": 0,
+     "interval_s": {
+      "median": 3.083,
+      "min": 1.011,
+      "max": 123.341
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "1822": {
+     "first_s": 3.83,
+     "events": 22,
+     "types": {
+      "cast": 22
+     },
+     "casts": 22,
+     "volleys": 0,
+     "interval_s": {
+      "median": 8.099499999999999,
+      "min": 1.065,
+      "max": 16.526
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "1079": {
+     "first_s": 154.746,
+     "events": 1,
+     "types": {
+      "cast": 1
+     },
+     "casts": 1,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "22568": {
+     "first_s": 14.151,
+     "events": 10,
+     "types": {
+      "cast": 10
+     },
+     "casts": 10,
+     "volleys": 0,
+     "interval_s": {
+      "median": 9.511,
+      "min": 1.873,
+      "max": 49.865
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "106785": {
+     "first_s": 4.879,
+     "events": 46,
+     "types": {
+      "cast": 46
+     },
+     "casts": 46,
+     "volleys": 0,
+     "interval_s": {
+      "median": 2.1045,
+      "min": 1.004,
+      "max": 14.388
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "202028": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "106830": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "285381": {
+     "first_s": 6.182,
+     "events": 19,
+     "types": {
+      "cast": 19
+     },
+     "casts": 19,
+     "volleys": 0,
+     "interval_s": {
+      "median": 8.288499999999999,
+      "min": 2.059,
+      "max": 13.199
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "5217": {
+     "first_s": 3.647,
+     "events": 6,
+     "types": {
+      "cast": 6
+     },
+     "casts": 6,
+     "volleys": 0,
+     "interval_s": {
+      "median": 30.867,
+      "min": 30.135,
+      "max": 31.388
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "106951": {
+     "first_s": 8.034,
+     "events": 2,
+     "types": {
+      "cast": 2
+     },
+     "casts": 2,
+     "volleys": 0,
+     "interval_s": {
+      "median": 122.267,
+      "min": 122.267,
+      "max": 122.267
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "102543": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "274837": {
+     "first_s": 7.31,
+     "events": 5,
+     "types": {
+      "cast": 5
+     },
+     "casts": 5,
+     "volleys": 0,
+     "interval_s": {
+      "median": 32.66,
+      "min": 32.461,
+      "max": 41.955
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "441591": {
+     "first_s": 20.363,
+     "events": 14,
+     "types": {
+      "cast": 14
+     },
+     "casts": 14,
+     "volleys": 0,
+     "interval_s": {
+      "median": 9.798,
+      "min": 2.051,
+      "max": 21.153
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "8936": {
+     "first_s": 7.342,
+     "events": 47,
+     "types": {
+      "cast": 47
+     },
+     "casts": 47,
+     "volleys": 0,
+     "interval_s": {
+      "median": 4.986,
+      "min": 1.014,
+      "max": 79.695
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "339": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "391528": {
+     "first_s": 10.848,
+     "events": 7,
+     "types": {
+      "cast": 7
+     },
+     "casts": 7,
+     "volleys": 0,
+     "interval_s": {
+      "median": 64.31049999999999,
+      "min": 60.32,
+      "max": 73.97
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "1243807": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "1244258": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "5215": {
+     "first_s": 0.618,
+     "events": 1,
+     "types": {
+      "cast": 1
+     },
+     "casts": 1,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "8921": {
+     "first_s": 2.902,
+     "events": 46,
+     "types": {
+      "cast": 46
+     },
+     "casts": 46,
+     "volleys": 0,
+     "interval_s": {
+      "median": 3.628,
+      "min": 1.012,
+      "max": 100.63
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "155625": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    }
+   }
+  }
+ ],
+ "ability_names": {
+  "5221": "Shred",
+  "1822": "Rake",
+  "1079": "Rip",
+  "22568": "Ferocious Bite",
+  "106785": "Swipe",
+  "202028": "",
+  "106830": "",
+  "285381": "Primal Wrath",
+  "5217": "Tiger's Fury",
+  "106951": "Berserk",
+  "102543": "",
+  "274837": "Feral Frenzy",
+  "441591": "Ravage",
+  "8936": "Regrowth",
+  "339": "",
+  "391528": "Convoke the Spirits",
+  "1243807": "Frantic Frenzy",
+  "1244258": "",
+  "5215": "Prowl",
+  "8921": "Moonfire",
+  "155625": "Moonfire"
+ }
+}
