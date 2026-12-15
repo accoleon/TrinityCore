@@ -1432,8 +1432,18 @@ void Guardian::UpdateAttackPowerAndDamage(bool ranged)
             int32 maximum  = (fire > shadow) ? fire : shadow;
             if (maximum < 0)
                 maximum = 0;
-            SetBonusDamage(int32(maximum * 0.15f));
-            bonusAP = maximum * 0.57f;
+            // the Felguard fights with 1.82 x its warlock's spell power as attack power and 1.74 x as spell power
+            // (SimulationCraft's Felguard owner coefficients)
+            if (GetEntry() == ENTRY_FELGUARD)
+            {
+                SetBonusDamage(int32(maximum * 1.74228f));
+                bonusAP = maximum * 1.82412f;
+            }
+            else
+            {
+                SetBonusDamage(int32(maximum * 0.15f));
+                bonusAP = maximum * 0.57f;
+            }
         }
         //water elementals benefit from mage's frost damage
         else if (GetEntry() == ENTRY_WATER_ELEMENTAL)

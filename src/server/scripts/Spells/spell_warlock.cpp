@@ -1335,7 +1335,7 @@ private:
 // 250289 - Demonic Tyrant (Antoran Armaments)
 // Antoran Armaments 1251000 makes its auto attack Burning Cleave 1264093; Demonic Power 1276788 raises its damage by effect 0
 // for each Wild Imp and Dreadstalker its owner has when it arrives. Its spell power is its owner's (SimulationCraft's
-// Demonic Tyrant owner coefficient).
+// Demonic Tyrant owner coefficient), which Burning Cleave's effect 0 coefficient adds to its weapon damage.
 struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
 {
     npc_warl_demonic_tyrant(Creature* creature) : npc_warl_demonology_guardian(creature, 0.0f) { }
@@ -1407,6 +1407,22 @@ class spell_warl_summon_demonic_tyrant : public SpellScript
     }
 };
 
+
+// 1264093 - Burning Cleave
+// the auto attack Antoran Armaments puts on the Demonic Tyrant: its weapon damage (SimulationCraft gives the spell the Tyrant's
+// main-hand weapon), plus the spell power coefficient, Shadowflame, to every enemy within the radius
+class spell_warl_burning_cleave : public SpellScript
+{
+    void HandleLaunch(SpellEffIndex /*effIndex*/)
+    {
+        SetEffectValue(int32(GetCaster()->CalculateDamage(BASE_ATTACK, false, true)));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_warl_burning_cleave::HandleLaunch, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
 
 // 104318 - Fel Firebolt
 // Infernal Rapidity 1263941 on the owner: effect 0 is the chance that a Wild Imp's Fel Firebolt casts another at once, which
@@ -3785,6 +3801,7 @@ void AddSC_warlock_spell_scripts()
     RegisterCreatureAI(npc_warl_dreadstalker);
     RegisterCreatureAI(npc_warl_demonic_tyrant);
     RegisterSpellScript(spell_warl_summon_demonic_tyrant);
+    RegisterSpellScript(spell_warl_burning_cleave);
     RegisterSpellScript(spell_warl_fel_firebolt);
     RegisterSpellScript(spell_warl_power_siphon);
     RegisterSpellScript(spell_warl_implosion);
