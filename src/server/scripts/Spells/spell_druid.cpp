@@ -53,6 +53,7 @@ enum DruidSpells
     SPELL_DRUID_SAVAGE_FURY_TALENT             = 449645,
     SPELL_DRUID_DREADFUL_WOUND_TALENT          = 441809,
     SPELL_DRUID_DREADFUL_WOUND                 = 441812,
+    SPELL_DRUID_TWIN_CLAW_CAT                  = 1271636,
     SPELL_DRUID_RAMPANT_FEROCITY_TALENT        = 391709,
     SPELL_DRUID_RAMPANT_FEROCITY               = 391710,
     SPELL_DRUID_SABERTOOTH_TALENT              = 202031,
@@ -1666,6 +1667,99 @@ class spell_dru_ravage_dreadful_wound : public SpellScript
     }
 
     GuidUnorderedSet _struck;
+};
+
+// 441829 - Aggravate Wounds (Druid of the Claw)
+// each cast of an attack with an Energy cost extends the caster's Dreadful Wounds 441812 by effect 1 milliseconds (the cat
+// value), up to effect 2 seconds past the wound's own duration
+class spell_dru_aggravate_wounds : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } }) && ValidateSpellInfo({ SPELL_DRUID_DREADFUL_WOUND });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+
+        return std::ranges::any_of(spellInfo->PowerCosts, [](SpellPowerEntry const* cost)
+        {
+            return cost && cost->PowerType == POWER_ENERGY && cost->ManaCost > 0;
+        });
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/) const
+    {
+        Unit* caster = GetTarget();
+        int32 const extendMs = GetEffect(EFFECT_1)->GetAmount();
+        int32 const capMs = GetEffect(EFFECT_2)->GetAmount() * int32(IN_MILLISECONDS);
+        if (extendMs <= 0)
+            return;
+
+        std::list<Unit*> enemies;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, WoundSearchYd);
+        Trinity::UnitListSearcher searcher(caster, enemies, check);
+        Cell::VisitAllObjects(caster, searcher, WoundSearchYd);
+        for (Unit* enemy : enemies)
+        {
+            Aura* wound = enemy->GetAura(SPELL_DRUID_DREADFUL_WOUND, caster->GetGUID());
+            if (!wound)
+                continue;
+
+            int32 const room = wound->GetSpellInfo()->GetMaxDuration() + capMs - wound->GetMaxDuration();
+            int32 const add = std::min(extendMs, room);
+            if (add <= 0)
+                continue;
+
+            wound->SetMaxDuration(wound->GetMaxDuration() + add);
+            wound->SetDuration(wound->GetDuration() + add);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_aggravate_wounds::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_aggravate_wounds::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    static constexpr float WoundSearchYd = 50.0f;
+};
+
+// 1271635 - Twin Claw
+// a single target melee ability has effect 0 percent chance (the cat value) to follow up with Twin Claw 1271636 on its target
+class spell_dru_twin_claw : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_TWIN_CLAW_CAT });
+    }
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || spellInfo->Id == SPELL_DRUID_TWIN_CLAW_CAT || spellInfo->DmgClass != SPELL_DAMAGE_CLASS_MELEE
+            || spellInfo->IsAffectingArea() || !eventInfo.GetActionTarget())
+            return false;
+
+        return roll_chance(float(aurEff->GetAmount()));
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo) const
+    {
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), SPELL_DRUID_TWIN_CLAW_CAT, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = eventInfo.GetProcSpell()
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_twin_claw::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_dru_twin_claw::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
 };
 
 // 5217 - Tiger's Fury
@@ -6047,6 +6141,8 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_ferocious_bite_secondary);
     RegisterSpellScript(spell_dru_rampant_ferocity);
     RegisterSpellScript(spell_dru_ravage_dreadful_wound);
+    RegisterSpellScript(spell_dru_aggravate_wounds);
+    RegisterSpellScript(spell_dru_twin_claw);
     RegisterSpellScript(spell_dru_flower_walk);
     RegisterSpellScript(spell_dru_flower_walk_heal);
     RegisterSpellScript(spell_dru_forms_trinket);
