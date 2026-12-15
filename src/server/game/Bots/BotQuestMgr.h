@@ -2558,6 +2558,13 @@ private:
     /// moment, so the fight goes on. False when no bar spell credits an open objective or no such creature is near.
     bool UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest const* quest, Item* item, uint32 spellId,
         std::vector<uint32> const& served, Creature* only = nullptr);
+    /// A spell of an OVERRIDE_SPELLS aura the bot holds (the client's override action bar) that credits an open,
+    /// completable MONSTER objective of \a quest on a creature's spell hit - the hit of the spell or of a spell it
+    /// triggers (TRIGGER_SPELL, TRIGGER_MISSILE, FORCE_CAST), through the creature's SmartAI spell-hit kill credit - is
+    /// aimed at the nearest such creature: the bot walks into the spell's range and line of sight, faces it and casts
+    /// at it (its position for a destination-targeted spell). True while it walks, casts or waits for the cast's credit
+    /// to land; false when no held bar spell credits an open objective that way or no such creature is near.
+    bool CastOverrideSpellAtQuestCreature(Player* bot, State& state, Quest const* quest);
 
     /// True when \a questId still has an incomplete monster/gameobject objective
     /// and the bot carries a usable quest item for it, i.e. the objective step

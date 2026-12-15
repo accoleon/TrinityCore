@@ -5713,7 +5713,8 @@ bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGu
         }
     }
 
-    return false;
+    // A bar spell that credits by hitting the objective's creature is aimed at one.
+    return CastOverrideSpellAtQuestCreature(bot, state, quest);
 }
 
 bool BotQuestMgr::CastOverrideSpellForAura(Player* bot, State& state, BotGuideStep const& step)
