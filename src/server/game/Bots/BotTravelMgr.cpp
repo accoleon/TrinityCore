@@ -2868,6 +2868,9 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                 fit = true;
                 handled = target->HandleSpellClick(bot, -1, info.spellId, TRIGGERED_NONE, &info) || handled;
             }
+            // A handled click credits a talk-to objective naming the creature, as the core's loop does.
+            if (handled)
+                bot->TalkedToCreature(target->GetEntry(), target->GetGUID());
             if (target->IsAIEnabled())
                 target->AI()->OnSpellClick(bot, handled);
             if (!fit)
