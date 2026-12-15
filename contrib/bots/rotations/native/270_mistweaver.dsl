@@ -5,6 +5,9 @@ hold_tank_swing 0
 out_of_melee_rotation 0
 posture melee
 posture_from 388023
+# Way of the Crane 388779 makes Spinning Crane Kick a heal (its damage heals nearby allies), so a build that takes it
+# keeps its melee posture in a boss encounter: from the healer band it reaches no enemy to kick.
+boss_melee_from 388779
 
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
@@ -150,6 +153,10 @@ when knows(322109) and ready(322109) and in_combat and victim_info and victim_hp
 # a Tiger Palm would waste a stack.
 when knows(388023) and knows(100784) and ready(100784) and victim and in_combat and aura_stacks(202090) >= 4 -> cast 100784 victim
 when knows(388023) and knows(107428) and ready(107428) and victim and in_combat and self_mana_pct >= 20 -> cast 107428 victim
+# In a raid (more than five members) with Way of the Crane, Spinning Crane Kick is the filler at any number of enemies in
+# reach: its damage heals nearby allies, and retail raid finder Mistweaver casts it nearly every global cooldown, with Way
+# of the Crane its largest heal.
+when knows(388779) and knows(101546) and ready(101546) and in_combat and group_members > 5 and self_mana_pct >= 20 and enemies_within(8) >= 1 -> cast 101546
 # Item 1188: with Way of the Crane 388779 Spinning Crane Kick heals through its damage: at 3 enemies while a member is at or below 90 percent.
 when knows(388779) and knows(101546) and ready(101546) and in_combat and self_mana_pct >= 20 and enemies_within(8) >= 3 and any(party_members, hp_pct <= 90) -> cast 101546
 when knows(388023) and knows(101546) and ready(101546) and in_combat and self_mana_pct >= 20 and enemies_within(8) >= 4 -> cast 101546
