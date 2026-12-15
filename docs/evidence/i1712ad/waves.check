@@ -1,0 +1,6 @@
+# Stir the Depths waves (areatrigger 42316): the after boot (observe i1712ad check --since-boot waves.check)
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=42316 AND ScriptName='at_venomous_abyss_ground'" == 1
+db world "SELECT COUNT(*) FROM areatrigger_template_actions WHERE AreaTriggerId=42316 AND ActionParam=1292807" == 1
+log "casts 1289521 .* wave\(s\) from the venom hole" >= 25
+log "areatrigger 42316 created at" >= 50
+log "casts 1292807 .*areatrigger 42316, aura applied, [0-9]+ Eternal Venom" >= 10
