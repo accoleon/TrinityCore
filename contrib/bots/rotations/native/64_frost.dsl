@@ -57,8 +57,10 @@ when knows(205021) and ready(205021) and in_combat and victim and not is_moving 
 when knows(84714) and ready(84714) and in_combat and victim -> cast 84714 victim
 # Blizzard at 3+ enemies on the target or on the bot.
 when knows(190356) and ready(190356) and victim and in_combat and (target_enemies_within(10) >= 3 or melee_attackers_within(10) >= 3) -> cast_at 190356 at victim
-# Ice Lance on a Fingers of Frost charge or 4+ Freezing 1221389 stacks to shatter.
-when knows(30455) and ready(30455) and victim and in_combat and (has_aura(44544) or target_aura_stacks(1221389) >= 4) -> cast 30455 victim
+# Ice Lance to shatter Freezing 1221389, after SimulationCraft's lists: Frostfire (Frostfire Bolt 431044 known) at 12+
+# stacks; Spellslinger on a Fingers of Frost charge or at 6+ stacks.
+when knows(30455) and ready(30455) and victim and in_combat and knows(431044) and target_aura_stacks(1221389) >= 12 -> cast 30455 victim
+when knows(30455) and ready(30455) and victim and in_combat and not knows(431044) and (has_aura(44544) or target_aura_stacks(1221389) >= 6) -> cast 30455 victim
 # Flurry on any charge: its missiles build Freezing.
 when knows(44614) and ready(44614) and victim and in_combat -> cast 44614 victim
 # Fire Blast while Ice Lance is not learned; Arcane Explosion on two melee enemies.
