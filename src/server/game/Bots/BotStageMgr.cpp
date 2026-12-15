@@ -1507,10 +1507,12 @@ namespace
 {
     /// The yards past a creature's aggro radius (`Creature::GetAttackDistance`) within which the cleared path passes it
     /// (a raid walks several yards to either side of its anchor's line), and how far above or below the path it may stand.
-    /// A creature within the run's own pull range of the path (`Bot.Dungeon.PullRange`: the proximity picker opens on
-    /// any pack that near the party) is on the path too: a navmesh path cuts the corners of a hall, and a raid walking
-    /// it fights the pack standing in the hall's middle.
+    /// A creature within the run's own pull range (`Bot.Dungeon.PullRange`: the proximity picker opens on any pack that
+    /// near the party) of a member walking the path is on the path too: a navmesh path cuts the corners of a hall, a raid
+    /// walking it fights the pack standing in the hall's middle, and its members walk up to the group's gather radius
+    /// (`Bot.Dungeon.PartyGatherRadius`, grown with the square root of the member count past five) off the anchor's line.
     constexpr float CLEAR_PATH_REACH_MARGIN_YD = 10.0f;
+    constexpr float CLEAR_GATHER_RADIUS_DEFAULT_YD = 12.0f;
     constexpr float CLEAR_PATH_REACH_HEIGHT_YD = 10.0f;
     /// The height band of a stretch the navmesh search did not cross (a drop, a link): a straight line whose height says
     /// little of the floors under it.
@@ -1859,6 +1861,9 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     // of the next boss's fight (the run's boss room plus the fight's spread plus its aggro radius, in the boss's sight).
     float const pullRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", CLEAR_PULL_RANGE_DEFAULT_YD);
     float const roomRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.BossRoomClearRange", CLEAR_BOSS_ROOM_DEFAULT_YD);
+    uint32 const members = leader->GetGroup() ? leader->GetGroup()->GetMembersCount() : 1;
+    float const gatherRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", CLEAR_GATHER_RADIUS_DEFAULT_YD))
+        * (members > 5 ? std::sqrt(float(members) / 5.0f) : 1.0f);
     auto const isTrash = [&](Creature* creature)
     {
         return creature && creature->IsAlive() && creature->IsHostileTo(leader) && !creature->IsTrigger()
@@ -1866,7 +1871,7 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     };
     auto const reach = [&](Creature* creature) -> char const*
     {
-        float const aggro = std::max(aggroOf(creature) + CLEAR_PATH_REACH_MARGIN_YD, pullRange);
+        float const aggro = std::max(aggroOf(creature) + CLEAR_PATH_REACH_MARGIN_YD, pullRange) + gatherRadius;
         Position const& home = creature->GetHomePosition();
         if (PathReach(path, bands, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ()) <= aggro
             || PathReach(path, bands, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ()) <= aggro)
@@ -1963,7 +1968,7 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
         nextText += ": no living creature of it";
 
     reply = Trinity::StringFormat("trash killed {} ({}){}{}; reach {:.0f} yd of the path; path from {} ({:.1f} {:.1f} {:.1f}) through {} cleared boss(es){}: {:.0f} yd, {} point(s), {} nav link(s), {} gap(s){}{}; {}",
-        selected.size(), reasons.empty() ? "none" : reasons, entries.empty() ? "" : ": ", entries, pullRange, respawnFrom, respawn.GetPositionX(),
+        selected.size(), reasons.empty() ? "none" : reasons, entries.empty() ? "" : ": ", entries, pullRange + gatherRadius, respawnFrom, respawn.GetPositionX(),
         respawn.GetPositionY(), respawn.GetPositionZ(), clearedPlaces.size(), approach ? " to the next boss" : "", length, path.size(), linked, straight,
         straightLegs.empty() ? "" : " (the navmesh does not join: ", straightLegs.empty() ? "" : straightLegs + ")", nextText);
 
