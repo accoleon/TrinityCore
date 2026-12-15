@@ -4230,8 +4230,13 @@ class spell_sha_voltaic_blaze : public SpellScript
         }, 500ms);
     }
 
+    // Effect 1's Maelstrom Weapon stacks are the Enhancement side; Elemental (the Maelstrom controller 343725) gets effect
+    // 2's Maelstrom energize instead.
     void EnergizeMaelstrom(SpellEffIndex /*effIndex*/) const
     {
+        if (GetCaster()->HasAura(SPELL_SHAMAN_MAELSTROM_CONTROLLER))
+            return;
+
         spell_sha_maelstrom_weapon_base::GenerateMaelstromWeapon(GetCaster(), GetEffectValueAsInt());
     }
 
