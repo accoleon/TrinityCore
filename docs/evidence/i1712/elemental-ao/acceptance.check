@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_12_world_shaman_stormkeeper_overload_inferno_arc.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_sha_stormkeeper_empowered' AND spell_id IN (188196,188443)" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_sha_inferno_arc' AND spell_id IN (8042,77478,452201)" == 3
+log Server.log "spell_sha_(stormkeeper_empowered|lava_burst|inferno_arc|mastery_elemental_overload).*(won't be executed|did not match)" == 0
