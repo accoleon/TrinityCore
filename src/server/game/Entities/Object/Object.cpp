@@ -1682,8 +1682,9 @@ Player* WorldObject::GetSpellModOwner() const
     if (GetTypeId() == TYPEID_UNIT)
     {
         Creature const* creature = ToCreature();
-        // a hunter's stabled companion (UNIT_MASK_HUNTER_PET on a guardian) takes the hunter's spell modifiers like the pet
-        if (creature->IsPet() || creature->IsTotem() || creature->IsHunterPet())
+        // a hunter's stabled companion (UNIT_MASK_HUNTER_PET on a guardian) takes the hunter's spell modifiers like the pet, and so
+        // does a player's guardian (a warlock's Wild Imps and Demonic Tyrant): the owner's talents name its spells by class mask
+        if (creature->IsPet() || creature->IsTotem() || creature->IsHunterPet() || creature->IsGuardian())
         {
             if (Unit* owner = creature->GetOwner())
                 return owner->ToPlayer();

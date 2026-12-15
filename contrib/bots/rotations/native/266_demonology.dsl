@@ -44,6 +44,11 @@ when knows(264119) and self_level >= 10 and ready(264119) and in_combat and not 
 when knows(104316) and self_level >= 10 and ready(104316) and in_combat and not own_aura_up(104316) and not weapon_imbued(104316) and not poison_class_up(104316) and not heal_not_needed(104316) and not dot_still_running(104316) -> cast 104316
 # step 8: 265187 Summon Demonic Tyrant
 when knows(265187) and self_level >= 10 and ready(265187) and in_combat and not own_aura_up(265187) and not weapon_imbued(265187) and not poison_class_up(265187) and not heal_not_needed(265187) and not dot_still_running(265187) -> cast 265187
+# Diabolist: Infernal Bolt 433891 turns Shadow Bolt 686 into Infernal Bolt 434506 (3 Soul Shards) and Ruination 433885 turns Hand of
+# Gul'dan 105174 into Ruination 434635 (no Soul Shard); both are cast as soon as they are up (SimulationCraft midnight
+# diabolist lines infernal_bolt and ruination ahead of hand_of_guldan)
+when knows(105174) and ready(105174) and victim and in_combat and has_aura(433885) -> cast 105174 victim
+when knows(686) and ready(686) and victim and in_combat and has_aura(433891) and power(7) < 30 -> cast 686 victim
 # 196277 Implosion with To Hell and Back 1281511, which turns each 2 imploded imps into an empowered one, or on 3 or more
 # enemies (SimulationCraft midnight implosion line). SimulationCraft waits for 6 Wild Imps (Hand of Gul'dan's 55659 and
 # To Hell and Back's 143622); the bot's fewer Hand of Gul'dan casts keep fewer imps up, so it implodes at 4 (two
