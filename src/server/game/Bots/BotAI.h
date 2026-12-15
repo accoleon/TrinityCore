@@ -785,6 +785,8 @@ private:
     bool UpdateEncounterStillBossHome(Unit* target);
     /// A tank under a point impact announced for it (Stone Breaker) walks into the point and stands there until it lands.
     bool UpdateEncounterSlamSoak(Unit* target);
+    /// A tank under a point impact announced for it, or between two slams of its set (`UpdateEncounterSlamSoak`).
+    bool SoakingSlam() const;
     /// A hunter's pet whose victim is a boss of the engaged encounter, with another of its bosses standing still within
     /// reach of the same spot, stands where its melee reaches both, so its area attacks (Wild Thrash) land on both.
     void UpdatePetCleaveSpot(Pet* pet);
