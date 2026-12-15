@@ -249,8 +249,9 @@ class spell_warr_anger_management_proc : public AuraScript
     }
 
     static constexpr FloatMilliseconds CooldownReduction = 1s;
-    static constexpr std::array<int32, 4> ArmsSpellIds = { SPELL_WARRIOR_COLOSSUS_SMASH, SPELL_WARRIOR_WARBREAKER, SPELL_WARRIOR_BLADESTORM, SPELL_WARRIOR_RAVAGER };
-    static constexpr std::array<int32, 3> FurySpellIds = { SPELL_WARRIOR_RECKLESSNESS, SPELL_WARRIOR_BLADESTORM, SPELL_WARRIOR_RAVAGER };
+    // "reduces the remaining cooldown on Avatar and $?c1[Colossus Smash]?c2[Recklessness][Shield Wall]": Warbreaker replaces Colossus Smash.
+    static constexpr std::array<int32, 3> ArmsSpellIds = { SPELL_WARRIOR_AVATAR, SPELL_WARRIOR_COLOSSUS_SMASH, SPELL_WARRIOR_WARBREAKER };
+    static constexpr std::array<int32, 2> FurySpellIds = { SPELL_WARRIOR_AVATAR, SPELL_WARRIOR_RECKLESSNESS };
     static constexpr std::array<int32, 2> ProtectionSpellIds = { SPELL_WARRIOR_AVATAR, SPELL_WARRIOR_SHIELD_WALL };
 };
 
@@ -2609,8 +2610,11 @@ class spell_warr_arms_12_1_class_set_2pc_slam : public SpellScript
         return GetCaster()->HasAura(WarriorClassSet121::ARMS_2PC);
     }
 
+    // Once per Slam: the extra target Sweeping Strikes adds is no Slam of its own.
     void HandleHit(SpellEffIndex /*effIndex*/) const
     {
+        if (GetHitUnit() != GetExplTargetUnit())
+            return;
         Unit* caster = GetCaster();
         caster->CastSpell(GetHitUnit(), WarriorClassSet121::CONCUSSIVE_SLAM, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -3222,6 +3226,76 @@ class spell_warr_bladestorm_imminent_demise : public AuraScript
     }
 };
 
+// 446035 / 227847 - Bladestorm: the strike count Unhinged 386628 reads ("Every $s1 strikes of Bladestorm, you automatically cast a
+// Mortal Strike at your target or random nearby enemy, dealing $s2% of normal damage."). One instance per channel.
+class spell_warr_bladestorm_unhinged : public AuraScript
+{
+public:
+    // A strike of this channel; true when it is the EFFECT_0'th since the last Mortal Strike.
+    bool CountStrike(int32 every)
+    {
+        return ++_strikes % std::max(1, every) == 0;
+    }
+
+private:
+    void Register() override { }
+
+    uint32 _strikes = 0;
+};
+
+// 50622 - Bladestorm (each strike, the periodic ones and the extra ones Imminent Demise adds): Unhinged 386628.
+class spell_warr_bladestorm_strike_unhinged : public SpellScript
+{
+    static constexpr uint32 SPELL_WARRIOR_UNHINGED = 386628;
+    static constexpr uint32 SPELL_WARRIOR_MORTAL_STRIKE = 12294;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARRIOR_UNHINGED, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_WARRIOR_MORTAL_STRIKE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_WARRIOR_UNHINGED);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* warrior = GetCaster();
+        AuraEffect const* every = warrior->GetAuraEffect(SPELL_WARRIOR_UNHINGED, EFFECT_0);
+        AuraEffect const* damagePct = warrior->GetAuraEffect(SPELL_WARRIOR_UNHINGED, EFFECT_1);
+        if (!every || !damagePct)
+            return;
+
+        Aura* bladestorm = warrior->GetAura(SPELL_WARRIOR_BLADESTORM_SLAYER, warrior->GetGUID());
+        if (!bladestorm)
+            bladestorm = warrior->GetAura(SPELL_WARRIOR_BLADESTORM, warrior->GetGUID());
+        spell_warr_bladestorm_unhinged* counter = bladestorm ? bladestorm->GetScript<spell_warr_bladestorm_unhinged>() : nullptr;
+        if (!counter || !counter->CountStrike(every->GetAmountAsInt()))
+            return;
+
+        Unit* target = warrior->GetVictim();
+        if (!target || !target->IsAlive() || !warrior->IsWithinMeleeRange(target) || !warrior->IsValidAttackTarget(target))
+            target = warrior->SelectNearbyTarget(nullptr, NOMINAL_MELEE_RANGE);
+        if (!target)
+            return;
+
+        // A triggered Mortal Strike ignores the cooldown and starts none, and costs no Rage.
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(GetSpell());
+        if (damagePct->GetAmountAsInt() != 100)
+            args.AddSpellBP0(CalculatePct(sSpellMgr->AssertSpellInfo(SPELL_WARRIOR_MORTAL_STRIKE, GetCastDifficulty())
+                ->GetEffect(EFFECT_0).CalcValue(warrior), damagePct->GetAmount()));
+        warrior->CastSpell(target, SPELL_WARRIOR_MORTAL_STRIKE, args);
+        TC_LOG_DEBUG("spells.warrior", "Unhinged: {} Bladestorm strike -> Mortal Strike at {}", warrior->GetName(), target->GetName());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warr_bladestorm_strike_unhinged::HandleAfterCast);
+    }
+};
+
 // 384124 - Armored to the Teeth
 // Strength equal to a percent of armor: effect 1's percent, Protection effect 2's; effect 1 ticks every second to follow armor changes.
 class spell_warr_armored_to_the_teeth : public AuraScript
@@ -3304,6 +3378,8 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_lightning_strikes);
     RegisterSpellScript(spell_warr_slayers_dominance);
     RegisterSpellScript(spell_warr_sudden_death_spent);
+    RegisterSpellScript(spell_warr_bladestorm_unhinged);
+    RegisterSpellScript(spell_warr_bladestorm_strike_unhinged);
     RegisterSpellScript(spell_warr_anger_management_proc);
     RegisterSpellScript(spell_warr_ashen_juggernaut);
     RegisterSpellScript(spell_warr_avatar);

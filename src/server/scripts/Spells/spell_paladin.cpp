@@ -1263,6 +1263,14 @@ struct EmpyreanLegacyDivineStormData
     int32 BonusPct = 0;
 };
 
+// Tempest of the Lightbringer 383396: the percent of Divine Storm's damage its wave 224239 deals (Spell::m_customArg)
+struct TempestOfTheLightbringerData
+{
+    float Pct = 0.0f;
+};
+
+static constexpr uint32 SPELL_PALADIN_TEMPEST_OF_THE_LIGHTBRINGER = 383396;
+
 // 53385 - Divine Storm
 class spell_pal_divine_storm : public SpellScript
 {
@@ -1293,11 +1301,42 @@ class spell_pal_divine_storm : public SpellScript
             GetHitUnit()->GetGUID().ToString(), GetHitDamage(), empowered ? 1 : 0);
     }
 
+    // Tempest of the Lightbringer 383396: "Divine Storm projects an additional wave of light, striking all enemies up to $s1 yds in
+    // front of you for $s2% of Divine Storm's damage." The wave is 224239 on each enemy Divine Storm hits in front of the paladin.
+    void TempestOfTheLightbringer() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        AuraEffect const* range = caster->GetAuraEffect(SPELL_PALADIN_TEMPEST_OF_THE_LIGHTBRINGER, EFFECT_0);
+        AuraEffect const* pct = caster->GetAuraEffect(SPELL_PALADIN_TEMPEST_OF_THE_LIGHTBRINGER, EFFECT_1);
+        if (!range || !pct || !target || !caster->isInFront(target) || !caster->IsWithinDist(target, range->GetAmount()))
+            return;
+        caster->CastSpell(target, SPELL_PALADIN_DIVINE_STORM_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .SetTriggeringSpell(GetSpell()).SetCustomArg(TempestOfTheLightbringerData{ .Pct = pct->GetAmount() }));
+    }
+
     void Register() override
     {
         OnCast += SpellCastFn(spell_pal_divine_storm::HandleOnCast);
+        AfterHit += SpellHitFn(spell_pal_divine_storm::TempestOfTheLightbringer);
         AfterHit += SpellHitFn(spell_pal_divine_storm::LogHit);
         CalcDamage += SpellCalcDamageFn(spell_pal_divine_storm::HandleDamage);
+    }
+};
+
+// 224239 - Divine Storm (the Tempest of the Lightbringer wave): it carries Divine Storm's attack power coefficient; the wave deals
+// Tempest of the Lightbringer's percent of it.
+class spell_pal_tempest_of_the_lightbringer_wave : public SpellScript
+{
+    void HandleDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (TempestOfTheLightbringerData const* data = std::any_cast<TempestOfTheLightbringerData>(&GetSpell()->m_customArg))
+            pctMod *= data->Pct / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_pal_tempest_of_the_lightbringer_wave::HandleDamage);
     }
 };
 
@@ -6052,6 +6091,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_divine_shield);
     RegisterSpellScript(spell_pal_divine_steed);
     RegisterSpellScript(spell_pal_divine_storm);
+    RegisterSpellScript(spell_pal_tempest_of_the_lightbringer_wave);
     RegisterSpellScript(spell_pal_empyrean_legacy);
     RegisterSpellScript(spell_pal_empyrean_legacy_buff);
     RegisterSpellAndAuraScriptPair(spell_pal_eternal_flame, spell_pal_eternal_flame_aura);
