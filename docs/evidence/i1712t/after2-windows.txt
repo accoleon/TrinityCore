@@ -1,0 +1,71 @@
+== encounter 7 instance 8: 213.4 s, 17 dps players, raid 2571 k/s (ref vNkXcCVTYx2p8BZD 3420 k/s)
+window      ours     ref ratio   act%  yd/dps  hazard orders (what:source n)            boss casts
+  0-10      4100    2039  2.01    98%    16.2                                           stage pull -> Stage One 2, Toxic Fumes 1, Concentrated Spittle 1, Clotted Bolt 1
+ 10-20      4648    5357  0.87   100%     0.0                                           Eternal Venom 65, Caustic Deluge 14, Envenomed 10, Caustic Globule 2
+ 20-30      3594    4450  0.81   100%     3.9  ground:Ithraz 9                          Caustic Globule 11, Stone Breaker 2
+ 30-40      3370    3418  0.99   100%     0.0                                           Stone Breaker 4
+ 40-50      2384    4110  0.58    99%    25.9  front_arc:Spawn of Vexhul 32, cancel_cas Venomous Emergence 2, Eternal Venom 1
+ 50-60      1744    3392  0.51    87%    50.2  carried:None 44, front_arc:Spawn of Vexh Coiling Ichor 44, Stir the Depths 1
+ 60-70      2330    3050  0.76    88%    19.7  ground:Congealed Gore 12, carried_end:No Congealed Gore 7, Coiling Ichor 6
+ 70-80      2428    3880  0.63    99%     2.7  ground:Congealed Gore 3                  
+ 80-90      2345    3275  0.72   100%     0.0                                           Eternal Venom 7, Envenomed 6, Caustic Deluge 4
+ 90-100     2491    3003  0.83    98%     0.0                                           Eternal Venom 23, Caustic Globule 12, Caustic Deluge 10, Envenomed 5
+100-110     2932    3178  0.92    98%    13.9  ground:Ithraz 29                         Stone Breaker 11, Eternal Venom 1, Caustic Globule 1
+110-120     2189    3285  0.67   100%     9.4  ground:Ithraz 12, spot_blocked:None 3    Stone Breaker 3, Venomous Emergence 1
+120-130     2598    3020  0.86    96%    36.4  front_arc:Spawn of Vexhul 34, least_bad: Venomous Emergence 1, Eternal Venom 1, Coiling Ichor 1
+130-140     2445    3385  0.72    96%    33.0  carried:None 142, carried_least_bad:None Coiling Ichor 60, Concentrated Spittle 1, Stir the Depths 1
+140-150     2457    3155  0.78   100%    19.4  ground:Congealed Gore 49, carried_end:No Congealed Gore 7
+150-160     2712    2746  0.99   100%     3.6  ground:Congealed Gore 2                  
+160-170     2286    2191  1.04    98%    18.7  ground:Submerge 45, front_arc:Vexhul 19, Noxious Slick 82, Submerge 3, stage Stage One -> Submerge 2, stage Submerge -> Stage One 2, Vile Flood 1
+170-180     1042       -     -    96%    53.0  ground:Congealed Gore 24, ground:Ithraz  Noxious Slick 18, Sanguine Storm 9, Vile Flood 4
+180-190     1444       -     -    95%    32.9  ground:Congealed Gore 30, ground:Ithraz  Sanguine Storm 9, Noxious Slick 7, Concentrated Spittle 1
+190-200     2296       -     -    92%    46.7  ground:Submerge 44, ground:Congealed Gor Noxious Slick 51, Eternal Venom 15, Caustic Deluge 10, Envenomed 10, Stone Breaker 2
+200-210     2394       -     -    99%    35.3  ground:Congealed Gore 27, ground:Ithraz  Eternal Venom 18, Caustic Globule 11, Noxious Slick 6, Caustic Deluge 4, Stone Breaker 4
+210-213     1906       -     -   114%     5.4  ground:Congealed Gore 15                 
+== encounter 8 instance 9: 200.5 s, 17 dps players, raid 2737 k/s (ref vNkXcCVTYx2p8BZD 3420 k/s)
+window      ours     ref ratio   act%  yd/dps  hazard orders (what:source n)            boss casts
+  0-10      4202    2039  2.06    91%     9.2                                           stage pull -> Stage One 2, Toxic Fumes 1, Concentrated Spittle 1
+ 10-20      5213    5357  0.97    99%     0.0                                           Eternal Venom 46, Caustic Deluge 14, Envenomed 10, Caustic Globule 8
+ 20-30      3723    4450  0.84    98%     4.6  ground:Ithraz 12                         Caustic Globule 5, Stone Breaker 3
+ 30-40      3163    3418  0.93    99%     0.2  ground:Ithraz 1                          Stone Breaker 4
+ 40-50      2657    4110  0.65    98%    21.4  front_arc:Spawn of Vexhul 44, cancel_cas Venomous Emergence 2, Eternal Venom 1
+ 50-60      1388    3392  0.41    82%    30.2  carried:None 19, front_arc:Spawn of Vexh Coiling Ichor 45, Stir the Depths 1
+ 60-70      2682    3050  0.88    91%    18.8  ground:Congealed Gore 45, carried_end:No Coiling Ichor 7, Congealed Gore 7
+ 70-80      2618    3880  0.67    95%     1.2  ground:Congealed Gore 11, spot_blocked:N 
+ 80-90      2624    3275  0.80    97%     0.1                                           Envenomed 6, Caustic Deluge 4
+ 90-100     2560    3003  0.85    98%     0.0                                           Caustic Globule 12, Caustic Deluge 10, Eternal Venom 8, Envenomed 5
+100-110     2776    3178  0.87    99%    11.4  ground:Ithraz 16, ground:Congealed Gore  Stone Breaker 4, Caustic Globule 1
+110-120     2703    3285  0.82    99%     5.9  ground:Ithraz 7, ground:Congealed Gore 4 Stone Breaker 2, Venomous Emergence 1
+120-130     2998    3020  0.99    91%    31.2  ground:Congealed Gore 40, front_arc:Spaw Eternal Venom 2, Venomous Emergence 1, Coiling Ichor 1
+130-140     3297    3385  0.97    96%    23.5  carried:None 425, carried_least_bad:None Coiling Ichor 58, Stir the Depths 1
+140-150     2549    3155  0.81    96%     9.9  ground:Congealed Gore 48, carried_end:No Congealed Gore 7
+150-160     2587    2746  0.94    97%     0.0  ground:Congealed Gore 47                 
+160-170     2359    2191  1.08    96%    11.1  front_arc:Vexhul 24, ground:Congealed Go Noxious Slick 19, Submerge 3, stage Stage One -> Submerge 2, stage Submerge -> Stage One 2, Vile Flood 1
+170-180     1154       -     -    92%    36.9  ground:Ithraz 43, front_arc:Vexhul 4, fi Sanguine Storm 9, Vile Flood 6, Noxious Slick 1
+180-190     1595       -     -    87%    18.3  ground:Ithraz 21, front_arc:Vexhul 11, s Sanguine Storm 9, Vile Flood 2, Clotted Bolt 2, Concentrated Spittle 2, Noxious Slick 2
+190-200     1890       -     -    89%    19.3  ground:Submerge 11, ground:Ithraz 4, gro Eternal Venom 21, Noxious Slick 12, Caustic Deluge 10, Envenomed 10, Stone Breaker 1
+200-200     2833       -     -   129%     0.7                                           Eternal Venom 5, Caustic Deluge 2
+== encounter 9 instance 7: 212.2 s, 17 dps players, raid 2587 k/s (ref vNkXcCVTYx2p8BZD 3420 k/s)
+window      ours     ref ratio   act%  yd/dps  hazard orders (what:source n)            boss casts
+  0-10      4047    2039  1.98    97%    15.5                                           stage pull -> Stage One 2, Toxic Fumes 1, Concentrated Spittle 1, Clotted Bolt 1
+ 10-20      4786    5357  0.89    99%     0.0                                           Eternal Venom 63, Caustic Deluge 14, Envenomed 10, Caustic Globule 3
+ 20-30      3709    4450  0.83    99%     6.8  ground:Ithraz 13                         Caustic Globule 10, Stone Breaker 4
+ 30-40      3461    3418  1.01    99%     0.1                                           Stone Breaker 4
+ 40-50      2938    4110  0.71   100%    28.4  front_arc:Spawn of Vexhul 69, least_bad: Venomous Emergence 2, Eternal Venom 1
+ 50-60      1497    3392  0.44    85%    56.7  carried:None 108, carried_least_bad:None Coiling Ichor 42, Concentrated Spittle 1, Stir the Depths 1
+ 60-70      2502    3050  0.82    90%    10.3  ground:Congealed Gore 8, carried_end:Non Coiling Ichor 7, Congealed Gore 7
+ 70-80      2859    3880  0.74    99%     0.0  ground:Congealed Gore 2                  
+ 80-90      2405    3275  0.73    98%     0.0                                           Envenomed 5, Caustic Deluge 4, Eternal Venom 1
+ 90-100     2320    3003  0.77    96%     0.0  ground:Congealed Gore 2                  Caustic Globule 13, Eternal Venom 12, Caustic Deluge 10, Envenomed 4
+100-110     2718    3178  0.86    99%     5.5  ground:Ithraz 15, ground:Congealed Gore  Stone Breaker 4
+110-120     2763    3285  0.84    99%     4.9  ground:Ithraz 13                         Stone Breaker 2, Venomous Emergence 1
+120-130     2445    3020  0.81    96%    34.4  front_arc:Spawn of Vexhul 44, least_bad: Eternal Venom 3, Venomous Emergence 1, Coiling Ichor 1
+130-140     2358    3385  0.70    90%    32.3  carried:None 20, front_arc:Spawn of Vexh Coiling Ichor 56, Clotted Bolt 3, Concentrated Spittle 1, Stir the Depths 1
+140-150     2187    3155  0.69    97%     4.8  ground:Congealed Gore 12, carried_end:No Congealed Gore 7, Coiling Ichor 5, Clotted Bolt 1, Concentrated Spittle 1
+150-160     2565    2746  0.93    95%     0.0  ground:Congealed Gore 5, cancel_cast:bos 
+160-170     2544    2191  1.16    93%    20.7  ground:Submerge 34, front_arc:Vexhul 26, Noxious Slick 46, Submerge 3, stage Stage One -> Submerge 2, stage Submerge -> Stage One 2, Vile Flood 1
+170-180     1039       -     -    89%    63.8  front_arc:Vexhul 28, ground:Ithraz 14, g Noxious Slick 19, Sanguine Storm 9, Vile Flood 9
+180-190     1149       -     -    91%    61.0  ground:Ithraz 13, ground:Submerge 9, spo Vile Flood 27, Sanguine Storm 9, Noxious Slick 8, Concentrated Spittle 2, Clotted Bolt 2
+190-200     2095       -     -    92%    58.9  ground:Submerge 152, ground:Congealed Go Noxious Slick 186, Eternal Venom 19, Caustic Deluge 10, Envenomed 9, Stone Breaker 3
+200-210     2005       -     -    94%     3.5  ground:Submerge 24, ground:Ithraz 2, spo Noxious Slick 34, Eternal Venom 10, Caustic Deluge 4, Stone Breaker 4, Caustic Globule 4
+210-212     2242       -     -   109%     1.1                                           
