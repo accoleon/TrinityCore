@@ -10,3 +10,4 @@ Archived under `stacks/evidence-archive-2026-12-14/docs/evidence/i1712m/` (not i
 | after-wave-Bots.log | 609c869795560352b0f3d74ce0e3e2f2 | same boot |
 | final-wave-Server.log | 45433ae0f2c344a7bea958b392b0800d | 187d1cd4a7 boot 21:54-22:00 PST, pulls 7-9 and Nek'zali 10-11 |
 | final-wave-Bots.log | de527624e24293907720a9de13fa9cde | same boot |
+| dawn-wave-Server.log | a2adf552f022a9e3bc4f1becf51531f9 | 3b60d87464 boot 22:01-22:10 PST, pulls 12-14 (withdrawn Dawnlight target change; `final.check` ran on this boot) |
