@@ -1,0 +1,12 @@
+== before-pull1: kill time 170.1 s against the reference  | Raid damage done 3224.0 k/s against the reference 3418.1 k/s: ratio 0.94 | deaths 0
+encounter 1 instance 1 170.1 s: Deadly Venom ticks 14, per role {'tank': 2, 'dps': 11, 'healer': 1}
+== before-pull2: kill time 183.7 s against the reference  | Raid damage done 2984.6 k/s against the reference 3418.1 k/s: ratio 0.87 | deaths 0
+encounter 2 instance 3 183.7 s: Deadly Venom ticks 9, per role {'dps': 5, 'tank': 4}
+== before-pull3: kill time 195.9 s against the reference  | Raid damage done 2800.9 k/s against the reference 2742.4 k/s: ratio 1.02 | deaths 0
+encounter 3 instance 2 195.9 s: Deadly Venom ticks 34, per role {'dps': 33, 'tank': 1}
+== after-pull4: kill time 177.5 s against the reference  | Raid damage done 3089.5 k/s against the reference 3418.1 k/s: ratio 0.90 | deaths 0
+encounter 4 instance 6 177.5 s: Deadly Venom ticks 12, per role {'dps': 10, 'tank': 1, 'healer': 1}
+== after-pull5: kill time 177.3 s against the reference  | Raid damage done 3093.6 k/s against the reference 3418.1 k/s: ratio 0.91 | deaths 0
+encounter 5 instance 4 177.3 s: Deadly Venom ticks 28, per role {'tank': 10, 'dps': 17, 'healer': 1}
+== after-pull6: kill time 190.2 s against the reference  | Raid damage done 2884.0 k/s against the reference 2742.4 k/s: ratio 1.05 | deaths 2
+encounter 6 instance 5 190.2 s: Deadly Venom ticks 12, per role {'dps': 10, 'tank': 2}
