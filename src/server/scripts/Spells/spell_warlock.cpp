@@ -1072,7 +1072,7 @@ namespace spell_warl_wild_imp_counter_impl
         }
 
         if (!owner->HasAura(SPELL_WARLOCK_WILD_IMP_COUNTER))
-            owner->CastSpell(owner, SPELL_WARLOCK_WILD_IMP_COUNTER, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            owner->AddAura(SPELL_WARLOCK_WILD_IMP_COUNTER, owner);
         if (AuraEffect* counter = owner->GetAuraEffect(SPELL_WARLOCK_WILD_IMP_COUNTER, EFFECT_0))
             if (counter->GetAmount() != imps)
                 counter->ChangeAmount(imps);
