@@ -267,6 +267,12 @@ struct ShamanDamageShare
     int32 Damage = 0;
 };
 
+// The percent Stormkeeper's effect 1 added to the Lightning Bolt whose Overload this is; the Overload deals it too.
+struct ShamanStormkeeperOverload
+{
+    float DamagePct = 0.0f;
+};
+
 static void ApplyCastEffectiveness(Spell const* spell, float& pctMod)
 {
     if (ShamanCastEffectiveness const* effectiveness = std::any_cast<ShamanCastEffectiveness>(&spell->m_customArg))
@@ -2371,7 +2377,8 @@ class spell_sha_lava_burst : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_PATH_OF_FLAMES_TALENT, SPELL_SHAMAN_PATH_OF_FLAMES_SPREAD, SPELL_SHAMAN_LAVA_SURGE });
+        return ValidateSpellInfo({ SPELL_SHAMAN_PATH_OF_FLAMES_TALENT, SPELL_SHAMAN_PATH_OF_FLAMES_SPREAD, SPELL_SHAMAN_LAVA_SURGE,
+            SPELL_SHAMAN_LAVA_BURST_DAMAGE, SPELL_SHAMAN_FLAME_SHOCK });
     }
 
     void HandleScript(SpellEffIndex /*effIndex*/) const
@@ -2401,9 +2408,54 @@ class spell_sha_lava_burst : public SpellScript
         }
     }
 
+    // Purging Flames (1259491): the Lava Burst cast it empowers also fires at up to the talent's effect 2 count of other
+    // enemies carrying the shaman's Flame Shock, nearest first, at the buff's effect 0 percent effectiveness. Read at the
+    // cast, before the cast spends the buff.
+    void FirePurgingFlames() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* purgingFlames = caster->GetAuraEffect(SPELL_SHAMAN_PURGING_FLAMES, EFFECT_0);
+        if (!purgingFlames || !caster->HasAura(SPELL_SHAMAN_PURGING_FLAMES_TALENT))
+            return;
+
+        SpellInfo const* talent = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_PURGING_FLAMES_TALENT, DIFFICULTY_NONE);
+        if (!talent || talent->GetEffects().size() <= size_t(EFFECT_2))
+            return;
+
+        int32 const maxTargets = talent->GetEffect(EFFECT_2).CalcValue(caster);
+        if (maxTargets <= 0)
+            return;
+
+        float const range = GetSpellInfo()->GetMaxRange(false, caster);
+        std::vector<WorldObject*> targets;
+        Trinity::WorldObjectSpellAreaTargetCheck check({ .Max = range }, caster, caster, caster, GetSpellInfo(),
+            TARGET_CHECK_ENEMY, nullptr, TARGET_OBJECT_TYPE_UNIT, Trinity::WorldObjectSpellAreaTargetSearchReason::Area);
+        Trinity::WorldObjectListSearcher searcher(caster, targets, check, GRID_MAP_TYPE_MASK_CREATURE | GRID_MAP_TYPE_MASK_PLAYER);
+        Cell::VisitAllObjects(caster, searcher, range + EXTRA_CELL_SEARCH_RADIUS);
+
+        Unit const* primary = GetExplTargetUnit();
+        std::erase_if(targets, [&](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || unit == primary || !unit->HasAura(SPELL_SHAMAN_FLAME_SHOCK, caster->GetGUID())
+                || !caster->IsWithinLOSInMap(unit);
+        });
+        std::ranges::sort(targets, {}, [caster](WorldObject const* target) { return caster->GetExactDist2dSq(target); });
+        if (int32(targets.size()) > maxTargets)
+            targets.resize(maxTargets);
+
+        float const pct = float(purgingFlames->GetAmount());
+        for (WorldObject* target : targets)
+            caster->CastSpell(target->ToUnit(), SPELL_SHAMAN_LAVA_BURST_DAMAGE, CastSpellExtraArgs()
+                .SetTriggerFlags(TRIGGERED_FULL_MASK)
+                .SetTriggeringSpell(GetSpell())
+                .SetCustomArg(ShamanCastEffectiveness{ .Pct = pct }));
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_sha_lava_burst::HandleScript, EFFECT_0, SPELL_EFFECT_TRIGGER_MISSILE);
+        OnCast += SpellCastFn(spell_sha_lava_burst::FirePurgingFlames);
         AfterCast += SpellCastFn(spell_sha_lava_burst::EnsureLavaSurgeCanBeImmediatelyConsumed);
     }
 };
@@ -2938,6 +2990,39 @@ class spell_sha_maelstrom_weapon_proc : public AuraScript
     }
 };
 
+// 188196 - Lightning Bolt
+// 188443 - Chain Lightning
+// Records at the cast, before the cast-phase proc spends the Stormkeeper stack (and removes the aura with the last one),
+// whether Stormkeeper's modifiers applied to this cast, and the damage percent of its effect 1. The Overloads the cast
+// triggers read it at the hit.
+class spell_sha_stormkeeper_empowered : public SpellScript
+{
+public:
+    bool IsEmpowered() const { return _empowered; }
+    float GetDamagePct() const { return _damagePct; }
+
+private:
+    void Record()
+    {
+        Unit* caster = GetCaster();
+        Aura* stormkeeper = caster->GetAura(SPELL_SHAMAN_STORMKEEPER);
+        if (!stormkeeper || !GetSpell()->m_appliedMods.contains(stormkeeper))
+            return;
+
+        _empowered = true;
+        if (AuraEffect const* damage = stormkeeper->GetEffect(EFFECT_1))
+            _damagePct = float(damage->GetAmount());
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_sha_stormkeeper_empowered::Record);
+    }
+
+    bool _empowered = false;
+    float _damagePct = 0.0f;
+};
+
 // 168534 - Mastery: Elemental Overload (passive)
 class spell_sha_mastery_elemental_overload : public AuraScript
 {
@@ -2991,9 +3076,13 @@ class spell_sha_mastery_elemental_overload : public AuraScript
         if (spellInfo->Id == SPELL_SHAMAN_CHAIN_LIGHTNING)
             chance /= 3.0;
 
-        if (Aura* stormkeeper = caster->GetAura(SPELL_SHAMAN_STORMKEEPER))
-            if (procSpell->m_appliedMods.contains(stormkeeper))
-                chance = 100.0;
+        // Stormkeeper: an empowered Chain Lightning overloads on every target it hits; an empowered Lightning Bolt rolls
+        // the mastery and its Overload deals Stormkeeper's damage percent too. Both read the cast's record, as the cast
+        // spent the stack (the last one removes the aura) before this hit.
+        spell_sha_stormkeeper_empowered const* stormkeeper = procSpell->GetScript<spell_sha_stormkeeper_empowered>();
+        bool const empowered = stormkeeper && stormkeeper->IsEmpowered();
+        if (empowered && spellInfo->Id == SPELL_SHAMAN_CHAIN_LIGHTNING)
+            chance = 100.0;
 
         int32 overloads = 0;
         if (roll_chance(chance))
@@ -3014,6 +3103,9 @@ class spell_sha_mastery_elemental_overload : public AuraScript
             return;
 
         std::any customArg = procSpell->m_customArg;
+        if (empowered && spellInfo->Id == SPELL_SHAMAN_LIGHTNING_BOLT && !customArg.has_value())
+            customArg = ShamanStormkeeperOverload{ .DamagePct = stormkeeper->GetDamagePct() };
+
         for (int32 i = 0; i < overloads; ++i)
             caster->m_Events.AddEventAtOffset([caster,
                 targets = CastSpellTargetArg(procInfo.GetActionTarget()),
@@ -3075,6 +3167,9 @@ class spell_sha_mastery_elemental_overload_proc : public SpellScript
     {
         if (AuraEffect const* elementalOverload = GetCaster()->GetAuraEffect(SPELL_SHAMAN_MASTERY_ELEMENTAL_OVERLOAD, EFFECT_1))
             SetHitDamage(CalculatePct(GetHitDamage(), elementalOverload->GetAmount()));
+
+        if (ShamanStormkeeperOverload const* stormkeeper = std::any_cast<ShamanStormkeeperOverload>(&GetSpell()->m_customArg))
+            SetHitDamage(int32(GetHitDamage() * (1.0f + stormkeeper->DamagePct / 100.0f)));
     }
 
     void Register() override
@@ -4998,13 +5093,15 @@ class spell_sha_ascendance_elemental : public SpellScript
     }
 };
 
-// 285452 - Lava Burst damage: the one an Ascendance cast releases deals its reduced percent.
+// 285452 - Lava Burst damage: the one an Ascendance cast releases deals its reduced percent, the one Purging Flames fires
+// at another Flame Shocked enemy its effectiveness.
 class spell_sha_ascendance_lava_burst_damage : public SpellScript
 {
     void ScaleDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
         if (AscendanceLavaBurstArg const* arg = std::any_cast<AscendanceLavaBurstArg>(&GetSpell()->m_customArg))
             pctMod *= arg->DamagePct / 100.0f;
+        ApplyCastEffectiveness(GetSpell(), pctMod);
     }
 
     void Register() override
@@ -6847,6 +6944,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_liquid_magma_totem);
     RegisterSpellScript(spell_sha_maelstrom_weapon);
     RegisterSpellScript(spell_sha_maelstrom_weapon_proc);
+    RegisterSpellScript(spell_sha_stormkeeper_empowered);
     RegisterSpellScript(spell_sha_mastery_elemental_overload);
     RegisterSpellScript(spell_sha_mastery_elemental_overload_proc);
     RegisterSpellScript(spell_sha_molten_assault);
