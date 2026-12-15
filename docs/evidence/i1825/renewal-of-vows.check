@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=66783 AND c.name IN ('Kalvsoil','Kalvspear')" == 2
+log Bots.log "bound_talk_credits_nothing" == 0
