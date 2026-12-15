@@ -8002,6 +8002,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     DiagStep(bot, state, "arrival row reached", Trinity::StringFormat("{:.1f} yd (2D)", bot->GetExactDist2d(x, y)));
                     Advance(bot, state);
                 }
+                // WalkToTarget's arrival (3D, less the bot's reach) is wider than the row's 2D radius: a bot it holds
+                // as arrived outside that radius steps in to half of it.
+                else if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
+                    MoveToArriving(bot, state, x, y, z, 0.5f * (step.ArriveRadius > 0.0f ? step.ArriveRadius : BOT_ARRIVE_RANGE));
                 else
                     WalkToTarget(bot, state, x, y, z);
             }
