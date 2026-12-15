@@ -46,6 +46,7 @@
 enum MageSpells
 {
     SPELL_MAGE_AETHER_ATTUNEMENT                 = 453600,
+    SPELL_MAGE_AETHER_ATTUNEMENT_TALENT          = 1243307,
     SPELL_MAGE_ALEXSTRASZAS_FURY                 = 235870,
     SPELL_MAGE_ALTER_TIME_AURA                   = 110909,
     SPELL_MAGE_ALTER_TIME_VISUAL                 = 347402,
@@ -965,8 +966,10 @@ class spell_mage_arcane_missiles : public AuraScript
 };
 
 // 7268 - Arcane Missiles (the wave)
-// Effect 1 is the 12 yd splash around the victim, which only Aether Attunement 453600 or the Overpowered
-// Missiles 1277009 buff turn on (SimulationCraft midnight sc_mage.cpp); without either the wave hits the victim alone.
+// Effect 1 is the 12 yd splash around the victim (half effect 0's coefficient). Aether Attunement 1243307 turns it on
+// for effect 1's count of additional targets, the Overpowered Missiles 1277009 buff for its effect 1's count, the
+// legacy Aether Attunement 453600 without a cap; without any of them the wave hits the victim alone. The victim takes
+// effect 0 only.
 class spell_mage_arcane_missiles_damage : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -977,8 +980,25 @@ class spell_mage_arcane_missiles_damage : public SpellScript
     void FilterSplash(std::list<WorldObject*>& targets)
     {
         Unit const* caster = GetCaster();
-        if (!caster->HasAura(SPELL_MAGE_AETHER_ATTUNEMENT) && !caster->HasAura(SPELL_MAGE_OVERPOWERED_MISSILES))
+        if (Unit* victim = GetExplTargetUnit())
+            targets.remove(victim);
+
+        if (caster->HasAura(SPELL_MAGE_AETHER_ATTUNEMENT))
+            return;
+
+        int32 additional = 0;
+        if (AuraEffect const* attunement = caster->GetAuraEffect(SPELL_MAGE_AETHER_ATTUNEMENT_TALENT, EFFECT_1))
+            additional = int32(attunement->GetAmount());
+        if (AuraEffect const* overpowered = caster->GetAuraEffect(SPELL_MAGE_OVERPOWERED_MISSILES, EFFECT_1))
+            additional = std::max(additional, int32(overpowered->GetAmount()));
+
+        if (additional <= 0)
+        {
             targets.clear();
+            return;
+        }
+
+        Trinity::Containers::RandomResize(targets, additional);
     }
 
     void Register() override
