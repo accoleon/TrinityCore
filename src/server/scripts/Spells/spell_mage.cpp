@@ -25,10 +25,12 @@
 #include "AreaTriggerAI.h"
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
+#include "CellImpl.h"
 #include "DB2Stores.h"
 #include "G3DPosition.hpp"
 #include "GameTime.h"
 #include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
@@ -259,7 +261,8 @@ enum MageSpells
     SPELL_MAGE_SIGNATURE_SPELL                   = 470021,
     SPELL_MAGE_SPELLFROST_TEACHINGS              = 444986,
     SPELL_MAGE_INFUSED_SPLINTERS                 = 1261080,
-    SPELL_MAGE_AUGURY_ABOUNDS                    = 1280165
+    SPELL_MAGE_AUGURY_ABOUNDS                    = 1280165,
+    SPELL_MAGE_FRACTURED_FROST                   = 378448
 };
 
 enum MageCreatures
@@ -3006,6 +3009,55 @@ class spell_mage_ice_lance : public SpellScript
         args.TriggerFlags = TRIGGERED_FULL_MASK;
         args.AddSpellMod(SPELLVALUE_BASE_POINT1, index);
         caster->CastSpell(target, SPELL_MAGE_ICE_LANCE_TRIGGER, args);
+
+        if (index == 0)
+            StrikeFracturedFrostTargets(caster, target);
+    }
+
+    // Fractured Frost 378448: Ice Lance strikes effect 0 more enemies the mage is fighting, within Ice Lance's range and
+    // sight, the ones carrying more of the mage's Freezing first. Each takes the Ice Lance damage at effect 1 percent
+    // (spell_mage_ice_lance_damage reads it from the target index) and shatters its own Freezing.
+    void StrikeFracturedFrostTargets(Unit* caster, Unit* primary) const
+    {
+        AuraEffect const* fractured = caster->GetAuraEffect(SPELL_MAGE_FRACTURED_FROST, EFFECT_0);
+        if (!fractured || fractured->GetAmountAsInt() <= 0)
+            return;
+
+        float const range = GetSpellInfo()->GetMaxRange(false, caster, GetSpell());
+        std::list<Unit*> candidates;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, range);
+        Trinity::UnitListSearcher searcher(caster, candidates, check);
+        Cell::VisitAllObjects(caster, searcher, range);
+
+        std::vector<std::pair<uint32, Unit*>> ranked;
+        for (Unit* unit : candidates)
+        {
+            if (unit == primary || !caster->IsInCombatWith(unit) || !caster->IsValidAttackTarget(unit) || !caster->IsWithinLOSInMap(unit))
+                continue;
+
+            Aura const* freezing = unit->GetAura(SPELL_MAGE_FREEZING, caster->GetGUID());
+            ranked.emplace_back(freezing ? freezing->GetStackAmount() : 0, unit);
+        }
+
+        std::stable_sort(ranked.begin(), ranked.end(), [caster](auto const& a, auto const& b)
+        {
+            if (a.first != b.first)
+                return a.first > b.first;
+            return caster->GetExactDist2dSq(a.second) < caster->GetExactDist2dSq(b.second);
+        });
+
+        int32 index = 0;
+        for (auto const& [stacks, unit] : ranked)
+        {
+            if (index >= fractured->GetAmountAsInt())
+                break;
+
+            ++index;
+            CastSpellExtraArgs args;
+            args.TriggerFlags = TRIGGERED_FULL_MASK;
+            args.AddSpellMod(SPELLVALUE_BASE_POINT1, index);
+            caster->CastSpell(unit, SPELL_MAGE_ICE_LANCE_TRIGGER, args);
+        }
     }
 
     void Register() override
@@ -3027,7 +3079,11 @@ class spell_mage_ice_lance_damage : public SpellScript
         {
             int32 originalDamage = GetHitDamage();
             float targetIndex = float(spellValue->EffectBasePoints[EFFECT_1]);
-            float multiplier = std::pow(GetEffectInfo().CalcDamageMultiplier(GetCaster(), GetSpell()), targetIndex);
+            float amplitude = GetEffectInfo().CalcDamageMultiplier(GetCaster(), GetSpell());
+            // Fractured Frost 378448's extra targets take effect 1 percent of the damage.
+            if (AuraEffect const* fractured = GetCaster()->GetAuraEffect(SPELL_MAGE_FRACTURED_FROST, EFFECT_1))
+                amplitude = float(fractured->GetAmount()) / 100.0f;
+            float multiplier = std::pow(amplitude, targetIndex);
             SetHitDamage(int32(originalDamage * multiplier));
         }
     }
