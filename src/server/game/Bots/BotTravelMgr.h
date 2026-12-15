@@ -397,6 +397,10 @@ public:
     /// The target (\a x, \a y) of the bot's launched TryFlyTo leg - not Done, not Refused, with a target; false
     /// when it has none.
     bool LaunchedFlightTarget(Player const* bot, float& x, float& y);
+    /// The bot's last TryFlyTo leg to the target (\a x, \a y) is over and came down at its planned end (LandedAtEnd: the
+    /// target, or the open-sky point a covered target is walked from) and the bot stands there: flown again it lands at
+    /// the same place, so the walk goes on from here.
+    bool LandedAtFlightEnd(Player const* bot, float x, float y);
     /// The bot is in the air on a flight leg TryFlyTo launched (mounted, flying, its spline running): a fight or a cast
     /// waits for the landing rather than dismounting it out of the sky.
     static bool OnFlightLeg(Player const* bot);

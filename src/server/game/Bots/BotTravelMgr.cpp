@@ -2320,6 +2320,14 @@ bool BotTravelMgr::LaunchedFlightTarget(Player const* bot, float& x, float& y)
     return true;
 }
 
+bool BotTravelMgr::LandedAtFlightEnd(Player const* bot, float x, float y)
+{
+    Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
+    return flight && flight->Done && flight->LandedAtEnd && !flight->Refused
+        && std::fabs(flight->X - x) < 1.0f && std::fabs(flight->Y - y) < 1.0f && !InAir(bot)
+        && Distance3D(bot, flight->EndX, flight->EndY, flight->EndZ) <= FLIGHT_CUT_SHORT_YD;
+}
+
 bool BotTravelMgr::CancelFlightLeg(Player* bot, char const* why)
 {
     if (!bot)
@@ -3972,7 +3980,21 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             && Distance3D(bot, x, y, z) > FLIGHT_CUT_SHORT_YD)
         {
             float lx = 0.0f, ly = 0.0f;
-            if (!LaunchedFlightTarget(bot, lx, ly))
+            // A leg that came down at its planned end (the open-sky point the covered hop point is walked from) did what
+            // it was planned for: flown again it lands at the same place, so the hop walks on from there, and the watchdog
+            // starts over from the landing (the island verdict that made the flight pending was the launch spot's).
+            if (LandedAtFlightEnd(bot, x, y))
+            {
+                BotEvent("Travel", "executor", "fly_blocked").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo)
+                    .UInt("hop", trip.HopIndex + 1).Str("outcome", "landed_walk").Str("walk_blocked", trip.FlyBlockedWhy)
+                    .UInt("flights", trip.FlyBlockedFlights).Real("d3", Distance3D(bot, x, y, z)).Real("dst_x", x).Real("dst_y", y)
+                    .Real("dst_z", z).Bool("mounted", bot->IsMounted()).Emit();
+                trip.FlyBlocked = 4;
+                trip.FlyBlockedOffIsland = false;
+                trip.WalkBest = 0.0f;
+                trip.WalkBestMs = now;
+            }
+            else if (!LaunchedFlightTarget(bot, lx, ly))
             {
                 BotEvent("Travel", "executor", "fly_blocked").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo)
                     .UInt("hop", trip.HopIndex + 1).Str("outcome", "repend").Str("walk_blocked", trip.FlyBlockedWhy)
@@ -4065,11 +4087,12 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         };
         // Back to the walk after a blocked-walk flight that was not flown; one that was pending from the stall, or for a
         // point the island test found off the bot's navmesh island (no walk reaches it), lets the watchdog fire on the next
-        // tick (the exit object / island recovery), not a whole ROUTED_WALK_STALL_MS later.
+        // tick (the exit object / island recovery), not a whole ROUTED_WALK_STALL_MS later. An island verdict holds only
+        // while no flight of this hop has moved the bot: from where a flight came down the walk is judged afresh.
         auto flyBlockedGiveUp = [&](char const* outcome, std::string const& detail)
         {
             flyBlockedEvent(outcome).Str("detail", detail).Emit();
-            bool const atStall = trip.FlyBlockedWhy.rfind("stall", 0) == 0 || trip.FlyBlockedOffIsland;
+            bool const atStall = trip.FlyBlockedWhy.rfind("stall", 0) == 0 || (trip.FlyBlockedOffIsland && !trip.FlyBlockedFlights);
             trip.FlyBlocked = 4;
             if (atStall)
                 trip.WalkBestMs = now - ROUTED_WALK_STALL_MS - 1;
