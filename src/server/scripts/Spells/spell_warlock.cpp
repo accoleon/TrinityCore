@@ -1329,6 +1329,7 @@ class spell_warl_summon_demonic_tyrant : public SpellScript
         return ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
     }
 
+    // Spell::EffectSummonType summons in the launch phase
     void HandleSummon(SpellEffIndex effIndex)
     {
         bool const armored = GetCaster()->HasAura(SPELL_WARLOCK_ANTORAN_ARMAMENTS);
@@ -1338,8 +1339,8 @@ class spell_warl_summon_demonic_tyrant : public SpellScript
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(spell_warl_summon_demonic_tyrant::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON);
-        OnEffectHit += SpellEffectFn(spell_warl_summon_demonic_tyrant::HandleSummon, EFFECT_3, SPELL_EFFECT_SUMMON);
+        OnEffectLaunch += SpellEffectFn(spell_warl_summon_demonic_tyrant::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON);
+        OnEffectLaunch += SpellEffectFn(spell_warl_summon_demonic_tyrant::HandleSummon, EFFECT_3, SPELL_EFFECT_SUMMON);
     }
 };
 

@@ -776,6 +776,9 @@ private:
     /// its area spells land on both; true while that owns the movement. A tank takes the spot for two bosses that hold
     /// their ground (no combat movement), so the swings of both land on it in their reach whichever of them it holds.
     bool UpdateEncounterCleaveSpot(Unit* target);
+    /// A hunter's pet whose victim is a boss of the engaged encounter, with another of its bosses standing still within
+    /// reach of the same spot, stands where its melee reaches both, so its area attacks (Wild Thrash) land on both.
+    void UpdatePetCleaveSpot(Pet* pet);
     /// A ranged damage dealer or a healer takes its slot on the encounter's arc round the no-go disk; true while that
     /// owns the movement (false when the slot does not reach the target and the ordinary stand runs).
     bool UpdateEncounterRoleStand(Unit* target, CombatPosture posture);
@@ -1199,6 +1202,16 @@ private:
         bool Has = false;
     } _cleaveSpot;
     uint32 _cleaveSpotLogMs = 0;
+    /// The spot `UpdatePetCleaveSpot` moved the pet to, and when it was picked (re-picked every second).
+    struct PetCleaveSpot
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Z = 0.0f;
+        uint32 Ms = 0;
+        uint32 LogMs = 0;
+        bool Has = false;
+    } _petCleaveSpot;
     /// The ranged or healer encounter stand: whether a walk to the slot is under way, and the fight as the bot last stood
     /// still in it (position, target, rank among its posture, member count, hazard count), read to name what starts a walk.
     bool _roleStandWalking = false;
