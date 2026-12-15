@@ -1,0 +1,3 @@
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_15_16_world_zuljan_perfected_guillotine_venomfang.sql','2026_12_15_17_world_arms_mortal_wounds_dreadnaught_tactical_edge.sql')" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_item_perfected_guillotine','spell_item_venomfang','spell_item_venomfang_debuff','spell_item_venomfang_burst','spell_warr_mortal_wounds','spell_warr_dreadnaught','spell_warr_dreadnaught_damage')" == 7
+log Server.log "Spell.*(spell_item_perfected_guillotine|spell_item_venomfang|spell_warr_mortal_wounds|spell_warr_dreadnaught)" == 0
