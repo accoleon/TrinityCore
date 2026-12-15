@@ -1,0 +1,8 @@
+PASS  3  log  3 >= 3  \[3421 t=162\.[5-6]s i[0-9]+\] Ithraz \([0-9]+\) stage Stage
+PASS  4  log  3 >= 3  \[3421 t=168\.[5-6]s i[0-9]+\] Vexhul \([0-9]+\) casts 12942
+PASS  5  log  3 >= 3  \[3421 t=168\.[5-6]s i[0-9]+\] Ithraz \([0-9]+\) casts 13068
+PASS  6  log  3 >= 3  \[3421 t=172\.[5-6]s i[0-9]+\] Vexhul \([0-9]+\) Vile Flood:
+PASS  7  log  0 == 0  \[3421 t=(169|1[7-8][0-9]|19[0-6])\.[0-9]s i[0-9]+\] (Vexhul
+PASS  8  log  1 >= 1  \[3421 t=197\.[5-6]s i[0-9]+\] Vexhul \([0-9]+\) casts 12891
+PASS  9  log  0 == 0  \[3421 t=(1[6-9][0-9]|20[0-9]|21[0-4])\.[0-9]s i[0-9]+\] Ith
+check: 7 passed, 0 failed
