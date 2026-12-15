@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM disables WHERE sourceType=0 AND entry=196278" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_30_world_unholy_putrefy_lord_of_the_dead.sql'" == 1
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (163366,264321) AND ScriptName='npc_dk_magus_of_the_dead'" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1247378 AND ScriptName='spell_dk_putrefy'" == 1
