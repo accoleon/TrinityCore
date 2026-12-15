@@ -3205,8 +3205,8 @@ private:
 // Concentrated Spittle (Ithraz: Clotted Bolt) in place of a swing at a target out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s, Coiling Ichor 50 s
 // (a pool of Congealed Gore where each debuff expires), Ravenous Feast 71 s. The twins' energy fills from the pull (and from
 // each emergence) to 100 in 162.5 s; at 100 they submerge (Ithraz showers the platform with venom), and 6 s later Vexhul rises
-// in the venom hole at the centre of the triangular platform ring and Ithraz begins Sanguine Storm, while two sets run again
-// 1 s later. Vexhul's Vile Flood (a 4 s cast, then 14 s of venom) starts on its tank and sweeps half a turn around the
+// in the venom hole at the centre of the triangular platform ring and Ithraz begins Sanguine Storm; two sets run again 1 s
+// after the storm and the flood are over. Vexhul's Vile Flood (a 4 s cast, then 14 s of venom) starts on its tank and sweeps half a turn around the
 // platform, clockwise or counter-clockwise at random; then Vexhul returns to its spawn point. The twins otherwise fight
 // from their spawn points in the venom off the platform's edge and never move; their melee reaches the platform.
 struct boss_twin_fangs : public VenomousAbyssBossAI
@@ -3252,6 +3252,10 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
 
     // The twins' energy reaches 100 (the submerge) this long after the pull and after each emergence.
     static constexpr uint32 EnergyFillMs = 162500;
+    // The two sets after the submerge begin 1 s after Sanguine Storm's 18 s and Vile Flood's 4 s cast and 14 s torrent are
+    // over (retail raid finder kills: the third set's abilities 187.5 s after the pull, the submerge ending at 168.5 s), so
+    // no set ability turns Vexhul off the torrent.
+    static constexpr Milliseconds SetsAfterSubmerge = 19s;
     // Vile Flood: Vexhul rises in the venom hole at the centre of the platform ring; the torrent turns half a turn in its 14 s.
     static constexpr Position FloodCentre = { 605.0f, 2.0f, 464.55f, 0.0f };
     static constexpr uint32 FloodDurationMs = 14000;
@@ -3678,7 +3682,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         _stormImpacts = 0;
                         events.ScheduleEvent(EVENT_SANGUINE_STORM_IMPACT, 1s);
                     }
-                    ScheduleSet(1s, 2);
+                    ScheduleSet(SetsAfterSubmerge, 2);
                     break;
                 case EVENT_VILE_FLOOD_DAMAGE:
                 {
@@ -3689,8 +3693,6 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     {
                         Unit* target = ObjectAccessor::GetUnit(*me, _floodTarget);
                         _floodBearing = target ? me->GetAbsoluteAngle(target) : me->GetOrientation();
-                        // Vexhul's set waits for the torrent: a cast would turn Vexhul toward its target.
-                        events.DelayEvents(Milliseconds(FloodDurationMs), GROUP_SET);
                     }
                     uint32 const elapsedMs = _floodTicks * FloodTickMs;
                     float const bearing = FloodBearingAt(elapsedMs);
