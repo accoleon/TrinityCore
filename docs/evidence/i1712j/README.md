@@ -24,6 +24,17 @@ Files: `before-enc*.txt/json`, `after-enc*.txt/json` (`telemetry i1712j encounte
 the seconds its assist target is a Spawn of Vexhul, its damage to the twins and to the spawns, and the raid's damage per
 10 s window).
 
+## Nek'zali regression (after build, `nekzali-wave.stage`, reference YrXcwT3CxzbGtPQg#1 2042.5 k/s)
+
+| enc | roster | kill s | raid k/s | ratio | deaths |
+|---|---|---|---|---|---|
+| 10 | k | 142.0 | 2175.2 | 1.06 | 0 |
+| 11 | l | 139.2 | 2218.3 | 1.09 | 0 |
+
+`nekzali-enc*.txt/json`. The run's own entrance quest gives these raids Fury of the Dead (+6 %), which the retail Nek'zali
+fight of the same report lacks. YrXc rosters against their own reference: `before-enc2-ref-YrXc.txt` 0.76 (266.6 s),
+`after-enc8-ref-YrXc.txt` 0.91 (220.9 s, in the 200-250 s band).
+
 ## Multipliers (vNkX#1, 160.2 s, 3.42 M/s; ours = before pulls 1-3)
 
 The gap is 3418 / 2047 = 1.67x; a factor's share of it is ln(factor) / ln(1.67).
