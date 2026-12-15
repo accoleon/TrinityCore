@@ -1,0 +1,17 @@
+CARRIER Beikaexc        101 k/s  moved  47.3  legs {'carried_area': 14, 'hazard': 7}  enc.move {}  haz {'carried:None': 14, 'carried_least_bad:None': 13, 'carried_no_spot:None': 1}  gates {None: 8}
+        Bricheisc        89 k/s  moved  53.9  legs {'hazard': 16}  enc.move {'cleave_spot': 3}  haz {'least_bad:Spawn of Vexhul': 5, 'front_arc:Spawn of Vexhul': 2}  gates {None: 8, 'out_of_range': 3}
+        Brolathc        105 k/s  moved  61.3  legs {'hazard': 1}  enc.move {}  haz {'front_arc:Spawn of Vexhul': 1}  gates {None: 12}
+CARRIER Bumuc           102 k/s  moved  23.8  legs {'carried_area': 2}  enc.move {}  haz {'carried:None': 2}  gates {None: 5, 'out_of_range': 1}
+        Disorthorthc     31 k/s  moved  36.0  legs {'hazard': 5}  enc.move {}  haz {'front_arc:Spawn of Vexhul': 1}  gates {None: 4}
+CARRIER Dushellouc       31 k/s  moved  63.0  legs {'carried_area': 21, 'hazard': 4}  enc.move {'cleave_spot': 1}  haz {'carried:None': 33, 'carried_least_bad:None': 20, 'carried_no_spot:None': 1}  gates {'out_of_range': 9, None: 3}
+        Feithathc       185 k/s  moved  42.1  legs {'hazard': 9}  enc.move {'cleave_spot': 3}  haz {'front_arc:Spawn of Vexhul': 2, 'least_bad:Spawn of Vexhul': 2}  gates {None: 4}
+        Fufesc           75 k/s  moved   3.5  legs {}  enc.move {}  haz {}  gates {None: 10}
+CARRIER Kicharrc          5 k/s  moved  78.8  legs {'carried_area': 75, 'hazard': 1}  enc.move {}  haz {'carried:None': 2, 'front_arc:Spawn of Vexhul': 1}  gates {None: 3}
+CARRIER Kouhaelc        100 k/s  moved  18.9  legs {'hazard': 3, 'carried_area': 3}  enc.move {}  haz {'carried:None': 5, 'carried_least_bad:None': 4, 'carried_no_spot:None': 1}  gates {None: 3}
+        Kroudorkreic     44 k/s  moved  57.3  legs {'hazard': 19}  enc.move {}  haz {'front_arc:Spawn of Vexhul': 1}  gates {None: 10, 'out_of_range': 2}
+        Miaflazeirc      30 k/s  moved  68.2  legs {'hazard': 3}  enc.move {}  haz {'front_arc:Spawn of Vexhul': 1, 'cancel_cast:Spawn of Vexhul': 1}  gates {None: 6, 'hazard_escape': 1}
+CARRIER Miluheic        195 k/s  moved  14.7  legs {'carried_area': 6, 'hazard': 3}  enc.move {'cleave_spot': 1}  haz {'carried:None': 16, 'carried_least_bad:None': 15, 'carried_no_spot:None': 1}  gates {None: 7}
+        Relgakc          18 k/s  moved  51.6  legs {'hazard': 15}  enc.move {}  haz {'front_arc:Spawn of Vexhul': 1}  gates {None: 5, 'hazard_escape': 1}
+        Sheiteteithc     54 k/s  moved  72.0  legs {'hazard': 17}  enc.move {}  haz {'front_arc:Spawn of Vexhul': 1, 'cancel_cast:boss_band': 1}  gates {None: 7, 'gcd': 2, 'stand_walk': 1}
+        Vlotriakc        63 k/s  moved  57.1  legs {'hazard': 12}  enc.move {}  haz {'front_arc:Spawn of Vexhul': 1}  gates {None: 8, 'hazard_escape': 2, 'stand_walk': 1}
+        Vuvlaexc        119 k/s  moved  63.6  legs {}  enc.move {}  haz {}  gates {None: 11}
