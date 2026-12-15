@@ -37,6 +37,7 @@
 #include "Timer.h"
 #include "Util.h"
 #include "World.h"
+#include "WorldStateMgr.h"
 #include "WorldSession.h"
 #include <array>
 #include <cctype>
@@ -1379,6 +1380,11 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
         for (Player* member : OnlineMembers(a))
             if (member->GetMap() != leader->GetMap() || !member->IsInWorld() || member->IsBeingTeleported())
                 return false;
+        if (a.HasWorldState)
+        {
+            WorldStateMgr::SetValue(a.WorldStateId, a.WorldStateValue, false, leader->GetMap());
+            lane.ClearReply += Trinity::StringFormat("; worldstate {} = {}", a.WorldStateId, WorldStateMgr::GetValue(a.WorldStateId, leader->GetMap()));
+        }
         if (a.Cleared.empty())
             return finish(Result::Ok, Trinity::StringFormat("; {} members on map {} instance {}", a.Members.size(), leader->GetMapId(), leader->GetInstanceId()));
 

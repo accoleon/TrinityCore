@@ -28,6 +28,7 @@
 #include "Util.h"
 #include "Timer.h"
 #include "World.h"
+#include "WorldStateMgr.h"
 #include <algorithm>
 #include <cctype>
 #include <map>
@@ -1826,8 +1827,33 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         bool clearedGiven = false;
         std::vector<uint32> cleared;
         uint32 clearedLine = 0;
+        bool worldStateGiven = false;
+        int32 worldStateId = 0;
+        int32 worldStateValue = 0;
+        uint32 worldStateLine = 0;
         for (Prop const& prop : block->Props)
         {
+            if (prop.Key == "worldstate" && prop.Nested.empty())
+            {
+                if (worldStateGiven)
+                {
+                    c.Error(prop.No, "`worldstate` is given twice");
+                    continue;
+                }
+                std::vector<std::string> const parts = Words(prop.Rest);
+                Optional<int32> const id = parts.size() == 2 ? Trinity::StringTo<int32>(parts[0]) : Optional<int32>();
+                Optional<int32> const value = parts.size() == 2 ? Trinity::StringTo<int32>(parts[1]) : Optional<int32>();
+                if (!id || !value)
+                {
+                    c.Error(prop.No, "usage: worldstate <world_state id> <value>");
+                    continue;
+                }
+                worldStateGiven = true;
+                worldStateLine = prop.No;
+                worldStateId = *id;
+                worldStateValue = *value;
+                continue;
+            }
             if (prop.Key == "instance" && prop.Nested.empty())
             {
                 if (instance)
@@ -1903,7 +1929,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             }
             if (prop.Key != "finder" || !prop.Nested.empty())
             {
-                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>` and `cleared <ids>`", block->Kind));
+                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `cleared <ids>` and `worldstate <id> <value>`", block->Kind));
                 continue;
             }
             if (finder)
@@ -1937,6 +1963,21 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             c.Error(block->No, "`finder` and `instance` are mutually exclusive");
         if (clearedGiven && !finder && !instance)
             c.Error(clearedLine, "`cleared` needs `finder` or `instance` in the same block");
+        if (worldStateGiven && !finder && !instance)
+            c.Error(worldStateLine, "`worldstate` needs `finder` or `instance` in the same block");
+        else if (worldStateGiven && !instance && cleared.empty())
+            c.Error(worldStateLine, "`worldstate` is applied with the group's placement: it needs `instance` or `cleared` in the same block");
+        else if (worldStateGiven)
+        {
+            WorldStateTemplate const* tmpl = WorldStateMgr::GetWorldStateTemplate(worldStateId);
+            uint32 const map = finder ? finderMap : instanceMap;
+            if (!tmpl)
+                c.Error(worldStateLine, Trinity::StringFormat("{} is not a world_state id", worldStateId));
+            else if (tmpl->MapIds.empty())
+                c.Error(worldStateLine, Trinity::StringFormat("world state {} is realm-wide (no MapIDs): staging would change every instance and the realm; give it MapIDs first", worldStateId));
+            else if (map && !tmpl->MapIds.contains(map))
+                c.Error(worldStateLine, Trinity::StringFormat("world state {} does not apply to map {}", worldStateId, map));
+        }
         if (uint32 const map = finder ? finderMap : instanceMap)
             for (uint32 id : cleared)
                 if (DungeonEncounterEntry const* encounter = sDungeonEncounterStore.LookupEntry(id); encounter && encounter->MapID != map)
@@ -1958,6 +1999,9 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         a.InstanceMap = instanceMap;
         a.InstanceDifficulty = instanceDifficulty;
         a.Cleared = cleared;
+        a.HasWorldState = worldStateGiven;
+        a.WorldStateId = worldStateId;
+        a.WorldStateValue = worldStateValue;
         std::string list;
         for (std::string const& m : members)
             list += (list.empty() ? "" : ",") + m;
@@ -1966,6 +2010,8 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             a.Text += finderDungeon ? Trinity::StringFormat(" finder {}", finderDungeon) : std::string(" finder");
         if (instance)
             a.Text += Trinity::StringFormat(" instance {} {}", instanceMap, uint32(instanceDifficulty));
+        if (worldStateGiven)
+            a.Text += Trinity::StringFormat(" worldstate {} {}", worldStateId, worldStateValue);
         if (!cleared.empty())
         {
             a.Text += " cleared ";
