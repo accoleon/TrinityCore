@@ -1,6 +1,6 @@
 import sys, re, collections, statistics
 E = sys.argv[1]
-sides = [('before', 'before-windows.txt'), ('after1', 'after1-windows.txt'), ('after2', 'after2-windows.txt'), ('after3', 'after3-windows.txt'), ('after4', 'after4-windows.txt')]
+sides = [('before', 'before-windows.txt'), ('after1', 'after1-windows.txt'), ('after2', 'after2-windows.txt'), ('after3', 'after3-windows.txt'), ('after4', 'after4-windows.txt'), ('final', 'final-windows.txt')]
 data = {}
 ref = {}
 for side, f in sides:
