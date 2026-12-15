@@ -6653,13 +6653,6 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         // boss's home. Its barrier is broken in seconds and the dealer goes back to the boss.
         if (healer && !BotEncounter::IsWalkingSpreadAdd(target))
             needs.push_back({ healer, healRange, "healer" });
-        // A priority add of a boss encounter dies in seconds and the dealer goes back to the bosses: among the spots that
-        // reach the add, the one that also reaches the most engaged bosses wins, so the switch back needs no walk.
-        if (BotEncounter::IsPriorityAddInCombat(target))
-            if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me))
-                for (Creature* const boss : BotEncounter::EngagedBosses(me, *policy))
-                    if (boss != target)
-                        softNeeds.push_back({ boss, spellRange, "boss" });
     }
 
     // In a boss encounter the stand is a spot in the bot's own band of the target - its heal reach for the
@@ -6752,8 +6745,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         return nullptr;
     };
 
-    // The count of `softNeeds` (the raid healer's hurt members, a priority add dealer's bosses) a stand at (x, y, z)
-    // misses (out of reach or out of sight).
+    // The raid healer's count: the members of `softNeeds` a stand at (x, y, z) misses (out of reach or out of sight).
     auto softMisses = [&](float x, float y, float z, float margin, Unit** first) -> uint32
     {
         uint32 n = 0;
@@ -6946,7 +6938,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             return;
         }
         Candidate c{ x, y, z, me->GetExactDist(x, y, z), -1.0f, false, from };
-        if (!softNeeds.empty())
+        if (raidHealer)
             c.Soft = softMisses(x, y, z, BOT_ENGAGE_RANGE_MARGIN, nullptr);
         (strict ? candidates : relaxed).push_back(c);
     };
