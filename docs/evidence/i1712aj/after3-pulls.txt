@@ -1,0 +1,160 @@
+=== encounter 20 (instance 20) kill 200.8 s
+deaths: 0 -
+  set 1 t=27.5: tank Vlaetheikja, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 4.3 yd; slam z 468.4 tank 5.2 yd
+  set 2 t=103.5: tank Dalithja, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 4.3 yd; slam z 468.4 tank 4.5 yd
+  1310371: 1188726 taken, 6 hits
+  1289153: 0 taken, 0 hits
+  swap t=8.0 Dalithja takes Vexhul from Vlaetheikja (one_boss_each, 0 stacks) taunted
+  swap t=36.0 Dalithja takes Ithraz from Vlaetheikja (stacks, 3 stacks) taunted
+  swap t=36.2 Vlaetheikja takes Vexhul from Dalithja (one_boss_each, 0 stacks) taunted
+  swap t=126.0 Vlaetheikja takes Ithraz from Dalithja (stacks, 3 stacks) taunted
+  swap t=130.5 Dalithja takes Vexhul from Vlaetheikja (one_boss_each, 0 stacks) taunted
+  pool entries 10 (bed 0), left 9, exit median 3.9 s, worst 5.728
+    Gelchanesja t=90.4 shallow exit 3.9 s
+    Dalithja t=4.9 shallow exit 1.0 s
+    Dalithja t=143.1 shallow exit 0.8 s
+    Dalithja t=195.1 shallow exit never
+    Rasarrja t=88.2 shallow exit 2.5 s
+    Brardulja t=56.7 shallow exit 5.1 s
+    Lougaemja t=136.9 shallow exit 5.7 s
+    Liagletoxja t=55.4 shallow exit 1.0 s
+    Liagletoxja t=57.4 shallow exit 4.6 s
+    Telfloselja t=194.0 shallow exit 4.3 s
+=== encounter 21 (instance 23) kill 201.0 s
+deaths: 0 -
+  set 1 t=27.5: tank Vlaetheikjd, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 5.4 yd; slam z 468.4 tank 5.8 yd
+  set 2 t=103.5: tank Dalithjd, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 2.8 yd; slam z 468.4 tank 5.0 yd
+  1310371: 1093257 taken, 6 hits
+  1289153: 0 taken, 0 hits
+  swap t=36.0 Dalithjd takes Ithraz from Vlaetheikjd (stacks, 3 stacks) taunted
+  swap t=36.2 Vlaetheikjd takes Vexhul from Dalithjd (one_boss_each, 0 stacks) taunted
+  swap t=142.6 Vlaetheikjd takes Ithraz from Dalithjd (stacks, 3 stacks) taunted
+  swap t=143.0 Dalithjd takes Vexhul from Vlaetheikjd (one_boss_each, 0 stacks) taunted
+  pool entries 18 (bed 0), left 18, exit median 1.7 s, worst 37.215
+    Gelchanesjd t=88.3 shallow exit 5.8 s
+    Gelchanesjd t=185.9 shallow exit 1.7 s
+    Dalithjd t=5.2 shallow exit 1.0 s
+    Dalithjd t=57.9 shallow exit 37.2 s
+    Fivliashekjd t=106.3 shallow exit 0.5 s
+    Tukriacheljd t=130.5 shallow exit 0.7 s
+    Theizakjd t=103.6 shallow exit 0.7 s
+    Shadaflelmjd t=54.4 shallow exit 0.5 s
+    Shadaflelmjd t=125.1 shallow exit 5.7 s
+    Livlajd t=97.9 shallow exit 1.4 s
+    Livlajd t=146.2 shallow exit 1.2 s
+    Zargomunjd t=49.0 shallow exit 0.3 s
+    Rasarrjd t=54.4 shallow exit 0.3 s
+    Lougaemjd t=50.7 shallow exit 6.1 s
+    Lougaemjd t=91.8 shallow exit 2.5 s
+    Liagletoxjd t=124.5 shallow exit 8.3 s
+    Vlunoujd t=124.9 shallow exit 8.2 s
+    Boushorthjd t=125.2 shallow exit 5.5 s
+=== encounter 22 (instance 22) kill 198.3 s
+deaths: 0 -
+  set 1 t=27.5: tank Vlaetheikjc, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 3.5 yd; slam z 468.4 tank 7.0 yd
+  set 2 t=103.5: tank Dalithjc, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 3.2 yd; slam z 468.4 tank 7.0 yd
+  1310371: 793660 taken, 5 hits
+  1289153: 0 taken, 0 hits
+  swap t=8.0 Dalithjc takes Vexhul from Vlaetheikjc (one_boss_each, 0 stacks) taunted
+  swap t=36.0 Dalithjc takes Ithraz from Vlaetheikjc (stacks, 3 stacks) taunted
+  swap t=36.2 Vlaetheikjc takes Vexhul from Dalithjc (one_boss_each, 0 stacks) taunted
+  swap t=129.3 Vlaetheikjc takes Ithraz from Dalithjc (stacks, 3 stacks) taunted
+  swap t=129.7 Dalithjc takes Vexhul from Vlaetheikjc (one_boss_each, 0 stacks) taunted
+  pool entries 14 (bed 0), left 14, exit median 1.9 s, worst 8.878
+    Gelchanesjc t=4.7 shallow exit 1.0 s
+    Gelchanesjc t=50.5 shallow exit 2.3 s
+    Gelchanesjc t=136.3 shallow exit 4.6 s
+    Gelchanesjc t=142.5 shallow exit 0.4 s
+    Gelchanesjc t=147.5 shallow exit 0.8 s
+    Vlaetheikjc t=135.4 shallow exit 4.0 s
+    Dalithjc t=141.3 shallow exit 0.8 s
+    Gortrudejc t=54.4 shallow exit 1.9 s
+    Gortrudejc t=134.4 shallow exit 1.5 s
+    Rasarrjc t=185.1 shallow exit 1.1 s
+    Brarduljc t=57.6 shallow exit 8.9 s
+    Telfloseljc t=58.0 shallow exit 8.6 s
+    Boushorthjc t=87.9 shallow exit 3.8 s
+    Boushorthjc t=185.1 shallow exit 1.2 s
+=== encounter 23 (instance 21) kill 200.6 s
+deaths: 0 -
+  set 1 t=27.5: tank Vlaetheikjb, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 3.4 yd; slam z 468.4 tank 6.9 yd
+  set 2 t=103.5: tank Dalithjb, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 3.5 yd; slam z 468.4 tank 6.8 yd
+  1310371: 1127341 taken, 6 hits
+  1289153: 0 taken, 0 hits
+  swap t=8.2 Dalithjb takes Vexhul from Vlaetheikjb (one_boss_each, 0 stacks) taunted
+  swap t=36.0 Dalithjb takes Ithraz from Vlaetheikjb (stacks, 3 stacks) taunted
+  swap t=36.2 Vlaetheikjb takes Vexhul from Dalithjb (one_boss_each, 0 stacks) taunted
+  swap t=126.0 Vlaetheikjb takes Ithraz from Dalithjb (stacks, 3 stacks) taunted
+  swap t=130.2 Dalithjb takes Vexhul from Vlaetheikjb (one_boss_each, 0 stacks) taunted
+  pool entries 24 (bed 0), left 23, exit median 2.2 s, worst 30.643
+    Gelchanesjb t=4.9 shallow exit 0.9 s
+    Gelchanesjb t=51.9 shallow exit 0.8 s
+    Gelchanesjb t=89.3 shallow exit 0.3 s
+    Gelchanesjb t=97.2 shallow exit 0.7 s
+    Vlaetheikjb t=180.2 shallow exit never
+    Dalithjb t=58.8 shallow exit 7.6 s
+    Dalithjb t=141.3 shallow exit 0.9 s
+    Dalithjb t=187.6 shallow exit 3.0 s
+    Theizakjb t=91.2 shallow exit 30.6 s
+    Theizakjb t=183.3 shallow exit 1.5 s
+    Shadaflelmjb t=56.2 shallow exit 3.5 s
+    Shadaflelmjb t=131.5 shallow exit 2.2 s
+    Zargomunjb t=61.6 shallow exit 1.4 s
+    Zargomunjb t=131.8 shallow exit 11.3 s
+    Brarduljb t=56.6 shallow exit 6.4 s
+    Brarduljb t=88.8 shallow exit 1.6 s
+    Brarduljb t=92.5 shallow exit 2.1 s
+    Lougaemjb t=88.2 shallow exit 2.5 s
+    Lougaemjb t=131.5 shallow exit 2.0 s
+    Shargloufljb t=93.8 shallow exit 1.0 s
+    Vlunoujb t=93.7 shallow exit 2.7 s
+    Vlunoujb t=131.0 shallow exit 2.7 s
+    Sashegelnjb t=88.5 shallow exit 3.7 s
+    Sashegelnjb t=127.4 shallow exit 3.7 s
+=== encounter 24 (instance 25) kill 198.9 s
+deaths: 1 Vexhul 1294605 x1
+  death Traefoumiajf t=173.5 spell 1294605
+  set 1 t=27.5: tank Vlaetheikjf, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 4.2 yd; slam z 468.4 tank 4.0 yd
+  set 2 t=103.5: tank Dalithjf, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 3.7 yd; slam z 468.4 tank 6.8 yd
+  1310371: 945070 taken, 6 hits
+  1289153: 0 taken, 0 hits
+  swap t=8.0 Dalithjf takes Vexhul from Vlaetheikjf (one_boss_each, 0 stacks) taunted
+  swap t=36.0 Dalithjf takes Ithraz from Vlaetheikjf (stacks, 3 stacks) taunted
+  swap t=36.2 Vlaetheikjf takes Vexhul from Dalithjf (one_boss_each, 0 stacks) taunted
+  swap t=126.0 Vlaetheikjf takes Ithraz from Dalithjf (stacks, 3 stacks) taunted
+  swap t=126.6 Dalithjf takes Vexhul from Vlaetheikjf (one_boss_each, 0 stacks) taunted
+  pool entries 13 (bed 0), left 13, exit median 1.1 s, worst 6.676
+    Gelchanesjf t=4.8 shallow exit 1.0 s
+    Gelchanesjf t=14.9 shallow exit 0.8 s
+    Gelchanesjf t=49.4 shallow exit 0.8 s
+    Gelchanesjf t=89.5 shallow exit 0.5 s
+    Gelchanesjf t=95.5 shallow exit 1.5 s
+    Gelchanesjf t=141.3 shallow exit 1.1 s
+    Dalithjf t=142.0 shallow exit 0.8 s
+    Theizakjf t=90.7 shallow exit 0.5 s
+    Shadaflelmjf t=140.3 shallow exit 3.2 s
+    Gortrudejf t=62.2 shallow exit 4.4 s
+    Brarduljf t=92.0 shallow exit 2.2 s
+    Vlunoujf t=136.4 shallow exit 6.7 s
+    Sashegelnjf t=133.0 shallow exit 3.0 s
+=== encounter 25 (instance 24) kill 196.5 s
+deaths: 1 Vexhul 0 x1
+  death Zargomunje t=2.8 spell 0
+  set 1 t=27.5: tank Vlaetheikje, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 2.5 yd; slam z 468.4 tank 5.2 yd
+  set 2 t=103.5: tank Dalithje, soaked 3/3, shattered 0; slam z 468.4 tank 0.0 yd; slam z 468.4 tank 5.2 yd; slam z 468.4 tank 5.8 yd
+  1310371: 961657 taken, 5 hits
+  1289153: 0 taken, 0 hits
+  swap t=16.2 Dalithje takes Vexhul from Vlaetheikje (one_boss_each, 0 stacks) taunted
+  swap t=36.0 Dalithje takes Ithraz from Vlaetheikje (stacks, 3 stacks) taunted
+  swap t=36.1 Vlaetheikje takes Vexhul from Dalithje (one_boss_each, 0 stacks) taunted
+  swap t=126.0 Vlaetheikje takes Ithraz from Dalithje (stacks, 3 stacks) taunted
+  swap t=126.7 Dalithje takes Vexhul from Vlaetheikje (one_boss_each, 0 stacks) taunted
+  pool entries 8 (bed 0), left 8, exit median 1.0 s, worst 2.609
+    Gelchanesje t=6.8 shallow exit 1.2 s
+    Gelchanesje t=52.1 shallow exit 0.9 s
+    Gelchanesje t=97.6 shallow exit 1.2 s
+    Gelchanesje t=143.8 shallow exit 0.8 s
+    Dalithje t=4.9 shallow exit 1.0 s
+    Dalithje t=144.3 shallow exit 0.8 s
+    Salelsje t=139.7 shallow exit 2.6 s
+    Vlunouje t=55.5 shallow exit 0.8 s
