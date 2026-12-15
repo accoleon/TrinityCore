@@ -87,6 +87,8 @@ enum MageSpells
     SPELL_MAGE_CLEARCASTING_BUFF                 = 263725,
     SPELL_MAGE_COMET_STORM_DAMAGE                = 153596,
     SPELL_MAGE_COMET_STORM_VISUAL                = 228601,
+    SPELL_MAGE_COMET_STORM_OVERRIDE              = 1247778,
+    SPELL_MAGE_RAY_OF_FROST                      = 205021,
     SPELL_MAGE_CONE_OF_COLD                      = 120,
     SPELL_MAGE_CONE_OF_COLD_SLOW                 = 212792,
     SPELL_MAGE_CONJURE_REFRESHMENT               = 116136,
@@ -1337,11 +1339,13 @@ private:
 };
 
 // 153595 - Comet Storm (launch)
+// Comet Storm! 1247778 replaces Ray of Frost with Comet Storm until Comet Storm is cast: the cast spends it, so the next
+// press is Ray of Frost again, on its own cooldown
 class spell_mage_comet_storm : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_MAGE_COMET_STORM_VISUAL });
+        return ValidateSpellInfo({ SPELL_MAGE_COMET_STORM_VISUAL, SPELL_MAGE_COMET_STORM_OVERRIDE });
     }
 
     void EffectHit(SpellEffIndex /*effIndex*/)
@@ -1349,9 +1353,31 @@ class spell_mage_comet_storm : public SpellScript
         GetCaster()->m_Events.AddEventAtOffset(new CometStormEvent(GetCaster(), GetSpell()->m_castId, *GetHitDest()), randtime(100ms, 275ms));
     }
 
+    void SpendOverride() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_MAGE_COMET_STORM_OVERRIDE);
+    }
+
     void Register() override
     {
         OnEffectHit += SpellEffectFn(spell_mage_comet_storm::EffectHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_mage_comet_storm::SpendOverride);
+    }
+};
+
+// 1247777 - Comet Storm (talent)
+// its proc aura carries no spell filter: only a cast of Ray of Frost grants Comet Storm! 1247778
+class spell_mage_comet_storm_talent : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id == SPELL_MAGE_RAY_OF_FROST;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_mage_comet_storm_talent::CheckProc);
     }
 };
 
@@ -4154,6 +4180,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_prismatic_bolt_splash);
     RegisterSpellScript(spell_mage_cold_snap);
     RegisterSpellScript(spell_mage_comet_storm);
+    RegisterSpellScript(spell_mage_comet_storm_talent);
     RegisterSpellScript(spell_mage_comet_storm_damage);
     RegisterSpellScript(spell_mage_cone_of_cold);
     RegisterSpellScript(spell_mage_conjure_refreshment);
