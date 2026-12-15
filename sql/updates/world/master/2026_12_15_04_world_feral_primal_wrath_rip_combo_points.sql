@@ -3,10 +3,12 @@
 -- Primal Fury 159286 procs on a critical strike of a combo point generator only; Killing Strikes 441824 procs on Ravage
 -- 441591 and arms Ravage on the first Tiger's Fury 5217 after entering combat; Tiger's Fury grants Savage Fury 449646; Frantic
 -- Momentum 391875 and Sudden Ambush 384667 proc on finishers by combo points spent; Sudden Ambush 1244483 is spent by the Rake,
--- Shred or Swipe it empowers; Claw Rampage 441835 makes Ravage from Shred or Swipe during Berserk.
+-- Shred or Swipe it empowers; Claw Rampage 441835 makes Ravage from Shred or Swipe during Berserk; Ferocious Bite and Ravage
+-- apply Sabertooth 391722 and strike the other enemies with Rampant Ferocity 391710; Ravage applies Dreadful Wound 441812.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_dru_primal_wrath','spell_dru_soul_of_the_forest_cat',
     'spell_dru_berserk_combo_generator','spell_dru_primal_fury','spell_dru_killing_strikes','spell_dru_tigers_fury_killing_strikes',
-    'spell_dru_finisher_chance_per_combo_point','spell_dru_claw_rampage');
+    'spell_dru_finisher_chance_per_combo_point','spell_dru_claw_rampage','spell_dru_ferocious_bite_secondary',
+    'spell_dru_rampant_ferocity','spell_dru_ravage_dreadful_wound');
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (285381,'spell_dru_primal_wrath'),
 (22568,'spell_dru_soul_of_the_forest_cat'),
@@ -24,7 +26,11 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (5217,'spell_dru_tigers_fury_killing_strikes'),
 (391875,'spell_dru_finisher_chance_per_combo_point'),
 (384667,'spell_dru_finisher_chance_per_combo_point'),
-(441835,'spell_dru_claw_rampage');
+(441835,'spell_dru_claw_rampage'),
+(22568,'spell_dru_ferocious_bite_secondary'),
+(441591,'spell_dru_ferocious_bite_secondary'),
+(391710,'spell_dru_rampant_ferocity'),
+(441591,'spell_dru_ravage_dreadful_wound');
 
 -- Primal Fury: a critical strike only (HitMask 2), once per cast (100 ms), on the client's proc flags.
 DELETE FROM `spell_proc` WHERE `SpellId` = 159286;

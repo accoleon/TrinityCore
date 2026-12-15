@@ -51,6 +51,12 @@ enum DruidSpells
     SPELL_DRUID_ABUNDANCE                      = 207383,
     SPELL_DRUID_BERSERK_CAT                    = 106951,
     SPELL_DRUID_SAVAGE_FURY_TALENT             = 449645,
+    SPELL_DRUID_DREADFUL_WOUND_TALENT          = 441809,
+    SPELL_DRUID_DREADFUL_WOUND                 = 441812,
+    SPELL_DRUID_RAMPANT_FEROCITY_TALENT        = 391709,
+    SPELL_DRUID_RAMPANT_FEROCITY               = 391710,
+    SPELL_DRUID_SABERTOOTH_TALENT              = 202031,
+    SPELL_DRUID_SABERTOOTH                     = 391722,
     SPELL_DRUID_SAVAGE_FURY                    = 449646,
     SPELL_DRUID_FERAL_FRENZY_STRIKE            = 274838,
     SPELL_DRUID_KILLING_STRIKES                = 441824,
@@ -1555,6 +1561,111 @@ class spell_dru_claw_rampage : public AuraScript
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_claw_rampage::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_dru_claw_rampage::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
+};
+
+// 22568 - Ferocious Bite, 441591 - Ravage
+// on the primary target: Sabertooth 202031 puts 391722 on it (effect 1 percent more bleed damage from the druid per combo
+// point spent), and Rampant Ferocity 391709 strikes every other enemy within 8 yd of it with 391710 times the combo points;
+// a free bite (Apex Predator's Craving) counts as 5 combo points
+class spell_dru_ferocious_bite_secondary : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_SABERTOOTH, SPELL_DRUID_RAMPANT_FEROCITY })
+            && ValidateSpellEffect({ { SPELL_DRUID_SABERTOOTH_TALENT, EFFECT_1 } });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target != GetExplTargetUnit() || GetHitDamage() <= 0)
+            return;
+
+        int32 comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        if (comboPoints <= 0)
+            comboPoints = 5;
+
+        if (AuraEffect const* sabertooth = caster->GetAuraEffect(SPELL_DRUID_SABERTOOTH_TALENT, EFFECT_1))
+        {
+            int32 amount = sabertooth->GetAmount() * comboPoints;
+            caster->CastSpell(target, SPELL_DRUID_SABERTOOTH, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell(),
+                .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, amount }, { SPELLVALUE_BASE_POINT1, amount }, { SPELLVALUE_BASE_POINT2, amount } }
+            });
+        }
+
+        if (!caster->HasAura(SPELL_DRUID_RAMPANT_FEROCITY_TALENT))
+            return;
+
+        std::list<Unit*> enemies;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(target, caster, 8.0f);
+        Trinity::UnitListSearcher searcher(target, enemies, check);
+        Cell::VisitAllObjects(target, searcher, 8.0f);
+        for (Unit* enemy : enemies)
+        {
+            if (enemy == target || !enemy->IsAlive() || !caster->IsValidAttackTarget(enemy))
+                continue;
+
+            caster->CastSpell(enemy, SPELL_DRUID_RAMPANT_FEROCITY, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell(),
+                .CustomArg = comboPoints
+            });
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_ferocious_bite_secondary::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 391710 - Rampant Ferocity
+// damage times the combo points of the bite that cast it
+class spell_dru_rampant_ferocity : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (int32 const* comboPoints = std::any_cast<int32>(&GetSpell()->m_customArg))
+            pctMod *= float(*comboPoints);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dru_rampant_ferocity::CalculateDamage);
+    }
+};
+
+// 441591 - Ravage
+// Dreadful Wound 441809: each enemy Ravage strikes bleeds with 441812
+class spell_dru_ravage_dreadful_wound : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_DREADFUL_WOUND });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !caster->HasAura(SPELL_DRUID_DREADFUL_WOUND_TALENT) || !_struck.insert(target->GetGUID()).second)
+            return;
+
+        caster->CastSpell(target, SPELL_DRUID_DREADFUL_WOUND, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_ravage_dreadful_wound::HandleHit, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+
+    GuidUnorderedSet _struck;
 };
 
 // 5217 - Tiger's Fury
@@ -5933,6 +6044,9 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_tigers_fury_killing_strikes);
     RegisterSpellScript(spell_dru_finisher_chance_per_combo_point);
     RegisterSpellScript(spell_dru_claw_rampage);
+    RegisterSpellScript(spell_dru_ferocious_bite_secondary);
+    RegisterSpellScript(spell_dru_rampant_ferocity);
+    RegisterSpellScript(spell_dru_ravage_dreadful_wound);
     RegisterSpellScript(spell_dru_flower_walk);
     RegisterSpellScript(spell_dru_flower_walk_heal);
     RegisterSpellScript(spell_dru_forms_trinket);
