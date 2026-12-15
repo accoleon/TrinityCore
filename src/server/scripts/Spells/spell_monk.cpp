@@ -2084,7 +2084,11 @@ class spell_monk_way_of_the_crane_spinning_crane_kick : public SpellScript
 
     bool Load() override
     {
-        return GetCaster()->HasAura(SPELL_MONK_WAY_OF_THE_CRANE);
+        if (GetCaster()->HasAura(SPELL_MONK_WAY_OF_THE_CRANE))
+            return true;
+        if (Player const* monk = GetCaster()->ToPlayer(); monk && monk->HasSpell(SPELL_MONK_WAY_OF_THE_CRANE))
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Way of the Crane 388779 of {}: known, aura missing at Spinning Crane Kick 107270", monk->GetName());
+        return false;
     }
 
     void SumDamage()
@@ -2097,7 +2101,11 @@ class spell_monk_way_of_the_crane_spinning_crane_kick : public SpellScript
         Unit* caster = GetCaster();
         AuraEffect const* pct = caster->GetAuraEffect(SPELL_MONK_WAY_OF_THE_CRANE, EFFECT_0);
         if (!pct || _damage <= 0)
+        {
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Way of the Crane 388779 of {}: no heal (aura effect {}, damage {})",
+                caster->GetName(), pct ? 1 : 0, _damage);
             return;
+        }
         // EFFECT_3 is a plain dummy effect (no aura): its value is read from the spell
         int32 const targets = sSpellMgr->AssertSpellInfo(SPELL_MONK_WAY_OF_THE_CRANE, DIFFICULTY_NONE)->GetEffect(EFFECT_3).CalcValueAsInt(caster);
         int32 const heal = int32(CalculatePct(_damage, pct->GetAmount()));
