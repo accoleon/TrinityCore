@@ -251,11 +251,16 @@ namespace VMAP
                 data.floorZ = info.ground_Z;
                 if (!IsVMAPDisabledForPtr(mapId, VMAP_DISABLE_LIQUIDSTATUS))
                 {
-                    uint32 liquidType = info.hitModel->GetLiquidType(); // entry from LiquidType.dbc
                     float liquidLevel;
-                    if (!reqLiquidType || (GetLiquidFlagsPtr(liquidType) & *reqLiquidType))
-                        if (info.hitInstance->GetLiquidLevel(pos, info.hitModel, liquidLevel))
+                    GroupModel const* liquidModel = info.hitModel;
+                    if (!info.hitInstance->GetLiquidLevel(pos, liquidModel, liquidLevel))
+                        liquidModel = info.hitInstance->FindLiquidGroup(pos, info.ground_Z, liquidLevel);
+                    if (liquidModel)
+                    {
+                        uint32 liquidType = liquidModel->GetLiquidType(); // entry from LiquidType.dbc
+                        if (!reqLiquidType || (GetLiquidFlagsPtr(liquidType) & *reqLiquidType))
                             data.liquidInfo.emplace(liquidType, liquidLevel);
+                    }
                 }
 
                 if (!IsVMAPDisabledForPtr(mapId, VMAP_DISABLE_AREAFLAG))

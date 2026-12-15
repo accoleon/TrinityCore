@@ -116,6 +116,50 @@ namespace VMAP
         return false;
     }
 
+    // A WMO can hold a room's liquid in a group other than the one holding its floor. Takes the liquid of a group whose
+    // bound contains the point and whose liquid tiles cover it, when that surface lies above the floor under the point
+    // and no geometry of the model separates the point from a surface above it.
+    GroupModel const* ModelInstance::FindLiquidGroup(G3D::Vector3 const& p, float groundZ, float& liqHeight) const
+    {
+        if (!iModel || iModel->IsM2())
+            return nullptr;
+
+        Vector3 pModel = iInvRot * (p - iPos) * iInvScale;
+        Vector3 upModel = iInvRot * Vector3(0.f, 0.f, 1.f);
+        GroupModel const* found = nullptr;
+        for (GroupModel const& group : iModel->getGroupModels())
+        {
+            WmoLiquid const* liquid = group.GetLiquid();
+            if (!liquid || !liquid->GetFlagsStorage())
+                continue;
+
+            if (!group.GetBound().contains(pModel))
+                continue;
+
+            float zModel;
+            if (!group.GetLiquidLevel(pModel, zModel))
+                continue;
+
+            float level = (Vector3(pModel.x, pModel.y, zModel) * iInvRot * iScale + iPos).z;
+            if (level <= groundZ)
+                continue;
+
+            if (found && level <= liqHeight)
+                continue;
+
+            if (level > p.z)
+            {
+                float distance = (level - p.z) * iInvScale;
+                if (iModel->IntersectRay(G3D::Ray(pModel, upModel), distance, true, ModelIgnoreFlags::Nothing))
+                    continue;
+            }
+
+            found = &group;
+            liqHeight = level;
+        }
+        return found;
+    }
+
     bool ModelSpawn::readFromFile(FILE* rf, ModelSpawn& spawn)
     {
         uint32 check = 0, nameLen;
