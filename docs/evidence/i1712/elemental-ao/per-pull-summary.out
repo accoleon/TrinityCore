@@ -1,0 +1,130 @@
+before-pull2.json: enc 2 kill 193.7 s (ref 160.2 s); raid 2833/3418 k/s (0.83); deaths 0
+  Livlabb vs Shaman-Elemental 1: 69.2/68.6 k/s (1.01); hard casts 62, median gap between hard-cast starts 1.78 s
+    Earth Shock      casts/min  6.82/ 6.74  per_cast  122760/ 170299  k/s  13.9/ 19.1 (0.73)
+    Lava Burst       casts/min 12.08/ 8.24  per_cast   91774/ 136865  k/s  18.5/ 18.8 (0.98)
+    Voltaic Blaze    casts/min  3.10/ 5.24  per_cast  106642/ 109891  k/s   5.5/  9.6 (0.57)
+    Lightning Bolt   casts/min 12.08/ 6.74  per_cast   57691/  85012  k/s  11.6/  9.6 (1.22)
+    Tempest          casts/min  1.55/ 0.00  per_cast  195007/      -  k/s   5.0/  0.0 (0.00)
+    Elemental Blast  casts/min  0.00/ 0.00  per_cast       -/      -  k/s   3.1/  0.0 (0.00)
+    Chain Lightning  casts/min  0.31/ 0.00  per_cast  153959/      -  k/s   0.8/  0.0 (0.00)
+    cooldown Stormkeeper 6/5
+    cooldown Ascendance 2/0
+before-pull3.json: enc 3 kill 197.2 s (ref 160.2 s); raid 2782/3418 k/s (0.81); deaths 0
+  Livlaba vs Shaman-Elemental 1: 64.7/68.6 k/s (0.94); hard casts 111, median gap between hard-cast starts 1.51 s
+    Earth Shock      casts/min  7.00/ 6.74  per_cast   91913/ 170299  k/s  10.7/ 19.1 (0.56)
+    Lava Burst       casts/min 12.17/ 8.24  per_cast   86223/ 136865  k/s  17.5/ 18.8 (0.93)
+    Voltaic Blaze    casts/min  3.65/ 5.24  per_cast   95638/ 109891  k/s   5.8/  9.6 (0.61)
+    Lightning Bolt   casts/min 11.26/ 6.74  per_cast   62819/  85012  k/s  11.8/  9.6 (1.23)
+    Tempest          casts/min  1.83/ 0.00  per_cast  198793/      -  k/s   6.0/  0.0 (0.00)
+    Elemental Blast  casts/min  0.00/ 0.00  per_cast       -/      -  k/s   1.8/  0.0 (0.00)
+    cooldown Stormkeeper 6/5
+    cooldown Ascendance 2/0
+before-pull4.json: enc 4 kill 202.8 s (ref 200.0 s); raid 2705/2742 k/s (0.99); deaths 0
+  Kicharrbc vs Shaman-Elemental 2: 154.9/207.6 k/s (0.75); hard casts 108, median gap between hard-cast starts 1.21 s
+    Lava Burst       casts/min 13.90/12.60  per_cast  186351/ 316932  k/s  43.2/ 66.5 (0.65)
+    Elemental Blast  casts/min  5.62/ 6.30  per_cast  427992/ 474064  k/s  40.1/ 49.8 (0.81)
+    Chain Lightning  casts/min 20.41/13.80  per_cast  126189/ 160940  k/s  42.9/ 37.0 (1.16)
+    Voltaic Blaze    casts/min  3.25/ 0.00  per_cast  117758/      -  k/s   6.4/  0.0 (0.00)
+    Lightning Bolt   casts/min  0.89/ 0.00  per_cast   32863/      -  k/s   0.5/  0.0 (0.00)
+    cooldown Stormkeeper 4/5
+    cooldown Ascendance 2/2
+  Vlotriakbc vs Shaman-Elemental 1: 166.1/225.3 k/s (0.74); hard casts 109, median gap between hard-cast starts 1.18 s
+    Lava Burst       casts/min 15.97/12.00  per_cast  200384/ 414967  k/s  53.3/ 83.0 (0.64)
+    Elemental Blast  casts/min  5.32/ 5.70  per_cast  357191/ 458327  k/s  31.7/ 43.5 (0.73)
+    Chain Lightning  casts/min 21.59/12.00  per_cast  131124/ 189321  k/s  47.2/ 37.9 (1.25)
+    Voltaic Blaze    casts/min  4.14/ 0.00  per_cast  111140/      -  k/s   7.7/  0.0 (0.00)
+    Lightning Bolt   casts/min  0.89/ 0.00  per_cast   68483/      -  k/s   1.0/  0.0 (0.00)
+    cooldown Stormkeeper 5/4
+    cooldown Ascendance 2/2
+before-pull5.json: enc 5 kill 201.2 s (ref 160.2 s); raid 2726/3418 k/s (0.80); deaths 0
+  Livlaca vs Shaman-Elemental 1: 64.4/68.6 k/s (0.94); hard casts 96, median gap between hard-cast starts 1.77 s
+    Earth Shock      casts/min  6.26/ 6.74  per_cast  130779/ 170299  k/s  13.6/ 19.1 (0.71)
+    Lava Burst       casts/min 11.03/ 8.24  per_cast   90979/ 136865  k/s  16.7/ 18.8 (0.89)
+    Voltaic Blaze    casts/min  3.88/ 5.24  per_cast   94022/ 109891  k/s   6.1/  9.6 (0.63)
+    Lightning Bolt   casts/min 11.03/ 6.74  per_cast   59940/  85012  k/s  11.0/  9.6 (1.15)
+    Tempest          casts/min  1.49/ 0.00  per_cast  215804/      -  k/s   5.4/  0.0 (0.00)
+    Elemental Blast  casts/min  0.00/ 0.00  per_cast       -/      -  k/s   1.5/  0.0 (0.00)
+    cooldown Stormkeeper 6/5
+    cooldown Ascendance 2/0
+before-pull6.json: enc 6 kill 201.8 s (ref 160.2 s); raid 2718/3418 k/s (0.80); deaths 0
+  Livlacb vs Shaman-Elemental 1: 62.0/68.6 k/s (0.90); hard casts 106, median gap between hard-cast starts 1.77 s
+    Earth Shock      casts/min  6.24/ 6.74  per_cast  104437/ 170299  k/s  10.9/ 19.1 (0.57)
+    Lava Burst       casts/min 10.70/ 8.24  per_cast   86500/ 136865  k/s  15.4/ 18.8 (0.82)
+    Voltaic Blaze    casts/min  4.16/ 5.24  per_cast  101584/ 109891  k/s   7.0/  9.6 (0.73)
+    Lightning Bolt   casts/min  9.81/ 6.74  per_cast   62608/  85012  k/s  10.2/  9.6 (1.07)
+    Tempest          casts/min  1.49/ 0.00  per_cast  236074/      -  k/s   5.8/  0.0 (0.00)
+    Chain Lightning  casts/min  0.59/ 0.00  per_cast   71978/      -  k/s   0.7/  0.0 (0.00)
+    Elemental Blast  casts/min  0.00/ 0.00  per_cast       -/      -  k/s   0.2/  0.0 (0.00)
+    cooldown Stormkeeper 6/5
+    cooldown Ascendance 2/0
+before-pull7.json: enc 7 kill 196.4 s (ref 200.0 s); raid 2794/2742 k/s (1.02); deaths 0
+  Kicharrcc vs Shaman-Elemental 2: 182.3/207.6 k/s (0.88); hard casts 189, median gap between hard-cast starts 1.20 s
+    Lava Burst       casts/min 16.80/12.60  per_cast  194394/ 316932  k/s  54.4/ 66.5 (0.82)
+    Elemental Blast  casts/min  6.42/ 6.30  per_cast  346909/ 474064  k/s  37.1/ 49.8 (0.75)
+    Chain Lightning  casts/min 20.78/13.80  per_cast  154715/ 160940  k/s  53.6/ 37.0 (1.45)
+    Voltaic Blaze    casts/min  4.28/ 0.00  per_cast  111560/      -  k/s   8.0/  0.0 (0.00)
+    Lightning Bolt   casts/min  1.53/ 0.00  per_cast   73517/      -  k/s   1.9/  0.0 (0.00)
+    cooldown Stormkeeper 5/5
+    cooldown Ascendance 2/2
+  Vlotriakcc vs Shaman-Elemental 1: 176.1/225.3 k/s (0.78); hard casts 184, median gap between hard-cast starts 1.20 s
+    Lava Burst       casts/min 15.58/12.00  per_cast  214355/ 414967  k/s  55.7/ 83.0 (0.67)
+    Elemental Blast  casts/min  5.81/ 5.70  per_cast  374530/ 458327  k/s  36.2/ 43.5 (0.83)
+    Chain Lightning  casts/min 19.25/12.00  per_cast  141031/ 189321  k/s  45.2/ 37.9 (1.20)
+    Voltaic Blaze    casts/min  4.89/ 0.00  per_cast  120418/      -  k/s   9.8/  0.0 (0.00)
+    Lightning Bolt   casts/min  1.53/ 0.00  per_cast   74806/      -  k/s   1.9/  0.0 (0.00)
+    cooldown Stormkeeper 5/4
+    cooldown Ascendance 2/2
+after-pull11.json: enc 11 kill 198.2 s (ref 160.2 s); raid 2767/3418 k/s (0.81); deaths 0
+  Livladb vs Shaman-Elemental 1: 70.1/68.6 k/s (1.02); hard casts 61, median gap between hard-cast starts 1.77 s
+    Earth Shock      casts/min  6.05/ 6.74  per_cast  132847/ 170299  k/s  13.4/ 19.1 (0.70)
+    Lava Burst       casts/min 11.50/ 8.24  per_cast  104317/ 136865  k/s  20.0/ 18.8 (1.06)
+    Voltaic Blaze    casts/min  3.93/ 5.24  per_cast   94051/ 109891  k/s   6.2/  9.6 (0.64)
+    Lightning Bolt   casts/min 10.90/ 6.74  per_cast   66386/  85012  k/s  12.1/  9.6 (1.26)
+    Tempest          casts/min  2.12/ 0.00  per_cast  191465/      -  k/s   6.8/  0.0 (0.00)
+    Elemental Blast  casts/min  0.00/ 0.00  per_cast       -/      -  k/s   1.7/  0.0 (0.00)
+    cooldown Stormkeeper 6/5
+    cooldown Ascendance 2/0
+after-pull12.json: enc 12 kill 202.7 s (ref 200.0 s); raid 2706/2742 k/s (0.99); deaths 0
+  Kicharrdc vs Shaman-Elemental 2: 176.0/207.6 k/s (0.85); hard casts 107, median gap between hard-cast starts 1.18 s
+    Lava Burst       casts/min 15.10/12.60  per_cast  205314/ 316932  k/s  51.7/ 66.5 (0.78)
+    Elemental Blast  casts/min  6.22/ 6.30  per_cast  436664/ 474064  k/s  45.2/ 49.8 (0.91)
+    Chain Lightning  casts/min 20.13/13.80  per_cast  132074/ 160940  k/s  44.3/ 37.0 (1.20)
+    Voltaic Blaze    casts/min  4.14/ 0.00  per_cast  121214/      -  k/s   8.4/  0.0 (0.00)
+    Lightning Bolt   casts/min  1.18/ 0.00  per_cast  105842/      -  k/s   2.1/  0.0 (0.00)
+    cooldown Stormkeeper 5/5
+    cooldown Ascendance 2/2
+  Vlotriakdc vs Shaman-Elemental 1: 172.6/225.3 k/s (0.77); hard casts 97, median gap between hard-cast starts 1.21 s
+    Lava Burst       casts/min 15.39/12.00  per_cast  227426/ 414967  k/s  58.3/ 83.0 (0.70)
+    Elemental Blast  casts/min  5.03/ 5.70  per_cast  403686/ 458327  k/s  33.9/ 43.5 (0.78)
+    Chain Lightning  casts/min 17.76/12.00  per_cast  145335/ 189321  k/s  43.0/ 37.9 (1.14)
+    Voltaic Blaze    casts/min  4.74/ 0.00  per_cast  120357/      -  k/s   9.5/  0.0 (0.00)
+    Lightning Bolt   casts/min  1.78/ 0.00  per_cast   58428/      -  k/s   1.7/  0.0 (0.00)
+    cooldown Stormkeeper 5/4
+    cooldown Ascendance 2/2
+after-pull13.json: enc 13 kill 202.6 s (ref 160.2 s); raid 2707/3418 k/s (0.79); deaths 0
+  Livlada vs Shaman-Elemental 1: 69.9/68.6 k/s (1.02); hard casts 61, median gap between hard-cast starts 1.77 s
+    Earth Shock      casts/min  6.51/ 6.74  per_cast   97665/ 170299  k/s  10.6/ 19.1 (0.55)
+    Lava Burst       casts/min 11.55/ 8.24  per_cast  109091/ 136865  k/s  21.0/ 18.8 (1.12)
+    Voltaic Blaze    casts/min  3.85/ 5.24  per_cast   97507/ 109891  k/s   6.3/  9.6 (0.65)
+    Lightning Bolt   casts/min 12.73/ 6.74  per_cast   60017/  85012  k/s  12.7/  9.6 (1.33)
+    Tempest          casts/min  1.78/ 0.00  per_cast  206032/      -  k/s   6.1/  0.0 (0.00)
+    Elemental Blast  casts/min  0.00/ 0.00  per_cast       -/      -  k/s   2.2/  0.0 (0.00)
+    Chain Lightning  casts/min  0.30/ 0.00  per_cast   26377/      -  k/s   0.1/  0.0 (0.00)
+    cooldown Stormkeeper 7/5
+    cooldown Ascendance 2/0
+after-pull14.json: enc 14 kill 146.0 s (ref 141.2 s); raid 2118/2186 k/s (0.97); deaths 0
+  Shelnaemorne vs Shaman-Elemental 1: 72.4/53.0 k/s (1.37); hard casts 127, median gap between hard-cast starts 1.24 s
+    Lightning Bolt   casts/min 20.54/13.17  per_cast   54841/  62633  k/s  18.8/ 13.7 (1.37)
+    Lava Burst       casts/min 13.97/ 8.07  per_cast   69090/  68515  k/s  16.1/  9.2 (1.74)
+    Elemental Blast  casts/min  4.52/ 2.55  per_cast  227919/ 206036  k/s  17.2/  8.8 (1.96)
+    Tempest          casts/min  3.29/ 1.70  per_cast  112342/ 151380  k/s   6.2/  4.3 (1.44)
+    cooldown Stormkeeper 3/3
+    cooldown Ascendance 2/1
+after-pull15.json: enc 15 kill 152.8 s (ref 141.2 s); raid 2027/2186 k/s (0.93); deaths 0
+  Shelnaemornf vs Shaman-Elemental 1: 72.0/53.0 k/s (1.36); hard casts 129, median gap between hard-cast starts 1.35 s
+    Lightning Bolt   casts/min 20.42/13.17  per_cast   52966/  62633  k/s  18.0/ 13.7 (1.31)
+    Lava Burst       casts/min 14.14/ 8.07  per_cast   71998/  68515  k/s  17.0/  9.2 (1.84)
+    Elemental Blast  casts/min  5.50/ 2.55  per_cast  187758/ 206036  k/s  17.2/  8.8 (1.96)
+    Tempest          casts/min  3.53/ 1.70  per_cast   99564/ 151380  k/s   5.9/  4.3 (1.37)
+    cooldown Stormkeeper 4/3
+    cooldown Ascendance 2/1
