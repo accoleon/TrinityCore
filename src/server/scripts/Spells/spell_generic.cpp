@@ -6061,4 +6061,6 @@ void AddSC_generic_spell_scripts()
     RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_best_served_cold_proc", std::vector<uint32>{ 6572 });
     // 437118 Burst of Power: Lightning Strike
     RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_burst_of_power_proc", std::vector<uint32>{ 435791 });
+    // 456270 Snap Induction: Demoralizing Shout
+    RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_snap_induction_proc", std::vector<uint32>{ 1160 });
 }
