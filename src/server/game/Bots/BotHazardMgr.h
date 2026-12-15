@@ -413,6 +413,10 @@ namespace BotHazard
     void NotePendingCone(Unit const* caster, float radius, float arc, uint32 spellId, uint32 landsInMs,
         ObjectGuid exempt = ObjectGuid::Empty);
 
+    /// The same front arc along `facing` instead of the caster's facing now (a beam that turns: the arc it sweeps).
+    void NotePendingCone(Unit const* caster, float radius, float arc, float facing, uint32 spellId, uint32 landsInMs,
+        ObjectGuid exempt = ObjectGuid::Empty);
+
     /// A boss script's line strike shown while it winds up (a beam the spell data does not carry): a line `length` long
     /// and 2 * `halfWidth` wide from the caster along `facing`, until `landsInMs` from now. `exempt` is the unit the
     /// strike is meant for: no hazard for it.

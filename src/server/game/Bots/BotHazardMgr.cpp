@@ -2578,6 +2578,13 @@ void BotHazard::NotePendingCone(Unit const* caster, float radius, float arc, uin
 {
     if (!caster || !caster->IsInWorld())
         return;
+    NotePendingCone(caster, radius, arc, caster->GetOrientation(), spellId, landsInMs, exempt);
+}
+
+void BotHazard::NotePendingCone(Unit const* caster, float radius, float arc, float facing, uint32 spellId, uint32 landsInMs, ObjectGuid exempt)
+{
+    if (!caster || !caster->IsInWorld())
+        return;
     PendingImpact entry;
     entry.MapId = caster->GetMapId();
     entry.InstanceId = caster->GetInstanceId();
@@ -2588,7 +2595,7 @@ void BotHazard::NotePendingCone(Unit const* caster, float radius, float arc, uin
     entry.Y = caster->GetPositionY();
     entry.Radius = std::max(radius, MIN_RADIUS);
     entry.HalfAngle = arc * 0.5f;
-    entry.Facing = caster->GetOrientation();
+    entry.Facing = Position::NormalizeOrientation(facing);
     entry.LandsAtMs = int64(GameTime::GetGameTimeMS()) + int64(landsInMs);
     std::lock_guard<std::mutex> guard(g_spotLock);
     entry.Spot = ++g_nextSpot;
