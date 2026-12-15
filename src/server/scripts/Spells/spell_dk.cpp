@@ -3709,6 +3709,15 @@ static constexpr uint32 SPELL_VIRULENT_PLAGUE = 191587;
 static constexpr uint32 SPELL_VIRULENT_ERUPT = 1241167;
 static constexpr uint32 SPELL_DREAD_PLAGUE = 1240996;
 static constexpr uint32 SPELL_DREAD_ERUPT = 1241171;
+static constexpr uint32 SPELL_UNHOLY_AURA_TALENT = 377440;
+static constexpr uint32 SPELL_UNHOLY_AURA_HASTE = 1268917;
+static constexpr uint32 SPELL_FESTERING_STRIKE = 85948;
+static constexpr uint32 SPELL_FESTERING_SCYTHE_TALENT = 455397;
+static constexpr uint32 SPELL_FESTERING_SCYTHE_READY = 458123;
+static constexpr uint32 SPELL_FESTERING_SCYTHE_HASTE = 1241077;
+static constexpr uint32 SPELL_SCOURGE_STRIKE = 55090;
+static constexpr uint32 SPELL_VAMPIRIC_STRIKE = 433895;
+static constexpr uint32 SPELL_INFLICTION_OF_SORROW = 434143;
 static constexpr uint32 DATA_LORD_MAGUS_SECONDS = 1;
 
 // The owner's attack power share a Magus of the Dead or Lord of the Dead casts with (SimulationCraft midnight
@@ -3786,6 +3795,33 @@ void SummonLordIfReady(Unit* caster)
         caster->GetName(), required, remaining.count() / 1000);
 }
 
+// Unholy Aura 377440: each Magus of the Dead grants the talent's effect 0 percent Haste for the buff's duration; applications
+// overlap, so each one adds a stack and takes it back when its own duration ends.
+void AddUnholyAura(Unit* caster)
+{
+    AuraEffect const* talent = caster->GetAuraEffect(SPELL_UNHOLY_AURA_TALENT, EFFECT_0);
+    if (!talent)
+        return;
+    SpellInfo const* buffInfo = sSpellMgr->AssertSpellInfo(SPELL_UNHOLY_AURA_HASTE, DIFFICULTY_NONE);
+    if (Aura* buff = caster->GetAura(SPELL_UNHOLY_AURA_HASTE))
+    {
+        buff->ModStackAmount(1);
+        buff->RefreshDuration();
+    }
+    else
+        caster->CastSpell(caster, SPELL_UNHOLY_AURA_HASTE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, talent->GetAmount() } }
+        });
+
+    caster->m_Events.AddEventAtOffset([caster]()
+    {
+        if (Aura* buff = caster->GetAura(SPELL_UNHOLY_AURA_HASTE))
+            if (buff->GetStackAmount() > 1)
+                buff->ModStackAmount(-1);
+    }, Milliseconds(buffInfo->GetMaxDuration()));
+}
+
 // A Magus of the Dead 163366 for `duration`, then the Lord of the Dead check.
 void SummonMagus(Unit* caster, Milliseconds duration, char const* source)
 {
@@ -3797,6 +3833,7 @@ void SummonMagus(Unit* caster, Milliseconds duration, char const* source)
             magus->ModifyTimer(duration - magus->GetTimer());
     TC_LOG_DEBUG("spells.dk", "Magus of the Dead: {} raised a magus ({}) for {} ms, {} magi up",
         caster->GetName(), source, duration.count(), magi.size());
+    AddUnholyAura(caster);
     SummonLordIfReady(caster);
 }
 
@@ -3845,6 +3882,31 @@ void Putrefy(Unit* caster, Unit* target, char const* source)
     }
 }
 
+// One tick of `tickEff` from `caster` on `target` before the caster's percent modifiers: an erupt applies them itself.
+float PlagueTickBeforePctDone(Unit* caster, Unit* target, AuraEffect const* tickEff)
+{
+    SpellInfo const* plagueInfo = tickEff->GetSpellInfo();
+    SpellEffectInfo const& effectInfo = tickEff->GetSpellEffectInfo();
+    float const pctDone = caster->SpellDamagePctDone(target, plagueInfo, DOT, effectInfo);
+    return float(caster->SpellDamageBonusDone(target, plagueInfo, std::max(tickEff->GetAmountAsInt(), 0), DOT, effectInfo, 1, nullptr, tickEff))
+        / (pctDone > 0.0f ? pctDone : 1.0f);
+}
+
+// The caster's `plague` on `target` erupts: `erupt` deals `pct` percent of one of its ticks.
+void ErruptPlague(Unit* caster, Unit* target, uint32 plague, uint32 erupt, float pct)
+{
+    Aura const* aura = target->GetAura(plague, caster->GetGUID());
+    AuraEffect const* tickEff = aura ? aura->GetEffect(EFFECT_0) : nullptr;
+    if (!tickEff || tickEff->GetPeriod() <= 0)
+        return;
+    int32 const damage = int32(PlagueTickBeforePctDone(caster, target, tickEff) * pct / 100.0f);
+    if (damage > 0)
+        caster->CastSpell(target, erupt, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, damage } }
+        });
+}
+
 // Blightburst 1254552 on one hit of Putrefy: the caster's `plague` on the target lasts effect 0 milliseconds longer and
 // `erupt` deals effect 1 percent of the damage the plague deals over that time; a target without the plague gets it.
 // The erupt applies the caster's percent modifiers itself, so the tick is taken before them.
@@ -3866,11 +3928,7 @@ void Blightburst(Unit* caster, Unit* target, uint32 plague, uint32 erupt)
     int32 damage = 0;
     if (AuraEffect const* tickEff = aura->GetEffect(EFFECT_0); tickEff && tickEff->GetPeriod() > 0)
     {
-        SpellInfo const* plagueInfo = aura->GetSpellInfo();
-        SpellEffectInfo const& effectInfo = tickEff->GetSpellEffectInfo();
-        float const pctDone = caster->SpellDamagePctDone(target, plagueInfo, DOT, effectInfo);
-        float const tick = float(caster->SpellDamageBonusDone(target, plagueInfo, std::max(tickEff->GetAmountAsInt(), 0), DOT, effectInfo, 1, nullptr, tickEff))
-            / (pctDone > 0.0f ? pctDone : 1.0f);
+        float const tick = PlagueTickBeforePctDone(caster, target, tickEff);
         damage = int32(tick * float(extendMs) / float(tickEff->GetPeriod()) * float(share->GetAmount()) / 100.0f);
         if (damage > 0)
             caster->CastSpell(target, erupt, CastSpellExtraArgsInit{
@@ -3995,6 +4053,182 @@ class spell_dk_dread_plague_forbidden_knowledge : public AuraScript
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_dk_dread_plague_forbidden_knowledge::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 85948 - Festering Strike: with Festering Scythe 455397 the strike grants Festering Scythe 458123, which turns the next Festering
+// Strike into Festering Scythe 458128 (SimulationCraft midnight festering_strike_t::execute).
+class spell_dk_festering_strike_scythe : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        return ValidateSpellInfo({ SPELL_FESTERING_SCYTHE_TALENT, SPELL_FESTERING_SCYTHE_READY });
+    }
+
+    void HandleAfterCast() const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        if (caster->HasAura(SPELL_FESTERING_SCYTHE_TALENT))
+            caster->CastSpell(caster, SPELL_FESTERING_SCYTHE_READY, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_festering_strike_scythe::HandleAfterCast);
+    }
+};
+
+// 458128 - Festering Scythe: the cast grants Festering Scythe 1241077 (a Period modifier on the caster's plagues, applied to the
+// running ones by spell_dk_festering_scythe_haste), spends Festering Scythe 458123 and grants Lesser Ghoul 1254252 stacks between
+// Festering Strike's effect 2 and effect 3 values, as Festering Strike does (SimulationCraft midnight festering_base_t::execute).
+class spell_dk_festering_scythe : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        return ValidateSpellInfo({ SPELL_FESTERING_SCYTHE_READY, SPELL_FESTERING_SCYTHE_HASTE, SPELL_LESSER_GHOUL_STACKS })
+            && ValidateSpellEffect({ { SPELL_FESTERING_STRIKE, EFFECT_3 } });
+    }
+
+    void HandleAfterCast() const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        caster->RemoveAurasDueToSpell(SPELL_FESTERING_SCYTHE_READY);
+        caster->CastSpell(caster, SPELL_FESTERING_SCYTHE_HASTE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        SpellInfo const* strike = sSpellMgr->AssertSpellInfo(SPELL_FESTERING_STRIKE, DIFFICULTY_NONE);
+        int32 minStacks = strike->GetEffect(EFFECT_2).CalcValue(caster);
+        int32 maxStacks = strike->GetEffect(EFFECT_3).CalcValue(caster);
+        if (maxStacks < minStacks)
+            std::swap(minStacks, maxStacks);
+        int32 const stacks = irand(std::max(minStacks, 1), std::max(maxStacks, 1));
+        caster->CastSpell(caster, SPELL_LESSER_GHOUL_STACKS, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .SetTriggeringSpell(GetSpell())
+            .AddSpellMod(SPELLVALUE_AURA_STACK, stacks));
+        TC_LOG_DEBUG("spells.dk", "Festering Scythe: {} cast 458128, {} Lesser Ghoul stacks", caster->GetName(), stacks);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_festering_scythe::HandleAfterCast);
+    }
+};
+
+// 1241077 - Festering Scythe (on the caster): effect 0 shortens the Period of Virulent Plague and Dread Plague; the core applies a
+// Period modifier when a periodic aura is applied or refreshed, so the caster's running plagues on the enemies in combat with it
+// recalculate their period when the buff lands or leaves.
+class spell_dk_festering_scythe_haste : public AuraScript
+{
+    void Recalculate() const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetTarget();
+        std::list<Unit*> enemies;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, 100.0f);
+        Trinity::UnitListSearcher searcher(caster, enemies, check);
+        Cell::VisitAllObjects(caster, searcher, 100.0f);
+        for (Unit* enemy : enemies)
+            for (uint32 plague : { SPELL_VIRULENT_PLAGUE, SPELL_DREAD_PLAGUE })
+                if (Aura* aura = enemy->GetAura(plague, caster->GetGUID()))
+                    if (AuraEffect* tickEff = aura->GetEffect(EFFECT_0))
+                    {
+                        int32 const before = tickEff->GetPeriod();
+                        tickEff->CalculatePeriodic(caster, false);
+                        TC_LOG_DEBUG("spells.dk", "Festering Scythe: {} {} on {} period {} -> {} ms", caster->GetName(), plague,
+                            enemy->GetName(), before, tickEff->GetPeriod());
+                    }
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const { Recalculate(); }
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const { Recalculate(); }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dk_festering_scythe_haste::HandleApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_festering_scythe_haste::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 55090 - Scourge Strike, 207311 - Clawing Shadows, 433895 - Vampiric Strike (Unholy): the caster's plagues on the target erupt
+// for Scourge Strike's effect 1 percent of one tick (Virulent Plague 1241167, Dread Plague 1241171); Virulent Plague spreads
+// to an enemy near the target that lacks it, and lands on the target when it has none (SimulationCraft midnight
+// scourge_strike_base_t::impact). With Infliction of Sorrow 434143 a Vampiric Strike erupts them effect 5 percent harder and
+// extends both by effect 4 milliseconds (death_knight_t::trigger_infliction_of_sorrow).
+class spell_dk_scourge_strike_plagues : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        return ValidateSpellInfo({ SPELL_VIRULENT_PLAGUE, SPELL_VIRULENT_ERUPT, SPELL_DREAD_PLAGUE, SPELL_DREAD_ERUPT, SPELL_DK_UNHOLY })
+            && ValidateSpellEffect({ { SPELL_SCOURGE_STRIKE, EFFECT_1 }, { SPELL_INFLICTION_OF_SORROW, EFFECT_5 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_DK_UNHOLY);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !target->IsAlive())
+            return;
+
+        float pct = float(sSpellMgr->AssertSpellInfo(SPELL_SCOURGE_STRIKE, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(caster));
+        int32 extendMs = 0;
+        if (GetSpellInfo()->Id == SPELL_VAMPIRIC_STRIKE)
+            if (Aura const* infliction = caster->GetAura(SPELL_INFLICTION_OF_SORROW))
+            {
+                AddPct(pct, float(infliction->GetSpellInfo()->GetEffect(EFFECT_5).CalcValue(caster)));
+                extendMs = infliction->GetSpellInfo()->GetEffect(EFFECT_4).CalcValue(caster);
+            }
+
+        ErruptPlague(caster, target, SPELL_VIRULENT_PLAGUE, SPELL_VIRULENT_ERUPT, pct);
+        if (target->HasAura(SPELL_VIRULENT_PLAGUE, caster->GetGUID()))
+            SpreadVirulentPlague(caster, target);
+        ErruptPlague(caster, target, SPELL_DREAD_PLAGUE, SPELL_DREAD_ERUPT, pct);
+        if (!target->HasAura(SPELL_VIRULENT_PLAGUE, caster->GetGUID()))
+            caster->CastSpell(target, SPELL_VIRULENT_PLAGUE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+
+        if (extendMs > 0)
+            for (uint32 plague : { SPELL_VIRULENT_PLAGUE, SPELL_DREAD_PLAGUE })
+                if (Aura* aura = target->GetAura(plague, caster->GetGUID()))
+                {
+                    int32 const duration = aura->GetDuration() + extendMs;
+                    if (duration > aura->GetMaxDuration())
+                        aura->SetMaxDuration(duration);
+                    aura->SetDuration(duration);
+                }
+
+        TC_LOG_DEBUG("spells.dk", "Scourge Strike plagues: {} spell {} on {}, erupt {:.0f}%, extend {} ms", caster->GetName(),
+            GetSpellInfo()->Id, target->GetName(), pct, extendMs);
+    }
+
+    static void SpreadVirulentPlague(Unit* caster, Unit* target)
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        std::list<Unit*> enemies;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(target, caster, 30.0f);
+        Trinity::UnitListSearcher searcher(target, enemies, check);
+        Cell::VisitAllObjects(target, searcher, 30.0f);
+        enemies.sort(Trinity::ObjectDistanceOrderPred(target));
+        for (Unit* enemy : enemies)
+        {
+            if (enemy == target || !enemy->IsAlive() || !enemy->IsInCombatWith(caster) || !caster->IsValidAttackTarget(enemy)
+                || enemy->HasAura(SPELL_VIRULENT_PLAGUE, caster->GetGUID()))
+                continue;
+            caster->CastSpell(enemy, SPELL_VIRULENT_PLAGUE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            return;
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dk_scourge_strike_plagues::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -4125,6 +4359,9 @@ struct npc_dk_magus_of_the_dead : public ScriptedAI
             return;
         if (me->GetVictim() != target)
             AttackStartCaster(target, 25.0f);
+
+        // A Magus or Lord casts at its owner's cast speed (SimulationCraft midnight death_knight_pet_t takes the owner's spell haste).
+        me->SetModCastingSpeed(std::clamp(*owner->m_unitData->ModCastingSpeed, 0.25f, 2.0f));
 
         bool const setBonus = owner->HasAura(SPELL_UNHOLY_12_1_CLASS_SET_2PC);
         uint32 spellId;
@@ -4279,6 +4516,10 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_putrefy);
     RegisterSpellScript(spell_dk_putrefy_blightburst);
     RegisterSpellScript(spell_dk_dread_plague_forbidden_knowledge);
+    RegisterSpellScript(spell_dk_festering_strike_scythe);
+    RegisterSpellScript(spell_dk_festering_scythe);
+    RegisterSpellScript(spell_dk_festering_scythe_haste);
+    RegisterSpellScript(spell_dk_scourge_strike_plagues);
     RegisterSpellScript(spell_dk_dark_transformation_magus);
     RegisterSpellScript(spell_dk_army_of_the_dead_magus);
     RegisterSpellScript(spell_dk_soul_reaper_lesser_ghoul);
