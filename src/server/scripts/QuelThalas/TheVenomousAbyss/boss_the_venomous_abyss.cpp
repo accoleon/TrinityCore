@@ -6198,8 +6198,9 @@ class spell_ithraz_coiling_ichor : public AuraScript
     }
 };
 
-// 1290654 - Ravenous Feast strike: the strike's damage is split evenly among the players within its 14 yd; each of them
-// loses Eternal Venom stacks and is Feasted.
+// 1290654 - Ravenous Feast strike: the strike's damage is split evenly among the players within its 14 yd. Each of them
+// is Feasted (1310096, 8 s, refreshed by every strike); a strike consumes Eternal Venom stacks only from a player who
+// is not Feasted yet ("Ravenous Feast does not consume Eternal Venom"), so a Ravenous Feast consumes once per player.
 class spell_ithraz_ravenous_feast_strike : public SpellScript
 {
     void HandleHit(SpellEffIndex /*effIndex*/)
@@ -6213,13 +6214,20 @@ class spell_ithraz_ravenous_feast_strike : public SpellScript
         LogAbility(caster, DATA_TWIN_FANGS, SPELL_RAVENOUS_FEAST_DAMAGE, target, Trinity::StringFormat("split among {}", struck));
         caster->CastSpell(target, SPELL_RAVENOUS_FEAST_DAMAGE, args);
 
+        bool const feasted = target->HasAura(SPELL_FEASTED);
+        caster->CastSpell(target, SPELL_FEASTED, Triggered());
+        Aura* venom = target->GetAura(SPELL_ETERNAL_VENOM);
+        if (!venom)
+            return;
+        if (feasted)
+        {
+            LogAbility(caster, DATA_TWIN_FANGS, SPELL_FEASTED, target, Trinity::StringFormat("already Feasted, keeps {} Eternal Venom", venom->GetStackAmount()));
+            return;
+        }
         SpellInfo const* feast = sSpellMgr->GetSpellInfo(SPELL_RAVENOUS_FEAST, DIFFICULTY_NONE);
         int32 const consumed = feast ? feast->GetEffect(EFFECT_1).CalcValue() : 1;
-        if (Aura* venom = target->GetAura(SPELL_ETERNAL_VENOM))
-        {
-            LogAbility(caster, DATA_TWIN_FANGS, SPELL_FEASTED, target, Trinity::StringFormat("consumes {} of {} Eternal Venom", consumed, venom->GetStackAmount()));
-            venom->ModStackAmount(-consumed);
-        }
+        LogAbility(caster, DATA_TWIN_FANGS, SPELL_FEASTED, target, Trinity::StringFormat("consumes {} of {} Eternal Venom", consumed, venom->GetStackAmount()));
+        venom->ModStackAmount(-consumed);
     }
 
     void Register() override
