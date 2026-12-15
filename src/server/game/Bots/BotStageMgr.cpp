@@ -5,6 +5,7 @@
 #include "BotOmniumFolio.h"
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
+#include "BotSteer.h"
 #include "BotTalentMgr.h"
 #include "CharacterCache.h"
 #include "Chat.h"
@@ -1505,20 +1506,31 @@ namespace
 {
     /// The yards past a creature's aggro radius (`Creature::GetAttackDistance`) within which the cleared path passes it
     /// (a raid walks several yards to either side of its anchor's line), and how far above or below the path it may stand.
+    /// A creature within the run's own pull range of the path (`Bot.Dungeon.PullRange`: the proximity picker opens on
+    /// any pack that near the party) is on the path too: a navmesh path cuts the corners of a hall, and a raid walking
+    /// it fights the pack standing in the hall's middle.
     constexpr float CLEAR_PATH_REACH_MARGIN_YD = 10.0f;
     constexpr float CLEAR_PATH_REACH_HEIGHT_YD = 10.0f;
+    /// The height band of a stretch the navmesh search did not cross (a drop, a link): a straight line whose height says
+    /// little of the floors under it.
+    constexpr float CLEAR_PATH_STRAIGHT_HEIGHT_YD = 30.0f;
     /// The pull point stands this far outside the aggro radius of every creature of the next boss's encounter; the
     /// search for it steps this far along the path.
     constexpr float CLEAR_PULL_MARGIN_YD = 15.0f;
     constexpr float CLEAR_PULL_STEP_YD = 1.0f;
+    /// How many navmesh searches one leg of the cleared path chains while each ends closer to the leg's end.
+    constexpr uint32 CLEAR_PATH_SEARCHES = 8;
     /// The defaults of the run's own pull reach (`BotDungeonMgr`): the proximity picker's range round the party and
     /// the boss room's range round the boss, which the cleared ground covers round the pull point and the next boss.
     constexpr float CLEAR_PULL_RANGE_DEFAULT_YD = 60.0f;
     constexpr float CLEAR_BOSS_ROOM_DEFAULT_YD = 40.0f;
+    /// How far from its target a member stands in a boss fight (a ranged member at its spell range): the fight reaches
+    /// the creatures whose aggro radius touches that far round anywhere in the boss's room.
+    constexpr float CLEAR_FIGHT_SPREAD_YD = 40.0f;
 
-    /// The 2D distance from (x, y) to the nearest segment of \a path whose height there is within
-    /// `CLEAR_PATH_REACH_HEIGHT_YD` of \a z; FLT_MAX when none is.
-    float PathReach(Movement::PointsArray const& path, float x, float y, float z)
+    /// The 2D distance from (x, y) to the nearest segment of \a path whose height there is within that segment's
+    /// \a bands entry of \a z; FLT_MAX when none is.
+    float PathReach(Movement::PointsArray const& path, std::vector<float> const& bands, float x, float y, float z)
     {
         float best = std::numeric_limits<float>::max();
         for (size_t i = 0; i + 1 < path.size(); ++i)
@@ -1530,7 +1542,7 @@ namespace
             float const lenSq = dx * dx + dy * dy;
             float const t = lenSq > 0.0f ? std::clamp(((x - a.x) * dx + (y - a.y) * dy) / lenSq, 0.0f, 1.0f) : 0.0f;
             float const pz = a.z + t * (b.z - a.z);
-            if (std::fabs(z - pz) > CLEAR_PATH_REACH_HEIGHT_YD)
+            if (std::fabs(z - pz) > bands[i])
                 continue;
             best = std::min(best, std::hypot(x - (a.x + t * dx), y - (a.y + t * dy)));
         }
@@ -1541,13 +1553,11 @@ namespace
     {
         Optional<uint32> BossId;
         std::string How;
-        bool HasPoint = false;
-        float X = 0.0f, Y = 0.0f;
     };
 
     /// The boss the group fights after the cleared ones. With a dungeon guide for the instance (`GetDungeonRoute`: a raid
     /// finder instance's own wing), the guide's first order whose kill rows name a boss of the instance that is not done -
-    /// the order the run walks once `SeedGuideFromBosses` moved its cursor past the done bosses - with that order's point.
+    /// the order the run walks once `SeedGuideFromBosses` moved its cursor past the done bosses.
     /// Without one, the one boss of the instance that is not done and whose requirements are met
     /// (`CheckRequiredBosses`); several such bosses leave the next boss unknown.
     NextBossPick PickNextBoss(InstanceMap* map, InstanceScript* script, Player const* leader)
@@ -1574,14 +1584,6 @@ namespace
             }
             if (order)
             {
-                // The order's point: its kill row's, else another located row of the same order.
-                for (BotGuideStep const& step : guide->Steps)
-                    if (step.Order == *order && step.HasWorldCoordinate && (!pick.HasPoint || step.Action == BotGuideAction::Kill))
-                    {
-                        pick.HasPoint = true;
-                        pick.X = step.WorldX;
-                        pick.Y = step.WorldY;
-                    }
                 pick.How = Trinity::StringFormat("guide '{}' order {}", guide->Key, *order);
                 return pick;
             }
@@ -1639,7 +1641,7 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
             || script->GetBossIdOfCreatureEntry(creature->GetEntry()) || script->GetBossDungeonEncounter(creature);
     };
 
-    // The next boss, its living encounter creatures and the point its guide order walks to.
+    // The next boss and its living encounter creatures.
     NextBossPick const next = PickNextBoss(instanceMap, script, leader);
     std::vector<Creature*> nextCreatures;
     if (next.BossId)
@@ -1653,16 +1655,11 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
         if (!nextBoss || (creature->IsDungeonBoss() && !nextBoss->IsDungeonBoss())
             || (creature->IsDungeonBoss() == nextBoss->IsDungeonBoss() && creature->GetExactDist(lastCleared) < nextBoss->GetExactDist(lastCleared)))
             nextBoss = creature;
+    // The path ends at the boss itself: a guide point can lie on another floor than the boss (The Twin Fangs' order
+    // point stands over the Pit of Fangs, 20 yd under the twins).
     Optional<Position> approach;
     if (nextBoss)
-    {
         approach = nextBoss->GetPosition();
-        if (next.HasPoint)
-        {
-            float const z = map->GetHeight(leader->GetPhaseShift(), next.X, next.Y, nextBoss->GetPositionZ() + 5.0f, true, 30.0f);
-            approach->Relocate(next.X, next.Y, z > INVALID_HEIGHT ? z : nextBoss->GetPositionZ());
-        }
-    }
 
     // The navmesh path: the respawn point, each cleared boss in list order, then the next boss's point.
     std::vector<Position> legs{ respawn };
@@ -1671,35 +1668,61 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
         legs.push_back(*approach);
     PathGenerator gen(leader);
     Movement::PointsArray path;
+    std::vector<float> bands;
     size_t lastLegStart = 0;
     uint32 straight = 0;
+    std::string straightLegs;
     float length = 0.0f;
     for (size_t i = 1; i < legs.size(); ++i)
     {
         G3D::Vector3 const a(legs[i - 1].GetPositionX(), legs[i - 1].GetPositionY(), legs[i - 1].GetPositionZ());
         G3D::Vector3 const b(legs[i].GetPositionX(), legs[i].GetPositionY(), legs[i].GetPositionZ());
-        Movement::PointsArray leg;
-        PathGenerator::LongPathResult const r = gen.SearchLongPath(a, b, 8192, 2048, nullptr, 0, &leg);
-        if (!r.Reached || leg.size() < 2)
+        // A search that stops short (its node or polygon budget) goes on from where it ended while it gets closer.
+        Movement::PointsArray leg{ a };
+        bool reached = false;
+        for (uint32 tries = 0; tries < CLEAR_PATH_SEARCHES && !reached; ++tries)
         {
-            leg = { a, b };
+            Movement::PointsArray part;
+            PathGenerator::LongPathResult const r = gen.SearchLongPath(leg.back(), b, 8192, 2048, nullptr, 0, &part);
+            if (part.size() < 2 || (part.back() - b).length() + 5.0f > (leg.back() - b).length())
+            {
+                reached = r.Reached && part.size() >= 2;
+                if (reached)
+                    leg.insert(leg.end(), part.begin() + 1, part.end());
+                break;
+            }
+            leg.insert(leg.end(), part.begin() + 1, part.end());
+            reached = r.Reached;
+        }
+        if (!reached)
+        {
+            leg.push_back(b);
             ++straight;
+            straightLegs += Trinity::StringFormat("{}leg {} from ({:.0f} {:.0f} {:.0f}) at ({:.0f} {:.0f} {:.0f})", straightLegs.empty() ? "" : ", ",
+                i, a.x, a.y, a.z, leg[leg.size() - 2].x, leg[leg.size() - 2].y, leg[leg.size() - 2].z);
         }
         lastLegStart = path.size();
         for (size_t k = 1; k < leg.size(); ++k)
             length += (leg[k] - leg[k - 1]).length();
         path.insert(path.end(), leg.begin(), leg.end());
+        bands.resize(path.size(), CLEAR_PATH_REACH_HEIGHT_YD);
+        if (!reached)
+            bands[path.size() - 2] = CLEAR_PATH_STRAIGHT_HEIGHT_YD;
     }
 
-    // The pull point: the last point of the path's last leg (the last cleared boss to the next boss) outside every
-    // encounter creature's aggro radius plus the margin.
+    // A creature's aggro radius from its centre: the core's aggro test (`Creature::GetAttackDistance`) is taken
+    // between the two units' edges.
+    auto const aggroOf = [&](Creature const* creature) { return creature->GetAttackDistance(leader) + creature->GetCombatReach(); };
+
+    // The pull point: the last point of the path's last leg (the last cleared boss to the next boss) on the navmesh and
+    // outside every encounter creature's aggro radius plus the margin.
     Optional<Position> pull;
     if (approach)
     {
         auto const inside = [&](G3D::Vector3 const& p)
         {
             for (Creature* creature : nextCreatures)
-                if (creature->GetExactDist(p.x, p.y, p.z) <= creature->GetAttackDistance(leader) + CLEAR_PULL_MARGIN_YD)
+                if (creature->GetExactDist(p.x, p.y, p.z) <= aggroOf(creature) + CLEAR_PULL_MARGIN_YD)
                     return true;
             return false;
         };
@@ -1712,22 +1735,26 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
             uint32 const steps = std::max<uint32>(1, uint32(std::ceil((b - a).length() / CLEAR_PULL_STEP_YD)));
             for (uint32 k = 1; k <= steps; ++k)
             {
-                G3D::Vector3 const p = a + (b - a) * (float(k) / float(steps));
+                G3D::Vector3 p = a + (b - a) * (float(k) / float(steps));
                 if (inside(p))
                 {
                     entered = true;
                     break;
                 }
+                float const floor = BotSteer::NavFloorZ(map, leader->GetPhaseShift(), p.x, p.y, p.z, 1.0f, 8.0f);
+                if (std::isnan(floor))
+                    continue;
+                p.z = floor;
                 last = p;
             }
         }
-        float const z = map->GetHeight(leader->GetPhaseShift(), last.x, last.y, last.z + 2.0f, true, 10.0f);
-        pull = Position(last.x, last.y, z > INVALID_HEIGHT ? z : last.z);
+        pull = Position(last.x, last.y, last.z);
         pull->SetOrientation(pull->GetAbsoluteAngle(nextBoss));
     }
 
-    // The trash: hostile, attackable, no encounter's creature, within reach of the path (its spot, its home or a node of
-    // its patrol), of the pull point (the run's pull range) or of the next boss (the run's boss room).
+    // The trash: hostile, attackable, no encounter's creature, within reach of the path (its aggro radius plus the margin,
+    // or the run's pull range; its spot, its home or a node of its patrol), of the pull point (the run's pull range) or
+    // of the next boss's fight (the run's boss room plus the fight's spread plus its aggro radius, in the boss's sight).
     float const pullRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", CLEAR_PULL_RANGE_DEFAULT_YD);
     float const roomRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.BossRoomClearRange", CLEAR_BOSS_ROOM_DEFAULT_YD);
     auto const isTrash = [&](Creature* creature)
@@ -1737,20 +1764,21 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     };
     auto const reach = [&](Creature* creature) -> char const*
     {
-        float const aggro = creature->GetAttackDistance(leader) + CLEAR_PATH_REACH_MARGIN_YD;
+        float const aggro = std::max(aggroOf(creature) + CLEAR_PATH_REACH_MARGIN_YD, pullRange);
         Position const& home = creature->GetHomePosition();
-        if (PathReach(path, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ()) <= aggro
-            || PathReach(path, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ()) <= aggro)
+        if (PathReach(path, bands, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ()) <= aggro
+            || PathReach(path, bands, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ()) <= aggro)
             return "path";
         if (uint32 const pathId = creature->GetWaypointPathId())
             if (WaypointPath const* patrol = sWaypointMgr->GetPath(pathId))
                 for (WaypointNode const& node : patrol->Nodes)
-                    if (PathReach(path, node.X, node.Y, node.Z) <= aggro)
+                    if (PathReach(path, bands, node.X, node.Y, node.Z) <= aggro)
                         return "patrol";
         if (pull && creature->GetExactDist(*pull) <= pullRange)
             return "pull_point";
         for (Creature* boss : nextCreatures)
-            if (creature->GetExactDist2d(boss) <= roomRange && std::fabs(creature->GetPositionZ() - boss->GetPositionZ()) <= CLEAR_PATH_REACH_HEIGHT_YD)
+            if (creature->GetExactDist2d(boss) <= roomRange + CLEAR_FIGHT_SPREAD_YD + aggroOf(creature)
+                && std::fabs(creature->GetPositionZ() - boss->GetPositionZ()) <= CLEAR_PATH_REACH_HEIGHT_YD && boss->IsWithinLOSInMap(creature))
                 return "boss_room";
         return nullptr;
     };
@@ -1832,9 +1860,10 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     if (next.BossId && !nextBoss)
         nextText += ": no living creature of it";
 
-    reply = Trinity::StringFormat("trash killed {} ({}){}{}; path from {} ({:.1f} {:.1f} {:.1f}) through {} cleared boss(es){}: {:.0f} yd, {} point(s), {} straight leg(s); {}",
-        selected.size(), reasons.empty() ? "none" : reasons, entries.empty() ? "" : ": ", entries, respawnFrom, respawn.GetPositionX(),
-        respawn.GetPositionY(), respawn.GetPositionZ(), clearedPlaces.size(), approach ? " to the next boss" : "", length, path.size(), straight, nextText);
+    reply = Trinity::StringFormat("trash killed {} ({}){}{}; reach {:.0f} yd of the path; path from {} ({:.1f} {:.1f} {:.1f}) through {} cleared boss(es){}: {:.0f} yd, {} point(s), {} straight leg(s){}{}; {}",
+        selected.size(), reasons.empty() ? "none" : reasons, entries.empty() ? "" : ": ", entries, pullRange, respawnFrom, respawn.GetPositionX(),
+        respawn.GetPositionY(), respawn.GetPositionZ(), clearedPlaces.size(), approach ? " to the next boss" : "", length, path.size(), straight,
+        straightLegs.empty() ? "" : " (the navmesh search stopped: ", straightLegs.empty() ? "" : straightLegs + ")", nextText);
 
     if (pull)
     {
