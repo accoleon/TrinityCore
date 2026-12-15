@@ -3687,6 +3687,7 @@ static constexpr uint32 SPELL_LORD_OF_THE_DEAD = 1256813;
 static constexpr uint32 SPELL_SUMMON_MAGUS = 1242294;
 static constexpr uint32 SPELL_SUMMON_LORD = 1292072;
 static constexpr uint32 SPELL_UNHOLY_12_1_CLASS_SET_2PC = 1296654;
+static constexpr uint32 SPELL_UNHOLY_12_1_CLASS_SET_4PC = 1296655;
 static constexpr uint32 SPELL_MAGUS_SHADOW_BOLT = 317791;
 static constexpr uint32 SPELL_MAGUS_FROSTBOLT = 317792;
 static constexpr uint32 SPELL_MAGUS_NECROTIC_BOLT = 1297055;
@@ -3715,6 +3716,18 @@ static constexpr uint32 DATA_LORD_MAGUS_SECONDS = 1;
 float OwnerAttackPowerShare(Creature const* summon)
 {
     return summon->GetEntry() == NPC_LORD_OF_THE_DEAD ? 0.7f : 0.4664f;
+}
+
+// Death Knight Unholy 12.1 Class Set 4pc 1296655: Necrotic Bolt (effect 0) and Withering Grasp (effect 1) deal that much more
+// damage to an enemy below effect 2 percent health.
+void ApplyClassSet4pc(Unit const* owner, Unit const* victim, SpellEffIndex bonusEffect, float& pctMod)
+{
+    Aura const* setBonus = owner->GetAura(SPELL_UNHOLY_12_1_CLASS_SET_4PC);
+    if (!setBonus || !victim)
+        return;
+    SpellInfo const* info = setBonus->GetSpellInfo();
+    if (victim->GetHealthPct() < float(info->GetEffect(EFFECT_2).CalcValue(owner)))
+        AddPct(pctMod, float(info->GetEffect(bonusEffect).CalcValue(owner)));
 }
 
 Unit* SummonOwner(Unit const* summon)
@@ -4136,10 +4149,11 @@ private:
 };
 
 // 317791, 317792, 1297055 - Magus of the Dead; 1292107, 1297086 - Lord of the Dead: the attack power coefficient applies to
-// the owner's attack power times the summon's share; the Lord deals 1% more per second its sacrificed magi had left.
+// the owner's attack power times the summon's share; the Lord deals 1% more per second its sacrificed magi had left, and the
+// 12.1 Class Set 4pc raises Necrotic Bolt on an enemy below its health threshold.
 class spell_dk_magus_of_the_dead_bolt : public SpellScript
 {
-    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit* /*victim*/, int32& damage, int32& /*flatMod*/, float& pctMod) const
+    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit* victim, int32& damage, int32& /*flatMod*/, float& pctMod) const
     {
         using namespace spell_dk_lord_of_the_dead_impl;
         Creature* summon = GetCaster()->ToCreature();
@@ -4149,6 +4163,8 @@ class spell_dk_magus_of_the_dead_bolt : public SpellScript
         damage = int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * OwnerAttackPowerShare(summon) * spellEffectInfo.BonusCoefficientFromAP);
         if (summon->GetEntry() == NPC_LORD_OF_THE_DEAD && summon->AI())
             AddPct(pctMod, summon->AI()->GetData(DATA_LORD_MAGUS_SECONDS));
+        if (GetSpellInfo()->Id == SPELL_MAGUS_NECROTIC_BOLT || GetSpellInfo()->Id == SPELL_LORD_NECROTIC_BOLT)
+            ApplyClassSet4pc(owner, victim, EFFECT_0, pctMod);
     }
 
     void Register() override
@@ -4157,7 +4173,8 @@ class spell_dk_magus_of_the_dead_bolt : public SpellScript
     }
 };
 
-// 1297091 - Withering Grasp (Magus of the Dead): the periodic damage from the owner's attack power times the magus's share.
+// 1297091 - Withering Grasp (Magus of the Dead): the periodic damage from the owner's attack power times the magus's share; the
+// 12.1 Class Set 4pc raises each tick on an enemy below its health threshold.
 class spell_dk_magus_withering_grasp : public AuraScript
 {
     void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& canBeRecalculated) const
@@ -4172,9 +4189,19 @@ class spell_dk_magus_withering_grasp : public AuraScript
         amount = owner->GetTotalAttackPowerValue(BASE_ATTACK) * OwnerAttackPowerShare(summon) * aurEff->GetSpellEffectInfo().BonusCoefficientFromAP;
     }
 
+    void CalculateDamage(AuraEffect const* /*aurEff*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        Unit* owner = caster ? SummonOwner(caster) : nullptr;
+        if (owner)
+            ApplyClassSet4pc(owner, victim, EFFECT_1, pctMod);
+    }
+
     void Register() override
     {
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_magus_withering_grasp::CalculateAmount, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dk_magus_withering_grasp::CalculateDamage, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
     }
 };
 
