@@ -22,6 +22,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <array>
+#include <atomic>
 #include <deque>
 #include <limits>
 #include <map>
@@ -420,6 +421,11 @@ public:
     /// A copy of the verified links of \a mapId taken under the nav lock (empty when the map has none): the
     /// open-world crossing (`BotSteer::MoveTo`) reads it from map update threads.
     std::vector<NavLink> CopyNavLinks(uint32 mapId) const;
+
+    /// A staged group placed at a boss's pull point (a stage group's `cleared`, `BotStageMgr::ClearPathTrash`): the
+    /// group's run in \a instanceId starts its guide at \a order with the order's `path` walked up to waypoint
+    /// \a pathIdx, applied once on the run's next tick (`ApplyStagedGuideStart`).
+    void SetStagedGuideStart(ObjectGuid group, uint32 instanceId, uint32 order, uint32 pathIdx);
 
     /// Every map id that carries at least one verified link, in ascending order,
     /// for `.bots navlinks list`.
@@ -1347,6 +1353,8 @@ private:
     /// too, so a party entering an instance whose first bosses are done (a staged clear, a lock) does not walk back
     /// to the trash steps before them. Runs when the instance's DONE-boss count changes.
     void SeedGuideFromBosses(Player* bot, Run& run);
+    /// The staged guide start `SetStagedGuideStart` holds for \a run's group and instance, once the guide resolved.
+    void ApplyStagedGuideStart(Player* bot, Run& run);
 
     /// The step the guide says the party is on: the first step at or after
     /// `run.GuideOrder` that the run can *act on* - a row with a world
@@ -1902,6 +1910,16 @@ private:
         uint32& hops, std::string& trail);
     /// Guards the per-bot nav tables above (written from map-update threads).
     mutable std::recursive_mutex _navMutex;
+
+    struct StagedGuideStart
+    {
+        uint32 InstanceId = 0;
+        uint32 Order = 0;
+        uint32 PathIdx = 0;
+    };
+    std::mutex _stagedStartMutex;
+    std::unordered_map<ObjectGuid, StagedGuideStart> _stagedStarts;   // lock _stagedStartMutex
+    std::atomic<bool> _stagedStartsPending{ false };
 };
 
 #define sBotDungeonMgr BotDungeonMgr::instance()

@@ -1622,6 +1622,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // proximity pack finder.
     ResolveGuide(bot, run);
     SeedGuideFromBosses(bot, run);
+    ApplyStagedGuideStart(bot, run);
 
     if (!bot->IsAlive())
     {
@@ -6589,6 +6590,43 @@ void BotDungeonMgr::SeedGuideFromBosses(Player* bot, Run& run)
     run.GuideMoveLogOrder = UINT32_MAX;
     run.GuideMoveTarget = nullptr;
     run.GuideClockOrder = UINT32_MAX;
+}
+
+void BotDungeonMgr::SetStagedGuideStart(ObjectGuid group, uint32 instanceId, uint32 order, uint32 pathIdx)
+{
+    std::lock_guard<std::mutex> lock(_stagedStartMutex);
+    _stagedStarts[group] = { instanceId, order, pathIdx };
+    _stagedStartsPending.store(true, std::memory_order_release);
+}
+
+void BotDungeonMgr::ApplyStagedGuideStart(Player* bot, Run& run)
+{
+    if (!_stagedStartsPending.load(std::memory_order_acquire) || !run.Guided || !run.Guide)
+        return;
+    StagedGuideStart start;
+    {
+        std::lock_guard<std::mutex> lock(_stagedStartMutex);
+        auto const itr = _stagedStarts.find(run.Group);
+        if (itr == _stagedStarts.end() || itr->second.InstanceId != run.InstanceId)
+            return;
+        start = itr->second;
+        _stagedStarts.erase(itr);
+        _stagedStartsPending.store(!_stagedStarts.empty(), std::memory_order_release);
+    }
+    if (start.Order < run.GuideOrder)
+        return;
+
+    RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "guide_staged_start").Str("guide", run.Guide->Key)
+        .UInt("from", run.GuideOrder).UInt("to", start.Order).UInt("path_idx", start.PathIdx).Emit();
+    uint32 const now = getMSTime();
+    run.GuideOrder = start.Order;
+    run.GuideInPlaceMs = 0;
+    run.GuideMoveLogOrder = UINT32_MAX;
+    run.GuideMoveTarget = nullptr;
+    run.GuideClockOrder = UINT32_MAX;
+    run.GuidePathOrder = start.Order;
+    run.GuidePathIdx = start.PathIdx;
+    run.GuidePathMs = now ? now : 1;
 }
 
 BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const

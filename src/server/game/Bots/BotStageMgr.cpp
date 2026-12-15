@@ -1559,6 +1559,8 @@ namespace
     {
         Optional<uint32> BossId;
         std::string How;
+        BotGuideRoute const* Guide = nullptr;   // the guide whose order names the boss, else none
+        uint32 Order = 0;
     };
 
     /// The boss the group fights after the cleared ones. With a dungeon guide for the instance (`GetDungeonRoute`: a raid
@@ -1590,6 +1592,8 @@ namespace
             }
             if (order)
             {
+                pick.Guide = guide;
+                pick.Order = *order;
                 pick.How = Trinity::StringFormat("guide '{}' order {}", guide->Key, *order);
                 return pick;
             }
@@ -1786,6 +1790,7 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     // The pull point: the last point of the path's last leg (the last cleared boss to the next boss) on the navmesh and
     // outside every encounter creature's aggro radius plus the margin.
     Optional<Position> pull;
+    Optional<uint32> pullWaypoint;
     if (approach)
     {
         auto const inside = [&](G3D::Vector3 const& p)
@@ -1818,6 +1823,34 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
             }
         }
         pull = Position(last.x, last.y, last.z);
+
+        // Where the guide walks to pull: the order's last `path` waypoint outside the same reach, on a floor near the
+        // path. The run starts its guide there (`SetStagedGuideStart`), its walk behind it done.
+        if (std::vector<BotGuideStep> const* waypoints = next.Guide ? next.Guide->PathAt(next.Order) : nullptr)
+            for (size_t idx = waypoints->size(); idx-- > 0; )
+            {
+                BotGuideStep const& point = (*waypoints)[idx];
+                if (point.InstanceMap && point.InstanceMap != map->GetId())
+                    continue;
+                // The floor: the height of the path's point nearest the waypoint.
+                float refZ = nextBoss->GetPositionZ();
+                float nearest = std::numeric_limits<float>::max();
+                for (G3D::Vector3 const& p : path)
+                    if (float const d = std::hypot(p.x - point.WorldX, p.y - point.WorldY); d < nearest)
+                    {
+                        nearest = d;
+                        refZ = p.z;
+                    }
+                float const floor = BotSteer::NavFloorZ(map, leader->GetPhaseShift(), point.WorldX, point.WorldY, refZ, 2.0f, 6.0f);
+                if (std::isnan(floor))
+                    continue;
+                G3D::Vector3 const at(point.WorldX, point.WorldY, floor);
+                if (inside(at))
+                    continue;
+                pull = Position(at.x, at.y, at.z);
+                pullWaypoint = uint32(idx);
+                break;
+            }
         pull->SetOrientation(pull->GetAbsoluteAngle(nextBoss));
     }
 
@@ -1941,7 +1974,15 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
         lane.ClearY = pull->GetPositionY();
         lane.ClearZ = pull->GetPositionZ();
         lane.ClearO = pull->GetOrientation();
-        reply += Trinity::StringFormat("; pull point {:.1f} yd from {}", nextBoss->GetExactDist(*pull), nextBoss->GetName());
+        reply += Trinity::StringFormat("; pull point {:.1f} yd from {}{}", nextBoss->GetExactDist(*pull), nextBoss->GetName(),
+            pullWaypoint ? Trinity::StringFormat(" (guide order {} path waypoint {})", next.Order, *pullWaypoint) : std::string());
+        // The run starts its guide at the next boss's order, from the pull point.
+        if (next.Guide)
+            if (Group const* group = leader->GetGroup())
+            {
+                sBotDungeonMgr->SetStagedGuideStart(group->GetGUID(), map->GetInstanceId(), next.Order, pullWaypoint.value_or(0));
+                reply += Trinity::StringFormat("; the guided run starts at order {}", next.Order);
+            }
     }
     else
         reply += "; placed at the last cleared boss";
