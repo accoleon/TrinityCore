@@ -5033,10 +5033,10 @@ class spell_pal_dawnlight_charges : public AuraScript
         Aura* existing = target->GetAura(spellId, caster->GetGUID());
         if (existing)
         {
-            int32 const duration = existing->GetDuration() + existing->GetSpellInfo()->GetMaxDuration();
-            if (duration > existing->GetMaxDuration())
-                existing->SetMaxDuration(duration);
-            existing->SetDuration(duration);
+            // The periodic effect ticks maximum duration / period times, so the maximum duration grows with the duration.
+            int32 const extension = existing->GetSpellInfo()->GetMaxDuration();
+            existing->SetMaxDuration(existing->GetMaxDuration() + extension);
+            existing->SetDuration(existing->GetDuration() + extension);
         }
         else
             caster->CastSpell(target, spellId, CastSpellExtraArgsInit{
@@ -6131,12 +6131,11 @@ namespace PaladinHeraldOfTheSun
         RADIANT_GLORY_CRUSADE    = 454373
     };
 
+    // A periodic effect ticks maximum duration / period times, so the maximum duration grows with the duration.
     inline void ExtendAura(Aura* aura, int32 ms)
     {
-        int32 const duration = aura->GetDuration() + ms;
-        if (duration > aura->GetMaxDuration())
-            aura->SetMaxDuration(duration);
-        aura->SetDuration(duration);
+        aura->SetMaxDuration(aura->GetMaxDuration() + ms);
+        aura->SetDuration(aura->GetDuration() + ms);
     }
 
     inline bool HasWings(Unit const* paladin)
