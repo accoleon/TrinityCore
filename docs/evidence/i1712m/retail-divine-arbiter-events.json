@@ -1,0 +1,2739 @@
+{
+ "encounter": 3421,
+ "encounter_name": "The Twin Fangs",
+ "difficulty": "raid-finder",
+ "abilities": [
+  1306923,
+  408458,
+  1305230
+ ],
+ "types": null,
+ "kills": [
+  {
+   "report": "vNkXcCVTYx2p8BZD",
+   "fight": 1,
+   "reference": true,
+   "duration_s": 160.208,
+   "events": [
+    {
+     "t_s": 0.38,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 1.578,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 6.376,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 76161,
+     "unmitigatedAmount": 30222
+    },
+    {
+     "t_s": 6.376,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 169645,
+     "unmitigatedAmount": 65358
+    },
+    {
+     "t_s": 7.507,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 8.593,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 8.594,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 8.594,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 9.828,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 116984,
+     "unmitigatedAmount": 44619
+    },
+    {
+     "t_s": 9.828,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 217486,
+     "unmitigatedAmount": 96644
+    },
+    {
+     "t_s": 9.941,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 9.941,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 10.62,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 41257,
+     "unmitigatedAmount": 39292
+    },
+    {
+     "t_s": 10.62,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 91126,
+     "unmitigatedAmount": 84259
+    },
+    {
+     "t_s": 10.664,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 11.264,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 11.559,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 11.559,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 12.375,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 12.375,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 13.364,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 13.532,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 13.85,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 50481,
+     "unmitigatedAmount": 40064
+    },
+    {
+     "t_s": 13.85,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 234658,
+     "unmitigatedAmount": 86506
+    },
+    {
+     "t_s": 13.897,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 40443,
+     "unmitigatedAmount": 38517
+    },
+    {
+     "t_s": 13.898,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 109304,
+     "unmitigatedAmount": 84222
+    },
+    {
+     "t_s": 14.261,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 14.261,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 14.678,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 14.678,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 14.939,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 16.588,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 107482,
+     "unmitigatedAmount": 40811
+    },
+    {
+     "t_s": 16.588,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 111774,
+     "unmitigatedAmount": 86126
+    },
+    {
+     "t_s": 16.87,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 16.87,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 16.948,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 17.383,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 178999,
+     "unmitigatedAmount": 82755
+    },
+    {
+     "t_s": 17.383,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 81076,
+     "unmitigatedAmount": 38607
+    },
+    {
+     "t_s": 17.825,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 17.825,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 17.845,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 18.107,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 132592,
+     "unmitigatedAmount": 102166
+    },
+    {
+     "t_s": 18.107,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 123514,
+     "unmitigatedAmount": 47110
+    },
+    {
+     "t_s": 18.722,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 18.722,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 20.301,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 21.016,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 50174,
+     "unmitigatedAmount": 39820
+    },
+    {
+     "t_s": 21.016,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 193923,
+     "unmitigatedAmount": 85787
+    },
+    {
+     "t_s": 21.09,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 21.09,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 21.11,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 21.426,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 21.857,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 21.857,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 22.199,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 310340,
+     "unmitigatedAmount": 114921
+    },
+    {
+     "t_s": 22.199,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 67850,
+     "unmitigatedAmount": 53849
+    },
+    {
+     "t_s": 24.751,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 26.302,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 26.405,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 26.672,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 27.057,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 27.057,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 27.588,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 27.588,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 28.204,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 108950,
+     "unmitigatedAmount": 83949
+    },
+    {
+     "t_s": 28.204,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 49811,
+     "unmitigatedAmount": 39532
+    },
+    {
+     "t_s": 29.229,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 74063,
+     "unmitigatedAmount": 68481
+    },
+    {
+     "t_s": 29.229,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 39752,
+     "unmitigatedAmount": 31548
+    },
+    {
+     "t_s": 30.734,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 31.855,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 33.6,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 33.6,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 35.151,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 36.373,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 36.373,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 37.369,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 37.61,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 107721,
+     "unmitigatedAmount": 83002
+    },
+    {
+     "t_s": 37.61,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 100339,
+     "unmitigatedAmount": 38099
+    },
+    {
+     "t_s": 38.157,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 38.354,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 38.769,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 39.072,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 39.341,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 39.341,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 40.15,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 40.15,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 40.719,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 161991,
+     "unmitigatedAmount": 77138
+    },
+    {
+     "t_s": 40.719,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 95118,
+     "unmitigatedAmount": 36646
+    },
+    {
+     "t_s": 41.556,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 42.729,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 223776,
+     "unmitigatedAmount": 82865
+    },
+    {
+     "t_s": 42.729,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 49161,
+     "unmitigatedAmount": 39016
+    },
+    {
+     "t_s": 42.748,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 42.748,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 45.62,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 45.677,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 100784,
+     "unmitigatedAmount": 38828
+    },
+    {
+     "t_s": 45.677,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 91098,
+     "unmitigatedAmount": 86759
+    },
+    {
+     "t_s": 46.491,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 47.475,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 48.513,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 48.513,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 50.608,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 51.343,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 51.736,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 51.736,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 51.755,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 51.872,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 156749,
+     "unmitigatedAmount": 120780
+    },
+    {
+     "t_s": 51.891,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 151394,
+     "unmitigatedAmount": 57485
+    },
+    {
+     "t_s": 52.87,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 52.87,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 53.21,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 266142,
+     "unmitigatedAmount": 103482
+    },
+    {
+     "t_s": 53.21,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 48601,
+     "unmitigatedAmount": 48601
+    },
+    {
+     "t_s": 54.04,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 54.771,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 55.158,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 55.158,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 56.347,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 56.767,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 56.978,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 57.311,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 57.312,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 57.383,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 88562,
+     "unmitigatedAmount": 42561
+    },
+    {
+     "t_s": 57.383,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 110344,
+     "unmitigatedAmount": 89274
+    },
+    {
+     "t_s": 58.078,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 58.078,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 58.317,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 58.428,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 58.428,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 58.718,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 329519,
+     "unmitigatedAmount": 121476
+    },
+    {
+     "t_s": 58.718,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 74045,
+     "unmitigatedAmount": 58766
+    },
+    {
+     "t_s": 59.268,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 59.268,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 61.178,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 61.641,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 76549,
+     "unmitigatedAmount": 60753
+    },
+    {
+     "t_s": 61.642,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 166420,
+     "unmitigatedAmount": 128232
+    },
+    {
+     "t_s": 61.71,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 46261,
+     "unmitigatedAmount": 46261
+    },
+    {
+     "t_s": 61.71,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 97412,
+     "unmitigatedAmount": 94574
+    },
+    {
+     "t_s": 62.296,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 62.296,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 65.117,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 65.186,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 40003,
+     "unmitigatedAmount": 32364
+    },
+    {
+     "t_s": 65.186,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 161219,
+     "unmitigatedAmount": 67174
+    },
+    {
+     "t_s": 65.202,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 218854,
+     "unmitigatedAmount": 97251
+    },
+    {
+     "t_s": 65.202,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 48245,
+     "unmitigatedAmount": 45947
+    },
+    {
+     "t_s": 66.071,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 66.071,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 67.071,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 67.427,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 165730,
+     "unmitigatedAmount": 127700
+    },
+    {
+     "t_s": 67.427,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 74316,
+     "unmitigatedAmount": 58981
+    },
+    {
+     "t_s": 67.657,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 68.014,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 68.014,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 68.843,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 68.95,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 68.95,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 70.434,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 70.836,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 117197,
+     "unmitigatedAmount": 108364
+    },
+    {
+     "t_s": 70.836,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 64045,
+     "unmitigatedAmount": 50829
+    },
+    {
+     "t_s": 70.971,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 70.971,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 71.544,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 100613,
+     "unmitigatedAmount": 38762
+    },
+    {
+     "t_s": 71.544,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 206449,
+     "unmitigatedAmount": 81924
+    },
+    {
+     "t_s": 71.712,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 42441,
+     "unmitigatedAmount": 40420
+    },
+    {
+     "t_s": 71.712,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 114001,
+     "unmitigatedAmount": 87842
+    },
+    {
+     "t_s": 72.909,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 74.962,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 75.567,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 75.944,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 76.111,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 76.111,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 77.475,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 77.475,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 78.2,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 78.434,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 79.488,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 79.605,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 79.605,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 80.126,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 109246,
+     "unmitigatedAmount": 104043
+    },
+    {
+     "t_s": 80.126,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 63345,
+     "unmitigatedAmount": 48809
+    },
+    {
+     "t_s": 80.658,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 80.906,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 204901,
+     "unmitigatedAmount": 81309
+    },
+    {
+     "t_s": 80.906,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 98493,
+     "unmitigatedAmount": 37946
+    },
+    {
+     "t_s": 80.956,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 82.197,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 82.197,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 82.753,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 83.898,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 83.898,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 84.634,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 252808,
+     "unmitigatedAmount": 98297
+    },
+    {
+     "t_s": 84.634,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 54218,
+     "unmitigatedAmount": 45182
+    },
+    {
+     "t_s": 88.658,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 82833,
+     "unmitigatedAmount": 31912
+    },
+    {
+     "t_s": 88.658,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 85640,
+     "unmitigatedAmount": 67968
+    },
+    {
+     "t_s": 89.676,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 91.02,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 91.02,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 91.615,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 92.266,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 93.367,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 93.367,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 93.388,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 269992,
+     "unmitigatedAmount": 99979
+    },
+    {
+     "t_s": 93.388,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 58593,
+     "unmitigatedAmount": 46502
+    },
+    {
+     "t_s": 93.473,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 94.194,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 95.255,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 95.255,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 96.264,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 109117,
+     "unmitigatedAmount": 84078
+    },
+    {
+     "t_s": 96.264,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 48948,
+     "unmitigatedAmount": 38847
+    },
+    {
+     "t_s": 99.02,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 100.768,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 100.768,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 101.409,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 188525,
+     "unmitigatedAmount": 78551
+    },
+    {
+     "t_s": 101.409,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 92842,
+     "unmitigatedAmount": 37557
+    },
+    {
+     "t_s": 102.435,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 103.039,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 103.374,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 103.374,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 104.69,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 105.383,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 105.701,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 106.075,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 106.173,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 266584,
+     "unmitigatedAmount": 98718
+    },
+    {
+     "t_s": 106.173,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 118587,
+     "unmitigatedAmount": 45231
+    },
+    {
+     "t_s": 106.962,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 107.176,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 107.176,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 108.747,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 109.818,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 109.818,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 110.295,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 96796,
+     "unmitigatedAmount": 38411
+    },
+    {
+     "t_s": 110.296,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 105361,
+     "unmitigatedAmount": 81183
+    },
+    {
+     "t_s": 111.371,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 122725,
+     "unmitigatedAmount": 45242
+    },
+    {
+     "t_s": 111.371,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 252797,
+     "unmitigatedAmount": 95988
+    },
+    {
+     "t_s": 113.632,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 114.943,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 114.943,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 114.973,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 116.083,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 116.083,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 116.632,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 265217,
+     "unmitigatedAmount": 98211
+    },
+    {
+     "t_s": 116.633,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 120758,
+     "unmitigatedAmount": 46059
+    },
+    {
+     "t_s": 117.916,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 119.188,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 119.567,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 119.567,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 121.805,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 121.806,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 122.748,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 122.748,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 122.782,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 124.681,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 124.681,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 124.831,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 92011,
+     "unmitigatedAmount": 70897
+    },
+    {
+     "t_s": 124.831,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 41530,
+     "unmitigatedAmount": 32960
+    },
+    {
+     "t_s": 125.201,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 334633,
+     "unmitigatedAmount": 123361
+    },
+    {
+     "t_s": 125.201,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 149128,
+     "unmitigatedAmount": 56624
+    },
+    {
+     "t_s": 128.092,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 129.237,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 131.072,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 131.072,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 131.229,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 131.621,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 99431,
+     "unmitigatedAmount": 76615
+    },
+    {
+     "t_s": 131.621,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 93686,
+     "unmitigatedAmount": 37177
+    },
+    {
+     "t_s": 132.496,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 134.479,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 135.623,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 135.623,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 136.363,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 136.667,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 136.713,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 137.663,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 137.68,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 137.68,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 138.233,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 48706,
+     "unmitigatedAmount": 38655
+    },
+    {
+     "t_s": 138.233,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 106568,
+     "unmitigatedAmount": 82114
+    },
+    {
+     "t_s": 138.76,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 138.876,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 139.736,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 139.736,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 140.358,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 140.358,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 140.358,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 234681,
+     "unmitigatedAmount": 106932
+    },
+    {
+     "t_s": 140.358,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 52952,
+     "unmitigatedAmount": 48962
+    },
+    {
+     "t_s": 141.137,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 142.7,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 142.7,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 144.611,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 145.387,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 145.835,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 145.835,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 146.107,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 149340,
+     "unmitigatedAmount": 115071
+    },
+    {
+     "t_s": 146.534,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 146.534,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 150.591,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 227888,
+     "unmitigatedAmount": 84010
+    },
+    {
+     "t_s": 152.346,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 152.624,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 154.066,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 154.285,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 154.285,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 154.991,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 154.991,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 156.929,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 157.198,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 129509,
+     "unmitigatedAmount": 99791
+    },
+    {
+     "t_s": 157.875,
+     "type": "refreshbuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 157.875,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    },
+    {
+     "t_s": 158.551,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 1305230,
+     "ability_name": "Divine Power"
+    },
+    {
+     "t_s": 159.139,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306923,
+     "ability_name": "Divine Arbiter",
+     "amount": 275354,
+     "unmitigatedAmount": 101965
+    },
+    {
+     "t_s": 159.377,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 408458,
+     "ability_name": "Divine Purpose"
+    }
+   ],
+   "summary": {
+    "1306923": {
+     "first_s": 6.376,
+     "events": 92,
+     "types": {
+      "damage": 92
+     },
+     "casts": null,
+     "volleys": 48,
+     "interval_s": {
+      "median": 8.754,
+      "min": 1.941,
+      "max": 21.601
+     },
+     "targets_per_volley": {
+      "median": 2.0,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 107601.5,
+      "min": 39752,
+      "max": 334633,
+      "n": 92
+     }
+    },
+    "408458": {
+     "first_s": 7.507,
+     "events": 135,
+     "types": {
+      "applybuff": 67,
+      "removebuff": 66,
+      "refreshbuff": 2
+     },
+     "casts": null,
+     "volleys": 65,
+     "interval_s": {
+      "median": 6.923,
+      "min": 1.147,
+      "max": 35.54
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 65
+     }
+    },
+    "1305230": {
+     "first_s": 0.38,
+     "events": 79,
+     "types": {
+      "removebuff": 20,
+      "applybuff": 20,
+      "refreshbuff": 39
+     },
+     "casts": null,
+     "volleys": 57,
+     "interval_s": {
+      "median": 6.9399999999999995,
+      "min": 1.134,
+      "max": 19.54
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 57
+     }
+    }
+   }
+  }
+ ],
+ "ability_names": {
+  "1306923": "Divine Arbiter",
+  "408458": "Divine Purpose",
+  "1305230": "Divine Power"
+ }
+}
