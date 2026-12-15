@@ -17,6 +17,8 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "AreaTriggerDataStore.h"
+#include "AreaTriggerTemplate.h"
 #include "BotEncounterReport.h"
 #include "BotHazardMgr.h"
 #include "Containers.h"
@@ -27,6 +29,7 @@
 #include "Loot.h"
 #include "Map.h"
 #include "MotionMaster.h"
+#include "MoveSpline.h"
 #include "PathGenerator.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -3254,6 +3257,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     static constexpr uint32 FloodDurationMs = 14000;
     static constexpr uint32 FloodTickMs = 250;
     static constexpr float FloodTurnRate = float(M_PI) / 14.0f;
+    static constexpr uint32 FloodAreaTrigger = 42841;
 
     // How long a Sanguine Storm glob falls between its marked point and its impact.
     static constexpr uint32 SanguineStormFallMs = 2000;
@@ -3346,8 +3350,20 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     void NoteFloodSweep(float bearing, uint32 elapsedMs, uint32 showMs)
     {
         float const turnLeft = FloodTurnRate * float(FloodDurationMs - std::min(elapsedMs, FloodDurationMs)) / 1000.0f;
-        BotHazard::NotePendingCone(me, 45.0f, float(M_PI) / 3.0f + turnLeft, bearing + _floodDirection * turnLeft / 2.0f,
+        BotHazard::NotePendingCone(me, FloodReach(), float(M_PI) / 3.0f + turnLeft, bearing + _floodDirection * turnLeft / 2.0f,
             SPELL_VILE_FLOOD_DAMAGE, showMs);
+    }
+
+    // How far the torrent reaches: the farthest corner of its areatrigger's polygon (42841), a triangle whose straight
+    // far side lies past the length of its centre line on either side of it.
+    static float FloodReach()
+    {
+        float reach = 0.0f;
+        if (AreaTriggerCreateProperties const* properties = sAreaTriggerDataStore->GetAreaTriggerCreateProperties({ .Id = FloodAreaTrigger, .IsCustom = false }))
+            if (properties->Shape.IsPolygon())
+                for (auto const& vertex : std::get<AreaTriggerShapeInfo::Polygon>(properties->Shape.Data).PolygonVertices)
+                    reach = std::max(reach, std::hypot(vertex.Pos.GetPositionX(), vertex.Pos.GetPositionY()));
+        return reach > 0.0f ? reach : 45.0f;
     }
 
     // The bearing of the beam: from Vexhul toward its tank when the torrent starts, then turning FloodTurnRate per second.
@@ -3678,10 +3694,17 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     }
                     uint32 const elapsedMs = _floodTicks * FloodTickMs;
                     float const bearing = FloodBearingAt(elapsedMs);
+                    if (sLog->ShouldLog("scripts.venomous_abyss.edge", LOG_LEVEL_DEBUG))
+                    {
+                        AreaTrigger const* flood = me->GetAreaTrigger(SPELL_VILE_FLOOD);
+                        TC_LOG_DEBUG("scripts.venomous_abyss.edge", "The Venomous Abyss: [3421 t={:.1f}s i{}] Vile Flood tick {}: bearing {:.3f}, Vexhul facing {:.3f}, areatrigger facing {:.3f}, "
+                            "victim {}", instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_TWIN_FANGS) / 1000.0f, me->GetInstanceId(), _floodTicks, bearing,
+                            me->GetOrientation(), flood ? flood->GetOrientation() : -1.0f, me->GetVictim() ? me->GetVictim()->GetName() : std::string("none"));
+                    }
                     me->SetFacingTo(bearing);
                     if (_floodTicks % 4 == 0)
                         NoteFloodSweep(bearing, elapsedMs, 1250);
-                    std::vector<Player*> const inLine = PlayersInBearing(me, bearing, 45.0f, float(M_PI) / 3.0f);
+                    std::vector<Player*> const inLine = PlayersInBearing(me, bearing, FloodReach(), float(M_PI) / 3.0f);
                     for (Player* player : inLine)
                         _floodHit.insert(player->GetGUID());
                     if (_floodTicks == 0)
@@ -6331,6 +6354,7 @@ struct at_venomous_abyss_ground : AreaTriggerAI
         if (_replaced || !_effect || !caster || !unit->IsPlayer() || (_effect->EnemiesOnly && !caster->IsValidAttackTarget(unit)))
             return;
 
+        LogEdge(caster, unit, "enters");
         if (_effect->ExtraSpell)
             caster->CastSpell(unit, _effect->ExtraSpell, Triggered());
         if (_effect->LoggedSpell)
@@ -6340,6 +6364,28 @@ struct at_venomous_abyss_ground : AreaTriggerAI
                 unit->HasAura(_effect->LoggedSpell, caster->GetGUID()) ? "aura applied" : "instant effect",
                 extra ? Trinity::StringFormat(", {} Eternal Venom stack(s)", extra->GetStackAmount()) : ""));
         }
+    }
+
+    void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
+    {
+        Unit* caster = at->GetCaster();
+        if (_replaced || !_effect || !caster || !unit->IsPlayer())
+            return;
+        LogEdge(caster, unit, "leaves");
+    }
+
+    // The areatrigger's own place and facing and the player's at an entry or an exit (debug, scripts.venomous_abyss.edge).
+    void LogEdge(Unit* caster, Unit* unit, char const* what) const
+    {
+        if (!sLog->ShouldLog("scripts.venomous_abyss.edge", LOG_LEVEL_DEBUG))
+            return;
+        InstanceScript const* instance = at->GetInstanceScript();
+        TC_LOG_DEBUG("scripts.venomous_abyss.edge", "The Venomous Abyss: [3421 t={:.1f}s i{}] {} {} areatrigger {} #{} at ({:.2f}, {:.2f}, {:.2f}) facing {:.3f}, caster facing {:.3f}: "
+            "player at ({:.2f}, {:.2f}, {:.2f}) facing {:.3f}, {:.2f} yd 2d, {:.2f} yd 3d, {}moving, spline {}",
+            instance ? instance->GetData(DATA_ENCOUNTER_ELAPSED + _effect->BossId) / 1000.0f : 0.0f, at->GetInstanceId(), unit->GetName(), what,
+            _effect->CreatePropertiesId, at->GetGUID().GetCounter(), at->GetPositionX(), at->GetPositionY(), at->GetPositionZ(), at->GetOrientation(),
+            caster->GetOrientation(), unit->GetPositionX(), unit->GetPositionY(), unit->GetPositionZ(), unit->GetOrientation(), unit->GetExactDist2d(at),
+            unit->GetExactDist(at), unit->isMoving() ? "" : "not ", unit->movespline->Finalized() ? "finalized" : "running");
     }
 
     void OnUpdate(uint32 diff) override
