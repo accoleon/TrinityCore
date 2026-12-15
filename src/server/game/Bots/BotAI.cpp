@@ -7376,6 +7376,14 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         else if (getMSTimeDiff(_dpsSpot.MissSinceMs, now) >= BOT_STAND_MISS_GRACE_MS)
             reason = "lost_sight";
     }
+    // A bot standing at its spot in a liquid that hurts it (the spot behind a boss that wades at a pool's rim) picks
+    // again: the spots in such a liquid are left out below.
+    BotHazard::LiquidContact liquidHere;
+    if (!reason && now >= _dpsSpot.NextMs && !me->IsImmuneToEnvironmentalDamage() && BotHazard::InHarmfulLiquid(me, liquidHere))
+    {
+        reason = "in_liquid";
+        _dpsSpot.NextMs = now + 1000;
+    }
     if (!reason)
     {
         // The held pick, or behind until one is made for this victim.
@@ -7435,6 +7443,9 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
             if (!picker.MeleeGround(target, reach, bearing, x, y, z) || !picker.Sees(target, x, y, z) || picker.InTeleportTrigger(x, y, z)
                 || (pass == 0 && SpotOffTargetFloor(me, target, x, y, DpsSpotFloorStepYd)))
                 continue;
+            if (!me->IsImmuneToEnvironmentalDamage())
+                if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(me, x, y, z); liquid.Contact && liquid.Harmful)
+                    continue;
             ++considered;
             if (healerAt.GetExactDist(x, y, z) <= healRange && picker.SeesPoint(healerAt, healerEye, x, y, z)
                 && (!meleeHealer || partySeen(x, y, z) == party.size()))
@@ -8650,6 +8661,7 @@ namespace
         uint32 Long = 0;    // the path is much longer than the straight line
         uint32 Los = 0;     // no line of sight to the victim from the spot (ranged)
         uint32 Late = 0;    // a usable spot the bot cannot reach before the cast lands
+        uint32 Liquid = 0;  // in a liquid that hurts the bot (a lava or venom surface the navmesh walks)
         // The first path rejection: the spot, its floor, the path type and where the path ended.
         bool HasPath = false;
         float PathX = 0.0f, PathY = 0.0f, PathZ = 0.0f, EndX = 0.0f, EndY = 0.0f, EndZ = 0.0f;
@@ -8682,7 +8694,8 @@ namespace
             BotEvent("Combat", "avoid", "hazard").Bot(bot).Str("what", "no_spot").Str("source", source).Str("spell", spell)
                 .UInt("aura_spell_id", hazard.AuraSpellId).UInt("aura_trigger_spell_id", hazard.AuraTriggerSpellId).Real("radius", hazard.Radius).UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
             .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("rejected_long", rejects.Long)
-            .UInt("rejected_los", rejects.Los).UInt("rejected_late", rejects.Late).Emit();
+            .UInt("rejected_los", rejects.Los).UInt("rejected_late", rejects.Late)
+            .UInt("rejected_liquid", rejects.Liquid).Emit();
             return;
         }
 
@@ -8691,7 +8704,7 @@ namespace
             .Real("limit_yd", hold.Limit).Bool("in_melee", hold.InMelee).Str("chosen", "refused")
             .UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
             .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("rejected_long", rejects.Long)
-            .UInt("rejected_los", rejects.Los).UInt("rejected_late", rejects.Late).Bool("point", hazard.HasPoint).Real("bot_z", bot->GetPositionZ())
+            .UInt("rejected_los", rejects.Los).UInt("rejected_late", rejects.Late).UInt("rejected_liquid", rejects.Liquid).Bool("point", hazard.HasPoint).Real("bot_z", bot->GetPositionZ())
             .UInt("path_type", rejects.PathType).Real("path_x", rejects.PathX).Real("path_y", rejects.PathY).Real("path_z", rejects.PathZ)
             .Real("path_end_x", rejects.EndX).Real("path_end_y", rejects.EndY).Real("path_end_z", rejects.EndZ).Emit();
     }
@@ -8743,6 +8756,15 @@ namespace
                 ++rejects->Move;
             return false;
         }
+
+        // A spot in a liquid that hurts the bot is no escape: the liquid step-out takes the bot back out of it at once.
+        if (!bot->IsImmuneToEnvironmentalDamage())
+            if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(bot, x, y, z); liquid.Contact && liquid.Harmful)
+            {
+                if (rejects)
+                    ++rejects->Liquid;
+                return false;
+            }
 
         PathGenerator path(bot);
         path.CalculatePath(x, y, z, false);
