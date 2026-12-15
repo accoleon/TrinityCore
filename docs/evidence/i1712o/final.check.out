@@ -1,0 +1,7 @@
+PASS  1  db  3 == 3  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  2  log  0 == 0  Dawnlight 431522 consumed: caster (Zargomun|Rasarr|Brardul|B
+PASS  3  log  0 == 0  Dawnlight 431377: caster (Zargomun|Rasarr|Brardul|Boushorth|
+PASS  4  log  32 > 0  Dawnlight 431522 consumed: .* -> 431380 on Ithraz$
+PASS  5  log  113 > 0  Dawnlight 431522 consumed: .* -> 431380 on (Ithraz|Vexhul) e
+PASS  6  log  353 > 0  Dawnlight 431522 consumed: caster (Zargomun|Rasarr|Brardul|B
+check: 6 passed, 0 failed

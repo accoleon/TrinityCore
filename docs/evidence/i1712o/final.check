@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_pri_tentacle_slam','spell_pri_psychic_link','spell_pri_psychic_link_damage')" == 3
+log Server.log "Dawnlight 431522 consumed: caster (Zargomun|Rasarr|Brardul|Boushorth|Dushellou|Beikaex|Tharmax|Butei)\S* spender (53385|383328) -> 431381" == 0
+log Server.log "Dawnlight 431377: caster (Zargomun|Rasarr|Brardul|Boushorth|Dushellou|Beikaex|Tharmax|Butei)\S* 375576" == 0
+log Server.log "Dawnlight 431522 consumed: .* -> 431380 on Ithraz$" > 0
+log Server.log "Dawnlight 431522 consumed: .* -> 431380 on (Ithraz|Vexhul) extended" > 0
+log Server.log "Dawnlight 431522 consumed: caster (Zargomun|Rasarr|Brardul|Boushorth|Dushellou|Beikaex|Tharmax|Butei)\S* spender [0-9]+ -> 431380" > 0
