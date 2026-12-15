@@ -6202,7 +6202,7 @@ SpellCastResult Spell::CheckCast(bool strict, int32* param1 /*= nullptr*/, int32
 
     // Check for line of sight for spells with dest
     if (m_targets.HasDst())
-        if (!IsWithinLOS(m_caster, *m_targets.GetDstPos(), VMAP::ModelIgnoreFlags::M2))
+        if (!IsWithinLOS(m_caster, *m_targets.GetDstPos(), VMAP::ModelIgnoreFlags::M2) && !IsDestAtUnitWithinLOS())
             return SPELL_FAILED_LINE_OF_SIGHT;
 
     // check pet presence
@@ -9554,6 +9554,45 @@ bool Spell::IsWithinLOS(WorldObject const* source, Position const& target, VMAP:
         return true;
 
     return source->IsWithinLOS(target.GetPositionX(), target.GetPositionY(), target.GetPositionZ(), LINEOFSIGHT_ALL_CHECKS, ignoreFlags);
+}
+
+// A destination at a unit's feet is measured from the caster's eye to a point raised only by the caster's own height, so a
+// unit standing below a ledge the caster looks down from has its feet hidden by the ledge while its body is in sight.
+// Such a destination is in sight when the unit standing on it is, by the unit-to-unit check (the explicit object target
+// first, else a unit whose hit sphere covers the destination).
+bool Spell::IsDestAtUnitWithinLOS() const
+{
+    if (m_caster->GetTypeId() == TYPEID_GAMEOBJECT)
+        return false;
+
+    Position const* dest = m_targets.GetDstPos();
+    auto standsOnDest = [dest](WorldObject const* obj)
+    {
+        if (obj->GetExactDist2d(dest) > std::max(obj->GetCombatReach(), 0.5f))
+            return false;
+        float const dz = dest->GetPositionZ() - obj->GetPositionZ();
+        return dz >= -1.0f && dz <= std::max(obj->GetCollisionHeight(), 1.0f);
+    };
+
+    if (WorldObject const* target = m_targets.GetObjectTarget())
+        if (target != m_caster && standsOnDest(target))
+            return IsWithinLOS(m_caster, target, true, VMAP::ModelIgnoreFlags::M2);
+
+    struct DestUnitCheck
+    {
+        Spell const* spell;
+        decltype(standsOnDest) const& onDest;
+        bool operator()(Unit* unit) const
+        {
+            return unit != spell->GetCaster() && unit->IsAlive() && onDest(unit)
+                && spell->IsWithinLOS(spell->GetCaster(), unit, true, VMAP::ModelIgnoreFlags::M2);
+        }
+    } check{ this, standsOnDest };
+
+    Unit* found = nullptr;
+    Trinity::UnitSearcher<DestUnitCheck> searcher(m_caster, found, check);
+    Cell::VisitAllObjects(dest->GetPositionX(), dest->GetPositionY(), m_caster->GetMap(), searcher, 15.0f);
+    return found != nullptr;
 }
 
 void Spell::MovePosition(Position& pos, WorldObject const* from, float dist, float angle) const
