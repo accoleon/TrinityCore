@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_mage_brain_freeze' AND spell_id IN (116,431044)" == 2
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=379993 AND ProcFlags=0" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=190446 AND SpellFamilyMask1=4096" == 1
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=8661 AND IsCustom=0 AND ScriptName='at_mage_frozen_orb'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_10_characters_bot_rotation_frost_mage_brain_freeze.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_09_world_frost_mage_brain_freeze_flash_freeze_frozen_orb.sql'" == 1
