@@ -242,6 +242,8 @@ enum MageSpells
     SPELL_MAGE_FROST_CLASS_SET_4PC               = 1296586,
     SPELL_MAGE_RAPID_REFREEZING                  = 1310248,
     SPELL_MAGE_BRAIN_FREEZE                      = 190446,
+    SPELL_MAGE_BRAIN_FREEZE_TALENT               = 190447,
+    SPELL_MAGE_FLASH_FREEZE                      = 379993,
     SPELL_MAGE_FLURRY                            = 44614,
     SPELL_MAGE_FROZEN_ORB_DAMAGE                 = 84721
 };
@@ -2064,37 +2066,32 @@ class spell_mage_flurry : public SpellScript
     }
 };
 
-// 190447 - Brain Freeze
-// Frostbolt or Frostfire Bolt has effect 0's percent chance to reset the recharging Flurry charge and apply Brain
-// Freeze 190446 (the next Flurry deals more damage).
-class spell_mage_brain_freeze_talent : public AuraScript
+// 116 - Frostbolt, 431044 - Frostfire Bolt: Brain Freeze 190447
+// The talent has no proc data in the client: a Frostbolt or Frostfire Bolt cast has its effect 0 percent chance to
+// restore the recharging Flurry charge and apply Brain Freeze 190446 (the next Flurry deals more damage).
+class spell_mage_brain_freeze : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_MAGE_BRAIN_FREEZE, SPELL_MAGE_FLURRY });
+        return ValidateSpellInfo({ SPELL_MAGE_BRAIN_FREEZE, SPELL_MAGE_FLURRY })
+            && ValidateSpellEffect({ { SPELL_MAGE_BRAIN_FREEZE_TALENT, EFFECT_0 } });
     }
 
-    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    void HandleAfterCast() const
     {
-        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        if (!spellInfo || (spellInfo->Id != SPELL_MAGE_FROSTBOLT && spellInfo->Id != SPELL_MAGE_FROSTFIRE_BOLT))
-            return false;
+        Unit* caster = GetCaster();
+        AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_BRAIN_FREEZE_TALENT, EFFECT_0);
+        if (!talent || !roll_chance(talent->GetAmount()))
+            return;
 
-        return roll_chance(aurEff->GetAmount());
-    }
-
-    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/) const
-    {
-        Unit* target = GetTarget();
-        target->CastSpell(target, SPELL_MAGE_BRAIN_FREEZE, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+        caster->CastSpell(caster, SPELL_MAGE_BRAIN_FREEZE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         if (SpellInfo const* flurry = sSpellMgr->GetSpellInfo(SPELL_MAGE_FLURRY, DIFFICULTY_NONE))
-            target->GetSpellHistory()->RestoreCharge(flurry->ChargeCategoryId);
+            caster->GetSpellHistory()->RestoreCharge(flurry->ChargeCategoryId);
     }
 
     void Register() override
     {
-        DoCheckEffectProc += AuraCheckEffectProcFn(spell_mage_brain_freeze_talent::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
-        OnEffectProc += AuraEffectProcFn(spell_mage_brain_freeze_talent::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        AfterCast += SpellCastFn(spell_mage_brain_freeze::HandleAfterCast);
     }
 };
 
@@ -2197,6 +2194,12 @@ class spell_mage_glacial_spike : public SpellScript
     {
         if (Player* player = GetCaster()->ToPlayer())
             player->RemoveAurasDueToSpell(SPELL_MAGE_ICICLES_TRANSFORM);
+
+        // Flash Freeze 379993: the cast has effect 0's percent chance to grant Fingers of Frost.
+        Unit* caster = GetCaster();
+        if (AuraEffect const* flashFreeze = caster->GetAuraEffect(SPELL_MAGE_FLASH_FREEZE, EFFECT_0))
+            if (roll_chance(flashFreeze->GetAmount()))
+                caster->CastSpell(caster, SPELL_MAGE_FINGERS_OF_FROST, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     }
 
     void Register() override
@@ -4375,7 +4378,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_prismatic_bolt_override);
     RegisterAreaTriggerAI(at_mage_arcane_orb);
     RegisterAreaTriggerAI(at_mage_frozen_orb);
-    RegisterSpellScript(spell_mage_brain_freeze_talent);
+    RegisterSpellScript(spell_mage_brain_freeze);
     RegisterSpellScript(spell_mage_touch_of_the_magi_aura);
     RegisterSpellScript(spell_mage_arcane_surge);
     RegisterSpellScript(spell_mage_touch_of_the_magi_aegwynns_technique);
