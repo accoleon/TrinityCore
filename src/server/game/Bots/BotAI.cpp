@@ -430,6 +430,26 @@ namespace
             return std::isfinite(z) && z > INVALID_HEIGHT;
         }
 
+        /// A melee spot \a radius yards on bearing \a angle from \a target: the ground on the target's floor (within 3 yd of its
+        /// feet, searched as `Ground` does), else a floor above it from which the bot standing there still reaches the target in
+        /// three dimensions (`Unit::IsWithinMeleeRangeAt`, less half a yard): a boss standing in a pit or pool below the floor
+        /// its melee stand on (The Twin Fangs in the venom, 3.9 yd under the platform, combat reach 28).
+        bool MeleeGround(Unit const* target, float radius, float angle, float& x, float& y, float& z) const
+        {
+            float const tz = target->GetPositionZ();
+            if (Ground(target->GetPositionX(), target->GetPositionY(), tz, radius, angle, x, y, z) && std::fabs(z - tz) <= 3.0f)
+                return true;
+            float const reach = _bot->GetMeleeRange(target) - 0.5f;
+            float const rise = reach * reach - radius * radius;
+            if (rise <= 9.0f)
+                return false;
+            float const top = std::sqrt(rise);
+            x = target->GetPositionX() + radius * std::cos(angle);
+            y = target->GetPositionY() + radius * std::sin(angle);
+            z = _map->GetHeight(_phase, x, y, tz + top, true, top - 3.0f);
+            return std::isfinite(z) && z > tz + 3.0f && z <= tz + top && target->GetExactDist(x, y, z) <= reach;
+        }
+
         /// Sorts \a candidates by \a better, gives the best \a maxPaths a real path (reachable on the navmesh, ending
         /// at the point, bounded in length, not crossing a teleport trigger; the spot the bot stands on needs none),
         /// moves each pathed candidate to its path's end with its walk, and sorts the survivors into \a pathed.
@@ -7348,9 +7368,8 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         {
             float x, y, z;
             float const bearing = Position::NormalizeOrientation(target->GetOrientation() + spots[i].Angle);
-            // Searched from the victim's height (+4, 10 yd down): a melee spot is on the victim's floor.
-            if (!picker.Ground(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), reach, bearing, x, y, z)
-                || std::fabs(z - target->GetPositionZ()) > 3.0f || !picker.Sees(target, x, y, z) || picker.InTeleportTrigger(x, y, z)
+            // On the victim's floor, or on a floor above it within melee reach (`BotSpotPicker::MeleeGround`).
+            if (!picker.MeleeGround(target, reach, bearing, x, y, z) || !picker.Sees(target, x, y, z) || picker.InTeleportTrigger(x, y, z)
                 || (pass == 0 && SpotOffTargetFloor(me, target, x, y, DpsSpotFloorStepYd)))
                 continue;
             ++considered;
@@ -7691,9 +7710,8 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
         {
             float const rel = wantRel + sign * float(k) * float(M_PI) / 6.0f;
             float x, y, z;
-            if (picker.Ground(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), reach,
-                    target->GetOrientation() + rel, x, y, z)
-                && std::fabs(z - target->GetPositionZ()) <= 3.0f && z >= target->GetPositionZ() - BOT_LEDGE_DROP_Z_YD
+            if (picker.MeleeGround(target, reach, target->GetOrientation() + rel, x, y, z)
+                && z >= target->GetPositionZ() - BOT_LEDGE_DROP_Z_YD
                 && picker.Sees(target, x, y, z) && !picker.InTeleportTrigger(x, y, z)
                 && (!_meleeGateFailedSet || _meleeGateFailed.GetExactDist(x, y, z) > BOT_MELEE_GATE_FAILED_YD))
             {
