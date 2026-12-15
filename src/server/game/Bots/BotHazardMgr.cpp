@@ -1423,7 +1423,18 @@ namespace
             if (!near(trigger.Trigger))
                 continue;
 
-            bool const inside = trigger.Trigger->GetInsideUnits().contains(bot->GetGUID());
+            // An area trigger attached to a unit (an aura's areatrigger) moves with it. Its bearer cannot step out
+            // of it: no escape exists, so it is no hazard for the bearer. When the aura that made it is a
+            // `bot_hazard_spell_area` aura row the bearer carries (`GetCarriedArea`), the bearer takes it away from
+            // the others: for them it is a shape the escape spot stays out of, not a reason to move.
+            Unit* const bearer = trigger.Trigger->HasAreaTriggerFlag(AreaTriggerFieldFlags::Attached) ? trigger.Trigger->GetTarget() : nullptr;
+            if (bearer == bot)
+                continue;
+            bool inside = trigger.Trigger->GetInsideUnits().contains(bot->GetGUID());
+            if (inside && bearer && bearer->IsPlayer())
+                if (BotHazard::CarriedArea carried; BotHazard::GetCarriedArea(bearer->ToPlayer(), carried)
+                    && carried.Row->TriggerSpellId == trigger.Trigger->GetSpellId())
+                    inside = false;
             if (!inside && !outsideTriggers)
                 continue;
 
