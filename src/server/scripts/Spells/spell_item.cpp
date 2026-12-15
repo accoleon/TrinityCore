@@ -5489,13 +5489,13 @@ class spell_item_potion_of_recklessness : public AuraScript
         return true;
     }
 
-    void CalculateGain(AuraEffect const* aurEff, int32& amount, bool& /*canBeRecalculated*/)
+    void CalculateGain(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
     {
         if (aurEff->GetEffIndex() != EFFECT_1 + _highest)
             amount = 0;
     }
 
-    void CalculateLoss(AuraEffect const* aurEff, int32& amount, bool& /*canBeRecalculated*/)
+    void CalculateLoss(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
     {
         if (aurEff->GetEffIndex() != EFFECT_5 + _lowest)
             amount = 0;
