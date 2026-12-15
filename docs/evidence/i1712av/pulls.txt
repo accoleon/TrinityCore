@@ -1,0 +1,26 @@
+reference vNkXcCVTYx2p8BZD#1: 160.2 s, raid 3418.1 k/s
+wave     enc  kill_s  raid_k/s  vs_ref  deaths  feral  feral_k/s  feral_active%
+before     1   203.0    2701.7    0.79       0  Vlunoub      146.1    65.0
+before     2   195.0    2813.0    0.82       0  Vlunou       144.1    70.4
+before     3   192.6    2848.0    0.83       0  Vlunoua      153.8    70.2
+before   Feral k/s pooled median 146.1, worst 144.1
+after1     4   190.3    2883.3    0.84       0  Vlunoua      144.2    68.6
+after1     5   194.9    2814.2    0.82       0  Vlunoub      133.6    64.9
+after1     6   196.2    2795.5    0.82       0  Vlunou       149.4    69.0
+after1   Feral k/s pooled median 144.2, worst 133.6
+after2     7   184.9    2966.8    0.87       0  Vlunoua      151.6    74.1
+after2     8   187.1    2932.4    0.86       0  Vlunoub      154.3    71.7
+after2     9   189.3    2897.7    0.85       0  Vlunou       135.3    72.4
+after2   Feral k/s pooled median 151.6, worst 135.3
+after3    10   187.4    2927.2    0.86       0  Vlunoua      157.3    74.4
+after3    11   191.8    2859.8    0.84       0  Vlunou       146.4    69.9
+after3    12   189.0    2902.8    0.85       0  Vlunoub      150.9    65.2
+after3   Feral k/s pooled median 150.9, worst 146.4
+after4    13   193.7    2832.3    0.83       0  Vlunoua      147.1    67.7
+after4    14   191.6    2863.5    0.84       0  Vlunoub      164.3    67.9
+after4    15   173.5    3161.0    0.92       0  Vlunou       173.6    76.2
+after4   Feral k/s pooled median 164.3, worst 147.1
+after5    16   174.2    3149.3    0.92       0  Vlunoua      175.5    76.4
+after5    17   183.5    2990.1    0.87       0  Vlunoub      161.7    68.8
+after5    18   190.8    2874.8    0.84       0  Vlunou       154.8    70.3
+after5   Feral k/s pooled median 161.7, worst 154.8

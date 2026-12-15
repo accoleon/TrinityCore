@@ -1,0 +1,72 @@
+== before (pulls 1,2,3)
+enc 1 Vlunoub    pull  203.0s active  65.0%  off-GCD: position  62.3s (30.7%)  energy  10.1s ( 5.0%)  other   4.7s ( 2.3%)
+enc 2 Vlunou     pull  195.0s active  70.4%  off-GCD: position  29.4s (15.1%)  energy  17.7s ( 9.1%)  other  16.2s ( 8.3%)
+enc 3 Vlunoua    pull  192.6s active  70.2%  off-GCD: position  47.8s (24.8%)  energy  10.2s ( 5.3%)  other   7.3s ( 3.8%)
+   47.6 s    8.1%  liquid step_out
+   40.2 s    6.8%  energy
+   28.1 s    4.8%  other
+   23.3 s    4.0%  out of range
+   19.4 s    3.3%  hazard Sanguine Storm (ground)
+   11.4 s    1.9%  hazard Vile Flood (front_arc)
+    8.9 s    1.5%  cleave_hold 1289994
+    8.3 s    1.4%  hazard Corrosive Spit (front_arc)
+== after1 (pulls 4,5,6)
+enc 4 Vlunoua    pull  190.3s active  68.6%  off-GCD: position  47.4s (24.9%)  energy   9.8s ( 5.1%)  other   5.3s ( 2.8%)
+enc 5 Vlunoub    pull  194.9s active  64.9%  off-GCD: position  53.7s (27.5%)  energy  12.0s ( 6.2%)  other   7.4s ( 3.8%)
+enc 6 Vlunou     pull  196.2s active  69.0%  off-GCD: position  48.7s (24.8%)  energy  12.2s ( 6.2%)  other   5.5s ( 2.8%)
+   44.1 s    7.6%  liquid step_out
+   35.6 s    6.1%  energy
+   24.8 s    4.3%  hazard Congealed Gore (ground)
+   18.1 s    3.1%  other
+   17.2 s    3.0%  cleave_hold 1289994
+   14.5 s    2.5%  out of range
+   14.2 s    2.5%  front_detour 1293295 wait
+   13.7 s    2.4%  hazard Vile Flood (front_arc)
+== after2 (pulls 7,8,9)
+enc 7 Vlunoua    pull  184.9s active  74.1%  off-GCD: position  24.5s (13.2%)  energy  23.0s (12.5%)  other   5.3s ( 2.8%)
+enc 8 Vlunoub    pull  187.1s active  71.7%  off-GCD: position  28.9s (15.4%)  energy  21.9s (11.7%)  other   8.1s ( 4.3%)
+enc 9 Vlunou     pull  189.3s active  72.4%  off-GCD: position  35.4s (18.7%)  energy  16.3s ( 8.6%)  other   6.1s ( 3.2%)
+   65.0 s   11.6%  energy
+   25.4 s    4.5%  out of range
+   23.3 s    4.2%  other
+   12.4 s    2.2%  hazard Sanguine Storm (ground)
+   10.1 s    1.8%  hazard Vile Flood (front_arc)
+    9.7 s    1.7%  hazard Corrosive Spit (front_arc)
+    7.1 s    1.3%  hazard Caustic Deluge (ground)
+    6.3 s    1.1%  front_detour 1294605 round
+== after3 (pulls 10,11,12)
+enc 10 Vlunoua    pull  187.4s active  74.4%  off-GCD: position  27.3s (14.6%)  energy  16.4s ( 8.8%)  other   9.7s ( 5.2%)
+enc 11 Vlunou     pull  191.8s active  69.9%  off-GCD: position  34.5s (18.0%)  energy  18.7s ( 9.7%)  other  10.1s ( 5.2%)
+enc 12 Vlunoub    pull  189.0s active  65.2%  off-GCD: position  46.8s (24.7%)  energy  16.2s ( 8.6%)  other   8.3s ( 4.4%)
+   53.9 s    9.5%  energy
+   34.1 s    6.0%  out of range
+   29.9 s    5.3%  hazard Caustic Deluge (ground)
+   28.1 s    5.0%  other
+   10.1 s    1.8%  hazard Corrosive Spit (front_arc)
+    9.1 s    1.6%  hazard Congealed Gore (ground)
+    8.3 s    1.5%  hazard Submerge (ground)
+    7.5 s    1.3%  hazard Vile Flood (front_arc)
+== after4 (pulls 13,14,15)
+enc 13 Vlunoua    pull  193.7s active  67.7%  off-GCD: position  49.9s (25.7%)  energy   9.1s ( 4.7%)  other   9.5s ( 4.9%)
+enc 14 Vlunoub    pull  191.6s active  67.9%  off-GCD: position  31.5s (16.5%)  energy  25.5s (13.3%)  other   9.4s ( 4.9%)
+enc 15 Vlunou     pull  173.5s active  76.2%  off-GCD: position  22.1s (12.7%)  energy  16.2s ( 9.4%)  other   7.9s ( 4.5%)
+   53.3 s    9.5%  energy
+   26.7 s    4.8%  other
+   21.0 s    3.8%  hazard Caustic Deluge (ground)
+   14.7 s    2.6%  hazard Submerge (ground)
+   14.0 s    2.5%  out of range
+   12.1 s    2.2%  hazard Vile Flood (front_arc)
+   10.1 s    1.8%  hazard Corrosive Spit (front_arc)
+    8.9 s    1.6%  hazard Sanguine Storm (ground)
+== after5 (pulls 16,17,18)
+enc 16 Vlunoua    pull  174.2s active  76.4%  off-GCD: position  21.8s (12.5%)  energy  16.7s ( 9.6%)  other   6.9s ( 3.9%)
+enc 17 Vlunoub    pull  183.5s active  68.8%  off-GCD: position  35.0s (19.1%)  energy  16.1s ( 8.8%)  other   9.9s ( 5.4%)
+enc 18 Vlunou     pull  190.8s active  70.3%  off-GCD: position  28.7s (15.0%)  energy  24.8s (13.0%)  other   7.8s ( 4.1%)
+   59.6 s   10.9%  energy
+   25.8 s    4.7%  other
+   20.4 s    3.7%  hazard Caustic Deluge (ground)
+   18.0 s    3.3%  out of range
+   12.8 s    2.3%  liquid step_out
+   12.7 s    2.3%  hazard Corrosive Spit (front_arc)
+    5.4 s    1.0%  hazard Sanguine Storm (ground)
+    4.7 s    0.9%  hazard Stone Breaker (ground)
