@@ -258,6 +258,20 @@ namespace
     // minimum walks the bot back out while it is inside it, so a mob that jumps
     // the mage is kept at arm's length instead of being hugged into melee range.
     constexpr float BOT_COMBAT_BAND_MIN = 0.8f;
+
+    /// Whether a ranged or healer stand keeps the band round \a unit in a boss encounter: an encounter boss does (the band
+    /// keeps them out of what strikes round it); an add of the encounter is dealt with from anywhere in casting reach, as
+    /// players do, and a walk out to a band round it would cancel the casts at it.
+    bool KeepsCombatBand(Unit const* unit)
+    {
+        Creature const* const creature = unit ? unit->ToCreature() : nullptr;
+        if (!creature)
+            return false;
+        if (creature->IsDungeonBoss() || creature->isWorldBoss())
+            return true;
+        InstanceScript const* const instance = creature->GetInstanceScript();
+        return instance && instance->GetBossDungeonEncounter(creature);
+    }
     // A dead bot sent to its dungeon's entrance stands up once it is this near the entrance (its teleport has landed).
     constexpr float BOT_DUNGEON_ENTRANCE_LANDED_YD = 5.0f;
 
@@ -6666,7 +6680,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     float const bandMax = healerPosture ? healRange : spellRange;
     // A walking add of the encounter (a Restless Amani under its barrier) walks at the raid to reach the boss's home: a
     // band around it would send its dealers walking away from it, out of every cast, for the whole walk.
-    float const bandMin = bossFight && !BotEncounter::IsWalkingSpreadAdd(target) ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
+    float const bandMin = bossFight && KeepsCombatBand(target) && !BotEncounter::IsWalkingSpreadAdd(target)
+        ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
     float const spread = BOT_STOP_SPREAD_YD;
     // The stand's distance to a boss at its first tick on it and 30 s later (the run's tally reads both).
     if (bossFight)
@@ -9234,7 +9249,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         if (posture != CombatPosture::Melee)
         {
             float const maxRange = PostureReach(me, posture);
-            query.PreferMin = maxRange * BOT_COMBAT_BAND_MIN + me->GetCombatReach() + hold.Victim->GetCombatReach();
+            if (!InBossEncounter(me, hold.Victim) || KeepsCombatBand(hold.Victim))
+                query.PreferMin = maxRange * BOT_COMBAT_BAND_MIN + me->GetCombatReach() + hold.Victim->GetCombatReach();
         }
         else if (!sBotLfgMgr->IsPartyTank(me) && hold.Victim->GetVictim() && hold.Victim->GetVictim() != me
             && sConfigMgr->GetBoolDefault("Bot.Combat.MeleeBehind", true, true))
