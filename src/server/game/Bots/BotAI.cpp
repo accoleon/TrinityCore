@@ -15694,11 +15694,20 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
         return false;
     };
 
+    // A spot in a harmful liquid (The Twin Fangs' venom round the platform): the liquid step-out walks the bot off it as soon
+    // as it arrives, and the next pick walks it back in.
+    auto const inLiquid = [&](float px, float py, float pz)
+    {
+        BotHazard::LiquidContact const contact = BotHazard::GetLiquidContact(me, px, py, pz);
+        return contact.Contact && contact.Harmful && !me->IsImmuneToEnvironmentalDamage();
+    };
+
     uint32 const now = getMSTime();
     bool const samePair = _cleaveSpot.Has && ((_cleaveSpot.Target == creature->GetGUID() && _cleaveSpot.Other == other->GetGUID())
         || (_cleaveSpot.Target == other->GetGUID() && _cleaveSpot.Other == creature->GetGUID()));
     if (!samePair || getMSTimeDiff(_cleaveSpot.Ms, now) >= CleaveRepickMs || !reachesBoth(_cleaveSpot.X, _cleaveSpot.Y)
-        || EncounterSpotInHazard(me, hazards, policy, _cleaveSpot.X, _cleaveSpot.Y) || inFront(_cleaveSpot.X, _cleaveSpot.Y))
+        || EncounterSpotInHazard(me, hazards, policy, _cleaveSpot.X, _cleaveSpot.Y) || inFront(_cleaveSpot.X, _cleaveSpot.Y)
+        || inLiquid(_cleaveSpot.X, _cleaveSpot.Y, _cleaveSpot.Z))
     {
         // The spots on the line through the two bosses' midpoint square to the line between them, each member a little
         // apart along it: the one nearest the bot that reaches both, on the bosses' floor and out of every ground hazard.
@@ -15722,7 +15731,8 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
             // The spot stands on the target's floor, or on the bot's own when the target stands below it (The Twin Fangs
             // in the venom off the platform's edge, 4 yd under it).
             if (!reachesBoth(px, py) || EncounterSpotInHazard(me, hazards, policy, px, py) || inFront(px, py)
-                || (SpotOffTargetFloor(me, creature, px, py, CleaveSpotFloorStepYd) && SpotOffTargetFloor(me, me, px, py, CleaveSpotFloorStepYd)))
+                || (SpotOffTargetFloor(me, creature, px, py, CleaveSpotFloorStepYd) && SpotOffTargetFloor(me, me, px, py, CleaveSpotFloorStepYd))
+                || inLiquid(px, py, EncounterSpotFloor(me, px, py)))
                 continue;
             // A spot that sees the pair inside a frontal cleave's cone (CleaveFacing) is preferred over a nearer one that
             // does not.
