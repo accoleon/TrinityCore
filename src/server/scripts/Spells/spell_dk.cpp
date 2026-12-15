@@ -3715,7 +3715,6 @@ static constexpr uint32 SPELL_FESTERING_STRIKE = 85948;
 static constexpr uint32 SPELL_FESTERING_SCYTHE_TALENT = 455397;
 static constexpr uint32 SPELL_FESTERING_SCYTHE_READY = 458123;
 static constexpr uint32 SPELL_FESTERING_SCYTHE_HASTE = 1241077;
-static constexpr uint32 SPELL_SCOURGE_STRIKE = 55090;
 static constexpr uint32 SPELL_VAMPIRIC_STRIKE = 433895;
 static constexpr uint32 SPELL_INFLICTION_OF_SORROW = 434143;
 static constexpr uint32 DATA_LORD_MAGUS_SECONDS = 1;
@@ -3791,8 +3790,10 @@ void SummonLordIfReady(Unit* caster)
     lord->ModifyTimer(lordDuration - lord->GetTimer());
     if (lord->AI())
         lord->AI()->SetData(DATA_LORD_MAGUS_SECONDS, uint32(remaining.count() / 1000));
-    TC_LOG_DEBUG("spells.dk", "Lord of the Dead: {} sacrificed {} magi ({} s left) for a Lord of the Dead",
-        caster->GetName(), required, remaining.count() / 1000);
+    Aura const* unholyAura = caster->GetAura(SPELL_UNHOLY_AURA_HASTE);
+    TC_LOG_DEBUG("spells.dk", "Lord of the Dead: {} sacrificed {} magi ({} s left) for a Lord of the Dead {}, owner cast speed {:.3f} Unholy Aura stacks {}",
+        caster->GetName(), required, remaining.count() / 1000, lord->GetGUID().GetCounter(), *caster->m_unitData->ModCastingSpeed,
+        unholyAura ? unholyAura->GetStackAmount() : 0);
 }
 
 // Unholy Aura 377440: each Magus of the Dead grants the talent's effect 0 percent Haste for the buff's duration; applications
@@ -3892,17 +3893,15 @@ float PlagueTickBeforePctDone(Unit* caster, Unit* target, AuraEffect const* tick
         / (pctDone > 0.0f ? pctDone : 1.0f);
 }
 
-// The caster's `plague` on `target` erupts: `erupt` deals `pct` percent of the damage the plague deals over its full duration
-// (its ticks over the caster's modified duration at its current period). The reference Unholy player's Scourge Strike and
-// Vampiric Strike erupts land at about 0.35 of that, not of one tick.
+// The caster's `plague` on `target` erupts: `erupt` deals `pct` percent of one tick of the plague at its current amount (the
+// plague's damage dealt one more time). The erupt applies the caster's percent modifiers itself, so the tick is taken before them.
 void ErruptPlague(Unit* caster, Unit* target, uint32 plague, uint32 erupt, float pct)
 {
     Aura const* aura = target->GetAura(plague, caster->GetGUID());
     AuraEffect const* tickEff = aura ? aura->GetEffect(EFFECT_0) : nullptr;
     if (!tickEff || tickEff->GetPeriod() <= 0)
         return;
-    float const ticks = float(std::max(aura->CalcMaxDuration(caster), 0)) / float(tickEff->GetPeriod());
-    int32 const damage = int32(PlagueTickBeforePctDone(caster, target, tickEff) * ticks * pct / 100.0f);
+    int32 const damage = int32(PlagueTickBeforePctDone(caster, target, tickEff) * pct / 100.0f);
     if (damage > 0)
         caster->CastSpell(target, erupt, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -4155,7 +4154,7 @@ class spell_dk_festering_scythe_haste : public AuraScript
 };
 
 // 55090 - Scourge Strike, 207311 - Clawing Shadows, 433895 - Vampiric Strike (Unholy): the caster's plagues on the target erupt
-// for Scourge Strike's effect 1 percent of their damage (Virulent Plague 1241167, Dread Plague 1241171, ErruptPlague); Virulent Plague spreads
+// for one tick each (Virulent Plague 1241167, Dread Plague 1241171, ErruptPlague); Virulent Plague spreads
 // to an enemy near the target that lacks it, and lands on the target when it has none (SimulationCraft midnight
 // scourge_strike_base_t::impact). With Infliction of Sorrow 434143 a Vampiric Strike erupts them effect 5 percent harder and
 // extends both by effect 4 milliseconds (death_knight_t::trigger_infliction_of_sorrow).
@@ -4165,7 +4164,7 @@ class spell_dk_scourge_strike_plagues : public SpellScript
     {
         using namespace spell_dk_lord_of_the_dead_impl;
         return ValidateSpellInfo({ SPELL_VIRULENT_PLAGUE, SPELL_VIRULENT_ERUPT, SPELL_DREAD_PLAGUE, SPELL_DREAD_ERUPT, SPELL_DK_UNHOLY })
-            && ValidateSpellEffect({ { SPELL_SCOURGE_STRIKE, EFFECT_1 }, { SPELL_INFLICTION_OF_SORROW, EFFECT_5 } });
+            && ValidateSpellEffect({ { SPELL_INFLICTION_OF_SORROW, EFFECT_5 } });
     }
 
     bool Load() override
@@ -4181,7 +4180,7 @@ class spell_dk_scourge_strike_plagues : public SpellScript
         if (!target || !target->IsAlive())
             return;
 
-        float pct = float(sSpellMgr->AssertSpellInfo(SPELL_SCOURGE_STRIKE, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(caster));
+        float pct = 100.0f;
         int32 extendMs = 0;
         if (GetSpellInfo()->Id == SPELL_VAMPIRIC_STRIKE)
             if (Aura const* infliction = caster->GetAura(SPELL_INFLICTION_OF_SORROW))
@@ -4370,16 +4369,21 @@ struct npc_dk_magus_of_the_dead : public ScriptedAI
         uint32 spellId;
         if (me->GetEntry() == NPC_LORD_OF_THE_DEAD)
             spellId = setBonus ? SPELL_LORD_NECROTIC_BOLT : SPELL_LORD_FROSTBOLT;
-        else if (setBonus)
-            spellId = target->HasAura(SPELL_MAGUS_WITHERING_GRASP, me->GetGUID()) ? SPELL_MAGUS_NECROTIC_BOLT : SPELL_MAGUS_WITHERING_GRASP;
         else if (!_frostboltCooldown)
         {
-            spellId = SPELL_MAGUS_FROSTBOLT;
+            // The magus's Frostbolt / Necrotic Bolt comes back after its slow's duration; Withering Grasp or Shadow Bolt fills
+            // the casts between (SimulationCraft midnight magus_pet_t APL: necrotic_bolt, withering_grasp).
+            spellId = setBonus ? SPELL_MAGUS_NECROTIC_BOLT : SPELL_MAGUS_FROSTBOLT;
             _frostboltCooldown = 6000;
         }
         else
-            spellId = SPELL_MAGUS_SHADOW_BOLT;
+            spellId = setBonus ? SPELL_MAGUS_WITHERING_GRASP : SPELL_MAGUS_SHADOW_BOLT;
 
+        Aura const* unholyAura = owner->GetAura(SPELL_UNHOLY_AURA_HASTE);
+        TC_LOG_DEBUG("spells.dk", "Magus cast: {} {} {} spell {} owner cast speed {:.3f} Unholy Aura stacks {} amount {}",
+            owner->GetName(), me->GetEntry(), me->GetGUID().GetCounter(), spellId, *owner->m_unitData->ModCastingSpeed,
+            unholyAura ? unholyAura->GetStackAmount() : 0,
+            unholyAura && unholyAura->GetEffect(EFFECT_0) ? unholyAura->GetEffect(EFFECT_0)->GetAmount() : 0);
         me->CastSpell(target, spellId, false);
     }
 

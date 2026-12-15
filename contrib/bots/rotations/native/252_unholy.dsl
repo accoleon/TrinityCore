@@ -55,7 +55,11 @@ when knows(46585) and not knows(46584) and in_combat and victim and ready(46585)
 # Single target and cooldowns.
 when in_combat and victim and knows(77575) and not target_aura(191587) and ready(77575) and affordable(77575) -> cast 77575 victim
 when in_combat and victim and knows(42650) and ready(42650) and affordable(42650) -> cast 42650
-when in_combat and victim and knows(1233448) and has_pet and ready(1233448) -> cast 1233448
+when in_combat and victim and knows(1233448) and has_pet and not has_aura(1271975) and ready(1233448) -> cast 1233448
+# Blightfall 1271967 (the 1233448 button while Blightfall 1271975 is up) consumes the plagues' remaining damage: cast it as Dark
+# Transformation ends, after the plagues have been extended by Blightburst and Infliction of Sorrow (SimulationCraft midnight
+# cooldowns: dark_transformation with buff.blightfall.up when buff.dark_transformation.remains < 2 gcd).
+when in_combat and victim and knows(1233448) and has_pet and has_aura(1271975) and (not find_pet_aura(1233448) or pet_aura_remaining(1233448) < 3000) and ready(1233448) -> cast 1233448
 when in_combat and victim and knows(1247378) and charges(1247378) >= 2 and ready(1247378) and affordable(1247378) -> cast 1247378 victim
 # Festering Strike when the Festering Scythe buff 1241077 (plagues tick 35% faster) has under 3 s left and no Festering Scythe
 # 458123 is ready (SimulationCraft midnight single_target first line); the next rule casts the Scythe it grants.
@@ -65,6 +69,9 @@ when in_combat and victim and knows(85948) and has_aura(458123) and ready(85948)
 # Scourge Strike at 8 Lesser Ghoul stacks.
 when in_combat and victim and knows(55090) and aura_stacks(1254252) >= 8 and ready(55090) and affordable(55090) -> cast 55090 victim
 
+# Festering Strike at 2+ enemies while under 3 Lesser Ghoul stacks: its Festering Scythe hits every enemy (SimulationCraft
+# midnight aoe: festering_strike if buff.lesser_ghoul_ready.stack < 3, ahead of scourge_strike).
+when in_combat and victim and knows(85948) and target_enemies_within(8) >= 2 and aura_stacks(1254252) < 3 and ready(85948) and affordable(85948) -> cast 85948 victim
 # AoE (2+ enemies at the target): Death and Decay when not standing in it, Soul Reaper; in the Forbidden
 # Knowledge window Necrotic Coil (the 47541 button) up to 3 targets and Graveyard (the 207317 button) at
 # 4+; outside it Epidemic at 2+ (the reference Unholy casts it at the twins and no Death Coil; SimulationCraft epidemic_prio is 3+), Death
