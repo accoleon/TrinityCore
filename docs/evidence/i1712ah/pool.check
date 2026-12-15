@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id=3004 AND kind='swim' AND radius=30 AND verified=1" == 70
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_09_characters_bot_nav_link_twin_fangs_venom_pool.sql'" == 1

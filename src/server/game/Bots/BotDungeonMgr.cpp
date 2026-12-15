@@ -533,6 +533,8 @@ namespace
     /// well past a melee re-position and well under any of the run's own hold
     /// clocks, so it only ever names a genuine freeze.
     constexpr uint32 BOT_DUNGEON_NAV_STALL_MS = 4000;
+    // A bot this far below a swim link's far mouth (the shore) is in the pool's depth, where the link's mouth holds it.
+    constexpr float BOT_DUNGEON_NAV_SWIM_BELOW_SHORE_YD = 5.0f;
 
     /// How close the puller has to be to a guide
     /// step's own point to count as "there" when the guide names no arrival
@@ -3841,6 +3843,10 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     {
         if (chosen && !(chosen->Kind == "swim" && link.Kind == "swim"))
             return;
+        // A swim mouth holds a bot that has sunk below the shore (on the bed or on its way down), never one that
+        // wades at the surface or stands on the shore.
+        if (link.Kind == "swim" && bz > oz - BOT_DUNGEON_NAV_SWIM_BELOW_SHORE_YD)
+            return;
         float const dx = bx - nx, dy = by - ny, dz = bz - nz;
         float const distSq = dx * dx + dy * dy + dz * dz;
         if (distSq > link.Radius * link.Radius || (chosen && distSq >= chosenDistSq))
@@ -3900,7 +3906,8 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // its walk toward Sszorak ends no nearer, and the rules below would take the bridge back.
     std::string chainTrail;
     bool chainDecides = false;
-    if (type != PATHFIND_NORMAL && !(reason && std::string(reason) == "chase"))
+    // Every swim link of a pool leads to its shore: the nearest mouth is the way out, whatever chain the islands make.
+    if (type != PATHFIND_NORMAL && !(reason && std::string(reason) == "chase") && chosen->Kind != "swim")
     {
         NavChainHop hop;
         uint32 hops = 0;
@@ -4304,7 +4311,8 @@ bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool mov
     bool inSwimMouth = false;
     if (auto const links = _navLinks.find(bot->GetMapId()); links != _navLinks.end())
         for (NavLink const& link : links->second)
-            if (link.Kind == "swim" && bot->GetExactDist(link.Ax, link.Ay, link.Az) <= link.Radius)
+            if (link.Kind == "swim" && z <= link.Bz - BOT_DUNGEON_NAV_SWIM_BELOW_SHORE_YD
+                && bot->GetExactDist(link.Ax, link.Ay, link.Az) <= link.Radius)
             {
                 inSwimMouth = true;
                 break;
