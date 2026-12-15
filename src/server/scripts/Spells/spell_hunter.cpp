@@ -2716,7 +2716,8 @@ class spell_hun_wildfire_bomb : public SpellScript
     }
 };
 
-// 1264359 - Wild Thrash: the pet thrashes every enemy around it (1264355)
+// 1264359 - Wild Thrash: the pet and each companion beside it (Animal Companion, Nature's Ally) thrash every enemy
+// around them (1264355)
 class spell_hun_wild_thrash : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -2742,6 +2743,12 @@ class spell_hun_wild_thrash : public SpellScript
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
+
+        for (Creature* companion : HunterCompanion::All(GetCaster()))
+            companion->CastSpell(companion, SPELL_HUNTER_WILD_THRASH_DAMAGE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
     }
 
     void Register() override

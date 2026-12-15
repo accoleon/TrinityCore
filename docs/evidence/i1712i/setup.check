@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_warl_implosion','spell_warl_implosion_damage','spell_warl_isolated_implosion','spell_mage_comet_storm_talent')" == 4
+db world "SELECT COUNT(*) FROM creature_template WHERE entry=143622 AND ScriptName='npc_warl_wild_imp'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_25_world_demonology_implosion_to_hell_and_back.sql'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=266 AND rotation LIKE '%196277%'" == 1
