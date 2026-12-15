@@ -733,6 +733,7 @@ public:
             // Dry run of TryFlyTo's flight plan (read-only).
             { "flyplan", HandleBotsFlyPlanCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "navpath", HandleBotsNavPathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+            { "liquidscan", HandleBotsLiquidScanCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "unitpos", HandleBotsUnitPosCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "widepath", HandleBotsWidePathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "islandreload", HandleBotsIslandReloadCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
@@ -3988,6 +3989,52 @@ public:
                 liquid.entry, uint32(liquid.type_flags.AsUnderlyingType()), liquid.level, liquid.depth_level,
                 type ? uint32(type->SoundBank) : 0u, type ? type->SpellID : 0u, type ? type->MaxDarkenDepth : 0.0f),
             map->GetHeight(phaseShift, x, y, z + 0.5f, true, MAX_FALL_DISTANCE));
+    }
+
+    /// `.bots liquidscan <bot> <x> <y> <z> <radius> <step>` - read-only: the liquid the core reads on a square grid of
+    /// `step` yards within `radius` of (x, y) on the bot's map, 0.5 yd above the floor under z (Map::GetHeight with vmaps,
+    /// 100 yd search): one line per point with liquid (at most 300) and a count line with the points per LiquidType.
+    static bool HandleBotsLiquidScanCommand(ChatHandler* handler, std::string_view botName, float x, float y, float z, float radius, float step)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld() || step < 0.25f || radius < 0.0f || radius / step > 200.0f)
+        {
+            handler->PSendSysMessage("Bot '%s' is not online, or the grid is out of range (step >= 0.25, radius / step <= 200).", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        Map* map = bot->GetMap();
+        PhaseShift const& phaseShift = bot->GetPhaseShift();
+        uint32 points = 0, wet = 0, printed = 0;
+        std::map<uint32, uint32> byEntry;
+        int32 const n = int32(radius / step);
+        for (int32 i = -n; i <= n; ++i)
+        {
+            for (int32 j = -n; j <= n; ++j)
+            {
+                float const px = x + i * step;
+                float const py = y + j * step;
+                float const floorZ = map->GetHeight(phaseShift, px, py, z, true, 100.0f);
+                if (floorZ <= INVALID_HEIGHT)
+                    continue;
+                ++points;
+                LiquidData liquid;
+                ZLiquidStatus const status = map->GetLiquidStatus(phaseShift, px, py, floorZ + 0.5f, {}, &liquid, bot->GetCollisionHeight());
+                if (status == LIQUID_MAP_NO_WATER)
+                    continue;
+                ++wet;
+                ++byEntry[liquid.entry];
+                if (printed++ < 300)
+                    handler->SendSysMessage(Trinity::StringFormat("  ({:.1f}, {:.1f}) floor {:.2f} status 0x{:X} entry {} level {:.2f}", px, py, floorZ,
+                        uint32(status), liquid.entry, liquid.level));
+            }
+        }
+        std::string counts;
+        for (auto const& [entry, count] : byEntry)
+            counts += Trinity::StringFormat(" {}:{}", entry, count);
+        handler->SendSysMessage(Trinity::StringFormat("liquidscan map {} ({:.1f}, {:.1f}, {:.1f}) radius {:.1f} step {:.1f}: {} points with a floor, {} with liquid;{}",
+            map->GetId(), x, y, z, radius, step, points, wet, counts.empty() ? std::string(" none") : counts));
+        return true;
     }
 
     /// `.bots navpath <bot> <x> <y> <z> [nodes] [polys] [corners]` - whether the navmesh connects the bot's
