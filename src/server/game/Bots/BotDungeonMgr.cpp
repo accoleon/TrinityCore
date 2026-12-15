@@ -54,6 +54,7 @@
 #include "LFG.h"
 #include "LFGMgr.h"
 #include "Log.h"
+#include "LootItemType.h"
 #include <chrono>
 #include "Map.h"
 #include "MotionMaster.h"
@@ -63,6 +64,7 @@
 #include "PathGenerator.h"
 #include "Pet.h"
 #include "Player.h"
+#include "QuestDef.h"
 #include "Spell.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -2963,6 +2965,52 @@ void BotDungeonMgr::LoadEntryQuests()
     }
 
     BotEvent("Debug", "startup", "entry_quests").By("framework").UInt("rows", rows).UInt("maps", _entryQuests.size()).Emit();
+}
+
+uint32 BotDungeonMgr::TakeEntryQuestsAtEntrance(Player* member, std::string& missed) const
+{
+    uint32 rewarded = 0;
+    auto const miss = [&](std::string const& text) { missed += (missed.empty() ? "" : ", ") + text; };
+    if (!member || !member->IsInWorld())
+        return rewarded;
+
+    std::map<uint32, std::vector<EntryQuest>>::const_iterator const rows = _entryQuests.find(member->GetMapId());
+    if (rows == _entryQuests.end())
+        return rewarded;
+
+    for (EntryQuest const& row : rows->second)
+    {
+        if (member->IsQuestRewarded(row.QuestId))
+            continue;
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(row.QuestId);
+        if (!quest)
+        {
+            miss(Trinity::StringFormat("{} no quest template", row.QuestId));
+            continue;
+        }
+        Creature* const giver = member->FindNearestCreature(row.GiverEntry, BOT_DUNGEON_ENTRY_QUEST_RADIUS, true);
+        if (!giver)
+        {
+            miss(Trinity::StringFormat("{} no giver {} within {:.0f} yd", row.QuestId, row.GiverEntry, BOT_DUNGEON_ENTRY_QUEST_RADIUS));
+            continue;
+        }
+        if (member->GetQuestStatus(row.QuestId) == QUEST_STATUS_NONE)
+        {
+            if (!member->CanTakeQuest(quest, false) || !member->CanAddQuest(quest, false))
+            {
+                miss(Trinity::StringFormat("{} cannot be taken", row.QuestId));
+                continue;
+            }
+            member->AddQuestAndCheckCompletion(quest, giver);
+        }
+        if (member->GetQuestStatus(row.QuestId) == QUEST_STATUS_COMPLETE && member->CanRewardQuest(quest, false))
+            member->RewardQuest(quest, LootItemType::Item, 0, giver, false);
+        if (member->IsQuestRewarded(row.QuestId))
+            ++rewarded;
+        else
+            miss(Trinity::StringFormat("{} status {}", row.QuestId, uint32(member->GetQuestStatus(row.QuestId))));
+    }
+    return rewarded;
 }
 
 Creature* BotDungeonMgr::PendingEntryQuest(Player* member, Run const& run, uint32& outQuest) const

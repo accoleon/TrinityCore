@@ -354,6 +354,12 @@ public:
     /// init beside `LoadEventSummoned`.
     void LoadEntryQuests();
 
+    /// A staged group that starts past the instance's earlier bosses (a stage block's `cleared`) has not walked past the
+    /// entrance's quest givers: while \a member stands at the entrance, it takes and turns in each instance-entry quest
+    /// of its map from the giver within reach, through the core's quest calls (no walk). Returns the quests rewarded
+    /// now; \a missed names each quest left unrewarded and why.
+    uint32 TakeEntryQuestsAtEntrance(Player* member, std::string& missed) const;
+
     /// One authored traversal link, loaded from
     /// `characters.bot_nav_link`. Only rows the author confirmed in-game
     /// (`verified = 1`) are ever loaded, so no unvalidated row can steer a bot.
