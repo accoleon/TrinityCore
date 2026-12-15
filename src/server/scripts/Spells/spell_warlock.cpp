@@ -196,6 +196,34 @@ enum WarlockDiabolist
     SPELL_WARLOCK_CHAOS_SALVO_MISSILE               = 432592
 };
 
+enum WarlockDominionOfArgus
+{
+    SPELL_WARLOCK_DOMINION_OF_ARGUS                 = 1276163,
+    SPELL_WARLOCK_DOMINION_OF_ARGUS_BUFF            = 1276166,
+    SPELL_WARLOCK_DOMINION_OF_ARGUS_REFUND_TALENT   = 1276222,
+    SPELL_WARLOCK_DOMINION_OF_ARGUS_REFUND          = 1276318,
+    SPELL_WARLOCK_DOMINION_OF_ARGUS_JAILER          = 1276182,
+    SPELL_WARLOCK_DOMINION_OF_ARGUS_INQUISITOR      = 1276283,
+    SPELL_WARLOCK_DOMINION_OF_ARGUS_SACROLASH       = 1282501,
+    SPELL_WARLOCK_DOMINION_OF_ARGUS_ALYTHESS        = 1282502,
+    SPELL_WARLOCK_SOUL_BARRAGE                      = 1292384,
+    SPELL_WARLOCK_SOUL_BARRAGE_DAMAGE               = 1292391,
+    SPELL_WARLOCK_MIND_SEAR                         = 1280457,
+    SPELL_WARLOCK_SHADOW_NOVA                       = 1282507,
+    SPELL_WARLOCK_BLAZE                             = 1282533,
+    NPC_WARLOCK_ANTORAN_JAILER                      = 255147,
+    NPC_WARLOCK_ANTORAN_INQUISITOR                  = 258242,
+    NPC_WARLOCK_LADY_SACROLASH                      = 260076,
+    NPC_WARLOCK_GRAND_WARLOCK_ALYTHESS              = 260077
+};
+
+enum WarlockDreadstalker
+{
+    SPELL_WARLOCK_DREADBITE                         = 271971,
+    SPELL_WARLOCK_DREADLASH                         = 264078,
+    SPELL_WARLOCK_CARNIVOROUS_STALKERS              = 386194
+};
+
 enum WarlockDemonologyCreatures
 {
     NPC_WARLOCK_WILD_IMP                            = 55659,
@@ -929,6 +957,66 @@ namespace spell_warl_diabolist_impl
     }
 }
 
+// Dominion of Argus 1276163: the Demonic Tyrant leaves Dominion of Argus 1276166 on its owner; while it is up each Hand of Gul'dan
+// (and Ruination) adds a stack, and the stack after effect 0 more casts summons a demon from Argus and drops back to one. Dominion of
+// Argus 1276222 refunds a Soul Shard 1276318 per such cast. The demon is one of four at even odds; a second Grand Warlock Alythess
+// becomes an Antoran Jailer and a second Lady Sacrolash an Antoran Inquisitor while the first is out (SimulationCraft midnight
+// summon_dominion_of_argus_pet).
+namespace spell_warl_dominion_of_argus_impl
+{
+    bool HasActive(Unit* owner, uint32 entry)
+    {
+        for (Unit const* controlled : owner->m_Controlled)
+            if (controlled && controlled->GetEntry() == entry && controlled->IsAlive() && controlled->IsInWorld())
+                return true;
+        return false;
+    }
+
+    void SummonDemon(Unit* caster, Spell const* triggeringSpell)
+    {
+        static constexpr std::array<uint32, 4> Summons =
+        {
+            SPELL_WARLOCK_DOMINION_OF_ARGUS_JAILER, SPELL_WARLOCK_DOMINION_OF_ARGUS_INQUISITOR,
+            SPELL_WARLOCK_DOMINION_OF_ARGUS_ALYTHESS, SPELL_WARLOCK_DOMINION_OF_ARGUS_SACROLASH
+        };
+        uint32 summon = Trinity::Containers::SelectRandomContainerElement(Summons);
+        if (summon == SPELL_WARLOCK_DOMINION_OF_ARGUS_ALYTHESS && HasActive(caster, NPC_WARLOCK_GRAND_WARLOCK_ALYTHESS))
+            summon = SPELL_WARLOCK_DOMINION_OF_ARGUS_JAILER;
+        else if (summon == SPELL_WARLOCK_DOMINION_OF_ARGUS_SACROLASH && HasActive(caster, NPC_WARLOCK_LADY_SACROLASH))
+            summon = SPELL_WARLOCK_DOMINION_OF_ARGUS_INQUISITOR;
+
+        caster->CastSpell(caster, summon, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = triggeringSpell
+        });
+        TC_LOG_DEBUG("spells.warlock", "Dominion of Argus: owner '{}' summons {}", caster->GetName(), summon);
+    }
+
+    void OnHandOfGuldan(Unit* caster, Spell const* triggeringSpell)
+    {
+        Aura* dominion = caster->GetAura(SPELL_WARLOCK_DOMINION_OF_ARGUS_BUFF);
+        if (!dominion)
+            return;
+
+        if (caster->HasAura(SPELL_WARLOCK_DOMINION_OF_ARGUS_REFUND_TALENT))
+            caster->CastSpell(caster, SPELL_WARLOCK_DOMINION_OF_ARGUS_REFUND, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = triggeringSpell
+            });
+
+        AuraEffect const* every = dominion->GetEffect(EFFECT_0);
+        int32 const casts = std::max(every ? every->GetAmount() : 2, 1);
+        uint8 const stacks = dominion->GetStackAmount() + 1;
+        if (stacks > casts)
+        {
+            dominion->SetStackAmount(1);
+            SummonDemon(caster, triggeringSpell);
+        }
+        else
+            dominion->SetStackAmount(stacks);
+    }
+}
+
 // 431944 - Diabolic Ritual: Overlord
 // 432815 - Diabolic Ritual: Mother of Chaos
 // 432816 - Diabolic Ritual: Pit Lord
@@ -967,6 +1055,8 @@ class spell_warl_ruination : public SpellScript
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringSpell = GetSpell()
             });
+
+        spell_warl_dominion_of_argus_impl::OnHandOfGuldan(caster, GetSpell());
     }
 
     // effect 0 drops 434636 at the target's position, whose own enemy-target implicit target then has no unit: the meteor strikes
@@ -1068,7 +1158,8 @@ class spell_warl_hand_of_guldan : public SpellScript
             && ValidateSpellInfo({ SPELL_WARLOCK_HAND_OF_GULDAN_DAMAGE, SPELL_WARLOCK_WILD_IMP_SUMMON });
     }
 
-    // Soul Shards are stored at 10 per shard (PowerType DisplayModifier); the cast spends up to EffectBasePoints of them
+    // Soul Shards are stored at 10 per shard (PowerType DisplayModifier); the cast spends up to effect 0's base points of them.
+    // AfterCast has no effect value, so the cap is read from the spell's effect 0 itself.
     int32 GetShardsSpent() const
     {
         int32 shards = 0;
@@ -1076,7 +1167,8 @@ class spell_warl_hand_of_guldan : public SpellScript
             if (cost.Power == POWER_SOUL_SHARDS)
                 shards += cost.Amount / 10;
 
-        return std::clamp(shards, 1, std::max(GetEffectValueAsInt(), 1));
+        int32 const cap = GetSpellInfo()->GetEffect(EFFECT_0).CalcValue(GetCaster());
+        return std::clamp(shards, 1, std::max(cap, 1));
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/) const
@@ -1125,6 +1217,7 @@ class spell_warl_hand_of_guldan : public SpellScript
     void HandleAfterCast() const
     {
         spell_warl_diabolist_impl::SpendShards(GetCaster(), GetShardsSpent(), GetSpell());
+        spell_warl_dominion_of_argus_impl::OnHandOfGuldan(GetCaster(), GetSpell());
     }
 
     void Register() override
@@ -1542,9 +1635,42 @@ private:
 };
 
 // 98035 - Dreadstalker
+// It bites with Dreadbite 271971 once it reaches its first target, and Carnivorous Stalkers 386194 on its owner gives each of its
+// melee swings effect 0 percent chance of another Dreadbite. It swings at its owner's spell haste.
 struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
 {
     npc_warl_dreadstalker(Creature* creature) : npc_warl_demonology_guardian(creature, 0.0f) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        npc_warl_demonology_guardian::IsSummonedBy(summoner);
+        if (Unit* owner = summoner->ToUnit())
+        {
+            me->SetBaseAttackTime(BASE_ATTACK, uint32(me->GetBaseAttackTime(BASE_ATTACK) * std::clamp(*owner->m_unitData->ModSpellHaste, 0.25f, 1.0f)));
+            me->setAttackTimer(BASE_ATTACK, me->GetBaseAttackTime(BASE_ATTACK));
+        }
+    }
+
+    void DamageDealt(Unit* /*victim*/, uint32& /*damage*/, DamageEffectType damageType) override
+    {
+        if (damageType != DIRECT_DAMAGE)
+            return;
+
+        Unit* owner = me->GetOwner();
+        if (AuraEffect const* carnivorous = owner ? owner->GetAuraEffect(SPELL_WARLOCK_CARNIVOROUS_STALKERS, EFFECT_0) : nullptr)
+            if (roll_chance_i(carnivorous->GetAmount()))
+                ++_dreadbites;
+    }
+
+    void TryDreadbite()
+    {
+        Unit* victim = me->GetVictim();
+        if (_dreadbites <= 0 || !victim || me->HasUnitState(UNIT_STATE_CASTING) || !me->IsWithinMeleeRange(victim))
+            return;
+
+        --_dreadbites;
+        me->CastSpell(victim, SPELL_WARLOCK_DREADBITE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
 
     void StartAttack(Unit* target) override
     {
@@ -1575,12 +1701,14 @@ struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
             spell_warl_demonic_core_impl::Grant(owner, me, spell_warl_demonic_core_impl::Source::DreadstalkerFade);
         }
 
-        UpdateOwnerVictim(owner);
+        if (UpdateOwnerVictim(owner))
+            TryDreadbite();
     }
 
 private:
     bool _charged = false;
     bool _coreRolled = false;
+    int32 _dreadbites = 1;
 };
 
 // 250289 - Demonic Tyrant (Antoran Armaments)
@@ -1690,6 +1818,129 @@ struct npc_warl_mother_of_chaos : public npc_warl_diabolist_demon
     npc_warl_mother_of_chaos(Creature* creature) : npc_warl_diabolist_demon(creature, SPELL_WARLOCK_CHAOS_SALVO) { }
 };
 
+// The demons Dominion of Argus summons cast one spell at their owner's target over and over, with their owner's spell power
+// (SimulationCraft midnight dominion_of_argus_pet_t: sp_from_sp 1.0)
+// 255147 - Antoran Jailer: Soul Barrage 1292384
+// 258242 - Antoran Inquisitor: Mind Sear 1280457
+// 260076 - Lady Sacrolash: Shadow Nova 1282507
+// 260077 - Grand Warlock Alythess: Blaze 1282533
+struct npc_warl_dominion_of_argus_demon : public npc_warl_demonology_guardian
+{
+    npc_warl_dominion_of_argus_demon(Creature* creature, uint32 attack) : npc_warl_demonology_guardian(creature, 30.0f), _attack(attack) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        npc_warl_demonology_guardian::IsSummonedBy(summoner);
+        if (Unit* owner = summoner->ToUnit())
+            if (me->HasUnitTypeMask(UNIT_MASK_GUARDIAN))
+                static_cast<Guardian*>(me)->SetBonusDamage(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SPELL));
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        Unit* owner = me->GetOwner();
+        if (!owner)
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+
+        UpdateHellbentCommander(owner, diff);
+        Unit* target = UpdateOwnerVictim(owner);
+        if (!target || me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
+        SpellCastResult const result = me->CastSpell(target, _attack, false);
+        if (result != _lastResult)
+            TC_LOG_DEBUG("spells.warlock", "Dominion of Argus demon {} of '{}' casts {} at {}: result {}", me->GetEntry(), owner->GetName(),
+                _attack, target->GetEntry(), uint32(result));
+        _lastResult = result;
+    }
+
+private:
+    uint32 _attack;
+    SpellCastResult _lastResult = SPELL_CAST_OK;
+};
+
+struct npc_warl_antoran_jailer : public npc_warl_dominion_of_argus_demon
+{
+    npc_warl_antoran_jailer(Creature* creature) : npc_warl_dominion_of_argus_demon(creature, SPELL_WARLOCK_SOUL_BARRAGE) { }
+};
+
+struct npc_warl_antoran_inquisitor : public npc_warl_dominion_of_argus_demon
+{
+    npc_warl_antoran_inquisitor(Creature* creature) : npc_warl_dominion_of_argus_demon(creature, SPELL_WARLOCK_MIND_SEAR) { }
+};
+
+struct npc_warl_lady_sacrolash : public npc_warl_dominion_of_argus_demon
+{
+    npc_warl_lady_sacrolash(Creature* creature) : npc_warl_dominion_of_argus_demon(creature, SPELL_WARLOCK_SHADOW_NOVA) { }
+};
+
+struct npc_warl_grand_warlock_alythess : public npc_warl_dominion_of_argus_demon
+{
+    npc_warl_grand_warlock_alythess(Creature* creature) : npc_warl_dominion_of_argus_demon(creature, SPELL_WARLOCK_BLAZE) { }
+};
+
+// 1292384 - Soul Barrage (the Antoran Jailer's volley): each enemy the dummy effect strikes takes a bolt 1292391
+class spell_warl_soul_barrage : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_SOUL_BARRAGE_DAMAGE });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetHitUnit(), SPELL_WARLOCK_SOUL_BARRAGE_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warl_soul_barrage::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 271971 - Dreadbite
+// Its attack power coefficient reads the Dreadstalker's attack power, 1.06769 x its owner's spell power (SimulationCraft midnight
+// dreadstalker_t owner_coeff.ap_from_sp). It strikes every enemy within the radius only with Dreadlash 264078 on the owner, which
+// also adds effect 0 percent damage; else it strikes its target alone.
+class spell_warl_dreadbite : public SpellScript
+{
+    static constexpr float DreadstalkerAttackPowerFromSpellPower = 1.06769f;
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit* owner = GetCaster()->GetOwner();
+        if (owner && owner->HasAura(SPELL_WARLOCK_DREADLASH))
+            return;
+
+        Unit* victim = GetExplTargetUnit() ? GetExplTargetUnit() : GetCaster()->GetVictim();
+        targets.remove_if([victim](WorldObject const* target) { return target != victim; });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit const* /*victim*/, int32& /*damage*/, int32& flatMod, float& pctMod) const
+    {
+        Unit* owner = GetCaster()->GetOwner();
+        if (!owner)
+            return;
+
+        float const spellPower = float(owner->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask()));
+        flatMod = int32(spellEffectInfo.BonusCoefficientFromAP * spellPower * DreadstalkerAttackPowerFromSpellPower);
+        if (AuraEffect const* dreadlash = owner->GetAuraEffect(SPELL_WARLOCK_DREADLASH, EFFECT_0))
+            AddPct(pctMod, dreadlash->GetAmount());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warl_dreadbite::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        CalcDamage += SpellCalcDamageFn(spell_warl_dreadbite::CalculateDamage);
+    }
+};
+
 // 265187 - Summon Demonic Tyrant
 // effect 0 summons the Demonic Tyrant 135002, effect 3 the armored one 250289: Antoran Armaments 1250921 picks effect 3, else effect 0
 class spell_warl_summon_demonic_tyrant : public SpellScript
@@ -1711,6 +1962,13 @@ class spell_warl_summon_demonic_tyrant : public SpellScript
     void HandleAfterCast() const
     {
         Unit* caster = GetCaster();
+        // Dominion of Argus 1276163 opens the portal (1276166, one stack) for its duration
+        if (caster->HasAura(SPELL_WARLOCK_DOMINION_OF_ARGUS))
+            caster->CastSpell(caster, SPELL_WARLOCK_DOMINION_OF_ARGUS_BUFF, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+
         if (!caster->HasAura(SPELL_WARLOCK_ABYSSAL_DOMINION))
             return;
 
@@ -4131,6 +4389,12 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_summon_demonic_tyrant);
     RegisterCreatureAI(npc_warl_overlord);
     RegisterCreatureAI(npc_warl_mother_of_chaos);
+    RegisterCreatureAI(npc_warl_antoran_jailer);
+    RegisterCreatureAI(npc_warl_antoran_inquisitor);
+    RegisterCreatureAI(npc_warl_lady_sacrolash);
+    RegisterCreatureAI(npc_warl_grand_warlock_alythess);
+    RegisterSpellScript(spell_warl_soul_barrage);
+    RegisterSpellScript(spell_warl_dreadbite);
     RegisterSpellScript(spell_warl_diabolic_ritual_stage);
     RegisterSpellScript(spell_warl_ruination);
     RegisterSpellScript(spell_warl_infernal_bolt);
