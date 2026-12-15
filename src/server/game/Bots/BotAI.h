@@ -1210,6 +1210,8 @@ private:
     uint32 _cleaveSpotLogMs = 0;
     /// When the slam soak logged the slam it walks into (0: no slam pending).
     uint32 _slamSoakLogMs = 0;
+    /// The last update a slam was announced for this tank (0: none in the set's gap).
+    uint32 _slamSoakPendingMs = 0;
     uint32 _cleaveHoldLogMs = 0;
     /// The spot `UpdatePetCleaveSpot` moved the pet to, and when it was picked (re-picked every second).
     struct PetCleaveSpot

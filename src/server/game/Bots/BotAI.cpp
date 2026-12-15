@@ -15417,15 +15417,36 @@ bool BotAI::UpdateEncounterSlamSoak(Unit* target)
 {
     // A tank under a slam announced for it (Stone Breaker, which strikes the whole raid when it strikes no player) walks
     // into the slam's point and stands there until it lands, whatever its boss, stand or spot.
+    // The slams of one set land this far apart at most: between two of them the tank stays by the last one, where the
+    // next lands a few yards off, instead of walking back to its spot.
+    constexpr uint32 SlamSetGapMs = 2500;
     if (!sBotLfgMgr->IsPartyTank(me))
         return false;
     int64 impactNextMs = 0;
     int64 impactLastMs = 0;
+    uint32 const now = getMSTime();
     if (!BotHazard::PendingImpactWindow(me->GetGUID(), impactNextMs, impactLastMs))
     {
         _slamSoakLogMs = 0;
-        return false;
+        if (!_slamSoakPendingMs || getMSTimeDiff(_slamSoakPendingMs, now) > SlamSetGapMs)
+        {
+            _slamSoakPendingMs = 0;
+            return false;
+        }
+        MotionMaster* const motion = me->GetMotionMaster();
+        MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        if (active == CHASE_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+        {
+            motion->MoveIdle();
+            me->StopMoving();
+        }
+        _meleeChaseGenerator = nullptr;
+        _cleaveSpot.Has = false;
+        if (target)
+            FaceForAction(me, target);
+        return true;
     }
+    _slamSoakPendingMs = now ? now : 1;
     _cleaveSpot.Has = false;
     // The tank stands this share of the slam's radius from its centre at most.
     constexpr float SlamSoakShare = 0.5f;
@@ -15435,7 +15456,6 @@ bool BotAI::UpdateEncounterSlamSoak(Unit* target)
     int64 slamInMs = 0;
     bool const pointed = BotHazard::PendingImpactPoint(me->GetGUID(), slamX, slamY, slamRadius, slamInMs);
     float const away = pointed ? me->GetExactDist2d(slamX, slamY) : 0.0f;
-    uint32 const now = getMSTime();
     if (pointed && !_slamSoakLogMs)
     {
         _slamSoakLogMs = now ? now : 1;

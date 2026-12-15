@@ -3295,14 +3295,17 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
 
     // Stone Breaker's roar at a set's first slam: the players within StoneBreakerRoarYd of Ithraz's tank are knocked away
     // from Ithraz toward the middle of the platform ring. The first slam lands where the tank stood, each next one StoneBreakerStepMinYd to StoneBreakerStepMaxYd
-    // from the slam before it on the same floor, never nearer Ithraz.
+    // (StoneBreakerStepFarYd when no such point is found) from the slam before it on the platform, out of the venom
+    // (retail raid finder kills: no player soaks a slam in the venom), never nearer Ithraz.
     static constexpr uint32 StoneBreakerSlams = 3;
     static constexpr float StoneBreakerRoarYd = 10.0f;
     static constexpr float StoneBreakerRoarSpeedXY = 7.0f;
     static constexpr float StoneBreakerRoarSpeedZ = 7.0f;
     static constexpr float StoneBreakerStepMinYd = 4.0f;
     static constexpr float StoneBreakerStepMaxYd = 6.0f;
-    static constexpr float StoneBreakerFloorStepYd = 1.0f;
+    static constexpr float StoneBreakerStepFarYd = 10.0f;
+    // A slam point's floor lies within this of the platform's height (ArenaCentre).
+    static constexpr float StoneBreakerPlatformYd = 1.5f;
 
     // The middle of the platform ring, toward which the roar pushes.
     static constexpr Position ArenaCentre = { 640.0f, 0.0f, 468.4f, 0.0f };
@@ -3412,15 +3415,17 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             knocked, StoneBreakerRoarYd));
     }
 
-    // The next slam of a Stone Breaker set: a point StoneBreakerStepMinYd to StoneBreakerStepMaxYd from the last one on
-    // its floor, no nearer Ithraz than the last one; the last point when no such point is found.
+    // The next slam of a Stone Breaker set: a point StoneBreakerStepMinYd to StoneBreakerStepMaxYd from the last one
+    // (StoneBreakerStepFarYd once no such point is found) on the platform, no nearer Ithraz than the last one; the last
+    // point when no such point is found.
     Position NextStoneBreakerPoint(Position const& last) const
     {
         float const lastToBoss = last.GetExactDist2d(me);
-        for (uint32 attempt = 0; attempt < 16; ++attempt)
+        Position const search(last.GetPositionX(), last.GetPositionY(), ArenaCentre.GetPositionZ());
+        for (uint32 attempt = 0; attempt < 32; ++attempt)
         {
-            Position const pos = RandomFloorPoint(me, last, StoneBreakerStepMinYd, StoneBreakerStepMaxYd);
-            if (std::fabs(pos.GetPositionZ() - last.GetPositionZ()) <= StoneBreakerFloorStepYd && pos.GetExactDist2d(me) >= lastToBoss)
+            Position const pos = RandomFloorPoint(me, search, StoneBreakerStepMinYd, attempt < 16 ? StoneBreakerStepMaxYd : StoneBreakerStepFarYd);
+            if (std::fabs(pos.GetPositionZ() - ArenaCentre.GetPositionZ()) <= StoneBreakerPlatformYd && pos.GetExactDist2d(me) >= lastToBoss)
                 return pos;
         }
         return last;
