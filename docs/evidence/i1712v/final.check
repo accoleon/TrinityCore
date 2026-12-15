@@ -1,5 +1,5 @@
 db world "SELECT state FROM updates WHERE name='2026_12_15_04_world_feral_primal_wrath_rip_combo_points.sql'" == RELEASED
-db "SELECT state FROM updates WHERE name='2026_12_15_04_characters_bot_rotation_feral_two_targets.sql'" == RELEASED
+db "SELECT state FROM updates WHERE name='2026_12_15_05_characters_bot_rotation_feral_two_targets.sql'" == RELEASED
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dru_primal_wrath','spell_dru_soul_of_the_forest_cat','spell_dru_berserk_combo_generator','spell_dru_primal_fury','spell_dru_killing_strikes','spell_dru_tigers_fury_killing_strikes','spell_dru_finisher_chance_per_combo_point','spell_dru_claw_rampage','spell_dru_ferocious_bite_secondary','spell_dru_rampant_ferocity','spell_dru_ravage_dreadful_wound')" == 21
 db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (159286,441824,1244483,391882)" == 4
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=103 AND rotation LIKE '%target_enemies_within(8) >= 2 and (target_aura_remaining(1079) <= 6500%'" == 1
