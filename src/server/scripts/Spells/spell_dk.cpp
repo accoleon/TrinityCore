@@ -32,6 +32,7 @@
 #include "Log.h"
 #include "ObjectMgr.h"
 #include "Pet.h"
+#include "ScriptedCreature.h"
 #include "Player.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
@@ -3677,6 +3678,257 @@ class spell_dk_frostwyrms_fury : public SpellScript
     }
 };
 
+namespace spell_dk_lord_of_the_dead_impl
+{
+static constexpr uint32 SPELL_PUTREFY_STRIKE = 1277016;
+static constexpr uint32 SPELL_PUTREFY_EXPLOSION = 390220;
+static constexpr uint32 SPELL_PUTRID_ECHOES = 377580;
+static constexpr uint32 SPELL_LORD_OF_THE_DEAD = 1256813;
+static constexpr uint32 SPELL_SUMMON_MAGUS = 1242294;
+static constexpr uint32 SPELL_SUMMON_LORD = 1292072;
+static constexpr uint32 SPELL_UNHOLY_12_1_CLASS_SET_2PC = 1296654;
+static constexpr uint32 SPELL_MAGUS_SHADOW_BOLT = 317791;
+static constexpr uint32 SPELL_MAGUS_FROSTBOLT = 317792;
+static constexpr uint32 SPELL_MAGUS_NECROTIC_BOLT = 1297055;
+static constexpr uint32 SPELL_MAGUS_WITHERING_GRASP = 1297091;
+static constexpr uint32 SPELL_LORD_FROSTBOLT = 1292107;
+static constexpr uint32 SPELL_LORD_NECROTIC_BOLT = 1297086;
+static constexpr uint32 NPC_MAGUS_OF_THE_DEAD = 163366;
+static constexpr uint32 NPC_LORD_OF_THE_DEAD = 264321;
+static constexpr uint32 DATA_LORD_MAGUS_SECONDS = 1;
+
+// The owner's attack power share a Magus of the Dead or Lord of the Dead casts with (SimulationCraft midnight
+// magus_base_pet_t ap_from_ap 0.4664, lord_of_the_dead_pet_t 0.7).
+float OwnerAttackPowerShare(Creature const* summon)
+{
+    return summon->GetEntry() == NPC_LORD_OF_THE_DEAD ? 0.7f : 0.4664f;
+}
+
+Unit* SummonOwner(Unit const* summon)
+{
+    if (TempSummon const* tempSummon = summon->ToTempSummon())
+        return tempSummon->GetSummonerUnit();
+    return nullptr;
+}
+
+std::vector<TempSummon*> OwnedSummons(Unit* owner, uint32 entry)
+{
+    std::list<Creature*> creatures;
+    owner->GetCreatureListWithEntryInGrid(creatures, entry, 100.0f);
+    std::vector<TempSummon*> owned;
+    for (Creature* creature : creatures)
+        if (TempSummon* summon = creature->ToTempSummon())
+            if (summon->IsAlive() && summon->GetSummonerGUID() == owner->GetGUID())
+                owned.push_back(summon);
+    return owned;
+}
+
+// Lord of the Dead: a Magus of the Dead for effect 1 milliseconds; once effect 4 magi are up, the oldest of them are
+// sacrificed for a Lord of the Dead (effect 5 milliseconds) that deals 1% more damage per second the magi had left.
+void SummonMagus(Unit* caster, SpellInfo const* talent)
+{
+    std::vector<TempSummon*> const before = OwnedSummons(caster, NPC_MAGUS_OF_THE_DEAD);
+    caster->CastSpell(caster->GetPosition(), SPELL_SUMMON_MAGUS, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    std::vector<TempSummon*> magi = OwnedSummons(caster, NPC_MAGUS_OF_THE_DEAD);
+    Milliseconds const magusDuration(int64(talent->GetEffect(EFFECT_1).CalcValue(caster)));
+    for (TempSummon* magus : magi)
+        if (std::ranges::find(before, magus) == before.end())
+            magus->ModifyTimer(magusDuration - magus->GetTimer());
+
+    size_t const required = size_t(std::max(int32(talent->GetEffect(EFFECT_4).CalcValue(caster)), 1));
+    if (magi.size() < required)
+        return;
+
+    std::ranges::sort(magi, [](TempSummon const* a, TempSummon const* b) { return a->GetTimer() < b->GetTimer(); });
+    Milliseconds remaining = 0ms;
+    for (size_t i = 0; i < required; ++i)
+    {
+        remaining += magi[i]->GetTimer();
+        magi[i]->UnSummon();
+    }
+
+    caster->CastSpell(caster->GetPosition(), SPELL_SUMMON_LORD, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    Milliseconds const lordDuration(int64(talent->GetEffect(EFFECT_5).CalcValue(caster)));
+    TempSummon* lord = nullptr;
+    for (TempSummon* summon : OwnedSummons(caster, NPC_LORD_OF_THE_DEAD))
+        if (!lord || summon->GetTimer() > lord->GetTimer())
+            lord = summon;
+    if (!lord)
+        return;
+    lord->ModifyTimer(lordDuration - lord->GetTimer());
+    if (lord->AI())
+        lord->AI()->SetData(DATA_LORD_MAGUS_SECONDS, uint32(remaining.count() / 1000));
+    TC_LOG_DEBUG("spells.dk", "Lord of the Dead: {} sacrificed {} magi ({} s left) for a Lord of the Dead",
+        caster->GetName(), required, remaining.count() / 1000);
+}
+
+// One Lesser Ghoul putrefying on the target: the strike on it and the explosion around it, then the Lord of the Dead roll.
+void Putrefy(Unit* caster, Unit* target)
+{
+    caster->CastSpell(target, SPELL_PUTREFY_STRIKE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    caster->CastSpell(target->GetPosition(), SPELL_PUTREFY_EXPLOSION, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    if (AuraEffect const* lordOfTheDead = caster->GetAuraEffect(SPELL_LORD_OF_THE_DEAD, EFFECT_0))
+        if (roll_chance(lordOfTheDead->GetAmount()))
+            SummonMagus(caster, lordOfTheDead->GetSpellInfo());
+}
+}
+
+// 1247378 - Putrefy: "Summon a Lesser Ghoul to strike the enemy for 1277016 and have them explode for 390220 to nearby enemies."
+// The DB2 spell is a dummy on the target. Putrid Echoes 377580 effect 2 consumes up to that many charges, one ghoul each
+// (SimulationCraft midnight putrefy_t); each ghoul putrefies after its leap (0.5 s).
+class spell_dk_putrefy : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        return ValidateSpellInfo({ SPELL_PUTREFY_STRIKE, SPELL_PUTREFY_EXPLOSION, SPELL_SUMMON_MAGUS, SPELL_SUMMON_LORD });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+
+        int32 ghouls = 1;
+        if (AuraEffect const* putridEchoes = caster->GetAuraEffect(SPELL_PUTRID_ECHOES, EFFECT_2))
+        {
+            uint32 const chargeCategory = GetSpellInfo()->ChargeCategoryId;
+            while (chargeCategory && ghouls < putridEchoes->GetAmount() && caster->GetSpellHistory()->HasCharge(chargeCategory))
+            {
+                caster->GetSpellHistory()->ConsumeCharge(chargeCategory);
+                ++ghouls;
+            }
+        }
+
+        ObjectGuid const targetGuid = target->GetGUID();
+        for (int32 i = 0; i < ghouls; ++i)
+            caster->m_Events.AddEventAtOffset([caster, targetGuid]()
+            {
+                if (Unit* victim = ObjectAccessor::GetUnit(*caster, targetGuid))
+                    if (victim->IsAlive() && caster->IsAlive())
+                        Putrefy(caster, victim);
+            }, Milliseconds(500 + 150 * i));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dk_putrefy::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 163366 - Magus of the Dead, 264321 - Lord of the Dead: cast at the owner's target. With Death Knight Unholy 12.1 Class Set
+// 2pc 1296654 the magus casts Necrotic Bolt 1297055 and Withering Grasp 1297091 (kept on the target) and the lord Necrotic
+// Bolt 1297086; without it Frostbolt 317792 (on its 6 s slow's duration) and Shadow Bolt 317791, and Frostbolt 1292107.
+struct npc_dk_magus_of_the_dead : public ScriptedAI
+{
+    npc_dk_magus_of_the_dead(Creature* creature) : ScriptedAI(creature) { }
+
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+
+    void SetData(uint32 id, uint32 value) override
+    {
+        if (id == spell_dk_lord_of_the_dead_impl::DATA_LORD_MAGUS_SECONDS)
+            _magusSeconds = value;
+    }
+
+    uint32 GetData(uint32 id) const override
+    {
+        return id == spell_dk_lord_of_the_dead_impl::DATA_LORD_MAGUS_SECONDS ? _magusSeconds : 0;
+    }
+
+    Unit* SelectOwnerTarget(Unit* owner) const
+    {
+        auto valid = [&](Unit* who) { return who && who->IsAlive() && me->IsValidAttackTarget(who) && who->IsInCombatWith(owner); };
+        if (Unit* victim = owner->GetVictim(); valid(victim))
+            return victim;
+        if (Player* player = owner->ToPlayer())
+            if (Unit* selected = player->GetSelectedUnit(); valid(selected))
+                return selected;
+        return nullptr;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        _frostboltCooldown = _frostboltCooldown > diff ? _frostboltCooldown - diff : 0;
+        Unit* owner = SummonOwner(me);
+        if (!owner || me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
+        Unit* target = SelectOwnerTarget(owner);
+        if (!target)
+            return;
+        if (me->GetVictim() != target)
+            AttackStartCaster(target, 25.0f);
+
+        bool const setBonus = owner->HasAura(SPELL_UNHOLY_12_1_CLASS_SET_2PC);
+        uint32 spellId;
+        if (me->GetEntry() == NPC_LORD_OF_THE_DEAD)
+            spellId = setBonus ? SPELL_LORD_NECROTIC_BOLT : SPELL_LORD_FROSTBOLT;
+        else if (setBonus)
+            spellId = target->HasAura(SPELL_MAGUS_WITHERING_GRASP, me->GetGUID()) ? SPELL_MAGUS_NECROTIC_BOLT : SPELL_MAGUS_WITHERING_GRASP;
+        else if (!_frostboltCooldown)
+        {
+            spellId = SPELL_MAGUS_FROSTBOLT;
+            _frostboltCooldown = 6000;
+        }
+        else
+            spellId = SPELL_MAGUS_SHADOW_BOLT;
+
+        me->CastSpell(target, spellId, false);
+    }
+
+private:
+    uint32 _magusSeconds = 0;
+    uint32 _frostboltCooldown = 0;
+};
+
+// 317791, 317792, 1297055 - Magus of the Dead; 1292107, 1297086 - Lord of the Dead: the attack power coefficient applies to
+// the owner's attack power times the summon's share; the Lord deals 1% more per second its sacrificed magi had left.
+class spell_dk_magus_of_the_dead_bolt : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit* /*victim*/, int32& damage, int32& /*flatMod*/, float& pctMod) const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Creature* summon = GetCaster()->ToCreature();
+        Unit* owner = summon ? SummonOwner(summon) : nullptr;
+        if (!owner)
+            return;
+        damage = int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * OwnerAttackPowerShare(summon) * spellEffectInfo.BonusCoefficientFromAP);
+        if (summon->GetEntry() == NPC_LORD_OF_THE_DEAD && summon->AI())
+            AddPct(pctMod, summon->AI()->GetData(DATA_LORD_MAGUS_SECONDS));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dk_magus_of_the_dead_bolt::CalculateDamage);
+    }
+};
+
+// 1297091 - Withering Grasp (Magus of the Dead): the periodic damage from the owner's attack power times the magus's share.
+class spell_dk_magus_withering_grasp : public AuraScript
+{
+    void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        canBeRecalculated = false;
+        Unit* caster = GetCaster();
+        Creature* summon = caster ? caster->ToCreature() : nullptr;
+        Unit* owner = summon ? SummonOwner(summon) : nullptr;
+        if (!owner)
+            return;
+        amount = owner->GetTotalAttackPowerValue(BASE_ATTACK) * OwnerAttackPowerShare(summon) * aurEff->GetSpellEffectInfo().BonusCoefficientFromAP;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_magus_withering_grasp::CalculateAmount, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
 void AddSC_deathknight_spell_scripts()
 {
     RegisterSpellScript(spell_dk_frostwyrms_fury);
@@ -3748,6 +4000,10 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_raise_dead);
     RegisterSpellScript(spell_dk_raise_dead_marker);
     RegisterSpellScript(spell_dk_scourge_strike_lesser_ghoul);
+    RegisterSpellScript(spell_dk_putrefy);
+    RegisterCreatureAI(npc_dk_magus_of_the_dead);
+    RegisterSpellScript(spell_dk_magus_of_the_dead_bolt);
+    RegisterSpellScript(spell_dk_magus_withering_grasp);
     RegisterSpellScript(spell_dk_outbreak);
     RegisterSpellScript(spell_dk_outbreak_aoe);
     RegisterSpellScript(spell_dk_epidemic_graveyard);
