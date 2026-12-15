@@ -15289,10 +15289,12 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
     float const reachTarget = me->GetMeleeRange(creature) * CleaveReachShare;
     float const reachOther = me->GetMeleeRange(other) * CleaveReachShare;
     std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    // The reach counts the height between the bot's floor and each boss (bosses standing in a pool below the floor).
     auto const reachesBoth = [&](float px, float py)
     {
-        return std::hypot(px - creature->GetPositionX(), py - creature->GetPositionY()) <= reachTarget
-            && std::hypot(px - other->GetPositionX(), py - other->GetPositionY()) <= reachOther;
+        float const z = me->GetPositionZ();
+        return std::hypot(std::hypot(px - creature->GetPositionX(), py - creature->GetPositionY()), z - creature->GetPositionZ()) <= reachTarget
+            && std::hypot(std::hypot(px - other->GetPositionX(), py - other->GetPositionY()), z - other->GetPositionZ()) <= reachOther;
     };
     // A front arc or line (a boss's frontal cast) covering the spot, as the hazard escape measures it: the arc's radius
     // and the line's half width grow by the bot's reach. `EncounterSpotInHazard` leaves these to the escape.
@@ -15350,8 +15352,10 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
         {
             float const px = mx + ux * lateral + nx * along;
             float const py = my + uy * lateral + ny * along;
+            // The spot stands on the target's floor, or on the bot's own when the target stands below it (The Twin Fangs
+            // in the venom off the platform's edge, 4 yd under it).
             if (!reachesBoth(px, py) || EncounterSpotInHazard(me, hazards, policy, px, py) || inFront(px, py)
-                || SpotOffTargetFloor(me, creature, px, py, CleaveSpotFloorStepYd))
+                || (SpotOffTargetFloor(me, creature, px, py, CleaveSpotFloorStepYd) && SpotOffTargetFloor(me, me, px, py, CleaveSpotFloorStepYd)))
                 continue;
             float const yd = me->GetExactDist2d(px, py);
             if (!found || yd < bestYd)
