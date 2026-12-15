@@ -3219,6 +3219,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         SetCombatMovement(false);
     }
 
+    static constexpr uint32 FirstSwingDelayMs = 1500;
+
     enum Events : uint32
     {
         EVENT_SET = 1,
@@ -3341,6 +3343,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     void JustEngagedWith(Unit* who) override
     {
         VenomousAbyssBossAI::JustEngagedWith(who);
+        // A twin's first swing (or its ranged lance) comes FirstSwingDelayMs after it engages, not on the engage itself.
+        me->setAttackTimer(BASE_ATTACK, FirstSwingDelayMs);
         LogStage(me, DATA_TWIN_FANGS, "pull", "Stage One");
         if (IsVexhul())
             Cast(SPELL_TOXIC_FUMES, me, true);

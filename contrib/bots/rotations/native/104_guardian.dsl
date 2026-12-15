@@ -27,10 +27,11 @@ when in_combat and knows(106839) and ready(106839) and kick_target(in_battlegrou
 when in_combat and knows(61336) and self_deadly and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
 when in_combat and knows(22812) and self_deadly and not has_aura(61336) and not has_aura(22812) and ready(22812) -> cast 22812 self
 # 4. Defensives: Survival Instincts 61336 never on top of Barkskin 22812; Barkskin on a pack or when hurt;
-#    Frenzied Regeneration 22842 (10 Rage).
+#    Frenzied Regeneration 22842 (10 Rage) once the bear has lost a quarter of its health: a healed raid tank seldom
+#    falls to 60 percent, and retail Guardians cast it 1-14 times a Twin Fangs kill.
 when in_combat and knows(61336) and self_hp_pct <= 35 and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
 when in_combat and knows(22812) and (attackers >= 2 or self_hp_pct <= 70) and ready(22812) -> cast 22812 self
-when in_combat and knows(22842) and self_hp_pct <= 60 and power(1) >= 100 and not has_aura(22842) and ready(22842) -> cast 22842
+when in_combat and knows(22842) and self_hp_pct <= 75 and power(1) >= 100 and not has_aura(22842) and ready(22842) -> cast 22842
 
 # 5. Active mitigation: Ironfur 192081 (40 Rage) is the Rage spender while hit: its applications stack, so every
 #    40 Rage goes into another one.

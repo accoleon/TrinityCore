@@ -103,6 +103,9 @@ enum WarriorSpells
     SPELL_WARRIOR_SHIELD_CHARGE_EFFECT              = 385953,
     SPELL_WARRIOR_SHIELD_SLAM                       = 23922,
     SPELL_WARRIOR_SHIELD_SLAM_MARKER                = 224324,
+    SPELL_WARRIOR_DEVASTATOR                        = 236279,
+    SPELL_WARRIOR_SEEING_RED                        = 386486,
+    SPELL_WARRIOR_VIOLENT_OUTBURST                  = 386478,
     SPELL_WARRIOR_SHIELD_WALL                       = 871,
     SPELL_WARRIOR_SHOCKWAVE_STUN                    = 132168,
     SPELL_WARRIOR_SLAUGHTERING_STRIKES              = 388004,
@@ -1988,12 +1991,35 @@ class spell_warr_shield_block : public SpellScript
 
     void HandleHitTarget(SpellEffIndex /*effIndex*/)
     {
-        GetCaster()->CastSpell(nullptr, SPELL_WARRIOR_SHIELD_BLOCK_AURA, true);
+        GrantShieldBlock(GetCaster());
     }
 
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_warr_shield_block::HandleHitTarget, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+
+public:
+    // Shield Block raised while it is up adds its full duration to the time left.
+    static void GrantShieldBlock(Unit* caster)
+    {
+        int32 const remaining = [&]() -> int32
+        {
+            Aura const* active = caster->GetAura(SPELL_WARRIOR_SHIELD_BLOCK_AURA);
+            return active ? std::max(active->GetDuration(), 0) : 0;
+        }();
+
+        caster->CastSpell(nullptr, SPELL_WARRIOR_SHIELD_BLOCK_AURA, true);
+
+        if (remaining > 0)
+        {
+            if (Aura* block = caster->GetAura(SPELL_WARRIOR_SHIELD_BLOCK_AURA))
+            {
+                int32 const duration = block->GetDuration() + remaining;
+                block->SetMaxDuration(duration);
+                block->SetDuration(duration);
+            }
+        }
     }
 };
 
@@ -2002,12 +2028,14 @@ class spell_warr_shield_charge : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_WARRIOR_SHIELD_CHARGE_EFFECT });
+        return ValidateSpellInfo({ SPELL_WARRIOR_SHIELD_CHARGE_EFFECT, SPELL_WARRIOR_SHIELD_BLOCK_AURA });
     }
 
+    // The charge grants Shield Block ("granting you Shield Block").
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
         GetCaster()->CastSpell(GetHitUnit(), SPELL_WARRIOR_SHIELD_CHARGE_EFFECT, true);
+        spell_warr_shield_block::GrantShieldBlock(GetCaster());
     }
 
     void Register() override
@@ -2088,17 +2116,123 @@ class spell_warr_storm_bolts: public SpellScript
     }
 };
 
+// 190456 - Ignore Pain: each hit is reduced by effect 1's percent until the absorb is spent; for Protection a new cast adds
+// to what is left of the last one, up to effect 3's percent of maximum health.
+class spell_warr_ignore_pain : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
+    }
+
+    void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        canBeRecalculated = false;
+        Player const* player = GetUnitOwner()->ToPlayer();
+        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::WarriorProtection)
+            return;
+
+        SpellEffectValue const cap = SpellEffectValue(GetUnitOwner()->CountPctFromMaxHealth(float(GetEffectInfo(EFFECT_3).CalcValue())));
+        amount = std::min(amount + std::max<SpellEffectValue>(aurEff->GetAmount(), 0), std::max(cap, amount));
+    }
+
+    void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount) const
+    {
+        uint32 const share = CalculatePct(dmgInfo.GetDamage(), float(GetEffectInfo(EFFECT_1).CalcValue()));
+        absorbAmount = std::min<uint32>(share, uint32(std::max<SpellEffectValue>(aurEff->GetAmount(), 0)));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_ignore_pain::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_warr_ignore_pain::Absorb, EFFECT_0);
+    }
+};
+
+// 386477 - Violent Outburst: the Rage of each cast that costs Rage adds to Seeing Red; every effect 0 Rage spent
+// grants Violent Outburst.
+class spell_warr_violent_outburst : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_SEEING_RED, SPELL_WARRIOR_VIOLENT_OUTBURST });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!procSpell)
+            return false;
+
+        Optional<int32> const cost = procSpell->GetPowerTypeCostAmount(POWER_RAGE);
+        return cost && *cost > 0;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        Unit* target = GetTarget();
+        int32 const threshold = aurEff->GetAmountAsInt();
+        if (threshold <= 0)
+            return;
+
+        int32 spent = *eventInfo.GetProcSpell()->GetPowerTypeCostAmount(POWER_RAGE) / 10; // db values are 10x the actual rage cost
+        if (AuraEffect const* seeingRed = target->GetAuraEffect(SPELL_WARRIOR_SEEING_RED, EFFECT_0))
+            spent += seeingRed->GetAmountAsInt();
+
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringAura(aurEff);
+        for (; spent >= threshold; spent -= threshold)
+            target->CastSpell(target, SPELL_WARRIOR_VIOLENT_OUTBURST, args);
+
+        target->CastSpell(target, SPELL_WARRIOR_SEEING_RED, args);
+        if (AuraEffect* seeingRed = target->GetAuraEffect(SPELL_WARRIOR_SEEING_RED, EFFECT_0))
+            seeingRed->ChangeAmount(spent);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warr_violent_outburst::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_warr_violent_outburst::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 386478 - Violent Outburst: the Shield Slam that spends it grants Ignore Pain.
+class spell_warr_violent_outburst_buff : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_IGNORE_PAIN });
+    }
+
+    void HandleProc(ProcEventInfo const& /*eventInfo*/) const
+    {
+        Unit* target = GetTarget();
+        target->CastSpell(target, SPELL_WARRIOR_IGNORE_PAIN, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_warr_violent_outburst_buff::HandleProc);
+    }
+};
+
 // 384041 - Strategist
 class spell_warr_strategist : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_WARRIOR_SHIELD_SLAM, SPELL_WARRIOR_SHIELD_SLAM_MARKER });
+        return ValidateSpellInfo({ SPELL_WARRIOR_SHIELD_SLAM, SPELL_WARRIOR_SHIELD_SLAM_MARKER })
+            && ValidateSpellEffect({ { SPELL_WARRIOR_DEVASTATOR, EFFECT_1 } });
     }
 
-    static bool CheckProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& /*procEvent*/)
+    // The reset chance is Devastator's (tooltip $236279s2); Strategist's own dummy effect carries no amount.
+    static bool CheckProc(AuraScript const& script, AuraEffect const* /*aurEff*/, ProcEventInfo const& /*procEvent*/)
     {
-        return roll_chance(aurEff->GetAmount());
+        if (!script.GetTarget()->GetSpellHistory()->HasCooldown(SPELL_WARRIOR_SHIELD_SLAM))
+            return false;
+
+        SpellInfo const* devastator = sSpellMgr->AssertSpellInfo(SPELL_WARRIOR_DEVASTATOR, DIFFICULTY_NONE);
+        return roll_chance(float(devastator->GetEffect(EFFECT_1).CalcValue()));
     }
 
     void HandleCooldown(AuraEffect const* /*aurEff*/, ProcEventInfo const& /*procEvent*/) const
@@ -3091,13 +3225,15 @@ class spell_warr_sudden_death_spent : public AuraScript
 };
 
 // Lightning Strikes (434969, Mountain Thane keystone): "Damaging enemies with Thunder Clap, Revenge, or Raging Blow or Execute
-// has a chance to also strike one with a lightning bolt." Effect 0 is a dummy carrying the chance (25); effect 1 the percent
+// has a chance to also strike one with a lightning bolt." Thunder Blast (435222) is the Thunder Clap a Thunder Blast charge turns
+// Thunder Clap into, so it strikes too. Effect 0 is a dummy carrying the chance (25); effect 1 the percent
 // by which the chance is raised during Avatar (30). The spell has no proc data of its own, so spell_proc gives it a full chance and the melee
 // ability damage flags and the script keeps the four spells.
 enum WarriorLightningStrikes
 {
     SPELL_WARRIOR_LIGHTNING_STRIKE                  = 435791,
     SPELL_WARRIOR_THUNDER_CLAP                      = 6343,
+    SPELL_WARRIOR_THUNDER_BLAST_DAMAGE              = 435222,
     SPELL_WARRIOR_REVENGE                           = 6572,
     SPELL_WARRIOR_RAGING_BLOW                       = 85288,
     SPELL_WARRIOR_EXECUTE_ARMS_PROTECTION           = 163201,
@@ -3123,6 +3259,7 @@ class spell_warr_lightning_strikes : public AuraScript
         switch (procSpell->Id)
         {
             case SPELL_WARRIOR_THUNDER_CLAP:
+            case SPELL_WARRIOR_THUNDER_BLAST_DAMAGE:
             case SPELL_WARRIOR_REVENGE:
             case SPELL_WARRIOR_RAGING_BLOW:
             case SPELL_WARRIOR_EXECUTE_ARMS_PROTECTION:
@@ -3552,6 +3689,9 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_storm_bolt);
     RegisterSpellScript(spell_warr_storm_bolts);
     RegisterSpellScript(spell_warr_strategist);
+    RegisterSpellScript(spell_warr_ignore_pain);
+    RegisterSpellScript(spell_warr_violent_outburst);
+    RegisterSpellScript(spell_warr_violent_outburst_buff);
     RegisterSpellScript(spell_warr_sudden_death);
     RegisterSpellScript(spell_warr_surge_of_adrenaline);
     RegisterSpellScript(spell_warr_sweeping_strikes);
