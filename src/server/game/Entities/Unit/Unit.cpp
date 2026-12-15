@@ -3597,8 +3597,11 @@ void Unit::UpdateLiquidStatusOnPositionChange(Optional<LiquidData> const& newLiq
         RemoveAurasWithInterruptFlags(SpellAuraInterruptFlags::AboveWater);
 
     // liquid aura handling
+    // A liquid's spell holds on any contact with it, the contact that sets the lava state of a liquid
+    // (Player::UpdateLiquidMirrorTimerFlagsOnPositionChange): a unit at the surface of a magma liquid that has a spell
+    // takes that spell, never the generic lava damage Player::HandleDrowning deals in a liquid without one.
     LiquidTypeEntry const* curLiquid = nullptr;
-    if (IsInWater() && newLiquidData)
+    if ((GetLiquidStatus() & MAP_LIQUID_STATUS_IN_CONTACT) && newLiquidData)
         curLiquid = sLiquidTypeStore.LookupEntry(newLiquidData->entry);
     // A bot keeps its liquid while it still touches it. A server spline's z jitters round the liquid: under the
     // terrain (GetLiquidStatus reads NO_WATER below ground - 0.02) and through the 0.1 yd WATER_WALK band at the surface,
