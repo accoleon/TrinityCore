@@ -42,6 +42,7 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "TemporarySummon.h"
+#include <array>
 #include <cmath>
 #include <mutex>
 #include <unordered_map>
@@ -164,7 +165,35 @@ enum WarlockDemonologySummons
     SPELL_WARLOCK_UNSTABLE_SOUL                     = 1281512,
     SPELL_WARLOCK_DEMONOLOGY_12_1_CLASS_SET_4PC     = 1296574,
     SPELL_WARLOCK_ISOLATED_IMPLOSION_DAMAGE         = 1306077,
-    SPELL_WARLOCK_WILD_IMP_COUNTER                  = 296553
+    SPELL_WARLOCK_WILD_IMP_COUNTER                  = 296553,
+    SPELL_WARLOCK_SUMMON_DEMONIC_TYRANT             = 265187
+};
+
+enum WarlockDiabolist
+{
+    SPELL_WARLOCK_DIABOLIC_RITUAL                   = 428514,
+    SPELL_WARLOCK_DIABOLIC_RITUAL_OVERLORD          = 431944,
+    SPELL_WARLOCK_DIABOLIC_RITUAL_MOTHER_OF_CHAOS   = 432815,
+    SPELL_WARLOCK_DIABOLIC_RITUAL_PIT_LORD          = 432816,
+    SPELL_WARLOCK_DEMONIC_ART_OVERLORD              = 428524,
+    SPELL_WARLOCK_DEMONIC_ART_MOTHER_OF_CHAOS       = 432794,
+    SPELL_WARLOCK_DEMONIC_ART_PIT_LORD              = 432795,
+    SPELL_WARLOCK_SUMMON_OVERLORD                   = 428571,
+    SPELL_WARLOCK_SUMMON_MOTHER_OF_CHAOS            = 428565,
+    SPELL_WARLOCK_SUMMON_PIT_LORD                   = 434400,
+    SPELL_WARLOCK_INFERNAL_MACHINE                  = 429917,
+    SPELL_WARLOCK_SECRETS_OF_THE_COVEN              = 428518,
+    SPELL_WARLOCK_INFERNAL_BOLT_BUFF                = 433891,
+    SPELL_WARLOCK_RUINATION_TALENT                  = 428522,
+    SPELL_WARLOCK_RUINATION_BUFF                    = 433885,
+    SPELL_WARLOCK_CLOVEN_SOULS                      = 428517,
+    SPELL_WARLOCK_CLOVEN_SOUL                       = 434424,
+    SPELL_WARLOCK_GLOOM_OF_NATHREZA                 = 429899,
+    SPELL_WARLOCK_ABYSSAL_DOMINION                  = 429581,
+    SPELL_WARLOCK_ABYSSAL_DOMINION_BUFF             = 456323,
+    SPELL_WARLOCK_OVERLORD_CHARGE                   = 432113,
+    SPELL_WARLOCK_CHAOS_SALVO                       = 432569,
+    SPELL_WARLOCK_CHAOS_SALVO_MISSILE               = 432592
 };
 
 enum WarlockDemonologyCreatures
@@ -821,6 +850,202 @@ class spell_warl_demonbolt : public SpellScript
     }
 };
 
+// Diabolist: Diabolic Ritual 428514 runs its rituals in turn - Overlord, Mother of Chaos, Pit Lord. A Hand of Gul'dan that spends
+// Soul Shards first spends a Demonic Art the caster holds (summoning that demon), then shortens the running ritual by effect 0
+// seconds per shard (Infernal Machine 429917 adds its effect 0 milliseconds while the Demonic Tyrant is out), or starts the ritual
+// after the one whose Art it spent when none runs. A ritual that runs out leaves its Demonic Art.
+namespace spell_warl_diabolist_impl
+{
+    struct Stage
+    {
+        uint32 Ritual;
+        uint32 Art;
+        uint32 Summon;
+    };
+
+    constexpr std::array<Stage, 3> Stages =
+    { {
+        { SPELL_WARLOCK_DIABOLIC_RITUAL_OVERLORD, SPELL_WARLOCK_DEMONIC_ART_OVERLORD, SPELL_WARLOCK_SUMMON_OVERLORD },
+        { SPELL_WARLOCK_DIABOLIC_RITUAL_MOTHER_OF_CHAOS, SPELL_WARLOCK_DEMONIC_ART_MOTHER_OF_CHAOS, SPELL_WARLOCK_SUMMON_MOTHER_OF_CHAOS },
+        { SPELL_WARLOCK_DIABOLIC_RITUAL_PIT_LORD, SPELL_WARLOCK_DEMONIC_ART_PIT_LORD, SPELL_WARLOCK_SUMMON_PIT_LORD }
+    } };
+
+    // the summoned demon's gift: Secrets of the Coven 428518 turns the next Shadow Bolt into Infernal Bolt after a Mother of
+    // Chaos, Ruination 428522 the next Hand of Gul'dan into Ruination after a Pit Lord
+    void Summon(Unit* caster, size_t stage, Spell const* triggeringSpell)
+    {
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(triggeringSpell);
+        caster->CastSpell(caster, Stages[stage].Summon, args);
+
+        if (Stages[stage].Summon == SPELL_WARLOCK_SUMMON_MOTHER_OF_CHAOS && caster->HasAura(SPELL_WARLOCK_SECRETS_OF_THE_COVEN))
+            caster->CastSpell(caster, SPELL_WARLOCK_INFERNAL_BOLT_BUFF, args);
+        if (Stages[stage].Summon == SPELL_WARLOCK_SUMMON_PIT_LORD && caster->HasAura(SPELL_WARLOCK_RUINATION_TALENT))
+            caster->CastSpell(caster, SPELL_WARLOCK_RUINATION_BUFF, args);
+    }
+
+    void SpendShards(Unit* caster, int32 shards, Spell const* triggeringSpell)
+    {
+        AuraEffect const* talent = caster->GetAuraEffect(SPELL_WARLOCK_DIABOLIC_RITUAL, EFFECT_0);
+        if (!talent || shards <= 0)
+            return;
+
+        Optional<size_t> spentArt;
+        for (size_t i = 0; i < Stages.size(); ++i)
+        {
+            if (!caster->HasAura(Stages[i].Art))
+                continue;
+            caster->RemoveAurasDueToSpell(Stages[i].Art);
+            Summon(caster, i, triggeringSpell);
+            spentArt = i;
+            break;
+        }
+
+        for (Stage const& stage : Stages)
+        {
+            Aura* ritual = caster->GetAura(stage.Ritual);
+            if (!ritual)
+                continue;
+
+            int32 reduction = talent->GetAmountAsInt() * shards * int32(IN_MILLISECONDS);
+            if (AuraEffect const* machine = caster->GetAuraEffect(SPELL_WARLOCK_INFERNAL_MACHINE, EFFECT_0))
+                if (caster->HasAura(SPELL_WARLOCK_SUMMON_DEMONIC_TYRANT))
+                    reduction += machine->GetAmountAsInt();
+
+            int32 const remaining = ritual->GetDuration() - reduction;
+            TC_LOG_DEBUG("spells.warlock", "Diabolic Ritual {}: owner '{}' shards {} reduction {} ms remaining {} ms",
+                stage.Ritual, caster->GetName(), shards, reduction, remaining);
+            if (remaining > 0)
+                ritual->SetDuration(remaining);
+            else
+                ritual->Remove(AURA_REMOVE_BY_EXPIRE);
+            return;
+        }
+
+        size_t const next = spentArt ? (*spentArt + 1) % Stages.size() : 0;
+        caster->CastSpell(caster, Stages[next].Ritual, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(triggeringSpell));
+        TC_LOG_DEBUG("spells.warlock", "Diabolic Ritual {}: owner '{}' starts (Demonic Art spent {})", Stages[next].Ritual,
+            caster->GetName(), spentArt ? int32(Stages[*spentArt].Art) : 0);
+    }
+}
+
+// 431944 - Diabolic Ritual: Overlord
+// 432815 - Diabolic Ritual: Mother of Chaos
+// 432816 - Diabolic Ritual: Pit Lord
+// a ritual that runs out (or is shortened to nothing) grants its Demonic Art
+class spell_warl_diabolic_ritual_stage : public AuraScript
+{
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+
+        Unit* target = GetTarget();
+        for (spell_warl_diabolist_impl::Stage const& stage : spell_warl_diabolist_impl::Stages)
+            if (stage.Ritual == GetId())
+                target->CastSpell(target, stage.Art, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warl_diabolic_ritual_stage::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 434635 - Ruination (the Hand of Gul'dan Ruination 433885 turns it into): spends the buff and summons its effect 1 Wild Imps
+class spell_warl_ruination : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        caster->RemoveAurasDueToSpell(SPELL_WARLOCK_RUINATION_BUFF);
+
+        SpellInfo const* buff = sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_RUINATION_BUFF, GetCastDifficulty());
+        int32 const imps = buff->GetEffects().size() > EFFECT_1 ? buff->GetEffect(EFFECT_1).CalcValue(caster) : 0;
+        for (int32 i = 0; i < imps; ++i)
+            caster->CastSpell(caster, SPELL_WARLOCK_WILD_IMP_SUMMON, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warl_ruination::HandleAfterCast);
+    }
+};
+
+// 434506 - Infernal Bolt (the Shadow Bolt Infernal Bolt 433891 turns it into): spends the buff
+class spell_warl_infernal_bolt : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_WARLOCK_INFERNAL_BOLT_BUFF);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warl_infernal_bolt::HandleAfterCast);
+    }
+};
+
+// 432120 - Wicked Cleave (the Overlord's attack, triggered by its Charge 432113)
+// the effect's attack power coefficient reads the Overlord's attack power, which is 1.535 x its owner's spell power: fitted to the
+// reference kill, where Wicked Cleave and Ruination (25.379 x the warlock's spell power) strike for the same amount per target.
+// Cloven Souls 428517 marks every enemy struck with Cloven Soul 434424.
+class spell_warl_wicked_cleave : public SpellScript
+{
+    static constexpr float OverlordAttackPowerFromSpellPower = 1.535f;
+
+    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit const* /*victim*/, int32& /*damage*/, int32& flatMod, float& /*pctMod*/) const
+    {
+        Unit* owner = GetCaster()->GetOwner();
+        if (!owner)
+            return;
+
+        float const spellPower = float(owner->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask()));
+        flatMod = int32(spellEffectInfo.BonusCoefficientFromAP * spellPower * OverlordAttackPowerFromSpellPower);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* owner = GetCaster()->GetOwner();
+        if (owner && owner->HasAura(SPELL_WARLOCK_CLOVEN_SOULS))
+            owner->CastSpell(GetHitUnit(), SPELL_WARLOCK_CLOVEN_SOUL, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_warl_wicked_cleave::CalculateDamage);
+        OnEffectHitTarget += SpellEffectFn(spell_warl_wicked_cleave::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 432569 - Chaos Salvo (the Mother of Chaos's barrage): each tick of effect 0, which names no spell, fires a bolt 432592
+class spell_warl_chaos_salvo : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || !caster->IsAlive() || !target->IsAlive())
+            return;
+
+        caster->CastSpell(target, SPELL_WARLOCK_CHAOS_SALVO_MISSILE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warl_chaos_salvo::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
 // 105174 - Hand of Gul'dan
 class spell_warl_hand_of_guldan : public SpellScript
 {
@@ -884,9 +1109,15 @@ class spell_warl_hand_of_guldan : public SpellScript
         }
     }
 
+    void HandleAfterCast() const
+    {
+        spell_warl_diabolist_impl::SpendShards(GetCaster(), GetShardsSpent(), GetSpell());
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_warl_hand_of_guldan::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_warl_hand_of_guldan::HandleAfterCast);
     }
 };
 
@@ -895,8 +1126,15 @@ class spell_warl_hand_of_guldan_damage : public SpellScript
 {
     void HandleDamage(SpellEffIndex /*effIndex*/)
     {
-        if (int32 const* shards = std::any_cast<int32>(&GetSpell()->m_customArg))
-            SetHitDamage(GetHitDamage() * *shards);
+        int32 const* shards = std::any_cast<int32>(&GetSpell()->m_customArg);
+        if (!shards)
+            return;
+
+        int32 damage = GetHitDamage() * *shards;
+        // Gloom of Nathreza 429899: effect 0 percent more damage per Soul Shard spent
+        if (AuraEffect const* gloom = GetCaster()->GetAuraEffect(SPELL_WARLOCK_GLOOM_OF_NATHREZA, EFFECT_0))
+            AddPct(damage, gloom->GetAmountAsInt() * *shards);
+        SetHitDamage(damage);
     }
 
     void Register() override
@@ -1353,6 +1591,10 @@ struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
 
         me->CastSpell(me, SPELL_WARLOCK_ANTORAN_ARMAMENTS_TYRANT, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
 
+        // a warlock's demon attacks as fast as its owner's haste allows
+        me->SetBaseAttackTime(BASE_ATTACK, uint32(me->GetBaseAttackTime(BASE_ATTACK) * std::clamp(*owner->m_unitData->ModSpellHaste, 0.25f, 1.0f)));
+        me->setAttackTimer(BASE_ATTACK, 0);
+
         int32 empowering = 0;
         for (Unit const* controlled : owner->m_Controlled)
             if (controlled && controlled->IsAlive() && controlled->IsInWorld()
@@ -1383,6 +1625,58 @@ struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
     }
 };
 
+// 228575 - Overlord (Diabolist): charges its owner's target once; the Charge 432113 triggers Wicked Cleave 432120 on arrival
+// 228576 - Mother of Chaos (Diabolist): unleashes Chaos Salvo 432569 at its owner's target once, with its owner's spell power
+struct npc_warl_diabolist_demon : public npc_warl_demonology_guardian
+{
+    npc_warl_diabolist_demon(Creature* creature, uint32 attack) : npc_warl_demonology_guardian(creature, 0.0f), _attack(attack) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        npc_warl_demonology_guardian::IsSummonedBy(summoner);
+        if (Unit* owner = summoner->ToUnit())
+            if (me->HasUnitTypeMask(UNIT_MASK_GUARDIAN))
+                static_cast<Guardian*>(me)->SetBonusDamage(owner->SpellBaseDamageBonusDone(SpellSchoolMask(SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FIRE)));
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        Unit* owner = me->GetOwner();
+        if (!owner)
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+
+        UpdateHellbentCommander(owner, diff);
+        if (_attacked || me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
+        Unit* target = SelectOwnerTarget(owner);
+        if (!target)
+            return;
+
+        SpellCastResult const result = me->CastSpell(target, _attack, false);
+        _attacked = result == SPELL_CAST_OK;
+        TC_LOG_DEBUG("spells.warlock", "Diabolist demon {} of '{}' casts {} at {}: result {}", me->GetEntry(), owner->GetName(),
+            _attack, target->GetEntry(), uint32(result));
+    }
+
+private:
+    uint32 _attack;
+    bool _attacked = false;
+};
+
+struct npc_warl_overlord : public npc_warl_diabolist_demon
+{
+    npc_warl_overlord(Creature* creature) : npc_warl_diabolist_demon(creature, SPELL_WARLOCK_OVERLORD_CHARGE) { }
+};
+
+struct npc_warl_mother_of_chaos : public npc_warl_diabolist_demon
+{
+    npc_warl_mother_of_chaos(Creature* creature) : npc_warl_diabolist_demon(creature, SPELL_WARLOCK_CHAOS_SALVO) { }
+};
+
 // 265187 - Summon Demonic Tyrant
 // effect 0 summons the Demonic Tyrant 135002, effect 3 the armored one 250289: Antoran Armaments 1250921 picks effect 3, else effect 0
 class spell_warl_summon_demonic_tyrant : public SpellScript
@@ -1400,8 +1694,29 @@ class spell_warl_summon_demonic_tyrant : public SpellScript
             PreventHitDefaultEffect(effIndex);
     }
 
+    // Abyssal Dominion 429581: the owner's demons deal more damage while the Demonic Tyrant is out (456323, as long as the Tyrant)
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(SPELL_WARLOCK_ABYSSAL_DOMINION))
+            return;
+
+        caster->CastSpell(caster, SPELL_WARLOCK_ABYSSAL_DOMINION_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        Aura const* tyrant = caster->GetAura(SPELL_WARLOCK_SUMMON_DEMONIC_TYRANT);
+        Aura* dominion = caster->GetAura(SPELL_WARLOCK_ABYSSAL_DOMINION_BUFF);
+        if (tyrant && dominion && tyrant->GetDuration() > 0)
+            {
+            dominion->SetMaxDuration(tyrant->GetDuration());
+            dominion->SetDuration(tyrant->GetDuration());
+        }
+    }
+
     void Register() override
     {
+        AfterCast += SpellCastFn(spell_warl_summon_demonic_tyrant::HandleAfterCast);
         OnEffectLaunch += SpellEffectFn(spell_warl_summon_demonic_tyrant::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON);
         OnEffectLaunch += SpellEffectFn(spell_warl_summon_demonic_tyrant::HandleSummon, EFFECT_3, SPELL_EFFECT_SUMMON);
     }
@@ -3801,6 +4116,13 @@ void AddSC_warlock_spell_scripts()
     RegisterCreatureAI(npc_warl_dreadstalker);
     RegisterCreatureAI(npc_warl_demonic_tyrant);
     RegisterSpellScript(spell_warl_summon_demonic_tyrant);
+    RegisterCreatureAI(npc_warl_overlord);
+    RegisterCreatureAI(npc_warl_mother_of_chaos);
+    RegisterSpellScript(spell_warl_diabolic_ritual_stage);
+    RegisterSpellScript(spell_warl_ruination);
+    RegisterSpellScript(spell_warl_infernal_bolt);
+    RegisterSpellScript(spell_warl_wicked_cleave);
+    RegisterSpellScript(spell_warl_chaos_salvo);
     RegisterSpellScript(spell_warl_burning_cleave);
     RegisterSpellScript(spell_warl_fel_firebolt);
     RegisterSpellScript(spell_warl_power_siphon);
