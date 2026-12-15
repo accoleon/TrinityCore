@@ -2,6 +2,7 @@
 #include "BotGearMgr.h"
 #include "BotLfgMgr.h"
 #include "BotGuideMgr.h"
+#include "BotDungeonMgr.h"
 #include "BotOmniumFolio.h"
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
@@ -1518,8 +1519,13 @@ namespace
     /// search for it steps this far along the path.
     constexpr float CLEAR_PULL_MARGIN_YD = 15.0f;
     constexpr float CLEAR_PULL_STEP_YD = 1.0f;
-    /// How many navmesh searches one leg of the cleared path chains while each ends closer to the leg's end.
+    /// How many navmesh searches one leg of the cleared path chains while each ends closer to the leg's end, and the
+    /// node and polygon budget of one search (`PathGenerator::SearchLongPath`, the `.bots navpath` defaults).
     constexpr uint32 CLEAR_PATH_SEARCHES = 8;
+    constexpr uint32 CLEAR_PATH_NODES = 65535;
+    constexpr uint32 CLEAR_PATH_POLYS = 8192;
+    /// How far past a nav link's radius a way may end and still reach its mouth (the mouth stands at the hole's edge).
+    constexpr float CLEAR_LINK_MOUTH_SLACK_YD = 3.0f;
     /// The defaults of the run's own pull reach (`BotDungeonMgr`): the proximity picker's range round the party and
     /// the boss room's range round the boss, which the cleared ground covers round the pull point and the next boss.
     constexpr float CLEAR_PULL_RANGE_DEFAULT_YD = 60.0f;
@@ -1667,6 +1673,10 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     if (approach)
         legs.push_back(*approach);
     PathGenerator gen(leader);
+    std::vector<BotDungeonMgr::NavLink> const links = sBotDungeonMgr->CopyNavLinks(map->GetId());
+    uint32 linked = 0;
+    std::vector<size_t> gaps;
+    char const* stopWhy = "no progress";
     Movement::PointsArray path;
     std::vector<float> bands;
     size_t lastLegStart = 0;
@@ -1677,37 +1687,96 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     {
         G3D::Vector3 const a(legs[i - 1].GetPositionX(), legs[i - 1].GetPositionY(), legs[i - 1].GetPositionZ());
         G3D::Vector3 const b(legs[i].GetPositionX(), legs[i].GetPositionY(), legs[i].GetPositionZ());
-        // A search that stops short (its node or polygon budget) goes on from where it ended while it gets closer.
+        // A search that stops short goes on from where it ended while it gets closer, or crosses a verified nav link
+        // (`bot_nav_link`: a bridge over a gameobject, a drop the navmesh does not join) the search reaches whose far
+        // mouth lies nearer the leg's end.
         Movement::PointsArray leg{ a };
         bool reached = false;
         for (uint32 tries = 0; tries < CLEAR_PATH_SEARCHES && !reached; ++tries)
         {
+            G3D::Vector3 const from = leg.back();
             Movement::PointsArray part;
-            PathGenerator::LongPathResult const r = gen.SearchLongPath(leg.back(), b, 8192, 2048, nullptr, 0, &part);
-            if (part.size() < 2 || (part.back() - b).length() + 5.0f > (leg.back() - b).length())
+            PathGenerator::LongPathResult const r = gen.SearchLongPath(from, b, CLEAR_PATH_NODES, CLEAR_PATH_POLYS, nullptr, 0, &part);
+            if (r.Reached && part.size() >= 2)
             {
-                reached = r.Reached && part.size() >= 2;
-                if (reached)
-                    leg.insert(leg.end(), part.begin() + 1, part.end());
+                leg.insert(leg.end(), part.begin() + 1, part.end());
+                reached = true;
+                break;
+            }
+            float const left = (from - b).length();
+            Movement::PointsArray bestWay;
+            G3D::Vector3 bestFar;
+            float bestCost = left;
+            for (BotDungeonMgr::NavLink const& link : links)
+            {
+                if (link.Kind == "use")
+                    continue;
+                for (bool forward : { true, false })
+                {
+                    if (!forward && !link.Bidirectional)
+                        continue;
+                    G3D::Vector3 const near = forward ? G3D::Vector3(link.Ax, link.Ay, link.Az) : G3D::Vector3(link.Bx, link.By, link.Bz);
+                    G3D::Vector3 const far = forward ? G3D::Vector3(link.Bx, link.By, link.Bz) : G3D::Vector3(link.Ax, link.Ay, link.Az);
+                    if ((far - b).length() + 5.0f > left)
+                        continue;
+                    // A mouth stands at the hole's edge: a way that ends within the link's radius of it reaches it.
+                    Movement::PointsArray way;
+                    PathGenerator::LongPathResult const toMouth = gen.SearchLongPath(from, near, CLEAR_PATH_NODES, CLEAR_PATH_POLYS, nullptr, 0, &way);
+                    if (way.size() < 2 || (!toMouth.Reached && (way.back() - near).length() > link.Radius + CLEAR_LINK_MOUTH_SLACK_YD))
+                        continue;
+                    float cost = (far - near).length() + (far - b).length();
+                    for (size_t k = 1; k < way.size(); ++k)
+                        cost += (way[k] - way[k - 1]).length();
+                    if (cost < bestCost || bestWay.empty())
+                    {
+                        bestCost = cost;
+                        bestWay = std::move(way);
+                        bestFar = far;
+                    }
+                }
+            }
+            if (!bestWay.empty())
+            {
+                leg.insert(leg.end(), bestWay.begin() + 1, bestWay.end());
+                leg.push_back(bestFar);
+                ++linked;
+                continue;
+            }
+            if (part.size() < 2 || (part.back() - b).length() + 5.0f > left)
+            {
+                stopWhy = r.OutOfNodes ? "out of nodes" : r.BufferTooSmall ? "polygon budget" : r.OffIsland() ? "off the start's island"
+                    : r.UnloadedEdges ? "unloaded tile" : r.Fail ? r.Fail : "no progress";
                 break;
             }
             leg.insert(leg.end(), part.begin() + 1, part.end());
-            reached = r.Reached;
         }
+        // Islands the search does not join (a drop, a ledge): the leg's end is searched back toward where the forward
+        // search ended, and the gap between the two is a straight stretch.
+        size_t gap = SIZE_MAX;
         if (!reached)
         {
-            leg.push_back(b);
+            Movement::PointsArray back;
+            gen.SearchLongPath(b, leg.back(), CLEAR_PATH_NODES, CLEAR_PATH_POLYS, nullptr, 0, &back);
+            if (back.size() < 2)
+                back = { b };
+            std::reverse(back.begin(), back.end());
+            gap = leg.size() - 1;
+            G3D::Vector3 const forwardEnd = leg.back();
+            leg.insert(leg.end(), back.begin(), back.end());
             ++straight;
-            straightLegs += Trinity::StringFormat("{}leg {} from ({:.0f} {:.0f} {:.0f}) at ({:.0f} {:.0f} {:.0f})", straightLegs.empty() ? "" : ", ",
-                i, a.x, a.y, a.z, leg[leg.size() - 2].x, leg[leg.size() - 2].y, leg[leg.size() - 2].z);
+            straightLegs += Trinity::StringFormat("{}leg {} from ({:.0f} {:.0f} {:.0f}) gap ({:.0f} {:.0f} {:.0f}) to ({:.0f} {:.0f} {:.0f}): {}",
+                straightLegs.empty() ? "" : ", ", i, a.x, a.y, a.z, forwardEnd.x, forwardEnd.y, forwardEnd.z, back.front().x, back.front().y,
+                back.front().z, stopWhy);
         }
         lastLegStart = path.size();
         for (size_t k = 1; k < leg.size(); ++k)
             length += (leg[k] - leg[k - 1]).length();
+        if (gap != SIZE_MAX)
+            gaps.push_back(path.size() + gap);
         path.insert(path.end(), leg.begin(), leg.end());
         bands.resize(path.size(), CLEAR_PATH_REACH_HEIGHT_YD);
-        if (!reached)
-            bands[path.size() - 2] = CLEAR_PATH_STRAIGHT_HEIGHT_YD;
+        for (size_t g : gaps)
+            bands[g] = CLEAR_PATH_STRAIGHT_HEIGHT_YD;
     }
 
     // A creature's aggro radius from its centre: the core's aggro test (`Creature::GetAttackDistance`) is taken
@@ -1860,10 +1929,10 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     if (next.BossId && !nextBoss)
         nextText += ": no living creature of it";
 
-    reply = Trinity::StringFormat("trash killed {} ({}){}{}; reach {:.0f} yd of the path; path from {} ({:.1f} {:.1f} {:.1f}) through {} cleared boss(es){}: {:.0f} yd, {} point(s), {} straight leg(s){}{}; {}",
+    reply = Trinity::StringFormat("trash killed {} ({}){}{}; reach {:.0f} yd of the path; path from {} ({:.1f} {:.1f} {:.1f}) through {} cleared boss(es){}: {:.0f} yd, {} point(s), {} nav link(s), {} gap(s){}{}; {}",
         selected.size(), reasons.empty() ? "none" : reasons, entries.empty() ? "" : ": ", entries, pullRange, respawnFrom, respawn.GetPositionX(),
-        respawn.GetPositionY(), respawn.GetPositionZ(), clearedPlaces.size(), approach ? " to the next boss" : "", length, path.size(), straight,
-        straightLegs.empty() ? "" : " (the navmesh search stopped: ", straightLegs.empty() ? "" : straightLegs + ")", nextText);
+        respawn.GetPositionY(), respawn.GetPositionZ(), clearedPlaces.size(), approach ? " to the next boss" : "", length, path.size(), linked, straight,
+        straightLegs.empty() ? "" : " (the navmesh does not join: ", straightLegs.empty() ? "" : straightLegs + ")", nextText);
 
     if (pull)
     {
