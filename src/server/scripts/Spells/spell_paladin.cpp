@@ -6056,8 +6056,214 @@ class spell_pal_hammerfall : public AuraScript
     }
 };
 
+namespace PaladinHeraldOfTheSun
+{
+    enum Spells : uint32
+    {
+        ENDLESS_GLEAM            = 1263787,
+        WALK_INTO_LIGHT          = 1263782,
+        BLESSING_OF_ANSHE        = 445200,
+        BLESSING_OF_ANSHE_BUFF   = 445206,
+        DAWNLIGHT_DAMAGE         = 431380,
+        BLADE_OF_JUSTICE         = 184575,
+        DIVINE_STORM             = 53385,
+        AVENGING_WRATH           = 31884,
+        CRUSADE                  = 231895,
+        RADIANT_GLORY_WRATH      = 454351,
+        RADIANT_GLORY_CRUSADE    = 454373
+    };
+
+    inline void ExtendAura(Aura* aura, int32 ms)
+    {
+        int32 const duration = aura->GetDuration() + ms;
+        if (duration > aura->GetMaxDuration())
+            aura->SetMaxDuration(duration);
+        aura->SetDuration(duration);
+    }
+
+    inline bool HasWings(Unit const* paladin)
+    {
+        for (uint32 wings : { uint32(AVENGING_WRATH), uint32(CRUSADE), uint32(RADIANT_GLORY_WRATH), uint32(RADIANT_GLORY_CRUSADE) })
+            if (paladin->HasAura(wings))
+                return true;
+        return false;
+    }
+}
+
+// 53385 - Divine Storm, 383328 - Final Verdict, 85256 - Templar's Verdict
+// Endless Gleam 1263787 (Herald of the Sun): "Dawnlight's duration is increased by $s2 ms whenever struck by Divine Storm or
+// Templar's Verdict. When 2 Dawnlights are struck by Divine Storm, their durations are extended by an additional $s3 ms." The
+// talent is a dummy aura: each hit extends the paladin's Dawnlight 431380 on the struck enemy by effect 1; a Divine Storm that
+// strikes two or more of them extends each by effect 2 as well (SimulationCraft holy_power_consumer_t triggers_endless_gleam).
+class spell_pal_endless_gleam : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { PaladinHeraldOfTheSun::ENDLESS_GLEAM, EFFECT_2 } })
+            && ValidateSpellInfo({ PaladinHeraldOfTheSun::DAWNLIGHT_DAMAGE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(PaladinHeraldOfTheSun::ENDLESS_GLEAM);
+    }
+
+    void HandleHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        AuraEffect const* perHit = caster->GetAuraEffect(PaladinHeraldOfTheSun::ENDLESS_GLEAM, EFFECT_1);
+        Aura* dawnlight = target ? target->GetAura(PaladinHeraldOfTheSun::DAWNLIGHT_DAMAGE, caster->GetGUID()) : nullptr;
+        if (!perHit || !dawnlight)
+            return;
+        PaladinHeraldOfTheSun::ExtendAura(dawnlight, perHit->GetAmountAsInt());
+        _struck.push_back(target->GetGUID());
+        TC_LOG_DEBUG("spells.paladin", "Endless Gleam 1263787: {} spell {} extends Dawnlight on {} by {} ms -> {} ms", caster->GetName(),
+            GetSpellInfo()->Id, target->GetName(), perHit->GetAmountAsInt(), dawnlight->GetDuration());
+    }
+
+    void HandleAfterCast() const
+    {
+        if (GetSpellInfo()->Id != PaladinHeraldOfTheSun::DIVINE_STORM || _struck.size() < 2)
+            return;
+        Unit* caster = GetCaster();
+        AuraEffect const* pair = caster->GetAuraEffect(PaladinHeraldOfTheSun::ENDLESS_GLEAM, EFFECT_2);
+        if (!pair)
+            return;
+        for (ObjectGuid const& guid : _struck)
+            if (Unit* target = ObjectAccessor::GetUnit(*caster, guid))
+                if (Aura* dawnlight = target->GetAura(PaladinHeraldOfTheSun::DAWNLIGHT_DAMAGE, caster->GetGUID()))
+                    PaladinHeraldOfTheSun::ExtendAura(dawnlight, pair->GetAmountAsInt());
+        TC_LOG_DEBUG("spells.paladin", "Endless Gleam 1263787: {} Divine Storm struck {} Dawnlights, each +{} ms", caster->GetName(),
+            uint32(_struck.size()), pair->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_pal_endless_gleam::HandleHit);
+        AfterCast += SpellCastFn(spell_pal_endless_gleam::HandleAfterCast);
+    }
+
+    std::vector<ObjectGuid> _struck;
+};
+
+// 24275 - Hammer of Wrath
+// Walk Into Light 1263782 (Herald of the Sun, Retribution): "During Avenging Wrath, Hammer of Wrath casts Blade of Justice at
+// $s3% effectiveness." The talent is a dummy aura: a Hammer of Wrath cast during the wings casts Blade of Justice at its target,
+// once per the talent's proc recovery (1 s; SimulationCraft walk_into_light_icd). The triggered Blade of Justice uses no charge.
+class spell_pal_walk_into_light_hammer : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ PaladinHeraldOfTheSun::WALK_INTO_LIGHT, PaladinHeraldOfTheSun::BLADE_OF_JUSTICE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(PaladinHeraldOfTheSun::WALK_INTO_LIGHT);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!target || !target->IsAlive() || !PaladinHeraldOfTheSun::HasWings(caster))
+            return;
+        SpellInfo const* talent = sSpellMgr->AssertSpellInfo(PaladinHeraldOfTheSun::WALK_INTO_LIGHT, GetCastDifficulty());
+        if (caster->GetSpellHistory()->HasCooldown(talent->Id))
+            return;
+        caster->GetSpellHistory()->AddCooldown(talent->Id, 0, Milliseconds(std::max<uint32>(talent->ProcCooldown, 1000)));
+        caster->CastSpell(target, PaladinHeraldOfTheSun::BLADE_OF_JUSTICE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        TC_LOG_DEBUG("spells.paladin", "Walk Into Light 1263782: {} Hammer of Wrath during wings -> Blade of Justice at {}", caster->GetName(),
+            target->GetName());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_walk_into_light_hammer::HandleAfterCast);
+    }
+};
+
+// 31884 - Avenging Wrath, 231895 - Crusade
+// Walk Into Light 1263782: "You have a $s1% chance to gain Blessing of An'she and generate $s2 Holy Power after casting Avenging
+// Wrath." (SimulationCraft avenging_wrath_t::execute)
+class spell_pal_walk_into_light_wings : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { PaladinHeraldOfTheSun::WALK_INTO_LIGHT, EFFECT_1 } })
+            && ValidateSpellInfo({ PaladinHeraldOfTheSun::BLESSING_OF_ANSHE_BUFF });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(PaladinHeraldOfTheSun::WALK_INTO_LIGHT);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* chance = caster->GetAuraEffect(PaladinHeraldOfTheSun::WALK_INTO_LIGHT, EFFECT_0);
+        AuraEffect const* holyPower = caster->GetAuraEffect(PaladinHeraldOfTheSun::WALK_INTO_LIGHT, EFFECT_1);
+        if (!chance || !holyPower || !roll_chance(chance->GetAmount()))
+            return;
+        caster->EnergizeBySpell(caster, sSpellMgr->AssertSpellInfo(PaladinHeraldOfTheSun::WALK_INTO_LIGHT, GetCastDifficulty()),
+            holyPower->GetAmountAsInt(), POWER_HOLY_POWER);
+        caster->CastSpell(caster, PaladinHeraldOfTheSun::BLESSING_OF_ANSHE_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        TC_LOG_DEBUG("spells.paladin", "Walk Into Light 1263782: {} wings {} -> {} Holy Power and Blessing of An'she", caster->GetName(),
+            GetSpellInfo()->Id, holyPower->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_walk_into_light_wings::HandleAfterCast);
+    }
+};
+
+// 445200 - Blessing of An'she (Herald of the Sun): Retribution: "Your damage and healing over time effects have a chance to
+// increase the damage of your next Judgment by $445206s1%." Effect 0 is Holy's Holy Shock modifier; the periodic proc (the
+// client data's procs per minute) applies 445206 to a Retribution paladin.
+class spell_pal_blessing_of_anshe : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ PaladinHeraldOfTheSun::BLESSING_OF_ANSHE_BUFF });
+    }
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        Player const* player = GetTarget()->ToPlayer();
+        return player && player->GetPrimarySpecialization() == ChrSpecialization::PaladinRetribution;
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        Unit* paladin = GetTarget();
+        paladin->CastSpell(paladin, PaladinHeraldOfTheSun::BLESSING_OF_ANSHE_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK
+        });
+        TC_LOG_DEBUG("spells.paladin", "Blessing of An'she 445200: {} periodic proc -> 445206", paladin->GetName());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_blessing_of_anshe::CheckProc);
+        OnProc += AuraProcFn(spell_pal_blessing_of_anshe::HandleProc);
+    }
+};
+
 void AddSC_paladin_spell_scripts()
 {
+    RegisterSpellScript(spell_pal_endless_gleam);
+    RegisterSpellScript(spell_pal_walk_into_light_hammer);
+    RegisterSpellScript(spell_pal_walk_into_light_wings);
+    RegisterSpellScript(spell_pal_blessing_of_anshe);
     RegisterSpellScript(spell_pal_a_just_reward);
     RegisterSpellScript(spell_pal_tirions_devotion);
     RegisterSpellScript(spell_pal_faiths_armor);
