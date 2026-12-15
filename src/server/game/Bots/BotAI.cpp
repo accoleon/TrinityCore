@@ -4680,6 +4680,15 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
         return false;
     }
 
+    // Nor on an add that holds its ground (a Spawn of Vexhul spitting from the venom): taking it from the tank turns no
+    // blow on anyone out of its reach, and the raid kills it without minding its threat.
+    if (Creature* const creature = target ? target->ToCreature() : nullptr)
+        if (HoldsItsGround(creature) && !creature->IsDungeonBoss() && !creature->isWorldBoss() && !creature->IsWithinMeleeRange(me))
+        {
+            _assistThreatHold = false;
+            return false;
+        }
+
     bool const wasHolding = _assistThreatHold;
     bool hold = false;
 
