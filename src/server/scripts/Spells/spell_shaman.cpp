@@ -186,6 +186,9 @@ enum ShamanSpells
     SPELL_SHAMAN_STORMWEAVER_PVP_TALENT         = 410673,
     SPELL_SHAMAN_STORMWEAVER_PVP_TALENT_BUFF    = 410681,
     SPELL_SHAMAN_T29_2P_ELEMENTAL_DAMAGE_BUFF   = 394651,
+    SPELL_SHAMAN_TEMPEST                        = 452201,
+    SPELL_SHAMAN_TEMPEST_OVERRIDE               = 454015,
+    SPELL_SHAMAN_TEMPEST_TALENT                 = 454009,
     SPELL_SHAMAN_THORIMS_INVOCATION             = 384444,
     SPELL_SHAMAN_TIDAL_WAVES                    = 53390,
     SPELL_SHAMAN_TOTEMIC_POWER_ARMOR            = 28827,
@@ -2744,6 +2747,27 @@ void spell_sha_maelstrom_weapon_base::GenerateMaelstromWeapon(Unit* shaman, int3
     }
 }
 
+// 454009 - Tempest (Stormbringer): each Maelstrom (Elemental, effect 0) or Maelstrom Weapon stack (Enhancement, effect 1)
+// spent has the effect's hundredths of a percent chance to upgrade the next Lightning Bolt to Tempest (454015).
+static void RollTempestUpgrade(Unit* shaman, int32 spent, SpellEffIndex chanceEffect, Spell const* consumingSpell)
+{
+    AuraEffect const* tempest = shaman->GetAuraEffect(SPELL_SHAMAN_TEMPEST_TALENT, chanceEffect);
+    if (!tempest || spent <= 0)
+        return;
+
+    for (int32 i = 0; i < spent; ++i)
+    {
+        if (!roll_chance(tempest->GetAmount() / 100.0f))
+            continue;
+
+        shaman->CastSpell(shaman, SPELL_SHAMAN_TEMPEST_OVERRIDE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = consumingSpell
+        });
+        return;
+    }
+}
+
 void spell_sha_maelstrom_weapon_base::ConsumeMaelstromWeapon(Unit* shaman, Aura* maelstromWeaponVisibleAura, int32 stacks, Spell const* consumingSpell)
 {
     if (AuraEffect const* stormweaver = shaman->GetAuraEffect(SPELL_SHAMAN_STORMWEAVER_PVP_TALENT, EFFECT_0))
@@ -2790,6 +2814,8 @@ void spell_sha_maelstrom_weapon_base::ConsumeMaelstromWeapon(Unit* shaman, Aura*
             hotHand->SetMaxDuration(std::max(hotHand->GetMaxDuration(), duration));
             hotHand->SetDuration(duration);
         }
+
+    RollTempestUpgrade(shaman, consumedStacks, EFFECT_1, consumingSpell);
 
     // Storm Unleashed: each consumed stack has effect 0's tenths of a percent chance to make the next Crash Lightning
     // ignore its cooldown (1262830)
@@ -4805,6 +4831,57 @@ class spell_sha_ancestral_swiftness_ancestor : public SpellScript
     }
 };
 
+// 454009 - Tempest (Elemental): a cast that spends Maelstrom rolls the Tempest upgrade once per Maelstrom spent.
+class spell_sha_tempest_maelstrom_spent : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_TEMPEST_OVERRIDE });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!procSpell)
+            return false;
+
+        Optional<int32> cost = procSpell->GetPowerTypeCostAmount(POWER_MAELSTROM);
+        return cost && *cost > 0;
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo) const
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        RollTempestUpgrade(GetTarget(), procSpell->GetPowerTypeCostAmount(POWER_MAELSTROM).value_or(0), EFFECT_0, procSpell);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_tempest_maelstrom_spent::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_sha_tempest_maelstrom_spent::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 452201 - Tempest: the cast spends one stack of the Lightning Bolt override (454015) that made it available.
+class spell_sha_tempest_consume_override : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_TEMPEST_OVERRIDE });
+    }
+
+    void HandleAfterCast() const
+    {
+        if (Aura* tempest = GetCaster()->GetAura(SPELL_SHAMAN_TEMPEST_OVERRIDE))
+            tempest->ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_tempest_consume_override::HandleAfterCast);
+    }
+};
+
 // 260734 - Master of the Elements: the next Lightning Bolt, Chain Lightning, Earth Shock, Earthquake, Elemental Blast,
 // Icefury or Tempest deals effect 0's percent more (the talent's label modifier sets the amount); the spell_proc row
 // spends its one charge on the cast it modified.
@@ -6797,6 +6874,8 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_ascendance_call_of_fire);
     RegisterSpellScript(spell_sha_ancestral_swiftness_ancestor);
     RegisterSpellScript(spell_sha_master_of_the_elements_buff);
+    RegisterSpellScript(spell_sha_tempest_maelstrom_spent);
+    RegisterSpellScript(spell_sha_tempest_consume_override);
     RegisterSpellScript(spell_sha_ascendance_elemental);
     RegisterSpellScript(spell_sha_ascendance_lava_burst_damage);
     RegisterSpellScript(spell_sha_elemental_set_4pc_flowing_elements);
