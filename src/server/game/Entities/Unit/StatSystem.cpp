@@ -1413,6 +1413,16 @@ void Guardian::UpdateAttackPowerAndDamage(bool ranged)
             bonusAP = owner->GetTotalAttackPowerValue(RANGED_ATTACK) * mod;
             SetBonusDamage(int32(owner->GetTotalAttackPowerValue(RANGED_ATTACK) * 0.1287f * mod));
         }
+        else if (IsLesserGhoul())
+        {
+            // A Lesser Ghoul fights with 0.180431625 of its death knight's attack power, an Army of the Dead 1294026 one
+            // with 1.4 times that (SimulationCraft midnight lesser_ghoul_pet_t); its weapon carries no base damage.
+            val = 0.0f;
+            float share = 0.180431625f;
+            if (*m_unitData->CreatedBySpell == 1294026)
+                share *= 1.4f;
+            bonusAP = owner->GetTotalAttackPowerValue(BASE_ATTACK) * share;
+        }
         else if (IsPetGhoul()) //ghouls benefit from deathknight's attack power (may be summon pet or not)
         {
             bonusAP = owner->GetTotalAttackPowerValue(BASE_ATTACK) * 0.22f;
