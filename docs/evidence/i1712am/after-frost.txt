@@ -1,0 +1,66 @@
+enc 5 (3421) Kiazothona     198.8 s   116.0 k/s
+    1246949    31.4 k/s  hits  590  per hit   10593
+    228600     23.1 k/s  hits   17  per hit  270465
+    228354     19.7 k/s  hits  192  per hit   20357
+    468655     13.8 k/s  hits  501  per hit    5462
+    1262887     9.7 k/s  hits  312  per hit    6196
+    228598      5.6 k/s  hits   77  per hit   14445
+    84721       4.7 k/s  hits  138  per hit    6745
+    153596      4.0 k/s  hits   40  per hit   19734
+    205021      2.9 k/s  hits   16  per hit   36518
+    casts/min: 30455:23.5 431044:13.9 44614:7.8 199786:2.7 84714:1.2 153595:1.2 205021:1.2 212653:0.9 1250508:0.6 11426:0.3 190356:0.3
+enc 6 (3421) Kiazothonb     196.1 s   110.6 k/s
+    1246949    32.0 k/s  hits  609  per hit   10306
+    228600     22.2 k/s  hits   21  per hit  206899
+    228354     18.6 k/s  hits  168  per hit   21682
+    468655     11.1 k/s  hits  424  per hit    5152
+    1262887     8.9 k/s  hits  296  per hit    5865
+    228598      5.9 k/s  hits   76  per hit   15190
+    205021      4.3 k/s  hits   21  per hit   40239
+    84721       3.9 k/s  hits  116  per hit    6608
+    153596      2.9 k/s  hits   29  per hit   19541
+    casts/min: 30455:24.2 431044:12.2 44614:7.0 199786:3.4 205021:1.2 84714:0.9 153595:0.9 1250508:0.6 11426:0.3 190356:0.3 212653:0.3
+enc 7 (3421) Kroudorkrenc   209.0 s    64.9 k/s
+    1246949    16.3 k/s  hits  504  per hit    6751
+    228354     11.1 k/s  hits  156  per hit   14859
+    228600      9.1 k/s  hits   12  per hit  157955
+    468655      7.1 k/s  hits  381  per hit    3881
+    1262887     5.3 k/s  hits  314  per hit    3560
+    84721       4.8 k/s  hits  225  per hit    4443
+    228598      4.3 k/s  hits   81  per hit   10994
+    153596      4.1 k/s  hits   57  per hit   15131
+    205021      2.9 k/s  hits   21  per hit   28532
+    casts/min: 30455:23.5 431044:10.9 44614:5.7 199786:1.7 153595:1.4 205021:1.4 84714:1.1 11426:0.6 1297145:0.6 1308728:0.6 80353:0.3
+enc 7 (3421) Disorthortnc   209.0 s    68.7 k/s
+    1246949    23.1 k/s  hits  921  per hit    5251
+    84721       8.6 k/s  hits  304  per hit    5880
+    228600      7.9 k/s  hits   14  per hit  118485
+    228354      6.4 k/s  hits  156  per hit    8571
+    205021      6.2 k/s  hits   27  per hit   48186
+    228597      5.6 k/s  hits   59  per hit   19724
+    443722      5.2 k/s  hits  447  per hit    2432
+    228598      4.1 k/s  hits   87  per hit    9958
+    153596      1.5 k/s  hits   45  per hit    7181
+    casts/min: 30455:25.3 116:8.6 44614:5.7 199786:2.6 84714:1.7 153595:1.4 205021:1.4 11426:0.9 212653:0.6
+enc 8 (3421) Kroudorkrend   198.1 s    73.0 k/s
+    1246949    18.7 k/s  hits  543  per hit    6818
+    228354     14.6 k/s  hits  174  per hit   16645
+    228600      9.2 k/s  hits   11  per hit  164945
+    468655      7.7 k/s  hits  400  per hit    3794
+    1262887     6.4 k/s  hits  314  per hit    4062
+    84721       4.5 k/s  hits  190  per hit    4709
+    153596      4.3 k/s  hits   58  per hit   14654
+    228598      4.1 k/s  hits   73  per hit   11169
+    205021      3.5 k/s  hits   23  per hit   29892
+    casts/min: 30455:22.1 431044:10.9 44614:7.0 199786:1.8 153595:1.5 205021:1.5 84714:1.2 11426:0.6 1308728:0.6 80353:0.3 1297145:0.3
+enc 8 (3421) Disorthortnd   198.1 s    71.1 k/s
+    1246949    21.7 k/s  hits  833  per hit    5149
+    228600     10.9 k/s  hits   18  per hit  120025
+    84721       8.2 k/s  hits  273  per hit    5928
+    228354      7.3 k/s  hits  160  per hit    8987
+    205021      6.5 k/s  hits   25  per hit   51533
+    443722      5.6 k/s  hits  466  per hit    2398
+    228597      5.0 k/s  hits   53  per hit   18774
+    228598      4.2 k/s  hits   84  per hit   10009
+    153596      1.7 k/s  hits   49  per hit    6865
+    casts/min: 30455:26.4 116:8.5 44614:6.4 199786:2.7 84714:1.5 153595:1.5 205021:1.5 11426:0.9 212653:0.6
