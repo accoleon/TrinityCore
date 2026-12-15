@@ -112,7 +112,7 @@ ACTIONS = frozenset(("cast", "pet_cast", "cast_at", "start_attack", "noop", "can
                      "cancel_channel", "use_item", "use_trinket"))
 # The consumable categories `use_item` takes; the engine picks the strongest usable item of the
 # category in the bot's bags.
-ITEM_CATEGORIES = frozenset(("drink", "food", "heal_potion", "mana_potion", "healthstone", "flask"))
+ITEM_CATEGORIES = frozenset(("drink", "food", "heal_potion", "mana_potion", "healthstone", "flask", "damage_potion"))
 # Item 810: a target block (`contrib/bots/rotations/_targeting/`) engages, rests or holds and does
 # nothing else; a rotation never engages or rests (the engine's `ParseMode`).
 TARGETING_ACTIONS = frozenset(("engage", "rest", "noop"))

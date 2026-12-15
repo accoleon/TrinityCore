@@ -1447,10 +1447,10 @@ namespace BotRotationDsl
                 if (verb == "use_item")
                 {
                     if (AtEnd() || Current().Type != Token::Kind::Name)
-                        throw ParseError{ "use_item needs a category (drink, food, heal_potion, mana_potion, healthstone or flask)" };
+                        throw ParseError{ "use_item needs a category (drink, food, heal_potion, mana_potion, healthstone, flask or damage_potion)" };
                     BotConsumables::Category category;
                     if (!BotConsumables::ParseCategory(Current().Text, category))
-                        throw ParseError{ Trinity::StringFormat("unknown use_item category '{}' (expected drink, food, heal_potion, mana_potion, healthstone or flask)", Current().Text) };
+                        throw ParseError{ Trinity::StringFormat("unknown use_item category '{}' (expected drink, food, heal_potion, mana_potion, healthstone, flask or damage_potion)", Current().Text) };
                     ++_index;
                     action.Kind = ActionKind::UseItem;
                     action.ItemCategory = uint8(category);

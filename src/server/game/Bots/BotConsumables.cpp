@@ -69,6 +69,7 @@ char const* Name(Category category)
         case Category::ManaPotion:  return "mana_potion";
         case Category::Healthstone: return "healthstone";
         case Category::Flask:       return "flask";
+        case Category::DamagePotion: return "damage_potion";
         default:                    return "?";
     }
 }
@@ -108,6 +109,25 @@ uint32 Classify(ItemTemplate const* proto)
     // A flask (consumable subclass 3) is a timed self buff of its own spell, used before a pull.
     if (proto->GetSubClass() == ITEM_SUBCLASS_FLASK)
         return spell->HasEffect(SPELL_EFFECT_APPLY_AURA) ? BIT(Category::Flask) : 0;
+
+    // A combat potion (consumable subclass 1) whose on-use spell is a timed buff raising a stat or a combat rating
+    // (Light's Potential's primary stat, Potion of Recklessness' secondary ratings) and heals or restores nothing: a
+    // damage potion, drunk with the major cooldowns in a boss fight.
+    if (proto->GetSubClass() == ITEM_SUBCLASS_POTION && spell->GetDuration() > 0)
+    {
+        bool raises = false;
+        bool restores = false;
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+        {
+            if (effect.IsAura(SPELL_AURA_MOD_STAT) || effect.IsAura(SPELL_AURA_MOD_RATING))
+                raises = raises || effect.BasePoints > 0 || effect.Scaling.Coefficient > 0.0f;
+            if (effect.IsEffect(SPELL_EFFECT_HEAL) || effect.IsEffect(SPELL_EFFECT_HEAL_PCT)
+                || effect.IsEffect(SPELL_EFFECT_ENERGIZE) || effect.IsEffect(SPELL_EFFECT_ENERGIZE_PCT))
+                restores = true;
+        }
+        if (raises && !restores)
+            return BIT(Category::DamagePotion);
+    }
 
     // The healthstone family: the warlock stone (5512) and any later one by name; its spell is a
     // percentage heal, which no potion uses.
@@ -171,6 +191,10 @@ uint32 Count(Player const* bot, Category category)
 
 UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId)
 {
+    // A damage potion's use would cancel the cast or channel in flight; it goes in between two casts.
+    if (category == Category::DamagePotion && bot->IsNonMeleeSpellCast(false, false, true))
+        return UseResult::Cooldown;
+
     Item* best = nullptr;
     uint64 bestRank = 0;
     bool anyCooldown = false;
@@ -231,7 +255,7 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
     if (bot->IsMounted())
         bot->Dismount();
     bot->CastItemUseSpell(best, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
-    BotEvent("Items", "consumable", "used").Bot(bot).Str("category", Name(category)).UInt("item", itemEntry)
+    BotEvent("Items", "consumable", "used").Bot(bot).Str("category", Name(category)).UInt("item", itemEntry).UInt("spell", spellId)
         .Str("name", best->GetTemplate()->GetName(DEFAULT_LOCALE)).Real("hp", hpBefore).Real("mana", manaBefore)
         .Bool("in_combat", inCombat).Bool("recuperate", HasRecuperateHeal(bot)).Emit();
     return UseResult::Used;
