@@ -23,6 +23,7 @@ out_of_melee_rotation 0
 # Shadows 207311 replaces Scourge Strike 55090 (TraitDefinition OverridesSpellID): the 55090 rules cast
 # it through the engine override. Festering Scythe 455397: its proc 458123 overrides Festering Strike
 # 85948 with the Festering Scythe strike 458128, so the 85948 rule casts it.
+# Soul Reaper 343294 is usable below 35% target health, or on any target while Reaping 1242654 is up.
 # Auras: Virulent Plague 191587 (target), Sudden Doom 81340, Lesser Ghoul 1254252 stacks (self, up to
 # 8), Dark Transformation 1233448 (the ghoul), Death and Decay 188290 (self, standing in it).
 
@@ -66,13 +67,15 @@ when in_combat and victim and knows(55090) and aura_stacks(1254252) >= 8 and rea
 # 4+; outside it Epidemic at 3+ (SimulationCraft midnight deathknight_unholy.simc epidemic_prio), Death
 # Coil with Sudden Doom below that.
 when in_combat and victim and knows(43265) and target_enemies_within(8) >= 2 and enemies_within(8) >= 1 and not has_aura(188290) and ready(43265) and affordable(43265) -> cast 43265
-when in_combat and victim and knows(343294) and target_enemies_within(8) >= 2 and ready(343294) and affordable(343294) -> cast 343294 victim
+when in_combat and victim and knows(343294) and target_enemies_within(8) >= 2 and (target_hp_pct < 35 or has_aura(1242654)) and ready(343294) and affordable(343294) -> cast 343294 victim
 when in_combat and victim and knows(47541) and has_aura(1242223) and target_enemies_within(8) >= 2 and target_enemies_within(8) <= 3 and ready(47541) and affordable(47541) -> cast 47541 victim
 when in_combat and victim and knows(207317) and has_aura(1242223) and target_enemies_within(8) >= 4 and ready(207317) and affordable(207317) -> cast 207317
 when in_combat and victim and knows(207317) and not has_aura(1242223) and target_enemies_within(10) >= 3 and ready(207317) and affordable(207317) -> cast 207317
 when in_combat and victim and knows(47541) and target_enemies_within(10) >= 2 and target_enemies_within(10) < 3 and has_aura(81340) and ready(47541) and affordable(47541) -> cast 47541 victim
 
-# Single target spenders and builders: Necrotic Coil (the 47541 button) in the Forbidden Knowledge window.
+# Single target spenders and builders: Soul Reaper below 35% or under Reaping 1242654 (Dark Transformation grants it), Necrotic
+# Coil (the 47541 button) in the Forbidden Knowledge window.
+when in_combat and victim and knows(343294) and (target_hp_pct < 35 or has_aura(1242654)) and ready(343294) and affordable(343294) -> cast 343294 victim
 when in_combat and victim and knows(47541) and has_aura(1242223) and ready(47541) and affordable(47541) -> cast 47541 victim
 when in_combat and victim and knows(47541) and has_aura(81340) and ready(47541) and affordable(47541) -> cast 47541 victim
 when in_combat and victim and knows(1247378) and find_pet_aura(1233448) and ready(1247378) and affordable(1247378) -> cast 1247378 victim
