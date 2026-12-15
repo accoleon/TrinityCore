@@ -10324,6 +10324,11 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     // leaves melee for the drop and keeps only the anchor below.
     VictimHold hold = GetVictimHold(me);
     CombatPosture const posture = ResolveCombatPosture(me);
+    // The tank of a boss that holds its ground and swings at it keeps the boss's melee reach for the drop: the boss
+    // does not follow it out and swings its ranged attack at it there.
+    Creature* const heldBoss = hold.Has && hold.Victim ? hold.Victim->ToCreature() : nullptr;
+    bool const keepsStillBoss = heldBoss && posture == CombatPosture::Melee && heldBoss->GetVictim() == me
+        && sBotLfgMgr->IsPartyTank(me) && HoldsItsGround(heldBoss);
     if (hold.Has && posture == CombatPosture::Ranged)
     {
         query.Base.HasVictim = true;
@@ -10332,6 +10337,13 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         query.Base.HoldLimit = std::max(hold.Limit, PostureReach(me, CombatPosture::Ranged)
             + me->GetCombatReach() + hold.Victim->GetCombatReach());
         hold.InMelee = false;
+    }
+    else if (keepsStillBoss)
+    {
+        query.Base.HasVictim = true;
+        query.Base.VictimX = hold.Victim->GetPositionX();
+        query.Base.VictimY = hold.Victim->GetPositionY();
+        query.Base.HoldLimit = hold.Limit;
     }
     else
     {
