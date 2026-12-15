@@ -4700,6 +4700,76 @@ class spell_dru_yseras_gift_group_heal : public SpellScript
     }
 };
 
+// 191034 - Starfall
+// Multiple Starfalls overlap: each cast is its own stack of the aura with its own duration, the waves keep one cadence, and
+// each wave's Starfall 191037 deals its damage once per active stack. The aura's stack amount follows the casts still
+// within the aura's duration.
+class spell_dru_starfall_overlap_aura : public AuraScript
+{
+public:
+    void AddCast()
+    {
+        _casts.push_back(GameTime::Now());
+        Refresh();
+    }
+
+private:
+    void Refresh()
+    {
+        TimePoint const now = GameTime::Now();
+        Milliseconds const duration(GetMaxDuration());
+        std::erase_if(_casts, [&](TimePoint cast) { return now - cast >= duration; });
+        uint8 const active = uint8(std::clamp<size_t>(_casts.size(), 1, std::max<uint32>(GetSpellInfo()->StackAmount, 1)));
+        if (GetStackAmount() != active)
+            GetAura()->SetStackAmount(active);
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Refresh();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_starfall_overlap_aura::HandlePeriodic, EFFECT_2, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+
+    std::vector<TimePoint> _casts;
+};
+
+class spell_dru_starfall_overlap : public SpellScript
+{
+    void HandleAfterHit() const
+    {
+        if (Aura* aura = GetCaster()->GetAura(GetSpellInfo()->Id, GetCaster()->GetGUID()))
+            if (spell_dru_starfall_overlap_aura* script = aura->GetScript<spell_dru_starfall_overlap_aura>())
+                script->AddCast();
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_dru_starfall_overlap::HandleAfterHit);
+    }
+};
+
+// 191037 - Starfall (damage): once per active Starfall 191034 stack
+class spell_dru_starfall_overlap_damage : public SpellScript
+{
+    static constexpr uint32 SPELL_DRUID_STARFALL_AURA = 191034;
+
+    void HandleDamage(SpellEffIndex /*effIndex*/)
+    {
+        if (Aura const* starfall = GetCaster()->GetAura(SPELL_DRUID_STARFALL_AURA, GetCaster()->GetGUID()))
+            if (starfall->GetStackAmount() > 1)
+                SetHitDamage(GetHitDamage() * starfall->GetStackAmount());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_starfall_overlap_damage::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 namespace BalanceTierSet
 {
     static constexpr uint32 TwoPiece = 1296603;
@@ -5443,6 +5513,8 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_eclipse_tier_set);
     RegisterSpellScript(spell_dru_akilzons_clarity);
     RegisterSpellScript(spell_dru_starfall_tier_set);
+    RegisterSpellAndAuraScriptPair(spell_dru_starfall_overlap, spell_dru_starfall_overlap_aura);
+    RegisterSpellScript(spell_dru_starfall_overlap_damage);
     RegisterSpellScript(spell_dru_eclipse_dummy);
     RegisterSpellScript(spell_dru_eclipse_ooc);
     RegisterSpellScript(spell_dru_efflorescence);

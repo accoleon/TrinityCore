@@ -665,7 +665,7 @@ namespace BotRotationDsl
         // Alive group members within the second argument's yards of the bot's own live summon of the given creature entry (the
         // most over its summons); -1 with no such summon.
         { "own_summon_allies",       G_OwnSummonAllies,      false, 2 },
-        // The bot's own live summons of the given creature entry (guardians and minions it controls).
+        // The bot's own live summons of the given creature entry within 100 yd.
         { "own_summon_count",        G_OwnSummonCount,       false, 1 },
         // The victim carries a movement slow from anyone: a second slow on it changes nothing (the strongest one holds).
         { "victim_slowed",           G_VictimSlowed,         false },
@@ -2507,11 +2507,11 @@ namespace BotRotationDsl
                     if (node.Args.empty())
                         return Value::Num(0);
 
-                    uint32 const entry = uint32(EvalNumber(*node.Args[0], ctx, element));
+                    std::list<Creature*> summons;
+                    bot->GetCreatureListWithEntryInGrid(summons, uint32(EvalNumber(*node.Args[0], ctx, element)), 100.0f);
                     int64 count = 0;
-                    for (Unit const* controlled : bot->m_Controlled)
-                        if (controlled && controlled->GetEntry() == entry && controlled->IsAlive() && controlled->IsInWorld()
-                            && !controlled->IsDuringRemoveFromWorld())
+                    for (Creature const* summon : summons)
+                        if (summon->IsAlive() && summon->GetOwnerGUID() == bot->GetGUID())
                             ++count;
                     return Value::Num(count);
                 }

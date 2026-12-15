@@ -41,7 +41,9 @@ when knows(194223) and ready(194223) and in_combat and not own_aura_up(194223) a
 # Fury of Elune is held for an Eclipse (Lunar 48518 or Solar 48517): the Eclipse's Arcane bonus and Incarnation's
 # raise every beam tick, and retail casts every Fury of Elune inside one.
 when knows(202770) and ready(202770) and in_combat and (has_aura(48518) or has_aura(48517)) and target_enemies_within(8) >= 1 and not own_aura_up(202770) and not weapon_imbued(202770) and not poison_class_up(202770) and not heal_not_needed(202770) and not dot_still_running(202770) -> cast 202770
-when knows(191034) and ready(191034) and in_combat and affordable(191034) and target_enemies_within(8) >= 3 -> cast 191034
+# Starfall on two or more enemies: overlapping Starfalls stack, each wave deals its damage once per active Starfall, so
+# retail keeps Starfall up on The Twin Fangs (15.7 casts per minute against 1.5 Starsurges)
+when knows(191034) and ready(191034) and in_combat and affordable(191034) and target_enemies_within(12) >= 2 -> cast 191034
 # The Eclipse button is pressed only when no Eclipse is up: a press during an Eclipse (or Incarnation's) restarts it
 # at 15 s and spends a charge, while holding it banks the charge (Improved Eclipse: two) for the next window.
 when knows(1233346) and ready(1233346) and in_combat and not has_aura(48518) and not has_aura(48517) and not own_aura_up(1233346) and not weapon_imbued(1233346) and not poison_class_up(1233346) and not heal_not_needed(1233346) and not dot_still_running(1233346) -> cast 1233346

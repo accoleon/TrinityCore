@@ -106,7 +106,7 @@ GATES: dict[str, tuple[str, int]] = {
     "own_summon_distance": ("int", 1),        # yards from the bot's own live summon (creature entry) to its victim; -1 when none
     "own_summon_enemies": ("int", 2),         # hostile in-combat units within N yd of the bot's own live summon (creature entry); -1 when none
     "own_summon_allies": ("int", 2),          # alive group members within N yd of the bot's own live summon (creature entry); -1 when none
-    "own_summon_count": ("int", 1),           # the bot's own live summons (controlled guardians and minions) of the creature entry
+    "own_summon_count": ("int", 1),           # the bot's own live summons of the creature entry within 100 yd
     "victim_distance": ("int", 0),            # yards from the bot to its victim, edge to edge
     # The victim carries a movement slow from anyone (a second slow changes nothing: the strongest one holds).
     "victim_slowed": ("bool", 0),
