@@ -6224,6 +6224,23 @@ class spell_ithraz_stone_breaker_shatter : public SpellScript
     }
 };
 
+// 1297338 - Deadly Venom: the venom liquid's periodic damage (LiquidType 1294, its SpellID 1315732 triggers it every
+// second), a share of the victim's maximum health per tick: the effect's base points per difficulty.
+class spell_deadly_venom_liquid : public AuraScript
+{
+    void CalculateDamage(AuraEffect const* aurEff, Unit const* victim, int32& damage, int32& flatMod, float& pctMod) const
+    {
+        damage = int32(victim->CountPctFromMaxHealth(aurEff->GetSpellEffectInfo().BasePoints));
+        flatMod = 0;
+        pctMod = 1.0f;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_deadly_venom_liquid::CalculateDamage, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
 // 1290336 - Eternal Venom: every second the bearer takes 1290480 once per stack; at the stack count of effect 1 the venom
 // overloads (1303196: a share of maximum health and a stun) and is gone.
 class spell_twin_fangs_eternal_venom : public AuraScript
@@ -6552,4 +6569,5 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_ithraz_stone_breaker_shatter);
     RegisterSpellScript(spell_ithraz_coiling_ichor);
     RegisterSpellScript(spell_ithraz_ravenous_feast_strike);
+    RegisterSpellScript(spell_deadly_venom_liquid);
 }
