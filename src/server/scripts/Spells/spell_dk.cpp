@@ -3796,6 +3796,16 @@ void SummonLordIfReady(Unit* caster)
         unholyAura ? unholyAura->GetStackAmount() : 0);
 }
 
+// Unholy Aura 1268917 holds the talent's effect 0 percent Haste per stack: a stack change recalculates the amount from the
+// buff's own base points, so it is set again from the talent.
+void SetUnholyAuraAmount(Unit* caster, Aura* buff)
+{
+    AuraEffect const* talent = caster->GetAuraEffect(SPELL_UNHOLY_AURA_TALENT, EFFECT_0);
+    AuraEffect* haste = buff->GetEffect(EFFECT_0);
+    if (talent && haste)
+        haste->ChangeAmount(talent->GetAmount() * buff->GetStackAmount());
+}
+
 // Unholy Aura 377440: each Magus of the Dead grants the talent's effect 0 percent Haste for the buff's duration; applications
 // overlap, so each one adds a stack and takes it back when its own duration ends.
 void AddUnholyAura(Unit* caster)
@@ -3808,6 +3818,7 @@ void AddUnholyAura(Unit* caster)
     {
         buff->ModStackAmount(1);
         buff->RefreshDuration();
+        SetUnholyAuraAmount(caster, buff);
     }
     else
         caster->CastSpell(caster, SPELL_UNHOLY_AURA_HASTE, CastSpellExtraArgsInit{
@@ -3819,7 +3830,10 @@ void AddUnholyAura(Unit* caster)
     {
         if (Aura* buff = caster->GetAura(SPELL_UNHOLY_AURA_HASTE))
             if (buff->GetStackAmount() > 1)
+            {
                 buff->ModStackAmount(-1);
+                SetUnholyAuraAmount(caster, buff);
+            }
     }, Milliseconds(buffInfo->GetMaxDuration()));
 }
 
@@ -3883,25 +3897,26 @@ void Putrefy(Unit* caster, Unit* target, char const* source)
     }
 }
 
-// One tick of `tickEff` from `caster` on `target` before the caster's percent modifiers: an erupt applies them itself.
-float PlagueTickBeforePctDone(Unit* caster, Unit* target, AuraEffect const* tickEff)
+// One tick of `tickEff` from `caster` on `target` with the caster's done bonuses, divided by the percent modifiers `erupt` gets
+// itself, so the erupt lands at the tick's amount before the target's taken modifiers.
+float PlagueTickForErupt(Unit* caster, Unit* target, AuraEffect const* tickEff, uint32 erupt)
 {
     SpellInfo const* plagueInfo = tickEff->GetSpellInfo();
-    SpellEffectInfo const& effectInfo = tickEff->GetSpellEffectInfo();
-    float const pctDone = caster->SpellDamagePctDone(target, plagueInfo, DOT, effectInfo);
-    return float(caster->SpellDamageBonusDone(target, plagueInfo, std::max(tickEff->GetAmountAsInt(), 0), DOT, effectInfo, 1, nullptr, tickEff))
-        / (pctDone > 0.0f ? pctDone : 1.0f);
+    SpellInfo const* eruptInfo = sSpellMgr->AssertSpellInfo(erupt, DIFFICULTY_NONE);
+    float const eruptPctDone = caster->SpellDamagePctDone(target, eruptInfo, SPELL_DIRECT_DAMAGE, eruptInfo->GetEffect(EFFECT_0));
+    return float(caster->SpellDamageBonusDone(target, plagueInfo, std::max(tickEff->GetAmountAsInt(), 0), DOT, tickEff->GetSpellEffectInfo(), 1, nullptr, tickEff))
+        / (eruptPctDone > 0.0f ? eruptPctDone : 1.0f);
 }
 
 // The caster's `plague` on `target` erupts: `erupt` deals `pct` percent of one tick of the plague at its current amount (the
-// plague's damage dealt one more time). The erupt applies the caster's percent modifiers itself, so the tick is taken before them.
+// plague's damage dealt one more time).
 void ErruptPlague(Unit* caster, Unit* target, uint32 plague, uint32 erupt, float pct)
 {
     Aura const* aura = target->GetAura(plague, caster->GetGUID());
     AuraEffect const* tickEff = aura ? aura->GetEffect(EFFECT_0) : nullptr;
     if (!tickEff || tickEff->GetPeriod() <= 0)
         return;
-    int32 const damage = int32(PlagueTickBeforePctDone(caster, target, tickEff) * pct / 100.0f);
+    int32 const damage = int32(PlagueTickForErupt(caster, target, tickEff, erupt) * pct / 100.0f);
     if (damage > 0)
         caster->CastSpell(target, erupt, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -3911,7 +3926,6 @@ void ErruptPlague(Unit* caster, Unit* target, uint32 plague, uint32 erupt, float
 
 // Blightburst 1254552 on one hit of Putrefy: the caster's `plague` on the target lasts effect 0 milliseconds longer and
 // `erupt` deals effect 1 percent of the damage the plague deals over that time; a target without the plague gets it.
-// The erupt applies the caster's percent modifiers itself, so the tick is taken before them.
 void Blightburst(Unit* caster, Unit* target, uint32 plague, uint32 erupt)
 {
     AuraEffect const* extension = caster->GetAuraEffect(SPELL_BLIGHTBURST, EFFECT_0);
@@ -3930,7 +3944,7 @@ void Blightburst(Unit* caster, Unit* target, uint32 plague, uint32 erupt)
     int32 damage = 0;
     if (AuraEffect const* tickEff = aura->GetEffect(EFFECT_0); tickEff && tickEff->GetPeriod() > 0)
     {
-        float const tick = PlagueTickBeforePctDone(caster, target, tickEff);
+        float const tick = PlagueTickForErupt(caster, target, tickEff, erupt);
         damage = int32(tick * float(extendMs) / float(tickEff->GetPeriod()) * float(share->GetAmount()) / 100.0f);
         if (damage > 0)
             caster->CastSpell(target, erupt, CastSpellExtraArgsInit{
@@ -4379,12 +4393,14 @@ struct npc_dk_magus_of_the_dead : public ScriptedAI
         else
             spellId = setBonus ? SPELL_MAGUS_WITHERING_GRASP : SPELL_MAGUS_SHADOW_BOLT;
 
+        // Withering Grasp rolls its remaining damage into the refreshed aura and keeps ticking on its own timer.
+        SpellCastResult const result = me->CastSpell(target, spellId, spellId == SPELL_MAGUS_WITHERING_GRASP
+            ? CastSpellExtraArgs(TRIGGERED_DONT_RESET_PERIODIC_TIMER) : CastSpellExtraArgs(TRIGGERED_NONE));
         Aura const* unholyAura = owner->GetAura(SPELL_UNHOLY_AURA_HASTE);
-        TC_LOG_DEBUG("spells.dk", "Magus cast: {} {} {} spell {} owner cast speed {:.3f} Unholy Aura stacks {} amount {}",
-            owner->GetName(), me->GetEntry(), me->GetGUID().GetCounter(), spellId, *owner->m_unitData->ModCastingSpeed,
-            unholyAura ? unholyAura->GetStackAmount() : 0,
+        TC_LOG_DEBUG("spells.dk", "Magus cast: {} {} {} spell {} result {} distance {:.1f} owner cast speed {:.3f} Unholy Aura stacks {} amount {}",
+            owner->GetName(), me->GetEntry(), me->GetGUID().GetCounter(), spellId, uint32(result), me->GetDistance(target),
+            *owner->m_unitData->ModCastingSpeed, unholyAura ? unholyAura->GetStackAmount() : 0,
             unholyAura && unholyAura->GetEffect(EFFECT_0) ? unholyAura->GetEffect(EFFECT_0)->GetAmount() : 0);
-        me->CastSpell(target, spellId, false);
     }
 
 private:
