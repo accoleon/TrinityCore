@@ -110,6 +110,14 @@ namespace BotHazard
         float HalfWidth = 0.0f;         // > 0: a line, not an arc (Frontal): Radius long and 2 * HalfWidth wide from Source along Facing
         int64 LandsAtMs = 0;            // a scripted impact announced before it lands (`NotePendingImpact`): when it lands
                                         // (GameTime ms); 0 for every other hazard
+        // An area trigger travelling a spline path (a wave rolling across the ground): the unit vector of its travel,
+        // its speed in yards a second and the yards it still travels. It reaches a spot ahead of it later, so the way out
+        // is sideways off its path, not straight ahead of it.
+        bool Moving = false;
+        float MoveDirX = 0.0f;
+        float MoveDirY = 0.0f;
+        float MoveSpeed = 0.0f;
+        float MoveLeftYd = 0.0f;
         /// A hazard a data row names (a spell-area cast row or a creature reach row).
         bool IsDataRow() const { return TriggerSpellId != 0 || ReachEntry != 0; }
         /// Whether two hazards are the same effect: the same source and, for a point hazard, the same spot.
@@ -212,8 +220,16 @@ namespace BotHazard
     /// straight back in and makes it hover on the arc's edge for the whole cast.
     bool StillThreatens(Player* bot, Hazard const& hazard, float margin);
 
+    /// How long ahead the path of a moving hazard counts: a spot it reaches within this time is in its way.
+    constexpr uint32 MOVING_PATH_HORIZON_MS = 3000;
+
+    /// Whether (x, y) lies on the ground a moving hazard (`Hazard::Moving`) covers from now until `horizonMs` from
+    /// now (or its path's end): within its radius plus `reach` across its line of travel, from `reach` behind its centre
+    /// to where it will be.
+    bool InMovingPath(Hazard const& hazard, float x, float y, float reach, uint32 horizonMs);
+
     /// Where to stand to leave `hazard`: straight away from a ground effect's
-    /// centre, or sideways out of a front arc (which keeps the bot next to the
+    /// centre, sideways off a moving effect's line of travel, or sideways out of a front arc (which keeps the bot next to the
     /// fight instead of kiting it out of range - a cone is an angle, not a
     /// radius, so staying inside the radius but outside the arc is safe).
     bool GetEscapePoint(Player* bot, Hazard const& hazard, float margin, float buffer, float& x, float& y);

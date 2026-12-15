@@ -41,6 +41,7 @@
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "MoveSpline.h"
+#include "Spline.h"
 #include "PathGenerator.h"
 #include "Util.h"
 #include "Vehicle.h"
@@ -912,15 +913,22 @@ void BotHazard::LoadSpellAreas()
                     if (!props || !props->Shape.IsPolygon())
                         continue;
                     bool apex = false;
+                    float farthest = 0.0f;
                     for (auto const& vertex : std::get<AreaTriggerShapeInfo::Polygon>(props->Shape.Data).PolygonVertices)
                     {
                         row.LineLength = std::max(row.LineLength, vertex.Pos.GetPositionX());
                         row.LineHalfWidth = std::max(row.LineHalfWidth, std::fabs(vertex.Pos.GetPositionY()));
+                        farthest = std::max(farthest, std::hypot(vertex.Pos.GetPositionX(), vertex.Pos.GetPositionY()));
                         if (std::fabs(vertex.Pos.GetPositionX()) < 0.5f && std::fabs(vertex.Pos.GetPositionY()) < 0.5f)
                             apex = true;
                     }
+                    // A wedge from the caster is a cone as long as its farthest corner: its far side is straight, so the
+                    // polygon reaches past its length on either side of its centre line.
                     if (apex && row.LineLength > 0.0f)
+                    {
                         row.LineHalfAngle = std::atan2(row.LineHalfWidth, row.LineLength);
+                        row.LineLength = farthest;
+                    }
                     row.LineAreaTriggerId = uint32(effect.MiscValue);
                 }
                 if (row.LineLength <= 0.0f || row.LineHalfWidth <= 0.0f)
@@ -1434,6 +1442,29 @@ namespace
 
     /// The per-bot half: what the shared scan means for this bot, plus the ground auras on it.
     /// `range` > 0 keeps only what lies within it of the bot (the shared scan reaches farther).
+    /// A trigger on a spline path still under way: its line of travel (toward the path's end), speed and the yards left.
+    void SetMovingPath(AreaTrigger* trigger, BotHazard::Hazard& hazard)
+    {
+        if (!trigger->HasSplines() || !trigger->GetTimeToTarget())
+            return;
+        uint32 const elapsedMs = trigger->GetElapsedTimeForMovement();
+        if (elapsedMs >= trigger->GetTimeToTarget())
+            return;
+        ::Movement::Spline<float> const& spline = trigger->GetSpline();
+        G3D::Vector3 const& last = spline.getPoint(spline.last());
+        Position const end = trigger->GetStationaryPosition().GetPositionWithOffset(Position(last.x, last.y, last.z));
+        float const dx = end.GetPositionX() - trigger->GetPositionX();
+        float const dy = end.GetPositionY() - trigger->GetPositionY();
+        float const left = std::hypot(dx, dy);
+        if (left < 0.5f)
+            return;
+        hazard.Moving = true;
+        hazard.MoveDirX = dx / left;
+        hazard.MoveDirY = dy / left;
+        hazard.MoveSpeed = spline.length() * 1000.0f / float(trigger->GetTimeToTarget());
+        hazard.MoveLeftYd = left;
+    }
+
     /// `outsideTriggers` keeps a trigger the bot is not inside, flagged, as a shape to avoid.
     void ApplyToBot(Player* bot, SharedScan const& scan, float range, bool outsideTriggers, std::vector<BotHazard::Hazard>& hazards)
     {
@@ -1466,6 +1497,8 @@ namespace
 
             BotHazard::Hazard hazard{ trigger.Trigger, trigger.Radius, false, 0.0f, 0.0f, trigger.SpellId };
             hazard.Inside = inside;
+            if (!bearer)
+                SetMovingPath(trigger.Trigger, hazard);
             hazards.push_back(hazard);
         }
 
@@ -1679,7 +1712,24 @@ bool BotHazard::StillThreatens(Player* bot, Hazard const& hazard, float margin)
     if (hazard.Frontal)
         return true;
 
+    // A moving effect the bot stepped out of the front of reaches it again: the manoeuvre lasts while the bot is in its way.
+    if (hazard.Moving)
+        return InMovingPath(hazard, bot->GetPositionX(), bot->GetPositionY(), bot->GetCombatReach() + margin, MOVING_PATH_HORIZON_MS);
+
     return GetHazardDistance(bot, hazard) <= hazard.Radius + margin;
+}
+
+bool BotHazard::InMovingPath(Hazard const& hazard, float x, float y, float reach, uint32 horizonMs)
+{
+    if (!hazard.Moving || !hazard.Source)
+        return false;
+    float const dx = x - hazard.Source->GetPositionX();
+    float const dy = y - hazard.Source->GetPositionY();
+    float const along = dx * hazard.MoveDirX + dy * hazard.MoveDirY;
+    float const across = -dx * hazard.MoveDirY + dy * hazard.MoveDirX;
+    float const width = hazard.Radius + reach;
+    float const ahead = std::min(hazard.MoveLeftYd, hazard.MoveSpeed * float(horizonMs) / 1000.0f);
+    return along >= -width && along <= ahead + width && std::fabs(across) <= width;
 }
 
 bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, float buffer, float& x, float& y)
@@ -1730,6 +1780,18 @@ bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, 
 
         x = sourceX + std::cos(escapeAngle) * escapeDistance;
         y = sourceY + std::sin(escapeAngle) * escapeDistance;
+        return true;
+    }
+
+    // A moving effect: step sideways off its line of travel, to the side the bot is on; straight away from its
+    // centre is along its travel when the bot is ahead of it, and it reaches that spot again.
+    if (hazard.Moving)
+    {
+        float const across = -dx * hazard.MoveDirY + dy * hazard.MoveDirX;
+        float const side = across >= 0.0f ? 1.0f : -1.0f;
+        float const step = hazard.Radius + bot->GetCombatReach() - std::fabs(across) + margin + buffer;
+        x = bot->GetPositionX() - hazard.MoveDirY * side * step;
+        y = bot->GetPositionY() + hazard.MoveDirX * side * step;
         return true;
     }
 

@@ -9197,7 +9197,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         && getMSTimeDiff(_hazardClearedMs, nowMs) < BOT_HAZARD_REENTRY_HOLD_MS;
     for (BotHazard::Hazard const& hazard : hazards)
     {
-        if (!hazard.Source || !hazard.Inside)
+        // A moving effect the manoeuvre stepped out of stays its cause while the bot is still in its way.
+        if (!hazard.Source || (!hazard.Inside && !(hazard.Moving && _hazardAvoidActive && hazard.SameAs(_hazardSource, _hazardSpot))))
             continue;
 
         // The cloud of the target a ranged bot closes on for interference is where its casts land from.
@@ -9294,6 +9295,19 @@ bool BotAI::UpdateCombatHazardAvoidance()
             // A line hits a target whose body reaches into it: its half width and its length grow by the bot's reach.
             shape.HalfWidth = hazard.HalfWidth + me->GetCombatReach();
             shape.Radius = hazard.Radius + me->GetCombatReach();
+        }
+        else if (hazard.Moving)
+        {
+            // A moving effect covers the ground ahead of it: a line from just behind it to where it is in
+            // MOVING_PATH_HORIZON_MS, as wide as it is, so no spot is chosen in its way.
+            float const width = hazard.Radius + me->GetCombatReach();
+            float const ahead = std::min(hazard.MoveLeftYd, hazard.MoveSpeed * float(BotHazard::MOVING_PATH_HORIZON_MS) / 1000.0f);
+            shape.X -= hazard.MoveDirX * width;
+            shape.Y -= hazard.MoveDirY * width;
+            shape.Frontal = true;
+            shape.Facing = std::atan2(hazard.MoveDirY, hazard.MoveDirX);
+            shape.HalfWidth = width;
+            shape.Radius = ahead + 2.0f * width;
         }
         query.Shapes.push_back(shape);
     }
