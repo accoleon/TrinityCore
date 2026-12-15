@@ -3193,9 +3193,12 @@ private:
 // Vexhul: Caustic Deluge 10 s (from 2 s after it lands, thirteen acid splashes near its target, each throwing a Caustic
 // Globule that strikes a player 1.8 s later), Venomous Emergence 41 s (three Spawn of Vexhul), Stir the Depths 58.5 s,
 // Concentrated Spittle (Ithraz: Clotted Bolt) in place of a swing at a target out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s, Coiling Ichor 50 s
-// (a pool of Congealed Gore where each debuff expires), Ravenous Feast 71 s. The twins submerge at 162.5 s (Ithraz showers the platform with venom), Vexhul's Vile Flood and Ithraz's
-// Sanguine Storm begin at 168.5 s and two sets run again from 169.5 s. The twins fight from their spawn points in the
-// venom off the platform's edge and never move; their melee reaches the platform.
+// (a pool of Congealed Gore where each debuff expires), Ravenous Feast 71 s. The twins' energy fills from the pull (and from
+// each emergence) to 100 in 162.5 s; at 100 they submerge (Ithraz showers the platform with venom), and 6 s later Vexhul rises
+// in the venom hole at the centre of the triangular platform ring and Ithraz begins Sanguine Storm, while two sets run again
+// 1 s later. Vexhul's Vile Flood (a 4 s cast, then 14 s of venom) starts on its tank and sweeps half a turn around the
+// platform, clockwise or counter-clockwise at random; then Vexhul returns to its spawn point. The twins otherwise fight
+// from their spawn points in the venom off the platform's edge and never move; their melee reaches the platform.
 struct boss_twin_fangs : public VenomousAbyssBossAI
 {
     boss_twin_fangs(Creature* creature) : VenomousAbyssBossAI(creature)
@@ -3236,6 +3239,14 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         return me->GetMap()->GetDifficultyID() == DIFFICULTY_LFR_NEW ? 7 : 3;
     }
 
+    // The twins' energy reaches 100 (the submerge) this long after the pull and after each emergence.
+    static constexpr uint32 EnergyFillMs = 162500;
+    // Vile Flood: Vexhul rises in the venom hole at the centre of the platform ring; the torrent turns half a turn in its 14 s.
+    static constexpr Position FloodCentre = { 605.0f, 2.0f, 464.55f, 0.0f };
+    static constexpr uint32 FloodDurationMs = 14000;
+    static constexpr uint32 FloodTickMs = 250;
+    static constexpr float FloodTurnRate = float(M_PI) / 14.0f;
+
     // How long a Sanguine Storm glob falls between its marked point and its impact.
     static constexpr uint32 SanguineStormFallMs = 2000;
 
@@ -3259,6 +3270,10 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     {
         _Reset();
         _floodTicks = 0;
+        _flooding = false;
+        _submerged = false;
+        _energyMs = 0;
+        _offSpawnLogged = false;
         _stormImpacts = 0;
         _feastStrikes = 0;
         _splashesLeft = 0;
@@ -3276,7 +3291,34 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         if (IsVexhul())
             Cast(SPELL_TOXIC_FUMES, me, true);
         ScheduleSet(0ms, 2);
-        events.ScheduleEvent(EVENT_SUBMERGE, 162500ms);
+        me->SetPowerType(POWER_ENERGY);
+        me->SetMaxPower(POWER_ENERGY, 100);
+        me->SetPower(POWER_ENERGY, 0);
+        me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
+        _energyMs = 0;
+        _submerged = false;
+    }
+
+    // The energy that submerges the twins: 100 after EnergyFillMs out of the venom.
+    void UpdateEnergy(uint32 diff)
+    {
+        if (_submerged)
+            return;
+        _energyMs = std::min<uint32>(_energyMs + diff, EnergyFillMs);
+        int32 const energy = int32(uint64(_energyMs) * 100 / EnergyFillMs);
+        if (me->GetPower(POWER_ENERGY) != energy)
+            me->SetPower(POWER_ENERGY, energy);
+        if (energy >= 100)
+        {
+            _submerged = true;
+            events.ScheduleEvent(EVENT_SUBMERGE, 0ms);
+        }
+    }
+
+    // The bearing of the beam: from Vexhul toward its tank when the torrent starts, then turning FloodTurnRate per second.
+    float FloodBearingAt(uint32 elapsedMs) const
+    {
+        return Position::NormalizeOrientation(_floodBearing + _floodDirection * FloodTurnRate * float(elapsedMs) / 1000.0f);
     }
 
     void ScheduleSet(Milliseconds offset, uint32 setsLeft)
@@ -3358,6 +3400,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         if (!UpdateVictim() && !me->IsEngaged())
             return;
 
+        UpdateEnergy(diff);
         events.Update(diff);
 
         // The Sanguine Storm globs whose fall is over land.
@@ -3508,10 +3551,22 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 }
                 case EVENT_SUBMERGE_END:
                     LogStage(me, DATA_TWIN_FANGS, "Submerge", "Stage One");
+                    _submerged = false;
+                    _energyMs = 0;
+                    me->SetPower(POWER_ENERGY, 0);
                     if (IsVexhul())
                     {
+                        // Vexhul rises in the centre hole; its globules spin the way the torrent will turn while it casts.
                         Unit* floodTarget = TankTarget();
                         _floodTarget = floodTarget ? floodTarget->GetGUID() : ObjectGuid::Empty;
+                        Position centre = FloodCentre;
+                        centre.SetOrientation(floodTarget ? centre.GetAbsoluteAngle(floodTarget) : me->GetOrientation());
+                        me->NearTeleportTo(centre);
+                        _floodDirection = urand(0, 1) ? 1.0f : -1.0f;
+                        _flooding = true;
+                        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) rises at ({:.1f}, {:.1f}): Vile Flood turns {} from {}",
+                            me->GetName(), me->GetEntry(), centre.GetPositionX(), centre.GetPositionY(),
+                            _floodDirection > 0.0f ? "counter-clockwise" : "clockwise", floodTarget ? floodTarget->GetName() : std::string("nobody")));
                         Cast(SPELL_VILE_FLOOD, floodTarget, false);
                         _floodTicks = 0;
                         _floodHit.clear();
@@ -3527,20 +3582,34 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     break;
                 case EVENT_VILE_FLOOD_DAMAGE:
                 {
-                    // The torrent runs for 14 s in front of Vexhul; each player in it carries the damage over time.
+                    // The torrent runs for 14 s from Vexhul's tank around the platform; Vexhul turns with it, and the
+                    // areatrigger of Vile Flood (42841) on Vexhul turns with Vexhul: the damage over time and Eternal
+                    // Venom on its players.
                     if (_floodTicks == 0)
                     {
                         Unit* target = ObjectAccessor::GetUnit(*me, _floodTarget);
                         _floodBearing = target ? me->GetAbsoluteAngle(target) : me->GetOrientation();
-                        me->SetFacingTo(_floodBearing);
+                        // Vexhul's set waits for the torrent: a cast would turn Vexhul toward its target.
+                        events.DelayEvents(Milliseconds(FloodDurationMs), GROUP_SET);
                     }
-                    std::vector<Player*> const inLine = PlayersInBearing(me, _floodBearing, 45.0f, float(M_PI) / 3.0f);
+                    uint32 const elapsedMs = _floodTicks * FloodTickMs;
+                    float const bearing = FloodBearingAt(elapsedMs);
+                    me->SetFacingTo(bearing);
+                    std::vector<Player*> const inLine = PlayersInBearing(me, bearing, 45.0f, float(M_PI) / 3.0f);
+                    for (Player* player : inLine)
+                        _floodHit.insert(player->GetGUID());
                     if (_floodTicks == 0)
                         LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood: {} player(s) in the line, {} alive on the map", me->GetName(),
                             me->GetEntry(), inLine.size(), LivingPlayers(me).size()));
-                    // The torrent is the areatrigger of Vile Flood (42841) on Vexhul: the damage over time and Eternal Venom on its players.
-                    if (++_floodTicks < 14)
-                        events.ScheduleEvent(EVENT_VILE_FLOOD_DAMAGE, 1s);
+                    if (++_floodTicks * FloodTickMs < FloodDurationMs)
+                        events.ScheduleEvent(EVENT_VILE_FLOOD_DAMAGE, Milliseconds(FloodTickMs));
+                    else
+                    {
+                        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood ends: {} player(s) in the line over its sweep",
+                            me->GetName(), me->GetEntry(), _floodHit.size()));
+                        _flooding = false;
+                        me->NearTeleportTo(me->GetHomePosition());
+                    }
                     break;
                 }
                 case EVENT_SANGUINE_STORM_IMPACT:
@@ -3563,6 +3632,18 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             }
         }
 
+        // Vexhul neither swings nor turns to its victim while it pours Vile Flood.
+        if (_flooding)
+            return;
+
+        // A twin holds its spawn point: a twin found off it (a pull or a knockback) is logged once per pull.
+        if (!_offSpawnLogged && me->GetExactDist2d(me->GetHomePosition()) > 3.0f)
+        {
+            _offSpawnLogged = true;
+            LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) off its spawn point: at ({:.1f}, {:.1f}), {:.1f} yd from it",
+                me->GetName(), me->GetEntry(), me->GetPositionX(), me->GetPositionY(), me->GetExactDist2d(me->GetHomePosition())));
+        }
+
         // A twin's swing at a target out of melee range is its ranged lance.
         Unit* victim = me->GetVictim();
         if (victim && !me->HasUnitState(UNIT_STATE_CASTING) && me->isAttackReady() && !me->IsWithinMeleeRange(victim))
@@ -3579,6 +3660,11 @@ private:
     uint32 _setsLeft = 0;
     uint32 _floodTicks = 0;
     float _floodBearing = 0.0f;
+    float _floodDirection = 1.0f;
+    bool _flooding = false;
+    bool _submerged = false;
+    uint32 _energyMs = 0;
+    bool _offSpawnLogged = false;
     ObjectGuid _floodTarget;
     uint32 _stormImpacts = 0;
     uint32 _feastStrikes = 0;
