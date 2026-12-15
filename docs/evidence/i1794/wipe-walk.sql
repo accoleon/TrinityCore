@@ -1,0 +1,24 @@
+-- Raid L (the members whose name ends in 'l', bot guid above 300): the wipe pull, where the members revived after it,
+-- the seconds from the wipe to the next pull, and damage done between the wipe and the next pull by target entry.
+.mode column
+.headers on
+CREATE TEMP VIEW l_bots AS SELECT guid, name FROM bot WHERE guid > 300 AND name LIKE '%l'
+  AND guid IN (SELECT guid FROM encounter_player WHERE encounter = (SELECT max(e.id) FROM encounter e JOIN encounter_player p ON p.encounter = e.id JOIN bot b ON b.guid = p.guid WHERE b.name = 'Rilagloul' AND e.result = 'wipe'));
+CREATE TEMP VIEW wipe AS SELECT e.id, e.ended_ms FROM encounter e JOIN encounter_player p ON p.encounter = e.id JOIN bot b ON b.guid = p.guid
+  WHERE b.name = 'Rilagloul' AND e.result = 'wipe' ORDER BY e.id DESC LIMIT 1;
+CREATE TEMP VIEW repull AS SELECT e.id, e.opened_ms, e.ended_ms, e.result FROM encounter e JOIN encounter_player p ON p.encounter = e.id JOIN bot b ON b.guid = p.guid
+  WHERE b.name = 'Rilagloul' AND e.opened_ms > (SELECT ended_ms FROM wipe) ORDER BY e.id LIMIT 1;
+SELECT (SELECT id FROM wipe) AS wipe_encounter, (SELECT id FROM repull) AS next_encounter, (SELECT result FROM repull) AS next_result,
+  ((SELECT opened_ms FROM repull) - (SELECT ended_ms FROM wipe)) / 1000.0 AS wipe_to_pull_s, (SELECT count(*) FROM l_bots) AS members;
+SELECT ev.type, count(*) AS rows, round(min(ev.x), 1) AS min_x, round(max(ev.x), 1) AS max_x, round(min(ev.y), 1) AS min_y, round(max(ev.y), 1) AS max_y,
+  round(avg(ev.z), 1) AS avg_z
+FROM event ev JOIN l_bots l ON l.guid = ev.guid
+WHERE ev.subsystem = 'Combat' AND ev.feature = 'death' AND ev.type IN ('revived') AND ev.t >= (SELECT ended_ms FROM wipe) - 5000
+GROUP BY 1;
+SELECT json_extract(ev.payload, '$.target_entry') AS entry, json_extract(ev.payload, '$.target') AS target, count(*) AS hits,
+  sum(json_extract(ev.payload, '$.amount')) AS damage
+FROM event ev JOIN l_bots l ON l.guid = ev.guid
+WHERE ev.subsystem = 'Combat' AND ev.feature = 'damage' AND ev.type = 'done'
+  AND ev.t >= (SELECT ended_ms FROM wipe) AND ev.t < (SELECT opened_ms FROM repull)
+GROUP BY 1 ORDER BY 4 DESC;
+SELECT t.entry, t.name, count(*) AS units FROM encounter_target t WHERE t.encounter = (SELECT id FROM repull) GROUP BY 1;
