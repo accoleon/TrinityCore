@@ -309,6 +309,30 @@ namespace BotTargetPlan
             });
 
             Enemy const* const focus = FocusOf(party);
+            // A priority add away from the bosses while a boss takes damage: the melee dealers stay on the bosses.
+            Enemy const* meleeFocus = nullptr;
+            if (focus && focus->Kind == UnitKind::Priority && !party.AddShield)
+            {
+                bool away = true;
+                Enemy const* nearest = nullptr;
+                float nearestGap = 0.0f;
+                for (Enemy const& enemy : party.Enemies)
+                {
+                    if (enemy.Kind != UnitKind::Boss || enemy.NoDamage || !enemy.Health)
+                        continue;
+                    float const gap = std::hypot(enemy.X - focus->X, enemy.Y - focus->Y) - enemy.CombatReach - focus->CombatReach;
+                    if (gap <= config.MeleeAddGapYd)
+                        away = false;
+                    if (!nearest || gap < nearestGap)
+                    {
+                        nearest = &enemy;
+                        nearestGap = gap;
+                    }
+                }
+                if (away)
+                    meleeFocus = nearest;
+            }
+            auto const meleeStays = [&](Dealer const& dealer) { return meleeFocus && !dealer.Ranged; };
             uint32 const maxPerAdd = focus && focus->Kind == UnitKind::Priority ? std::min(config.MaxPerAdd, config.MaxPerAddWhileFocusAdd)
                 : config.MaxPerAdd;
             std::set<ObjectGuid> taken;
@@ -353,13 +377,14 @@ namespace BotTargetPlan
                 if (enemy.NoDamage && enemy.Health)
                     held = &enemy;
             uint8 focusShare = 0;
-            std::vector<Enemy const*> const split = focus ? SplitBosses(party, *focus, config.BossSplitGapYd) : std::vector<Enemy const*>();
+            Enemy const* const splitFocus = meleeFocus ? meleeFocus : focus;
+            std::vector<Enemy const*> const split = splitFocus ? SplitBosses(party, *splitFocus, config.BossSplitGapYd) : std::vector<Enemy const*>();
             if (!split.empty())
             {
                 // The dealers split between the bosses by rate, each boss's share its part of their health left.
                 std::vector<Dealer const*> pool;
                 for (Dealer const* dealer : free)
-                    if (!taken.count(dealer->Bot))
+                    if (!taken.count(dealer->Bot) && (!meleeFocus || meleeStays(*dealer)))
                         pool.push_back(dealer);
                 auto const weight = [&](Dealer const& dealer) { float const rate = rateOf(dealer); return rate > 0.0f ? rate : 1.0f; };
                 float healthSum = 0.0f;
@@ -453,8 +478,9 @@ namespace BotTargetPlan
             {
                 if (taken.count(dealer->Bot))
                     continue;
-                if (focus && !Refused(lane, dealer->Bot, focus->Guid, now))
-                    give(*dealer, *focus, TargetRole::Focus, ++focusShare, 0, 0.0f);
+                Enemy const* const own = meleeStays(*dealer) ? meleeFocus : focus;
+                if (own && !Refused(lane, dealer->Bot, own->Guid, now))
+                    give(*dealer, *own, TargetRole::Focus, ++focusShare, 0, 0.0f);
                 else if (!focus && held)
                     give(*dealer, *held, TargetRole::Hold, 0, 0, 0.0f);
             }
@@ -462,7 +488,7 @@ namespace BotTargetPlan
             // it only while it is a priority add (the phase's add whose kill ends the phase) and the tank holds no other
             // enemy on itself.
             Enemy const* healerFocus = focus;
-            for (Enemy const* boss : split)
+            for (Enemy const* boss : meleeFocus ? std::vector<Enemy const*>() : split)
                 if (boss->Health > healerFocus->Health)
                     healerFocus = boss;
             for (Dealer const* member : others)

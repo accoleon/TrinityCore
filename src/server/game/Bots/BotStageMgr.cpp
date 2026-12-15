@@ -1382,6 +1382,21 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
         if (a.Cleared.empty())
             return finish(Result::Ok, Trinity::StringFormat("; {} members on map {} instance {}", a.Members.size(), leader->GetMapId(), leader->GetInstanceId()));
 
+        // The group stands at the entrance it would have walked from: its members take the entrance's quests there
+        // before they are placed past the cleared bosses.
+        uint32 entryRewarded = 0;
+        std::string entryMissed;
+        for (Player* member : OnlineMembers(a))
+        {
+            std::string missed;
+            entryRewarded += sBotDungeonMgr->TakeEntryQuestsAtEntrance(member, missed);
+            if (!missed.empty() && entryMissed.empty())
+                entryMissed = member->GetName() + ": " + missed;
+        }
+        if (entryRewarded || !entryMissed.empty())
+            lane.ClearReply += Trinity::StringFormat("; entry quests rewarded {}{}", entryRewarded,
+                entryMissed.empty() ? std::string() : " (first miss " + entryMissed + ")");
+
         std::string detail;
         ClearEncounters(lane, a, leader, detail);
         lane.ClearReply += "; " + detail;

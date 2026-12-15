@@ -584,6 +584,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         BotTargetPlan::Party party;
         party.Guid = groupGuid;
         party.Encounter = policy->DungeonEncounterId;
+        party.AddShield = policy->BossShieldAura != 0;
         std::vector<Unit*> units;
         auto const addEnemy = [&](Creature* creature, BotTargetPlan::UnitKind kind, int32 rank)
         {

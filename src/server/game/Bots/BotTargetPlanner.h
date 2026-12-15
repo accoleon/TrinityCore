@@ -38,6 +38,9 @@
 ///     dealer, at most `MaxPerAdd`). Dealers already on it are kept first, then ranged dealers that reach it from where
 ///     they stand, nearest first, then the nearest others. While the focus is a priority add (the unit whose death ends
 ///     the phase and stops the adds that rise while it lives), a walking add gets at most `MaxPerAddWhileFocusAdd`;
+///   * a priority add standing away from the bosses (more than `MeleeAddGapYd` between its body and every damageable boss's
+///     body) while a boss takes damage and the adds are no shield of it is the focus of the ranged dealers only: the melee
+///     dealers stay on the bosses, split as below;
 ///   * every other dealer stays on the focus; while the focus is a boss and other bosses of the encounter stand within
 ///     `BossSplitGapYd` of it (their bodies, so one melee spot and one area spell reach them all), the dealers are split
 ///     between those bosses by damage rate in proportion to each boss's health left, so they die together and every
@@ -116,6 +119,7 @@ namespace BotTargetPlan
         ObjectGuid Guid;
         uint32 Encounter = 0;
         bool BossThrough = false;       // the strategy: no dealer is given a walking add, every dealer stays on the focus
+        bool AddShield = false;         // the encounter's priority adds shield its boss (`shield` aura): every dealer takes them
         std::vector<Enemy> Enemies;
         std::vector<Dealer> Dealers;
 
@@ -143,6 +147,8 @@ namespace BotTargetPlan
         float DefaultRatePerSec = 0.0f; // a dealer with no measured rate counts the party's median, else this
         float BossSplitGapYd = 10.0f;   // bosses whose bodies (centres less both combat reaches) lie this close share the dealers
         float BossSplitTolerance = 0.1f; // a boss's dealers move only while its damage rate is off its share by this much of the whole
+        float MeleeAddGapYd = 10.0f;    // a priority add whose body lies farther than this from every boss's body that takes damage
+                                        // is the ranged dealers' focus; the melee dealers stay on those bosses (no `AddShield`)
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
 

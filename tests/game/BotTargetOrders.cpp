@@ -197,6 +197,40 @@ TEST_CASE("Target planner: bosses far apart keep the first boss as the focus whi
     REQUIRE(CountOn(later, Ithraz, BotOrder::TargetRole::Focus) == 0);
 }
 
+TEST_CASE("Target planner: a priority add away from the bosses is the ranged dealers' focus, the melee stay on the bosses", "[bottarget]")
+{
+    ObjectGuid const Spawn = Guid(520);
+    auto const spawn = [&]()
+    {
+        Enemy enemy = MakeEnemy(Spawn, 264023, UnitKind::Priority, 0, 200000);
+        enemy.X = 636.4f;
+        enemy.Y = 0.3f;
+        enemy.CombatReach = 1.5f;
+        return enemy;
+    };
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 10; ++i)
+        dealers.push_back(MakeDealer(i, i % 2 == 0, 100.0f, { Vexhul, Ithraz, Spawn }));
+    // The Twin Fangs: a Spawn of Vexhul rises 28 yd off the twins' bodies.
+    {
+        Fixture f;
+        std::vector<Order> const plan = f.PlanAndCommit(Fight({ MakeTwin(Vexhul, 257361, 1000000, 691.6f, -16.2f),
+            MakeTwin(Ithraz, 257368, 1000000, 691.3f, 15.9f), spawn() }, dealers));
+        REQUIRE(CountOn(plan, Spawn, BotOrder::TargetRole::Focus) == 5);
+        REQUIRE(CountOn(plan, Vexhul, BotOrder::TargetRole::Focus) + CountOn(plan, Ithraz, BotOrder::TargetRole::Focus) == 5);
+        for (Order const& order : plan)
+            REQUIRE((order.Target == Spawn) == (order.Bot.GetCounter() % 2 == 0));
+    }
+    // The same add shielding the boss (an Echo of Jawae's tether) is every dealer's focus.
+    {
+        Fixture f;
+        Snapshot snapshot = Fight({ MakeTwin(Vexhul, 257361, 1000000, 691.6f, -16.2f),
+            MakeTwin(Ithraz, 257368, 1000000, 691.3f, 15.9f), spawn() }, dealers);
+        snapshot.Parties.front().AddShield = true;
+        REQUIRE(CountOn(f.PlanAndCommit(snapshot), Spawn, BotOrder::TargetRole::Focus) == 10);
+    }
+}
+
 TEST_CASE("Target planner: the first priority add is the focus, the shielded boss is held", "[bottarget]")
 {
     Fixture f;
