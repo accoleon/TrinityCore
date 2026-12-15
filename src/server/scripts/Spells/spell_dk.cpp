@@ -2295,6 +2295,21 @@ class spell_dk_blood_debt : public AuraScript
     }
 };
 
+// 433925 - Essence of the Blood Queen: "increasing your Haste by ${$s1/10}.1%" per stack. Effect 0 holds the haste in tenths of a
+// percent (10 = 1%), so the amount is divided by 10 after the spell modifiers (Gift of the San'layn 434153) and before the stack count.
+class spell_dk_essence_of_the_blood_queen : public AuraScript
+{
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        amount /= 10;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_essence_of_the_blood_queen::CalcAmount, EFFECT_0, SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE);
+    }
+};
+
 // 434153 - Gift of the San'layn: increases Essence of the Blood Queen's effectiveness by $?a137007[$434153s1][$434153s4]%. EFFECT_0, 1, 6
 // and 8 (80%) are Unholy's modifiers, EFFECT_3, 4 and 7 (200%) every other spec's; the other spec's set is zeroed so they do not multiply.
 class spell_dk_gift_of_the_sanlayn_spec : public AuraScript
@@ -4566,6 +4581,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_gift_of_the_sanlayn_spec);
     RegisterSpellScript(spell_dk_blood_12_1_class_set_2pc);
     RegisterSpellScript(spell_dk_blood_debt);
+    RegisterSpellScript(spell_dk_essence_of_the_blood_queen);
     RegisterSpellScript(spell_dk_killing_streak_haste);
     RegisterSpellScript(spell_dk_runic_empowerment);
     RegisterSpellScript(spell_dk_dark_transformation_gift);
