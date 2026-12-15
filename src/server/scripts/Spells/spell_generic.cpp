@@ -5765,6 +5765,25 @@ private:
     int32 _capPct;
 };
 
+// The weekly raid buff's world state is per map; a change recalculates the aura on every player of that map.
+class worldstate_gen_weekly_raid_buff : public WorldStateScript
+{
+public:
+    worldstate_gen_weekly_raid_buff(char const* name, uint32 auraId) : WorldStateScript(name), _auraId(auraId) { }
+
+    void OnValueChange(int32 /*worldStateId*/, int32 /*oldValue*/, int32 /*newValue*/, Map const* map) override
+    {
+        if (!map)
+            return;
+        for (MapReference const& ref : map->GetPlayers())
+            if (Aura* aura = ref.GetSource()->GetAura(_auraId))
+                aura->RecalculateAmountOfEffects();
+    }
+
+private:
+    uint32 _auraId;
+};
+
 // 92678 - Abandon Vehicle
 class spell_gen_abandon_vehicle : public SpellScript
 {
@@ -6025,6 +6044,7 @@ void AddSC_generic_spell_scripts()
     RegisterSpellScriptWithArgs(spell_gen_no_npc_damage_below_override, "spell_gen_no_npc_damage_below_override_70", 70.0f);
     RegisterSpellScript(spell_gen_abandon_vehicle);
     RegisterSpellScriptWithArgs(spell_gen_weekly_raid_buff, "spell_gen_fury_of_the_dead", 31740, 15);
+    new worldstate_gen_weekly_raid_buff("worldstate_gen_fury_of_the_dead", 1296934);
     // 440031 Bind in Darkness: Rime 59052 (effect 3 also names 443532)
     RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_dk_bind_in_darkness_proc", std::vector<uint32>{ 59052 }, std::vector<SpellEffIndex>{ EFFECT_3 });
     // 1266497 First In, Last Out: Fel Rush, Infernal Strike, Shift

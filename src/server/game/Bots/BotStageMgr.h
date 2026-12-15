@@ -101,6 +101,10 @@ struct BotStageAction
     uint8 InstanceDifficulty = 0;
     /// Group: `cleared <DungeonEncounter id>[,...]` - those bosses are done once the group is on the instance map.
     std::vector<uint32> Cleared;
+    /// Group: `worldstate <id> <value>` - a per-map world state set on the group's instance map once it is there.
+    bool HasWorldState = false;
+    int32 WorldStateId = 0;
+    int32 WorldStateValue = 0;
     /// State: quest or spell ids (rewarded, spells); (id, value) pairs (reputation, currency); (skill, value, max)
     /// (skills); the bags block; the money; the orientation (facing).
     std::vector<uint32> Ids;
