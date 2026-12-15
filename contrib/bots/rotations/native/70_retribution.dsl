@@ -40,22 +40,19 @@ when in_combat and knows(85673) and self_hp_pct <= 50 and power(9) >= 3 and read
 # after the generators that are ready): Avenging Wrath, Execution Sentence, a spender at 5 Holy Power, Wake of Ashes, Divine
 # Toll, Blade of Justice, a spender at 3 Holy Power, Judgment (Hammer of Wrath through its override), Crusader Strike.
 # A spender is Divine Storm while the 12.1 class set's Divine Arbiter waits for it (aura_stacks(1296661) == 2: a Verdict
-# consumed Divine Purpose) or on two or more enemies within its 8 yd of the paladin (SimulationCraft's `spell_targets.divine_storm>=2`;
-# a Warcraft Logs Retribution casts Divine Storm over Final Verdict on two bosses) unless Divine Arbiter 406975 holds its
-# 25 stacks for the next single-target spender (SimulationCraft's `!(buff.divine_arbiter.stack>24)`), else Templar's
-# Verdict (Final Verdict through its override).
+# consumed Divine Purpose) or on three or more enemies, else Templar's Verdict (Final Verdict through its override).
 # Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
 when knows(31884) and ready(31884) and in_combat and victim and not has_aura(31884) and (boss_fight or not is_in_instance) -> cast 31884 self
 when knows(343527) and ready(343527) and in_combat and victim -> cast 343527 victim
 # Hammer of Light 427453 (Templar): Wake of Ashes 255937 turns into it for 20 s (427441) and it costs 3 Holy Power, or none
 # under Light's Deliverance 433732; it goes ahead of the 5 Holy Power spenders, as SimulationCraft casts it before Final Verdict.
 when knows(255937) and ready(255937) and in_combat and victim and has_aura(427441) and (power(9) >= 3 or has_aura(433732)) -> cast 255937 victim
-when knows(53385) and ready(53385) and in_combat and victim and power(9) >= 5 and (aura_stacks(1296661) == 2 or (enemies_within(8) >= 2 and aura_stacks(406975) < 25)) and affordable(53385) -> cast 53385
+when knows(53385) and ready(53385) and in_combat and victim and power(9) >= 5 and (aura_stacks(1296661) == 2 or target_enemies_within(8) >= 3) and affordable(53385) -> cast 53385
 when knows(85256) and ready(85256) and in_combat and victim and power(9) >= 5 and affordable(85256) -> cast 85256 victim
 when knows(255937) and ready(255937) and in_combat and victim and power(9) <= 2 and not has_aura(427441) -> cast 255937 victim
 when knows(375576) and ready(375576) and in_combat and victim and power(9) <= 2 -> cast 375576 victim
 when knows(184575) and ready(184575) and in_combat and victim and power(9) <= 3 -> cast 184575 victim
-when knows(53385) and ready(53385) and in_combat and victim and (aura_stacks(1296661) == 2 or (enemies_within(8) >= 2 and aura_stacks(406975) < 25)) and affordable(53385) -> cast 53385
+when knows(53385) and ready(53385) and in_combat and victim and (aura_stacks(1296661) == 2 or target_enemies_within(8) >= 3) and affordable(53385) -> cast 53385
 when knows(85256) and ready(85256) and in_combat and victim and affordable(85256) -> cast 85256 victim
 when knows(184575) and ready(184575) and in_combat and victim -> cast 184575 victim
 when knows(20271) and ready(20271) and in_combat and victim -> cast 20271 victim

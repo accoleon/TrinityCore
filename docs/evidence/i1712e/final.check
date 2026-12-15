@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_32_characters_bot_rotation_two_target_spenders.sql' AND hash=UPPER('e57009075f0fcf2e4da550fdad7db07570753024')" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=103 AND rotation LIKE '%power(4) >= 5 or has_aura(391882)%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=102 AND rotation LIKE '%target_enemies_within(8) >= 3 -> cast 191034%'" == 1
+db world "SELECT Chance FROM spell_proc WHERE SpellId=391881 AND SpellFamilyMask2=2097152" == 4

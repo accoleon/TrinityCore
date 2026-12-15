@@ -41,9 +41,6 @@ when knows(194223) and ready(194223) and in_combat and not own_aura_up(194223) a
 # Fury of Elune is held for an Eclipse (Lunar 48518 or Solar 48517): the Eclipse's Arcane bonus and Incarnation's
 # raise every beam tick, and retail casts every Fury of Elune inside one.
 when knows(202770) and ready(202770) and in_combat and (has_aura(48518) or has_aura(48517)) and target_enemies_within(8) >= 1 and not own_aura_up(202770) and not weapon_imbued(202770) and not poison_class_up(202770) and not heal_not_needed(202770) and not dot_still_running(202770) -> cast 202770
-# Starfall 191034 is the Astral Power spender on three or more enemies. A Warcraft Logs Balance druid casts it over
-# Starsurge on two bosses (170 k per cast against two targets), but ours deals 68 k per cast there against 143 k for a
-# Starsurge, so two targets stay on Starsurge until Starfall's own damage matches retail.
 when knows(191034) and ready(191034) and in_combat and affordable(191034) and target_enemies_within(8) >= 3 -> cast 191034
 # The Eclipse button is pressed only when no Eclipse is up: a press during an Eclipse (or Incarnation's) restarts it
 # at 15 s and spends a charge, while holding it banks the charge (Improved Eclipse: two) for the next window.
