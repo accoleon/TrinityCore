@@ -64,13 +64,13 @@ when in_combat and victim and knows(55090) and aura_stacks(1254252) >= 8 and rea
 
 # AoE (2+ enemies at the target): Death and Decay when not standing in it, Soul Reaper; in the Forbidden
 # Knowledge window Necrotic Coil (the 47541 button) up to 3 targets and Graveyard (the 207317 button) at
-# 4+; outside it Epidemic at 3+ (SimulationCraft midnight deathknight_unholy.simc epidemic_prio), Death
+# 4+; outside it Epidemic at 2+ (the reference Unholy casts it at the twins and no Death Coil; SimulationCraft epidemic_prio is 3+), Death
 # Coil with Sudden Doom below that.
 when in_combat and victim and knows(43265) and target_enemies_within(8) >= 2 and enemies_within(8) >= 1 and not has_aura(188290) and ready(43265) and affordable(43265) -> cast 43265
 when in_combat and victim and knows(343294) and target_enemies_within(8) >= 2 and (target_hp_pct < 35 or has_aura(1242654)) and ready(343294) and affordable(343294) -> cast 343294 victim
 when in_combat and victim and knows(47541) and has_aura(1242223) and target_enemies_within(8) >= 2 and target_enemies_within(8) <= 3 and ready(47541) and affordable(47541) -> cast 47541 victim
 when in_combat and victim and knows(207317) and has_aura(1242223) and target_enemies_within(8) >= 4 and ready(207317) and affordable(207317) -> cast 207317
-when in_combat and victim and knows(207317) and not has_aura(1242223) and target_enemies_within(10) >= 3 and ready(207317) and affordable(207317) -> cast 207317
+when in_combat and victim and knows(207317) and not has_aura(1242223) and target_enemies_within(10) >= 2 and ready(207317) and affordable(207317) -> cast 207317
 when in_combat and victim and knows(47541) and target_enemies_within(10) >= 2 and target_enemies_within(10) < 3 and has_aura(81340) and ready(47541) and affordable(47541) -> cast 47541 victim
 
 # Single target spenders and builders: Soul Reaper below 35% or under Reaping 1242654 (Dark Transformation grants it), Necrotic

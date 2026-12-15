@@ -56,7 +56,9 @@ when knows(61882) and ready(61882) and in_combat and affordable(61882) and targe
 when knows(462620) and ready(462620) and in_combat and affordable(462620) and target_enemies_within(8) >= 5 and (has_aura(260734) or max_power(11) - power(11) < 15) -> cast 462620
 when knows(8042) and ready(8042) and in_combat and affordable(8042) and target_enemies_within(8) < 5 and (has_aura(260734) or max_power(11) - power(11) < 15) -> cast 8042
 when knows(51505) and ready(51505) and in_combat and not has_aura(260734) -> cast 51505
-when knows(188443) and ready(188443) and in_combat and target_enemies_within(10) >= 3 -> cast 188443
+# Chain Lightning at exactly two targets is the Farseer filler (Ancestral Swiftness 443454, the hero keystone) ahead of Lightning Bolt;
+# Stormbringer keeps Lightning Bolt/Tempest there.
+when knows(188443) and ready(188443) and in_combat and (target_enemies_within(10) >= 3 or (knows(443454) and target_enemies_within(10) >= 2)) -> cast 188443
 when knows(462757) and ready(462757) and in_combat and not own_aura_up(462757) and not weapon_imbued(462757) and not poison_class_up(462757) and not heal_not_needed(462757) and not dot_still_running(462757) -> cast 462757
 when knows(188196) and ready(188196) and in_combat -> cast 188196
 # On the move the cast-time spells above are skipped and the walk goes on to the instants below them: Lava Burst under
