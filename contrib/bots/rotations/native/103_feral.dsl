@@ -33,14 +33,17 @@ when knows(1822) and self_level >= 10 and ready(1822) and in_combat and not own_
 when knows(106951) and self_level >= 10 and ready(106951) and in_combat and not own_aura_up(106951) and not weapon_imbued(106951) and not poison_class_up(106951) and not heal_not_needed(106951) and not dot_still_running(106951) -> cast 106951
 # step 7: 1244258 Chomp
 when knows(1244258) and self_level >= 10 and ready(1244258) and in_combat and not own_aura_up(1244258) and not weapon_imbued(1244258) and not poison_class_up(1244258) and not heal_not_needed(1244258) and not dot_still_running(1244258) -> cast 1244258
-# step 8: 285381 Primal Wrath
-when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and target_enemies_within(10) >= 2 -> cast 285381 victim
+# The finishers (Primal Wrath, Rip, Ferocious Bite) wait for 5 combo points (power 4), as SimulationCraft's Feral list
+# spends them; a finisher at 1-2 points spent each point at once and kept Primal Wrath and Rip from ever being
+# affordable. Ferocious Bite also goes under Apex Predator's Craving 391882 (a free bite at full damage).
+# step 8: 285381 Primal Wrath (Rip on every enemy within 8 yd of the druid)
+when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and power(4) >= 5 and enemies_within(8) >= 2 -> cast 285381 victim
 # step 9: 1079 Rip
-when knows(1079) and self_level >= 21 and ready(1079) and in_combat and not own_aura_up(1079) and not weapon_imbued(1079) and not poison_class_up(1079) and not heal_not_needed(1079) and not dot_still_running(1079) -> cast 1079
+when knows(1079) and self_level >= 21 and ready(1079) and in_combat and power(4) >= 5 and not own_aura_up(1079) and not weapon_imbued(1079) and not poison_class_up(1079) and not heal_not_needed(1079) and not dot_still_running(1079) -> cast 1079
 # step 10: 1249752 Waiting for Energy
 when knows(1249752) and self_level >= 10 and ready(1249752) and in_combat and not own_aura_up(1249752) and not weapon_imbued(1249752) and not poison_class_up(1249752) and not heal_not_needed(1249752) and not dot_still_running(1249752) -> cast 1249752
 # step 11: 22568 Ferocious Bite
-when knows(22568) and self_level >= 7 and ready(22568) and in_combat and not own_aura_up(22568) and not weapon_imbued(22568) and not poison_class_up(22568) and not heal_not_needed(22568) and not dot_still_running(22568) -> cast 22568
+when knows(22568) and self_level >= 7 and ready(22568) and in_combat and (power(4) >= 5 or has_aura(391882)) and not own_aura_up(22568) and not weapon_imbued(22568) and not poison_class_up(22568) and not heal_not_needed(22568) and not dot_still_running(22568) -> cast 22568
 # step 12: 274837 Feral Frenzy
 when knows(274837) and self_level >= 10 and ready(274837) and in_combat and not own_aura_up(274837) and not weapon_imbued(274837) and not poison_class_up(274837) and not heal_not_needed(274837) and not dot_still_running(274837) -> cast 274837
 # step 13: 1243807 Frantic Frenzy
@@ -49,7 +52,7 @@ when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and no
 when knows(391528) and self_level >= 48 and ready(391528) and in_combat and not own_aura_up(391528) and not weapon_imbued(391528) and not poison_class_up(391528) and not heal_not_needed(391528) and not dot_still_running(391528) -> cast 391528
 # step 15: 8921 Moonfire
 when knows(8921) and self_level >= 10 and ready(8921) and in_combat and not own_aura_up(8921) and not weapon_imbued(8921) and not poison_class_up(8921) and not heal_not_needed(8921) and not dot_still_running(8921) -> cast 8921
-# step 16: 213764 Swipe
-when knows(213764) and self_level >= 10 and ready(213764) and victim and in_combat and target_enemies_within(10) >= 2 -> cast 213764 victim
+# step 16: 213764 Swipe (every enemy within 8 yd of the druid)
+when knows(213764) and self_level >= 10 and ready(213764) and victim and in_combat and enemies_within(8) >= 2 -> cast 213764 victim
 # step 17: 5221 Shred
 when knows(5221) and self_level >= 5 and ready(5221) and in_combat and not own_aura_up(5221) and not weapon_imbued(5221) and not poison_class_up(5221) and not heal_not_needed(5221) and not dot_still_running(5221) -> cast 5221
