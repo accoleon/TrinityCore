@@ -50,6 +50,8 @@ enum DruidSpells
 {
     SPELL_DRUID_ABUNDANCE                      = 207383,
     SPELL_DRUID_BERSERK_CAT                    = 106951,
+    SPELL_DRUID_SAVAGE_FURY_TALENT             = 449645,
+    SPELL_DRUID_SAVAGE_FURY                    = 449646,
     SPELL_DRUID_FERAL_FRENZY_STRIKE            = 274838,
     SPELL_DRUID_KILLING_STRIKES                = 441824,
     SPELL_DRUID_KILLING_STRIKES_COMBAT         = 441827,
@@ -1489,18 +1491,90 @@ class spell_dru_killing_strikes : public AuraScript
     }
 };
 
+// 391875 - Frantic Momentum, 384667 - Sudden Ambush
+// a finishing move procs it with effect 0 percent per combo point it spent
+class spell_dru_finisher_chance_per_combo_point : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } });
+    }
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!procSpell)
+            return false;
+
+        int32 comboPoints = procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        return comboPoints > 0 && roll_chance(float(aurEff->GetAmount() * comboPoints));
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_finisher_chance_per_combo_point::CheckProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 441835 - Claw Rampage (Druid of the Claw)
+// during Berserk 106951, Shred, Swipe and Brutal Slash have effect 0 percent chance to make the next Ferocious Bite Ravage
+class spell_dru_claw_rampage : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_BERSERK_CAT, SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE });
+    }
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || !GetTarget()->HasAura(SPELL_DRUID_BERSERK_CAT))
+            return false;
+
+        switch (spellInfo->Id)
+        {
+            case 5221:   // Shred
+            case 106785: // Swipe
+            case 202028: // Brutal Slash
+                return roll_chance(float(aurEff->GetAmount()));
+            default:
+                return false;
+        }
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/) const
+    {
+        GetTarget()->CastSpell(GetTarget(), SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_claw_rampage::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_dru_claw_rampage::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // 5217 - Tiger's Fury
-// spends Killing Strikes 441827 for Ravage 441585
+// Savage Fury 449645 grants 449646; spends Killing Strikes 441827 for Ravage 441585
 class spell_dru_tigers_fury_killing_strikes : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DRUID_KILLING_STRIKES_COMBAT, SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE });
+        return ValidateSpellInfo({ SPELL_DRUID_KILLING_STRIKES_COMBAT, SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE, SPELL_DRUID_SAVAGE_FURY });
     }
 
     void HandleAfterCast() const
     {
         Unit* caster = GetCaster();
+        if (caster->HasAura(SPELL_DRUID_SAVAGE_FURY_TALENT))
+            caster->CastSpell(caster, SPELL_DRUID_SAVAGE_FURY, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+
         if (!caster->HasAura(SPELL_DRUID_KILLING_STRIKES_COMBAT))
             return;
 
@@ -5857,6 +5931,8 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_primal_fury);
     RegisterSpellScript(spell_dru_killing_strikes);
     RegisterSpellScript(spell_dru_tigers_fury_killing_strikes);
+    RegisterSpellScript(spell_dru_finisher_chance_per_combo_point);
+    RegisterSpellScript(spell_dru_claw_rampage);
     RegisterSpellScript(spell_dru_flower_walk);
     RegisterSpellScript(spell_dru_flower_walk_heal);
     RegisterSpellScript(spell_dru_forms_trinket);
