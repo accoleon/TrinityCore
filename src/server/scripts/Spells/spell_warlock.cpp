@@ -1334,7 +1334,8 @@ private:
 
 // 250289 - Demonic Tyrant (Antoran Armaments)
 // Antoran Armaments 1251000 makes its auto attack Burning Cleave 1264093; Demonic Power 1276788 raises its damage by effect 0
-// for each Wild Imp and Dreadstalker its owner has when it arrives.
+// for each Wild Imp and Dreadstalker its owner has when it arrives. Its spell power is its owner's (SimulationCraft's
+// Demonic Tyrant owner coefficient).
 struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
 {
     npc_warl_demonic_tyrant(Creature* creature) : npc_warl_demonology_guardian(creature, 0.0f) { }
@@ -1346,6 +1347,9 @@ struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
         Unit* owner = summoner->ToUnit();
         if (!owner)
             return;
+
+        if (me->HasUnitTypeMask(UNIT_MASK_GUARDIAN))
+            static_cast<Guardian*>(me)->SetBonusDamage(owner->SpellBaseDamageBonusDone(SpellSchoolMask(SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FIRE)));
 
         me->CastSpell(me, SPELL_WARLOCK_ANTORAN_ARMAMENTS_TYRANT, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
 
@@ -1403,20 +1407,6 @@ class spell_warl_summon_demonic_tyrant : public SpellScript
     }
 };
 
-// 1264093 - Burning Cleave
-// the auto attack Antoran Armaments puts on the Demonic Tyrant: its weapon damage, Shadowflame, to every enemy within the radius
-class spell_warl_burning_cleave : public SpellScript
-{
-    void HandleLaunch(SpellEffIndex /*effIndex*/)
-    {
-        SetEffectValue(int32(GetCaster()->CalculateDamage(BASE_ATTACK, false, true)));
-    }
-
-    void Register() override
-    {
-        OnEffectLaunchTarget += SpellEffectFn(spell_warl_burning_cleave::HandleLaunch, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
-    }
-};
 
 // 104318 - Fel Firebolt
 // Infernal Rapidity 1263941 on the owner: effect 0 is the chance that a Wild Imp's Fel Firebolt casts another at once, which
@@ -1668,11 +1658,13 @@ class spell_warl_implosion : public SpellScript
         {
             int32 const maxEnergy = std::max<int32>(imp->GetMaxPower(POWER_ENERGY), 1);
             spell_warl_implosion_impl::Explosion const explosion{ target->GetGUID(), imp->GetPower(POWER_ENERGY) * 100 / maxEnergy };
-            caster->CastSpell(target->GetPosition(), SPELL_WARLOCK_IMPLOSION_DAMAGE, CastSpellExtraArgsInit{
+            SpellCastResult const result = caster->CastSpell(target->GetPosition(), SPELL_WARLOCK_IMPLOSION_DAMAGE, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringSpell = GetSpell(),
                 .CustomArg = explosion
             });
+            TC_LOG_DEBUG("spells.warlock", "Implosion 196277: '{}' explodes an imp at '{}' energy {}%: 196278 result {}",
+                caster->GetName(), target->GetName(), explosion.EnergyPct, uint32(result));
 
             if (imp->IsAIEnabled())
                 imp->AI()->SetData(DATA_WARLOCK_DEMONIC_CORE_ROLLED, 1);
@@ -1699,6 +1691,7 @@ class spell_warl_implosion_damage : public SpellScript
         spell_warl_implosion_impl::Explosion const* explosion = std::any_cast<spell_warl_implosion_impl::Explosion>(&GetSpell()->m_customArg);
         if (explosion && GetHitUnit()->GetGUID() == explosion->Target)
             SetHitDamage(CalculatePct(GetHitDamage(), explosion->EnergyPct));
+        TC_LOG_DEBUG("spells.warlock", "Implosion 196278: '{}' hits '{}' for {}", GetCaster()->GetName(), GetHitUnit()->GetName(), GetHitDamage());
     }
 
     void Register() override
@@ -3792,7 +3785,6 @@ void AddSC_warlock_spell_scripts()
     RegisterCreatureAI(npc_warl_dreadstalker);
     RegisterCreatureAI(npc_warl_demonic_tyrant);
     RegisterSpellScript(spell_warl_summon_demonic_tyrant);
-    RegisterSpellScript(spell_warl_burning_cleave);
     RegisterSpellScript(spell_warl_fel_firebolt);
     RegisterSpellScript(spell_warl_power_siphon);
     RegisterSpellScript(spell_warl_implosion);

@@ -49,6 +49,9 @@ enum DruidCreatures
 enum DruidSpells
 {
     SPELL_DRUID_ABUNDANCE                      = 207383,
+    SPELL_DRUID_FERAL_FRENZY_STRIKE            = 274838,
+    SPELL_DRUID_LIMB_FROM_LIMB                 = 1271540,
+    SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE = 441585,
     SPELL_DRUID_ABUNDANCE_EFFECT               = 207640,
     SPELL_DRUID_ASTRAL_COMMUNION_ENERGIZE      = 450599,
     SPELL_DRUID_ASTRAL_COMMUNION_TALENT        = 450598,
@@ -1263,6 +1266,54 @@ class spell_dru_entangling_roots_aura : public AuraScript
     }
 };
 
+// 441583 - Ravage (Druid of the Claw)
+// a Feral druid's auto attack has a 5% chance (Limb from Limb 1271540 raises it by its effect 0 percent) to make the next
+// Ferocious Bite Ravage 441591 through Ravage 441585
+class spell_dru_ravage : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE });
+    }
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        float chance = 5.0f;
+        if (AuraEffect const* limbFromLimb = GetTarget()->GetAuraEffect(SPELL_DRUID_LIMB_FROM_LIMB, EFFECT_0))
+            AddPct(chance, limbFromLimb->GetAmount());
+        return roll_chance(chance);
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/) const
+    {
+        GetTarget()->CastSpell(GetTarget(), SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_ravage::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_ravage::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 441591 - Ravage (the Ferocious Bite it replaces)
+// spends Ravage 441585, whose override aura cannot proc off its own charge
+class spell_dru_ravage_consume : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_ravage_consume::HandleAfterCast);
+    }
+};
+
 // 22568 - Ferocious Bite
 class spell_dru_ferocious_bite : public SpellScript
 {
@@ -1308,6 +1359,62 @@ class spell_dru_ferocious_bite : public SpellScript
 
 private:
     float _damageMultiplier = 0.0f;
+};
+
+// 274837 - Feral Frenzy
+// effect 1's periodic aura on the druid names no trigger spell: each tick strikes the enemy the spell was cast at with
+// Feral Frenzy 274838 (a hit, a bleed and a combo point)
+class spell_dru_feral_frenzy_aura : public AuraScript
+{
+public:
+    void SetTarget(ObjectGuid target) { _target = target; }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_FERAL_FRENZY_STRIKE });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+
+        Unit* caster = GetTarget();
+        Unit* target = ObjectAccessor::GetUnit(*caster, _target);
+        if (!target || !target->IsAlive() || !caster->IsValidAttackTarget(target))
+            return;
+
+        caster->CastSpell(target, SPELL_DRUID_FERAL_FRENZY_STRIKE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = GetEffect(EFFECT_1)
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_feral_frenzy_aura::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+
+    ObjectGuid _target;
+};
+
+class spell_dru_feral_frenzy : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        Unit* target = GetExplTargetUnit();
+        if (!target)
+            return;
+
+        if (Aura* aura = GetCaster()->GetAura(GetSpellInfo()->Id, GetCaster()->GetGUID()))
+            if (spell_dru_feral_frenzy_aura* script = aura->GetScript<spell_dru_feral_frenzy_aura>())
+                script->SetTarget(target->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_feral_frenzy::HandleAfterCast);
+    }
 };
 
 // 439901 - Flower Walk
@@ -5527,6 +5634,9 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_embrace_of_the_dream_effect);
     RegisterSpellAndAuraScriptPair(spell_dru_entangling_roots, spell_dru_entangling_roots_aura);
     RegisterSpellScript(spell_dru_ferocious_bite);
+    RegisterSpellAndAuraScriptPair(spell_dru_feral_frenzy, spell_dru_feral_frenzy_aura);
+    RegisterSpellScript(spell_dru_ravage);
+    RegisterSpellScript(spell_dru_ravage_consume);
     RegisterSpellScript(spell_dru_flower_walk);
     RegisterSpellScript(spell_dru_flower_walk_heal);
     RegisterSpellScript(spell_dru_forms_trinket);
