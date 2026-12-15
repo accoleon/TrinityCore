@@ -32,7 +32,7 @@ struct ItemTemplate;
 /// one-shot use with its fall-through reasons.
 namespace BotConsumables
 {
-    enum class Category : uint8 { Drink = 0, Food, HealPotion, ManaPotion, Healthstone, Flask, Count };
+    enum class Category : uint8 { Drink = 0, Food, HealPotion, ManaPotion, Healthstone, Flask, DamagePotion, Count };
 
     char const* Name(Category category);
     bool ParseCategory(std::string_view text, Category& out);
@@ -47,7 +47,8 @@ namespace BotConsumables
     enum class UseResult : uint8 { Used, Empty, Cooldown, AuraUp };
 
     /// Use the strongest usable item of \a category on \a bot (dismounts first). On Used, \a itemEntry and
-    /// \a spellId name what was cast. Logs `consumable used` / a rate-limited `consumable none`.
+    /// \a spellId name what was cast. Logs `consumable used` / a rate-limited `consumable none`. A damage potion
+    /// waits while the bot casts or channels (Cooldown): its use would cancel the cast in flight.
     UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId);
 
     /// Use the first ready on-use effect of the bot's equipped trinkets (the rotation DSL's `use_trinket`): an
