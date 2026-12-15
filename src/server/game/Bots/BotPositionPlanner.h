@@ -53,7 +53,8 @@
 /// aura row). The planner gives every bearer of the party one `Spread` order: a spot the run reaches before the aura
 /// expires, clear of every other member by the area's radius and both combat reaches and `SpreadClearYd`, and clear of
 /// every other bearer's spot the same way, so each area lands on its bearer alone. The bearers with the least reach are
-/// placed first; a spot on a ring round the fight's boss (or round the bearer) ranks by its walk and its distance from
+/// placed first; a spot on a ring round the fight's boss, round the bearer or round the bearer's victim ranks first when
+/// the bearer still reaches its victim from it (a ranged dealer the boss as well), then by its walk and its distance from
 /// the boss; the world answers whether a spot is walkable. When no spot is clear the one with the fewest members inside
 /// the area is ordered. An area whose damage is shared (`Stack`) instead forms on its bearer: the bearer holds still and
 /// the nearest members that reach it before it lands get a `Stack` order to stand inside it.
@@ -95,6 +96,14 @@ namespace BotPositionPlan
         float RunSpeed = 7.0f;          // yards per second
         float CombatReach = 1.5f;
         float MeleeReachYd = 5.0f;      // its melee range against the stand's boss
+        // The unit the member deals damage to, and the centre distance within which it still reaches it (melee range for a
+        // tank or a melee dealer, its spell range for a ranged dealer); a spread spot keeps it in reach when one can.
+        bool HasVictim = false;
+        float VictimX = 0.0f;
+        float VictimY = 0.0f;
+        float VictimReachYd = 0.0f;
+        // A ranged dealer's reach from the fight's boss (the spread need's centre): its target may change to it.
+        float CentreReachYd = 0.0f;
     };
 
     /// One walk-out cast in progress at a member.

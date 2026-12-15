@@ -205,6 +205,21 @@ namespace BotPositionOrders
                 member.CombatReach = player->GetCombatReach();
                 if (standBoss)
                     member.MeleeReachYd = player->GetMeleeRange(standBoss);
+                if (member.Role != BotOrder::PositionRole::Healer)
+                {
+                    bool const melee = member.Role != BotOrder::PositionRole::Ranged;
+                    if (Unit const* const victim = player->GetVictim(); victim && victim->IsAlive())
+                    {
+                        member.HasVictim = true;
+                        member.VictimX = victim->GetPositionX();
+                        member.VictimY = victim->GetPositionY();
+                        member.VictimReachYd = melee ? player->GetMeleeRange(victim)
+                            : BotAI::PostureReach(player, BotAI::CombatPosture::Ranged) + player->GetCombatReach() + victim->GetCombatReach();
+                    }
+                    if (!melee && standBoss)
+                        member.CentreReachYd = BotAI::PostureReach(player, BotAI::CombatPosture::Ranged) + player->GetCombatReach()
+                            + standBoss->GetCombatReach();
+                }
                 snapshot.Members.push_back(std::move(member));
             }
 
