@@ -78,6 +78,7 @@
 #include "ThreatManager.h"
 #include "Timer.h"
 #include "InstanceScript.h"
+#include "ScriptedCreature.h"
 #include "TemporarySummon.h"
 #include <algorithm>
 #include <climits>
@@ -90,6 +91,14 @@
 
 namespace
 {
+    // An encounter boss whose script holds it where it stands (no combat movement, The Twin Fangs in the venom): it never
+    // walks to its tank, so a tank that leaves its melee reach is out of reach until it walks back.
+    bool HoldsItsGround(Creature* boss)
+    {
+        ScriptedAI const* const ai = boss && boss->IsAIEnabled() ? dynamic_cast<ScriptedAI const*>(boss->AI()) : nullptr;
+        return ai && !ai->IsCombatMovementAllowed();
+    }
+
     // The shaman's Ghost Wolf.
     constexpr uint32 BOT_SPELL_GHOST_WOLF = 2645;
 
@@ -4339,18 +4348,38 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
 
     // An unshielded encounter boss with a stand that is on this tank keeps it: the tank's stand holds the boss there, and
     // a loose add is the other tank's (a boss that follows its tank after an add is dragged into the no-go disk).
+    // So does one that holds its ground: it does not follow the tank to an add, and its swing at a tank out of its reach
+    // is its ranged attack. A tank that holds none of the bosses that hold their ground stays on one of them (its current
+    // target, else the nearest) for the taunt swap; their adds are the damage dealers'.
     {
         Creature* nearestBoss = nullptr;
         BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &nearestBoss);
-        if (policy && policy->Stand.BossYd > 0.0f)
+        if (policy)
+        {
+            Creature* groundBoss = nullptr;
             for (Creature* boss : BotEncounter::EngagedBosses(me, *policy))
-                if (ThreatVictimOf(boss) == me && !(policy->BossShieldAura && boss->HasAura(policy->BossShieldAura))
-                    && IsAssistTargetInReach(boss))
+            {
+                if (!boss->IsAlive() || (policy->BossShieldAura && boss->HasAura(policy->BossShieldAura)) || !IsAssistTargetInReach(boss))
+                    continue;
+                bool const holdsGround = HoldsItsGround(boss);
+                if (ThreatVictimOf(boss) == me && (policy->Stand.BossYd > 0.0f || holdsGround))
                 {
                     TankThreatEntry const entry = ClassifyForTank(boss);
-                    take(entry, me, "the encounter boss is on the tank, whose stand holds it");
+                    take(entry, me, holdsGround ? "the encounter boss is on the tank and holds its ground: the tank stays in its reach"
+                        : "the encounter boss is on the tank, whose stand holds it");
                     return pick;
                 }
+                if (holdsGround && (boss == current || !groundBoss
+                        || (groundBoss != current && me->GetDistance(boss) < me->GetDistance(groundBoss))))
+                    groundBoss = boss;
+            }
+            if (groundBoss)
+            {
+                TankThreatEntry const entry = ClassifyForTank(groundBoss);
+                take(entry, me, "the encounter's bosses hold their ground and are on the other tank: the tank stays in their reach for the swap");
+                return pick;
+            }
+        }
     }
 
     // A current target on the tank (held or slipping) that the melee gate has no allowed melee spot for
@@ -8046,8 +8075,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // A melee member's target near an encounter's no-go disk: a spot round it outside the disk.
         if (!stepping && !isTank && UpdateEncounterMeleeRim(target))
             return;
-        // A melee member's target is one of two bosses a single spot reaches: the spot that reaches both.
-        if (!stepping && !isTank && UpdateEncounterCleaveSpot(target))
+        // A melee member's target is one of two bosses a single spot reaches: the spot that reaches both. A tank takes it
+        // for two bosses that hold their ground, so whichever of them is on it swings in its reach.
+        if (!stepping && UpdateEncounterCleaveSpot(target))
             return;
 
         bool tankGated = false;
@@ -15224,7 +15254,8 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
     constexpr uint32 CleaveRepickMs = 2000;
 
     Creature* const creature = target ? target->ToCreature() : nullptr;
-    if (!creature || !creature->IsAlive() || creature->isMoving())
+    bool const tank = sBotLfgMgr->IsPartyTank(me);
+    if (!creature || !creature->IsAlive() || creature->isMoving() || (tank && !HoldsItsGround(creature)))
     {
         _cleaveSpot.Has = false;
         return false;
@@ -15240,7 +15271,7 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
     float otherGap = 0.0f;
     for (Creature* const boss : BotEncounter::EngagedBosses(me, *policy))
     {
-        if (boss == creature || !boss->IsAlive() || boss->isMoving() || !me->IsValidAttackTarget(boss))
+        if (boss == creature || !boss->IsAlive() || boss->isMoving() || !me->IsValidAttackTarget(boss) || (tank && !HoldsItsGround(boss)))
             continue;
         float const gap = creature->GetExactDist2d(boss) - creature->GetCombatReach() - boss->GetCombatReach();
         if (gap <= CleaveGapYd && (!other || gap < otherGap))

@@ -770,7 +770,8 @@ private:
     bool UpdateEncounterMeleeRim(Unit* target);
     /// A melee damage dealer whose target is a boss of the engaged encounter with another of its bosses standing still
     /// within reach of the same spot stands where its melee reaches both, so it changes between them without a walk and
-    /// its area spells land on both; true while that owns the movement.
+    /// its area spells land on both; true while that owns the movement. A tank takes the spot for two bosses that hold
+    /// their ground (no combat movement), so the swings of both land on it in their reach whichever of them it holds.
     bool UpdateEncounterCleaveSpot(Unit* target);
     /// A ranged damage dealer or a healer takes its slot on the encounter's arc round the no-go disk; true while that
     /// owns the movement (false when the slot does not reach the target and the ordinary stand runs).
