@@ -4699,6 +4699,15 @@ bool _isPositiveEffectImpl(SpellInfo const* spellInfo, SpellEffectInfo const& ef
                     break;
             }
             break;
+        case SPELLFAMILY_MAGE:
+            switch (spellInfo->Id)
+            {
+                case 190446: // Brain Freeze: effect 0 is a ChangeCastTime modifier with positive points on a self buff
+                    return true;
+                default:
+                    break;
+            }
+            break;
         case SPELLFAMILY_ROGUE:
             switch (spellInfo->Id)
             {

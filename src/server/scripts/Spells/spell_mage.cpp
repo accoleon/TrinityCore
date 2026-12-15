@@ -245,7 +245,21 @@ enum MageSpells
     SPELL_MAGE_BRAIN_FREEZE_TALENT               = 190447,
     SPELL_MAGE_FLASH_FREEZE                      = 379993,
     SPELL_MAGE_FLURRY                            = 44614,
-    SPELL_MAGE_FROZEN_ORB_DAMAGE                 = 84721
+    SPELL_MAGE_FROZEN_ORB_DAMAGE                 = 84721,
+    SPELL_MAGE_FROZEN_ORB                        = 84714,
+    // Frostfire: Molten Chill's Ignite
+    SPELL_MAGE_MOLTEN_CHILL                      = 1262844,
+    SPELL_MAGE_FROSTFIRE_IGNITE                  = 1262887,
+    // Spellslinger: Frost Splinters
+    SPELL_MAGE_FROST_SPLINTER                    = 443722,
+    SPELL_MAGE_SPLINTERING_SORCERY               = 443739,
+    SPELL_MAGE_SPLINTERSTORM                     = 443783,
+    SPELL_MAGE_SPLINTERSTORM_BUFF                = 1247908,
+    SPELL_MAGE_FORCE_OF_WILL                     = 444719,
+    SPELL_MAGE_SIGNATURE_SPELL                   = 470021,
+    SPELL_MAGE_SPELLFROST_TEACHINGS              = 444986,
+    SPELL_MAGE_INFUSED_SPLINTERS                 = 1261080,
+    SPELL_MAGE_AUGURY_ABOUNDS                    = 1280165
 };
 
 enum MageCreatures
@@ -2054,6 +2068,7 @@ class spell_mage_flurry : public SpellScript
     void CaptureBrainFreeze() const
     {
         Unit* caster = GetCaster();
+        TC_LOG_DEBUG("spells.mage", "BrainFreezeDbg: '{}' Flurry before cast hasAura={}", caster->GetName(), caster->HasAura(SPELL_MAGE_BRAIN_FREEZE));
         if (AuraEffect const* brainFreeze = caster->GetAuraEffect(SPELL_MAGE_BRAIN_FREEZE, EFFECT_1))
             FlurryBrainFreezeBonus::Set(caster->GetGUID(), brainFreeze->GetAmount());
         else
@@ -2063,6 +2078,224 @@ class spell_mage_flurry : public SpellScript
     void Register() override
     {
         BeforeCast += SpellCastFn(spell_mage_flurry::CaptureBrainFreeze);
+    }
+};
+
+// Frost Splinters 443722 conjured by a Spellslinger: each one is its own missile, launched 100 ms after the previous one
+// at the target it was conjured for.
+class FrostSplinterEvent : public BasicEvent
+{
+public:
+    FrostSplinterEvent(Unit* caster, ObjectGuid target, uint32 count) : _caster(caster), _target(target), _count(count) { }
+
+    bool Execute(uint64 time, uint32 /*diff*/) override
+    {
+        Unit* target = ObjectAccessor::GetUnit(*_caster, _target);
+        if (!target || !target->IsAlive() || !_caster->IsAlive())
+            return true;
+
+        _caster->CastSpell(target, SPELL_MAGE_FROST_SPLINTER, TRIGGERED_FULL_MASK);
+        if (--_count == 0)
+            return true;
+
+        _caster->m_Events.AddEvent(this, Milliseconds(time) + 100ms);
+        return false;
+    }
+
+private:
+    Unit* _caster;
+    ObjectGuid _target;
+    uint32 _count;
+};
+
+// Conjures \a count Frost Splinters at \a target. While Splinterstorm 1247908 is up each splinter has Splinterstorm
+// 443783's effect 1 percent chance to bring one more; Augury Abounds 1280165 adds effect 1 splinters at effect 0's
+// percent chance per conjuring.
+static void ConjureFrostSplinters(Unit* caster, Unit* target, uint32 count, std::string_view source)
+{
+    if (!count || !target)
+        return;
+
+    uint32 total = count;
+    if (caster->HasAura(SPELL_MAGE_SPLINTERSTORM_BUFF))
+        if (AuraEffect const* storm = caster->GetAuraEffect(SPELL_MAGE_SPLINTERSTORM, EFFECT_1))
+            for (uint32 i = 0; i < count; ++i)
+                if (roll_chance(storm->GetAmount()))
+                    ++total;
+
+    if (AuraEffect const* chance = caster->GetAuraEffect(SPELL_MAGE_AUGURY_ABOUNDS, EFFECT_0))
+        if (roll_chance(chance->GetAmount()))
+            if (AuraEffect const* burst = caster->GetAuraEffect(SPELL_MAGE_AUGURY_ABOUNDS, EFFECT_1))
+                total += uint32(std::max(burst->GetAmountAsInt(), 0));
+
+    TC_LOG_DEBUG("spells.mage", "Frost Splinter: '{}' conjures {} at '{}' ({}, {} before Splinterstorm and Augury Abounds)",
+        caster->GetName(), total, target->GetName(), source, count);
+
+    caster->m_Events.AddEventAtOffset(new FrostSplinterEvent(caster, target->GetGUID(), total), 1ms);
+}
+
+// 116 - Frostbolt, 44614 - Flurry, 199786 - Glacial Spike: Splintering Sorcery 443739
+// A Frostbolt or Flurry cast conjures effect 1 Frost Splinters. Glacial Spike takes Frostbolt's button and conjures as
+// it does, plus Signature Spell 470021's effect 1 more.
+class spell_mage_splintering_sorcery : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_FROST_SPLINTER })
+            && ValidateSpellEffect({ { SPELL_MAGE_SPLINTERING_SORCERY, EFFECT_1 }, { SPELL_MAGE_SIGNATURE_SPELL, EFFECT_1 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MAGE_SPLINTERING_SORCERY);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* sorcery = caster->GetAuraEffect(SPELL_MAGE_SPLINTERING_SORCERY, EFFECT_1);
+        if (!sorcery)
+            return;
+
+        int32 count = sorcery->GetAmountAsInt();
+        if (GetSpellInfo()->Id == SPELL_MAGE_GLACIAL_SPIKE)
+            if (AuraEffect const* signature = caster->GetAuraEffect(SPELL_MAGE_SIGNATURE_SPELL, EFFECT_1))
+                count += signature->GetAmountAsInt();
+
+        ConjureFrostSplinters(caster, GetExplTargetUnit(), uint32(std::max(count, 0)), "Splintering Sorcery");
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_mage_splintering_sorcery::HandleAfterCast);
+    }
+};
+
+// 205021 - Ray of Frost: Splinterstorm 443783
+// The cast applies Splinterstorm 1247908 to the mage; each damage tick conjures effect 2 Frost Splinters.
+class spell_mage_splinterstorm_ray_of_frost : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_SPLINTERSTORM_BUFF })
+            && ValidateSpellEffect({ { SPELL_MAGE_SPLINTERSTORM, EFFECT_2 } });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (Unit* caster = GetCaster())
+            if (caster->HasAura(SPELL_MAGE_SPLINTERSTORM))
+                caster->CastSpell(caster, SPELL_MAGE_SPLINTERSTORM_BUFF, TRIGGERED_FULL_MASK);
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        if (AuraEffect const* storm = caster->GetAuraEffect(SPELL_MAGE_SPLINTERSTORM, EFFECT_2))
+            ConjureFrostSplinters(caster, GetTarget(), uint32(std::max(storm->GetAmountAsInt(), 0)), "Splinterstorm");
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_mage_splinterstorm_ray_of_frost::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_splinterstorm_ray_of_frost::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 443722 - Frost Splinter
+// Spellfrost Teachings 444986: each hit takes effect 1 milliseconds off Frozen Orb's cooldown. Infused Splinters 1261080:
+// each hit has effect 1 percent chance to apply effect 3 stacks of Freezing.
+class spell_mage_frost_splinter : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_FROZEN_ORB, SPELL_MAGE_FREEZING })
+            && ValidateSpellEffect({ { SPELL_MAGE_SPELLFROST_TEACHINGS, EFFECT_1 }, { SPELL_MAGE_INFUSED_SPLINTERS, EFFECT_3 } });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+
+        if (AuraEffect const* teachings = caster->GetAuraEffect(SPELL_MAGE_SPELLFROST_TEACHINGS, EFFECT_1))
+            caster->GetSpellHistory()->ModifyCooldown(SPELL_MAGE_FROZEN_ORB, -Milliseconds(teachings->GetAmountAsInt()));
+
+        if (AuraEffect const* infused = caster->GetAuraEffect(SPELL_MAGE_INFUSED_SPLINTERS, EFFECT_1))
+            if (roll_chance(infused->GetAmount()))
+                if (AuraEffect const* stacks = caster->GetAuraEffect(SPELL_MAGE_INFUSED_SPLINTERS, EFFECT_3))
+                    for (int32 i = 0; i < stacks->GetAmountAsInt(); ++i)
+                        caster->CastSpell(target, SPELL_MAGE_FREEZING, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_mage_frost_splinter::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 1262844 - Molten Chill
+// The Frost talent: a Frostfire spell's direct damage applies Ignite 1262887, dealing effect 0 percent of that damage
+// over its duration. A Frostfire spell is one whose school, after the mage's SPELL_AURA_MOD_ABILITY_SCHOOL_MASK auras
+// that modify it (Heat Sink 1248002 makes Flurry Frostfire), holds both Fire and Frost. Ignite rolls its remaining
+// damage into the new application. The talent's SPELL_ATTR3_CAN_PROC_FROM_PROCS with no class mask leaves it without
+// generated proc data: its spell_proc row is required.
+class spell_mage_molten_chill : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MAGE_FROSTFIRE_IGNITE, EFFECT_0 } })
+            && sSpellMgr->AssertSpellInfo(SPELL_MAGE_FROSTFIRE_IGNITE, DIFFICULTY_NONE)->GetEffect(EFFECT_0).GetPeriodicTickCount() > 0;
+    }
+
+    static bool IsFrostfire(Unit const* caster, SpellInfo const* spellInfo)
+    {
+        uint32 schoolMask = spellInfo->SchoolMask;
+        for (AuraEffect const* schoolOverride : caster->GetAuraEffectsByType(SPELL_AURA_MOD_ABILITY_SCHOOL_MASK))
+            if (schoolOverride->IsAffectingSpell(spellInfo))
+                schoolMask = uint32(schoolOverride->GetMiscValue());
+
+        return (schoolMask & SPELL_SCHOOL_MASK_FIRE) && (schoolMask & SPELL_SCHOOL_MASK_FROST);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        DamageInfo* damageInfo = eventInfo.GetDamageInfo();
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!damageInfo || !damageInfo->GetDamage() || !spellInfo || spellInfo->Id == SPELL_MAGE_FROSTFIRE_IGNITE)
+            return false;
+
+        return IsFrostfire(GetTarget(), spellInfo);
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* caster = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target)
+            return;
+
+        SpellEffectInfo const& igniteDot = sSpellMgr->AssertSpellInfo(SPELL_MAGE_FROSTFIRE_IGNITE, GetCastDifficulty())->GetEffect(EFFECT_0);
+        SpellEffectValue amount = CalculatePct(SpellEffectValue(eventInfo.GetDamageInfo()->GetDamage()), aurEff->GetAmount()) / igniteDot.GetPeriodicTickCount();
+
+        TC_LOG_DEBUG("spells.mage", "Molten Chill: '{}' {} dealt {} to '{}' -> Ignite {} at {} per tick",
+            caster->GetName(), eventInfo.GetSpellInfo()->Id, eventInfo.GetDamageInfo()->GetDamage(), target->GetName(),
+            uint32(SPELL_MAGE_FROSTFIRE_IGNITE), amount);
+
+        CastSpellExtraArgs args(aurEff);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, amount);
+        caster->CastSpell(target, SPELL_MAGE_FROSTFIRE_IGNITE, args);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_mage_molten_chill::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_mage_molten_chill::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -2081,10 +2314,14 @@ class spell_mage_brain_freeze : public SpellScript
     {
         Unit* caster = GetCaster();
         AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_BRAIN_FREEZE_TALENT, EFFECT_0);
+        TC_LOG_DEBUG("spells.mage", "BrainFreezeDbg: '{}' cast {} talent={} amount={}", caster->GetName(), GetSpellInfo()->Id,
+            talent != nullptr, talent ? talent->GetAmount() : -1);
         if (!talent || !roll_chance(talent->GetAmount()))
             return;
 
-        caster->CastSpell(caster, SPELL_MAGE_BRAIN_FREEZE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        SpellCastResult res = caster->CastSpell(caster, SPELL_MAGE_BRAIN_FREEZE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        TC_LOG_DEBUG("spells.mage", "BrainFreezeDbg: '{}' cast 190446 result={} hasAura={}", caster->GetName(), uint32(res),
+            caster->HasAura(SPELL_MAGE_BRAIN_FREEZE));
         if (SpellInfo const* flurry = sSpellMgr->GetSpellInfo(SPELL_MAGE_FLURRY, DIFFICULTY_NONE))
             caster->GetSpellHistory()->RestoreCharge(flurry->ChargeCategoryId);
     }
@@ -2851,6 +3088,11 @@ class spell_mage_ice_lance_damage : public SpellScript
 
         if (!stacks)
             return;
+
+        // Force of Will 444719: a Frost Splinter for every effect 2 stacks shattered from the primary target.
+        if (AuraEffect const* forceOfWill = caster->GetAuraEffect(SPELL_MAGE_FORCE_OF_WILL, EFFECT_2))
+            if (forceOfWill->GetAmountAsInt() > 0)
+                ConjureFrostSplinters(caster, target, stacks / uint32(forceOfWill->GetAmountAsInt()), "Force of Will");
 
         TC_LOG_DEBUG("spells", "Ice Lance: {} on '{}' shatters {} x {} outward ({}) -> {} x {} (mastery live +{:.2f}%)",
             uint32(SPELL_MAGE_ICE_LANCE_TRIGGER), target->GetName(), uint32(stacks), uint32(SPELL_MAGE_FREEZING),
@@ -4379,6 +4621,10 @@ void AddSC_mage_spell_scripts()
     RegisterAreaTriggerAI(at_mage_arcane_orb);
     RegisterAreaTriggerAI(at_mage_frozen_orb);
     RegisterSpellScript(spell_mage_brain_freeze);
+    RegisterSpellScript(spell_mage_splintering_sorcery);
+    RegisterSpellScript(spell_mage_splinterstorm_ray_of_frost);
+    RegisterSpellScript(spell_mage_frost_splinter);
+    RegisterSpellScript(spell_mage_molten_chill);
     RegisterSpellScript(spell_mage_touch_of_the_magi_aura);
     RegisterSpellScript(spell_mage_arcane_surge);
     RegisterSpellScript(spell_mage_touch_of_the_magi_aegwynns_technique);
