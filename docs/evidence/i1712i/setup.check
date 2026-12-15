@@ -2,3 +2,6 @@ db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_wa
 db world "SELECT COUNT(*) FROM creature_template WHERE entry=143622 AND ScriptName='npc_warl_wild_imp'" == 1
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_25_world_demonology_implosion_to_hell_and_back.sql'" == 1
 db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=266 AND rotation LIKE '%196277%'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dru_starfall_overlap','spell_dru_starfall_overlap_damage')" == 2
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=102 AND rotation LIKE '%target_enemies_within(12) >= 2 -> cast 191034%'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=266 AND rotation LIKE '%own_summon_count(143622) >= 4%'" == 1
