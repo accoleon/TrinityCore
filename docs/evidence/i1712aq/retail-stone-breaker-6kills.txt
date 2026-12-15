@@ -1,0 +1,339 @@
+points used: 8 (8 live requests, 19 cached; 21.87 of 1000 spent this hour, resets in 3090 s)
+
+== vNkXcCVTYx2p8BZD#1: 3421, raid-finder, 160.2 s, 42 events
+      t  type         source                     target                        amount       x       y  ability
+   27.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   29.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   29.0  damage       Ithraz                     Druid-Balance#3               113470                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Hunter-BeastMastery#10        109538                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Paladin-Retribution#4         111613                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Mage-Arcane#17             95248 +10583abs                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Warrior-Protection#22      49075 +49074abs                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Shaman-Elemental#2            119799                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Shaman-Enhancement#24         122771                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Druid-Restoration#13          112124                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Mage-Frost#18              0 +103811abs                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Druid-Restoration#21          114217                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Druid-Restoration#11          113278                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Druid-Feral#23                114645                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Monk-Mistweaver#20             57140                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Paladin-Retribution#6         102301                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Shaman-Restoration#19         119493                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Paladin-Retribution#25        105193                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Warlock-Demonology#14      99135 +12838abs                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Warrior-Arms#7                110234                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     DeathKnight-Unholy#12         116716                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Mage-Arcane#9              96243 +10693abs                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Paladin-Retribution#5         107356                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Druid-Guardian#16          57610 +32227abs                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Shaman-Enhancement#1          119309                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Warrior-Protection#15      27732 +27732abs                  1289153 Stone Breaker
+   29.0  damage       Ithraz                     Priest-Shadow#8            47075 +79660abs                  1289153 Stone Breaker
+   31.0  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  damage       Ithraz                     Warrior-Protection#15      59878 +59877abs                  1310371 Stone Breaker
+   34.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  damage       Ithraz                     Warrior-Protection#15      101224 +101224abs                  1310371 Stone Breaker
+  103.7  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  105.2  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  105.2  damage       Ithraz                     Warrior-Protection#15         278952                  1310371 Stone Breaker
+  107.2  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  108.7  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  108.7  damage       Ithraz                     Warrior-Protection#15      309214 +15160abs                  1310371 Stone Breaker
+  110.7  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  112.2  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  112.2  damage       Ithraz                     Warrior-Protection#15      245669 +76672abs                  1310371 Stone Breaker
+summary per ability:
+  1310371 Stone Breaker: first 32.5 s; damage 5; casts -; volleys 5; interval 3.5 (3.5-69.2) s; targets per volley 1.0 (1-1); amount per target 278952 (119755-324374) (n 5)
+  1289153 : first 29.0 s; damage 25; casts -; volleys 1; interval - s; targets per volley 25.0 (25-25); amount per target 111613 (55464-126735) (n 25)
+  1288538 Stone Breaker: first 27.5 s; begincast 6 cast 6; casts 6; volleys 0; interval 3.5 (3.5-69.3) s; targets per volley -; amount per target - (n 0)
+
+== YrXcwT3CxzbGtPQg#6: 3421, raid-finder, 200.0 s, 20 events
+      t  type         source                     target                        amount       x       y  ability
+   27.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   29.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   29.0  damage       Ithraz                     Druid-Guardian#20          60904 +97728abs                  1310371 Stone Breaker
+   31.0  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  damage       Ithraz                     Druid-Guardian#20          96505 +40536abs                  1310371 Stone Breaker
+   34.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  damage       Ithraz                     Druid-Guardian#20          156216 +23830abs                  1310371 Stone Breaker
+  103.8  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  105.3  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  105.3  damage       Ithraz                     Druid-Guardian#20          125126 +125126abs                  1310371 Stone Breaker
+  107.3  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  108.8  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  108.8  damage       Ithraz                     Paladin-Retribution#22        294267                  1310371 Stone Breaker
+  108.8  damage       Ithraz                     Druid-Guardian#20          267339 +21564abs                  1310371 Stone Breaker
+  110.8  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  112.3  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  112.3  damage       Ithraz                     Paladin-Retribution#22        402627                  1310371 Stone Breaker
+  112.3  damage       Ithraz                     Druid-Guardian#20             419525                  1310371 Stone Breaker
+summary per ability:
+  1310371 Stone Breaker: first 29.0 s; damage 8; casts -; volleys 6; interval 3.5 (3.5-69.2) s; targets per volley 1.0 (1-2); amount per target 269578 (137041-419525) (n 8)
+  1289153 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  1288538 Stone Breaker: first 27.5 s; begincast 6 cast 6; casts 6; volleys 0; interval 3.5 (3.5-69.2) s; targets per volley -; amount per target - (n 0)
+
+== vA1kCT6mPNJVq8yc#9: 3421, raid-finder, 233.2 s, 95 events
+      t  type         source                     target                        amount       x       y  ability
+   27.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   29.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   29.0  damage       Ithraz                     Druid-Feral#376               435471                  1310371 Stone Breaker
+   29.0  damage       Ithraz                     Druid-Guardian#3           0 +72332abs                  1310371 Stone Breaker
+   31.0  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  damage       Ithraz                     Druid-Guardian#3           9556 +86646abs                  1310371 Stone Breaker
+   34.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  damage       Ithraz                     Druid-Guardian#3           31534 +72971abs                  1310371 Stone Breaker
+   36.0  damage       Ithraz                     Paladin-Retribution#1      0 +221833abs                  1310371 Stone Breaker
+  103.8  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  105.3  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  105.3  damage       Ithraz                     DeathKnight-Unholy#387     331633 +1335abs                  1310371 Stone Breaker
+  107.3  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  108.8  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  108.8  damage       Ithraz                     Druid-Restoration#390         262785                  1310371 Stone Breaker
+  110.8  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  112.3  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  112.3  damage       Ithraz                     Priest-Shadow#54              117302                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Rogue-Assassination#256       114920                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Hunter-BeastMastery#379       107216                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Shaman-Restoration#250        117243                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Warlock-Demonology#252     100483 +11164abs                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Warlock-Demonology#251     91072 +15820abs                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Paladin-Retribution#266    96526 +5036abs                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Priest-Shadow#418             113560                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Paladin-Retribution#1         105059                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Rogue-Assassination#248    106076 +11786abs                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Paladin-Retribution#272    96609 +993abs                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Paladin-Protection#259         93722                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Druid-Guardian#3           50916 +24240abs                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Druid-Feral#376               109879                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Druid-Restoration#280      94953 +10682abs                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     DeathKnight-Unholy#387        114803                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Paladin-Holy#253              105713                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Druid-Restoration#390         101086                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Hunter-BeastMastery#419        97575                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Shaman-Elemental#285          116387                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Hunter-BeastMastery#261       106514                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     DeathKnight-Unholy#378     89716 +20431abs                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     DeathKnight-Frost#271         109157                  1289153 Stone Breaker
+  112.3  damage       Ithraz                     Monk-Mistweaver#382            52938                  1289153 Stone Breaker
+  215.1  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  216.6  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  216.6  damage       Ithraz                     DeathKnight-Frost#271          99029                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Paladin-Retribution#1          95312                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Shaman-Elemental#285          104546                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Druid-Guardian#3           73600 +2287abs                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Priest-Shadow#418             108715                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Paladin-Protection#259     0 +45227abs                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Druid-Restoration#390          96917                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Warlock-Demonology#252     82459 +14967abs                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Rogue-Assassination#248       106927                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Paladin-Holy#253           88696 +1037abs                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Rogue-Assassination#256       104257                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Druid-Restoration#280         101951                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     DeathKnight-Unholy#378     79190 +18034abs                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Paladin-Retribution#266    84300 +7839abs                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Hunter-BeastMastery#261        94564                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Druid-Feral#376                99684                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Hunter-BeastMastery#379        97268                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Monk-Mistweaver#382            51092                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Shaman-Restoration#250        107010                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Warlock-Demonology#251        103164                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     DeathKnight-Unholy#387        103339                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Paladin-Retribution#272        93207                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Hunter-BeastMastery#419        94720                  1289153 Stone Breaker
+  216.6  damage       Ithraz                     Priest-Shadow#54              106418                  1289153 Stone Breaker
+  218.6  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  220.1  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  220.1  damage       Ithraz                     Rogue-Assassination#248       117862                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     DeathKnight-Frost#271         109157                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Paladin-Retribution#1         104009                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Warlock-Demonology#251        103164                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Paladin-Retribution#272       100685                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Druid-Restoration#390         106829                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Hunter-BeastMastery#379       110532                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Druid-Restoration#280         115854                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Warlock-Demonology#252     99640 +11071abs                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Druid-Guardian#3           77286 +1023abs                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Druid-Feral#376                99683                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Hunter-BeastMastery#261       103117                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Paladin-Holy#253           98030 +1182abs                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Shaman-Elemental#285          115238                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     DeathKnight-Unholy#387        118353                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Priest-Shadow#418             119834                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Shaman-Restoration#250        117243                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Priest-Shadow#54              118084                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Monk-Mistweaver#382            80251                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Paladin-Retribution#266       100546                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     DeathKnight-Unholy#378     87289 +19878abs                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Paladin-Protection#259     0 +99705abs                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Rogue-Assassination#256       114920                  1289153 Stone Breaker
+  220.1  damage       Ithraz                     Hunter-BeastMastery#419       104286                  1289153 Stone Breaker
+summary per ability:
+  1310371 Stone Breaker: first 29.0 s; damage 7; casts -; volleys 5; interval 3.5 (3.5-69.3) s; targets per volley 1.0 (1-2); amount per target 221833 (72332-435471) (n 7)
+  1289153 : first 112.3 s; damage 72; casts -; volleys 3; interval 53.9 (3.5-104.3) s; targets per volley 24.0 (24-24); amount per target 104272 (45227-119834) (n 72)
+  1288538 Stone Breaker: first 27.5 s; begincast 8 cast 8; casts 8; volleys 0; interval 3.5 (3.5-104.3) s; targets per volley -; amount per target - (n 0)
+
+== zrG1KwxhtqMYaLCy#42: 3421, raid-finder, 227.7 s, 31 events
+      t  type         source                     target                        amount       x       y  ability
+   27.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   29.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   29.0  damage       Ithraz                     Druid-Guardian#511         18387 +75123abs                  1310371 Stone Breaker
+   31.0  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  damage       Ithraz                     Druid-Guardian#511         35348 +111869abs                  1310371 Stone Breaker
+   34.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  damage       Ithraz                     Druid-Guardian#511         78413 +78413abs                  1310371 Stone Breaker
+  103.8  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  105.3  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  105.3  damage       Ithraz                     Druid-Guardian#511            183188                  1310371 Stone Breaker
+  105.3  damage       Ithraz                     DeathKnight-Frost#608      346028 +3152abs                  1310371 Stone Breaker
+  107.3  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  108.8  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  108.8  damage       Ithraz                     Paladin-Protection#671     78783 +1263abs                  1310371 Stone Breaker
+  108.8  damage       Ithraz                     Druid-Guardian#511            211592                  1310371 Stone Breaker
+  110.8  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  112.3  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  112.3  damage       Ithraz                     Druid-Guardian#511         335298 +13933abs                  1310371 Stone Breaker
+  215.1  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  216.6  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  216.6  damage       Ithraz                     Druid-Guardian#511         55183 +103909abs                  1310371 Stone Breaker
+  218.6  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  220.1  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  220.1  damage       Ithraz                     Druid-Guardian#511         246348 +16445abs                  1310371 Stone Breaker
+  222.1  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  223.6  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  223.6  damage       Ithraz                     DeathKnight-Frost#608      638888 +20793abs                  1310371 Stone Breaker
+  223.6  damage       Ithraz                     Paladin-Retribution#603       526590                  1310371 Stone Breaker
+  223.6  damage       Ithraz                     Druid-Guardian#511            346220                  1310371 Stone Breaker
+summary per ability:
+  1310371 Stone Breaker: first 29.0 s; damage 13; casts -; volleys 9; interval 3.5 (3.5-104.3) s; targets per volley 1.0 (1-3); amount per target 211592 (80046-659681) (n 13)
+  1289153 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  1288538 Stone Breaker: first 27.5 s; begincast 9 cast 9; casts 9; volleys 0; interval 3.5 (3.5-104.3) s; targets per volley -; amount per target - (n 0)
+
+== 4FPYv9xTKHgcLfrM#6: 3421, raid-finder, 204.7 s, 67 events
+      t  type         source                     target                        amount       x       y  ability
+   27.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   29.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   29.0  damage       Ithraz                     DeathKnight-Blood#7        0 +151836abs                  1310371 Stone Breaker
+   31.0  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  damage       Ithraz                     Druid-Guardian#113         0 +84905abs                  1310371 Stone Breaker
+   32.5  damage       Ithraz                     Monk-Mistweaver#134           245226                  1310371 Stone Breaker
+   34.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  damage       Ithraz                     DemonHunter-Havoc#122      430611 +7594abs                  1310371 Stone Breaker
+   36.0  damage       Ithraz                     DeathKnight-Blood#7        0 +233271abs                  1310371 Stone Breaker
+  103.7  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  105.2  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  105.2  damage       Ithraz                     Shaman-Restoration#26         119474                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Hunter-BeastMastery#119    103314 +7480abs                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Druid-Guardian#113         79451 +11249abs                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Warlock-Demonology#115     108765 +12085abs                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Monk-Mistweaver#134            57537                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Paladin-Retribution#18        103093                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Hunter-BeastMastery#9         110741                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Priest-Holy#13                111370                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Hunter-BeastMastery#45        115750                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Mage-Arcane#14             55465 +64331abs                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Paladin-Holy#75            87483 +21870abs                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     DeathKnight-Blood#7        0 +88738abs                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Warlock-Destruction#131    103503 +11500abs                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Paladin-Retribution#117       112156                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Warrior-Arms#58               114173                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Hunter-BeastMastery#19        115984                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Shaman-Elemental#15           128067                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     DemonHunter-Havoc#122         105563                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Shaman-Restoration#24      57688 +24723abs                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Mage-Arcane#38             42321 +81021abs                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Shaman-Elemental#1            120784                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Hunter-BeastMastery#27        118013                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Mage-Arcane#35             108028 +12003abs                  1289153 Stone Breaker
+  105.2  damage       Ithraz                     Druid-Balance#12              109265                  1289153 Stone Breaker
+  107.2  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  108.7  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  108.7  damage       Ithraz                     Shaman-Elemental#15           125426                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Shaman-Restoration#24      59829 +25640abs                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Shaman-Elemental#1            124520                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Warlock-Destruction#131    105306 +10028abs                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Hunter-BeastMastery#119       110794                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Mage-Arcane#14             110822 +12313abs                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Hunter-BeastMastery#27        121663                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Monk-Mistweaver#134            87178                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Paladin-Holy#75               112735                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Hunter-BeastMastery#45        115451                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Hunter-BeastMastery#9         110741                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Hunter-BeastMastery#19        119570                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Shaman-Restoration#26         119473                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Warlock-Demonology#115     108765 +12085abs                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Priest-Holy#13                114815                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Druid-Guardian#113             90700                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     DemonHunter-Havoc#122      90154 +15409abs                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Warrior-Arms#58               114173                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Paladin-Retribution#18        105263                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     DeathKnight-Blood#7        22793 +69933abs                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Paladin-Retribution#117       111034                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Druid-Balance#12              112645                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Mage-Arcane#38             111008 +12334abs                  1289153 Stone Breaker
+  108.7  damage       Ithraz                     Mage-Arcane#35             111370 +12374abs                  1289153 Stone Breaker
+  110.7  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  112.3  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  112.3  damage       Ithraz                     DemonHunter-Havoc#122      430644 +47841abs                  1310371 Stone Breaker
+  112.3  damage       Ithraz                     Shaman-Restoration#24      114234 +48957abs                  1310371 Stone Breaker
+summary per ability:
+  1310371 Stone Breaker: first 29.0 s; damage 7; casts -; volleys 4; interval 3.5 (3.5-76.3) s; targets per volley 2.0 (1-2); amount per target 233271 (84905-478485) (n 7)
+  1289153 : first 105.2 s; damage 48; casts -; volleys 2; interval 3.5 (3.5-3.5) s; targets per volley 24.0 (24-24); amount per target 114173 (57537-128067) (n 48)
+  1288538 Stone Breaker: first 27.5 s; begincast 6 cast 6; casts 6; volleys 0; interval 3.5 (3.5-69.2) s; targets per volley -; amount per target - (n 0)
+
+== c8N64RMyFKbCwGJD#7: 3421, raid-finder, 283.1 s, 36 events
+      t  type         source                     target                        amount       x       y  ability
+   27.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   29.1  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   29.1  damage       Ithraz                     Druid-Guardian#89             207112                  1310371 Stone Breaker
+   31.1  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   32.5  damage       Ithraz                     Shaman-Restoration#1       296406 +8223abs                  1310371 Stone Breaker
+   32.5  damage       Ithraz                     Rogue-Subtlety#136            347058                  1310371 Stone Breaker
+   32.5  damage       Ithraz                     Druid-Guardian#89             275459                  1310371 Stone Breaker
+   34.5  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+   36.0  damage       Ithraz                     Shaman-Restoration#1       445674 +4501abs                  1310371 Stone Breaker
+   36.0  damage       Ithraz                     Warrior-Protection#9       47266 +62510abs                  1310371 Stone Breaker
+  103.8  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  105.3  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  105.3  damage       Ithraz                     Rogue-Subtlety#136            601804                  1310371 Stone Breaker
+  107.3  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  108.8  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  108.8  damage       Ithraz                     Shaman-Restoration#1       371483 +179152abs                  1310371 Stone Breaker
+  108.8  damage       Ithraz                     Warrior-Protection#9       139570 +31234abs                  1310371 Stone Breaker
+  110.8  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  112.3  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  112.3  damage       Ithraz                     Warrior-Protection#9       121518 +85709abs                  1310371 Stone Breaker
+  112.3  damage       Ithraz                     Druid-Guardian#89          0 +160845abs                  1310371 Stone Breaker
+  112.3  damage       Ithraz                     Warrior-Fury#86               333029                  1310371 Stone Breaker
+  112.3  damage       Ithraz                     Rogue-Subtlety#51          460417 +11092abs                  1310371 Stone Breaker
+  112.3  damage       Ithraz                     Shaman-Restoration#1          379893                  1310371 Stone Breaker
+  215.1  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  216.6  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  216.6  damage       Ithraz                     Warrior-Fury#86               308234                  1310371 Stone Breaker
+  218.6  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  220.1  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  220.1  damage       Ithraz                     Shaman-Restoration#1       152315 +152314abs                  1310371 Stone Breaker
+  220.1  damage       Ithraz                     Druid-Guardian#89          0 +130807abs                  1310371 Stone Breaker
+  222.1  begincast    Ithraz                     Environment                                           1288538 Stone Breaker
+  223.6  cast         Ithraz                     Environment                                           1288538 Stone Breaker
+  223.6  damage       Ithraz                     Warrior-Protection#9       60545 +60545abs                  1310371 Stone Breaker
+summary per ability:
+  1310371 Stone Breaker: first 29.1 s; damage 18; casts -; volleys 9; interval 3.5 (3.5-104.3) s; targets per volley 2.0 (1-5); amount per target 304629 (109776-601804) (n 18)
+  1289153 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  1288538 Stone Breaker: first 27.5 s; begincast 9 cast 9; casts 9; volleys 0; interval 3.5 (3.5-104.3) s; targets per volley -; amount per target - (n 0)
+
+== over 6 kills (median of each kill's value)
+  1310371 Stone Breaker: in 6 kills; first 29.0 s; events per kill 8; interval 3.5 s; targets per volley 1.0; amount per target 251424
+  1289153 : in 3 kills; first 105.2 s; events per kill 48; interval 28.7 s; targets per volley 24.0; amount per target 111613
+  1288538 Stone Breaker: in 6 kills; first 27.5 s; events per kill 14; interval 3.5 s; targets per volley -; amount per target -

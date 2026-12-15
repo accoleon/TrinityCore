@@ -1,0 +1,53 @@
+i1712aq - The Twin Fangs (3421) raid finder: boss-side rows of i1712ap
+
+Waves (3 concurrent raids each: vNkXcCVTYx2p8BZD#1, YrXcwT3CxzbGtPQg#6, vNkXcCVTYx2p8BZD#1):
+  before  = dd85b340dc (base)          encounters 1-3  before-pull{1,2,3}.txt
+  after   = 9eda97da26 (liquid contact) encounters 4-6  after-pull{4,5,6}.txt
+  after2  = 7a5a32ade8 (+ Deadly Venom)  encounters 7-9  after2-pull{7,8,9}.txt (+ .json)
+  pulls 3, 6, 9 are the YrXcwT3CxzbGtPQg#6 raid, read against that reference.
+
+Retail reads (6 ranked raid finder kills, wcl-ref events --kills 6): retail-*.txt
+Ours per tank / per swing: ours-boss-melee-per-tank.txt (before + after waves, from bots-events.sqlite)
+
+1. Clotted Bolt 1295115 / Concentrated Spittle 1295107
+   Both are the twin's swing at a victim out of melee range (boss_twin_fangs::UpdateAI, the
+   !IsWithinMeleeRange branch); retail interval 2.4 s = our attack timer cadence.
+   Retail, 6 kills: Clotted Bolt in 2 of 6 kills (vNkX 10: its Ithraz tank out of reach 4-12 s and
+   36-56 s; c8N6 8; four kills 0), Spittle 1-4 per kill (first 3.3-191.9 s, on whoever Vexhul holds).
+   vNkX's 10 bolts are that log's tank position, not a timer. Ours 0-4 bolts, 1-6 spittles per pull:
+   inside the retail spread. No change.
+
+2. Corrosive Spit 1291478
+   The boss cast timing table counts our cast starts (LogAbility at CastSpell) against retail's
+   completed casts. Retail begincasts: 45.2, 46.3, 47.2, 53.2, 54.3 (vNkX), 45.3, 46.3, 47.3, 52.3,
+   54.3 (YrXc): 10-11 per kill, the second round cut by the spawns' deaths. Ours: 45.2, 46.3, 47.2,
+   53.3, 54.2, ...: the same starts. No change; the ratio is the counting.
+
+3. Boss melee (spell 1)
+   The 'Melee / player' rows (source_entry 0) were not melee: Player::HandleDrowning's generic lava
+   damage (EnvironmentalDamage(DAMAGE_LAVA), 10% of max health a second) on bots at the surface of the
+   venom (LiquidType 1294, magma flags, SpellID 1315732): event Combat.death.environmental env_type 3,
+   liquid_status 2 (WATER_WALK), liquid_type 1294. Unit::UpdateLiquidStatusOnPositionChange cast the
+   liquid's spell only IsInWater() (IN_WATER|UNDER_WATER) while the lava state is set on any contact,
+   so Deadly Venom never landed and lava did.
+   The twins' own melee: retail swing 2.75 s (3.3 s under an attack-speed slow), unmitigated median
+   672-924k per swing (WCL unmitigatedAmount); ours 2.75 s, pre-armour per swing (original + clean -
+   blocked) 336-726k. The bosses' numbers match retail or sit under it: no boss-side change.
+   Per-boss rows (telemetry --stages) on the vNkX raids: 0.83-1.56. YrXc raid: per landed hit
+   208-243k vs retail 164k for the same 580-726k raw: tank-side mitigation (Guardian 37% of raw lands,
+   retail 23%).
+   Tank uptimes (encounter_aura, before wave): Ironfur 96.5-98.6% (retail 79-97%), Shield of the
+   Righteous 86% (retail 88%), Shield Block 70-71% (retail 88-94%), Ignore Pain 43-46% (retail 82-86%).
+
+4. Stone Breaker 1310371
+   Per hit on its tank, ours: 130k, 221k, 300k (Prot Warrior, a set), 107k, 200k, 254k (Guardian);
+   retail vNkX Prot Warrior 120k, 202k, 279k, 324k, 322k; Guardians 72-420k. Timing 27.5/31/34.5 s
+   begin = retail. The k/s ratio follows who soaks and how often a slam strikes nobody (vNkX's first
+   slam struck nobody: 1289153 on 25). One 'miss' outcome in 19 of our hits (MeleeSpellHitResult,
+   DefenseType 2); retail shows none in ~45. No change.
+
+Deadly Venom 1297338 (after the liquid fix): spell_deadly_venom_liquid made a tick a share of the
+victim's maximum health (40-97k). Retail ticks 19-25k on every class: 8 (EffectBasePoints, difficulty 17)
+percent of ExpectedStat level 90 (308506.65) = 24.7k before versatility. Fixed; after2 ticks ~20k.
+Residual: our melee stand in the venom 20-32 s each per pull (289-303 ticks vs retail 79): the
+Hazard liquid step_out / clear loop (35 per melee bot) re-enters the venom to reach the twin.
