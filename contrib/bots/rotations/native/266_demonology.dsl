@@ -34,7 +34,7 @@ when not knows(30146) and knows(697) and self_level >= 10 and not in_combat and 
 when knows(104773) and self_level >= 4 and ready(104773) and in_combat and self_deadly and not has_aura(104773) -> cast 104773 self
 when knows(104773) and self_level >= 4 and ready(104773) and in_combat and self_hp_pct <= 35 -> cast 104773 self
 # Combat order: SimulationCraft midnight warlock_demonology.simc (soulharvest list) - power_siphon at 1 Demonic Core or fewer >
-# call_dreadstalkers > summon_demonic_tyrant > hand_of_guldan > demonbolt with a Demonic Core under 4 Soul Shards > shadow_bolt.
+# call_dreadstalkers > summon_demonic_tyrant > implosion > hand_of_guldan > demonbolt with a Demonic Core under 4 Soul Shards > shadow_bolt.
 # Soul Shards are power 7 at 10 per shard (max 50).
 # step 10: 264130 Power Siphon - sacrifices up to 2 Wild Imps for 2 Demonic Core 264173 (refused without a Wild Imp)
 when knows(264130) and ready(264130) and in_combat and aura_stacks(264173) <= 1 -> cast 264130
@@ -44,8 +44,11 @@ when knows(264119) and self_level >= 10 and ready(264119) and in_combat and not 
 when knows(104316) and self_level >= 10 and ready(104316) and in_combat and not own_aura_up(104316) and not weapon_imbued(104316) and not poison_class_up(104316) and not heal_not_needed(104316) and not dot_still_running(104316) -> cast 104316
 # step 8: 265187 Summon Demonic Tyrant
 when knows(265187) and self_level >= 10 and ready(265187) and in_combat and not own_aura_up(265187) and not weapon_imbued(265187) and not poison_class_up(265187) and not heal_not_needed(265187) and not dot_still_running(265187) -> cast 265187
-# step 6: 105174 Hand of Gul'dan
-when knows(105174) and self_level >= 10 and ready(105174) and in_combat and not own_aura_up(105174) and not weapon_imbued(105174) and not poison_class_up(105174) and not heal_not_needed(105174) and not dot_still_running(105174) -> cast 105174
+# 196277 Implosion at 6 Wild Imps (Hand of Gul'dan's 55659 and To Hell and Back's 143622) with To Hell and Back 1281511,
+# which turns each 2 imploded imps into an empowered one, or on 3 or more enemies (SimulationCraft midnight implosion line)
+when knows(196277) and ready(196277) and victim and in_combat and own_summon_count(55659) + own_summon_count(143622) >= 6 and (knows(1281511) or enemies_within(40) >= 3) -> cast 196277 victim
+# step 6: 105174 Hand of Gul'dan - spends up to 3 Soul Shards (power 7, 10 per shard); refused with none
+when knows(105174) and self_level >= 10 and ready(105174) and in_combat and power(7) >= 10 and not own_aura_up(105174) and not weapon_imbued(105174) and not poison_class_up(105174) and not heal_not_needed(105174) and not dot_still_running(105174) -> cast 105174
 # step 9: 264178 Demonbolt - only with a Demonic Core 264173 (instant, spends a stack) and under 4 Soul Shards (it gives 2)
 when knows(264178) and ready(264178) and victim and in_combat and has_aura(264173) and power(7) < 40 -> cast 264178 victim
 # step 7: 686 Shadow Bolt - the filler, last

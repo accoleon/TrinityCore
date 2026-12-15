@@ -157,12 +157,19 @@ enum WarlockDemonologySummons
     SPELL_WARLOCK_HELLBENT_COMMANDER_BUFF           = 1281559,
     SPELL_WARLOCK_ANTORAN_ARMAMENTS                 = 1250921,
     SPELL_WARLOCK_ANTORAN_ARMAMENTS_TYRANT          = 1251000,
-    SPELL_WARLOCK_DEMONIC_POWER_TYRANT              = 1276788
+    SPELL_WARLOCK_DEMONIC_POWER_TYRANT              = 1276788,
+    SPELL_WARLOCK_WILD_IMP_SUMMON_EMPOWERED         = 279910,
+    SPELL_WARLOCK_IMPLOSION_DAMAGE                  = 196278,
+    SPELL_WARLOCK_TO_HELL_AND_BACK                  = 1281511,
+    SPELL_WARLOCK_UNSTABLE_SOUL                     = 1281512,
+    SPELL_WARLOCK_DEMONOLOGY_12_1_CLASS_SET_4PC     = 1296574,
+    SPELL_WARLOCK_ISOLATED_IMPLOSION_DAMAGE         = 1306077
 };
 
 enum WarlockDemonologyCreatures
 {
     NPC_WARLOCK_WILD_IMP                            = 55659,
+    NPC_WARLOCK_WILD_IMP_EMPOWERED                  = 143622,
     NPC_WARLOCK_DREADSTALKER                        = 98035
 };
 
@@ -934,7 +941,8 @@ namespace spell_warl_demonic_core_impl
         ImpFade,
         ImpEnergyOut,
         DreadstalkerFade,
-        PowerSiphon
+        PowerSiphon,
+        Implosion
     };
 
     char const* SourceName(Source source)
@@ -945,6 +953,7 @@ namespace spell_warl_demonic_core_impl
             case Source::ImpEnergyOut:      return "imp_energy_out";
             case Source::DreadstalkerFade:  return "dreadstalker_fade";
             case Source::PowerSiphon:       return "power_siphon";
+            case Source::Implosion:         return "implosion";
         }
         return "unknown";
     }
@@ -1159,6 +1168,7 @@ private:
 };
 
 // 55659 - Wild Imp
+// 143622 - Wild Imp (summoned by To Hell and Back)
 struct npc_warl_wild_imp : public npc_warl_demonology_guardian
 {
     npc_warl_wild_imp(Creature* creature) : npc_warl_demonology_guardian(creature, 30.0f) { }
@@ -1218,6 +1228,7 @@ struct npc_warl_wild_imp : public npc_warl_demonology_guardian
         {
             if (me->GetPower(cost.Power) < cost.Amount)
             {
+                TryIsolatedImplosion(owner);
                 Depart(owner, spell_warl_demonic_core_impl::Source::ImpEnergyOut);
                 spell_warl_hellbent_commander_impl::Refresh(owner, me);
                 me->DespawnOrUnsummon();
@@ -1226,6 +1237,20 @@ struct npc_warl_wild_imp : public npc_warl_demonology_guardian
         }
 
         DoCastVictim(SPELL_WARLOCK_FEL_FIREBOLT);
+    }
+
+    // Warlock Demonology 12.1 Class Set 4pc 1296574: effect 2 is the chance that an imp out of energy implodes at its target
+    // as Isolated Implosion 1306077, which its owner casts
+    void TryIsolatedImplosion(Unit* owner) const
+    {
+        AuraEffect const* setBonus = owner->GetAuraEffect(SPELL_WARLOCK_DEMONOLOGY_12_1_CLASS_SET_4PC, EFFECT_2);
+        Unit* victim = me->GetVictim();
+        if (!setBonus || !victim || !victim->IsAlive() || !roll_chance(setBonus->GetAmount()))
+            return;
+
+        owner->CastSpell(victim, SPELL_WARLOCK_ISOLATED_IMPLOSION_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK
+        });
     }
 
 private:
@@ -1294,7 +1319,8 @@ struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
         int32 empowering = 0;
         for (Unit const* controlled : owner->m_Controlled)
             if (controlled && controlled->IsAlive() && controlled->IsInWorld()
-                && (controlled->GetEntry() == NPC_WARLOCK_WILD_IMP || controlled->GetEntry() == NPC_WARLOCK_DREADSTALKER))
+                && (controlled->GetEntry() == NPC_WARLOCK_WILD_IMP || controlled->GetEntry() == NPC_WARLOCK_WILD_IMP_EMPOWERED
+                    || controlled->GetEntry() == NPC_WARLOCK_DREADSTALKER))
                 ++empowering;
 
         if (!empowering)
@@ -1361,18 +1387,59 @@ class spell_warl_burning_cleave : public SpellScript
 
 // 104318 - Fel Firebolt
 // Infernal Rapidity 1263941 on the owner: effect 0 is the chance that a Wild Imp's Fel Firebolt casts another at once, which
-// deals effect 1 percent of the damage and costs no energy
+// deals effect 1 percent of the damage and costs no energy. Unstable Soul 1281512 on the imp: each Fel Firebolt jumps to
+// effect 1 more targets, the enemies its owner fights near the first one in turn, the first one again when they run out.
+namespace spell_warl_fel_firebolt_impl
+{
+    struct Extra
+    {
+        bool Rapidity = false;
+        bool Jump = false;
+    };
+}
+
 class spell_warl_fel_firebolt : public SpellScript
 {
-    // the Wild Imp's own Fel Firebolt is a normal cast; the Infernal Rapidity one is triggered
-    bool IsRapidityCast() const
+    spell_warl_fel_firebolt_impl::Extra GetExtra() const
     {
-        return GetSpell()->IsTriggered();
+        if (spell_warl_fel_firebolt_impl::Extra const* extra = std::any_cast<spell_warl_fel_firebolt_impl::Extra>(&GetSpell()->m_customArg))
+            return *extra;
+        return {};
+    }
+
+    void CastExtra(Unit* caster, Unit* target, spell_warl_fel_firebolt_impl::Extra extra) const
+    {
+        caster->CastSpell(target, SPELL_WARLOCK_FEL_FIREBOLT, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = extra
+        });
+    }
+
+    void Jump(Unit* caster, Unit* owner, Unit* target, bool rapidity) const
+    {
+        AuraEffect const* unstableSoul = caster->GetAuraEffect(SPELL_WARLOCK_UNSTABLE_SOUL, EFFECT_1);
+        if (!unstableSoul || unstableSoul->GetAmount() <= 0)
+            return;
+
+        std::vector<Unit*> others;
+        for (auto const& [guid, ref] : owner->GetCombatManager().GetPvECombatRefs())
+        {
+            Unit* other = ref->GetOther(owner);
+            if (other != target && other->IsAlive() && other->IsWithinDist(target, 30.0f) && caster->IsValidAttackTarget(other)
+                && !other->HasBreakableByDamageCrowdControlAura())
+                others.push_back(other);
+        }
+        others.push_back(target);
+
+        for (int32 i = 0; i < unstableSoul->GetAmount(); ++i)
+            CastExtra(caster, others[size_t(i) % others.size()], { .Rapidity = rapidity, .Jump = true });
     }
 
     void HandleAfterCast()
     {
-        if (IsRapidityCast())
+        spell_warl_fel_firebolt_impl::Extra const extra = GetExtra();
+        if (extra.Jump)
             return;
 
         Unit* caster = GetCaster();
@@ -1381,19 +1448,21 @@ class spell_warl_fel_firebolt : public SpellScript
         if (!owner || !target)
             return;
 
+        Jump(caster, owner, target, extra.Rapidity);
+
+        if (extra.Rapidity)
+            return;
+
         AuraEffect const* rapidity = owner->GetAuraEffect(SPELL_WARLOCK_INFERNAL_RAPIDITY, EFFECT_0);
         if (!rapidity || !roll_chance(rapidity->GetAmount()))
             return;
 
-        caster->CastSpell(target, SPELL_WARLOCK_FEL_FIREBOLT, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = GetSpell()
-        });
+        CastExtra(caster, target, { .Rapidity = true, .Jump = false });
     }
 
     void HandleDamage(SpellEffIndex /*effIndex*/)
     {
-        if (!IsRapidityCast())
+        if (!GetExtra().Rapidity)
             return;
 
         Unit* owner = GetCaster()->GetOwner();
@@ -1408,6 +1477,63 @@ class spell_warl_fel_firebolt : public SpellScript
     }
 };
 
+// The Wild Imps a warlock can sacrifice (Power Siphon, Implosion): alive, of either imp entry, not already departing
+namespace spell_warl_wild_imps_impl
+{
+    std::vector<TempSummon*> Sacrificable(Unit* owner)
+    {
+        std::list<TempSummon*> imps;
+        owner->GetAllMinionsByEntry(imps, NPC_WARLOCK_WILD_IMP);
+        owner->GetAllMinionsByEntry(imps, NPC_WARLOCK_WILD_IMP_EMPOWERED);
+
+        std::vector<TempSummon*> alive;
+        for (TempSummon* imp : imps)
+            if (imp->IsAlive() && imp->IsInWorld() && !imp->IsDuringRemoveFromWorld()
+                && !(imp->IsAIEnabled() && imp->AI()->GetData(DATA_WARLOCK_DEMONIC_CORE_ROLLED)))
+                alive.push_back(imp);
+        return alive;
+    }
+
+    // To Hell and Back 1281511: effect 0 Wild Imps 143622 for every effect 1 imps sacrificed, each with Imp Gang Boss 1250772
+    // and Unstable Soul 1281512
+    void ToHellAndBack(Unit* owner, uint32 sacrificed, Spell const* triggeringSpell)
+    {
+        Aura const* talent = owner->GetAura(SPELL_WARLOCK_TO_HELL_AND_BACK);
+        if (!talent)
+            return;
+
+        AuraEffect const* perGroup = talent->GetEffect(EFFECT_0);
+        AuraEffect const* groupSize = talent->GetEffect(EFFECT_1);
+        if (!perGroup || !groupSize || groupSize->GetAmount() <= 0)
+            return;
+
+        int32 const count = int32(sacrificed) / groupSize->GetAmount() * perGroup->GetAmount();
+        if (count <= 0)
+            return;
+
+        std::list<TempSummon*> before;
+        owner->GetAllMinionsByEntry(before, NPC_WARLOCK_WILD_IMP_EMPOWERED);
+        for (int32 i = 0; i < count; ++i)
+            owner->CastSpell(owner, SPELL_WARLOCK_WILD_IMP_SUMMON_EMPOWERED, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = triggeringSpell
+            });
+
+        std::list<TempSummon*> after;
+        owner->GetAllMinionsByEntry(after, NPC_WARLOCK_WILD_IMP_EMPOWERED);
+        for (TempSummon* imp : after)
+        {
+            if (std::ranges::find(before, imp) != before.end() || !imp->IsAlive())
+                continue;
+            for (uint32 buff : { uint32(SPELL_WARLOCK_IMP_GANG_BOSS_BUFF), uint32(SPELL_WARLOCK_UNSTABLE_SOUL) })
+                owner->CastSpell(imp, buff, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = triggeringSpell
+                });
+        }
+    }
+}
+
 // 264130 - Power Siphon
 // sacrifices up to EffectBasePoints of the caster's Wild Imps, one Demonic Core for each
 class spell_warl_power_siphon : public SpellScript
@@ -1420,14 +1546,7 @@ class spell_warl_power_siphon : public SpellScript
 
     std::vector<TempSummon*> SelectImps(Unit* caster, int32 count) const
     {
-        std::list<TempSummon*> imps;
-        caster->GetAllMinionsByEntry(imps, NPC_WARLOCK_WILD_IMP);
-
-        std::vector<TempSummon*> alive;
-        for (TempSummon* imp : imps)
-            if (imp->IsAlive() && imp->IsInWorld() && !imp->IsDuringRemoveFromWorld()
-                && !(imp->IsAIEnabled() && imp->AI()->GetData(DATA_WARLOCK_DEMONIC_CORE_ROLLED)))
-                alive.push_back(imp);
+        std::vector<TempSummon*> alive = spell_warl_wild_imps_impl::Sacrificable(caster);
 
         // the imps closest to fading go first
         std::ranges::sort(alive, {}, &TempSummon::GetTimer);
@@ -1446,19 +1565,144 @@ class spell_warl_power_siphon : public SpellScript
     void HandleCast() const
     {
         Unit* caster = GetCaster();
+        uint32 sacrificed = 0;
         for (TempSummon* imp : SelectImps(caster, GetEffectInfo(EFFECT_0).CalcValue(caster)))
         {
             if (imp->IsAIEnabled())
                 imp->AI()->SetData(DATA_WARLOCK_DEMONIC_CORE_ROLLED, 1);
             spell_warl_demonic_core_impl::Grant(caster, imp, spell_warl_demonic_core_impl::Source::PowerSiphon);
             imp->UnSummon();
+            ++sacrificed;
         }
+
+        spell_warl_wild_imps_impl::ToHellAndBack(caster, sacrificed, GetSpell());
     }
 
     void Register() override
     {
         OnCheckCast += SpellCheckCastFn(spell_warl_power_siphon::CheckCast);
         OnCast += SpellCastFn(spell_warl_power_siphon::HandleCast);
+    }
+};
+
+// 196277 - Implosion
+// effect 0 sacrifices up to its value of the caster's Wild Imps, those with the least energy first: each explodes at the
+// target as Implosion 196278, which the caster deals, at the imp's energy percent to the target and in full around it.
+// Then To Hell and Back summons its imps for the sacrificed ones.
+namespace spell_warl_implosion_impl
+{
+    struct Explosion
+    {
+        ObjectGuid Target;
+        int32 EnergyPct = 100;
+    };
+}
+
+class spell_warl_implosion : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } }) && ValidateSpellInfo({ SPELL_WARLOCK_IMPLOSION_DAMAGE });
+    }
+
+    SpellCastResult CheckCast()
+    {
+        if (spell_warl_wild_imps_impl::Sacrificable(GetCaster()).empty())
+            return SPELL_FAILED_NO_VALID_TARGETS;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+
+        std::vector<TempSummon*> imps = spell_warl_wild_imps_impl::Sacrificable(caster);
+        std::ranges::sort(imps, [](TempSummon const* a, TempSummon const* b)
+        {
+            if (a->GetPower(POWER_ENERGY) != b->GetPower(POWER_ENERGY))
+                return a->GetPower(POWER_ENERGY) < b->GetPower(POWER_ENERGY);
+            return a->GetGUID().GetCounter() < b->GetGUID().GetCounter();
+        });
+        size_t const count = size_t(std::max(GetEffectValueAsInt(), 0));
+        if (imps.size() > count)
+            imps.resize(count);
+
+        for (TempSummon* imp : imps)
+        {
+            int32 const maxEnergy = std::max<int32>(imp->GetMaxPower(POWER_ENERGY), 1);
+            spell_warl_implosion_impl::Explosion const explosion{ target->GetGUID(), imp->GetPower(POWER_ENERGY) * 100 / maxEnergy };
+            caster->CastSpell(target->GetPosition(), SPELL_WARLOCK_IMPLOSION_DAMAGE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell(),
+                .CustomArg = explosion
+            });
+
+            if (imp->IsAIEnabled())
+                imp->AI()->SetData(DATA_WARLOCK_DEMONIC_CORE_ROLLED, 1);
+            spell_warl_demonic_core_impl::Grant(caster, imp, spell_warl_demonic_core_impl::Source::Implosion);
+            imp->UnSummon();
+        }
+
+        spell_warl_wild_imps_impl::ToHellAndBack(caster, uint32(imps.size()), GetSpell());
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_warl_implosion::CheckCast);
+        OnEffectHitTarget += SpellEffectFn(spell_warl_implosion::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 196278 - Implosion (damage)
+class spell_warl_implosion_damage : public SpellScript
+{
+    void HandleDamage(SpellEffIndex /*effIndex*/)
+    {
+        spell_warl_implosion_impl::Explosion const* explosion = std::any_cast<spell_warl_implosion_impl::Explosion>(&GetSpell()->m_customArg);
+        if (explosion && GetHitUnit()->GetGUID() == explosion->Target)
+            SetHitDamage(CalculatePct(GetHitDamage(), explosion->EnergyPct));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warl_implosion_damage::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 1306077 - Isolated Implosion
+// the spell carries no coefficient: Implosion 196278's effect 0 coefficient at Warlock Demonology 12.1 Class Set 4pc 1296574's
+// effect 0 percent to the target (effect 0) and effect 1 percent to the other enemies around it (effect 1)
+class spell_warl_isolated_implosion : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARLOCK_IMPLOSION_DAMAGE, EFFECT_0 }, { SPELL_WARLOCK_DEMONOLOGY_12_1_CLASS_SET_4PC, EFFECT_1 } });
+    }
+
+    void FilterOthers(std::list<WorldObject*>& targets) const
+    {
+        targets.remove(GetExplTargetUnit());
+    }
+
+    void HandleLaunch(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        SpellInfo const* implosion = sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_IMPLOSION_DAMAGE, GetCastDifficulty());
+        SpellInfo const* setBonus = sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_DEMONOLOGY_12_1_CLASS_SET_4PC, GetCastDifficulty());
+        float const coefficient = implosion->GetEffect(EFFECT_0).BonusCoefficient;
+        int32 const pct = setBonus->GetEffect(effIndex == EFFECT_0 ? EFFECT_0 : EFFECT_1).CalcValue(caster);
+        float const power = float(caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask()));
+        SetEffectValue(int32(power * coefficient * pct / 100.0f));
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warl_isolated_implosion::FilterOthers, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnEffectLaunchTarget += SpellEffectFn(spell_warl_isolated_implosion::HandleLaunch, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectLaunchTarget += SpellEffectFn(spell_warl_isolated_implosion::HandleLaunch, EFFECT_1, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -3516,6 +3760,9 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_burning_cleave);
     RegisterSpellScript(spell_warl_fel_firebolt);
     RegisterSpellScript(spell_warl_power_siphon);
+    RegisterSpellScript(spell_warl_implosion);
+    RegisterSpellScript(spell_warl_implosion_damage);
+    RegisterSpellScript(spell_warl_isolated_implosion);
     RegisterSpellScript(spell_warl_demonic_circle_summon);
     RegisterSpellScript(spell_warl_demonic_circle_teleport);
     RegisterSpellScript(spell_warl_devour_magic);
