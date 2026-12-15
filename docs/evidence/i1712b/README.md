@@ -15,3 +15,8 @@ per wave by `--suffix`, fresh roster each wave, auto strategy. Default reference
 - `compare-1-5.txt`: `telemetry encounter 1,5 --compare`.
 - `unit-tests.txt`: [bottarget] (two new cases), [botposition], whole suite.
 - `RAW-WINDOWS.md`.
+
+Rebased onto bots 5d9d914d03 (twins' melee, Spittle/Clotted Bolt, Hatchlings behind the twins removed), focus kept on the
+first engaged boss (4e92424db1): `rebased/` encounters 13-14 Nek'zali 3470 (stage `nekzali.stage`, rosters na nb; orders in
+`rebased/nekzali-orders.txt`), 15-16 Twin Fangs (aj ak). `twin-split-rebased.txt`, `tank-range.txt` (`tank_range.py`: each
+tank's time beyond 30.8 yd of the twin it last swung at), `unit-tests-rebased.txt`.
