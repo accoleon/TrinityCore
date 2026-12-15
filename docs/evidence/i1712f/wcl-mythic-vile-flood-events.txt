@@ -1,0 +1,83 @@
+points used: 12 (11 live requests, 0 cached; 17.03 of 1000 spent this hour, resets in 3588 s)
+
+== Bjryn3VQapWkLd8m#32: 3421, raid-mythic, 270.7 s, 14 events
+      t  type         source                     target                        amount       x       y  ability
+  136.0  begincast    Vexhul                     Environment                                           1294293 Vile Flood
+  140.0  applybuff    Vexhul                     Vexhul                                                1294293 Vile Flood
+  140.0  cast         Vexhul                     Surge                                                 1294293 Vile Flood
+  140.1  applybuff    Vexhul                     Surge                                                 1294293 Vile Flood
+  141.3  damage       Vexhul                     Hunter-Marksmanship#19             0                  1294605 Vile Flood
+  143.0  applydebuff  Vexhul                     Warlock-Destruction#14                                1294605 Vile Flood
+  143.0  damage       Vexhul                     Warlock-Destruction#14     162358 +199640abs                  1294605 Vile Flood
+  143.5  damage       Vexhul                     Warlock-Destruction#14     324728 +37269abs                  1294605 Vile Flood
+  143.7  removedebuff Vexhul                     Warlock-Destruction#14                                1294605 Vile Flood
+  144.2  applydebuff  Vexhul                     Mage-Arcane#3                                         1294605 Vile Flood
+  144.2  damage       Vexhul                     Mage-Arcane#3              141327 +172731abs                  1294605 Vile Flood
+  144.2  removedebuff Vexhul                     Mage-Arcane#3                                         1294605 Vile Flood
+  154.1  removebuff   Vexhul                     Surge                                                 1294293 Vile Flood
+  154.1  removebuff   Vexhul                     Vexhul                                                1294293 Vile Flood
+summary per ability:
+  1294293 Vile Flood: first 136.0 s; begincast 1 applybuff 2 cast 1 removebuff 2; casts 1; volleys 1; interval - s; targets per volley 2.0 (2-2); amount per target 0 (0-0) (n 2)
+  1294605 Vile Flood: first 141.3 s; damage 4 applydebuff 2 removedebuff 2; casts -; volleys 2; interval 1.7 (1.7-1.7) s; targets per volley 1.5 (1-2); amount per target 314058 (0-723995) (n 3)
+
+== rhWMfR7V8BY9XNQ3#50: 3421, raid-mythic, 315.0 s, 52 events
+      t  type         source                     target                        amount       x       y  ability
+  136.0  begincast    Vexhul                     Environment                                           1294293 Vile Flood
+  140.0  applybuff    Vexhul                     Vexhul                                                1294293 Vile Flood
+  140.0  cast         Vexhul                     Surge                                                 1294293 Vile Flood
+  140.0  applybuff    Vexhul                     Surge                                                 1294293 Vile Flood
+  140.0  applydebuff  Vexhul                     Warrior-Arms#45                                       1294605 Vile Flood
+  140.0  damage       Vexhul                     Warrior-Arms#45            265054 +1290abs                  1294605 Vile Flood
+  140.0  applydebuff  Vexhul                     Shaman-Restoration#3                                  1294605 Vile Flood
+  140.0  damage       Vexhul                     Shaman-Restoration#3          304835                  1294605 Vile Flood
+  140.0  applydebuff  Vexhul                     Priest-Shadow#10                                      1294605 Vile Flood
+  140.0  damage       Vexhul                     Priest-Shadow#10              329171                  1294605 Vile Flood
+  140.0  applydebuff  Vexhul                     Hunter-BeastMastery#40                                1294605 Vile Flood
+  140.0  damage       Vexhul                     Hunter-BeastMastery#40     327999 +1416abs                  1294605 Vile Flood
+  140.4  removedebuff Vexhul                     Hunter-BeastMastery#40                                1294605 Vile Flood
+  140.4  removedebuff Vexhul                     Priest-Shadow#10                                      1294605 Vile Flood
+  140.4  removedebuff Vexhul                     Shaman-Restoration#3                                  1294605 Vile Flood
+  140.5  damage       Vexhul                     Warrior-Arms#45            252179 +14165abs                  1294605 Vile Flood
+  140.8  removedebuff Vexhul                     Warrior-Arms#45                                       1294605 Vile Flood
+  149.7  damage       Vexhul                     Hunter-Marksmanship#50             0                  1294605 Vile Flood
+  150.2  applydebuff  Vexhul                     Evoker-Devastation#131                                1294605 Vile Flood
+  150.2  damage       Vexhul                     Evoker-Devastation#131     0 +312264abs                  1294605 Vile Flood
+  150.2  damage       Vexhul                     Hunter-Marksmanship#50             0                  1294605 Vile Flood
+  150.5  damage       Vexhul                     Rogue-Assassination#9              0                  1294605 Vile Flood
+  150.5  removedebuff Vexhul                     Evoker-Devastation#131                                1294605 Vile Flood
+  151.3  applydebuff  Vexhul                     Paladin-Protection#34                                 1294605 Vile Flood
+  151.3  damage       Vexhul                     Paladin-Protection#34      0 +171129abs                  1294605 Vile Flood
+  151.8  damage       Vexhul                     Paladin-Protection#34      0 +171128abs                  1294605 Vile Flood
+  152.2  removedebuff Vexhul                     Paladin-Protection#34                                 1294605 Vile Flood
+  154.0  removebuff   Vexhul                     Surge                                                 1294293 Vile Flood
+  154.0  removebuff   Vexhul                     Vexhul                                                1294293 Vile Flood
+  291.0  begincast    Vexhul                     Environment                                           1294293 Vile Flood
+  295.0  applybuff    Vexhul                     Vexhul                                                1294293 Vile Flood
+  295.0  cast         Vexhul                     Surge                                                 1294293 Vile Flood
+  295.0  applybuff    Vexhul                     Surge                                                 1294293 Vile Flood
+  295.1  applydebuff  Vexhul                     Druid-Balance#106                                     1294605 Vile Flood
+  295.1  damage       Vexhul                     Druid-Balance#106          129333 +129333abs                  1294605 Vile Flood
+  295.5  removedebuff Vexhul                     Druid-Balance#106                                     1294605 Vile Flood
+  295.6  applydebuff  Vexhul                     Druid-Balance#106                                     1294605 Vile Flood
+  295.6  damage       Vexhul                     Druid-Balance#106          264946 +7334abs                  1294605 Vile Flood
+  296.0  removedebuff Vexhul                     Druid-Balance#106                                     1294605 Vile Flood
+  296.2  applydebuff  Vexhul                     Druid-Balance#106                                     1294605 Vile Flood
+  296.2  damage       Vexhul                     Druid-Balance#106             272754                  1294605 Vile Flood
+  296.3  removedebuff Vexhul                     Druid-Balance#106                                     1294605 Vile Flood
+  298.4  damage       Vexhul                     Hunter-Marksmanship#50             0                  1294605 Vile Flood
+  298.4  applydebuff  Vexhul                     Priest-Shadow#10                                      1294605 Vile Flood
+  298.4  damage       Vexhul                     Priest-Shadow#10               82557                  1294605 Vile Flood
+  298.6  removedebuff Vexhul                     Priest-Shadow#10                                      1294605 Vile Flood
+  299.6  damage       Vexhul                     Rogue-Assassination#9              0                  1294605 Vile Flood
+  299.6  applydebuff  Vexhul                     Evoker-Devastation#131                                1294605 Vile Flood
+  299.6  damage       Vexhul                     Evoker-Devastation#131     0 +339210abs                  1294605 Vile Flood
+  299.9  removedebuff Vexhul                     Evoker-Devastation#131                                1294605 Vile Flood
+  309.0  removebuff   Vexhul                     Vexhul                                                1294293 Vile Flood
+  309.0  removebuff   Vexhul                     Surge                                                 1294293 Vile Flood
+summary per ability:
+  1294293 Vile Flood: first 136.0 s; begincast 2 applybuff 4 cast 2 removebuff 4; casts 2; volleys 2; interval 155.0 (155.0-155.0) s; targets per volley 2.0 (2-2); amount per target 0 (0-0) (n 4)
+  1294605 Vile Flood: first 140.0 s; applydebuff 11 damage 18 removedebuff 11; casts -; volleys 5; interval 6.5 (1.2-145.4) s; targets per volley 2.0 (1-4); amount per target 312264 (0-803700) (n 13)
+
+== over 2 kills (median of each kill's value)
+  1294293 Vile Flood: in 2 kills; first 136.0 s; events per kill 9; interval 155.0 s; targets per volley 2.0; amount per target 0
+  1294605 Vile Flood: in 2 kills; first 140.7 s; events per kill 24; interval 4.1 s; targets per volley 1.8; amount per target 313161

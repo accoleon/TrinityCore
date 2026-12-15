@@ -1,0 +1,3 @@
+log "rises at \(605\.0, 2\.0\)" >= 6
+log "Vile Flood ends" >= 6
+log "off its spawn point" == 0
