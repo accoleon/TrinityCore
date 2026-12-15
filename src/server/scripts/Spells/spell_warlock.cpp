@@ -1682,6 +1682,9 @@ private:
 };
 
 // 98035 - Dreadstalker
+// the Dreadstalker's attack power from its owner's spell power (SimulationCraft midnight dreadstalker_t owner_coeff.ap_from_sp)
+constexpr float DreadstalkerAttackPowerFromSpellPower = 1.06769f;
+
 // It bites with Dreadbite 271971 once it reaches its first target, and Carnivorous Stalkers 386194 on its owner gives each of its
 // melee swings effect 0 percent chance of another Dreadbite. It swings at its owner's spell haste.
 struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
@@ -1693,6 +1696,14 @@ struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
         npc_warl_demonology_guardian::IsSummonedBy(summoner);
         if (Unit* owner = summoner->ToUnit())
         {
+            // its weapon is its attack power, 1.06769 x its owner's spell power, over the 2 s base swing (SimulationCraft midnight
+            // warlock_pet_t: no weapon damage of its own, AP / 6 per second of swing)
+            float const weapon = float(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW)) * DreadstalkerAttackPowerFromSpellPower / 6.0f
+                * float(me->GetBaseAttackTime(BASE_ATTACK)) / float(IN_MILLISECONDS);
+            me->SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, weapon);
+            me->SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, weapon);
+            me->UpdateDamagePhysical(BASE_ATTACK);
+
             me->SetBaseAttackTime(BASE_ATTACK, uint32(me->GetBaseAttackTime(BASE_ATTACK) * std::clamp(*owner->m_unitData->ModSpellHaste, 0.25f, 1.0f)));
             me->setAttackTimer(BASE_ATTACK, me->GetBaseAttackTime(BASE_ATTACK));
             TC_LOG_DEBUG("spells.warlock", "Dreadstalker of '{}': swing {} ms, Dreadlash {}, Carnivorous Stalkers {}, Reign of Tyranny {}",
@@ -1971,13 +1982,10 @@ class spell_warl_soul_barrage : public SpellScript
 
 // 271971 - Dreadbite
 // A melee attack: the Dreadstalker's weapon damage (SimulationCraft gives dreadbite_t the pet's main-hand weapon) plus the attack
-// power coefficient, which reads the Dreadstalker's attack power, 1.06769 x its owner's spell power (SimulationCraft midnight
-// dreadstalker_t owner_coeff.ap_from_sp). It strikes every enemy within the radius only with Dreadlash 264078 on the owner, which
+// power coefficient, which reads the Dreadstalker's attack power. It strikes every enemy within the radius only with Dreadlash 264078 on the owner, which
 // also adds effect 0 percent damage; else it strikes its target alone.
 class spell_warl_dreadbite : public SpellScript
 {
-    static constexpr float DreadstalkerAttackPowerFromSpellPower = 1.06769f;
-
     void FilterTargets(std::list<WorldObject*>& targets) const
     {
         Unit* owner = GetCaster()->GetOwner();
