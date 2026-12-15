@@ -3801,6 +3801,13 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx3 |= SPELL_ATTR3_DOT_STACKING_RULE;
     });
 
+    // Deep Wounds: "If this effect is reapplied, any remaining damage will be added to the new Deep Wounds." The client data
+    // carries no rolling periodic attribute.
+    ApplySpellFix({ 262115 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx10 |= SPELL_ATTR10_ROLLING_PERIODIC;
+    });
+
     // Crafty's Ultra-Advanced Proto-Typical Shortening Blaster
     ApplySpellFix({ 51912 }, [](SpellInfo* spellInfo)
     {
