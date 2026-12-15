@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_20_world_dk_essence_of_the_blood_queen.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_16_characters_bot_rotation_protection_shield_block.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=433925 AND ScriptName='spell_dk_essence_of_the_blood_queen'" == 1
+log Server.log "Spell.*spell_dk_essence_of_the_blood_queen" == 0
