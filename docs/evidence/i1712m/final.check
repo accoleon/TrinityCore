@@ -1,0 +1,10 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_27_world_arms_ret_herald_slayer_procs.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_warr_overwhelming_blades','spell_warr_heroic_might','spell_pal_endless_gleam','spell_pal_walk_into_light_hammer','spell_pal_walk_into_light_wings','spell_pal_blessing_of_anshe')" == 10
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=386634 AND SpellFamilyMask2=278528" == 1
+log Server.log "BotEncounterReport: encounter .* closed kill" >= 3
+log Server.log "Unrelenting Onslaught: " > 0
+log Server.log "Endless Gleam 1263787: " > 0
+log Server.log "Walk Into Light 1263782: .*Blade of Justice" > 0
+log Server.log "Walk Into Light 1263782: .*Holy Power and Blessing" > 0
+log Server.log "Blessing of An'she 445200: " > 0
+log Server.log "Heroic Might: .* spends" > 0
