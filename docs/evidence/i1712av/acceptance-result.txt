@@ -1,0 +1,13 @@
+# after5 boot (pulls 16 17 18), migration named 2026_12_15_15:
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_15_15_world
+PASS  2  db  9 == 9  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  3  log  3 >= 3  BotEncounterReport: encounter [0-9]+ 'The Twin Fangs' .* clo
+PASS  4  log  0 == 0  BotEncounterReport: encounter [0-9]+ 'The Twin Fangs' .* clo
+check: 4 passed, 0 failed
+
+# after the rename to 2026_12_15_16 (bots tip holds 2026_12_15_15_world_deadly_venom_players_only), a boot with no pulls: line 3 reads this boot's Server.log
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_15_16_world
+PASS  2  db  9 == 9  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+FAIL  3  log  0 >= 3  BotEncounterReport: encounter [0-9]+ 'The Twin Fangs' .* clo
+PASS  4  log  0 == 0  BotEncounterReport: encounter [0-9]+ 'The Twin Fangs' .* clo
+check: 3 passed, 1 failed

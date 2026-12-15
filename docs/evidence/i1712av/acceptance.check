@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_16_world_feral_aggravate_wounds_twin_claw.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dru_aggravate_wounds','spell_dru_twin_claw','spell_dru_predator_haste_damage','spell_dru_tigers_fury_bleed_snapshot','spell_dru_overflowing_power_store')" == 9
+log Server.log "BotEncounterReport: encounter [0-9]+ 'The Twin Fangs' .* closed kill" >= 3
+log Server.log "BotEncounterReport: encounter [0-9]+ 'The Twin Fangs' .* closed (wipe|reset)" == 0
