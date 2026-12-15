@@ -25,34 +25,40 @@ when knows(22812) and self_level >= 10 and ready(22812) and in_combat and self_h
 when knows(1126) and self_level >= 9 and ready(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and not weapon_imbued(1126) and not poison_class_up(1126) and not heal_not_needed(1126) and not dot_still_running(1126) -> cast 1126
 # step 3: 768 Cat Form
 when knows(768) and self_level >= 10 and ready(768) and in_combat and not own_aura_up(768) and not weapon_imbued(768) and not poison_class_up(768) and not heal_not_needed(768) and not dot_still_running(768) -> cast 768
-# step 4: 5217 Tiger's Fury
-when knows(5217) and self_level >= 10 and ready(5217) and in_combat and not own_aura_up(5217) and not weapon_imbued(5217) and not poison_class_up(5217) and not heal_not_needed(5217) and not dot_still_running(5217) -> cast 5217
-# step 5: 1822 Rake
-when knows(1822) and self_level >= 10 and ready(1822) and in_combat and not own_aura_up(1822) and not weapon_imbued(1822) and not poison_class_up(1822) and not heal_not_needed(1822) and not dot_still_running(1822) -> cast 1822
-# step 6: 106951 Berserk
-when knows(106951) and self_level >= 10 and ready(106951) and in_combat and not own_aura_up(106951) and not weapon_imbued(106951) and not poison_class_up(106951) and not heal_not_needed(106951) and not dot_still_running(106951) -> cast 106951
-# step 7: 1244258 Chomp
+# step 4: 5217 Tiger's Fury (on cooldown; Killing Strikes makes the first one after entering combat give Ravage)
+when knows(5217) and self_level >= 10 and ready(5217) and in_combat and victim and not own_aura_up(5217) -> cast 5217
+# step 5: 106951 Berserk
+when knows(106951) and self_level >= 10 and ready(106951) and in_combat and victim and not own_aura_up(106951) -> cast 106951
+# step 6: 1244258 Chomp
 when knows(1244258) and self_level >= 10 and ready(1244258) and in_combat and not own_aura_up(1244258) and not weapon_imbued(1244258) and not poison_class_up(1244258) and not heal_not_needed(1244258) and not dot_still_running(1244258) -> cast 1244258
-# The finishers (Primal Wrath, Rip, Ferocious Bite) wait for 5 combo points (power 4), as SimulationCraft's Feral list
-# spends them; a finisher at 1-2 points spent each point at once and kept Primal Wrath and Rip from ever being
-# affordable. Ferocious Bite also goes under Apex Predator's Craving 391882 (a free bite at full damage).
-# step 8: 285381 Primal Wrath (Rip on every enemy within 8 yd of the druid)
-when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and power(4) >= 5 and enemies_within(8) >= 2 -> cast 285381 victim
-# step 9: 1079 Rip
-when knows(1079) and self_level >= 21 and ready(1079) and in_combat and power(4) >= 5 and not own_aura_up(1079) and not weapon_imbued(1079) and not poison_class_up(1079) and not heal_not_needed(1079) and not dot_still_running(1079) -> cast 1079
-# step 10: 1249752 Waiting for Energy
+# step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, as SimulationCraft's Feral list does)
+when knows(274837) and self_level >= 10 and ready(274837) and in_combat and victim and power(4) <= 2 -> cast 274837 victim
+# step 8: 1243807 Frantic Frenzy
+when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and victim and power(4) <= 2 -> cast 1243807 victim
+# step 9: 391528 Convoke the Spirits (inside Tiger's Fury)
+when knows(391528) and self_level >= 48 and ready(391528) and in_combat and victim and has_aura(5217) -> cast 391528 victim
+# The finishers wait for 5 combo points (power 4), as SimulationCraft's Feral list spends them; Ferocious Bite also goes
+# under Apex Predator's Craving 391882 (a free bite at full damage). Ravage 441585 turns the Ferocious Bite cast into
+# Ravage 441591. Two enemies in cleave range of the target (the twins of The Twin Fangs) make Primal Wrath the Rip: it
+# puts Rip on every enemy within 10 yd, refreshed when the target's or a boss's Rip has 6.5 s or less left.
+# step 10: 22568 Ferocious Bite (Apex Predator's Craving)
+when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim and has_aura(391882) -> cast 22568 victim
+# step 11: 285381 Primal Wrath
+when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and power(4) >= 5 and target_enemies_within(8) >= 2 and (target_aura_remaining(1079) <= 6500 or boss_missing_my_aura(1079, 6500)) -> cast 285381 victim
+# step 12: 1079 Rip (one target)
+when knows(1079) and self_level >= 21 and ready(1079) and in_combat and victim and power(4) >= 5 and target_enemies_within(8) < 2 and target_aura_remaining(1079) <= 7200 -> cast 1079 victim
+# step 13: 22568 Ferocious Bite
+when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim and power(4) >= 5 -> cast 22568 victim
+# The builders run below 5 combo points: Rake kept on the target and on every boss (its bleed 155722 refreshed at
+# 4.5 s left), Swipe on two or more enemies in cleave range of the target (the retail Feral on The Twin Fangs builds
+# with Swipe, 17 casts a minute, and Shreds 1.5 a minute), else Shred.
+# step 14: 1822 Rake (target)
+when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_aura_remaining(155722) <= 4500 -> cast 1822 victim
+# step 15: 1822 Rake (another boss)
+when knows(1822) and self_level >= 10 and ready(1822) and in_combat and power(4) <= 4 and boss_missing_my_aura(155722, 4500) -> cast 1822 boss_missing_my_aura(155722, 4500)
+# step 16: 1249752 Waiting for Energy
 when knows(1249752) and self_level >= 10 and ready(1249752) and in_combat and not own_aura_up(1249752) and not weapon_imbued(1249752) and not poison_class_up(1249752) and not heal_not_needed(1249752) and not dot_still_running(1249752) -> cast 1249752
-# step 11: 22568 Ferocious Bite
-when knows(22568) and self_level >= 7 and ready(22568) and in_combat and (power(4) >= 5 or has_aura(391882)) and not own_aura_up(22568) and not weapon_imbued(22568) and not poison_class_up(22568) and not heal_not_needed(22568) and not dot_still_running(22568) -> cast 22568
-# step 12: 274837 Feral Frenzy
-when knows(274837) and self_level >= 10 and ready(274837) and in_combat and not own_aura_up(274837) and not weapon_imbued(274837) and not poison_class_up(274837) and not heal_not_needed(274837) and not dot_still_running(274837) -> cast 274837
-# step 13: 1243807 Frantic Frenzy
-when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and not own_aura_up(1243807) and not weapon_imbued(1243807) and not poison_class_up(1243807) and not heal_not_needed(1243807) and not dot_still_running(1243807) -> cast 1243807
-# step 14: 391528 Convoke the Spirits
-when knows(391528) and self_level >= 48 and ready(391528) and in_combat and not own_aura_up(391528) and not weapon_imbued(391528) and not poison_class_up(391528) and not heal_not_needed(391528) and not dot_still_running(391528) -> cast 391528
-# step 15: 8921 Moonfire
-when knows(8921) and self_level >= 10 and ready(8921) and in_combat and not own_aura_up(8921) and not weapon_imbued(8921) and not poison_class_up(8921) and not heal_not_needed(8921) and not dot_still_running(8921) -> cast 8921
-# step 16: 213764 Swipe (every enemy within 8 yd of the druid)
-when knows(213764) and self_level >= 10 and ready(213764) and victim and in_combat and enemies_within(8) >= 2 -> cast 213764 victim
-# step 17: 5221 Shred
-when knows(5221) and self_level >= 5 and ready(5221) and in_combat and not own_aura_up(5221) and not weapon_imbued(5221) and not poison_class_up(5221) and not heal_not_needed(5221) and not dot_still_running(5221) -> cast 5221
+# step 17: 213764 Swipe (every enemy within 8 yd of the druid)
+when knows(213764) and self_level >= 10 and ready(213764) and victim and in_combat and power(4) <= 4 and target_enemies_within(8) >= 2 -> cast 213764 victim
+# step 18: 5221 Shred
+when knows(5221) and self_level >= 5 and ready(5221) and in_combat and victim and power(4) <= 4 -> cast 5221 victim

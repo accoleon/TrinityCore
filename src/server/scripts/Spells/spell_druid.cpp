@@ -49,7 +49,15 @@ enum DruidCreatures
 enum DruidSpells
 {
     SPELL_DRUID_ABUNDANCE                      = 207383,
+    SPELL_DRUID_BERSERK_CAT                    = 106951,
     SPELL_DRUID_FERAL_FRENZY_STRIKE            = 274838,
+    SPELL_DRUID_KILLING_STRIKES                = 441824,
+    SPELL_DRUID_KILLING_STRIKES_COMBAT         = 441827,
+    SPELL_DRUID_PRIMAL_WRATH                   = 285381,
+    SPELL_DRUID_RAVAGE_CAT                     = 441591,
+    SPELL_DRUID_RIP                            = 1079,
+    SPELL_DRUID_SOUL_OF_THE_FOREST_CAT         = 158476,
+    SPELL_DRUID_SOUL_OF_THE_FOREST_ENERGIZE    = 114113,
     SPELL_DRUID_LIMB_FROM_LIMB                 = 1271540,
     SPELL_DRUID_MOMENT_OF_CLARITY              = 236068,
     SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE = 441585,
@@ -1312,6 +1320,200 @@ class spell_dru_ravage_consume : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_dru_ravage_consume::HandleAfterCast);
+    }
+};
+
+// 285381 - Primal Wrath
+// a finisher: each enemy hit takes the direct damage times (1 + combo points spent) and gets Rip 1079 for
+// effect 1 seconds times (1 + combo points spent); Rip's own 4 s base duration is scaled to that
+class spell_dru_primal_wrath : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_RIP })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    int32 ComboPoints() const
+    {
+        return GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= float(1 + ComboPoints());
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        SpellInfo const* rip = sSpellMgr->AssertSpellInfo(SPELL_DRUID_RIP, GetCastDifficulty());
+        int32 ripBaseMs = rip->GetDuration();
+        if (ripBaseMs <= 0)
+            return;
+
+        int32 durationMs = GetEffectInfo(EFFECT_1).CalcValue(caster) * IN_MILLISECONDS * (1 + ComboPoints());
+        caster->CastSpell(GetHitUnit(), SPELL_DRUID_RIP, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .SpellValueOverrides = { { SPELLVALUE_DURATION_PCT, SpellEffectValue(100.0 * durationMs / ripBaseMs) } }
+        });
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dru_primal_wrath::CalculateDamage);
+        OnEffectHitTarget += SpellEffectFn(spell_dru_primal_wrath::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 158476 - Soul of the Forest (Feral)
+// registered on the Cat Form finishers (Ferocious Bite, Ravage, Rip, Primal Wrath, Maim): the druid gains
+// effect 0 Energy per combo point the finisher spent, through Soul of the Forest 114113
+class spell_dru_soul_of_the_forest_cat : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_SOUL_OF_THE_FOREST_ENERGIZE })
+            && ValidateSpellEffect({ { SPELL_DRUID_SOUL_OF_THE_FOREST_CAT, EFFECT_0 } });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* soul = caster->GetAuraEffect(SPELL_DRUID_SOUL_OF_THE_FOREST_CAT, EFFECT_0);
+        if (!soul)
+            return;
+
+        int32 comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        if (comboPoints <= 0)
+            return;
+
+        caster->CastSpell(caster, SPELL_DRUID_SOUL_OF_THE_FOREST_ENERGIZE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, soul->GetAmount() * comboPoints } }
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_soul_of_the_forest_cat::HandleAfterCast);
+    }
+};
+
+// 5221 - Shred, 1822 - Rake, 106785 - Swipe, 202028 - Brutal Slash, 155625 - Moonfire (Cat Form)
+// Berserk 106951 effect 1: a combo point generator the druid casts (not a triggered one) generates that many
+// more combo points
+class spell_dru_berserk_combo_generator : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_DRUID_BERSERK_CAT, EFFECT_1 } });
+    }
+
+    void HandleEnergize(SpellEffIndex /*effIndex*/)
+    {
+        if (GetEffectInfo().MiscValue != POWER_COMBO_POINTS || GetEffectValue() <= 0 || GetSpell()->IsTriggered())
+            return;
+
+        if (AuraEffect const* berserk = GetCaster()->GetAuraEffect(SPELL_DRUID_BERSERK_CAT, EFFECT_1))
+            SetEffectValue(GetEffectValue() + berserk->GetAmount());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_berserk_combo_generator::HandleEnergize, EFFECT_ALL, SPELL_EFFECT_ENERGIZE);
+    }
+};
+
+// 159286 - Primal Fury
+// in Cat Form, a critical strike (spell_proc HitMask) of a combo point generator the druid cast generates one more
+// combo point; a periodic tick, a finisher or a triggered strike does not
+class spell_dru_primal_fury : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        if (GetTarget()->GetShapeshiftForm() != FORM_CAT_FORM)
+            return false;
+
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!procSpell || !spellInfo || procSpell->IsTriggered())
+            return false;
+
+        if (procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS))
+            return false;
+
+        return std::ranges::any_of(spellInfo->GetEffects(), [](SpellEffectInfo const& effect)
+        {
+            return effect.IsEffect(SPELL_EFFECT_ENERGIZE) && effect.MiscValue == POWER_COMBO_POINTS && effect.BasePoints > 0.0f;
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_primal_fury::CheckProc);
+    }
+};
+
+// 441824 - Killing Strikes (Druid of the Claw)
+// Ravage 441591 grants Killing Strikes 441825 (effect 0's trigger); entering combat arms 441827, and the first
+// Tiger's Fury after it makes the next Ferocious Bite Ravage
+class spell_dru_killing_strikes : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_KILLING_STRIKES_COMBAT, SPELL_DRUID_RAVAGE_CAT });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id == SPELL_DRUID_RAVAGE_CAT;
+    }
+
+    void HandleEnterLeaveCombat(bool isNowInCombat) const
+    {
+        Unit* target = GetTarget();
+        if (isNowInCombat)
+            target->CastSpell(target, SPELL_DRUID_KILLING_STRIKES_COMBAT, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        else
+            target->RemoveAurasDueToSpell(SPELL_DRUID_KILLING_STRIKES_COMBAT);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_killing_strikes::CheckProc);
+        OnEnterLeaveCombat += AuraEnterLeaveCombatFn(spell_dru_killing_strikes::HandleEnterLeaveCombat);
+    }
+};
+
+// 5217 - Tiger's Fury
+// spends Killing Strikes 441827 for Ravage 441585
+class spell_dru_tigers_fury_killing_strikes : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_KILLING_STRIKES_COMBAT, SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(SPELL_DRUID_KILLING_STRIKES_COMBAT))
+            return;
+
+        caster->RemoveAurasDueToSpell(SPELL_DRUID_KILLING_STRIKES_COMBAT);
+        caster->CastSpell(caster, SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_tigers_fury_killing_strikes::HandleAfterCast);
     }
 };
 
@@ -5649,6 +5851,12 @@ void AddSC_druid_spell_scripts()
     RegisterSpellAndAuraScriptPair(spell_dru_feral_frenzy, spell_dru_feral_frenzy_aura);
     RegisterSpellScript(spell_dru_ravage);
     RegisterSpellScript(spell_dru_ravage_consume);
+    RegisterSpellScript(spell_dru_primal_wrath);
+    RegisterSpellScript(spell_dru_soul_of_the_forest_cat);
+    RegisterSpellScript(spell_dru_berserk_combo_generator);
+    RegisterSpellScript(spell_dru_primal_fury);
+    RegisterSpellScript(spell_dru_killing_strikes);
+    RegisterSpellScript(spell_dru_tigers_fury_killing_strikes);
     RegisterSpellScript(spell_dru_flower_walk);
     RegisterSpellScript(spell_dru_flower_walk_heal);
     RegisterSpellScript(spell_dru_forms_trinket);
