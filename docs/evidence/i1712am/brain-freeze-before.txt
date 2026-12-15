@@ -1,0 +1,28 @@
+# Brain Freeze trace, before wave (pulls 1-4), from Server.log.2026-12-15_19-18-05 (archived): counts per bot
+## rolls (spell_mage_brain_freeze AfterCast on 116 / 431044; talent = 190447 effect 0 aura present)
+     37 BrainFreezeDbg: 'Disorthortmc' cast 116 talent=true amount=36.000001430511475
+     33 BrainFreezeDbg: 'Disorthortmd' cast 116 talent=true amount=36.000001430511475
+     41 BrainFreezeDbg: 'Kiazothoma' cast 431044 talent=true amount=31.49999976158142
+     37 BrainFreezeDbg: 'Kiazothomb' cast 431044 talent=true amount=31.49999976158142
+     35 BrainFreezeDbg: 'Kroudorkremc' cast 431044 talent=true amount=31.49999976158142
+     41 BrainFreezeDbg: 'Kroudorkremd' cast 431044 talent=true amount=31.49999976158142
+## procs (CastSpell 190446 result, 0 = SPELL_CAST_OK; HasAura after)
+     10 BrainFreezeDbg: 'Disorthortmc' cast 190446 result=0 hasAura=true
+     13 BrainFreezeDbg: 'Disorthortmd' cast 190446 result=0 hasAura=true
+     13 BrainFreezeDbg: 'Kiazothoma' cast 190446 result=0 hasAura=true
+     10 BrainFreezeDbg: 'Kiazothomb' cast 190446 result=0 hasAura=true
+     15 BrainFreezeDbg: 'Kroudorkremc' cast 190446 result=0 hasAura=true
+     17 BrainFreezeDbg: 'Kroudorkremd' cast 190446 result=0 hasAura=true
+## Flurry casts (190446 up at BeforeCast)
+     10 BrainFreezeDbg: 'Disorthortmc' Flurry before cast hasAura=false
+     10 BrainFreezeDbg: 'Disorthortmc' Flurry before cast hasAura=true
+     10 BrainFreezeDbg: 'Disorthortmd' Flurry before cast hasAura=false
+     13 BrainFreezeDbg: 'Disorthortmd' Flurry before cast hasAura=true
+     10 BrainFreezeDbg: 'Kiazothoma' Flurry before cast hasAura=false
+     13 BrainFreezeDbg: 'Kiazothoma' Flurry before cast hasAura=true
+     11 BrainFreezeDbg: 'Kiazothomb' Flurry before cast hasAura=false
+     10 BrainFreezeDbg: 'Kiazothomb' Flurry before cast hasAura=true
+     10 BrainFreezeDbg: 'Kroudorkremc' Flurry before cast hasAura=false
+     15 BrainFreezeDbg: 'Kroudorkremc' Flurry before cast hasAura=true
+     10 BrainFreezeDbg: 'Kroudorkremd' Flurry before cast hasAura=false
+     17 BrainFreezeDbg: 'Kroudorkremd' Flurry before cast hasAura=true
