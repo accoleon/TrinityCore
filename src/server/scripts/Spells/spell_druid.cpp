@@ -1762,6 +1762,46 @@ class spell_dru_twin_claw : public AuraScript
     }
 };
 
+// 449864 - Predator
+// effect 0 (the combo point generators' direct damage) holds effect 1 percent of the druid's haste, read each period; ModHaste is
+// the melee attack-time multiplier (1 / (1 + haste))
+class spell_dru_predator_haste_damage : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void UpdateBonus(AuraEffect const* aurEff) const
+    {
+        AuraEffect* bonus = GetEffect(EFFECT_0);
+        float const modHaste = GetTarget()->m_unitData->ModHaste;
+        if (!bonus || modHaste <= 0.0f)
+            return;
+
+        float const hastePct = std::max((1.0f / modHaste - 1.0f) * 100.0f, 0.0f);
+        SpellEffectValue const amount = CalculatePct(hastePct, aurEff->GetAmount());
+        if (bonus->GetAmount() != amount)
+            bonus->ChangeAmount(amount);
+    }
+
+    void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        UpdateBonus(aurEff);
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff) const
+    {
+        UpdateBonus(aurEff);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_predator_haste_damage::HandleApply, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_predator_haste_damage::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
 // 5217 - Tiger's Fury
 // Savage Fury 449645 grants 449646; spends Killing Strikes 441827 for Ravage 441585
 class spell_dru_tigers_fury_killing_strikes : public SpellScript
@@ -6143,6 +6183,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_ravage_dreadful_wound);
     RegisterSpellScript(spell_dru_aggravate_wounds);
     RegisterSpellScript(spell_dru_twin_claw);
+    RegisterSpellScript(spell_dru_predator_haste_damage);
     RegisterSpellScript(spell_dru_flower_walk);
     RegisterSpellScript(spell_dru_flower_walk_heal);
     RegisterSpellScript(spell_dru_forms_trinket);
