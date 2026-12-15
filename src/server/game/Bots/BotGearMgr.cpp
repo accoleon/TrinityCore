@@ -842,9 +842,10 @@ BotRewardPick BotGearMgr::PickBestQuestReward(Player* bot, uint32 questId) const
     {
         // Judge the candidate exactly as the equip path would: a temporary item
         // created with the context the core uses when it hands the reward out
-        // (ItemContext::Quest_Reward). The reward's random bonus list is left off -
-        // it is rolled per instance, and the ranking is by base stats.
-        std::unique_ptr<Item> const reward = MakeScoreProbe(candidates[c].ItemId, ItemContext::Quest_Reward, bot, false);
+        // (ItemContext::Quest_Reward), with the context's default bonus lists the core
+        // adds to it (a scaling reward's required level and item level come from them).
+        // The reward's random bonus list is left off - it is rolled per instance.
+        std::unique_ptr<Item> const reward = MakeScoreProbe(candidates[c].ItemId, ItemContext::Quest_Reward, bot, true);
         if (!reward)
             continue;
 
@@ -980,7 +981,11 @@ bool BotGearMgr::PassesGates(Item* item, Player* bot, BotGearVerdict& verdict) c
         return false;
     }
 
-    InventoryResult const coreResult = bot->CanUseItem(proto);
+    // The item's own required level, not the template's: a scaling bonus (a quest reward that scales to
+    // the player's level) lowers it far below the template's base required level.
+    InventoryResult coreResult = bot->CanUseItem(proto, true);
+    if (coreResult == EQUIP_ERR_OK && bot->GetLevel() < uint32(std::max(item->GetRequiredLevel(), 0)))
+        coreResult = EQUIP_ERR_CANT_EQUIP_LEVEL_I;
     if (coreResult != EQUIP_ERR_OK)
     {
         // A required level the bot has not reached is the one failure that goes
