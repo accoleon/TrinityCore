@@ -2559,6 +2559,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         state.RestExit = "casting";
         return;
     }
+    // The critical vendor trip's yak summon owns the bot until its vendor is seated or the trip ends: the target
+    // layer's approach lane and the step's travel and action, which dismount a walking bot, wait for it.
+    if (sBotVendorMgr->IsSummoning(bot) && sBotVendorMgr->Update(bot))
+    {
+        RefreshStepBudget(state, now);
+        state.RestExit = "vendor visit";
+        return;
+    }
     state.RestExit = "step action";
 
     // The aura an earlier self-buff use row of this quest put up is kept up on the quest's later rows

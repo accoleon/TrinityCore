@@ -84,6 +84,9 @@ public:
     /// @return true while the visit owns the bot's movement.
     bool Update(Player* bot, Position const* heading = nullptr);
 
+    /// The critical trip's yak is cast and its vendor not yet seated: the trip owns the bot's mount and movement.
+    bool IsSummoning(Player const* bot) const;
+
     /// The bot's entry in BotMgr::LogoutBot's teardown list: its visit state (a walk, a yak summon, a
     /// walk-out or a hearth in progress) and its visit history. A relog starts with no visit.
     void StopBot(ObjectGuid guid);

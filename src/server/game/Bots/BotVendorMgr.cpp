@@ -113,6 +113,13 @@ void BotVendorMgr::StopBot(ObjectGuid guid)
     // 10 minutes across a step relog, or the relogged bot walks straight back to it.
 }
 
+bool BotVendorMgr::IsSummoning(Player const* bot) const
+{
+    std::lock_guard<std::mutex> lock(_stateMutex);
+    auto const itr = _state.find(bot->GetGUID());
+    return itr != _state.end() && itr->second.Summoning;
+}
+
 std::size_t BotVendorMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
     std::lock_guard<std::mutex> lock(_stateMutex);
