@@ -1,0 +1,9 @@
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_29_world_feral_frenzy_ravage_tyrant.sql'" == 1
+db world "SELECT COUNT(*) FROM disables WHERE sourceType = 0 AND entry = 196278 AND flags = 64" == 1
+db world "SELECT Chance FROM spell_proc WHERE SpellId = 16864" == 100
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id, ScriptName) IN ((274837,'spell_dru_feral_frenzy'),(441583,'spell_dru_ravage'),(441591,'spell_dru_ravage_consume'),(441591,'spell_dru_ferocious_bite'),(1264093,'spell_warl_burning_cleave'))" == 5
+log Server.log "Implosion 196278: .* hits" > 0
+log Server.log "Implosion 196277: .* result 71" == 0
+log DmgCalc.log "spell 274838 " > 0
+log DmgCalc.log "spell 441591 " > 0
+log DmgCalc.log "caster 17252 .* spell 30213 " > 0
