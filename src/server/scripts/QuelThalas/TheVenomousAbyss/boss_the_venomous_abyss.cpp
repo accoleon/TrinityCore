@@ -3262,8 +3262,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     static constexpr Milliseconds CausticSplashInterval = 380ms;
     static constexpr uint32 CausticGlobuleFlightMinMs = 1800;
     static constexpr uint32 CausticGlobuleFlightMaxMs = 8600;
-    // How far from the deluge's target a splash lands.
-    static constexpr float CausticSplashMinYd = 2.0f;
+    // How far from the deluge's target a splash lands: never on the target itself (retail raid finder kills: no splash
+    // strikes the deluge's target), at most CausticSplashMaxYd.
+    static constexpr float CausticSplashClearYd = 0.5f;
     static constexpr float CausticSplashMaxYd = 12.0f;
 
     // Where Venomous Emergence raises the three Spawn of Vexhul, facing the platform.
@@ -3480,7 +3481,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         target = TankTarget();
                     if (target)
                     {
-                        Position const splash = RandomFloorPoint(me, target->GetPosition(), CausticSplashMinYd, CausticSplashMaxYd);
+                        float const minYd = BotHazard::GetAreaSpellRadius(SPELL_CAUSTIC_DELUGE_SPLASH, me) + target->GetCombatReach()
+                            + CausticSplashClearYd;
+                        Position const splash = RandomFloorPoint(me, target->GetPosition(), minYd, std::max(minYd, CausticSplashMaxYd));
                         LogAbility(me, DATA_TWIN_FANGS, SPELL_CAUSTIC_DELUGE_SPLASH, nullptr, "acid splash");
                         me->CastSpell(splash, SPELL_CAUSTIC_DELUGE_SPLASH, Triggered());
                         for (Player* player : RandomPlayers(me, 1))
