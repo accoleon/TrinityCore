@@ -23,6 +23,7 @@
 #include "BotHazardMgr.h"
 #include "Containers.h"
 #include "Creature.h"
+#include "DB2Stores.h"
 #include "GameTime.h"
 #include "InstanceScript.h"
 #include "Log.h"
@@ -6225,12 +6226,15 @@ class spell_ithraz_stone_breaker_shatter : public SpellScript
 };
 
 // 1297338 - Deadly Venom: the venom liquid's periodic damage (LiquidType 1294, its SpellID 1315732 triggers it every
-// second), a share of the victim's maximum health per tick: the effect's base points per difficulty.
+// second), the same for every victim: the effect's base points per difficulty as a percent of the expected creature
+// spell damage at the victim's level, never the victim's own maximum health.
 class spell_deadly_venom_liquid : public AuraScript
 {
     void CalculateDamage(AuraEffect const* aurEff, Unit const* victim, int32& damage, int32& flatMod, float& pctMod) const
     {
-        damage = int32(victim->CountPctFromMaxHealth(aurEff->GetSpellEffectInfo().BasePoints));
+        float const expected = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::CreatureSpellDamage, victim->GetLevel(), -2, 0, CLASS_NONE,
+            sDB2Manager.GetActiveMythicPlusMilestoneSeason());
+        damage = int32(std::round(expected * aurEff->GetSpellEffectInfo().BasePoints / 100.0f));
         flatMod = 0;
         pctMod = 1.0f;
     }
