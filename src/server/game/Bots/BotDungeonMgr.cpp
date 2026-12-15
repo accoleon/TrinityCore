@@ -4146,9 +4146,13 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     if (movementOverridden || run.Wipe)
     {
         crossRow("dropped").Str("why", movementOverridden ? "hazard" : "wipe").Emit();
+        // A swim hop a mechanic cut short leaves the bot in the pool: its link is free again for the next probe.
         if (hop.Swim)
+        {
+            _navLinkCooldown[bot->GetGUID()].erase(hop.LinkId);
             TC_LOG_INFO("bots", "Bot '{}' swim link {} dropped ({}) at ({:.1f}, {:.1f}, {:.1f})", bot->GetName(), hop.LinkId,
                 movementOverridden ? "hazard" : "wipe", bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        }
         _navHops.erase(it);
         return false;
     }

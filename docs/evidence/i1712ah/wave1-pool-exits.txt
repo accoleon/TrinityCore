@@ -1,0 +1,27 @@
+placed       bot            into     to                     platform_s first platform event at    swim_hop_s swim rows
+08:37:44.868 Theizakqa      bed      (700, 8, 444.8)               3.7 (686.7, 10.0, 468.1)              0.0 77:hop,77:dropped
+08:37:46.060 Varvothqa      bed      (650, -52, 444.8)            10.7 (683.9, -15.3, 467.9)               - 73:refused
+08:37:47.254 Lougaemqa      surface  (690, -22, 466.2)             7.1 (684.7, -15.9, 467.6)               - 
+08:37:48.447 Salelsqa       surface  (660, -40, 466.2)             3.3 (650.1, -37.4, 467.6)               - 
+08:37:49.637 Theizakqb      bed      (700, 8, 444.8)              11.5 (688.9, -8.7, 467.6)              0.0 77:hop,77:dropped,76:hop,76:dropped,78:refused,74:hop
+08:37:50.822 Varvothqb      bed      (650, -52, 444.8)             7.0 (661.9, -26.9, 468.5)             3.0 71:hop,71:crossed
+08:37:52.014 Lougaemqb      surface  (690, -22, 466.2)             1.0 (684.7, -15.6, 467.7)               - 
+08:37:53.203 Salelsqb       surface  (660, -40, 466.2)            30.2 (650.3, -37.5, 467.5)               - 
+08:37:54.393 Theizakqc      bed      (700, 8, 444.8)               3.3 (689.5, 9.1, 467.5)               0.0 77:hop
+08:37:55.579 Varvothqc      bed      (650, -52, 444.8)            11.6 (688.8, -9.5, 467.7)              8.0 74:hop
+08:37:56.769 Lougaemqc      surface  (690, -22, 466.2)             1.2 (683.6, -14.0, 468.4)               - 
+08:37:57.960 Salelsqc       surface  (660, -40, 466.2)            24.7 (650.3, -37.4, 467.5)               - 
+08:39:10.647 Kiazothoqa     bed      (700, -30, 444.8)             6.9 (688.0, -9.0, 467.6)              3.4 74:hop
+08:39:11.834 Liagletoxqa    bed      (620, -60, 444.8)           115.8 (665.4, 24.8, 468.4)            112.3 80:hop,80:dropped
+08:39:13.018 Beteixqa       bed      (610, 0, 444.8)               7.0 (636.7, 7.4, 467.9)               3.4 81:hop
+08:39:14.202 Salelsqa       surface  (650, -55, 466.2)             4.0 (640.6, -42.0, 467.6)               - 
+08:39:15.387 Kiazothoqb     bed      (700, -30, 444.8)             7.2 (685.9, -9.0, 468.2)              3.4 74:hop,74:crossed
+08:39:16.571 Liagletoxqb    bed      (620, -60, 444.8)             4.8 (635.6, -47.0, 467.7)             2.0 61:hop
+08:39:17.759 Beteixqb       bed      (610, 0, 444.8)               6.1 (624.3, -17.9, 468.4)             1.1 57:hop,57:dropped
+08:39:18.943 Salelsqb       surface  (650, -55, 466.2)             3.6 (640.5, -41.9, 467.8)               - 
+08:39:20.126 Kiazothoqc     bed      (700, -30, 444.8)             6.9 (688.9, -9.2, 467.7)              3.6 74:hop
+08:39:21.309 Liagletoxqc    bed      (620, -60, 444.8)            76.9 (638.2, -42.4, 468.3)            63.3 59:hop,59:dropped,66:refused,61:hop,61:dropped
+08:39:22.504 Beteixqc       bed      (610, 0, 444.8)              10.9 (679.0, -3.5, 468.4)                - 62:refused,75:refused
+08:39:23.690 Salelsqc       surface  (650, -55, 466.2)             4.1 (641.1, -42.7, 467.5)               - 
+bed: 15/15 reached the platform, median 7.0 s, worst 115.8 s
+surface: 9/9 reached the platform, median 4.0 s, worst 30.2 s
