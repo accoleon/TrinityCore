@@ -5457,6 +5457,62 @@ class spell_item_rite_of_the_hashey : public AuraScript
     SpellEffIndex _chosen = EFFECT_0;
 };
 
+// 1236994 - Potion of Recklessness: "Gain $s2 of your highest secondary stat while losing $s6 of your lowest secondary stat".
+// Effects 1-4 raise Critical Strike, Haste, Versatility and Mastery rating and effects 5-8 lower them in the same order (the
+// aura tooltip's $?e1..e4 / $?e5..e8): only the effect of the drinker's highest rating and the one of its lowest keep their
+// amount.
+class spell_item_potion_of_recklessness : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_8 } });
+    }
+
+    bool Load() override
+    {
+        Player const* player = GetUnitOwner()->ToPlayer();
+        if (!player)
+            return true;
+
+        auto const& ratings = player->m_activePlayerData->CombatRatings;
+        auto best = [&](std::initializer_list<CombatRating> list)
+        {
+            int32 value = 0;
+            for (CombatRating cr : list)
+                value = std::max(value, int32(ratings[cr]));
+            return value;
+        };
+        std::array<int32, 4> const values = { best({ CR_CRIT_MELEE, CR_CRIT_RANGED, CR_CRIT_SPELL }),
+            best({ CR_HASTE_MELEE, CR_HASTE_RANGED, CR_HASTE_SPELL }), best({ CR_VERSATILITY_DAMAGE_DONE }), best({ CR_MASTERY }) };
+        _highest = uint8(std::distance(values.begin(), std::ranges::max_element(values)));
+        _lowest = uint8(std::distance(values.begin(), std::ranges::min_element(values)));
+        return true;
+    }
+
+    void CalculateGain(AuraEffect const* aurEff, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        if (aurEff->GetEffIndex() != EFFECT_1 + _highest)
+            amount = 0;
+    }
+
+    void CalculateLoss(AuraEffect const* aurEff, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        if (aurEff->GetEffIndex() != EFFECT_5 + _lowest)
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        for (SpellEffIndex effIndex : { EFFECT_1, EFFECT_2, EFFECT_3, EFFECT_4 })
+            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_potion_of_recklessness::CalculateGain, effIndex, SPELL_AURA_MOD_RATING);
+        for (SpellEffIndex effIndex : { EFFECT_5, EFFECT_6, EFFECT_7, EFFECT_8 })
+            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_potion_of_recklessness::CalculateLoss, effIndex, SPELL_AURA_MOD_RATING);
+    }
+
+    uint8 _highest = 0;
+    uint8 _lowest = 0;
+};
+
 // 1291728 - Zul'jin's Guillotine Technique: "You have a chance to follow up your attacks with Guillotine, hurling a massive axe
 // in an arc at your target to deal $s1 Physical damage. Damage increased by $s2% for every 1% health the target is missing."
 // eff0 is a dummy carrying the item-scaled damage; DB2 procs it (3 procs per minute) and this script casts Guillotine 1306604,
@@ -5673,4 +5729,5 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_latent_purifier_heal);
     RegisterSpellScript(spell_item_arcanoweave_lining);
     RegisterSpellScript(spell_item_zuljins_guillotine_technique);
+    RegisterSpellScript(spell_item_potion_of_recklessness);
 }
