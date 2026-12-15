@@ -55,6 +55,7 @@ enum DruidSpells
     SPELL_DRUID_DREADFUL_WOUND                 = 441812,
     SPELL_DRUID_TWIN_CLAW_CAT                  = 1271636,
     SPELL_DRUID_TIGERS_FURY                    = 5217,
+    SPELL_DRUID_OVERFLOWING_POWER              = 405189,
     SPELL_DRUID_RAMPANT_FEROCITY_TALENT        = 391709,
     SPELL_DRUID_RAMPANT_FEROCITY               = 391710,
     SPELL_DRUID_SABERTOOTH_TALENT              = 202031,
@@ -1377,9 +1378,43 @@ class spell_dru_primal_wrath : public SpellScript
     }
 };
 
+// Overflowing Power 405189 (Berserk 106951): the combo points a druid in Berserk generates past the cap are stored as its stacks
+static void StoreOverflowingPower(Unit* druid, int32 gained)
+{
+    if (gained <= 0 || !druid->HasAura(SPELL_DRUID_BERSERK_CAT))
+        return;
+
+    int32 const over = druid->GetPower(POWER_COMBO_POINTS) + gained - druid->GetMaxPower(POWER_COMBO_POINTS);
+    int32 const stackCap = int32(sSpellMgr->AssertSpellInfo(SPELL_DRUID_OVERFLOWING_POWER, DIFFICULTY_NONE)->StackAmount);
+    for (int32 i = 0; i < std::min(over, std::max(stackCap, 1)); ++i)
+        druid->CastSpell(druid, SPELL_DRUID_OVERFLOWING_POWER, TRIGGERED_FULL_MASK);
+}
+
+// 343216 - Berserk (its periodic combo point), 16953 - Primal Fury
+// a combo point past the cap during Berserk is stored by Overflowing Power 405189
+class spell_dru_overflowing_power_store : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_OVERFLOWING_POWER, SPELL_DRUID_BERSERK_CAT });
+    }
+
+    void HandleEnergize(SpellEffIndex /*effIndex*/) const
+    {
+        if (GetEffectInfo().MiscValue == POWER_COMBO_POINTS)
+            StoreOverflowingPower(GetCaster(), int32(GetEffectValue()));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_overflowing_power_store::HandleEnergize, EFFECT_ALL, SPELL_EFFECT_ENERGIZE);
+    }
+};
+
 // 158476 - Soul of the Forest (Feral)
 // registered on the Cat Form finishers (Ferocious Bite, Ravage, Rip, Primal Wrath, Maim): the druid gains
-// effect 0 Energy per combo point the finisher spent, through Soul of the Forest 114113
+// effect 0 Energy per combo point the finisher spent, through Soul of the Forest 114113; the finisher also restores the
+// combo points Overflowing Power 405189 stored
 class spell_dru_soul_of_the_forest_cat : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1391,12 +1426,19 @@ class spell_dru_soul_of_the_forest_cat : public SpellScript
     void HandleAfterCast() const
     {
         Unit* caster = GetCaster();
-        AuraEffect const* soul = caster->GetAuraEffect(SPELL_DRUID_SOUL_OF_THE_FOREST_CAT, EFFECT_0);
-        if (!soul)
-            return;
-
         int32 comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
         if (comboPoints <= 0)
+            return;
+
+        // Overflowing Power 405189: the finisher restores the combo points stored past the cap
+        if (Aura* overflowing = caster->GetAura(SPELL_DRUID_OVERFLOWING_POWER))
+        {
+            caster->EnergizeBySpell(caster, overflowing->GetSpellInfo(), int32(overflowing->GetStackAmount()), POWER_COMBO_POINTS);
+            overflowing->Remove();
+        }
+
+        AuraEffect const* soul = caster->GetAuraEffect(SPELL_DRUID_SOUL_OF_THE_FOREST_CAT, EFFECT_0);
+        if (!soul)
             return;
 
         caster->CastSpell(caster, SPELL_DRUID_SOUL_OF_THE_FOREST_ENERGIZE, CastSpellExtraArgsInit{
@@ -1414,7 +1456,7 @@ class spell_dru_soul_of_the_forest_cat : public SpellScript
 
 // 5221 - Shred, 1822 - Rake, 106785 - Swipe, 202028 - Brutal Slash, 155625 - Moonfire (Cat Form)
 // Berserk 106951 effect 1: a combo point generator the druid casts (not a triggered one) generates that many
-// more combo points
+// more combo points; the points past the cap go to Overflowing Power 405189
 class spell_dru_berserk_combo_generator : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1424,11 +1466,14 @@ class spell_dru_berserk_combo_generator : public SpellScript
 
     void HandleEnergize(SpellEffIndex /*effIndex*/)
     {
-        if (GetEffectInfo().MiscValue != POWER_COMBO_POINTS || GetEffectValue() <= 0 || GetSpell()->IsTriggered())
+        if (GetEffectInfo().MiscValue != POWER_COMBO_POINTS || GetEffectValue() <= 0)
             return;
 
-        if (AuraEffect const* berserk = GetCaster()->GetAuraEffect(SPELL_DRUID_BERSERK_CAT, EFFECT_1))
-            SetEffectValue(GetEffectValue() + berserk->GetAmount());
+        if (!GetSpell()->IsTriggered())
+            if (AuraEffect const* berserk = GetCaster()->GetAuraEffect(SPELL_DRUID_BERSERK_CAT, EFFECT_1))
+                SetEffectValue(GetEffectValue() + berserk->GetAmount());
+
+        StoreOverflowingPower(GetCaster(), int32(GetEffectValue()));
     }
 
     void Register() override
@@ -6218,6 +6263,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_twin_claw);
     RegisterSpellScript(spell_dru_predator_haste_damage);
     RegisterSpellScript(spell_dru_tigers_fury_bleed_snapshot);
+    RegisterSpellScript(spell_dru_overflowing_power_store);
     RegisterSpellScript(spell_dru_flower_walk);
     RegisterSpellScript(spell_dru_flower_walk_heal);
     RegisterSpellScript(spell_dru_forms_trinket);
