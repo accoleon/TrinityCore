@@ -1,0 +1,10 @@
+  70 before   n=16 total  142.4k/s | Divine Storm  17.5/min 1.86h/c    3.2k
+  70 after    n=16 total  147.4k/s | Divine Storm  19.1/min 1.79h/c    3.4k
+  71 before   n= 4 total  235.9k/s | Sweeping Strikes   1.9/min 0.00h/c    0.0k | Cleave   9.6/min 0.72h/c    4.6k | Whirlwind   0.0/min 0.00h/c    0.0k | Bladestorm   0.0/min 0.00h/c   19.9k
+  71 after    n= 4 total  271.0k/s | Sweeping Strikes   2.0/min 0.00h/c    0.0k | Cleave   6.0/min 1.23h/c    5.2k | Whirlwind   0.0/min 0.00h/c    0.0k | Bladestorm   0.0/min 0.00h/c   25.3k
+  73 before   n= 6 total   57.8k/s | Thunder Clap   0.0/min 2.00h/c    0.1k | Revenge  20.3/min 1.35h/c   13.8k
+  73 after    n= 6 total   67.8k/s | Thunder Clap   3.8/min 1.97h/c    4.8k | Revenge  15.2/min 1.33h/c    9.7k
+ 262 before   n= 5 total  127.0k/s | Chain Lightning   0.6/min 2.00h/c    0.6k | Lightning Bolt  11.2/min 0.99h/c   14.6k | Earthquake   0.0/min 0.00h/c    0.0k | Earth Shock   2.5/min 1.00h/c    4.9k | Elemental Blast   2.6/min 0.98h/c   11.3k
+ 262 after    n= 5 total  128.9k/s | Chain Lightning   9.7/min 1.99h/c   11.3k | Lightning Bolt   1.6/min 0.81h/c    2.1k | Earthquake   0.0/min 0.00h/c    0.0k | Earth Shock   2.6/min 1.00h/c    4.6k | Elemental Blast   2.5/min 0.97h/c   10.7k
+ 252 before   n= 3 total   74.1k/s | Epidemic   0.0/min 0.00h/c    0.0k | Death Coil   6.4/min 1.00h/c    1.8k | Death and Decay   2.1/min 22.00h/c    0.5k | Soul Reaper   2.2/min 1.00h/c    1.9k
+ 252 after    n= 3 total   88.4k/s | Epidemic   6.8/min 3.68h/c    2.2k | Death Coil   0.2/min 1.00h/c    0.1k | Death and Decay   2.3/min 21.48h/c    0.6k | Soul Reaper   2.6/min 1.00h/c    2.3k
