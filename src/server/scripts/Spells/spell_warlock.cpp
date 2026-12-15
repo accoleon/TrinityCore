@@ -1005,15 +1005,15 @@ namespace spell_warl_dominion_of_argus_impl
             });
 
         AuraEffect const* every = dominion->GetEffect(EFFECT_0);
-        int32 const casts = std::max(every ? every->GetAmount() : 2, 1);
-        uint8 const stacks = dominion->GetStackAmount() + 1;
+        int32 const casts = std::max<int32>(every ? every->GetAmount() : 2, 1);
+        int32 const stacks = dominion->GetStackAmount() + 1;
         if (stacks > casts)
         {
             dominion->SetStackAmount(1);
             SummonDemon(caster, triggeringSpell);
         }
         else
-            dominion->SetStackAmount(stacks);
+            dominion->SetStackAmount(uint8(stacks));
     }
 }
 
@@ -1658,7 +1658,7 @@ struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
 
         Unit* owner = me->GetOwner();
         if (AuraEffect const* carnivorous = owner ? owner->GetAuraEffect(SPELL_WARLOCK_CARNIVOROUS_STALKERS, EFFECT_0) : nullptr)
-            if (roll_chance_i(carnivorous->GetAmount()))
+            if (roll_chance(carnivorous->GetAmount()))
                 ++_dreadbites;
     }
 
