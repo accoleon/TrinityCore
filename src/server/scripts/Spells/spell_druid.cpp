@@ -51,6 +51,7 @@ enum DruidSpells
     SPELL_DRUID_ABUNDANCE                      = 207383,
     SPELL_DRUID_FERAL_FRENZY_STRIKE            = 274838,
     SPELL_DRUID_LIMB_FROM_LIMB                 = 1271540,
+    SPELL_DRUID_MOMENT_OF_CLARITY              = 236068,
     SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE = 441585,
     SPELL_DRUID_ABUNDANCE_EFFECT               = 207640,
     SPELL_DRUID_ASTRAL_COMMUNION_ENERGIZE      = 450599,
@@ -3384,11 +3385,23 @@ private:
 };
 
 // 16864 - Omen of Clarity
+// an auto attack grants Clearcasting 135700 at 7 procs per minute of its weapon speed (SimulationCraft), which Moment of
+// Clarity 236068 raises by its effect 1 percent
 class spell_dru_omen_of_clarity : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DRUID_BALANCE_T10_BONUS, SPELL_DRUID_BALANCE_T10_BONUS_PROC });
+        return ValidateSpellInfo({ SPELL_DRUID_BALANCE_T10_BONUS, SPELL_DRUID_BALANCE_T10_BONUS_PROC })
+            && ValidateSpellEffect({ { SPELL_DRUID_MOMENT_OF_CLARITY, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        Unit* target = GetTarget();
+        float procsPerMinute = 7.0f;
+        if (AuraEffect const* momentOfClarity = target->GetAuraEffect(SPELL_DRUID_MOMENT_OF_CLARITY, EFFECT_1))
+            AddPct(procsPerMinute, momentOfClarity->GetAmount());
+        return roll_chance(float(target->GetBaseAttackTime(BASE_ATTACK)) * procsPerMinute / 600.0f);
     }
 
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
@@ -3400,6 +3413,7 @@ class spell_dru_omen_of_clarity : public AuraScript
 
     void Register() override
     {
+        DoCheckProc += AuraCheckProcFn(spell_dru_omen_of_clarity::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_dru_omen_of_clarity::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
 };

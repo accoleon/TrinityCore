@@ -17,3 +17,7 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES (1264093,'spel
 DELETE FROM `disables` WHERE `sourceType` = 0 AND `entry` = 196278;
 INSERT INTO `disables` (`sourceType`,`entry`,`flags`,`params_0`,`params_1`,`comment`) VALUES
 (0,196278,64,'','','Implosion explosion - Ignore LOS');
+
+-- Omen of Clarity 16864: the script rolls its procs per minute from the auto attack's weapon speed; the row's flat 6% per
+-- swing (a 10 ms cooldown) gave a cat druid 3 Clearcastings a minute against retail's 13.5 applications.
+UPDATE `spell_proc` SET `Chance` = 100, `Cooldown` = 0, `ProcsPerMinute` = 0 WHERE `SpellId` = 16864;
