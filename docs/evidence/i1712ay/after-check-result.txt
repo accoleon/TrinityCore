@@ -1,0 +1,5 @@
+PASS  1  log  3 >= 3  BotEncounterReport: encounter [0-9]+ 'The Twin Fangs' .* clo
+PASS  2  log  0 == 0  BotEncounterReport: encounter [0-9]+ 'The Twin Fangs' .* clo
+PASS  3  log  0 == 0  casts 1289153 Stone Breaker on none - the slam struck no pla
+PASS  4  log  1 <= 3  casts 1295107 Concentrated Spittle
+check: 4 passed, 0 failed
