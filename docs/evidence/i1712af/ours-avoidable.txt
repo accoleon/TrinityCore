@@ -1,0 +1,19 @@
+# ours_avoid.py: avoidable stacks per bot (wave, spit line, splash) against damage per second
+## before (pulls 1-3)
+before-enc1.json instance 1 avoidable stacks 74
+before-enc2.json instance 2 avoidable stacks 94
+before-enc3.json instance 3 avoidable stacks 87
+melee 27 avoidable mean 3.78
+ranged 24 avoidable mean 3.42
+tank 9 avoidable mean 2.44
+healer 15 avoidable mean 3.27
+dps corr(k/s, avoidable) -0.42
+## after (pulls 9-11, 7713b1885d)
+after2-enc9.json instance 9 avoidable stacks 176
+after2-enc10.json instance 10 avoidable stacks 68
+after2-enc11.json instance 11 avoidable stacks 70
+melee 27 avoidable mean 4.37
+ranged 24 avoidable mean 3.12
+tank 9 avoidable mean 5.67
+healer 15 avoidable mean 4.67
+dps corr(k/s, avoidable) -0.08

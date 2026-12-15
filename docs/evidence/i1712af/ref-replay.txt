@@ -1,0 +1,57 @@
+# vNkXcCVTYx2p8BZD#1 Eternal Venom replay (wclreplay.py on the raw 1290336/1290480 events)
+Counter({(1290480, 'damage'): 3072, (1290336, 'cast'): 138, (1290336, 'applydebuffstack'): 117, (1290336, 'applydebuff'): 31, (1290336, 'removedebuffstack'): 21, (1290336, 'removedebuff'): 7})
+dur 146.681 bearers 25 stack-s total 9521 per player-min 155.8
+max stacks dist [2, 2, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7, 9, 9, 11]
+ticks 3072 sum stacks at ticks 9505
+ stack 1 n 799 median unmit 3351 per stack 3351
+ stack 2 n 591 median unmit 6702 per stack 3351
+ stack 3 n 528 median unmit 10053.0 per stack 3351
+ stack 4 n 518 median unmit 13404.0 per stack 3351
+ stack 5 n 289 median unmit 16755 per stack 3351
+ stack 6 n 178 median unmit 20106.0 per stack 3351
+ stack 7 n 68 median unmit 23457.0 per stack 3351
+ stack 8 n 30 median unmit 26808.0 per stack 3351
+ stack 9 n 71 median unmit 30159 per stack 3351
+
+# sources (attrib.py: the hit on the same player within 0.15 s)
+kill 160.208 s; applications 148
+  Venomous Emergence         50   18.7/min  first 44.5 last 121.4
+  Stir the Depths wave       38   14.2/min  first 76.8 last 125.5
+  Caustic Globule            26    9.7/min  first 15.3 last 101.1
+  Corrosive Spit line        13    4.9/min  first 50.3 last 128.5
+  unmatched                  11    4.1/min  first 154.1 last 157.8
+  Caustic Deluge splash      10    3.7/min  first 13.5 last 92.7
+
+# per player (avoidable = wave + spit line + splash)
+player                       group     k/s  act avoid unavoid wave
+Warrior-Arms#7               melee     295  158     6       5    3
+Paladin-Retribution#5        melee     278  159     4       3    3
+Warlock-Demonology#14        ranged    248  160     1       5    0
+Mage-Arcane#9                ranged    242  157     3       2    3
+Hunter-BeastMastery#10       ranged    234  158     0       6    0
+Paladin-Retribution#6        melee     218  158     2       2    1
+Druid-Balance#3              ranged    207  158     0       2    0
+Druid-Feral#23               melee     205  156     3       2    1
+Mage-Arcane#17               ranged    192  155     2       3    0
+Priest-Shadow#8              ranged    185  160     0       2    0
+Shaman-Enhancement#24        melee     182  158     4       2    4
+Mage-Frost#18                ranged    149  153     8       4    8
+DeathKnight-Unholy#12        melee     132  153     2       2    0
+Paladin-Retribution#25       melee     130  156     4       2    3
+Warrior-Protection#22        tank       99  158     1       3    1
+Warrior-Protection#15        tank       98  159     2       6    1
+Shaman-Enhancement#1         melee      80  158     3       2    2
+Shaman-Elemental#2           ranged     69  157     1       8    1
+Druid-Guardian#16            tank       61  158     4       2    3
+Paladin-Retribution#4        melee      48  157     3       3    3
+Shaman-Restoration#19        healer     27  160     0       4    0
+Monk-Mistweaver#20           healer     24  160     2       4    1
+Druid-Restoration#11         healer     10  147     3       5    0
+Druid-Restoration#21         healer      7  160     1       4    0
+Druid-Restoration#13         healer      0  160     2       4    0
+avoidable stacks mean: top-7 dps 2.29  rest dps 3
+melee 9 avoidable mean 3.44 wave mean 2.22
+ranged 8 avoidable mean 1.88 wave mean 1.5
+tank 3 avoidable mean 2.33 wave mean 1.67
+healer 5 avoidable mean 1.6 wave mean 0.2
+dps corr(k/s, avoidable) 0.03
