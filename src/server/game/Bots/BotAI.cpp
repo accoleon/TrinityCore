@@ -15396,13 +15396,26 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
         _cleaveSpot.Has = false;
         return false;
     }
-    // A tank under a slam announced for it (Stone Breaker, which strikes the whole raid when it strikes no player) stands
-    // where the slam lands until it does.
+    // A tank under a slam announced for it (Stone Breaker, which strikes the whole raid when it strikes no player) walks
+    // into the slam's point and stands there until it lands.
     int64 impactNextMs = 0;
     int64 impactLastMs = 0;
     if (tank && BotHazard::PendingImpactWindow(me->GetGUID(), impactNextMs, impactLastMs))
     {
         _cleaveSpot.Has = false;
+        // The tank stands this share of the slam's radius from its centre at most.
+        constexpr float SlamSoakShare = 0.5f;
+        float slamX = 0.0f;
+        float slamY = 0.0f;
+        float slamRadius = 0.0f;
+        int64 slamInMs = 0;
+        if (BotHazard::PendingImpactPoint(me->GetGUID(), slamX, slamY, slamRadius, slamInMs)
+            && me->GetExactDist2d(slamX, slamY) > slamRadius * SlamSoakShare)
+        {
+            _meleeChaseGenerator = nullptr;
+            EncounterMoveTo(slamX, slamY, me->GetPositionZ(), "slam_soak", /*hazards=*/false);
+            return true;
+        }
         MotionMaster* const motion = me->GetMotionMaster();
         MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
         if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
