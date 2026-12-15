@@ -193,7 +193,12 @@ enum WarlockDiabolist
     SPELL_WARLOCK_ABYSSAL_DOMINION_BUFF             = 456323,
     SPELL_WARLOCK_OVERLORD_CHARGE                   = 432113,
     SPELL_WARLOCK_CHAOS_SALVO                       = 432569,
-    SPELL_WARLOCK_CHAOS_SALVO_MISSILE               = 432592
+    SPELL_WARLOCK_CHAOS_SALVO_MISSILE               = 432592,
+    SPELL_WARLOCK_DIABOLIC_OCULI                    = 1268709,
+    SPELL_WARLOCK_DEMONIC_OCULI                     = 1269643,
+    SPELL_WARLOCK_EYE_EXPLOSION                     = 1269800,
+    SPELL_WARLOCK_MINDS_EYES                        = 1268716,
+    SPELL_WARLOCK_MINDS_EYES_BUFF                   = 1269879
 };
 
 enum WarlockDominionOfArgus
@@ -221,7 +226,8 @@ enum WarlockDreadstalker
 {
     SPELL_WARLOCK_DREADBITE                         = 271971,
     SPELL_WARLOCK_DREADLASH                         = 264078,
-    SPELL_WARLOCK_CARNIVOROUS_STALKERS              = 386194
+    SPELL_WARLOCK_CARNIVOROUS_STALKERS              = 386194,
+    SPELL_WARLOCK_REIGN_OF_TYRANNY                  = 1276748
 };
 
 enum WarlockDemonologyCreatures
@@ -912,6 +918,45 @@ namespace spell_warl_diabolist_impl
             caster->CastSpell(caster, SPELL_WARLOCK_RUINATION_BUFF, args);
     }
 
+    // Diabolic Oculi 1268709: each shortening of a ritual adds a Diabolic Oculus (Demonic Oculi 1269643, up to its stack cap); spending
+    // a Demonic Art sends them all at the cast's target as one Eye Explosion 1269800 that deals its damage once per Oculus, and Mind's
+    // Eyes 1268716 gives a stack of 1269879 per Oculus first (SimulationCraft midnight eye_explosion_t)
+    void AddOculus(Unit* caster, Spell const* triggeringSpell)
+    {
+        if (caster->HasAura(SPELL_WARLOCK_DIABOLIC_OCULI))
+            caster->CastSpell(caster, SPELL_WARLOCK_DEMONIC_OCULI, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = triggeringSpell
+            });
+    }
+
+    void ExplodeOculi(Unit* caster, Spell const* triggeringSpell)
+    {
+        Aura* oculi = caster->GetAura(SPELL_WARLOCK_DEMONIC_OCULI);
+        if (!oculi)
+            return;
+
+        int32 const eyes = oculi->GetStackAmount();
+        if (caster->HasAura(SPELL_WARLOCK_MINDS_EYES))
+            for (int32 i = 0; i < eyes; ++i)
+                caster->CastSpell(caster, SPELL_WARLOCK_MINDS_EYES_BUFF, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = triggeringSpell
+                });
+
+        Unit* target = triggeringSpell ? triggeringSpell->m_targets.GetUnitTarget() : nullptr;
+        if (!target || !target->IsAlive())
+            target = caster->GetVictim();
+        if (target && target->IsAlive())
+            caster->CastSpell(target, SPELL_WARLOCK_EYE_EXPLOSION, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = triggeringSpell,
+                .CustomArg = eyes
+            });
+        TC_LOG_DEBUG("spells.warlock", "Diabolic Oculi: owner '{}' explodes {} at {}", caster->GetName(), eyes, target ? target->GetEntry() : 0);
+        caster->RemoveAura(oculi);
+    }
+
     void SpendShards(Unit* caster, int32 shards, Spell const* triggeringSpell)
     {
         AuraEffect const* talent = caster->GetAuraEffect(SPELL_WARLOCK_DIABOLIC_RITUAL, EFFECT_0);
@@ -925,6 +970,7 @@ namespace spell_warl_diabolist_impl
                 continue;
             caster->RemoveAurasDueToSpell(Stages[i].Art);
             Summon(caster, i, triggeringSpell);
+            ExplodeOculi(caster, triggeringSpell);
             spentArt = i;
             break;
         }
@@ -947,6 +993,7 @@ namespace spell_warl_diabolist_impl
                 ritual->SetDuration(remaining);
             else
                 ritual->Remove(AURA_REMOVE_BY_EXPIRE);
+            AddOculus(caster, triggeringSpell);
             return;
         }
 
@@ -1648,6 +1695,9 @@ struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
         {
             me->SetBaseAttackTime(BASE_ATTACK, uint32(me->GetBaseAttackTime(BASE_ATTACK) * std::clamp(*owner->m_unitData->ModSpellHaste, 0.25f, 1.0f)));
             me->setAttackTimer(BASE_ATTACK, me->GetBaseAttackTime(BASE_ATTACK));
+            TC_LOG_DEBUG("spells.warlock", "Dreadstalker of '{}': swing {} ms, Dreadlash {}, Carnivorous Stalkers {}, Reign of Tyranny {}",
+                owner->GetName(), me->GetBaseAttackTime(BASE_ATTACK), owner->HasAura(SPELL_WARLOCK_DREADLASH),
+                owner->HasAura(SPELL_WARLOCK_CARNIVOROUS_STALKERS), owner->HasAura(SPELL_WARLOCK_REIGN_OF_TYRANNY));
         }
     }
 
@@ -1882,6 +1932,21 @@ struct npc_warl_grand_warlock_alythess : public npc_warl_dominion_of_argus_demon
     npc_warl_grand_warlock_alythess(Creature* creature) : npc_warl_dominion_of_argus_demon(creature, SPELL_WARLOCK_BLAZE) { }
 };
 
+// 1269800 - Eye Explosion: its damage once per Diabolic Oculus sent (the cast's custom argument)
+class spell_warl_eye_explosion : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (int32 const* eyes = std::any_cast<int32>(&GetSpell()->m_customArg))
+            pctMod *= float(std::max(*eyes, 1));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_warl_eye_explosion::CalculateDamage);
+    }
+};
+
 // 1292384 - Soul Barrage (the Antoran Jailer's volley): each enemy the dummy effect strikes takes a bolt 1292391
 class spell_warl_soul_barrage : public SpellScript
 {
@@ -1905,7 +1970,8 @@ class spell_warl_soul_barrage : public SpellScript
 };
 
 // 271971 - Dreadbite
-// Its attack power coefficient reads the Dreadstalker's attack power, 1.06769 x its owner's spell power (SimulationCraft midnight
+// A melee attack: the Dreadstalker's weapon damage (SimulationCraft gives dreadbite_t the pet's main-hand weapon) plus the attack
+// power coefficient, which reads the Dreadstalker's attack power, 1.06769 x its owner's spell power (SimulationCraft midnight
 // dreadstalker_t owner_coeff.ap_from_sp). It strikes every enemy within the radius only with Dreadlash 264078 on the owner, which
 // also adds effect 0 percent damage; else it strikes its target alone.
 class spell_warl_dreadbite : public SpellScript
@@ -1934,9 +2000,15 @@ class spell_warl_dreadbite : public SpellScript
             AddPct(pctMod, dreadlash->GetAmount());
     }
 
+    void HandleLaunch(SpellEffIndex /*effIndex*/)
+    {
+        SetEffectValue(int32(GetCaster()->CalculateDamage(BASE_ATTACK, false, true)));
+    }
+
     void Register() override
     {
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warl_dreadbite::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnEffectLaunchTarget += SpellEffectFn(spell_warl_dreadbite::HandleLaunch, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         CalcDamage += SpellCalcDamageFn(spell_warl_dreadbite::CalculateDamage);
     }
 };
@@ -1962,6 +2034,14 @@ class spell_warl_summon_demonic_tyrant : public SpellScript
     void HandleAfterCast() const
     {
         Unit* caster = GetCaster();
+        // Reign of Tyranny 1276748: the Dreadstalkers out when the Tyrant arrives stay 15 s longer (the description's figure; no
+        // effect carries it)
+        if (caster->HasAura(SPELL_WARLOCK_REIGN_OF_TYRANNY))
+            for (Unit* controlled : caster->m_Controlled)
+                if (controlled && controlled->GetEntry() == NPC_WARLOCK_DREADSTALKER && controlled->IsAlive())
+                    if (TempSummon* dreadstalker = controlled->ToTempSummon())
+                        dreadstalker->ModifyTimer(15s);
+
         // Dominion of Argus 1276163 opens the portal (1276166, one stack) for its duration
         if (caster->HasAura(SPELL_WARLOCK_DOMINION_OF_ARGUS))
             caster->CastSpell(caster, SPELL_WARLOCK_DOMINION_OF_ARGUS_BUFF, CastSpellExtraArgsInit{
@@ -4394,6 +4474,7 @@ void AddSC_warlock_spell_scripts()
     RegisterCreatureAI(npc_warl_lady_sacrolash);
     RegisterCreatureAI(npc_warl_grand_warlock_alythess);
     RegisterSpellScript(spell_warl_soul_barrage);
+    RegisterSpellScript(spell_warl_eye_explosion);
     RegisterSpellScript(spell_warl_dreadbite);
     RegisterSpellScript(spell_warl_diabolic_ritual_stage);
     RegisterSpellScript(spell_warl_ruination);
