@@ -1,0 +1,4 @@
+PASS  1  log  4 == 4  encounter [5-8] 'The Twin Fangs' .*closed kill
+PASS  2  log  2 == 2  encounter (9|10) 'Nek'zali the Soulcoiler' .*closed kill
+PASS  3  log  4 == 4  encounter [5-8] 'The Twin Fangs' .*closed kill .* 0 deaths
+check: 3 passed, 0 failed
