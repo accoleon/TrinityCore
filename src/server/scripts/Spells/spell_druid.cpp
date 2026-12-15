@@ -1362,7 +1362,7 @@ private:
 };
 
 // 274837 - Feral Frenzy
-// effect 1's periodic aura on the druid names no trigger spell: each tick strikes the enemy the spell was cast at with
+// effect 1's periodic dummy aura on the druid: each tick strikes the enemy the spell was cast at with
 // Feral Frenzy 274838 (a hit, a bleed and a combo point)
 class spell_dru_feral_frenzy_aura : public AuraScript
 {
@@ -1375,10 +1375,8 @@ private:
         return ValidateSpellInfo({ SPELL_DRUID_FERAL_FRENZY_STRIKE });
     }
 
-    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
     {
-        PreventDefaultAction();
-
         Unit* caster = GetTarget();
         Unit* target = ObjectAccessor::GetUnit(*caster, _target);
         if (!target || !target->IsAlive() || !caster->IsValidAttackTarget(target))
@@ -1392,7 +1390,7 @@ private:
 
     void Register() override
     {
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_feral_frenzy_aura::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_feral_frenzy_aura::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
     }
 
     ObjectGuid _target;
