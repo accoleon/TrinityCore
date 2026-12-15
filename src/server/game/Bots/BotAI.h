@@ -638,6 +638,15 @@ public:
     /// Whether \a bot can stand at the walk-out spot (x, y): a floor it reaches, outside the fight's ground hazards (the
     /// controller's walk-out plan asks it of its best spots, `BotPositionOrders::Plan`).
     static bool WalkOutSpotUsable(Player* bot, float x, float y);
+    /// The spot on the line square to the two bosses' midline, `lateral` yards along their line from the midpoint, that
+    /// reaches both from `bot`'s floor, out of every ground hazard, front shape and harmful liquid, nearest `bot`; false
+    /// when none.
+    static bool ChoosePairSpot(Player* bot, Creature* a, Creature* b, float lateral, float& x, float& y, float& z);
+    /// Whether `bot` standing at (x, y, z) reaches both bosses and stands out of every ground hazard, front shape and
+    /// harmful liquid.
+    static bool PairSpotUsable(Player* bot, Creature* a, Creature* b, float x, float y, float z);
+    /// Whether an encounter boss's script holds it where it stands (no combat movement).
+    static bool BossHoldsItsGround(Creature* boss);
     /// The party member other than \a bot (and not another party tank) that \a mob's
     /// current victim is, or nullptr: the "loose" test the tank view and the rotation's
     /// `untaunted` target, `target_loose` and `loose_enemies` gates share.
@@ -775,18 +784,22 @@ private:
     /// A melee member whose target is near the encounter's no-go disk stands round it outside the disk, or at the
     /// disk's rim when every melee spot is inside; true while that owns the movement.
     bool UpdateEncounterMeleeRim(Unit* target);
-    /// A melee damage dealer whose target is a boss of the engaged encounter with another of its bosses standing still
-    /// within reach of the same spot stands where its melee reaches both, so it changes between them without a walk and
-    /// its area spells land on both; true while that owns the movement. A tank takes the spot for two bosses that hold
-    /// their ground (no combat movement), so the swings of both land on it in their reach whichever of them it holds.
-    bool UpdateEncounterCleaveSpot(Unit* target);
-    /// A tank whose boss holds its ground and stands farther than its melee reach from its home (a script moved it for a
-    /// phase) waits in melee reach of the home, where the boss comes back; true while that owns the movement.
-    bool UpdateEncounterStillBossHome(Unit* target);
-    /// A tank under a point impact announced for it (Stone Breaker) walks into the point and stands there until it lands.
-    bool UpdateEncounterSlamSoak(Unit* target);
-    /// A tank under a point impact announced for it, or between two slams of its set (`UpdateEncounterSlamSoak`).
-    bool SoakingSlam() const;
+    /// A melee member (or the tank of two bosses that hold their ground) given a pair stand by the controller
+    /// (`BotPositionOrders`, the encounter's `stand between`) stands at the order's spot, where its melee reaches both
+    /// bosses; true while that owns the movement. `_cleaveSpot` holds the order's spot for `CleaveFacing`.
+    bool UpdateEncounterPairStand(Unit* target);
+    /// The tank lane's orders (`BotTankOrders`): acknowledge the issued ones (the taunt in `RunTankTaunt`).
+    void AckTankOrders();
+    /// The tank's open taunt order: walks into a boss's melee reach less the order's `close` when the boss holds its
+    /// ground, then taunts; true while it owns the tick.
+    bool RunTankTaunt(BotEncounter::Policy const& policy);
+    /// The tank's open soak order: stands in the announced impact until it lands, and by the last impact for the rest of
+    /// its set; true while that owns the movement.
+    bool UpdateTankSoakOrder(Unit* target);
+    /// The tank's open home order: waits at its spot, in reach of a still boss's home; true while that owns the movement.
+    bool UpdateTankHomeOrder();
+    /// Whether the tank stands in a tank soak set (`BotTankOrders::InSoakSet`): no other effect walks it off.
+    bool TankSoakHeld() const;
     /// A hunter's pet whose victim is a boss of the engaged encounter, with another of its bosses standing still within
     /// reach of the same spot, stands where its melee reaches both, so its area attacks (Wild Thrash) land on both.
     void UpdatePetCleaveSpot(Pet* pet);
@@ -1184,13 +1197,11 @@ private:
     bool _encounterWalkOutOrdered = false;     // the walk-out's spot is the controller's order: the bot picks none itself
     /// The other tank walks back into taunt range of a boss casting a walk-out cast at the tank that holds it.
     bool _encounterTauntReturn = false;
-    /// UpdateEncounterTankSwap walks into the melee reach of a boss that holds its ground before it taunts it.
+    /// RunTankTaunt walks into the melee reach of a boss that holds its ground before it taunts it.
     bool _encounterTauntClose = false;
     /// A tank's taunt reaches this far; a tank coming back for a walk-out cast stops this close.
     static constexpr float TauntRangeYards = 30.0f;
     static constexpr float TauntReturnYards = 25.0f;
-    /// The tank that walks into a still boss's melee reach before its taunt stops this far inside the reach.
-    static constexpr float TauntCloseInsideYards = 4.0f;
     /// The last encounter stand move order (`EncounterMoveTo`) and its point.
     uint32 _encounterMoveMs = 0;
     float _encounterMoveX = 0.0f;
@@ -1203,9 +1214,9 @@ private:
     /// The last stand line per kind (tank, melee rim, role) and the last 5 s sample.
     uint32 _encounterStandLogMs = 0;
     uint32 _encounterTankHeldLogMs = 0;        // the last tank_held_boss stand line
-    uint32 _encounterStillHomeLogMs = 0;       // the last still_boss_home stand line
+    uint32 _encounterStillHomeLogMs = 0;       // the last home order stand line
     uint8 _encounterStandKind = 0;
-    /// The spot `UpdateEncounterCleaveSpot` picked, for its pair of bosses, and when (re-picked every 2 s).
+    /// The pair stand order's spot `UpdateEncounterPairStand` walks to, for its pair of bosses.
     struct CleaveSpot
     {
         ObjectGuid Target;
@@ -1218,10 +1229,8 @@ private:
         bool Has = false;
     } _cleaveSpot;
     uint32 _cleaveSpotLogMs = 0;
-    /// When the slam soak logged the slam it walks into (0: no slam pending).
-    uint32 _slamSoakLogMs = 0;
-    /// The last update a slam was announced for this tank (0: none in the set's gap).
-    uint32 _slamSoakPendingMs = 0;
+    /// The soak order the tank last logged walking into (0: none).
+    uint64 _tankSoakLogged = 0;
     uint32 _cleaveHoldLogMs = 0;
     /// The spot `UpdatePetCleaveSpot` moved the pet to, and when it was picked (re-picked every second).
     struct PetCleaveSpot

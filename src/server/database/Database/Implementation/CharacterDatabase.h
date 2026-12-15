@@ -838,6 +838,10 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_ENCOUNTER_RAID_COOLDOWNS,
     CHAR_SEL_BOT_ENCOUNTER_TACTICS,
     CHAR_SEL_BOT_ENCOUNTER_ARENAS,
+    CHAR_SEL_BOT_ENCOUNTER_TANKS,
+    CHAR_SEL_BOT_ENCOUNTER_TANK_SOAKS,
+    CHAR_SEL_BOT_ENCOUNTER_STILL_HOMES,
+    CHAR_SEL_BOT_ENCOUNTER_STAND_PAIRS,
 
     // Bots (local): ability rotations (M4). One loader: the strategy rows carry
     // the policy *and* the rotation (`bot_rotation_strategies`); the retired

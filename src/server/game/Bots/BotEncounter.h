@@ -46,6 +46,10 @@ class WorldObject;
 ///     neither a tank nor a healer and is not already sent to another one (a fragment that must not reach its boss);
 ///   * spread adds: while the boss carries no shield aura, the damage dealers split over the living adds of these
 ///     entries, the add first expected at the boss's home first (walking adds that must not reach it).
+///   * tanks each boss: the controller's tank lane (`BotTankOrders`) holds one party tank on each engaged boss, taunts
+///     the swaps and the taunt back, orders the tank under a tank soak's impacts into them and a still boss's tank to
+///     its home while the script moves it away;
+///   * stand pair: the melee spot that reaches two bosses at once (`BotPositionOrders`);
 ///   * tank swap: a party tank taunts a boss off another party tank that carries `Stacks` or more of `Aura`
 ///     while its own stacks are below half of that (each engaged boss of the encounter is looked at), never while a
 ///     boss casts one of `HoldCasts` or a member carries its aura (the swap waits until that cast resolves).
@@ -132,6 +136,29 @@ namespace BotEncounter
         uint32 Aura = 0;
         uint8 Stacks = 0;
         std::vector<uint32> HoldCasts;
+        // The stacks count per boss that applied them: a swap takes only the boss whose stacks the tank carries.
+        bool PerBoss = false;
+        // A boss that holds its ground is taunted from inside its melee reach less this (0: from where the tank stands).
+        float CloseYd = 0.0f;
+    };
+
+    /// The tank of `CasterEntry` stands in each impact of `CastSpell` the script announces for it, within `Share` of the
+    /// impact's radius from its centre; between two impacts of one set (`GapMs` apart at most) it stays by the last.
+    struct TankSoakRule
+    {
+        uint32 CasterEntry = 0;
+        uint32 CastSpell = 0;
+        float Share = 0.5f;
+        uint32 GapMs = 2500;
+    };
+
+    /// Two bosses one melee spot reaches: the melee members (and the tanks of two bosses that hold their ground) stand
+    /// where they reach both while the bosses' bodies lie within `GapYd` of each other.
+    struct StandPairRule
+    {
+        uint32 BossA = 0;
+        uint32 BossB = 0;
+        float GapYd = 0.0f;
     };
 
     struct StandRule
@@ -188,6 +215,13 @@ namespace BotEncounter
         uint32 BossShieldAura = 0;
         std::vector<SoakRule> Soaks;
         TankSwapRule TankSwap;
+        /// The controller's tank lane runs the encounter's tanks: one party tank holds each engaged boss, the swaps and
+        /// the taunt back are its taunt orders, and the tank soaks and still-boss homes below are its orders.
+        bool TankEachBoss = false;
+        std::vector<TankSoakRule> TankSoaks;
+        /// Bosses whose script moves them away from their home and back: their tank waits within reach of the home.
+        std::vector<uint32> StillHomes;
+        StandPairRule StandPair;
         std::vector<uint32> InterceptAdds;
         std::vector<uint32> SpreadAdds;
         float NoGoRadius = 0.0f;

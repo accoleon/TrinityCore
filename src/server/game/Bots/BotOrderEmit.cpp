@@ -93,7 +93,8 @@ namespace BotOrder
                         .Real("spot_x", order.Position.X).Real("spot_y", order.Position.Y).Real("tolerance", order.Position.ToleranceYd)
                         .Int("deadline_in_ms", Diff(order.Position.DeadlineMs, order.StateMs)).Real("bearing", order.Position.Bearing)
                         .Real("radius", order.Position.RadiusYd).UInt("slot", order.Position.Slot).UInt("of", order.Position.Of)
-                        .Bool("edge", order.Position.Edge).Real("travel", order.Position.TravelYd).Real("clear", order.Position.ClearYd);
+                        .Bool("edge", order.Position.Edge).Real("travel", order.Position.TravelYd).Real("clear", order.Position.ClearYd)
+                        .UInt("other_guid", order.Position.Other.GetCounter());
                     break;
                 case OrderKind::Spread:
                 case OrderKind::Stack:
@@ -112,6 +113,14 @@ namespace BotOrder
                         .UInt("damage", order.Pick.Damage).UInt("share", order.Pick.Share).UInt("need_rate", order.Pick.NeedRate)
                         .UInt("eta_ms", order.Pick.EtaMs)
                         .Int("first_damage_in_ms", order.Pick.FirstDamageMs ? Diff(order.Pick.FirstDamageMs, order.IssuedMs) : -1);
+                    break;
+                case OrderKind::Tank:
+                    event.Str("role", TankRoleName(order.Tank.Role)).Str("boss", order.Tank.BossName).Str("from", order.Tank.FromName)
+                        .UInt("from_stacks", order.Tank.FromStacks).Str("why", order.Tank.Why).Real("close", order.Tank.CloseYd)
+                        .Real("spot_x", order.Tank.X).Real("spot_y", order.Tank.Y).Real("radius", order.Tank.Radius)
+                        .Int("land_in_ms", order.Tank.LandMs ? Diff(order.Tank.LandMs, order.StateMs) : 0)
+                        .Int("deadline_in_ms", order.Tank.DeadlineMs ? Diff(order.Tank.DeadlineMs, order.StateMs) : 0)
+                        .Real("land_yd", order.Tank.LandYd);
                     break;
             }
             event.Emit();

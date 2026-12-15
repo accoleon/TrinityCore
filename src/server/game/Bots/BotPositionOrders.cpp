@@ -43,6 +43,93 @@ namespace
 {
     /// How far from a member of the party a walk-out caster is looked for.
     constexpr float BOT_POSITION_SEARCH_YD = 150.0f;
+    /// The pair stands are planned this often.
+    constexpr uint32 BOT_POSITION_PAIR_PLAN_MS = 500;
+
+    /// The pair stand of \a policy (`stand between`) for one party: each melee member (and each tank, when both bosses
+    /// hold their ground) whose victim is one of the two bosses gets a `Stand` order of role `Pair` at a spot that reaches
+    /// both, a little apart from the others along the bosses' line; a member's spot stands while it still passes
+    /// (`BotAI::PairSpotUsable`). While the bosses stand apart or move, the open pair orders are cancelled{need_gone}.
+    void PlanPairStands(BotInstanceController& controller, ObjectGuid party, BotEncounter::Policy const& policy, Player* anchor,
+        std::vector<Player*> const& members, uint32 now, std::vector<BotPositionPlan::Order>& out)
+    {
+        using BotOrder::Order;
+        Creature* a = nullptr;
+        Creature* b = nullptr;
+        for (Creature* const boss : BotEncounter::EngagedBosses(anchor, policy))
+        {
+            if (boss->GetEntry() == policy.StandPair.BossA)
+                a = boss;
+            else if (boss->GetEntry() == policy.StandPair.BossB)
+                b = boss;
+        }
+        bool const pair = a && b && a->IsAlive() && b->IsAlive() && !a->isMoving() && !b->isMoving()
+            && a->GetExactDist2d(b) - a->GetCombatReach() - b->GetCombatReach() <= policy.StandPair.GapYd;
+        BotOrder::Board& board = controller.OrderBoard();
+        if (!pair)
+        {
+            std::vector<uint64> ids;
+            for (Order const& order : board.Of(BotOrder::OrderKind::Stand))
+                if (order.Party == party && order.Position.Role == BotOrder::PositionRole::Pair && BotOrder::IsOpen(order.State))
+                    ids.push_back(order.Id);
+            for (uint64 const id : ids)
+                if (Order* const order = board.Find(id))
+                    board.SetState(*order, BotOrder::OrderState::Cancelled, BotOrder::Reason::NeedGone, now);
+            return;
+        }
+        bool const tanksToo = BotAI::BossHoldsItsGround(a) && BotAI::BossHoldsItsGround(b);
+        std::vector<Player*> eligible;
+        for (Player* const player : members)
+        {
+            if (!player->IsAlive() || !sBotMgr->IsBotLoggedIn(player->GetGUID()))
+                continue;
+            if (sBotLfgMgr->IsPartyTank(player) ? !tanksToo : BotAI::ResolveCombatPosture(player) != BotAI::CombatPosture::Melee)
+                continue;
+            Unit const* const victim = player->GetVictim();
+            if (victim != a && victim != b)
+                continue;
+            eligible.push_back(player);
+        }
+        std::sort(eligible.begin(), eligible.end(), [](Player const* x, Player const* y) { return x->GetGUID() < y->GetGUID(); });
+        BotPositionPlan::Lane const lane = controller.PositionLane();
+        BotPositionPlan::Config const config;
+        for (std::size_t i = 0; i < eligible.size(); ++i)
+        {
+            Player* const player = eligible[i];
+            Order const* const current = lane.StandOf(player->GetGUID());
+            bool const samePair = current && current->Position.Role == BotOrder::PositionRole::Pair
+                && ((current->Target == a->GetGUID() && current->Position.Other == b->GetGUID())
+                    || (current->Target == b->GetGUID() && current->Position.Other == a->GetGUID()));
+            if (samePair && current->State != BotOrder::OrderState::Missed
+                && BotAI::PairSpotUsable(player, a, b, current->Position.X, current->Position.Y, current->Position.Z))
+                continue;
+            float const lateral = (float(i % 5) - 2.0f) * 1.5f;
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+            if (!BotAI::ChoosePairSpot(player, a, b, lateral, x, y, z))
+                continue;
+            Order order;
+            order.Kind = BotOrder::OrderKind::Stand;
+            order.Bot = player->GetGUID();
+            order.BotName = player->GetName();
+            order.Party = party;
+            order.Target = a->GetGUID();
+            order.TargetEntry = a->GetEntry();
+            order.Position.Role = BotOrder::PositionRole::Pair;
+            order.Position.Other = b->GetGUID();
+            order.Position.X = x;
+            order.Position.Y = y;
+            order.Position.Z = z;
+            order.Position.ToleranceYd = 4.0f;
+            order.Position.TravelYd = player->GetExactDist2d(x, y);
+            uint32 const walkMs = uint32(order.Position.TravelYd / std::max(player->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f) + config.StandSlackMs;
+            order.Position.DeadlineMs = now + std::clamp(walkMs, config.StandMinMs, config.StandMaxMs);
+            order.Position.Slot = uint8(i);
+            order.Position.Of = uint8(eligible.size());
+            out.push_back(std::move(order));
+        }
+    }
 }
 
 namespace BotPositionOrders
@@ -100,6 +187,8 @@ namespace BotPositionOrders
         BotPositionPlan::Config const config;
         BotPositionPlan::Snapshot snapshot;
         snapshot.NowMs = getMSTime();
+        std::vector<BotPositionPlan::Order> pairs;
+        bool pairPlanned = false;
 
         for (ObjectGuid const& groupGuid : controller.RunGroups())
         {
@@ -176,7 +265,7 @@ namespace BotPositionOrders
                 }
                 snapshot.Spreads.push_back(need);
             }
-            if (!hasStand && policy->WalkOuts.empty() && snapshot.Spreads.size() == spreadsBefore)
+            if (!hasStand && policy->WalkOuts.empty() && !policy->StandPair.BossA && snapshot.Spreads.size() == spreadsBefore)
                 continue;
             snapshot.Parties.push_back(groupGuid);
 
@@ -221,6 +310,12 @@ namespace BotPositionOrders
                             + standBoss->GetCombatReach();
                 }
                 snapshot.Members.push_back(std::move(member));
+            }
+
+            if (policy->StandPair.BossA && getMSTimeDiff(controller.PositionBoard().PairPlanMs, snapshot.NowMs) >= BOT_POSITION_PAIR_PLAN_MS)
+            {
+                pairPlanned = true;
+                PlanPairStands(controller, groupGuid, *policy, anchor, members, snapshot.NowMs, pairs);
             }
 
             if (hasStand)
@@ -309,6 +404,14 @@ namespace BotPositionOrders
             return std::any_of(orders.begin(), orders.end(), [&stand](BotPositionPlan::Order const& walkOut) { return walkOut.Bot == stand.Bot; });
         });
         orders.insert(orders.end(), std::make_move_iterator(stands.begin()), std::make_move_iterator(stands.end()));
+        // A bot given a walk-out, a spread or a stack holds no pair stand meanwhile.
+        std::erase_if(pairs, [&orders](BotPositionPlan::Order const& pair)
+        {
+            return std::any_of(orders.begin(), orders.end(), [&pair](BotPositionPlan::Order const& other) { return other.Bot == pair.Bot; });
+        });
+        orders.insert(orders.end(), std::make_move_iterator(pairs.begin()), std::make_move_iterator(pairs.end()));
+        if (pairPlanned)
+            controller.PositionBoard().PairPlanMs = snapshot.NowMs;
         lane.Commit(snapshot, std::move(orders));
         BotOrder::EmitChanges(controller.OrderBoard(), map);
     }

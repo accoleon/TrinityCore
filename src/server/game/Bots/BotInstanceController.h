@@ -27,6 +27,7 @@
 #include "BotPositionPlanner.h"
 #include "BotPullPlan.h"
 #include "BotSoakPlanner.h"
+#include "BotTankOrders.h"
 #include "BotTacticPlanner.h"
 #include "BotTargetPlanner.h"
 #include "BotTimeline.h"
@@ -204,6 +205,8 @@ struct BotPositionBoard
     BotPositionPlan::State Plan;
     /// When the controller last planned (`BotPositionOrders::Plan`), getMSTime().
     uint32 LastPlanMs = 0;
+    /// When it last planned the pair stands (`stand between`), getMSTime().
+    uint32 PairPlanMs = 0;
 };
 
 /// The target coordination of one instance: the lane's state (`BotTargetPlan`). Written by `BotAI` (`PlanTargetOrders`,
@@ -376,7 +379,7 @@ public:
 
     /// The instance map's tick (its worker, end of `InstanceMap::Update`): plans the kick orders of the runs' parties
     /// (`BotRotationMgr::PlanKickOrders`), their tactic orders (`BotRotationMgr::PlanTacticOrders`) and their group cooldown
-    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`), and closes the runs whose party is gone, throttled to one check every two seconds.
+    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and tank orders (`BotTankOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`), and closes the runs whose party is gone, throttled to one check every two seconds.
     void Update(InstanceMap* map, uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------
@@ -405,6 +408,8 @@ public:
     BotTargetBoard& TargetBoard() { return _targetBoard; }
     BotPullPlanBoard& PullPlanBoard() { return _pullPlanBoard; }
     BotTargetPlan::Lane TargetLane() { return BotTargetPlan::Lane(_orderBoard, _targetBoard.Plan); }
+    /// The tank lane's state (`BotTankOrders`); its orders are on the order board.
+    BotTankOrders::State& TankState() { return _tankState; }
 
 private:
     friend class BotDungeonMgr;
@@ -437,6 +442,7 @@ private:
     BotPositionBoard _positionBoard;
     BotTargetBoard _targetBoard;
     BotPullPlanBoard _pullPlanBoard;
+    BotTankOrders::State _tankState;
     BotOrder::Board _orderBoard;
 };
 
