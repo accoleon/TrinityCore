@@ -207,6 +207,7 @@ namespace BotPositionPlan
             float Margin;       // the least distance past the area's reach of a member or a taken spot (< 0: inside)
             uint32 Inside;      // the members and taken spots the area would hit
             float Travel;
+            bool Reaches;       // the bearer still reaches its victim (and a ranged one the boss) from here
         };
         std::vector<Candidate> candidates;
         float const reach = member.RunSpeed * float(std::max<int32>(need.RemainingMs - int32(config.SpreadReactionMs), 0)) / 1000.0f;
@@ -244,10 +245,21 @@ namespace BotPositionPlan
                 if (yd < 0.0f)
                     ++inside;
             }
-            candidates.push_back({ x, y, travel + config.SpreadCentreWeight * centreYd, margin, inside, travel });
+            bool const reaches = (!member.HasVictim || std::hypot(x - member.VictimX, y - member.VictimY) <= member.VictimReachYd)
+                && (member.CentreReachYd <= 0.0f || !need.HasCentre || centreYd <= member.CentreReachYd);
+            candidates.push_back({ x, y, travel + config.SpreadCentreWeight * centreYd, margin, inside, travel, reaches });
         };
 
         consider(member.X, member.Y);
+        // A ring round the bearer's victim inside its reach: a spot from which it keeps dealing damage.
+        if (member.HasVictim && member.VictimReachYd > 0.0f)
+            for (float const share : { 0.85f, 0.65f })
+                for (uint32 i = 0; i < 40; ++i)
+                {
+                    float const angle = 2.0f * Pi * float(i) / 40.0f;
+                    consider(member.VictimX + std::cos(angle) * member.VictimReachYd * share,
+                        member.VictimY + std::sin(angle) * member.VictimReachYd * share);
+                }
         if (need.HasCentre)
             for (float radius = std::max(need.AreaYd + 4.0f, 6.0f); radius <= config.SpreadMaxCentreYd; radius += 3.0f)
                 for (uint32 i = 0; i < 40; ++i)
@@ -262,7 +274,8 @@ namespace BotPositionPlan
                 consider(member.X + std::cos(angle) * distance, member.Y + std::sin(angle) * distance);
             }
 
-        // The clear spots by their score first; then, when none is clear, the fewest members inside, the widest margin.
+        // The clear spots first, those from which the bearer still reaches its victim first among them, by their score; then,
+        // when none is clear, the fewest members inside, the widest margin.
         std::stable_sort(candidates.begin(), candidates.end(), [&config](Candidate const& a, Candidate const& b)
         {
             bool const aClear = a.Margin >= config.SpreadClearYd;
@@ -270,7 +283,11 @@ namespace BotPositionPlan
             if (aClear != bClear)
                 return aClear;
             if (aClear)
+            {
+                if (a.Reaches != b.Reaches)
+                    return a.Reaches;
                 return a.Score < b.Score;
+            }
             if (a.Inside != b.Inside)
                 return a.Inside < b.Inside;
             if (std::abs(a.Margin - b.Margin) > 0.5f)
