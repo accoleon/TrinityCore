@@ -3067,16 +3067,13 @@ class spell_warr_sudden_death_spent : public AuraScript
                 {
                     SpellInfo const* info = sSpellMgr->AssertSpellInfo(bladestorm, GetCastDifficulty());
                     int64 const before = duration_cast<Milliseconds>(warrior->GetSpellHistory()->GetRemainingCooldown(info)).count();
-                    if (info->ChargeCategoryId)
-                        warrior->GetSpellHistory()->ModifyChargeRecoveryTime(info->ChargeCategoryId, -reduction);
-                    else
-                        warrior->GetSpellHistory()->ModifyCooldown(info, -reduction);
+                    // Bladestorm carries both a 90 s recovery time and the charge category 2270 (one charge): a cast starts the
+                    // spell cooldown and spends the charge, so the cut goes to both (ModifyCooldown).
+                    warrior->GetSpellHistory()->ModifyCooldown(info, -reduction);
                     TC_LOG_DEBUG("spells.warrior", "Unrelenting Onslaught: {} spell {} Executioner {} cuts {} by {} ms: {} -> {} ms (charge category {})",
                         warrior->GetName(), eventInfo.GetSpellInfo() ? int32(eventInfo.GetSpellInfo()->Id) : 0, int32(executioner->GetStackAmount()),
                         bladestorm, reduction.count(), before,
                         duration_cast<Milliseconds>(warrior->GetSpellHistory()->GetRemainingCooldown(info)).count(), info->ChargeCategoryId);
-                    if (info->ChargeCategoryId)
-                        break;
                 }
 
                 // Effect 1: Overwhelmed 445836 stacks on the primary target per stack of Executioner.
