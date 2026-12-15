@@ -3315,6 +3315,30 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
     if (!hasOrigin)
         origin = G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
 
+    // With no walk to any floor, the trip gets there by air: the flight lands at an open-sky point and walks the target's
+    // navmesh from it (BotTravelMgr::CutBackToOpenSky). A floor whose navmesh piece is cut off from open sky (a sealed
+    // pocket in the rock between a cave's levels) is one no flight lands for and no walk reaches, so of the floors
+    // nearest \a refZ first, the first the flight planner reaches is taken; none: the nearest, as before.
+    bool skippedSealed = false;
+    auto nearestReachable = [&](float refZ)
+    {
+        if (candidates.size() < 2 || standable.empty())
+            return NearestFloor(candidates, refZ);
+        std::vector<float> order = candidates;
+        std::sort(order.begin(), order.end(), [refZ](float a, float b) { return std::fabs(a - refZ) < std::fabs(b - refZ); });
+        G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        for (float const h : order)
+        {
+            float ex = 0.0f, ey = 0.0f, ez = 0.0f;
+            std::string why;
+            if (sBotTravelMgr->CutBackToOpenSky(bot, from, x, y, h, ex, ey, ez, why))
+                return h;
+            skippedSealed = true;
+        }
+        skippedSealed = false;
+        return order.front();
+    };
+
     float z = 0.0f;
     char const* rule = "walk";
     if (!hasOrigin || !FindWalkableFloor(bot, origin, x, y, candidates, z))
@@ -3322,13 +3346,13 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
         float tx, ty, tz;
         if (FindTargetSnap(bot->GetMapId(), step, tx, ty, tz))
         {
-            z = NearestFloor(candidates, tz);
-            rule = "fallback-target";
+            z = nearestReachable(tz);
+            rule = skippedSealed ? "fallback-target-sky" : "fallback-target";
         }
         else
         {
-            z = NearestFloor(candidates, origin.z);
-            rule = hasOrigin ? "fallback-ground" : "fallback-bot";
+            z = nearestReachable(origin.z);
+            rule = hasOrigin ? (skippedSealed ? "fallback-ground-sky" : "fallback-ground") : (skippedSealed ? "fallback-bot-sky" : "fallback-bot");
         }
     }
     if (standable.empty())

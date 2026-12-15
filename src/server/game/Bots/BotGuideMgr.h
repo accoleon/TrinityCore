@@ -685,8 +685,10 @@ public:
     /// search to TARGET_FLOOR_YD, for a caller that takes only the spawn's floor.
     bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z, bool floorOnly = false) const;
     /// Of several floors at (x, y) in the step's UiMap, the one the navmesh walks the bot to.
-    /// Chosen by the walk from the ground under the bot over the floors with a navmesh polygon; \a how is the
-    /// rule taken (`walk`, `walk-offmesh`, `fallback-target`, `fallback-ground`, `fallback-bot`).
+    /// Chosen by the walk from the ground under the bot over the floors with a navmesh polygon; with no walk to any,
+    /// the nearest floor whose navmesh a flight reaches from open sky (BotTravelMgr::CutBackToOpenSky). \a how is the
+    /// rule taken (`walk`, `walk-offmesh`, `fallback-target`, `fallback-ground`, `fallback-bot`; a `-sky` suffix when a
+    /// nearer floor cut off from open sky was passed over).
     float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors,
         char const** how = nullptr) const;
     /// An `objective` step takes the floor of its quest objective's target spawn, when one of \a floors is.
