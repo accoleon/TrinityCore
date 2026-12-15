@@ -1,0 +1,11 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_15_03_world
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_15_03_chara
+PASS  3  db  3 == 3  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  4  db  4 == 4  SELECT COUNT(*) FROM creature_template WHERE entry IN (25514
+PASS  5  log  0 == 0  GetEffectValue was called
+PASS  6  log  94 > 0  Diabolic Ritual .*shards 3 
+PASS  7  log  0 == 0  Diabolic Ritual .*shards [12] 
+PASS  8  log  34 > 0  Dominion of Argus: owner .* summons
+PASS  9  log  35 > 0  Diabolic Oculi: owner .* explodes [1-3]
+PASS  10  log  60 > 0  Dreadstalker of .*Dreadlash true, Carnivorous Stalkers true,
+check: 10 passed, 0 failed
