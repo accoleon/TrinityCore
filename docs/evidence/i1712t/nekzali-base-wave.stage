@@ -1,3 +1,4 @@
+
 # stage-library from-report: report YrXcwT3CxzbGtPQg, fight 1
 # reference: 3470-raid-finder-nekzali.json
 # encounter: Nek'zali the Soulcoiler (3470), difficulty: Raid Finder, kill, 25 players
@@ -30,7 +31,7 @@
 # bot names are generated; no player name is in this file
 
 # reference-player: Druid-Guardian 1
-bot Doukrathb NightElf Female Druid Guardian 90
+bot Doukrathc NightElf Female Druid Guardian 90
   runes 1279599 1279604 1287555 1279610 1279614
   talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZsMmhBAAAAAMjNDAAAAamtZZmZGAALYmBYxYYALWAAzsBD
   gear
@@ -52,7 +53,7 @@ bot Doukrathb NightElf Female Druid Guardian 90
     main_hand=,id=268215,bonus_id=43/13334/13846/12854,enchant_id=8689
 
 # reference-player: DeathKnight-Blood 1
-bot Thaedrelxb Dwarf Male DeathKnight Blood 90
+bot Thaedrelxc Dwarf Male DeathKnight Blood 90
   runes 1279599 1279604 1287555 1279609 1279614
   talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyMzwMmZmhZbmZmmZxMjZmxAAAAAmhZmZmZMzYAAzMzMzAAAYgBmxiGLbA2GwGgZMAAAzMAGA
   gear
@@ -71,10 +72,10 @@ bot Thaedrelxb Dwarf Male DeathKnight Blood 90
     trinket1=,id=270175,bonus_id=6652/13334/12854
     trinket2=,id=270165,bonus_id=6652/13334/12846
     main_hand=,id=193755,bonus_id=13440/6652/12701/12854,enchant_id=6241
-  .bots give Thaedrelxb 241324 1
+  .bots give Thaedrelxc 241324 1
 
 # reference-player: Priest-Holy 1
-bot Flolarsiarb Draenei Male Priest Holy 90
+bot Flolarsiarc Draenei Male Priest Holy 90
   runes 1279599 1287555 1279609 1279614
   talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYBmZWGzMmZMMDzsMzYGAAAAzYWmBzMzwMjZAMTNAmZBDhxsMAjBWMzMLAMDGjhZGgZmZgB
   gear
@@ -97,7 +98,7 @@ bot Flolarsiarb Draenei Male Priest Holy 90
 
 # reference-player: Paladin-Holy 2
 # finder_role dps: healer spec past the wing's healer seats: 69 casts, 6.04M healing done
-bot Getelsithb Dwarf Male Paladin Holy 90
+bot Getelsithc Dwarf Male Paladin Holy 90
   finder_role dps
   runes none
   talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwMAAw2MzMjZMzYxYmZYZwMLmJxYGzMDjZLDADYYDsxyMmZZ2mZmtGAAAgFAYzwYGzwMAAmZYGjhB
@@ -121,7 +122,7 @@ bot Getelsithb Dwarf Male Paladin Holy 90
 
 # reference-player: Shaman-Restoration 1
 # runes: Overload sized from the Core Rune heal half (no damage hit logged)
-bot Hahorxb Draenei Male Shaman Restoration 90
+bot Hahorxc Draenei Male Shaman Restoration 90
   runes 1279599 1287555 1279612 1279614
   talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsssNzMzYMzYmBsAbwMW0YbAMDsZGmBLjxMNbLzMbmZmFWMjZMsMLDAAAMzMYmBAGMD
   gear
@@ -141,11 +142,11 @@ bot Hahorxb Draenei Male Shaman Restoration 90
     trinket2=,id=270164,bonus_id=6652/13334/12854
     main_hand=,id=271092,bonus_id=6652/13334/12854,enchant_id=8689
     off_hand=,id=268262,bonus_id=6652/13334/12854
-  .bots give Hahorxb 241324 1
+  .bots give Hahorxc 241324 1
 
 # reference-player: Paladin-Holy 1
 # finder_role dps: healer spec past the wing's healer seats: 113 casts, 3.34M healing done
-bot Vlishougelsb Dwarf Female Paladin Holy 90
+bot Vlishougelsc Dwarf Female Paladin Holy 90
   finder_role dps
   runes none
   talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwMAAD2GzMzMjZmZBmZYZsZmFjmYYMzMMmtMAMAsB2YZmZAAAgZmttFLzMsBMYzAzYGmBwMDAzYMaA
@@ -168,7 +169,7 @@ bot Vlishougelsb Dwarf Female Paladin Holy 90
     off_hand=,id=275548,bonus_id=12833/6652
 
 # reference-player: Druid-Restoration 1
-bot Breltokb Worgen Female Druid Restoration 90
+bot Breltokc Worgen Female Druid Restoration 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CkGAAAAAAAAAAAAAAAAAAAAAAMMmZbMzMzMmthhxswsZbGAAAAAAAAAAsYoZbMmmBMmFzMjhhxAAAAAYAAmBstMWw0Mz2AAAAYhxMzwM2ANDAmZAADA
   gear
@@ -191,7 +192,7 @@ bot Breltokb Worgen Female Druid Restoration 90
 
 # reference-player: Druid-Restoration 2
 # runes: Overload sized from the Core Rune heal half (no damage hit logged)
-bot Bezeikb NightElf Male Druid Restoration 90
+bot Bezeikc NightElf Male Druid Restoration 90
   runes 1279599 1287555 1279609 1279614
   talents CkGAAAAAAAAAAAAAAAAAAAAAAYMmZZmZMzMmthZwsZsNmBAAAAAAAAAAbQzmZMNzgZMLjZmZYYGAAAAAAAAAAAAAmtZWa2mZzGzMzAzAjmBAYmBgB
   gear
@@ -214,7 +215,7 @@ bot Bezeikb NightElf Male Druid Restoration 90
     off_hand=,id=268197,bonus_id=6652/13334/12846
 
 # reference-player: Priest-Discipline 1
-bot Reglaeb Human Male Priest Discipline 90
+bot Reglaec Human Male Priest Discipline 90
   runes none
   talents CAQAAAAAAAAAAAAAAAAAAAAAAADsMDWmZMGzwMbzYmZmZMzAAAAAAAAAAYGzyMMDzwMmZwmpZiBYmFMEGzyAMGsAAAjZmZMYGgZmZAzA
   gear
@@ -237,7 +238,7 @@ bot Reglaeb Human Male Priest Discipline 90
     off_hand=,id=251191,bonus_id=12820/13438/6652/12698
 
 # reference-player: Priest-Shadow 1
-bot Briafaesb Dwarf Female Priest Shadow 90
+bot Briafaesc Dwarf Female Priest Shadow 90
   runes 1279596 1287555 1279613
   talents CIQAAAAAAAAAAAAAAAAAAAAAAMMjZGAAAAAAAAAAAghZxMGLzMMzyMDzY2mZGjHYGbIzYxMNAzAMziZY2MAkxYBAzMgxMzMzsNmZZZAmBDA
   gear
@@ -259,7 +260,7 @@ bot Briafaesb Dwarf Female Priest Shadow 90
     off_hand=,id=272275,bonus_id=6652/12846
 
 # reference-player: Mage-Frost 1
-bot Sithelrirb Gnome Male Mage Frost 90
+bot Sithelrirc Gnome Male Mage Frost 90
   runes none
   talents CAEAAAAAAAAAAAAAAAAAAAAAAYsZsMzMzGzMTMzYMzMzMMzMzYGzsMTzMLzCAAAsAAAbAAAgFA22GzMzgZzwMzYDAAAMzgZYmBMwAA
   gear
@@ -281,7 +282,7 @@ bot Sithelrirb Gnome Male Mage Frost 90
     main_hand=,id=245770,bonus_id=12214/13667/12497/13751/14004,crafted_stats=32/49 # crafted-stats-unlogged (residual crit 188 haste 38 mastery 171 versatility 92)
 
 # reference-player: Paladin-Retribution 3
-bot Gedorzeixb Dwarf Female Paladin Retribution 90
+bot Gedorzeixc Dwarf Female Paladin Retribution 90
   runes 1279599 1279604 1287555 1279613 1279614
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAANbbzMzyYGzAAAAAAYmysNDzMz2Y2GmZbGzMGDzYBAAAMz02Mz2MAgNADsAjZYgZMzshtZwwYYwA
   gear
@@ -303,7 +304,7 @@ bot Gedorzeixb Dwarf Female Paladin Retribution 90
     main_hand=,id=237846,bonus_id=12214/12497/13751/14004/13771/8960/8791/13836,enchant_id=8039
 
 # reference-player: Warrior-Fury 1
-bot Kiatoxb Human Male Warrior Fury 90
+bot Kiatoxc Human Male Warrior Fury 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgGDDjZ2WmxMzMzMmZmZmZmZ2mZYmxsMmZGAAIMwCssY0YGAzCmxCgZwAAmZAMYxMjBjB
   gear
@@ -325,7 +326,7 @@ bot Kiatoxb Human Male Warrior Fury 90
     off_hand=,id=273873,bonus_id=6652/12830
 
 # reference-player: Shaman-Enhancement 1
-bot Brebroularxb Dwarf Male Shaman Enhancement 90
+bot Brebroularxc Dwarf Male Shaman Enhancement 90
   runes 1279599 1287555 1279612 1279614
   talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMjZmZmZmZmZGzYGAAAAAAAAAsAbwMW0YbAMDYDgZZGzYssMjNmZMz2MzMDDjZAAGwYMjYmBYwYA
   gear
@@ -345,10 +346,10 @@ bot Brebroularxb Dwarf Male Shaman Enhancement 90
     trinket2=,id=270175,bonus_id=6652/13334/12854
     main_hand=,id=251143,bonus_id=13440/6652/12701/12854,enchant_id=8689
     off_hand=,id=237845,bonus_id=12214/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
-  .bots give Brebroularxb 241322 1
+  .bots give Brebroularxc 241322 1
 
 # reference-player: Druid-Balance 1
-bot Shasuhiathb NightElf Male Druid Balance 90
+bot Shasuhiathc NightElf Male Druid Balance 90
   runes 1279599 1287555 1279612
   talents CYGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2oMbNjxMDDmlZmZmBDYWmZZmFzMzsMz2MLjHYmZshhBYssNzgxsMAmAAAAswMzA22GGDAAMzADA
   gear
@@ -368,11 +369,11 @@ bot Shasuhiathb NightElf Male Druid Balance 90
     trinket2=,id=273796,bonus_id=13440/6652/12699/12852
     main_hand=,id=273778,bonus_id=6652/12854,enchant_id=8037
     off_hand=,id=273779,bonus_id=13440/6652/12699/12846
-  .bots give Shasuhiathb 241322 1
-  .bots give Shasuhiathb 241311 1
+  .bots give Shasuhiathc 241322 1
+  .bots give Shasuhiathc 241311 1
 
 # reference-player: Paladin-Retribution 2
-bot Tharmaxb Dwarf Female Paladin Retribution 90
+bot Tharmaxc Dwarf Female Paladin Retribution 90
   runes 1279596 1279604 1287555 1279612 1279614
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzYGAAAAAAzUmlZYmx2Y2GmZbGjxYYGLsBgZZ2mZmtGAAAYBwAgxMMwMmZ2AmZGGzYwA
   gear
@@ -394,7 +395,7 @@ bot Tharmaxb Dwarf Female Paladin Retribution 90
     main_hand=,id=237846,bonus_id=12214/13667/12497/13751/14004/13771/8960/8793/13836,enchant_id=8039
 
 # reference-player: Mage-Arcane 2
-bot Thaenorb Human Female Mage Arcane 90
+bot Thaenorc Human Female Mage Arcane 90
   runes none
   talents C4DAAAAAAAAAAAAAAAAAAAAAAYGGLzMmFbmZoZmZAAAYAAzMTzyyyMAA2AAYBmZmxmlZMzyMGzYmZYjZmZmZAAGAAgBYmBMDAGmZG
   gear
@@ -416,7 +417,7 @@ bot Thaenorb Human Female Mage Arcane 90
     main_hand=,id=245770,bonus_id=12214/13667/12497/13751/14004/13771/8960/8792/13836,enchant_id=8039
 
 # reference-player: Shaman-Elemental 2
-bot Zeflarmb Draenei Female Shaman Elemental 90
+bot Zeflarmc Draenei Female Shaman Elemental 90
   runes 1279599 1287555 1279609 1279614
   talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmtZmZMWWMtxMz2YZGzMGzysMzsMMmZWAAGAYmxwwA
   gear
@@ -437,10 +438,10 @@ bot Zeflarmb Draenei Female Shaman Elemental 90
     trinket2=,id=273796,bonus_id=13440/6652/12699/12846
     main_hand=,id=271092,bonus_id=6652/13334/12854,enchant_id=8689
     off_hand=,id=159664,bonus_id=13440/6652/12699/12846
-  .bots give Zeflarmb 241327 1
+  .bots give Zeflarmc 241327 1
 
 # reference-player: Mage-Arcane 1
-bot Batreglerb Human Female Mage Arcane 90
+bot Batreglerc Human Female Mage Arcane 90
   runes 1279599 1287555 1279609 1279614
   talents C4DAAAAAAAAAAAAAAAAAAAAAAMzwYZm5BmFMzQzMzAAAwAAmZmmlllZAAsBAwGMzMsZZGzsMjxMzMzwCzMzMzAAMAAADwMDwAghZmB
   gear
@@ -462,7 +463,7 @@ bot Batreglerb Human Female Mage Arcane 90
     off_hand=,id=245769,bonus_id=12214/13667/12497/13751/14001/13771/8960/8792/13836
 
 # reference-player: Warrior-Arms 1
-bot Saeleitoub Dwarf Female Warrior Arms 90
+bot Saeleitouc Dwarf Female Warrior Arms 90
   runes 1279599 1279603 1287555 1279610 1279616
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZmZmZxMzMzwMmZAAAAAMWmZgJMW2GYBMgZYCMwGYmhx2gZbmtBYmBAGGA
   gear
@@ -483,7 +484,7 @@ bot Saeleitoub Dwarf Female Warrior Arms 90
     main_hand=,id=237842,bonus_id=12214/12497/13751/14004/12685/8960/8791/13836,enchant_id=8039
 
 # reference-player: Mage-Arcane 3
-bot Bogilb Gnome Female Mage Arcane 90
+bot Bogilc Gnome Female Mage Arcane 90
   runes 1279599 1287555 1279609 1279614
   talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmZmFMzQzMzAAAwAAmZmmlllZAAsBAwGMzMsZZGzsMjxMzMzwCzMz8AzAAMAAADwMDwAghZmB
   gear
@@ -502,10 +503,10 @@ bot Bogilb Gnome Female Mage Arcane 90
     trinket1=,id=250215,bonus_id=13440/6652/12699/12854
     trinket2=,id=270164,bonus_id=6652/13334/12851
     main_hand=,id=245770,bonus_id=12214/13667/12497/13751/14004/13771/8960/8792/13836,enchant_id=8039
-  .bots give Bogilb 241321 1
+  .bots give Bogilc 241321 1
 
 # reference-player: Mage-Fire 1
-bot Keiheivlorlb Draenei Male Mage Fire 90
+bot Keiheivlorlc Draenei Male Mage Fire 90
   runes none
   talents C8DAAAAAAAAAAAAAAAAAAAAAAMzwYZmxswMzIzMzAAAwAAmZmmltlZAA2MzY2mxYmBAAAAA2MzMzMAAYGjZMzYmZzAYmBYMMAjB
   gear
@@ -525,10 +526,10 @@ bot Keiheivlorlb Draenei Male Mage Fire 90
     trinket1=,id=241340,bonus_id=12214/13667/8960/12497/13751/14001
     trinket2=,id=245752,bonus_id=12245/13760/12497/13763/13762
     main_hand=,id=268205,bonus_id=6652/13333/12835
-  .bots give Keiheivlorlb 241324 1
+  .bots give Keiheivlorlc 241324 1
 
 # reference-player: Shaman-Elemental 1
-bot Serakrurb Draenei Female Shaman Elemental 90
+bot Serakrurc Draenei Female Shaman Elemental 90
   runes 1279599 1287555 1279612 1279614
   talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbbzMGjZZZZMmhZAAAAgFzsBDYAzGTgZBAmtZmZM2WMtxMz2YZGzMGWmlZmlhxMzCAwMAYmxwwA
   gear
@@ -550,7 +551,7 @@ bot Serakrurb Draenei Female Shaman Elemental 90
     off_hand=,id=268262,bonus_id=6652/13335/12854
 
 # reference-player: Paladin-Retribution 1
-bot Buteib Dwarf Female Paladin Retribution 90
+bot Buteic Dwarf Female Paladin Retribution 90
   runes 1279599 1279604 1287555 1279612 1279614
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzYGAAAAAAzUmlZYmx2Y2GmZbGjxYYGLsBgZb2mZmlGAAAYBwALwYGGYGzMbAzMDjhBD
   gear
@@ -572,7 +573,7 @@ bot Buteib Dwarf Female Paladin Retribution 90
     main_hand=,id=237846,bonus_id=12214/13667/12497/13751/14004/8791/13836,enchant_id=8039
 
 # reference-player: Druid-Balance 2
-bot Mellezelb Worgen Male Druid Balance 90
+bot Mellezelc Worgen Male Druid Balance 90
   runes 1279599 1287555 1279609
   talents CYGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWoMLNjxMDMswMzMMw8AzyMbzYGzMLzsYMmZmBMMADw22YBTzMLDAAAA2YmZMYbbMjBAmZAw2A
   gear
@@ -593,7 +594,7 @@ bot Mellezelb Worgen Male Druid Balance 90
     trinket2=,id=249343,bonus_id=6652/13335/13654
     main_hand=,id=245770,bonus_id=12214/12497/13751/14004/12693/8960/8793/13836,enchant_id=8039
 
-raid Doukrathb,Thaedrelxb,Flolarsiarb,Getelsithb,Hahorxb,Vlishougelsb,Breltokb,Bezeikb,Reglaeb,Briafaesb,Sithelrirb,Gedorzeixb,Kiatoxb,Brebroularxb,Shasuhiathb,Tharmaxb,Thaenorb,Zeflarmb,Batreglerb,Saeleitoub,Bogilb,Keiheivlorlb,Serakrurb,Buteib,Mellezelb
+raid Doukrathc,Thaedrelxc,Flolarsiarc,Getelsithc,Hahorxc,Vlishougelsc,Breltokc,Bezeikc,Reglaec,Briafaesc,Sithelrirc,Gedorzeixc,Kiatoxc,Brebroularxc,Shasuhiathc,Tharmaxc,Thaenorc,Zeflarmc,Batreglerc,Saeleitouc,Bogilc,Keiheivlorlc,Serakrurc,Buteic,Mellezelc
   finder 3316
 
 # stage-library from-report: report vNkXcCVTYx2p8BZD, fight 3
@@ -628,7 +629,7 @@ raid Doukrathb,Thaedrelxb,Flolarsiarb,Getelsithb,Hahorxb,Vlishougelsb,Breltokb,B
 # bot names are generated; no player name is in this file
 
 # reference-player: Warrior-Protection 1
-bot Dardreliamb Tauren Female Warrior Protection 90
+bot Dardreliamc Tauren Female Warrior Protection 90
   runes 1279599 1287555 1279609 1279614
   talents CkEAAAAAAAAAAAAAAAAAAAAAAkBAAGzwMzMzMmNzMLzYMGNmxMWmZmZGmxMDAAAAWmZAmxAMwGssY0YGAzCMbwYmZYsAAzMAAYgxA
   gear
@@ -649,11 +650,11 @@ bot Dardreliamb Tauren Female Warrior Protection 90
     trinket2=,id=270173,bonus_id=6652/13334/12854
     main_hand=,id=237839,bonus_id=12214/13667/12497/13751/14001/12715/8790/13836,enchant_id=7983
     off_hand=,id=237831,bonus_id=12214/13667/12497/13751/14001/8793/13836
-  .bots give Dardreliamb 241327 1
+  .bots give Dardreliamc 241327 1
 
 # reference-player: DeathKnight-Blood 1
 # finder_role dps: tank spec past the wing's tank seats: no taunt cast, 91 casts, 2.49M damage taken
-bot Hororrb Tauren Female DeathKnight Blood 90
+bot Hororrc Tauren Female DeathKnight Blood 90
   finder_role dps
   runes 1279599 1287555 1279610 1279614
   talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyMzwMmxgZbmZmmZZmZMzMAAAAAGMzMzMjZmZMAYmZmZGAAgxsNwAWALDTghFAzYAAwMDgZMA
@@ -675,7 +676,7 @@ bot Hororrb Tauren Female DeathKnight Blood 90
     main_hand=,id=237846,bonus_id=12214/13667/12497/13751/14004/13771/8960/8791/13836,enchant_id=3368
 
 # reference-player: Druid-Guardian 1
-bot Neshovlaenb Tauren Female Druid Guardian 90
+bot Neshovlaenc Tauren Female Druid Guardian 90
   runes 1279596 1287555 1279613 1279614
   talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMAAAAAAMjNDYZbmBjZZAMBAAAshZGgFjhBsYBgZGAD
   gear
@@ -697,7 +698,7 @@ bot Neshovlaenb Tauren Female Druid Guardian 90
     main_hand=,id=245771,bonus_id=12214/12497/13751/14004/12693/8960/8792/13836,enchant_id=8039
 
 # reference-player: Paladin-Holy 3
-bot Fliadrarzolb BloodElf Female Paladin Holy 90
+bot Fliadrarzolc BloodElf Female Paladin Holy 90
   runes 1279599 1279604 1287555 1279612 1279614
   talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAGAAw2YmZMzyMzswYMsM2mZWMTTMMmZGGzWGAGA2AbmtZMzysNzMbNAAAALAwmZwMmBDAgZGmxYYA
   gear
@@ -719,7 +720,7 @@ bot Fliadrarzolb BloodElf Female Paladin Holy 90
     off_hand=,id=193754,bonus_id=6652/12853
 
 # reference-player: Druid-Restoration 1
-bot Chaeshoukb Tauren Female Druid Restoration 90
+bot Chaeshoukc Tauren Female Druid Restoration 90
   runes 1279599 1287555 1279610 1279614
   talents CkGAAAAAAAAAAAAAAAAAAAAAAMMmZZMjZmxsNz8AMmNsZbGAAAAAAAAAAsYoZbGmmZAmlZmZGLGMAAAAAMAAzA22GLYamZZAAAAswMzMDzMbgmBAzMAgB
   gear
@@ -741,7 +742,7 @@ bot Chaeshoukb Tauren Female Druid Restoration 90
     main_hand=,id=251156,bonus_id=13440/6652/12701/12846
 
 # reference-player: Evoker-Preservation 1
-bot Chothianb Dracthyr Horde Male Evoker Preservation 90
+bot Chothianc Dracthyr Horde Male Evoker Preservation 90
   runes 1279599 1287555 1279609 1279614
   talents CwbBAAAAAAAAAAAAAAAAAAAAAAAAAAAmZmZ2WGzYYMzsZGw2wAAAzYGzMjhZiZmBAAAMzMyYmZegZZMDAMmBWAbgZYCsxYzwMAzMMA
   gear
@@ -762,10 +763,10 @@ bot Chothianb Dracthyr Horde Male Evoker Preservation 90
     trinket2=,id=270164,bonus_id=6652/13333/12846
     main_hand=,id=271092,bonus_id=6652/13334/12854,enchant_id=8689
     off_hand=,id=245769,bonus_id=12214/12497/13751/14001/13771/8960/8795/13836
-  .bots give Chothianb 241324 1
+  .bots give Chothianc 241324 1
 
 # reference-player: Paladin-Holy 2
-bot Vosharrelthb BloodElf Female Paladin Holy 90
+bot Vosharrelthc BloodElf Female Paladin Holy 90
   runes none
   talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwMAADWGwMz2MzsMjZMsY2MziZaihxMzwY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxMAgZGAmxY0A
   gear
@@ -787,7 +788,7 @@ bot Vosharrelthb BloodElf Female Paladin Holy 90
     off_hand=,id=237831,bonus_id=12214/13667/12497/13751/14001/8790/13836
 
 # reference-player: Paladin-Holy 1
-bot Zefimb BloodElf Male Paladin Holy 90
+bot Zefimc BloodElf Male Paladin Holy 90
   runes 1279599 1279604 1287555 1279610 1279614
   talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwMAAgZmBzYmZYMjZsMDzsNjmYWmxMzwwWGAGA2AbsNzMzysNzMbNAAAALswAbmBzsZGGAAzMYwwA
   gear
@@ -809,7 +810,7 @@ bot Zefimb BloodElf Male Paladin Holy 90
     off_hand=,id=272276,bonus_id=6652/12838
 
 # reference-player: Druid-Feral 1
-bot Muchaefuxb Tauren Female Druid Feral 90
+bot Muchaefuxc Tauren Female Druid Feral 90
   runes 1279599 1287555 1279612 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAwYMjxYmZMmtFWGbzMzYmZAAAAYJY2gxMjaGzCzMzYMjZAAAAAAMwAAAAAAMbzs0sNzyGMzMALmBDAgZGAMA
   gear
@@ -830,7 +831,7 @@ bot Muchaefuxb Tauren Female Druid Feral 90
     main_hand=,id=268215,bonus_id=6652/13334/13846/12854,enchant_id=8039
 
 # reference-player: Mage-Frost 1
-bot Liatraeb BloodElf Male Mage Frost 90
+bot Liatraec BloodElf Male Mage Frost 90
   runes 1279599 1287555 1279609
   talents CAEAAAAAAAAAAAAAAAAAAAAAAMGGLzMzsMegZmYmZmZMjZWMzMzMjZAAAgZmZ2WmZaDAA2AAAAbAstNmZmBz28AGzwGAAAzsBMDMgZwAA
   gear
@@ -851,7 +852,7 @@ bot Liatraeb BloodElf Male Mage Frost 90
     main_hand=,id=245770,bonus_id=12214/12497/13751/14004/12693/8960/8790/13836,enchant_id=7981
 
 # reference-player: Paladin-Retribution 1
-bot Nirelglekb BloodElf Male Paladin Retribution 90
+bot Nirelglekc BloodElf Male Paladin Retribution 90
   runes 1279599
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZbbmZWGzMzAAAAAAYmyYGmZsNmthZ2mxYMGmxCbAYWmtZmZrBAAAWAMMAMDDMjZmNgZmhxMGMA
   gear
@@ -872,7 +873,7 @@ bot Nirelglekb BloodElf Male Paladin Retribution 90
     main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=8689
 
 # reference-player: Paladin-Retribution 4
-bot Vaehelb Tauren Female Paladin Retribution 90
+bot Vaehelc Tauren Female Paladin Retribution 90
   runes 1279599 1287555 1279612 1279614
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzYGAAAAAAzUmlZYmx2Y2GmZbGjxYYYhNAMLz2Mzs1AAAALAGgHAmhZwMmZ2AmZGGzYwA
   gear
@@ -892,10 +893,10 @@ bot Vaehelb Tauren Female Paladin Retribution 90
     trinket1=,id=270173,bonus_id=6652/13334/12854
     trinket2=,id=270175,bonus_id=6652/13334/12854
     main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=7983
-  .bots give Vaehelb 241322 1
+  .bots give Vaehelc 241322 1
 
 # reference-player: Shaman-Elemental 1
-bot Shelnaemorxb Tauren Male Shaman Elemental 90
+bot Shelnaemorxc Tauren Male Shaman Elemental 90
   runes 1279596 1287555 1279609 1279614
   talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMzMzMLbbDMmZAAAAAwmZMsBLwMM0YDAmlZmZM2WMhZmlxyMzMjhlZZGLmZYmFAgBwMDMMMA
   gear
@@ -917,7 +918,7 @@ bot Shelnaemorxb Tauren Male Shaman Elemental 90
     off_hand=,id=268196,bonus_id=6652/13332/12826
 
 # reference-player: Warlock-Demonology 3
-bot Chineikrorrb Orc Male Warlock Demonology 90
+bot Chineikrorrc Orc Male Warlock Demonology 90
   runes 1279596 1287555 1279610 1279614
   talents CoQAAAAAAAAAAAAAAAAAAAAAAYmZMzMNbjhZmxsMAAAAAAAgxMGWgB2G2ohFjZGLjZMzYAgZmZMzMzAMmxMDAAwYmZGjBmZGwA
   gear
@@ -939,7 +940,7 @@ bot Chineikrorrb Orc Male Warlock Demonology 90
     main_hand=,id=272273,bonus_id=6652/12841
 
 # reference-player: Paladin-Retribution 3
-bot Gigunb Tauren Female Paladin Retribution 90
+bot Gigunc Tauren Female Paladin Retribution 90
   runes 1279599 1279604 1287555 1279610 1279616
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZbbmZWGzMzAAAAAAYmyYGmZsNmthZ2mxYMGmxCbAYWmtZmZrBAAAWAMMAjZYgZMzsBMzMMGGMA
   gear
@@ -960,7 +961,7 @@ bot Gigunb Tauren Female Paladin Retribution 90
     main_hand=,id=237846,bonus_id=12214/12497/13751/14004/8793/13836,enchant_id=8689
 
 # reference-player: Paladin-Retribution 5
-bot Vehousorkb Tauren Female Paladin Retribution 90
+bot Vehousorkc Tauren Female Paladin Retribution 90
   runes none
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZbbmZWGDzAAAAAAYmysMDzM2Gz2wMbzYMGDzYjNAAAmZabmZbGAwGgBAjZ2MwMzMzGWmBDjhBD
   gear
@@ -982,7 +983,7 @@ bot Vehousorkb Tauren Female Paladin Retribution 90
     main_hand=,id=268213,bonus_id=6652/13332/12830,enchant_id=7980
 
 # reference-player: DeathKnight-Frost 1
-bot Dotraemelnb BloodElf Male DeathKnight Frost 90
+bot Dotraemelnc BloodElf Male DeathKnight Frost 90
   runes 1279599 1279604 1287555 1279612 1279614
   talents CsPAAAAAAAAAAAAAAAAAAAAAAMAzMjZMDDz2MzMzMbmZ0MjxYYmxgZmZmZmZmZAAAAAAAAAYMbDMgFwywEYsgZGzMDMAMMzAYgB
   gear
@@ -1004,7 +1005,7 @@ bot Dotraemelnb BloodElf Male DeathKnight Frost 90
     off_hand=,id=272267,bonus_id=12833/6652/11215,enchant_id=3368
 
 # reference-player: Warlock-Demonology 1
-bot Tharkorthb Undead Male Warlock Demonology 90
+bot Tharkorthc Undead Male Warlock Demonology 90
   runes 1279596 1287555 1279609 1279616
   talents CoQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbmx2MzY2AAAAAAAAGzYYBGYbYhGWMmZsMLzMzYGAYmxMzYmBYmZmxAAAMmZmxwwyMGwA
   gear
@@ -1024,10 +1025,10 @@ bot Tharkorthb Undead Male Warlock Demonology 90
     trinket2=,id=270164,bonus_id=42/13334/12854
     main_hand=,id=271092,bonus_id=6652/13334/12854,enchant_id=8689
     off_hand=,id=245769,bonus_id=12214/13667/12497/13751/14001/13771/8960/8790/13836
-  .bots give Tharkorthb 241322 1
+  .bots give Tharkorthc 241322 1
 
 # reference-player: Paladin-Retribution 2
-bot Vlaelelnb Tauren Male Paladin Retribution 90
+bot Vlaelelnc Tauren Male Paladin Retribution 90
   runes 1279599 1279604 1287555 1279612 1279614
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzMzAAAAAAYmyYGmZsNmthZ2mxYMGmxCbAY2mtZmZrBAAAWAMAgZYgZMzsBMzMmxMGMA
   gear
@@ -1049,7 +1050,7 @@ bot Vlaelelnb Tauren Male Paladin Retribution 90
     main_hand=,id=268213,bonus_id=6652/13334/12854,enchant_id=7983
 
 # reference-player: DemonHunter-Devourer 1
-bot Kimeivlormb BloodElf Male DemonHunter Devourer 90
+bot Kimeivlormc BloodElf Male DemonHunter Devourer 90
   runes 1279599 1279604 1287555 1279610 1279614
   talents CgcBAAAAAAAAAAAAAAAAAAAAAAA2mxMzMzYmxwMAAAAAAAMmthZGAAAAAAAAmxMMzMzMzMzMzYmFzYsolFmZmZ2abmZGADDAAGDGGA
   gear
@@ -1071,7 +1072,7 @@ bot Kimeivlormb BloodElf Male DemonHunter Devourer 90
     off_hand=,id=268211,bonus_id=6652/13333/12837
 
 # reference-player: Hunter-BeastMastery 1
-bot Gelreilb Orc Male Hunter BeastMastery 90
+bot Gelreilc Orc Male Hunter BeastMastery 90
   runes 1279599 1287555 1279609 1279614
   talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsAzwQDbAAYGzMzsYGzMzMjZGMzYmhZGzMzYbmZMjZwYaGAAAAAAAAMGjBMzGgFzCYbAYA
   gear
@@ -1093,7 +1094,7 @@ bot Gelreilb Orc Male Hunter BeastMastery 90
     main_hand=,id=268207,bonus_id=6652/13335/13848/13708,enchant_id=8689
 
 # reference-player: Warlock-Demonology 2
-bot Riashedurb Orc Female Warlock Demonology 90
+bot Riashedurc Orc Female Warlock Demonology 90
   runes 1279599 1287555 1279612 1279616
   talents CoQAAAAAAAAAAAAAAAAAAAAAAYmZMzoZzM2MzYWGAAAAAAAwYGDLwAbDL0wixMjlZbmZGzAAzMmZmZmBYMjZmNAAwYmZGDYZGDYA
   gear
@@ -1115,7 +1116,7 @@ bot Riashedurb Orc Female Warlock Demonology 90
     off_hand=,id=245769,bonus_id=12214/13667/12497/13751/14001/13771/8960/8790/13836
 
 # reference-player: Warrior-Arms 1
-bot Taekaeveikb Tauren Male Warrior Arms 90
+bot Taekaeveikc Tauren Male Warrior Arms 90
   runes 1279596 1279604 1287555 1279612 1279614
   talents CcEAAAAAAAAAAAAAAAAAAAAAAAzMzsMzMmZGAAAghphZYmZzMzMzYmxMDAAAAgZWmZAhxyyALgBMDTgB2AzAz2YWYGDwMDAzMMA
   gear
@@ -1136,7 +1137,7 @@ bot Taekaeveikb Tauren Male Warrior Arms 90
     main_hand=,id=268198,bonus_id=6652/13334/12854,enchant_id=8039
 
 # reference-player: Hunter-BeastMastery 3
-bot Brethuzosb Troll Female Hunter BeastMastery 90
+bot Brethuzosc Troll Female Hunter BeastMastery 90
   runes none
   talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsBzwQDbAAYGzMzsYGzMzMjZGMzYmhZGzMzwMzYGzgx0MAAAAAAAAYMmZAzsBMMLgtBgB
   gear
@@ -1155,10 +1156,10 @@ bot Brethuzosb Troll Female Hunter BeastMastery 90
     trinket1=,id=270175,bonus_id=6652/13332/12834
     trinket2=,id=270164,bonus_id=6652/13332/12838
     main_hand=,id=268207,bonus_id=6652/13332/13708/12837,enchant_id=8041
-  .bots give Brethuzosb 241322 1
+  .bots give Brethuzosc 241322 1
 
 # reference-player: Hunter-BeastMastery 2
-bot Tomakruxb BloodElf Male Hunter BeastMastery 90
+bot Tomakruxc BloodElf Male Hunter BeastMastery 90
   runes 1279596 1287555 1279609 1279614
   talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsAzwQDbAAYGzMzs8AzYmZmZMzgZGzMMzYmZGbzMDjZwYaGAAAAAAAAMGzMgZ2AYmFw2AA
   gear
@@ -1178,5 +1179,5 @@ bot Tomakruxb BloodElf Male Hunter BeastMastery 90
     trinket2=,id=274493,bonus_id=6652/12835
     main_hand=,id=268477,bonus_id=12214/12497/13751/14004/12715/11136/13836,enchant_id=8039
 
-raid Dardreliamb,Hororrb,Neshovlaenb,Fliadrarzolb,Chaeshoukb,Chothianb,Vosharrelthb,Zefimb,Muchaefuxb,Liatraeb,Nirelglekb,Vaehelb,Shelnaemorxb,Chineikrorrb,Gigunb,Vehousorkb,Dotraemelnb,Tharkorthb,Vlaelelnb,Kimeivlormb,Gelreilb,Riashedurb,Taekaeveikb,Brethuzosb,Tomakruxb
+raid Dardreliamc,Hororrc,Neshovlaenc,Fliadrarzolc,Chaeshoukc,Chothianc,Vosharrelthc,Zefimc,Muchaefuxc,Liatraec,Nirelglekc,Vaehelc,Shelnaemorxc,Chineikrorrc,Gigunc,Vehousorkc,Dotraemelnc,Tharkorthc,Vlaelelnc,Kimeivlormc,Gelreilc,Riashedurc,Taekaeveikc,Brethuzosc,Tomakruxc
   finder 3316
