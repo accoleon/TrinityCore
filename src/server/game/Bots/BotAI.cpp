@@ -15267,6 +15267,25 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
         _cleaveSpot.Has = false;
         return false;
     }
+    // A tank under a slam announced for it (Stone Breaker, which strikes the whole raid when it strikes no player) stands
+    // where the slam lands until it does.
+    int64 impactNextMs = 0;
+    int64 impactLastMs = 0;
+    if (tank && BotHazard::PendingImpactWindow(me->GetGUID(), impactNextMs, impactLastMs))
+    {
+        _cleaveSpot.Has = false;
+        MotionMaster* const motion = me->GetMotionMaster();
+        MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+        {
+            motion->MoveIdle();
+            me->StopMoving();
+        }
+        _meleeChaseGenerator = nullptr;
+        FaceForAction(me, creature);
+        return true;
+    }
+
     Creature* other = nullptr;
     float otherGap = 0.0f;
     for (Creature* const boss : BotEncounter::EngagedBosses(me, *policy))
