@@ -12374,10 +12374,40 @@ void BotAI::FaceForAction(Player* bot, WorldObject const* target)
         // Held cast keeps its own target in front; nothing else turns the bot off it.
         if (ai->_faceHold.Active && ai->_faceHold.Target != target->GetGUID())
             return;
-        bot->SetOrientation(bot->GetAbsoluteAngle(target));
+        float orientation = 0.0f;
+        if (!ai->CleaveFacing(target, orientation))
+            orientation = bot->GetAbsoluteAngle(target);
+        bot->SetOrientation(orientation);
         return;
     }
     bot->SetInFront(target);
+}
+
+bool BotAI::CleaveFacing(WorldObject const* target, float& orientation) const
+{
+    // A frontal cleave's cone (Crash Lightning, Cleave: 120 degrees) and the melee swing's arc (Unit::GetAttackSwingError:
+    // 120 degrees) are equal; the pair is faced between when its two bearings fit inside them with this margin.
+    constexpr float CleaveConeRad = 2.0f * float(M_PI) / 3.0f;
+    constexpr float CleaveConeMarginRad = 0.1f;
+    constexpr uint32 CleaveFacingFreshMs = 1500;
+    constexpr float CleaveFacingSpotYd = 4.0f;
+
+    if (!_cleaveSpot.Has || !_cleaveSpot.InPlaceMs || getMSTimeDiff(_cleaveSpot.InPlaceMs, getMSTime()) > CleaveFacingFreshMs)
+        return false;
+    if (target->GetGUID() != _cleaveSpot.Target && target->GetGUID() != _cleaveSpot.Other)
+        return false;
+    if (me->GetExactDist2d(_cleaveSpot.X, _cleaveSpot.Y) > CleaveFacingSpotYd)
+        return false;
+    Unit const* const first = ObjectAccessor::GetUnit(*me, _cleaveSpot.Target);
+    Unit const* const second = ObjectAccessor::GetUnit(*me, _cleaveSpot.Other);
+    if (!first || !second || !first->IsAlive() || !second->IsAlive())
+        return false;
+    float const a = me->GetAbsoluteAngle(first);
+    float const between = Position::NormalizeOrientation(me->GetAbsoluteAngle(second) - a + float(M_PI)) - float(M_PI);
+    if (std::fabs(between) > CleaveConeRad - 2.0f * CleaveConeMarginRad)
+        return false;
+    orientation = Position::NormalizeOrientation(a + between * 0.5f);
+    return true;
 }
 
 void BotAI::NoteKnockback(Unit* unit, float destX, float destY, float destZ, uint32 flightMs)
@@ -15252,6 +15282,8 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
     constexpr float CleaveSearchYd = 20.0f;
     constexpr float CleaveSpotFloorStepYd = 2.0f;
     constexpr uint32 CleaveRepickMs = 2000;
+    // The pair's angle from a spot CleaveFacing can face between (its cone less the margins).
+    constexpr float CleaveConeDeg = 108.0f;
 
     Creature* const creature = target ? target->ToCreature() : nullptr;
     bool const tank = sBotLfgMgr->IsPartyTank(me);
@@ -15364,6 +15396,7 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
         float const ny = ux;
         float const lateral = (float(me->GetGUID().GetCounter() % 5) - 2.0f) * 1.5f;
         bool found = false;
+        bool bestNarrow = false;
         float bestYd = 0.0f;
         float bx = 0.0f;
         float by = 0.0f;
@@ -15376,10 +15409,16 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
             if (!reachesBoth(px, py) || EncounterSpotInHazard(me, hazards, policy, px, py) || inFront(px, py)
                 || (SpotOffTargetFloor(me, creature, px, py, CleaveSpotFloorStepYd) && SpotOffTargetFloor(me, me, px, py, CleaveSpotFloorStepYd)))
                 continue;
+            // A spot that sees the pair inside a frontal cleave's cone (CleaveFacing) is preferred over a nearer one that
+            // does not.
+            float const pairDeg = AngleOffDeg(std::atan2(creature->GetPositionY() - py, creature->GetPositionX() - px),
+                std::atan2(other->GetPositionY() - py, other->GetPositionX() - px));
+            bool const narrow = pairDeg <= CleaveConeDeg;
             float const yd = me->GetExactDist2d(px, py);
-            if (!found || yd < bestYd)
+            if (!found || (narrow && !bestNarrow) || (narrow == bestNarrow && yd < bestYd))
             {
                 found = true;
+                bestNarrow = narrow;
                 bestYd = yd;
                 bx = px;
                 by = py;
@@ -15403,6 +15442,7 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
     bool const inPlace = reachesBoth(me->GetPositionX(), me->GetPositionY()) && away <= 4.0f
         && !EncounterSpotInHazard(me, hazards, policy, me->GetPositionX(), me->GetPositionY())
         && !inFront(me->GetPositionX(), me->GetPositionY());
+    _cleaveSpot.InPlaceMs = inPlace ? (now ? now : 1) : 0;
     if (!_cleaveSpotLogMs || getMSTimeDiff(_cleaveSpotLogMs, now) >= 5000)
     {
         _cleaveSpotLogMs = now ? now : 1;

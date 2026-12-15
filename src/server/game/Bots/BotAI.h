@@ -335,6 +335,9 @@ public:
     /// refused under LOST_CONTROL / ROTATING and, while a facing hold runs, toward any unit but the
     /// held cast's target.
     static void FaceForAction(Player* bot, WorldObject const* target);
+    /// On its cleave spot, facing an action at one of the spot's two bosses: the bearing between the two when both lie
+    /// inside the frontal cone a cleave and a melee swing need from it; false otherwise.
+    bool CleaveFacing(WorldObject const* target, float& orientation) const;
 
 public:
     /// This bot's open fight record (owned by its map thread; BotFightMgr).
@@ -1192,6 +1195,7 @@ private:
         float Y = 0.0f;
         float Z = 0.0f;
         uint32 Ms = 0;
+        uint32 InPlaceMs = 0;   // the last update that found the bot standing on the spot
         bool Has = false;
     } _cleaveSpot;
     uint32 _cleaveSpotLogMs = 0;
