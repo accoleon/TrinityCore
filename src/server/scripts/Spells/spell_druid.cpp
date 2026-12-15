@@ -54,6 +54,7 @@ enum DruidSpells
     SPELL_DRUID_DREADFUL_WOUND_TALENT          = 441809,
     SPELL_DRUID_DREADFUL_WOUND                 = 441812,
     SPELL_DRUID_TWIN_CLAW_CAT                  = 1271636,
+    SPELL_DRUID_TIGERS_FURY                    = 5217,
     SPELL_DRUID_RAMPANT_FEROCITY_TALENT        = 391709,
     SPELL_DRUID_RAMPANT_FEROCITY               = 391710,
     SPELL_DRUID_SABERTOOTH_TALENT              = 202031,
@@ -1760,6 +1761,38 @@ class spell_dru_twin_claw : public AuraScript
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_twin_claw::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_dru_twin_claw::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
+};
+
+// 1079 - Rip, 155722 - Rake, 405233 - Thrash, 441812 - Dreadful Wound
+// a bleed applied or refreshed during Tiger's Fury 5217 keeps Tiger's Fury's periodic bonus (its effect 2) for its full duration,
+// and a Tiger's Fury that starts after the bleed's application leaves its ticks alone
+class spell_dru_tigers_fury_bleed_snapshot : public AuraScript
+{
+    static float TigersFuryPeriodicPct(Unit const* caster)
+    {
+        AuraEffect const* tigersFury = caster ? caster->GetAuraEffect(SPELL_DRUID_TIGERS_FURY, EFFECT_2) : nullptr;
+        return tigersFury ? float(tigersFury->GetAmount()) : 0.0f;
+    }
+
+    void Snapshot(AuraEffect const* /*aurEff*/, SpellEffectValue& /*amount*/, bool& /*canBeRecalculated*/)
+    {
+        _snapshotPct = TigersFuryPeriodicPct(GetCaster());
+    }
+
+    void CalcTick(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        float const nowPct = TigersFuryPeriodicPct(GetCaster());
+        if (nowPct != _snapshotPct)
+            pctMod *= (100.0f + _snapshotPct) / (100.0f + nowPct);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_tigers_fury_bleed_snapshot::Snapshot, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dru_tigers_fury_bleed_snapshot::CalcTick, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+
+    float _snapshotPct = 0.0f;
 };
 
 // 449864 - Predator
@@ -6184,6 +6217,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_aggravate_wounds);
     RegisterSpellScript(spell_dru_twin_claw);
     RegisterSpellScript(spell_dru_predator_haste_damage);
+    RegisterSpellScript(spell_dru_tigers_fury_bleed_snapshot);
     RegisterSpellScript(spell_dru_flower_walk);
     RegisterSpellScript(spell_dru_flower_walk_heal);
     RegisterSpellScript(spell_dru_forms_trinket);
