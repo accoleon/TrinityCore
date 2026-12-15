@@ -1,0 +1,6 @@
+PASS  2  log  6 >= 6  'The Twin Fangs' .* closed kill
+PASS  3  log  2 >= 2  'Nek'zali the Soulcoiler' .* closed kill
+PASS  4  log  2 <= 6  casts 1303196 Eternal Venom on
+PASS  5  log  319 >= 1  enters areatrigger 42316 #
+PASS  6  log  6 >= 6  Vile Flood: [0-9]+ player
+check: 5 passed, 0 failed

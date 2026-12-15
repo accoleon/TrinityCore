@@ -1,0 +1,6 @@
+# after boot (c5e76f37fb): six Twin Fangs pulls and two Nek'zali pulls
+log Server.log "'The Twin Fangs' .* closed kill" >= 6
+log Server.log "'Nek'zali the Soulcoiler' .* closed kill" >= 2
+log Server.log "casts 1303196 Eternal Venom on" <= 6
+log Server.log "enters areatrigger 42316 #" >= 1
+log Server.log "Vile Flood: [0-9]+ player" >= 6
