@@ -91,6 +91,15 @@ when knows(774) and ready(774) and self_mana_pct >= 40 -> cast 774 first(party_m
 when knows(8936) and ready(8936) and target_projected_hp_pct <= 49 -> cast 8936 party_member
 # Item 1130: Swiftmend on cooldown on a member at or below 75 percent.
 when knows(18562) and ready(18562) -> cast 18562 first(party_members, hp_pct <= 75 and (has_my_aura(774) or has_my_aura(8936) or has_my_aura(48438)))
+# In a raid (more than five members), while at most one member is at or below 80 percent, the druid's free global cooldowns
+# go to damage ahead of the Rejuvenation and Regrowth fillers: retail raid finder Restoration keeps Sunfire and Moonfire on
+# the boss, casts Starsurge on cooldown and fills with Wrath between its Wild Growth, Swiftmend and Lifebloom casts.
+# Sunfire 93402 and Moonfire 8921 are dummy casts (the damage over time auras are 164815 and 164812), so the rules read the
+# auras; Moonfire goes on boss-sized targets only (at least 20 times the druid's health).
+when group_members > 5 and knows(93402) and ready(93402) and in_combat and victim and count(party_members, hp_pct <= 80) <= 1 and target_aura_remaining(164815) <= 5400 -> cast 93402
+when group_members > 5 and knows(8921) and ready(8921) and in_combat and victim and count(party_members, hp_pct <= 80) <= 1 and victim_max_hp >= max_hp * 20 and target_aura_remaining(164812) <= 4800 -> cast 8921
+when group_members > 5 and knows(197626) and ready(197626) and in_combat and victim and count(party_members, hp_pct <= 80) <= 1 -> cast 197626
+when group_members > 5 and knows(5176) and ready(5176) and in_combat and victim and count(party_members, hp_pct <= 80) <= 1 -> cast 5176
 # In a raid (more than five members) Rejuvenation is kept rolling on the raid first; Regrowth is spent on Clearcasting 16870
 # and on a member at or below 85 percent, as the raid guides order it (Rejuvenation upkeep, then Regrowth on Clearcasting and
 # injured members), ahead of the damage rows that otherwise take the free global cooldowns.
@@ -121,9 +130,10 @@ when group_members <= 5 and knows(1822) and self_level >= 10 and ready(1822) and
 # step 12: 5221 Shred
 when group_members <= 5 and knows(5221) and self_level >= 5 and ready(5221) and in_combat and not own_aura_up(5221) and not weapon_imbued(5221) and not poison_class_up(5221) and not heal_not_needed(5221) and not dot_still_running(5221) and not any(party_members, hp_pct <= 90) -> cast 5221
 # step 13: 93402 Sunfire
-when knows(93402) and self_level >= 23 and ready(93402) and in_combat and not own_aura_up(93402) and not weapon_imbued(93402) and not poison_class_up(93402) and not heal_not_needed(93402) and not dot_still_running(93402) and not any(party_members, hp_pct <= 90) -> cast 93402
+# The damage over time rules read the auras 164815 and 164812: the casts 93402 and 8921 carry no periodic effect of their own.
+when knows(93402) and self_level >= 23 and ready(93402) and in_combat and target_aura_remaining(164815) <= 5400 and not any(party_members, hp_pct <= 90) -> cast 93402
 # step 14: 8921 Moonfire
-when knows(8921) and self_level >= 10 and ready(8921) and in_combat and not own_aura_up(8921) and not weapon_imbued(8921) and not poison_class_up(8921) and not heal_not_needed(8921) and not dot_still_running(8921) and not any(party_members, hp_pct <= 90) -> cast 8921
+when knows(8921) and self_level >= 10 and ready(8921) and in_combat and target_aura_remaining(164812) <= 4800 and not any(party_members, hp_pct <= 90) -> cast 8921
 # step 15: 197626 Starsurge
 when knows(197626) and self_level >= 10 and ready(197626) and in_combat and not own_aura_up(197626) and not weapon_imbued(197626) and not poison_class_up(197626) and not heal_not_needed(197626) and not dot_still_running(197626) and not any(party_members, hp_pct <= 90) -> cast 197626
 # step 16: 197628 Starfire
