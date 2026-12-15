@@ -8482,7 +8482,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
                 GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", PROBLEM_STEP_BREAK_OFFS)
                     .Str("then", "skip_quest").Str("elites", elites).Str("detail", why).Emit();
                 state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, PROBLEM_STEP_BREAK_OFFS });
-                AdvancePastQuest(bot, state, questId, "given_up");
+                LeaveGivenUpQuest(bot, state, questId);
                 AbandonLogQuest(bot, questId, why);
                 SaveRouteCursor(bot, state);
                 return true;
