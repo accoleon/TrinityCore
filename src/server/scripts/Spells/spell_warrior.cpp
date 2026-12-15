@@ -53,6 +53,7 @@ enum WarriorSpells
     SPELL_WARRIOR_COLD_STEEL_HOT_BLOOD_TALENT       = 383959,
     SPELL_WARRIOR_COLOSSUS_SMASH                    = 167105,
     SPELL_WARRIOR_COLOSSUS_SMASH_AURA               = 208086,
+    SPELL_WARRIOR_HEROIC_MIGHT                      = 1292058,
     SPELL_WARRIOR_CRASHING_THUNDER                  = 436707,
     SPELL_WARRIOR_CRITICAL_THINKING_ENERGIZE        = 392776,
     SPELL_WARRIOR_DEFT_EXPERIENCE                   = 383295,
@@ -591,7 +592,7 @@ class spell_warr_colossus_smash : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_WARRIOR_COLOSSUS_SMASH_AURA, SPELL_WARRIOR_IN_FOR_THE_KILL, SPELL_WARRIOR_IN_FOR_THE_KILL_HASTE })
+        return ValidateSpellInfo({ SPELL_WARRIOR_COLOSSUS_SMASH_AURA, SPELL_WARRIOR_IN_FOR_THE_KILL, SPELL_WARRIOR_IN_FOR_THE_KILL_HASTE, SPELL_WARRIOR_HEROIC_MIGHT })
             && ValidateSpellEffect({ { SPELL_WARRIOR_IN_FOR_THE_KILL, EFFECT_2 } });
     }
 
@@ -600,7 +601,13 @@ class spell_warr_colossus_smash : public SpellScript
         Unit* target = GetHitUnit();
         Unit* caster = GetCaster();
 
-        GetCaster()->CastSpell(GetHitUnit(), SPELL_WARRIOR_COLOSSUS_SMASH_AURA, true);
+        // Heroic Might 1292058 adds effect 0 percent per stack to the debuff's damage bonus; the cast spends it (HandleAfterCast).
+        CastSpellExtraArgs debuffArgs(TRIGGERED_FULL_MASK);
+        if (Aura const* heroicMight = caster->GetAura(SPELL_WARRIOR_HEROIC_MIGHT))
+            if (AuraEffect const* perStack = heroicMight->GetEffect(EFFECT_0))
+                debuffArgs.AddSpellBP0(sSpellMgr->AssertSpellInfo(SPELL_WARRIOR_COLOSSUS_SMASH_AURA, GetCastDifficulty())->GetEffect(EFFECT_0).CalcValue(caster)
+                    + perStack->GetAmount() * heroicMight->GetStackAmount());
+        caster->CastSpell(target, SPELL_WARRIOR_COLOSSUS_SMASH_AURA, debuffArgs);
 
         if (caster->HasAura(SPELL_WARRIOR_IN_FOR_THE_KILL))
         {
@@ -615,6 +622,10 @@ class spell_warr_colossus_smash : public SpellScript
     void HandleAfterCast()
     {
         Unit* caster = GetCaster();
+        if (Aura const* heroicMight = caster->GetAura(SPELL_WARRIOR_HEROIC_MIGHT))
+            TC_LOG_DEBUG("spells.warrior", "Heroic Might: {} Colossus Smash {} spends {} stacks", caster->GetName(), GetSpellInfo()->Id,
+                int32(heroicMight->GetStackAmount()));
+        caster->RemoveAurasDueToSpell(SPELL_WARRIOR_HEROIC_MIGHT);
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(SPELL_WARRIOR_IN_FOR_THE_KILL, DIFFICULTY_NONE);
         if (!spellInfo)
             return;
@@ -2930,7 +2941,9 @@ enum WarriorSlayersDominance
     SPELL_WARRIOR_REAP_THE_STORM_DAMAGE             = 446005,
     SPELL_WARRIOR_UNRELENTING_ONSLAUGHT             = 444780,
     SPELL_WARRIOR_EXECUTIONER                       = 445584,
-    SPELL_WARRIOR_BLADESTORM_SLAYER                 = 446035
+    SPELL_WARRIOR_BLADESTORM_SLAYER                 = 446035,
+    SPELL_WARRIOR_OVERWHELMING_BLADES               = 444772,
+    SPELL_WARRIOR_OVERWHELMED                       = 445836
 };
 
 // 444767 - Slayer's Dominance
@@ -2995,17 +3008,34 @@ class spell_warr_slayers_dominance : public AuraScript
     int32 _slayersStrikes = 0;
 };
 
+// Overwhelmed 445836: "Taking $w1% more damage from $@auracaster", one percent per stack (CumulativeAura 5). Each new
+// application adds `stacks` stacks to the warrior's own debuff and refreshes its duration.
+static void ApplyOverwhelmed(Unit* warrior, Unit* target, int32 stacks)
+{
+    Aura* const existing = target->GetAura(SPELL_WARRIOR_OVERWHELMED, warrior->GetGUID());
+    if (existing)
+    {
+        existing->ModStackAmount(stacks);
+        return;
+    }
+    warrior->CastSpell(target, SPELL_WARRIOR_OVERWHELMED, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK,
+        .SpellValueOverrides = { { SPELLVALUE_AURA_STACK, stacks } }
+    });
+}
+
 // 52437 - Sudden Death (buff), spent by Execute
 // Imminent Demise 444769: each use adds a stack of 445606 (the next Bladestorm strikes once more) and has an EFFECT_1 % chance
 // to trigger Reap the Storm 446005 (EFFECT_2 % effectiveness). Unrelenting Onslaught 444780: each use reduces Bladestorm's
-// cooldown by EFFECT_0 seconds per stack of Executioner 445584.
+// cooldown by EFFECT_0 seconds per stack of Executioner 445584 and applies EFFECT_1 stacks of Overwhelmed 445836 per stack of
+// Executioner to the primary target.
 class spell_warr_sudden_death_spent : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { SPELL_WARRIOR_IMMINENT_DEMISE_TALENT, EFFECT_2 }, { SPELL_WARRIOR_UNRELENTING_ONSLAUGHT, EFFECT_0 } })
+        return ValidateSpellEffect({ { SPELL_WARRIOR_IMMINENT_DEMISE_TALENT, EFFECT_2 }, { SPELL_WARRIOR_UNRELENTING_ONSLAUGHT, EFFECT_1 } })
             && ValidateSpellInfo({ SPELL_WARRIOR_IMMINENT_DEMISE_BUFF, SPELL_WARRIOR_REAP_THE_STORM_TALENT, SPELL_WARRIOR_REAP_THE_STORM_DAMAGE,
-                SPELL_WARRIOR_EXECUTIONER, SPELL_WARRIOR_BLADESTORM_SLAYER, SPELL_WARRIOR_BLADESTORM });
+                SPELL_WARRIOR_EXECUTIONER, SPELL_WARRIOR_BLADESTORM_SLAYER, SPELL_WARRIOR_BLADESTORM, SPELL_WARRIOR_OVERWHELMED });
     }
 
     void HandleProc(ProcEventInfo& eventInfo) const
@@ -3036,13 +3066,24 @@ class spell_warr_sudden_death_spent : public AuraScript
                 for (uint32 bladestorm : { uint32(SPELL_WARRIOR_BLADESTORM_SLAYER), uint32(SPELL_WARRIOR_BLADESTORM) })
                 {
                     SpellInfo const* info = sSpellMgr->AssertSpellInfo(bladestorm, GetCastDifficulty());
+                    int64 const before = duration_cast<Milliseconds>(warrior->GetSpellHistory()->GetRemainingCooldown(info)).count();
                     if (info->ChargeCategoryId)
                         warrior->GetSpellHistory()->ModifyChargeRecoveryTime(info->ChargeCategoryId, -reduction);
                     else
                         warrior->GetSpellHistory()->ModifyCooldown(info, -reduction);
+                    TC_LOG_DEBUG("spells.warrior", "Unrelenting Onslaught: {} spell {} Executioner {} cuts {} by {} ms: {} -> {} ms (charge category {})",
+                        warrior->GetName(), eventInfo.GetSpellInfo() ? int32(eventInfo.GetSpellInfo()->Id) : 0, int32(executioner->GetStackAmount()),
+                        bladestorm, reduction.count(), before,
+                        duration_cast<Milliseconds>(warrior->GetSpellHistory()->GetRemainingCooldown(info)).count(), info->ChargeCategoryId);
                     if (info->ChargeCategoryId)
                         break;
                 }
+
+                // Effect 1: Overwhelmed 445836 stacks on the primary target per stack of Executioner.
+                Unit* target = eventInfo.GetActionTarget();
+                int32 const stacks = warrior->GetAuraEffect(SPELL_WARRIOR_UNRELENTING_ONSLAUGHT, EFFECT_1)->GetAmountAsInt() * executioner->GetStackAmount();
+                if (target && target != warrior && stacks > 0)
+                    ApplyOverwhelmed(warrior, target, stacks);
             }
     }
 
@@ -3368,6 +3409,69 @@ class spell_warr_bladestorm_violent_euphoria : public AuraScript
     }
 };
 
+// 50622 - Bladestorm (strike), 446005 - Reap the Storm
+// Overwhelming Blades 444772 (Slayer): "Each strike of Bladestorm applies Overwhelmed to all enemies affected, increasing damage
+// you deal to them by $445836s1% for $445836d, max $445836u stacks." The talent is a dummy aura; each hit adds one stack.
+// Reap the Storm's hits apply it too (SimulationCraft reap_the_storm_t with overwhelming_blades).
+class spell_warr_overwhelming_blades : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_OVERWHELMING_BLADES, SPELL_WARRIOR_OVERWHELMED });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_WARRIOR_OVERWHELMING_BLADES);
+    }
+
+    void HandleHit() const
+    {
+        if (Unit* target = GetHitUnit())
+            ApplyOverwhelmed(GetCaster(), target, 1);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_warr_overwhelming_blades::HandleHit);
+    }
+};
+
+// 1269383 - Heroic Strike
+// Master of Warfare 1269307: "Heroic Strike increases the damage you deal to enemies affected by your next Colossus Smash by an
+// additional $1292058s1%. Stacks up to $1292058u times." The talent is a dummy aura; each Heroic Strike hit adds a stack of
+// Heroic Might 1292058, which spell_warr_colossus_smash spends.
+class spell_warr_heroic_might : public SpellScript
+{
+    static constexpr uint32 SPELL_WARRIOR_MASTER_OF_WARFARE_HEROIC_MIGHT = 1269307;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_MASTER_OF_WARFARE_HEROIC_MIGHT, SPELL_WARRIOR_HEROIC_MIGHT });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_WARRIOR_MASTER_OF_WARFARE_HEROIC_MIGHT);
+    }
+
+    void HandleAfterHit() const
+    {
+        if (GetHitUnit() != GetExplTargetUnit())
+            return;
+        Unit* warrior = GetCaster();
+        warrior->CastSpell(warrior, SPELL_WARRIOR_HEROIC_MIGHT, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_warr_heroic_might::HandleAfterHit);
+    }
+};
+
 void AddSC_warrior_spell_scripts()
 {
     RegisterSpellScript(spell_warr_armored_to_the_teeth);
@@ -3378,6 +3482,8 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_lightning_strikes);
     RegisterSpellScript(spell_warr_slayers_dominance);
     RegisterSpellScript(spell_warr_sudden_death_spent);
+    RegisterSpellScript(spell_warr_overwhelming_blades);
+    RegisterSpellScript(spell_warr_heroic_might);
     RegisterSpellScript(spell_warr_bladestorm_unhinged);
     RegisterSpellScript(spell_warr_bladestorm_strike_unhinged);
     RegisterSpellScript(spell_warr_anger_management_proc);
