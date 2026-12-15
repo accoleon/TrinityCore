@@ -969,8 +969,21 @@ class spell_warl_ruination : public SpellScript
             });
     }
 
+    // effect 0 drops 434636 at the target's position, whose own enemy-target implicit target then has no unit: the meteor strikes
+    // the cast's target instead
+    void HandleMissile(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        if (Unit* target = GetExplTargetUnit())
+            GetCaster()->CastSpell(target, GetEffectInfo(effIndex).TriggerSpell, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
     void Register() override
     {
+        OnEffectHit += SpellEffectFn(spell_warl_ruination::HandleMissile, EFFECT_0, SPELL_EFFECT_TRIGGER_MISSILE);
         AfterCast += SpellCastFn(spell_warl_ruination::HandleAfterCast);
     }
 };
@@ -990,12 +1003,12 @@ class spell_warl_infernal_bolt : public SpellScript
 };
 
 // 432120 - Wicked Cleave (the Overlord's attack, triggered by its Charge 432113)
-// the effect's attack power coefficient reads the Overlord's attack power, which is 1.535 x its owner's spell power: fitted to the
-// reference kill, where Wicked Cleave and Ruination (25.379 x the warlock's spell power) strike for the same amount per target.
+// the effect's attack power coefficient reads the Overlord's attack power, which is 1.12 x its owner's spell power: fitted to the
+// reference kill's Wicked Cleave per target (120 k before critical strikes) with the guardian damage modifiers the Overlord carries.
 // Cloven Souls 428517 marks every enemy struck with Cloven Soul 434424.
 class spell_warl_wicked_cleave : public SpellScript
 {
-    static constexpr float OverlordAttackPowerFromSpellPower = 1.535f;
+    static constexpr float OverlordAttackPowerFromSpellPower = 1.12f;
 
     void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit const* /*victim*/, int32& /*damage*/, int32& flatMod, float& /*pctMod*/) const
     {
@@ -1577,6 +1590,20 @@ private:
 struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
 {
     npc_warl_demonic_tyrant(Creature* creature) : npc_warl_demonology_guardian(creature, 0.0f) { }
+
+    // the Tyrant leaps to its first target (the reference kill's first Burning Cleave lands 1.2 s after the summon)
+    void StartAttack(Unit* target) override
+    {
+        if (!_leapt)
+        {
+            _leapt = true;
+            Position const dest = target->GetFirstCollisionPosition(target->GetCombatReach(), target->GetRelativeAngle(me));
+            me->GetMotionMaster()->MoveJump(0, dest, 40.0f);
+        }
+        AttackStart(target);
+    }
+
+    bool _leapt = false;
 
     void IsSummonedBy(WorldObject* summoner) override
     {
