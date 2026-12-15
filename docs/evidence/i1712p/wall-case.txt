@@ -1,0 +1,19 @@
+Wall case, binary bd6fac453d (the destination line-of-sight fix), Balance Druid Gortrudeqa, GM-staged (bots teleport / bots enemycast / bots cast).
+Inside the Gilded Rose inn, Stormwind (map 0, -8867.79 673.67 97.99, Innkeeper Allison 6740's spawn); Kobold Vermin 6 summoned 20 yd on the bot's facing, through the inn wall.
+
+$ observe i1712p console 'bots enemycast Gortrudeqa 6 0 20'
+enemycast Gortrudeqa entry 6 spell 0 at 20.0 yd: result 0 | Gortrudeqa hp 955031/978236 mana 250000/250000 holypower 0
+$ observe i1712p console 'bots cast Gortrudeqa 202770 creature:6 100'
+cast 202770 on Kobold Vermin: result 71 | before: Gortrudeqa hp 978236/978236 mana 250000/250000 holypower 0 | after: Gortrudeqa hp 978236/978236 mana 250000/250000 holypower 0
+$ observe i1712p console 'bots cast Gortrudeqa 8921 creature:6'
+cast 8921 on Kobold Vermin: result 71 | before: Gortrudeqa hp 978236/978236 mana 250000/250000 holypower 0 | after: Gortrudeqa hp 978236/978236 mana 250000/250000 holypower 0
+
+Control in the open (Elwynn Forest, teleported to Young Wolf 299 spawn 280639), same summon at 20 yd:
+$ observe i1712p console 'bots teleport Gortrudeqa creature 299'
+Bot 'Gortrudeqa' teleported from (-8858.6, 661.3) map 0 to (-9289.1, 96.7, 68.1) map 0 (creature entry 299 (spawn 280639)).
+$ observe i1712p console 'bots enemycast Gortrudeqa 6 0 20'
+enemycast Gortrudeqa entry 6 spell 0 at 20.0 yd: result 0 | Gortrudeqa hp 958930/978236 mana 250000/250000 holypower 0
+$ observe i1712p console 'bots cast Gortrudeqa 202770 creature:6 100'
+cast 202770 on Kobold Vermin: result 0 | before: Gortrudeqa hp 978236/978236 mana 250000/250000 holypower 0 | after: Gortrudeqa hp 978236/978236 mana 250000/250000 holypower 0
+
+result 71 = SPELL_FAILED_LINE_OF_SIGHT, 0 = SPELL_CAST_OK.
