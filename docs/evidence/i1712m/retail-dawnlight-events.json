@@ -1,0 +1,6722 @@
+{
+ "encounter": 3421,
+ "encounter_name": "The Twin Fangs",
+ "difficulty": "raid-finder",
+ "abilities": [
+  431380,
+  431522,
+  431381,
+  255937,
+  427453
+ ],
+ "types": null,
+ "kills": [
+  {
+   "report": "vNkXcCVTYx2p8BZD",
+   "fight": 1,
+   "reference": true,
+   "duration_s": 160.208,
+   "events": [
+    {
+     "t_s": 4.43,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 4.431,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 4.431,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 32535,
+     "unmitigatedAmount": 15180
+    },
+    {
+     "t_s": 5.517,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 32217,
+     "unmitigatedAmount": 15031
+    },
+    {
+     "t_s": 6.561,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 32126,
+     "unmitigatedAmount": 14989
+    },
+    {
+     "t_s": 7.569,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 33732,
+     "unmitigatedAmount": 14989
+    },
+    {
+     "t_s": 8.551,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 33732,
+     "unmitigatedAmount": 14989
+    },
+    {
+     "t_s": 8.593,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 8.593,
+     "type": "cast",
+     "source": "Paladin-Retribution#25",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 8.593,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 8.593,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 15733,
+     "unmitigatedAmount": 14547
+    },
+    {
+     "t_s": 8.593,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 26239,
+     "unmitigatedAmount": 24989
+    },
+    {
+     "t_s": 9.558,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 37106,
+     "unmitigatedAmount": 16488
+    },
+    {
+     "t_s": 9.941,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 9.941,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 9.941,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 49566,
+     "unmitigatedAmount": 17627
+    },
+    {
+     "t_s": 10.557,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17832,
+     "unmitigatedAmount": 16488
+    },
+    {
+     "t_s": 11.196,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24783,
+     "unmitigatedAmount": 17627
+    },
+    {
+     "t_s": 11.265,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 11.265,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 11.265,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21874,
+     "unmitigatedAmount": 16024
+    },
+    {
+     "t_s": 11.559,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 37105,
+     "unmitigatedAmount": 16488
+    },
+    {
+     "t_s": 12.374,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 49567,
+     "unmitigatedAmount": 17627
+    },
+    {
+     "t_s": 12.408,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 12.454,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43748,
+     "unmitigatedAmount": 16024
+    },
+    {
+     "t_s": 12.561,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 37106,
+     "unmitigatedAmount": 16488
+    },
+    {
+     "t_s": 13.502,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 48397,
+     "unmitigatedAmount": 17211
+    },
+    {
+     "t_s": 13.564,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 37105,
+     "unmitigatedAmount": 16488
+    },
+    {
+     "t_s": 13.564,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43748,
+     "unmitigatedAmount": 16024
+    },
+    {
+     "t_s": 14.571,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 37105,
+     "unmitigatedAmount": 16488
+    },
+    {
+     "t_s": 14.61,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46093,
+     "unmitigatedAmount": 17211
+    },
+    {
+     "t_s": 14.695,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 41664,
+     "unmitigatedAmount": 16024
+    },
+    {
+     "t_s": 14.827,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 10028,
+     "unmitigatedAmount": 4456
+    },
+    {
+     "t_s": 14.827,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 15.733,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46092,
+     "unmitigatedAmount": 17211
+    },
+    {
+     "t_s": 15.818,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20832,
+     "unmitigatedAmount": 16024
+    },
+    {
+     "t_s": 16.852,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24199,
+     "unmitigatedAmount": 17211
+    },
+    {
+     "t_s": 16.948,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43748,
+     "unmitigatedAmount": 16024
+    },
+    {
+     "t_s": 16.948,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 16.948,
+     "type": "cast",
+     "source": "Paladin-Retribution#5",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 16.948,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 16.948,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 15455,
+     "unmitigatedAmount": 14290
+    },
+    {
+     "t_s": 16.948,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 53590,
+     "unmitigatedAmount": 24418
+    },
+    {
+     "t_s": 17.846,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 17.846,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 17.846,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20407,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 17.99,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 48398,
+     "unmitigatedAmount": 17211
+    },
+    {
+     "t_s": 18.053,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21874,
+     "unmitigatedAmount": 16024
+    },
+    {
+     "t_s": 19.016,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24199,
+     "unmitigatedAmount": 17211
+    },
+    {
+     "t_s": 19.052,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20406,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 19.109,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21874,
+     "unmitigatedAmount": 16024
+    },
+    {
+     "t_s": 20.071,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24199,
+     "unmitigatedAmount": 17211
+    },
+    {
+     "t_s": 20.145,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21874,
+     "unmitigatedAmount": 16024
+    },
+    {
+     "t_s": 20.251,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20406,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 20.301,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 20.301,
+     "type": "cast",
+     "source": "Paladin-Retribution#6",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 20.301,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 20.301,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 18518,
+     "unmitigatedAmount": 17636
+    },
+    {
+     "t_s": 20.301,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 31518,
+     "unmitigatedAmount": 29143
+    },
+    {
+     "t_s": 20.524,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 20.564,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 20.564,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21019,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 21.11,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20101,
+     "unmitigatedAmount": 14297
+    },
+    {
+     "t_s": 21.127,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 21.127,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 21.127,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22957,
+     "unmitigatedAmount": 16818
+    },
+    {
+     "t_s": 21.19,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 36340,
+     "unmitigatedAmount": 13311
+    },
+    {
+     "t_s": 21.426,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20407,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 21.426,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 21.426,
+     "type": "cast",
+     "source": "Paladin-Retribution#4",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 21.426,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 21.427,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 8694,
+     "unmitigatedAmount": 8038
+    },
+    {
+     "t_s": 21.427,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 13605,
+     "unmitigatedAmount": 13605
+    },
+    {
+     "t_s": 21.76,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21018,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 22.059,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46851,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 22.215,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 22.23,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 22.23,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23191,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 22.32,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 22.351,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20101,
+     "unmitigatedAmount": 14297
+    },
+    {
+     "t_s": 22.441,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 18171,
+     "unmitigatedAmount": 13311
+    },
+    {
+     "t_s": 22.602,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20406,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 22.921,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21019,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 23.0,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46850,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 23.161,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23191,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 23.6,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 40203,
+     "unmitigatedAmount": 14297
+    },
+    {
+     "t_s": 23.692,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 13977,
+     "unmitigatedAmount": 13311
+    },
+    {
+     "t_s": 23.795,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 40957,
+     "unmitigatedAmount": 14355
+    },
+    {
+     "t_s": 23.935,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22515,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 24.095,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23191,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 24.095,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20183,
+     "unmitigatedAmount": 14355
+    },
+    {
+     "t_s": 24.648,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 24.771,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 24.789,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 24.789,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11633,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 24.868,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 40204,
+     "unmitigatedAmount": 14297
+    },
+    {
+     "t_s": 24.868,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22515,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 24.933,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 13977,
+     "unmitigatedAmount": 13311
+    },
+    {
+     "t_s": 24.984,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20023,
+     "unmitigatedAmount": 14668
+    },
+    {
+     "t_s": 25.032,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 48256,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 25.296,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43104,
+     "unmitigatedAmount": 14668
+    },
+    {
+     "t_s": 25.784,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 25.803,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 25.803,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22589,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 25.803,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46850,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 25.963,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 48256,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 26.101,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 30926,
+     "unmitigatedAmount": 14297
+    },
+    {
+     "t_s": 26.139,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23266,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 26.16,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19618,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 26.181,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 30025,
+     "unmitigatedAmount": 14297
+    },
+    {
+     "t_s": 26.216,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 673,
+     "unmitigatedAmount": 320
+    },
+    {
+     "t_s": 26.216,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 26.479,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20207,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 26.727,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46850,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 26.78,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 26.904,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23192,
+     "unmitigatedAmount": 16494
+    },
+    {
+     "t_s": 27.126,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11294,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 27.325,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19618,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 27.358,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 26332,
+     "unmitigatedAmount": 12173
+    },
+    {
+     "t_s": 27.455,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11633,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 27.666,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20207,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 27.819,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 41962,
+     "unmitigatedAmount": 14343
+    },
+    {
+     "t_s": 27.885,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19579,
+     "unmitigatedAmount": 14343
+    },
+    {
+     "t_s": 28.473,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11294,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 28.503,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19618,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 28.603,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14483,
+     "unmitigatedAmount": 13390
+    },
+    {
+     "t_s": 28.804,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23267,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 28.805,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20207,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 28.939,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 41961,
+     "unmitigatedAmount": 14343
+    },
+    {
+     "t_s": 28.97,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 40740,
+     "unmitigatedAmount": 14343
+    },
+    {
+     "t_s": 29.682,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19618,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 29.814,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11294,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 29.846,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28965,
+     "unmitigatedAmount": 13390
+    },
+    {
+     "t_s": 29.993,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20207,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 30.066,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20166,
+     "unmitigatedAmount": 14343
+    },
+    {
+     "t_s": 30.083,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19579,
+     "unmitigatedAmount": 14343
+    },
+    {
+     "t_s": 30.142,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23266,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 30.861,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17835,
+     "unmitigatedAmount": 13065
+    },
+    {
+     "t_s": 31.142,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22589,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 31.16,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 18370,
+     "unmitigatedAmount": 13065
+    },
+    {
+     "t_s": 31.194,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42906,
+     "unmitigatedAmount": 14665
+    },
+    {
+     "t_s": 31.195,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 41655,
+     "unmitigatedAmount": 14665
+    },
+    {
+     "t_s": 31.21,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14483,
+     "unmitigatedAmount": 13390
+    },
+    {
+     "t_s": 31.48,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23266,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 32.055,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 37278,
+     "unmitigatedAmount": 13065
+    },
+    {
+     "t_s": 32.283,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42905,
+     "unmitigatedAmount": 14665
+    },
+    {
+     "t_s": 32.308,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20019,
+     "unmitigatedAmount": 14665
+    },
+    {
+     "t_s": 32.325,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14131,
+     "unmitigatedAmount": 13065
+    },
+    {
+     "t_s": 32.488,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11295,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 32.554,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28964,
+     "unmitigatedAmount": 13390
+    },
+    {
+     "t_s": 32.819,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17718,
+     "unmitigatedAmount": 8191
+    },
+    {
+     "t_s": 33.221,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17835,
+     "unmitigatedAmount": 13065
+    },
+    {
+     "t_s": 33.412,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20019,
+     "unmitigatedAmount": 14665
+    },
+    {
+     "t_s": 33.472,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42905,
+     "unmitigatedAmount": 14665
+    },
+    {
+     "t_s": 33.504,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14130,
+     "unmitigatedAmount": 13065
+    },
+    {
+     "t_s": 33.825,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11182,
+     "unmitigatedAmount": 8191
+    },
+    {
+     "t_s": 33.917,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14483,
+     "unmitigatedAmount": 13390
+    },
+    {
+     "t_s": 34.129,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23949,
+     "unmitigatedAmount": 8186
+    },
+    {
+     "t_s": 34.129,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 34.162,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17718,
+     "unmitigatedAmount": 8191
+    },
+    {
+     "t_s": 34.378,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 31543,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 34.592,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20020,
+     "unmitigatedAmount": 14665
+    },
+    {
+     "t_s": 34.674,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15544,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 34.872,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 4656,
+     "unmitigatedAmount": 4305
+    },
+    {
+     "t_s": 34.872,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 35.17,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11181,
+     "unmitigatedAmount": 8191
+    },
+    {
+     "t_s": 35.287,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28964,
+     "unmitigatedAmount": 13390
+    },
+    {
+     "t_s": 35.56,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15091,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 35.719,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28781,
+     "unmitigatedAmount": 12732
+    },
+    {
+     "t_s": 35.719,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 35.794,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20019,
+     "unmitigatedAmount": 14665
+    },
+    {
+     "t_s": 35.835,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 6053,
+     "unmitigatedAmount": 5596
+    },
+    {
+     "t_s": 35.836,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 36.518,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22799,
+     "unmitigatedAmount": 8351
+    },
+    {
+     "t_s": 36.743,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15091,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 36.984,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19973,
+     "unmitigatedAmount": 14632
+    },
+    {
+     "t_s": 37.84,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11399,
+     "unmitigatedAmount": 8351
+    },
+    {
+     "t_s": 37.947,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 31543,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 38.157,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19584,
+     "unmitigatedAmount": 14347
+    },
+    {
+     "t_s": 38.769,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 38.769,
+     "type": "cast",
+     "source": "Paladin-Retribution#25",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 38.769,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 38.769,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 16769,
+     "unmitigatedAmount": 15505
+    },
+    {
+     "t_s": 38.769,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 27942,
+     "unmitigatedAmount": 26611
+    },
+    {
+     "t_s": 39.149,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15091,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 39.166,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22798,
+     "unmitigatedAmount": 8351
+    },
+    {
+     "t_s": 39.392,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19583,
+     "unmitigatedAmount": 14347
+    },
+    {
+     "t_s": 40.17,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 40.17,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 40.17,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 52551,
+     "unmitigatedAmount": 19249
+    },
+    {
+     "t_s": 40.357,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15092,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 40.502,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17537,
+     "unmitigatedAmount": 8351
+    },
+    {
+     "t_s": 40.568,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 40751,
+     "unmitigatedAmount": 14347
+    },
+    {
+     "t_s": 41.111,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 9374,
+     "unmitigatedAmount": 8927
+    },
+    {
+     "t_s": 41.111,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 41.218,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22058,
+     "unmitigatedAmount": 7765
+    },
+    {
+     "t_s": 41.218,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 41.437,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 52239,
+     "unmitigatedAmount": 19135
+    },
+    {
+     "t_s": 41.556,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 41.556,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 41.556,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21522,
+     "unmitigatedAmount": 15308
+    },
+    {
+     "t_s": 41.843,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17537,
+     "unmitigatedAmount": 8351
+    },
+    {
+     "t_s": 42.612,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 41791,
+     "unmitigatedAmount": 15308
+    },
+    {
+     "t_s": 42.729,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43046,
+     "unmitigatedAmount": 15308
+    },
+    {
+     "t_s": 42.784,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 42.801,
+     "type": "refreshdebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 42.801,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21523,
+     "unmitigatedAmount": 15308
+    },
+    {
+     "t_s": 43.168,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8769,
+     "unmitigatedAmount": 8351
+    },
+    {
+     "t_s": 43.755,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43046,
+     "unmitigatedAmount": 16556
+    },
+    {
+     "t_s": 43.929,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22168,
+     "unmitigatedAmount": 16556
+    },
+    {
+     "t_s": 44.29,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11424,
+     "unmitigatedAmount": 5440
+    },
+    {
+     "t_s": 44.29,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 45.199,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 45199,
+     "unmitigatedAmount": 16556
+    },
+    {
+     "t_s": 45.382,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46555,
+     "unmitigatedAmount": 16556
+    },
+    {
+     "t_s": 46.679,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 45199,
+     "unmitigatedAmount": 16556
+    },
+    {
+     "t_s": 46.853,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46554,
+     "unmitigatedAmount": 16556
+    },
+    {
+     "t_s": 47.475,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 47.475,
+     "type": "cast",
+     "source": "Paladin-Retribution#5",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 47.475,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 47.476,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 40095,
+     "unmitigatedAmount": 18269
+    },
+    {
+     "t_s": 47.476,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 31898,
+     "unmitigatedAmount": 29494
+    },
+    {
+     "t_s": 48.146,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 45198,
+     "unmitigatedAmount": 16556
+    },
+    {
+     "t_s": 48.311,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46554,
+     "unmitigatedAmount": 16556
+    },
+    {
+     "t_s": 48.53,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 48.547,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 48.547,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 57943,
+     "unmitigatedAmount": 20309
+    },
+    {
+     "t_s": 49.495,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 49.529,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 49.529,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28554,
+     "unmitigatedAmount": 20309
+    },
+    {
+     "t_s": 49.632,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 45199,
+     "unmitigatedAmount": 16556
+    },
+    {
+     "t_s": 49.764,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23277,
+     "unmitigatedAmount": 16556
+    },
+    {
+     "t_s": 49.837,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 27722,
+     "unmitigatedAmount": 20309
+    },
+    {
+     "t_s": 50.608,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 50.608,
+     "type": "cast",
+     "source": "Paladin-Retribution#6",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 50.608,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 50.608,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 32900,
+     "unmitigatedAmount": 14619
+    },
+    {
+     "t_s": 50.608,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 24567,
+     "unmitigatedAmount": 23398
+    },
+    {
+     "t_s": 50.802,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 29141,
+     "unmitigatedAmount": 20727
+    },
+    {
+     "t_s": 51.079,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19651,
+     "unmitigatedAmount": 14396
+    },
+    {
+     "t_s": 51.13,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28293,
+     "unmitigatedAmount": 20727
+    },
+    {
+     "t_s": 51.244,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20241,
+     "unmitigatedAmount": 14396
+    },
+    {
+     "t_s": 51.276,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 2347,
+     "unmitigatedAmount": 1719
+    },
+    {
+     "t_s": 51.292,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 51.436,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 51.755,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 51.77,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 51.77,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19450,
+     "unmitigatedAmount": 14961
+    },
+    {
+     "t_s": 52.108,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 60910,
+     "unmitigatedAmount": 20727
+    },
+    {
+     "t_s": 52.42,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28293,
+     "unmitigatedAmount": 20727
+    },
+    {
+     "t_s": 52.911,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 52.911,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 52.911,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20033,
+     "unmitigatedAmount": 14961
+    },
+    {
+     "t_s": 53.005,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 40483,
+     "unmitigatedAmount": 14396
+    },
+    {
+     "t_s": 53.302,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 40471,
+     "unmitigatedAmount": 14961
+    },
+    {
+     "t_s": 53.399,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 61221,
+     "unmitigatedAmount": 20832
+    },
+    {
+     "t_s": 53.721,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 59124,
+     "unmitigatedAmount": 20722
+    },
+    {
+     "t_s": 54.04,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 54.356,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 31248,
+     "unmitigatedAmount": 11112
+    },
+    {
+     "t_s": 54.356,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 54.433,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 44614,
+     "unmitigatedAmount": 16012
+    },
+    {
+     "t_s": 54.735,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 29926,
+     "unmitigatedAmount": 21285
+    },
+    {
+     "t_s": 54.804,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43314,
+     "unmitigatedAmount": 16012
+    },
+    {
+     "t_s": 55.048,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 60728,
+     "unmitigatedAmount": 21285
+    },
+    {
+     "t_s": 55.986,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21441,
+     "unmitigatedAmount": 16012
+    },
+    {
+     "t_s": 56.041,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 62549,
+     "unmitigatedAmount": 21285
+    },
+    {
+     "t_s": 56.303,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20816,
+     "unmitigatedAmount": 16012
+    },
+    {
+     "t_s": 56.39,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 60727,
+     "unmitigatedAmount": 21285
+    },
+    {
+     "t_s": 57.339,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 62550,
+     "unmitigatedAmount": 21285
+    },
+    {
+     "t_s": 57.462,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21017,
+     "unmitigatedAmount": 15696
+    },
+    {
+     "t_s": 57.677,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46714,
+     "unmitigatedAmount": 21285
+    },
+    {
+     "t_s": 57.827,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42460,
+     "unmitigatedAmount": 15696
+    },
+    {
+     "t_s": 58.648,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 29925,
+     "unmitigatedAmount": 21285
+    },
+    {
+     "t_s": 58.978,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22303,
+     "unmitigatedAmount": 16656
+    },
+    {
+     "t_s": 58.978,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46714,
+     "unmitigatedAmount": 21285
+    },
+    {
+     "t_s": 59.357,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21653,
+     "unmitigatedAmount": 16656
+    },
+    {
+     "t_s": 59.949,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 31151,
+     "unmitigatedAmount": 22156
+    },
+    {
+     "t_s": 60.285,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 48625,
+     "unmitigatedAmount": 22156
+    },
+    {
+     "t_s": 60.5,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46407,
+     "unmitigatedAmount": 16656
+    },
+    {
+     "t_s": 60.87,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 45055,
+     "unmitigatedAmount": 16656
+    },
+    {
+     "t_s": 61.116,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 3451,
+     "unmitigatedAmount": 2654
+    },
+    {
+     "t_s": 61.116,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 61.237,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50084,
+     "unmitigatedAmount": 22156
+    },
+    {
+     "t_s": 61.561,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 48626,
+     "unmitigatedAmount": 22156
+    },
+    {
+     "t_s": 62.037,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17156,
+     "unmitigatedAmount": 16656
+    },
+    {
+     "t_s": 62.425,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15588,
+     "unmitigatedAmount": 14845
+    },
+    {
+     "t_s": 62.425,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 62.522,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50084,
+     "unmitigatedAmount": 22156
+    },
+    {
+     "t_s": 63.594,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 18014,
+     "unmitigatedAmount": 16656
+    },
+    {
+     "t_s": 63.847,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23962,
+     "unmitigatedAmount": 22156
+    },
+    {
+     "t_s": 65.117,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23962,
+     "unmitigatedAmount": 22156
+    },
+    {
+     "t_s": 65.149,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 38234,
+     "unmitigatedAmount": 16989
+    },
+    {
+     "t_s": 66.409,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23452,
+     "unmitigatedAmount": 21685
+    },
+    {
+     "t_s": 66.706,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 16803,
+     "unmitigatedAmount": 15536
+    },
+    {
+     "t_s": 67.678,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42626,
+     "unmitigatedAmount": 18856
+    },
+    {
+     "t_s": 68.277,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 16802,
+     "unmitigatedAmount": 15536
+    },
+    {
+     "t_s": 68.842,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 68.842,
+     "type": "cast",
+     "source": "Paladin-Retribution#25",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 68.843,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 68.843,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 16702,
+     "unmitigatedAmount": 15442
+    },
+    {
+     "t_s": 68.843,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 27137,
+     "unmitigatedAmount": 25845
+    },
+    {
+     "t_s": 69.25,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20394,
+     "unmitigatedAmount": 18856
+    },
+    {
+     "t_s": 69.847,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 16802,
+     "unmitigatedAmount": 15536
+    },
+    {
+     "t_s": 70.757,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20394,
+     "unmitigatedAmount": 18856
+    },
+    {
+     "t_s": 70.991,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 71.007,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 71.007,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 27497,
+     "unmitigatedAmount": 20144
+    },
+    {
+     "t_s": 71.374,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15940,
+     "unmitigatedAmount": 14738
+    },
+    {
+     "t_s": 72.309,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20393,
+     "unmitigatedAmount": 18856
+    },
+    {
+     "t_s": 72.648,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 54996,
+     "unmitigatedAmount": 20144
+    },
+    {
+     "t_s": 72.719,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 72.737,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 72.737,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 47581,
+     "unmitigatedAmount": 16921
+    },
+    {
+     "t_s": 72.909,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 72.909,
+     "type": "cast",
+     "source": "Paladin-Retribution#4",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 72.909,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 72.909,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 8657,
+     "unmitigatedAmount": 8244
+    },
+    {
+     "t_s": 72.909,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 14540,
+     "unmitigatedAmount": 13444
+    },
+    {
+     "t_s": 72.909,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15940,
+     "unmitigatedAmount": 14738
+    },
+    {
+     "t_s": 73.502,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 12518,
+     "unmitigatedAmount": 5562
+    },
+    {
+     "t_s": 73.502,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 73.878,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 16278,
+     "unmitigatedAmount": 15050
+    },
+    {
+     "t_s": 74.032,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 3890,
+     "unmitigatedAmount": 1720
+    },
+    {
+     "t_s": 74.032,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 74.181,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46196,
+     "unmitigatedAmount": 16921
+    },
+    {
+     "t_s": 74.302,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 47581,
+     "unmitigatedAmount": 16921
+    },
+    {
+     "t_s": 75.608,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 75.608,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 75.608,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11633,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 75.722,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23359,
+     "unmitigatedAmount": 17112
+    },
+    {
+     "t_s": 75.822,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24060,
+     "unmitigatedAmount": 17112
+    },
+    {
+     "t_s": 75.944,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 76.907,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 77.19,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22672,
+     "unmitigatedAmount": 16609
+    },
+    {
+     "t_s": 77.295,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23352,
+     "unmitigatedAmount": 16609
+    },
+    {
+     "t_s": 77.352,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23267,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 78.2,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 78.434,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 78.434,
+     "type": "cast",
+     "source": "Paladin-Retribution#5",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 78.434,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 78.435,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 16251,
+     "unmitigatedAmount": 15026
+    },
+    {
+     "t_s": 78.435,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 26304,
+     "unmitigatedAmount": 25051
+    },
+    {
+     "t_s": 78.662,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22544,
+     "unmitigatedAmount": 16516
+    },
+    {
+     "t_s": 78.747,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17863,
+     "unmitigatedAmount": 16516
+    },
+    {
+     "t_s": 79.079,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11633,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 79.636,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 79.636,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 79.636,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42940,
+     "unmitigatedAmount": 15050
+    },
+    {
+     "t_s": 80.126,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 45090,
+     "unmitigatedAmount": 16516
+    },
+    {
+     "t_s": 80.203,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17863,
+     "unmitigatedAmount": 16516
+    },
+    {
+     "t_s": 80.799,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 80.845,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 80.845,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21161,
+     "unmitigatedAmount": 15050
+    },
+    {
+     "t_s": 80.845,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23266,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 81.188,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20544,
+     "unmitigatedAmount": 15050
+    },
+    {
+     "t_s": 81.688,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 30483,
+     "unmitigatedAmount": 14092
+    },
+    {
+     "t_s": 81.864,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19237,
+     "unmitigatedAmount": 14092
+    },
+    {
+     "t_s": 82.345,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42445,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 82.535,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 7248,
+     "unmitigatedAmount": 6701
+    },
+    {
+     "t_s": 82.535,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 82.561,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11633,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 82.706,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19716,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 82.753,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 82.753,
+     "type": "cast",
+     "source": "Paladin-Retribution#6",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 82.753,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 82.753,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 34318,
+     "unmitigatedAmount": 15249
+    },
+    {
+     "t_s": 82.753,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 54968,
+     "unmitigatedAmount": 25158
+    },
+    {
+     "t_s": 83.098,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 83.647,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19237,
+     "unmitigatedAmount": 14092
+    },
+    {
+     "t_s": 83.865,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20307,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 83.915,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 83.932,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 83.932,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46884,
+     "unmitigatedAmount": 16827
+    },
+    {
+     "t_s": 84.222,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19715,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 84.322,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11294,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 85.0,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 85.314,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 49278,
+     "unmitigatedAmount": 17686
+    },
+    {
+     "t_s": 85.394,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 18376,
+     "unmitigatedAmount": 13462
+    },
+    {
+     "t_s": 85.394,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20307,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 85.762,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 41209,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 86.111,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 9122,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 86.685,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24867,
+     "unmitigatedAmount": 17686
+    },
+    {
+     "t_s": 86.92,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42445,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 87.176,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28272,
+     "unmitigatedAmount": 13462
+    },
+    {
+     "t_s": 87.276,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 41208,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 87.849,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8948,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 88.036,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24867,
+     "unmitigatedAmount": 17686
+    },
+    {
+     "t_s": 88.077,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 88.442,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20307,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 88.804,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15166,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 88.906,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14136,
+     "unmitigatedAmount": 13462
+    },
+    {
+     "t_s": 89.334,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50728,
+     "unmitigatedAmount": 17339
+    },
+    {
+     "t_s": 89.571,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17897,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 89.97,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20307,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 90.315,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15166,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 90.637,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14136,
+     "unmitigatedAmount": 13462
+    },
+    {
+     "t_s": 90.637,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50728,
+     "unmitigatedAmount": 17339
+    },
+    {
+     "t_s": 91.139,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 3941,
+     "unmitigatedAmount": 3752
+    },
+    {
+     "t_s": 91.139,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 91.326,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8948,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 91.51,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20307,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 91.854,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28817,
+     "unmitigatedAmount": 13130
+    },
+    {
+     "t_s": 91.933,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50728,
+     "unmitigatedAmount": 17339
+    },
+    {
+     "t_s": 93.005,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 38396,
+     "unmitigatedAmount": 13065
+    },
+    {
+     "t_s": 93.055,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17897,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 93.178,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 4442,
+     "unmitigatedAmount": 1511
+    },
+    {
+     "t_s": 93.178,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 93.21,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50728,
+     "unmitigatedAmount": 17339
+    },
+    {
+     "t_s": 93.328,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28675,
+     "unmitigatedAmount": 13065
+    },
+    {
+     "t_s": 94.508,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 52697,
+     "unmitigatedAmount": 18013
+    },
+    {
+     "t_s": 94.785,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17045,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 94.845,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15091,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 95.749,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 52697,
+     "unmitigatedAmount": 18013
+    },
+    {
+     "t_s": 96.348,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15091,
+     "unmitigatedAmount": 14372
+    },
+    {
+     "t_s": 96.63,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17045,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 97.022,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 52698,
+     "unmitigatedAmount": 18013
+    },
+    {
+     "t_s": 97.859,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 31698,
+     "unmitigatedAmount": 14443
+    },
+    {
+     "t_s": 98.263,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 25326,
+     "unmitigatedAmount": 18013
+    },
+    {
+     "t_s": 98.445,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8948,
+     "unmitigatedAmount": 8274
+    },
+    {
+     "t_s": 99.019,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 99.019,
+     "type": "cast",
+     "source": "Paladin-Retribution#25",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 99.02,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 99.02,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 33375,
+     "unmitigatedAmount": 15892
+    },
+    {
+     "t_s": 99.02,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 28715,
+     "unmitigatedAmount": 26551
+    },
+    {
+     "t_s": 99.352,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15480,
+     "unmitigatedAmount": 14743
+    },
+    {
+     "t_s": 99.554,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 52698,
+     "unmitigatedAmount": 18013
+    },
+    {
+     "t_s": 100.27,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19764,
+     "unmitigatedAmount": 9136
+    },
+    {
+     "t_s": 100.785,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 100.799,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 40536,
+     "unmitigatedAmount": 18013
+    },
+    {
+     "t_s": 100.8,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 100.8,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50034,
+     "unmitigatedAmount": 19244
+    },
+    {
+     "t_s": 100.905,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 31608,
+     "unmitigatedAmount": 14402
+    },
+    {
+     "t_s": 101.751,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19240,
+     "unmitigatedAmount": 8766
+    },
+    {
+     "t_s": 101.751,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 102.055,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19481,
+     "unmitigatedAmount": 18013
+    },
+    {
+     "t_s": 102.07,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 9742,
+     "unmitigatedAmount": 9008
+    },
+    {
+     "t_s": 102.435,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 25018,
+     "unmitigatedAmount": 19244
+    },
+    {
+     "t_s": 102.517,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 102.543,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 102.543,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43290,
+     "unmitigatedAmount": 16165
+    },
+    {
+     "t_s": 102.677,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 6264,
+     "unmitigatedAmount": 2896
+    },
+    {
+     "t_s": 102.677,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 103.316,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 34431,
+     "unmitigatedAmount": 15300
+    },
+    {
+     "t_s": 103.961,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43996,
+     "unmitigatedAmount": 16921
+    },
+    {
+     "t_s": 104.076,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22658,
+     "unmitigatedAmount": 16921
+    },
+    {
+     "t_s": 104.573,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 37875,
+     "unmitigatedAmount": 16830
+    },
+    {
+     "t_s": 104.69,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 104.69,
+     "type": "cast",
+     "source": "Paladin-Retribution#4",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 104.69,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 104.691,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 16647,
+     "unmitigatedAmount": 8323
+    },
+    {
+     "t_s": 104.691,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 30044,
+     "unmitigatedAmount": 13890
+    },
+    {
+     "t_s": 105.499,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23098,
+     "unmitigatedAmount": 16921
+    },
+    {
+     "t_s": 105.611,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 47582,
+     "unmitigatedAmount": 16921
+    },
+    {
+     "t_s": 105.701,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 105.846,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 37875,
+     "unmitigatedAmount": 16830
+    },
+    {
+     "t_s": 106.117,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 106.118,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 106.118,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23918,
+     "unmitigatedAmount": 8506
+    },
+    {
+     "t_s": 106.98,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23709,
+     "unmitigatedAmount": 17369
+    },
+    {
+     "t_s": 107.08,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24421,
+     "unmitigatedAmount": 17369
+    },
+    {
+     "t_s": 107.098,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 32934,
+     "unmitigatedAmount": 14635
+    },
+    {
+     "t_s": 107.388,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 107.869,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22439,
+     "unmitigatedAmount": 8379
+    },
+    {
+     "t_s": 108.438,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 34548,
+     "unmitigatedAmount": 16451
+    },
+    {
+     "t_s": 108.538,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17793,
+     "unmitigatedAmount": 16451
+    },
+    {
+     "t_s": 108.642,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 32935,
+     "unmitigatedAmount": 14635
+    },
+    {
+     "t_s": 108.747,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 108.747,
+     "type": "cast",
+     "source": "Paladin-Retribution#5",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 108.747,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 108.747,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 16239,
+     "unmitigatedAmount": 15014
+    },
+    {
+     "t_s": 108.747,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 54742,
+     "unmitigatedAmount": 24943
+    },
+    {
+     "t_s": 109.678,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21461,
+     "unmitigatedAmount": 8254
+    },
+    {
+     "t_s": 109.781,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17430,
+     "unmitigatedAmount": 16115
+    },
+    {
+     "t_s": 109.836,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 109.837,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 109.837,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23286,
+     "unmitigatedAmount": 16562
+    },
+    {
+     "t_s": 109.892,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 33843,
+     "unmitigatedAmount": 16115
+    },
+    {
+     "t_s": 110.08,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 110.17,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15097,
+     "unmitigatedAmount": 14378
+    },
+    {
+     "t_s": 110.83,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 110.846,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 110.846,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 49188,
+     "unmitigatedAmount": 17240
+    },
+    {
+     "t_s": 111.13,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15156,
+     "unmitigatedAmount": 14013
+    },
+    {
+     "t_s": 111.207,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50664,
+     "unmitigatedAmount": 17240
+    },
+    {
+     "t_s": 111.238,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 29429,
+     "unmitigatedAmount": 14013
+    },
+    {
+     "t_s": 111.356,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21298,
+     "unmitigatedAmount": 8191
+    },
+    {
+     "t_s": 111.746,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15098,
+     "unmitigatedAmount": 14378
+    },
+    {
+     "t_s": 111.899,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 7334,
+     "unmitigatedAmount": 6781
+    },
+    {
+     "t_s": 111.9,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 112.117,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23533,
+     "unmitigatedAmount": 17240
+    },
+    {
+     "t_s": 112.469,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50664,
+     "unmitigatedAmount": 17240
+    },
+    {
+     "t_s": 112.857,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14714,
+     "unmitigatedAmount": 14013
+    },
+    {
+     "t_s": 112.968,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 113.096,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 10649,
+     "unmitigatedAmount": 8191
+    },
+    {
+     "t_s": 113.158,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 29194,
+     "unmitigatedAmount": 13362
+    },
+    {
+     "t_s": 113.158,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 113.398,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 49188,
+     "unmitigatedAmount": 17240
+    },
+    {
+     "t_s": 113.632,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 113.632,
+     "type": "cast",
+     "source": "Paladin-Retribution#6",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 113.632,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 113.632,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 15430,
+     "unmitigatedAmount": 14267
+    },
+    {
+     "t_s": 113.632,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 24528,
+     "unmitigatedAmount": 23359
+    },
+    {
+     "t_s": 113.765,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50664,
+     "unmitigatedAmount": 17240
+    },
+    {
+     "t_s": 114.478,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 29262,
+     "unmitigatedAmount": 13934
+    },
+    {
+     "t_s": 114.698,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 49188,
+     "unmitigatedAmount": 17240
+    },
+    {
+     "t_s": 114.848,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21298,
+     "unmitigatedAmount": 8191
+    },
+    {
+     "t_s": 114.973,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 114.973,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 114.974,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42064,
+     "unmitigatedAmount": 14378
+    },
+    {
+     "t_s": 115.045,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50664,
+     "unmitigatedAmount": 17240
+    },
+    {
+     "t_s": 115.986,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 49188,
+     "unmitigatedAmount": 17240
+    },
+    {
+     "t_s": 116.083,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14631,
+     "unmitigatedAmount": 13934
+    },
+    {
+     "t_s": 116.1,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 116.324,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24239,
+     "unmitigatedAmount": 17240
+    },
+    {
+     "t_s": 116.544,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20542,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 116.614,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 10649,
+     "unmitigatedAmount": 8191
+    },
+    {
+     "t_s": 117.26,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23424,
+     "unmitigatedAmount": 17160
+    },
+    {
+     "t_s": 117.278,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 117.295,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 117.295,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 41497,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 117.621,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24127,
+     "unmitigatedAmount": 17160
+    },
+    {
+     "t_s": 117.703,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 31648,
+     "unmitigatedAmount": 15070
+    },
+    {
+     "t_s": 118.109,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42743,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 118.356,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11462,
+     "unmitigatedAmount": 8396
+    },
+    {
+     "t_s": 118.565,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 49149,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 118.862,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 39521,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 118.95,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24220,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 119.454,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 27485,
+     "unmitigatedAmount": 13087
+    },
+    {
+     "t_s": 119.653,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20541,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 119.857,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 49149,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 120.071,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8816,
+     "unmitigatedAmount": 8396
+    },
+    {
+     "t_s": 120.233,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24220,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 120.429,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19943,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 121.044,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 13758,
+     "unmitigatedAmount": 13102
+    },
+    {
+     "t_s": 121.044,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 121.156,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 49149,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 121.219,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42742,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 121.494,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50624,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 121.826,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8817,
+     "unmitigatedAmount": 8396
+    },
+    {
+     "t_s": 121.984,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 41498,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 122.453,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21377,
+     "unmitigatedAmount": 15660
+    },
+    {
+     "t_s": 122.783,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15801,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 122.799,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 50623,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 123.558,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8816,
+     "unmitigatedAmount": 8396
+    },
+    {
+     "t_s": 123.62,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19944,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 123.73,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23515,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 124.07,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24219,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 124.419,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 32879,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 125.0,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 37807,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 125.253,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 41498,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 125.285,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8817,
+     "unmitigatedAmount": 8396
+    },
+    {
+     "t_s": 125.349,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24219,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 125.991,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15801,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 126.28,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 37807,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 126.584,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 4451,
+     "unmitigatedAmount": 4238
+    },
+    {
+     "t_s": 126.584,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 126.616,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24220,
+     "unmitigatedAmount": 17226
+    },
+    {
+     "t_s": 126.81,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 31922,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 127.034,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8988,
+     "unmitigatedAmount": 8559
+    },
+    {
+     "t_s": 127.554,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 15801,
+     "unmitigatedAmount": 14610
+    },
+    {
+     "t_s": 127.883,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21061,
+     "unmitigatedAmount": 14979
+    },
+    {
+     "t_s": 127.94,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11054,
+     "unmitigatedAmount": 10526
+    },
+    {
+     "t_s": 127.971,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 128.779,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8988,
+     "unmitigatedAmount": 8559
+    },
+    {
+     "t_s": 129.063,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14710,
+     "unmitigatedAmount": 13601
+    },
+    {
+     "t_s": 129.15,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21061,
+     "unmitigatedAmount": 14979
+    },
+    {
+     "t_s": 129.237,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 129.237,
+     "type": "cast",
+     "source": "Paladin-Retribution#25",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 129.237,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 129.237,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 34633,
+     "unmitigatedAmount": 16492
+    },
+    {
+     "t_s": 129.237,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 59623,
+     "unmitigatedAmount": 27564
+    },
+    {
+     "t_s": 130.432,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 16201,
+     "unmitigatedAmount": 14979
+    },
+    {
+     "t_s": 130.494,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 17975,
+     "unmitigatedAmount": 8559
+    },
+    {
+     "t_s": 130.631,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 30607,
+     "unmitigatedAmount": 13601
+    },
+    {
+     "t_s": 131.106,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 131.106,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 131.106,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 56969,
+     "unmitigatedAmount": 20259
+    },
+    {
+     "t_s": 131.703,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 16201,
+     "unmitigatedAmount": 14979
+    },
+    {
+     "t_s": 132.184,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 30011,
+     "unmitigatedAmount": 13336
+    },
+    {
+     "t_s": 132.207,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8988,
+     "unmitigatedAmount": 8559
+    },
+    {
+     "t_s": 132.72,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 55422,
+     "unmitigatedAmount": 20695
+    },
+    {
+     "t_s": 132.822,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 132.849,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 132.849,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22600,
+     "unmitigatedAmount": 17384
+    },
+    {
+     "t_s": 132.951,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 33862,
+     "unmitigatedAmount": 14979
+    },
+    {
+     "t_s": 133.707,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14106,
+     "unmitigatedAmount": 13042
+    },
+    {
+     "t_s": 133.93,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8987,
+     "unmitigatedAmount": 8559
+    },
+    {
+     "t_s": 134.125,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 1086,
+     "unmitigatedAmount": 1034
+    },
+    {
+     "t_s": 134.125,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 134.244,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 33862,
+     "unmitigatedAmount": 14979
+    },
+    {
+     "t_s": 134.274,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46554,
+     "unmitigatedAmount": 17384
+    },
+    {
+     "t_s": 134.379,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 22599,
+     "unmitigatedAmount": 17384
+    },
+    {
+     "t_s": 135.259,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14106,
+     "unmitigatedAmount": 13042
+    },
+    {
+     "t_s": 135.361,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 859,
+     "unmitigatedAmount": 794
+    },
+    {
+     "t_s": 135.361,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 135.535,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 16201,
+     "unmitigatedAmount": 14979
+    },
+    {
+     "t_s": 135.804,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24441,
+     "unmitigatedAmount": 17384
+    },
+    {
+     "t_s": 135.899,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23729,
+     "unmitigatedAmount": 17384
+    },
+    {
+     "t_s": 136.008,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 136.108,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 7234,
+     "unmitigatedAmount": 6688
+    },
+    {
+     "t_s": 136.108,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 136.363,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 136.363,
+     "type": "cast",
+     "source": "Paladin-Retribution#4",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 136.363,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 136.363,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 9073,
+     "unmitigatedAmount": 8389
+    },
+    {
+     "t_s": 136.363,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 14362,
+     "unmitigatedAmount": 13678
+    },
+    {
+     "t_s": 137.252,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23727,
+     "unmitigatedAmount": 16876
+    },
+    {
+     "t_s": 137.369,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 46072,
+     "unmitigatedAmount": 16876
+    },
+    {
+     "t_s": 137.698,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 137.698,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 137.698,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11513,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 138.705,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 47455,
+     "unmitigatedAmount": 16876
+    },
+    {
+     "t_s": 138.76,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 138.76,
+     "type": "cast",
+     "source": "Paladin-Retribution#5",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 138.76,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 138.76,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 32755,
+     "unmitigatedAmount": 14924
+    },
+    {
+     "t_s": 138.76,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 26394,
+     "unmitigatedAmount": 24405
+    },
+    {
+     "t_s": 138.841,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23036,
+     "unmitigatedAmount": 16876
+    },
+    {
+     "t_s": 139.426,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11513,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 139.757,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 139.773,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 139.773,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42739,
+     "unmitigatedAmount": 14979
+    },
+    {
+     "t_s": 140.173,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23727,
+     "unmitigatedAmount": 16876
+    },
+    {
+     "t_s": 140.257,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 140.295,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 140.295,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11294,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 140.295,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 23037,
+     "unmitigatedAmount": 16876
+    },
+    {
+     "t_s": 140.774,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 140.792,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 140.792,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21019,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 141.047,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20406,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 141.138,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11513,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 141.634,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20241,
+     "unmitigatedAmount": 14396
+    },
+    {
+     "t_s": 141.764,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 19651,
+     "unmitigatedAmount": 14396
+    },
+    {
+     "t_s": 142.008,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11294,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 142.086,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43933,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 142.339,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42653,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 142.617,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 9747,
+     "unmitigatedAmount": 7141
+    },
+    {
+     "t_s": 142.617,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 142.879,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11513,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 143.079,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Paladin-Retribution#5",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 143.393,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28793,
+     "unmitigatedAmount": 13311
+    },
+    {
+     "t_s": 143.613,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43933,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 143.735,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 11294,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 143.869,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 42653,
+     "unmitigatedAmount": 14949
+    },
+    {
+     "t_s": 144.516,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 144.516,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 144.611,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 144.611,
+     "type": "cast",
+     "source": "Paladin-Retribution#6",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 144.611,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 144.611,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 57728,
+     "unmitigatedAmount": 25652
+    },
+    {
+     "t_s": 145.153,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14397,
+     "unmitigatedAmount": 13311
+    },
+    {
+     "t_s": 145.153,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20731,
+     "unmitigatedAmount": 14745
+    },
+    {
+     "t_s": 145.445,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 18244,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 145.853,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 145.868,
+     "type": "applydebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 145.868,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 21773,
+     "unmitigatedAmount": 16260
+    },
+    {
+     "t_s": 146.35,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Paladin-Retribution#4",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 146.738,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 20731,
+     "unmitigatedAmount": 14745
+    },
+    {
+     "t_s": 146.915,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 14396,
+     "unmitigatedAmount": 13311
+    },
+    {
+     "t_s": 146.945,
+     "type": "removebuffstack",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 147.175,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 9122,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 147.224,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 45304,
+     "unmitigatedAmount": 16260
+    },
+    {
+     "t_s": 148.302,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43331,
+     "unmitigatedAmount": 14745
+    },
+    {
+     "t_s": 148.576,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 47570,
+     "unmitigatedAmount": 16260
+    },
+    {
+     "t_s": 148.675,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 27422,
+     "unmitigatedAmount": 13311
+    },
+    {
+     "t_s": 148.872,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 9122,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 149.894,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 43331,
+     "unmitigatedAmount": 14745
+    },
+    {
+     "t_s": 149.926,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 47022,
+     "unmitigatedAmount": 16073
+    },
+    {
+     "t_s": 149.965,
+     "type": "removebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Paladin-Retribution#6",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 150.437,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 28793,
+     "unmitigatedAmount": 13311
+    },
+    {
+     "t_s": 150.515,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 688,
+     "unmitigatedAmount": 636
+    },
+    {
+     "t_s": 150.515,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 150.62,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 9122,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 151.202,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 47023,
+     "unmitigatedAmount": 16073
+    },
+    {
+     "t_s": 151.396,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 40925,
+     "unmitigatedAmount": 13926
+    },
+    {
+     "t_s": 151.396,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 152.421,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 18244,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 152.469,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 47022,
+     "unmitigatedAmount": 16073
+    },
+    {
+     "t_s": 153.757,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 47963,
+     "unmitigatedAmount": 16394
+    },
+    {
+     "t_s": 154.147,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8687,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 155.039,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 47963,
+     "unmitigatedAmount": 16394
+    },
+    {
+     "t_s": 155.861,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 8688,
+     "unmitigatedAmount": 8434
+    },
+    {
+     "t_s": 156.309,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 51428,
+     "unmitigatedAmount": 17579
+    },
+    {
+     "t_s": 157.53,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 9131,
+     "unmitigatedAmount": 8865
+    },
+    {
+     "t_s": 157.586,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 51428,
+     "unmitigatedAmount": 17579
+    },
+    {
+     "t_s": 158.405,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 9502,
+     "unmitigatedAmount": 4612
+    },
+    {
+     "t_s": 158.405,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 158.843,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 24716,
+     "unmitigatedAmount": 17579
+    },
+    {
+     "t_s": 159.377,
+     "type": "resourcechange",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 159.377,
+     "type": "cast",
+     "source": "Paladin-Retribution#25",
+     "target": "Environment",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes"
+    },
+    {
+     "t_s": 159.377,
+     "type": "applybuff",
+     "source": "Paladin-Retribution#25",
+     "target": "Paladin-Retribution#25",
+     "ability": 431522,
+     "ability_name": "Dawnlight"
+    },
+    {
+     "t_s": 159.377,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 255937,
+     "ability_name": "Wake of Ashes",
+     "amount": 28899,
+     "unmitigatedAmount": 26721
+    },
+    {
+     "t_s": 160.129,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight",
+     "amount": 51429,
+     "unmitigatedAmount": 17579
+    },
+    {
+     "t_s": 160.206,
+     "type": "removedebuff",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 431380,
+     "ability_name": "Dawnlight"
+    }
+   ],
+   "summary": {
+    "431380": {
+     "first_s": 4.431,
+     "events": 538,
+     "types": {
+      "applydebuff": 35,
+      "damage": 467,
+      "removedebuff": 35,
+      "refreshdebuff": 1
+     },
+     "casts": null,
+     "volleys": 249,
+     "interval_s": {
+      "median": 1.526,
+      "min": 1.002,
+      "max": 31.318
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 24441,
+      "min": 8687,
+      "max": 516113,
+      "n": 323
+     }
+    },
+    "431522": {
+     "first_s": 4.43,
+     "events": 78,
+     "types": {
+      "removebuff": 20,
+      "applybuff": 20,
+      "removebuffstack": 38
+     },
+     "casts": null,
+     "volleys": 20,
+     "interval_s": {
+      "median": 30.42,
+      "min": 30.013,
+      "max": 51.483
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 0.0,
+      "min": 0,
+      "max": 0,
+      "n": 20
+     }
+    },
+    "431381": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "255937": {
+     "first_s": 8.593,
+     "events": 78,
+     "types": {
+      "resourcechange": 20,
+      "cast": 20,
+      "damage": 38
+     },
+     "casts": 20,
+     "volleys": 20,
+     "interval_s": {
+      "median": 30.42,
+      "min": 30.013,
+      "max": 51.483
+     },
+     "targets_per_volley": {
+      "median": 3.0,
+      "min": 2,
+      "max": 3
+     },
+     "amount_per_target": {
+      "median": 15986.0,
+      "min": 0,
+      "max": 59623,
+      "n": 58
+     }
+    },
+    "427453": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    }
+   }
+  }
+ ],
+ "ability_names": {
+  "431380": "Dawnlight",
+  "431522": "Dawnlight",
+  "431381": "Dawnlight",
+  "255937": "Wake of Ashes",
+  "427453": "Hammer of Light"
+ }
+}

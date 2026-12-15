@@ -1,0 +1,6747 @@
+{
+ "encounter": 3421,
+ "encounter_name": "The Twin Fangs",
+ "difficulty": "raid-finder",
+ "abilities": [
+  12294,
+  7384,
+  1269383,
+  445579,
+  260798,
+  262115,
+  446005,
+  50622,
+  1306604
+ ],
+ "types": [
+  "damage"
+ ],
+ "kills": [
+  {
+   "report": "vNkXcCVTYx2p8BZD",
+   "fight": 1,
+   "reference": true,
+   "duration_s": 160.208,
+   "events": [
+    {
+     "t_s": 3.539,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 58547,
+     "unmitigatedAmount": 83637
+    },
+    {
+     "t_s": 3.539,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 149496,
+     "unmitigatedAmount": 88344
+    },
+    {
+     "t_s": 4.542,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 88441,
+     "unmitigatedAmount": 53831
+    },
+    {
+     "t_s": 4.542,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 41399,
+     "unmitigatedAmount": 57420
+    },
+    {
+     "t_s": 4.59,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2239,
+     "unmitigatedAmount": 2173
+    },
+    {
+     "t_s": 5.088,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 122422,
+     "unmitigatedAmount": 76327
+    },
+    {
+     "t_s": 5.291,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 88108,
+     "unmitigatedAmount": 53629
+    },
+    {
+     "t_s": 5.291,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 42675,
+     "unmitigatedAmount": 59189
+    },
+    {
+     "t_s": 5.592,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2337,
+     "unmitigatedAmount": 2160
+    },
+    {
+     "t_s": 6.59,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2324,
+     "unmitigatedAmount": 2148
+    },
+    {
+     "t_s": 7.585,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2310,
+     "unmitigatedAmount": 2136
+    },
+    {
+     "t_s": 7.643,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 109575,
+     "unmitigatedAmount": 61748
+    },
+    {
+     "t_s": 7.643,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 47628,
+     "unmitigatedAmount": 62912
+    },
+    {
+     "t_s": 8.401,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 58948,
+     "unmitigatedAmount": 79479
+    },
+    {
+     "t_s": 8.401,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 62812,
+     "unmitigatedAmount": 82222
+    },
+    {
+     "t_s": 8.594,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5080,
+     "unmitigatedAmount": 2111
+    },
+    {
+     "t_s": 8.679,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4932,
+     "unmitigatedAmount": 2111
+    },
+    {
+     "t_s": 9.254,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 96911,
+     "unmitigatedAmount": 54120
+    },
+    {
+     "t_s": 9.254,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 108531,
+     "unmitigatedAmount": 58843
+    },
+    {
+     "t_s": 9.596,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2771,
+     "unmitigatedAmount": 2561
+    },
+    {
+     "t_s": 9.702,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8168,
+     "unmitigatedAmount": 3496
+    },
+    {
+     "t_s": 10.126,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 50288,
+     "unmitigatedAmount": 67802
+    },
+    {
+     "t_s": 10.126,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 54372,
+     "unmitigatedAmount": 71174
+    },
+    {
+     "t_s": 10.588,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6127,
+     "unmitigatedAmount": 2546
+    },
+    {
+     "t_s": 10.688,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8119,
+     "unmitigatedAmount": 3476
+    },
+    {
+     "t_s": 10.867,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 42023,
+     "unmitigatedAmount": 56660
+    },
+    {
+     "t_s": 10.867,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 44755,
+     "unmitigatedAmount": 58584
+    },
+    {
+     "t_s": 11.413,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 53642,
+     "unmitigatedAmount": 70218
+    },
+    {
+     "t_s": 11.596,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2738,
+     "unmitigatedAmount": 2531
+    },
+    {
+     "t_s": 11.597,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 83980,
+     "unmitigatedAmount": 53311
+    },
+    {
+     "t_s": 11.624,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 193553,
+     "unmitigatedAmount": 108089
+    },
+    {
+     "t_s": 11.624,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 83664,
+     "unmitigatedAmount": 109518
+    },
+    {
+     "t_s": 11.697,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4727,
+     "unmitigatedAmount": 4502
+    },
+    {
+     "t_s": 12.375,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 49440,
+     "unmitigatedAmount": 66053
+    },
+    {
+     "t_s": 12.375,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 137325,
+     "unmitigatedAmount": 69294
+    },
+    {
+     "t_s": 12.599,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8557,
+     "unmitigatedAmount": 3487
+    },
+    {
+     "t_s": 12.677,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 13543,
+     "unmitigatedAmount": 5798
+    },
+    {
+     "t_s": 13.122,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 56092,
+     "unmitigatedAmount": 74942
+    },
+    {
+     "t_s": 13.122,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 61120,
+     "unmitigatedAmount": 77727
+    },
+    {
+     "t_s": 13.177,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 50060,
+     "unmitigatedAmount": 63661
+    },
+    {
+     "t_s": 13.177,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 48944,
+     "unmitigatedAmount": 65392
+    },
+    {
+     "t_s": 13.595,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8641,
+     "unmitigatedAmount": 3487
+    },
+    {
+     "t_s": 13.692,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 13679,
+     "unmitigatedAmount": 5798
+    },
+    {
+     "t_s": 14.062,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 42533,
+     "unmitigatedAmount": 56183
+    },
+    {
+     "t_s": 14.414,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 56549,
+     "unmitigatedAmount": 71216
+    },
+    {
+     "t_s": 14.592,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5251,
+     "unmitigatedAmount": 3465
+    },
+    {
+     "t_s": 14.627,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 70913,
+     "unmitigatedAmount": 68974
+    },
+    {
+     "t_s": 14.627,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 205020,
+     "unmitigatedAmount": 72598
+    },
+    {
+     "t_s": 14.694,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9018,
+     "unmitigatedAmount": 6252
+    },
+    {
+     "t_s": 15.381,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 168838,
+     "unmitigatedAmount": 68019
+    },
+    {
+     "t_s": 15.381,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 188804,
+     "unmitigatedAmount": 71034
+    },
+    {
+     "t_s": 15.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 65549,
+     "unmitigatedAmount": 63172
+    },
+    {
+     "t_s": 15.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 70459,
+     "unmitigatedAmount": 63416
+    },
+    {
+     "t_s": 15.584,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9102,
+     "unmitigatedAmount": 5893
+    },
+    {
+     "t_s": 15.694,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10714,
+     "unmitigatedAmount": 7356
+    },
+    {
+     "t_s": 15.916,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 176406,
+     "unmitigatedAmount": 71372
+    },
+    {
+     "t_s": 16.139,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 72882,
+     "unmitigatedAmount": 69551
+    },
+    {
+     "t_s": 16.139,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 82647,
+     "unmitigatedAmount": 74385
+    },
+    {
+     "t_s": 16.588,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9102,
+     "unmitigatedAmount": 5893
+    },
+    {
+     "t_s": 16.683,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 23835,
+     "unmitigatedAmount": 7356
+    },
+    {
+     "t_s": 17.6,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9102,
+     "unmitigatedAmount": 5893
+    },
+    {
+     "t_s": 17.692,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10714,
+     "unmitigatedAmount": 7356
+    },
+    {
+     "t_s": 17.727,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 82317,
+     "unmitigatedAmount": 78555
+    },
+    {
+     "t_s": 17.727,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 88831,
+     "unmitigatedAmount": 79951
+    },
+    {
+     "t_s": 18.548,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 43970,
+     "unmitigatedAmount": 59823
+    },
+    {
+     "t_s": 18.579,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 20016,
+     "unmitigatedAmount": 5825
+    },
+    {
+     "t_s": 18.626,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 174191,
+     "unmitigatedAmount": 68851
+    },
+    {
+     "t_s": 18.626,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 81449,
+     "unmitigatedAmount": 73307
+    },
+    {
+     "t_s": 18.693,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9644,
+     "unmitigatedAmount": 6621
+    },
+    {
+     "t_s": 19.159,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 177191,
+     "unmitigatedAmount": 71026
+    },
+    {
+     "t_s": 19.508,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 75699,
+     "unmitigatedAmount": 71571
+    },
+    {
+     "t_s": 19.508,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 84174,
+     "unmitigatedAmount": 75058
+    },
+    {
+     "t_s": 19.602,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 17212,
+     "unmitigatedAmount": 5009
+    },
+    {
+     "t_s": 19.694,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 24829,
+     "unmitigatedAmount": 7662
+    },
+    {
+     "t_s": 20.316,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 150935,
+     "unmitigatedAmount": 64150
+    },
+    {
+     "t_s": 20.316,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 70316,
+     "unmitigatedAmount": 62701
+    },
+    {
+     "t_s": 20.472,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 32411,
+     "unmitigatedAmount": 28901
+    },
+    {
+     "t_s": 20.472,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 30874,
+     "unmitigatedAmount": 28906
+    },
+    {
+     "t_s": 20.603,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 17212,
+     "unmitigatedAmount": 5009
+    },
+    {
+     "t_s": 20.683,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11380,
+     "unmitigatedAmount": 7662
+    },
+    {
+     "t_s": 20.898,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 96487,
+     "unmitigatedAmount": 86038
+    },
+    {
+     "t_s": 20.898,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 72732,
+     "unmitigatedAmount": 30318
+    },
+    {
+     "t_s": 20.898,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 75153,
+     "unmitigatedAmount": 30124
+    },
+    {
+     "t_s": 21.273,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 32149,
+     "unmitigatedAmount": 29528
+    },
+    {
+     "t_s": 21.273,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 74290,
+     "unmitigatedAmount": 29779
+    },
+    {
+     "t_s": 21.586,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 17211,
+     "unmitigatedAmount": 5009
+    },
+    {
+     "t_s": 21.683,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 25559,
+     "unmitigatedAmount": 7662
+    },
+    {
+     "t_s": 21.683,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 70586,
+     "unmitigatedAmount": 62943
+    },
+    {
+     "t_s": 21.683,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 73291,
+     "unmitigatedAmount": 29378
+    },
+    {
+     "t_s": 21.683,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 32176,
+     "unmitigatedAmount": 29552
+    },
+    {
+     "t_s": 22.09,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 31972,
+     "unmitigatedAmount": 29365
+    },
+    {
+     "t_s": 22.09,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 33629,
+     "unmitigatedAmount": 29986
+    },
+    {
+     "t_s": 22.528,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 187203,
+     "unmitigatedAmount": 63801
+    },
+    {
+     "t_s": 22.528,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 74967,
+     "unmitigatedAmount": 30050
+    },
+    {
+     "t_s": 22.528,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 72774,
+     "unmitigatedAmount": 30046
+    },
+    {
+     "t_s": 22.579,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7900,
+     "unmitigatedAmount": 5115
+    },
+    {
+     "t_s": 22.688,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 21300,
+     "unmitigatedAmount": 6385
+    },
+    {
+     "t_s": 22.922,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 61780,
+     "unmitigatedAmount": 24764
+    },
+    {
+     "t_s": 22.922,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 60535,
+     "unmitigatedAmount": 24993
+    },
+    {
+     "t_s": 23.321,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 57701,
+     "unmitigatedAmount": 51452
+    },
+    {
+     "t_s": 23.321,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 27281,
+     "unmitigatedAmount": 24326
+    },
+    {
+     "t_s": 23.321,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 26524,
+     "unmitigatedAmount": 24361
+    },
+    {
+     "t_s": 23.584,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 15650,
+     "unmitigatedAmount": 4555
+    },
+    {
+     "t_s": 23.691,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10233,
+     "unmitigatedAmount": 6824
+    },
+    {
+     "t_s": 23.737,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 62945,
+     "unmitigatedAmount": 25988
+    },
+    {
+     "t_s": 23.737,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 30082,
+     "unmitigatedAmount": 26824
+    },
+    {
+     "t_s": 24.15,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 63493,
+     "unmitigatedAmount": 56617
+    },
+    {
+     "t_s": 24.15,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 65279,
+     "unmitigatedAmount": 26167
+    },
+    {
+     "t_s": 24.15,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 65279,
+     "unmitigatedAmount": 26952
+    },
+    {
+     "t_s": 24.524,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 191169,
+     "unmitigatedAmount": 98905
+    },
+    {
+     "t_s": 24.524,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 214686,
+     "unmitigatedAmount": 107836
+    },
+    {
+     "t_s": 24.615,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5785,
+     "unmitigatedAmount": 5094
+    },
+    {
+     "t_s": 24.683,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11237,
+     "unmitigatedAmount": 4581
+    },
+    {
+     "t_s": 24.702,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 50883,
+     "unmitigatedAmount": 61130
+    },
+    {
+     "t_s": 25.393,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 125387,
+     "unmitigatedAmount": 56130
+    },
+    {
+     "t_s": 25.61,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 15327,
+     "unmitigatedAmount": 6067
+    },
+    {
+     "t_s": 25.704,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5023,
+     "unmitigatedAmount": 4555
+    },
+    {
+     "t_s": 26.34,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 51675,
+     "unmitigatedAmount": 62082
+    },
+    {
+     "t_s": 26.6,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 15239,
+     "unmitigatedAmount": 6032
+    },
+    {
+     "t_s": 26.672,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11107,
+     "unmitigatedAmount": 4528
+    },
+    {
+     "t_s": 27.588,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6810,
+     "unmitigatedAmount": 5997
+    },
+    {
+     "t_s": 27.687,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11043,
+     "unmitigatedAmount": 4502
+    },
+    {
+     "t_s": 27.737,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 53895,
+     "unmitigatedAmount": 71191
+    },
+    {
+     "t_s": 28.473,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 49420,
+     "unmitigatedAmount": 58814
+    },
+    {
+     "t_s": 28.58,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6771,
+     "unmitigatedAmount": 5962
+    },
+    {
+     "t_s": 28.67,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10979,
+     "unmitigatedAmount": 4476
+    },
+    {
+     "t_s": 28.753,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 125935,
+     "unmitigatedAmount": 56112
+    },
+    {
+     "t_s": 28.753,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 135705,
+     "unmitigatedAmount": 58703
+    },
+    {
+     "t_s": 29.556,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 223682,
+     "unmitigatedAmount": 79438
+    },
+    {
+     "t_s": 29.556,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 236948,
+     "unmitigatedAmount": 81699
+    },
+    {
+     "t_s": 29.593,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12095,
+     "unmitigatedAmount": 4787
+    },
+    {
+     "t_s": 29.707,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8538,
+     "unmitigatedAmount": 3481
+    },
+    {
+     "t_s": 30.083,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 113731,
+     "unmitigatedAmount": 60843
+    },
+    {
+     "t_s": 30.399,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 126575,
+     "unmitigatedAmount": 56396
+    },
+    {
+     "t_s": 30.399,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 50904,
+     "unmitigatedAmount": 60579
+    },
+    {
+     "t_s": 30.582,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5526,
+     "unmitigatedAmount": 4865
+    },
+    {
+     "t_s": 30.677,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8676,
+     "unmitigatedAmount": 3537
+    },
+    {
+     "t_s": 31.283,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 133643,
+     "unmitigatedAmount": 60584
+    },
+    {
+     "t_s": 31.283,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 149621,
+     "unmitigatedAmount": 65852
+    },
+    {
+     "t_s": 31.573,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 13377,
+     "unmitigatedAmount": 5295
+    },
+    {
+     "t_s": 31.693,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10471,
+     "unmitigatedAmount": 4269
+    },
+    {
+     "t_s": 32.088,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 100804,
+     "unmitigatedAmount": 53927
+    },
+    {
+     "t_s": 32.088,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 43901,
+     "unmitigatedAmount": 53813
+    },
+    {
+     "t_s": 32.173,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 154418,
+     "unmitigatedAmount": 78399
+    },
+    {
+     "t_s": 32.173,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 69475,
+     "unmitigatedAmount": 82680
+    },
+    {
+     "t_s": 32.573,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 13065,
+     "unmitigatedAmount": 5171
+    },
+    {
+     "t_s": 32.689,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5739,
+     "unmitigatedAmount": 5205
+    },
+    {
+     "t_s": 33.079,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 61326,
+     "unmitigatedAmount": 74456
+    },
+    {
+     "t_s": 33.079,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 66733,
+     "unmitigatedAmount": 78662
+    },
+    {
+     "t_s": 33.586,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12987,
+     "unmitigatedAmount": 5140
+    },
+    {
+     "t_s": 33.682,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5705,
+     "unmitigatedAmount": 5174
+    },
+    {
+     "t_s": 34.573,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12340,
+     "unmitigatedAmount": 4884
+    },
+    {
+     "t_s": 34.674,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6042,
+     "unmitigatedAmount": 5479
+    },
+    {
+     "t_s": 35.597,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5515,
+     "unmitigatedAmount": 4856
+    },
+    {
+     "t_s": 35.687,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6961,
+     "unmitigatedAmount": 6314
+    },
+    {
+     "t_s": 35.794,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 94269,
+     "unmitigatedAmount": 47405
+    },
+    {
+     "t_s": 35.794,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 101059,
+     "unmitigatedAmount": 49340
+    },
+    {
+     "t_s": 36.316,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 110493,
+     "unmitigatedAmount": 57986
+    },
+    {
+     "t_s": 36.576,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 13257,
+     "unmitigatedAmount": 5248
+    },
+    {
+     "t_s": 36.69,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7811,
+     "unmitigatedAmount": 7084
+    },
+    {
+     "t_s": 36.8,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 136840,
+     "unmitigatedAmount": 57019
+    },
+    {
+     "t_s": 36.801,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 146977,
+     "unmitigatedAmount": 59458
+    },
+    {
+     "t_s": 37.593,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6970,
+     "unmitigatedAmount": 6137
+    },
+    {
+     "t_s": 37.675,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8565,
+     "unmitigatedAmount": 7769
+    },
+    {
+     "t_s": 38.593,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6969,
+     "unmitigatedAmount": 6137
+    },
+    {
+     "t_s": 38.694,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 20546,
+     "unmitigatedAmount": 8377
+    },
+    {
+     "t_s": 39.591,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6969,
+     "unmitigatedAmount": 6137
+    },
+    {
+     "t_s": 39.686,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 20546,
+     "unmitigatedAmount": 8377
+    },
+    {
+     "t_s": 40.586,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10105,
+     "unmitigatedAmount": 6137
+    },
+    {
+     "t_s": 40.692,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 13392,
+     "unmitigatedAmount": 8377
+    },
+    {
+     "t_s": 40.719,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 175001,
+     "unmitigatedAmount": 56034
+    },
+    {
+     "t_s": 40.719,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 72041,
+     "unmitigatedAmount": 58564
+    },
+    {
+     "t_s": 41.555,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 140595,
+     "unmitigatedAmount": 52920
+    },
+    {
+     "t_s": 41.555,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 66687,
+     "unmitigatedAmount": 54212
+    },
+    {
+     "t_s": 41.6,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8173,
+     "unmitigatedAmount": 4963
+    },
+    {
+     "t_s": 41.688,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 25525,
+     "unmitigatedAmount": 7177
+    },
+    {
+     "t_s": 41.725,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 57617,
+     "unmitigatedAmount": 48707
+    },
+    {
+     "t_s": 41.725,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 145280,
+     "unmitigatedAmount": 49387
+    },
+    {
+     "t_s": 42.283,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 161028,
+     "unmitigatedAmount": 58846
+    },
+    {
+     "t_s": 42.591,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 21650,
+     "unmitigatedAmount": 5910
+    },
+    {
+     "t_s": 42.709,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 25526,
+     "unmitigatedAmount": 7177
+    },
+    {
+     "t_s": 42.709,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 255609,
+     "unmitigatedAmount": 75938
+    },
+    {
+     "t_s": 42.709,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 98432,
+     "unmitigatedAmount": 80019
+    },
+    {
+     "t_s": 43.586,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9732,
+     "unmitigatedAmount": 5910
+    },
+    {
+     "t_s": 43.656,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 67162,
+     "unmitigatedAmount": 56236
+    },
+    {
+     "t_s": 43.656,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 204965,
+     "unmitigatedAmount": 59118
+    },
+    {
+     "t_s": 43.678,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11317,
+     "unmitigatedAmount": 7078
+    },
+    {
+     "t_s": 44.584,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9733,
+     "unmitigatedAmount": 5910
+    },
+    {
+     "t_s": 44.684,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11317,
+     "unmitigatedAmount": 7078
+    },
+    {
+     "t_s": 45.598,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9732,
+     "unmitigatedAmount": 5910
+    },
+    {
+     "t_s": 45.713,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 25174,
+     "unmitigatedAmount": 7078
+    },
+    {
+     "t_s": 46.069,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 77603,
+     "unmitigatedAmount": 65603
+    },
+    {
+     "t_s": 46.069,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 85114,
+     "unmitigatedAmount": 69857
+    },
+    {
+     "t_s": 46.584,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9732,
+     "unmitigatedAmount": 5910
+    },
+    {
+     "t_s": 46.679,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11317,
+     "unmitigatedAmount": 7078
+    },
+    {
+     "t_s": 47.594,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9733,
+     "unmitigatedAmount": 5910
+    },
+    {
+     "t_s": 47.704,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11316,
+     "unmitigatedAmount": 7078
+    },
+    {
+     "t_s": 48.579,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 21650,
+     "unmitigatedAmount": 5910
+    },
+    {
+     "t_s": 48.698,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 25174,
+     "unmitigatedAmount": 7078
+    },
+    {
+     "t_s": 49.591,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 21650,
+     "unmitigatedAmount": 5910
+    },
+    {
+     "t_s": 49.689,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11316,
+     "unmitigatedAmount": 7078
+    },
+    {
+     "t_s": 49.867,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 45873,
+     "unmitigatedAmount": 59603
+    },
+    {
+     "t_s": 50.566,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 14633,
+     "unmitigatedAmount": 5792
+    },
+    {
+     "t_s": 50.72,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 17361,
+     "unmitigatedAmount": 7078
+    },
+    {
+     "t_s": 51.652,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 107112,
+     "unmitigatedAmount": 54139
+    },
+    {
+     "t_s": 51.652,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 44102,
+     "unmitigatedAmount": 57302
+    },
+    {
+     "t_s": 51.669,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7649,
+     "unmitigatedAmount": 6937
+    },
+    {
+     "t_s": 52.49,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 90470,
+     "unmitigatedAmount": 52841
+    },
+    {
+     "t_s": 52.49,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 42981,
+     "unmitigatedAmount": 54751
+    },
+    {
+     "t_s": 52.685,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 1789,
+     "unmitigatedAmount": 1687
+    },
+    {
+     "t_s": 52.685,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4061,
+     "unmitigatedAmount": 1687
+    },
+    {
+     "t_s": 52.955,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 152713,
+     "unmitigatedAmount": 79791
+    },
+    {
+     "t_s": 53.691,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 1789,
+     "unmitigatedAmount": 1687
+    },
+    {
+     "t_s": 53.691,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 3040,
+     "unmitigatedAmount": 2811
+    },
+    {
+     "t_s": 54.7,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Spawn of Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 3982,
+     "unmitigatedAmount": 1687
+    },
+    {
+     "t_s": 56.391,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 149080,
+     "unmitigatedAmount": 71173
+    },
+    {
+     "t_s": 57.426,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 1828,
+     "unmitigatedAmount": 1658
+    },
+    {
+     "t_s": 57.617,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 200728,
+     "unmitigatedAmount": 74603
+    },
+    {
+     "t_s": 58.427,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4067,
+     "unmitigatedAmount": 1658
+    },
+    {
+     "t_s": 59.415,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4880,
+     "unmitigatedAmount": 1989
+    },
+    {
+     "t_s": 59.61,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 51052,
+     "unmitigatedAmount": 63770
+    },
+    {
+     "t_s": 59.61,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 55483,
+     "unmitigatedAmount": 67285
+    },
+    {
+     "t_s": 60.4,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 52294,
+     "unmitigatedAmount": 63418
+    },
+    {
+     "t_s": 60.4,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 113182,
+     "unmitigatedAmount": 63552
+    },
+    {
+     "t_s": 60.416,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 3166,
+     "unmitigatedAmount": 2871
+    },
+    {
+     "t_s": 60.649,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5027,
+     "unmitigatedAmount": 1989
+    },
+    {
+     "t_s": 61.417,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 3166,
+     "unmitigatedAmount": 2871
+    },
+    {
+     "t_s": 61.641,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2260,
+     "unmitigatedAmount": 1989
+    },
+    {
+     "t_s": 62.037,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 23317,
+     "unmitigatedAmount": 29125
+    },
+    {
+     "t_s": 62.037,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 52747,
+     "unmitigatedAmount": 28755
+    },
+    {
+     "t_s": 62.425,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 3166,
+     "unmitigatedAmount": 2871
+    },
+    {
+     "t_s": 62.585,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 164690,
+     "unmitigatedAmount": 79084
+    },
+    {
+     "t_s": 62.585,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 24441,
+     "unmitigatedAmount": 29916
+    },
+    {
+     "t_s": 62.585,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 52851,
+     "unmitigatedAmount": 29953
+    },
+    {
+     "t_s": 62.647,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7814,
+     "unmitigatedAmount": 3093
+    },
+    {
+     "t_s": 63.105,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 23599,
+     "unmitigatedAmount": 29752
+    },
+    {
+     "t_s": 63.105,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 23761,
+     "unmitigatedAmount": 29084
+    },
+    {
+     "t_s": 63.105,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 57029,
+     "unmitigatedAmount": 69806
+    },
+    {
+     "t_s": 63.423,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7042,
+     "unmitigatedAmount": 2871
+    },
+    {
+     "t_s": 63.655,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 122611,
+     "unmitigatedAmount": 58877
+    },
+    {
+     "t_s": 63.656,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 24616,
+     "unmitigatedAmount": 30131
+    },
+    {
+     "t_s": 63.656,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 51218,
+     "unmitigatedAmount": 29027
+    },
+    {
+     "t_s": 63.656,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7813,
+     "unmitigatedAmount": 3093
+    },
+    {
+     "t_s": 64.172,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 53148,
+     "unmitigatedAmount": 29244
+    },
+    {
+     "t_s": 64.172,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 52370,
+     "unmitigatedAmount": 29681
+    },
+    {
+     "t_s": 64.419,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 3166,
+     "unmitigatedAmount": 2871
+    },
+    {
+     "t_s": 64.643,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4738,
+     "unmitigatedAmount": 4172
+    },
+    {
+     "t_s": 64.716,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 49549,
+     "unmitigatedAmount": 60650
+    },
+    {
+     "t_s": 64.716,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 52909,
+     "unmitigatedAmount": 29112
+    },
+    {
+     "t_s": 64.716,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 23633,
+     "unmitigatedAmount": 29795
+    },
+    {
+     "t_s": 65.235,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 52558,
+     "unmitigatedAmount": 28919
+    },
+    {
+     "t_s": 65.235,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 23815,
+     "unmitigatedAmount": 30024
+    },
+    {
+     "t_s": 65.429,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 3166,
+     "unmitigatedAmount": 2871
+    },
+    {
+     "t_s": 65.639,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10540,
+     "unmitigatedAmount": 4172
+    },
+    {
+     "t_s": 65.663,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 79136,
+     "unmitigatedAmount": 104531
+    },
+    {
+     "t_s": 65.816,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 49336,
+     "unmitigatedAmount": 60389
+    },
+    {
+     "t_s": 65.816,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 24392,
+     "unmitigatedAmount": 29857
+    },
+    {
+     "t_s": 65.816,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 50959,
+     "unmitigatedAmount": 28880
+    },
+    {
+     "t_s": 65.992,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 79343,
+     "unmitigatedAmount": 104805
+    },
+    {
+     "t_s": 66.306,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 51596,
+     "unmitigatedAmount": 29512
+    },
+    {
+     "t_s": 66.306,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 52757,
+     "unmitigatedAmount": 29297
+    },
+    {
+     "t_s": 66.437,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 3165,
+     "unmitigatedAmount": 2871
+    },
+    {
+     "t_s": 66.659,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4738,
+     "unmitigatedAmount": 4172
+    },
+    {
+     "t_s": 66.835,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 116501,
+     "unmitigatedAmount": 57993
+    },
+    {
+     "t_s": 66.835,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 23878,
+     "unmitigatedAmount": 29497
+    },
+    {
+     "t_s": 66.835,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 23118,
+     "unmitigatedAmount": 29415
+    },
+    {
+     "t_s": 67.259,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 89868,
+     "unmitigatedAmount": 114351
+    },
+    {
+     "t_s": 67.259,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 236985,
+     "unmitigatedAmount": 121260
+    },
+    {
+     "t_s": 67.367,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 55529,
+     "unmitigatedAmount": 67971
+    },
+    {
+     "t_s": 67.427,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7043,
+     "unmitigatedAmount": 2871
+    },
+    {
+     "t_s": 67.657,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7171,
+     "unmitigatedAmount": 6314
+    },
+    {
+     "t_s": 68.296,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 113066,
+     "unmitigatedAmount": 55922
+    },
+    {
+     "t_s": 68.296,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 47689,
+     "unmitigatedAmount": 58373
+    },
+    {
+     "t_s": 68.433,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2317,
+     "unmitigatedAmount": 2102
+    },
+    {
+     "t_s": 68.639,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 15952,
+     "unmitigatedAmount": 6314
+    },
+    {
+     "t_s": 69.317,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 63819,
+     "unmitigatedAmount": 80461
+    },
+    {
+     "t_s": 69.317,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 225068,
+     "unmitigatedAmount": 86942
+    },
+    {
+     "t_s": 69.431,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2328,
+     "unmitigatedAmount": 2111
+    },
+    {
+     "t_s": 69.673,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 16021,
+     "unmitigatedAmount": 6342
+    },
+    {
+     "t_s": 70.415,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5178,
+     "unmitigatedAmount": 2111
+    },
+    {
+     "t_s": 70.549,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 63551,
+     "unmitigatedAmount": 80123
+    },
+    {
+     "t_s": 70.549,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 165402,
+     "unmitigatedAmount": 83856
+    },
+    {
+     "t_s": 70.651,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6734,
+     "unmitigatedAmount": 5930
+    },
+    {
+     "t_s": 71.416,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5119,
+     "unmitigatedAmount": 2086
+    },
+    {
+     "t_s": 71.593,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 126417,
+     "unmitigatedAmount": 60353
+    },
+    {
+     "t_s": 71.593,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 133244,
+     "unmitigatedAmount": 61759
+    },
+    {
+     "t_s": 71.645,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6734,
+     "unmitigatedAmount": 5930
+    },
+    {
+     "t_s": 72.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5119,
+     "unmitigatedAmount": 2086
+    },
+    {
+     "t_s": 72.648,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 14980,
+     "unmitigatedAmount": 5930
+    },
+    {
+     "t_s": 73.444,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7268,
+     "unmitigatedAmount": 2086
+    },
+    {
+     "t_s": 73.664,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9562,
+     "unmitigatedAmount": 5930
+    },
+    {
+     "t_s": 73.664,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 184242,
+     "unmitigatedAmount": 63635
+    },
+    {
+     "t_s": 73.664,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 205681,
+     "unmitigatedAmount": 68971
+    },
+    {
+     "t_s": 74.416,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8454,
+     "unmitigatedAmount": 2427
+    },
+    {
+     "t_s": 74.45,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 73799,
+     "unmitigatedAmount": 63614
+    },
+    {
+     "t_s": 74.45,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 160387,
+     "unmitigatedAmount": 64014
+    },
+    {
+     "t_s": 74.649,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 18094,
+     "unmitigatedAmount": 5044
+    },
+    {
+     "t_s": 74.665,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 221898,
+     "unmitigatedAmount": 77289
+    },
+    {
+     "t_s": 74.665,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 91363,
+     "unmitigatedAmount": 78755
+    },
+    {
+     "t_s": 75.435,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6125,
+     "unmitigatedAmount": 3912
+    },
+    {
+     "t_s": 75.636,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8134,
+     "unmitigatedAmount": 5044
+    },
+    {
+     "t_s": 76.234,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 77483,
+     "unmitigatedAmount": 66790
+    },
+    {
+     "t_s": 76.447,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6125,
+     "unmitigatedAmount": 3912
+    },
+    {
+     "t_s": 76.64,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8134,
+     "unmitigatedAmount": 5044
+    },
+    {
+     "t_s": 76.891,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 197245,
+     "unmitigatedAmount": 66968
+    },
+    {
+     "t_s": 76.891,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 216780,
+     "unmitigatedAmount": 71457
+    },
+    {
+     "t_s": 77.423,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 16704,
+     "unmitigatedAmount": 4796
+    },
+    {
+     "t_s": 77.58,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 174383,
+     "unmitigatedAmount": 67572
+    },
+    {
+     "t_s": 77.649,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 18346,
+     "unmitigatedAmount": 5114
+    },
+    {
+     "t_s": 77.706,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 164035,
+     "unmitigatedAmount": 63563
+    },
+    {
+     "t_s": 77.706,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 69094,
+     "unmitigatedAmount": 61346
+    },
+    {
+     "t_s": 78.1,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 215268,
+     "unmitigatedAmount": 79163
+    },
+    {
+     "t_s": 78.1,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 235860,
+     "unmitigatedAmount": 84210
+    },
+    {
+     "t_s": 78.418,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9421,
+     "unmitigatedAmount": 6017
+    },
+    {
+     "t_s": 78.644,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 22599,
+     "unmitigatedAmount": 6300
+    },
+    {
+     "t_s": 79.376,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 260048,
+     "unmitigatedAmount": 70105
+    },
+    {
+     "t_s": 79.376,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 287288,
+     "unmitigatedAmount": 75193
+    },
+    {
+     "t_s": 79.427,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7851,
+     "unmitigatedAmount": 5014
+    },
+    {
+     "t_s": 79.636,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8466,
+     "unmitigatedAmount": 5250
+    },
+    {
+     "t_s": 79.907,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 66169,
+     "unmitigatedAmount": 56510
+    },
+    {
+     "t_s": 80.424,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7851,
+     "unmitigatedAmount": 5014
+    },
+    {
+     "t_s": 80.565,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 75268,
+     "unmitigatedAmount": 66209
+    },
+    {
+     "t_s": 80.565,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 82858,
+     "unmitigatedAmount": 70763
+    },
+    {
+     "t_s": 80.657,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8466,
+     "unmitigatedAmount": 5250
+    },
+    {
+     "t_s": 81.418,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7851,
+     "unmitigatedAmount": 5014
+    },
+    {
+     "t_s": 81.644,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8466,
+     "unmitigatedAmount": 5250
+    },
+    {
+     "t_s": 81.756,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 58051,
+     "unmitigatedAmount": 51064
+    },
+    {
+     "t_s": 81.756,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 163932,
+     "unmitigatedAmount": 53509
+    },
+    {
+     "t_s": 82.417,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 17779,
+     "unmitigatedAmount": 5104
+    },
+    {
+     "t_s": 82.639,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 19171,
+     "unmitigatedAmount": 5344
+    },
+    {
+     "t_s": 83.424,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4136,
+     "unmitigatedAmount": 3751
+    },
+    {
+     "t_s": 83.494,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 47578,
+     "unmitigatedAmount": 58237
+    },
+    {
+     "t_s": 83.647,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 13501,
+     "unmitigatedAmount": 5344
+    },
+    {
+     "t_s": 84.222,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 129268,
+     "unmitigatedAmount": 60273
+    },
+    {
+     "t_s": 84.222,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 138418,
+     "unmitigatedAmount": 62660
+    },
+    {
+     "t_s": 84.413,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5318,
+     "unmitigatedAmount": 4822
+    },
+    {
+     "t_s": 84.634,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 3705,
+     "unmitigatedAmount": 3262
+    },
+    {
+     "t_s": 85.017,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 42741,
+     "unmitigatedAmount": 52316
+    },
+    {
+     "t_s": 85.017,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 42648,
+     "unmitigatedAmount": 53769
+    },
+    {
+     "t_s": 85.41,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11829,
+     "unmitigatedAmount": 4822
+    },
+    {
+     "t_s": 85.455,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 128635,
+     "unmitigatedAmount": 63623
+    },
+    {
+     "t_s": 85.455,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 141656,
+     "unmitigatedAmount": 68022
+    },
+    {
+     "t_s": 85.636,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4983,
+     "unmitigatedAmount": 4388
+    },
+    {
+     "t_s": 85.998,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 144963,
+     "unmitigatedAmount": 94785
+    },
+    {
+     "t_s": 86.414,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5775,
+     "unmitigatedAmount": 5237
+    },
+    {
+     "t_s": 86.542,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 176120,
+     "unmitigatedAmount": 111802
+    },
+    {
+     "t_s": 86.663,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11086,
+     "unmitigatedAmount": 4388
+    },
+    {
+     "t_s": 86.685,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 107933,
+     "unmitigatedAmount": 56362
+    },
+    {
+     "t_s": 86.685,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 118427,
+     "unmitigatedAmount": 60041
+    },
+    {
+     "t_s": 87.196,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 109148,
+     "unmitigatedAmount": 59502
+    },
+    {
+     "t_s": 87.425,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 15243,
+     "unmitigatedAmount": 6215
+    },
+    {
+     "t_s": 87.645,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12523,
+     "unmitigatedAmount": 4957
+    },
+    {
+     "t_s": 88.093,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 177518,
+     "unmitigatedAmount": 112690
+    },
+    {
+     "t_s": 88.094,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 189343,
+     "unmitigatedAmount": 72483
+    },
+    {
+     "t_s": 88.094,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 70853,
+     "unmitigatedAmount": 85925
+    },
+    {
+     "t_s": 88.411,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6852,
+     "unmitigatedAmount": 6215
+    },
+    {
+     "t_s": 88.641,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12522,
+     "unmitigatedAmount": 4957
+    },
+    {
+     "t_s": 89.27,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 51628,
+     "unmitigatedAmount": 62610
+    },
+    {
+     "t_s": 89.424,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 15244,
+     "unmitigatedAmount": 6215
+    },
+    {
+     "t_s": 89.655,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5630,
+     "unmitigatedAmount": 4957
+    },
+    {
+     "t_s": 90.414,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 15243,
+     "unmitigatedAmount": 6215
+    },
+    {
+     "t_s": 90.637,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5629,
+     "unmitigatedAmount": 4957
+    },
+    {
+     "t_s": 91.21,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 107430,
+     "unmitigatedAmount": 51288
+    },
+    {
+     "t_s": 91.21,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 43389,
+     "unmitigatedAmount": 52619
+    },
+    {
+     "t_s": 91.433,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5460,
+     "unmitigatedAmount": 4953
+    },
+    {
+     "t_s": 91.647,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5630,
+     "unmitigatedAmount": 4957
+    },
+    {
+     "t_s": 91.73,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 48810,
+     "unmitigatedAmount": 59192
+    },
+    {
+     "t_s": 92.404,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 50472,
+     "unmitigatedAmount": 63045
+    },
+    {
+     "t_s": 92.404,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 61951,
+     "unmitigatedAmount": 75130
+    },
+    {
+     "t_s": 92.419,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12148,
+     "unmitigatedAmount": 4953
+    },
+    {
+     "t_s": 92.654,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12523,
+     "unmitigatedAmount": 4957
+    },
+    {
+     "t_s": 93.42,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5461,
+     "unmitigatedAmount": 4953
+    },
+    {
+     "t_s": 93.636,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12379,
+     "unmitigatedAmount": 4900
+    },
+    {
+     "t_s": 94.111,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 107139,
+     "unmitigatedAmount": 58407
+    },
+    {
+     "t_s": 94.413,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12009,
+     "unmitigatedAmount": 4896
+    },
+    {
+     "t_s": 94.678,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5565,
+     "unmitigatedAmount": 4900
+    },
+    {
+     "t_s": 94.755,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 122411,
+     "unmitigatedAmount": 57493
+    },
+    {
+     "t_s": 94.755,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 132343,
+     "unmitigatedAmount": 60348
+    },
+    {
+     "t_s": 95.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4636,
+     "unmitigatedAmount": 4204
+    },
+    {
+     "t_s": 95.563,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 96237,
+     "unmitigatedAmount": 52464
+    },
+    {
+     "t_s": 95.563,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 42677,
+     "unmitigatedAmount": 53308
+    },
+    {
+     "t_s": 95.639,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2539,
+     "unmitigatedAmount": 2235
+    },
+    {
+     "t_s": 95.918,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 44544,
+     "unmitigatedAmount": 24283
+    },
+    {
+     "t_s": 95.918,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 19538,
+     "unmitigatedAmount": 24405
+    },
+    {
+     "t_s": 96.432,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10312,
+     "unmitigatedAmount": 4204
+    },
+    {
+     "t_s": 96.432,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 155599,
+     "unmitigatedAmount": 72121
+    },
+    {
+     "t_s": 96.432,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 46363,
+     "unmitigatedAmount": 25275
+    },
+    {
+     "t_s": 96.432,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 43222,
+     "unmitigatedAmount": 24269
+    },
+    {
+     "t_s": 96.649,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8245,
+     "unmitigatedAmount": 3264
+    },
+    {
+     "t_s": 96.945,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 46249,
+     "unmitigatedAmount": 25212
+    },
+    {
+     "t_s": 96.945,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 19728,
+     "unmitigatedAmount": 24641
+    },
+    {
+     "t_s": 97.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4635,
+     "unmitigatedAmount": 4204
+    },
+    {
+     "t_s": 97.478,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 104865,
+     "unmitigatedAmount": 50355
+    },
+    {
+     "t_s": 97.478,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 44223,
+     "unmitigatedAmount": 24333
+    },
+    {
+     "t_s": 97.478,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 43753,
+     "unmitigatedAmount": 24797
+    },
+    {
+     "t_s": 97.653,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4985,
+     "unmitigatedAmount": 4389
+    },
+    {
+     "t_s": 97.975,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 43347,
+     "unmitigatedAmount": 24567
+    },
+    {
+     "t_s": 97.975,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 45029,
+     "unmitigatedAmount": 24776
+    },
+    {
+     "t_s": 98.43,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4635,
+     "unmitigatedAmount": 4204
+    },
+    {
+     "t_s": 98.506,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 105960,
+     "unmitigatedAmount": 50881
+    },
+    {
+     "t_s": 98.506,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 45423,
+     "unmitigatedAmount": 24993
+    },
+    {
+     "t_s": 98.506,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 19322,
+     "unmitigatedAmount": 24359
+    },
+    {
+     "t_s": 98.64,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 13615,
+     "unmitigatedAmount": 5389
+    },
+    {
+     "t_s": 99.004,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 45970,
+     "unmitigatedAmount": 25294
+    },
+    {
+     "t_s": 99.004,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 20034,
+     "unmitigatedAmount": 25257
+    },
+    {
+     "t_s": 99.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4553,
+     "unmitigatedAmount": 4130
+    },
+    {
+     "t_s": 99.554,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 40867,
+     "unmitigatedAmount": 50024
+    },
+    {
+     "t_s": 99.554,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 19439,
+     "unmitigatedAmount": 24508
+    },
+    {
+     "t_s": 99.554,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 19694,
+     "unmitigatedAmount": 24105
+    },
+    {
+     "t_s": 99.656,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 13376,
+     "unmitigatedAmount": 5294
+    },
+    {
+     "t_s": 100.067,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 19417,
+     "unmitigatedAmount": 24480
+    },
+    {
+     "t_s": 100.067,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 20065,
+     "unmitigatedAmount": 24559
+    },
+    {
+     "t_s": 100.067,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 47117,
+     "unmitigatedAmount": 57673
+    },
+    {
+     "t_s": 100.411,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 4553,
+     "unmitigatedAmount": 4130
+    },
+    {
+     "t_s": 100.56,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 37138,
+     "unmitigatedAmount": 45879
+    },
+    {
+     "t_s": 100.56,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 19532,
+     "unmitigatedAmount": 24129
+    },
+    {
+     "t_s": 100.56,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 42890,
+     "unmitigatedAmount": 24532
+    },
+    {
+     "t_s": 100.646,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6013,
+     "unmitigatedAmount": 5294
+    },
+    {
+     "t_s": 100.952,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 71841,
+     "unmitigatedAmount": 91413
+    },
+    {
+     "t_s": 100.952,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 191023,
+     "unmitigatedAmount": 97742
+    },
+    {
+     "t_s": 101.434,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10130,
+     "unmitigatedAmount": 4130
+    },
+    {
+     "t_s": 101.646,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5665,
+     "unmitigatedAmount": 4988
+    },
+    {
+     "t_s": 101.976,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 42964,
+     "unmitigatedAmount": 54167
+    },
+    {
+     "t_s": 101.976,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 121445,
+     "unmitigatedAmount": 57828
+    },
+    {
+     "t_s": 102.416,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5821,
+     "unmitigatedAmount": 2373
+    },
+    {
+     "t_s": 102.648,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 14894,
+     "unmitigatedAmount": 5896
+    },
+    {
+     "t_s": 102.77,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 42410,
+     "unmitigatedAmount": 53469
+    },
+    {
+     "t_s": 102.77,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 42550,
+     "unmitigatedAmount": 52083
+    },
+    {
+     "t_s": 102.976,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 51091,
+     "unmitigatedAmount": 64414
+    },
+    {
+     "t_s": 102.976,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 141505,
+     "unmitigatedAmount": 67950
+    },
+    {
+     "t_s": 103.425,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5822,
+     "unmitigatedAmount": 2373
+    },
+    {
+     "t_s": 103.509,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 104982,
+     "unmitigatedAmount": 57765
+    },
+    {
+     "t_s": 103.645,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 16836,
+     "unmitigatedAmount": 6664
+    },
+    {
+     "t_s": 104.45,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 2602,
+     "unmitigatedAmount": 2360
+    },
+    {
+     "t_s": 104.623,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 105253,
+     "unmitigatedAmount": 57915
+    },
+    {
+     "t_s": 104.668,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 16835,
+     "unmitigatedAmount": 6664
+    },
+    {
+     "t_s": 105.11,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 61938,
+     "unmitigatedAmount": 56178
+    },
+    {
+     "t_s": 105.11,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 67603,
+     "unmitigatedAmount": 59531
+    },
+    {
+     "t_s": 105.43,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10317,
+     "unmitigatedAmount": 3026
+    },
+    {
+     "t_s": 105.658,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 23569,
+     "unmitigatedAmount": 6712
+    },
+    {
+     "t_s": 105.945,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 57388,
+     "unmitigatedAmount": 52053
+    },
+    {
+     "t_s": 105.945,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 59194,
+     "unmitigatedAmount": 52127
+    },
+    {
+     "t_s": 106.173,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 157417,
+     "unmitigatedAmount": 54599
+    },
+    {
+     "t_s": 106.173,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 178333,
+     "unmitigatedAmount": 60053
+    },
+    {
+     "t_s": 106.431,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 14292,
+     "unmitigatedAmount": 4192
+    },
+    {
+     "t_s": 106.639,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 26113,
+     "unmitigatedAmount": 7436
+    },
+    {
+     "t_s": 106.963,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 60637,
+     "unmitigatedAmount": 53397
+    },
+    {
+     "t_s": 106.963,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 57238,
+     "unmitigatedAmount": 51916
+    },
+    {
+     "t_s": 107.161,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 89367,
+     "unmitigatedAmount": 81058
+    },
+    {
+     "t_s": 107.161,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 244334,
+     "unmitigatedAmount": 84409
+    },
+    {
+     "t_s": 107.405,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6397,
+     "unmitigatedAmount": 4174
+    },
+    {
+     "t_s": 107.641,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 28249,
+     "unmitigatedAmount": 8045
+    },
+    {
+     "t_s": 108.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 14230,
+     "unmitigatedAmount": 4174
+    },
+    {
+     "t_s": 108.643,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 28250,
+     "unmitigatedAmount": 8045
+    },
+    {
+     "t_s": 109.045,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 202717,
+     "unmitigatedAmount": 128687
+    },
+    {
+     "t_s": 109.22,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 161211,
+     "unmitigatedAmount": 54789
+    },
+    {
+     "t_s": 109.22,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 164329,
+     "unmitigatedAmount": 57524
+    },
+    {
+     "t_s": 109.417,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6701,
+     "unmitigatedAmount": 4244
+    },
+    {
+     "t_s": 109.681,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11829,
+     "unmitigatedAmount": 7718
+    },
+    {
+     "t_s": 110.025,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 59948,
+     "unmitigatedAmount": 53279
+    },
+    {
+     "t_s": 110.025,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 124613,
+     "unmitigatedAmount": 51279
+    },
+    {
+     "t_s": 110.397,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 73668,
+     "unmitigatedAmount": 65473
+    },
+    {
+     "t_s": 110.397,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 75679,
+     "unmitigatedAmount": 69278
+    },
+    {
+     "t_s": 110.415,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6701,
+     "unmitigatedAmount": 4244
+    },
+    {
+     "t_s": 110.651,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 26313,
+     "unmitigatedAmount": 7718
+    },
+    {
+     "t_s": 110.943,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 63118,
+     "unmitigatedAmount": 57249
+    },
+    {
+     "t_s": 111.405,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 14905,
+     "unmitigatedAmount": 4244
+    },
+    {
+     "t_s": 111.616,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 165081,
+     "unmitigatedAmount": 55590
+    },
+    {
+     "t_s": 111.616,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 65242,
+     "unmitigatedAmount": 59175
+    },
+    {
+     "t_s": 111.631,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11829,
+     "unmitigatedAmount": 7718
+    },
+    {
+     "t_s": 112.428,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6775,
+     "unmitigatedAmount": 4292
+    },
+    {
+     "t_s": 112.653,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 22518,
+     "unmitigatedAmount": 6605
+    },
+    {
+     "t_s": 112.811,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 230423,
+     "unmitigatedAmount": 79603
+    },
+    {
+     "t_s": 112.811,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 238139,
+     "unmitigatedAmount": 84737
+    },
+    {
+     "t_s": 113.342,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 61441,
+     "unmitigatedAmount": 55728
+    },
+    {
+     "t_s": 113.428,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 18538,
+     "unmitigatedAmount": 5279
+    },
+    {
+     "t_s": 113.633,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 25005,
+     "unmitigatedAmount": 7334
+    },
+    {
+     "t_s": 113.973,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 64259,
+     "unmitigatedAmount": 56587
+    },
+    {
+     "t_s": 113.973,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 167335,
+     "unmitigatedAmount": 58040
+    },
+    {
+     "t_s": 114.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9718,
+     "unmitigatedAmount": 6156
+    },
+    {
+     "t_s": 114.645,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12234,
+     "unmitigatedAmount": 7983
+    },
+    {
+     "t_s": 115.158,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 116939,
+     "unmitigatedAmount": 54736
+    },
+    {
+     "t_s": 115.158,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 120762,
+     "unmitigatedAmount": 58222
+    },
+    {
+     "t_s": 115.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7877,
+     "unmitigatedAmount": 6936
+    },
+    {
+     "t_s": 115.655,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9490,
+     "unmitigatedAmount": 8607
+    },
+    {
+     "t_s": 116.323,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 63805,
+     "unmitigatedAmount": 78100
+    },
+    {
+     "t_s": 116.323,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 64727,
+     "unmitigatedAmount": 81606
+    },
+    {
+     "t_s": 116.424,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 17620,
+     "unmitigatedAmount": 6975
+    },
+    {
+     "t_s": 116.633,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 21110,
+     "unmitigatedAmount": 8607
+    },
+    {
+     "t_s": 117.415,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 17620,
+     "unmitigatedAmount": 6975
+    },
+    {
+     "t_s": 117.442,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 128189,
+     "unmitigatedAmount": 65591
+    },
+    {
+     "t_s": 117.442,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 55021,
+     "unmitigatedAmount": 70009
+    },
+    {
+     "t_s": 117.638,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10018,
+     "unmitigatedAmount": 9086
+    },
+    {
+     "t_s": 118.44,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7335,
+     "unmitigatedAmount": 6459
+    },
+    {
+     "t_s": 118.669,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 22286,
+     "unmitigatedAmount": 9086
+    },
+    {
+     "t_s": 118.67,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 67671,
+     "unmitigatedAmount": 82832
+    },
+    {
+     "t_s": 118.67,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 69263,
+     "unmitigatedAmount": 87325
+    },
+    {
+     "t_s": 119.423,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7177,
+     "unmitigatedAmount": 6319
+    },
+    {
+     "t_s": 119.652,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9803,
+     "unmitigatedAmount": 8890
+    },
+    {
+     "t_s": 119.798,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 120677,
+     "unmitigatedAmount": 59187
+    },
+    {
+     "t_s": 120.071,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 200626,
+     "unmitigatedAmount": 131180
+    },
+    {
+     "t_s": 120.429,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7177,
+     "unmitigatedAmount": 6319
+    },
+    {
+     "t_s": 120.501,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 104973,
+     "unmitigatedAmount": 59493
+    },
+    {
+     "t_s": 120.646,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6022,
+     "unmitigatedAmount": 5462
+    },
+    {
+     "t_s": 121.414,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 15965,
+     "unmitigatedAmount": 6319
+    },
+    {
+     "t_s": 121.659,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 13397,
+     "unmitigatedAmount": 5462
+    },
+    {
+     "t_s": 121.711,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 119163,
+     "unmitigatedAmount": 56742
+    },
+    {
+     "t_s": 121.711,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 120293,
+     "unmitigatedAmount": 58998
+    },
+    {
+     "t_s": 122.418,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6972,
+     "unmitigatedAmount": 6139
+    },
+    {
+     "t_s": 122.513,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 122434,
+     "unmitigatedAmount": 67369
+    },
+    {
+     "t_s": 122.513,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 119774,
+     "unmitigatedAmount": 67882
+    },
+    {
+     "t_s": 122.658,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7767,
+     "unmitigatedAmount": 7044
+    },
+    {
+     "t_s": 122.978,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 53115,
+     "unmitigatedAmount": 65015
+    },
+    {
+     "t_s": 122.978,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 138374,
+     "unmitigatedAmount": 69060
+    },
+    {
+     "t_s": 123.409,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 18478,
+     "unmitigatedAmount": 7314
+    },
+    {
+     "t_s": 123.65,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8952,
+     "unmitigatedAmount": 8119
+    },
+    {
+     "t_s": 124.25,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 210879,
+     "unmitigatedAmount": 101263
+    },
+    {
+     "t_s": 124.25,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 82844,
+     "unmitigatedAmount": 104447
+    },
+    {
+     "t_s": 124.419,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 21116,
+     "unmitigatedAmount": 8359
+    },
+    {
+     "t_s": 124.659,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8951,
+     "unmitigatedAmount": 8119
+    },
+    {
+     "t_s": 125.419,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9493,
+     "unmitigatedAmount": 8359
+    },
+    {
+     "t_s": 125.649,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 19913,
+     "unmitigatedAmount": 8119
+    },
+    {
+     "t_s": 126.119,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 76886,
+     "unmitigatedAmount": 96934
+    },
+    {
+     "t_s": 126.119,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 86241,
+     "unmitigatedAmount": 105562
+    },
+    {
+     "t_s": 126.426,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9492,
+     "unmitigatedAmount": 8359
+    },
+    {
+     "t_s": 126.644,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 19913,
+     "unmitigatedAmount": 8119
+    },
+    {
+     "t_s": 127.297,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 56574,
+     "unmitigatedAmount": 71326
+    },
+    {
+     "t_s": 127.297,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 60963,
+     "unmitigatedAmount": 74622
+    },
+    {
+     "t_s": 127.418,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 21116,
+     "unmitigatedAmount": 8359
+    },
+    {
+     "t_s": 127.638,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 184215,
+     "unmitigatedAmount": 116942
+    },
+    {
+     "t_s": 127.638,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 19912,
+     "unmitigatedAmount": 8119
+    },
+    {
+     "t_s": 128.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9492,
+     "unmitigatedAmount": 8359
+    },
+    {
+     "t_s": 128.521,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 209634,
+     "unmitigatedAmount": 109470
+    },
+    {
+     "t_s": 128.521,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 227490,
+     "unmitigatedAmount": 115334
+    },
+    {
+     "t_s": 128.649,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 6017,
+     "unmitigatedAmount": 5457
+    },
+    {
+     "t_s": 129.422,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 14054,
+     "unmitigatedAmount": 5563
+    },
+    {
+     "t_s": 129.654,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 12809,
+     "unmitigatedAmount": 5222
+    },
+    {
+     "t_s": 130.207,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 58604,
+     "unmitigatedAmount": 71070
+    },
+    {
+     "t_s": 130.414,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 18696,
+     "unmitigatedAmount": 5324
+    },
+    {
+     "t_s": 130.66,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 17804,
+     "unmitigatedAmount": 5222
+    },
+    {
+     "t_s": 130.873,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 72481,
+     "unmitigatedAmount": 65134
+    },
+    {
+     "t_s": 130.873,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 78265,
+     "unmitigatedAmount": 68283
+    },
+    {
+     "t_s": 131.424,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 21019,
+     "unmitigatedAmount": 5986
+    },
+    {
+     "t_s": 131.652,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8150,
+     "unmitigatedAmount": 5317
+    },
+    {
+     "t_s": 131.702,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 70517,
+     "unmitigatedAmount": 63960
+    },
+    {
+     "t_s": 131.702,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 160273,
+     "unmitigatedAmount": 63445
+    },
+    {
+     "t_s": 132.037,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 150701,
+     "unmitigatedAmount": 56615
+    },
+    {
+     "t_s": 132.037,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 68120,
+     "unmitigatedAmount": 59987
+    },
+    {
+     "t_s": 132.425,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 21020,
+     "unmitigatedAmount": 5986
+    },
+    {
+     "t_s": 132.649,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 22246,
+     "unmitigatedAmount": 6525
+    },
+    {
+     "t_s": 133.209,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 88912,
+     "unmitigatedAmount": 79899
+    },
+    {
+     "t_s": 133.209,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 259866,
+     "unmitigatedAmount": 86655
+    },
+    {
+     "t_s": 133.426,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 22658,
+     "unmitigatedAmount": 6452
+    },
+    {
+     "t_s": 133.643,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 22246,
+     "unmitigatedAmount": 6525
+    },
+    {
+     "t_s": 133.734,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 182838,
+     "unmitigatedAmount": 71708
+    },
+    {
+     "t_s": 134.379,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 270533,
+     "unmitigatedAmount": 82699
+    },
+    {
+     "t_s": 134.379,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 299811,
+     "unmitigatedAmount": 88980
+    },
+    {
+     "t_s": 134.422,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10185,
+     "unmitigatedAmount": 6452
+    },
+    {
+     "t_s": 134.649,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 22245,
+     "unmitigatedAmount": 6525
+    },
+    {
+     "t_s": 135.417,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 22657,
+     "unmitigatedAmount": 6452
+    },
+    {
+     "t_s": 135.565,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 75231,
+     "unmitigatedAmount": 29505
+    },
+    {
+     "t_s": 135.565,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 73583,
+     "unmitigatedAmount": 29725
+    },
+    {
+     "t_s": 135.646,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10000,
+     "unmitigatedAmount": 6525
+    },
+    {
+     "t_s": 136.108,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 71192,
+     "unmitigatedAmount": 62113
+    },
+    {
+     "t_s": 136.108,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 34534,
+     "unmitigatedAmount": 30129
+    },
+    {
+     "t_s": 136.108,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 32986,
+     "unmitigatedAmount": 29641
+    },
+    {
+     "t_s": 136.429,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 22658,
+     "unmitigatedAmount": 6452
+    },
+    {
+     "t_s": 136.613,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 32543,
+     "unmitigatedAmount": 29244
+    },
+    {
+     "t_s": 136.613,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 34611,
+     "unmitigatedAmount": 30197
+    },
+    {
+     "t_s": 136.632,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 22245,
+     "unmitigatedAmount": 6525
+    },
+    {
+     "t_s": 137.157,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 190058,
+     "unmitigatedAmount": 63376
+    },
+    {
+     "t_s": 137.157,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 34368,
+     "unmitigatedAmount": 29984
+    },
+    {
+     "t_s": 137.157,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 74420,
+     "unmitigatedAmount": 30063
+    },
+    {
+     "t_s": 137.419,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 20245,
+     "unmitigatedAmount": 5765
+    },
+    {
+     "t_s": 137.644,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10720,
+     "unmitigatedAmount": 6995
+    },
+    {
+     "t_s": 137.663,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 36202,
+     "unmitigatedAmount": 32532
+    },
+    {
+     "t_s": 137.663,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 37599,
+     "unmitigatedAmount": 32803
+    },
+    {
+     "t_s": 138.21,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 203766,
+     "unmitigatedAmount": 67947
+    },
+    {
+     "t_s": 138.21,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 77305,
+     "unmitigatedAmount": 31228
+    },
+    {
+     "t_s": 138.21,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 81138,
+     "unmitigatedAmount": 31822
+    },
+    {
+     "t_s": 138.413,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11054,
+     "unmitigatedAmount": 7003
+    },
+    {
+     "t_s": 138.66,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10645,
+     "unmitigatedAmount": 6946
+    },
+    {
+     "t_s": 138.705,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 77488,
+     "unmitigatedAmount": 31302
+    },
+    {
+     "t_s": 138.705,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 35630,
+     "unmitigatedAmount": 31085
+    },
+    {
+     "t_s": 138.705,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 192870,
+     "unmitigatedAmount": 75643
+    },
+    {
+     "t_s": 139.235,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 75485,
+     "unmitigatedAmount": 65858
+    },
+    {
+     "t_s": 139.235,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 35565,
+     "unmitigatedAmount": 31029
+    },
+    {
+     "t_s": 139.235,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 76585,
+     "unmitigatedAmount": 30937
+    },
+    {
+     "t_s": 139.426,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10976,
+     "unmitigatedAmount": 6953
+    },
+    {
+     "t_s": 139.643,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 23514,
+     "unmitigatedAmount": 6897
+    },
+    {
+     "t_s": 139.757,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 35719,
+     "unmitigatedAmount": 31164
+    },
+    {
+     "t_s": 139.757,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 34878,
+     "unmitigatedAmount": 31342
+    },
+    {
+     "t_s": 140.295,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 143804,
+     "unmitigatedAmount": 66654
+    },
+    {
+     "t_s": 140.295,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 24993,
+     "unmitigatedAmount": 31218
+    },
+    {
+     "t_s": 140.295,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 50622,
+     "ability_name": "Bladestorm",
+     "amount": 25892,
+     "unmitigatedAmount": 31399
+    },
+    {
+     "t_s": 140.412,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8239,
+     "unmitigatedAmount": 7255
+    },
+    {
+     "t_s": 140.638,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7399,
+     "unmitigatedAmount": 6711
+    },
+    {
+     "t_s": 140.656,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 145557,
+     "unmitigatedAmount": 70175
+    },
+    {
+     "t_s": 140.656,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 162896,
+     "unmitigatedAmount": 76248
+    },
+    {
+     "t_s": 140.808,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 132331,
+     "unmitigatedAmount": 72814
+    },
+    {
+     "t_s": 141.433,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 20910,
+     "unmitigatedAmount": 8277
+    },
+    {
+     "t_s": 141.47,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 53680,
+     "unmitigatedAmount": 65706
+    },
+    {
+     "t_s": 141.47,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 53572,
+     "unmitigatedAmount": 67542
+    },
+    {
+     "t_s": 141.693,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 231374,
+     "unmitigatedAmount": 120823
+    },
+    {
+     "t_s": 141.693,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 246252,
+     "unmitigatedAmount": 124847
+    },
+    {
+     "t_s": 141.693,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 5176,
+     "unmitigatedAmount": 2110
+    },
+    {
+     "t_s": 142.438,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 8673,
+     "unmitigatedAmount": 7637
+    },
+    {
+     "t_s": 142.699,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 7134,
+     "unmitigatedAmount": 2908
+    },
+    {
+     "t_s": 142.7,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 47334,
+     "unmitigatedAmount": 59125
+    },
+    {
+     "t_s": 142.7,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 140268,
+     "unmitigatedAmount": 63961
+    },
+    {
+     "t_s": 143.435,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 9400,
+     "unmitigatedAmount": 8277
+    },
+    {
+     "t_s": 143.69,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10071,
+     "unmitigatedAmount": 4106
+    },
+    {
+     "t_s": 143.736,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Vexhul",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 68189,
+     "unmitigatedAmount": 85176
+    },
+    {
+     "t_s": 143.736,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 200487,
+     "unmitigatedAmount": 92927
+    },
+    {
+     "t_s": 144.413,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10030,
+     "unmitigatedAmount": 8832
+    },
+    {
+     "t_s": 144.698,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 1269383,
+     "ability_name": "Heroic Strike",
+     "amount": 121540,
+     "unmitigatedAmount": 61049
+    },
+    {
+     "t_s": 145.417,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10571,
+     "unmitigatedAmount": 9309
+    },
+    {
+     "t_s": 145.677,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 140983,
+     "unmitigatedAmount": 63687
+    },
+    {
+     "t_s": 146.418,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 24549,
+     "unmitigatedAmount": 9717
+    },
+    {
+     "t_s": 146.647,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 51710,
+     "unmitigatedAmount": 62124
+    },
+    {
+     "t_s": 147.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11433,
+     "unmitigatedAmount": 10068
+    },
+    {
+     "t_s": 147.613,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 136073,
+     "unmitigatedAmount": 62048
+    },
+    {
+     "t_s": 148.411,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 1306604,
+     "ability_name": "Guillotine",
+     "amount": 204824,
+     "unmitigatedAmount": 130024
+    },
+    {
+     "t_s": 148.411,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 11769,
+     "unmitigatedAmount": 10363
+    },
+    {
+     "t_s": 148.576,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 71623,
+     "unmitigatedAmount": 86859
+    },
+    {
+     "t_s": 149.104,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 106890,
+     "unmitigatedAmount": 58271
+    },
+    {
+     "t_s": 149.446,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 25987,
+     "unmitigatedAmount": 10287
+    },
+    {
+     "t_s": 149.793,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 50773,
+     "unmitigatedAmount": 61574
+    },
+    {
+     "t_s": 150.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 23922,
+     "unmitigatedAmount": 9469
+    },
+    {
+     "t_s": 151.412,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 23921,
+     "unmitigatedAmount": 9469
+    },
+    {
+     "t_s": 151.696,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 67765,
+     "unmitigatedAmount": 30900
+    },
+    {
+     "t_s": 152.422,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10210,
+     "unmitigatedAmount": 8991
+    },
+    {
+     "t_s": 152.908,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 99647,
+     "unmitigatedAmount": 46211
+    },
+    {
+     "t_s": 153.426,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10777,
+     "unmitigatedAmount": 9489
+    },
+    {
+     "t_s": 154.1,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 7384,
+     "ability_name": "Overpower",
+     "amount": 234337,
+     "unmitigatedAmount": 87094
+    },
+    {
+     "t_s": 154.415,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 23973,
+     "unmitigatedAmount": 9489
+    },
+    {
+     "t_s": 155.43,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 10776,
+     "unmitigatedAmount": 9489
+    },
+    {
+     "t_s": 155.861,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 445579,
+     "ability_name": "Slayer's Strike",
+     "amount": 106018,
+     "unmitigatedAmount": 57796
+    },
+    {
+     "t_s": 156.425,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 33322,
+     "unmitigatedAmount": 9489
+    },
+    {
+     "t_s": 156.508,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 12294,
+     "ability_name": "Mortal Strike",
+     "amount": 102608,
+     "unmitigatedAmount": 89521
+    },
+    {
+     "t_s": 157.438,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 14979,
+     "unmitigatedAmount": 9489
+    },
+    {
+     "t_s": 157.718,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 176681,
+     "unmitigatedAmount": 58946
+    },
+    {
+     "t_s": 158.132,
+     "type": "damage",
+     "source": "Warrior-Protection#22",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 47095,
+     "unmitigatedAmount": 62207
+    },
+    {
+     "t_s": 158.421,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 20034,
+     "unmitigatedAmount": 5705
+    },
+    {
+     "t_s": 158.53,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 138008,
+     "unmitigatedAmount": 54632
+    },
+    {
+     "t_s": 159.003,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 260798,
+     "ability_name": "Execute",
+     "amount": 64832,
+     "unmitigatedAmount": 57091
+    },
+    {
+     "t_s": 159.423,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 262115,
+     "ability_name": "Deep Wounds",
+     "amount": 23069,
+     "unmitigatedAmount": 6569
+    },
+    {
+     "t_s": 159.79,
+     "type": "damage",
+     "source": "Warrior-Arms#7",
+     "target": "Ithraz",
+     "ability": 446005,
+     "ability_name": "Reap the Storm",
+     "amount": 133730,
+     "unmitigatedAmount": 52938
+    }
+   ],
+   "summary": {
+    "12294": {
+     "first_s": 3.539,
+     "events": 64,
+     "types": {
+      "damage": 64
+     },
+     "casts": null,
+     "volleys": 40,
+     "interval_s": {
+      "median": 3.868,
+      "min": 1.006,
+      "max": 13.682
+     },
+     "targets_per_volley": {
+      "median": 1.5,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 105412.5,
+      "min": 37138,
+      "max": 475470,
+      "n": 60
+     }
+    },
+    "7384": {
+     "first_s": 4.542,
+     "events": 43,
+     "types": {
+      "damage": 43
+     },
+     "casts": null,
+     "volleys": 20,
+     "interval_s": {
+      "median": 6.338,
+      "min": 1.176,
+      "max": 23.919
+     },
+     "targets_per_volley": {
+      "median": 2.0,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 85114,
+      "min": 50472,
+      "max": 350257,
+      "n": 37
+     }
+    },
+    "1269383": {
+     "first_s": 7.643,
+     "events": 39,
+     "types": {
+      "damage": 39
+     },
+     "casts": null,
+     "volleys": 21,
+     "interval_s": {
+      "median": 5.9145,
+      "min": 1.816,
+      "max": 14.304
+     },
+     "targets_per_volley": {
+      "median": 2,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 128189,
+      "min": 47628,
+      "max": 246252,
+      "n": 39
+     }
+    },
+    "445579": {
+     "first_s": 5.088,
+     "events": 32,
+     "types": {
+      "damage": 32
+     },
+     "casts": null,
+     "volleys": 32,
+     "interval_s": {
+      "median": 4.262,
+      "min": 1.114,
+      "max": 13.238
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 104977.5,
+      "min": 45873,
+      "max": 192870,
+      "n": 32
+     }
+    },
+    "260798": {
+     "first_s": 12.375,
+     "events": 56,
+     "types": {
+      "damage": 56
+     },
+     "casts": null,
+     "volleys": 31,
+     "interval_s": {
+      "median": 3.227,
+      "min": 1.063,
+      "max": 14.054
+     },
+     "targets_per_volley": {
+      "median": 2,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 121445,
+      "min": 42964,
+      "max": 328766,
+      "n": 53
+     }
+    },
+    "262115": {
+     "first_s": 4.59,
+     "events": 283,
+     "types": {
+      "damage": 283
+     },
+     "casts": null,
+     "volleys": 18,
+     "interval_s": {
+      "median": 1.989,
+      "min": 1.001,
+      "max": 85.001
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 23135.5,
+      "min": 1828,
+      "max": 1060503,
+      "n": 20
+     }
+    },
+    "446005": {
+     "first_s": 13.177,
+     "events": 38,
+     "types": {
+      "damage": 38
+     },
+     "casts": null,
+     "volleys": 20,
+     "interval_s": {
+      "median": 7.91,
+      "min": 1.018,
+      "max": 17.06
+     },
+     "targets_per_volley": {
+      "median": 2.0,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 69094,
+      "min": 42410,
+      "max": 164035,
+      "n": 37
+     }
+    },
+    "50622": {
+     "first_s": 20.472,
+     "events": 80,
+     "types": {
+      "damage": 80
+     },
+     "casts": null,
+     "volleys": 4,
+     "interval_s": {
+      "median": 39.647,
+      "min": 33.881,
+      "max": 41.565
+     },
+     "targets_per_volley": {
+      "median": 2.0,
+      "min": 2,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 407747.0,
+      "min": 290690,
+      "max": 548163,
+      "n": 8
+     }
+    },
+    "1306604": {
+     "first_s": 11.597,
+     "events": 13,
+     "types": {
+      "damage": 13
+     },
+     "casts": null,
+     "volleys": 11,
+     "interval_s": {
+      "median": 10.1075,
+      "min": 2.095,
+      "max": 37.926
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 167299.5,
+      "min": 42533,
+      "max": 204824,
+      "n": 12
+     }
+    }
+   }
+  }
+ ],
+ "ability_names": {
+  "12294": "Mortal Strike",
+  "7384": "Overpower",
+  "1269383": "Heroic Strike",
+  "445579": "Slayer's Strike",
+  "260798": "Execute",
+  "262115": "Deep Wounds",
+  "446005": "Reap the Storm",
+  "50622": "Bladestorm",
+  "1306604": "Guillotine"
+ }
+}

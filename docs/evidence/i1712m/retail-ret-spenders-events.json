@@ -1,0 +1,4868 @@
+{
+ "encounter": 3421,
+ "encounter_name": "The Twin Fangs",
+ "difficulty": "raid-finder",
+ "abilities": [
+  383328,
+  53385
+ ],
+ "types": [
+  "damage"
+ ],
+ "kills": [
+  {
+   "report": "vNkXcCVTYx2p8BZD",
+   "fight": 1,
+   "reference": true,
+   "duration_s": 160.208,
+   "events": [
+    {
+     "t_s": 3.056,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 60553,
+     "unmitigatedAmount": 46657
+    },
+    {
+     "t_s": 4.378,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 57306,
+     "unmitigatedAmount": 46364
+    },
+    {
+     "t_s": 4.664,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 63509,
+     "unmitigatedAmount": 24114
+    },
+    {
+     "t_s": 4.664,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 31739,
+     "unmitigatedAmount": 24455
+    },
+    {
+     "t_s": 4.698,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 76403,
+     "unmitigatedAmount": 29706
+    },
+    {
+     "t_s": 5.375,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 29688,
+     "unmitigatedAmount": 22875
+    },
+    {
+     "t_s": 5.55,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 48820,
+     "unmitigatedAmount": 47397
+    },
+    {
+     "t_s": 5.881,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22456,
+     "unmitigatedAmount": 17302
+    },
+    {
+     "t_s": 5.881,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 21580,
+     "unmitigatedAmount": 17126
+    },
+    {
+     "t_s": 6.424,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 65591,
+     "unmitigatedAmount": 24905
+    },
+    {
+     "t_s": 6.424,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 32380,
+     "unmitigatedAmount": 24949
+    },
+    {
+     "t_s": 7.069,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15186,
+     "unmitigatedAmount": 11701
+    },
+    {
+     "t_s": 7.202,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 31808,
+     "unmitigatedAmount": 25244
+    },
+    {
+     "t_s": 7.202,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 67775,
+     "unmitigatedAmount": 24985
+    },
+    {
+     "t_s": 7.22,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 41846,
+     "unmitigatedAmount": 16605
+    },
+    {
+     "t_s": 7.22,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 21924,
+     "unmitigatedAmount": 16893
+    },
+    {
+     "t_s": 7.488,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 64882,
+     "unmitigatedAmount": 24026
+    },
+    {
+     "t_s": 8.594,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 34902,
+     "unmitigatedAmount": 26892
+    },
+    {
+     "t_s": 8.84,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 49227,
+     "unmitigatedAmount": 18691
+    },
+    {
+     "t_s": 8.84,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 24106,
+     "unmitigatedAmount": 18574
+    },
+    {
+     "t_s": 9.186,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25329,
+     "unmitigatedAmount": 9337
+    },
+    {
+     "t_s": 9.186,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 11662,
+     "unmitigatedAmount": 9255
+    },
+    {
+     "t_s": 9.423,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 56591,
+     "unmitigatedAmount": 52326
+    },
+    {
+     "t_s": 9.941,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 48306,
+     "unmitigatedAmount": 44666
+    },
+    {
+     "t_s": 10.216,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 33029,
+     "unmitigatedAmount": 31456
+    },
+    {
+     "t_s": 10.216,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 67274,
+     "unmitigatedAmount": 31102
+    },
+    {
+     "t_s": 10.236,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14988,
+     "unmitigatedAmount": 11895
+    },
+    {
+     "t_s": 10.236,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15136,
+     "unmitigatedAmount": 11662
+    },
+    {
+     "t_s": 10.664,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 49512,
+     "unmitigatedAmount": 18252
+    },
+    {
+     "t_s": 10.664,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 48497,
+     "unmitigatedAmount": 18414
+    },
+    {
+     "t_s": 11.235,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52874,
+     "unmitigatedAmount": 25178
+    },
+    {
+     "t_s": 11.235,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 54862,
+     "unmitigatedAmount": 25363
+    },
+    {
+     "t_s": 11.559,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26469,
+     "unmitigatedAmount": 21006
+    },
+    {
+     "t_s": 11.559,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26470,
+     "unmitigatedAmount": 20395
+    },
+    {
+     "t_s": 11.56,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 29340,
+     "unmitigatedAmount": 13971
+    },
+    {
+     "t_s": 11.56,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 30200,
+     "unmitigatedAmount": 13962
+    },
+    {
+     "t_s": 12.078,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 71002,
+     "unmitigatedAmount": 26292
+    },
+    {
+     "t_s": 12.375,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 53184,
+     "unmitigatedAmount": 49175
+    },
+    {
+     "t_s": 13.324,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 30193,
+     "unmitigatedAmount": 11632
+    },
+    {
+     "t_s": 13.324,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 30087,
+     "unmitigatedAmount": 11939
+    },
+    {
+     "t_s": 13.363,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 106632,
+     "unmitigatedAmount": 39309
+    },
+    {
+     "t_s": 13.531,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52583,
+     "unmitigatedAmount": 25039
+    },
+    {
+     "t_s": 13.531,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 32294,
+     "unmitigatedAmount": 24883
+    },
+    {
+     "t_s": 13.668,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 7432,
+     "unmitigatedAmount": 5898
+    },
+    {
+     "t_s": 13.668,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15606,
+     "unmitigatedAmount": 6012
+    },
+    {
+     "t_s": 13.669,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 71320,
+     "unmitigatedAmount": 26410
+    },
+    {
+     "t_s": 14.261,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 60995,
+     "unmitigatedAmount": 23160
+    },
+    {
+     "t_s": 14.261,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 29436,
+     "unmitigatedAmount": 22680
+    },
+    {
+     "t_s": 14.321,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14648,
+     "unmitigatedAmount": 11625
+    },
+    {
+     "t_s": 14.321,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15442,
+     "unmitigatedAmount": 11898
+    },
+    {
+     "t_s": 14.592,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27838,
+     "unmitigatedAmount": 10262
+    },
+    {
+     "t_s": 14.592,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26624,
+     "unmitigatedAmount": 10109
+    },
+    {
+     "t_s": 14.678,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 120817,
+     "unmitigatedAmount": 48874
+    },
+    {
+     "t_s": 14.921,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 34040,
+     "unmitigatedAmount": 26229
+    },
+    {
+     "t_s": 15.256,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 40157,
+     "unmitigatedAmount": 14870
+    },
+    {
+     "t_s": 16.054,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 107048,
+     "unmitigatedAmount": 39463
+    },
+    {
+     "t_s": 16.87,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 83716,
+     "unmitigatedAmount": 31000
+    },
+    {
+     "t_s": 17.036,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25881,
+     "unmitigatedAmount": 24648
+    },
+    {
+     "t_s": 17.036,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 54539,
+     "unmitigatedAmount": 25214
+    },
+    {
+     "t_s": 17.691,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 149416,
+     "unmitigatedAmount": 55329
+    },
+    {
+     "t_s": 17.825,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27898,
+     "unmitigatedAmount": 22141
+    },
+    {
+     "t_s": 17.825,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 51195,
+     "unmitigatedAmount": 22647
+    },
+    {
+     "t_s": 18.091,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26225,
+     "unmitigatedAmount": 24976
+    },
+    {
+     "t_s": 18.091,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 54504,
+     "unmitigatedAmount": 25198
+    },
+    {
+     "t_s": 18.722,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 50423,
+     "unmitigatedAmount": 22305
+    },
+    {
+     "t_s": 18.722,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 29157,
+     "unmitigatedAmount": 23140
+    },
+    {
+     "t_s": 18.996,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 58231,
+     "unmitigatedAmount": 22434
+    },
+    {
+     "t_s": 19.508,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 76342,
+     "unmitigatedAmount": 29118
+    },
+    {
+     "t_s": 19.508,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 37757,
+     "unmitigatedAmount": 29093
+    },
+    {
+     "t_s": 20.146,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 64038,
+     "unmitigatedAmount": 25412
+    },
+    {
+     "t_s": 20.146,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 32197,
+     "unmitigatedAmount": 24808
+    },
+    {
+     "t_s": 20.472,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14735,
+     "unmitigatedAmount": 11694
+    },
+    {
+     "t_s": 20.472,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14961,
+     "unmitigatedAmount": 11527
+    },
+    {
+     "t_s": 20.523,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 92159,
+     "unmitigatedAmount": 40769
+    },
+    {
+     "t_s": 21.09,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 78156,
+     "unmitigatedAmount": 29810
+    },
+    {
+     "t_s": 21.09,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 81579,
+     "unmitigatedAmount": 30209
+    },
+    {
+     "t_s": 21.222,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22023,
+     "unmitigatedAmount": 17478
+    },
+    {
+     "t_s": 21.222,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23155,
+     "unmitigatedAmount": 17841
+    },
+    {
+     "t_s": 21.585,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 9552,
+     "unmitigatedAmount": 8832
+    },
+    {
+     "t_s": 21.585,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 9328,
+     "unmitigatedAmount": 8883
+    },
+    {
+     "t_s": 21.857,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 155551,
+     "unmitigatedAmount": 57601
+    },
+    {
+     "t_s": 22.281,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 55237,
+     "unmitigatedAmount": 20973
+    },
+    {
+     "t_s": 22.281,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 21890,
+     "unmitigatedAmount": 20240
+    },
+    {
+     "t_s": 22.817,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 136867,
+     "unmitigatedAmount": 50682
+    },
+    {
+     "t_s": 23.179,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 45519,
+     "unmitigatedAmount": 20136
+    },
+    {
+     "t_s": 23.179,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25438,
+     "unmitigatedAmount": 20188
+    },
+    {
+     "t_s": 23.721,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 18786,
+     "unmitigatedAmount": 17370
+    },
+    {
+     "t_s": 23.721,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 19084,
+     "unmitigatedAmount": 18175
+    },
+    {
+     "t_s": 24.616,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 70102,
+     "unmitigatedAmount": 26737
+    },
+    {
+     "t_s": 24.616,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 33537,
+     "unmitigatedAmount": 25841
+    },
+    {
+     "t_s": 24.751,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 32157,
+     "unmitigatedAmount": 12388
+    },
+    {
+     "t_s": 24.751,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15686,
+     "unmitigatedAmount": 12449
+    },
+    {
+     "t_s": 25.762,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14484,
+     "unmitigatedAmount": 11159
+    },
+    {
+     "t_s": 25.762,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14582,
+     "unmitigatedAmount": 11573
+    },
+    {
+     "t_s": 26.039,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25394,
+     "unmitigatedAmount": 19566
+    },
+    {
+     "t_s": 26.039,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 51120,
+     "unmitigatedAmount": 19410
+    },
+    {
+     "t_s": 26.302,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 70166,
+     "unmitigatedAmount": 25983
+    },
+    {
+     "t_s": 26.302,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 68616,
+     "unmitigatedAmount": 26171
+    },
+    {
+     "t_s": 26.382,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 44370,
+     "unmitigatedAmount": 17607
+    },
+    {
+     "t_s": 26.382,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 19350,
+     "unmitigatedAmount": 17891
+    },
+    {
+     "t_s": 26.762,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14468,
+     "unmitigatedAmount": 11482
+    },
+    {
+     "t_s": 26.762,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 12037,
+     "unmitigatedAmount": 11130
+    },
+    {
+     "t_s": 27.057,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 76483,
+     "unmitigatedAmount": 29171
+    },
+    {
+     "t_s": 27.057,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 78784,
+     "unmitigatedAmount": 29174
+    },
+    {
+     "t_s": 27.588,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 34843,
+     "unmitigatedAmount": 32217
+    },
+    {
+     "t_s": 27.885,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 50796,
+     "unmitigatedAmount": 39140
+    },
+    {
+     "t_s": 28.271,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 53251,
+     "unmitigatedAmount": 19630
+    },
+    {
+     "t_s": 28.271,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 50916,
+     "unmitigatedAmount": 19333
+    },
+    {
+     "t_s": 28.837,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 45912,
+     "unmitigatedAmount": 18219
+    },
+    {
+     "t_s": 28.837,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 19674,
+     "unmitigatedAmount": 18191
+    },
+    {
+     "t_s": 29.752,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 29558,
+     "unmitigatedAmount": 11387
+    },
+    {
+     "t_s": 29.752,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14076,
+     "unmitigatedAmount": 11171
+    },
+    {
+     "t_s": 30.083,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 24917,
+     "unmitigatedAmount": 19775
+    },
+    {
+     "t_s": 30.083,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 54050,
+     "unmitigatedAmount": 19925
+    },
+    {
+     "t_s": 30.417,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26904,
+     "unmitigatedAmount": 9917
+    },
+    {
+     "t_s": 30.417,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 12461,
+     "unmitigatedAmount": 9889
+    },
+    {
+     "t_s": 31.388,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26027,
+     "unmitigatedAmount": 20054
+    },
+    {
+     "t_s": 31.838,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 37491,
+     "unmitigatedAmount": 34666
+    },
+    {
+     "t_s": 33.222,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26513,
+     "unmitigatedAmount": 20429
+    },
+    {
+     "t_s": 33.6,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25405,
+     "unmitigatedAmount": 20162
+    },
+    {
+     "t_s": 33.6,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25791,
+     "unmitigatedAmount": 19872
+    },
+    {
+     "t_s": 33.65,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 34248,
+     "unmitigatedAmount": 31667
+    },
+    {
+     "t_s": 34.469,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25954,
+     "unmitigatedAmount": 19998
+    },
+    {
+     "t_s": 34.469,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 51044,
+     "unmitigatedAmount": 19381
+    },
+    {
+     "t_s": 35.102,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 18927,
+     "unmitigatedAmount": 17500
+    },
+    {
+     "t_s": 35.102,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 37950,
+     "unmitigatedAmount": 18071
+    },
+    {
+     "t_s": 35.17,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52133,
+     "unmitigatedAmount": 19884
+    },
+    {
+     "t_s": 35.17,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 55013,
+     "unmitigatedAmount": 20371
+    },
+    {
+     "t_s": 35.359,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 29616,
+     "unmitigatedAmount": 11410
+    },
+    {
+     "t_s": 35.359,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23665,
+     "unmitigatedAmount": 11268
+    },
+    {
+     "t_s": 36.373,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 36926,
+     "unmitigatedAmount": 35167
+    },
+    {
+     "t_s": 37.133,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 49106,
+     "unmitigatedAmount": 37838
+    },
+    {
+     "t_s": 37.353,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14650,
+     "unmitigatedAmount": 11626
+    },
+    {
+     "t_s": 37.354,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 29208,
+     "unmitigatedAmount": 11252
+    },
+    {
+     "t_s": 38.123,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 51663,
+     "unmitigatedAmount": 19705
+    },
+    {
+     "t_s": 38.123,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52053,
+     "unmitigatedAmount": 19275
+    },
+    {
+     "t_s": 38.354,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 25426,
+     "unmitigatedAmount": 24215
+    },
+    {
+     "t_s": 38.462,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 28897,
+     "unmitigatedAmount": 11021
+    },
+    {
+     "t_s": 38.462,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 29901,
+     "unmitigatedAmount": 11072
+    },
+    {
+     "t_s": 39.341,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25263,
+     "unmitigatedAmount": 19466
+    },
+    {
+     "t_s": 39.341,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52147,
+     "unmitigatedAmount": 19889
+    },
+    {
+     "t_s": 40.15,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 99615,
+     "unmitigatedAmount": 47435
+    },
+    {
+     "t_s": 40.446,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 38433,
+     "unmitigatedAmount": 29614
+    },
+    {
+     "t_s": 40.446,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 62243,
+     "unmitigatedAmount": 29639
+    },
+    {
+     "t_s": 40.761,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15555,
+     "unmitigatedAmount": 14814
+    },
+    {
+     "t_s": 40.761,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 38346,
+     "unmitigatedAmount": 14773
+    },
+    {
+     "t_s": 41.263,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 50850,
+     "unmitigatedAmount": 19308
+    },
+    {
+     "t_s": 41.263,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25446,
+     "unmitigatedAmount": 19606
+    },
+    {
+     "t_s": 41.555,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25530,
+     "unmitigatedAmount": 23605
+    },
+    {
+     "t_s": 41.555,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 50403,
+     "unmitigatedAmount": 24001
+    },
+    {
+     "t_s": 42.442,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 102116,
+     "unmitigatedAmount": 37814
+    },
+    {
+     "t_s": 42.748,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 47903,
+     "unmitigatedAmount": 45621
+    },
+    {
+     "t_s": 43.168,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 57019,
+     "unmitigatedAmount": 21967
+    },
+    {
+     "t_s": 43.543,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 85040,
+     "unmitigatedAmount": 32290
+    },
+    {
+     "t_s": 43.543,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 88459,
+     "unmitigatedAmount": 32610
+    },
+    {
+     "t_s": 45.4,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 67313,
+     "unmitigatedAmount": 25933
+    },
+    {
+     "t_s": 45.4,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26682,
+     "unmitigatedAmount": 25412
+    },
+    {
+     "t_s": 45.801,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14946,
+     "unmitigatedAmount": 11861
+    },
+    {
+     "t_s": 45.801,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15087,
+     "unmitigatedAmount": 11625
+    },
+    {
+     "t_s": 46.475,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 74307,
+     "unmitigatedAmount": 57256
+    },
+    {
+     "t_s": 46.779,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 110944,
+     "unmitigatedAmount": 40899
+    },
+    {
+     "t_s": 46.779,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52360,
+     "unmitigatedAmount": 41555
+    },
+    {
+     "t_s": 48.513,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 40975,
+     "unmitigatedAmount": 32519
+    },
+    {
+     "t_s": 48.513,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 41843,
+     "unmitigatedAmount": 32241
+    },
+    {
+     "t_s": 48.579,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 54651,
+     "unmitigatedAmount": 26024
+    },
+    {
+     "t_s": 48.579,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 67273,
+     "unmitigatedAmount": 25917
+    },
+    {
+     "t_s": 48.836,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 17460,
+     "unmitigatedAmount": 16628
+    },
+    {
+     "t_s": 48.836,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 17249,
+     "unmitigatedAmount": 15949
+    },
+    {
+     "t_s": 49.477,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 73302,
+     "unmitigatedAmount": 33400
+    },
+    {
+     "t_s": 49.477,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 74198,
+     "unmitigatedAmount": 32823
+    },
+    {
+     "t_s": 50.069,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 29612,
+     "unmitigatedAmount": 11408
+    },
+    {
+     "t_s": 50.069,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 11882,
+     "unmitigatedAmount": 11316
+    },
+    {
+     "t_s": 50.417,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 6444,
+     "unmitigatedAmount": 6136
+    },
+    {
+     "t_s": 50.417,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 7953,
+     "unmitigatedAmount": 6128
+    },
+    {
+     "t_s": 51.419,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 83320,
+     "unmitigatedAmount": 64201
+    },
+    {
+     "t_s": 51.558,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 50360,
+     "unmitigatedAmount": 19401
+    },
+    {
+     "t_s": 51.558,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 47996,
+     "unmitigatedAmount": 19045
+    },
+    {
+     "t_s": 51.736,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25108,
+     "unmitigatedAmount": 20923
+    },
+    {
+     "t_s": 51.736,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25111,
+     "unmitigatedAmount": 20316
+    },
+    {
+     "t_s": 51.892,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 11931,
+     "unmitigatedAmount": 9468
+    },
+    {
+     "t_s": 51.892,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 12457,
+     "unmitigatedAmount": 9598
+    },
+    {
+     "t_s": 52.057,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 13328,
+     "unmitigatedAmount": 11106
+    },
+    {
+     "t_s": 52.057,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 13924,
+     "unmitigatedAmount": 11265
+    },
+    {
+     "t_s": 52.87,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 114918,
+     "unmitigatedAmount": 44682
+    },
+    {
+     "t_s": 52.955,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 24655,
+     "unmitigatedAmount": 12327
+    },
+    {
+     "t_s": 52.955,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 31964,
+     "unmitigatedAmount": 12314
+    },
+    {
+     "t_s": 53.361,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 42910,
+     "unmitigatedAmount": 33062
+    },
+    {
+     "t_s": 53.361,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 89756,
+     "unmitigatedAmount": 34080
+    },
+    {
+     "t_s": 53.72,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 45323,
+     "unmitigatedAmount": 16708
+    },
+    {
+     "t_s": 53.72,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 43164,
+     "unmitigatedAmount": 16389
+    },
+    {
+     "t_s": 54.003,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 57914,
+     "unmitigatedAmount": 22518
+    },
+    {
+     "t_s": 54.003,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 44905,
+     "unmitigatedAmount": 21580
+    },
+    {
+     "t_s": 54.336,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 89205,
+     "unmitigatedAmount": 33871
+    },
+    {
+     "t_s": 54.336,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 90478,
+     "unmitigatedAmount": 33354
+    },
+    {
+     "t_s": 55.158,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 57391,
+     "unmitigatedAmount": 46433
+    },
+    {
+     "t_s": 56.329,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 89547,
+     "unmitigatedAmount": 34001
+    },
+    {
+     "t_s": 56.329,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 91968,
+     "unmitigatedAmount": 33903
+    },
+    {
+     "t_s": 56.767,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 20971,
+     "unmitigatedAmount": 16159
+    },
+    {
+     "t_s": 56.767,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 40753,
+     "unmitigatedAmount": 16171
+    },
+    {
+     "t_s": 56.961,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27334,
+     "unmitigatedAmount": 22114
+    },
+    {
+     "t_s": 57.311,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 103465,
+     "unmitigatedAmount": 38142
+    },
+    {
+     "t_s": 57.311,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 48024,
+     "unmitigatedAmount": 38114
+    },
+    {
+     "t_s": 58.078,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 46810,
+     "unmitigatedAmount": 45446
+    },
+    {
+     "t_s": 58.316,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 85398,
+     "unmitigatedAmount": 65801
+    },
+    {
+     "t_s": 58.428,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 39687,
+     "unmitigatedAmount": 31496
+    },
+    {
+     "t_s": 58.831,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 12435,
+     "unmitigatedAmount": 12435
+    },
+    {
+     "t_s": 58.831,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15452,
+     "unmitigatedAmount": 11906
+    },
+    {
+     "t_s": 59.268,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 49946,
+     "unmitigatedAmount": 38484
+    },
+    {
+     "t_s": 59.268,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 47017,
+     "unmitigatedAmount": 37315
+    },
+    {
+     "t_s": 61.146,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23924,
+     "unmitigatedAmount": 23226
+    },
+    {
+     "t_s": 61.237,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 183502,
+     "unmitigatedAmount": 67647
+    },
+    {
+     "t_s": 61.561,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 24024,
+     "unmitigatedAmount": 12012
+    },
+    {
+     "t_s": 61.561,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15136,
+     "unmitigatedAmount": 12245
+    },
+    {
+     "t_s": 62.296,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 50850,
+     "unmitigatedAmount": 49369
+    },
+    {
+     "t_s": 63.138,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 95209,
+     "unmitigatedAmount": 36151
+    },
+    {
+     "t_s": 63.138,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 97493,
+     "unmitigatedAmount": 35940
+    },
+    {
+     "t_s": 64.642,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25368,
+     "unmitigatedAmount": 23456
+    },
+    {
+     "t_s": 64.911,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 21102,
+     "unmitigatedAmount": 17585
+    },
+    {
+     "t_s": 64.911,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22007,
+     "unmitigatedAmount": 17804
+    },
+    {
+     "t_s": 64.958,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 12601,
+     "unmitigatedAmount": 11651
+    },
+    {
+     "t_s": 65.116,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 45958,
+     "unmitigatedAmount": 35411
+    },
+    {
+     "t_s": 65.116,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 92195,
+     "unmitigatedAmount": 35006
+    },
+    {
+     "t_s": 66.071,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 48183,
+     "unmitigatedAmount": 38240
+    },
+    {
+     "t_s": 66.071,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 50669,
+     "unmitigatedAmount": 39042
+    },
+    {
+     "t_s": 67.055,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 187036,
+     "unmitigatedAmount": 68950
+    },
+    {
+     "t_s": 67.623,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23435,
+     "unmitigatedAmount": 21668
+    },
+    {
+     "t_s": 68.014,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 78048,
+     "unmitigatedAmount": 28772
+    },
+    {
+     "t_s": 68.014,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 73687,
+     "unmitigatedAmount": 27979
+    },
+    {
+     "t_s": 68.774,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15832,
+     "unmitigatedAmount": 12199
+    },
+    {
+     "t_s": 68.774,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 30696,
+     "unmitigatedAmount": 12181
+    },
+    {
+     "t_s": 68.95,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25364,
+     "unmitigatedAmount": 23452
+    },
+    {
+     "t_s": 70.325,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 55150,
+     "unmitigatedAmount": 50993
+    },
+    {
+     "t_s": 70.971,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 54867,
+     "unmitigatedAmount": 43544
+    },
+    {
+     "t_s": 71.265,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 80415,
+     "unmitigatedAmount": 30981
+    },
+    {
+     "t_s": 71.265,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 40150,
+     "unmitigatedAmount": 31865
+    },
+    {
+     "t_s": 71.281,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 49997,
+     "unmitigatedAmount": 38524
+    },
+    {
+     "t_s": 71.545,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14846,
+     "unmitigatedAmount": 11782
+    },
+    {
+     "t_s": 71.545,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 30369,
+     "unmitigatedAmount": 11700
+    },
+    {
+     "t_s": 71.612,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 20540,
+     "unmitigatedAmount": 15827
+    },
+    {
+     "t_s": 71.612,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 16662,
+     "unmitigatedAmount": 15869
+    },
+    {
+     "t_s": 72.63,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27289,
+     "unmitigatedAmount": 21027
+    },
+    {
+     "t_s": 72.63,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26021,
+     "unmitigatedAmount": 20651
+    },
+    {
+     "t_s": 72.701,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52773,
+     "unmitigatedAmount": 25129
+    },
+    {
+     "t_s": 72.701,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 65149,
+     "unmitigatedAmount": 25099
+    },
+    {
+     "t_s": 72.719,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26007,
+     "unmitigatedAmount": 20039
+    },
+    {
+     "t_s": 74.961,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 57057,
+     "unmitigatedAmount": 21034
+    },
+    {
+     "t_s": 74.961,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25950,
+     "unmitigatedAmount": 20594
+    },
+    {
+     "t_s": 75.057,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 21914,
+     "unmitigatedAmount": 20262
+    },
+    {
+     "t_s": 75.567,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 31547,
+     "unmitigatedAmount": 24308
+    },
+    {
+     "t_s": 75.925,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 63321,
+     "unmitigatedAmount": 25127
+    },
+    {
+     "t_s": 75.925,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 33051,
+     "unmitigatedAmount": 25466
+    },
+    {
+     "t_s": 76.111,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25012,
+     "unmitigatedAmount": 23127
+    },
+    {
+     "t_s": 76.111,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 60922,
+     "unmitigatedAmount": 23132
+    },
+    {
+     "t_s": 76.874,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 47162,
+     "unmitigatedAmount": 21804
+    },
+    {
+     "t_s": 77.475,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 124070,
+     "unmitigatedAmount": 49233
+    },
+    {
+     "t_s": 77.748,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26447,
+     "unmitigatedAmount": 20378
+    },
+    {
+     "t_s": 78.071,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27943,
+     "unmitigatedAmount": 10347
+    },
+    {
+     "t_s": 78.181,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 47842,
+     "unmitigatedAmount": 22118
+    },
+    {
+     "t_s": 79.488,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15231,
+     "unmitigatedAmount": 12692
+    },
+    {
+     "t_s": 79.488,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26598,
+     "unmitigatedAmount": 12296
+    },
+    {
+     "t_s": 79.605,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 45396,
+     "unmitigatedAmount": 43234
+    },
+    {
+     "t_s": 79.808,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 6937,
+     "unmitigatedAmount": 5781
+    },
+    {
+     "t_s": 79.808,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 12130,
+     "unmitigatedAmount": 5607
+    },
+    {
+     "t_s": 80.632,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 32698,
+     "unmitigatedAmount": 25194
+    },
+    {
+     "t_s": 80.632,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 64290,
+     "unmitigatedAmount": 25511
+    },
+    {
+     "t_s": 80.77,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22049,
+     "unmitigatedAmount": 20999
+    },
+    {
+     "t_s": 80.77,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26274,
+     "unmitigatedAmount": 20245
+    },
+    {
+     "t_s": 82.109,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 30112,
+     "unmitigatedAmount": 11601
+    },
+    {
+     "t_s": 82.109,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 11245,
+     "unmitigatedAmount": 11245
+    },
+    {
+     "t_s": 82.197,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 46918,
+     "unmitigatedAmount": 37236
+    },
+    {
+     "t_s": 83.081,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 21038,
+     "unmitigatedAmount": 20036
+    },
+    {
+     "t_s": 83.081,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 54531,
+     "unmitigatedAmount": 20102
+    },
+    {
+     "t_s": 83.408,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22750,
+     "unmitigatedAmount": 10064
+    },
+    {
+     "t_s": 83.408,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 10487,
+     "unmitigatedAmount": 9988
+    },
+    {
+     "t_s": 83.898,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 63548,
+     "unmitigatedAmount": 51414
+    },
+    {
+     "t_s": 84.204,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 41943,
+     "unmitigatedAmount": 33933
+    },
+    {
+     "t_s": 84.983,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 59673,
+     "unmitigatedAmount": 27842
+    },
+    {
+     "t_s": 85.345,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26395,
+     "unmitigatedAmount": 20338
+    },
+    {
+     "t_s": 85.345,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52209,
+     "unmitigatedAmount": 19824
+    },
+    {
+     "t_s": 86.168,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 48275,
+     "unmitigatedAmount": 22318
+    },
+    {
+     "t_s": 87.646,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 55076,
+     "unmitigatedAmount": 20303
+    },
+    {
+     "t_s": 87.646,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 53183,
+     "unmitigatedAmount": 20193
+    },
+    {
+     "t_s": 88.058,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 35943,
+     "unmitigatedAmount": 27695
+    },
+    {
+     "t_s": 88.381,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22735,
+     "unmitigatedAmount": 18043
+    },
+    {
+     "t_s": 88.381,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23245,
+     "unmitigatedAmount": 17910
+    },
+    {
+     "t_s": 88.717,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 11517,
+     "unmitigatedAmount": 9140
+    },
+    {
+     "t_s": 88.717,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 11774,
+     "unmitigatedAmount": 9072
+    },
+    {
+     "t_s": 88.746,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22502,
+     "unmitigatedAmount": 11250
+    },
+    {
+     "t_s": 88.747,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14549,
+     "unmitigatedAmount": 11211
+    },
+    {
+     "t_s": 89.636,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 144853,
+     "unmitigatedAmount": 53640
+    },
+    {
+     "t_s": 91.02,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 84238,
+     "unmitigatedAmount": 31193
+    },
+    {
+     "t_s": 92.248,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23418,
+     "unmitigatedAmount": 18043
+    },
+    {
+     "t_s": 92.248,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22666,
+     "unmitigatedAmount": 17989
+    },
+    {
+     "t_s": 92.972,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 70969,
+     "unmitigatedAmount": 54684
+    },
+    {
+     "t_s": 93.367,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 44212,
+     "unmitigatedAmount": 20145
+    },
+    {
+     "t_s": 93.367,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52355,
+     "unmitigatedAmount": 19300
+    },
+    {
+     "t_s": 93.453,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 46638,
+     "unmitigatedAmount": 18507
+    },
+    {
+     "t_s": 93.453,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 46509,
+     "unmitigatedAmount": 17918
+    },
+    {
+     "t_s": 93.708,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 10774,
+     "unmitigatedAmount": 9961
+    },
+    {
+     "t_s": 93.708,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 10344,
+     "unmitigatedAmount": 9851
+    },
+    {
+     "t_s": 94.896,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 79062,
+     "unmitigatedAmount": 29277
+    },
+    {
+     "t_s": 95.255,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 78610,
+     "unmitigatedAmount": 31194
+    },
+    {
+     "t_s": 95.699,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 103394,
+     "unmitigatedAmount": 38116
+    },
+    {
+     "t_s": 96.082,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23317,
+     "unmitigatedAmount": 11658
+    },
+    {
+     "t_s": 96.082,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27956,
+     "unmitigatedAmount": 11308
+    },
+    {
+     "t_s": 96.544,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 78954,
+     "unmitigatedAmount": 29237
+    },
+    {
+     "t_s": 97.941,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25556,
+     "unmitigatedAmount": 20282
+    },
+    {
+     "t_s": 97.941,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26333,
+     "unmitigatedAmount": 20290
+    },
+    {
+     "t_s": 98.813,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 31501,
+     "unmitigatedAmount": 12136
+    },
+    {
+     "t_s": 98.813,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 24691,
+     "unmitigatedAmount": 12345
+    },
+    {
+     "t_s": 99.389,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 37298,
+     "unmitigatedAmount": 28739
+    },
+    {
+     "t_s": 100.768,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 113899,
+     "unmitigatedAmount": 47458
+    },
+    {
+     "t_s": 101.072,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 72513,
+     "unmitigatedAmount": 29334
+    },
+    {
+     "t_s": 101.072,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 35930,
+     "unmitigatedAmount": 29942
+    },
+    {
+     "t_s": 101.32,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 78970,
+     "unmitigatedAmount": 29243
+    },
+    {
+     "t_s": 101.349,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52511,
+     "unmitigatedAmount": 19938
+    },
+    {
+     "t_s": 101.349,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 54218,
+     "unmitigatedAmount": 19987
+    },
+    {
+     "t_s": 101.409,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 18689,
+     "unmitigatedAmount": 15120
+    },
+    {
+     "t_s": 101.409,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15161,
+     "unmitigatedAmount": 15161
+    },
+    {
+     "t_s": 101.665,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 39581,
+     "unmitigatedAmount": 14656
+    },
+    {
+     "t_s": 102.416,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 79533,
+     "unmitigatedAmount": 29451
+    },
+    {
+     "t_s": 102.495,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 49126,
+     "unmitigatedAmount": 24562
+    },
+    {
+     "t_s": 102.495,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 29346,
+     "unmitigatedAmount": 23742
+    },
+    {
+     "t_s": 103.332,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 30590,
+     "unmitigatedAmount": 23570
+    },
+    {
+     "t_s": 103.374,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 35641,
+     "unmitigatedAmount": 27462
+    },
+    {
+     "t_s": 105.66,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 32649,
+     "unmitigatedAmount": 25156
+    },
+    {
+     "t_s": 105.66,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 52775,
+     "unmitigatedAmount": 25130
+    },
+    {
+     "t_s": 105.702,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 141406,
+     "unmitigatedAmount": 52363
+    },
+    {
+     "t_s": 106.075,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 17120,
+     "unmitigatedAmount": 13192
+    },
+    {
+     "t_s": 106.075,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15090,
+     "unmitigatedAmount": 12574
+    },
+    {
+     "t_s": 106.639,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 60748,
+     "unmitigatedAmount": 46808
+    },
+    {
+     "t_s": 106.946,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 37229,
+     "unmitigatedAmount": 29546
+    },
+    {
+     "t_s": 106.946,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 80130,
+     "unmitigatedAmount": 29539
+    },
+    {
+     "t_s": 107.176,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 106922,
+     "unmitigatedAmount": 50915
+    },
+    {
+     "t_s": 107.371,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 22943,
+     "unmitigatedAmount": 22274
+    },
+    {
+     "t_s": 108.013,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25959,
+     "unmitigatedAmount": 20001
+    },
+    {
+     "t_s": 108.013,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 53059,
+     "unmitigatedAmount": 20237
+    },
+    {
+     "t_s": 109.818,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 33866,
+     "unmitigatedAmount": 26094
+    },
+    {
+     "t_s": 109.818,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 69228,
+     "unmitigatedAmount": 26286
+    },
+    {
+     "t_s": 110.043,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 26077,
+     "unmitigatedAmount": 21730
+    },
+    {
+     "t_s": 110.043,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 32880,
+     "unmitigatedAmount": 25335
+    },
+    {
+     "t_s": 110.043,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 31329,
+     "unmitigatedAmount": 24863
+    },
+    {
+     "t_s": 110.148,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 35921,
+     "unmitigatedAmount": 13242
+    },
+    {
+     "t_s": 110.148,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 34720,
+     "unmitigatedAmount": 13183
+    },
+    {
+     "t_s": 110.798,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 132927,
+     "unmitigatedAmount": 50473
+    },
+    {
+     "t_s": 112.671,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26880,
+     "unmitigatedAmount": 11200
+    },
+    {
+     "t_s": 112.671,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 28200,
+     "unmitigatedAmount": 11407
+    },
+    {
+     "t_s": 112.94,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 75253,
+     "unmitigatedAmount": 27741
+    },
+    {
+     "t_s": 112.94,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 72089,
+     "unmitigatedAmount": 27372
+    },
+    {
+     "t_s": 113.907,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 36174,
+     "unmitigatedAmount": 27873
+    },
+    {
+     "t_s": 113.907,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 72228,
+     "unmitigatedAmount": 27425
+    },
+    {
+     "t_s": 114.237,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 17804,
+     "unmitigatedAmount": 14130
+    },
+    {
+     "t_s": 114.237,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 18274,
+     "unmitigatedAmount": 14080
+    },
+    {
+     "t_s": 114.573,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 47253,
+     "unmitigatedAmount": 18204
+    },
+    {
+     "t_s": 114.573,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22980,
+     "unmitigatedAmount": 18238
+    },
+    {
+     "t_s": 114.943,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27933,
+     "unmitigatedAmount": 21523
+    },
+    {
+     "t_s": 114.943,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27507,
+     "unmitigatedAmount": 21831
+    },
+    {
+     "t_s": 115.295,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 11489,
+     "unmitigatedAmount": 11155
+    },
+    {
+     "t_s": 115.295,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27163,
+     "unmitigatedAmount": 11318
+    },
+    {
+     "t_s": 115.825,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 75586,
+     "unmitigatedAmount": 27864
+    },
+    {
+     "t_s": 115.825,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 34339,
+     "unmitigatedAmount": 27252
+    },
+    {
+     "t_s": 116.083,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 53116,
+     "unmitigatedAmount": 40927
+    },
+    {
+     "t_s": 117.26,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26694,
+     "unmitigatedAmount": 20568
+    },
+    {
+     "t_s": 117.26,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 51613,
+     "unmitigatedAmount": 19686
+    },
+    {
+     "t_s": 117.588,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 13358,
+     "unmitigatedAmount": 10292
+    },
+    {
+     "t_s": 117.588,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 12438,
+     "unmitigatedAmount": 9871
+    },
+    {
+     "t_s": 117.768,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 75043,
+     "unmitigatedAmount": 27664
+    },
+    {
+     "t_s": 117.768,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 70541,
+     "unmitigatedAmount": 26784
+    },
+    {
+     "t_s": 117.9,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 50031,
+     "unmitigatedAmount": 19853
+    },
+    {
+     "t_s": 117.9,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26729,
+     "unmitigatedAmount": 20595
+    },
+    {
+     "t_s": 117.9,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14455,
+     "unmitigatedAmount": 11472
+    },
+    {
+     "t_s": 117.9,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23637,
+     "unmitigatedAmount": 11474
+    },
+    {
+     "t_s": 118.236,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 5840,
+     "unmitigatedAmount": 5670
+    },
+    {
+     "t_s": 118.236,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 7297,
+     "unmitigatedAmount": 5791
+    },
+    {
+     "t_s": 118.439,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25951,
+     "unmitigatedAmount": 19996
+    },
+    {
+     "t_s": 118.439,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 51858,
+     "unmitigatedAmount": 19779
+    },
+    {
+     "t_s": 119.567,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 44371,
+     "unmitigatedAmount": 34188
+    },
+    {
+     "t_s": 119.727,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 75813,
+     "unmitigatedAmount": 27948
+    },
+    {
+     "t_s": 119.727,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 35510,
+     "unmitigatedAmount": 28182
+    },
+    {
+     "t_s": 121.766,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 35566,
+     "unmitigatedAmount": 27405
+    },
+    {
+     "t_s": 121.766,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 73969,
+     "unmitigatedAmount": 28086
+    },
+    {
+     "t_s": 121.827,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 56346,
+     "unmitigatedAmount": 22359
+    },
+    {
+     "t_s": 121.947,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25931,
+     "unmitigatedAmount": 19980
+    },
+    {
+     "t_s": 121.947,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 53198,
+     "unmitigatedAmount": 20290
+    },
+    {
+     "t_s": 122.748,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 71781,
+     "unmitigatedAmount": 27255
+    },
+    {
+     "t_s": 122.748,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 35520,
+     "unmitigatedAmount": 27369
+    },
+    {
+     "t_s": 123.133,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 56071,
+     "unmitigatedAmount": 22250
+    },
+    {
+     "t_s": 124.57,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23709,
+     "unmitigatedAmount": 18816
+    },
+    {
+     "t_s": 124.57,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 24546,
+     "unmitigatedAmount": 18913
+    },
+    {
+     "t_s": 124.681,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 163749,
+     "unmitigatedAmount": 60365
+    },
+    {
+     "t_s": 125.618,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 35092,
+     "unmitigatedAmount": 27851
+    },
+    {
+     "t_s": 125.619,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 35475,
+     "unmitigatedAmount": 27334
+    },
+    {
+     "t_s": 126.91,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 73314,
+     "unmitigatedAmount": 27837
+    },
+    {
+     "t_s": 126.91,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 74048,
+     "unmitigatedAmount": 27297
+    },
+    {
+     "t_s": 128.633,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25257,
+     "unmitigatedAmount": 11676
+    },
+    {
+     "t_s": 128.633,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 12541,
+     "unmitigatedAmount": 11944
+    },
+    {
+     "t_s": 128.697,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23053,
+     "unmitigatedAmount": 18296
+    },
+    {
+     "t_s": 128.697,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 49654,
+     "unmitigatedAmount": 18386
+    },
+    {
+     "t_s": 129.83,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27057,
+     "unmitigatedAmount": 20847
+    },
+    {
+     "t_s": 129.83,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26536,
+     "unmitigatedAmount": 21060
+    },
+    {
+     "t_s": 130.17,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 13092,
+     "unmitigatedAmount": 10390
+    },
+    {
+     "t_s": 130.17,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 13648,
+     "unmitigatedAmount": 10515
+    },
+    {
+     "t_s": 131.05,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 24858,
+     "unmitigatedAmount": 19154
+    },
+    {
+     "t_s": 131.05,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23055,
+     "unmitigatedAmount": 18297
+    },
+    {
+     "t_s": 131.072,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 64177,
+     "unmitigatedAmount": 49450
+    },
+    {
+     "t_s": 131.212,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25584,
+     "unmitigatedAmount": 11828
+    },
+    {
+     "t_s": 131.212,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 14711,
+     "unmitigatedAmount": 11674
+    },
+    {
+     "t_s": 131.387,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 77887,
+     "unmitigatedAmount": 30907
+    },
+    {
+     "t_s": 131.387,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 83204,
+     "unmitigatedAmount": 32055
+    },
+    {
+     "t_s": 131.703,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 20060,
+     "unmitigatedAmount": 15920
+    },
+    {
+     "t_s": 131.703,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 21293,
+     "unmitigatedAmount": 16407
+    },
+    {
+     "t_s": 131.726,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26374,
+     "unmitigatedAmount": 20321
+    },
+    {
+     "t_s": 131.726,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 53212,
+     "unmitigatedAmount": 20205
+    },
+    {
+     "t_s": 132.496,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 28262,
+     "unmitigatedAmount": 13066
+    },
+    {
+     "t_s": 132.496,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 16507,
+     "unmitigatedAmount": 13100
+    },
+    {
+     "t_s": 132.807,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 62503,
+     "unmitigatedAmount": 25284
+    },
+    {
+     "t_s": 132.807,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 62944,
+     "unmitigatedAmount": 26226
+    },
+    {
+     "t_s": 133.508,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 26421,
+     "unmitigatedAmount": 20358
+    },
+    {
+     "t_s": 133.508,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25840,
+     "unmitigatedAmount": 20508
+    },
+    {
+     "t_s": 133.787,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 24269,
+     "unmitigatedAmount": 23113
+    },
+    {
+     "t_s": 134.449,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 48538,
+     "unmitigatedAmount": 17973
+    },
+    {
+     "t_s": 134.449,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 46160,
+     "unmitigatedAmount": 17606
+    },
+    {
+     "t_s": 135.623,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 24336,
+     "unmitigatedAmount": 19313
+    },
+    {
+     "t_s": 135.623,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25672,
+     "unmitigatedAmount": 19781
+    },
+    {
+     "t_s": 136.007,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 67572,
+     "unmitigatedAmount": 26033
+    },
+    {
+     "t_s": 136.007,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 63959,
+     "unmitigatedAmount": 25380
+    },
+    {
+     "t_s": 136.693,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 23493,
+     "unmitigatedAmount": 18645
+    },
+    {
+     "t_s": 136.693,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 51884,
+     "unmitigatedAmount": 19126
+    },
+    {
+     "t_s": 137.663,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15995,
+     "unmitigatedAmount": 12694
+    },
+    {
+     "t_s": 137.663,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 13042,
+     "unmitigatedAmount": 12662
+    },
+    {
+     "t_s": 137.68,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22382,
+     "unmitigatedAmount": 20695
+    },
+    {
+     "t_s": 137.68,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25689,
+     "unmitigatedAmount": 20388
+    },
+    {
+     "t_s": 137.963,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 103080,
+     "unmitigatedAmount": 38171
+    },
+    {
+     "t_s": 138.843,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 33324,
+     "unmitigatedAmount": 25676
+    },
+    {
+     "t_s": 138.843,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 32664,
+     "unmitigatedAmount": 25923
+    },
+    {
+     "t_s": 139.736,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 46365,
+     "unmitigatedAmount": 44156
+    },
+    {
+     "t_s": 140.24,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 29673,
+     "unmitigatedAmount": 11775
+    },
+    {
+     "t_s": 140.24,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 11766,
+     "unmitigatedAmount": 11423
+    },
+    {
+     "t_s": 140.358,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 129009,
+     "unmitigatedAmount": 49702
+    },
+    {
+     "t_s": 140.573,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 11755,
+     "unmitigatedAmount": 5706
+    },
+    {
+     "t_s": 140.573,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 12182,
+     "unmitigatedAmount": 5800
+    },
+    {
+     "t_s": 140.741,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 43067,
+     "unmitigatedAmount": 39821
+    },
+    {
+     "t_s": 141.109,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 50662,
+     "unmitigatedAmount": 19323
+    },
+    {
+     "t_s": 141.109,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 51398,
+     "unmitigatedAmount": 19032
+    },
+    {
+     "t_s": 142.7,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 27117,
+     "unmitigatedAmount": 20894
+    },
+    {
+     "t_s": 142.7,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22532,
+     "unmitigatedAmount": 21459
+    },
+    {
+     "t_s": 143.03,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 12421,
+     "unmitigatedAmount": 9570
+    },
+    {
+     "t_s": 143.03,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 21110,
+     "unmitigatedAmount": 9661
+    },
+    {
+     "t_s": 143.047,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Vexhul",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22068,
+     "unmitigatedAmount": 21016
+    },
+    {
+     "t_s": 143.047,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 22577,
+     "unmitigatedAmount": 20876
+    },
+    {
+     "t_s": 145.372,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 46296,
+     "unmitigatedAmount": 20480
+    },
+    {
+     "t_s": 145.663,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 41373,
+     "unmitigatedAmount": 31879
+    },
+    {
+     "t_s": 145.694,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 25458,
+     "unmitigatedAmount": 11262
+    },
+    {
+     "t_s": 145.835,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 149816,
+     "unmitigatedAmount": 55478
+    },
+    {
+     "t_s": 146.123,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 32915,
+     "unmitigatedAmount": 31956
+    },
+    {
+     "t_s": 146.337,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 24483,
+     "unmitigatedAmount": 11318
+    },
+    {
+     "t_s": 146.534,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 24029,
+     "unmitigatedAmount": 22218
+    },
+    {
+     "t_s": 146.898,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 56426,
+     "unmitigatedAmount": 26327
+    },
+    {
+     "t_s": 147.717,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 45294,
+     "unmitigatedAmount": 20037
+    },
+    {
+     "t_s": 149.279,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15383,
+     "unmitigatedAmount": 11853
+    },
+    {
+     "t_s": 149.946,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 69817,
+     "unmitigatedAmount": 25853
+    },
+    {
+     "t_s": 150.085,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 51772,
+     "unmitigatedAmount": 39892
+    },
+    {
+     "t_s": 150.81,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 40419,
+     "unmitigatedAmount": 31144
+    },
+    {
+     "t_s": 150.911,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 132816,
+     "unmitigatedAmount": 49182
+    },
+    {
+     "t_s": 152.609,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 36303,
+     "unmitigatedAmount": 27972
+    },
+    {
+     "t_s": 152.802,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 135778,
+     "unmitigatedAmount": 50279
+    },
+    {
+     "t_s": 152.908,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15426,
+     "unmitigatedAmount": 11886
+    },
+    {
+     "t_s": 153.653,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 107396,
+     "unmitigatedAmount": 39591
+    },
+    {
+     "t_s": 154.015,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 138445,
+     "unmitigatedAmount": 51267
+    },
+    {
+     "t_s": 154.285,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 80660,
+     "unmitigatedAmount": 31075
+    },
+    {
+     "t_s": 154.991,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 152188,
+     "unmitigatedAmount": 56356
+    },
+    {
+     "t_s": 156.057,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 108968,
+     "unmitigatedAmount": 40170
+    },
+    {
+     "t_s": 156.153,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 27172,
+     "unmitigatedAmount": 21983
+    },
+    {
+     "t_s": 156.902,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 36536,
+     "unmitigatedAmount": 28152
+    },
+    {
+     "t_s": 157.695,
+     "type": "damage",
+     "source": "Paladin-Retribution#25",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 42791,
+     "unmitigatedAmount": 32972
+    },
+    {
+     "t_s": 157.875,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 158679,
+     "unmitigatedAmount": 58760
+    },
+    {
+     "t_s": 158.39,
+     "type": "damage",
+     "source": "Paladin-Retribution#5",
+     "target": "Ithraz",
+     "ability": 383328,
+     "ability_name": "Final Verdict",
+     "amount": 113985,
+     "unmitigatedAmount": 42020
+    },
+    {
+     "t_s": 158.842,
+     "type": "damage",
+     "source": "Paladin-Retribution#6",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 76861,
+     "unmitigatedAmount": 28462
+    },
+    {
+     "t_s": 159.954,
+     "type": "damage",
+     "source": "Paladin-Retribution#4",
+     "target": "Ithraz",
+     "ability": 53385,
+     "ability_name": "Divine Storm",
+     "amount": 15829,
+     "unmitigatedAmount": 12196
+    }
+   ],
+   "summary": {
+    "383328": {
+     "first_s": 3.056,
+     "events": 86,
+     "types": {
+      "damage": 86
+     },
+     "casts": null,
+     "volleys": 84,
+     "interval_s": {
+      "median": 5.625500000000001,
+      "min": 1.005,
+      "max": 32.399
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 57162.5,
+      "min": 22943,
+      "max": 292418,
+      "n": 84
+     }
+    },
+    "53385": {
+     "first_s": 4.664,
+     "events": 393,
+     "types": {
+      "damage": 393
+     },
+     "casts": null,
+     "volleys": 164,
+     "interval_s": {
+      "median": 2.98,
+      "min": 1.011,
+      "max": 13.613
+     },
+     "targets_per_volley": {
+      "median": 2.0,
+      "min": 1,
+      "max": 2
+     },
+     "amount_per_target": {
+      "median": 39538,
+      "min": 11245,
+      "max": 233725,
+      "n": 293
+     }
+    }
+   }
+  }
+ ],
+ "ability_names": {
+  "383328": "Final Verdict",
+  "53385": "Divine Storm"
+ }
+}
