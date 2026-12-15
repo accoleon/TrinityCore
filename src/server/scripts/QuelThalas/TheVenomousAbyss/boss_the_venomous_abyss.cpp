@@ -3315,6 +3315,15 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         }
     }
 
+    // The arc the torrent still sweeps from its bearing at `elapsedMs` to its end, shown to the bots until `showMs` from now:
+    // the beam's own 60 degrees plus the turn left, so the way out is behind the beam or past its reach.
+    void NoteFloodSweep(float bearing, uint32 elapsedMs, uint32 showMs)
+    {
+        float const turnLeft = FloodTurnRate * float(FloodDurationMs - std::min(elapsedMs, FloodDurationMs)) / 1000.0f;
+        BotHazard::NotePendingCone(me, 45.0f, float(M_PI) / 3.0f + turnLeft, bearing + _floodDirection * turnLeft / 2.0f,
+            SPELL_VILE_FLOOD_DAMAGE, showMs);
+    }
+
     // The bearing of the beam: from Vexhul toward its tank when the torrent starts, then turning FloodTurnRate per second.
     float FloodBearingAt(uint32 elapsedMs) const
     {
@@ -3568,6 +3577,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                             me->GetName(), me->GetEntry(), centre.GetPositionX(), centre.GetPositionY(),
                             _floodDirection > 0.0f ? "counter-clockwise" : "clockwise", floodTarget ? floodTarget->GetName() : std::string("nobody")));
                         Cast(SPELL_VILE_FLOOD, floodTarget, false);
+                        NoteFloodSweep(centre.GetOrientation(), 0, 4000);
                         _floodTicks = 0;
                         _floodHit.clear();
                         events.ScheduleEvent(EVENT_VILE_FLOOD_DAMAGE, 4s);
@@ -3595,6 +3605,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     uint32 const elapsedMs = _floodTicks * FloodTickMs;
                     float const bearing = FloodBearingAt(elapsedMs);
                     me->SetFacingTo(bearing);
+                    if (_floodTicks % 4 == 0)
+                        NoteFloodSweep(bearing, elapsedMs, 1250);
                     std::vector<Player*> const inLine = PlayersInBearing(me, bearing, 45.0f, float(M_PI) / 3.0f);
                     for (Player* player : inLine)
                         _floodHit.insert(player->GetGUID());
@@ -3608,6 +3620,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood ends: {} player(s) in the line over its sweep",
                             me->GetName(), me->GetEntry(), _floodHit.size()));
                         _flooding = false;
+                        _offSpawnWaitMs = 1000;
                         me->NearTeleportTo(me->GetHomePosition());
                     }
                     break;
@@ -3636,8 +3649,13 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         if (_flooding)
             return;
 
-        // A twin holds its spawn point: a twin found off it (a pull or a knockback) is logged once per pull.
-        if (!_offSpawnLogged && me->GetExactDist2d(me->GetHomePosition()) > 3.0f)
+        // A twin holds its spawn point: a twin found off it (a pull or a knockback) is logged once per pull. A teleport
+        // to another grid cell moves the creature at the end of the map's update, so the test waits a second after one.
+        if (_offSpawnWaitMs > diff)
+            _offSpawnWaitMs -= diff;
+        else
+            _offSpawnWaitMs = 0;
+        if (!_offSpawnLogged && !_offSpawnWaitMs && me->GetExactDist2d(me->GetHomePosition()) > 3.0f)
         {
             _offSpawnLogged = true;
             LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) off its spawn point: at ({:.1f}, {:.1f}), {:.1f} yd from it",
@@ -3665,6 +3683,7 @@ private:
     bool _submerged = false;
     uint32 _energyMs = 0;
     bool _offSpawnLogged = false;
+    uint32 _offSpawnWaitMs = 0;
     ObjectGuid _floodTarget;
     uint32 _stormImpacts = 0;
     uint32 _feastStrikes = 0;
