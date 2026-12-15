@@ -1,0 +1,4 @@
+db "SELECT count(*) FROM updates WHERE name='2026_12_15_14_characters_bot_rotation_unholy_blightfall_festering.sql'" == 1
+log Server.log "Magus cast: Liagletox[a-z]* 163366 [0-9]+ spell 1297091 result 108 " == 0
+log Server.log "Magus cast: Liagletox[a-z]* 163366 [0-9]+ spell 1297091 result 0 " > 0
+log Server.log "Magus cast: Liagletox[a-z]* 264321 [0-9]+ spell 1297086 result 0 " > 0

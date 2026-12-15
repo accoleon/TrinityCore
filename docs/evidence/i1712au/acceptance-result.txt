@@ -1,0 +1,5 @@
+PASS  1  db  1 == 1  SELECT count(*) FROM updates WHERE name='2026_12_15_14_chara
+PASS  2  log  0 == 0  Magus cast: Liagletox[a-z]* 163366 [0-9]+ spell 1297091 resu
+PASS  3  log  444 > 0  Magus cast: Liagletox[a-z]* 163366 [0-9]+ spell 1297091 resu
+PASS  4  log  417 > 0  Magus cast: Liagletox[a-z]* 264321 [0-9]+ spell 1297086 resu
+check: 4 passed, 0 failed

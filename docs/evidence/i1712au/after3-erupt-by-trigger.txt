@@ -1,0 +1,9 @@
+(1241167, ('PutExpl',)) n 81  8.4/min  0.33 k/s  median 2.0k mean 2.4k  ratio-to-tick median 0.72
+(1241167, ('PutExpl', 'PutStrike')) n 90  9.3/min  0.34 k/s  median 1.7k mean 2.2k  ratio-to-tick median 0.72
+(1241167, ('SS',)) n 230  23.9/min  1.36 k/s  median 2.6k mean 3.4k  ratio-to-tick median 1.00
+(1241167, ('VS',)) n 63  6.5/min  0.62 k/s  median 4.3k mean 5.7k  ratio-to-tick median 1.75
+(1241167, ('other',)) n 19  2.0/min  1.43 k/s  median 33.6k mean 43.6k  ratio-to-tick median 10.82
+(1241171, ('PutExpl', 'PutStrike')) n 90  9.3/min  0.84 k/s  median 4.3k mean 5.4k  ratio-to-tick median 0.72
+(1241171, ('SS',)) n 118  12.2/min  1.75 k/s  median 6.4k mean 8.6k  ratio-to-tick median 1.00
+(1241171, ('VS',)) n 33  3.4/min  0.79 k/s  median 10.7k mean 13.8k  ratio-to-tick median 1.75
+(1241171, ('other',)) n 10  1.0/min  1.85 k/s  median 79.2k mean 106.8k  ratio-to-tick median 10.13
