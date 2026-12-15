@@ -3695,6 +3695,19 @@ static constexpr uint32 SPELL_LORD_FROSTBOLT = 1292107;
 static constexpr uint32 SPELL_LORD_NECROTIC_BOLT = 1297086;
 static constexpr uint32 NPC_MAGUS_OF_THE_DEAD = 163366;
 static constexpr uint32 NPC_LORD_OF_THE_DEAD = 264321;
+static constexpr uint32 SPELL_MAGUS_OF_THE_DEAD_TALENT = 390196;
+static constexpr uint32 SPELL_FORBIDDEN_KNOWLEDGE_SACRIFICE = 1256565;
+static constexpr uint32 SPELL_FORBIDDEN_KNOWLEDGE_ROUSE = 1256566;
+static constexpr uint32 SPELL_FORBIDDEN_SACRIFICE = 1256576;
+static constexpr uint32 SPELL_BLIGHTBURST = 1254552;
+static constexpr uint32 SPELL_LESSER_GHOUL_STACKS = 1254252;
+static constexpr uint32 SPELL_LESSER_GHOUL_SUMMON = 275430;
+static constexpr uint32 SPELL_REAPING_TALENT = 377514;
+static constexpr uint32 SPELL_REAPING_BUFF = 1242654;
+static constexpr uint32 SPELL_VIRULENT_PLAGUE = 191587;
+static constexpr uint32 SPELL_VIRULENT_ERUPT = 1241167;
+static constexpr uint32 SPELL_DREAD_PLAGUE = 1240996;
+static constexpr uint32 SPELL_DREAD_ERUPT = 1241171;
 static constexpr uint32 DATA_LORD_MAGUS_SECONDS = 1;
 
 // The owner's attack power share a Magus of the Dead or Lord of the Dead casts with (SimulationCraft midnight
@@ -3723,18 +3736,16 @@ std::vector<TempSummon*> OwnedSummons(Unit* owner, uint32 entry)
     return owned;
 }
 
-// Lord of the Dead: a Magus of the Dead for effect 1 milliseconds; once effect 4 magi are up, the oldest of them are
-// sacrificed for a Lord of the Dead (effect 5 milliseconds) that deals 1% more damage per second the magi had left.
-void SummonMagus(Unit* caster, SpellInfo const* talent)
+// Lord of the Dead: once effect 4 magi of any source (Lord of the Dead, Magus of the Dead) are up, the oldest of them are
+// sacrificed for a Lord of the Dead (effect 5 milliseconds) that deals 1% more damage per second the magi had left
+// (SimulationCraft midnight magus_pet_t::arise).
+void SummonLordIfReady(Unit* caster)
 {
-    std::vector<TempSummon*> const before = OwnedSummons(caster, NPC_MAGUS_OF_THE_DEAD);
-    caster->CastSpell(caster->GetPosition(), SPELL_SUMMON_MAGUS, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    Aura const* lordOfTheDead = caster->GetAura(SPELL_LORD_OF_THE_DEAD);
+    if (!lordOfTheDead)
+        return;
+    SpellInfo const* talent = lordOfTheDead->GetSpellInfo();
     std::vector<TempSummon*> magi = OwnedSummons(caster, NPC_MAGUS_OF_THE_DEAD);
-    Milliseconds const magusDuration(int64(talent->GetEffect(EFFECT_1).CalcValue(caster)));
-    for (TempSummon* magus : magi)
-        if (std::ranges::find(before, magus) == before.end())
-            magus->ModifyTimer(magusDuration - magus->GetTimer());
-
     size_t const required = size_t(std::max(int32(talent->GetEffect(EFFECT_4).CalcValue(caster)), 1));
     if (magi.size() < required)
         return;
@@ -3762,14 +3773,105 @@ void SummonMagus(Unit* caster, SpellInfo const* talent)
         caster->GetName(), required, remaining.count() / 1000);
 }
 
-// One Lesser Ghoul putrefying on the target: the strike on it and the explosion around it, then the Lord of the Dead roll.
-void Putrefy(Unit* caster, Unit* target)
+// A Magus of the Dead 163366 for `duration`, then the Lord of the Dead check.
+void SummonMagus(Unit* caster, Milliseconds duration, char const* source)
+{
+    std::vector<TempSummon*> const before = OwnedSummons(caster, NPC_MAGUS_OF_THE_DEAD);
+    caster->CastSpell(caster->GetPosition(), SPELL_SUMMON_MAGUS, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    std::vector<TempSummon*> const magi = OwnedSummons(caster, NPC_MAGUS_OF_THE_DEAD);
+    for (TempSummon* magus : magi)
+        if (std::ranges::find(before, magus) == before.end())
+            magus->ModifyTimer(duration - magus->GetTimer());
+    TC_LOG_DEBUG("spells.dk", "Magus of the Dead: {} raised a magus ({}) for {} ms, {} magi up",
+        caster->GetName(), source, duration.count(), magi.size());
+    SummonLordIfReady(caster);
+}
+
+// Forbidden Sacrifice 1256576: `points` Mastery for its duration per application; applications overlap, so each one
+// adds its points and takes them back when its own duration ends.
+void AddForbiddenSacrifice(Unit* caster, int32 points)
+{
+    SpellInfo const* buffInfo = sSpellMgr->AssertSpellInfo(SPELL_FORBIDDEN_SACRIFICE, DIFFICULTY_NONE);
+    if (AuraEffect* buff = caster->GetAuraEffect(SPELL_FORBIDDEN_SACRIFICE, EFFECT_0))
+    {
+        buff->ChangeAmount(buff->GetAmount() + points);
+        buff->GetBase()->RefreshDuration();
+    }
+    else
+        caster->CastSpell(caster, SPELL_FORBIDDEN_SACRIFICE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, points } }
+        });
+
+    caster->m_Events.AddEventAtOffset([caster, points]()
+    {
+        if (AuraEffect* buff = caster->GetAuraEffect(SPELL_FORBIDDEN_SACRIFICE, EFFECT_0))
+            if (buff->GetAmount() > points)
+                buff->ChangeAmount(buff->GetAmount() - points);
+    }, Milliseconds(buffInfo->GetMaxDuration()));
+}
+
+// One Lesser Ghoul putrefying on the target: the strike on it and the explosion around it (Blightburst rides on both hits,
+// spell_dk_putrefy_blightburst), then the Lord of the Dead roll and Forbidden Knowledge 1256565: effect 1 Lesser Ghoul
+// stacks and effect 0 Mastery through Forbidden Sacrifice (SimulationCraft midnight lesser_ghoul_pet_t::putrefy_ghoul).
+void Putrefy(Unit* caster, Unit* target, char const* source)
 {
     caster->CastSpell(target, SPELL_PUTREFY_STRIKE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     caster->CastSpell(target->GetPosition(), SPELL_PUTREFY_EXPLOSION, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     if (AuraEffect const* lordOfTheDead = caster->GetAuraEffect(SPELL_LORD_OF_THE_DEAD, EFFECT_0))
         if (roll_chance(lordOfTheDead->GetAmount()))
-            SummonMagus(caster, lordOfTheDead->GetSpellInfo());
+            SummonMagus(caster, Milliseconds(int64(lordOfTheDead->GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(caster))), source);
+
+    if (Aura const* sacrifice = caster->GetAura(SPELL_FORBIDDEN_KNOWLEDGE_SACRIFICE))
+    {
+        int32 const stacks = int32(sacrifice->GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(caster));
+        if (stacks > 0)
+            caster->CastSpell(caster, SPELL_LESSER_GHOUL_STACKS, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                .AddSpellMod(SPELLVALUE_AURA_STACK, stacks));
+        AddForbiddenSacrifice(caster, int32(sacrifice->GetSpellInfo()->GetEffect(EFFECT_0).CalcValue(caster)));
+    }
+}
+
+// Blightburst 1254552 on one hit of Putrefy: the caster's `plague` on the target lasts effect 0 milliseconds longer and
+// `erupt` deals effect 1 percent of the damage the plague deals over that time; a target without the plague gets it.
+// The erupt applies the caster's percent modifiers itself, so the tick is taken before them.
+void Blightburst(Unit* caster, Unit* target, uint32 plague, uint32 erupt)
+{
+    AuraEffect const* extension = caster->GetAuraEffect(SPELL_BLIGHTBURST, EFFECT_0);
+    AuraEffect const* share = caster->GetAuraEffect(SPELL_BLIGHTBURST, EFFECT_1);
+    if (!extension || !share)
+        return;
+
+    Aura* aura = target->GetAura(plague, caster->GetGUID());
+    if (!aura)
+    {
+        caster->CastSpell(target, plague, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        return;
+    }
+
+    int32 const extendMs = extension->GetAmountAsInt();
+    int32 damage = 0;
+    if (AuraEffect const* tickEff = aura->GetEffect(EFFECT_0); tickEff && tickEff->GetPeriod() > 0)
+    {
+        SpellInfo const* plagueInfo = aura->GetSpellInfo();
+        SpellEffectInfo const& effectInfo = tickEff->GetSpellEffectInfo();
+        float const pctDone = caster->SpellDamagePctDone(target, plagueInfo, DOT, effectInfo);
+        float const tick = float(caster->SpellDamageBonusDone(target, plagueInfo, std::max(tickEff->GetAmountAsInt(), 0), DOT, effectInfo, 1, nullptr, tickEff))
+            / (pctDone > 0.0f ? pctDone : 1.0f);
+        damage = int32(tick * float(extendMs) / float(tickEff->GetPeriod()) * float(share->GetAmount()) / 100.0f);
+        if (damage > 0)
+            caster->CastSpell(target, erupt, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, damage } }
+            });
+    }
+
+    int32 const duration = aura->GetDuration() + extendMs;
+    if (duration > aura->GetMaxDuration())
+        aura->SetMaxDuration(duration);
+    aura->SetDuration(duration);
+    TC_LOG_DEBUG("spells.dk", "Blightburst: {} {} on {} +{} ms ({} ms left), {} for {}",
+        caster->GetName(), plague, target->GetName(), extendMs, duration, erupt, damage);
 }
 }
 
@@ -3809,13 +3911,160 @@ class spell_dk_putrefy : public SpellScript
             {
                 if (Unit* victim = ObjectAccessor::GetUnit(*caster, targetGuid))
                     if (victim->IsAlive() && caster->IsAlive())
-                        Putrefy(caster, victim);
+                        Putrefy(caster, victim, "Putrefy");
             }, Milliseconds(500 + 150 * i));
     }
 
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_dk_putrefy::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1277016 - Putrefy (strike): Blightburst on the caster's Dread Plague; 390220 - Putrefy (explosion): on its Virulent Plague.
+class spell_dk_putrefy_blightburst : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        return ValidateSpellInfo({ SPELL_BLIGHTBURST, SPELL_DREAD_PLAGUE, SPELL_DREAD_ERUPT, SPELL_VIRULENT_PLAGUE, SPELL_VIRULENT_ERUPT });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !caster->HasAura(SPELL_BLIGHTBURST))
+            return;
+        if (GetSpellInfo()->Id == SPELL_PUTREFY_STRIKE)
+            Blightburst(caster, target, SPELL_DREAD_PLAGUE, SPELL_DREAD_ERUPT);
+        else
+            Blightburst(caster, target, SPELL_VIRULENT_PLAGUE, SPELL_VIRULENT_ERUPT);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dk_putrefy_blightburst::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 1240996 - Dread Plague: with Forbidden Knowledge 1256566 each tick has an effect 2 percent chance to rouse a Lesser Ghoul
+// that leaps at the host (0.5 s) and putrefies on it (SimulationCraft midnight dread_plague_t::tick, fk_ghoul).
+class spell_dk_dread_plague_forbidden_knowledge : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        return ValidateSpellInfo({ SPELL_FORBIDDEN_KNOWLEDGE_ROUSE, SPELL_PUTREFY_STRIKE, SPELL_PUTREFY_EXPLOSION })
+            && ValidateSpellEffect({ { SPELL_FORBIDDEN_KNOWLEDGE_ROUSE, EFFECT_2 } });
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/) const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        Aura const* rouse = caster->GetAura(SPELL_FORBIDDEN_KNOWLEDGE_ROUSE);
+        if (!rouse || !roll_chance(float(rouse->GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(caster))))
+            return;
+
+        ObjectGuid const targetGuid = GetTarget()->GetGUID();
+        caster->m_Events.AddEventAtOffset([caster, targetGuid]()
+        {
+            if (Unit* victim = ObjectAccessor::GetUnit(*caster, targetGuid))
+                if (victim->IsAlive() && caster->IsAlive())
+                    Putrefy(caster, victim, "Forbidden Knowledge");
+        }, 500ms);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dk_dread_plague_forbidden_knowledge::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 1233448 - Dark Transformation (aura on the pet): Magus of the Dead 390196 raises a Magus of the Dead for its effect 0
+// milliseconds; Reaping 377514 grants Reaping 1242654 (Soul Reaper on any target, its cooldown reset by the buff's effect 1).
+class spell_dk_dark_transformation_magus : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        return ValidateSpellInfo({ SPELL_MAGUS_OF_THE_DEAD_TALENT, SPELL_SUMMON_MAGUS, SPELL_REAPING_TALENT, SPELL_REAPING_BUFF });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* owner = GetTarget()->GetOwner();
+        if (!owner)
+            return;
+        if (AuraEffect const* magus = owner->GetAuraEffect(SPELL_MAGUS_OF_THE_DEAD_TALENT, EFFECT_0))
+            SummonMagus(owner, Milliseconds(magus->GetAmountAsInt()), "Dark Transformation");
+        if (owner->HasAura(SPELL_REAPING_TALENT))
+            owner->CastSpell(owner, SPELL_REAPING_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dk_dark_transformation_magus::HandleApply, EFFECT_0, SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 42650 - Army of the Dead: Magus of the Dead 390196 raises a Magus of the Dead for its effect 0 milliseconds.
+class spell_dk_army_of_the_dead_magus : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        return ValidateSpellInfo({ SPELL_MAGUS_OF_THE_DEAD_TALENT, SPELL_SUMMON_MAGUS });
+    }
+
+    void HandleAfterCast() const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        if (AuraEffect const* magus = caster->GetAuraEffect(SPELL_MAGUS_OF_THE_DEAD_TALENT, EFFECT_0))
+            SummonMagus(caster, Milliseconds(magus->GetAmountAsInt()), "Army of the Dead");
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_army_of_the_dead_magus::HandleAfterCast);
+    }
+};
+
+// 343294 - Soul Reaper: consumes up to effect 2 Lesser Ghoul 1254252 stacks, summoning a Lesser Ghoul 275430 for each
+// (SimulationCraft midnight soul_reaper_t::execute), and spends Reaping 1242654.
+class spell_dk_soul_reaper_lesser_ghoul : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        return ValidateSpellInfo({ SPELL_LESSER_GHOUL_STACKS, SPELL_LESSER_GHOUL_SUMMON, SPELL_REAPING_BUFF })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void HandleAfterCast() const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        caster->RemoveAurasDueToSpell(SPELL_REAPING_BUFF);
+        Aura* stacks = caster->GetAura(SPELL_LESSER_GHOUL_STACKS);
+        if (!stacks)
+            return;
+        int32 const consumed = std::min<int32>(int32(GetEffectInfo(EFFECT_2).CalcValue(caster)), stacks->GetStackAmount());
+        for (int32 i = 0; i < consumed; ++i)
+            caster->CastSpell(caster, SPELL_LESSER_GHOUL_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        stacks->ModStackAmount(-consumed, AURA_REMOVE_BY_EXPIRE);
+        TC_LOG_DEBUG("spells.dk", "Soul Reaper: {} consumed {} Lesser Ghoul stacks", caster->GetName(), consumed);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_soul_reaper_lesser_ghoul::HandleAfterCast);
     }
 };
 
@@ -4001,6 +4250,11 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_raise_dead_marker);
     RegisterSpellScript(spell_dk_scourge_strike_lesser_ghoul);
     RegisterSpellScript(spell_dk_putrefy);
+    RegisterSpellScript(spell_dk_putrefy_blightburst);
+    RegisterSpellScript(spell_dk_dread_plague_forbidden_knowledge);
+    RegisterSpellScript(spell_dk_dark_transformation_magus);
+    RegisterSpellScript(spell_dk_army_of_the_dead_magus);
+    RegisterSpellScript(spell_dk_soul_reaper_lesser_ghoul);
     RegisterCreatureAI(npc_dk_magus_of_the_dead);
     RegisterSpellScript(spell_dk_magus_of_the_dead_bolt);
     RegisterSpellScript(spell_dk_magus_withering_grasp);
