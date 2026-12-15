@@ -219,6 +219,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_STONE_BREAKER_VULNERABILITY = 1289092, // 90 s, stacks
     SPELL_STONE_BREAKER_SHATTER     = 1289153, // a slam that strikes no player: damage to every player
     SPELL_STONE_BREAKER_KNOCKBACK   = 1289154, // knocks each player away from the slam
+    SPELL_DEADLY_VENOM              = 1297338, // 1.2 s on a player in the venom pool, refreshed while inside: a share of maximum health every second
     SPELL_COILING_ICHOR             = 1290809, // 3 s cast
     SPELL_COILING_ICHOR_DEBUFF      = 1290814, // 12 s on several players; a pool of Congealed Gore on expiry
     SPELL_CONGEALED_GORE            = 1292505, // 120 s pool (areatrigger 42634): 1292552 on the players inside
@@ -3202,7 +3203,9 @@ private:
 // 257368 - Ithraz, 257361 - Vexhul (DungeonEncounter 3421), Normal abilities. Both twins run two 76 s sets from the pull.
 // Vexhul: Caustic Deluge 10 s (from 2 s after it lands, thirteen acid splashes near its target, each throwing a Caustic
 // Globule that strikes a player 1.8 s later), Venomous Emergence 41 s (three Spawn of Vexhul), Stir the Depths 58.5 s,
-// Concentrated Spittle (Ithraz: Clotted Bolt) in place of a swing at a target out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s, Coiling Ichor 50 s
+// Concentrated Spittle (Ithraz: Clotted Bolt) in place of a swing at a target out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s
+// (at the first slam Ithraz roars and knocks the players near its tank away from it; the three slams land one after
+// another at three points of the platform its tank must stand in, or the slam strikes the whole raid), Coiling Ichor 50 s
 // (a pool of Congealed Gore where each debuff expires), Ravenous Feast 71 s. The twins' energy fills from the pull (and from
 // each emergence) to 100 in 162.5 s; at 100 they submerge (Ithraz showers the platform with venom), and 6 s later Vexhul rises
 // in the venom hole at the centre of the triangular platform ring and Ithraz begins Sanguine Storm; two sets run again 1 s
@@ -3291,6 +3294,26 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     static constexpr float StirWaveReach = 100.0f;
     static constexpr uint32 StirWaveAreaTrigger = 42316;
 
+    // Stone Breaker's roar at a set's first slam: the players within StoneBreakerRoarYd of Ithraz's tank are knocked away
+    // from Ithraz. The first slam lands where the tank stood, each next one StoneBreakerStepMinYd to StoneBreakerStepMaxYd
+    // from the slam before it on the same floor, never nearer Ithraz.
+    static constexpr uint32 StoneBreakerSlams = 3;
+    static constexpr float StoneBreakerRoarYd = 10.0f;
+    static constexpr float StoneBreakerRoarSpeedXY = 7.0f;
+    static constexpr float StoneBreakerRoarSpeedZ = 7.0f;
+    static constexpr float StoneBreakerStepMinYd = 4.0f;
+    static constexpr float StoneBreakerStepMaxYd = 6.0f;
+    static constexpr float StoneBreakerFloorStepYd = 1.0f;
+
+    // Deadly Venom: a living player in the arena that stands in the venom pool (the map's liquid there, or a floor lower
+    // than DeadlyVenomWadeYd above the twins' own floor in the venom) carries the aura while it is inside; it is
+    // refreshed every DeadlyVenomCheckMs, its periodic timer kept.
+    static constexpr Position ArenaCentre = { 640.0f, 0.0f, 468.4f, 0.0f };
+    static constexpr float ArenaRadiusYd = 80.0f;
+    static constexpr float DeadlyVenomWadeYd = 1.5f;
+    static constexpr float DeadlyVenomDepthYd = 30.0f;
+    static constexpr uint32 DeadlyVenomCheckMs = 250;
+
     // Where Venomous Emergence raises the three Spawn of Vexhul, facing the platform.
     static constexpr Position SpawnOfVexhulPoints[3] =
     {
@@ -3313,6 +3336,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _stirWavesLeft = 0;
         _delugeTarget.Clear();
         _stoneBreakerTarget = Position();
+        _stoneBreakerSlam = 0;
+        _venomCheckMs = 0;
+        _inVenom.clear();
         _fallingGlobs.clear();
         _flyingGlobules.clear();
         RemovePlayerAuras();
@@ -3376,6 +3402,83 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         return Position::NormalizeOrientation(_floodBearing + _floodDirection * FloodTurnRate * float(elapsedMs) / 1000.0f);
     }
 
+    // Stone Breaker's roar: the players within StoneBreakerRoarYd of the first slam's point are knocked away from Ithraz.
+    void StoneBreakerRoar(Position const& point)
+    {
+        uint32 knocked = 0;
+        for (Player* player : LivingPlayers(me))
+        {
+            if (player->GetExactDist2d(point) > StoneBreakerRoarYd)
+                continue;
+            player->KnockbackFrom(me->GetPosition(), StoneBreakerRoarSpeedXY, StoneBreakerRoarSpeedZ);
+            ++knocked;
+        }
+        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("Stone Breaker roar: {} player(s) within {:.0f} yd of the first slam knocked away",
+            knocked, StoneBreakerRoarYd));
+    }
+
+    // The next slam of a Stone Breaker set: a point StoneBreakerStepMinYd to StoneBreakerStepMaxYd from the last one on
+    // its floor, no nearer Ithraz than the last one; the last point when no such point is found.
+    Position NextStoneBreakerPoint(Position const& last) const
+    {
+        float const lastToBoss = last.GetExactDist2d(me);
+        for (uint32 attempt = 0; attempt < 16; ++attempt)
+        {
+            Position const pos = RandomFloorPoint(me, last, StoneBreakerStepMinYd, StoneBreakerStepMaxYd);
+            if (std::fabs(pos.GetPositionZ() - last.GetPositionZ()) <= StoneBreakerFloorStepYd && pos.GetExactDist2d(me) >= lastToBoss)
+                return pos;
+        }
+        return last;
+    }
+
+    // Whether `player` stands in the venom pool: in the map's liquid there, or on a floor in the arena lower than the
+    // twins' own floor in the venom plus DeadlyVenomWadeYd.
+    bool InVenomPool(Player const* player, bool& liquid) const
+    {
+        liquid = false;
+        if (player->GetExactDist2d(ArenaCentre) > ArenaRadiusYd)
+            return false;
+        float const surface = me->GetHomePosition().GetPositionZ() + DeadlyVenomWadeYd;
+        float const z = player->GetPositionZ();
+        if (z > ArenaCentre.GetPositionZ() + 2.0f || z < surface - DeadlyVenomDepthYd)
+            return false;
+        LiquidData data;
+        ZLiquidStatus const status = player->GetMap()->GetLiquidStatus(player->GetPhaseShift(), player->GetPositionX(), player->GetPositionY(), z,
+            {}, &data, player->GetCollisionHeight());
+        liquid = (status & MAP_LIQUID_STATUS_IN_CONTACT) != 0;
+        return liquid || z < surface;
+    }
+
+    // Deadly Venom on the players in the venom pool: applied when one enters, its duration refreshed while it stays.
+    void UpdateDeadlyVenom(uint32 diff)
+    {
+        _venomCheckMs += diff;
+        if (_venomCheckMs < DeadlyVenomCheckMs)
+            return;
+        _venomCheckMs = 0;
+        std::set<ObjectGuid> inside;
+        for (Player* player : LivingPlayers(me))
+        {
+            bool liquid = false;
+            if (!InVenomPool(player, liquid))
+                continue;
+            inside.insert(player->GetGUID());
+            if (Aura* venom = player->GetAura(SPELL_DEADLY_VENOM))
+                venom->RefreshDuration();
+            else
+                player->CastSpell(player, SPELL_DEADLY_VENOM, Triggered());
+            if (!_inVenom.contains(player->GetGUID()))
+                LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("Deadly Venom: {} enters the venom at ({:.1f}, {:.1f}, {:.1f}), map liquid {}",
+                    player->GetName(), player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(), liquid ? "yes" : "no"));
+        }
+        for (ObjectGuid const& guid : _inVenom)
+            if (!inside.contains(guid))
+                if (Player* player = ObjectAccessor::GetPlayer(*me, guid))
+                    LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("Deadly Venom: {} leaves the venom at ({:.1f}, {:.1f}, {:.1f})",
+                        player->GetName(), player->GetPositionX(), player->GetPositionY(), player->GetPositionZ()));
+        _inVenom = std::move(inside);
+    }
+
     void ScheduleSet(Milliseconds offset, uint32 setsLeft)
     {
         _setsLeft = setsLeft;
@@ -3387,6 +3490,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         }
         else
         {
+            _stoneBreakerSlam = 0;
             events.ScheduleEvent(EVENT_STONE_BREAKER, offset + 27500ms, GROUP_SET);
             events.ScheduleEvent(EVENT_STONE_BREAKER, offset + 31s, GROUP_SET);
             events.ScheduleEvent(EVENT_STONE_BREAKER, offset + 34500ms, GROUP_SET);
@@ -3465,6 +3569,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             return;
 
         UpdateEnergy(diff);
+        UpdateDeadlyVenom(diff);
         events.Update(diff);
 
         // The Sanguine Storm globs whose fall is over land.
@@ -3596,13 +3701,20 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 case EVENT_STONE_BREAKER:
                 {
                     Unit* target = TankTarget();
+                    uint32 const slam = _stoneBreakerSlam++ % StoneBreakerSlams;
                     if (target)
                     {
-                        BeginCastAt(SPELL_STONE_BREAKER, target->GetPosition(), 1500ms, EVENT_STONE_BREAKER_IMPACT);
+                        Position const point = slam == 0 ? target->GetPosition() : NextStoneBreakerPoint(_stoneBreakerTarget);
+                        BeginCastAt(SPELL_STONE_BREAKER, point, 1500ms, EVENT_STONE_BREAKER_IMPACT,
+                            Trinity::StringFormat("slam {} of {} at ({:.1f}, {:.1f}, {:.1f}), tank {} {:.1f} yd away", slam + 1,
+                                StoneBreakerSlams, point.GetPositionX(), point.GetPositionY(), point.GetPositionZ(), target->GetName(),
+                                target->GetExactDist2d(point)));
                         // The slam's point is marked for its 1.5 s cast: everyone but its tank steps out (the slam must
                         // strike somebody, or it hits the whole raid).
                         BotHazard::NotePendingImpact(me, _stoneBreakerTarget.GetPositionX(), _stoneBreakerTarget.GetPositionY(),
                             BotHazard::GetAreaSpellRadius(SPELL_STONE_BREAKER, me), SPELL_STONE_BREAKER, 1500, target->GetGUID());
+                        if (slam == 0)
+                            StoneBreakerRoar(point);
                     }
                     break;
                 }
@@ -3790,6 +3902,9 @@ private:
     uint32 _stirWavesLeft = 0;
     ObjectGuid _delugeTarget;
     Position _stoneBreakerTarget;
+    uint32 _stoneBreakerSlam = 0;
+    uint32 _venomCheckMs = 0;
+    std::set<ObjectGuid> _inVenom;
     std::set<ObjectGuid> _floodHit;
     std::deque<std::pair<uint32, Position>> _fallingGlobs;
     std::deque<std::pair<uint32, ObjectGuid>> _flyingGlobules;
@@ -6166,6 +6281,23 @@ class spell_ithraz_stone_breaker_shatter : public SpellScript
     }
 };
 
+// 1297338 - Deadly Venom: each tick strikes for the effect's share of the bearer's maximum health, its own damage taken
+// modifiers applied.
+class spell_twin_fangs_deadly_venom : public AuraScript
+{
+    void CalculateDamage(AuraEffect const* aurEff, Unit const* victim, int32& damage, int32& flatMod, float& pctMod) const
+    {
+        damage = int32(victim->CountPctFromMaxHealth(aurEff->GetAmountAsInt()));
+        flatMod = 0;
+        pctMod = 1.0f;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_twin_fangs_deadly_venom::CalculateDamage, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
 // 1290336 - Eternal Venom: every second the bearer takes 1290480 once per stack; at the stack count of effect 1 the venom
 // overloads (1303196: a share of maximum health and a stun) and is gone.
 class spell_twin_fangs_eternal_venom : public AuraScript
@@ -6492,6 +6624,7 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScriptWithArgs((spell_sentinels_apply_debuff<SPELL_ETERNAL_VENOM, SPELL_EFFECT_SCHOOL_DAMAGE, DATA_TWIN_FANGS>), "spell_vexhul_caustic_deluge_splash");
     RegisterSpellScript(spell_ithraz_stone_breaker);
     RegisterSpellScript(spell_ithraz_stone_breaker_shatter);
+    RegisterSpellScript(spell_twin_fangs_deadly_venom);
     RegisterSpellScript(spell_ithraz_coiling_ichor);
     RegisterSpellScript(spell_ithraz_ravenous_feast_strike);
 }
