@@ -4787,6 +4787,28 @@ class spell_sha_stormkeeper_summons : public SpellScript
     }
 };
 
+// 191634 - Stormkeeper: the buff starts with effect 4's count of stacks; the spell_proc row spends one per Lightning Bolt
+// or Chain Lightning its modifiers made instant.
+class spell_sha_stormkeeper_stacks : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 } });
+    }
+
+    void SetStacks(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        int32 const stacks = GetSpellInfo()->GetEffect(EFFECT_4).CalcValueAsInt(GetCaster());
+        if (stacks > 1)
+            GetAura()->SetStackAmount(uint8(std::min<int32>(stacks, GetSpellInfo()->StackAmount ? GetSpellInfo()->StackAmount : stacks)));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_sha_stormkeeper_stacks::SetStacks, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 114050 - Ascendance (Elemental): with Call of Fire, summons a Fire Elemental (Primal with Primal Elementalist).
 class spell_sha_ascendance_call_of_fire : public SpellScript
 {
@@ -6881,6 +6903,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_master_of_the_elements_buff);
     RegisterSpellScript(spell_sha_tempest_maelstrom_spent);
     RegisterSpellScript(spell_sha_tempest_consume_override);
+    RegisterSpellScript(spell_sha_stormkeeper_stacks);
     RegisterSpellScript(spell_sha_ascendance_elemental);
     RegisterSpellScript(spell_sha_ascendance_lava_burst_damage);
     RegisterSpellScript(spell_sha_elemental_set_4pc_flowing_elements);
