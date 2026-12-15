@@ -99,6 +99,17 @@ namespace
         return ai && !ai->IsCombatMovementAllowed();
     }
 
+    // The farthest a spot at the bot's height stands from a boss that holds its ground, as the centre distance spot
+    // picks measure, and is still in the boss's own melee reach less `marginYd`: `Unit::IsWithinMeleeRange` measures in
+    // three dimensions, so a boss standing below the tank's floor (a twin in the venom under the platform's edge)
+    // reaches less far across it.
+    float StillBossReach2d(Player const* bot, Unit const* boss, float marginYd)
+    {
+        float const reach = bot->GetMeleeRange(boss);
+        float const dz = boss->GetPositionZ() - bot->GetPositionZ();
+        return std::max(0.0f, std::sqrt(std::max(0.0f, reach * reach - dz * dz)) - marginYd);
+    }
+
     // The shaman's Ghost Wolf.
     constexpr uint32 BOT_SPELL_GHOST_WOLF = 2645;
 
@@ -8577,6 +8588,8 @@ namespace
     /// (`MoveChase`'s melee range is the game's, and a bot at the edge of it is
     /// still attacking): a bot in melee has to stay inside the reach plus this.
     constexpr float BOT_HAZARD_KEEP_VICTIM_TOLERANCE = 0.5f;
+    /// A spot of a still boss's tank stays this far inside the boss's reach (`StillBossReach2d`).
+    constexpr float BOT_STILL_BOSS_REACH_MARGIN_YD = 1.0f;
     // The path to a chosen spot may be this much longer than the straight line, and at most
     // this many spots are given a path query per tick.
     constexpr float BOT_HAZARD_SPOT_PATH_RATIO = 1.6f;
@@ -8676,6 +8689,11 @@ namespace
         // is one already: `IsWithinMeleeRange` measures centres) - never `GetDistance`, which takes both combat
         // reaches off and so would hold a ranged bot ~3 yd closer than it stands.
         hold.Limit = hold.InMelee ? meleeBand : std::max(bot->GetExactDist2d(victim), meleeBand);
+        // The tank of a boss that holds its ground and swings at it: every spot stays in the boss's own reach, wherever
+        // the tank stands now, since the boss swings its ranged attack at a tank out of it.
+        if (Creature* const victimCreature = victim->ToCreature(); victimCreature && sBotLfgMgr->IsPartyTank(bot)
+            && victimCreature->GetVictim() == bot && HoldsItsGround(victimCreature))
+            hold.Limit = StillBossReach2d(bot, victimCreature, BOT_STILL_BOSS_REACH_MARGIN_YD);
         return hold;
     }
 
@@ -9246,8 +9264,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // Only between episodes: inside one, its own release margin (COMBAT_RELEASE_MARGIN) decides when it ends.
     bool const reentryHold = !_hazardAvoidActive && !_hazardClearedSource.IsEmpty()
         && getMSTimeDiff(_hazardClearedMs, nowMs) < BOT_HAZARD_REENTRY_HOLD_MS;
+    // A tank under a slam announced for it walks into the slam (`UpdateEncounterSlamSoak`): no other effect walks it off.
+    bool const soakingSlam = SoakingSlam();
     for (BotHazard::Hazard const& hazard : hazards)
     {
+        if (soakingSlam)
+            break;
         // A moving effect the manoeuvre stepped out of stays its cause while the bot is still in its way.
         if (!hazard.Source || (!hazard.Inside && !(hazard.Moving && _hazardAvoidActive && hazard.SameAs(_hazardSource, _hazardSpot))))
             continue;
@@ -13912,6 +13934,10 @@ bool BotAI::UpdateEncounterTankSwap()
     uint32 const now = getMSTime();
     if (_encounterSwapMs && getMSTimeDiff(_encounterSwapMs, now) < 1500)
         return false;
+    // A tank under a slam set announced for it keeps its boss until the set has landed: the slam strikes the whole raid
+    // when it strikes no player.
+    if (SoakingSlam())
+        return false;
 
     BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
     if (!policy || !policy->TankSwap.Aura || !policy->TankSwap.Stacks)
@@ -15496,13 +15522,28 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
     return true;
 }
 
+namespace
+{
+    // The slams of one set land this far apart at most: between two of them the tank stays by the last one, where the
+    // next lands a few yards off, instead of walking back to its spot.
+    constexpr uint32 SlamSetGapMs = 2500;
+}
+
+bool BotAI::SoakingSlam() const
+{
+    if (!sBotLfgMgr->IsPartyTank(me))
+        return false;
+    int64 impactNextMs = 0;
+    int64 impactLastMs = 0;
+    if (BotHazard::PendingImpactWindow(me->GetGUID(), impactNextMs, impactLastMs))
+        return true;
+    return _slamSoakPendingMs && getMSTimeDiff(_slamSoakPendingMs, getMSTime()) <= SlamSetGapMs;
+}
+
 bool BotAI::UpdateEncounterSlamSoak(Unit* target)
 {
     // A tank under a slam announced for it (Stone Breaker, which strikes the whole raid when it strikes no player) walks
     // into the slam's point and stands there until it lands, whatever its boss, stand or spot.
-    // The slams of one set land this far apart at most: between two of them the tank stays by the last one, where the
-    // next lands a few yards off, instead of walking back to its spot.
-    constexpr uint32 SlamSetGapMs = 2500;
     if (!sBotLfgMgr->IsPartyTank(me))
         return false;
     int64 impactNextMs = 0;

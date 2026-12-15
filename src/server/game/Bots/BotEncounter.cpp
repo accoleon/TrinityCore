@@ -30,6 +30,7 @@
 #include "MoveSpline.h"
 #include "Group.h"
 #include "Player.h"
+#include "ScriptedCreature.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "BotAI.h"
@@ -960,6 +961,20 @@ namespace
         return true;
     }
 
+    /// The boss that holds its ground (no combat movement) and swings at `bot`, or null.
+    Creature* StillBossOn(Player* bot)
+    {
+        for (Unit* const attacker : bot->getAttackers())
+        {
+            Creature* const creature = attacker ? attacker->ToCreature() : nullptr;
+            if (!creature || !creature->IsAlive() || creature->GetVictim() != bot || !creature->IsAIEnabled())
+                continue;
+            if (ScriptedAI const* const ai = dynamic_cast<ScriptedAI const*>(creature->AI()); ai && !ai->IsCombatMovementAllowed())
+                return creature;
+        }
+        return nullptr;
+    }
+
     /// A walk of `bot` to (x, y) round the front shapes announced in the fight: an end inside one moves out of it on the
     /// bot's side, and a walk that enters one goes by the waypoint round it the bot reaches without entering any, the
     /// shorter way to the end first. With no such waypoint the bot waits where it stands until the shape has landed.
@@ -1042,6 +1057,10 @@ namespace
                     return false;
             return true;
         };
+        // The tank of a boss that holds its ground, walking to a spot in the boss's reach, goes round only by a waypoint
+        // in that reach too, else waits for the shape to land: the boss swings its ranged attack at it out of reach.
+        Creature* const stillBoss = StillBossOn(bot);
+        bool const keepReach = stillBoss && bot->IsWithinMeleeRangeAt(Position(x, y, z), stillBoss);
         float bestCost = -1.0f;
         float bestX = 0.0f;
         float bestY = 0.0f;
@@ -1050,6 +1069,8 @@ namespace
         {
             float floorZ = 0.0f;
             if (std::hypot(px - fromX, py - fromY) < 1.0f || !clearWalk(px, py) || !WaypointFloor(bot, px, py, floorZ))
+                continue;
+            if (keepReach && !bot->IsWithinMeleeRangeAt(Position(px, py, floorZ), stillBoss))
                 continue;
             float const cost = std::hypot(px - fromX, py - fromY) + std::hypot(x - px, y - py);
             if (bestCost < 0.0f || cost < bestCost)
