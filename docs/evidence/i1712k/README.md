@@ -9,8 +9,8 @@ so `--suffix` collides). Each wave's bots were logged out (`park-*.stage`) befor
 |---|---|---|
 | before | 1ee5b6ac78 | 1 2 3 |
 | arms | Unhinged, Deep Wounds rolling, Anger Management on Avatar, Concussive Slam once per Slam | 4 5 6 |
-| after | fd54cc5b36 (arms + Tempest of the Lightbringer + Divine Storm on two enemies; a dead Deep Wounds mastery script that added 0 %, removed before the Nek'zali wave) | 7 8 9 |
-| Nek'zali | fd54cc5b36 + the dead script removed | 10 11 |
+| after | fd54cc5b36 plus a Deep Wounds mastery script that added 0 % (Mastery: Deep Wounds 262111 is not the Midnight Arms mastery; removed in fd54cc5b36 before the Nek'zali wave) | 7 8 9 |
+| Nek'zali | fd54cc5b36 | 10 11 |
 
 `pulls.txt` (`pulls.py`): kill time, raid k/s, ratio to vNkX 3418 k/s, Arms and Retribution k/s per pull.
 `arms-abilities.txt`, `ret-abilities.txt` (`spec_abilities.py <sqlite> <spec> side=encs...`): per ability, per player of the
