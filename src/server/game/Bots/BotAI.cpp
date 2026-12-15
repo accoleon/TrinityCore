@@ -15538,6 +15538,49 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
     MotionMaster* const motion = me->GetMotionMaster();
     if (!inPlace)
     {
+        // A ground impact the straight walk to the spot runs through (the bot outside it, a point the encounter's detour
+        // does not go round): the bot holds where it stands until it has landed, as the spell reaches it by its own reach.
+        constexpr float GroundWalkMarginYd = 1.0f;
+        float const fromX = me->GetPositionX();
+        float const fromY = me->GetPositionY();
+        float const walkX = _cleaveSpot.X - fromX;
+        float const walkY = _cleaveSpot.Y - fromY;
+        float const walkSq = walkX * walkX + walkY * walkY;
+        BotHazard::Hazard const* crossed = nullptr;
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!hazard.Source || hazard.Frontal || !hazard.HasPoint)
+                continue;
+            float const rim = hazard.Radius + me->GetCombatReach() + GroundWalkMarginYd;
+            if (std::hypot(fromX - hazard.PointX, fromY - hazard.PointY) <= rim)
+                continue;
+            float const t = walkSq > 0.0f
+                ? std::clamp(((hazard.PointX - fromX) * walkX + (hazard.PointY - fromY) * walkY) / walkSq, 0.0f, 1.0f) : 0.0f;
+            if (std::hypot(fromX + t * walkX - hazard.PointX, fromY + t * walkY - hazard.PointY) < rim)
+            {
+                crossed = &hazard;
+                break;
+            }
+        }
+        if (crossed)
+        {
+            MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+            if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+            {
+                motion->MoveIdle();
+                me->StopMoving();
+            }
+            _meleeChaseGenerator = nullptr;
+            if (!_cleaveHoldLogMs || getMSTimeDiff(_cleaveHoldLogMs, now) >= 2000)
+            {
+                _cleaveHoldLogMs = now ? now : 1;
+                BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "cleave_hold").UInt("encounter", policy->DungeonEncounterId)
+                    .UInt("spell", crossed->SpellId).Real("hazard_x", crossed->PointX).Real("hazard_y", crossed->PointY)
+                    .Real("radius", crossed->Radius).Real("spot_x", _cleaveSpot.X).Real("spot_y", _cleaveSpot.Y).Emit();
+            }
+            FaceForAction(me, creature);
+            return true;
+        }
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
             motion->Remove(CHASE_MOTION_TYPE);
         EncounterMoveTo(_cleaveSpot.X, _cleaveSpot.Y, _cleaveSpot.Z, "cleave_spot");

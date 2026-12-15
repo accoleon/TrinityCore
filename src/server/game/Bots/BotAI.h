@@ -1206,6 +1206,7 @@ private:
         bool Has = false;
     } _cleaveSpot;
     uint32 _cleaveSpotLogMs = 0;
+    uint32 _cleaveHoldLogMs = 0;
     /// The spot `UpdatePetCleaveSpot` moved the pet to, and when it was picked (re-picked every second).
     struct PetCleaveSpot
     {

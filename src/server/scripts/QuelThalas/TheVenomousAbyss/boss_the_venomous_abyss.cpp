@@ -3262,6 +3262,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     static constexpr Milliseconds CausticSplashInterval = 380ms;
     static constexpr uint32 CausticGlobuleFlightMinMs = 1800;
     static constexpr uint32 CausticGlobuleFlightMaxMs = 8600;
+    // How far from the deluge's target a splash lands.
+    static constexpr float CausticSplashMinYd = 2.0f;
+    static constexpr float CausticSplashMaxYd = 12.0f;
 
     // Where Venomous Emergence raises the three Spawn of Vexhul, facing the platform.
     static constexpr Position SpawnOfVexhulPoints[3] =
@@ -3401,6 +3404,15 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         return me->GetVictim() ? me->GetVictim() : SelectTarget(SelectTargetMethod::MaxThreat, 0);
     }
 
+    // The ground the next acid splash can land on, shown to the bots until it lands: every point within the splash's
+    // reach of a landing spot round the deluge's target, which is exempt (the deluge follows it).
+    void NoteCausticSplashes(Unit const* target, uint32 landsInMs)
+    {
+        float const reach = CausticSplashMaxYd + BotHazard::GetAreaSpellRadius(SPELL_CAUSTIC_DELUGE_SPLASH, me);
+        BotHazard::NotePendingImpact(me, target->GetPositionX(), target->GetPositionY(), reach, SPELL_CAUSTIC_DELUGE_SPLASH, landsInMs,
+            target->GetGUID());
+    }
+
     // A cast with a cast time at a point: logged when it begins; the spell lands at the point when the cast time is over.
     void BeginCastAt(uint32 spellId, Position const& pos, Milliseconds castTime, uint32 landEvent, std::string_view note = {})
     {
@@ -3456,6 +3468,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     _splashesLeft = CausticSplashes;
                     // The deluge's 1 s cast, then the first splash.
                     events.ScheduleEvent(EVENT_CAUSTIC_SPLASH, 1s + CausticSplashDelay);
+                    if (target)
+                        NoteCausticSplashes(target, uint32((1s + CausticSplashDelay).count()));
                     break;
                 }
                 case EVENT_CAUSTIC_SPLASH:
@@ -3466,7 +3480,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         target = TankTarget();
                     if (target)
                     {
-                        Position const splash = RandomFloorPoint(me, target->GetPosition(), 2.0f, 12.0f);
+                        Position const splash = RandomFloorPoint(me, target->GetPosition(), CausticSplashMinYd, CausticSplashMaxYd);
                         LogAbility(me, DATA_TWIN_FANGS, SPELL_CAUSTIC_DELUGE_SPLASH, nullptr, "acid splash");
                         me->CastSpell(splash, SPELL_CAUSTIC_DELUGE_SPLASH, Triggered());
                         for (Player* player : RandomPlayers(me, 1))
@@ -3475,7 +3489,11 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         std::ranges::sort(_flyingGlobules, {}, &std::pair<uint32, ObjectGuid>::first);
                     }
                     if (--_splashesLeft > 0)
+                    {
                         events.ScheduleEvent(EVENT_CAUSTIC_SPLASH, CausticSplashInterval);
+                        if (target)
+                            NoteCausticSplashes(target, uint32(CausticSplashInterval.count()));
+                    }
                     break;
                 }
                 case EVENT_VENOMOUS_EMERGENCE:
