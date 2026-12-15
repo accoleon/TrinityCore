@@ -5516,14 +5516,18 @@ class spell_item_potion_of_recklessness : public AuraScript
 // 1291728 - Zul'jin's Guillotine Technique: "You have a chance to follow up your attacks with Guillotine, hurling a massive axe
 // in an arc at your target to deal $s1 Physical damage. Damage increased by $s2% for every 1% health the target is missing."
 // eff0 is a dummy carrying the item-scaled damage; DB2 procs it (3 procs per minute) and this script casts Guillotine 1306604,
-// whose damage effect has no value of its own, on the proc target.
+// whose damage effect has no value of its own, on the proc target. With the Bite of Zul'jan set bonus 1291726 (this trinket and
+// Maze-roa or Aman'muso) it casts Perfected Guillotine 1306624 instead: its damage effect chains to a second nearby enemy, which
+// takes the set bonus's effect 1 percent of the damage, and every target it hits gets Venomfang.
 class spell_item_zuljins_guillotine_technique : public AuraScript
 {
     static constexpr uint32 SPELL_GUILLOTINE = 1306604;
+    static constexpr uint32 SPELL_PERFECTED_GUILLOTINE = 1306624;
+    static constexpr uint32 SPELL_BITE_OF_ZULJAN = 1291726;
 
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_GUILLOTINE }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+        return ValidateSpellInfo({ SPELL_GUILLOTINE, SPELL_PERFECTED_GUILLOTINE }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
@@ -5537,16 +5541,139 @@ class spell_item_zuljins_guillotine_technique : public AuraScript
         float const missingPct = 100.0f - target->GetHealthPct();
         float const perMissingPct = GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(wearer);
         int32 const damage = int32(aurEff->GetAmount() * (1.0f + perMissingPct * missingPct / 100.0f));
-        TC_LOG_DEBUG("spells.item", "Guillotine 1306604: wearer {} target {} base {} missing {:.1f}% damage {}", wearer->GetName(), target->GetName(),
+        uint32 const spellId = wearer->HasAura(SPELL_BITE_OF_ZULJAN) ? SPELL_PERFECTED_GUILLOTINE : SPELL_GUILLOTINE;
+        TC_LOG_DEBUG("spells.item", "Guillotine {}: wearer {} target {} base {} missing {:.1f}% damage {}", spellId, wearer->GetName(), target->GetName(),
             aurEff->GetAmount(), missingPct, damage);
         if (damage <= 0)
             return;
-        wearer->CastSpell(target, SPELL_GUILLOTINE, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, damage));
+        wearer->CastSpell(target, spellId, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, damage));
     }
 
     void Register() override
     {
         OnEffectProc += AuraEffectProcFn(spell_item_zuljins_guillotine_technique::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1306624 - Perfected Guillotine: "ricochet to a second nearby enemy, dealing $s2% of its damage and applying Venomfang to both
+// targets" (1291726 Bite of Zul'jan). The chained target takes 1291726 effect 1 percent; each target hit gets Venomfang 1306635.
+class spell_item_perfected_guillotine : public SpellScript
+{
+    static constexpr uint32 SPELL_BITE_OF_ZULJAN = 1291726;
+    static constexpr uint32 SPELL_VENOMFANG_DEBUFF = 1306635;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_VENOMFANG_DEBUFF }) && ValidateSpellEffect({ { SPELL_BITE_OF_ZULJAN, EFFECT_1 } });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (victim == GetExplTargetUnit())
+            return;
+        SpellInfo const* setBonus = sSpellMgr->AssertSpellInfo(SPELL_BITE_OF_ZULJAN, DIFFICULTY_NONE);
+        pctMod *= setBonus->GetEffect(EFFECT_1).CalcValue(GetCaster()) / 100.0f;
+    }
+
+    void HandleVenomfang(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetHitUnit(), SPELL_VENOMFANG_DEBUFF, CastSpellExtraArgs(GetSpell()));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_item_perfected_guillotine::CalculateDamage);
+        OnEffectHitTarget += SpellEffectFn(spell_item_perfected_guillotine::HandleVenomfang, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 1291718 - Venomfang (Maze-roa, Warlord's Fury): "Your attacks have a high chance to apply Venomfang, dealing ${$s1*6} Nature damage
+// over 6 sec before bursting to deal $s2 Nature damage to nearby enemies. Multiple applications may overlap." Both effects are
+// dummies carrying the item-scaled values (eff0 the damage per second, eff1 the burst); DB2 procs it (5 procs per minute) and this
+// script applies Venomfang 1306635 to the proc target.
+class spell_item_venomfang : public AuraScript
+{
+    static constexpr uint32 SPELL_VENOMFANG_DEBUFF = 1306635;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_VENOMFANG_DEBUFF });
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* wearer = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target || target == wearer || !target->IsAlive() || !wearer->IsValidAttackTarget(target))
+            return;
+        wearer->CastSpell(target, SPELL_VENOMFANG_DEBUFF, CastSpellExtraArgs(aurEff));
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_item_venomfang::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1306635 - Venomfang (debuff): each application is one stack (up to 20) and ticks the caster's 1291718 effect 0 per stack every
+// second; the debuff's effect 1 triggers Venomfang Burst 1306639 6 s after each application.
+class spell_item_venomfang_debuff : public AuraScript
+{
+    static constexpr uint32 SPELL_VENOMFANG = 1291718;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_VENOMFANG, EFFECT_1 } });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        amount = 0;
+        if (Unit* caster = GetCaster())
+            if (AuraEffect const* venomfang = caster->GetAuraEffect(SPELL_VENOMFANG, EFFECT_0))
+                amount = venomfang->GetAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_venomfang_debuff::CalculateAmount, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 1306639 - Venomfang Burst: deals the caster's 1291718 effect 1 to enemies near the Venomfang target and ends that application's
+// stack of 1306635 (the last stack ends with the debuff's own 6 s duration).
+class spell_item_venomfang_burst : public SpellScript
+{
+    static constexpr uint32 SPELL_VENOMFANG = 1291718;
+    static constexpr uint32 SPELL_VENOMFANG_DEBUFF = 1306635;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_VENOMFANG_DEBUFF }) && ValidateSpellEffect({ { SPELL_VENOMFANG, EFFECT_1 } });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& damage, int32& /*flatMod*/, float& /*pctMod*/) const
+    {
+        damage = 0;
+        if (AuraEffect const* venomfang = GetCaster()->GetAuraEffect(SPELL_VENOMFANG, EFFECT_1))
+            damage = venomfang->GetAmount();
+    }
+
+    void EndStack() const
+    {
+        Unit* target = GetExplTargetUnit();
+        if (!target)
+            return;
+        if (Aura* debuff = target->GetAura(SPELL_VENOMFANG_DEBUFF, GetCaster()->GetGUID()))
+            if (debuff->GetStackAmount() > 1)
+                debuff->ModStackAmount(-1, AURA_REMOVE_BY_DEFAULT, false);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_item_venomfang_burst::CalculateDamage);
+        AfterCast += SpellCastFn(spell_item_venomfang_burst::EndStack);
     }
 };
 
@@ -5729,5 +5856,9 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_latent_purifier_heal);
     RegisterSpellScript(spell_item_arcanoweave_lining);
     RegisterSpellScript(spell_item_zuljins_guillotine_technique);
+    RegisterSpellScript(spell_item_perfected_guillotine);
+    RegisterSpellScript(spell_item_venomfang);
+    RegisterSpellScript(spell_item_venomfang_debuff);
+    RegisterSpellScript(spell_item_venomfang_burst);
     RegisterSpellScript(spell_item_potion_of_recklessness);
 }

@@ -116,6 +116,10 @@ enum WarriorSpells
     SPELL_WARRIOR_STORM_BOLT_STUN                   = 132169,
     SPELL_WARRIOR_SUDDEN_DEATH                      = 29725,
     SPELL_WARRIOR_SUDDEN_DEATH_BUFF                 = 52437,
+    SPELL_WARRIOR_TACTICAL_EDGE                     = 1261051,
+    SPELL_WARRIOR_DEEP_WOUNDS_BLEED                 = 262115,
+    SPELL_WARRIOR_DREADNAUGHT                       = 262150,
+    SPELL_WARRIOR_DREADNAUGHT_DAMAGE                = 315961,
     SPELL_WARRIOR_SURGE_OF_ADRENALINE_TALENT        = 1265359,
     SPELL_WARRIOR_SURGE_OF_ADRENALINE_PROC          = 1265560,
     SPELL_WARRIOR_SWEEPING_STRIKES_EXTRA_ATTACK_1   = 12723,
@@ -629,6 +633,12 @@ class spell_warr_colossus_smash : public SpellScript
             TC_LOG_DEBUG("spells.warrior", "Heroic Might: {} Colossus Smash {} spends {} stacks", caster->GetName(), GetSpellInfo()->Id,
                 int32(heroicMight->GetStackAmount()));
         caster->RemoveAurasDueToSpell(SPELL_WARRIOR_HEROIC_MIGHT);
+
+        // Tactical Edge 1261051: "Colossus Smash immediately grants $s1 use of Sudden Death."
+        if (AuraEffect const* tacticalEdge = caster->GetAuraEffect(SPELL_WARRIOR_TACTICAL_EDGE, EFFECT_0))
+            for (int32 i = 0; i < tacticalEdge->GetAmountAsInt(); ++i)
+                caster->CastSpell(caster, SPELL_WARRIOR_SUDDEN_DEATH_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(SPELL_WARRIOR_IN_FOR_THE_KILL, DIFFICULTY_NONE);
         if (!spellInfo)
             return;
@@ -3610,6 +3620,94 @@ class spell_warr_heroic_might : public SpellScript
     }
 };
 
+// 1261062 - Mortal Wounds: "Mortal Strike and Slam critical strikes inflict Deep Wounds at $s1% effectiveness." Heroic Strike
+// 1269383 is the upgraded Slam. Effect 0 is a dummy carrying the effectiveness (100); DB2 procs it on melee abilities and the
+// script keeps the critical strikes of the three spells.
+class spell_warr_mortal_wounds : public AuraScript
+{
+    static constexpr uint32 SPELL_WARRIOR_MORTAL_STRIKE = 12294;
+    static constexpr uint32 SPELL_WARRIOR_SLAM = 1464;
+    static constexpr uint32 SPELL_WARRIOR_HEROIC_STRIKE = 1269383;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_DEEP_WOUNDS_BLEED });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL))
+            return false;
+        return spellInfo->Id == SPELL_WARRIOR_MORTAL_STRIKE || spellInfo->Id == SPELL_WARRIOR_SLAM || spellInfo->Id == SPELL_WARRIOR_HEROIC_STRIKE;
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target || target == GetTarget())
+            return;
+        GetTarget()->CastSpell(target, SPELL_WARRIOR_DEEP_WOUNDS_BLEED, CastSpellExtraArgs(aurEff));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warr_mortal_wounds::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_warr_mortal_wounds::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 7384 - Overpower: Dreadnaught 262150 - "Overpower's impact causes a seismic wave, dealing $315961s1 damage to all enemies in a
+// $315961A1 yd line around your target." Each target Overpower hits sends a wave 315961 (a line from the warrior through that
+// target, effect 0's radius long) that strikes the other enemies in it, not the target that sent it.
+class spell_warr_dreadnaught : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARRIOR_DREADNAUGHT_DAMAGE, EFFECT_0 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_WARRIOR_DREADNAUGHT);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        float const length = sSpellMgr->AssertSpellInfo(SPELL_WARRIOR_DREADNAUGHT_DAMAGE, GetCastDifficulty())->GetEffect(EFFECT_0).CalcRadius(caster, SpellTargetIndex::TargetB).Max;
+        Position dest = caster->GetPosition();
+        float const angle = caster->GetAbsoluteAngle(target);
+        dest.m_positionX += length * std::cos(angle);
+        dest.m_positionY += length * std::sin(angle);
+        dest.m_positionZ = target->GetPositionZ();
+
+        caster->CastSpell(dest, SPELL_WARRIOR_DREADNAUGHT_DAMAGE, CastSpellExtraArgs(GetSpell()).SetCustomArg(target->GetGUID()));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warr_dreadnaught::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 315961 - Dreadnaught (the wave): the target whose Overpower hit sent it is not struck.
+class spell_warr_dreadnaught_damage : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        if (ObjectGuid const* source = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg))
+            targets.remove_if([source](WorldObject const* target) { return target->GetGUID() == *source; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warr_dreadnaught_damage::FilterTargets, EFFECT_0, TARGET_UNIT_RECT_CASTER_TO_DEST_ENEMY);
+    }
+};
+
 void AddSC_warrior_spell_scripts()
 {
     RegisterSpellScript(spell_warr_armored_to_the_teeth);
@@ -3712,4 +3810,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_victorious_state);
     RegisterSpellScript(spell_warr_victory_rush);
     RegisterSpellScript(spell_warr_warriors_wrath);
+    RegisterSpellScript(spell_warr_mortal_wounds);
+    RegisterSpellScript(spell_warr_dreadnaught);
+    RegisterSpellScript(spell_warr_dreadnaught_damage);
 }
