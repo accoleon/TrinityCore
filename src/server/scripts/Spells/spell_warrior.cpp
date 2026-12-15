@@ -2175,7 +2175,11 @@ class spell_warr_violent_outburst : public AuraScript
         if (threshold <= 0)
             return;
 
-        int32 spent = *eventInfo.GetProcSpell()->GetPowerTypeCostAmount(POWER_RAGE) / 10; // db values are 10x the actual rage cost
+        Optional<int32> const cost = eventInfo.GetProcSpell()->GetPowerTypeCostAmount(POWER_RAGE);
+        if (!cost)
+            return;
+
+        int32 spent = *cost / 10; // db values are 10x the actual rage cost
         if (AuraEffect const* seeingRed = target->GetAuraEffect(SPELL_WARRIOR_SEEING_RED, EFFECT_0))
             spent += seeingRed->GetAmountAsInt();
 
