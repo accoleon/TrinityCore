@@ -1,0 +1,10 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_14_29_wor
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM disables WHERE sourceType = 0 AND entry
+PASS  3  db  100 == 100  SELECT Chance FROM spell_proc WHERE SpellId = 16864
+PASS  4  db  5 == 5  SELECT COUNT(*) FROM spell_script_names WHERE (spell_id, Scr
+PASS  5  log  408 > 0  Implosion 196278: .* hits
+PASS  6  log  0 == 0  Implosion 196277: .* result 71
+PASS  7  log  296 > 0  spell 274838 
+PASS  8  log  80 > 0  spell 441591 
+PASS  9  log  20 > 0  caster 17252 .* spell 30213 
+check: 9 passed, 0 failed
