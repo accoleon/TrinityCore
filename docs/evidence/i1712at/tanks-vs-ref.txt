@@ -1,0 +1,435 @@
+######## pull 1 (before 9527b0a2ef)
+Vlaetheikb  Druid-Guardian  against Druid-Guardian 1  (item level 328.1 / 328.0)
+  reference stats: Agility 2546, crit 800, haste 1130, mastery 479, versatility 443
+  our stats: encounter 1, primary Agility, primary_value 2427, crit 785, haste 1227, mastery 423, versatility 415, stamina 65118, item_level 328.1, mana 90928, mana_max 250000
+  active 194.8 s / 158.2 s   damage 94.0 / 60.6 k/s   healing 24.4 / 20.3 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Thrash              damage      54         21    123290        188815    0.7  32852      24750     1.33    45.3  casts high   <<
+Ursoc's Fury        healing      0          0                                  6442       7878     0.82    38.9
+Moonfire            damage      69         38     46126         73851    0.6  15705      17517     0.90    32.1  casts high   <<
+After the Wildfire  healing      0          0                                  5941       5045     1.18    24.9
+Nature's Guardian   healing      0          0                                  8674       4547     1.91    22.4  amount high  <<
+Leech               healing      0          0                                     0       1824     0.00     9.0  missing      <<
+Melee               damage       0          0                                  7628       4697     1.62     8.6  amount high  <<
+Mangle              damage      48         16     55433         41193    1.3  13129       4114     3.19     7.5  casts high   <<
+Spirit's Wrath      damage       0          0                                  9092       3524     2.58     6.5  amount high  <<
+Aessina's Renewal   healing      0          0                                   888        963     0.92     4.8
+  cooldown casts (ours / reference): Barkskin 2/0 (0.59/0.00 per min), Golden Luster 2/0 (0.59/0.00 per min), Incarnation: Guardian of Ursoc 2/0 (0.59/0.00 per min), Lunar Beam 5/0 (1.48/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                            spell     /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Echoing Roar                    1254331  127.6                   55.3                 proc:1254180/77758=75, proc:1254180/164812=70, proc:1254180/swing=61
+Ursoc's Fury                    372505    28.1                   32.6                 proc:377210/77758=95
+Ironfur                         192081    19.2                   98.3                 none=65
+Galactic Guardian               213708    10.7                   10.6                 proc:203964/164812=13, proc:203964/192090=10, proc:203964/33917=5
+Rune of the Versatile Warrior   1287770   10.1                   92.6                 proc:1279599/164812=9, proc:1279599/33917=8, proc:1279599/192090=5
+Dream of Cenarius               372152     4.4                   99.9                 proc:372119/1294976=5, proc:372119/33917=3, proc:372119/372505=3
+Nature's Tenacity               1241764    2.7                   48.1                 proc:1241727/164812=4, proc:1241727/33917=2, proc:1241727/192081=1
+Answered Calling                1308647    2.7                   34.8                 proc:1269614/192081=9
+Gore                            93622      2.4                    6.7                 proc:210706/77758=8
+Arcanoweave Insight             1229746    1.5                   23.7                 proc:1229511/164812=2, proc:1229511/204069=2, proc:1229511/1287663=1
+Xathuux's Last Roar             1254180    0.9                   44.4                 proc:1250564/164812=1, proc:1250564/6795=1, proc:1250564/77758=1
+Barkskin                        22812      0.6                   13.8                 none=2
+Incarnation: Guardian of Ursoc  102558     0.6                   25.5                 none=2
+Golden Luster                   271107     0.6                   19.7                 none=2
+Matted Fur                      385787     0.6                   14.8                 proc:385786/22812=2
+Bear Form                       5487       0.3                  100.0                 pull=1
+Bear Form                       106829     0.3                  100.0                 pull=1
+Elune's Favored                 370588     0.3                  100.0                 pull=1
+Fury of Nature                  370701     0.3                  100.0                 pull=1
+Lycara's Teachings              378991     0.3                  100.0                 pull=1
+After the Wildfire              400734     0.3                  100.0                 pull=1
+Flight Style: Steady            404468     0.3                  100.0                 pull=1
+Gift of an Ancient Guardian     1251877    0.3                   98.3                 spell:192081=1
+Fury of the Dead                1296934    0.3                  100.0                 pull=1
+
+Dalithb  Warrior-Protection  against Warrior-Protection 1  (item level 314.6 / 314.0)
+  reference stats: Strength 2434, crit 653, haste 829, mastery 799, versatility 350
+  our stats: encounter 1, primary Strength, primary_value 2434, crit 730, haste 832, mastery 831, versatility 291, stamina 63813, item_level 314.6, mana 0, mana_max 0
+  active 162.3 s / 158.0 s   damage 56.9 / 98.7 k/s   healing 14.1 / 25.9 k/s   (ours / reference)
+ability           kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Ignore Pain       healing     36         30     72484         90930    0.8  12876      17027     0.76    65.7  amount low    <<
+Thunder Clap      damage       4         16     49145        301246    0.2    970      30086     0.03    37.0  casts low     <<
+Shield Slam       damage      35         43     46749        103694    0.5   8074      27832     0.29    34.2  per-cast low  <<
+Indomitable       healing      0          0                                     0       4416     0.00    17.0  missing       <<
+Leech             healing      0          0                                     0       2942     0.00    11.4  missing       <<
+Revenge           damage      36         40     25478         36216    0.7   4526       9042     0.50    11.1  per-cast low  <<
+Devastator        damage       0          0                                  6617       7481     0.88     9.2
+Lightning Strike  damage       0          0                                  1363       6974     0.20     8.6  amount low    <<
+Pain and Gain     healing      0          0                                  1194       1488     0.80     5.7
+Second Wind       healing      0          0                                     0         40     0.00     0.2
+  cooldown casts (ours / reference): Avatar 4/2 (1.18/0.75 per min), Shield Wall 2/0 (0.59/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %)
+aura                          spell    /min  ref/min  ratio    up%  ref_up%  mark                  top sources
+Thunder Blast                 435615   28.1      8.2   3.41   84.3     38.0  high (review)         proc:456270/190456=35, proc:456270/224324=22, proc:456270/2565=17
+Phalanx                       1278009  16.3     14.2   1.14   69.0     49.7                        proc:1269311/435222=51, proc:1269311/6343=4
+Keep Your Feet on the Ground  438591   15.1      7.9   1.92   90.4     54.5  high (review)         proc:438590/435222=51
+Ignore Pain                   190456   10.7     52.1   0.20   48.1     87.7                        none=36
+Brace For Impact              386029   10.4     16.5   0.63   88.4    100.0                        proc:386030/23922=35
+Best Served Cold              1234772  10.1     15.0   0.67   29.5     46.3                        proc:202560/6572=34
+Rune of Critical Power        1287772   8.9     11.2   0.79   90.0     88.9                        proc:1279599/1300690=6, proc:1279599/6572=6, proc:1279599/23922=4
+Shield Slam!                  224324    6.5     19.5   0.33   12.2     42.9                        proc:236279/swing=22
+Wild Strikes                  392778    6.5      5.6   1.16   94.7     80.2                        proc:382946/swing=22
+Shield Block                  132404    5.0      2.2   2.24   67.0     90.5  high (review)         spell:2565=17
+Revenge!                      5302      4.1      4.1   1.01    9.2     14.4                        proc:5301/435222=5, proc:5301/swing=5, proc:5301/1288538=1
+Vengeful Shield               1300681   4.1      3.8   1.11   21.5     14.2                        spell:6572=14
+Second Wind                   202147    2.4      0.4   6.40   29.6      1.2  high (review)         none=8
+War Machine                   262232    2.4      2.6   0.90   19.4     19.3                        proc:262231/t0=8
+Avatar                        107574    1.2      1.9   0.63   39.5     52.6                        none=4
+Shield Wall                   871       0.6                    7.9           ours only             none=2
+Echoing Roar                  1254331   0.6                    3.9           ours only             proc:1254180/6572=2
+Flight Style: Steady          404468    0.3                  100.0           ours only             pull=1
+Burst of Power                437121    0.3      2.6   0.11    0.0     18.6                        proc:437118/435791=1
+Second Wind                   458245    0.3      0.4   0.80  100.0      1.2  uptime high (review)  pull=1
+Fury of the Dead              1296934   0.3      0.4   0.80  100.0    100.0                        pull=1
+
+######## pull 2 (before 9527b0a2ef)
+Rilaglouc  Druid-Guardian  against Druid-Guardian 1  (item level 320.2 / 328.0)
+  reference stats: Agility 2546, crit 800, haste 1130, mastery 479, versatility 443
+  our stats: encounter 2, primary Agility, primary_value 1965, crit 608, haste 910, mastery 969, versatility 454, stamina 60116, item_level 320.2, mana 89817, mana_max 250000
+  active 174.5 s / 158.2 s   damage 75.2 / 60.6 k/s   healing 49.3 / 20.3 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Thrash              damage      50         21     93298        188815    0.5  22607      24750     0.91    45.3  casts high   <<
+Ursoc's Fury        healing      0          0                                  4485       7878     0.57    38.9  amount low   <<
+Moonfire            damage      27         38     80134         73851    1.1  10485      17517     0.60    32.1  casts low    <<
+After the Wildfire  healing      0          0                                  3664       5045     0.73    24.9  amount low   <<
+Nature's Guardian   healing      0          0                                 14618       4547     3.21    22.4  amount high  <<
+Leech               healing      0          0                                     0       1824     0.00     9.0  missing      <<
+Melee               damage       0          0                                  5906       4697     1.26     8.6  amount high  <<
+Mangle              damage      39         16     70042         41193    1.7  13238       4114     3.22     7.5  casts high   <<
+Spirit's Wrath      damage       0          0                                  3688       3524     1.05     6.5
+Aessina's Renewal   healing      0          0                                  1205        963     1.25     4.8  amount high  <<
+  cooldown casts (ours / reference): Barkskin 4/0 (1.16/0.00 per min), Font of Venomous Rage 1/0 (0.29/0.00 per min), Incarnation: Guardian of Ursoc 2/0 (0.58/0.00 per min), Lunar Beam 4/0 (1.16/0.00 per min), Voracious Heart of Ula'tek 3/0 (0.87/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                            spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Ursoc's Fury                    372505   26.5                   19.4                 proc:377210/77758=91
+Ironfur                         192081   14.8                   96.2                 none=51
+Rune of Burning Haste           1287774  11.6                   92.8                 proc:1279599/164812=15, proc:1279599/77758=4, proc:1279599/1297908=3
+Galactic Guardian               213708    9.6                   19.0                 proc:203964/swing=9, proc:203964/164812=6, proc:203964/192090=5
+Devoured Strength               1305376   6.4                   40.0                 proc:1297761/swing=7, proc:1297761/1305374=6, proc:1297761/77758=4
+Dream Guide                     1278914   5.2                   98.9                 proc:1278886/1294976=4, proc:1278886/1297338=3, proc:1278886/213771=3
+Gore                            93622     4.1                   18.8                 proc:210706/213771=8, proc:210706/77758=6
+Jan'alai's Rite                 1297655   2.9                   61.8                 proc:1297654/164812=2, proc:1297654/33917=2, proc:1297654/1297761=1
+Venomcursed Ascendance          1317581   2.9                   54.6                 proc:1317582/77758=3, proc:1317582/8921=3, proc:1317582/192081=1
+Venomcursed Mastery             1307922   2.6                   41.9                 proc:1307923/33917=3, proc:1307923/77758=3, proc:1307923/1297908=1
+Venomcursed Haste               1307927   2.6                   47.3                 proc:1307928/192081=2, proc:1307928/204069=2, proc:1307928/1297908=1
+Ravage                          441585    2.3                   59.6                 proc:441583/swing=8
+Barkskin                        22812     1.2                   24.0                 none=4
+Matted Fur                      385787    1.2                   13.9                 proc:385786/22812=4
+Akil'zon's Rite                 1297664   1.2                   21.2                 proc:1297654/192081=1, proc:1297654/204069=1, proc:1297654/213771=1
+Answered Calling                1308647   1.2                   15.5                 proc:1269614/192081=4
+Voracious Heart of Ula'tek      1297761   0.9                   22.0                 none=3
+Incarnation: Guardian of Ursoc  102558    0.6                   26.3                 none=2
+Gift of an Ancient Guardian     1251877   0.6                   96.2                 spell:192081=2
+Bear Form                       5487      0.3                  100.0                 pull=1
+Frenzied Regeneration           22842     0.3                    1.5                 none=1
+Bear Form                       106829    0.3                  100.0                 pull=1
+Elune's Favored                 370588    0.3                  100.0                 pull=1
+Fury of Nature                  370701    0.3                  100.0                 pull=1
+Lycara's Teachings              378991    0.3                  100.0                 pull=1
+After the Wildfire              400734    0.3                  100.0                 pull=1
+Flight Style: Steady            404468    0.3                  100.0                 pull=1
+Killing Strikes                 441827    0.3                    0.9                 none=1
+Fury of the Dead                1296934   0.3                  100.0                 pull=1
+Ward of the Uncoiled            1305773   0.3                  100.0                 pull=1
+
+######## pull 3 (before 9527b0a2ef)
+Vlaetheikd  Druid-Guardian  against Druid-Guardian 1  (item level 328.1 / 328.0)
+  reference stats: Agility 2546, crit 800, haste 1130, mastery 479, versatility 443
+  our stats: encounter 3, primary Agility, primary_value 2427, crit 785, haste 1227, mastery 423, versatility 415, stamina 65118, item_level 328.1, mana 88399, mana_max 250000
+  active 189.2 s / 158.2 s   damage 100.6 / 60.6 k/s   healing 27.5 / 20.3 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Thrash              damage      54         21    129345        188815    0.7  36583      24750     1.48    45.3  casts high   <<
+Ursoc's Fury        healing      0          0                                  6554       7878     0.83    38.9
+Moonfire            damage      74         38     47002         73851    0.6  18217      17517     1.04    32.1  casts high   <<
+After the Wildfire  healing      0          0                                  5756       5045     1.14    24.9
+Nature's Guardian   healing      0          0                                 10085       4547     2.22    22.4  amount high  <<
+Leech               healing      0          0                                     0       1824     0.00     9.0  missing      <<
+Melee               damage       0          0                                  8111       4697     1.73     8.6  amount high  <<
+Mangle              damage      38         16     53578         41193    1.3  10664       4114     2.59     7.5  casts high   <<
+Spirit's Wrath      damage       0          0                                 10508       3524     2.98     6.5  amount high  <<
+Aessina's Renewal   healing      0          0                                   933        963     0.97     4.8
+  cooldown casts (ours / reference): Barkskin 2/0 (0.63/0.00 per min), Golden Luster 2/0 (0.63/0.00 per min), Incarnation: Guardian of Ursoc 2/0 (0.63/0.00 per min), Lunar Beam 5/0 (1.57/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                            spell     /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Echoing Roar                    1254331  173.8                   74.0                 proc:1254180/164812=112, proc:1254180/77758=98, proc:1254180/swing=79
+Ursoc's Fury                    372505    30.8                   36.3                 proc:377210/77758=98
+Ironfur                         192081    18.9                   97.9                 none=60
+Galactic Guardian               213708    12.6                   10.6                 proc:203964/164812=17, proc:203964/192090=8, proc:203964/swing=4
+Rune of the Versatile Warrior   1287770   10.7                   89.1                 proc:1279599/164812=11, proc:1279599/192090=5, proc:1279599/33917=5
+Dream of Cenarius               372152     4.4                  100.0                 proc:372119/33917=4, proc:372119/1294976=3, proc:372119/372505=2
+Answered Calling                1308647    4.1                   43.6                 proc:1269614/192081=13
+Arcanoweave Insight             1229746    3.1                   59.1                 proc:1229511/164812=5, proc:1229511/1270292=2, proc:1229511/192081=1
+Nature's Tenacity               1241764    2.5                   49.9                 proc:1241727/33917=4, proc:1241727/164812=2, proc:1241727/271107=1
+Gore                            93622      1.3                    2.3                 proc:210706/77758=4
+Xathuux's Last Roar             1254180    1.3                   62.9                 proc:1250564/211545=2, proc:1250564/33917=1, proc:1250564/77758=1
+Barkskin                        22812      0.6                   14.7                 none=2
+Incarnation: Guardian of Ursoc  102558     0.6                   21.1                 none=2
+Golden Luster                   271107     0.6                   21.0                 none=2
+Matted Fur                      385787     0.6                   15.7                 proc:385786/22812=2
+Bear Form                       5487       0.3                  100.0                 pull=1
+Bear Form                       106829     0.3                  100.0                 pull=1
+Elune's Favored                 370588     0.3                  100.0                 pull=1
+Fury of Nature                  370701     0.3                  100.0                 pull=1
+Lycara's Teachings              378991     0.3                  100.0                 pull=1
+After the Wildfire              400734     0.3                  100.0                 pull=1
+Flight Style: Steady            404468     0.3                  100.0                 pull=1
+Gift of an Ancient Guardian     1251877    0.3                   97.9                 spell:192081=1
+Rune of Lingering               1287665    0.3                    4.2                 proc:1279599/204069=1
+Fury of the Dead                1296934    0.3                  100.0                 pull=1
+
+Dalithd  Warrior-Protection  against Warrior-Protection 1  (item level 314.6 / 314.0)
+  reference stats: Strength 2434, crit 653, haste 829, mastery 799, versatility 350
+  our stats: encounter 3, primary Strength, primary_value 2434, crit 730, haste 832, mastery 831, versatility 291, stamina 63813, item_level 314.6, mana 0, mana_max 0
+  active 153.5 s / 158.0 s   damage 57.3 / 98.7 k/s   healing 13.1 / 25.9 k/s   (ours / reference)
+ability           kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Ignore Pain       healing     31         30     70806         90930    0.8  11497      17027     0.68    65.7  amount low  <<
+Thunder Clap      damage       4         16     34798        301246    0.1    729      30086     0.02    37.0  casts low   <<
+Shield Slam       damage      29         43     41005        103694    0.4   6228      27832     0.22    34.2  casts low   <<
+Indomitable       healing      0          0                                     0       4416     0.00    17.0  missing     <<
+Leech             healing      0          0                                     0       2942     0.00    11.4  missing     <<
+Revenge           damage      33         40     31296         36216    0.9   5409       9042     0.60    11.1  amount low  <<
+Devastator        damage       0          0                                  6664       7481     0.89     9.2
+Lightning Strike  damage       0          0                                  1511       6974     0.22     8.6  amount low  <<
+Pain and Gain     healing      0          0                                  1601       1488     1.08     5.7
+Second Wind       healing      0          0                                     3         40     0.08     0.2
+  cooldown casts (ours / reference): Avatar 4/2 (1.26/0.75 per min), Shield Wall 2/0 (0.63/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %)
+aura                          spell    /min  ref/min  ratio    up%  ref_up%  mark                  top sources
+Thunder Blast                 435615   26.4      8.2   3.20   88.3     38.0  high (review)         proc:456270/190456=30, proc:456270/224324=19, proc:456270/2565=14
+Phalanx                       1278009  16.0     14.2   1.13   69.5     49.7                        proc:1269311/435222=47, proc:1269311/6343=4
+Keep Your Feet on the Ground  438591   14.8      7.9   1.88   86.7     54.5  high (review)         proc:438590/435222=47
+Ignore Pain                   190456    9.7     52.1   0.19   40.2     87.7                        none=31
+Best Served Cold              1234772   9.4     15.0   0.63   27.3     46.3                        proc:202560/6572=30
+Brace For Impact              386029    9.1     16.5   0.55   90.7    100.0                        proc:386030/23922=29
+Rune of Critical Power        1287772   8.5     11.2   0.75   87.2     88.9                        proc:1279599/435222=11, proc:1279599/6572=4, proc:1279599/1297338=2
+Wild Strikes                  392778    6.6      5.6   1.17   95.4     80.2                        proc:382946/swing=21
+Shield Slam!                  224324    6.0     19.5   0.31    8.6     42.9                        proc:236279/swing=19
+Revenge!                      5302      4.4      4.1   1.07    8.6     14.4                        proc:5301/swing=7, proc:5301/435222=4, proc:5301/6343=1
+Shield Block                  132404    4.4      2.2   1.96   58.7     90.5  high (review)         spell:2565=14
+Vengeful Shield               1300681   4.4      3.8   1.17   25.5     14.2                        spell:6572=14
+War Machine                   262232    2.5      2.6   0.96   18.9     19.3                        proc:262231/t0=8
+Second Wind                   202147    2.2      0.4   5.95   17.4      1.2  high (review)         none=7
+Avatar                        107574    1.3      1.9   0.67   41.9     52.6                        none=4
+Shield Wall                   871       0.6                    8.4           ours only             none=2
+Flight Style: Steady          404468    0.3                  100.0           ours only             pull=1
+Second Wind                   458245    0.3      0.4   0.85  100.0      1.2  uptime high (review)  pull=1
+Fury of the Dead              1296934   0.3      0.4   0.85  100.0    100.0                        pull=1
+
+######## pull 4 (after be179b6786)
+Vlaetheike  Druid-Guardian  against Druid-Guardian 1  (item level 328.1 / 328.0)
+  reference stats: Agility 2546, crit 800, haste 1130, mastery 479, versatility 443
+  our stats: encounter 4, primary Agility, primary_value 2443, crit 785, haste 1227, mastery 423, versatility 415, stamina 65143, item_level 328.1, mana 103818, mana_max 250000
+  active 173.0 s / 158.2 s   damage 81.4 / 60.6 k/s   healing 28.4 / 20.3 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Thrash              damage      50         21    117686        188815    0.6  29460      24750     1.19    45.3  casts high   <<
+Ursoc's Fury        healing      0          0                                  5182       7878     0.66    38.9  amount low   <<
+Moonfire            damage      63         38     46981         73851    0.6  14818      17517     0.85    32.1  casts high   <<
+After the Wildfire  healing      0          0                                  6302       5045     1.25    24.9
+Nature's Guardian   healing      0          0                                 10547       4547     2.32    22.4  amount high  <<
+Leech               healing      0          0                                     0       1824     0.00     9.0  missing      <<
+Melee               damage       0          0                                  7882       4697     1.68     8.6  amount high  <<
+Mangle              damage      40         16     55040         41193    1.3  11022       4114     2.68     7.5  casts high   <<
+Spirit's Wrath      damage       0          0                                  3324       3524     0.94     6.5
+Aessina's Renewal   healing      0          0                                   365        963     0.38     4.8  amount low   <<
+  cooldown casts (ours / reference): Barkskin 2/0 (0.60/0.00 per min), Golden Luster 2/0 (0.60/0.00 per min), Incarnation: Guardian of Ursoc 2/0 (0.60/0.00 per min), Lunar Beam 5/0 (1.50/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                            spell     /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Echoing Roar                    1254331  152.6                   70.1                 proc:1254180/164812=90, proc:1254180/77758=86, proc:1254180/414613=82
+Ursoc's Fury                    372505    26.4                   27.6                 proc:377210/77758=88
+Ironfur                         192081    16.8                   98.2                 none=56
+Galactic Guardian               213708    10.8                   14.6                 proc:203964/164812=13, proc:203964/192090=7, proc:203964/swing=4
+Rune of the Versatile Warrior   1287770    8.7                   89.9                 proc:1279599/164812=17, proc:1279599/1270292=3, proc:1279599/77758=3
+Dream of Cenarius               372152     6.0                   98.1                 proc:372119/1294976=7, proc:372119/1315732=5, proc:372119/372505=3
+Nature's Tenacity               1241764    4.8                   78.6                 proc:1241727/164812=6, proc:1241727/204069=2, proc:1241727/33917=2
+Arcanoweave Insight             1229746    1.8                   34.8                 proc:1229511/164812=4, proc:1229511/211545=1, proc:1229511/271107=1
+Answered Calling                1308647    1.8                   19.9                 proc:1269614/192081=6
+Gore                            93622      1.5                    4.6                 proc:210706/77758=5
+Xathuux's Last Roar             1254180    1.2                   60.1                 proc:1250564/204066=1, proc:1250564/33917=1, proc:1250564/6795=1
+Barkskin                        22812      0.6                   14.0                 none=2
+Incarnation: Guardian of Ursoc  102558     0.6                   24.6                 none=2
+Golden Luster                   271107     0.6                   20.0                 none=2
+Matted Fur                      385787     0.6                   15.0                 proc:385786/22812=2
+Bear Form                       5487       0.3                  100.0                 pull=1
+Bear Form                       106829     0.3                  100.0                 pull=1
+Elune's Favored                 370588     0.3                  100.0                 pull=1
+Fury of Nature                  370701     0.3                  100.0                 pull=1
+Lycara's Teachings              378991     0.3                  100.0                 pull=1
+After the Wildfire              400734     0.3                  100.0                 pull=1
+Flight Style: Steady            404468     0.3                  100.0                 pull=1
+Gift of an Ancient Guardian     1251877    0.3                   98.2                 spell:192081=1
+Fury of the Dead                1296934    0.3                  100.0                 pull=1
+
+Dalithe  Warrior-Protection  against Warrior-Protection 1  (item level 314.6 / 314.0)
+  reference stats: Strength 2434, crit 653, haste 829, mastery 799, versatility 350
+  our stats: encounter 4, primary Strength, primary_value 2434, crit 730, haste 832, mastery 831, versatility 291, stamina 63813, item_level 314.6, mana 0, mana_max 0
+  active 160.0 s / 158.0 s   damage 58.4 / 98.7 k/s   healing 19.9 / 25.9 k/s   (ours / reference)
+ability           kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Ignore Pain       healing     39         30     92744         90930    1.0  18109      17027     1.06    65.7  casts high    <<
+Thunder Clap      damage      31         16     59928        301246    0.2   9301      30086     0.31    37.0  casts high    <<
+Shield Slam       damage      40         43     66586        103694    0.6  13335      27832     0.48    34.2  per-cast low  <<
+Indomitable       healing      0          0                                     0       4416     0.00    17.0  missing       <<
+Leech             healing      0          0                                     0       2942     0.00    11.4  missing       <<
+Revenge           damage      33         40     30209         36216    0.8   4991       9042     0.55    11.1  amount low    <<
+Devastator        damage       0          0                                  6357       7481     0.85     9.2
+Lightning Strike  damage       0          0                                  4395       6974     0.63     8.6  amount low    <<
+Pain and Gain     healing      0          0                                  1768       1488     1.19     5.7
+Second Wind       healing      0          0                                     0         40     0.00     0.2
+  cooldown casts (ours / reference): Avatar 4/2 (1.20/0.75 per min), Shield Wall 1/0 (0.30/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %)
+aura                          spell    /min  ref/min  ratio    up%  ref_up%  mark                  top sources
+Seeing Red                    386486   27.0     53.6   0.50   95.4     96.8                        proc:386477/190456=49, proc:386477/6572=19, proc:386477/2565=15
+Phalanx                       1278009  15.0     14.2   1.06   58.8     49.7                        proc:1269311/6343=31, proc:1269311/435222=19
+Ignore Pain                   190456   14.7     52.1   0.28   87.4     87.7                        none=39, proc:386478/23922=10
+Brace For Impact              386029   12.0     16.5   0.73   89.4    100.0                        proc:386030/23922=40
+Shield Slam!                  224324    9.9     19.5   0.51   20.6     42.9                        proc:236279/swing=25, proc:384041/6572=4, proc:384041/435222=2
+Rune of Critical Power        1287772   9.9     11.2   0.88   94.7     88.9                        proc:1279599/6343=6, proc:1279599/435222=5, proc:1279599/1297338=4
+Best Served Cold              1234772   8.4     15.0   0.56   30.2     46.3                        proc:202560/6572=28
+Wild Strikes                  392778    6.6      5.6   1.18   94.3     80.2                        proc:382946/swing=22
+Shield Block                  132404    6.0      2.2   2.67   78.8     90.5  high (review)         spell:2565=15, spell:385952=5
+Thunder Blast                 435615    5.7      8.2   0.69   30.3     38.0                        proc:435607/23922=14, proc:456270/1160=5
+Keep Your Feet on the Ground  438591    5.7      7.9   0.73   46.5     54.5                        proc:438590/435222=19
+Revenge!                      5302      4.8      4.1   1.17   11.3     14.4                        proc:5301/swing=8, proc:5301/6343=5, proc:5301/23922=1
+Vengeful Shield               1300681   4.2      3.8   1.12   22.2     14.2                        spell:6572=14
+Violent Outburst              386478    3.3      3.4   0.98   16.2     13.1                        proc:386477/6572=5, proc:386477/190456=4, proc:386477/163201=1
+War Machine                   262232    2.4      2.6   0.92   18.2     19.3                        proc:262231/t0=8
+Burst of Power                437121    1.5      2.6   0.57    1.4     18.6                        proc:437118/435791=5
+Avatar                        107574    1.2      1.9   0.64   40.1     52.6                        none=4
+Echoing Roar                  1254331   0.9                    4.0           ours only             proc:1254180/6343=3
+Second Wind                   202147    0.6      0.4   1.62    3.3      1.2  high (review)         none=1, pull=1
+Shield Wall                   871       0.3                    4.0           ours only             none=1
+Flight Style: Steady          404468    0.3                  100.0           ours only             pull=1
+Second Wind                   458245    0.3      0.4   0.81  100.0      1.2  uptime high (review)  pull=1
+Fury of the Dead              1296934   0.3      0.4   0.81  100.0    100.0                        pull=1
+
+######## pull 5 (after be179b6786)
+Vlaetheikg  Druid-Guardian  against Druid-Guardian 1  (item level 328.1 / 328.0)
+  reference stats: Agility 2546, crit 800, haste 1130, mastery 479, versatility 443
+  our stats: encounter 5, primary Agility, primary_value 2427, crit 785, haste 1227, mastery 423, versatility 415, stamina 65118, item_level 328.1, mana 99189, mana_max 250000
+  active 193.7 s / 158.2 s   damage 85.5 / 60.6 k/s   healing 29.4 / 20.3 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Thrash              damage      55         21    113417        188815    0.6  31589      24750     1.28    45.3  casts high   <<
+Ursoc's Fury        healing      0          0                                  6312       7878     0.80    38.9
+Moonfire            damage      68         38     46516         73851    0.6  16018      17517     0.91    32.1  casts high   <<
+After the Wildfire  healing      0          0                                  4204       5045     0.83    24.9
+Nature's Guardian   healing      0          0                                 10789       4547     2.37    22.4  amount high  <<
+Leech               healing      0          0                                     0       1824     0.00     9.0  missing      <<
+Melee               damage       0          0                                  7691       4697     1.64     8.6  amount high  <<
+Mangle              damage      47         16     49031         41193    1.2  11670       4114     2.84     7.5  casts high   <<
+Spirit's Wrath      damage       0          0                                  2385       3524     0.68     6.5  amount low   <<
+Aessina's Renewal   healing      0          0                                   700        963     0.73     4.8  amount low   <<
+  cooldown casts (ours / reference): Barkskin 2/0 (0.61/0.00 per min), Golden Luster 2/0 (0.61/0.00 per min), Incarnation: Guardian of Ursoc 2/0 (0.61/0.00 per min), Lunar Beam 5/0 (1.52/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                            spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Echoing Roar                    1254331  94.2                   37.4                 proc:1254180/77758=65, proc:1254180/33917=48, proc:1254180/164812=43
+Ursoc's Fury                    372505   29.8                   34.7                 proc:377210/77758=98
+Ironfur                         192081   17.3                   98.0                 none=57
+Rune of the Versatile Warrior   1287770  11.2                   90.3                 proc:1279599/164812=13, proc:1279599/1270292=8, proc:1279599/192090=5
+Galactic Guardian               213708   10.0                    8.6                 proc:203964/164812=13, proc:203964/swing=7, proc:203964/192090=4
+Dream of Cenarius               372152    4.3                   96.3                 proc:372119/1294976=7, proc:372119/33917=3, proc:372119/372505=3
+Nature's Tenacity               1241764   3.6                   62.1                 proc:1241727/164812=4, proc:1241727/77758=3, proc:1241727/33917=2
+Gore                            93622     2.4                    6.7                 proc:210706/77758=8
+Answered Calling                1308647   1.5                   15.3                 proc:1269614/192081=5
+Arcanoweave Insight             1229746   1.2                   30.0                 proc:1229511/1287663=2, proc:1229511/164812=2
+Barkskin                        22812     0.6                   14.2                 none=2
+Incarnation: Guardian of Ursoc  102558    0.6                   23.8                 none=2
+Golden Luster                   271107    0.6                   20.3                 none=2
+Matted Fur                      385787    0.6                   15.2                 proc:385786/22812=2
+Xathuux's Last Roar             1254180   0.6                   30.4                 proc:1250564/414613=1, proc:1250564/77758=1
+Bear Form                       5487      0.3                  100.0                 pull=1
+Bear Form                       106829    0.3                  100.0                 pull=1
+Elune's Favored                 370588    0.3                  100.0                 pull=1
+Fury of Nature                  370701    0.3                  100.0                 pull=1
+Lycara's Teachings              378991    0.3                  100.0                 pull=1
+After the Wildfire              400734    0.3                  100.0                 pull=1
+Flight Style: Steady            404468    0.3                  100.0                 pull=1
+Gift of an Ancient Guardian     1251877   0.3                   98.0                 spell:192081=1
+Fury of the Dead                1296934   0.3                  100.0                 pull=1
+
+Dalithg  Warrior-Protection  against Warrior-Protection 1  (item level 314.6 / 314.0)
+  reference stats: Strength 2434, crit 653, haste 829, mastery 799, versatility 350
+  our stats: encounter 5, primary Strength, primary_value 2434, crit 730, haste 832, mastery 831, versatility 291, stamina 63813, item_level 314.6, mana 0, mana_max 0
+  active 159.6 s / 158.0 s   damage 60.4 / 98.7 k/s   healing 13.8 / 25.9 k/s   (ours / reference)
+ability           kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Ignore Pain       healing     34         30     71668         90930    0.8  12340      17027     0.72    65.7  amount low    <<
+Thunder Clap      damage      25         16     59121        301246    0.2   7485      30086     0.25    37.0  casts high    <<
+Shield Slam       damage      44         43     71215        103694    0.7  15868      27832     0.57    34.2  per-cast low  <<
+Indomitable       healing      0          0                                     0       4416     0.00    17.0  missing       <<
+Leech             healing      0          0                                     0       2942     0.00    11.4  missing       <<
+Revenge           damage      34         40     31557         36216    0.9   5433       9042     0.60    11.1  amount low    <<
+Devastator        damage       0          0                                  7043       7481     0.94     9.2
+Lightning Strike  damage       0          0                                  4846       6974     0.69     8.6  amount low    <<
+Pain and Gain     healing      0          0                                  1480       1488     0.99     5.7
+Second Wind       healing      0          0                                     0         40     0.00     0.2
+  cooldown casts (ours / reference): Avatar 4/2 (1.22/0.75 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %)
+aura                          spell    /min  ref/min  ratio    up%  ref_up%  mark                  top sources
+Seeing Red                    386486   26.7     53.6   0.50   92.4     96.8                        proc:386477/190456=44, proc:386477/6572=22, proc:386477/2565=15
+Ignore Pain                   190456   13.4     52.1   0.26   72.4     87.7                        none=34, proc:386478/23922=10
+Phalanx                       1278009  13.4     14.2   0.94   57.4     49.7                        proc:1269311/6343=25, proc:1269311/435222=19
+Brace For Impact              386029   12.8     16.5   0.77   90.7    100.0                        proc:386030/23922=42
+Shield Slam!                  224324   12.2     19.5   0.62   27.1     42.9                        proc:236279/swing=25, proc:384041/6343=5, proc:384041/6572=5
+Best Served Cold              1234772  10.0     15.0   0.67   33.6     46.3                        proc:202560/6572=33
+Rune of Critical Power        1287772   8.5     11.2   0.76   90.0     88.9                        proc:1279599/224324=7, proc:1279599/435222=5, proc:1279599/6572=4
+Wild Strikes                  392778    6.7      5.6   1.19   93.2     80.2                        proc:382946/swing=22
+Shield Block                  132404    6.1      2.2   2.70   78.5     90.5  high (review)         spell:2565=15, spell:385952=5
+Thunder Blast                 435615    6.1      8.2   0.74   35.5     38.0                        proc:435607/23922=15, proc:456270/1160=5
+Keep Your Feet on the Ground  438591    5.8      7.9   0.73   47.2     54.5                        proc:438590/435222=19
+Revenge!                      5302      3.6      4.1   0.88    6.2     14.4                        proc:5301/swing=9, proc:5301/6343=2, proc:5301/23922=1
+Vengeful Shield               1300681   3.6      3.8   0.97   15.4     14.2                        spell:6572=12
+Violent Outburst              386478    3.0      3.4   0.90   22.5     13.1                        proc:386477/190456=6, proc:386477/163201=2, proc:386477/2565=2
+War Machine                   262232    2.4      2.6   0.93   19.5     19.3                        proc:262231/t0=8
+Burst of Power                437121    1.5      2.6   0.58    2.0     18.6                        proc:437118/435791=5
+Avatar                        107574    1.2      1.9   0.65   40.5     52.6                        none=4
+Flight Style: Steady          404468    0.3                  100.0           ours only             pull=1
+Second Wind                   458245    0.3      0.4   0.82  100.0      1.2  uptime high (review)  pull=1
+Fury of the Dead              1296934   0.3      0.4   0.82  100.0    100.0                        pull=1
+
+######## pull 6 (after be179b6786)
+Rilaglouf  Druid-Guardian  against Druid-Guardian 1  (item level 320.2 / 328.0)
+  reference stats: Agility 2546, crit 800, haste 1130, mastery 479, versatility 443
+  our stats: encounter 6, primary Agility, primary_value 1965, crit 608, haste 910, mastery 969, versatility 454, stamina 60116, item_level 320.2, mana 102822, mana_max 250000
+  active 181.4 s / 158.2 s   damage 77.9 / 60.6 k/s   healing 47.7 / 20.3 k/s   (ours / reference)
+ability             kind     casts  ref_casts  per_cast  ref_per_cast  ratio  per_s  ref_per_s  ratio_s  share%  flag
+Thrash              damage      49         21     98789        188815    0.5  23674      24750     0.96    45.3  casts high   <<
+Ursoc's Fury        healing      0          0                                  4771       7878     0.61    38.9  amount low   <<
+Moonfire            damage      28         38     75851         73851    1.0  10387      17517     0.59    32.1  casts low    <<
+After the Wildfire  healing      0          0                                  4893       5045     0.97    24.9
+Nature's Guardian   healing      0          0                                 15746       4547     3.46    22.4  amount high  <<
+Leech               healing      0          0                                     0       1824     0.00     9.0  missing      <<
+Melee               damage       0          0                                  6734       4697     1.43     8.6  amount high  <<
+Mangle              damage      41         16     56553         41193    1.4  11340       4114     2.76     7.5  casts high   <<
+Spirit's Wrath      damage       0          0                                  4981       3524     1.41     6.5  amount high  <<
+Aessina's Renewal   healing      0          0                                  1737        963     1.80     4.8  amount high  <<
+  cooldown casts (ours / reference): Barkskin 1/0 (0.29/0.00 per min), Font of Venomous Rage 1/0 (0.29/0.00 per min), Incarnation: Guardian of Ursoc 2/0 (0.59/0.00 per min), Lunar Beam 4/0 (1.17/0.00 per min), Voracious Heart of Ula'tek 3/0 (0.88/0.00 per min)
+  own auras (applications + refreshes per minute, uptime % of the time present; reference: totalUses per minute, uptime %); no reference buffs stored: wcl-ref buffs ENCOUNTER --player LABEL
+aura                            spell    /min  ref/min  ratio    up%  ref_up%  mark  top sources
+Ursoc's Fury                    372505   25.5                   14.4                 proc:377210/77758=87
+Ironfur                         192081   16.4                   97.5                 none=56
+Rune of Burning Haste           1287774   9.7                   91.1                 proc:1279599/164812=15, proc:1279599/192090=5, proc:1279599/1297338=4
+Galactic Guardian               213708    9.4                   12.6                 proc:203964/164812=8, proc:203964/192090=6, proc:203964/77758=5
+Devoured Strength               1305376   6.2                   38.7                 proc:1297761/33917=6, proc:1297761/swing=6, proc:1297761/77758=5
+Dream Guide                     1278914   5.3                   98.9                 proc:1278886/1294976=4, proc:1278886/372505=4, proc:1278886/1315732=2
+Gore                            93622     4.1                   15.2                 proc:210706/77758=10, proc:210706/213771=4
+Ravage                          441585    2.9                   56.5                 proc:441583/swing=10
+Jan'alai's Rite                 1297655   2.1                   38.9                 proc:1297654/77758=2, proc:1297654/1297908=1, proc:1297654/164812=1
+Venomcursed Mastery             1307922   2.1                   37.5                 proc:1307923/8921=3, proc:1307923/77758=2, proc:1307923/204069=1
+Answered Calling                1308647   2.1                   23.1                 proc:1269614/192081=7
+Venomcursed Ascendance          1317581   2.1                   41.1                 proc:1317582/33917=2, proc:1317582/77758=2, proc:1317582/192081=1
+Akil'zon's Rite                 1297664   1.8                   26.7                 proc:1297654/192081=2, proc:1297654/93622=2, proc:1297654/1297761=1
+Venomcursed Haste               1307927   1.8                   34.3                 proc:1307928/213771=2, proc:1307928/33917=2, proc:1307928/77758=1
+Voracious Heart of Ula'tek      1297761   0.9                   21.5                 none=3
+Incarnation: Guardian of Ursoc  102558    0.6                   25.6                 none=2
+Bear Form                       5487      0.3                  100.0                 pull=1
+Barkskin                        22812     0.3                    6.9                 none=1
+Bear Form                       106829    0.3                  100.0                 pull=1
+Elune's Favored                 370588    0.3                  100.0                 pull=1
+Fury of Nature                  370701    0.3                  100.0                 pull=1
+Lycara's Teachings              378991    0.3                  100.0                 pull=1
+Matted Fur                      385787    0.3                    4.8                 proc:385786/22812=1
+After the Wildfire              400734    0.3                  100.0                 pull=1
+Flight Style: Steady            404468    0.3                  100.0                 pull=1
+Killing Strikes                 441827    0.3                    1.0                 none=1
+Gift of an Ancient Guardian     1251877   0.3                   97.5                 spell:192081=1
+Fury of the Dead                1296934   0.3                  100.0                 pull=1
+Ward of the Uncoiled            1305773   0.3                  100.0                 pull=1
+

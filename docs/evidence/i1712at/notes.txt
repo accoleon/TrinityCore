@@ -1,0 +1,38 @@
+i1712at - The Twin Fangs (3421) raid finder: Protection Warrior and Guardian mitigation/damage, the twins' first swing
+
+Waves (3 concurrent raids each: vNkXcCVTYx2p8BZD#1, YrXcwT3CxzbGtPQg#6, vNkXcCVTYx2p8BZD#1; before.stage / after.stage
+are the i1712as stage files, suffixes b c d and e f g):
+  before = 9527b0a2ef (bots tip)   pulls 1-3
+  after  = be179b6786              pulls 4-6
+Per pull: pulls-summary.txt (summary.py over bots-events.sqlite + Server.log windows); --ref: pullN-ref.txt/.json;
+each tank against its reference player: tanks-vs-ref.txt.
+
+Protection Warrior causes (read on Dalithb, pull 1; talents from character_trait_entry mapped through TraitNodeEntry):
+ 1. Violent Outburst 386477 (talent held) had no script: Seeing Red 386486 never counted Rage, Violent Outburst
+    386478 (+200% Shield Slam, +50% Rage, grants Ignore Pain) never came (retail 9 per kill, hits 220-330k).
+ 2. Strategist 384041 rolled its own dummy amount (0): it never reset Shield Slam. The chance is Devastator's
+    effect 1 (tooltip $236279s2, 25%).
+ 3. Ignore Pain 190456 had no script: the absorb took 100% of each hit (DB2 effect 1: 50%) and a recast replaced
+    the absorb left (Protection: accumulates up to effect 3 = 30% of max health). Uptime 40-48% vs retail 87.7%.
+ 4. Shield Block 132404: Shield Charge never granted it ("granting you Shield Block"), a recast reset it to 8 s.
+    Retail: 7 casts held it 5.1 -> 77.1 s (72 s), so the recast adds the full duration and Shield Charge grants it.
+ 5. Snap Induction 456270 (Thunder Blast on Demoralizing Shout) procced on every helpful cast (Ignore Pain, Shield
+    Block, Shield Slam!): Thunder Blast 435615 28.1/min vs 8.2/min, Thunder Clap 4 casts vs 16.
+ 6. Lightning Strikes 434969 skipped Thunder Blast 435222 (a Thunder Clap): Lightning Strike 1.4k/s vs 7.0k/s.
+ Shield Block +30% (132404 effect 1, +10 Phalanx = 40): applies. Shield Slam non-crit hits with Shield Block up
+ are 25-41k (ours) vs retail low cluster 21-44k; aura metric apply rows carry amount1 40.
+Residual Shield Slam gap after the fix (66.6k / 71.2k per cast vs 103.7k): the crit cluster. Ours: non-crit
+~33k, crit 55-94k (x2.0), VO 148-278k; retail: non-crit 21-44k, crit 57-99k (x2.6-2.8), VO 225-334k; ours
+crits 13-14 of 37-40 casts vs retail ~19 of 43. Not traced in this run.
+
+Guardian (read only for the mitigation side): armor per twin melee from the damage-taken payload is 1116 base
+(Bear Form +220% applied) + 3466 per Ironfur stack; 1-5 stacks seen (4582-18094). Ironfur 98% uptime, 17-19/min.
+Frenzied Regeneration gate moved 60 -> 75% health: still 0 casts by Vlaetheik in the after wave (the vNkX
+reference Guardian casts 0 too; YrXc 2; vA1k on cooldown). Rage of the Sleeper is not in the build.
+
+Twins: boss_twin_fangs::JustEngagedWith sets the attack timer to 1.5 s (retail first twin melee 1.5-2.2 s in
+6 kills, wcl-ref events --ability 1 --kills 6). Clotted Bolt / Concentrated Spittle at t=0.0: before 2, 2, 1;
+after 0, 0, 0. Remaining after-wave casts: pull 4 four Clotted Bolts on Dalithe at 108.1-113.8 s, all while it
+soaked Stone Breaker slam points (673.6,-10.8) / (674.2,-15.8) 28.8-30.9 yd from Ithraz after the first slam's
+knockback (casts.py trace, 103.5-110.5 s): the slam points the boss script picks lie at the melee reach's edge.
+Reference casts: vNkX 12 (Clotted Bolt 10, Spittle 2), YrXc 4; ours 0-4 per pull (pass at <= 1.33 of reference).

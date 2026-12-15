@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_13_world_warrior_protection_violent_outburst_ignore_pain.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_13_characters_bot_rotation_tank_mitigation.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_warr_ignore_pain','spell_warr_violent_outburst','spell_warr_violent_outburst_buff','spell_warr_snap_induction_proc')" == 4
+log "spell_warr_(ignore_pain|violent_outburst|snap_induction)" == 0
