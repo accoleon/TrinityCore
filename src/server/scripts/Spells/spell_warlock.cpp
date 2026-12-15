@@ -149,12 +149,21 @@ enum WarlockDemonologySummons
     SPELL_WARLOCK_WILD_IMP_SUMMON                   = 104317,
     SPELL_WARLOCK_FEL_FIREBOLT                      = 104318,
     SPELL_WARLOCK_CALL_DREADSTALKERS_SUMMON         = 364750,
-    SPELL_WARLOCK_DREADSTALKER_CHARGE               = 194247
+    SPELL_WARLOCK_DREADSTALKER_CHARGE               = 194247,
+    SPELL_WARLOCK_IMP_GANG_BOSS                     = 1250768,
+    SPELL_WARLOCK_IMP_GANG_BOSS_BUFF                = 1250772,
+    SPELL_WARLOCK_INFERNAL_RAPIDITY                 = 1263941,
+    SPELL_WARLOCK_HELLBENT_COMMANDER                = 1250897,
+    SPELL_WARLOCK_HELLBENT_COMMANDER_BUFF           = 1281559,
+    SPELL_WARLOCK_ANTORAN_ARMAMENTS                 = 1250921,
+    SPELL_WARLOCK_ANTORAN_ARMAMENTS_TYRANT          = 1251000,
+    SPELL_WARLOCK_DEMONIC_POWER_TYRANT              = 1276788
 };
 
 enum WarlockDemonologyCreatures
 {
-    NPC_WARLOCK_WILD_IMP                            = 55659
+    NPC_WARLOCK_WILD_IMP                            = 55659,
+    NPC_WARLOCK_DREADSTALKER                        = 98035
 };
 
 enum WarlockDemonologyData
@@ -842,6 +851,29 @@ class spell_warl_hand_of_guldan : public SpellScript
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringSpell = GetSpell()
             });
+
+        // Imp Gang Boss: the talent's effect 0 counts the imps of this cast that get the damage buff; the imps of this
+        // cast are the caster's newest ones
+        if (AuraEffect const* gangBoss = caster->GetAuraEffect(SPELL_WARLOCK_IMP_GANG_BOSS, EFFECT_0))
+        {
+            std::list<TempSummon*> imps;
+            caster->GetAllMinionsByEntry(imps, NPC_WARLOCK_WILD_IMP);
+            std::vector<TempSummon*> newest(imps.begin(), imps.end());
+            std::erase_if(newest, [](TempSummon const* imp) { return !imp->IsAlive() || !imp->IsInWorld(); });
+            std::ranges::sort(newest, std::greater<>(), [](TempSummon const* imp) { return imp->GetGUID().GetCounter(); });
+            if (newest.size() > size_t(shards))
+                newest.resize(size_t(shards));
+            int32 bosses = std::max<int32>(gangBoss->GetAmount(), 0);
+            for (TempSummon* imp : newest)
+            {
+                if (bosses-- <= 0)
+                    break;
+                caster->CastSpell(imp, SPELL_WARLOCK_IMP_GANG_BOSS_BUFF, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
+            }
+        }
     }
 
     void Register() override
@@ -966,6 +998,48 @@ namespace spell_warl_demonic_core_impl
     }
 }
 
+// Hellbent Commander 1250897: the owner's buff 1281559 carries effect 0 (summons) and effect 1 (pet) once per demon the owner
+// controls: its pet and its demon guardians. Each demonology guardian recounts once a second and on its last update.
+namespace spell_warl_hellbent_commander_impl
+{
+    void Refresh(Unit* owner, Unit const* leaving)
+    {
+        if (!owner || !owner->IsInWorld() || !owner->HasAura(SPELL_WARLOCK_HELLBENT_COMMANDER))
+            return;
+
+        int32 demons = 0;
+        for (Unit const* controlled : owner->m_Controlled)
+            if (controlled && controlled != leaving && controlled->IsAlive() && controlled->IsInWorld()
+                && !controlled->IsDuringRemoveFromWorld() && controlled->GetCreatureType() == CREATURE_TYPE_DEMON)
+                ++demons;
+
+        if (!demons)
+        {
+            owner->RemoveAurasDueToSpell(SPELL_WARLOCK_HELLBENT_COMMANDER_BUFF);
+            return;
+        }
+
+        Aura* buff = owner->GetAura(SPELL_WARLOCK_HELLBENT_COMMANDER_BUFF);
+        if (!buff)
+        {
+            owner->CastSpell(owner, SPELL_WARLOCK_HELLBENT_COMMANDER_BUFF, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK
+            });
+            buff = owner->GetAura(SPELL_WARLOCK_HELLBENT_COMMANDER_BUFF);
+        }
+        if (!buff)
+            return;
+
+        for (SpellEffIndex effIndex : { EFFECT_0, EFFECT_1 })
+            if (AuraEffect* effect = buff->GetEffect(effIndex))
+            {
+                int32 const amount = effect->GetSpellEffectInfo().CalcValue(owner) * demons;
+                if (effect->GetAmount() != amount)
+                    effect->ChangeAmount(amount);
+            }
+    }
+}
+
 // Demonology guardians fight the enemy their owner fights: the owner's victim, then its selection,
 // then the enemy in combat with the owner that it has the most threat on. They never pick a fight
 // of their own (no line-of-sight aggro), and with nothing to fight they follow the owner.
@@ -974,6 +1048,24 @@ struct npc_warl_demonology_guardian : public ScriptedAI
     npc_warl_demonology_guardian(Creature* creature, float chaseDistance) : ScriptedAI(creature), _chaseDistance(chaseDistance) { }
 
     void MoveInLineOfSight(Unit* /*who*/) override { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        spell_warl_hellbent_commander_impl::Refresh(summoner->ToUnit(), nullptr);
+    }
+
+    // the owner's Hellbent Commander count: once a second, and without this guardian on its last update
+    void UpdateHellbentCommander(Unit* owner, uint32 diff)
+    {
+        bool const leaving = spell_warl_demonic_core_impl::IsLastSummonTick(me, diff);
+        if (!leaving && _hellbentTimer > diff)
+        {
+            _hellbentTimer -= diff;
+            return;
+        }
+        _hellbentTimer = 1000;
+        spell_warl_hellbent_commander_impl::Refresh(owner, leaving ? me : nullptr);
+    }
 
     bool CanAIAttack(Unit const* who) const override
     {
@@ -1063,6 +1155,7 @@ struct npc_warl_demonology_guardian : public ScriptedAI
 
 private:
     float _chaseDistance;
+    uint32 _hellbentTimer = 0;
 };
 
 // 55659 - Wild Imp
@@ -1072,10 +1165,12 @@ struct npc_warl_wild_imp : public npc_warl_demonology_guardian
 
     void IsSummonedBy(WorldObject* summoner) override
     {
-        // Fel Firebolt scales with the warlock's spell power
+        npc_warl_demonology_guardian::IsSummonedBy(summoner);
+
+        // Fel Firebolt scales with 120% of the warlock's spell power (SimulationCraft's wild imp owner coefficient)
         if (Unit* owner = summoner->ToUnit())
             if (me->HasUnitTypeMask(UNIT_MASK_GUARDIAN))
-                static_cast<Guardian*>(me)->SetBonusDamage(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
+                static_cast<Guardian*>(me)->SetBonusDamage(int32(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE) * 1.2f));
     }
 
     // Power Siphon takes the imp: no fade roll after that
@@ -1109,6 +1204,8 @@ struct npc_warl_wild_imp : public npc_warl_demonology_guardian
             return;
         }
 
+        UpdateHellbentCommander(owner, diff);
+
         if (spell_warl_demonic_core_impl::IsLastSummonTick(me, diff))
             Depart(owner, spell_warl_demonic_core_impl::Source::ImpFade);
 
@@ -1122,6 +1219,7 @@ struct npc_warl_wild_imp : public npc_warl_demonology_guardian
             if (me->GetPower(cost.Power) < cost.Amount)
             {
                 Depart(owner, spell_warl_demonic_core_impl::Source::ImpEnergyOut);
+                spell_warl_hellbent_commander_impl::Refresh(owner, me);
                 me->DespawnOrUnsummon();
                 return;
             }
@@ -1159,6 +1257,8 @@ struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
             return;
         }
 
+        UpdateHellbentCommander(owner, diff);
+
         // a Dreadstalker that fades at its summon timer's end rolls its owner's Demonic Core, once
         if (!_coreRolled && spell_warl_demonic_core_impl::IsLastSummonTick(me, diff))
         {
@@ -1172,6 +1272,139 @@ struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
 private:
     bool _charged = false;
     bool _coreRolled = false;
+};
+
+// 250289 - Demonic Tyrant (Antoran Armaments)
+// Antoran Armaments 1251000 makes its auto attack Burning Cleave 1264093; Demonic Power 1276788 raises its damage by effect 0
+// for each Wild Imp and Dreadstalker its owner has when it arrives.
+struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
+{
+    npc_warl_demonic_tyrant(Creature* creature) : npc_warl_demonology_guardian(creature, 0.0f) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        npc_warl_demonology_guardian::IsSummonedBy(summoner);
+
+        Unit* owner = summoner->ToUnit();
+        if (!owner)
+            return;
+
+        me->CastSpell(me, SPELL_WARLOCK_ANTORAN_ARMAMENTS_TYRANT, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+
+        int32 empowering = 0;
+        for (Unit const* controlled : owner->m_Controlled)
+            if (controlled && controlled->IsAlive() && controlled->IsInWorld()
+                && (controlled->GetEntry() == NPC_WARLOCK_WILD_IMP || controlled->GetEntry() == NPC_WARLOCK_DREADSTALKER))
+                ++empowering;
+
+        if (!empowering)
+            return;
+
+        SpellInfo const* demonicPower = sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_DEMONIC_POWER_TYRANT, me->GetMap()->GetDifficultyID());
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, demonicPower->GetEffect(EFFECT_0).CalcValue(me) * empowering);
+        me->CastSpell(me, SPELL_WARLOCK_DEMONIC_POWER_TYRANT, args);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        Unit* owner = me->GetOwner();
+        if (!owner)
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+
+        UpdateHellbentCommander(owner, diff);
+        UpdateOwnerVictim(owner);
+    }
+};
+
+// 265187 - Summon Demonic Tyrant
+// effect 0 summons the Demonic Tyrant 135002, effect 3 the armored one 250289: Antoran Armaments 1250921 picks effect 3, else effect 0
+class spell_warl_summon_demonic_tyrant : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
+    }
+
+    void HandleSummon(SpellEffIndex effIndex)
+    {
+        bool const armored = GetCaster()->HasAura(SPELL_WARLOCK_ANTORAN_ARMAMENTS);
+        if ((effIndex == EFFECT_3) != armored)
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_warl_summon_demonic_tyrant::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON);
+        OnEffectHit += SpellEffectFn(spell_warl_summon_demonic_tyrant::HandleSummon, EFFECT_3, SPELL_EFFECT_SUMMON);
+    }
+};
+
+// 1264093 - Burning Cleave
+// the auto attack Antoran Armaments puts on the Demonic Tyrant: its weapon damage, Shadowflame, to every enemy within the radius
+class spell_warl_burning_cleave : public SpellScript
+{
+    void HandleLaunch(SpellEffIndex /*effIndex*/)
+    {
+        SetEffectValue(int32(GetCaster()->CalculateDamage(BASE_ATTACK, false, true)));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_warl_burning_cleave::HandleLaunch, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 104318 - Fel Firebolt
+// Infernal Rapidity 1263941 on the owner: effect 0 is the chance that a Wild Imp's Fel Firebolt casts another at once, which
+// deals effect 1 percent of the damage and costs no energy
+class spell_warl_fel_firebolt : public SpellScript
+{
+    // the Wild Imp's own Fel Firebolt is a normal cast; the Infernal Rapidity one is triggered
+    bool IsRapidityCast() const
+    {
+        return GetSpell()->IsTriggered();
+    }
+
+    void HandleAfterCast()
+    {
+        if (IsRapidityCast())
+            return;
+
+        Unit* caster = GetCaster();
+        Unit* owner = caster->GetOwner();
+        Unit* target = GetExplTargetUnit();
+        if (!owner || !target)
+            return;
+
+        AuraEffect const* rapidity = owner->GetAuraEffect(SPELL_WARLOCK_INFERNAL_RAPIDITY, EFFECT_0);
+        if (!rapidity || !roll_chance(rapidity->GetAmount()))
+            return;
+
+        caster->CastSpell(target, SPELL_WARLOCK_FEL_FIREBOLT, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void HandleDamage(SpellEffIndex /*effIndex*/)
+    {
+        if (!IsRapidityCast())
+            return;
+
+        Unit* owner = GetCaster()->GetOwner();
+        if (AuraEffect const* rapidity = owner ? owner->GetAuraEffect(SPELL_WARLOCK_INFERNAL_RAPIDITY, EFFECT_1) : nullptr)
+            SetHitDamage(CalculatePct(GetHitDamage(), rapidity->GetAmount()));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warl_fel_firebolt::HandleAfterCast);
+        OnEffectHitTarget += SpellEffectFn(spell_warl_fel_firebolt::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
 };
 
 // 264130 - Power Siphon
@@ -3277,6 +3510,10 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_call_dreadstalkers);
     RegisterCreatureAI(npc_warl_wild_imp);
     RegisterCreatureAI(npc_warl_dreadstalker);
+    RegisterCreatureAI(npc_warl_demonic_tyrant);
+    RegisterSpellScript(spell_warl_summon_demonic_tyrant);
+    RegisterSpellScript(spell_warl_burning_cleave);
+    RegisterSpellScript(spell_warl_fel_firebolt);
     RegisterSpellScript(spell_warl_power_siphon);
     RegisterSpellScript(spell_warl_demonic_circle_summon);
     RegisterSpellScript(spell_warl_demonic_circle_teleport);
