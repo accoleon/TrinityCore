@@ -6015,7 +6015,21 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     bool const scriptedGossip = !spellClick && npc->IsGossip() && GetSmartGossipSelects(npc).empty()
         && npc->GetScriptId() && npc->GetAIName() != "SmartAI";
 
-    if (!spellClick && !scriptedGossip && (!npc->IsGossip() || GetSmartGossipSelects(npc).empty()))
+    // A SmartAI NPC whose gossip hello (its conditions met by this bot) gives an open MONSTER objective's kill credit,
+    // on a row that names no option to pick: opening its gossip is the interaction, as a client's click is.
+    bool helloCredit = false;
+    if (!spellClick && !scriptedGossip && npc->IsGossip() && GetSmartGossipSelects(npc).empty() && !StepNamesGossipOption(step))
+        if (Quest const* helloQuest = sObjectMgr->GetQuestTemplate(questId))
+            for (QuestObjective const& objective : helloQuest->Objectives)
+                if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                    && !bot->IsQuestObjectiveComplete(questId, objective.ID)
+                    && GossipHelloCreditsEntry(npc->GetEntry(), uint32(objective.ObjectID), bot, npc))
+                {
+                    helloCredit = true;
+                    break;
+                }
+
+    if (!spellClick && !scriptedGossip && !helloCredit && (!npc->IsGossip() || GetSmartGossipSelects(npc).empty()))
     {
         DiagStep(bot, state, "spellclick credit: '" + npc->GetName() + "' offers no spell click or gossip to this bot (npcflags "
             + std::to_string(uint64(npc->GetNpcFlags())) + ")");
@@ -6081,6 +6095,26 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
             && (!step.HasComplete || EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Complete, false, false, nullptr, nullptr)))
             Advance(bot, state);
         return true;    // a credit the click's spell delivers lands on a later tick; retried up to the attempt cap
+    }
+
+    if (helloCredit)
+    {
+        state.LastPaidGossipMs = now;
+        ++state.PaidGossipAttempts;
+        if (bot->isMoving())
+            bot->StopMoving();
+        int32 const before = GetQuestObjectiveTotal(bot, questId);
+        WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+        hello.Unit = npc->GetGUID();
+        bot->GetSession()->HandleGossipHelloOpcode(hello);
+        bot->PlayerTalkClass->SendCloseGossip();
+        state.LastInteractNpcId = npc->GetEntry();
+        int32 const after = GetQuestObjectiveTotal(bot, questId);
+        InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, after != before ? "credited" : "credits_nothing")
+            .Str("kind", "hello_credit").Int("total_from", before).Int("total_to", after).Emit();
+        if (after != before && advance)
+            Advance(bot, state);
+        return true;    // a hello that credited nothing is retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
     }
 
     WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
