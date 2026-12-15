@@ -2058,7 +2058,20 @@ uint32 Aura::GetProcEffectMask(AuraApplication* aurApp, ProcEventInfo& eventInfo
         if (!target->IsStandState())
             return 0;
 
-    bool success = roll_chance(CalcProcChance(*procEntry, eventInfo));
+    float const procChance = CalcProcChance(*procEntry, eventInfo);
+    bool success = roll_chance(procChance);
+
+    if (success && m_spellInfo->ProcBasePPM > 0.0f)
+    {
+        if (Unit const* caster = GetCaster())
+        {
+            TC_LOG_DEBUG("spells.ppm", "PPM proc {} wearer {} ppm {:.3f} chance {:.2f} haste {:.3f} ranged {:.3f} spell {:.3f} regen {:.3f} since_attempt {:.2f} since_proc {:.2f}",
+                GetId(), caster->GetName(), m_spellInfo->CalcProcPPM(const_cast<Unit*>(caster), GetCastItemLevel()), procChance,
+                float(caster->m_unitData->ModHaste), float(caster->m_unitData->ModRangedHaste), float(caster->m_unitData->ModSpellHaste),
+                float(caster->m_unitData->ModHasteRegen), duration_cast<FloatSeconds>(now - m_lastProcAttemptTime).count(),
+                duration_cast<FloatSeconds>(now - m_lastProcSuccessTime).count());
+        }
+    }
 
     const_cast<Aura*>(this)->SetLastProcAttemptTime(now);
 
