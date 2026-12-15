@@ -1591,20 +1591,6 @@ struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
 {
     npc_warl_demonic_tyrant(Creature* creature) : npc_warl_demonology_guardian(creature, 0.0f) { }
 
-    // the Tyrant leaps to its first target (the reference kill's first Burning Cleave lands 1.2 s after the summon)
-    void StartAttack(Unit* target) override
-    {
-        if (!_leapt)
-        {
-            _leapt = true;
-            Position const dest = target->GetFirstCollisionPosition(target->GetCombatReach(), target->GetRelativeAngle(me));
-            me->GetMotionMaster()->MoveJump(0, dest, 40.0f);
-        }
-        AttackStart(target);
-    }
-
-    bool _leapt = false;
-
     void IsSummonedBy(WorldObject* summoner) override
     {
         npc_warl_demonology_guardian::IsSummonedBy(summoner);
