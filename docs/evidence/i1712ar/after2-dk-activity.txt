@@ -1,0 +1,9 @@
+enc  11 Liagletoxda     197.7s    69.9 k/s  active  70.9%  casts/min  48.2  Soul Reaper casts/min  2.4 refusals/min  0.0
+      idle gaps 21 = 49 s (25% of the pull), over 8 s: 1; out_of_range skips (5 s log rate): {'343294': 3, '85948': 3}
+      refused    46584 SPELL_FAILED_CASTER_AURASTATE       0.30/min
+enc  12 Liagletoxdb     197.2s    81.2 k/s  active  68.6%  casts/min  44.1  Soul Reaper casts/min  2.4 refusals/min  0.0
+      idle gaps 25 = 54 s (27% of the pull), over 8 s: 1; out_of_range skips (5 s log rate): {'55090': 2, '85948': 3, '343294': 4, '55090 (-> 433895)': 2, '47541 (-> 1242174)': 2, '1247378': 2}
+      refused    46584 SPELL_FAILED_CASTER_AURASTATE       0.30/min
+enc  13 Liagletoxdc     186.0s    94.7 k/s  active  74.4%  casts/min  49.4  Soul Reaper casts/min  2.9 refusals/min  0.0
+      idle gaps 21 = 43 s (23% of the pull), over 8 s: 0; out_of_range skips (5 s log rate): {'55090': 1, '85948': 1}
+      refused    46584 SPELL_FAILED_CASTER_AURASTATE       0.32/min
