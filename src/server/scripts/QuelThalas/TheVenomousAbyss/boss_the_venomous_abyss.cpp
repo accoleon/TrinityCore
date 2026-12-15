@@ -204,6 +204,8 @@ enum VenomousAbyssSpells : uint32
     SPELL_VENOMOUS_EMERGENCE        = 1291404, // 3 s cast: Spawn of Vexhul rise
     SPELL_VENOMOUS_EMERGENCE_HIT    = 1308122,
     SPELL_STIR_THE_DEPTHS           = 1290956, // 6 s aura on Vexhul: raid damage (1292806) every 2 s
+    SPELL_STIR_THE_DEPTHS_WAVES     = 1289521, // 60 s: creates areatrigger 42316, the waves of venom
+    SPELL_STIR_THE_DEPTHS_WAVE      = 1292807, // on a player inside a wave: damage every second
     SPELL_CONCENTRATED_SPITTLE      = 1295107, // Vexhul's swing at a target out of melee range
     SPELL_CLOTTED_BOLT              = 1295115, // Ithraz's swing at a target out of melee range
     SPELL_VILE_FLOOD                = 1294293, // 4 s cast, then 14 s of venom in a frontal line
@@ -3228,7 +3230,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         EVENT_SUBMERGE_END,
         EVENT_VILE_FLOOD_DAMAGE,
         EVENT_SANGUINE_STORM_IMPACT,
-        EVENT_CAUSTIC_SPLASH
+        EVENT_CAUSTIC_SPLASH,
+        EVENT_STIR_THE_DEPTHS_WAVES
     };
 
     enum Groups : uint32
@@ -3267,6 +3270,19 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     static constexpr float CausticSplashClearYd = 0.5f;
     static constexpr float CausticSplashMaxYd = 12.0f;
 
+    // Stir the Depths' waves of venom (areatrigger 42316): from the end of the 6 s channel, every 2 s until the 60 s of
+    // 1289521 are over, two waves rise in the venom hole at the centre of the platform ring and roll outward on random
+    // bearings across the platform into the sea, StirWaveSpeed yards a second. Retail raid finder kills: the first
+    // player struck 15 to 19 s after the cast and the last 62 to 67 s after it, at 57 to 77 yd from the centre, the
+    // fronts reaching the players farther from the centre later at 5 to 7 yd/s; one Eternal Venom stack per entry.
+    static constexpr Milliseconds StirWaveFirstDelay = 6s;
+    static constexpr Milliseconds StirWaveInterval = 2s;
+    static constexpr uint32 StirWaveEmissions = 25;
+    static constexpr uint32 StirWavesPerEmission = 2;
+    static constexpr float StirWaveSpeed = 5.5f;
+    static constexpr float StirWaveReach = 100.0f;
+    static constexpr uint32 StirWaveAreaTrigger = 42316;
+
     // Where Venomous Emergence raises the three Spawn of Vexhul, facing the platform.
     static constexpr Position SpawnOfVexhulPoints[3] =
     {
@@ -3286,6 +3302,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _stormImpacts = 0;
         _feastStrikes = 0;
         _splashesLeft = 0;
+        _stirWavesLeft = 0;
         _delugeTarget.Clear();
         _stoneBreakerTarget = Position();
         _fallingGlobs.clear();
@@ -3526,7 +3543,35 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 }
                 case EVENT_STIR_THE_DEPTHS:
                     Cast(SPELL_STIR_THE_DEPTHS, me, true);
+                    _stirWavesLeft = StirWaveEmissions;
+                    events.ScheduleEvent(EVENT_STIR_THE_DEPTHS_WAVES, StirWaveFirstDelay);
                     break;
+                case EVENT_STIR_THE_DEPTHS_WAVES:
+                {
+                    SpellInfo const* wavesSpell = sSpellMgr->GetSpellInfo(SPELL_STIR_THE_DEPTHS_WAVES, me->GetMap()->GetDifficultyID());
+                    int32 const travelMs = int32(StirWaveReach / StirWaveSpeed * 1000.0f);
+                    std::string bearings;
+                    for (uint32 i = 0; i < StirWavesPerEmission; ++i)
+                    {
+                        float const bearing = frand(0.0f, 2.0f * float(M_PI));
+                        Position start(FloodCentre.GetPositionX(), FloodCentre.GetPositionY(), FloodCentre.GetPositionZ(), bearing);
+                        G3D::Vector3 const path[2] =
+                        {
+                            { start.GetPositionX(), start.GetPositionY(), start.GetPositionZ() },
+                            { start.GetPositionX() + StirWaveReach * std::cos(bearing), start.GetPositionY() + StirWaveReach * std::sin(bearing),
+                              start.GetPositionZ() }
+                        };
+                        if (AreaTrigger* wave = AreaTrigger::CreateAreaTrigger({ StirWaveAreaTrigger, false }, start, travelMs, me, nullptr,
+                                { 0, 0 }, wavesSpell))
+                            wave->InitSplines(path, StirWaveSpeed, false);
+                        bearings += Trinity::StringFormat("{}{:.2f}", bearings.empty() ? "" : ", ", bearing);
+                    }
+                    LogAbility(me, DATA_TWIN_FANGS, SPELL_STIR_THE_DEPTHS_WAVES, nullptr, Trinity::StringFormat("{} wave(s) from the venom hole, bearings {}",
+                        StirWavesPerEmission, bearings));
+                    if (--_stirWavesLeft > 0)
+                        events.ScheduleEvent(EVENT_STIR_THE_DEPTHS_WAVES, StirWaveInterval);
+                    break;
+                }
                 // Ithraz
                 case EVENT_STONE_BREAKER:
                 {
@@ -3716,6 +3761,7 @@ private:
     uint32 _stormImpacts = 0;
     uint32 _feastStrikes = 0;
     uint32 _splashesLeft = 0;
+    uint32 _stirWavesLeft = 0;
     ObjectGuid _delugeTarget;
     Position _stoneBreakerTarget;
     std::set<ObjectGuid> _floodHit;
@@ -6198,6 +6244,8 @@ constexpr GroundEffect GroundEffects[] =
 {
     // Spawn of Vexhul: Corrosive Spit, a line from the spawn toward the targeted player
     { 42733, DATA_TWIN_FANGS,   1293295, 1290336,       0,       0, true,  true,  false },
+    // Vexhul: Stir the Depths, a wave of venom rolling outward across the platform (its movement is the boss script's)
+    { 42316, DATA_TWIN_FANGS,   1292807, 1290336,       0,       0, false, true,  true },
     // Vexhul: Vile Flood, a torrent in front of Vexhul
     { 42841, DATA_TWIN_FANGS,   1294605, 1290336,       0,       0, false, true,  false },
     // Ithraz: Coiling Ichor on a player: damage to the players around it every second
