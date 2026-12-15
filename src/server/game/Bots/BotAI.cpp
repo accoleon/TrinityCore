@@ -3482,7 +3482,11 @@ void BotAI::UpdateInstanceParty()
         return;
 
     if (mechanic(MoveOwner::Hazard, "UpdateCombatHazardAvoidance", UpdateCombatHazardAvoidance()))
+    {
+        if (_carriedActive && _carriedHasSpot && !_carriedMoving && !_hazardAvoidActive && !sBotDungeonMgr->IsWipeRecovery(me))
+            RefreshCarriedTarget(anchor);
         return;
+    }
 
     // A run in wipe recovery has already told the party
     // to stop. The assist must not re-acquire a target - a bare `StopPartyAssist()`
@@ -5026,6 +5030,41 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     TankPlaceSkull(target);
 
     return AssistEngageTarget(target, anchor);
+}
+
+void BotAI::RefreshCarriedTarget(Player* anchor)
+{
+    if (!me->IsAlive() || !sConfigMgr->GetBoolDefault("Bot.Assist.Enabled", true) || !me->GetGroup() || !HasPartyMate())
+        return;
+
+    Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
+    bool const stale = !target || !target->IsAlive() || !IsAssistTargetInReach(target) || !IsPartyFighting(target)
+        || CarriesNoDamageMark(target);
+    Unit* const ordered = _targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold
+        ? ObjectAccessor::GetUnit(*me, _targetOrder.Target) : nullptr;
+    if (!stale && (!ordered || ordered == target))
+        return;
+
+    AssistPick const pick = ResolvePartyAssistTarget(anchor, stale ? nullptr : target);
+    if (!pick.Target || pick.Target == target || !sBotDungeonMgr->OpenAllowed(me, pick.Target, "assist"))
+        return;
+    if (target)
+        StopPartyAssist(stale ? (!target->IsAlive() ? "it died" : "it left the fight while the bot holds a carried area")
+            : Trinity::StringFormat("it switches to '{}' (entry {})", pick.Target->GetName(), pick.Target->GetEntry()).c_str());
+    else
+        StopPartyAssist("it is gone from the map");
+    _assistTarget = pick.Target->GetGUID();
+    _assistTargetSinceMs = getMSTime();
+    BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", pick.Aided ? pick.Aided->GetName() : std::string())
+        .Str("target", pick.Target->GetName()).UInt("entry", pick.Target->GetEntry()).Str("reason", pick.Reason)
+        .Bool("carried_spot", true).Emit();
+    if (me->GetVictim() != pick.Target)
+    {
+        me->Attack(pick.Target, !StealthHoldsMelee(me, pick.Target));
+        if (!me->IsInCombatWith(pick.Target))
+            me->SetInCombatWith(pick.Target);
+    }
+    FaceForAction(me, pick.Target);
 }
 
 bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)

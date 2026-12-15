@@ -538,6 +538,10 @@ private:
     /// @return true while it holds a target: the caller must not re-issue the
     ///         follow then, because the chase owns the movement generator.
     bool UpdatePartyAssist(Player* anchor);
+    /// A bearer holding its carried area at its spot keeps fighting from there: when its target died, left the fight or
+    /// the controller ordered another, it takes the assist's pick (`ResolvePartyAssistTarget`) and attacks it without the
+    /// posture's walk, which the carried spot owns.
+    void RefreshCarriedTarget(Player* anchor);
 
     /// The open-world half of the party assist, for a bot on
     /// the `Leveling` goal grouped with a real player outdoors. Its one enemy is
