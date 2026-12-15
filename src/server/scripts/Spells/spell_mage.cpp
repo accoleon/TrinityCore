@@ -2068,7 +2068,6 @@ class spell_mage_flurry : public SpellScript
     void CaptureBrainFreeze() const
     {
         Unit* caster = GetCaster();
-        TC_LOG_DEBUG("spells.mage", "BrainFreezeDbg: '{}' Flurry before cast hasAura={}", caster->GetName(), caster->HasAura(SPELL_MAGE_BRAIN_FREEZE));
         if (AuraEffect const* brainFreeze = caster->GetAuraEffect(SPELL_MAGE_BRAIN_FREEZE, EFFECT_1))
             FlurryBrainFreezeBonus::Set(caster->GetGUID(), brainFreeze->GetAmount());
         else
@@ -2314,14 +2313,10 @@ class spell_mage_brain_freeze : public SpellScript
     {
         Unit* caster = GetCaster();
         AuraEffect const* talent = caster->GetAuraEffect(SPELL_MAGE_BRAIN_FREEZE_TALENT, EFFECT_0);
-        TC_LOG_DEBUG("spells.mage", "BrainFreezeDbg: '{}' cast {} talent={} amount={}", caster->GetName(), GetSpellInfo()->Id,
-            talent != nullptr, talent ? talent->GetAmount() : -1);
         if (!talent || !roll_chance(talent->GetAmount()))
             return;
 
-        SpellCastResult res = caster->CastSpell(caster, SPELL_MAGE_BRAIN_FREEZE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-        TC_LOG_DEBUG("spells.mage", "BrainFreezeDbg: '{}' cast 190446 result={} hasAura={}", caster->GetName(), uint32(res),
-            caster->HasAura(SPELL_MAGE_BRAIN_FREEZE));
+        caster->CastSpell(caster, SPELL_MAGE_BRAIN_FREEZE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         if (SpellInfo const* flurry = sSpellMgr->GetSpellInfo(SPELL_MAGE_FLURRY, DIFFICULTY_NONE))
             caster->GetSpellHistory()->RestoreCharge(flurry->ChargeCategoryId);
     }
@@ -3055,14 +3050,15 @@ class spell_mage_ice_lance_damage : public SpellScript
 
         // The cleave companions carry their target index in EFFECT_1's base
         // points (the 30455 script puts it there); they take the reduced damage
-        // but shatter nothing - only the primary hit spends stacks.
-        if (GetSpellValue()->EffectBasePoints[EFFECT_1] != 0)
-            return;
+        // and shatter the Freezing on their own target. A Fingers of Frost
+        // charge pays for the primary hit only.
+        bool const primary = GetSpellValue()->EffectBasePoints[EFFECT_1] == 0;
 
         uint8 stacks = 0;
         char const* source = nullptr;
 
-        if (Aura* fingers = caster->GetAura(SPELL_MAGE_FINGERS_OF_FROST))
+        Aura* fingers = primary ? caster->GetAura(SPELL_MAGE_FINGERS_OF_FROST) : nullptr;
+        if (fingers)
         {
             // A Fingers of Frost charge pays for Ice Lance's four stacks without
             // touching the Freezing the victim is carrying.
@@ -3091,7 +3087,7 @@ class spell_mage_ice_lance_damage : public SpellScript
 
         // Force of Will 444719: a Frost Splinter for every effect 2 stacks shattered from the primary target.
         if (AuraEffect const* forceOfWill = caster->GetAuraEffect(SPELL_MAGE_FORCE_OF_WILL, EFFECT_2))
-            if (forceOfWill->GetAmountAsInt() > 0)
+            if (primary && forceOfWill->GetAmountAsInt() > 0)
                 ConjureFrostSplinters(caster, target, stacks / uint32(forceOfWill->GetAmountAsInt()), "Force of Will");
 
         TC_LOG_DEBUG("spells", "Ice Lance: {} on '{}' shatters {} x {} outward ({}) -> {} x {} (mastery live +{:.2f}%)",

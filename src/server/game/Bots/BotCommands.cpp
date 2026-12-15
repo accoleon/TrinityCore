@@ -1839,6 +1839,13 @@ public:
         }
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' (class {}, level {}) HasSpell({}) = {}",
             bot->GetName(), uint32(bot->GetClass()), uint32(bot->GetLevel()), spellId, bot->HasSpell(spellId) ? 1 : 0));
+        // The aura of that spell on the bot, each effect's aura type and amount.
+        if (Aura const* aura = bot->GetAura(spellId))
+            for (AuraEffect const* aurEff : aura->GetAuraEffects())
+                if (aurEff)
+                    handler->SendSysMessage(Trinity::StringFormat("Bot '{}' aura {} effect {}: aura type {}, misc {}, amount {}",
+                        bot->GetName(), spellId, uint32(aurEff->GetEffIndex()), uint32(aurEff->GetAuraType()),
+                        aurEff->GetMiscValue(), aurEff->GetAmount()));
         return true;
     }
 
