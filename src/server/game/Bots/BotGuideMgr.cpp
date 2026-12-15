@@ -3317,14 +3317,22 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
 
     // With no walk to any floor, the trip gets there by air: the flight lands at an open-sky point and walks the target's
     // navmesh from it (BotTravelMgr::CutBackToOpenSky). A floor whose navmesh piece is cut off from open sky (a sealed
-    // pocket in the rock between a cave's levels) is one no flight lands for and no walk reaches, so of the floors
-    // nearest \a refZ first, the first the flight planner reaches is taken; none: the nearest, as before.
+    // pocket in the rock between a cave's levels) is one no flight lands for and no walk reaches, so of the on-mesh floors
+    // nearest \a refZ first, the first the flight planner reaches is taken; none: the nearest, as before. The navmesh tile
+    // of a point far from the bot loads with its grid: without it no floor reads as on the mesh, and the bot's own height
+    // would choose among floors no walk or flight reaches.
     bool skippedSealed = false;
     auto nearestReachable = [&](float refZ)
     {
-        if (candidates.size() < 2 || standable.empty())
-            return NearestFloor(candidates, refZ);
-        std::vector<float> order = candidates;
+        std::vector<float> onMesh = standable;
+        if (onMesh.empty() && floors.size() > 1)
+        {
+            map->LoadGrid(x, y);
+            OnMeshFloors(map, bot->GetPhaseShift(), x, y, floors, onMesh);
+        }
+        if (onMesh.size() < 2)
+            return NearestFloor(onMesh.empty() ? candidates : onMesh, refZ);
+        std::vector<float> order = onMesh;
         std::sort(order.begin(), order.end(), [refZ](float a, float b) { return std::fabs(a - refZ) < std::fabs(b - refZ); });
         G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         for (float const h : order)
