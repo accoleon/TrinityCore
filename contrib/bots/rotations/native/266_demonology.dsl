@@ -44,9 +44,11 @@ when knows(264119) and self_level >= 10 and ready(264119) and in_combat and not 
 when knows(104316) and self_level >= 10 and ready(104316) and in_combat and not own_aura_up(104316) and not weapon_imbued(104316) and not poison_class_up(104316) and not heal_not_needed(104316) and not dot_still_running(104316) -> cast 104316
 # step 8: 265187 Summon Demonic Tyrant
 when knows(265187) and self_level >= 10 and ready(265187) and in_combat and not own_aura_up(265187) and not weapon_imbued(265187) and not poison_class_up(265187) and not heal_not_needed(265187) and not dot_still_running(265187) -> cast 265187
-# 196277 Implosion at 6 Wild Imps (Hand of Gul'dan's 55659 and To Hell and Back's 143622) with To Hell and Back 1281511,
-# which turns each 2 imploded imps into an empowered one, or on 3 or more enemies (SimulationCraft midnight implosion line)
-when knows(196277) and ready(196277) and victim and in_combat and own_summon_count(55659) + own_summon_count(143622) >= 6 and (knows(1281511) or enemies_within(40) >= 3) -> cast 196277 victim
+# 196277 Implosion with To Hell and Back 1281511, which turns each 2 imploded imps into an empowered one, or on 3 or more
+# enemies (SimulationCraft midnight implosion line). SimulationCraft waits for 6 Wild Imps (Hand of Gul'dan's 55659 and
+# To Hell and Back's 143622); the bot's fewer Hand of Gul'dan casts keep fewer imps up, so it implodes at 4 (two
+# empowered imps).
+when knows(196277) and ready(196277) and victim and in_combat and own_summon_count(55659) + own_summon_count(143622) >= 4 and (knows(1281511) or enemies_within(40) >= 3) -> cast 196277 victim
 # step 6: 105174 Hand of Gul'dan - spends up to 3 Soul Shards (power 7, 10 per shard); refused with none
 when knows(105174) and self_level >= 10 and ready(105174) and in_combat and power(7) >= 10 and not own_aura_up(105174) and not weapon_imbued(105174) and not poison_class_up(105174) and not heal_not_needed(105174) and not dot_still_running(105174) -> cast 105174
 # step 9: 264178 Demonbolt - only with a Demonic Core 264173 (instant, spends a stack) and under 4 Soul Shards (it gives 2)
