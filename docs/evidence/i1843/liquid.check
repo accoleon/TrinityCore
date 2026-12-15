@@ -1,0 +1,5 @@
+# item 1843: the Deadly Venom script's migration, its row, and the run's log facts
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_08_world_deadly_venom_liquid.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1297338 AND ScriptName='spell_deadly_venom_liquid'" == 1
+log Server.log "spell_deadly_venom_liquid.*(not found|does not exist|wrong)" == 0
+log Server.log "ASSERT|Crash" == 0

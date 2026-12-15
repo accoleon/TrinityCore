@@ -1,0 +1,784 @@
+encounter 10: The Twin Fangs (3421), Raid Finder, map 3004, kill, 3:19 (199.6 s), group 25, started 2026-12-15 09:56:27 PST
+
+Damage done
+player        spec                 role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Varvothpa     Mage-Arcane          dps     329.8  bot  42461876  212743     7.7     95.7      46.3       0
+Lougaempa     Warrior-Arms         dps     327.9  bot  41313298  206989     7.5     78.5      47.2       0
+Telfloselpa   Mage-Arcane          dps     325.3  bot  39127710  196038     7.1     90.5      43.3       0
+Rasarrpa      Paladin-Retribution  dps     328.2  bot  36709456  183922     6.7     88.4      53.8       0
+Beteixpa      Warlock-Demonology   dps     329.2  bot  36343199  182087     6.6     71.1      41.2       0
+Salelspa      Hunter-BeastMastery  dps     327.9  bot  34153616  171117     6.2     86.8      45.4       0
+Brardulpa     Paladin-Retribution  dps     326.9  bot  33009414  165384     6.0     84.5      52.9       0
+Gortrudepa    Druid-Balance        dps     327.6  bot  31871056  159681     5.8     86.8      47.2       0
+Sharglouflpa  Priest-Shadow        dps     321.9  bot  30077813  150696     5.5     89.7      55.6       0
+Sashegelnpa   Shaman-Enhancement   dps     314.6  bot  29141033  146003     5.3     88.5      46.6       0
+Vlunoupa      Druid-Feral          dps     321.9  bot  28567119  143128     5.2     68.9      42.1       0
+Boushorthpa   Paladin-Retribution  dps     314.5  bot  23909559  119792     4.4     83.5      43.9       0
+Kiazothopa    Mage-Frost           dps     319.9  bot  22290208  111679     4.1     99.4      56.8       0
+Liagletoxpa   DeathKnight-Unholy   dps     329.6  bot  16802137   84182     3.1     67.2      39.4       0
+Zargomunpa    Paladin-Retribution  dps     284.8  bot  16712001   83731     3.0     83.5      46.6       0
+Vlaetheikpa   Druid-Guardian       tank    328.1  bot  16649363   83417     3.0     97.4      71.2       0
+Livlapa       Shaman-Elemental     dps     310.9  bot  15997906   80153     2.9     82.3      36.4       0
+Shadaflelmpa  Shaman-Enhancement   dps     274.1  bot  13140820   65838     2.4     87.8      41.8       0
+Gelchanespa   Warrior-Protection   tank    328.6  bot  12957515   64920     2.4     87.6      49.6       0
+Dalithpa      Warrior-Protection   tank    314.6  bot   9902057   49611     1.8     90.0      60.7       0
+Tukriachelpa  Shaman-Restoration   healer  327.9  bot   9756961   48885     1.8     86.7      44.2       0
+Theizakpa     Monk-Mistweaver      healer  296.6  bot   3176086   15913     0.6     83.6      47.2       0
+Traefoumiapa  Druid-Restoration    healer  325.5  bot   1870209    9370     0.3     72.2      40.0       0
+Fivliashekpa  Druid-Restoration    healer  322.6  bot   1459486    7312     0.3     95.2      49.6       0
+Haflaedrospa  Druid-Restoration    healer  328.4  bot   1175308    5889     0.2     93.7      51.1       0
+
+Healing done
+player        spec                 role     ilvl    amount     hps  share%  overheal%
+Tukriachelpa  Shaman-Restoration   healer  327.9  30720181  153915    21.9       22.2
+Fivliashekpa  Druid-Restoration    healer  322.6  22633934  113401    16.1       37.8
+Theizakpa     Monk-Mistweaver      healer  296.6  21835616  109401    15.5       36.5
+Haflaedrospa  Druid-Restoration    healer  328.4  20863312  104530    14.9       39.2
+Traefoumiapa  Druid-Restoration    healer  325.5  18018801   90278    12.8       42.7
+Vlaetheikpa   Druid-Guardian       tank    328.1   6132711   30726     4.4       67.1
+Vlunoupa      Druid-Feral          dps     321.9   3982112   19951     2.8       46.0
+Beteixpa      Warlock-Demonology   dps     329.2   3817661   19127     2.7       37.2
+Sharglouflpa  Priest-Shadow        dps     321.9   3433018   17200     2.4       63.2
+Gelchanespa   Warrior-Protection   tank    328.6   2284437   11446     1.6       88.3
+Dalithpa      Warrior-Protection   tank    314.6   1284212    6434     0.9       35.3
+Liagletoxpa   DeathKnight-Unholy   dps     329.6    994453    4982     0.7       50.7
+Sashegelnpa   Shaman-Enhancement   dps     314.6    650186    3258     0.5        0.0
+Livlapa       Shaman-Elemental     dps     310.9    603799    3025     0.4        0.0
+Boushorthpa   Paladin-Retribution  dps     314.5    489189    2451     0.3       25.0
+Shadaflelmpa  Shaman-Enhancement   dps     274.1    482774    2419     0.3        0.0
+Brardulpa     Paladin-Retribution  dps     326.9    411572    2062     0.3       20.5
+Kiazothopa    Mage-Frost           dps     319.9    394419    1976     0.3
+Lougaempa     Warrior-Arms         dps     327.9    362099    1814     0.3       34.1
+Rasarrpa      Paladin-Retribution  dps     328.2    350876    1758     0.2       17.9
+Salelspa      Hunter-BeastMastery  dps     327.9    280149    1404     0.2       10.0
+Gortrudepa    Druid-Balance        dps     327.6    237030    1188     0.2       61.5
+Zargomunpa    Paladin-Retribution  dps     284.8    178349     894     0.1       42.3
+
+Damage taken by player
+player        role      amount  absorbed   dtps  deaths
+Vlaetheikpa   tank    14926494   2211418  74785       0
+Beteixpa      dps      6791720    121928  34028       0
+Lougaempa     dps      6600964    778209  33072       0
+Gelchanespa   tank     6525145    207377  32692       0
+Boushorthpa   dps      6121315    165454  30669       0
+Vlunoupa      dps      5787420    151620  28996       0
+Dalithpa      tank     5614548   1134158  28130       0
+Haflaedrospa  healer   5433126    123487  27221       0
+Fivliashekpa  healer   5175718    173819  25931       0
+Sashegelnpa   dps      5104381     50945  25574       0
+Brardulpa     dps      4910143    223345  24601       0
+Livlapa       dps      4893012    402898  24515       0
+Liagletoxpa   dps      4798993   1509470  24044       0
+Rasarrpa      dps      4641416     48455  23255       0
+Kiazothopa    dps      4593828    416851  23016       0
+Shadaflelmpa  dps      4557983    157838  22837       0
+Traefoumiapa  healer   4468180    271026  22387       0
+Zargomunpa    dps      4451686     51863  22304       0
+Salelspa      dps      4287359    175007  21481       0
+Telfloselpa   dps      4172185    170780  20904       0
+Varvothpa     dps      4092998     72915  20507       0
+Sharglouflpa  dps      3993986     60176  20011       0
+Gortrudepa    dps      3978230    529751  19932       0
+Tukriachelpa  healer   3870521    669560  19392       0
+Theizakpa     healer   2999499    491539  15028       0
+
+Damage taken by ability (top 10)
+  spell  ability             attacker    amount  share%  absorbed  hits  max_hit  victims
+1294976  Toxic Fumes         Vexhul    62332363    46.9   5200753  2251    48768       25
+1290480  Eternal Venom       Vexhul    21329291    16.1   1492906  3575    22092       25
+      0  Melee               player     8909757     6.7         0    80   208194       11
+1292806  Stir the Depths     Vexhul     6427075     4.8    367003   186    45915       25
+1290878  Coiling Ichor       Ithraz     5277467     4.0    345002   298    21891       25
+      0  Melee               Vexhul     4782823     3.6    860994    41   268369        3
+      0  Melee               Ithraz     4438333     3.3    685681    45   264913        2
+1289237  Caustic Deluge      Vexhul     3226547     2.4    111574    21   228461        1
+1308122  Venomous Emergence  Vexhul     1793785     1.4     37579    48    45135       25
+1290662  Ravenous Feast      Ithraz     1791719     1.3     60795    81    37728       15
+
+Spells (top 10 per player)
+player        kind    source        spell  name                           amount  share%  hits  crit%     avg  casts
+Gelchanespa   damage               435222  Thunder Blast                 3686067    28.4    63   28.6   58509     32
+Gelchanespa   damage                 6572  Revenge                       2677106    20.7    74   47.3   36177     57
+Gelchanespa   damage                23922  Shield Slam                   1421928    11.0    35   28.6   40627     35
+Gelchanespa   damage               236282  Devastator                    1407718    10.9   126   31.0   11172
+Gelchanespa   damage                 6343  Thunder Clap                   831437     6.4    19   42.1   43760     10
+Gelchanespa   damage                    0  Melee                          708710     5.5   126   28.6    5625
+Gelchanespa   damage               435791  Lightning Strike               669585     5.2    26   23.1   25753
+Gelchanespa   damage               385954  Shield Charge                  517265     4.0    10   10.0   51726
+Gelchanespa   damage              1300690  Bloody Rebuke                  418801     3.2    49   42.9    8547
+Gelchanespa   damage               260798  Execute                        297442     2.3     6   16.7   49574
+Vlaetheikpa   damage                77758  Thrash                        4314970    25.9    92   37.0   46902     49
+Vlaetheikpa   damage               164812  Moonfire                      2864969    17.2   429   26.1    6678
+Vlaetheikpa   damage                33917  Mangle                        2620973    15.7    57   36.8   45982     44
+Vlaetheikpa   damage               192090  Thrash                        1970707    11.8   170   27.1   11592
+Vlaetheikpa   damage                    0  Melee                         1557688     9.4   109   29.4   14291
+Vlaetheikpa   damage               414613  Lunar Beam                    1532788     9.2   100   34.0   15328
+Vlaetheikpa   damage              1270292  Lunar Beam                     807397     4.8    55    0.0   14680
+Vlaetheikpa   damage              1286970  Rune of Unleashed Fire         324971     2.0    42    0.0    7737
+Vlaetheikpa   damage               211545  Fury of Elune                  226563     1.4    50   30.0    4531
+Vlaetheikpa   damage              1308093  Spirit's Wrath                 220980     1.3     6   16.7   36830
+Dalithpa      damage               435222  Thunder Blast                 3434142    34.7    67   29.9   51256     34
+Dalithpa      damage                 6572  Revenge                       1420999    14.4    52   32.7   27327     47
+Dalithpa      damage               236282  Devastator                    1210679    12.2   118   29.7   10260
+Dalithpa      damage                23922  Shield Slam                   1170796    11.8    28   39.3   41814     28
+Dalithpa      damage                    0  Melee                          603432     6.1   118   25.4    5114
+Dalithpa      damage               385954  Shield Charge                  485862     4.9     8   25.0   60733
+Dalithpa      damage               435791  Lightning Strike               405908     4.1    18   16.7   22550
+Dalithpa      damage              1300690  Bloody Rebuke                  305553     3.1    48   18.8    6366
+Dalithpa      damage               260798  Execute                        275617     2.8     6   16.7   45936
+Dalithpa      damage                 6343  Thunder Clap                   233659     2.4     8   12.5   29207      4
+Traefoumiapa  damage               164815  Sunfire                       1320195    70.6   364   23.9    3627
+Traefoumiapa  damage               164812  Moonfire                       286210    15.3    48   27.1    5963
+Traefoumiapa  damage                 5176  Wrath                           92276     4.9     2   50.0   46138
+Traefoumiapa  damage                    0  Melee                           76970     4.1    62   25.8    1241
+Traefoumiapa  damage              1286970  Rune of Unleashed Fire          67486     3.6    10    0.0    6749
+Traefoumiapa  damage              1287663  Rune of Lingering               27072     1.4    72    0.0     376
+Traefoumiapa  heal                  48438  Wild Growth                   4163206    23.1   847   32.9    4915     12
+Traefoumiapa  heal                    774  Rejuvenation                  2005815    11.1   249   28.1    8055     25
+Traefoumiapa  heal                  18562  Swiftmend                     1473981     8.2    17   17.6   86705     12
+Traefoumiapa  heal                  81269  Efflorescence                 1428706     7.9   266   35.0    5371
+Fivliashekpa  damage               164812  Moonfire                      1101420    75.5   179   22.3    6153
+Fivliashekpa  damage                 5176  Wrath                          200542    13.7     5   20.0   40108
+Fivliashekpa  damage                    0  Melee                           97371     6.7    35   25.7    2782
+Fivliashekpa  damage              1286970  Rune of Unleashed Fire          42105     2.9     6    0.0    7018
+Fivliashekpa  damage              1287663  Rune of Lingering               18048     1.2    48    0.0     376
+Fivliashekpa  heal                  48438  Wild Growth                   7053900    31.2  1112   23.5    6343     15
+Fivliashekpa  heal                    774  Rejuvenation                  5338513    23.6   505   22.8   10571     67
+Fivliashekpa  heal                 439530  Symbiotic Blooms              1696084     7.5   167   21.6   10156
+Fivliashekpa  heal                   8936  Regrowth                      1634044     7.2   134   61.2   12194      9
+Fivliashekpa  heal                  33763  Lifebloom                     1234986     5.5   259   25.9    4768     13
+Tukriachelpa  damage               188443  Chain Lightning               5401848    55.4    94   38.3   57466     47
+Tukriachelpa  damage               378597  Acid Rain                     3588873    36.8   206   35.4   17422
+Tukriachelpa  damage               188196  Lightning Bolt                 715469     7.3     8   50.0   89434      9
+Tukriachelpa  damage              1286970  Rune of Unleashed Fire          33681     0.3     5    0.0    6736
+Tukriachelpa  damage              1287663  Rune of Lingering               15040     0.2    40    0.0     376
+Tukriachelpa  damage                    0  Melee                            2050     0.0     6   33.3     342
+Tukriachelpa  heal                   1064  Chain Heal                    7083282    23.1   166   34.3   42670     14
+Tukriachelpa  heal    pet 225409    73921  Healing Rain                  4475587    14.6   568   39.4    7880
+Tukriachelpa  heal                  61295  Riptide                       4412748    14.4   424   35.4   10407     32
+Tukriachelpa  heal                  73921  Healing Rain                  3020289     9.8   340   34.4    8883
+Theizakpa     damage               185099  Rising Sun Kick                805156    25.4    22   27.3   36598
+Theizakpa     damage               457917  Courage of the White Tiger     513258    16.2    19   21.1   27014
+Theizakpa     damage               443038  Celestial Conduit              433467    13.6    19   21.1   22814
+Theizakpa     damage               228649  Blackout Kick                  381863    12.0    36   36.1   10607
+Theizakpa     damage                    0  Melee                          265322     8.4    81   29.6    3276
+Theizakpa     damage               322109  Touch of Death                 233268     7.3     1    0.0  233268      1
+Theizakpa     damage  pet 166949        0  Melee                          212566     6.7    22   36.4    9662
+Theizakpa     damage               100780  Tiger Palm                     146582     4.6    28   21.4    5235     28
+Theizakpa     damage               100784  Blackout Kick                  124933     3.9    11   45.5   11358     11
+Theizakpa     damage              1286970  Rune of Unleashed Fire          34103     1.1     9    0.0    3789
+Haflaedrospa  damage               164812  Moonfire                       936632    79.7   153   19.6    6122
+Haflaedrospa  damage                 5176  Wrath                          169261    14.4     4   25.0   42315
+Haflaedrospa  damage                    0  Melee                           42400     3.6    14   35.7    3029
+Haflaedrospa  damage              1286970  Rune of Unleashed Fire          20247     1.7     3    0.0    6749
+Haflaedrospa  damage              1287663  Rune of Lingering                6768     0.6    18    0.0     376
+Haflaedrospa  heal                    774  Rejuvenation                  6394855    30.7   554   21.3   11543     72
+Haflaedrospa  heal                  48438  Wild Growth                   5662088    27.1   916   21.4    6181     14
+Haflaedrospa  heal                 439530  Symbiotic Blooms              1426278     6.8   188   21.3    7587
+Haflaedrospa  heal                   8936  Regrowth                      1314128     6.3   129   51.9   10187     12
+Haflaedrospa  heal                  81269  Efflorescence                 1282548     6.1   280   24.3    4581
+Shadaflelmpa  damage               188443  Chain Lightning               2618986    19.9    92   33.7   28467     24
+Shadaflelmpa  damage               211094  Chain Lightning               1593372    12.1   140   32.9   11381
+Shadaflelmpa  damage               195592  Crash Lightning               1461903    11.1   110   36.4   13290
+Shadaflelmpa  damage              1259101  Voltaic Blaze                  997538     7.6    35  100.0   28501
+Shadaflelmpa  damage                    0  Melee                          877046     6.7   204   29.9    4299
+Shadaflelmpa  damage                25504  Windfury Attack                646127     4.9   216   22.2    2991
+Shadaflelmpa  damage               187874  Crash Lightning                634544     4.8    27   29.6   23502     19
+Shadaflelmpa  damage              1252431  Crash Lightning (Unleashed)    573751     4.4    54   20.4   10625
+Shadaflelmpa  damage               469270  Doom Winds                     553095     4.2    44   47.7   12570
+Shadaflelmpa  damage                32175  Stormstrike                    547725     4.2    52   11.5   10533
+Livlapa       damage               452201  Tempest                       8048021    50.3    89   44.9   90427     46
+Livlapa       damage               285452  Lava Burst                    2616849    16.4    43  100.0   60857
+Livlapa       damage                 8042  Earth Shock                   1920960    12.0    14   50.0  137211     14
+Livlapa       damage              1259101  Voltaic Blaze                 1235597     7.7    25  100.0   49424
+Livlapa       damage               188389  Flame Shock                    838213     5.2   285   33.3    2941
+Livlapa       damage               285466  Lava Burst Overload            627582     3.9    27  100.0   23244
+Livlapa       damage              1286970  Rune of Unleashed Fire         248395     1.6    35    0.0    7097
+Livlapa       damage  pet 61029    117588  Meteor                         228282     1.4     3   33.3   76094      1
+Livlapa       damage  pet 61029     57984  Fire Blast                     129933     0.8     3   33.3   43311      3
+Livlapa       damage              1287663  Rune of Lingering               64296     0.4   171    0.0     376
+Gortrudepa    damage               194153  Starfire                      6897893    21.6   109   49.5   63283     59
+Gortrudepa    damage                78674  Starsurge                     5377071    16.9    49   46.9  109736     31
+Gortrudepa    damage               164815  Sunfire                       3388615    10.6   434   36.2    7808
+Gortrudepa    damage               202497  Shooting Stars                2870691     9.0   164   45.1   17504
+Gortrudepa    damage              1263250  Astral Smolder                2818517     8.8   174    0.0   16198
+Gortrudepa    damage               211545  Fury of Elune                 2693834     8.5   358   43.6    7525
+Gortrudepa    damage               191037  Starfall                      2656489     8.3   216   31.0   12299
+Gortrudepa    damage               164812  Moonfire                      2494010     7.8   210   37.1   11876
+Gortrudepa    damage              1263137  Lunar Bolt                     966737     3.0    50  100.0   19335
+Gortrudepa    damage               274283  Full Moon                      534668     1.7     7   57.1   76381
+Zargomunpa    damage                53385  Divine Storm                  2389373    14.3   107   44.9   22331     51
+Zargomunpa    damage              1261160  Light Within                  2183349    13.1    39   43.6   55983
+Zargomunpa    damage               408385  Crusading Strikes             2147603    12.9   183   36.6   11736
+Zargomunpa    damage               431380  Dawnlight                     1725828    10.3   118   39.0   14626
+Zargomunpa    damage               184575  Blade of Justice              1421254     8.5    47   48.9   30239     37
+Zargomunpa    damage              1297908  Font of Venomous Rage         1398900     8.4     5   20.0  279780      1
+Zargomunpa    damage               383346  Expurgation                    923924     5.5   158   41.8    5848
+Zargomunpa    damage               383328  Final Verdict                  835952     5.0    18   38.9   46442     18
+Zargomunpa    damage                20271  Judgment                       761260     4.6    27   37.0   28195     15
+Zargomunpa    damage                24275  Hammer of Wrath                607283     3.6    19   42.1   31962     12
+Rasarrpa      damage                53385  Divine Storm                  4148085    11.3   108   50.0   38408     52
+Rasarrpa      damage               408385  Crusading Strikes             4094085    11.2   218   36.7   18780
+Rasarrpa      damage              1261160  Light Within                  3761153    10.2    39   43.6   96440
+Rasarrpa      damage               431380  Dawnlight                     3291764     9.0   141   42.6   23346
+Rasarrpa      damage               383328  Final Verdict                 3267344     8.9    37   64.9   88307     37
+Rasarrpa      damage              1306923  Divine Arbiter                2977545     8.1    26   50.0  114521
+Rasarrpa      damage               184575  Blade of Justice              2412973     6.6    50   42.0   48259     39
+Rasarrpa      damage              1297908  Font of Venomous Rage         2036401     5.5     5   20.0  407280      1
+Rasarrpa      damage              1306604  Guillotine                    1764417     4.8    17   41.2  103789
+Rasarrpa      damage                24275  Hammer of Wrath               1562723     4.3    21   66.7   74415     13
+Brardulpa     damage                53385  Divine Storm                  4543728    13.8   119   50.4   38183     58
+Brardulpa     damage               408385  Crusading Strikes             3913086    11.9   200   43.5   19565
+Brardulpa     damage              1261160  Light Within                  3178963     9.6    38   39.5   83657
+Brardulpa     damage              1306923  Divine Arbiter                3137998     9.5    28   46.4  112071
+Brardulpa     damage               431380  Dawnlight                     3069042     9.3   135   40.0   22734
+Brardulpa     damage               383328  Final Verdict                 2151167     6.5    25   64.0   86047     25
+Brardulpa     damage               184575  Blade of Justice              2149882     6.5    50   40.0   42998     40
+Brardulpa     damage               383346  Expurgation                   2002165     6.1   174   38.5   11507
+Brardulpa     damage                24275  Hammer of Wrath               1775282     5.4    24   70.8   73970     14
+Brardulpa     damage                20271  Judgment                      1459508     4.4    32   34.4   45610     17
+Lougaempa     damage                12294  Mortal Strike                10763823    26.1   109   37.6   98751     30
+Lougaempa     damage              1269383  Heroic Strike                 4874491    11.8    32   53.1  152328     16
+Lougaempa     damage                 7384  Overpower                     4511081    10.9    48   41.7   93981     25
+Lougaempa     damage               260798  Execute                       4115566    10.0    42   42.9   97990
+Lougaempa     damage                50622  Bladestorm                    4071762     9.9   105   32.4   38779
+Lougaempa     damage                    0  Melee                         2639577     6.4    96   35.4   27496
+Lougaempa     damage               446005  Reap the Storm                2580089     6.2    33   33.3   78185
+Lougaempa     damage               445579  Slayer's Strike               2069819     5.0    26   26.9   79608
+Lougaempa     damage              1306604  Guillotine                    1488714     3.6    14   35.7  106337
+Lougaempa     damage               388539  Rend                           852865     2.1   159   39.0    5364
+Sharglouflpa  damage               335467  Shadow Word: Madness          7825301    26.0   143   27.3   54722     83
+Sharglouflpa  damage              1231479  Shadeburst                    3477130    11.6   350   21.7    9935
+Sharglouflpa  damage               199486  Psychic Link                  3078730    10.2   203    0.0   15166
+Sharglouflpa  damage              1242189  Void Volley                   2751969     9.1   274   28.5   10044
+Sharglouflpa  damage                32379  Shadow Word: Death            2456776     8.2     8   50.0  307097      8
+Sharglouflpa  damage              1227621  Tentacle Slam                 1780448     5.9    29   37.9   61395
+Sharglouflpa  damage                34914  Vampiric Touch                1713372     5.7   189   50.8    9065      1
+Sharglouflpa  damage               413231  Shadowy Apparition            1682070     5.6   188   23.4    8947
+Sharglouflpa  damage                 8092  Mind Blast                    1681842     5.6    12  100.0  140154     12
+Sharglouflpa  damage                  589  Shadow Word: Pain             1228948     4.1   331   45.6    3713
+Varvothpa     damage                 7268  Arcane Missiles              14081148    33.2   714   27.2   19721
+Varvothpa     damage              1295924  Prismatic Bolt                7425389    17.5    20   25.0  371269     20
+Varvothpa     damage                44425  Arcane Barrage                7109294    16.7    74   40.5   96072     43
+Varvothpa     damage               210833  Touch of the Magi             4386914    10.3     9    0.0  487435
+Varvothpa     damage              1295939  Prismatic Bolt                3053494     7.2    18   22.2  169639
+Varvothpa     damage               153640  Arcane Orb                    2863388     6.7   102   30.4   28072
+Varvothpa     damage                30451  Arcane Blast                   918393     2.2    14    7.1   65600     14
+Varvothpa     damage               449569  Meteorite                      883322     2.1   119   26.9    7423
+Varvothpa     damage               450499  Arcane Barrage                 603133     1.4    43    0.0   14026
+Varvothpa     damage              1286970  Rune of Unleashed Fire         267420     0.6    35    0.0    7641
+Salelspa      damage               217200  Barbed Shot                   4216339    12.3   104   49.0   40542     25
+Salelspa      damage  pet 271298  1264355  Wild Thrash                   3447935    10.1    43   51.2   80185
+Salelspa      damage               193455  Cobra Shot                    3278592     9.6    43   67.4   76246     41
+Salelspa      damage  pet 271298        0  Melee                         3060073     9.0   102   52.0   30001
+Salelspa      damage  pet 271298   321538  Bloodshed                     2867916     8.4   107    0.0   26803
+Salelspa      damage  pet 271298    83381  Kill Command                  2512519     7.4    60   43.3   41875
+Salelspa      damage  pet 42718   1264355  Wild Thrash                   2344950     6.9    30   30.0   78165
+Salelspa      damage                   75  Auto Shot                     2171945     6.4    73   43.8   29753      3
+Salelspa      damage  pet 42718    321538  Bloodshed                     1849151     5.4    62    0.0   29825
+Salelspa      damage  pet 42718     83381  Kill Command                  1804751     5.3    39   46.2   46276
+Liagletoxpa   damage  pet 237409        0  Melee                         4823599    28.7   393   37.7   12274
+Liagletoxpa   damage  pet 264321  1297086  Necrotic Bolt                 1796713    10.7   104   26.0   17276     60
+Liagletoxpa   damage              1306604  Guillotine                    1683280    10.0    15   40.0  112219
+Liagletoxpa   damage                    0  Melee                         1605966     9.6    91   36.3   17648
+Liagletoxpa   damage              1277016  Putrefy                        945732     5.6    25   68.0   37829
+Liagletoxpa   damage               390220  Putrefy                        881701     5.2    47   31.9   18760
+Liagletoxpa   damage                55090  Scourge Strike                 776235     4.6    53   34.0   14646     28
+Liagletoxpa   damage              1305374  Devour Morsel                  514663     3.1    25   48.0   20587
+Liagletoxpa   damage              1240996  Dread Plague                   450962     2.7    56   35.7    8053
+Liagletoxpa   damage               343294  Soul Reaper                    393497     2.3     9   11.1   43722      9
+Beteixpa      damage  pet 143622   104318  Fel Firebolt                 11065941    30.4  1387   39.7    7978    165
+Beteixpa      damage  pet 250289  1264093  Burning Cleave                6140908    16.9    76   22.4   80801
+Beteixpa      damage  pet 55659    104318  Fel Firebolt                  3522874     9.7   993   39.4    3548    597
+Beteixpa      damage  pet 258242  1280460  Mind Sear                     2198580     6.0    95   25.3   23143
+Beteixpa      damage               264178  Demonbolt                     1559726     4.3    31   38.7   50314     31
+Beteixpa      damage  pet 260077  1282534  Blaze                         1503203     4.1    44   27.3   34164
+Beteixpa      damage              1306077  Isolated Implosion            1392673     3.8    35   25.7   39791
+Beteixpa      damage                86040  Hand of Gul'dan               1269752     3.5    83   28.9   15298
+Beteixpa      damage  pet 255147  1292391  Soul Barrage                  1230564     3.4    60   28.3   20509
+Beteixpa      damage               196278  Implosion                     1002121     2.8   114   24.6    8791
+Telfloselpa   damage                 7268  Arcane Missiles              13515544    34.5   713   25.8   18956
+Telfloselpa   damage                44425  Arcane Barrage                6793486    17.4    83   36.1   81849     46
+Telfloselpa   damage              1295924  Prismatic Bolt                6369363    16.3    18   27.8  353854     18
+Telfloselpa   damage               210833  Touch of the Magi             3515742     9.0     8    0.0  439468
+Telfloselpa   damage              1295939  Prismatic Bolt                3249211     8.3    16   50.0  203076
+Telfloselpa   damage               153640  Arcane Orb                    2526398     6.5    95   28.4   26594
+Telfloselpa   damage               449569  Meteorite                     1054927     2.7   139   34.5    7589
+Telfloselpa   damage               450499  Arcane Barrage                 503133     1.3    36    0.0   13976
+Telfloselpa   damage                30451  Arcane Blast                   469374     1.2     7   28.6   67053      7
+Telfloselpa   damage              1286970  Rune of Unleashed Fire         283598     0.7    38    0.0    7463
+Kiazothopa    damage              1246949  Shatter                      11609324    52.1  1092   28.8   10631
+Kiazothopa    damage               228600  Glacial Spike                 5862449    26.3    27   22.2  217128
+Kiazothopa    damage               228598  Ice Lance                     2418591    10.9   150   21.3   16124
+Kiazothopa    damage               153596  Comet Storm                   1061775     4.8    49   24.5   21669
+Kiazothopa    damage               205021  Ray of Frost                   976993     4.4    23   30.4   42478      4
+Kiazothopa    damage               190357  Blizzard                       228111     1.0    43   11.6    5305
+Kiazothopa    damage              1286716  Rune of Void-Touched Orbs       78821     0.4    23    0.0    3427
+Kiazothopa    damage              1287663  Rune of Lingering               54144     0.2   144    0.0     376
+Kiazothopa    absorb                11426  Ice Barrier                    394419   100.0    21    0.0   18782      1
+Vlunoupa      damage                 1079  Rip                           6612059    23.1   293   34.5   22567      2
+Vlunoupa      damage                    0  Melee                         4013534    14.0   245   33.9   16382
+Vlunoupa      damage               155722  Rake                          3414848    12.0   162   43.8   21079
+Vlunoupa      damage               441591  Ravage                        3383386    11.8    30   20.0  112780     20
+Vlunoupa      damage               274838  Feral Frenzy                  2762666     9.7    76   21.1   36351
+Vlunoupa      damage               106785  Swipe                         1653032     5.8    75   53.3   22040     44
+Vlunoupa      damage                22568  Ferocious Bite                1641545     5.7    20   25.0   82077     16
+Vlunoupa      damage               391710  Rampant Ferocity              1468975     5.1    35   28.6   41971
+Vlunoupa      damage               441812  Dreadful Wound                1456064     5.1    71   40.8   20508
+Vlunoupa      damage                 1822  Rake                           596549     2.1    34   50.0   17546     26
+Sashegelnpa   damage               195592  Crash Lightning               3918773    13.4   127   26.0   30856
+Sashegelnpa   damage               188443  Chain Lightning               3718592    12.8    90   23.3   41318     21
+Sashegelnpa   damage               333977  Fire Nova                     3487789    12.0   134   23.1   26028
+Sashegelnpa   damage              1252431  Crash Lightning (Unleashed)   2933241    10.1   120   32.5   24444
+Sashegelnpa   damage               187874  Crash Lightning               2791426     9.6    60   25.0   46524     34
+Sashegelnpa   damage               211094  Chain Lightning               2336137     8.0   140   27.1   16687
+Sashegelnpa   damage              1259101  Voltaic Blaze                 1513986     5.2    35  100.0   43257
+Sashegelnpa   damage                    0  Melee                         1449067     5.0   254   24.0    5705
+Sashegelnpa   damage                25504  Windfury Attack               1354351     4.6   318   21.4    4259
+Sashegelnpa   damage                32175  Stormstrike                    957818     3.3    57   21.1   16804
+Boushorthpa   damage                53385  Divine Storm                  3729105    15.6   106   46.2   35180     48
+Boushorthpa   damage               431380  Dawnlight                     3374603    14.1   156   42.9   21632
+Boushorthpa   damage               408385  Crusading Strikes             3110299    13.0   180   38.9   17279
+Boushorthpa   damage              1261160  Light Within                  2790266    11.7    39   41.0   71545
+Boushorthpa   damage              1306923  Divine Arbiter                2383995    10.0    31   29.0   76903
+Boushorthpa   damage               383328  Final Verdict                 2030731     8.5    29   62.1   70025     29
+Boushorthpa   damage               184575  Blade of Justice              1279861     5.4    36   27.8   35552     32
+Boushorthpa   damage                20271  Judgment                       991243     4.1    28   32.1   35402     15
+Boushorthpa   damage               383346  Expurgation                    932313     3.9   160   28.8    5827
+Boushorthpa   damage                24275  Hammer of Wrath                609249     2.5    10   50.0   60925      7
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown  1293316.0  Vlunoupa (dps) Empowering Venom
+0:00  cooldown  1250533.0  Sharglouflpa (dps) Freightrunner's Flask
+0:00  cooldown  1250533.0  Gortrudepa (dps) Freightrunner's Flask
+0:00  cooldown  1250508.0  Kiazothopa (dps) Emberwing Heatwave
+0:00  cooldown  1293316.0  Tukriachelpa (healer) Empowering Venom
+0:00  cooldown  1250533.0  Haflaedrospa (healer) Freightrunner's Flask
+0:00  cooldown  1293316.0  Gelchanespa (tank) Empowering Venom
+0:00  cooldown  1291894.0  Traefoumiapa (healer) Soulcoiler Ritual Vessel
+0:00  cooldown  1250533.0  Telfloselpa (dps) Freightrunner's Flask
+0:00  cooldown  1297761.0  Liagletoxpa (dps) Voracious Heart of Ula'tek
+0:00  cooldown   271107.0  Vlaetheikpa (tank) Golden Luster
+0:00  cooldown  1250533.0  Salelspa (dps) Freightrunner's Flask
+0:00  cooldown    80353.0  Varvothpa (dps) Time Warp
+0:00  cooldown  1293316.0  Beteixpa (dps) Empowering Venom
+0:00  cooldown   325197.0  Theizakpa (healer) Invoke Chi-Ji, the Red Crane
+0:00  cooldown  1297908.0  Rasarrpa (dps) Font of Venomous Rage
+0:00  cooldown  1297908.0  Zargomunpa (dps) Font of Venomous Rage
+0:00  cooldown    31884.0  Brardulpa (dps) Avenging Wrath
+0:00  cooldown      871.0  Gelchanespa (tank) Shield Wall
+0:00  cooldown    19574.0  Salelspa (dps) Bestial Wrath
+0:00  cooldown  1250533.0  Varvothpa (dps) Freightrunner's Flask
+0:00  cooldown   106951.0  Vlunoupa (dps) Berserk
+0:00  cooldown    10060.0  Sharglouflpa (dps) Power Infusion
+0:00  cooldown   102560.0  Gortrudepa (dps) Incarnation: Chosen of Elune
+0:00  cooldown   107574.0  Lougaempa (dps) Avatar
+0:00  cooldown   391528.0  Vlunoupa (dps) Convoke the Spirits
+0:00  cooldown   107574.0  Dalithpa (tank) Avatar
+0:00  cooldown   107574.0  Gelchanespa (tank) Avatar
+0:01  cooldown    42650.0  Liagletoxpa (dps) Army of the Dead
+0:01  cooldown   114051.0  Sashegelnpa (dps) Ascendance
+0:01  cooldown   102558.0  Vlaetheikpa (tank) Incarnation: Guardian of Ursoc
+0:01  cooldown   114051.0  Shadaflelmpa (dps) Ascendance
+0:01  cooldown   365350.0  Telfloselpa (dps) Arcane Surge
+0:01  cooldown   365350.0  Varvothpa (dps) Arcane Surge
+0:02  cooldown    31884.0  Rasarrpa (dps) Avenging Wrath
+0:02  cooldown    31884.0  Zargomunpa (dps) Avenging Wrath
+0:02  cooldown   114050.0  Livlapa (dps) Ascendance
+0:02  cooldown    79206.0  Livlapa (dps) Spiritwalker's Grace
+0:03  cooldown   446035.0  Lougaempa (dps) Bladestorm
+0:04  cooldown   228260.0  Sharglouflpa (dps) Voidform
+0:04  cooldown   194249.0  Sharglouflpa (dps) Voidform
+0:30  cooldown    19574.0  Salelspa (dps) Bestial Wrath
+0:33  cooldown   446035.0  Lougaempa (dps) Bladestorm
+0:36  cooldown      871.0  Dalithpa (tank) Shield Wall
+0:41  cooldown   107574.0  Lougaempa (dps) Avatar
+0:44  cooldown   443028.0  Theizakpa (healer) Celestial Conduit
+0:57  cooldown   107574.0  Gelchanespa (tank) Avatar
+0:58  cooldown   107574.0  Dalithpa (tank) Avatar
+1:00  cooldown   391528.0  Traefoumiapa (healer) Convoke the Spirits
+1:00  cooldown    31884.0  Brardulpa (dps) Avenging Wrath
+1:00  cooldown   325197.0  Theizakpa (healer) Invoke Chi-Ji, the Red Crane
+1:00  cooldown   391528.0  Fivliashekpa (healer) Convoke the Spirits
+1:00  cooldown    19574.0  Salelspa (dps) Bestial Wrath
+1:00  cooldown   108280.0  Tukriachelpa (healer) Healing Tide Totem
+1:00  cooldown   391528.0  Haflaedrospa (healer) Convoke the Spirits
+1:00  cooldown   391528.0  Vlunoupa (dps) Convoke the Spirits
+1:02  cooldown    31884.0  Rasarrpa (dps) Avenging Wrath
+1:02  cooldown    31884.0  Zargomunpa (dps) Avenging Wrath
+1:09  cooldown   446035.0  Lougaempa (dps) Bladestorm
+1:24  cooldown   102560.0  Gortrudepa (dps) Incarnation: Chosen of Elune
+1:25  cooldown   107574.0  Lougaempa (dps) Avatar
+1:30  cooldown  1250533.0  Sharglouflpa (dps) Freightrunner's Flask
+1:30  cooldown  1250533.0  Gortrudepa (dps) Freightrunner's Flask
+1:30  cooldown  1250533.0  Telfloselpa (dps) Freightrunner's Flask
+1:30  cooldown  1250533.0  Haflaedrospa (healer) Freightrunner's Flask
+1:30  cooldown  1297761.0  Liagletoxpa (dps) Voracious Heart of Ula'tek
+1:30  cooldown  1250533.0  Salelspa (dps) Freightrunner's Flask
+1:30  cooldown  1250533.0  Varvothpa (dps) Freightrunner's Flask
+1:31  cooldown    19574.0  Salelspa (dps) Bestial Wrath
+1:32  cooldown    42650.0  Liagletoxpa (dps) Army of the Dead
+1:34  cooldown   365350.0  Varvothpa (dps) Arcane Surge
+1:35  cooldown   365350.0  Telfloselpa (dps) Arcane Surge
+2:00  cooldown  1293316.0  Vlunoupa (dps) Empowering Venom
+2:00  cooldown  1250508.0  Kiazothopa (dps) Emberwing Heatwave
+2:00  cooldown  1293316.0  Gelchanespa (tank) Empowering Venom
+2:00  cooldown  1291894.0  Traefoumiapa (healer) Soulcoiler Ritual Vessel
+2:00  cooldown   271107.0  Vlaetheikpa (tank) Golden Luster
+2:00  cooldown  1293316.0  Tukriachelpa (healer) Empowering Venom
+2:00  cooldown    31884.0  Brardulpa (dps) Avenging Wrath
+2:00  cooldown   446035.0  Lougaempa (dps) Bladestorm
+2:00  cooldown    10060.0  Sharglouflpa (dps) Power Infusion
+2:00  cooldown   106951.0  Vlunoupa (dps) Berserk
+2:01  cooldown  1293316.0  Beteixpa (dps) Empowering Venom
+2:01  cooldown   114051.0  Sashegelnpa (dps) Ascendance
+2:01  cooldown   391528.0  Vlunoupa (dps) Convoke the Spirits
+2:02  cooldown   391528.0  Traefoumiapa (healer) Convoke the Spirits
+2:02  cooldown    19574.0  Salelspa (dps) Bestial Wrath
+2:02  cooldown    31884.0  Rasarrpa (dps) Avenging Wrath
+2:02  cooldown    31884.0  Zargomunpa (dps) Avenging Wrath
+2:02  cooldown   114051.0  Shadaflelmpa (dps) Ascendance
+2:03  cooldown   114050.0  Livlapa (dps) Ascendance
+2:06  cooldown   107574.0  Gelchanespa (tank) Avatar
+2:07  cooldown   107574.0  Dalithpa (tank) Avatar
+2:08  cooldown   325197.0  Theizakpa (healer) Invoke Chi-Ji, the Red Crane
+2:10  cooldown    79206.0  Livlapa (dps) Spiritwalker's Grace
+2:14  cooldown   228260.0  Sharglouflpa (dps) Voidform
+2:14  cooldown   194249.0  Sharglouflpa (dps) Voidform
+2:15  cooldown   443028.0  Theizakpa (healer) Celestial Conduit
+2:15  cooldown   391528.0  Fivliashekpa (healer) Convoke the Spirits
+2:15  cooldown   107574.0  Lougaempa (dps) Avatar
+2:16  cooldown   391528.0  Haflaedrospa (healer) Convoke the Spirits
+2:32  cooldown    19574.0  Salelspa (dps) Bestial Wrath
+2:38  cooldown      871.0  Dalithpa (tank) Shield Wall
+2:40  cooldown   322109.0  Theizakpa (healer) Touch of Death
+2:41  cooldown   116849.0  Theizakpa (healer) Life Cocoon
+2:44  cooldown   102342.0  Fivliashekpa (healer) Ironbark
+2:46  cooldown   102342.0  Haflaedrospa (healer) Ironbark
+2:50  cooldown   102342.0  Traefoumiapa (healer) Ironbark
+2:51  cooldown   264735.0  Salelspa (dps) Survival of the Fittest
+2:51  cooldown   115310.0  Theizakpa (healer) Revival
+2:51  cooldown   446035.0  Lougaempa (dps) Bladestorm
+2:59  cooldown   264735.0  Salelspa (dps) Survival of the Fittest
+3:00  cooldown  1250533.0  Sharglouflpa (dps) Freightrunner's Flask
+3:00  cooldown  1250533.0  Haflaedrospa (healer) Freightrunner's Flask
+3:00  cooldown  1250533.0  Salelspa (dps) Freightrunner's Flask
+3:00  cooldown  1250533.0  Telfloselpa (dps) Freightrunner's Flask
+3:00  cooldown  1297761.0  Liagletoxpa (dps) Voracious Heart of Ula'tek
+3:00  cooldown  1250533.0  Gortrudepa (dps) Freightrunner's Flask
+3:00  cooldown  1250533.0  Varvothpa (dps) Freightrunner's Flask
+3:00  cooldown    31884.0  Brardulpa (dps) Avenging Wrath
+3:02  cooldown   391528.0  Vlunoupa (dps) Convoke the Spirits
+3:02  cooldown    42650.0  Liagletoxpa (dps) Army of the Dead
+3:02  cooldown    31884.0  Rasarrpa (dps) Avenging Wrath
+3:02  cooldown   391528.0  Traefoumiapa (healer) Convoke the Spirits
+3:02  cooldown    31884.0  Zargomunpa (dps) Avenging Wrath
+3:03  cooldown    19574.0  Salelspa (dps) Bestial Wrath
+3:06  cooldown   365350.0  Varvothpa (dps) Arcane Surge
+3:07  cooldown      871.0  Dalithpa (tank) Shield Wall
+3:09  cooldown   325197.0  Theizakpa (healer) Invoke Chi-Ji, the Red Crane
+3:09  cooldown   107574.0  Lougaempa (dps) Avatar
+3:10  cooldown   102558.0  Vlaetheikpa (tank) Incarnation: Guardian of Ursoc
+3:10  cooldown   107574.0  Dalithpa (tank) Avatar
+3:12  cooldown   365350.0  Telfloselpa (dps) Arcane Surge
+
+Encounter note counts
+key         n
+cooldown  133
+
+Targets
+ entry  name             max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+257368  Ithraz            267146704    267146704   267146704       267132906     100.0       1.0       1
+257361  Vexhul            267146704    267146704   267146704       267130866     100.0       1.0       1
+264023  Spawn of Vexhul     2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul     2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul     2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul     2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul     2385239      2385239     2385239         2385239     100.0       1.0       1
+264023  Spawn of Vexhul     2385239      2385239     2385239         2385239     100.0       1.0       1
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name             unit    first_s  death_s  life_s
+264023  Spawn of Vexhul  1          44.4  50.1        5.7
+264023  Spawn of Vexhul  2          45.0  54.8        9.8
+264023  Spawn of Vexhul  3          45.0  58.1       13.1
+264023  Spawn of Vexhul  4         120.5  129.7       9.2
+264023  Spawn of Vexhul  5         120.5  133.8      13.3
+264023  Spawn of Vexhul  6         120.5  124.5       4.0
+264023  Spawn of Vexhul  median           0 alive     9.5
+257361  Vexhul           1           0.1  190.4     190.3
+257361  Vexhul           median           0 alive   190.3
+257368  Ithraz           1           0.0  199.6     199.6
+257368  Ithraz           median           0 alive   199.6
+
+check: health lost over the targets 548604842, damage_all 548604842, damage_players 548575206; player damage rows (amount only, absorbs and overkill excluded) 548575206
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability        begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+ 102342  Ironbark           0            0                0                           0       0
+ 115310  Revival            0            0                0                           0       0
+ 116849  Life Cocoon        0            0                0                           0       0
+1290814  Coiling Ichor      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability        issued  refused  expired  reassigned  landed  missed
+ 102342  Ironbark            3  0              0           0       3       0
+ 115310  Revival             1  0              0           0       1      22
+ 116849  Life Cocoon         1  0              0           0       1       0
+1290814  Coiling Ichor      14  0              0           0       0      14
+
+Interrupts against the reference (Warcraft Logs, one kill; compare the rates, not the counts)
+  spell  ability        fraction  ref_fraction  kicks/interrupted  ref_kicks/interrupted  ref_begun
+ 102342  Ironbark
+ 115310  Revival
+ 116849  Life Cocoon
+1290814  Coiling Ichor
+reference interrupts per kicker spec: none
+reference kick casts that did not land: 1.00
+
+Reference kill: Warcraft Logs vNkXcCVTYx2p8BZD#1 (/home/accoleon/wowmidnight/docs/reference/wcl/3421-raid-finder-twin-fangs.json)
+kill time 199.6 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+
+Damage taken by ability against the reference (Warcraft Logs' grouping: one row per ability id, every source merged, melee = 1; amount + absorbed; ratio = ours k/s / reference k/s; low < 0.75, high > 1.33)
+spell    ref_spell  ability                     source                                                                                       match        k/s  ref_k/s  ratio  flag                                                        hits  ref_hits  players  ref_players
+1294976  1294976    Toxic Fumes                 Ithraz, Vexhul                                                                               id         321.2    356.3   0.90  ok                                                          2342      2000       25  5+
+1290480  1290480    Eternal Venom               Vexhul                                                                                       id         106.9    160.8   0.66  low (review: missing or weak mechanic, or positioning)      3575      3072       25  5+
+1290878  1290878    Coiling Ichor               Ithraz                                                                                       id          26.4     51.5   0.51  low (review: missing or weak mechanic, or positioning)       298       332       25  5+
+1292806  1292806    Stir the Depths             Vexhul                                                                                       id          32.2     45.9   0.70  low (review: missing or weak mechanic, or positioning)       186       200       25  5+
+1        1          Melee                       Ithraz, Vexhul, player                                                                       id          90.8     37.6   2.42  high                                                         166        49       11  3
+1290662  1290662    Ravenous Feast              Ithraz                                                                                       id           9.0     33.9   0.26  low (review: missing or weak mechanic, or positioning)        81        74       15  5+
+1295115  1295115    Clotted Bolt                Ithraz                                                                                       id           5.0     18.3   0.27  low (review: missing or weak mechanic, or positioning)         4         8        3  2
+         1289153    Stone Breaker               Ithraz                                                                                       ref only     0.0     16.5   0.00  missing (review: missing or weak mechanic, or positioning)     0        25        0  5+
+1289237  1289237    Caustic Deluge              Vexhul                                                                                       id          16.2     14.6   1.11  ok                                                            21        22        1  1
+1289201  1289201    Caustic Globule             Vexhul                                                                                       id           8.4     13.1   0.64  low (review: missing or weak mechanic, or positioning)        26        26       17  5+
+1308122  1308122    Venomous Emergence          Vexhul                                                                                       id           9.0     12.0   0.75  ok                                                            48        50       25  5+
+1293295  1293295    Corrosive Spit              Spawn of Vexhul                                                                              id           6.1     11.4   0.54  low (review: missing or weak mechanic, or positioning)         8        13        8  5+
+1297338  1297338    Deadly Venom                player                                                                                       id           7.9     10.3   0.77  ok                                                            22        79        6  5+
+         1289994    Caustic Deluge              Vexhul                                                                                       ref only     0.0      8.5   0.00  missing (review: missing or weak mechanic, or positioning)     0        10        0  5+
+1310371  1310371    Stone Breaker               Ithraz                                                                                       id           4.7      7.8   0.60  low (review: missing or weak mechanic, or positioning)         6         5        2  1
+1292552  1292552    Congealed Gore              Ithraz                                                                                       id           2.4      6.4   0.38  low (review: missing or weak mechanic, or positioning)        21        38       11  5+
+1292807  1292807    Stir the Depths             Vexhul                                                                                       id           0.4      5.1   0.08  low (review: missing or weak mechanic, or positioning)         3        21        3  5+
+         1309786    Refraction                  Mage-Arcane                                                                                  ref only     0.0      4.9   0.00  missing (review: missing or weak mechanic, or positioning)     0       316        0  2
+1295107  1295107    Concentrated Spittle        Vexhul                                                                                       id           1.1      2.3   0.46  low (review: missing or weak mechanic, or positioning)         2         2        1  1
+         1292299    Seriously Sharp Seashell    Mage-Arcane, Warrior-Protection, Shaman-Restoration, Druid-Restoration, Hunter-BeastMastery  ref only     0.0      2.3   0.00  missing (review: missing or weak mechanic, or positioning)     0       229        0  5+
+         1303196    Eternal Venom               Vexhul                                                                                       ref only     0.0      2.1   0.00  missing (review: missing or weak mechanic, or positioning)     0         1        0  1
+         387846     Fel Armor                   Warlock-Demonology                                                                           ref only     0.0      0.9   0.00  missing (review: missing or weak mechanic, or positioning)     0       316        0  1
+32409    32409      Shadow Word: Death          player                                                                                       id           0.6      0.5   1.26  ok                                                             7         4        1  1
+         1302265    Omnium Folio                Warrior-Arms, Warrior-Protection, Paladin-Retribution, Warlock-Demonology                    ref only     0.0      0.3   0.00  missing (review: missing or weak mechanic, or positioning)     0        60        0  4
+1308556             Submerge                    Ithraz                                                                                       ours only    8.8      0.0         high                                                          12         0       12
+1306876             Sanguine Storm              Ithraz                                                                                       ours only    4.6      0.0         high                                                           6         0        6
+1309471             Noxious Slick               Ithraz                                                                                       ours only    3.4      0.0         high                                                          19         0       10
+1287955             Rune of Void-Tainted Shell  player                                                                                       ours only    0.1      0.0         high                                                          20         0        2
+total 665.3 k/s against the reference 823.3 k/s: ratio 0.81 ok (ref_players 5+: Warcraft Logs lists at most 5 targets per ability)
+boss casts whose spell id is no row above (a cast id differs from the id that deals the damage):
+  1289192 Caustic Deluge: n 2; the damage row of the same name: 1289237
+  1310360 Envenomed: n 22
+  1290336 Eternal Venom: n 138; the damage row of the same name: 1290480
+  1288538 Stone Breaker: n 6; the damage row of the same name: 1289153
+  1289092 Stone Breaker: n 5; the damage row of the same name: 1289153
+  1291404 Venomous Emergence: n 2; the damage row of the same name: 1308122
+  1291478 Corrosive Spit: n 6; the damage row of the same name: 1293295
+  1290809 Coiling Ichor: n 2; the damage row of the same name: 1290878
+  1290956 Stir the Depths: n 2; the damage row of the same name: 1292806
+  1290516 Ravenous Feast: n 2; the damage row of the same name: 1290662
+
+Raid damage done 2748.5 k/s against the reference 3418.1 k/s: ratio 0.80
+by target (ours = damage_players: health removed by players and pets; reference = Warcraft Logs' total)
+ entry  name             units      M  ref_M  ratio  flag
+257361  Vexhul               1  267.1  267.1   1.00  ok
+257368  Ithraz               1  267.1  266.1   1.00  ok
+264023  Spawn of Vexhul      6   14.3   14.3   1.00  ok
+
+Spawns: enemy NPC units per entry, ours (hostile creatures that took damage in the pull; a creature nothing damaged is not counted) against the reference's Warcraft Logs instanceCount; per kill and per minute (ours 199.6 s, the reference 160.2 s); ratio = ours per minute / reference per minute; low < 0.75, high > 1.33
+ entry  name             units  ref_units  ratio/kill  /min  ref_/min  ratio/min  flag
+264023  Spawn of Vexhul      6          6         1.0   1.8       2.2       0.80  ok
+257361  Vexhul               1          1         1.0   0.3       0.4       0.80  ok
+257368  Ithraz               1          1         1.0   0.3       0.4       0.80  ok
+
+Damage by target per phase, ours (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                 M     k/s
+    1  Fight  0:00-3:19  257368  Ithraz           267.1  1338.4
+    1  Fight  0:00-3:19  257361  Vexhul           267.1  1338.4
+    1  Fight  0:00-3:19  264023  Spawn of Vexhul   14.3    71.7
+
+Damage by target per phase against the reference (phases pair by position; ours cut by none; ratio = ours M / reference M, ratio/s = ours k/s / reference k/s; low < 0.75, high > 1.33, minor = under 1% of the kill's damage)
+phase  stage  ref_phase   entry  name                 M  ref_M  ratio     k/s  ref_k/s  ratio/s  flag
+    1  Fight             257368  Ithraz           267.1    0.0         1338.4      0.0           high
+    1  Fight             257361  Vexhul           267.1    0.0         1338.4      0.0           high
+    1  Fight             264023  Spawn of Vexhul   14.3    0.0           71.7      0.0           high
+
+Enemy unit lifetimes against the reference: median seconds from first damage taken to death over the units that died (units alive at the kill are counted apart); ratio = ours / reference; low < 0.75, high > 1.33
+ entry  name             units  ref_units  alive  ref_alive  median_s  ref_median_s  ratio  flag
+264023  Spawn of Vexhul      6          6      0          0       9.5           9.9   0.96  ok
+257361  Vexhul               1          1      0          0     190.3         144.5   1.32  ok
+257368  Ithraz               1          1      0          1     199.6                       n/a
+
+Reference enemy units (s into the kill)
+ entry  name             unit    first_s  death_s  life_s
+264023  Spawn of Vexhul  1          43.9  54.4     10.5
+264023  Spawn of Vexhul  2          44.0  50.3     6.3
+264023  Spawn of Vexhul  3          45.6  54.8     9.2
+264023  Spawn of Vexhul  4         120.3  129.6    9.3
+264023  Spawn of Vexhul  5         120.6  131.0    10.5
+264023  Spawn of Vexhul  6         120.6  132.0    11.5
+264023  Spawn of Vexhul  median           0 alive  9.9
+257361  Vexhul           0           0.0  144.6    144.5
+257361  Vexhul           median           0 alive  144.5
+257368  Ithraz           0           1.0  alive    159.2
+257368  Ithraz           median           1 alive  -
+
+DPS per spec (median over the spec's players) against the reference kill's same spec
+spec                 n    k/s  ref_n  ref_k/s  ratio  flag
+Warrior-Arms         1  207.0      1    295.4   0.70  low
+Mage-Arcane          2  204.4      2    216.8   0.94  ok
+Warlock-Demonology   1  182.1      1    248.1   0.73  low
+Hunter-BeastMastery  1  171.1      1    233.5   0.73  low
+Druid-Balance        1  159.7      1    207.2   0.77  ok
+Priest-Shadow        1  150.7      1    185.1   0.81  ok
+Druid-Feral          1  143.1      1    204.9   0.70  low
+Paladin-Retribution  4  142.6      4    174.0   0.82  ok
+Mage-Frost           1  111.7      1    149.1   0.75  low
+Shaman-Enhancement   2  105.9      2    131.2   0.81  ok
+DeathKnight-Unholy   1   84.2      1    131.5   0.64  low
+Druid-Guardian       1   83.4      1     60.6   1.38  high
+Shaman-Elemental     1   80.2      1     68.6   1.17  ok
+Warrior-Protection   2   57.3      2     98.1   0.58  low
+Shaman-Restoration   1   48.9      1     26.6   1.84  high
+Monk-Mistweaver      1   15.9      1     23.7   0.67  low
+Druid-Restoration    3    7.3      2      8.8   0.83  ok
+
+Raid totals against the reference (k/s: ours over 199.6 s, the reference over 160.2 s)
+metric     k/s  ref_k/s  ratio  flag
+DPS     2748.5   3418.1   0.80
+HPS      703.6    829.2   0.85
+DTPS     665.3    823.3   0.81
+median item level: ours 325.5, reference 325.0
+
+Per role: players and summed k/s (DPS damage done, HPS healing done, DTPS damage taken)
+role       n  ref_n     dps  ref_dps  ratio    hps  ref_hps  ratio   dtps  ref_dtps  ratio  flags
+tank       2      2   133.0    159.3   0.84   37.2     46.2   0.80  102.9      84.0   1.23
+healer     5      5    87.4     67.8   1.29  571.5    590.4   0.97  110.0     162.6   0.68  dtps low (review)
+dps       17     17  2463.2   3093.4   0.80   83.5    155.7   0.54  419.7     513.8   0.82  hps low
+off-role   1      1    64.9     97.5   0.67   11.4     36.9   0.31   32.7      62.9   0.52
+
+Per spec: players and median k/s per player
+spec                 role            n  ref_n    dps  ref_dps  ratio    hps  ref_hps  ratio  dtps  ref_dtps  ratio
+Druid-Guardian       tank            1      1   83.4     60.6   1.38   30.7     20.3   1.52  74.8      38.9   1.92
+Warrior-Protection   tank            1      1   49.6     98.7   0.50    6.4     25.9   0.25  28.1      45.0   0.62
+Druid-Restoration    healer          3      3    7.3      7.3   1.00  104.5     92.3   1.13  25.9      33.8   0.77
+Monk-Mistweaver      healer          1      1   15.9     23.7   0.67  109.4     71.6   1.53  15.0      33.8   0.44
+Shaman-Restoration   healer          1      1   48.9     26.6   1.84  153.9    128.3   1.20  19.4      25.6   0.76
+DeathKnight-Unholy   dps             1      1   84.2    131.5   0.64    5.0      8.9   0.56  24.0      27.5   0.87
+Druid-Balance        dps             1      1  159.7    207.2   0.77    1.2      4.9   0.24  19.9      23.8   0.84
+Druid-Feral          dps             1      1  143.1    204.9   0.70   20.0     13.4   1.48  29.0      33.4   0.87
+Hunter-BeastMastery  dps             1      1  171.1    233.5   0.73    1.4      4.0   0.36  21.5      35.9   0.60
+Mage-Arcane          dps             2      2  204.4    216.8   0.94    0.0      4.9   0.00  20.7      25.5   0.81
+Mage-Frost           dps             1      1  111.7    149.1   0.75    2.0     16.9   0.12  23.0      34.9   0.66
+Paladin-Retribution  dps             4      4  142.6    174.0   0.82    1.9      2.4   0.80  23.9      31.5   0.76
+Priest-Shadow        dps             1      1  150.7    185.1   0.81   17.2     26.9   0.64  20.0      26.5   0.75
+Shaman-Elemental     dps             1      1   80.2     68.6   1.17    3.0      4.8   0.63  24.5      26.2   0.94
+Shaman-Enhancement   dps             2      2  105.9    131.2   0.81    2.8      7.1   0.40  24.2      29.9   0.81
+Warlock-Demonology   dps             1      1  182.1    248.1   0.73   19.1      9.8   1.95  34.0      27.8   1.22
+Warrior-Arms         dps             1      1  207.0    295.4   0.70    1.8     23.2   0.08  33.1      43.4   0.76
+Warrior-Protection   off-role (dps)  1      1   64.9     97.5   0.67   11.4     36.9   0.31  32.7      62.9   0.52
+
+Cooldowns used per spec: casts of spells with a DB2 cooldown of 60 s or more, summed over the spec's players; /min = casts per player per minute of the fight (ours 200 s, the reference 160 s); a spell another cast triggers is not a cast
+spec                 n  ref_n  ours                                                                                                                                                                 reference                                                                                                                                                                                                                                                                          ratio per minute
+Druid-Guardian       1      1  Lunar Beam 5 (1.50/min), Barkskin 3 (0.90/min), Golden Luster 2 (0.60/min), Incarnation: Guardian of Ursoc 2 (0.60/min)                                              -                                                                                                                                                                                                                                                                                  Lunar Beam  high (review), Barkskin  high (review), Golden Luster  high (review), Incarnation: Guardian of Ursoc  high (review)
+Warrior-Protection   2      2  Avatar 7 (1.05/min), Shield Wall 4 (0.60/min), Empowering Venom 2 (0.30/min)                                                                                         Avatar 4 (0.75/min), Shield Wall 2 (0.37/min), Empowering Venom 1 (0.19/min)                                                                                                                                                                                                       Avatar 1.40 high (review), Shield Wall 1.61 high (review), Empowering Venom 1.61 high (review)
+Druid-Restoration    3      3  Convoke the Spirits 7 (0.70/min), Freightrunner's Flask 3 (0.30/min), Ironbark 3 (0.30/min), Nature's Swiftness 3 (0.30/min), Soulcoiler Ritual Vessel 2 (0.20/min)  Convoke the Spirits 4 (0.50/min), Freightrunner's Flask 2 (0.25/min), Innervate 2 (0.25/min), Ironbark 1 (0.12/min), Nature's Swiftness 1 (0.12/min), Tranquility 1 (0.12/min)                                                                                                     Convoke the Spirits 1.40 high (review), Freightrunner's Flask 1.20, Ironbark 2.41 high (review), Nature's Swiftness 2.41 high (review), Soulcoiler Ritual Vessel  high (review)
+Monk-Mistweaver      1      1  Invoke Chi-Ji, the Red Crane 4 (1.20/min), Celestial Conduit 2 (0.60/min), Life Cocoon 1 (0.30/min), Revival 1 (0.30/min), Touch of Death 1 (0.30/min)               Invoke Chi-Ji, the Red Crane 1 (0.37/min)                                                                                                                                                                                                                                          Invoke Chi-Ji, the Red Crane 3.21 high (review), Celestial Conduit  high (review), Life Cocoon  high (review), Revival  high (review), Touch of Death  high (review)
+Shaman-Restoration   1      1  Nature's Swiftness 4 (1.20/min), Empowering Venom 2 (0.60/min), Healing Tide Totem 1 (0.30/min)                                                                      Nature's Swiftness 2 (0.75/min), Bloodlust 1 (0.37/min), Healing Tide Totem 1 (0.37/min), Spirit Link Totem 1 (0.37/min)                                                                                                                                                           Nature's Swiftness 1.61 high (review), Empowering Venom  high (review), Healing Tide Totem 0.80
+DeathKnight-Unholy   1      1  Army of the Dead 3 (0.90/min), Voracious Heart of Ula'tek 3 (0.90/min)                                                                                               Army of the Dead 2 (0.75/min), Anti-Magic Shell 1 (0.37/min)                                                                                                                                                                                                                       Army of the Dead 1.20, Voracious Heart of Ula'tek  high (review)
+Druid-Balance        1      1  Fury of Elune 8 (2.40/min), Freightrunner's Flask 3 (0.90/min), Incarnation: Chosen of Elune 2 (0.60/min)                                                            Fury of Elune 7 (2.62/min), Incarnation: Chosen of Elune 3 (1.12/min), Barkskin 1 (0.37/min)                                                                                                                                                                                       Fury of Elune 0.92, Freightrunner's Flask  high (review), Incarnation: Chosen of Elune 0.54
+Druid-Feral          1      1  Convoke the Spirits 4 (1.20/min), Berserk 2 (0.60/min), Empowering Venom 2 (0.60/min)                                                                                Barkskin 3 (1.12/min), Convoke the Spirits 3 (1.12/min), Berserk 2 (0.75/min), Empowering Venom 2 (0.75/min), Light's Potential 1 (0.37/min), Survival Instincts 1 (0.37/min)                                                                                                      Convoke the Spirits 1.07, Berserk 0.80, Empowering Venom 0.80
+Hunter-BeastMastery  1      1  Bestial Wrath 7 (2.10/min), Freightrunner's Flask 3 (0.90/min), Survival of the Fittest 2 (0.60/min)                                                                 Bestial Wrath 5 (1.87/min), Freightrunner's Flask 2 (0.75/min), Blood Fury 1 (0.37/min), Survival of the Fittest 1 (0.37/min)                                                                                                                                                      Bestial Wrath 1.12, Freightrunner's Flask 1.20, Survival of the Fittest 1.61 high (review)
+Mage-Arcane          2      2  Arcane Surge 6 (0.90/min), Freightrunner's Flask 6 (0.90/min), Time Warp 1 (0.15/min)                                                                                Arcane Surge 4 (0.75/min), Freightrunner's Flask 4 (0.75/min), Berserking 1 (0.19/min)                                                                                                                                                                                             Arcane Surge 1.20, Freightrunner's Flask 1.20, Time Warp  high (review)
+Mage-Frost           1      1  Frozen Orb 4 (1.20/min), Ray of Frost 4 (1.20/min), Emberwing Heatwave 2 (0.60/min)                                                                                  Frozen Orb 3 (1.12/min), Ray of Frost 3 (1.12/min), Ice Cold 2 (0.75/min), Emberwing Heatwave 1 (0.37/min)                                                                                                                                                                         Frozen Orb 1.07, Ray of Frost 1.07, Emberwing Heatwave 1.61 high (review)
+Paladin-Retribution  4      4  Divine Toll 18 (1.35/min), Avenging Wrath 12 (0.90/min), Execution Sentence 12 (0.90/min), Divine Protection 4 (0.30/min), Font of Venomous Rage 2 (0.15/min)        Divine Toll 10 (0.94/min), Avenging Wrath 5 (0.47/min), Execution Sentence 5 (0.47/min), Divine Protection 3 (0.28/min), Arcane Torrent 2 (0.19/min), Potion of Recklessness 2 (0.19/min), Concentrated Silvermoon Health Potion 1 (0.09/min), Font of Venomous Rage 1 (0.09/min)  Divine Toll 1.44 high (review), Avenging Wrath 1.93 high (review), Execution Sentence 1.93 high (review), Divine Protection 1.07, Font of Venomous Rage 1.61 high (review)
+Priest-Shadow        1      1  Voidform 4 (1.20/min), Freightrunner's Flask 3 (0.90/min), Halo 3 (0.90/min), Power Infusion 2 (0.60/min)                                                            Freightrunner's Flask 2 (0.75/min), Halo 2 (0.75/min), Power Infusion 2 (0.75/min), Voidform 2 (0.75/min), Vampiric Embrace 1 (0.37/min)                                                                                                                                           Voidform 1.61 high (review), Freightrunner's Flask 1.20, Halo 1.20, Power Infusion 0.80
+Shaman-Elemental     1      1  Stormkeeper 7 (2.10/min), Ascendance 2 (0.60/min), Spiritwalker's Grace 2 (0.60/min)                                                                                 Stormkeeper 5 (1.87/min)                                                                                                                                                                                                                                                           Stormkeeper 1.12, Ascendance  high (review), Spiritwalker's Grace  high (review)
+Shaman-Enhancement   2      2  Ascendance 4 (0.60/min)                                                                                                                                              Ascendance 3 (0.56/min), Earth Elemental 1 (0.19/min), Thorn Bloom 1 (0.19/min)                                                                                                                                                                                                    Ascendance 1.07
+Warlock-Demonology   1      1  Summon Demonic Tyrant 4 (1.20/min), Empowering Venom 2 (0.60/min)                                                                                                    Summon Demonic Tyrant 3 (1.12/min), Empowering Venom 1 (0.37/min), Grimoire: Imp Lord 1 (0.37/min)                                                                                                                                                                                 Summon Demonic Tyrant 1.07, Empowering Venom 1.61 high (review)
+Warrior-Arms         1      1  Avatar 5 (1.50/min), Bladestorm 5 (1.50/min)                                                                                                                         Bladestorm 4 (1.50/min), Avatar 3 (1.12/min), Ancestral Call 1 (0.37/min), Die by the Sword 1 (0.37/min)                                                                                                                                                                           Avatar 1.34 high (review), Bladestorm 1.00
+
+Boss casts: the reference timeline (s into the fight)
+  spell  name                    n  times
+1295115  Clotted Bolt           10  4.4, 6.8, 9.3, 11.7, 36.5, 38.5, 40.9, 43.3, 45.7, 55.8
+1289192  Caustic Deluge          2  11.0, 87.2
+1310360  Envenomed              22  11.0, 11.5, 12.0, 12.5, 13.0, 13.5, 14.0, 14.5, 15.0, 15.5, 16.0, 87.2, 87.7, 88.2, 88.7, 89.2, 89.7, 90.2, 90.7, 91.2, 91.7, 92.2
+1289994  Caustic Deluge         26  13.0, 13.5, 13.8, 14.2, 14.6, 14.9, 15.3, 15.7, 16.1, 16.5, 16.9, 17.2, 17.6, 89.2, 89.6, 90.0, 90.4, 90.8, 91.1, 91.5, 91.9, 92.3, 92.7, 93.1, 93.5, 93.9
+1289201  Caustic Globule        26  15.3, 15.6, 16.0, 16.1, 17.3, 18.7, 21.6, 21.9, 22.0, 22.8, 22.9, 24.2, 26.2, 92.8, 93.3, 93.4, 93.8, 94.3, 94.4, 96.1, 96.2, 96.8, 98.3, 99.0, 100.2, 101.1
+1290336  Eternal Venom         138  15.3, 15.6, 16.0, 16.1, 17.3, 18.7, 21.6, 21.9, 22.0, 22.8, 22.9, 24.2, 26.2, 44.5, 44.5, 44.5, 44.5, 44.6, 44.7, 44.7, 44.7, 44.7, 44.7, 44.7, 44.8, 44.8, 44.8, 44.8, 44.9, 44.9, 44.9, 44.9, 45.0, 45.0, 45.1, 45.1, 45.1, 45.2, 50.3, 51.3, 51.3, 51.3, 51.3, 52.3, 76.8, 77.3, 78.8, 81.8, 84.4, 85.8, 86.9, 88.2, 88.2, 88.8, 89.1, 90.4, 91.9, 92.8, 93.3, 93.4, 93.8, 94.1, 94.3, 94.4, 95.6, 95.9, 96.1, 96.1, 96.2, 96.8, 98.1, 98.3, 98.3, 98.7, 99.0, 99.1, 100.2, 100.5, 100.5, 101.0, 101.1, 101.8, 101.9, 102.7, 103.0, 104.0, 105.0, 112.3, 113.5, 114.5, 116.5, 118.5, 120.5, 120.7, 120.8, 120.9, 121.0, 121.0, 121.0, 121.0, 121.0, 121.0, 121.0, 121.0, 121.0, 121.0, 121.1, 121.1, 121.1, 121.2, 121.2, 121.2, 121.2, 121.3, 121.3, 121.3, 121.3, 121.4, 123.4, 125.5, 126.5, 127.5, 127.5, 127.5, 127.5, 128.5, 128.5, 154.1, 154.4, 154.5, 154.6, 155.8, 156.0, 156.1, 156.5, 157.2, 157.5, 157.8
+1288538  Stone Breaker           6  29.0, 32.5, 36.0, 105.2, 108.7, 112.2
+1289092  Stone Breaker           5  32.5, 36.0, 105.2, 108.7, 112.2
+1291404  Venomous Emergence      2  44.3, 120.5
+1291478  Corrosive Spit          6  50.3, 51.2, 52.3, 126.5, 127.5, 128.5
+1290809  Coiling Ichor           2  53.0, 129.2
+1290956  Stir the Depths         2  58.8, 135.0
+1290516  Ravenous Feast          2  75.5, 151.7
+1295107  Concentrated Spittle    2  94.7, 97.2
+
+Boss cast timing against the reference (our casts: the boss script's Server.log lines; both sides cut at 160.2 s, the shorter kill)
+count and mean interval ratio = ours / reference, ok within 0.75 - 1.33; times in s from the pull
+spell    name                   n  ref_n  count  flag     first  ref_first  every  ref_every  every_vs  every_flag
+1295115  Clotted Bolt           2     10   0.20  low        0.0        4.4  123.3        5.7     21.59  high
+1289192  Caustic Deluge         2      2   1.00  ok        10.0       11.0   76.0       76.2      1.00  ok
+1310360  Envenomed             21     22   0.95  ok        11.0       11.0    4.0        3.9      1.05  ok
+1289994  Caustic Deluge        26     26   1.00  ok        13.0       13.0    3.2        3.2      1.00  ok
+1289201  Caustic Globule       24     26   0.92  ok        17.1       15.3    3.6        3.4      1.04  ok
+1290336  Eternal Venom          2     93   0.02  low       44.0       15.3   76.0        1.5     49.07  high
+1288538  Stone Breaker          6      6   1.00  ok        27.5       29.0   16.6       16.6      1.00  ok
+1289092  Stone Breaker          6      5   1.20  ok        29.0       32.5   16.6       19.9      0.83  ok
+1291404  Venomous Emergence     2      2   1.00  ok        41.0       44.3   76.0       76.2      1.00  ok
+1291478  Corrosive Spit        10      6   1.67  high      45.2       50.3    9.4       15.6      0.60  low
+1290809  Coiling Ichor          2      2   1.00  ok        50.0       53.0   76.0       76.2      1.00  ok
+1290956  Stir the Depths        2      2   1.00  ok        58.5       58.8   76.0       76.2      1.00  ok
+1290516  Ravenous Feast         2      2   1.00  ok        71.0       75.5   76.0       76.2      1.00  ok
+1295107  Concentrated Spittle   0      2   0.00  missing              94.7               2.5            n/a
+1294975  Toxic Fumes            1      0         high       0.0                                         n/a
+1308122  Venomous Emergence     2      0         high      44.0              76.0                       n/a
+1293295  Corrosive Spit         6      0         high      51.3              15.5                       n/a
+1290814  Coiling Ichor          2      0         high      54.0              76.0                       n/a
+1290878  Coiling Ichor         16      0         high      55.0               5.6                       n/a
+1289521  Stir the Depths       35      0         high      64.5               2.8                       n/a
+1292505  Congealed Gore         2      0         high      66.0              76.0                       n/a
+1290654  Ravenous Feast         6      0         high      75.3              15.9                       n/a
+1290662  Ravenous Feast         6      0         high      75.3              15.9                       n/a
+1310096  Feasted                6      0         high      75.3              15.9                       n/a
+1292807  Stir the Depths       16      0         high      85.8               2.1                       n/a
+  1295115 Clotted Bolt: ours 0.0, 123.3; reference 4.4, 6.8, 9.3, 11.7, 36.5, 38.5, 40.9, 43.3, ...
+  1289192 Caustic Deluge: ours 10.0, 86.0; reference 11.0, 87.2
+  1310360 Envenomed: ours 11.0, 11.5, 12.0, 12.5, 13.0, 13.5, 14.5, 15.0, ...; reference 11.0, 11.5, 12.0, 12.5, 13.0, 13.5, 14.0, 14.5, ...
+  1289994 Caustic Deluge: ours 13.0, 13.4, 13.8, 14.2, 14.5, 14.9, 15.3, 15.7, ...; reference 13.0, 13.5, 13.8, 14.2, 14.6, 14.9, 15.3, 15.7, ...
+  1289201 Caustic Globule: ours 17.1, 17.2, 17.6, 18.6, 19.0, 19.7, 20.1, 20.8, ...; reference 15.3, 15.6, 16.0, 16.1, 17.3, 18.7, 21.6, 21.9, ...
+  1290336 Eternal Venom: ours 44.0, 120.0; reference 15.3, 15.6, 16.0, 16.1, 17.3, 18.7, 21.6, 21.9, ...
+  1288538 Stone Breaker: ours 27.5, 31.0, 34.5, 103.5, 107.0, 110.5; reference 29.0, 32.5, 36.0, 105.2, 108.7, 112.2
+  1289092 Stone Breaker: ours 29.0, 32.5, 36.0, 105.0, 108.5, 112.0; reference 32.5, 36.0, 105.2, 108.7, 112.2
+  1291404 Venomous Emergence: ours 41.0, 117.0; reference 44.3, 120.5
+  1291478 Corrosive Spit: ours 45.2, 46.3, 47.2, 53.3, 54.2, 121.2, 122.3, 123.2, ...; reference 50.3, 51.2, 52.3, 126.5, 127.5, 128.5
+  1290809 Coiling Ichor: ours 50.0, 126.0; reference 53.0, 129.2
+  1290956 Stir the Depths: ours 58.5, 134.5; reference 58.8, 135.0
+  1290516 Ravenous Feast: ours 71.0, 147.0; reference 75.5, 151.7
+  1295107 Concentrated Spittle: ours -; reference 94.7, 97.2
+  1294975 Toxic Fumes: ours 0.0; reference -
+  1308122 Venomous Emergence: ours 44.0, 120.0; reference -
+  1293295 Corrosive Spit: ours 51.3, 51.7, 52.2, 127.3, 128.2, 128.6; reference -
+  1290814 Coiling Ichor: ours 54.0, 130.0; reference -
+  1290878 Coiling Ichor: ours 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, ...; reference -
+  1289521 Stir the Depths: ours 64.5, 66.5, 68.5, 70.5, 72.5, 74.5, 76.5, 78.5, ...; reference -
+  1292505 Congealed Gore: ours 66.0, 142.0; reference -
+  1290654 Ravenous Feast: ours 75.3, 77.3, 78.8, 151.3, 153.3, 154.8; reference -
+  1290662 Ravenous Feast: ours 75.3, 77.3, 78.8, 151.3, 153.3, 154.8; reference -
+  1310096 Feasted: ours 75.3, 77.3, 78.8, 151.3, 153.3, 154.8; reference -
+  1292807 Stir the Depths: ours 85.8, 86.0, 87.3, 88.0, 89.2, 90.0, 91.7, 92.3, ...; reference -
+Below: our stage notes beside the reference phases, then the timed boss-script notes.
+no phases in either
+no encounter notes besides cooldowns
+
+review: 19 items where ours is better than the reference beyond 1.33 (damage taken under 0.75) (18 ability, 1 role); an unverified sandbox value, not good play; --json: ref.review
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1843 encounter 10 --json)
