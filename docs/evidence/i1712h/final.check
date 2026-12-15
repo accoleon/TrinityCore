@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_24_world_demonology_tyrant_fel_firebolt_scripts.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_warl_summon_demonic_tyrant','spell_warl_burning_cleave','spell_warl_fel_firebolt')" == 3
+db world "SELECT COUNT(*) FROM creature_template WHERE entry=250289 AND ScriptName='npc_warl_demonic_tyrant'" == 1
+log DBErrors.log "spell_warl_(summon_demonic_tyrant|burning_cleave|fel_firebolt)|npc_warl_demonic_tyrant" == 0
