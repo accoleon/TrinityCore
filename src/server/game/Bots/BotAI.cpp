@@ -8640,7 +8640,29 @@ namespace
     VictimHold GetVictimHold(Player* bot)
     {
         VictimHold hold;
-        Unit* const victim = bot->GetVictim();
+        Unit* victim = bot->GetVictim();
+        // A tank keeps the reach of a boss that holds its ground and swings at it, whatever the tank attacks: that boss
+        // does not follow it out. A boss its script moved away from its home is held nowhere: it comes back to its home,
+        // where the tank waits (UpdateEncounterStillBossHome).
+        if (sBotLfgMgr->IsPartyTank(bot))
+        {
+            Creature* stillBoss = nullptr;
+            for (Unit* const attacker : bot->getAttackers())
+            {
+                Creature* const creature = attacker ? attacker->ToCreature() : nullptr;
+                if (!creature || !creature->IsAlive() || creature->GetVictim() != bot || !HoldsItsGround(creature))
+                    continue;
+                if (!stillBoss || creature == victim)
+                    stillBoss = creature;
+            }
+            if (stillBoss)
+                victim = stillBoss;
+            Creature* const victimCreature = victim ? victim->ToCreature() : nullptr;
+            if (victimCreature && HoldsItsGround(victimCreature)
+                && victimCreature->GetExactDist2d(victimCreature->GetHomePosition().GetPositionX(), victimCreature->GetHomePosition().GetPositionY())
+                    > bot->GetMeleeRange(victimCreature))
+                return hold;
+        }
         if (!victim || !victim->IsAlive() || victim->GetMap() != bot->GetMap()
             || !bot->IsValidAttackTarget(victim))
             return hold;
