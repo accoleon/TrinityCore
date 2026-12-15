@@ -6214,14 +6214,20 @@ struct at_venomous_abyss_ground : AreaTriggerAI
         if (!_effect || !caster)
             return;
 
-        // The spell's destination is the caster's own position: the line points at the unit the spell was cast at.
-        Position start = at->GetPosition();
-        if (_effect->FromCaster)
+        // The spell's destination is the caster's own position: the line points at the unit the spell was cast at. A stationary
+        // areatrigger keeps the facing it was created with (the destination's, taken when the cast began), so the spell's own
+        // areatrigger ends before its first target search and a second one is laid from the caster toward that unit.
+        Position start = at->GetStationaryPosition();
+        if (_effect->FromCaster && creatingSpell)
         {
-            Unit const* focus = creatingSpell ? creatingSpell->m_targets.GetUnitTarget() : nullptr;
+            Unit const* focus = creatingSpell->m_targets.GetUnitTarget();
             start = caster->GetPosition();
             start.SetOrientation(focus ? caster->GetAbsoluteAngle(focus) : caster->GetOrientation());
-            at->RelocateStationaryPosition(start);
+            int32 const duration = at->GetDuration();
+            _replaced = true;
+            at->SetDuration(0);
+            AreaTrigger::CreateAreaTrigger(at->GetCreateProperties()->Id, start, duration, caster, nullptr);
+            return;
         }
         // A Latent Cultist's area stays until the encounter ends; the 5 s spot it rises from (42081) keeps its spell's duration.
         // It draws one of the four Latent Cultist spirit visuals (the cultist dancing in its necrotic pool).
@@ -6239,7 +6245,7 @@ struct at_venomous_abyss_ground : AreaTriggerAI
     void OnUnitEnter(Unit* unit) override
     {
         Unit* caster = at->GetCaster();
-        if (!_effect || !caster || !unit->IsPlayer() || (_effect->EnemiesOnly && !caster->IsValidAttackTarget(unit)))
+        if (_replaced || !_effect || !caster || !unit->IsPlayer() || (_effect->EnemiesOnly && !caster->IsValidAttackTarget(unit)))
             return;
 
         if (_effect->ExtraSpell)
@@ -6292,6 +6298,7 @@ struct at_venomous_abyss_ground : AreaTriggerAI
 
 private:
     GroundEffect const* _effect = nullptr;
+    bool _replaced = false;
     uint32 _tick = 0;
     std::set<ObjectGuid> _logged;
 };
