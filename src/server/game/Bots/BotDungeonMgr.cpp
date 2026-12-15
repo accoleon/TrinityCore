@@ -3835,17 +3835,21 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     float farX = 0.0f, farY = 0.0f, farZ = 0.0f;
     float nearX = 0.0f, nearY = 0.0f, nearZ = 0.0f;
 
+    // `swim` mouths overlap (they cover a pool's bed between them): of those the bot stands in, the nearest is taken.
+    float chosenDistSq = 0.0f;
     auto inMouth = [&](NavLink const& link, float nx, float ny, float nz, float ox, float oy, float oz)
     {
-        if (chosen)
+        if (chosen && !(chosen->Kind == "swim" && link.Kind == "swim"))
             return;
         float const dx = bx - nx, dy = by - ny, dz = bz - nz;
-        if (dx * dx + dy * dy + dz * dz > link.Radius * link.Radius)
+        float const distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq > link.Radius * link.Radius || (chosen && distSq >= chosenDistSq))
             return;
         std::map<uint32, uint32>::const_iterator const cd = cooldowns.find(link.Id);
         if (cd != cooldowns.end() && now < cd->second)
             return;
         chosen = &link;
+        chosenDistSq = distSq;
         farX = ox; farY = oy; farZ = oz;
         nearX = nx; nearY = ny; nearZ = nz;
     };
@@ -3855,7 +3859,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         inMouth(link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz);
         if (link.Bidirectional)
             inMouth(link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az);
-        if (chosen)
+        if (chosen && chosen->Kind != "swim")
             break;
     }
 
@@ -3989,7 +3993,14 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // Well arena: knee_hit from every point of a 4 yd mouth but its edge).
     bool const walkLink = chosen->Kind == "walk";
     bool const dropLink = chosen->Kind == "drop";
-    bool const viaMouth = chosen->UseType == 0 && (walkLink || dropLink) && std::hypot(bx - nearX, by - nearY) > 0.5f;
+    // A `swim` link leaves a pool the way a swimmer does: it rises from wherever the bot stands on the bed to the
+    // surface above the near mouth (the near mouth's x/y at the far mouth's height), then crosses to the far mouth on
+    // the shore. The near mouth lies on the bed; its rise point is the first leg.
+    bool const swimLink = chosen->Kind == "swim";
+    if (swimLink && chosen->UseType == 0)
+        nearZ = farZ;
+    bool const viaMouth = chosen->UseType == 0 && (((walkLink || dropLink) && std::hypot(bx - nearX, by - nearY) > 0.5f)
+        || swimLink);
 
     // The hop is a deliberate jump/drop along a straight spline: its line must clear geometry at knee
     // and head height (BotWalkValidator, Jump). A refused link is not launched; its cooldown still applies.
@@ -4051,6 +4062,8 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     hop.Fy = by;
     hop.Fz = bz;
     hop.ViaMouth = viaMouth;
+    hop.Swim = swimLink;
+    hop.StartMs = now ? now : 1;
     hop.Nx = nearX;
     hop.Ny = nearY;
     hop.Nz = nearZ;
@@ -4078,6 +4091,10 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
                 .UInt("gossip_menu", chosen->GossipMenu).UInt("gossip_option", chosen->GossipOption);
         ev.Emit();
     }
+
+    if (swimLink)
+        TC_LOG_INFO("bots", "Bot '{}' swim link {} ({}): rises from ({:.1f}, {:.1f}, {:.1f}) to ({:.1f}, {:.1f}, {:.1f}), then to ({:.1f}, {:.1f}, {:.1f})",
+            bot->GetName(), chosen->Id, hop.Reason, bx, by, bz, nearX, nearY, nearZ, farX, farY, farZ);
 
     // A `use` link is crossed by using the object (UpdateCross drives it): no spline.
     if (chosen->UseType)
@@ -4129,6 +4146,9 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     if (movementOverridden || run.Wipe)
     {
         crossRow("dropped").Str("why", movementOverridden ? "hazard" : "wipe").Emit();
+        if (hop.Swim)
+            TC_LOG_INFO("bots", "Bot '{}' swim link {} dropped ({}) at ({:.1f}, {:.1f}, {:.1f})", bot->GetName(), hop.LinkId,
+                movementOverridden ? "hazard" : "wipe", bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         _navHops.erase(it);
         return false;
     }
@@ -4199,6 +4219,10 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     if (distance <= BOT_DUNGEON_NAV_ARRIVE_YARDS)
     {
         crossRow("crossed").Real("distance", distance).Emit();
+        if (hop.Swim)
+            TC_LOG_INFO("bots", "Bot '{}' swim link {} out of the pool: reached ({:.1f}, {:.1f}, {:.1f}) from ({:.1f}, {:.1f}, {:.1f}) in {:.1f} s",
+                bot->GetName(), hop.LinkId, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), hop.Fx, hop.Fy, hop.Fz,
+                getMSTimeDiff(hop.StartMs, now) / 1000.0f);
         _navHops.erase(it);
         return true;
     }
@@ -4206,6 +4230,9 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     if (now >= hop.UntilMs)
     {
         crossRow("timed_out").Real("distance", distance).UInt("after_s", BOT_DUNGEON_NAV_CROSS_DEADLINE_MS / 1000).Emit();
+        if (hop.Swim)
+            TC_LOG_INFO("bots", "Bot '{}' swim link {} timed out at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd short",
+                bot->GetName(), hop.LinkId, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), distance);
         _navHops.erase(it);
         return true;
     }
@@ -4222,9 +4249,13 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     bool legSwitched = false;
     if (hop.ViaMouth)
     {
+        // A swim hop's first leg is the rise: it ends at the surface point (within a yard, in 3D), never on the
+        // bed below it.
         float const mouthToFar = std::hypot(hop.Nx - hop.Tx, hop.Ny - hop.Ty);
-        if (std::hypot(bot->GetPositionX() - hop.Nx, bot->GetPositionY() - hop.Ny) <= 0.5f
-            || std::hypot(bot->GetPositionX() - hop.Tx, bot->GetPositionY() - hop.Ty) <= mouthToFar)
+        if (hop.Swim
+            ? bot->GetExactDist(hop.Nx, hop.Ny, hop.Nz) <= 1.0f
+            : (std::hypot(bot->GetPositionX() - hop.Nx, bot->GetPositionY() - hop.Ny) <= 0.5f
+                || std::hypot(bot->GetPositionX() - hop.Tx, bot->GetPositionY() - hop.Ty) <= mouthToFar))
         {
             hop.ViaMouth = false;
             legSwitched = true;
@@ -4264,29 +4295,43 @@ bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool mov
     float const y = bot->GetPositionY();
     float const z = bot->GetPositionZ();
 
-    if (!watch.LastMoveMs)
-    {
-        watch.X = x;
-        watch.Y = y;
-        watch.Z = z;
-        watch.LastMoveMs = now ? now : 1;
-        return false;
-    }
+    // A bot in a `swim` link's near mouth (a pool's bed, where no fight is fought) asks at once: a player who falls
+    // into the pool swims out without waiting.
+    bool inSwimMouth = false;
+    if (auto const links = _navLinks.find(bot->GetMapId()); links != _navLinks.end())
+        for (NavLink const& link : links->second)
+            if (link.Kind == "swim" && bot->GetExactDist(link.Ax, link.Ay, link.Az) <= link.Radius)
+            {
+                inSwimMouth = true;
+                break;
+            }
 
-    float const dx = x - watch.X;
-    float const dy = y - watch.Y;
-    float const dz = z - watch.Z;
-    if (dx * dx + dy * dy + dz * dz > 1.0f)
+    if (!inSwimMouth)
     {
-        watch.X = x;
-        watch.Y = y;
-        watch.Z = z;
-        watch.LastMoveMs = now ? now : 1;
-        return false;
-    }
+        if (!watch.LastMoveMs)
+        {
+            watch.X = x;
+            watch.Y = y;
+            watch.Z = z;
+            watch.LastMoveMs = now ? now : 1;
+            return false;
+        }
 
-    if (getMSTimeDiff(watch.LastMoveMs, now) < BOT_DUNGEON_NAV_STALL_MS)
-        return false;
+        float const dx = x - watch.X;
+        float const dy = y - watch.Y;
+        float const dz = z - watch.Z;
+        if (dx * dx + dy * dy + dz * dz > 1.0f)
+        {
+            watch.X = x;
+            watch.Y = y;
+            watch.Z = z;
+            watch.LastMoveMs = now ? now : 1;
+            return false;
+        }
+
+        if (getMSTimeDiff(watch.LastMoveMs, now) < BOT_DUNGEON_NAV_STALL_MS)
+            return false;
+    }
 
     // The same guards the run's own advance is subject to: a wiping run owns its
     // members' movement, and a tick whose movement belongs to a hazard is not

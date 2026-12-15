@@ -364,7 +364,8 @@ public:
     /// `characters.bot_nav_link`. Only rows the author confirmed in-game
     /// (`verified = 1`) are ever loaded, so no unvalidated row can steer a bot.
     /// `A` is `from_*`, `B` is `to_*`, `Radius` is the 3D reach of a mouth, and
-    /// `Kind` is the author's `jump`/`walk`/`drop`/`climb` label (semantic only).
+    /// `Kind` is the author's `jump`/`walk`/`drop`/`climb`/`swim` label (`walk`, `drop` and
+    /// `swim` shape the hop: `swim` rises from a pool's bed to the surface above mouth A, then crosses to B).
     struct NavLink
     {
         uint32 Id = 0;
@@ -483,6 +484,9 @@ private:
         // A `walk` or `drop` hop first walks to the near mouth (the lip of a ramp, the edge of a drop), then along
         // the link to the far mouth; ViaMouth holds while the first leg is in flight.
         bool ViaMouth = false;
+        // A `swim` hop: the first leg rises to (Nx, Ny, Nz), the surface above the near mouth; StartMs times the exit.
+        bool Swim = false;
+        uint32 StartMs = 0;
         float Nx = 0.0f;
         float Ny = 0.0f;
         float Nz = 0.0f;
