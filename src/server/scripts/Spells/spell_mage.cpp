@@ -27,6 +27,7 @@
 #include "BotEventLog.h"
 #include "DB2Stores.h"
 #include "G3DPosition.hpp"
+#include "GameTime.h"
 #include "GridNotifiers.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -239,7 +240,10 @@ enum MageSpells
     SPELL_MAGE_SHATTER_DAMAGE                    = 1246949,
     SPELL_MAGE_FROST_CLASS_SET_2PC               = 1296585,
     SPELL_MAGE_FROST_CLASS_SET_4PC               = 1296586,
-    SPELL_MAGE_RAPID_REFREEZING                  = 1310248
+    SPELL_MAGE_RAPID_REFREEZING                  = 1310248,
+    SPELL_MAGE_BRAIN_FREEZE                      = 190446,
+    SPELL_MAGE_FLURRY                            = 44614,
+    SPELL_MAGE_FROZEN_ORB_DAMAGE                 = 84721
 };
 
 enum MageCreatures
@@ -265,6 +269,16 @@ static constexpr uint8 ICE_LANCE_SHATTER_STACKS = 4;
 
 // Freezing stacks one Glacial Spike leaves behind.
 static constexpr uint8 GLACIAL_SPIKE_FREEZING_STACKS = 3;
+
+// The Shatter passive's effect amounts, with the caster's talents' spell mods on them (Heart of Ice and Polished Focus
+// add to effect 3, Glacial Chill to effect 2); a caster without the passive gets the unmodified client value.
+static uint8 GetShatterStacks(Unit const* caster, SpellEffIndex effIndex, uint8 fallback)
+{
+    if (AuraEffect const* shatter = caster->GetAuraEffect(SPELL_MAGE_SHATTER, effIndex))
+        return uint8(std::clamp<int32>(shatter->GetAmount(), 0, 20));
+
+    return fallback;
+}
 
 static float GetMasteryFreezeBonus(Unit const* caster)
 {
@@ -867,6 +881,66 @@ struct at_mage_arcane_orb : AreaTriggerAI
     {
         at->Remove();
     }
+};
+
+// 84714 - Frozen Orb (areatrigger create properties 8661)
+// The orb flies forward from the mage, then pursues the mage's target. Every 500 ms it deals Frozen Orb 84721 to the
+// enemies within the damage spell's radius of its position, for the areatrigger's duration.
+struct at_mage_frozen_orb : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    static constexpr float LaunchDistance = 10.0f;
+    static constexpr Milliseconds TickPeriod = 500ms;
+    static constexpr Milliseconds PursueDelay = 1s;
+
+    void OnInitialize() override
+    {
+        Unit* caster = at->GetCaster();
+        if (!caster)
+            return;
+
+        Unit* target = caster->GetVictim();
+        if (Player* player = caster->ToPlayer())
+            if (Unit* selected = player->GetSelectedUnit(); selected && caster->IsValidAttackTarget(selected))
+                target = selected;
+        if (target)
+            _target = target->GetGUID();
+
+        Position const dest = caster->GetFirstCollisionPosition(LaunchDistance, 0.0f);
+        std::array<G3D::Vector3, 2> path = { PositionToVector3(*at), PositionToVector3(dest) };
+        at->InitSplines(path);
+
+        _scheduler.Schedule(TickPeriod, [this](TaskContext task)
+        {
+            if (Unit* orbCaster = at->GetCaster())
+                orbCaster->CastSpell(at->GetPosition(), SPELL_MAGE_FROZEN_ORB_DAMAGE, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
+                });
+            task.Repeat();
+        });
+
+        _scheduler.Schedule(PursueDelay, [this](TaskContext task)
+        {
+            Unit* orbCaster = at->GetCaster();
+            Unit* target = orbCaster ? ObjectAccessor::GetUnit(*at, _target) : nullptr;
+            if (target && target->IsAlive() && at->GetExactDist2d(target) > 1.0f)
+            {
+                std::array<G3D::Vector3, 2> pursuit = { PositionToVector3(*at), PositionToVector3(*target) };
+                at->InitSplines(pursuit);
+            }
+            task.Repeat(TickPeriod);
+        });
+    }
+
+    void OnUpdate(uint32 diff) override
+    {
+        _scheduler.Update(diff);
+    }
+
+private:
+    TaskScheduler _scheduler;
+    ObjectGuid _target;
 };
 
 // 5143 - Arcane Missiles
@@ -1933,51 +2007,94 @@ private:
     TaskScheduler _scheduler;
 };
 
-// 44614 - Flurry
-class spell_mage_flurry : public SpellScript
+// Brain Freeze 190446's damage bonus for the Flurry missiles 228354 of the Flurry cast that spent it. The aura's
+// effect 1 modifies Flurry 44614 only (its class mask), while the damage is dealt by the missiles the cast triggers
+// (effects 1-4 trigger 228596, which triggers 228354), so the bonus is held per caster for the missiles' flight.
+// Casters on different maps update on different threads: the table is read and written under its mutex.
+class FlurryBrainFreezeBonus
 {
-    class FlurryEvent : public BasicEvent
+public:
+    static constexpr uint32 MissileWindowMs = 2500;
+
+    static void Set(ObjectGuid const& caster, int32 pct)
     {
-    public:
-        FlurryEvent(Unit* caster, ObjectGuid const& target, ObjectGuid const& originalCastId, int32 count)
-            : _caster(caster), _target(target), _originalCastId(originalCastId), _count(count) { }
-
-        bool Execute(uint64 time, uint32 /*diff*/) override
-        {
-            Unit* target = ObjectAccessor::GetUnit(*_caster, _target);
-
-            if (!target)
-                return true;
-
-            _caster->CastSpell(target, SPELL_MAGE_FLURRY_DAMAGE, CastSpellExtraArgs(TRIGGERED_IGNORE_CAST_IN_PROGRESS).SetOriginalCastId(_originalCastId));
-
-            if (!--_count)
-                return true;
-
-            _caster->m_Events.AddEvent(this, Milliseconds(time) + randtime(300ms, 400ms));
-            return false;
-        }
-
-    private:
-        Unit* _caster;
-        ObjectGuid _target;
-        ObjectGuid _originalCastId;
-        int32 _count;
-    };
-
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_MAGE_FLURRY_DAMAGE });
+        std::scoped_lock guard(_lock);
+        _bonus[caster] = { pct, GameTime::GetGameTimeMS() + MissileWindowMs };
     }
 
-    void EffectHit(SpellEffIndex /*effIndex*/) const
+    static int32 Get(ObjectGuid const& caster)
     {
-        GetCaster()->m_Events.AddEventAtOffset(new FlurryEvent(GetCaster(), GetHitUnit()->GetGUID(), GetSpell()->m_castId, GetEffectValueAsInt() - 1), randtime(300ms, 400ms));
+        std::scoped_lock guard(_lock);
+        auto itr = _bonus.find(caster);
+        if (itr == _bonus.end())
+            return 0;
+
+        if (itr->second.second < GameTime::GetGameTimeMS())
+        {
+            _bonus.erase(itr);
+            return 0;
+        }
+
+        return itr->second.first;
+    }
+
+private:
+    static inline std::mutex _lock;
+    static inline std::unordered_map<ObjectGuid, std::pair<int32, uint32>> _bonus;
+};
+
+// 44614 - Flurry
+// The missiles are the client data's four trigger effects (228596 at 0, 400, 800 and 1200 ms); effect 0 is a dummy
+// that carries the tooltip's count. A Brain Freeze 190446 up at the cast is spent by it (its proc entry) and its
+// effect 1 percent is carried to the missiles.
+class spell_mage_flurry : public SpellScript
+{
+    void CaptureBrainFreeze() const
+    {
+        Unit* caster = GetCaster();
+        if (AuraEffect const* brainFreeze = caster->GetAuraEffect(SPELL_MAGE_BRAIN_FREEZE, EFFECT_1))
+            FlurryBrainFreezeBonus::Set(caster->GetGUID(), brainFreeze->GetAmount());
+        else
+            FlurryBrainFreezeBonus::Set(caster->GetGUID(), 0);
     }
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_mage_flurry::EffectHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        BeforeCast += SpellCastFn(spell_mage_flurry::CaptureBrainFreeze);
+    }
+};
+
+// 190447 - Brain Freeze
+// Frostbolt or Frostfire Bolt has effect 0's percent chance to reset the recharging Flurry charge and apply Brain
+// Freeze 190446 (the next Flurry deals more damage).
+class spell_mage_brain_freeze_talent : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_BRAIN_FREEZE, SPELL_MAGE_FLURRY });
+    }
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || (spellInfo->Id != SPELL_MAGE_FROSTBOLT && spellInfo->Id != SPELL_MAGE_FROSTFIRE_BOLT))
+            return false;
+
+        return roll_chance(aurEff->GetAmount());
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/) const
+    {
+        Unit* target = GetTarget();
+        target->CastSpell(target, SPELL_MAGE_BRAIN_FREEZE, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+        if (SpellInfo const* flurry = sSpellMgr->GetSpellInfo(SPELL_MAGE_FLURRY, DIFFICULTY_NONE))
+            target->GetSpellHistory()->RestoreCharge(flurry->ChargeCategoryId);
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_mage_brain_freeze_talent::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_mage_brain_freeze_talent::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -1999,6 +2116,9 @@ class spell_mage_flurry_damage : public SpellScript
     {
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
+
+        if (int32 brainFreezePct = FlurryBrainFreezeBonus::Get(caster->GetGUID()))
+            SetHitDamage(int32(CalculatePct(float(GetHitDamage()), 100 + brainFreezePct)));
 
         caster->CastSpell(target, SPELL_MAGE_WINTERS_CHILL, TRIGGERED_FULL_MASK);
 
@@ -2062,11 +2182,12 @@ class spell_mage_glacial_spike : public SpellScript
 
         caster->CastSpell(target, SPELL_MAGE_GLACIAL_SPIKE_DAMAGE, TRIGGERED_FULL_MASK);
 
-        for (uint8 stack = 0; stack < GLACIAL_SPIKE_FREEZING_STACKS; ++stack)
+        uint8 const freezingStacks = GetShatterStacks(caster, EFFECT_2, GLACIAL_SPIKE_FREEZING_STACKS);
+        for (uint8 stack = 0; stack < freezingStacks; ++stack)
             caster->CastSpell(target, SPELL_MAGE_FREEZING, TRIGGERED_FULL_MASK);
 
         TC_LOG_DEBUG("spells", "Glacial Spike: {} on '{}' -> {} + {} x {}", uint32(SPELL_MAGE_GLACIAL_SPIKE), target->GetName(),
-            uint32(SPELL_MAGE_GLACIAL_SPIKE_DAMAGE), uint32(GLACIAL_SPIKE_FREEZING_STACKS), uint32(SPELL_MAGE_FREEZING));
+            uint32(SPELL_MAGE_GLACIAL_SPIKE_DAMAGE), uint32(freezingStacks), uint32(SPELL_MAGE_FREEZING));
     }
 
     // The five Icicles are spent by the cast, so the action-bar override that
@@ -2710,12 +2831,12 @@ class spell_mage_ice_lance_damage : public SpellScript
             else
                 fingers->ModStackAmount(-1);
 
-            stacks = ICE_LANCE_SHATTER_STACKS;
+            stacks = GetShatterStacks(caster, EFFECT_3, ICE_LANCE_SHATTER_STACKS);
             source = "Fingers of Frost";
         }
         else if (Aura* freezing = target->GetAura(SPELL_MAGE_FREEZING, caster->GetGUID()))
         {
-            stacks = uint8(std::min<int32>(freezing->GetStackAmount(), ICE_LANCE_SHATTER_STACKS));
+            stacks = uint8(std::min<int32>(freezing->GetStackAmount(), GetShatterStacks(caster, EFFECT_3, ICE_LANCE_SHATTER_STACKS)));
 
             if (stacks >= freezing->GetStackAmount())
                 target->RemoveAurasDueToSpell(SPELL_MAGE_FREEZING, caster->GetGUID());
@@ -4253,6 +4374,8 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_prismatic_bolt);
     RegisterSpellScript(spell_mage_prismatic_bolt_override);
     RegisterAreaTriggerAI(at_mage_arcane_orb);
+    RegisterAreaTriggerAI(at_mage_frozen_orb);
+    RegisterSpellScript(spell_mage_brain_freeze_talent);
     RegisterSpellScript(spell_mage_touch_of_the_magi_aura);
     RegisterSpellScript(spell_mage_arcane_surge);
     RegisterSpellScript(spell_mage_touch_of_the_magi_aegwynns_technique);
