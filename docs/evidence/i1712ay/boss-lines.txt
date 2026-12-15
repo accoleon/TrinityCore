@@ -1,0 +1,63 @@
+# Spittle / Clotted Bolt / Stone Breaker lines (Server.log), before wave then after wave
+== Server.log.2026-12-15_23-06-41
+INFO BotEncounterReport: encounter 1 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 1 difficulty 17 opened: 25 players, lfg dungeon 3316
+INFO BotEncounterReport: encounter 2 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 3 difficulty 17 opened: 25 players, lfg dungeon 3316
+INFO BotEncounterReport: encounter 3 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 2 difficulty 17 opened: 25 players, lfg dungeon 3316
+INFO The Venomous Abyss: [3421 t=1.3s i3] Vexhul (257361) casts 1295107 Concentrated Spittle on Rasarra
+INFO The Venomous Abyss: [3421 t=29.0s i1] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheik
+INFO The Venomous Abyss: [3421 t=29.0s i3] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheika
+INFO The Venomous Abyss: [3421 t=29.0s i2] Ithraz (257368) casts 1289092 Stone Breaker on Haethal
+INFO The Venomous Abyss: [3421 t=32.5s i1] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheik
+INFO The Venomous Abyss: [3421 t=32.5s i3] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheika
+INFO The Venomous Abyss: [3421 t=32.5s i2] Ithraz (257368) casts 1289153 Stone Breaker on none - the slam struck no player
+INFO The Venomous Abyss: [3421 t=35.3s i1] Ithraz (257368) casts 1295115 Clotted Bolt on Vlaetheik
+INFO The Venomous Abyss: [3421 t=34.9s i3] Ithraz (257368) casts 1295115 Clotted Bolt on Vlaetheika
+INFO The Venomous Abyss: [3421 t=36.0s i1] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheik
+INFO The Venomous Abyss: [3421 t=36.0s i3] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheika
+INFO The Venomous Abyss: [3421 t=36.0s i2] Ithraz (257368) casts 1289153 Stone Breaker on none - the slam struck no player
+INFO The Venomous Abyss: [3421 t=37.6s i2] Ithraz (257368) casts 1295115 Clotted Bolt on Rilaglou
+INFO The Venomous Abyss: [3421 t=49.7s i3] Vexhul (257361) casts 1295107 Concentrated Spittle on Vlaetheika
+INFO The Venomous Abyss: [3421 t=53.0s i3] Vexhul (257361) casts 1295107 Concentrated Spittle on Vlaetheika
+INFO The Venomous Abyss: [3421 t=64.5s i3] Vexhul (257361) casts 1295107 Concentrated Spittle on Vlaetheika
+INFO The Venomous Abyss: [3421 t=66.3s i3] Vexhul (257361) casts 1295107 Concentrated Spittle on Vlaetheika
+INFO The Venomous Abyss: [3421 t=105.0s i1] Ithraz (257368) casts 1289092 Stone Breaker on Dalith
+INFO The Venomous Abyss: [3421 t=105.0s i3] Ithraz (257368) casts 1289092 Stone Breaker on Dalitha
+INFO The Venomous Abyss: [3421 t=105.0s i2] Ithraz (257368) casts 1289092 Stone Breaker on Rilaglou
+INFO The Venomous Abyss: [3421 t=108.5s i1] Ithraz (257368) casts 1289092 Stone Breaker on Dalith
+INFO The Venomous Abyss: [3421 t=108.5s i3] Ithraz (257368) casts 1289092 Stone Breaker on Dalitha
+INFO The Venomous Abyss: [3421 t=108.5s i2] Ithraz (257368) casts 1289092 Stone Breaker on Rilaglou
+INFO The Venomous Abyss: [3421 t=112.0s i1] Ithraz (257368) casts 1289092 Stone Breaker on Dalith
+INFO The Venomous Abyss: [3421 t=112.0s i3] Ithraz (257368) casts 1289153 Stone Breaker on none - the slam struck no player
+INFO The Venomous Abyss: [3421 t=112.0s i2] Ithraz (257368) casts 1289092 Stone Breaker on Rilaglou
+INFO The Venomous Abyss: [3421 t=113.3s i3] Vexhul (257361) casts 1295107 Concentrated Spittle on Vlaetheika
+INFO BotEncounterReport: encounter 1 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 1 difficulty 17 closed kill after 170.1 s: 25 players, 1046 spell rows, 8 targets, 0 deaths, 105 notes; hooks 111191 calls, 
+INFO BotEncounterReport: encounter 2 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 3 difficulty 17 closed kill after 183.7 s: 25 players, 1117 spell rows, 8 targets, 0 deaths, 125 notes; hooks 116118 calls, 
+INFO The Venomous Abyss: [3421 t=186.5s i2] Vexhul (257361) casts 1295107 Concentrated Spittle on Rilaglou
+INFO BotEncounterReport: encounter 3 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 2 difficulty 17 closed kill after 195.9 s: 25 players, 1154 spell rows, 8 targets, 0 deaths, 132 notes; hooks 106901 calls, 
+== Server.log
+INFO BotEncounterReport: encounter 4 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 6 difficulty 17 opened: 25 players, lfg dungeon 3316
+INFO BotEncounterReport: encounter 5 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 4 difficulty 17 opened: 25 players, lfg dungeon 3316
+INFO The Venomous Abyss: [3421 t=1.5s i4] Vexhul (257361) casts 1295107 Concentrated Spittle on Rasarr
+INFO BotEncounterReport: encounter 6 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 5 difficulty 17 opened: 25 players, lfg dungeon 3316
+INFO The Venomous Abyss: [3421 t=15.6s i6] Ithraz (257368) casts 1295115 Clotted Bolt on Vlaetheika
+INFO The Venomous Abyss: [3421 t=29.0s i6] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheika
+INFO The Venomous Abyss: [3421 t=29.1s i4] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheik
+INFO The Venomous Abyss: [3421 t=32.5s i6] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheika
+INFO The Venomous Abyss: [3421 t=32.5s i4] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheik
+INFO The Venomous Abyss: [3421 t=36.0s i6] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheika
+INFO The Venomous Abyss: [3421 t=29.0s i5] Ithraz (257368) casts 1289092 Stone Breaker on Rilaglou
+INFO The Venomous Abyss: [3421 t=36.0s i4] Ithraz (257368) casts 1289092 Stone Breaker on Vlaetheik
+INFO The Venomous Abyss: [3421 t=32.5s i5] Ithraz (257368) casts 1289092 Stone Breaker on Rilaglou
+INFO The Venomous Abyss: [3421 t=36.0s i5] Ithraz (257368) casts 1289092 Stone Breaker on Rilaglou
+INFO The Venomous Abyss: [3421 t=105.0s i6] Ithraz (257368) casts 1289092 Stone Breaker on Dalitha
+INFO The Venomous Abyss: [3421 t=105.0s i4] Ithraz (257368) casts 1289092 Stone Breaker on Dalith
+INFO The Venomous Abyss: [3421 t=108.5s i6] Ithraz (257368) casts 1289092 Stone Breaker on Dalitha
+INFO The Venomous Abyss: [3421 t=108.5s i4] Ithraz (257368) casts 1289092 Stone Breaker on Dalith
+INFO The Venomous Abyss: [3421 t=112.0s i6] Ithraz (257368) casts 1289092 Stone Breaker on Dalitha
+INFO The Venomous Abyss: [3421 t=105.0s i5] Ithraz (257368) casts 1289092 Stone Breaker on Haethal
+INFO The Venomous Abyss: [3421 t=112.2s i4] Ithraz (257368) casts 1289092 Stone Breaker on Dalith
+INFO The Venomous Abyss: [3421 t=108.5s i5] Ithraz (257368) casts 1289092 Stone Breaker on Haethal
+INFO The Venomous Abyss: [3421 t=112.0s i5] Ithraz (257368) casts 1289092 Stone Breaker on Haethal
+INFO BotEncounterReport: encounter 4 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 6 difficulty 17 closed kill after 177.5 s: 25 players, 1043 spell rows, 8 targets, 0 deaths, 108 notes; hooks 114404 calls, 
+INFO BotEncounterReport: encounter 5 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 4 difficulty 17 closed kill after 177.3 s: 25 players, 1064 spell rows, 8 targets, 0 deaths, 108 notes; hooks 113332 calls, 
+INFO BotEncounterReport: encounter 6 'The Twin Fangs' (DungeonEncounter 3421) map 3004 instance 5 difficulty 17 closed kill after 190.2 s: 25 players, 1072 spell rows, 8 targets, 2 deaths, 139 notes; hooks 105797 calls, 
