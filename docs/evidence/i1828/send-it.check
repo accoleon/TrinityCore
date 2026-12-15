@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM gossip_menu_option WHERE MenuID=4107 AND GossipOptionID=55697" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=189241 AND source_type=0 AND event_type=64" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_21_world_send_it_mail_delivery.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=94 AND quest=66493" == 1
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid=94 AND quest=66493" == 0
+db "SELECT COUNT(*) FROM character_aura WHERE guid=94 AND spell=373488" == 0
