@@ -3972,6 +3972,11 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         }
     }
 
+    // A bot sunk below the shore in a swim mouth leaves the pool whatever its target's path says: the navmesh snaps a
+    // target above the pool (a boss wading at the surface) onto the bed below it, and that walk is no way out.
+    if (chosen->Kind == "swim")
+        commit = true;
+
     if (!commit)
         return false;
 
