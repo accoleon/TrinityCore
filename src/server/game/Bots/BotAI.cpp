@@ -950,6 +950,7 @@ void BotAI::UpdateAI(uint32 diff)
                         guardian->AI()->AttackStart(ownerVictim);
                 }
             }
+            UpdatePetCleaveSpot(pet);
             if (Unit* const petVictim = pet->GetVictim(); petVictim && pet->IsAlive()
                 && !sBotDungeonMgr->OpenAllowed(me, petVictim, "pet"))
             {
@@ -15469,6 +15470,139 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
     _meleeChaseGenerator = nullptr;
     FaceForAction(me, creature);
     return true;
+}
+
+void BotAI::UpdatePetCleaveSpot(Pet* pet)
+{
+    // The bodies of the two bosses (centres less both combat reaches) lie within this of one another.
+    constexpr float CleaveGapYd = 10.0f;
+    // The spot stands this share of the pet's melee range from each boss: a boss's step keeps it in reach.
+    constexpr float CleaveReachShare = 0.8f;
+    constexpr float CleaveSearchYd = 20.0f;
+    constexpr float CleaveArriveYd = 1.5f;
+    constexpr uint32 CleaveRepickMs = 1000;
+
+    Unit* const victim = pet ? pet->GetVictim() : nullptr;
+    // Off the spot the pet chases its victim again, as PetAI's attack does.
+    auto const release = [&]()
+    {
+        if (!_petCleaveSpot.Has)
+            return;
+        _petCleaveSpot.Has = false;
+        if (victim && victim->IsAlive() && pet->IsAlive()
+            && pet->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != CHASE_MOTION_TYPE)
+            pet->GetMotionMaster()->MoveChase(victim);
+    };
+
+    Creature* const creature = victim ? victim->ToCreature() : nullptr;
+    if (!pet || pet->getPetType() != HUNTER_PET || !pet->IsAlive() || !me->IsInCombat() || !creature || !creature->IsAlive()
+        || creature->isMoving() || !pet->IsInMap(creature))
+    {
+        release();
+        return;
+    }
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
+    if (!policy || policy->BossEntries.size() < 2
+        || std::find(policy->BossEntries.begin(), policy->BossEntries.end(), creature->GetEntry()) == policy->BossEntries.end())
+    {
+        release();
+        return;
+    }
+    Creature* other = nullptr;
+    float otherGap = 0.0f;
+    for (Creature* const boss : BotEncounter::EngagedBosses(me, *policy))
+    {
+        if (boss == creature || !boss->IsAlive() || boss->isMoving() || !pet->IsValidAttackTarget(boss))
+            continue;
+        float const gap = creature->GetExactDist2d(boss) - creature->GetCombatReach() - boss->GetCombatReach();
+        if (gap <= CleaveGapYd && (!other || gap < otherGap))
+        {
+            other = boss;
+            otherGap = gap;
+        }
+    }
+    if (!other)
+    {
+        release();
+        return;
+    }
+
+    float const reachTarget = pet->GetMeleeRange(creature) * CleaveReachShare;
+    float const reachOther = pet->GetMeleeRange(other) * CleaveReachShare;
+    auto const reachesBoth = [&](float px, float py, float pz)
+    {
+        return std::hypot(std::hypot(px - creature->GetPositionX(), py - creature->GetPositionY()), pz - creature->GetPositionZ()) <= reachTarget
+            && std::hypot(std::hypot(px - other->GetPositionX(), py - other->GetPositionY()), pz - other->GetPositionZ()) <= reachOther;
+    };
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    uint32 const now = getMSTime();
+    if (!_petCleaveSpot.Has || getMSTimeDiff(_petCleaveSpot.Ms, now) >= CleaveRepickMs
+        || !reachesBoth(_petCleaveSpot.X, _petCleaveSpot.Y, _petCleaveSpot.Z))
+    {
+        // The spots on the line through the two bosses' midpoint square to the line between them: the one nearest the
+        // pet that reaches both and stands out of every ground hazard.
+        float const mx = (creature->GetPositionX() + other->GetPositionX()) * 0.5f;
+        float const my = (creature->GetPositionY() + other->GetPositionY()) * 0.5f;
+        float const span = std::max(creature->GetExactDist2d(other), 0.1f);
+        float const nx = -(other->GetPositionY() - creature->GetPositionY()) / span;
+        float const ny = (other->GetPositionX() - creature->GetPositionX()) / span;
+        float const pz = pet->GetPositionZ();
+        bool found = false;
+        float bestYd = 0.0f;
+        float bx = 0.0f;
+        float by = 0.0f;
+        for (float along = -CleaveSearchYd; along <= CleaveSearchYd; along += 1.0f)
+        {
+            float const px = mx + nx * along;
+            float const py = my + ny * along;
+            if (!reachesBoth(px, py, pz) || EncounterSpotInHazard(me, hazards, policy, px, py))
+                continue;
+            float const yd = pet->GetExactDist2d(px, py);
+            if (!found || yd < bestYd)
+            {
+                found = true;
+                bestYd = yd;
+                bx = px;
+                by = py;
+            }
+        }
+        if (!found)
+        {
+            release();
+            return;
+        }
+        float bz = pz;
+        pet->UpdateAllowedPositionZ(bx, by, bz);
+        _petCleaveSpot.Has = true;
+        _petCleaveSpot.X = bx;
+        _petCleaveSpot.Y = by;
+        _petCleaveSpot.Z = bz;
+        _petCleaveSpot.Ms = now ? now : 1;
+    }
+
+    float const away = pet->GetExactDist2d(_petCleaveSpot.X, _petCleaveSpot.Y);
+    if (!_petCleaveSpot.LogMs || getMSTimeDiff(_petCleaveSpot.LogMs, now) >= 5000)
+    {
+        _petCleaveSpot.LogMs = now ? now : 1;
+        BotEvent("Combat", "pet", "cleave_spot").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry())
+            .Str("target", creature->GetName()).Str("other", other->GetName()).Real("spot_yd", away)
+            .Real("target_yd", pet->GetExactDist(creature)).Real("other_yd", pet->GetExactDist(other)).Emit();
+    }
+    MotionMaster* const motion = pet->GetMotionMaster();
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (away > CleaveArriveYd)
+    {
+        if (active != POINT_MOTION_TYPE)
+            motion->MovePoint(0, _petCleaveSpot.X, _petCleaveSpot.Y, _petCleaveSpot.Z);
+        return;
+    }
+    if (active == CHASE_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        pet->StopMoving();
+    }
+    if (!pet->HasInArc(float(M_PI) / 2.0f, creature))
+        pet->SetFacingToObject(creature);
 }
 
 bool BotAI::UpdateEncounterMeleeRim(Unit* target)
