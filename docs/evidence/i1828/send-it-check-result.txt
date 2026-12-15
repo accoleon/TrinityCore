@@ -1,0 +1,7 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM gossip_menu_option WHERE MenuID=4107 AN
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=189241 
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_14_21_world
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM character_queststatus WHERE guid=94 AND
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM character_aura WHERE guid=94 AND spell=
+check: 6 passed, 0 failed
