@@ -3892,14 +3892,17 @@ float PlagueTickBeforePctDone(Unit* caster, Unit* target, AuraEffect const* tick
         / (pctDone > 0.0f ? pctDone : 1.0f);
 }
 
-// The caster's `plague` on `target` erupts: `erupt` deals `pct` percent of one of its ticks.
+// The caster's `plague` on `target` erupts: `erupt` deals `pct` percent of the damage the plague deals over its full duration
+// (its ticks over the caster's modified duration at its current period). The reference Unholy player's Scourge Strike and
+// Vampiric Strike erupts land at about 0.35 of that, not of one tick.
 void ErruptPlague(Unit* caster, Unit* target, uint32 plague, uint32 erupt, float pct)
 {
     Aura const* aura = target->GetAura(plague, caster->GetGUID());
     AuraEffect const* tickEff = aura ? aura->GetEffect(EFFECT_0) : nullptr;
     if (!tickEff || tickEff->GetPeriod() <= 0)
         return;
-    int32 const damage = int32(PlagueTickBeforePctDone(caster, target, tickEff) * pct / 100.0f);
+    float const ticks = float(std::max(aura->CalcMaxDuration(caster), 0)) / float(tickEff->GetPeriod());
+    int32 const damage = int32(PlagueTickBeforePctDone(caster, target, tickEff) * ticks * pct / 100.0f);
     if (damage > 0)
         caster->CastSpell(target, erupt, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -4152,7 +4155,7 @@ class spell_dk_festering_scythe_haste : public AuraScript
 };
 
 // 55090 - Scourge Strike, 207311 - Clawing Shadows, 433895 - Vampiric Strike (Unholy): the caster's plagues on the target erupt
-// for Scourge Strike's effect 1 percent of one tick (Virulent Plague 1241167, Dread Plague 1241171); Virulent Plague spreads
+// for Scourge Strike's effect 1 percent of their damage (Virulent Plague 1241167, Dread Plague 1241171, ErruptPlague); Virulent Plague spreads
 // to an enemy near the target that lacks it, and lands on the target when it has none (SimulationCraft midnight
 // scourge_strike_base_t::impact). With Infliction of Sorrow 434143 a Vampiric Strike erupts them effect 5 percent harder and
 // extends both by effect 4 milliseconds (death_knight_t::trigger_infliction_of_sorrow).
