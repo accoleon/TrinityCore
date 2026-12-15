@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_10_world_shaman_tempest_sources.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=1264688 AND SpellFamilyMask3=64 AND ProcFlags2=4" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (454009,455129,191634)" == 3
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_sha_tempest_maelstrom_spent','spell_sha_tempest_consume_override','spell_sha_stormkeeper_stacks')" == 3
+log "DungeonEncounter 3421\) IN_PROGRESS -> DONE" >= 3
+log "DungeonEncounter 3470\) IN_PROGRESS -> DONE" >= 2
