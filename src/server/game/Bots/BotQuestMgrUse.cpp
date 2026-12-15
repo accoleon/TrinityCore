@@ -2074,6 +2074,10 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(clickEntry))
         if (info.IsFitToRequirements(bot, best) && sConditionMgr->IsObjectMeetingSpellClickConditions(clickEntry, info.spellId, bot, best))
             handled = best->HandleSpellClick(bot, -1, info.spellId, TRIGGERED_NONE, &info) || handled;
+    // A handled click credits a talk-to objective naming the creature, as the core's loop does. Without it a sequenced
+    // objective after that talk-to stays closed, and the ride's spells serve no open objective once seated.
+    if (handled)
+        bot->TalkedToCreature(best->GetEntry(), best->GetGUID());
     if (best->IsAIEnabled())
         best->AI()->OnSpellClick(bot, handled);
     state.RideClickMs = now;

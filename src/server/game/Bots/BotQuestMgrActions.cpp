@@ -6438,6 +6438,9 @@ bool BotQuestMgr::RideTaxiClick(Player* bot, State& state, BotGuideStep const& s
     ++state.TaxiClickTries;
     // The client's right-click: CMSG_SPELL_CLICK -> Unit::HandleSpellClick -> the SEND_TAXI effect's ActivateTaxiPathTo.
     bool const handled = npc->HandleSpellClick(bot, -1, click->spellId, TRIGGERED_NONE, click);
+    // A handled click credits a talk-to objective naming the creature, as the core's loop does.
+    if (handled)
+        bot->TalkedToCreature(npc->GetEntry(), npc->GetGUID());
     if (npc->IsAIEnabled())
         npc->AI()->OnSpellClick(bot, handled);
     state.LastInteractNpcId = npc->GetEntry();
