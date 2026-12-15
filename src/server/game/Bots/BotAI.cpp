@@ -8171,6 +8171,10 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // A melee member's target near an encounter's no-go disk: a spot round it outside the disk.
         if (!stepping && !isTank && UpdateEncounterMeleeRim(target))
             return;
+        // A boss that holds its ground, moved far from its home by its script, comes back there: its tank waits in reach
+        // of the home.
+        if (!stepping && isTank && UpdateEncounterStillBossHome(target))
+            return;
         // A melee member's target is one of two bosses a single spot reaches: the spot that reaches both. A tank takes it
         // for two bosses that hold their ground, so whichever of them is on it swings in its reach.
         if (!stepping && UpdateEncounterCleaveSpot(target))
@@ -9563,14 +9567,19 @@ bool BotAI::UpdateCombatHazardAvoidance()
             CombatPosture const posture = ResolveCombatPosture(me);
             BotHazard::EscapeQuery relaxed = query;
             VictimHold relaxedHold = hold;
-            if (posture == CombatPosture::Melee)
+            // The tank of a boss that holds its ground keeps its melee reach: the boss does not follow it out and
+            // swings its ranged attack at it there.
+            Creature* const heldBoss = hold.Victim ? hold.Victim->ToCreature() : nullptr;
+            bool const keepsStillBoss = posture == CombatPosture::Melee && heldBoss && heldBoss->GetVictim() == me
+                && sBotLfgMgr->IsPartyTank(me) && HoldsItsGround(heldBoss);
+            if (posture == CombatPosture::Melee && !keepsStillBoss)
             {
                 relaxed.HasVictim = false;
                 relaxed.HasPreferArc = false;
                 relaxed.PreferMin = 0.0f;
                 relaxedHold.Has = false;
             }
-            else
+            else if (!keepsStillBoss)
             {
                 float const castRange = PostureReach(me, posture);
                 relaxed.HoldLimit = std::max(hold.Limit, castRange + me->GetCombatReach() + hold.Victim->GetCombatReach());
@@ -9579,7 +9588,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             }
             // A front arc that lands before the bot can walk out of its angle: the hold also reaches to just past the
             // arc's radius, and the step straight out along the caster's bearing to the bot competes with the rings.
-            if (budgetYd >= 0.0f && relaxed.HasVictim)
+            if (budgetYd >= 0.0f && relaxed.HasVictim && !keepsStillBoss)
             {
                 float sourceX = 0.0f;
                 float sourceY = 0.0f;
@@ -13884,6 +13893,24 @@ bool BotAI::UpdateEncounterTankSwap()
     SpellInfo const* const tauntInfo = taunt ? sSpellMgr->GetSpellInfo(taunt, me->GetMap()->GetDifficultyID()) : nullptr;
     auto tauntOff = [&](Creature* boss, Player* holder, uint32 holderStacks, char const* why)
     {
+        // A boss that holds its ground swings its ranged attack at a victim out of its melee reach and never walks to
+        // it: the tank walks into the boss's melee reach first and taunts from there.
+        if (HoldsItsGround(boss) && !me->IsWithinMeleeRange(boss))
+        {
+            float const angle = boss->GetAbsoluteAngle(me);
+            float const standYd = std::max(me->GetMeleeRange(boss) - TauntCloseInsideYards, 0.0f);
+            float const x = boss->GetPositionX() + std::cos(angle) * standYd;
+            float const y = boss->GetPositionY() + std::sin(angle) * standYd;
+            if (!_encounterTauntClose)
+                BotEvent("Combat", "encounter", "taunt_close").Bot(me).UInt("encounter", policy->DungeonEncounterId)
+                    .Str("boss", boss->GetName()).Str("from", holder->GetName()).Str("why", why)
+                    .Real("boss_yd", me->GetExactDist2d(boss)).Real("reach_yd", me->GetMeleeRange(boss)).Emit();
+            _encounterTauntClose = true;
+            _tankSwapWalked = true;
+            EncounterMoveTo(x, y, EncounterSpotFloor(me, x, y), "taunt_close");
+            return true;
+        }
+        _encounterTauntClose = false;
         _encounterSwapMs = now ? now : 1;
         if (me->IsNonMeleeSpellCast(false))
             me->InterruptNonMeleeSpells(false);
@@ -14707,7 +14734,7 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool haz
 {
     // The owner of the encounter's move, by its kind.
     MoveOwner const owner = !strcmp(why, "walk_out") ? MoveOwner::WalkOut : !strcmp(why, "arena") ? MoveOwner::Arena
-        : !strcmp(why, "taunt_return") ? MoveOwner::TankSwap : MoveOwner::Stand;
+        : !strcmp(why, "taunt_return") || !strcmp(why, "taunt_close") ? MoveOwner::TankSwap : MoveOwner::Stand;
     if (!MayMove(owner, why))
         return;
     uint32 const now = getMSTime();
@@ -15500,6 +15527,49 @@ bool BotAI::UpdateEncounterSlamSoak(Unit* target)
     }
     if (target)
         FaceForAction(me, target);
+    return true;
+}
+
+bool BotAI::UpdateEncounterStillBossHome(Unit* target)
+{
+    // The tank stands this share of its melee reach from the home, on the bearing from the home to the boss.
+    constexpr float HomeReachShare = 0.6f;
+    Creature* const boss = target ? target->ToCreature() : nullptr;
+    if (!boss || !boss->IsAlive() || !HoldsItsGround(boss) || !InBossEncounter(me, boss))
+        return false;
+    Position const& home = boss->GetHomePosition();
+    float const reach = me->GetMeleeRange(boss);
+    float const bossAway = boss->GetExactDist2d(home.GetPositionX(), home.GetPositionY());
+    if (bossAway <= reach)
+        return false;
+    float const angle = home.GetAbsoluteAngle(boss->GetPositionX(), boss->GetPositionY());
+    float const x = home.GetPositionX() + std::cos(angle) * reach * HomeReachShare;
+    float const y = home.GetPositionY() + std::sin(angle) * reach * HomeReachShare;
+    float const away = me->GetExactDist2d(x, y);
+    uint32 const now = getMSTime();
+    if (!_encounterStillHomeLogMs || getMSTimeDiff(_encounterStillHomeLogMs, now) >= 5000)
+    {
+        _encounterStillHomeLogMs = now ? now : 1;
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "still_boss_home").Str("boss", boss->GetName())
+            .Real("boss_home_yd", bossAway).Real("spot_x", x).Real("spot_y", y).Real("spot_yd", away).Real("reach", reach).Emit();
+    }
+    _cleaveSpot.Has = false;
+    if (away > 1.5f)
+    {
+        MotionMaster* const motion = me->GetMotionMaster();
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+            motion->Remove(CHASE_MOTION_TYPE);
+        EncounterMoveTo(x, y, EncounterSpotFloor(me, x, y), "still_boss_home");
+        return true;
+    }
+    MotionMaster* const motion = me->GetMotionMaster();
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        me->StopMoving();
+    }
+    FaceForAction(me, boss);
     return true;
 }
 

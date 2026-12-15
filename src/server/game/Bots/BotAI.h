@@ -780,6 +780,9 @@ private:
     /// its area spells land on both; true while that owns the movement. A tank takes the spot for two bosses that hold
     /// their ground (no combat movement), so the swings of both land on it in their reach whichever of them it holds.
     bool UpdateEncounterCleaveSpot(Unit* target);
+    /// A tank whose boss holds its ground and stands farther than its melee reach from its home (a script moved it for a
+    /// phase) waits in melee reach of the home, where the boss comes back; true while that owns the movement.
+    bool UpdateEncounterStillBossHome(Unit* target);
     /// A tank under a point impact announced for it (Stone Breaker) walks into the point and stands there until it lands.
     bool UpdateEncounterSlamSoak(Unit* target);
     /// A hunter's pet whose victim is a boss of the engaged encounter, with another of its bosses standing still within
@@ -1179,9 +1182,13 @@ private:
     bool _encounterWalkOutOrdered = false;     // the walk-out's spot is the controller's order: the bot picks none itself
     /// The other tank walks back into taunt range of a boss casting a walk-out cast at the tank that holds it.
     bool _encounterTauntReturn = false;
+    /// UpdateEncounterTankSwap walks into the melee reach of a boss that holds its ground before it taunts it.
+    bool _encounterTauntClose = false;
     /// A tank's taunt reaches this far; a tank coming back for a walk-out cast stops this close.
     static constexpr float TauntRangeYards = 30.0f;
     static constexpr float TauntReturnYards = 25.0f;
+    /// The tank that walks into a still boss's melee reach before its taunt stops this far inside the reach.
+    static constexpr float TauntCloseInsideYards = 4.0f;
     /// The last encounter stand move order (`EncounterMoveTo`) and its point.
     uint32 _encounterMoveMs = 0;
     float _encounterMoveX = 0.0f;
@@ -1194,6 +1201,7 @@ private:
     /// The last stand line per kind (tank, melee rim, role) and the last 5 s sample.
     uint32 _encounterStandLogMs = 0;
     uint32 _encounterTankHeldLogMs = 0;        // the last tank_held_boss stand line
+    uint32 _encounterStillHomeLogMs = 0;       // the last still_boss_home stand line
     uint8 _encounterStandKind = 0;
     /// The spot `UpdateEncounterCleaveSpot` picked, for its pair of bosses, and when (re-picked every 2 s).
     struct CleaveSpot
