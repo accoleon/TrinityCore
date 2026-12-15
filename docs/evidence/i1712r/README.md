@@ -8,8 +8,8 @@ three times + YrXcwT3CxzbGtPQg#6 (`finder 3316`, `cleared 3470`, `worldstate 317
 | wave | build | pulls |
 |---|---|---|
 | before | 8716ef91ce (base) | 1 2 3 (4) |
-| after | 133b829ad2 (magus sources, Forbidden Knowledge, Blightburst, Reaping, Soul Reaper ghouls and gate) | 5 6 7 (8) |
-| final | after + 12.1 Class Set 4pc on Necrotic Bolt / Withering Grasp | 9 10 11 (12); Nek'zali 13 14 |
+| after | 133b829ad2, rebased as 5d9840fecf (magus sources, Forbidden Knowledge, Blightburst, Reaping, Soul Reaper ghouls and gate) | 5 6 7 (8) |
+| final | f435a04df5, rebased as 18a24859f1 (after + 12.1 Class Set 4pc on Necrotic Bolt / Withering Grasp) | 9 10 11 (12); Nek'zali 13 14 |
 
 Files: `pulls.txt` (`pulls.py`: kill time, raid k/s against vNkX 3418.1 k/s, Unholy k/s, deaths), `unholy-abilities.txt`
 (`../i1712p/spec_abilities.py`, per Unholy player), `dk-activity.txt` (`dk.py`: active %, casts/min, Soul Reaper casts and
