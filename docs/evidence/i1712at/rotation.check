@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=104 AND rotation LIKE '%self_hp_pct <= 75 and power(1) >= 100%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=73 AND rotation LIKE '%self_aura_remaining(132404) <= 1500%'" == 1
