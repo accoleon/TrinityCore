@@ -219,7 +219,6 @@ enum VenomousAbyssSpells : uint32
     SPELL_STONE_BREAKER_VULNERABILITY = 1289092, // 90 s, stacks
     SPELL_STONE_BREAKER_SHATTER     = 1289153, // a slam that strikes no player: damage to every player
     SPELL_STONE_BREAKER_KNOCKBACK   = 1289154, // knocks each player away from the slam
-    SPELL_DEADLY_VENOM              = 1297338, // 1.2 s on a player in the venom pool, refreshed while inside: a share of maximum health every second
     SPELL_COILING_ICHOR             = 1290809, // 3 s cast
     SPELL_COILING_ICHOR_DEBUFF      = 1290814, // 12 s on several players; a pool of Congealed Gore on expiry
     SPELL_CONGEALED_GORE            = 1292505, // 120 s pool (areatrigger 42634): 1292552 on the players inside
@@ -3305,14 +3304,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     static constexpr float StoneBreakerStepMaxYd = 6.0f;
     static constexpr float StoneBreakerFloorStepYd = 1.0f;
 
-    // Deadly Venom: a living player in the arena that stands in the venom pool (the map's liquid there, or a floor lower
-    // than DeadlyVenomWadeYd above the twins' own floor in the venom) carries the aura while it is inside; it is
-    // refreshed every DeadlyVenomCheckMs, its periodic timer kept.
+    // The middle of the platform ring, toward which the roar pushes.
     static constexpr Position ArenaCentre = { 640.0f, 0.0f, 468.4f, 0.0f };
-    static constexpr float ArenaRadiusYd = 80.0f;
-    static constexpr float DeadlyVenomWadeYd = 0.75f;
-    static constexpr float DeadlyVenomDepthYd = 30.0f;
-    static constexpr uint32 DeadlyVenomCheckMs = 250;
 
     // Where Venomous Emergence raises the three Spawn of Vexhul, facing the platform.
     static constexpr Position SpawnOfVexhulPoints[3] =
@@ -3337,8 +3330,6 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _delugeTarget.Clear();
         _stoneBreakerTarget = Position();
         _stoneBreakerSlam = 0;
-        _venomCheckMs = 0;
-        _inVenom.clear();
         _fallingGlobs.clear();
         _flyingGlobules.clear();
         RemovePlayerAuras();
@@ -3435,58 +3426,6 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         return last;
     }
 
-    // Whether `player` stands in the venom pool: in the map's liquid there, or on a floor in the arena lower than the
-    // twins' own floor in the venom plus DeadlyVenomWadeYd.
-    bool InVenomPool(Player const* player, bool& liquid) const
-    {
-        liquid = false;
-        if (player->GetExactDist2d(ArenaCentre) > ArenaRadiusYd)
-            return false;
-        float const surface = me->GetHomePosition().GetPositionZ() + DeadlyVenomWadeYd;
-        float const z = player->GetPositionZ();
-        if (z > ArenaCentre.GetPositionZ() + 2.0f || z < surface - DeadlyVenomDepthYd)
-            return false;
-        LiquidData data;
-        ZLiquidStatus const status = player->GetMap()->GetLiquidStatus(player->GetPhaseShift(), player->GetPositionX(), player->GetPositionY(), z,
-            {}, &data, player->GetCollisionHeight());
-        liquid = (status & MAP_LIQUID_STATUS_IN_CONTACT) != 0;
-        return liquid || z < surface;
-    }
-
-    // Deadly Venom on the players in the venom pool: applied when one enters, its duration refreshed while it stays. Vexhul
-    // keeps the pool, Ithraz once Vexhul is dead.
-    void UpdateDeadlyVenom(uint32 diff)
-    {
-        _venomCheckMs += diff;
-        if (_venomCheckMs < DeadlyVenomCheckMs)
-            return;
-        _venomCheckMs = 0;
-        if (!IsVexhul())
-            if (Creature const* vexhul = me->FindNearestCreature(BOSS_VEXHUL, 250.0f); vexhul && vexhul->IsAlive())
-                return;
-        std::set<ObjectGuid> inside;
-        for (Player* player : LivingPlayers(me))
-        {
-            bool liquid = false;
-            if (!InVenomPool(player, liquid))
-                continue;
-            inside.insert(player->GetGUID());
-            if (Aura* venom = player->GetAura(SPELL_DEADLY_VENOM))
-                venom->RefreshDuration();
-            else
-                player->CastSpell(player, SPELL_DEADLY_VENOM, Triggered());
-            if (!_inVenom.contains(player->GetGUID()))
-                LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("Deadly Venom: {} enters the venom at ({:.1f}, {:.1f}, {:.1f}), map liquid {}",
-                    player->GetName(), player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(), liquid ? "yes" : "no"));
-        }
-        for (ObjectGuid const& guid : _inVenom)
-            if (!inside.contains(guid))
-                if (Player* player = ObjectAccessor::GetPlayer(*me, guid))
-                    LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("Deadly Venom: {} leaves the venom at ({:.1f}, {:.1f}, {:.1f})",
-                        player->GetName(), player->GetPositionX(), player->GetPositionY(), player->GetPositionZ()));
-        _inVenom = std::move(inside);
-    }
-
     void ScheduleSet(Milliseconds offset, uint32 setsLeft)
     {
         _setsLeft = setsLeft;
@@ -3577,7 +3516,6 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             return;
 
         UpdateEnergy(diff);
-        UpdateDeadlyVenom(diff);
         events.Update(diff);
 
         // The Sanguine Storm globs whose fall is over land.
@@ -3911,8 +3849,6 @@ private:
     ObjectGuid _delugeTarget;
     Position _stoneBreakerTarget;
     uint32 _stoneBreakerSlam = 0;
-    uint32 _venomCheckMs = 0;
-    std::set<ObjectGuid> _inVenom;
     std::set<ObjectGuid> _floodHit;
     std::deque<std::pair<uint32, Position>> _fallingGlobs;
     std::deque<std::pair<uint32, ObjectGuid>> _flyingGlobules;
@@ -6289,23 +6225,6 @@ class spell_ithraz_stone_breaker_shatter : public SpellScript
     }
 };
 
-// 1297338 - Deadly Venom: each tick strikes for the effect's base points (8 in raid finder) as a share of the bearer's
-// maximum health, its own damage taken modifiers applied.
-class spell_twin_fangs_deadly_venom : public AuraScript
-{
-    void CalculateDamage(AuraEffect const* aurEff, Unit const* victim, int32& damage, int32& flatMod, float& pctMod) const
-    {
-        damage = int32(victim->CountPctFromMaxHealth(aurEff->GetSpellEffectInfo().BasePoints));
-        flatMod = 0;
-        pctMod = 1.0f;
-    }
-
-    void Register() override
-    {
-        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_twin_fangs_deadly_venom::CalculateDamage, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
-    }
-};
-
 // 1290336 - Eternal Venom: every second the bearer takes 1290480 once per stack; at the stack count of effect 1 the venom
 // overloads (1303196: a share of maximum health and a stun) and is gone.
 class spell_twin_fangs_eternal_venom : public AuraScript
@@ -6632,7 +6551,6 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScriptWithArgs((spell_sentinels_apply_debuff<SPELL_ETERNAL_VENOM, SPELL_EFFECT_SCHOOL_DAMAGE, DATA_TWIN_FANGS>), "spell_vexhul_caustic_deluge_splash");
     RegisterSpellScript(spell_ithraz_stone_breaker);
     RegisterSpellScript(spell_ithraz_stone_breaker_shatter);
-    RegisterSpellScript(spell_twin_fangs_deadly_venom);
     RegisterSpellScript(spell_ithraz_coiling_ichor);
     RegisterSpellScript(spell_ithraz_ravenous_feast_strike);
 }

@@ -8151,6 +8151,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // does not chase a target standing where an un-engaged creature's aggro radius reaches.
         // A target whose point the hold refuses for an encounter boss's aggro radius is chased through the
         // melee gate (`tankGated`) once the spot's wait is over, the way a melee member's chase is.
+        // A tank under a slam announced for it walks into it before anything else places it.
+        if (isTank && UpdateEncounterSlamSoak(target))
+            return;
         // An encounter with a stand: the boss's tank holds it there, the other tank stands with the melee.
         if (!stepping && isTank && UpdateEncounterTankStand(target))
             return;
@@ -13931,17 +13934,57 @@ bool BotAI::UpdateEncounterTankSwap()
                     return false;
     }
 
+    // The stacks a tank carries that count for `boss`: in an encounter of several bosses where one boss applies the aura
+    // (Ithraz's Stone Breaker), only that boss's stacks; the others stay on their tanks. An aura no engaged boss applied
+    // counts for every boss.
+    std::vector<Creature*> const engaged = BotEncounter::EngagedBosses(me, *policy);
+    auto const stacksFor = [&](Player const* tank, Creature const* boss) -> uint32
+    {
+        bool fromBoss = false;
+        for (Creature const* source : engaged)
+            if (tank->GetAura(policy->TankSwap.Aura, source->GetGUID()))
+                fromBoss = true;
+        if (!fromBoss)
+            return tank->GetAuraCount(policy->TankSwap.Aura);
+        Aura const* const aura = tank->GetAura(policy->TankSwap.Aura, boss->GetGUID());
+        return aura ? aura->GetStackAmount() : 0;
+    };
+
+    // A swap leaves one tank on two bosses (it held the other boss, and taunted the stacked boss off the tank with the
+    // stacks): a tank that holds no boss takes the boss that did not stack it back, so each boss keeps a tank of its own.
+    if (engaged.size() >= 2 && tauntInfo && me->GetSpellHistory()->IsReady(tauntInfo))
+    {
+        bool holdsAny = false;
+        for (Creature* candidate : engaged)
+            holdsAny = holdsAny || ThreatVictimOf(candidate) == me;
+        if (!holdsAny)
+            for (Creature* candidate : engaged)
+            {
+                Unit* const victim = ThreatVictimOf(candidate);
+                Player* const tank = victim ? victim->ToPlayer() : nullptr;
+                if (!tank || tank == me || !IsPartyMate(tank) || !sBotLfgMgr->IsPartyTank(tank))
+                    continue;
+                uint32 held = 0;
+                for (Creature* other : engaged)
+                    held += ThreatVictimOf(other) == tank ? 1 : 0;
+                // The boss whose stacks this tank carries stays on the other tank.
+                if (held < 2 || stacksFor(me, candidate) > 0 || !me->IsWithinDistInMap(candidate, 30.0f) || !me->IsWithinLOSInMap(candidate))
+                    continue;
+                return tauntOff(candidate, tank, stacksFor(tank, candidate), "one_boss_each");
+            }
+    }
+
     // The boss whose tank carries the stacks (an encounter of several bosses: any of them).
     Creature* boss = nullptr;
     Player* holder = nullptr;
     uint32 holderStacks = 0;
-    for (Creature* candidate : BotEncounter::EngagedBosses(me, *policy))
+    for (Creature* candidate : engaged)
     {
         Unit* const victim = ThreatVictimOf(candidate);
         Player* const tank = victim ? victim->ToPlayer() : nullptr;
         if (!tank || tank == me || !IsPartyMate(tank) || !sBotLfgMgr->IsPartyTank(tank))
             continue;
-        uint32 const stacks = tank->GetAuraCount(policy->TankSwap.Aura);
+        uint32 const stacks = stacksFor(tank, candidate);
         bool const carrying = policy->Carried.Aura && tank->HasAura(policy->Carried.Aura);
         if (((stacks >= policy->TankSwap.Stacks && !carrierSwapOnly) || carrying) && stacks >= holderStacks)
         {
@@ -15370,6 +15413,54 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
     return true;
 }
 
+bool BotAI::UpdateEncounterSlamSoak(Unit* target)
+{
+    // A tank under a slam announced for it (Stone Breaker, which strikes the whole raid when it strikes no player) walks
+    // into the slam's point and stands there until it lands, whatever its boss, stand or spot.
+    if (!sBotLfgMgr->IsPartyTank(me))
+        return false;
+    int64 impactNextMs = 0;
+    int64 impactLastMs = 0;
+    if (!BotHazard::PendingImpactWindow(me->GetGUID(), impactNextMs, impactLastMs))
+    {
+        _slamSoakLogMs = 0;
+        return false;
+    }
+    _cleaveSpot.Has = false;
+    // The tank stands this share of the slam's radius from its centre at most.
+    constexpr float SlamSoakShare = 0.5f;
+    float slamX = 0.0f;
+    float slamY = 0.0f;
+    float slamRadius = 0.0f;
+    int64 slamInMs = 0;
+    bool const pointed = BotHazard::PendingImpactPoint(me->GetGUID(), slamX, slamY, slamRadius, slamInMs);
+    float const away = pointed ? me->GetExactDist2d(slamX, slamY) : 0.0f;
+    uint32 const now = getMSTime();
+    if (pointed && !_slamSoakLogMs)
+    {
+        _slamSoakLogMs = now ? now : 1;
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "slam_soak").Real("slam_x", slamX).Real("slam_y", slamY)
+            .Real("radius", slamRadius).Real("slam_yd", away).Real("lands_in_ms", float(slamInMs))
+            .Str("target", target ? target->GetName() : std::string("none")).Emit();
+    }
+    _meleeChaseGenerator = nullptr;
+    if (pointed && away > slamRadius * SlamSoakShare)
+    {
+        EncounterMoveTo(slamX, slamY, EncounterSpotFloor(me, slamX, slamY), "slam_soak", /*hazards=*/false);
+        return true;
+    }
+    MotionMaster* const motion = me->GetMotionMaster();
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        me->StopMoving();
+    }
+    if (target)
+        FaceForAction(me, target);
+    return true;
+}
+
 bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
 {
     // The bodies of the two bosses (centres less both combat reaches) lie within this of one another.
@@ -15396,38 +15487,6 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
         _cleaveSpot.Has = false;
         return false;
     }
-    // A tank under a slam announced for it (Stone Breaker, which strikes the whole raid when it strikes no player) walks
-    // into the slam's point and stands there until it lands.
-    int64 impactNextMs = 0;
-    int64 impactLastMs = 0;
-    if (tank && BotHazard::PendingImpactWindow(me->GetGUID(), impactNextMs, impactLastMs))
-    {
-        _cleaveSpot.Has = false;
-        // The tank stands this share of the slam's radius from its centre at most.
-        constexpr float SlamSoakShare = 0.5f;
-        float slamX = 0.0f;
-        float slamY = 0.0f;
-        float slamRadius = 0.0f;
-        int64 slamInMs = 0;
-        if (BotHazard::PendingImpactPoint(me->GetGUID(), slamX, slamY, slamRadius, slamInMs)
-            && me->GetExactDist2d(slamX, slamY) > slamRadius * SlamSoakShare)
-        {
-            _meleeChaseGenerator = nullptr;
-            EncounterMoveTo(slamX, slamY, me->GetPositionZ(), "slam_soak", /*hazards=*/false);
-            return true;
-        }
-        MotionMaster* const motion = me->GetMotionMaster();
-        MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
-        if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
-        {
-            motion->MoveIdle();
-            me->StopMoving();
-        }
-        _meleeChaseGenerator = nullptr;
-        FaceForAction(me, creature);
-        return true;
-    }
-
     Creature* other = nullptr;
     float otherGap = 0.0f;
     for (Creature* const boss : BotEncounter::EngagedBosses(me, *policy))
