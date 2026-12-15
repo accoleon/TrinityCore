@@ -34,6 +34,7 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotQuestMgr.h"
+#include "BotVendorMgr.h"
 #include "BotAggroMap.h"
 #include "CellImpl.h"
 #include "Config.h"
@@ -7173,6 +7174,10 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
 
     if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Enabled", true))
+        return;
+    // The critical vendor trip's yak summon owns the bot out of combat: a rule's cast would dismount the yak
+    // before its vendor is seated. A fight ends the summon (BotVendorMgr) and the rotation runs again.
+    if (!bot->IsInCombat() && sBotVendorMgr->IsSummoning(bot))
         return;
 
     // The heal swap policy runs here, ahead of the return

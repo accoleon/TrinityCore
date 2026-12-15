@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_TRAVEL_MGR_H
 #define TRINITYCORE_BOT_TRAVEL_MGR_H
 
+#include <source_location>
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Optional.h"
@@ -390,7 +391,7 @@ public:
 
     /// Dismounts the way a player's cancel does: removes the SPELL_AURA_MOUNTED aura (display, speed
     /// aura and flight capability go with it); without an aura falls back to Unit::Dismount().
-    static void Dismount(Player* bot);
+    static void Dismount(Player* bot, std::source_location const site = std::source_location::current());
     /// Mark the bot's TryFlyTo leg over (a dismount in the air ended it).
     void EndFlightLeg(Player* bot);
     /// The target (\a x, \a y) of the bot's launched TryFlyTo leg - not Done, not Refused, with a target; false
