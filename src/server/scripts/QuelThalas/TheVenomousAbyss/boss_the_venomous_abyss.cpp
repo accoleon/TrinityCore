@@ -737,6 +737,11 @@ enum NekzaliActions : int32
     ACTION_LATENT_CULTIST_STEP = 11     // Entwined Step: a Latent Cultist moves to its new place round the well
 };
 
+enum TwinFangsData : uint32
+{
+    DATA_SPIT_ORDER = 1                 // a Spawn of Vexhul's place in its Venomous Emergence (0-2): when its first spit starts
+};
+
 // The Latent Cultists' spirits circle the Soulcoil Well clockwise (seen from above) at 4.5 degrees a second, each on the
 // circle it rose on: the rate a retail raid finder kill's video shows, a spirit 15 yd from the well covering 5 yd in 4 s.
 constexpr float LatentCultistOrbitRadPerSec = 4.5f * float(M_PI) / 180.0f;
@@ -3489,10 +3494,12 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     // The spawns rise from the venom off the platform's west edge, behind the raid, at three fixed points and
                     // at Vexhul's own depth: the pool's bed is no collision floor (the one under it lies 20 yd lower), so the
                     // height is not snapped to the ground.
-                    for (Position const& point : SpawnOfVexhulPoints)
+                    for (uint32 i = 0; i < std::size(SpawnOfVexhulPoints); ++i)
                     {
+                        Position const& point = SpawnOfVexhulPoints[i];
                         Position pos(point.GetPositionX(), point.GetPositionY(), me->GetPositionZ(), point.GetOrientation());
-                        me->SummonCreature(NPC_SPAWN_OF_VEXHUL, pos, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s);
+                        if (Creature* spawn = me->SummonCreature(NPC_SPAWN_OF_VEXHUL, pos, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 10s))
+                            spawn->AI()->SetData(DATA_SPIT_ORDER, i);
                     }
                     break;
                 }
@@ -3696,7 +3703,7 @@ private:
 };
 
 // 264023 - Spawn of Vexhul: joins the fight where Venomous Emergence calls it, never moves, and spits (Corrosive Spit, a 5 s cast) at
-// a player every 7 s; the line of toxin that follows hits the players in it.
+// a player every 7 s, the three spawns about a second apart; the line of toxin that follows hits the players in it.
 struct npc_twin_fangs_spawn_of_vexhul : public ScriptedAI
 {
     npc_twin_fangs_spawn_of_vexhul(Creature* creature) : ScriptedAI(creature)
@@ -3709,6 +3716,15 @@ struct npc_twin_fangs_spawn_of_vexhul : public ScriptedAI
         EVENT_SPIT = 1,
         EVENT_SPIT_LINE
     };
+
+    // The three spawns start their first Corrosive Spit 1.2 s, 2.3 s and 3.2 s after they rise, one after another.
+    static constexpr Milliseconds FirstSpit[3] = { 1200ms, 2300ms, 3200ms };
+
+    void SetData(uint32 type, uint32 value) override
+    {
+        if (type == DATA_SPIT_ORDER && value < std::size(FirstSpit))
+            _events.RescheduleEvent(EVENT_SPIT, FirstSpit[value]);
+    }
 
     void IsSummonedBy(WorldObject* summoner) override
     {

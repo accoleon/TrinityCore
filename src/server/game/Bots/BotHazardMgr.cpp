@@ -1321,8 +1321,13 @@ namespace
                         WorldObject const* const target = cast->m_targets.GetUnitTarget();
                         float const facing = target ? creature->GetAbsoluteAngle(target) : creature->GetOrientation();
                         bool const wedge = row->second.LineHalfAngle > 0.0f;
-                        scan.Cones.push_back({ creature, row->second.LineLength, wedge ? row->second.LineHalfAngle : 0.0f,
-                            row->second.AreaSpellId, wedge ? 0.0f : row->second.LineHalfWidth, facing, row->second.TriggerSpellId });
+                        SharedCone cone{ creature, row->second.LineLength, wedge ? row->second.LineHalfAngle : 0.0f,
+                            row->second.AreaSpellId, wedge ? 0.0f : row->second.LineHalfWidth, facing, row->second.TriggerSpellId };
+                        // A line aimed at a unit lands on that unit wherever it stands when the cast ends: its target cannot
+                        // leave it, and a target that runs drags the line across the others. The target holds its place.
+                        if (!wedge && target)
+                            cone.Exempt = target->GetGUID();
+                        scan.Cones.push_back(cone);
                     }
 
             // A cast that ends in an area at each player's cast-start position (a `bot_hazard_spell_area` cast_spots
