@@ -1,0 +1,13 @@
+# .bots stats during the potion window (console), Shasuhiathme (Druid-Balance), Potion of Recklessness 1236994
+# waveA (before the spell_item_potion_of_recklessness script), Shasuhiathkd at its Nek'zali pull, ratings before the pull:
+#   rating crit 943 haste 937 mastery 948 vers 150
+Shasuhiathkd  rating crit 3256 (65.47%) haste 2309 (48.73%) mastery 2569 (61.09 points) vers 1522 (28.19%)
+  aura 1236994 eff 1..4 (crit, haste, vers, mastery) amount 1585 each; eff 5..8 amount -213 each
+# afterB (with the script), Shasuhiathme at its Twin Fangs pull (second potion given with `.bots give Shasuhiathme 241289 1`):
+#   rating crit 943 haste 937 mastery 948 vers 150 (Mastery highest, Versatility lowest)
+Shasuhiathme  rating crit 943 (25.50%) haste 1878 (41.15%, haste buffs) mastery 2533 (60.55 points) vers 0 (0.00%)
+  aura 1236994 'Potion of Recklessness' eff 4 type 189 misc 33554432 amount 1585   (Mastery)
+  aura 1236994 'Potion of Recklessness' eff 7 type 189 misc 1879048192 amount -213 (Versatility)
+  eff 1, 2, 3, 5, 6, 8 amount 0
+# Light's Potential 1236616, Gedorzeixkd (Paladin-Retribution) at its Nek'zali pull:
+  aura 1236616 'Light's Potential' eff 0 type 29 misc -2 amount 593   (primary stat: str 2453 before the pull)

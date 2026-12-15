@@ -1,0 +1,104 @@
+== before (encounters 12,13,14)
+  potion bots (k dps): name enc 0-30 30-60 pull
+   Brarduljb      12      278      149      170
+   Brardulja      13      294      167      187
+   Bumujc         14      259      164      187
+   Feithathjc     14      325      199      199
+   Kicharrjc      14      241      117      168
+   Miluheijc      14      304      151      197
+   Rasarrjb       12      325      136      173
+   Rasarrja       13      397      186      200
+   Vlunoujb       12      242      153      145
+   Vlunouja       13      233      166      153
+   Vuvlaexjc      14      249      176      153
+  potion bots mean per base name: 0-30 30-60 pull
+   Brardul          286      158      178  (n=2)
+   Bumu             259      164      187  (n=1)
+   Feithath         325      199      199  (n=1)
+   Kicharr          241      117      168  (n=1)
+   Miluhei          304      151      197  (n=1)
+   Rasarr           361      161      187  (n=2)
+   Vlunou           238      160      149  (n=2)
+   Vuvlaex          249      176      153  (n=1)
+  raid k dps per pull: enc 0-10 10-20 20-30 30-60 pull
+    12     4489     5067     4058     2468     2812
+    13     4621     5114     3675     2733     2884
+    14     3964     4895     3842     2428     2705
+== afterB (encounters 18,19,20)
+  potion bots (k dps): name enc 0-30 30-60 pull
+   Brardulmb      18      296      170      185
+   Brardulma      19      359      175      183
+   Bumumc         20      425      138      201
+   Feithathmc     20      364      221      210
+   Kicharrmc      20      359      150      172
+   Miluheimc      20      352      161      195
+   Rasarrmb       18      465      123      209
+   Rasarrma       19      444      154      192
+   Vlunoumb       18      245      161      170
+   Vlunouma       19      259      141      136
+   Vuvlaexmc      20      274      179      156
+  potion bots mean per base name: 0-30 30-60 pull
+   Brardul          328      172      184  (n=2)
+   Bumu             425      138      201  (n=1)
+   Feithath         364      221      210  (n=1)
+   Kicharr          359      150      172  (n=1)
+   Miluhei          352      161      195  (n=1)
+   Rasarr           454      139      200  (n=2)
+   Vlunou           252      151      153  (n=2)
+   Vuvlaex          274      179      156  (n=1)
+  raid k dps per pull: enc 0-10 10-20 20-30 30-60 pull
+    18     4167     5600     4613     2833     3052
+    19     4369     5750     4319     2473     2672
+    20     4464     5986     3989     2552     2793
+== afterA (encounters 6,7,8)
+  potion bots (k dps): name enc 0-30 30-60 pull
+   Brardulka       6      517      161      206
+   Brardulkb       7      509      159      218
+   Bumukc          8      417      139      217
+   Feithathkc      8      391      180      177
+   Kicharrkc       8      302      143      178
+   Miluheikc       8      353      130      179
+   Rasarrka        6      631      164      222
+   Rasarrkb        7      649      128      222
+   Vlunouka        6      277      138      137
+   Vlunoukb        7      255      154      151
+   Vuvlaexkc       8      558      169      194
+  potion bots mean per base name: 0-30 30-60 pull
+   Brardul          513      160      212  (n=2)
+   Bumu             417      139      217  (n=1)
+   Feithath         391      180      177  (n=1)
+   Kicharr          302      143      178  (n=1)
+   Miluhei          353      130      179  (n=1)
+   Rasarr           640      146      222  (n=2)
+   Vlunou           266      146      144  (n=2)
+   Vuvlaex          558      169      194  (n=1)
+  raid k dps per pull: enc 0-10 10-20 20-30 30-60 pull
+     6     4931     5452     4286     2551     2764
+     7     4917     5763     4599     2417     2774
+     8     4654     5517     4417     2341     2550
+== after0 (encounters 1,2,3)
+  potion bots (k dps): name enc 0-30 30-60 pull
+   Brardulqb       1      621      171      227
+   Brardulqa       2      588      152      236
+   Bumuqc          3      403      110      184
+   Feithathqc      3      471      212      240
+   Kicharrqc       3      353      199      219
+   Miluheiqc       3      399      163      212
+   Rasarrqb        1      671      160      227
+   Rasarrqa        2      671      144      235
+   Vlunouqb        1      330      153       99
+   Vlunouqa        2      269      152      141
+   Vuvlaexqc       3      564      171      217
+  potion bots mean per base name: 0-30 30-60 pull
+   Brardul          604      162      232  (n=2)
+   Bumu             403      110      184  (n=1)
+   Feithath         471      212      240  (n=1)
+   Kicharr          353      199      219  (n=1)
+   Miluhei          399      163      212  (n=1)
+   Rasarr           671      152      231  (n=2)
+   Vlunou           300      153      120  (n=2)
+   Vuvlaex          564      171      217  (n=1)
+  raid k dps per pull: enc 0-10 10-20 20-30 30-60 pull
+     1     5064     5942     4666     2792     2771
+     2     4847     5674     4498     2635     2859
+     3     5099     6534     4448     2665     3058

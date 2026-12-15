@@ -1,0 +1,45 @@
+side    enc  encounter         kill_s  ref_s  verdict      raid_ks  ref_ks  vs_ref  deaths
+before   12  The Twin Fangs     195.2  160.2  in band        2811    3418   0.822  0
+before   13  The Twin Fangs     190.2  160.2  in band        2883    3418   0.844  0
+before   14  The Twin Fangs     202.9  160.2  too slow       2704    3418   0.791  0
+before   15  Nek'zali the Sou   140.5  156.1  faster than the reference: mechanics missing or broken     2198    2043   1.076  0
+before   16  Nek'zali the Sou   140.6  156.1  faster than the reference: mechanics missing or broken     2198    2043   1.076  0
+afterB   18  The Twin Fangs     179.8  160.2  in band        3052    3418   0.893  0
+afterB   19  The Twin Fangs     205.4  160.2  too slow       2671    3418   0.782  1
+afterB   20  The Twin Fangs     196.5  160.2  in band        2791    3418   0.817  0
+afterB   21  Nek'zali the Sou   137.6  156.1  faster than the reference: mechanics missing or broken     2245    2043   1.099  0
+afterB   22  Nek'zali the Sou   137.3  156.1  faster than the reference: mechanics missing or broken     2249    2043   1.101  0
+afterA    6  The Twin Fangs     198.6  160.2  in band        2763    3418   0.808  0
+afterA    7  The Twin Fangs     197.8  160.2  in band        2773    3418   0.811  0
+afterA    8  The Twin Fangs     215.3  160.2  too slow       2549    3418   0.746  3
+afterA    9  Nek'zali the Sou   134.5  156.1  faster than the reference: mechanics missing or broken     2297    2043   1.124  0
+afterA   10  Nek'zali the Sou   154.1  156.1  faster than the reference: mechanics missing or broken     2028    2043   0.993  0
+after0    1  The Twin Fangs     198.0  160.2  in band        2770    3418   0.810  2
+after0    2  The Twin Fangs     192.0  160.2  in band        2858    3418   0.836  1
+after0    3  The Twin Fangs     179.5  160.2  in band        3057    3418   0.894  1
+after0    4  Nek'zali the Sou   133.5  156.1  faster than the reference: mechanics missing or broken     2314    2043   1.133  0
+after0    5  Nek'zali the Sou   138.3  156.1  faster than the reference: mechanics missing or broken     2233    2043   1.093  0
+
+Twin Fangs damage per second per spec (k, mean over the side's pulls)
+spec                      before    afterB    afterA    after0  afterB/before
+DeathKnight-Unholy            86        83        80        81  0.97
+Druid-Balance                157       155       154       167  0.98
+Druid-Feral                  149       153       144       120  1.03
+Druid-Guardian                78        80        74        80  1.03
+Druid-Restoration              6         6         6         6  1.09
+Hunter-BeastMastery          181       174       163       166  0.96
+Mage-Arcane                  190       189       174       180  0.99
+Mage-Frost                    91        90        86        83  0.99
+Monk-Mistweaver                9        10         9         8  1.16
+Paladin-Holy                   6         6         7        10  1.03
+Paladin-Protection            41        40        21        43  0.97
+Paladin-Retribution          154       161       166       182  1.04
+Priest-Discipline             16        15        16        16  0.95
+Priest-Holy                    8         7         5        10  0.89
+Priest-Shadow                145       139       129       136  0.96
+Shaman-Elemental             117       116       115       122  0.99
+Shaman-Enhancement           139       140       130       150  1.01
+Shaman-Restoration            44        46        41        44  1.05
+Warlock-Demonology           189       181       168       193  0.96
+Warrior-Arms                 221       246       184       226  1.11
+Warrior-Protection            57        59        55        58  1.04

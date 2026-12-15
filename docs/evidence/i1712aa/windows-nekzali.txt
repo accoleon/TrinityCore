@@ -1,0 +1,84 @@
+== before (encounters 15,16)
+  potion bots (k dps): name enc 0-30 30-60 pull
+   Batreglerjd    15      221      144      151
+   Batreglerje    16      227      127      157
+   Brebroularjd   15      208      196      160
+   Brebroularje   16      216      125      149
+   Gedorzeixjd    15      237      127      145
+   Gedorzeixje    16      219       73      130
+   Shasuhiathjd   15      228      137      142
+   Shasuhiathje   16      233      135      145
+   Zeflarmjd      15      228      147      172
+   Zeflarmje      16      268      207      197
+  potion bots mean per base name: 0-30 30-60 pull
+   Batregler        224      136      154  (n=2)
+   Brebroular       212      161      154  (n=2)
+   Gedorzeix        228      100      137  (n=2)
+   Shasuhiath       230      136      144  (n=2)
+   Zeflarm          248      177      185  (n=2)
+  raid k dps per pull: enc 0-10 10-20 20-30 30-60 pull
+    15     3087     3981     2669     2038     2199
+    16     3520     3829     2596     1909     2199
+== afterB (encounters 21,22)
+  potion bots (k dps): name enc 0-30 30-60 pull
+   Batreglerme    21      205      149      142
+   Batreglermd    22      281      161      178
+   Brebroularme   21      327      121      164
+   Brebroularmd   22      278      130      175
+   Gedorzeixme    21      292       96      156
+   Gedorzeixmd    22      253       82      137
+   Shasuhiathme   21      243      148      153
+   Shasuhiathmd   22      275      121      146
+   Zeflarmme      21      256      194      182
+   Zeflarmmd      22      278      188      212
+  potion bots mean per base name: 0-30 30-60 pull
+   Batregler        243      155      160  (n=2)
+   Brebroular       302      125      170  (n=2)
+   Gedorzeix        272       89      146  (n=2)
+   Shasuhiath       259      135      150  (n=2)
+   Zeflarm          267      191      197  (n=2)
+  raid k dps per pull: enc 0-10 10-20 20-30 30-60 pull
+    21     3207     4525     2658     2085     2246
+    22     3441     4241     2819     1962     2250
+== afterA (encounters 9,10)
+  potion bots (k dps): name enc 0-30 30-60 pull
+   Batreglerke     9      348      118      173
+   Batreglerkd    10      202      161      147
+   Brebroularke    9      302      131      167
+   Brebroularkd   10      249      156      159
+   Gedorzeixke     9      301      120      145
+   Gedorzeixkd    10      293      115       81
+   Shasuhiathke    9      443      145      193
+   Shasuhiathkd   10      386      109      162
+   Zeflarmke       9      400      167      206
+   Zeflarmkd      10      273      172      172
+  potion bots mean per base name: 0-30 30-60 pull
+   Batregler        275      140      160  (n=2)
+   Brebroular       276      144      163  (n=2)
+   Gedorzeix        297      118      113  (n=2)
+   Shasuhiath       415      127      178  (n=2)
+   Zeflarm          336      169      189  (n=2)
+  raid k dps per pull: enc 0-10 10-20 20-30 30-60 pull
+     9     3964     4972     3136     2008     2297
+    10     3410     3941     3113     1948     2017
+== after0 (encounters 4,5)
+  potion bots (k dps): name enc 0-30 30-60 pull
+   Batreglerqe     4      179      156      178
+   Batreglerqd     5      263      106      161
+   Brebroularqe    4      310      133      166
+   Brebroularqd    5      264      109      144
+   Gedorzeixqe     4      272       87      132
+   Gedorzeixqd     5      284      115      146
+   Shasuhiathqe    4      453      140      183
+   Shasuhiathqd    5      484      121      200
+   Zeflarmqe       4      321      131      186
+   Zeflarmqd       5      297      206      201
+  potion bots mean per base name: 0-30 30-60 pull
+   Batregler        221      131      170  (n=2)
+   Brebroular       287      121      155  (n=2)
+   Gedorzeix        278      101      139  (n=2)
+   Shasuhiath       468      130      191  (n=2)
+   Zeflarm          309      168      194  (n=2)
+  raid k dps per pull: enc 0-10 10-20 20-30 30-60 pull
+     4     3797     4272     3069     2042     2315
+     5     3530     4588     3229     1962     2234
