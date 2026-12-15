@@ -4393,9 +4393,12 @@ struct npc_dk_magus_of_the_dead : public ScriptedAI
         else
             spellId = setBonus ? SPELL_MAGUS_WITHERING_GRASP : SPELL_MAGUS_SHADOW_BOLT;
 
-        // Withering Grasp rolls its remaining damage into the refreshed aura and keeps ticking on its own timer.
-        SpellCastResult const result = me->CastSpell(target, spellId, spellId == SPELL_MAGUS_WITHERING_GRASP
-            ? CastSpellExtraArgs(TRIGGERED_DONT_RESET_PERIODIC_TIMER) : CastSpellExtraArgs(TRIGGERED_NONE));
+        // The spells' 1 energy cost is not paid (the summon has no energy to spend; SimulationCraft midnight magus_spell_t zeroes
+        // it). Withering Grasp rolls its remaining damage into the refreshed aura and keeps ticking on its own timer.
+        TriggerCastFlags flags = TRIGGERED_IGNORE_POWER_COST;
+        if (spellId == SPELL_MAGUS_WITHERING_GRASP)
+            flags = TriggerCastFlags(flags | TRIGGERED_DONT_RESET_PERIODIC_TIMER);
+        SpellCastResult const result = me->CastSpell(target, spellId, CastSpellExtraArgs(flags));
         Aura const* unholyAura = owner->GetAura(SPELL_UNHOLY_AURA_HASTE);
         TC_LOG_DEBUG("spells.dk", "Magus cast: {} {} {} spell {} result {} distance {:.1f} owner cast speed {:.3f} Unholy Aura stacks {} amount {}",
             owner->GetName(), me->GetEntry(), me->GetGUID().GetCounter(), spellId, uint32(result), me->GetDistance(target),
