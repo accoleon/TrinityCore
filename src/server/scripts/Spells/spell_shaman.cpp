@@ -4858,7 +4858,8 @@ class spell_sha_ancestral_swiftness_ancestor : public SpellScript
     }
 };
 
-// 454009 - Tempest (Elemental): a cast that spends Maelstrom rolls the Tempest upgrade once per Maelstrom spent.
+// 454009 - Tempest (Elemental): a cast that spends Maelstrom rolls the Tempest upgrade once per Maelstrom spent. A
+// triggered copy (Fusion of Elements' Elemental Blast) carries the spell's cost without paying it and rolls nothing.
 class spell_sha_tempest_maelstrom_spent : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4869,7 +4870,7 @@ class spell_sha_tempest_maelstrom_spent : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo) const
     {
         Spell const* procSpell = eventInfo.GetProcSpell();
-        if (!procSpell)
+        if (!procSpell || procSpell->IsTriggered())
             return false;
 
         Optional<int32> cost = procSpell->GetPowerTypeCostAmount(POWER_MAELSTROM);
