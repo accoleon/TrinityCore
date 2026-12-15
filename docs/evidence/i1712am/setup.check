@@ -1,0 +1,9 @@
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=1262844 AND ProcFlags=65536 AND SpellPhaseMask=2" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_mage_molten_chill','spell_mage_splintering_sorcery','spell_mage_splinterstorm_ray_of_frost','spell_mage_frost_splinter')" == 6
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_10_world_frost_mage_molten_chill_frost_splinters.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_12_characters_bot_rotation_frost_mage_ice_lance_freezing.sql'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=64 AND LOCATE('target_aura_stacks(1221389) >= 12', rotation) > 0" == 1
+log Server.log "Molten Chill: '.*' (228354|468655) dealt [0-9]+ to .* -> Ignite 1262887" > 0
+log Server.log "Frost Splinter: '.*' conjures [0-9]+ at .*\(Force of Will" > 0
+log Server.log "Frost Splinter: '.*' conjures [0-9]+ at .*\(Splintering Sorcery" > 0
+log Server.log "Frost Splinter: '.*' conjures [0-9]+ at .*\(Splinterstorm" > 0
