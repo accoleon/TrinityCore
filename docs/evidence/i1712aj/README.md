@@ -5,7 +5,7 @@ bots, without the twins' Deadly Venom (environmental: the venom liquid 1294's au
 
 Retail (wcl-tank-summary.txt, wcl-stone-breaker-rates.txt, wcl-soak-venom.txt: 8 ranked raid finder kills, events
 1288538/1310371/1289153/1289092 and the tanks' taunts; wcl-tank.json the raw events):
-- the slams of a set strike Ithraz's tank; the first slam of a set strikes that tank alone in 12 of 13 soaked first slams;
+- the slams of a set strike Ithraz's tank (a damage dealer at times); the first slam of a set strikes one player in 13 of 16 soaked first slams;
   a set's slams strike 1.42 players per soaked slam (median of kills, 1.0-2.0); 0 of 84 soaks had the soaker in the
   venom (no Deadly Venom tick within 2 s): the slams land on the platform;
 - the tanks: in 4 of 8 kills one tank soaks every set (stacks of 1289092 carry over, 90 s); a taunt swap of Ithraz

@@ -3397,7 +3397,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
 
     // Stone Breaker's roar: Ithraz's tank is knocked back from the first slam's point toward the middle of the platform
     // ring, never off its edge, and walks back into the slam; the players beside it are not moved (retail raid finder
-    // kills: the first slam of a set strikes its tank alone, and no player enters the venom after a roar).
+    // kills: the first slam of a set strikes one player, and no player enters the venom after a roar).
     void StoneBreakerRoar(Unit* tank)
     {
         float const inward = tank->GetAbsoluteAngle(ArenaCentre.GetPositionX(), ArenaCentre.GetPositionY());
