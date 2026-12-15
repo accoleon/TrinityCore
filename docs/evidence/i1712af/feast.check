@@ -1,0 +1,6 @@
+log "casts 1310096 Feasted on \S+ - already Feasted, keeps" > 0
+log "casts 1310096 Feasted on \S+ - consumes 1 of" > 0
+log "\[3421 t=[0-9.]+s i(9|10|11)\] Ithraz \(257368\) casts 1290654 Ravenous Feast on none - strike [123] at " >= 18
+log "Eternal Venom tick on \S+: [0-9]+ stack\(s\), 3351 per stack" > 0
+log "encounter (9|10|11) 'The Twin Fangs' .* closed kill" == 3
+log "encounter (12|13) 'Nek'zali the Soulcoiler' .* closed kill" == 2

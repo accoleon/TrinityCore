@@ -1,0 +1,7 @@
+PASS  1  log  110 > 0  casts 1310096 Feasted on \S+ - already Feasted, keeps
+PASS  2  log  79 > 0  casts 1310096 Feasted on \S+ - consumes 1 of
+PASS  3  log  18 >= 18  \[3421 t=[0-9.]+s i(9|10|11)\] Ithraz \(257368\) casts 12906
+PASS  4  log  11009 > 0  Eternal Venom tick on \S+: [0-9]+ stack\(s\), 3351 per stack
+PASS  5  log  3 == 3  encounter (9|10|11) 'The Twin Fangs' .* closed kill
+PASS  6  log  2 == 2  encounter (12|13) 'Nek'zali the Soulcoiler' .* closed kill
+check: 6 passed, 0 failed

@@ -1,0 +1,28 @@
+# after2 (7713b1885d): ours_replay.py
+i10: kill~202s ticks 3603 stack-s 11829 mean stacks/tick 3.28 stack-s per player-min 155.0 max stacks median 5 max 10 per-stack [(3351, 3603)] feast consumes 25 feasted-kept 38
+i11: kill~195s ticks 3787 stack-s 10484 mean stacks/tick 2.77 stack-s per player-min 142.5 max stacks median 5 max 10 per-stack [(3351, 3787)] feast consumes 21 feasted-kept 38
+i9: kill~202s ticks 3619 stack-s 15096 mean stacks/tick 4.17 stack-s per player-min 195.4 max stacks median 9 max 10 per-stack [(3351, 3619)] feast consumes 33 feasted-kept 34
+
+instance 10 last line t= 202.1
+   Feasted consumption                63  18.7/min
+   Stir the Depths wave               63  18.7/min
+   Caustic Globule                    26   7.7/min
+   Corrosive Spit line                 5   1.5/min
+   Venomous Emergence (x players)      2   0.6/min
+   overload                            2   0.6/min
+instance 11 last line t= 195.4
+   Stir the Depths wave               64  19.7/min
+   Feasted consumption                59  18.1/min
+   Caustic Globule                    26   8.0/min
+   Corrosive Spit line                 4   1.2/min
+   Venomous Emergence (x players)      2   0.6/min
+   Caustic Deluge splash               2   0.6/min
+   overload                            2   0.6/min
+instance 9 last line t= 202.0
+   Stir the Depths wave              157  46.6/min
+   Feasted consumption                67  19.9/min
+   Caustic Globule                    26   7.7/min
+   Corrosive Spit line                18   5.3/min
+   overload                           10   3.0/min
+   Venomous Emergence (x players)      2   0.6/min
+   Caustic Deluge splash               1   0.3/min

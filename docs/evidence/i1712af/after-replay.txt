@@ -1,0 +1,28 @@
+# after (9925cfd283): ours_replay.py (instances 4-6 Twin Fangs)
+i4: kill~203s ticks 3460 stack-s 11820 mean stacks/tick 3.42 stack-s per player-min 153.2 max stacks median 6 max 10 per-stack [(3351, 3460)] feast consumes 46 feasted-kept 19
+i5: kill~192s ticks 3354 stack-s 10036 mean stacks/tick 2.99 stack-s per player-min 138.3 max stacks median 6 max 9 per-stack [(3351, 3354)] feast consumes 46 feasted-kept 17
+i6: kill~196s ticks 3618 stack-s 12291 mean stacks/tick 3.40 stack-s per player-min 165.2 max stacks median 6 max 10 per-stack [(3351, 3618)] feast consumes 24 feasted-kept 27
+
+# after: ours_attrib.py
+instance 4 last line t= 202.9
+   Stir the Depths wave              126  37.3/min
+   Feasted consumption                65  19.2/min
+   Caustic Globule                    26   7.7/min
+   Corrosive Spit line                 5   1.5/min
+   overload                            4   1.2/min
+   Venomous Emergence (x players)      2   0.6/min
+instance 5 last line t= 188.6
+   Stir the Depths wave               97  30.9/min
+   Feasted consumption                63  20.0/min
+   Caustic Globule                    26   8.3/min
+   Corrosive Spit line                 5   1.6/min
+   Caustic Deluge splash               2   0.6/min
+   Venomous Emergence (x players)      2   0.6/min
+   overload                            1   0.3/min
+instance 6 last line t= 196.1
+   Stir the Depths wave               85  26.0/min
+   Feasted consumption                51  15.6/min
+   Caustic Globule                    26   8.0/min
+   Corrosive Spit line                 7   2.1/min
+   Venomous Emergence (x players)      2   0.6/min
+   Caustic Deluge splash               1   0.3/min
