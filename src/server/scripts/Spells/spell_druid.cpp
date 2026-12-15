@@ -1352,7 +1352,7 @@ class spell_dru_primal_wrath : public SpellScript
         if (ripBaseMs <= 0)
             return;
 
-        int32 durationMs = GetEffectInfo(EFFECT_1).CalcValue(caster) * IN_MILLISECONDS * (1 + ComboPoints());
+        int32 durationMs = int32(GetEffectInfo(EFFECT_1).CalcValue(caster) * 1000.0) * (1 + ComboPoints());
         caster->CastSpell(GetHitUnit(), SPELL_DRUID_RIP, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell(),
