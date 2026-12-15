@@ -1,0 +1,522 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotTankOrders.h"
+#include "BotAI.h"
+#include "BotEncounter.h"
+#include "BotHazardMgr.h"
+#include "BotInstanceController.h"
+#include "BotLfgMgr.h"
+#include "BotMgr.h"
+#include "BotOrderEmit.h"
+#include "Creature.h"
+#include "Group.h"
+#include "GroupMgr.h"
+#include "Map.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "Spell.h"
+#include "SpellAuras.h"
+#include "Timer.h"
+#include <algorithm>
+#include <set>
+
+namespace
+{
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+    using BotOrder::TankRole;
+
+    // An issued taunt not acknowledged within this is refused{unknown}; a taunt is cast by its deadline.
+    constexpr uint32 TAUNT_ACK_TIMEOUT_MS = 1000;
+    constexpr uint32 TAUNT_DEADLINE_MS = 6000;
+    // A boss is not given a new taunt order within this of its last one.
+    constexpr uint32 TAUNT_GAP_MS = 1500;
+    // A home spot stands this share of the tank's melee reach from the boss's home.
+    constexpr float HOME_REACH_SHARE = 0.6f;
+    // A closed record stays this long.
+    constexpr uint32 KEEP_MS = 60000;
+
+    bool IsTank(Order const& order, TankRole role)
+    {
+        return order.Kind == OrderKind::Tank && order.Tank.Role == role;
+    }
+
+    /// The stacks of the swap aura \a tank carries that count for \a boss.
+    uint32 StacksFor(BotEncounter::Policy const& policy, Player const* tank, Creature const* boss, std::vector<Creature*> const& engaged)
+    {
+        if (!tank || !policy.TankSwap.Aura)
+            return 0;
+        if (!policy.TankSwap.PerBoss)
+            return tank->GetAuraCount(policy.TankSwap.Aura);
+        bool fromBoss = false;
+        for (Creature const* source : engaged)
+            if (tank->GetAura(policy.TankSwap.Aura, source->GetGUID()))
+                fromBoss = true;
+        // An aura no engaged boss applied counts for every boss.
+        if (!fromBoss)
+            return tank->GetAuraCount(policy.TankSwap.Aura);
+        Aura const* const aura = tank->GetAura(policy.TankSwap.Aura, boss->GetGUID());
+        return aura ? aura->GetStackAmount() : 0;
+    }
+
+    /// A hold cast of the swap is in progress: a boss casts it, or a member carries its aura.
+    bool HoldCastActive(BotEncounter::Policy const& policy, std::vector<Creature*> const& engaged, std::vector<Player*> const& members)
+    {
+        for (uint32 holdCast : policy.TankSwap.HoldCasts)
+        {
+            for (Creature* boss : engaged)
+                for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+                    if (Spell const* const spell = boss->GetCurrentSpell(slot); spell && spell->GetSpellInfo()->Id == holdCast)
+                        return true;
+            for (Player* member : members)
+                if (member->HasAura(holdCast))
+                    return true;
+        }
+        return false;
+    }
+}
+
+namespace BotTankOrders
+{
+    std::optional<Order> OpenOf(BotInstanceController& controller, ObjectGuid bot, TankRole role)
+    {
+        Order const* found = nullptr;
+        for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Tank))
+        {
+            if (order.Bot != bot || order.Tank.Role != role || !BotOrder::IsOpen(order.State))
+                continue;
+            if (!found || (role == TankRole::Soak ? BotOrder::After(found->Tank.LandMs, order.Tank.LandMs) : true))
+                found = &order;
+        }
+        if (!found)
+            return std::nullopt;
+        return *found;
+    }
+
+    std::vector<Order> HoldsOf(BotInstanceController& controller, ObjectGuid bot)
+    {
+        std::vector<Order> out;
+        for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Tank))
+            if (order.Bot == bot && order.Tank.Role == TankRole::Hold && BotOrder::IsOpen(order.State))
+                out.push_back(order);
+        return out;
+    }
+
+    bool InSoakSet(BotInstanceController& controller, ObjectGuid bot)
+    {
+        if (OpenOf(controller, bot, TankRole::Soak))
+            return true;
+        auto const it = controller.TankState().SoakSetEndMs.find(bot);
+        return it != controller.TankState().SoakSetEndMs.end() && BotOrder::After(it->second, getMSTime());
+    }
+
+    void Ack(BotInstanceController& controller, uint64 id, Reason refusal, Map const* map)
+    {
+        if (controller.OrderBoard().Ack(id, refusal, getMSTime()))
+            BotOrder::EmitChanges(controller.OrderBoard(), map);
+    }
+
+    void Fire(BotInstanceController& controller, uint64 id, Map const* map)
+    {
+        Order* const order = controller.OrderBoard().Find(id);
+        if (!order || order->State != OrderState::Accepted)
+            return;
+        controller.OrderBoard().SetState(*order, OrderState::Fired, Reason::None, getMSTime());
+        BotOrder::EmitChanges(controller.OrderBoard(), map);
+    }
+
+    void Plan(BotInstanceController& controller, Map* map)
+    {
+        BotOrder::Board& board = controller.OrderBoard();
+        State& state = controller.TankState();
+        uint32 const now = getMSTime();
+        std::set<ObjectGuid> planned;
+
+        auto issue = [&](Order order)
+        {
+            order.Kind = OrderKind::Tank;
+            board.Issue(std::move(order), now);
+        };
+        auto cancelIf = [&](auto pred, Reason why)
+        {
+            std::vector<uint64> ids;
+            for (Order const& order : board.Of(OrderKind::Tank))
+                if (BotOrder::IsOpen(order.State) && pred(order))
+                    ids.push_back(order.Id);
+            for (uint64 id : ids)
+                if (Order* const order = board.Find(id))
+                    board.SetState(*order, OrderState::Cancelled, why, now);
+        };
+
+        for (ObjectGuid const& groupGuid : controller.RunGroups())
+        {
+            Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+            if (!group)
+                continue;
+            std::vector<Player*> members;
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource())
+                    if (member->IsInWorld() && member->GetMap() == map)
+                        members.push_back(member);
+
+            BotEncounter::Policy const* policy = nullptr;
+            Player* anchor = nullptr;
+            for (Player* const member : members)
+                if (member->IsAlive() && member->IsInCombat())
+                    if (BotEncounter::Policy const* const found = BotEncounter::ActivePolicy(member))
+                    {
+                        policy = found;
+                        anchor = member;
+                        break;
+                    }
+            if (!policy || !policy->TankEachBoss)
+                continue;
+            planned.insert(groupGuid);
+
+            std::vector<Player*> tanks;
+            for (Player* const member : members)
+                if (member->IsAlive() && sBotMgr->IsBotLoggedIn(member->GetGUID()) && sBotLfgMgr->IsPartyTank(member))
+                    tanks.push_back(member);
+            std::sort(tanks.begin(), tanks.end(), [](Player const* a, Player const* b) { return a->GetGUID() < b->GetGUID(); });
+            auto isTank = [&tanks](Unit const* unit)
+            {
+                return unit && std::find(tanks.begin(), tanks.end(), unit) != tanks.end();
+            };
+            auto findTank = [&tanks](ObjectGuid guid) -> Player*
+            {
+                for (Player* tank : tanks)
+                    if (tank->GetGUID() == guid)
+                        return tank;
+                return nullptr;
+            };
+
+            std::vector<Creature*> engaged = BotEncounter::EngagedBosses(anchor, *policy);
+            std::erase_if(engaged, [policy](Creature const* boss)
+            {
+                return !boss->IsAlive() || (policy->BossShieldAura && boss->HasAura(policy->BossShieldAura));
+            });
+
+            // ---- tank soaks: the impacts announced for the party's tanks ----
+            std::set<uint32> liveKeys;
+            for (BotEncounter::TankSoakRule const& rule : policy->TankSoaks)
+                for (BotHazard::PendingImpactInfo const& impact : BotHazard::PendingImpactsOf(map->GetId(), map->GetInstanceId(), rule.CastSpell))
+                {
+                    Creature* const caster = map->GetCreature(impact.Caster);
+                    if (!caster || caster->GetEntry() != rule.CasterEntry)
+                        continue;
+                    Player* tank = findTank(impact.Exempt);
+                    if (!tank)
+                        if (Unit* const victim = BotAI::ThreatVictimOf(caster); isTank(victim))
+                            tank = victim->ToPlayer();
+                    if (!tank)
+                        continue;
+                    liveKeys.insert(impact.Spot);
+                    uint32 const landMs = now + uint32(std::max<int64>(impact.InMs, 0));
+                    uint32& setEnd = state.SoakSetEndMs[tank->GetGUID()];
+                    if (!setEnd || BotOrder::After(landMs + rule.GapMs, setEnd))
+                        setEnd = landMs + rule.GapMs;
+                    bool known = false;
+                    for (Order const& order : board.Of(OrderKind::Tank))
+                        known = known || (order.Tank.Role == TankRole::Soak && order.Tank.Key == impact.Spot);
+                    if (known)
+                        continue;
+                    Order order;
+                    order.Bot = tank->GetGUID();
+                    order.BotName = tank->GetName();
+                    order.Party = groupGuid;
+                    order.Target = caster->GetGUID();
+                    order.TargetEntry = caster->GetEntry();
+                    order.Spell = rule.CastSpell;
+                    order.Tank.Role = TankRole::Soak;
+                    order.Tank.BossName = caster->GetName();
+                    order.Tank.X = impact.X;
+                    order.Tank.Y = impact.Y;
+                    order.Tank.Radius = impact.Radius;
+                    order.Tank.Share = rule.Share;
+                    order.Tank.Key = impact.Spot;
+                    order.Tank.LandMs = landMs;
+                    order.Tank.DeadlineMs = landMs + rule.GapMs;
+                    issue(std::move(order));
+                }
+            // The outcome of each soak whose impact landed: where its tank stood then.
+            {
+                std::vector<uint64> due;
+                for (Order const& order : board.Of(OrderKind::Tank))
+                    if (order.Party == groupGuid && order.Tank.Role == TankRole::Soak && BotOrder::IsOpen(order.State)
+                        && (!BotOrder::After(order.Tank.LandMs, now) || !liveKeys.count(order.Tank.Key)))
+                        due.push_back(order.Id);
+                for (uint64 id : due)
+                {
+                    Order* const order = board.Find(id);
+                    Player* const tank = ObjectAccessor::GetPlayer(map, order->Bot);
+                    if (!tank || !tank->IsAlive())
+                    {
+                        board.SetState(*order, BotOrder::IsUnfired(order->State) ? OrderState::Refused : OrderState::Missed, Reason::Dead, now);
+                        continue;
+                    }
+                    order->Tank.LandYd = tank->GetExactDist2d(order->Tank.X, order->Tank.Y);
+                    bool const struck = order->Tank.LandYd <= order->Tank.Radius;
+                    board.SetState(*order, struck ? OrderState::Landed : OrderState::Missed, struck ? Reason::None : Reason::Range, now);
+                }
+            }
+            auto soakSet = [&](Player const* tank)
+            {
+                auto const it = state.SoakSetEndMs.find(tank->GetGUID());
+                return it != state.SoakSetEndMs.end() && BotOrder::After(it->second, now);
+            };
+
+            // ---- the tank each boss is held on ----
+            std::map<ObjectGuid, ObjectGuid>& owner = state.Owner[groupGuid];
+            std::map<ObjectGuid, ObjectGuid> next;
+            std::map<ObjectGuid, std::string> why;
+            auto held = [&next](ObjectGuid tank)
+            {
+                uint32 count = 0;
+                for (auto const& [boss, holder] : next)
+                    count += holder == tank ? 1 : 0;
+                return count;
+            };
+            for (Creature* boss : engaged)
+            {
+                ObjectGuid holder;
+                if (auto const it = owner.find(boss->GetGUID()); it != owner.end() && findTank(it->second))
+                    holder = it->second;
+                else if (Unit* const victim = BotAI::ThreatVictimOf(boss); isTank(victim))
+                    holder = victim->GetGUID();
+                next[boss->GetGUID()] = holder;
+            }
+            // A boss no party tank holds goes to the tank holding the fewest, then the nearest.
+            for (Creature* boss : engaged)
+            {
+                if (!next[boss->GetGUID()].IsEmpty())
+                    continue;
+                Player* best = nullptr;
+                for (Player* tank : tanks)
+                    if (!best || held(tank->GetGUID()) < held(best->GetGUID())
+                        || (held(tank->GetGUID()) == held(best->GetGUID()) && tank->GetExactDist2d(boss) < best->GetExactDist2d(boss)))
+                        best = tank;
+                if (best)
+                {
+                    next[boss->GetGUID()] = best->GetGUID();
+                    why[boss->GetGUID()] = "held";
+                }
+            }
+
+            // The swap: a boss whose tank carries the rule's stacks goes to a tank carrying fewer than half of them.
+            if (policy->TankSwap.Aura && policy->TankSwap.Stacks && !HoldCastActive(*policy, engaged, members))
+                for (Creature* boss : engaged)
+                {
+                    Player* const holder = findTank(next[boss->GetGUID()]);
+                    if (!holder || StacksFor(*policy, holder, boss, engaged) < policy->TankSwap.Stacks || soakSet(holder))
+                        continue;
+                    Player* best = nullptr;
+                    for (Player* tank : tanks)
+                    {
+                        if (tank == holder || StacksFor(*policy, tank, boss, engaged) * 2 >= policy->TankSwap.Stacks || soakSet(tank))
+                            continue;
+                        if (!best || StacksFor(*policy, tank, boss, engaged) < StacksFor(*policy, best, boss, engaged))
+                            best = tank;
+                    }
+                    if (best)
+                    {
+                        next[boss->GetGUID()] = best->GetGUID();
+                        why[boss->GetGUID()] = "stacks";
+                    }
+                }
+
+            // Each tank one boss: a tank that holds none takes, off a tank holding two or more, the boss it carries the
+            // fewest swap stacks of (never one it carries half the swap's stacks of, nor the boss that was just swapped).
+            for (Player* tank : tanks)
+            {
+                if (held(tank->GetGUID()) || soakSet(tank))
+                    continue;
+                Creature* give = nullptr;
+                for (Creature* boss : engaged)
+                {
+                    ObjectGuid const holder = next[boss->GetGUID()];
+                    if (holder.IsEmpty() || held(holder) < 2 || why[boss->GetGUID()] == "stacks")
+                        continue;
+                    if (Player* const holderTank = findTank(holder); holderTank && soakSet(holderTank) && BotAI::ThreatVictimOf(boss) == holderTank)
+                        continue;
+                    uint32 const stacks = StacksFor(*policy, tank, boss, engaged);
+                    if (policy->TankSwap.Stacks && stacks * 2 >= policy->TankSwap.Stacks)
+                        continue;
+                    if (!give || stacks < StacksFor(*policy, tank, give, engaged))
+                        give = boss;
+                }
+                if (give)
+                {
+                    next[give->GetGUID()] = tank->GetGUID();
+                    why[give->GetGUID()] = "one_boss_each";
+                }
+            }
+            owner = next;
+
+            // ---- hold orders: one open per (tank, boss) the lane holds ----
+            cancelIf([&](Order const& order)
+            {
+                if (order.Party != groupGuid || order.Tank.Role != TankRole::Hold)
+                    return false;
+                auto const it = next.find(order.Target);
+                return it == next.end() || it->second != order.Bot;
+            }, Reason::OtherOrder);
+            for (Creature* boss : engaged)
+            {
+                Player* const tank = findTank(next[boss->GetGUID()]);
+                if (!tank)
+                    continue;
+                bool has = false;
+                for (Order& order : board.Of(OrderKind::Tank))
+                    if (BotOrder::IsOpen(order.State) && IsTank(order, TankRole::Hold) && order.Bot == tank->GetGUID() && order.Target == boss->GetGUID())
+                    {
+                        has = true;
+                        if (order.State == OrderState::Accepted && BotAI::ThreatVictimOf(boss) == tank)
+                            board.SetState(order, OrderState::Fired, Reason::None, now);
+                    }
+                if (has)
+                    continue;
+                Order order;
+                order.Bot = tank->GetGUID();
+                order.BotName = tank->GetName();
+                order.Party = groupGuid;
+                order.Target = boss->GetGUID();
+                order.TargetEntry = boss->GetEntry();
+                order.Tank.Role = TankRole::Hold;
+                order.Tank.BossName = boss->GetName();
+                issue(std::move(order));
+            }
+
+            // ---- taunt orders: a boss whose victim is not its lane tank ----
+            {
+                std::vector<uint64> ids;
+                for (Order const& order : board.Of(OrderKind::Tank))
+                    if (order.Party == groupGuid && order.Tank.Role == TankRole::Taunt && BotOrder::IsOpen(order.State))
+                        ids.push_back(order.Id);
+                for (uint64 id : ids)
+                {
+                    Order* const order = board.Find(id);
+                    Creature* const boss = map->GetCreature(order->Target);
+                    if (!boss || !boss->IsAlive())
+                        board.SetState(*order, OrderState::Cancelled, Reason::TargetGone, now);
+                    else if (BotAI::ThreatVictimOf(boss) && BotAI::ThreatVictimOf(boss)->GetGUID() == order->Bot)
+                        board.SetState(*order, OrderState::Landed, Reason::None, now);
+                    else if (next[order->Target] != order->Bot)
+                        board.SetState(*order, OrderState::Cancelled, Reason::OtherOrder, now);
+                    else if (order->State == OrderState::Issued && BotOrder::Diff(now, order->IssuedMs) > int64(TAUNT_ACK_TIMEOUT_MS))
+                        board.SetState(*order, OrderState::Refused, Reason::Unknown, now);
+                    else if (!BotOrder::After(order->Tank.DeadlineMs, now))
+                        board.SetState(*order, OrderState::Expired, Reason::Deadline, now);
+                }
+            }
+            for (Creature* boss : engaged)
+            {
+                Player* const tank = findTank(next[boss->GetGUID()]);
+                Unit* const victim = BotAI::ThreatVictimOf(boss);
+                if (!tank || victim == tank)
+                    continue;
+                bool open = false;
+                for (Order const& order : board.Of(OrderKind::Tank))
+                    open = open || (BotOrder::IsOpen(order.State) && IsTank(order, TankRole::Taunt) && order.Target == boss->GetGUID());
+                if (open)
+                    continue;
+                if (auto const last = state.LastTauntMs.find(boss->GetGUID());
+                    last != state.LastTauntMs.end() && BotOrder::Diff(now, last->second) < int64(TAUNT_GAP_MS))
+                    continue;
+                state.LastTauntMs[boss->GetGUID()] = now;
+                Order order;
+                order.Bot = tank->GetGUID();
+                order.BotName = tank->GetName();
+                order.Party = groupGuid;
+                order.Target = boss->GetGUID();
+                order.TargetEntry = boss->GetEntry();
+                order.Tank.Role = TankRole::Taunt;
+                order.Tank.BossName = boss->GetName();
+                if (Player const* const from = victim ? victim->ToPlayer() : nullptr)
+                {
+                    order.Tank.From = from->GetGUID();
+                    order.Tank.FromName = from->GetName();
+                    order.Tank.FromStacks = uint8(std::min<uint32>(StacksFor(*policy, from, boss, engaged), 255));
+                }
+                auto const reason = why.find(boss->GetGUID());
+                order.Tank.Why = reason != why.end() ? reason->second : (isTank(victim) ? "one_boss_each" : "held");
+                order.Tank.CloseYd = policy->TankSwap.CloseYd;
+                order.Tank.DeadlineMs = now + TAUNT_DEADLINE_MS;
+                issue(std::move(order));
+            }
+
+            // ---- home orders: a still-home boss its script holds away from its home ----
+            for (uint32 entry : policy->StillHomes)
+                for (Creature* boss : engaged)
+                {
+                    if (boss->GetEntry() != entry)
+                        continue;
+                    Player* const tank = findTank(next[boss->GetGUID()]);
+                    Position const& home = boss->GetHomePosition();
+                    float const away = boss->GetExactDist2d(home.GetPositionX(), home.GetPositionY());
+                    bool const needed = tank && away > tank->GetMeleeRange(boss);
+                    cancelIf([&](Order const& order)
+                    {
+                        return order.Party == groupGuid && order.Tank.Role == TankRole::Home && order.Target == boss->GetGUID()
+                            && (!needed || order.Bot != tank->GetGUID());
+                    }, Reason::NeedGone);
+                    if (!needed)
+                        continue;
+                    bool open = false;
+                    for (Order const& order : board.Of(OrderKind::Tank))
+                        open = open || (BotOrder::IsOpen(order.State) && IsTank(order, TankRole::Home) && order.Target == boss->GetGUID());
+                    if (open)
+                        continue;
+                    float const angle = home.GetAbsoluteAngle(boss->GetPositionX(), boss->GetPositionY());
+                    float const reach = tank->GetMeleeRange(boss) * HOME_REACH_SHARE;
+                    Order order;
+                    order.Bot = tank->GetGUID();
+                    order.BotName = tank->GetName();
+                    order.Party = groupGuid;
+                    order.Target = boss->GetGUID();
+                    order.TargetEntry = boss->GetEntry();
+                    order.Tank.Role = TankRole::Home;
+                    order.Tank.BossName = boss->GetName();
+                    order.Tank.X = home.GetPositionX() + std::cos(angle) * reach;
+                    order.Tank.Y = home.GetPositionY() + std::sin(angle) * reach;
+                    order.Tank.Radius = away;
+                    issue(std::move(order));
+                }
+
+            // A dead tank's open orders end.
+            cancelIf([&](Order const& order)
+            {
+                Player* const bot = ObjectAccessor::GetPlayer(map, order.Bot);
+                return order.Party == groupGuid && (!bot || !bot->IsAlive()) && order.Tank.Role != TankRole::Soak;
+            }, Reason::Dead);
+        }
+
+        // The parties no longer planned: their open orders close, and their holders are forgotten.
+        cancelIf([&](Order const& order) { return !planned.count(order.Party); }, Reason::WindowClosed);
+        for (auto it = state.Owner.begin(); it != state.Owner.end();)
+            it = planned.count(it->first) ? std::next(it) : state.Owner.erase(it);
+        for (auto it = state.SoakSetEndMs.begin(); it != state.SoakSetEndMs.end();)
+            it = BotOrder::After(it->second, now) ? std::next(it) : state.SoakSetEndMs.erase(it);
+        board.EraseIf([now](Order const& order)
+        {
+            return order.Kind == OrderKind::Tank && !BotOrder::IsOpen(order.State) && BotOrder::Diff(now, order.StateMs) > int64(KEEP_MS);
+        });
+        BotOrder::EmitChanges(board, map);
+    }
+}

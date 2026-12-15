@@ -2651,6 +2651,30 @@ bool BotHazard::PendingImpactWindow(ObjectGuid exempt, int64& nextInMs, int64& l
     return found;
 }
 
+std::vector<BotHazard::PendingImpactInfo> BotHazard::PendingImpactsOf(uint32 mapId, uint32 instanceId, uint32 spellId)
+{
+    std::vector<PendingImpactInfo> out;
+    int64 const now = GameTime::GetGameTimeMS();
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    for (PendingImpact const& entry : g_pendingImpacts)
+    {
+        if (entry.MapId != mapId || entry.InstanceId != instanceId || entry.SpellId != spellId || entry.LandsAtMs < now
+            || entry.HalfAngle > 0.0f || entry.HalfWidth > 0.0f)
+            continue;
+        PendingImpactInfo info;
+        info.Caster = entry.Caster;
+        info.Exempt = entry.Exempt;
+        info.SpellId = entry.SpellId;
+        info.X = entry.X;
+        info.Y = entry.Y;
+        info.Radius = entry.Radius;
+        info.InMs = entry.LandsAtMs - now;
+        info.Spot = entry.Spot;
+        out.push_back(info);
+    }
+    return out;
+}
+
 bool BotHazard::PendingImpactPoint(ObjectGuid exempt, float& x, float& y, float& radius, int64& inMs)
 {
     int64 const now = GameTime::GetGameTimeMS();

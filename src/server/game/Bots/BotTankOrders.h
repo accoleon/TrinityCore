@@ -1,0 +1,70 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_TANK_ORDERS_H
+#define TRINITYCORE_BOT_TANK_ORDERS_H
+
+#include "BotOrderBoard.h"
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <map>
+#include <optional>
+
+class BotInstanceController;
+class Map;
+
+/// The tank lane of the instance's order board: which party tank holds which boss of an encounter whose policy says
+/// `tanks each_boss`, and the tank orders that carry it out (`BotOrder::TankFields`):
+///   * Hold: the boss the tank keeps (its target while the order is open); one tank per engaged boss while there are
+///     tanks enough, the boss's current tank first;
+///   * Taunt: a boss whose tank is not the one the lane holds it on is taunted by that tank: a swap (the tank swap
+///     aura's stacks on the boss's tank reached the rule's, never during a hold cast or a tank soak set), the taunt back
+///     that leaves each tank one boss (a tank that holds none takes the boss it carries the fewest stacks of), or a boss
+///     no party tank holds. A boss that holds its ground is taunted from inside its melee reach less the rule's `close`;
+///   * Soak: the tank a tank soak rule's impact is announced for (the script's pending impact of that spell, else the
+///     caster's tank) stands in it until it lands; between two impacts of a set it holds by the last;
+///   * Home: a still-home boss that its script holds farther from its home than its tank's melee reach: the tank waits
+///     within reach of the home, on the home's side toward the boss.
+/// The controller plans on the instance map's worker (`Plan`); each tank's tick acknowledges and carries out its orders
+/// (`BotAI::RunTankTaunt`, `BotAI::UpdateTankSoakOrder`, `BotAI::UpdateTankHomeOrder`, the hold in
+/// `BotAI::ResolveTankThreatPick`).
+namespace BotTankOrders
+{
+    /// The lane's state: the tank each boss is held on, per party, and each tank's tank soak set end.
+    struct State
+    {
+        std::map<ObjectGuid, std::map<ObjectGuid, ObjectGuid>> Owner;   // bot-state: owner State - party -> boss -> tank
+        std::map<ObjectGuid, uint32> SoakSetEndMs;                      // bot-state: owner State - tank -> getMSTime()
+        std::map<ObjectGuid, uint32> LastTauntMs;                       // bot-state: owner State - boss -> getMSTime()
+        uint32 LastPlanMs = 0;
+    };
+
+    /// The controller's tick.
+    void Plan(BotInstanceController& controller, Map* map);
+
+    /// \a bot's newest open order of \a role (for a soak: the one landing first), or none.
+    std::optional<BotOrder::Order> OpenOf(BotInstanceController& controller, ObjectGuid bot, BotOrder::TankRole role);
+    /// Every open hold order of \a bot.
+    std::vector<BotOrder::Order> HoldsOf(BotInstanceController& controller, ObjectGuid bot);
+    /// Whether \a bot stands in a tank soak set: an open soak order, or the set's gap after its last impact.
+    bool InSoakSet(BotInstanceController& controller, ObjectGuid bot);
+    /// The executor's answer to order \a id (`Board::Ack`), and its fire.
+    void Ack(BotInstanceController& controller, uint64 id, BotOrder::Reason refusal, Map const* map);
+    void Fire(BotInstanceController& controller, uint64 id, Map const* map);
+}
+
+#endif // TRINITYCORE_BOT_TANK_ORDERS_H

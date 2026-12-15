@@ -703,6 +703,9 @@ namespace BotPullPlanOrders
             if (auto const refused = refusals.find(groupGuid); refused != refusals.end())
                 for (BotOrder::Order const& order : refused->second)
                 {
+                    // The tank lane's orders follow the boss's tank, not a plan entry.
+                    if (order.Kind == BotOrder::OrderKind::Tank)
+                        continue;
                     party.Excluded.push_back({ order.Bot, EntryKindOf(order.Kind), nowRel + BOT_PULL_PLAN_REFUSAL_EXCLUDE_MS });
                     party.PendingReasons.push_back(Trinity::StringFormat("refusal:{}:{}:{}", order.BotName, BotOrder::KindName(order.Kind),
                         BotOrder::ReasonName(order.Why)));
@@ -723,6 +726,8 @@ namespace BotPullPlanOrders
 
     void Link(BotInstanceController& controller, BotOrder::Order& order)
     {
+        if (order.Kind == BotOrder::OrderKind::Tank)
+            return;
         BotPullPlanBoard& board = controller.PullPlanBoard();
         auto const found = board.Parties.find(order.Party);
         if (found == board.Parties.end() || !found->second.Has)

@@ -416,6 +416,22 @@ namespace BotHazard
     /// radius and ms from now. False when none is pending.
     bool PendingImpactPoint(ObjectGuid exempt, float& x, float& y, float& radius, int64& inMs);
 
+    /// One pending point impact (`NotePendingImpact`): its caster, the unit it is meant to strike, the spell, its centre,
+    /// radius, the ms until it lands and its announcement's id.
+    struct PendingImpactInfo
+    {
+        ObjectGuid Caster;
+        ObjectGuid Exempt;
+        uint32 SpellId = 0;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+        int64 InMs = 0;
+        uint32 Spot = 0;
+    };
+    /// The pending point impacts of `spellId` still to land on the map instance.
+    std::vector<PendingImpactInfo> PendingImpactsOf(uint32 mapId, uint32 instanceId, uint32 spellId);
+
     /// How long before a pending impact (`NotePendingImpact`) lands `bot` has to start walking out of it: the walk from
     /// its spot to the impact's edge at its run speed, plus IMPACT_LEAD_MARGIN_MS for the scan, the turn and an escape
     /// spot round the other impacts landing beside it.

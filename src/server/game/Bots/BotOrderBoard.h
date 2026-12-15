@@ -39,7 +39,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -172,7 +172,7 @@ namespace BotOrder
     };
 
     /// The place a position order (`WalkOut`, `Stand`, `Spread`, `Stack`) gives its bot.
-    enum class PositionRole : uint8 { WalkOut, Tank, Melee, Ranged, Healer, Spread, Stack };
+    enum class PositionRole : uint8 { WalkOut, Tank, Melee, Ranged, Healer, Spread, Stack, Pair };
     char const* PositionRoleName(PositionRole role);
 
     /// The fields of a position order. A walk-out's `Target` is the caster and its `Spell` the walk-out cast; a stand's
@@ -193,6 +193,8 @@ namespace BotOrder
         bool Edge = false;              // a walk-out to the arena's edge: the spot is held until the cast's last impact
         float TravelYd = 0.0f;          // from the bot to the spot when the order was issued
         float ClearYd = 0.0f;           // a walk-out spot's distance to the nearest other member when it was issued
+        ObjectGuid Other;               // a pair stand's second boss (`Target` is the first)
+        float Z = 0.0f;                 // a pair stand's floor at the spot
         // Spread and stack orders: `CastId` is the aura's cast instance and `DeadlineMs` its expiry (the area lands then).
         uint32 AreaSpell = 0;           // the area spell the aura's expiry lands round the bearer
         float AreaYd = 0.0f;            // its radius
@@ -201,6 +203,36 @@ namespace BotOrder
         float LandY = 0.0f;
         uint16 Hits = 0;                // the area's hits on members within its reach of the bearer at the landing
         uint16 OtherHits = 0;           // of them, the hits on members other than the bearer (a spread's are the damage it let through)
+    };
+
+    /// What a tank order asks of its tank.
+    enum class TankRole : uint8
+    {
+        Hold,       // keep the order's boss: the tank's target while the order is open
+        Taunt,      // taunt the order's boss off `From`
+        Soak,       // stand in the boss's announced impact at (X, Y) until it lands
+        Home        // wait at (X, Y), within reach of the boss's home, while the script holds it away
+    };
+    char const* TankRoleName(TankRole role);
+
+    /// The fields of a tank order. The order's `Target` is the boss.
+    struct TankFields
+    {
+        TankRole Role = TankRole::Hold;
+        std::string BossName;
+        ObjectGuid From;                // a taunt: the tank the boss is on
+        std::string FromName;
+        uint8 FromStacks = 0;           // a taunt: the swap aura's stacks `From` carries for the boss
+        std::string Why;                // a taunt: stacks | one_boss_each | held (a boss with no tank of the party)
+        float CloseYd = 0.0f;           // a taunt of a boss that holds its ground: from inside its melee reach less this
+        float X = 0.0f;                 // a soak's impact or a home's spot
+        float Y = 0.0f;
+        float Radius = 0.0f;            // a soak: the impact's radius, and the share of it the tank stands within
+        float Share = 0.5f;
+        uint32 Key = 0;                 // a soak: the impact's announcement (`BotHazard::PendingImpactInfo::Spot`)
+        uint32 LandMs = 0;              // a soak: when the impact lands
+        uint32 DeadlineMs = 0;          // a taunt: cast by; a soak: the set's end (its last impact and the gap)
+        float LandYd = -1.0f;           // a soak: the tank's distance from the impact when it landed (-1: not read)
     };
 
     /// What a target order asks of its damage dealer.
@@ -254,6 +286,7 @@ namespace BotOrder
         SoakFields Soak;
         PositionFields Position;
         TargetFields Pick;
+        TankFields Tank;
     };
 
     /// One state change, as the order stood after it.

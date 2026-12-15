@@ -35,6 +35,7 @@
 #include "BotLfgMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPositionOrders.h"
+#include "BotTankOrders.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
 #include "BotFightMgr.h"
@@ -3489,6 +3490,7 @@ void BotAI::UpdateInstanceParty()
         return active;
     };
     AckPositionOrders();
+    AckTankOrders();
     // A member gathering into another's stack is placed as a soaker is.
     bool const soaking = UpdateEncounterSoak();
     bool const stacking = !soaking && UpdateEncounterStack();
@@ -4396,40 +4398,46 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
 
     TankThreatEntry const* const healerLoose = nearestLoose(true);
 
-    // An unshielded encounter boss with a stand that is on this tank keeps it: the tank's stand holds the boss there, and
-    // a loose add is the other tank's (a boss that follows its tank after an add is dragged into the no-go disk).
-    // So does one that holds its ground: it does not follow the tank to an add, and its swing at a tank out of its reach
-    // is its ranged attack. A tank that holds none of the bosses that hold their ground stays on one of them (its current
-    // target, else the nearest) for the taunt swap; their adds are the damage dealers'.
+    // An encounter whose tanks the controller's tank lane runs (`BotTankOrders`): the tank keeps the bosses the lane holds
+    // on it, the one on the tank first. Otherwise an unshielded encounter boss with a stand that is on this tank keeps
+    // it: the tank's stand holds the boss there, and a loose add is the other tank's (a boss that follows its tank after
+    // an add is dragged into the no-go disk).
     {
         Creature* nearestBoss = nullptr;
         BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &nearestBoss);
-        if (policy)
+        if (policy && policy->TankEachBoss)
         {
-            Creature* groundBoss = nullptr;
+            std::vector<BotOrder::Order> holds;
+            if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+                holds = BotTankOrders::HoldsOf(*controller, me->GetGUID());
+            Creature* held = nullptr;
+            for (BotOrder::Order const& order : holds)
+            {
+                Creature* const boss = ObjectAccessor::GetCreature(*me, order.Target);
+                if (!boss || !boss->IsAlive() || !IsAssistTargetInReach(boss))
+                    continue;
+                if (!held || (ThreatVictimOf(boss) == me && ThreatVictimOf(held) != me))
+                    held = boss;
+            }
+            if (held)
+            {
+                TankThreatEntry const entry = ClassifyForTank(held);
+                take(entry, me, "the tank lane holds the encounter boss on the tank");
+                return pick;
+            }
+        }
+        else if (policy && policy->Stand.BossYd > 0.0f)
             for (Creature* boss : BotEncounter::EngagedBosses(me, *policy))
             {
                 if (!boss->IsAlive() || (policy->BossShieldAura && boss->HasAura(policy->BossShieldAura)) || !IsAssistTargetInReach(boss))
                     continue;
-                bool const holdsGround = HoldsItsGround(boss);
-                if (ThreatVictimOf(boss) == me && (policy->Stand.BossYd > 0.0f || holdsGround))
+                if (ThreatVictimOf(boss) == me)
                 {
                     TankThreatEntry const entry = ClassifyForTank(boss);
-                    take(entry, me, holdsGround ? "the encounter boss is on the tank and holds its ground: the tank stays in its reach"
-                        : "the encounter boss is on the tank, whose stand holds it");
+                    take(entry, me, "the encounter boss is on the tank, whose stand holds it");
                     return pick;
                 }
-                if (holdsGround && (boss == current || !groundBoss
-                        || (groundBoss != current && me->GetDistance(boss) < me->GetDistance(groundBoss))))
-                    groundBoss = boss;
             }
-            if (groundBoss)
-            {
-                TankThreatEntry const entry = ClassifyForTank(groundBoss);
-                take(entry, me, "the encounter's bosses hold their ground and are on the other tank: the tank stays in their reach for the swap");
-                return pick;
-            }
-        }
     }
 
     // A current target on the tank (held or slipping) that the melee gate has no allowed melee spot for
@@ -8173,8 +8181,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // does not chase a target standing where an un-engaged creature's aggro radius reaches.
         // A target whose point the hold refuses for an encounter boss's aggro radius is chased through the
         // melee gate (`tankGated`) once the spot's wait is over, the way a melee member's chase is.
-        // A tank under a slam announced for it walks into it before anything else places it.
-        if (isTank && UpdateEncounterSlamSoak(target))
+        // A tank given a soak order walks into the impact before anything else places it.
+        if (isTank && UpdateTankSoakOrder(target))
             return;
         // An encounter with a stand: the boss's tank holds it there, the other tank stands with the melee.
         if (!stepping && isTank && UpdateEncounterTankStand(target))
@@ -8182,13 +8190,11 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // A melee member's target near an encounter's no-go disk: a spot round it outside the disk.
         if (!stepping && !isTank && UpdateEncounterMeleeRim(target))
             return;
-        // A boss that holds its ground, moved far from its home by its script, comes back there: its tank waits in reach
-        // of the home.
-        if (!stepping && isTank && UpdateEncounterStillBossHome(target))
+        // A tank given a home order waits in reach of a still boss's home while the script holds the boss away.
+        if (!stepping && isTank && UpdateTankHomeOrder())
             return;
-        // A melee member's target is one of two bosses a single spot reaches: the spot that reaches both. A tank takes it
-        // for two bosses that hold their ground, so whichever of them is on it swings in its reach.
-        if (!stepping && UpdateEncounterCleaveSpot(target))
+        // A pair stand order: the spot whose melee reaches both bosses.
+        if (!stepping && UpdateEncounterPairStand(target))
             return;
 
         bool tankGated = false;
@@ -8656,7 +8662,7 @@ namespace
         Unit* victim = bot->GetVictim();
         // A tank keeps the reach of a boss that holds its ground and swings at it, whatever the tank attacks: that boss
         // does not follow it out. A boss its script moved away from its home is held nowhere: it comes back to its home,
-        // where the tank waits (UpdateEncounterStillBossHome).
+        // where the tank waits (the tank lane's home order, `UpdateTankHomeOrder`).
         if (sBotLfgMgr->IsPartyTank(bot))
         {
             Creature* stillBoss = nullptr;
@@ -9264,8 +9270,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // Only between episodes: inside one, its own release margin (COMBAT_RELEASE_MARGIN) decides when it ends.
     bool const reentryHold = !_hazardAvoidActive && !_hazardClearedSource.IsEmpty()
         && getMSTimeDiff(_hazardClearedMs, nowMs) < BOT_HAZARD_REENTRY_HOLD_MS;
-    // A tank under a slam announced for it walks into the slam (`UpdateEncounterSlamSoak`): no other effect walks it off.
-    bool const soakingSlam = SoakingSlam();
+    // A tank in a tank soak set stands in its impacts (`UpdateTankSoakOrder`): no other effect walks it off.
+    bool const soakingSlam = TankSoakHeld();
     for (BotHazard::Hazard const& hazard : hazards)
     {
         if (soakingSlam)
@@ -13934,12 +13940,10 @@ bool BotAI::UpdateEncounterTankSwap()
     uint32 const now = getMSTime();
     if (_encounterSwapMs && getMSTimeDiff(_encounterSwapMs, now) < 1500)
         return false;
-    // A tank under a slam set announced for it keeps its boss until the set has landed: the slam strikes the whole raid
-    // when it strikes no player.
-    if (SoakingSlam())
-        return false;
-
     BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
+    // The controller's tank lane runs this encounter's tanks: the tank carries out its taunt order.
+    if (policy && policy->TankEachBoss)
+        return RunTankTaunt(*policy);
     if (!policy || !policy->TankSwap.Aura || !policy->TankSwap.Stacks)
         return false;
 
@@ -13953,24 +13957,6 @@ bool BotAI::UpdateEncounterTankSwap()
     SpellInfo const* const tauntInfo = taunt ? sSpellMgr->GetSpellInfo(taunt, me->GetMap()->GetDifficultyID()) : nullptr;
     auto tauntOff = [&](Creature* boss, Player* holder, uint32 holderStacks, char const* why)
     {
-        // A boss that holds its ground swings its ranged attack at a victim out of its melee reach and never walks to
-        // it: the tank walks into the boss's melee reach first and taunts from there.
-        if (HoldsItsGround(boss) && !me->IsWithinMeleeRange(boss))
-        {
-            float const angle = boss->GetAbsoluteAngle(me);
-            float const standYd = std::max(me->GetMeleeRange(boss) - TauntCloseInsideYards, 0.0f);
-            float const x = boss->GetPositionX() + std::cos(angle) * standYd;
-            float const y = boss->GetPositionY() + std::sin(angle) * standYd;
-            if (!_encounterTauntClose)
-                BotEvent("Combat", "encounter", "taunt_close").Bot(me).UInt("encounter", policy->DungeonEncounterId)
-                    .Str("boss", boss->GetName()).Str("from", holder->GetName()).Str("why", why)
-                    .Real("boss_yd", me->GetExactDist2d(boss)).Real("reach_yd", me->GetMeleeRange(boss)).Emit();
-            _encounterTauntClose = true;
-            _tankSwapWalked = true;
-            EncounterMoveTo(x, y, EncounterSpotFloor(me, x, y), "taunt_close");
-            return true;
-        }
-        _encounterTauntClose = false;
         _encounterSwapMs = now ? now : 1;
         if (me->IsNonMeleeSpellCast(false))
             me->InterruptNonMeleeSpells(false);
@@ -14043,45 +14029,11 @@ bool BotAI::UpdateEncounterTankSwap()
                     return false;
     }
 
-    // The stacks a tank carries that count for `boss`: in an encounter of several bosses where one boss applies the aura
-    // (Ithraz's Stone Breaker), only that boss's stacks; the others stay on their tanks. An aura no engaged boss applied
-    // counts for every boss.
     std::vector<Creature*> const engaged = BotEncounter::EngagedBosses(me, *policy);
-    auto const stacksFor = [&](Player const* tank, Creature const* boss) -> uint32
+    auto const stacksFor = [&](Player const* tank, Creature const* /*boss*/) -> uint32
     {
-        bool fromBoss = false;
-        for (Creature const* source : engaged)
-            if (tank->GetAura(policy->TankSwap.Aura, source->GetGUID()))
-                fromBoss = true;
-        if (!fromBoss)
-            return tank->GetAuraCount(policy->TankSwap.Aura);
-        Aura const* const aura = tank->GetAura(policy->TankSwap.Aura, boss->GetGUID());
-        return aura ? aura->GetStackAmount() : 0;
+        return tank->GetAuraCount(policy->TankSwap.Aura);
     };
-
-    // A swap leaves one tank on two bosses (it held the other boss, and taunted the stacked boss off the tank with the
-    // stacks): a tank that holds no boss takes the boss that did not stack it back, so each boss keeps a tank of its own.
-    if (engaged.size() >= 2 && tauntInfo && me->GetSpellHistory()->IsReady(tauntInfo))
-    {
-        bool holdsAny = false;
-        for (Creature* candidate : engaged)
-            holdsAny = holdsAny || ThreatVictimOf(candidate) == me;
-        if (!holdsAny)
-            for (Creature* candidate : engaged)
-            {
-                Unit* const victim = ThreatVictimOf(candidate);
-                Player* const tank = victim ? victim->ToPlayer() : nullptr;
-                if (!tank || tank == me || !IsPartyMate(tank) || !sBotLfgMgr->IsPartyTank(tank))
-                    continue;
-                uint32 held = 0;
-                for (Creature* other : engaged)
-                    held += ThreatVictimOf(other) == tank ? 1 : 0;
-                // The boss whose stacks this tank carries stays on the other tank.
-                if (held < 2 || stacksFor(me, candidate) > 0 || !me->IsWithinDistInMap(candidate, 30.0f) || !me->IsWithinLOSInMap(candidate))
-                    continue;
-                return tauntOff(candidate, tank, stacksFor(tank, candidate), "one_boss_each");
-            }
-    }
 
     // The boss whose tank carries the stacks (an encounter of several bosses: any of them).
     Creature* boss = nullptr;
@@ -15522,78 +15474,169 @@ bool BotAI::UpdateEncounterTankStand(Unit* target)
     return true;
 }
 
-namespace
+bool BotAI::BossHoldsItsGround(Creature* boss)
 {
-    // The slams of one set land this far apart at most: between two of them the tank stays by the last one, where the
-    // next lands a few yards off, instead of walking back to its spot.
-    constexpr uint32 SlamSetGapMs = 2500;
+    return HoldsItsGround(boss);
 }
 
-bool BotAI::SoakingSlam() const
+void BotAI::AckTankOrders()
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(me);
+    if (!controller)
+        return;
+    std::vector<uint64> ids;
+    for (BotOrder::Order const& order : std::as_const(controller->OrderBoard()).Of(BotOrder::OrderKind::Tank))
+        if (order.Bot == me->GetGUID() && order.State == BotOrder::OrderState::Issued && order.Tank.Role != BotOrder::TankRole::Taunt)
+            ids.push_back(order.Id);
+    for (uint64 const id : ids)
+        BotTankOrders::Ack(*controller, id, me->IsAlive() ? BotOrder::Reason::None : BotOrder::Reason::Dead, me->GetMap());
+}
+
+bool BotAI::TankSoakHeld() const
 {
     if (!sBotLfgMgr->IsPartyTank(me))
         return false;
-    int64 impactNextMs = 0;
-    int64 impactLastMs = 0;
-    if (BotHazard::PendingImpactWindow(me->GetGUID(), impactNextMs, impactLastMs))
-        return true;
-    return _slamSoakPendingMs && getMSTimeDiff(_slamSoakPendingMs, getMSTime()) <= SlamSetGapMs;
+    BotControllerRef const controller = BotControllerRef::OfObject(me);
+    return controller && BotTankOrders::InSoakSet(*controller, me->GetGUID());
 }
 
-bool BotAI::UpdateEncounterSlamSoak(Unit* target)
+bool BotAI::RunTankTaunt(BotEncounter::Policy const& policy)
 {
-    // A tank under a slam announced for it (Stone Breaker, which strikes the whole raid when it strikes no player) walks
-    // into the slam's point and stands there until it lands, whatever its boss, stand or spot.
-    if (!sBotLfgMgr->IsPartyTank(me))
-        return false;
-    int64 impactNextMs = 0;
-    int64 impactLastMs = 0;
-    uint32 const now = getMSTime();
-    if (!BotHazard::PendingImpactWindow(me->GetGUID(), impactNextMs, impactLastMs))
+    std::optional<BotOrder::Order> mine;
     {
-        _slamSoakLogMs = 0;
-        if (!_slamSoakPendingMs || getMSTimeDiff(_slamSoakPendingMs, now) > SlamSetGapMs)
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return false;
+        mine = BotTankOrders::OpenOf(*controller, me->GetGUID(), BotOrder::TankRole::Taunt);
+    }
+    if (!mine)
+    {
+        _encounterTauntClose = false;
+        return false;
+    }
+    auto answer = [this, &mine](BotOrder::Reason why)
+    {
+        if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+            BotTankOrders::Ack(*controller, mine->Id, why, me->GetMap());
+    };
+    Creature* const boss = ObjectAccessor::GetCreature(*me, mine->Target);
+    if (!boss || !boss->IsAlive())
+        return false;
+    uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(me, BotRotationDsl::DerivedSpell::Taunt);
+    SpellInfo const* const tauntInfo = taunt ? sSpellMgr->GetSpellInfo(taunt, me->GetMap()->GetDifficultyID()) : nullptr;
+    if (!tauntInfo)
+    {
+        answer(BotOrder::Reason::NotKnown);
+        return false;
+    }
+    // A taunt on charges (Torment) is ready only with a charge left: HasCooldown does not see a spent charge.
+    if (mine->State == BotOrder::OrderState::Issued)
+    {
+        if (!me->GetSpellHistory()->IsReady(tauntInfo))
         {
-            _slamSoakPendingMs = 0;
+            answer(BotOrder::Reason::Cooldown);
             return false;
         }
-        MotionMaster* const motion = me->GetMotionMaster();
-        MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
-        if (active == CHASE_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
-        {
-            motion->MoveIdle();
-            me->StopMoving();
-        }
-        _meleeChaseGenerator = nullptr;
-        _cleaveSpot.Has = false;
-        if (target)
-            FaceForAction(me, target);
+        answer(BotOrder::Reason::None);
+    }
+    // A boss that holds its ground swings its ranged attack at a victim out of its melee reach and never walks to it: the
+    // tank walks into the boss's melee reach less the order's close first and taunts from there.
+    if (mine->Tank.CloseYd > 0.0f && HoldsItsGround(boss) && !me->IsWithinMeleeRange(boss))
+    {
+        float const angle = boss->GetAbsoluteAngle(me);
+        float const standYd = std::max(me->GetMeleeRange(boss) - mine->Tank.CloseYd, 0.0f);
+        float const x = boss->GetPositionX() + std::cos(angle) * standYd;
+        float const y = boss->GetPositionY() + std::sin(angle) * standYd;
+        if (!_encounterTauntClose)
+            BotEvent("Combat", "encounter", "taunt_close").Bot(me).UInt("encounter", policy.DungeonEncounterId)
+                .Str("boss", boss->GetName()).Str("from", mine->Tank.FromName).Str("why", mine->Tank.Why).UInt("order_id", mine->Id)
+                .Real("boss_yd", me->GetExactDist2d(boss)).Real("reach_yd", me->GetMeleeRange(boss)).Emit();
+        _encounterTauntClose = true;
+        _tankSwapWalked = true;
+        EncounterMoveTo(x, y, EncounterSpotFloor(me, x, y), "taunt_close");
         return true;
     }
-    _slamSoakPendingMs = now ? now : 1;
+    _encounterTauntClose = false;
+    if (!me->GetSpellHistory()->IsReady(tauntInfo))
+        return false;
+    if (!me->IsWithinDistInMap(boss, TauntRangeYards) || !me->IsWithinLOSInMap(boss))
+    {
+        float const angle = boss->GetAbsoluteAngle(me);
+        float const x = boss->GetPositionX() + std::cos(angle) * (TauntReturnYards - 5.0f);
+        float const y = boss->GetPositionY() + std::sin(angle) * (TauntReturnYards - 5.0f);
+        _tankSwapWalked = true;
+        EncounterMoveTo(x, y, boss->GetPositionZ(), "taunt_return");
+        return true;
+    }
+    uint32 const now = getMSTime();
+    if (_encounterSwapMs && getMSTimeDiff(_encounterSwapMs, now) < 1500)
+        return false;
+    _encounterSwapMs = now ? now : 1;
+    if (me->IsNonMeleeSpellCast(false))
+        me->InterruptNonMeleeSpells(false);
+    FaceForAction(me, boss);
+    SpellCastResult const result = me->CastSpell(boss, taunt, CastSpellExtraArgs());
+    BotEvent("Combat", "encounter", "tank_swap").Bot(me).UInt("encounter", policy.DungeonEncounterId)
+        .Str("boss", boss->GetName()).Str("from", mine->Tank.FromName).Str("why", mine->Tank.Why).UInt("aura", policy.TankSwap.Aura)
+        .UInt("from_stacks", mine->Tank.FromStacks).UInt("own_stacks", policy.TankSwap.Aura ? me->GetAuraCount(policy.TankSwap.Aura) : 0)
+        .UInt("taunt", taunt).UInt("order_id", mine->Id)
+        .Str("result", result == SPELL_CAST_OK ? "taunted" : "failed").UInt("cast_result", uint32(result)).Emit();
+    if (result != SPELL_CAST_OK)
+        return false;
+    if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+        BotTankOrders::Fire(*controller, mine->Id, me->GetMap());
+    if (_assistTarget != boss->GetGUID())
+    {
+        _assistTarget = boss->GetGUID();
+        _assistTargetSinceMs = now;
+    }
+    return true;
+}
+
+bool BotAI::UpdateTankSoakOrder(Unit* target)
+{
+    if (!sBotLfgMgr->IsPartyTank(me))
+        return false;
+    std::optional<BotOrder::Order> mine;
+    bool inSet = false;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return false;
+        mine = BotTankOrders::OpenOf(*controller, me->GetGUID(), BotOrder::TankRole::Soak);
+        inSet = BotTankOrders::InSoakSet(*controller, me->GetGUID());
+        if (mine && mine->State == BotOrder::OrderState::Issued)
+            BotTankOrders::Ack(*controller, mine->Id, BotOrder::Reason::None, me->GetMap());
+    }
+    if (!mine && !inSet)
+    {
+        _tankSoakLogged = 0;
+        return false;
+    }
     _cleaveSpot.Has = false;
-    // The tank stands this share of the slam's radius from its centre at most.
-    constexpr float SlamSoakShare = 0.5f;
-    float slamX = 0.0f;
-    float slamY = 0.0f;
-    float slamRadius = 0.0f;
-    int64 slamInMs = 0;
-    bool const pointed = BotHazard::PendingImpactPoint(me->GetGUID(), slamX, slamY, slamRadius, slamInMs);
-    float const away = pointed ? me->GetExactDist2d(slamX, slamY) : 0.0f;
-    if (pointed && !_slamSoakLogMs)
-    {
-        _slamSoakLogMs = now ? now : 1;
-        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "slam_soak").Real("slam_x", slamX).Real("slam_y", slamY)
-            .Real("radius", slamRadius).Real("slam_yd", away).Real("lands_in_ms", float(slamInMs))
-            .Str("target", target ? target->GetName() : std::string("none")).Emit();
-    }
     _meleeChaseGenerator = nullptr;
-    if (pointed && away > slamRadius * SlamSoakShare)
-    {
-        EncounterMoveTo(slamX, slamY, EncounterSpotFloor(me, slamX, slamY), "slam_soak", /*hazards=*/false);
-        return true;
-    }
     MotionMaster* const motion = me->GetMotionMaster();
+    if (mine)
+    {
+        float const away = me->GetExactDist2d(mine->Tank.X, mine->Tank.Y);
+        if (_tankSoakLogged != mine->Id)
+        {
+            _tankSoakLogged = mine->Id;
+            BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "tank_soak").UInt("order_id", mine->Id).UInt("spell", mine->Spell)
+                .Real("slam_x", mine->Tank.X).Real("slam_y", mine->Tank.Y).Real("radius", mine->Tank.Radius).Real("slam_yd", away)
+                .Real("lands_in_ms", float(BotOrder::Diff(mine->Tank.LandMs, getMSTime())))
+                .Str("target", target ? target->GetName() : std::string("none")).Emit();
+        }
+        if (away > mine->Tank.Radius * mine->Tank.Share)
+        {
+            EncounterMoveTo(mine->Tank.X, mine->Tank.Y, EncounterSpotFloor(me, mine->Tank.X, mine->Tank.Y), "tank_soak", /*hazards=*/false);
+            return true;
+        }
+        if (mine->State != BotOrder::OrderState::Fired)
+            if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+                BotTankOrders::Fire(*controller, mine->Id, me->GetMap());
+    }
+    // In the impact, or between two impacts of the set: the tank stays where it stands.
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
     if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
     {
@@ -15605,39 +15648,42 @@ bool BotAI::UpdateEncounterSlamSoak(Unit* target)
     return true;
 }
 
-bool BotAI::UpdateEncounterStillBossHome(Unit* target)
+bool BotAI::UpdateTankHomeOrder()
 {
-    // The tank stands this share of its melee reach from the home, on the bearing from the home to the boss.
-    constexpr float HomeReachShare = 0.6f;
-    Creature* const boss = target ? target->ToCreature() : nullptr;
-    if (!boss || !boss->IsAlive() || !HoldsItsGround(boss) || !InBossEncounter(me, boss))
+    std::optional<BotOrder::Order> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(me);
+        if (!controller)
+            return false;
+        mine = BotTankOrders::OpenOf(*controller, me->GetGUID(), BotOrder::TankRole::Home);
+    }
+    if (!mine)
         return false;
-    Position const& home = boss->GetHomePosition();
-    float const reach = me->GetMeleeRange(boss);
-    float const bossAway = boss->GetExactDist2d(home.GetPositionX(), home.GetPositionY());
-    if (bossAway <= reach)
+    Creature* const boss = ObjectAccessor::GetCreature(*me, mine->Target);
+    if (!boss || !boss->IsAlive())
         return false;
-    float const angle = home.GetAbsoluteAngle(boss->GetPositionX(), boss->GetPositionY());
-    float const x = home.GetPositionX() + std::cos(angle) * reach * HomeReachShare;
-    float const y = home.GetPositionY() + std::sin(angle) * reach * HomeReachShare;
-    float const away = me->GetExactDist2d(x, y);
+    float const away = me->GetExactDist2d(mine->Tank.X, mine->Tank.Y);
     uint32 const now = getMSTime();
     if (!_encounterStillHomeLogMs || getMSTimeDiff(_encounterStillHomeLogMs, now) >= 5000)
     {
         _encounterStillHomeLogMs = now ? now : 1;
-        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "still_boss_home").Str("boss", boss->GetName())
-            .Real("boss_home_yd", bossAway).Real("spot_x", x).Real("spot_y", y).Real("spot_yd", away).Real("reach", reach).Emit();
+        Position const& home = boss->GetHomePosition();
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "still_boss_home").UInt("order_id", mine->Id).Str("boss", boss->GetName())
+            .Real("boss_home_yd", boss->GetExactDist2d(home.GetPositionX(), home.GetPositionY())).Real("spot_x", mine->Tank.X)
+            .Real("spot_y", mine->Tank.Y).Real("spot_yd", away).Real("reach", me->GetMeleeRange(boss)).Emit();
     }
     _cleaveSpot.Has = false;
+    MotionMaster* const motion = me->GetMotionMaster();
     if (away > 1.5f)
     {
-        MotionMaster* const motion = me->GetMotionMaster();
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
             motion->Remove(CHASE_MOTION_TYPE);
-        EncounterMoveTo(x, y, EncounterSpotFloor(me, x, y), "still_boss_home");
+        EncounterMoveTo(mine->Tank.X, mine->Tank.Y, EncounterSpotFloor(me, mine->Tank.X, mine->Tank.Y), "still_boss_home");
         return true;
     }
-    MotionMaster* const motion = me->GetMotionMaster();
+    if (mine->State == BotOrder::OrderState::Accepted)
+        if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+            BotTankOrders::Fire(*controller, mine->Id, me->GetMap());
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
     if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
     {
@@ -15648,176 +15694,190 @@ bool BotAI::UpdateEncounterStillBossHome(Unit* target)
     return true;
 }
 
-bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
+namespace
 {
-    // The bodies of the two bosses (centres less both combat reaches) lie within this of one another.
-    constexpr float CleaveGapYd = 10.0f;
-    // The spot stands this share of the bot's melee range from each boss: a boss's step keeps it in reach.
-    constexpr float CleaveReachShare = 0.8f;
-    constexpr float CleaveSearchYd = 20.0f;
-    constexpr float CleaveSpotFloorStepYd = 2.0f;
-    constexpr uint32 CleaveRepickMs = 2000;
-    // The pair's angle from a spot CleaveFacing can face between (its cone less the margins).
-    constexpr float CleaveConeDeg = 108.0f;
+    /// The tests a pair stand spot passes for one bot and two bosses: both bosses in the bot's melee reach from its floor
+    /// (the height between the floor and each boss counts), no ground hazard, no front shape and no harmful liquid.
+    struct PairSpotTest
+    {
+        // The spot stands this share of the bot's melee range from each boss: a boss's step keeps it in reach.
+        static constexpr float ReachShare = 0.8f;
 
-    Creature* const creature = target ? target->ToCreature() : nullptr;
-    bool const tank = sBotLfgMgr->IsPartyTank(me);
-    if (!creature || !creature->IsAlive() || creature->isMoving() || (tank && !HoldsItsGround(creature)))
-    {
-        _cleaveSpot.Has = false;
-        return false;
-    }
-    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
-    if (!policy || policy->BossEntries.size() < 2
-        || std::find(policy->BossEntries.begin(), policy->BossEntries.end(), creature->GetEntry()) == policy->BossEntries.end())
-    {
-        _cleaveSpot.Has = false;
-        return false;
-    }
-    Creature* other = nullptr;
-    float otherGap = 0.0f;
-    for (Creature* const boss : BotEncounter::EngagedBosses(me, *policy))
-    {
-        if (boss == creature || !boss->IsAlive() || boss->isMoving() || !me->IsValidAttackTarget(boss) || (tank && !HoldsItsGround(boss)))
-            continue;
-        float const gap = creature->GetExactDist2d(boss) - creature->GetCombatReach() - boss->GetCombatReach();
-        if (gap <= CleaveGapYd && (!other || gap < otherGap))
+        Player* Bot;
+        Creature* A;
+        Creature* B;
+        float ReachA;
+        float ReachB;
+        BotEncounter::Policy const* Policy;
+        std::vector<BotHazard::Hazard> Hazards;
+
+        PairSpotTest(Player* bot, Creature* a, Creature* b) : Bot(bot), A(a), B(b),
+            ReachA(bot->GetMeleeRange(a) * ReachShare), ReachB(bot->GetMeleeRange(b) * ReachShare),
+            Policy(BotEncounter::ActivePolicy(bot)), Hazards(BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE)) { }
+
+        bool ReachesBoth(float px, float py) const
         {
-            other = boss;
-            otherGap = gap;
+            float const z = Bot->GetPositionZ();
+            return std::hypot(std::hypot(px - A->GetPositionX(), py - A->GetPositionY()), z - A->GetPositionZ()) <= ReachA
+                && std::hypot(std::hypot(px - B->GetPositionX(), py - B->GetPositionY()), z - B->GetPositionZ()) <= ReachB;
         }
-    }
-    if (!other)
-    {
-        _cleaveSpot.Has = false;
-        return false;
-    }
 
-    float const reachTarget = me->GetMeleeRange(creature) * CleaveReachShare;
-    float const reachOther = me->GetMeleeRange(other) * CleaveReachShare;
-    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
-    // The reach counts the height between the bot's floor and each boss (bosses standing in a pool below the floor).
-    auto const reachesBoth = [&](float px, float py)
-    {
-        float const z = me->GetPositionZ();
-        return std::hypot(std::hypot(px - creature->GetPositionX(), py - creature->GetPositionY()), z - creature->GetPositionZ()) <= reachTarget
-            && std::hypot(std::hypot(px - other->GetPositionX(), py - other->GetPositionY()), z - other->GetPositionZ()) <= reachOther;
-    };
-    // A front arc or line (a boss's frontal cast) covering the spot, as the hazard escape measures it: the arc's radius
-    // and the line's half width grow by the bot's reach. `EncounterSpotInHazard` leaves these to the escape.
-    auto const inFront = [&](float px, float py)
-    {
-        constexpr float FrontMarginYd = 2.0f;
-        for (BotHazard::Hazard const& hazard : hazards)
+        // A front arc or line (a boss's frontal cast) covering the spot, as the hazard escape measures it: the arc's
+        // radius and the line's half width grow by the bot's reach. `EncounterSpotInHazard` leaves these to the escape.
+        bool InFront(float px, float py) const
         {
-            if (!hazard.Source || !hazard.Frontal)
-                continue;
-            float cx = 0.0f;
-            float cy = 0.0f;
-            BotHazard::GetCentre(hazard, cx, cy);
-            float const dx = px - cx;
-            float const dy = py - cy;
-            float const radius = hazard.Radius + me->GetCombatReach() + FrontMarginYd;
-            if (hazard.HalfWidth > 0.0f)
+            constexpr float FrontMarginYd = 2.0f;
+            for (BotHazard::Hazard const& hazard : Hazards)
             {
-                float const along = dx * std::cos(hazard.Facing) + dy * std::sin(hazard.Facing);
-                float const across = -dx * std::sin(hazard.Facing) + dy * std::cos(hazard.Facing);
-                if (along >= -FrontMarginYd && along <= radius && std::fabs(across) <= hazard.HalfWidth + me->GetCombatReach() + FrontMarginYd)
+                if (!hazard.Source || !hazard.Frontal)
+                    continue;
+                float cx = 0.0f;
+                float cy = 0.0f;
+                BotHazard::GetCentre(hazard, cx, cy);
+                float const dx = px - cx;
+                float const dy = py - cy;
+                float const radius = hazard.Radius + Bot->GetCombatReach() + FrontMarginYd;
+                if (hazard.HalfWidth > 0.0f)
+                {
+                    float const along = dx * std::cos(hazard.Facing) + dy * std::sin(hazard.Facing);
+                    float const across = -dx * std::sin(hazard.Facing) + dy * std::cos(hazard.Facing);
+                    if (along >= -FrontMarginYd && along <= radius && std::fabs(across) <= hazard.HalfWidth + Bot->GetCombatReach() + FrontMarginYd)
+                        return true;
+                    continue;
+                }
+                if (std::hypot(dx, dy) > radius)
+                    continue;
+                if (std::fabs(Position::NormalizeOrientation(std::atan2(dy, dx) - hazard.Facing + float(M_PI)) - float(M_PI))
+                    <= hazard.HalfAngle + 0.15f)
                     return true;
-                continue;
             }
-            if (std::hypot(dx, dy) > radius)
-                continue;
-            if (std::fabs(Position::NormalizeOrientation(std::atan2(dy, dx) - hazard.Facing + float(M_PI)) - float(M_PI))
-                <= hazard.HalfAngle + 0.15f)
-                return true;
-        }
-        return false;
-    };
-
-    // A spot in a harmful liquid (The Twin Fangs' venom round the platform): the liquid step-out walks the bot off it as soon
-    // as it arrives, and the next pick walks it back in.
-    auto const inLiquid = [&](float px, float py, float pz)
-    {
-        BotHazard::LiquidContact const contact = BotHazard::GetLiquidContact(me, px, py, pz);
-        return contact.Contact && contact.Harmful && !me->IsImmuneToEnvironmentalDamage();
-    };
-
-    uint32 const now = getMSTime();
-    bool const samePair = _cleaveSpot.Has && ((_cleaveSpot.Target == creature->GetGUID() && _cleaveSpot.Other == other->GetGUID())
-        || (_cleaveSpot.Target == other->GetGUID() && _cleaveSpot.Other == creature->GetGUID()));
-    if (!samePair || getMSTimeDiff(_cleaveSpot.Ms, now) >= CleaveRepickMs || !reachesBoth(_cleaveSpot.X, _cleaveSpot.Y)
-        || EncounterSpotInHazard(me, hazards, policy, _cleaveSpot.X, _cleaveSpot.Y) || inFront(_cleaveSpot.X, _cleaveSpot.Y)
-        || inLiquid(_cleaveSpot.X, _cleaveSpot.Y, _cleaveSpot.Z))
-    {
-        // The spots on the line through the two bosses' midpoint square to the line between them, each member a little
-        // apart along it: the one nearest the bot that reaches both, on the bosses' floor and out of every ground hazard.
-        float const mx = (creature->GetPositionX() + other->GetPositionX()) * 0.5f;
-        float const my = (creature->GetPositionY() + other->GetPositionY()) * 0.5f;
-        float const span = std::max(creature->GetExactDist2d(other), 0.1f);
-        float const ux = (other->GetPositionX() - creature->GetPositionX()) / span;
-        float const uy = (other->GetPositionY() - creature->GetPositionY()) / span;
-        float const nx = -uy;
-        float const ny = ux;
-        float const lateral = (float(me->GetGUID().GetCounter() % 5) - 2.0f) * 1.5f;
-        bool found = false;
-        bool bestNarrow = false;
-        float bestYd = 0.0f;
-        float bx = 0.0f;
-        float by = 0.0f;
-        for (float along = -CleaveSearchYd; along <= CleaveSearchYd; along += 1.0f)
-        {
-            float const px = mx + ux * lateral + nx * along;
-            float const py = my + uy * lateral + ny * along;
-            // The spot stands on the target's floor, or on the bot's own when the target stands below it (The Twin Fangs
-            // in the venom off the platform's edge, 4 yd under it).
-            if (!reachesBoth(px, py) || EncounterSpotInHazard(me, hazards, policy, px, py) || inFront(px, py)
-                || (SpotOffTargetFloor(me, creature, px, py, CleaveSpotFloorStepYd) && SpotOffTargetFloor(me, me, px, py, CleaveSpotFloorStepYd))
-                || inLiquid(px, py, EncounterSpotFloor(me, px, py)))
-                continue;
-            // A spot that sees the pair inside a frontal cleave's cone (CleaveFacing) is preferred over a nearer one that
-            // does not.
-            float const pairDeg = AngleOffDeg(std::atan2(creature->GetPositionY() - py, creature->GetPositionX() - px),
-                std::atan2(other->GetPositionY() - py, other->GetPositionX() - px));
-            bool const narrow = pairDeg <= CleaveConeDeg;
-            float const yd = me->GetExactDist2d(px, py);
-            if (!found || (narrow && !bestNarrow) || (narrow == bestNarrow && yd < bestYd))
-            {
-                found = true;
-                bestNarrow = narrow;
-                bestYd = yd;
-                bx = px;
-                by = py;
-            }
-        }
-        if (!found)
-        {
-            _cleaveSpot.Has = false;
             return false;
         }
-        _cleaveSpot.Has = true;
-        _cleaveSpot.Target = creature->GetGUID();
-        _cleaveSpot.Other = other->GetGUID();
-        _cleaveSpot.X = bx;
-        _cleaveSpot.Y = by;
-        _cleaveSpot.Z = EncounterSpotFloor(me, bx, by);
-        _cleaveSpot.Ms = now ? now : 1;
+
+        // A spot in a harmful liquid: the liquid step-out walks the bot off it as soon as it arrives.
+        bool InLiquid(float px, float py, float pz) const
+        {
+            BotHazard::LiquidContact const contact = BotHazard::GetLiquidContact(Bot, px, py, pz);
+            return contact.Contact && contact.Harmful && !Bot->IsImmuneToEnvironmentalDamage();
+        }
+
+        bool InHazard(float px, float py) const
+        {
+            return EncounterSpotInHazard(Bot, Hazards, Policy, px, py);
+        }
+
+        bool Usable(float px, float py, float pz) const
+        {
+            return ReachesBoth(px, py) && !InHazard(px, py) && !InFront(px, py) && !InLiquid(px, py, pz);
+        }
+    };
+}
+
+bool BotAI::PairSpotUsable(Player* bot, Creature* a, Creature* b, float x, float y, float z)
+{
+    if (!bot || !a || !b)
+        return false;
+    return PairSpotTest(bot, a, b).Usable(x, y, z);
+}
+
+bool BotAI::ChoosePairSpot(Player* bot, Creature* a, Creature* b, float lateral, float& x, float& y, float& z)
+{
+    if (!bot || !a || !b)
+        return false;
+    constexpr float SearchYd = 20.0f;
+    constexpr float FloorStepYd = 2.0f;
+    // The pair's angle from a spot CleaveFacing can face between (its cone less the margins).
+    constexpr float ConeDeg = 108.0f;
+    PairSpotTest const test(bot, a, b);
+    // The spots on the line through the two bosses' midpoint square to the line between them, `lateral` along it: the
+    // one nearest the bot that reaches both, on the bosses' floor and out of every ground hazard.
+    float const mx = (a->GetPositionX() + b->GetPositionX()) * 0.5f;
+    float const my = (a->GetPositionY() + b->GetPositionY()) * 0.5f;
+    float const span = std::max(a->GetExactDist2d(b), 0.1f);
+    float const ux = (b->GetPositionX() - a->GetPositionX()) / span;
+    float const uy = (b->GetPositionY() - a->GetPositionY()) / span;
+    float const nx = -uy;
+    float const ny = ux;
+    bool found = false;
+    bool bestNarrow = false;
+    float bestYd = 0.0f;
+    for (float along = -SearchYd; along <= SearchYd; along += 1.0f)
+    {
+        float const px = mx + ux * lateral + nx * along;
+        float const py = my + uy * lateral + ny * along;
+        // The spot stands on the bosses' floor, or on the bot's own when the boss stands below it (a boss in a pool
+        // under a platform's edge).
+        if (!test.ReachesBoth(px, py) || test.InHazard(px, py) || test.InFront(px, py)
+            || (SpotOffTargetFloor(bot, a, px, py, FloorStepYd) && SpotOffTargetFloor(bot, bot, px, py, FloorStepYd))
+            || test.InLiquid(px, py, EncounterSpotFloor(bot, px, py)))
+            continue;
+        // A spot that sees the pair inside a frontal cleave's cone (CleaveFacing) is preferred over a nearer one that
+        // does not.
+        float const pairDeg = AngleOffDeg(std::atan2(a->GetPositionY() - py, a->GetPositionX() - px),
+            std::atan2(b->GetPositionY() - py, b->GetPositionX() - px));
+        bool const narrow = pairDeg <= ConeDeg;
+        float const yd = bot->GetExactDist2d(px, py);
+        if (!found || (narrow && !bestNarrow) || (narrow == bestNarrow && yd < bestYd))
+        {
+            found = true;
+            bestNarrow = narrow;
+            bestYd = yd;
+            x = px;
+            y = py;
+        }
     }
+    if (found)
+        z = EncounterSpotFloor(bot, x, y);
+    return found;
+}
+
+bool BotAI::UpdateEncounterPairStand(Unit* target)
+{
+    Creature* const creature = target ? target->ToCreature() : nullptr;
+    Optional<BotOrder::Order> const order = creature && creature->IsAlive() && !creature->isMoving()
+        ? StandOrder(BotOrder::PositionRole::Pair) : Optional<BotOrder::Order>();
+    if (!order || (order->Target != creature->GetGUID() && order->Position.Other != creature->GetGUID()))
+    {
+        _cleaveSpot.Has = false;
+        return false;
+    }
+    Creature* const other = ObjectAccessor::GetCreature(*me, order->Target == creature->GetGUID() ? order->Position.Other : order->Target);
+    if (!other || !other->IsAlive() || other->isMoving())
+    {
+        _cleaveSpot.Has = false;
+        return false;
+    }
+    PairSpotTest const test(me, creature, other);
+    // A spot that no longer passes is the controller's to replace.
+    if (!test.Usable(order->Position.X, order->Position.Y, order->Position.Z))
+    {
+        _cleaveSpot.Has = false;
+        return false;
+    }
+    uint32 const now = getMSTime();
+    _cleaveSpot.Has = true;
+    _cleaveSpot.Target = creature->GetGUID();
+    _cleaveSpot.Other = other->GetGUID();
+    _cleaveSpot.X = order->Position.X;
+    _cleaveSpot.Y = order->Position.Y;
+    _cleaveSpot.Z = order->Position.Z;
+    _cleaveSpot.Ms = now ? now : 1;
 
     float const away = me->GetExactDist2d(_cleaveSpot.X, _cleaveSpot.Y);
-    bool const inPlace = reachesBoth(me->GetPositionX(), me->GetPositionY()) && away <= 4.0f
-        && !EncounterSpotInHazard(me, hazards, policy, me->GetPositionX(), me->GetPositionY())
-        && !inFront(me->GetPositionX(), me->GetPositionY());
+    bool const inPlace = test.ReachesBoth(me->GetPositionX(), me->GetPositionY()) && away <= 4.0f
+        && !test.InHazard(me->GetPositionX(), me->GetPositionY()) && !test.InFront(me->GetPositionX(), me->GetPositionY());
     _cleaveSpot.InPlaceMs = inPlace ? (now ? now : 1) : 0;
     if (!_cleaveSpotLogMs || getMSTimeDiff(_cleaveSpotLogMs, now) >= 5000)
     {
         _cleaveSpotLogMs = now ? now : 1;
-        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "cleave").UInt("encounter", policy->DungeonEncounterId)
-            .Str("target", creature->GetName()).Str("other", other->GetName())
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "cleave").UInt("encounter", test.Policy ? test.Policy->DungeonEncounterId : 0)
+            .UInt("order_id", order->Id).Str("target", creature->GetName()).Str("other", other->GetName())
             .Real("spot_x", _cleaveSpot.X).Real("spot_y", _cleaveSpot.Y).Real("spot_yd", away)
             .Real("target_yd", me->GetExactDist2d(creature)).Real("other_yd", me->GetExactDist2d(other))
             .Bool("in_place", inPlace).Emit();
     }
+    if (inPlace && order->State == BotOrder::OrderState::Accepted)
+        FireStandOrder(order->Id);
     MotionMaster* const motion = me->GetMotionMaster();
     if (!inPlace)
     {
@@ -15830,7 +15890,7 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
         float const walkY = _cleaveSpot.Y - fromY;
         float const walkSq = walkX * walkX + walkY * walkY;
         BotHazard::Hazard const* crossed = nullptr;
-        for (BotHazard::Hazard const& hazard : hazards)
+        for (BotHazard::Hazard const& hazard : test.Hazards)
         {
             if (!hazard.Source || hazard.Frontal || !hazard.HasPoint)
                 continue;
@@ -15857,7 +15917,8 @@ bool BotAI::UpdateEncounterCleaveSpot(Unit* target)
             if (!_cleaveHoldLogMs || getMSTimeDiff(_cleaveHoldLogMs, now) >= 2000)
             {
                 _cleaveHoldLogMs = now ? now : 1;
-                BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "cleave_hold").UInt("encounter", policy->DungeonEncounterId)
+                BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "cleave_hold")
+                    .UInt("encounter", test.Policy ? test.Policy->DungeonEncounterId : 0)
                     .UInt("spell", crossed->SpellId).Real("hazard_x", crossed->PointX).Real("hazard_y", crossed->PointY)
                     .Real("radius", crossed->Radius).Real("spot_x", _cleaveSpot.X).Real("spot_y", _cleaveSpot.Y).Emit();
             }

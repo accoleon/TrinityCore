@@ -288,6 +288,67 @@ uint32 LoadPolicies(bool reload)
         } while (result->NextRow());
     }
 
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_TANKS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_tanks"))
+            {
+                std::string const assign = f[1].GetString();
+                if (assign != "each_boss")
+                {
+                    TC_LOG_ERROR("sql.sql", "BotEncounter: encounter {} tanks '{}' is unknown; skipped", p->DungeonEncounterId, assign);
+                    ++dropped;
+                    continue;
+                }
+                p->TankEachBoss = true;
+                p->TankSwap.PerBoss = f[2].GetUInt8() != 0;
+                p->TankSwap.CloseYd = f[3].GetFloat();
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_TANK_SOAKS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_tank_soak"))
+            {
+                p->TankSoaks.push_back({ f[1].GetUInt32(), f[2].GetUInt32(), f[3].GetFloat(), f[4].GetUInt32() });
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_STILL_HOMES)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_still_home"))
+            {
+                p->StillHomes.push_back(f[1].GetUInt32());
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_STAND_PAIRS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_stand_pair"))
+            {
+                p->StandPair = { f[1].GetUInt32(), f[2].GetUInt32(), f[3].GetFloat() };
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
     std::vector<Loaded*> order;
     for (auto& [id, loaded] : byId)
         order.push_back(&loaded);
@@ -353,8 +414,16 @@ std::vector<std::string> DumpPolicy(Policy const& policy)
     for (SoakRule const& rule : policy.Soaks)
         lines.push_back(Trinity::StringFormat("  soak caster={} spell={} radius={} soakers={} at_caster={}", rule.CasterEntry,
             rule.CastSpell, DumpFloat(rule.Radius), uint32(rule.Soakers), rule.AtCaster ? 1 : 0));
-    lines.push_back(Trinity::StringFormat("  tank_swap aura={} stacks={} hold={}", policy.TankSwap.Aura, uint32(policy.TankSwap.Stacks),
-        DumpList(policy.TankSwap.HoldCasts)));
+    lines.push_back(Trinity::StringFormat("  tank_swap aura={} stacks={} hold={} per_boss={} close={}", policy.TankSwap.Aura,
+        uint32(policy.TankSwap.Stacks), DumpList(policy.TankSwap.HoldCasts), policy.TankSwap.PerBoss ? 1 : 0, DumpFloat(policy.TankSwap.CloseYd)));
+    lines.push_back(Trinity::StringFormat("  tanks {}", policy.TankEachBoss ? "each_boss" : "-"));
+    for (TankSoakRule const& rule : policy.TankSoaks)
+        lines.push_back(Trinity::StringFormat("  tank_soak caster={} spell={} share={} gap_ms={}", rule.CasterEntry, rule.CastSpell,
+            DumpFloat(rule.Share), rule.GapMs));
+    lines.push_back(Trinity::StringFormat("  still_home {}", DumpList(policy.StillHomes)));
+    if (policy.StandPair.BossA)
+        lines.push_back(Trinity::StringFormat("  stand between {} {} gap={}", policy.StandPair.BossA, policy.StandPair.BossB,
+            DumpFloat(policy.StandPair.GapYd)));
     lines.push_back(Trinity::StringFormat("  no_go {}", DumpFloat(policy.NoGoRadius)));
     lines.push_back(Trinity::StringFormat("  stand boss={} bearing={} ranged={} healer={} ranged_arc={} healer_arc={}",
         DumpFloat(policy.Stand.BossYd), DumpFloat(policy.Stand.Bearing), DumpFloat(policy.Stand.RangedYd),

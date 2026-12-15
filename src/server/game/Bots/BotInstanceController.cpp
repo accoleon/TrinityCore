@@ -52,6 +52,7 @@ namespace
     constexpr uint32 BOT_INSTANCE_SOAK_PLAN_INTERVAL_MS = 100;
     /// The walk-out and stand orders are planned this often.
     constexpr uint32 BOT_INSTANCE_POSITION_PLAN_INTERVAL_MS = 100;
+    constexpr uint32 BOT_INSTANCE_TANK_PLAN_INTERVAL_MS = 100;
     /// The target orders are planned this often.
     constexpr uint32 BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS = 500;
 
@@ -506,6 +507,11 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _positionBoard.LastPlanMs = now;
         BotPositionOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_tankState.LastPlanMs, now) >= BOT_INSTANCE_TANK_PLAN_INTERVAL_MS)
+    {
+        _tankState.LastPlanMs = now;
+        BotTankOrders::Plan(*this, map);
     }
     if (map && getMSTimeDiff(_targetBoard.LastPlanMs, now) >= BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS)
     {
