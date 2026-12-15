@@ -3295,7 +3295,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     static constexpr uint32 StirWaveAreaTrigger = 42316;
 
     // Stone Breaker's roar at a set's first slam: the players within StoneBreakerRoarYd of Ithraz's tank are knocked away
-    // from Ithraz. The first slam lands where the tank stood, each next one StoneBreakerStepMinYd to StoneBreakerStepMaxYd
+    // from Ithraz toward the middle of the platform ring. The first slam lands where the tank stood, each next one StoneBreakerStepMinYd to StoneBreakerStepMaxYd
     // from the slam before it on the same floor, never nearer Ithraz.
     static constexpr uint32 StoneBreakerSlams = 3;
     static constexpr float StoneBreakerRoarYd = 10.0f;
@@ -3402,7 +3402,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         return Position::NormalizeOrientation(_floodBearing + _floodDirection * FloodTurnRate * float(elapsedMs) / 1000.0f);
     }
 
-    // Stone Breaker's roar: the players within StoneBreakerRoarYd of the first slam's point are knocked away from Ithraz.
+    // Stone Breaker's roar: the players within StoneBreakerRoarYd of the first slam's point are pushed away from Ithraz
+    // toward the middle of the platform ring, never off its edge (retail raid finder kills: no player enters the venom
+    // after a roar, only after a slam that struck nobody).
     void StoneBreakerRoar(Position const& point)
     {
         uint32 knocked = 0;
@@ -3410,7 +3412,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         {
             if (player->GetExactDist2d(point) > StoneBreakerRoarYd)
                 continue;
-            player->KnockbackFrom(me->GetPosition(), StoneBreakerRoarSpeedXY, StoneBreakerRoarSpeedZ);
+            float const inward = player->GetAbsoluteAngle(ArenaCentre.GetPositionX(), ArenaCentre.GetPositionY());
+            Position const origin(player->GetPositionX() - std::cos(inward), player->GetPositionY() - std::sin(inward), player->GetPositionZ());
+            player->KnockbackFrom(origin, StoneBreakerRoarSpeedXY, StoneBreakerRoarSpeedZ);
             ++knocked;
         }
         LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("Stone Breaker roar: {} player(s) within {:.0f} yd of the first slam knocked away",
