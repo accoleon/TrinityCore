@@ -57,6 +57,9 @@ when in_combat and victim and knows(77575) and not target_aura(191587) and ready
 when in_combat and victim and knows(42650) and ready(42650) and affordable(42650) -> cast 42650
 when in_combat and victim and knows(1233448) and has_pet and ready(1233448) -> cast 1233448
 when in_combat and victim and knows(1247378) and charges(1247378) >= 2 and ready(1247378) and affordable(1247378) -> cast 1247378 victim
+# Festering Strike when the Festering Scythe buff 1241077 (plagues tick 35% faster) has under 3 s left and no Festering Scythe
+# 458123 is ready (SimulationCraft midnight single_target first line); the next rule casts the Scythe it grants.
+when in_combat and victim and knows(455397) and knows(85948) and not has_aura(458123) and self_aura_remaining(1241077) < 3000 and ready(85948) and affordable(85948) -> cast 85948 victim
 # Festering Scythe while its proc 458123 is up (the 85948 button casts 458128).
 when in_combat and victim and knows(85948) and has_aura(458123) and ready(85948) and affordable(85948) -> cast 85948 victim
 # Scourge Strike at 8 Lesser Ghoul stacks.

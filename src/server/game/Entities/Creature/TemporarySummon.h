@@ -33,6 +33,7 @@ enum PetEntry
 
     // Death Knight pets
     PET_GHOUL           = 26125,
+    PET_LESSER_GHOUL    = 237409,
 
     // Shaman pet
     PET_SPIRIT_WOLF     = 29264
@@ -132,6 +133,7 @@ class TC_GAME_API Minion : public TempSummon
 
         // Death Knight pets
         bool IsPetGhoul() const { return GetEntry() == PET_GHOUL; } // Ghoul may be guardian or pet
+        bool IsLesserGhoul() const { return GetEntry() == PET_LESSER_GHOUL; } // Unholy Lesser Ghoul and Army of the Dead ghoul
 
         // Shaman pet
         bool IsSpiritWolf() const { return GetEntry() == PET_SPIRIT_WOLF; } // Spirit wolf from feral spirits
