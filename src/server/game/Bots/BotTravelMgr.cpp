@@ -2246,7 +2246,7 @@ bool BotTravelMgr::MountFlies(Player* bot) const
     return flies();
 }
 
-void BotTravelMgr::Dismount(Player* bot)
+void BotTravelMgr::Dismount(Player* bot, std::source_location const site)
 {
     if (!bot)
         return;
@@ -2272,7 +2272,8 @@ void BotTravelMgr::Dismount(Player* bot)
     bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
 
     BotEvent ev("Travel", "executor", "dismount");
-    ev.Bot(bot).UInt("spell", removedSpell).Bool("in_air", airLeg);
+    ev.Bot(bot).UInt("spell", removedSpell).Bool("in_air", airLeg)
+        .Str("site", Trinity::StringFormat("{}:{}", std::string_view(site.file_name()).substr(std::string_view(site.file_name()).rfind('/') + 1), site.line()));
     if (airLeg)
     {
         float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
