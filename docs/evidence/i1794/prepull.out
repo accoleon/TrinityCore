@@ -12,6 +12,21 @@ Rilaglouk            9  kill                 127.411  236.457
 Gelchanesn          10  kill                   213.4  154.561
 Rilagloul           11  wipe                  273.71  348.732
 Gelchanesn          12  kill                 644.042  254.477
+Rilagloul           13  kill                 739.798  638.675
+Rilagloum           14  kill                  33.649  245.065
+Rilaglouo           15  kill                  33.866   250.71
+Rilagloup           16  kill                  33.661   253.92
+Rilaglouq           17  wipe                  33.284  138.096
+Forglarrx           18  kill                  30.172  181.246
+Rilaglouq           19  interrupted          300.828   658.89
+Gelchanesz          20  kill                 203.746    157.6
+Gelchanesz          21  interrupted          707.005  139.627
+Rilaglouta          22  kill                  33.698  249.438
+Rilagloutb          23  kill                  33.765  238.041
+Rilagloutc          24  kill                  33.475  253.019
+Rilagloutd          25  wipe                  33.582  189.664
+Forglarrsa          26  kill                  30.935  185.744
+Gelchanesza         27  kill                 206.951  158.027
 leader_name  encounter  entry           target           hits    damage
 -----------  ---------  ------  -----------------------  -----  ---------
 Forglarrw            6  257347  Sszorak                      1       3281
@@ -32,6 +47,40 @@ Gelchanesn          12  269071  Hatchling of Vexhul       1031   18303736
 Gelchanesn          12  266441  Serpent Ward                99    1431138
 Gelchanesn          12       0  Sharglouflon                68     334185
 Gelchanesn          12  261509  Restless Amani              13     103060
+Rilagloul           13  257361  Vexhul                   13352  254398083
+Rilagloul           13  257368  Ithraz                    7044   96306601
+Rilagloul           13  264023  Spawn of Vexhul           1715   19084450
+Rilagloul           13       0  Vlotriakl                   62     167303
+Forglarrx           18  257347  Sszorak                      1       6162
+Rilaglouq           19  257361  Vexhul                   10848  223125249
+Rilaglouq           19  257368  Ithraz                    5085   78476674
+Rilaglouq           19  264023  Spawn of Vexhul            635    7717533
+Rilaglouq           19  261479  Venomfang Infuser           15     169591
+Rilaglouq           19       0  Brolathq                    50     112806
+Gelchanesz          20  261477  Venomfang Juggernaut      5192   84117642
+Gelchanesz          20  263039  Venomfang Assassin        1702   22879692
+Gelchanesz          20  261490  Venomfang Seer             802   11439846
+Gelchanesz          20  266441  Serpent Ward                44     477046
+Gelchanesz          20       0  Lougaemz                    19      70084
+Gelchanesz          20  237409  Lesser Ghoul                 1      23940
+Gelchanesz          21  261477  Venomfang Juggernaut     14097  224313712
+Gelchanesz          21  259927  Nek'zali the Soulcoiler  11297  223019344
+Gelchanesz          21  263050  Echo of Jawae             4499   85868584
+Gelchanesz          21  261479  Venomfang Infuser         3609   56078472
+Gelchanesz          21  261490  Venomfang Seer            3364   45759384
+Gelchanesz          21  263039  Venomfang Assassin        2027   28599615
+Gelchanesz          21  269071  Hatchling of Vexhul       1689   27455604
+Gelchanesz          21  261492  Gorefang the Reaver       1601   25704996
+Gelchanesz          21  261488  Writhing Behemoth         1302   20591788
+Gelchanesz          21  266441  Serpent Ward               121    1908184
+Gelchanesz          21       0  Lougaemz                    80     429605
+Gelchanesz          21  237409  Lesser Ghoul                 1      23940
+Gelchanesz          21  261509  Restless Amani               1       9361
+Gelchanesza         27  261477  Venomfang Juggernaut      5336   84117642
+Gelchanesza         27  263039  Venomfang Assassin        1548   22879692
+Gelchanesza         27  261490  Venomfang Seer             759   11439846
+Gelchanesza         27  266441  Serpent Ward                29     477046
+Gelchanesza         27       0  Sharglouflza                 4      62316
 leader_name  encounter  entry            name            units  damage_players  killed
 -----------  ---------  ------  -----------------------  -----  --------------  ------
 Rilaglou             1  257361  Vexhul                       1       107661029       0
@@ -74,3 +123,48 @@ Gelchanesn          12  257361  Vexhul                       1       267146704  
 Gelchanesn          12  257368  Ithraz                       1       267146704       1
 Gelchanesn          12  264023  Spawn of Vexhul              6        14311434       6
 Gelchanesn          12  269071  Hatchling of Vexhul          3        13727802       3
+Rilagloul           13  257361  Vexhul                       1       267146704       1
+Rilagloul           13  257368  Ithraz                       1       318154297       1
+Rilagloul           13  261479  Venomfang Infuser            2        18692824       2
+Rilagloul           13  264023  Spawn of Vexhul             12        28622868      12
+Rilagloum           14  257361  Vexhul                       1       267146704       1
+Rilagloum           14  257368  Ithraz                       1       267146704       1
+Rilagloum           14  264023  Spawn of Vexhul              6        14311434       6
+Rilaglouo           15  257361  Vexhul                       1       267146704       1
+Rilaglouo           15  257368  Ithraz                       1       267146704       1
+Rilaglouo           15  264023  Spawn of Vexhul              6        14311434       6
+Rilagloup           16  257361  Vexhul                       1       267146704       1
+Rilagloup           16  257368  Ithraz                       1       267146704       1
+Rilagloup           16  264023  Spawn of Vexhul              6        14311434       6
+Rilaglouq           17  257361  Vexhul                       1       223125249       0
+Rilaglouq           17  257368  Ithraz                       1        78476674       0
+Rilaglouq           17  264023  Spawn of Vexhul              6         7717533       3
+Forglarrx           18  257347  Sszorak                      1       429336750       1
+Rilaglouq           19  257361  Vexhul                       1       219474573       0
+Rilaglouq           19  257368  Ithraz                       1        87396367       0
+Rilaglouq           19  261479  Venomfang Infuser            2        19674313       2
+Rilaglouq           19  264023  Spawn of Vexhul             12        28622868      12
+Gelchanesz          20  259417  Lady Liadrin                 1               0       0
+Gelchanesz          20  259927  Nek'zali the Soulcoiler      1       223019344       1
+Gelchanesz          20  261509  Restless Amani              12            9361       0
+Gelchanesz          20  263050  Echo of Jawae                2        85868584       2
+Gelchanesz          21  257361  Vexhul                       1       247615739       0
+Gelchanesz          21  257368  Ithraz                       1        89234991       0
+Gelchanesz          21  264023  Spawn of Vexhul              6        14311434       6
+Gelchanesz          21  269071  Hatchling of Vexhul          2         9151868       2
+Rilaglouta          22  257361  Vexhul                       1       267146704       1
+Rilaglouta          22  257368  Ithraz                       1       267146704       1
+Rilaglouta          22  264023  Spawn of Vexhul              6        14311434       6
+Rilagloutb          23  257361  Vexhul                       1       267146704       1
+Rilagloutb          23  257368  Ithraz                       1       267146704       1
+Rilagloutb          23  264023  Spawn of Vexhul              6        14311434       6
+Rilagloutc          24  257361  Vexhul                       1       267146704       1
+Rilagloutc          24  257368  Ithraz                       1       267146704       1
+Rilagloutc          24  264023  Spawn of Vexhul              6        14311434       6
+Rilagloutd          25  257361  Vexhul                       1        74394687       0
+Rilagloutd          25  257368  Ithraz                       1        30601401       0
+Forglarrsa          26  257347  Sszorak                      1       429339631       1
+Gelchanesza         27  259417  Lady Liadrin                 1               0       0
+Gelchanesza         27  259927  Nek'zali the Soulcoiler      1       223019344       1
+Gelchanesza         27  261509  Restless Amani              11          137674       0
+Gelchanesza         27  263050  Echo of Jawae                2        85868584       2

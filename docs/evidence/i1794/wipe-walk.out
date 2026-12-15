@@ -1,12 +1,43 @@
+== leader Rilagloul
 wipe_encounter  next_encounter  next_result  wipe_to_pull_s  members
 --------------  --------------  -----------  --------------  -------
             11              13  kill                117.356       25
- type    rows  min_x  max_x  min_y  max_y  avg_z
--------  ----  -----  -----  -----  -----  -----
-revived    34  -45.0  699.1  -18.7    0.0  549.9
+ type    rows  first_s  last_s  min_x  max_x  min_y  max_y  avg_z
+-------  ----  -------  ------  -----  -----  -----  -----  -----
+died        1      0.0     0.0  679.4  679.4   11.5   11.5  468.4
+revived    25      0.0     6.3  -45.0  -45.0    0.0    0.0  557.8
 entry         name         units
 ------  -----------------  -----
 257361  Vexhul                 1
 257368  Ithraz                 1
 261479  Venomfang Infuser      2
 264023  Spawn of Vexhul       12
+== leader Rilaglouq
+wipe_encounter  next_encounter  next_result  wipe_to_pull_s  members
+--------------  --------------  -----------  --------------  -------
+            17              19  interrupted         129.448       25
+ type    rows  first_s  last_s  min_x  max_x  min_y  max_y  avg_z
+-------  ----  -------  ------  -----  -----  -----  -----  -----
+died        4     -3.6     0.0  618.2  664.3  -39.1   17.2  468.4
+revived    25      0.0     9.4  -45.0  -45.0    0.0    0.0  557.8
+entry        target        hits  damage
+------  -----------------  ----  ------
+261479  Venomfang Infuser    15  169591
+entry         name         units
+------  -----------------  -----
+257361  Vexhul                 1
+257368  Ithraz                 1
+261479  Venomfang Infuser      2
+264023  Spawn of Vexhul       12
+== leader Rilagloutd
+wipe_encounter  next_encounter  next_result  wipe_to_pull_s  members
+--------------  --------------  -----------  --------------  -------
+            25                  open                132.111       25
+ type    rows  first_s  last_s  min_x  max_x  min_y  max_y  avg_z
+-------  ----  -------  ------  -----  -----  -----  -----  -----
+died        1      0.0     0.0  677.5  677.5   -2.7   -2.7  468.4
+revived    25      0.0     9.6  -45.0  -45.0    0.0    0.0  557.8
+entry   target  hits  damage
+------  ------  ----  ------
+257361  Vexhul     2   16264
+257368  Ithraz     1    9623
