@@ -4848,6 +4848,13 @@ void SpellMgr::LoadSpellInfoCorrections()
     });
     // ENDOF FIRELANDS
 
+    // Way of the Crane (Mistweaver talent): a passive aura is applied when its spell is learned, and this one carries the
+    // LeaveWorld and EnterWorld interrupt flags, so a map change would remove it while the talent stays learned
+    ApplySpellFix({ 388779 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AuraInterruptFlags &= ~(SpellAuraInterruptFlags::LeaveWorld | SpellAuraInterruptFlags::EnterWorld);
+    });
+
     //
     // SCARLET HALLS SPELLS
     //
