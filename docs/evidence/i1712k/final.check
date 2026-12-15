@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_25_world_arms_unhinged_mastery_deep_wounds.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_14_33_characters_bot_rotation_retribution_divine_storm_two_targets.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_warr_bladestorm_unhinged','spell_warr_bladestorm_strike_unhinged')" == 3
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_pal_tempest_of_the_lightbringer_wave' AND spell_id=224239" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName LIKE 'spell_warr_mastery_deep_wounds%'" == 0
+log Server.log "BotEncounterReport: encounter .* closed kill" >= 2
