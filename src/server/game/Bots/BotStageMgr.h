@@ -14,6 +14,8 @@
 #include <string>
 #include <vector>
 
+struct Position;
+
 /// One SimulationCraft slot line of a stage file's `gear` set.
 struct BotStageGearSlot
 {
@@ -262,7 +264,13 @@ private:
     /// false while it waits.
     bool StepClear(Lane& lane, BotStageAction const& action, uint32 nowMs);
     /// Kills (else sets DONE) each listed encounter on the leader's instance map, in order; names each in `reply`.
+    /// Then clears the trash on the way to the next boss (`ClearPathTrash`) and sets the lane's placement.
     void ClearEncounters(Lane& lane, BotStageAction const& action, class Player* leader, std::string& reply) const;
+    /// After the cleared bosses died: kills every hostile non-encounter creature within aggro reach of the navmesh path
+    /// from the group's respawn point (`Player::GetDungeonEntrance`) through the cleared bosses' spawns to the next boss
+    /// the group fights (`PickNextBoss`), with its formation and linked-respawn partners, and places the lane at that
+    /// boss's pull point (else at the last cleared boss). \a clearedPlaces are the cleared bosses' spawns, in list order.
+    void ClearPathTrash(Lane& lane, class Player* leader, std::vector<Position> const& clearedPlaces, std::string& reply) const;
     /// A `State` action (the saved character state) on the online bot; false with the failures in `reply`.
     bool ApplyState(Player* bot, BotStageAction const& action, std::string& reply);
     std::string Summary(BotStageBot const& bot) const;

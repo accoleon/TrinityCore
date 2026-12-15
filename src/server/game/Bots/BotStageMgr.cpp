@@ -1,6 +1,7 @@
 #include "BotStageMgr.h"
 #include "BotGearMgr.h"
 #include "BotLfgMgr.h"
+#include "BotGuideMgr.h"
 #include "BotOmniumFolio.h"
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
@@ -14,6 +15,9 @@
 #include "InstanceScript.h"
 #include "Map.h"
 #include "Creature.h"
+#include "CreatureGroups.h"
+#include "PathGenerator.h"
+#include "WaypointManager.h"
 #include "Unit.h"
 #include "LFGMgr.h"
 #include "Bag.h"
@@ -36,6 +40,9 @@
 #include <cctype>
 #include <cmath>
 #include <filesystem>
+#include <limits>
+#include <map>
+#include <unordered_map>
 #include <set>
 
 namespace
@@ -1383,7 +1390,7 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
         lane.ClearSinceMs = nowMs;
     }
 
-    lane.WaitingOn = "the group to reach the last cleared boss";
+    lane.WaitingOn = "the group to reach its placement";
     for (Player* member : OnlineMembers(a))
         if (lane.ClearPlaced && (!member->IsInWorld() || member->IsBeingTeleported()))
             return false;
@@ -1406,6 +1413,7 @@ void BotStageMgr::ClearEncounters(Lane& lane, BotStageAction const& action, Play
 
     auto const add = [&](std::string const& text) { reply += (reply.empty() ? "" : " | ") + text; };
 
+    std::vector<Position> clearedPlaces;
     for (uint32 encounterId : action.Cleared)
     {
         Optional<uint32> boss;
@@ -1476,6 +1484,7 @@ void BotStageMgr::ClearEncounters(Lane& lane, BotStageAction const& action, Play
         add(Trinity::StringFormat("{} {} (boss {})", encounterId, how, *boss));
         if (havePlace)
         {
+            clearedPlaces.push_back(place);
             lane.ClearPlaced = true;
             lane.ClearX = place.GetPositionX();
             lane.ClearY = place.GetPositionY();
@@ -1483,6 +1492,361 @@ void BotStageMgr::ClearEncounters(Lane& lane, BotStageAction const& action, Play
             lane.ClearO = place.GetOrientation();
         }
     }
+
+    if (lane.ClearOk && !clearedPlaces.empty())
+    {
+        std::string trash;
+        ClearPathTrash(lane, leader, clearedPlaces, trash);
+        add(trash);
+    }
+}
+
+namespace
+{
+    /// The yards past a creature's aggro radius (`Creature::GetAttackDistance`) within which the cleared path passes it
+    /// (a raid walks several yards to either side of its anchor's line), and how far above or below the path it may stand.
+    constexpr float CLEAR_PATH_REACH_MARGIN_YD = 10.0f;
+    constexpr float CLEAR_PATH_REACH_HEIGHT_YD = 10.0f;
+    /// The pull point stands this far outside the aggro radius of every creature of the next boss's encounter; the
+    /// search for it steps this far along the path.
+    constexpr float CLEAR_PULL_MARGIN_YD = 15.0f;
+    constexpr float CLEAR_PULL_STEP_YD = 1.0f;
+    /// The defaults of the run's own pull reach (`BotDungeonMgr`): the proximity picker's range round the party and
+    /// the boss room's range round the boss, which the cleared ground covers round the pull point and the next boss.
+    constexpr float CLEAR_PULL_RANGE_DEFAULT_YD = 60.0f;
+    constexpr float CLEAR_BOSS_ROOM_DEFAULT_YD = 40.0f;
+
+    /// The 2D distance from (x, y) to the nearest segment of \a path whose height there is within
+    /// `CLEAR_PATH_REACH_HEIGHT_YD` of \a z; FLT_MAX when none is.
+    float PathReach(Movement::PointsArray const& path, float x, float y, float z)
+    {
+        float best = std::numeric_limits<float>::max();
+        for (size_t i = 0; i + 1 < path.size(); ++i)
+        {
+            G3D::Vector3 const& a = path[i];
+            G3D::Vector3 const& b = path[i + 1];
+            float const dx = b.x - a.x;
+            float const dy = b.y - a.y;
+            float const lenSq = dx * dx + dy * dy;
+            float const t = lenSq > 0.0f ? std::clamp(((x - a.x) * dx + (y - a.y) * dy) / lenSq, 0.0f, 1.0f) : 0.0f;
+            float const pz = a.z + t * (b.z - a.z);
+            if (std::fabs(z - pz) > CLEAR_PATH_REACH_HEIGHT_YD)
+                continue;
+            best = std::min(best, std::hypot(x - (a.x + t * dx), y - (a.y + t * dy)));
+        }
+        return best;
+    }
+
+    struct NextBossPick
+    {
+        Optional<uint32> BossId;
+        std::string How;
+        bool HasPoint = false;
+        float X = 0.0f, Y = 0.0f;
+    };
+
+    /// The boss the group fights after the cleared ones. With a dungeon guide for the instance (`GetDungeonRoute`: a raid
+    /// finder instance's own wing), the guide's first order whose kill rows name a boss of the instance that is not done -
+    /// the order the run walks once `SeedGuideFromBosses` moved its cursor past the done bosses - with that order's point.
+    /// Without one, the one boss of the instance that is not done and whose requirements are met
+    /// (`CheckRequiredBosses`); several such bosses leave the next boss unknown.
+    NextBossPick PickNextBoss(InstanceMap* map, InstanceScript* script, Player const* leader)
+    {
+        NextBossPick pick;
+        uint32 const wing = map->IsLFR() ? map->GetLfgDungeonsId().value_or(0) : 0;
+        if (BotGuideRoute const* guide = sBotGuideMgr->GetDungeonRoute(map->GetId(), BotGuideMgr::FactionOf(leader), wing))
+        {
+            Optional<uint32> order;
+            for (BotGuideStep const& step : guide->Steps)
+            {
+                if (step.Action != BotGuideAction::Kill || (order && step.Order >= *order))
+                    continue;
+                std::vector<uint32> entries = step.NpcEntries();
+                if (step.NpcId)
+                    entries.push_back(step.NpcId);
+                for (uint32 entry : entries)
+                    if (Optional<uint32> boss = script->GetEncounterBossIdOfCreatureEntry(entry); boss && script->GetBossState(*boss) != DONE)
+                    {
+                        order = step.Order;
+                        pick.BossId = *boss;
+                        break;
+                    }
+            }
+            if (order)
+            {
+                // The order's point: its kill row's, else another located row of the same order.
+                for (BotGuideStep const& step : guide->Steps)
+                    if (step.Order == *order && step.HasWorldCoordinate && (!pick.HasPoint || step.Action == BotGuideAction::Kill))
+                    {
+                        pick.HasPoint = true;
+                        pick.X = step.WorldX;
+                        pick.Y = step.WorldY;
+                    }
+                pick.How = Trinity::StringFormat("guide '{}' order {}", guide->Key, *order);
+                return pick;
+            }
+        }
+
+        std::vector<uint32> open;
+        for (uint32 id = 0; id < script->GetEncounterCount(); ++id)
+            if (script->GetBossState(id) != DONE && script->CheckRequiredBosses(id))
+                open.push_back(id);
+        if (open.size() == 1)
+        {
+            pick.BossId = open.front();
+            pick.How = "the one open boss (no guide)";
+        }
+        else
+            pick.How = Trinity::StringFormat("unknown: no guide and {} open bosses", open.size());
+        return pick;
+    }
+}
+
+void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Position> const& clearedPlaces, std::string& reply) const
+{
+    Map* map = leader->GetMap();
+    InstanceMap* instanceMap = map->ToInstanceMap();
+    InstanceScript* script = instanceMap->GetInstanceScript();
+    Difficulty const difficulty = map->GetDifficultyID();
+
+    // The point a released member revives at.
+    Position respawn = clearedPlaces.front();
+    std::string respawnFrom = "the first cleared boss (no entrance)";
+    if (Optional<TeleportLocation> entrance = leader->GetDungeonEntrance(); entrance && entrance->Location.GetMapId() == map->GetId())
+    {
+        respawn.Relocate(entrance->Location);
+        respawnFrom = "the dungeon entrance";
+    }
+    else if (WorldSafeLocsEntry const* trigger = sObjectMgr->GetMapEntranceTrigger(map->GetId()))
+    {
+        respawn.Relocate(trigger->Loc);
+        respawnFrom = "the map entrance";
+    }
+
+    // Every spawn of the map at this difficulty, its grid loaded: the creatures and the navmesh tiles the path crosses.
+    std::vector<CreatureData const*> spawns;
+    for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+        if (data.mapId == map->GetId() && (data.spawnDifficulties.empty() || std::ranges::find(data.spawnDifficulties, difficulty) != data.spawnDifficulties.end()))
+            spawns.push_back(&data);
+    std::ranges::sort(spawns, [](CreatureData const* x, CreatureData const* y) { return x->spawnId < y->spawnId; });
+    map->LoadGrid(respawn.GetPositionX(), respawn.GetPositionY());
+    for (CreatureData const* data : spawns)
+        map->LoadGrid(data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY());
+
+    auto const isEncounter = [&](Creature const* creature)
+    {
+        return creature->IsDungeonBoss() || script->GetEncounterBossIdOfCreatureEntry(creature->GetEntry())
+            || script->GetBossIdOfCreatureEntry(creature->GetEntry()) || script->GetBossDungeonEncounter(creature);
+    };
+
+    // The next boss, its living encounter creatures and the point its guide order walks to.
+    NextBossPick const next = PickNextBoss(instanceMap, script, leader);
+    std::vector<Creature*> nextCreatures;
+    if (next.BossId)
+        for (CreatureData const* data : spawns)
+            if (script->GetEncounterBossIdOfCreatureEntry(data->id) == next.BossId || script->GetBossIdOfCreatureEntry(data->id) == next.BossId)
+                if (Creature* creature = map->GetCreatureBySpawnId(data->spawnId); creature && creature->IsAlive())
+                    nextCreatures.push_back(creature);
+    Position const& lastCleared = clearedPlaces.back();
+    Creature* nextBoss = nullptr;
+    for (Creature* creature : nextCreatures)
+        if (!nextBoss || (creature->IsDungeonBoss() && !nextBoss->IsDungeonBoss())
+            || (creature->IsDungeonBoss() == nextBoss->IsDungeonBoss() && creature->GetExactDist(lastCleared) < nextBoss->GetExactDist(lastCleared)))
+            nextBoss = creature;
+    Optional<Position> approach;
+    if (nextBoss)
+    {
+        approach = nextBoss->GetPosition();
+        if (next.HasPoint)
+        {
+            float const z = map->GetHeight(leader->GetPhaseShift(), next.X, next.Y, nextBoss->GetPositionZ() + 5.0f, true, 30.0f);
+            approach->Relocate(next.X, next.Y, z > INVALID_HEIGHT ? z : nextBoss->GetPositionZ());
+        }
+    }
+
+    // The navmesh path: the respawn point, each cleared boss in list order, then the next boss's point.
+    std::vector<Position> legs{ respawn };
+    legs.insert(legs.end(), clearedPlaces.begin(), clearedPlaces.end());
+    if (approach)
+        legs.push_back(*approach);
+    PathGenerator gen(leader);
+    Movement::PointsArray path;
+    size_t lastLegStart = 0;
+    uint32 straight = 0;
+    float length = 0.0f;
+    for (size_t i = 1; i < legs.size(); ++i)
+    {
+        G3D::Vector3 const a(legs[i - 1].GetPositionX(), legs[i - 1].GetPositionY(), legs[i - 1].GetPositionZ());
+        G3D::Vector3 const b(legs[i].GetPositionX(), legs[i].GetPositionY(), legs[i].GetPositionZ());
+        Movement::PointsArray leg;
+        PathGenerator::LongPathResult const r = gen.SearchLongPath(a, b, 8192, 2048, nullptr, 0, &leg);
+        if (!r.Reached || leg.size() < 2)
+        {
+            leg = { a, b };
+            ++straight;
+        }
+        lastLegStart = path.size();
+        for (size_t k = 1; k < leg.size(); ++k)
+            length += (leg[k] - leg[k - 1]).length();
+        path.insert(path.end(), leg.begin(), leg.end());
+    }
+
+    // The pull point: the last point of the path's last leg (the last cleared boss to the next boss) outside every
+    // encounter creature's aggro radius plus the margin.
+    Optional<Position> pull;
+    if (approach)
+    {
+        auto const inside = [&](G3D::Vector3 const& p)
+        {
+            for (Creature* creature : nextCreatures)
+                if (creature->GetExactDist(p.x, p.y, p.z) <= creature->GetAttackDistance(leader) + CLEAR_PULL_MARGIN_YD)
+                    return true;
+            return false;
+        };
+        G3D::Vector3 last = path[lastLegStart];
+        bool entered = inside(last);
+        for (size_t i = lastLegStart; i + 1 < path.size() && !entered; ++i)
+        {
+            G3D::Vector3 const& a = path[i];
+            G3D::Vector3 const& b = path[i + 1];
+            uint32 const steps = std::max<uint32>(1, uint32(std::ceil((b - a).length() / CLEAR_PULL_STEP_YD)));
+            for (uint32 k = 1; k <= steps; ++k)
+            {
+                G3D::Vector3 const p = a + (b - a) * (float(k) / float(steps));
+                if (inside(p))
+                {
+                    entered = true;
+                    break;
+                }
+                last = p;
+            }
+        }
+        float const z = map->GetHeight(leader->GetPhaseShift(), last.x, last.y, last.z + 2.0f, true, 10.0f);
+        pull = Position(last.x, last.y, z > INVALID_HEIGHT ? z : last.z);
+        pull->SetOrientation(pull->GetAbsoluteAngle(nextBoss));
+    }
+
+    // The trash: hostile, attackable, no encounter's creature, within reach of the path (its spot, its home or a node of
+    // its patrol), of the pull point (the run's pull range) or of the next boss (the run's boss room).
+    float const pullRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", CLEAR_PULL_RANGE_DEFAULT_YD);
+    float const roomRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.BossRoomClearRange", CLEAR_BOSS_ROOM_DEFAULT_YD);
+    auto const isTrash = [&](Creature* creature)
+    {
+        return creature && creature->IsAlive() && creature->IsHostileTo(leader) && !creature->IsTrigger()
+            && !creature->HasUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE)) && !isEncounter(creature);
+    };
+    auto const reach = [&](Creature* creature) -> char const*
+    {
+        float const aggro = creature->GetAttackDistance(leader) + CLEAR_PATH_REACH_MARGIN_YD;
+        Position const& home = creature->GetHomePosition();
+        if (PathReach(path, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ()) <= aggro
+            || PathReach(path, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ()) <= aggro)
+            return "path";
+        if (uint32 const pathId = creature->GetWaypointPathId())
+            if (WaypointPath const* patrol = sWaypointMgr->GetPath(pathId))
+                for (WaypointNode const& node : patrol->Nodes)
+                    if (PathReach(path, node.X, node.Y, node.Z) <= aggro)
+                        return "patrol";
+        if (pull && creature->GetExactDist(*pull) <= pullRange)
+            return "pull_point";
+        for (Creature* boss : nextCreatures)
+            if (creature->GetExactDist2d(boss) <= roomRange && std::fabs(creature->GetPositionZ() - boss->GetPositionZ()) <= CLEAR_PATH_REACH_HEIGHT_YD)
+                return "boss_room";
+        return nullptr;
+    };
+
+    std::map<ObjectGuid::LowType, Creature*> selected;
+    std::map<std::string, uint32> byReason;
+    std::vector<ObjectGuid::LowType> queue;
+    for (CreatureData const* data : spawns)
+    {
+        Creature* creature = map->GetCreatureBySpawnId(data->spawnId);
+        if (!isTrash(creature))
+            continue;
+        if (char const* why = reach(creature))
+        {
+            selected.emplace(data->spawnId, creature);
+            ++byReason[why];
+            queue.push_back(data->spawnId);
+        }
+    }
+
+    // The creatures linked to a selected one: its formation's members and its linked-respawn master or followers.
+    std::unordered_map<ObjectGuid::LowType, ObjectGuid::LowType> leaderOf;
+    std::unordered_map<ObjectGuid::LowType, std::vector<ObjectGuid::LowType>> partners;
+    for (CreatureData const* data : spawns)
+    {
+        if (FormationInfo const* formation = sFormationMgr->GetFormationInfo(data->spawnId))
+            leaderOf[data->spawnId] = formation->LeaderSpawnId;
+        ObjectGuid const self = ObjectGuid::Create<HighGuid::Creature>(data->mapId, data->id, data->spawnId);
+        ObjectGuid const master = sObjectMgr->GetLinkedRespawnGuid(self);
+        if (!master.IsEmpty() && master.GetHigh() == HighGuid::Creature && master != self)
+        {
+            partners[data->spawnId].push_back(master.GetCounter());
+            partners[master.GetCounter()].push_back(data->spawnId);
+        }
+    }
+    for (auto const& [member, formationLeader] : leaderOf)
+    {
+        partners[member].push_back(formationLeader);
+        partners[formationLeader].push_back(member);
+    }
+    for (size_t i = 0; i < queue.size(); ++i)
+    {
+        auto const itr = partners.find(queue[i]);
+        if (itr == partners.end())
+            continue;
+        for (ObjectGuid::LowType partner : itr->second)
+        {
+            if (selected.count(partner))
+                continue;
+            Creature* creature = map->GetCreatureBySpawnId(partner);
+            if (!isTrash(creature))
+                continue;
+            selected.emplace(partner, creature);
+            ++byReason["linked"];
+            queue.push_back(partner);
+        }
+    }
+
+    std::map<uint32, std::pair<std::string, uint32>> byEntry;
+    for (auto const& [spawnId, creature] : selected)
+    {
+        auto& [name, count] = byEntry[creature->GetEntry()];
+        name = creature->GetName();
+        Unit::Kill(nullptr, creature, false);
+        ++count;
+    }
+
+    std::string entries;
+    for (auto const& [entry, named] : byEntry)
+        entries += Trinity::StringFormat("{}{} {} x{}", entries.empty() ? "" : ", ", entry, named.first, named.second);
+    std::string reasons;
+    for (auto const& [why, count] : byReason)
+        reasons += Trinity::StringFormat("{}{} {}", reasons.empty() ? "" : " ", why, count);
+
+    DungeonEncounterEntry const* encounter = next.BossId ? script->GetBossDungeonEncounter(*next.BossId) : nullptr;
+    std::string nextText = next.BossId
+        ? Trinity::StringFormat("next boss {} {} (boss {}, {})", encounter ? encounter->ID : 0, encounter ? encounter->Name[LOCALE_enUS] : "?", *next.BossId, next.How)
+        : Trinity::StringFormat("next boss {}", next.How);
+    if (next.BossId && !nextBoss)
+        nextText += ": no living creature of it";
+
+    reply = Trinity::StringFormat("trash killed {} ({}){}{}; path from {} ({:.1f} {:.1f} {:.1f}) through {} cleared boss(es){}: {:.0f} yd, {} point(s), {} straight leg(s); {}",
+        selected.size(), reasons.empty() ? "none" : reasons, entries.empty() ? "" : ": ", entries, respawnFrom, respawn.GetPositionX(),
+        respawn.GetPositionY(), respawn.GetPositionZ(), clearedPlaces.size(), approach ? " to the next boss" : "", length, path.size(), straight, nextText);
+
+    if (pull)
+    {
+        lane.ClearPlaced = true;
+        lane.ClearX = pull->GetPositionX();
+        lane.ClearY = pull->GetPositionY();
+        lane.ClearZ = pull->GetPositionZ();
+        lane.ClearO = pull->GetOrientation();
+        reply += Trinity::StringFormat("; pull point {:.1f} yd from {}", nextBoss->GetExactDist(*pull), nextBoss->GetName());
+    }
+    else
+        reply += "; placed at the last cleared boss";
 }
 
 void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
