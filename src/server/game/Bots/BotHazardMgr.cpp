@@ -921,6 +921,7 @@ void BotHazard::LoadSpellAreas()
                     }
                     if (apex && row.LineLength > 0.0f)
                         row.LineHalfAngle = std::atan2(row.LineHalfWidth, row.LineLength);
+                    row.LineAreaTriggerId = uint32(effect.MiscValue);
                 }
                 if (row.LineLength <= 0.0f || row.LineHalfWidth <= 0.0f)
                 {
@@ -1195,6 +1196,7 @@ namespace
         float Facing = 0.0f;            // the line's bearing: caster -> the cast's target
         uint32 TriggerSpellId = 0;
         ObjectGuid Exempt;              // a scripted cone's intended target: no hazard for it
+        AreaTrigger* Landed = nullptr;  // a cast_line row's line that has landed: no hazard for the units already inside it
     };
 
     struct SharedScan
@@ -1262,6 +1264,25 @@ namespace
             AreaTrigger* areaTrigger = object->ToAreaTrigger();
             if (!areaTrigger)
                 continue;
+
+            // A cast_line row's line that has landed stays the same line for as long as it lasts (its bounding circle is
+            // the line's whole length): the walks go round it, and a unit inside it was struck on entering and stays.
+            if (!g_lineAreas.empty())
+            {
+                auto const row = std::find_if(g_lineAreas.begin(), g_lineAreas.end(), [areaTrigger](auto const& entry)
+                    { return entry.second.LineHalfAngle <= 0.0f && entry.second.LineAreaTriggerId == areaTrigger->GetCreateProperties()->Id.Id; });
+                if (row != g_lineAreas.end())
+                {
+                    if (Creature* const caster = areaTrigger->GetCaster() ? areaTrigger->GetCaster()->ToCreature() : nullptr)
+                    {
+                        SharedCone cone{ caster, row->second.LineLength, 0.0f, row->second.AreaSpellId, row->second.LineHalfWidth,
+                            areaTrigger->GetStationaryPosition().GetOrientation(), row->second.TriggerSpellId };
+                        cone.Landed = areaTrigger;
+                        scan.Cones.push_back(cone);
+                    }
+                    continue;
+                }
+            }
 
             float radius = 0.0f;
             uint32 harmfulSpellId = 0;
@@ -1472,6 +1493,8 @@ namespace
         for (SharedCone const& cone : scan.Cones)
         {
             if (cone.Caster->IsFriendlyTo(bot) || (!cone.Exempt.IsEmpty() && cone.Exempt == bot->GetGUID()))
+                continue;
+            if (cone.Landed && cone.Landed->GetInsideUnits().contains(bot->GetGUID()))
                 continue;
             if (bot->GetDistance(cone.Caster) > cone.Radius + BotHazard::MARGIN)
                 continue;
