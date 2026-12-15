@@ -1,0 +1,6 @@
+# Making a Mountain Out of a Gnoll Hill (65594): a bot clicked onto its Purified Slime destroys the three Decay Totems with Lunge
+log Server.log "Lunge of the Purified Slime ridden by Player-1-00000065 .* [1-9] of them Decay Totems" >= 3
+log Server.log "Lunge of the Purified Slime ridden by Player-1-00000066 .* [1-9] of them Decay Totems" >= 3
+log Server.log "Purified Slime of Player-1-0000006[56] dismissed: its quest is no longer open" >= 2
+# objective 423129 (StorageIndex 0) at 3, or the quest already complete or turned in (its objective rows are gone then)
+db "SELECT (SELECT COUNT(*) FROM character_queststatus_objectives WHERE guid IN (101,102) AND quest=65594 AND objective=0 AND data>=3 AND guid NOT IN (SELECT guid FROM character_queststatus_rewarded WHERE quest=65594)) + (SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (101,102) AND quest=65594)" == 2
