@@ -191,11 +191,10 @@ namespace BotTargetPlan
         }
         if (focus)
             return focus;
-        // The boss with the most health left (the first on a tie).
         for (Enemy const& enemy : party.Enemies)
-            if (enemy.Kind == UnitKind::Boss && !enemy.NoDamage && enemy.Health && (!focus || enemy.Health > focus->Health))
-                focus = &enemy;
-        return focus;
+            if (enemy.Kind == UnitKind::Boss && !enemy.NoDamage && enemy.Health)
+                return &enemy;
+        return nullptr;
     }
 
     std::vector<Enemy const*> SplitBosses(Party const& party, Enemy const& focus, float gapYd)
@@ -459,15 +458,26 @@ namespace BotTargetPlan
                 else if (!focus && held)
                     give(*dealer, *held, TargetRole::Hold, 0, 0, 0.0f);
             }
-            // Healers damage only the focus; a tank is moved onto it only while it is a priority add (the phase's add
-            // whose kill ends the phase) and the tank holds no other enemy on itself.
+            // Healers damage only the focus (among split bosses, the one with the most health left); a tank is moved onto
+            // it only while it is a priority add (the phase's add whose kill ends the phase) and the tank holds no other
+            // enemy on itself.
+            Enemy const* healerFocus = focus;
+            for (Enemy const* boss : split)
+                if (boss->Health > healerFocus->Health)
+                    healerFocus = boss;
             for (Dealer const* member : others)
             {
-                if (!focus || Refused(lane, member->Bot, focus->Guid, now))
+                if (member->Role == MemberRole::Tank)
+                {
+                    if (!focus || Refused(lane, member->Bot, focus->Guid, now) || focus->Kind != UnitKind::Priority
+                        || (!member->Tanking.IsEmpty() && member->Tanking != focus->Guid))
+                        continue;
+                    give(*member, *focus, TargetRole::Focus, ++focusShare, 0, 0.0f);
                     continue;
-                if (member->Role == MemberRole::Tank && (focus->Kind != UnitKind::Priority || (!member->Tanking.IsEmpty() && member->Tanking != focus->Guid)))
+                }
+                if (!healerFocus || Refused(lane, member->Bot, healerFocus->Guid, now))
                     continue;
-                give(*member, *focus, TargetRole::Focus, ++focusShare, 0, 0.0f);
+                give(*member, *healerFocus, TargetRole::Focus, ++focusShare, 0, 0.0f);
             }
         }
         return plan;

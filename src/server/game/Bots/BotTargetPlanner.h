@@ -42,7 +42,7 @@
 ///     `BossSplitGapYd` of it (their bodies, so one melee spot and one area spell reach them all), the dealers are split
 ///     between those bosses by damage rate in proportion to each boss's health left, so they die together and every
 ///     area spell lands on all of them. A dealer keeps its boss while its boss's rate stays within `BossSplitTolerance`
-///     of its share; the focus is the boss with the most health left;
+///     of its share; the healers take the one with the most health left;
 ///   * a unit that takes no damage now has a hold order for the dealers with no other target.
 /// A dealer holds at most one open order. It acknowledges on its next tick (`Accepted`, or `Refused` with the reason the
 /// executor found: dead, stunned, out of range, the target dead); a dealer that refused a target is not ordered to it again
