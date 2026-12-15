@@ -1,0 +1,159 @@
+## before (i1712h pulls 7-9)
+== spec 266 pulls 7,8,9: 31.7 k/s per player
+  pet 55659   spell 104318       8.1 k/s  hits/min  238.6  per hit     2035  crit%  20.4
+  pet 250289  spell 1264093      5.4 k/s  hits/min   13.5  per hit    23957  crit%  21.5
+  pet -       spell 686          5.3 k/s  hits/min   16.4  per hit    19416  crit%  20.4
+  pet -       spell 264178       4.6 k/s  hits/min    8.0  per hit    34206  crit%  14.5
+  pet 98035   spell 0            4.5 k/s  hits/min   21.5  per hit    12450  crit%  24.4
+  pet -       spell 86040        2.9 k/s  hits/min   21.0  per hit     8340  crit%  21.9
+  pet -       spell 1286716      0.2 k/s  hits/min    4.6  per hit     3238  crit%   0.0
+  pet 17252   spell 0            0.2 k/s  hits/min   10.6  per hit     1254  crit%  28.3
+  pet -       spell 1303048      0.2 k/s  hits/min    2.8  per hit     3744  crit%   0.0
+  pet -       spell 1287663      0.2 k/s  hits/min   28.1  per hit      376  crit%   0.0
+  pet 17252   spell 30213        0.1 k/s  hits/min    2.5  per hit     2737  crit%  17.6
+  pet 17252   spell 30153        0.0 k/s  hits/min    0.7  per hit      523  crit%  44.4
+## after wave 2 (pulls 4-6) and wave 3 (pulls 9-11)
+== spec 266 pulls 4,5,6: 35.9 k/s per player
+  pet 55659   spell 104318       8.4 k/s  hits/min  246.3  per hit     2057  crit%  22.3
+  pet -       spell 686          5.4 k/s  hits/min   16.9  per hit    19122  crit%  17.7
+  pet -       spell 264178       5.0 k/s  hits/min    7.9  per hit    38536  crit%  25.9
+  pet 250289  spell 1264093      4.6 k/s  hits/min   12.4  per hit    22467  crit%  26.5
+  pet 98035   spell 0            4.3 k/s  hits/min   20.4  per hit    12589  crit%  24.2
+  pet -       spell 1306077      4.0 k/s  hits/min    6.5  per hit    36585  crit%  23.3
+  pet -       spell 86040        3.0 k/s  hits/min   21.2  per hit     8399  crit%  22.0
+  pet 17252   spell 0            0.3 k/s  hits/min   15.1  per hit     1310  crit%  32.7
+  pet -       spell 1286716      0.2 k/s  hits/min    4.4  per hit     3309  crit%   0.0
+  pet 17252   spell 30213        0.2 k/s  hits/min    3.7  per hit     3109  crit%  31.4
+  pet -       spell 1287663      0.2 k/s  hits/min   28.4  per hit      376  crit%   0.0
+  pet -       spell 1303048      0.2 k/s  hits/min    2.8  per hit     3810  crit%   0.0
+== spec 266 pulls 9,10,11: 62.5 k/s per player
+  pet 143622  spell 104318      29.6 k/s  hits/min  387.3  per hit     4581  crit%  21.5
+  pet 55659   spell 104318       5.6 k/s  hits/min  164.9  per hit     2050  crit%  20.9
+  pet -       spell 264178       5.5 k/s  hits/min    9.7  per hit    33895  crit%  13.9
+  pet -       spell 686          4.9 k/s  hits/min   15.2  per hit    19507  crit%  20.9
+  pet 250289  spell 1264093      4.7 k/s  hits/min   12.0  per hit    23350  crit%  23.5
+  pet 98035   spell 0            4.4 k/s  hits/min   21.4  per hit    12226  crit%  22.1
+  pet -       spell 1306077      3.7 k/s  hits/min    6.4  per hit    34556  crit%  18.9
+  pet -       spell 86040        3.0 k/s  hits/min   22.1  per hit     8280  crit%  21.2
+  pet -       spell 1286716      0.2 k/s  hits/min    4.5  per hit     3239  crit%   0.0
+  pet 17252   spell 0            0.2 k/s  hits/min   11.0  per hit     1268  crit%  29.0
+  pet -       spell 1287663      0.2 k/s  hits/min   30.6  per hit      376  crit%   0.0
+  pet -       spell 1303048      0.2 k/s  hits/min    2.8  per hit     3931  crit%   0.0
+## before (i1712h pulls 7-9)
+== spec 102 pulls 7,8,9: 122.1 k/s per player
+  pet -       spell 78674       30.9 k/s  hits/min   17.6  per hit   105249  crit%  37.3
+  pet -       spell 194153      24.2 k/s  hits/min   26.1  per hit    55707  crit%  44.1
+  pet -       spell 164815      14.9 k/s  hits/min  129.0  per hit     6940  crit%  31.4
+  pet -       spell 202497      10.4 k/s  hits/min   41.9  per hit    14918  crit%  36.1
+  pet -       spell 164812      10.3 k/s  hits/min   63.6  per hit     9672  crit%  31.5
+  pet -       spell 1263250      9.4 k/s  hits/min   51.3  per hit    11045  crit%   0.0
+  pet -       spell 190984       4.8 k/s  hits/min    7.6  per hit    37590  crit%  31.6
+  pet -       spell 1263137      3.5 k/s  hits/min   11.9  per hit    17828  crit% 100.0
+  pet -       spell 1280212      2.7 k/s  hits/min    4.5  per hit    35770  crit%  24.7
+  pet -       spell 191037       2.1 k/s  hits/min   18.8  per hit     6652  crit%  33.8
+  pet -       spell 1261573      1.7 k/s  hits/min    1.0  per hit    99308  crit% 100.0
+  pet -       spell 211545       1.5 k/s  hits/min   13.8  per hit     6666  crit%  29.8
+## after wave 2 (pulls 4-6) and wave 3 (pulls 9-11)
+== spec 102 pulls 4,5,6: 126.5 k/s per player
+  pet -       spell 194153      26.1 k/s  hits/min   27.1  per hit    57874  crit%  45.0
+  pet -       spell 78674       17.8 k/s  hits/min   11.7  per hit    91210  crit%  31.6
+  pet -       spell 191037      16.1 k/s  hits/min   81.8  per hit    11805  crit%  35.8
+  pet -       spell 164815      14.3 k/s  hits/min  125.7  per hit     6845  crit%  29.5
+  pet -       spell 202497      10.6 k/s  hits/min   41.6  per hit    15323  crit%  36.5
+  pet -       spell 164812      10.2 k/s  hits/min   63.6  per hit     9641  crit%  31.8
+  pet -       spell 1263250     10.2 k/s  hits/min   52.3  per hit    11695  crit%   0.0
+  pet -       spell 190984       5.0 k/s  hits/min    7.9  per hit    37908  crit%  34.3
+  pet -       spell 1263137      3.3 k/s  hits/min   11.2  per hit    17846  crit% 100.0
+  pet -       spell 211545       2.4 k/s  hits/min   21.0  per hit     6991  crit%  38.3
+  pet -       spell 1301742      2.3 k/s  hits/min   18.6  per hit     7376  crit%  32.3
+  pet -       spell 1280212      2.1 k/s  hits/min    3.5  per hit    36263  crit%  26.6
+== spec 102 pulls 9,10,11: 129.6 k/s per player
+  pet -       spell 194153      27.9 k/s  hits/min   28.2  per hit    59478  crit%  45.4
+  pet -       spell 191037      17.4 k/s  hits/min   85.2  per hit    12245  crit%  34.3
+  pet -       spell 78674       15.6 k/s  hits/min   10.3  per hit    90428  crit%  37.0
+  pet -       spell 164815      14.4 k/s  hits/min  126.9  per hit     6820  crit%  29.4
+  pet -       spell 1263250     10.5 k/s  hits/min   52.9  per hit    11861  crit%   0.0
+  pet -       spell 202497      10.4 k/s  hits/min   41.2  per hit    15092  crit%  36.3
+  pet -       spell 164812       9.5 k/s  hits/min   59.6  per hit     9542  crit%  31.4
+  pet -       spell 190984       4.8 k/s  hits/min    7.6  per hit    37780  crit%  33.8
+  pet -       spell 1263137      3.5 k/s  hits/min   11.8  per hit    17948  crit% 100.0
+  pet -       spell 211545       2.8 k/s  hits/min   23.3  per hit     7198  crit%  39.0
+  pet -       spell 1280212      2.5 k/s  hits/min    3.9  per hit    38699  crit%  32.9
+  pet -       spell 1301742      2.4 k/s  hits/min   18.4  per hit     7852  crit%  36.8
+## before (i1712h pulls 7-9)
+== spec 253 pulls 7,8,9: 156.8 k/s per player
+  pet -       spell 217200      24.4 k/s  hits/min   33.5  per hit    43688  crit%  56.9
+  pet -       spell 193455      17.8 k/s  hits/min   14.7  per hit    72912  crit%  67.9
+  pet 271298  spell 321538      16.1 k/s  hits/min   34.7  per hit    27776  crit%   0.0
+  pet 271298  spell 0           14.8 k/s  hits/min   32.7  per hit    27189  crit%  46.8
+  pet 271298  spell 83381       14.3 k/s  hits/min   21.7  per hit    39669  crit%  43.0
+  pet 42718   spell 1264355     10.6 k/s  hits/min    8.4  per hit    76021  crit%  41.2
+  pet -       spell 75          10.2 k/s  hits/min   23.0  per hit    26655  crit%  35.0
+  pet 42718   spell 83381        9.5 k/s  hits/min   13.3  per hit    42952  crit%  37.0
+  pet 42718   spell 321538       8.7 k/s  hits/min   16.9  per hit    30917  crit%   0.0
+  pet 271298  spell 201754       7.4 k/s  hits/min   30.0  per hit    14886  crit%  41.3
+  pet 42718   spell 201754       7.4 k/s  hits/min   25.8  per hit    17223  crit%  45.1
+  pet 42718   spell 16827        4.5 k/s  hits/min   15.0  per hit    17852  crit%  39.9
+## after wave 2 (pulls 4-6) and wave 3 (pulls 9-11)
+== spec 253 pulls 4,5,6: 158.1 k/s per player
+  pet -       spell 217200      22.6 k/s  hits/min   33.9  per hit    39975  crit%  48.3
+  pet -       spell 193455      16.8 k/s  hits/min   14.3  per hit    70390  crit%  68.7
+  pet 271298  spell 321538      16.2 k/s  hits/min   34.4  per hit    28262  crit%   0.0
+  pet 271298  spell 0           15.5 k/s  hits/min   33.1  per hit    28144  crit%  46.6
+  pet 271298  spell 83381       13.9 k/s  hits/min   21.0  per hit    39768  crit%  39.8
+  pet -       spell 75          10.5 k/s  hits/min   23.3  per hit    26993  crit%  38.5
+  pet 42718   spell 83381        9.7 k/s  hits/min   13.7  per hit    42611  crit%  37.5
+  pet 271298  spell 1264355      9.5 k/s  hits/min    8.9  per hit    64134  crit%  36.1
+  pet 42718   spell 1264355      9.2 k/s  hits/min    6.2  per hit    88969  crit%  44.8
+  pet 42718   spell 321538       8.6 k/s  hits/min   16.6  per hit    30999  crit%   0.0
+  pet 271298  spell 201754       7.3 k/s  hits/min   27.5  per hit    15953  crit%  43.6
+  pet 42718   spell 201754       5.2 k/s  hits/min   18.6  per hit    16665  crit%  38.5
+== spec 253 pulls 9,10,11: 153.5 k/s per player
+  pet -       spell 217200      24.1 k/s  hits/min   33.3  per hit    43319  crit%  56.3
+  pet -       spell 193455      16.5 k/s  hits/min   14.4  per hit    68491  crit%  73.6
+  pet 271298  spell 0           15.3 k/s  hits/min   33.2  per hit    27623  crit%  46.6
+  pet 271298  spell 321538      15.0 k/s  hits/min   32.1  per hit    27976  crit%   0.0
+  pet 271298  spell 83381       13.1 k/s  hits/min   20.6  per hit    37938  crit%  34.5
+  pet 271298  spell 1264355     11.0 k/s  hits/min   10.0  per hit    66122  crit%  39.2
+  pet -       spell 75          10.4 k/s  hits/min   23.2  per hit    26812  crit%  37.3
+  pet 42718   spell 83381        9.2 k/s  hits/min   12.6  per hit    43827  crit%  41.8
+  pet 42718   spell 321538       9.1 k/s  hits/min   18.0  per hit    30397  crit%   0.0
+  pet 42718   spell 1264355      5.8 k/s  hits/min    5.5  per hit    64059  crit%  24.5
+  pet 271298  spell 201754       5.6 k/s  hits/min   22.6  per hit    14848  crit%  36.1
+  pet 42718   spell 201754       4.4 k/s  hits/min   15.6  per hit    16793  crit%  41.7
+## before (i1712h pulls 7-9)
+== spec 64 pulls 7,8,9: 140.6 k/s per player
+  pet -       spell 153596     115.2 k/s  hits/min  444.6  per hit    15546  crit%  20.7
+  pet -       spell 1246949     11.6 k/s  hits/min   79.9  per hit     8683  crit%  28.5
+  pet -       spell 228600       9.9 k/s  hits/min    3.7  per hit   160907  crit%  15.2
+  pet -       spell 228598       2.6 k/s  hits/min   11.9  per hit    12844  crit%  17.8
+  pet -       spell 228354       1.1 k/s  hits/min    5.4  per hit    11703  crit%  24.7
+  pet -       spell 1286716      0.2 k/s  hits/min    3.5  per hit     3264  crit%   0.0
+  pet -       spell 1287663      0.1 k/s  hits/min   23.3  per hit      376  crit%   0.0
+  pet -       spell 0            0.0 k/s  hits/min    0.2  per hit      198  crit%  25.0
+## after wave 2 (pulls 4-6) and wave 3 (pulls 9-11)
+== spec 64 pulls 4,5,6: 73.9 k/s per player
+  pet -       spell 1246949     37.3 k/s  hits/min  271.3  per hit     8253  crit%  28.7
+  pet -       spell 228600      16.4 k/s  hits/min    5.6  per hit   175514  crit%  18.6
+  pet -       spell 228598       8.0 k/s  hits/min   36.7  per hit    13121  crit%  20.2
+  pet -       spell 205021       4.4 k/s  hits/min    6.8  per hit    38711  crit%  23.6
+  pet -       spell 153596       3.5 k/s  hits/min   14.3  per hit    14521  crit%  18.1
+  pet -       spell 468655       2.1 k/s  hits/min   26.9  per hit     4748  crit%  31.1
+  pet -       spell 228354       1.3 k/s  hits/min    6.7  per hit    11711  crit%  25.4
+  pet -       spell 1308824      0.4 k/s  hits/min    0.4  per hit    52697  crit%  62.5
+  pet -       spell 1286716      0.2 k/s  hits/min    3.4  per hit     3264  crit%   0.0
+  pet -       spell 1287663      0.1 k/s  hits/min   21.5  per hit      376  crit%   0.0
+  pet -       spell 190357       0.1 k/s  hits/min    0.9  per hit     5773  crit%  23.5
+  pet -       spell 0            0.0 k/s  hits/min    0.1  per hit      166  crit%   0.0
+== spec 64 pulls 9,10,11: 70.7 k/s per player
+  pet -       spell 1246949     37.6 k/s  hits/min  273.8  per hit     8247  crit%  28.9
+  pet -       spell 228600      13.3 k/s  hits/min    5.1  per hit   156447  crit%  13.7
+  pet -       spell 228598       7.9 k/s  hits/min   37.3  per hit    12784  crit%  17.3
+  pet -       spell 153596       3.7 k/s  hits/min   15.8  per hit    14190  crit%  19.8
+  pet -       spell 205021       3.5 k/s  hits/min    5.5  per hit    37902  crit%  21.4
+  pet -       spell 468655       2.1 k/s  hits/min   25.7  per hit     4974  crit%  33.1
+  pet -       spell 228354       1.8 k/s  hits/min    8.6  per hit    12381  crit%  21.9
+  pet -       spell 1308824      0.3 k/s  hits/min    0.4  per hit    40536  crit%  25.0
+  pet -       spell 1286716      0.2 k/s  hits/min    3.4  per hit     3264  crit%   0.0
+  pet -       spell 1287663      0.1 k/s  hits/min   22.0  per hit      376  crit%   0.0
+  pet -       spell 190357       0.0 k/s  hits/min    0.5  per hit     5084  crit%  10.0
