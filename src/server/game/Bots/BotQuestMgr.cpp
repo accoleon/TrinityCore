@@ -2437,7 +2437,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", PROBLEM_OBJECTIVE_OUTMATCHED)
                 .Str("then", "skip_quest").Bool("recorded", recorded).Str("detail", detail).Emit();
             state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, PROBLEM_OBJECTIVE_OUTMATCHED });
-            AdvancePastQuest(bot, state, questId, "given_up");
+            LeaveGivenUpQuest(bot, state, questId);
             return;
         }
         FailStep(bot, state, questId, PROBLEM_OBJECTIVE_OUTMATCHED, detail);
@@ -5009,11 +5009,51 @@ void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId, ch
         if (!state.Route || state.Step >= state.Route->Steps.size())
             return;
 
-        if (state.Route->Steps[state.Step].QuestId != questId)
+        if (!RowBelongsToQuest(state, state.Step, questId))
             return;
 
         Advance(bot, state);
     }
+}
+
+void BotQuestMgr::LeaveGivenUpQuest(Player* bot, State& state, uint32 questId)
+{
+    // A give-up never leaves the cursor on the row that gave up: a row the quest walk does not
+    // pass (the quest was borrowed from outside the row's guide step) is stepped past on its own.
+    uint32 const before = state.Step;
+    AdvancePastQuest(bot, state, questId, "given_up");
+    if (state.Step == before && state.Route && state.Step < state.Route->Steps.size())
+    {
+        ScopedValue<char const*> const closeAs(state.EvAdvanceAs, "given_up");
+        Advance(bot, state);
+    }
+}
+
+bool BotQuestMgr::RowBelongsToQuest(State const& state, uint32 index, uint32 questId) const
+{
+    if (!state.Route || index >= state.Route->Steps.size() || !questId)
+        return false;
+    std::vector<BotGuideStep> const& steps = state.Route->Steps;
+    BotGuideStep const& row = steps[index];
+    if (row.QuestId)
+        return row.QuestId == questId;
+
+    // A quest-less row is the work of the quest its guide step carries (the `goto` or `kill` line
+    // beside the quest's `click`/`collect`), looked up the way ResolveStepQuest does: forward first,
+    // then back, within the same Order group; a group without one falls to the row's done rule.
+    for (uint32 i = index + 1; i < steps.size() && i < index + 8 && steps[i].Order == row.Order; ++i)
+        if (steps[i].QuestId)
+            return steps[i].QuestId == questId;
+    for (uint32 i = index; i-- > 0 && steps[i].Order == row.Order;)
+        if (steps[i].QuestId)
+            return steps[i].QuestId == questId;
+    for (BotGuideStepCondition const& cond : row.Conditions)
+        if (cond.StepRole == BotGuideStepCondition::Role::Complete && !cond.Negate && cond.HasArg1 && cond.Arg1 > 0
+            && (cond.KindId == BotGuideCondKind::QuestReady || cond.KindId == BotGuideCondKind::QuestCompleted
+                || cond.KindId == BotGuideCondKind::ObjectiveRemaining)
+            && uint32(cond.Arg1) == questId)
+            return true;
+    return false;
 }
 
 bool BotQuestMgr::InstanceOutOfReach(Player const* bot, uint32 mapId)

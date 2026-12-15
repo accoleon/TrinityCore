@@ -1440,6 +1440,8 @@ private:
     /// Move the cursor past every remaining step of \a questId (a quest whose steps cannot
     /// credit anything is skipped as a unit - see State::GivenUpQuests).
     void AdvancePastQuest(Player* bot, State& state, uint32 questId, char const* endedBy = "skipped");
+    void LeaveGivenUpQuest(Player* bot, State& state, uint32 questId);
+    bool RowBelongsToQuest(State const& state, uint32 index, uint32 questId) const;
     /// The given-up quests that outlive the session (`character_bot_route.giveups`) and their restore on a resumed cursor.
     static std::string PersistedGiveUps(State const& state);
     static void RestoreGiveUps(State& state, std::string const& stored);
