@@ -1,0 +1,299 @@
+== pull 1 (i1) t=0.0s Vexhul Concentrated Spittle on Boushorthb
+      -6.5 d= 52.8 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1499,"in_combat":false}
+      -6.3 d= 51.5 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":250,"refused":0}
+      -6.0 d= 52.8 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1500,"in_combat":false}
+      -5.8 d= 51.5 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":251,"refused":0}
+      -5.5 d= 52.8 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1500,"in_combat":false}
+      -5.2 d= 51.5 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":251,"refused":0}
+      -4.5 d= 52.7 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1500,"in_combat":false}
+      -4.3 d= 51.3 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":261,"refused":0}
+      -4.0 d= 52.7 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1499,"in_combat":false}
+      -3.7 d= 51.3 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":260,"refused":0}
+      -3.5 d= 52.7 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1500,"in_combat":false}
+      -3.2 d= 51.3 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":264,"refused":0}
+       0.0 d= 38.6 pull/stats {"encounter":1,"primary":"Strength","primary_value":2435,"crit":761,"haste":370,"mastery":700,"versatility":769,"stamina":40729,"item_level":314.5,"mana":100182,"mana_max
+       0.0 d= 38.6 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":676.422607421875,"spot_y":2.709693431854248,"spot_yd":20.864822387695312,"target_yd":38.5664
+       0.0 d= 38.6 encounter/move {"why":"cleave_spot","spot_x":676.422607421875,"spot_y":2.709693431854248,"dest_x":676.422607421875,"dest_y":2.709693431854248,"dest_z":468.4052734375,"detoured":false,"d
+== pull 2 (i3) t=0.0s Vexhul Concentrated Spittle on Dalithd
+      -3.4 d= 54.1 pull/healer_hold {"group":"Party-0-000000000006","instance_id":3,"result":"held","pull_n":0,"healers":3,"waiting":"Theizakd 76% mana 100% health, Tukriachelkd 81% mana 100% health, Traefo
+      -3.4 d= 54.1 pull/healer_hold {"group":"Party-0-000000000006","instance_id":3,"result":"ready","pull_n":0,"seconds":0.06}
+      -3.4 d= 54.0 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1500,"in_combat":false}
+      -2.7 d= 50.7 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":643,"refused":0}
+       0.0 d= 33.4 pull/stats {"encounter":2,"primary":"Strength","primary_value":2434,"crit":730,"haste":832,"mastery":831,"versatility":291,"stamina":63813,"item_level":314.6,"mana":0,"mana_max":0}
+       0.0 d= 33.3 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"spot_yd":10.938528060913086,"target_yd":33.2
+       0.0 d= 33.3 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+       0.0 d= 33.3 pull/engaged {"group":"Party-0-000000000006","instance_id":3,"entry":257368,"name":"Ithraz","spawn_id":99401952,"guid":"Creature-0-1-3004-0-257368-000000006D","victim":"Boushorthd","i
+       0.0 d= 33.3 pull/engaged {"group":"Party-0-000000000006","instance_id":3,"entry":257361,"name":"Vexhul","spawn_id":99401951,"guid":"Creature-0-1-3004-0-257361-00000000AB","victim":"Dalithd","in_p
+       0.0 d= 33.3 pull/pull {"group":"Party-0-000000000006","instance_id":3,"result":"pulling","picker":"engaged","entry":257368,"name":"Ithraz","pack":2,"linked":2,"linked_puller_pool":2,"pull_n":1
+       0.0 d= 33.3 pull/hold_spot {"group":"Party-0-000000000006","instance_id":3,"result":"clear","pull_n":1,"spot_x":662.516845703125,"spot_y":0,"spot_z":468.4052734375,"back_yd":0,"candidates":9,"tried
+       0.0 d= 33.3 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":3.6076889038085938,"out_s":0,"combat_s":0}
+       0.0 d= 33.2 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":3.9520225524902344,"out_s":0,"combat_s":0}
+       0.1 d= 32.6 rotation/cast {"what":"moving_cast","spell":355,"line":87}
+       0.1 d= 32.6 rotation/cast {"what":"peel","strategy":"native","spell":355,"target":"Ithraz","target_entry":257368,"target_hp":99.96705627441406,"on":"Boushorthd"}
+       0.3 d= 31.0 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":0.32199999690055847,"combat_s":0.3319999873638153}
+       1.1 d= 25.5 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+== pull 2 (i3) t=0.0s Ithraz Clotted Bolt on Boushorthd
+       0.0 d= 42.5 pull/stats {"encounter":2,"primary":"Strength","primary_value":2435,"crit":761,"haste":370,"mastery":700,"versatility":769,"stamina":40729,"item_level":314.5,"mana":250000,"mana_max
+       0.0 d= 42.4 encounter/stand {"kind":"cleave","encounter":3421,"target":"Ithraz","other":"Vexhul","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"spot_yd":24.799224853515625,"target_yd":42.4
+       0.0 d= 42.4 encounter/move {"why":"cleave_spot","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"dest_x":676.4786376953125,"dest_y":-3.2900447845458984,"dest_z":468.4052734375,"detoured":fa
+== pull 3 (i2) t=0.0s Vexhul Concentrated Spittle on Haethalc
+      -3.1 d= 54.0 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1499,"in_combat":false}
+      -2.5 d= 50.7 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":603,"refused":0}
+       0.0 d= 33.6 pull/stats {"encounter":3,"primary":"Strength","primary_value":2084,"crit":738,"haste":379,"mastery":1041,"versatility":235,"stamina":48848,"item_level":298.8,"mana":250000,"mana_ma
+       0.0 d= 33.5 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":675.4646606445312,"spot_y":-1.7994552850723267,"spot_yd":13.294403076171875,"target_yd":33.4
+       0.0 d= 33.5 encounter/move {"why":"cleave_spot","spot_x":675.4646606445312,"spot_y":-1.7994552850723267,"dest_x":675.4646606445312,"dest_y":-1.7994552850723267,"dest_z":468.4052734375,"detoured":fa
+       0.0 d= 33.5 pull/engaged {"group":"Party-0-000000000004","instance_id":2,"entry":257368,"name":"Ithraz","spawn_id":99401952,"guid":"Creature-0-1-3004-0-257368-000000006D","victim":"Relgakc","in_p
+       0.0 d= 33.5 pull/engaged {"group":"Party-0-000000000004","instance_id":2,"entry":257361,"name":"Vexhul","spawn_id":99401951,"guid":"Creature-0-1-3004-0-257361-00000000AB","victim":"Haethalc","in_
+       0.0 d= 33.5 pull/pull {"group":"Party-0-000000000004","instance_id":2,"result":"pulling","picker":"engaged","entry":257368,"name":"Ithraz","pack":2,"linked":2,"linked_puller_pool":2,"pull_n":1
+       0.0 d= 33.5 pull/hold_spot {"group":"Party-0-000000000004","instance_id":2,"result":"clear","pull_n":1,"spot_x":662.2926025390625,"spot_y":0,"spot_z":468.4052734375,"back_yd":0,"candidates":9,"trie
+       0.0 d= 33.5 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":3.8028297424316406,"out_s":0,"combat_s":0}
+       0.0 d= 33.4 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":4.142448425292969,"out_s":0,"combat_s":0}
+       0.2 d= 32.5 rotation/cast {"what":"moving_cast","spell":62124,"line":81}
+       0.2 d= 32.5 rotation/cast {"what":"peel","strategy":"native","spell":62124,"target":"Ithraz","target_entry":257368,"target_hp":100,"on":"Relgakc"}
+       0.4 d= 31.0 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":0.34200000762939453,"combat_s":0.35100001096725464}
+       1.2 d= 25.5 encounter/move {"why":"cleave_spot","spot_x":675.4646606445312,"spot_y":-1.7994552850723267,"dest_x":675.4646606445312,"dest_y":-1.7994552850723267,"dest_z":468.4052734375,"detoured":fa
+== pull 3 (i2) t=0.0s Ithraz Clotted Bolt on Relgakc
+       0.0 d= 46.2 pull/stats {"encounter":3,"primary":"Intellect","primary_value":2693,"crit":202,"haste":709,"mastery":1132,"versatility":366,"stamina":37526,"item_level":300.6,"mana":262500,"mana_m
+== pull 2 (i3) t=124.1s Ithraz Clotted Bolt on Dalithd
+     119.5 d= 17.1 encounter/stand {"kind":"cleave","encounter":3421,"target":"Ithraz","other":"Vexhul","spot_x":679.4505004882812,"spot_y":-0.2621406614780426,"spot_yd":3.875005006790161,"target_yd":17.13
+     120.0 d= 17.1 pull/engaged {"group":"Party-0-000000000006","instance_id":3,"entry":264023,"name":"Spawn of Vexhul","spawn_id":0,"guid":"Creature-0-1-3004-0-264023-000000025E","victim":"Boushorthd",
+     120.0 d= 17.1 pull/engaged {"group":"Party-0-000000000006","instance_id":3,"entry":264023,"name":"Spawn of Vexhul","spawn_id":0,"guid":"Creature-0-1-3004-0-264023-000000025F","victim":"Boushorthd",
+     120.0 d= 17.1 pull/engaged {"group":"Party-0-000000000006","instance_id":3,"entry":264023,"name":"Spawn of Vexhul","spawn_id":0,"guid":"Creature-0-1-3004-0-264023-0000000260","victim":"Boushorthd",
+     120.0 d= 17.1 pull/add {"group":"Party-0-000000000006","instance_id":3,"pull_n":1,"entry":264023,"name":"Spawn of Vexhul","spawn_id":0,"link":"none","tank_yd":46.777305603027344,"nearest_member
+     120.0 d= 17.1 pull/add {"group":"Party-0-000000000006","instance_id":3,"pull_n":1,"entry":264023,"name":"Spawn of Vexhul","spawn_id":0,"link":"none","tank_yd":49.912601470947266,"nearest_member
+     120.0 d= 17.1 pull/add {"group":"Party-0-000000000006","instance_id":3,"pull_n":1,"entry":264023,"name":"Spawn of Vexhul","spawn_id":0,"link":"none","tank_yd":50.5799674987793,"nearest_member_y
+     121.2 d= 17.1 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     124.1 d= 31.1 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":1.377115249633789,"out_s":0.008999999612569809,"combat_s":85.09500122070312}
+     125.4 d= 31.0 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Ithraz","entry":257368,"out_s":1.350000023841858,"combat_s":86.4469985961914}
+== pull 3 (i2) t=124.4s Ithraz Clotted Bolt on Rilaglouc
+     119.5 d= 21.4 encounter/stand {"kind":"cleave","encounter":3421,"target":"Ithraz","other":"Vexhul","spot_x":676.422607421875,"spot_y":2.709693431854248,"spot_yd":2.4338595867156982,"target_yd":21.4233
+     120.8 d= 21.4 encounter/priority_mark {"encounter":3421,"icon":7,"entry":264023,"target":"Spawn of Vexhul","target_guid":"Creature-0-1-3004-0-264023-000000037B","rank":0,"home_yd":57.07333755493164,"adds":3,"
+     121.2 d= 21.4 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     123.2 d= 30.6 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":1.367300033569336,"out_s":0.009999999776482582,"combat_s":85.05599975585938}
+     125.8 d= 38.5 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":4606,"refused":0}
+     125.8 d= 38.5 encounter/priority_mark {"encounter":3421,"icon":7,"entry":264023,"target":"Spawn of Vexhul","target_guid":"Creature-0-1-3004-0-264023-000000037D","rank":0,"home_yd":63.09926223754883,"adds":1,"
+     125.8 d= 38.5 encounter/stand {"kind":"cleave","encounter":3421,"target":"Ithraz","other":"Vexhul","spot_x":703.42138671875,"spot_y":2.9620087146759033,"spot_yd":37.25628662109375,"target_yd":38.51610
+     125.8 d= 38.5 encounter/move {"why":"cleave_spot","spot_x":703.42138671875,"spot_y":2.9620087146759033,"dest_x":703.42138671875,"dest_y":2.9620087146759033,"dest_z":466.22161865234375,"detoured":fals
+== pull 1 (i1) t=131.8s Ithraz Clotted Bolt on Vlaetheikb
+     129.3 d= 31.1 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":8094,"refused":0}
+     129.3 d= 31.1 encounter/priority_mark {"encounter":3421,"icon":7,"entry":264023,"target":"Spawn of Vexhul","target_guid":"Creature-0-1-3004-0-264023-0000000252","rank":0,"home_yd":58.6082649230957,"adds":2,"w
+     129.3 d= 31.1 encounter/tank_swap {"encounter":3421,"boss":"Ithraz","from":"Dalithb","why":"stacks","aura":1289092,"from_stacks":3,"own_stacks":0,"taunt":6795,"result":"taunted","cast_result":0}
+     129.3 d= 31.1 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":679.4645385742188,"spot_y":-1.7620751857757568,"spot_yd":11.095781326293945,"target_yd":12.6
+     129.3 d= 31.1 encounter/move {"why":"cleave_spot","spot_x":679.4645385742188,"spot_y":-1.7620751857757568,"dest_x":679.4645385742188,"dest_y":-1.7620751857757568,"dest_z":468.4052734375,"detoured":fa
+     130.2 d= 23.7 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1499,"in_combat":true}
+     132.9 d= 28.5 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":2713,"refused":0}
+     132.9 d= 28.5 encounter/move {"why":"cleave_spot","spot_x":678.4364624023438,"spot_y":1.2284488677978516,"dest_x":678.4364624023438,"dest_y":1.2284488677978516,"dest_z":468.4052734375,"detoured":fals
+     132.9 d= 28.5 spacing/out_of_melee {"what":"summary","strategy":"native","out_s":0,"combat_s":96.74600219726562,"closes":0,"enemy":"Vexhul"}
+== pull 1 (i1) t=132.1s Vexhul Concentrated Spittle on Dalithb
+     125.3 d= 22.7 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":764,"refused":0}
+     125.3 d= 22.7 encounter/move {"why":"cleave_spot","spot_x":703.4494018554688,"spot_y":-0.037860482931137085,"dest_x":703.4494018554688,"dest_y":-0.037860482931137085,"dest_z":466.22161865234375,"deto
+     125.4 d= 22.4 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     130.1 d= 16.4 spacing/step_back {"what":"escape_too_far","target":"Ithraz","entry":257368,"source":"Congealed Gore","spell":"Congealed Gore","radius":4,"limit_yd":31.70833396911621,"in_melee":true,"chos
+     130.1 d= 16.4 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":4639,"refused":0}
+     130.1 d= 16.4 encounter/tank_swap {"encounter":3421,"boss":"Vexhul","from":"Vlaetheikb","why":"one_boss_each","aura":1289092,"from_stacks":0,"own_stacks":3,"taunt":355,"result":"taunted","cast_result":0}
+     130.1 d= 16.4 pull/hold_spot {"group":"Party-0-000000000002","instance_id":1,"result":"returning","pull_n":1,"spot_x":665.7928466796875,"spot_y":0.2167729139328003,"spot_yd":17.43328285217285,"target
+     130.1 d= 16.4 spacing/out_of_melee {"what":"summary","strategy":"native","out_s":3.4159998893737793,"combat_s":92.88899993896484,"closes":3,"enemy":"Ithraz"}
+     130.1 d= 16.4 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Spawn of Vexhul","entry":264023,"distance":46.21929168701172,"out_s":0,"combat_s":0}
+     130.1 d= 16.4 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     130.2 d= 16.8 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":121,"refused":0}
+     130.2 d= 17.0 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     131.0 d= 23.5 spacing/out_of_melee {"what":"summary","strategy":"native","out_s":0.9049999713897705,"combat_s":0.9049999713897705,"closes":0,"enemy":"Spawn of Vexhul"}
+     131.9 d= 31.0 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":1.3724117279052734,"out_s":0.009999999776482582,"combat_s":0.6890000104904175}
+== pull 1 (i1) t=134.3s Vexhul Concentrated Spittle on Dalithb
+     130.1 d= 16.4 spacing/step_back {"what":"escape_too_far","target":"Ithraz","entry":257368,"source":"Congealed Gore","spell":"Congealed Gore","radius":4,"limit_yd":31.70833396911621,"in_melee":true,"chos
+     130.1 d= 16.4 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":4639,"refused":0}
+     130.1 d= 16.4 encounter/tank_swap {"encounter":3421,"boss":"Vexhul","from":"Vlaetheikb","why":"one_boss_each","aura":1289092,"from_stacks":0,"own_stacks":3,"taunt":355,"result":"taunted","cast_result":0}
+     130.1 d= 16.4 pull/hold_spot {"group":"Party-0-000000000002","instance_id":1,"result":"returning","pull_n":1,"spot_x":665.7928466796875,"spot_y":0.2167729139328003,"spot_yd":17.43328285217285,"target
+     130.1 d= 16.4 spacing/out_of_melee {"what":"summary","strategy":"native","out_s":3.4159998893737793,"combat_s":92.88899993896484,"closes":3,"enemy":"Ithraz"}
+     130.1 d= 16.4 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Spawn of Vexhul","entry":264023,"distance":46.21929168701172,"out_s":0,"combat_s":0}
+     130.1 d= 16.4 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     130.2 d= 16.8 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":121,"refused":0}
+     130.2 d= 17.0 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     131.0 d= 23.5 spacing/out_of_melee {"what":"summary","strategy":"native","out_s":0.9049999713897705,"combat_s":0.9049999713897705,"closes":0,"enemy":"Spawn of Vexhul"}
+     131.9 d= 31.0 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":1.3724117279052734,"out_s":0.009999999776482582,"combat_s":0.6890000104904175}
+== pull 2 (i3) t=186.5s Vexhul Concentrated Spittle on Dalithd
+     185.3 d= 63.2 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":18.118000030517578,"combat_s":53.150001525878906}
+     185.3 d= 63.1 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":1.3348445892333984,"out_s":18.128000259399414,"combat_s":53.15999984741211}
+     185.4 d= 63.1 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":18.201000213623047,"combat_s":53.244998931884766}
+     185.4 d= 63.1 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":1.34405517578125,"out_s":18.207000732421875,"combat_s":53.27299880981445}
+     185.7 d= 63.1 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":18.458999633789062,"combat_s":53.53499984741211}
+     186.4 d= 66.9 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":37.03807830810547,"out_s":18.47800064086914,"combat_s":54.22800064086914}
+     186.8 d= 64.2 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":18037,"refused":0}
+     186.8 d= 64.2 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":703.4494018554688,"spot_y":-0.037860482931137085,"spot_yd":69.49478149414062,"target_yd":64.
+     186.8 d= 64.2 encounter/move {"why":"cleave_spot","spot_x":703.4494018554688,"spot_y":-0.037860482931137085,"dest_x":703.4494018554688,"dest_y":-0.037860482931137085,"dest_z":466.22161865234375,"deto
+     188.0 d= 56.2 encounter/move {"why":"cleave_spot","spot_x":703.4494018554688,"spot_y":-0.037860482931137085,"dest_x":703.4494018554688,"dest_y":-0.037860482931137085,"dest_z":466.22161865234375,"deto
+== pull 3 (i2) t=186.5s Vexhul Concentrated Spittle on Rilaglouc
+     179.6 d= 62.9 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":11.11299991607666,"combat_s":51.44900131225586}
+     183.6 d= 64.2 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     184.7 d= 72.1 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":1140,"refused":0}
+     186.4 d= 73.5 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     186.4 d= 73.5 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":44.10370635986328,"out_s":11.130999565124512,"combat_s":58.185001373291016}
+     186.9 d= 69.9 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":481,"refused":0}
+     186.9 d= 69.9 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"spot_yd":50.673099517822266,"target_yd":69.9
+     186.9 d= 69.9 encounter/move {"why":"cleave_spot","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"dest_x":676.4786376953125,"dest_y":-3.2900447845458984,"dest_z":468.4052734375,"detoured":fa
+     187.9 d= 62.3 encounter/move {"why":"cleave_spot","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"dest_x":676.4786376953125,"dest_y":-3.2900447845458984,"dest_z":468.4052734375,"detoured":fa
+== pull 3 (i2) t=189.3s Vexhul Concentrated Spittle on Rilaglouc
+     183.6 d= 64.2 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     184.7 d= 72.1 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":1140,"refused":0}
+     186.4 d= 73.5 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     186.4 d= 73.5 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":44.10370635986328,"out_s":11.130999565124512,"combat_s":58.185001373291016}
+     186.9 d= 69.9 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":481,"refused":0}
+     186.9 d= 69.9 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"spot_yd":50.673099517822266,"target_yd":69.9
+     186.9 d= 69.9 encounter/move {"why":"cleave_spot","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"dest_x":676.4786376953125,"dest_y":-3.2900447845458984,"dest_z":468.4052734375,"detoured":fa
+     187.9 d= 62.3 encounter/move {"why":"cleave_spot","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"dest_x":676.4786376953125,"dest_y":-3.2900447845458984,"dest_z":468.4052734375,"detoured":fa
+     188.9 d= 54.7 encounter/move {"why":"cleave_spot","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"dest_x":676.4786376953125,"dest_y":-3.2900447845458984,"dest_z":468.4052734375,"detoured":fa
+     189.9 d= 47.1 encounter/move {"why":"cleave_spot","spot_x":703.4774169921875,"spot_y":-3.037729501724243,"dest_x":703.4774169921875,"dest_y":-3.037729501724243,"dest_z":466.22161865234375,"detoured":
+== pull 4 (i4) t=0.0s Vexhul Concentrated Spittle on Boushorthe
+       0.0 d= 45.8 pull/stats {"encounter":4,"primary":"Strength","primary_value":2452,"crit":761,"haste":370,"mastery":700,"versatility":769,"stamina":40748,"item_level":314.5,"mana":250000,"mana_max
+       0.0 d= 45.8 encounter/stand {"kind":"cleave","encounter":3421,"target":"Ithraz","other":"Vexhul","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"spot_yd":27.191164016723633,"target_yd":43.1
+       0.0 d= 45.8 encounter/move {"why":"cleave_spot","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"dest_x":676.4786376953125,"dest_y":-3.2900447845458984,"dest_z":468.4052734375,"detoured":fa
+== pull 4 (i4) t=0.0s Ithraz Clotted Bolt on Dalithe
+       0.0 d= 34.1 pull/stats {"encounter":4,"primary":"Strength","primary_value":2434,"crit":730,"haste":832,"mastery":831,"versatility":291,"stamina":63813,"item_level":314.6,"mana":0,"mana_max":0}
+       0.0 d= 34.1 encounter/stand {"kind":"cleave","encounter":3421,"target":"Ithraz","other":"Vexhul","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"spot_yd":13.877116203308105,"target_yd":34.0
+       0.0 d= 34.1 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+       0.0 d= 34.1 pull/engaged {"group":"Party-0-000000000002","instance_id":4,"entry":257361,"name":"Vexhul","spawn_id":99401951,"guid":"Creature-0-1-3004-0-257361-00000000AB","victim":"Boushorthe","i
+       0.0 d= 34.1 pull/engaged {"group":"Party-0-000000000002","instance_id":4,"entry":257368,"name":"Ithraz","spawn_id":99401952,"guid":"Creature-0-1-3004-0-257368-000000006D","victim":"Dalithe","in_p
+       0.0 d= 34.1 pull/pull {"group":"Party-0-000000000002","instance_id":4,"result":"pulling","picker":"engaged","entry":257368,"name":"Ithraz","pack":2,"linked":2,"linked_puller_pool":2,"pull_n":1
+       0.0 d= 34.1 pull/hold_spot {"group":"Party-0-000000000002","instance_id":4,"result":"clear","pull_n":1,"spot_x":659.906005859375,"spot_y":2.7007973194122314,"spot_z":468.4052734375,"back_yd":0,"can
+       0.0 d= 34.1 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":4.773036956787109,"out_s":0,"combat_s":0}
+       0.1 d= 33.4 rotation/cast {"what":"moving_cast","spell":355,"line":87}
+       0.1 d= 33.4 rotation/cast {"what":"peel","strategy":"native","spell":355,"target":"Vexhul","target_entry":257361,"target_hp":99.99085998535156,"on":"Boushorthe"}
+       0.5 d= 31.0 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Ithraz","entry":257368,"out_s":0.4690000116825104,"combat_s":0.4779999852180481}
+       1.2 d= 27.0 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+== pull 5 (i6) t=0.0s Vexhul Concentrated Spittle on Dalithg
+      -3.8 d= 54.1 pull/healer_hold {"group":"Party-0-000000000006","instance_id":6,"result":"held","pull_n":0,"healers":3,"waiting":"Theizakg 75% mana 100% health, Tukriachelkg 69% mana 100% health, Traefo
+      -3.6 d= 54.1 pull/healer_hold {"group":"Party-0-000000000006","instance_id":6,"result":"ready","pull_n":0,"seconds":0.244}
+      -3.5 d= 54.0 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1500,"in_combat":false}
+      -2.9 d= 50.7 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":638,"refused":0}
+       0.0 d= 32.3 pull/stats {"encounter":5,"primary":"Strength","primary_value":2434,"crit":730,"haste":832,"mastery":831,"versatility":291,"stamina":63813,"item_level":314.6,"mana":0,"mana_max":0}
+       0.0 d= 32.2 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"spot_yd":9.709256172180176,"target_yd":32.22
+       0.0 d= 32.2 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+       0.0 d= 32.2 pull/engaged {"group":"Party-0-000000000006","instance_id":6,"entry":257368,"name":"Ithraz","spawn_id":99401952,"guid":"Creature-0-1-3004-0-257368-000000006D","victim":"Boushorthg","i
+       0.0 d= 32.2 pull/engaged {"group":"Party-0-000000000006","instance_id":6,"entry":257361,"name":"Vexhul","spawn_id":99401951,"guid":"Creature-0-1-3004-0-257361-00000000AB","victim":"Dalithg","in_p
+       0.0 d= 32.2 pull/pull {"group":"Party-0-000000000006","instance_id":6,"result":"pulling","picker":"engaged","entry":257368,"name":"Ithraz","pack":2,"linked":2,"linked_puller_pool":2,"pull_n":1
+       0.0 d= 32.2 pull/hold_spot {"group":"Party-0-000000000006","instance_id":6,"result":"clear","pull_n":1,"spot_x":663.7467041015625,"spot_y":0,"spot_z":468.4052734375,"back_yd":0,"candidates":9,"trie
+       0.0 d= 32.2 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":2.544239044189453,"out_s":0,"combat_s":0}
+       0.0 d= 32.2 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":2.8911476135253906,"out_s":0,"combat_s":0}
+       0.1 d= 31.5 rotation/cast {"what":"moving_cast","spell":355,"line":87}
+       0.1 d= 31.5 rotation/cast {"what":"peel","strategy":"native","spell":355,"target":"Ithraz","target_entry":257368,"target_hp":99.95116424560547,"on":"Boushorthg"}
+       0.2 d= 31.0 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":0.1809999942779541,"combat_s":0.1899999976158142}
+== pull 5 (i6) t=0.0s Ithraz Clotted Bolt on Boushorthg
+       0.0 d= 40.7 pull/stats {"encounter":5,"primary":"Strength","primary_value":2452,"crit":761,"haste":370,"mastery":700,"versatility":769,"stamina":40748,"item_level":314.5,"mana":250000,"mana_max
+       0.0 d= 40.6 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":676.422607421875,"spot_y":2.709693431854248,"spot_yd":22.55319595336914,"target_yd":40.78854
+       0.0 d= 40.6 encounter/move {"why":"cleave_spot","spot_x":676.422607421875,"spot_y":2.709693431854248,"dest_x":676.422607421875,"dest_y":2.709693431854248,"dest_z":468.4052734375,"detoured":false,"d
+== pull 6 (i5) t=0.0s Vexhul Concentrated Spittle on Relgakf
+       0.0 d= 43.0 pull/stats {"encounter":6,"primary":"Intellect","primary_value":2693,"crit":202,"haste":709,"mastery":1132,"versatility":366,"stamina":37526,"item_level":300.6,"mana":262500,"mana_m
+== pull 4 (i4) t=16.0s Vexhul Concentrated Spittle on Dalithe
+      10.0 d= 21.9 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+      11.5 d= 31.5 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":1.3360881805419922,"out_s":0.009999999776482582,"combat_s":2.4100000858306885}
+      11.8 d= 33.3 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":1737,"refused":0}
+      11.8 d= 33.3 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":703.4494018554688,"spot_y":-0.037860482931137085,"spot_yd":25.23426055908203,"target_yd":33.
+      11.8 d= 33.3 encounter/move {"why":"cleave_spot","spot_x":703.4494018554688,"spot_y":-0.037860482931137085,"dest_x":703.4494018554688,"dest_y":-0.037860482931137085,"dest_z":466.22161865234375,"deto
+      11.8 d= 32.7 encounter/stand {"kind":"cleave_hold","encounter":3421,"spell":1289994,"hazard_x":673.5736694335938,"hazard_y":-0.7171965837478638,"radius":16,"spot_x":703.4494018554688,"spot_y":-0.0378
+      13.0 d= 32.7 encounter/move {"why":"cleave_spot","spot_x":703.4494018554688,"spot_y":-0.037860482931137085,"dest_x":703.4494018554688,"dest_y":-0.037860482931137085,"dest_z":466.22161865234375,"deto
+      13.8 d= 32.7 encounter/stand {"kind":"cleave_hold","encounter":3421,"spell":1289994,"hazard_x":673.5736694335938,"hazard_y":-0.7171965837478638,"radius":16,"spot_x":703.4494018554688,"spot_y":-0.0378
+      14.2 d= 32.7 encounter/move {"why":"cleave_spot","spot_x":703.4494018554688,"spot_y":-0.037860482931137085,"dest_x":703.4494018554688,"dest_y":-0.037860482931137085,"dest_z":466.22161865234375,"deto
+      15.9 d= 32.7 encounter/stand {"kind":"cleave_hold","encounter":3421,"spell":1289994,"hazard_x":673.5736694335938,"hazard_y":-0.7171965837478638,"radius":16,"spot_x":703.4494018554688,"spot_y":-0.0378
+      16.8 d= 32.7 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":703.4494018554688,"spot_y":-0.037860482931137085,"spot_yd":24.81316375732422,"target_yd":32.
+== pull 5 (i6) t=186.5s Vexhul Concentrated Spittle on Dalithg
+     186.0 d= 60.9 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":17654,"refused":0}
+     186.0 d= 60.9 encounter/stand {"kind":"still_boss_home","boss":"Vexhul","boss_home_yd":88.49178314208984,"spot_x":673.4954833984375,"spot_y":-12.39512825012207,"spot_yd":43.808162689208984,"reach":30.
+     186.0 d= 60.9 encounter/move {"why":"still_boss_home","spot_x":673.4954833984375,"spot_y":-12.39512825012207,"dest_x":673.4954833984375,"dest_y":-12.39512825012207,"dest_z":468.4052734375,"detoured":
+     186.3 d= 59.3 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+     187.4 d= 58.9 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":1106,"refused":0}
+     187.4 d= 58.9 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":704.4494018554688,"spot_y":-0.02851548045873642,"spot_yd":63.17123031616211,"target_yd":58.9
+     187.4 d= 58.9 encounter/stand {"kind":"cleave_hold","encounter":3421,"spell":1306876,"hazard_x":645.487060546875,"hazard_y":11.82059097290039,"radius":4,"spot_x":704.4494018554688,"spot_y":-0.02851548
+     187.6 d= 58.9 encounter/move {"why":"cleave_spot","spot_x":704.4494018554688,"spot_y":-0.02851548045873642,"dest_x":704.4494018554688,"dest_y":-0.02851548045873642,"dest_z":466.22161865234375,"detour
+== pull 7 (i7) t=0.0s Vexhul Concentrated Spittle on Dalithh
+       0.0 d= 34.2 pull/stats {"encounter":7,"primary":"Strength","primary_value":2434,"crit":730,"haste":832,"mastery":831,"versatility":291,"stamina":63813,"item_level":314.6,"mana":0,"mana_max":0}
+       0.0 d= 34.1 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"spot_yd":11.067188262939453,"target_yd":34.1
+       0.0 d= 34.1 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+       0.0 d= 34.1 pull/engaged {"group":"Party-0-000000000002","instance_id":7,"entry":257368,"name":"Ithraz","spawn_id":99401952,"guid":"Creature-0-1-3004-0-257368-000000006D","victim":"Boushorthh","i
+       0.0 d= 34.1 pull/engaged {"group":"Party-0-000000000002","instance_id":7,"entry":257361,"name":"Vexhul","spawn_id":99401951,"guid":"Creature-0-1-3004-0-257361-00000000AB","victim":"Dalithh","in_p
+       0.0 d= 34.1 pull/pull {"group":"Party-0-000000000002","instance_id":7,"result":"pulling","picker":"engaged","entry":257368,"name":"Ithraz","pack":2,"linked":2,"linked_puller_pool":2,"pull_n":1
+       0.0 d= 34.1 pull/hold_spot {"group":"Party-0-000000000002","instance_id":7,"result":"clear","pull_n":1,"spot_x":662.5772094726562,"spot_y":1.7430734634399414,"spot_z":468.4052734375,"back_yd":0,"ca
+       0.0 d= 34.1 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":2.7530059814453125,"out_s":0,"combat_s":0}
+       0.0 d= 34.1 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":4.776897430419922,"out_s":0,"combat_s":0}
+       0.1 d= 33.8 rotation/cast {"what":"moving_cast","spell":355,"line":87}
+       0.1 d= 33.8 rotation/cast {"what":"peel","strategy":"native","spell":355,"target":"Ithraz","target_entry":257368,"target_hp":99.97835540771484,"on":"Boushorthh"}
+       0.4 d= 31.0 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":0.4000000059604645,"combat_s":0.41100001335144043}
+       1.1 d= 26.2 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+== pull 7 (i7) t=0.0s Ithraz Clotted Bolt on Boushorthh
+       0.0 d= 41.3 pull/stats {"encounter":7,"primary":"Strength","primary_value":2435,"crit":761,"haste":370,"mastery":700,"versatility":769,"stamina":40729,"item_level":314.5,"mana":250000,"mana_max
+       0.0 d= 41.2 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":676.422607421875,"spot_y":2.709693431854248,"spot_yd":23.966541290283203,"target_yd":43.2885
+       0.0 d= 41.2 encounter/move {"why":"cleave_spot","spot_x":676.422607421875,"spot_y":2.709693431854248,"dest_x":676.422607421875,"dest_y":2.709693431854248,"dest_z":468.4052734375,"detoured":false,"d
+== pull 8 (i9) t=0.0s Vexhul Concentrated Spittle on Boushorthj
+       0.0 d= 39.6 pull/stats {"encounter":8,"primary":"Strength","primary_value":2435,"crit":761,"haste":370,"mastery":700,"versatility":769,"stamina":40729,"item_level":314.5,"mana":250000,"mana_max
+       0.0 d= 39.6 encounter/stand {"kind":"cleave","encounter":3421,"target":"Ithraz","other":"Vexhul","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"spot_yd":21.10772705078125,"target_yd":38.79
+       0.0 d= 39.6 encounter/move {"why":"cleave_spot","spot_x":676.4786376953125,"spot_y":-3.2900447845458984,"dest_x":676.4786376953125,"dest_y":-3.2900447845458984,"dest_z":468.4052734375,"detoured":fa
+== pull 9 (i8) t=0.0s Vexhul Concentrated Spittle on Relgaki
+       0.0 d= 40.0 pull/stats {"encounter":9,"primary":"Intellect","primary_value":2693,"crit":202,"haste":709,"mastery":1132,"versatility":366,"stamina":37526,"item_level":300.6,"mana":262500,"mana_m
+== pull 8 (i9) t=59.6s Ithraz Clotted Bolt on Dalithj
+      54.0 d= 19.5 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+      54.0 d= 19.5 owner/release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":22,"refused":0}
+      54.0 d= 19.5 encounter/move {"why":"cleave_spot","spot_x":703.4494018554688,"spot_y":-0.037860482931137085,"dest_x":703.4494018554688,"dest_y":-0.037860482931137085,"dest_z":466.22161865234375,"deto
+      54.2 d= 18.6 owner/claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+      58.1 d= 31.5 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":1.4041900634765625,"out_s":0.009999999776482582,"combat_s":20.92799949645996}
+      60.3 d= 31.4 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Ithraz","entry":257368,"out_s":2.1549999713897705,"combat_s":23.08300018310547}
+== pull 10 (i12) t=0.0s Vexhul Concentrated Spittle on Dalithm
+      -3.6 d= 54.1 pull/healer_hold {"group":"Party-0-000000000006","instance_id":12,"result":"held","pull_n":0,"healers":3,"waiting":"Theizakm 68% mana 100% health, Tukriachelkm 69% mana 100% health, Traef
+      -3.2 d= 54.1 pull/healer_hold {"group":"Party-0-000000000006","instance_id":12,"result":"ready","pull_n":0,"seconds":0.386}
+      -3.2 d= 54.0 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1499,"in_combat":false}
+      -2.6 d= 50.7 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":635,"refused":0}
+       0.0 d= 34.2 pull/stats {"encounter":10,"primary":"Strength","primary_value":2434,"crit":730,"haste":832,"mastery":831,"versatility":291,"stamina":63813,"item_level":314.6,"mana":0,"mana_max":0}
+       0.0 d= 34.1 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"spot_yd":11.911844253540039,"target_yd":34.1
+       0.0 d= 34.1 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+       0.0 d= 34.1 pull/engaged {"group":"Party-0-000000000006","instance_id":12,"entry":257368,"name":"Ithraz","spawn_id":99401952,"guid":"Creature-0-1-3004-0-257368-000000006D","victim":"Boushorthm","
+       0.0 d= 34.1 pull/engaged {"group":"Party-0-000000000006","instance_id":12,"entry":257361,"name":"Vexhul","spawn_id":99401951,"guid":"Creature-0-1-3004-0-257361-00000000AB","victim":"Dalithm","in_
+       0.0 d= 34.1 pull/pull {"group":"Party-0-000000000006","instance_id":12,"result":"pulling","picker":"engaged","entry":257368,"name":"Ithraz","pack":2,"linked":2,"linked_puller_pool":2,"pull_n":
+       0.0 d= 34.1 pull/hold_spot {"group":"Party-0-000000000006","instance_id":12,"result":"clear","pull_n":1,"spot_x":661.5431518554688,"spot_y":0,"spot_z":468.4052734375,"back_yd":0,"candidates":8,"tri
+       0.0 d= 34.1 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":4.457611083984375,"out_s":0,"combat_s":0}
+       0.0 d= 34.1 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":4.793849945068359,"out_s":0,"combat_s":0}
+       0.1 d= 33.8 rotation/cast {"what":"moving_cast","spell":355,"line":87}
+       0.1 d= 33.8 rotation/cast {"what":"peel","strategy":"native","spell":355,"target":"Ithraz","target_entry":257368,"target_hp":100,"on":"Boushorthm"}
+       0.5 d= 31.0 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":0.42800000309944153,"combat_s":0.4390000104904175}
+       1.1 d= 26.6 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+== pull 10 (i12) t=0.0s Ithraz Clotted Bolt on Boushorthm
+       0.0 d= 43.3 pull/stats {"encounter":10,"primary":"Strength","primary_value":2435,"crit":761,"haste":370,"mastery":700,"versatility":769,"stamina":40729,"item_level":314.5,"mana":250000,"mana_ma
+       0.0 d= 43.1 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":676.422607421875,"spot_y":2.709693431854248,"spot_yd":25.42844581604004,"target_yd":43.69939
+       0.0 d= 43.1 encounter/move {"why":"cleave_spot","spot_x":676.422607421875,"spot_y":2.709693431854248,"dest_x":676.422607421875,"dest_y":2.709693431854248,"dest_z":468.4052734375,"detoured":false,"d
+== pull 11 (i10) t=0.0s Vexhul Concentrated Spittle on Dalithk
+      -4.4 d= 54.1 pull/healer_hold {"group":"Party-0-000000000002","instance_id":10,"result":"held","pull_n":0,"healers":3,"waiting":"Theizakk 69% mana 100% health, Tukriachelkk 78% mana 100% health, Traef
+      -3.4 d= 54.1 pull/healer_hold {"group":"Party-0-000000000002","instance_id":10,"result":"ready","pull_n":0,"seconds":1.02}
+      -3.3 d= 54.0 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1500,"in_combat":false}
+      -2.7 d= 50.7 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":636,"refused":0}
+       0.0 d= 33.4 pull/stats {"encounter":11,"primary":"Strength","primary_value":2450,"crit":730,"haste":832,"mastery":831,"versatility":291,"stamina":63841,"item_level":314.6,"mana":0,"mana_max":0}
+       0.0 d= 33.3 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"spot_yd":10.994534492492676,"target_yd":33.3
+       0.0 d= 33.3 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+       0.0 d= 33.3 pull/engaged {"group":"Party-0-000000000002","instance_id":10,"entry":257368,"name":"Ithraz","spawn_id":99401952,"guid":"Creature-0-1-3004-0-257368-000000006D","victim":"Boushorthk","
+       0.0 d= 33.3 pull/engaged {"group":"Party-0-000000000002","instance_id":10,"entry":257361,"name":"Vexhul","spawn_id":99401951,"guid":"Creature-0-1-3004-0-257361-00000000AB","victim":"Dalithk","in_
+       0.0 d= 33.3 pull/pull {"group":"Party-0-000000000002","instance_id":10,"result":"pulling","picker":"engaged","entry":257368,"name":"Ithraz","pack":2,"linked":2,"linked_puller_pool":2,"pull_n":
+       0.0 d= 33.3 pull/hold_spot {"group":"Party-0-000000000002","instance_id":10,"result":"clear","pull_n":1,"spot_x":662.4608154296875,"spot_y":0,"spot_z":468.4052734375,"back_yd":0,"candidates":9,"tri
+       0.0 d= 33.3 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":3.656414031982422,"out_s":0,"combat_s":0}
+       0.0 d= 33.3 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":4.000629425048828,"out_s":0,"combat_s":0}
+       0.1 d= 32.6 rotation/cast {"what":"moving_cast","spell":355,"line":87}
+       0.1 d= 32.6 rotation/cast {"what":"peel","strategy":"native","spell":355,"target":"Ithraz","target_entry":257368,"target_hp":99.9822006225586,"on":"Boushorthk"}
+       0.3 d= 31.0 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":0.3089999854564667,"combat_s":0.3190000057220459}
+       1.1 d= 25.4 encounter/move {"why":"cleave_spot","spot_x":673.4507446289062,"spot_y":-0.3182107210159302,"dest_x":673.4507446289062,"dest_y":-0.3182107210159302,"dest_z":468.4052734375,"detoured":fa
+== pull 11 (i10) t=0.0s Ithraz Clotted Bolt on Boushorthk
+       0.0 d= 41.7 pull/stats {"encounter":11,"primary":"Strength","primary_value":2435,"crit":761,"haste":370,"mastery":700,"versatility":769,"stamina":40729,"item_level":314.5,"mana":250000,"mana_ma
+       0.0 d= 41.5 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":676.422607421875,"spot_y":2.709693431854248,"spot_yd":23.91658592224121,"target_yd":42.59387
+       0.0 d= 41.5 encounter/move {"why":"cleave_spot","spot_x":676.422607421875,"spot_y":2.709693431854248,"dest_x":676.422607421875,"dest_y":2.709693431854248,"dest_z":468.4052734375,"detoured":false,"d
+== pull 12 (i11) t=0.0s Vexhul Concentrated Spittle on Haethall
+      -3.3 d= 54.0 owner/claim {"owner":"liquid","caller":"UpdateLiquidHazard","until_ms":1500,"in_combat":false}
+      -2.7 d= 50.7 owner/release {"owner":"liquid","caller":"UpdateLiquidHazard","why":"ended","held_ms":601,"refused":0}
+       0.0 d= 32.1 pull/stats {"encounter":12,"primary":"Strength","primary_value":2084,"crit":738,"haste":379,"mastery":1041,"versatility":235,"stamina":48848,"item_level":298.8,"mana":250000,"mana_m
+       0.0 d= 32.0 encounter/stand {"kind":"cleave","encounter":3421,"target":"Vexhul","other":"Ithraz","spot_x":675.4646606445312,"spot_y":-1.7994552850723267,"spot_yd":11.634143829345703,"target_yd":32.0
+       0.0 d= 32.0 encounter/move {"why":"cleave_spot","spot_x":675.4646606445312,"spot_y":-1.7994552850723267,"dest_x":675.4646606445312,"dest_y":-1.7994552850723267,"dest_z":468.4052734375,"detoured":fa
+       0.0 d= 32.0 pull/engaged {"group":"Party-0-000000000004","instance_id":11,"entry":257368,"name":"Ithraz","spawn_id":99401952,"guid":"Creature-0-1-3004-0-257368-000000006D","victim":"Relgakl","in_
+       0.0 d= 32.0 pull/engaged {"group":"Party-0-000000000004","instance_id":11,"entry":257361,"name":"Vexhul","spawn_id":99401951,"guid":"Creature-0-1-3004-0-257361-00000000AB","victim":"Haethall","in
+       0.0 d= 32.0 pull/pull {"group":"Party-0-000000000004","instance_id":11,"result":"pulling","picker":"engaged","entry":257368,"name":"Ithraz","pack":2,"linked":2,"linked_puller_pool":2,"pull_n":
+       0.0 d= 32.0 pull/hold_spot {"group":"Party-0-000000000004","instance_id":11,"result":"clear","pull_n":1,"spot_x":663.9705200195312,"spot_y":0,"spot_z":468.4052734375,"back_yd":0,"candidates":9,"tri
+       0.0 d= 32.0 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Ithraz","entry":257368,"distance":2.3519973754882812,"out_s":0,"combat_s":0}
+       0.0 d= 32.0 spacing/out_of_melee {"what":"out","strategy":"native","enemy":"Vexhul","entry":257361,"distance":2.688823699951172,"out_s":0,"combat_s":0}
+       0.1 d= 31.4 rotation/cast {"what":"moving_cast","spell":62124,"line":81}
+       0.1 d= 31.4 rotation/cast {"what":"peel","strategy":"native","spell":62124,"target":"Ithraz","target_entry":257368,"target_hp":99.87518310546875,"on":"Relgakl"}
+       0.2 d= 31.0 spacing/out_of_melee {"what":"closed","strategy":"native","enemy":"Vexhul","entry":257361,"out_s":0.12800000607967377,"combat_s":0.14100000262260437}
+       1.1 d= 24.4 encounter/move {"why":"cleave_spot","spot_x":675.4646606445312,"spot_y":-1.7994552850723267,"dest_x":675.4646606445312,"dest_y":-1.7994552850723267,"dest_z":468.4052734375,"detoured":fa
+== pull 12 (i11) t=0.0s Ithraz Clotted Bolt on Relgakl
+       0.0 d= 48.5 pull/stats {"encounter":12,"primary":"Intellect","primary_value":2693,"crit":202,"haste":709,"mastery":1132,"versatility":366,"stamina":37526,"item_level":300.6,"mana":262500,"mana_
