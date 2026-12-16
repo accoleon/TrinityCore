@@ -1467,6 +1467,20 @@ private:
         Position DetourSpot;
     };
     MeleeFallback _meleeFallback;
+    /// The dry melee spot that replaces a chase whose spot lies in a liquid that hurts the bot: its target and where the
+    /// target stood at the pick, the spot, whether it is only the dry edge nearest the target (no dry spot in melee reach),
+    /// and the next test.
+    struct MeleeDrySpot
+    {
+        bool Has = false;
+        bool Edge = false;
+        ObjectGuid Target;
+        Position TargetPos;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        uint32 TestMs = 0;
+        uint32 LogMs = 0;
+    };
+    MeleeDrySpot _meleeDry;
     uint32 _encounterReachHoldLogMs = 0;
     /// @return true when \a target is held by another party member in an instance with a live healer; \a healerAt
     /// is the healer bot's spot when it has one, else where it stands.
@@ -1516,6 +1530,14 @@ private:
     /// The installed angled chase stands out of reach: when its spot is not reached, the first spot round the target that
     /// is (`_meleeFallback`), else the plain chase when that reaches; \a wantAngle, \a wantTolerance and \a wantBehind follow.
     void MeleeReachFallback(Unit* target, float& wantAngle, float& wantTolerance, bool& wantBehind);
+    /// The melee chase of \a target at relative angle \a wantRel ends in a liquid that hurts the bot (the core's harmful
+    /// magma/slime test the liquid step-out reads): the bot walks to the nearest dry spot in melee reach of the target, any
+    /// angle, the front arc last for a non-tank; with none, to the dry edge nearest the target, and a non-tank takes another
+    /// enemy of the fight that stands dry. Re-tested when the target moves or turns and every second.
+    /// @return true while the dry spot owns the bot's movement.
+    bool UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank);
+    /// Whether a unit standing at (x, y, z) is in contact with a liquid that hurts the bot.
+    bool SpotInHarmfulLiquid(float x, float y, float z) const;
 
     /// The facing hold of the cast in progress (`NoteFacingCastStart`).
     struct FaceHold
