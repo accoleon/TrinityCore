@@ -20,6 +20,7 @@
 
 #include "Conversation.h"
 #include "CreatureAIImpl.h"
+#include "GameTime.h"
 #include "Log.h"
 #include "Unit.h"
 
@@ -218,8 +219,8 @@ enum TheVenomousAbyssConversations : uint32
 inline bool PlayVenomousAbyssConversation(Unit* source, uint32 conversationId, uint32 firstLineId)
 {
     Conversation* conversation = Conversation::CreateConversation(conversationId, source, source->GetPosition(), ObjectGuid::Empty);
-    TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: conversation {} (line {}) {} at {} ({})", conversationId, firstLineId,
-        conversation ? "plays" : "FAILED", source->GetName(), source->GetEntry());
+    TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: conversation {} (line {}) {} at {} ({}) t={}", conversationId, firstLineId,
+        conversation ? "plays" : "FAILED", source->GetName(), source->GetEntry(), GameTime::GetGameTimeMS());
     return conversation != nullptr;
 }
 

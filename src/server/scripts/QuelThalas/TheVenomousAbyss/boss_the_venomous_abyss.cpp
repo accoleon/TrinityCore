@@ -1129,7 +1129,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
 
     void JustDied(Unit* killer) override
     {
-        Talk(3);
+        SayLine(3);
         DimSarcophagi();
         VenomousAbyssBossAI::JustDied(killer);
     }
@@ -1478,6 +1478,13 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
         }
     }
 
+    // A lone creature_text line (a group without a ConversationLine), logged with the game time.
+    void SayLine(uint8 group)
+    {
+        Talk(group);
+        TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) says creature_text group {} t={}", me->GetName(), me->GetEntry(), group, GameTime::GetGameTimeMS());
+    }
+
     void Play(uint32 conversationId, uint32 firstLineId) { PlayVenomousAbyssConversation(me, conversationId, firstLineId); }
 
     // Before the pull she taunts the raid once it nears the Soulcoil Well: three conversations, 11.4 s and 19.1 s apart.
@@ -1537,7 +1544,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                     // Five Rites: the aura ticks as it lands and once a second for its 4 s.
                     Cast(SPELL_SOULCOIL_IGNITION, me, true);
                     if (_ignitionCount < 2)
-                        Talk(_ignitionCount);
+                        SayLine(_ignitionCount);
                     Milliseconds const next = ++_ignitionCount == 1 ? NekzaliTimers::IgnitionFirstRepeat : NekzaliTimers::IgnitionRepeat;
                     events.ScheduleEvent(EVENT_IGNITION_PRECAST, next - NekzaliTimers::IgnitionPrecastCast);
                     break;
@@ -1608,10 +1615,10 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                     Play(CONVERSATION_JAWAE_ANSWER, 97721);
                     break;
                 case EVENT_UNCOILING_TALK:
-                    Talk(2);
+                    SayLine(2);
                     break;
                 case EVENT_STAGE_TWO_AMANI_TALK:
-                    Talk(4);
+                    SayLine(4);
                     break;
                 case EVENT_RITUAL_CHANNEL:
                     // She retreats to the Soulcoil Well while the Echoes of Jawae are called.
