@@ -655,6 +655,8 @@ private:
         /// current guide step; `PickNextPack(onTheWay)` passes over them.
         std::set<ObjectGuid> EngagedSeen;   // the creatures that have attacked a member in the current fight (Group.pull.engaged); bot-state: owner Run
         std::set<ObjectGuid> PullSkip;   // bot-state: owner Run
+        /// Boss-room creatures `PickBossRoomTrash` found out of the puller's reach and named.
+        std::set<ObjectGuid> BossRoomUnreachable;   // bot-state: owner Run
         uint32 Pulls = 0;
         uint32 Kills = 0;
         uint32 Deaths = 0;
@@ -1482,7 +1484,7 @@ private:
     /// `PickNextPack`, so a guide step never stops the run dead.
     ///
     /// A boss head is pulled only once its room is clear: a fightable un-engaged creature within
-    /// `Bot.Dungeon.BossRoomClearRange` of the boss, within `BOT_DUNGEON_PATH_AGGRO_HEIGHT` of its height and in its
+    /// `Bot.Dungeon.BossRoomClearRange` of the edge of the boss or of another living boss of its encounter, within `BOT_DUNGEON_PATH_AGGRO_HEIGHT` of its height and in its
     /// line of sight, that is no encounter boss and no guide kill target, is returned instead with its pack (\a bossRoom set).
     /// When the density gate refuses that pack, the boss is returned with \a bossRoomHold set: the caller holds it for at
     /// most `Bot.Dungeon.PullTimeoutSeconds`, then pulls it.
@@ -1495,6 +1497,9 @@ private:
     /// of (\a x, \a y) and `BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT` of \a z as the guide order's encounter goes in progress,
     /// and one summary line; written once per order.
     void LogBossPullTrash(Player* bot, Run& run, BotGuideStep const& step, float x, float y, float z);
+    /// The state of the instance boss a kill order ends with: its linked encounter's, or the one the instance script
+    /// maps its creature to; TO_BE_DECIDED when neither.
+    uint32 KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step) const;
 
     Creature* PickBossRoomTrash(Player* bot, Run& run, Creature* boss, std::vector<ObjectGuid> const& bossPack,
         PullDensity const& density, std::vector<ObjectGuid>& outPack, bool& refused);
