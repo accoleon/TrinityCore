@@ -492,6 +492,9 @@ namespace
     // or the walk cannot reach it) is given up, so the march never walks at an unreachable target for ever.
     constexpr uint32 BOT_DUNGEON_GATE_STALL_MS = 120000;
     constexpr uint32 BOT_DUNGEON_GATE_MAX_FAILS = 5;
+    // A held use: a member sent walking to the spawn holds its feet for the walk and is not asked again for this long, so
+    // the members already in reach start their channels meanwhile.
+    constexpr uint32 BOT_DUNGEON_GATE_HELD_WALK_MS = 3000;
     constexpr float BOT_DUNGEON_NAV_ARRIVE_YARDS = 3.0f;
     constexpr uint32 BOT_DUNGEON_NAV_REPROBE_MS = 1000;
     constexpr uint32 BOT_DUNGEON_NAV_REEMIT_MS = 250;
@@ -7719,6 +7722,12 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
         if (heldSpell && (sBotRotationMgr->IsPartyHealer(member) || member->IsInCombat() || member->HasAura(heldSpell)
             || member->GetCurrentSpell(CURRENT_CHANNELED_SPELL)))
             continue;
+        if (heldSpell)
+        {
+            auto const walked = run.GateHeldWalkMs.find(member->GetGUID());
+            if (walked != run.GateHeldWalkMs.end() && getMSTimeDiff(walked->second, now) < BOT_DUNGEON_GATE_HELD_WALK_MS)
+                continue;
+        }
         float const d = std::hypot(sp.X - member->GetPositionX(), sp.Y - member->GetPositionY());
         if (!user || d < best)
         {
@@ -7769,7 +7778,15 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     };
     if (outcome == BotTravelMgr::HopOutcome::Walk)
     {
-        if (!user->IsInCombat() && (DungeonMoveNeedsIssue(user)))
+        if (heldSpell && !user->IsInCombat())
+        {
+            // The member's follow would take it back to its place in the formation: the walk holds its feet.
+            run.GateHeldWalkMs[user->GetGUID()] = now ? now : 1;
+            if (BotAI* const ai = dynamic_cast<BotAI*>(user->GetAI()))
+                ai->ClaimMove(MoveOwner::Run, "dungeon_gate_held_use", getMSTime() + BOT_DUNGEON_GATE_HELD_WALK_MS);
+            BotSteer::MoveTo(user, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), "dungeon_gate_use");
+        }
+        else if (!user->IsInCombat() && (DungeonMoveNeedsIssue(user)))
             BotSteer::MoveTo(user, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), "dungeon_gate_use");
     }
     else if (outcome == BotTravelMgr::HopOutcome::Executed)
