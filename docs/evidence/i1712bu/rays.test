@@ -1,0 +1,8 @@
+key Escape
+sleep 1
+type .gm on
+type .go xyz 650 0 470 3004 0
+sleep 4
+type /target Vexhul
+type .npc set data 911 0
+sleep 2

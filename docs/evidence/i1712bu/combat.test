@@ -1,0 +1,12 @@
+type .gm off
+type .go xyz 676 -8 468.5 3004 5.82
+sleep 4
+type /target Vexhul
+type /cast Judgment
+type /startattack
+sleep 3
+shot combat-a
+sleep 4
+shot combat-b
+type .gm on
+type .go xyz 560 0 470 3004 0

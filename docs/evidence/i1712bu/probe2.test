@@ -1,0 +1,90 @@
+key Escape
+sleep 1
+type /target Vexhul
+type .npc set data 906 193
+type /target Ithraz
+type .npc set data 906 193
+type /cleartarget
+sleep 3
+shot st-193
+type /target Vexhul
+type .npc set data 906 391
+type /target Ithraz
+type .npc set data 906 391
+type /cleartarget
+sleep 3
+shot st-391
+type /target Vexhul
+type .npc set data 906 422
+type /target Ithraz
+type .npc set data 906 422
+type /cleartarget
+sleep 3
+shot st-422
+type /target Vexhul
+type .npc set data 906 438
+type /target Ithraz
+type .npc set data 906 438
+type /cleartarget
+sleep 3
+shot st-438
+type /target Vexhul
+type .npc set data 906 468
+type /target Ithraz
+type .npc set data 906 468
+type /cleartarget
+sleep 3
+shot st-468
+type /target Vexhul
+type .npc set data 906 469
+type /target Ithraz
+type .npc set data 906 469
+type /cleartarget
+sleep 3
+shot st-469
+type /target Vexhul
+type .npc set data 906 498
+type /target Ithraz
+type .npc set data 906 498
+type /cleartarget
+sleep 3
+shot st-498
+type /target Vexhul
+type .npc set data 906 501
+type /target Ithraz
+type .npc set data 906 501
+type /cleartarget
+sleep 3
+shot st-501
+type /target Vexhul
+type .npc set data 906 564
+type /target Ithraz
+type .npc set data 906 564
+type /cleartarget
+sleep 3
+shot st-564
+type /target Vexhul
+type .npc set data 906 601
+type /target Ithraz
+type .npc set data 906 601
+type /cleartarget
+sleep 3
+shot st-601
+type /target Vexhul
+type .npc set data 906 615
+type /target Ithraz
+type .npc set data 906 615
+type /cleartarget
+sleep 3
+shot st-615
+type /target Vexhul
+type .npc set data 906 638
+type /target Ithraz
+type .npc set data 906 638
+type /cleartarget
+sleep 3
+shot st-638
+type /target Vexhul
+type .npc set data 906 0
+type /target Ithraz
+type .npc set data 906 0

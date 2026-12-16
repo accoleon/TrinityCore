@@ -1,0 +1,11 @@
+key Escape
+type .go xyz 650 0 470 3004 0
+sleep 6
+shot prepull-before
+type /target Vexhul
+type .npc playemote 27
+type /target Ithraz
+type .npc playemote 333
+type /cleartarget
+sleep 3
+shot prepull-emote

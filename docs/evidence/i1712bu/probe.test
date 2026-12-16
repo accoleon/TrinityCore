@@ -1,0 +1,88 @@
+key Escape
+type .gm on
+type .go xyz 650 0 470 3004 0
+sleep 5
+key Escape
+sleep 1
+key Escape
+sleep 1
+key Escape
+sleep 1
+shot probe-base
+type /target Vexhul
+type .npc set data 901 2
+type /target Ithraz
+type .npc set data 901 2
+type /cleartarget
+sleep 4
+shot probe-tierhover
+type /target Vexhul
+type .npc set data 901 0
+type /target Ithraz
+type .npc set data 901 0
+type /target Vexhul
+type .npc set data 901 3
+type /target Ithraz
+type .npc set data 901 3
+type /cleartarget
+sleep 4
+shot probe-tierfly
+type /target Vexhul
+type .npc set data 901 0
+type /target Ithraz
+type .npc set data 901 0
+type /target Vexhul
+type .npc set data 904 1
+type /target Ithraz
+type .npc set data 904 1
+type /cleartarget
+sleep 4
+shot probe-hover
+type /target Vexhul
+type .npc set data 904 0
+type /target Ithraz
+type .npc set data 904 0
+type /target Vexhul
+type .npc set data 907 1290661
+type /target Ithraz
+type .npc set data 907 1290661
+type /cleartarget
+sleep 4
+shot probe-subemerge
+type /target Vexhul
+type .npc set data 908 1290661
+type /target Ithraz
+type .npc set data 908 1290661
+type /target Vexhul
+type .npc set data 907 1293913
+type /target Ithraz
+type .npc set data 907 1293913
+type /cleartarget
+sleep 4
+shot probe-emergeaura
+type /target Vexhul
+type .npc set data 908 1293913
+type /target Ithraz
+type .npc set data 908 1293913
+type /target Vexhul
+type .npc set data 907 1288046
+type /target Ithraz
+type .npc set data 907 1288046
+type /cleartarget
+sleep 4
+shot probe-twins
+type /target Vexhul
+type .npc set data 908 1288046
+type /target Ithraz
+type .npc set data 908 1288046
+type /target Vexhul
+type .npc set data 907 1303055
+type /target Ithraz
+type .npc set data 907 1303055
+type /cleartarget
+sleep 4
+shot probe-dntsub
+type /target Vexhul
+type .npc set data 908 1303055
+type /target Ithraz
+type .npc set data 908 1303055
