@@ -1,0 +1,7 @@
+PASS  1  log  3 >= 3  BotEncounterReport: encounter [0-9]+ 'The Twin Fangs' .* clo
+PASS  2  log  0 == 0  BotEncounterReport: encounter [0-9]+ 'The Twin Fangs' .* clo
+PASS  3  log  0 == 0  casts 1289153 Stone Breaker on none - the slam struck no pla
+PASS  4  log  0 <= 1  casts 1295115 Clotted Bolt
+FAIL  5  log  2 <= 1  casts 1295107 Concentrated Spittle
+PASS  6  log  2 >= 2  BotEncounterReport: encounter [0-9]+ 'Nek'zali the Soulcoile
+check: 5 passed, 1 failed
