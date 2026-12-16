@@ -1,0 +1,9 @@
+# Risen Ghoul Claw 47468 strikes: Sweeping Claws 91778 during Dark Transformation and Claw 91776 outside it, both cast (result 0)
+log "Ghoul Claw: .* transformed 1 result 0 " >= 10
+log "Ghoul Claw: .* transformed 0 result 0 " >= 10
+log "Ghoul Claw: .* result [1-9]" == 0
+# the slice's Lesser Ghoul AI and Claw script are bound
+db world "SELECT COUNT(*) FROM creature_template WHERE entry=237409 AND ScriptName='npc_dk_lesser_ghoul'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=47468 AND ScriptName='spell_dk_ghoul_claw'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_22_world_dk_ghoul_claws.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_18_characters_bot_rotation_unholy_festering_pool.sql'" == 1
