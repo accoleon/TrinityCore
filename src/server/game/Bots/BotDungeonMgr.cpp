@@ -868,6 +868,21 @@ namespace
         return false;
     }
 
+    /// The 2D radius inside which \a creature aggroes on \a unit: the core's test (`Creature::CanStartAttack`,
+    /// `IsWithinDistInMap`) adds both combat reaches to `Creature::GetAttackDistance`, and for a creature with a large
+    /// combat reach (a raid boss scaled up: The Twin Fangs' 17.5 x 1.6) the reaches are most of the radius.
+    float AggroRadius(Creature const* creature, Unit const* unit)
+    {
+        return creature->GetAttackDistance(unit) + creature->GetCombatReach() + unit->GetCombatReach();
+    }
+
+    /// The part of `AggroRadius` past a pair of default-sized units: the clear-spot test's margin
+    /// (`BOT_DUNGEON_CLEAR_SPOT_MARGIN`) already covers a default pair's reaches, not a large creature's.
+    float AggroReachExcess(Creature const* creature, Unit const* unit)
+    {
+        return std::max(0.0f, creature->GetCombatReach() + unit->GetCombatReach() - 2.0f * DEFAULT_PLAYER_COMBAT_REACH);
+    }
+
     /// \a creature is an encounter boss: the dungeon-boss flag, a boss AI the instance script maps to a dungeon
     /// encounter, or the creature the script's object data holds for one of its boss ids (Shadowfang Keep's Baron
     /// Silverlaine 3887 has neither the flag nor a script: `creatureData` maps it to BOSS_BARON_SILVERLAINE).
@@ -1060,7 +1075,7 @@ namespace
         if (!creature || creature->IsInCombat() || creature->IsEngaged())
             return false;
 
-        float const reach = creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
+        float const reach = creature->GetAttackDistance(bot) + AggroReachExcess(creature, bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
         if (uint32 const pathId = PatrolPathOf(creature))
         {
             WaypointPath const* const path = sWaypointMgr->GetPath(pathId);
@@ -7222,7 +7237,7 @@ bool BotDungeonMgr::NearUnengagedBoss(Player* bot, Creature* creature) const
             continue;
         if (std::fabs(boss->GetPositionZ() - creature->GetPositionZ()) > BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT)
             continue;
-        if (creature->GetExactDist2d(boss) <= boss->GetAttackDistance(bot) + BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD)
+        if (creature->GetExactDist2d(boss) <= AggroRadius(boss, bot) + BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD)
             return true;
     }
     return false;
@@ -7257,7 +7272,7 @@ bool BotDungeonMgr::RangedPullable(Player* bot, Run& run, Creature const* creatu
     return false;
 }
 
-void BotDungeonMgr::RangedPullTaunt(Player* bot, Run& run, Unit* target)
+bool BotDungeonMgr::RangedPullTaunt(Player* bot, Run& run, Unit* target)
 {
     uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(bot, BotRotationDsl::DerivedSpell::Taunt);
     if (bot->IsNonMeleeSpellCast(false))
@@ -7278,6 +7293,7 @@ void BotDungeonMgr::RangedPullTaunt(Player* bot, Run& run, Unit* target)
         .Real("target_yd", bot->GetExactDist(target)).Emit();
     if (result == SPELL_CAST_OK && bot->GetVictim() != target)
         bot->Attack(target, false);
+    return result == SPELL_CAST_OK;
 }
 
 void BotDungeonMgr::RangedPullWalkStep(Player* bot, Run& run)
@@ -7292,11 +7308,17 @@ void BotDungeonMgr::RangedPullWalkStep(Player* bot, Run& run)
     SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, bot->GetMap()->GetDifficultyID()) : nullptr;
     bool const arrived = bot->GetExactDist(run.RangedPullX, run.RangedPullY, run.RangedPullZ) <= 1.5f;
     bool const sees = info && bot->IsWithinDistInMap(target, info->GetMaxRange(false, bot)) && bot->IsWithinLOSInMap(target);
-    if (arrived || sees)
+    // On the point the taunt is cast once (a failure there is left to the pack's idle timeout); on the way, whenever the
+    // tank sees the target in range, at most once a second, and the walk goes on after a failure.
+    uint32 const now = getMSTime();
+    if (arrived || (sees && (!run.RangedPullTryMs || getMSTimeDiff(run.RangedPullTryMs, now) >= 1000)))
     {
-        run.RangedPullWalking = false;
-        RangedPullTaunt(bot, run, target);
-        return;
+        run.RangedPullTryMs = now ? now : 1;
+        if (RangedPullTaunt(bot, run, target) || arrived)
+        {
+            run.RangedPullWalking = false;
+            return;
+        }
     }
     MotionMaster* const motion = bot->GetMotionMaster();
     bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && bot->isMoving();
@@ -7330,7 +7352,7 @@ bool BotDungeonMgr::PickRangedPullPoint(Player* tank, Run const& run, Creature* 
     {
         for (Unit* unit : bosses)
             if (std::fabs(unit->GetPositionZ() - z) <= BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT
-                && unit->GetExactDist2d(x, y) <= unit->ToCreature()->GetAttackDistance(tank) + BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD)
+                && unit->GetExactDist2d(x, y) <= AggroRadius(unit->ToCreature(), tank) + BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD)
                 return true;
         return false;
     };
@@ -9285,7 +9307,7 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
         if (std::fabs(creature->GetPositionZ() - z) <= BOT_DUNGEON_CLEAR_SPOT_HEIGHT
             && creature->GetExactDist2d(x, y) <= stillSearch)
         {
-            float const reach = creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
+            float const reach = creature->GetAttackDistance(bot) + AggroReachExcess(creature, bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
             margin = creature->GetExactDist2d(x, y) - reach;
             if (margin < 0.0f && !creature->IsWithinLOS(x, y, z + 2.0f))
                 margin = std::numeric_limits<float>::max();   // inside the radius but it cannot see the point: no aggro from there
@@ -9627,7 +9649,7 @@ Creature* BotDungeonMgr::PathEntersUnengagedBoss(Player* bot, std::vector<G3D::V
                 Creature* const boss = unit->ToCreature();
                 if (boss == target || std::fabs(boss->GetPositionZ() - p.z) > BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT)
                     continue;
-                float const margin = boss->GetExactDist2d(p.x, p.y) - (boss->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN);
+                float const margin = boss->GetExactDist2d(p.x, p.y) - (AggroRadius(boss, bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN);
                 if (margin < 0.0f)
                 {
                     outX = p.x;
