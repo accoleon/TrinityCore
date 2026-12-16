@@ -401,6 +401,8 @@ class TC_GAME_API PathGenerator
         // A bot's path point lies on a magma/slime or NAV_BOT_LIQUID_HAZARD poly nearer than \a allowedDist (the point's
         // nearest poly under the bot's own filter).
         bool OnLiquidPoly(float const* point, float allowedDist) const;
+        // A bot's path point (recast order) stands on a gameobject floor over a liquid's surface, with no map floor under it.
+        bool OnGameObjectDeckOverLiquid(float const* point) const;
         void RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 const& dest);
         void CreateFilter();
         void UpdateFilter();
