@@ -14305,7 +14305,7 @@ namespace
     }
 }
 
-void BotAI::MoveIntoSoak(Unit const* centre, float offsetYd, float keepYd)
+void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd)
 {
     if (me->GetExactDist2d(centre) <= keepYd)
     {
@@ -14362,7 +14362,11 @@ Optional<bool> BotAI::ExecuteSoakOrder()
         return false;
 
     uint32 const now = getMSTime();
-    Unit* const centre = mine->Marked ? me : ObjectAccessor::GetUnit(*me, mine->Centre);
+    // The centre is the marked member, the casting creature, or the areatrigger of an areatrigger rule.
+    WorldObject* const centre = mine->Marked ? me : ObjectAccessor::GetWorldObject(*me, mine->Centre);
+    Unit const* const centreUnit = centre ? centre->ToUnit() : nullptr;
+    bool const centreGone = !centre || !centre->IsInWorld() || (centreUnit && !centreUnit->IsAlive())
+        || (centre->IsAreaTrigger() && centre->ToAreaTrigger()->IsRemoved());
     float const distance = centre ? me->GetExactDist2d(centre) : 0.0f;
 
     // The executor's check, on every tick until the bot stands in the circle: the reasons it cannot carry the order out
@@ -14374,7 +14378,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     {
         if (!me->IsAlive())
             refusal = BotOrder::Reason::Dead;
-        else if (!centre || !centre->IsAlive() || centre->GetMap() != me->GetMap())
+        else if (centreGone || centre->GetMap() != me->GetMap())
             refusal = BotOrder::Reason::TargetGone;
         else if (!inside)
         {
@@ -14399,7 +14403,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
         BotOrder::EmitChanges(board, me->GetMap());
     }
     // A bot that dies or loses its centre after accepting holds nothing; the controller's sweep closes the order.
-    if (refusal != BotOrder::Reason::None || !centre || !me->IsAlive())
+    if (refusal != BotOrder::Reason::None || centreGone || !me->IsAlive())
         return false;
 
     if (_encounterSoakCaster != mine->Caster)
@@ -14453,6 +14457,9 @@ bool BotAI::UpdateEncounterSoak()
 
     for (BotEncounter::SoakRule const& rule : policy->Soaks)
     {
+        // An areatrigger rule's circles are the controller's soak lane only.
+        if (rule.AtAreaTrigger)
+            continue;
         std::list<Creature*> found;
         me->GetCreatureListWithEntryInGrid(found, rule.CasterEntry, EncounterSearchYards);
         std::vector<std::pair<Creature*, int32>> casters;

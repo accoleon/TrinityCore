@@ -21,6 +21,7 @@
 #include "AreaTriggerTemplate.h"
 #include "BotEncounterReport.h"
 #include "BotHazardMgr.h"
+#include "BotSoakOrders.h"
 #include "Containers.h"
 #include "Creature.h"
 #include "DB2Stores.h"
@@ -200,7 +201,9 @@ enum VenomousAbyssSpells : uint32
     SPELL_CAUSTIC_DELUGE            = 1289192, // 1 s cast, 5 s aura on the target: a periodic dummy every 500 ms
     SPELL_CAUSTIC_DELUGE_TICK       = 1289237,
     SPELL_CAUSTIC_DELUGE_SPLASH     = 1289994, // an acid splash at a point near the target: 4 yd damage and Eternal Venom
-    SPELL_CAUSTIC_GLOBULE           = 1289201, // a globule of each splash strikes a player: damage and Eternal Venom
+    SPELL_CAUSTIC_GLOBULE_FORM      = 1289993, // 10 s: the Caustic Globule (areatrigger 42396) at the splash's impact point
+    SPELL_CAUSTIC_GLOBULE           = 1289201, // a player touches a globule: damage and Eternal Venom on that player only
+    SPELL_CAUSTIC_GLOBULE_RUPTURE   = 1290338, // a globule nobody touched ruptures: 300 yd damage and Eternal Venom
     SPELL_ENVENOMED                 = 1310360, // 90 s, stacks: damage taken from Caustic Deluge
     SPELL_ETERNAL_VENOM             = 1290336, // stacks; a periodic dummy -> 1290480 every second
     SPELL_ETERNAL_VENOM_TICK        = 1290480, // damage per stack
@@ -3227,8 +3230,8 @@ private:
 };
 
 // 257368 - Ithraz, 257361 - Vexhul (DungeonEncounter 3421), Normal abilities. Both twins run two 76 s sets from the pull.
-// Vexhul: Caustic Deluge 10 s (from 2 s after it lands, thirteen acid splashes near its target, each throwing a Caustic
-// Globule that strikes a player 1.8 s later), Venomous Emergence 41 s (three Spawn of Vexhul), Stir the Depths 58.5 s,
+// Vexhul: Caustic Deluge 10 s (from 2 s after it lands, thirteen acid splashes near its target, each forming a Caustic
+// Globule at its impact point that the first player to touch it takes, or that ruptures on the whole raid after 10 s), Venomous Emergence 41 s (three Spawn of Vexhul), Stir the Depths 58.5 s,
 // Concentrated Spittle (Ithraz: Clotted Bolt) in place of a swing at a target out of melee range. Ithraz: Stone Breaker 27.5 s, 31 s and 34.5 s
 // (at the first slam Ithraz roars and knocks its tank back; the three slams land one after
 // another at three points of the platform its tank must stand in, or the slam strikes the whole raid), Coiling Ichor 50 s
@@ -3297,13 +3300,11 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     // How long a Sanguine Storm glob falls between its marked point and its impact.
     static constexpr uint32 SanguineStormFallMs = 2000;
 
-    // Caustic Deluge's acid splashes: the first 2 s after the deluge lands, then one every 380 ms; each splash's globule
-    // strikes its player 1.8 to 8.6 s after it.
+    // Caustic Deluge's acid splashes: the first 2 s after the deluge lands, then one every 380 ms; each forms a Caustic
+    // Globule (1289993, areatrigger 42396: at_twin_fangs_caustic_globule) where it lands.
     static constexpr uint32 CausticSplashes = 13;
     static constexpr Milliseconds CausticSplashDelay = 2s;
     static constexpr Milliseconds CausticSplashInterval = 380ms;
-    static constexpr uint32 CausticGlobuleFlightMinMs = 1800;
-    static constexpr uint32 CausticGlobuleFlightMaxMs = 8600;
     // Venomous Emergence: the hits (1308122) and their Eternal Venom stacks reach the players over 0.25 to 1 s after the cast ends.
     static constexpr uint32 EmergenceHitMinMs = 250;
     static constexpr uint32 EmergenceHitMaxMs = 1000;
@@ -3366,7 +3367,6 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _stoneBreakerSlam = 0;
         _stoneBreakerCastMs = 0;
         _fallingGlobs.clear();
-        _flyingGlobules.clear();
         _emergenceHits.clear();
         RemovePlayerAuras();
     }
@@ -3567,18 +3567,6 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             _fallingGlobs.pop_front();
         }
 
-        // The Caustic Globules whose flight is over strike their players.
-        while (!_flyingGlobules.empty() && _flyingGlobules.front().first <= GameTime::GetGameTimeMS())
-        {
-            Player* player = ObjectAccessor::GetPlayer(*me, _flyingGlobules.front().second);
-            _flyingGlobules.pop_front();
-            if (!player || !player->IsAlive())
-                continue;
-            LogAbility(me, DATA_TWIN_FANGS, SPELL_CAUSTIC_GLOBULE, player);
-            me->CastSpell(player, SPELL_CAUSTIC_GLOBULE, Triggered());
-            GrantEternalVenom(me, player, SPELL_CAUSTIC_GLOBULE, false, true);
-        }
-
         // The Venomous Emergence hits whose venom has reached their players.
         while (!_emergenceHits.empty() && _emergenceHits.front().first <= GameTime::GetGameTimeMS())
         {
@@ -3616,7 +3604,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 }
                 case EVENT_CAUSTIC_SPLASH:
                 {
-                    // An acid splash lands within 12 yd of the deluge's target and throws a globule at a random player.
+                    // An acid splash lands within 12 yd of the deluge's target and forms a Caustic Globule where it lands.
                     Unit* target = ObjectAccessor::GetUnit(*me, _delugeTarget);
                     if (!target || !target->IsAlive())
                         target = TankTarget();
@@ -3627,10 +3615,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         Position const splash = RandomFloorPoint(me, target->GetPosition(), minYd, std::max(minYd, CausticSplashMaxYd));
                         LogAbility(me, DATA_TWIN_FANGS, SPELL_CAUSTIC_DELUGE_SPLASH, nullptr, "acid splash");
                         me->CastSpell(splash, SPELL_CAUSTIC_DELUGE_SPLASH, Triggered());
-                        for (Player* player : RandomPlayers(me, 1))
-                            _flyingGlobules.push_back({ GameTime::GetGameTimeMS() + urand(CausticGlobuleFlightMinMs, CausticGlobuleFlightMaxMs),
-                                player->GetGUID() });
-                        std::ranges::sort(_flyingGlobules, {}, &std::pair<uint32, ObjectGuid>::first);
+                        me->CastSpell(splash, SPELL_CAUSTIC_GLOBULE_FORM, Triggered());
                     }
                     if (--_splashesLeft > 0)
                     {
@@ -3920,7 +3905,6 @@ private:
     uint32 _stoneBreakerCastMs = 0;
     std::set<ObjectGuid> _floodHit;
     std::deque<std::pair<uint32, Position>> _fallingGlobs;
-    std::deque<std::pair<uint32, ObjectGuid>> _flyingGlobules;
     std::deque<std::pair<uint32, ObjectGuid>> _emergenceHits;
 };
 
@@ -6345,6 +6329,21 @@ class spell_vexhul_caustic_deluge_splash : public SpellScript
     }
 };
 
+// 1290338 - Caustic Globule (rupture): every player hit takes an Eternal Venom stack from the rupture itself, without a cast of
+// Eternal Venom; nobody can avoid it once the globule ruptures.
+class spell_vexhul_caustic_globule_rupture : public SpellScript
+{
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        GrantEternalVenom(GetCaster(), GetHitUnit(), GetSpellInfo()->Id, false, false);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_vexhul_caustic_globule_rupture::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 // 1290336 - Eternal Venom: every second the bearer takes 1290480 once per stack; at the stack count of effect 1 the venom
 // overloads (1303196: a share of maximum health and a stun) and is gone.
 class spell_twin_fangs_eternal_venom : public AuraScript
@@ -6615,9 +6614,76 @@ private:
     std::set<ObjectGuid> _logged;
 };
 
+// 42396 - Caustic Globule (1289993): forms where an acid splash of Caustic Deluge lands and lasts 10 s. The first player to
+// touch it takes 1289201 and one Eternal Venom stack, and the globule is gone; a globule nobody touched ruptures as it
+// expires (1290338: every player takes the damage and a stack). The bots' soak lane walks one soaker into each
+// (an areatrigger soak rule): the contact closes its order.
+struct at_twin_fangs_caustic_globule : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    // A globule removed this close to its full duration expired.
+    static constexpr uint32 ExpiryMarginMs = 500;
+
+    void OnCreate(Spell const* /*creatingSpell*/) override
+    {
+        if (Unit* caster = at->GetCaster())
+            LogEncounter(caster, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) areatrigger 42396 Caustic Globule #{} formed at ({:.1f}, {:.1f}), duration {} ms",
+                caster->GetName(), caster->GetEntry(), at->GetGUID().GetCounter(), at->GetPositionX(), at->GetPositionY(), at->GetDuration()));
+    }
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        Unit* caster = at->GetCaster();
+        if (_touched || !caster || !unit->IsPlayer() || !unit->IsAlive() || !caster->IsValidAttackTarget(unit))
+            return;
+        _touched = true;
+
+        Aura const* venom = unit->GetAura(SPELL_ETERNAL_VENOM, caster->GetGUID());
+        LogAbility(caster, DATA_TWIN_FANGS, SPELL_CAUSTIC_GLOBULE, unit, Trinity::StringFormat("contact: globule #{} {} ms after it formed, {} yd from it, {} Eternal Venom stack(s) before",
+            at->GetGUID().GetCounter(), at->GetTimeSinceCreated(), unit->GetExactDist2d(at), venom ? venom->GetStackAmount() : 0));
+        caster->CastSpell(unit, SPELL_CAUSTIC_GLOBULE, Triggered());
+        GrantEternalVenom(caster, unit, SPELL_CAUSTIC_GLOBULE, false, true);
+        BotSoakOrders::NoteCastLanded(at, at->GetGUID(), SPELL_CAUSTIC_GLOBULE_FORM, { unit->GetGUID() });
+        at->Remove();
+    }
+
+    void OnUpdate(uint32 /*diff*/) override
+    {
+        // A globule outlives no encounter.
+        InstanceScript const* instance = at->GetInstanceScript();
+        Unit const* caster = at->GetCaster();
+        if (!caster || !caster->IsAlive() || !instance || instance->GetBossState(DATA_TWIN_FANGS) != IN_PROGRESS)
+        {
+            _touched = true;
+            at->Remove();
+        }
+    }
+
+    void OnRemove() override
+    {
+        if (_touched)
+            return;
+        Unit* caster = at->GetCaster();
+        InstanceScript const* instance = at->GetInstanceScript();
+        if (!caster || !caster->IsAlive() || !instance || instance->GetBossState(DATA_TWIN_FANGS) != IN_PROGRESS
+            || at->GetTimeSinceCreated() + ExpiryMarginMs < uint32(std::max(at->GetTotalDuration(), 0)))
+            return;
+
+        LogAbility(caster, DATA_TWIN_FANGS, SPELL_CAUSTIC_GLOBULE_RUPTURE, nullptr, Trinity::StringFormat("rupture: globule #{} at ({:.1f}, {:.1f}) untouched for {} ms, every player",
+            at->GetGUID().GetCounter(), at->GetPositionX(), at->GetPositionY(), at->GetTimeSinceCreated()));
+        BotSoakOrders::NoteCastLanded(at, at->GetGUID(), SPELL_CAUSTIC_GLOBULE_FORM, {});
+        caster->CastSpell(at->GetPosition(), SPELL_CAUSTIC_GLOBULE_RUPTURE, Triggered());
+    }
+
+private:
+    bool _touched = false;
+};
+
 void AddSC_boss_the_venomous_abyss()
 {
     RegisterAreaTriggerAI(at_venomous_abyss_ground);
+    RegisterAreaTriggerAI(at_twin_fangs_caustic_globule);
     RegisterTheVenomousAbyssCreatureAI(boss_the_venomous_abyss);
     RegisterTheVenomousAbyssCreatureAI(boss_nekzali_the_soulcoiler);
     RegisterTheVenomousAbyssCreatureAI(npc_venomous_abyss_latent_cultist);
@@ -6671,6 +6737,7 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_vexhul_caustic_deluge);
     RegisterSpellScriptWithArgs((spell_sentinels_apply_debuff<SPELL_ENVENOMED, SPELL_EFFECT_SCHOOL_DAMAGE, DATA_TWIN_FANGS>), "spell_vexhul_caustic_deluge_tick");
     RegisterSpellScript(spell_vexhul_caustic_deluge_splash);
+    RegisterSpellScript(spell_vexhul_caustic_globule_rupture);
     RegisterSpellScript(spell_ithraz_stone_breaker);
     RegisterSpellScript(spell_ithraz_stone_breaker_shatter);
     RegisterSpellScript(spell_ithraz_coiling_ichor);

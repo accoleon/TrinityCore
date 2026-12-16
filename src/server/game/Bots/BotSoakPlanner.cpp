@@ -29,6 +29,14 @@ namespace BotSoakPlan
         return nullptr;
     }
 
+    uint32 Member::StacksOf(uint32 aura) const
+    {
+        for (auto const& [id, stacks] : AuraStacks)
+            if (id == aura)
+                return stacks;
+        return 0;
+    }
+
     Cast const* Snapshot::FindCast(ObjectGuid caster, ObjectGuid castId) const
     {
         for (Cast const& cast : Casts)
@@ -375,6 +383,12 @@ namespace BotSoakPlan
                 bool const aPlanned = isPlanned(a.second), bPlanned = isPlanned(b.second);
                 if (aPlanned != bPlanned)
                     return aPlanned;
+                if (cast.PreferLowAura)
+                {
+                    uint32 const aStacks = a.second->StacksOf(cast.PreferLowAura), bStacks = b.second->StacksOf(cast.PreferLowAura);
+                    if (aStacks != bStacks)
+                        return aStacks < bStacks;
+                }
                 return a.first != b.first ? a.first < b.first : a.second->Guid < b.second->Guid;
             });
 

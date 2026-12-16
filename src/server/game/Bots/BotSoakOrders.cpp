@@ -16,6 +16,7 @@
  */
 
 #include "BotSoakOrders.h"
+#include "AreaTrigger.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
@@ -32,6 +33,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Spell.h"
+#include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "Timer.h"
 #include <list>
@@ -91,6 +93,15 @@ namespace BotSoakOrders
                 member.X = player->GetPositionX();
                 member.Y = player->GetPositionY();
                 member.RunSpeed = player->GetSpeed(MOVE_RUN);
+                for (BotEncounter::SoakRule const& rule : policy->Soaks)
+                    if (rule.PreferLowAura && member.StacksOf(rule.PreferLowAura) == 0)
+                    {
+                        uint32 stacks = 0;
+                        auto const [first, last] = player->GetAppliedAuras().equal_range(rule.PreferLowAura);
+                        for (auto it = first; it != last; ++it)
+                            stacks += it->second->GetBase()->GetStackAmount();
+                        member.AuraStacks.emplace_back(rule.PreferLowAura, stacks);
+                    }
                 snapshot.Members.push_back(std::move(member));
             }
 
@@ -102,6 +113,30 @@ namespace BotSoakOrders
                 {
                     if (!caster->IsAlive())
                         continue;
+                    if (rule.AtAreaTrigger)
+                    {
+                        // Each areatrigger the caster's spell created is a circle round itself, answered until it is gone.
+                        for (AreaTrigger* const areaTrigger : caster->GetAreaTriggers(rule.CastSpell))
+                        {
+                            if (!areaTrigger->IsInWorld() || areaTrigger->IsRemoved())
+                                continue;
+                            BotSoakPlan::Cast cast;
+                            cast.Party = groupGuid;
+                            cast.Caster = areaTrigger->GetGUID();
+                            cast.CasterEntry = caster->GetEntry();
+                            cast.CastId = areaTrigger->GetGUID();
+                            cast.Spell = rule.CastSpell;
+                            cast.Radius = rule.Radius;
+                            cast.RuleSoakers = rule.Soakers;
+                            cast.AtCaster = true;
+                            cast.PreferLowAura = rule.PreferLowAura;
+                            cast.RemainingMs = areaTrigger->GetDuration();
+                            cast.X = areaTrigger->GetPositionX();
+                            cast.Y = areaTrigger->GetPositionY();
+                            snapshot.Casts.push_back(cast);
+                        }
+                        continue;
+                    }
                     Spell const* const spell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
                     if (!spell || spell->GetSpellInfo()->Id != rule.CastSpell)
                         continue;
@@ -114,6 +149,7 @@ namespace BotSoakOrders
                     cast.Radius = rule.Radius;
                     cast.RuleSoakers = rule.Soakers;
                     cast.AtCaster = rule.AtCaster;
+                    cast.PreferLowAura = rule.PreferLowAura;
                     cast.RemainingMs = spell->GetRemainingCastTime();
                     cast.Planned = BotPullPlanOrders::PlannedSoakers(controller, groupGuid, rule.CastSpell, caster->GetEntry(), snapshot.NowMs);
                     if (rule.AtCaster)
@@ -146,7 +182,7 @@ namespace BotSoakOrders
     {
         for (BotEncounter::Policy const& policy : BotEncounter::Policies())
             for (BotEncounter::SoakRule const& rule : policy.Soaks)
-                if (rule.CastSpell == spellId)
+                if (rule.CastSpell == spellId && !rule.AtAreaTrigger)
                     return true;
         return false;
     }

@@ -742,7 +742,7 @@ private:
     Optional<bool> ExecuteSoakOrder();
     /// Walks the bot to within the soak circle round \a centre (a yard and a half off it, on the bot's side), at most
     /// every half second; stops it once it stands within \a keepYd.
-    void MoveIntoSoak(Unit const* centre, float offsetYd, float keepYd);
+    void MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd);
     /// A member sent to step on one of the encounter's intercept adds walks onto it; true while that owns the bot's
     /// movement.
     bool UpdateEncounterIntercept();
