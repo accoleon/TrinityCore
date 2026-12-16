@@ -3573,6 +3573,39 @@ private:
     TaskScheduler _scheduler;
 };
 
+// 414613 - Lunar Beam (damage to the other enemies)
+// The beam's own target takes 1270292 (Lunar Beam effect 4); the area damage skips every enemy carrying the caster's
+// 1270292 and hits up to Lunar Beam effect 2's count of the others.
+class spell_dru_lunar_beam_damage : public SpellScript
+{
+    static constexpr uint32 LunarBeam             = 204066;
+    static constexpr uint32 LunarBeamTargetDamage = 1270292;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { LunarBeam, EFFECT_2 } }) && ValidateSpellInfo({ LunarBeamTargetDamage });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit* caster = GetCaster();
+        targets.remove_if([caster](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || unit->HasAura(LunarBeamTargetDamage, caster->GetGUID());
+        });
+
+        int32 const maxTargets = sSpellMgr->AssertSpellInfo(LunarBeam, GetCastDifficulty())->GetEffect(EFFECT_2).CalcValue(caster);
+        if (maxTargets > 0)
+            Trinity::Containers::RandomResize(targets, maxTargets);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dru_lunar_beam_damage::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
 // 429539 - Lunation
 // Balance: each Arcane spell the druid casts reduces the cooldown of Fury of Elune by effect 0 and of New Moon, Half Moon
 // and Full Moon by effect 1 (negative milliseconds). A cast counts once however many targets it hits; triggered spells,
@@ -6305,6 +6338,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_swiftmend_blooms);
     RegisterSpellScript(spell_dru_wild_growth_implant);
     RegisterAreaTriggerAI(at_dru_lunar_beam);
+    RegisterSpellScript(spell_dru_lunar_beam_damage);
     RegisterAreaTriggerAI(at_dru_fury_of_elune);
     RegisterSpellScript(spell_dru_ascendant_stars_grant);
     RegisterSpellScript(spell_dru_ascendant_stars_spend);
