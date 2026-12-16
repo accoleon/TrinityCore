@@ -631,10 +631,12 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
     // NAV_MAGMA_SLIME included and the shallow-liquid exclusion lifted, at LIQUID_HAZARD_COST per liquid poly, so dry
     // ground still wins wherever it exists; lava the server reads at the point is never crossed (OnLiquidPoly). The relaxed
     // filter stays for this generator's later SearchLongPath (the wider search judges the same end).
-    bool const startWet = (startPoly == INVALID_POLYREF || distToStartPoly > FAR_FROM_POLY_YD)
-        && OnLiquidPoly(startPoint, startPoly == INVALID_POLYREF ? FLT_MAX : distToStartPoly);
-    bool const endWet = (startPoly != INVALID_POLYREF || startWet) && (endPoly == INVALID_POLYREF || distToEndPoly > FAR_FROM_POLY_YD)
-        && OnLiquidPoly(endPoint, endPoly == INVALID_POLYREF ? FLT_MAX : distToEndPoly);
+    // A start or end standing on a gameobject floor laid over the liquid (a causeway the navmesh, built without gameobjects,
+    // has as the liquid's surface) is reached the same way: its nearest dry poly is the bank, and the path would stop there.
+    bool const startWet = ((startPoly == INVALID_POLYREF || distToStartPoly > FAR_FROM_POLY_YD)
+        && OnLiquidPoly(startPoint, startPoly == INVALID_POLYREF ? FLT_MAX : distToStartPoly)) || OnGameObjectDeckOverLiquid(startPoint);
+    bool const endWet = (startPoly != INVALID_POLYREF || startWet) && (((endPoly == INVALID_POLYREF || distToEndPoly > FAR_FROM_POLY_YD)
+        && OnLiquidPoly(endPoint, endPoly == INVALID_POLYREF ? FLT_MAX : distToEndPoly)) || OnGameObjectDeckOverLiquid(endPoint));
     if (startWet || endWet)
     {
         _filter.setIncludeFlags(_filter.getIncludeFlags() | NAV_MAGMA_SLIME);
@@ -1501,6 +1503,31 @@ bool PathGenerator::OnLiquidPoly(float const* point, float allowedDist) const
     if (dtStatusFailed(_navMesh->getPolyFlags(ref, &flags)) || !(flags & (NAV_MAGMA_SLIME | NAV_BOT_LIQUID_HAZARD)))
         return false;
     return dtVdist(closest, point) < allowedDist;
+}
+
+bool PathGenerator::OnGameObjectDeckOverLiquid(float const* point) const
+{
+    // Only a bot's filter keeps magma and slime out (CreateFilter); a filter that already allows them has nothing to lift.
+    if (!_navMeshQuery || !_navMesh || ((_filter.getIncludeFlags() & NAV_MAGMA_SLIME) && !(_filter.getExcludeFlags() & NAV_BOT_LIQUID_HAZARD)))
+        return false;
+    Player const* player = _source->ToPlayer();
+    if (!player || !player->GetSession() || !player->GetSession()->IsBotSession())
+        return false;
+    float const x = point[2], y = point[0], z = point[1];
+    if (!Trinity::IsValidMapCoord(x, y, z))
+        return false;
+    // The floor under the point is a gameobject's, within DECK_POINT_YD of the point's height, over a liquid's surface.
+    static constexpr float DECK_POINT_YD = 1.5f;
+    float const deck = _source->GetMap()->GetGameObjectFloor(_source->GetPhaseShift(), x, y, z + DECK_POINT_YD, 2.0f * DECK_POINT_YD);
+    if (deck <= INVALID_HEIGHT || std::fabs(deck - z) > DECK_POINT_YD)
+        return false;
+    if (_source->GetMap()->GetStaticHeight(_source->GetPhaseShift(), x, y, deck + 0.5f, true, 2.0f * DECK_POINT_YD) > deck - DECK_POINT_YD)
+        return false;   // the map's own floor is there too: an object standing on the ground, not a deck
+    LiquidData liquid;
+    if (_source->GetMap()->GetLiquidStatus(_source->GetPhaseShift(), x, y, deck, {}, &liquid) == LIQUID_MAP_NO_WATER
+        || deck < liquid.level || deck > liquid.level + DECK_SEARCH_UP_YD + DECK_POINT_YD)
+        return false;
+    return true;
 }
 
 bool PathGenerator::StartsOnLiquidHazardPoly() const
