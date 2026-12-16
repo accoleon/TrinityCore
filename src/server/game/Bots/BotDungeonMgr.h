@@ -719,6 +719,8 @@ private:
         // The boss-room hold (`PickBossRoomTrash` refused by the density gate): since when, and whether its bound ran out.
         uint32 BossRoomHoldSinceMs = 0;
         bool BossRoomHoldGaveUp = false;
+        /// The guide order whose boss pull `LogBossPullTrash` has written (UINT32_MAX: none).
+        uint32 BossPullTrashOrder = UINT32_MAX;
         /// The party's conjured objects at the run's first
         /// gather. `ConjurePlaced` is the object each placer put down for the run
         /// (placer guid -> what it placed), recorded once and only while the run
@@ -1489,6 +1491,11 @@ private:
 
     /// The first boss-room creature (`PickGuideTarget`'s rule) the puller reaches, with its pack in \a outPack;
     /// nullptr when none is left. \a refused is set when the density gate refused one.
+    /// One `boss pull: trash alive` line per fightable non-boss creature alive within `BOT_DUNGEON_BOSS_PULL_TRASH_RANGE`
+    /// of (\a x, \a y) and `BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT` of \a z as the guide order's encounter goes in progress,
+    /// and one summary line; written once per order.
+    void LogBossPullTrash(Player* bot, Run& run, BotGuideStep const& step, float x, float y, float z);
+
     Creature* PickBossRoomTrash(Player* bot, Run& run, Creature* boss, std::vector<ObjectGuid> const& bossPack,
         PullDensity const& density, std::vector<ObjectGuid>& outPack, bool& refused);
 
