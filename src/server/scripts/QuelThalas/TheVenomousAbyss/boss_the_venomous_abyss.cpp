@@ -3287,11 +3287,15 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     // 1289521 are over, two waves rise in the venom hole at the centre of the platform ring and roll outward on random
     // bearings across the platform into the sea, StirWaveSpeed yards a second. Retail raid finder kills: the first
     // player struck 15 to 19 s after the cast and the last 62 to 67 s after it, at 57 to 77 yd from the centre, the
-    // fronts reaching the players farther from the centre later at 5 to 7 yd/s; one Eternal Venom stack per entry.
+    // fronts reaching the players farther from the centre later at 5 to 7 yd/s; one Eternal Venom stack per entry. The
+    // waves roll in lanes: each of the two holds its bearing for StirLaneEmissions emissions, so a player standing in a
+    // lane is struck by one wave after another every 2 s and stays inside the stream (retail raid finder kills: a player
+    // struck four times 2 s apart while the wave's damage ticks every second without a break).
     static constexpr Milliseconds StirWaveFirstDelay = 6s;
     static constexpr Milliseconds StirWaveInterval = 2s;
     static constexpr uint32 StirWaveEmissions = 25;
     static constexpr uint32 StirWavesPerEmission = 2;
+    static constexpr uint32 StirLaneEmissions = 4;
     static constexpr float StirWaveSpeed = 5.5f;
     static constexpr float StirWaveReach = 100.0f;
     static constexpr uint32 StirWaveAreaTrigger = 42316;
@@ -3335,6 +3339,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _delugeTarget.Clear();
         _stoneBreakerTarget = Position();
         _stoneBreakerSlam = 0;
+        _stoneBreakerCastMs = 0;
         _fallingGlobs.clear();
         _flyingGlobules.clear();
         RemovePlayerAuras();
@@ -3626,9 +3631,12 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     SpellInfo const* wavesSpell = sSpellMgr->GetSpellInfo(SPELL_STIR_THE_DEPTHS_WAVES, me->GetMap()->GetDifficultyID());
                     int32 const travelMs = int32(StirWaveReach / StirWaveSpeed * 1000.0f);
                     std::string bearings;
+                    if ((StirWaveEmissions - _stirWavesLeft) % StirLaneEmissions == 0)
+                        for (float& lane : _stirLanes)
+                            lane = frand(0.0f, 2.0f * float(M_PI));
                     for (uint32 i = 0; i < StirWavesPerEmission; ++i)
                     {
-                        float const bearing = frand(0.0f, 2.0f * float(M_PI));
+                        float const bearing = _stirLanes[i];
                         Position start(FloodCentre.GetPositionX(), FloodCentre.GetPositionY(), FloodCentre.GetPositionZ(), bearing);
                         G3D::Vector3 const path[2] =
                         {
@@ -3665,11 +3673,16 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                             BotHazard::GetAreaSpellRadius(SPELL_STONE_BREAKER, me), SPELL_STONE_BREAKER, 1500, target->GetGUID());
                         if (slam == 0)
                             StoneBreakerRoar(target);
+                        _stoneBreakerCastMs = 1500;
                     }
                     break;
                 }
                 case EVENT_STONE_BREAKER_IMPACT:
                     me->CastSpell(_stoneBreakerTarget, SPELL_STONE_BREAKER, Triggered());
+                    // A finished cast restarts the swing timer, as a cast with a cast bar does: the next slam's cast begins
+                    // 2 s later, so Ithraz swings at nobody between the slams of a set.
+                    _stoneBreakerCastMs = 0;
+                    me->resetAttackTimer();
                     break;
                 case EVENT_COILING_ICHOR:
                     Cast(SPELL_COILING_ICHOR, nullptr, false);
@@ -3810,6 +3823,13 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         if (_flooding)
             return;
 
+        // Ithraz neither swings nor lances while it casts Stone Breaker.
+        if (_stoneBreakerCastMs)
+        {
+            _stoneBreakerCastMs = _stoneBreakerCastMs > diff ? _stoneBreakerCastMs - diff : 0;
+            return;
+        }
+
         // A twin holds its spawn point: a twin found off it (a pull or a knockback) is logged once per pull. A teleport
         // to another grid cell moves the creature at the end of the map's update, so the test waits a second after one.
         if (_offSpawnWaitMs > diff)
@@ -3850,9 +3870,11 @@ private:
     uint32 _feastStrikes = 0;
     uint32 _splashesLeft = 0;
     uint32 _stirWavesLeft = 0;
+    std::array<float, StirWavesPerEmission> _stirLanes = { };
     ObjectGuid _delugeTarget;
     Position _stoneBreakerTarget;
     uint32 _stoneBreakerSlam = 0;
+    uint32 _stoneBreakerCastMs = 0;
     std::set<ObjectGuid> _floodHit;
     std::deque<std::pair<uint32, Position>> _fallingGlobs;
     std::deque<std::pair<uint32, ObjectGuid>> _flyingGlobules;
