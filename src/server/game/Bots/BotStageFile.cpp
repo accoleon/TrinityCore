@@ -1231,6 +1231,16 @@ namespace
             login.Verb = "login";
             login.Command = BotsCommand("login", name, "");
 
+            // The seat role first: the finder's queued-role respec (`BotLfgMgr::ApplyQueuedRoleSpec`) leaves a bot with a
+            // staged role alone, so a bot restaged while the finder still holds its last run's seat keeps the spec line's
+            // specialization instead of being respecced to that seat's role before its talents apply.
+            if (final.FinderRole)
+            {
+                BotStageAction& a = action(BotStageAction::Kind::State, final.FinderRole->Line, "finder_role " + lfg::GetRolesString(final.FinderRole->Value));
+                a.Verb = "finder_role";
+                a.Ids = { uint32(final.FinderRole->Value) };
+            }
+
             if (final.Level)
                 command(final.Level->Line, "level", std::to_string(final.Level->Value));
 
@@ -1352,12 +1362,6 @@ namespace
             {
                 BotStageAction& a = state(final.Money->Line, "money", Trinity::StringFormat("money {}", final.Money->Value));
                 a.Money = final.Money->Value;
-            }
-
-            if (final.FinderRole)
-            {
-                BotStageAction& a = state(final.FinderRole->Line, "finder_role", "finder_role " + lfg::GetRolesString(final.FinderRole->Value));
-                a.Ids = { uint32(final.FinderRole->Value) };
             }
 
             if (final.ChromieTime)
