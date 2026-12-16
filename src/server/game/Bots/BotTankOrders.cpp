@@ -48,6 +48,8 @@ namespace
     constexpr uint32 TAUNT_DEADLINE_MS = 6000;
     // A boss is not given a new taunt order within this of its last one.
     constexpr uint32 TAUNT_GAP_MS = 1500;
+    // A boss's opening taunt is issued within this of the first plan that sees it engaged.
+    constexpr uint32 OPENING_TAUNT_MS = 3000;
     // A home spot stands this share of the tank's melee reach from the boss's home.
     constexpr float HOME_REACH_SHARE = 0.6f;
     // A closed record stays this long.
@@ -212,6 +214,9 @@ namespace BotTankOrders
             {
                 return !boss->IsAlive() || (policy->BossShieldAura && boss->HasAura(policy->BossShieldAura));
             });
+            std::map<ObjectGuid, uint32>& pullMs = state.PullMs[groupGuid];
+            for (Creature const* boss : engaged)
+                pullMs.emplace(boss->GetGUID(), now);
 
             // ---- tank soaks: the impacts announced for the party's tanks ----
             std::set<uint32> liveKeys;
@@ -415,7 +420,9 @@ namespace BotTankOrders
                     Creature* const boss = map->GetCreature(order->Target);
                     if (!boss || !boss->IsAlive())
                         board.SetState(*order, OrderState::Cancelled, Reason::TargetGone, now);
-                    else if (BotAI::ThreatVictimOf(boss) && BotAI::ThreatVictimOf(boss)->GetGUID() == order->Bot)
+                    // An opening taunt finds its tank already the boss's victim: it lands once it is cast.
+                    else if (BotAI::ThreatVictimOf(boss) && BotAI::ThreatVictimOf(boss)->GetGUID() == order->Bot
+                        && (order->Tank.Why != "opening" || order->State == OrderState::Fired))
                         board.SetState(*order, OrderState::Landed, Reason::None, now);
                     else if (next[order->Target] != order->Bot)
                         board.SetState(*order, OrderState::Cancelled, Reason::OtherOrder, now);
@@ -425,11 +432,16 @@ namespace BotTankOrders
                         board.SetState(*order, OrderState::Expired, Reason::Deadline, now);
                 }
             }
+            std::set<ObjectGuid>& opened = state.Opened[groupGuid];
             for (Creature* boss : engaged)
             {
                 Player* const tank = findTank(next[boss->GetGUID()]);
                 Unit* const victim = BotAI::ThreatVictimOf(boss);
-                if (!tank || victim == tank)
+                // The pull: each boss is taunted once by its lane tank, the damage dealers' opening casts are no lead
+                // over a tank still walking in.
+                bool const opening = tank && !opened.count(boss->GetGUID())
+                    && BotOrder::Diff(now, pullMs[boss->GetGUID()]) < int64(OPENING_TAUNT_MS);
+                if (!tank || (victim == tank && !opening))
                     continue;
                 bool open = false;
                 for (Order const& order : board.Of(OrderKind::Tank))
@@ -440,6 +452,7 @@ namespace BotTankOrders
                     last != state.LastTauntMs.end() && BotOrder::Diff(now, last->second) < int64(TAUNT_GAP_MS))
                     continue;
                 state.LastTauntMs[boss->GetGUID()] = now;
+                opened.insert(boss->GetGUID());
                 Order order;
                 order.Bot = tank->GetGUID();
                 order.BotName = tank->GetName();
@@ -455,7 +468,8 @@ namespace BotTankOrders
                     order.Tank.FromStacks = uint8(std::min<uint32>(StacksFor(*policy, from, boss, engaged), 255));
                 }
                 auto const reason = why.find(boss->GetGUID());
-                order.Tank.Why = reason != why.end() ? reason->second : (isTank(victim) ? "one_boss_each" : "held");
+                order.Tank.Why = victim == tank ? "opening"
+                    : reason != why.end() ? reason->second : (isTank(victim) ? "one_boss_each" : "held");
                 order.Tank.CloseYd = policy->TankSwap.CloseYd;
                 order.Tank.DeadlineMs = now + TAUNT_DEADLINE_MS;
                 issue(std::move(order));
@@ -511,6 +525,10 @@ namespace BotTankOrders
         cancelIf([&](Order const& order) { return !planned.count(order.Party); }, Reason::WindowClosed);
         for (auto it = state.Owner.begin(); it != state.Owner.end();)
             it = planned.count(it->first) ? std::next(it) : state.Owner.erase(it);
+        for (auto it = state.PullMs.begin(); it != state.PullMs.end();)
+            it = planned.count(it->first) ? std::next(it) : state.PullMs.erase(it);
+        for (auto it = state.Opened.begin(); it != state.Opened.end();)
+            it = planned.count(it->first) ? std::next(it) : state.Opened.erase(it);
         for (auto it = state.SoakSetEndMs.begin(); it != state.SoakSetEndMs.end();)
             it = BotOrder::After(it->second, now) ? std::next(it) : state.SoakSetEndMs.erase(it);
         board.EraseIf([now](Order const& order)

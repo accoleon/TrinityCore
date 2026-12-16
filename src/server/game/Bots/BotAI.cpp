@@ -9272,10 +9272,19 @@ bool BotAI::UpdateCombatHazardAvoidance()
         && getMSTimeDiff(_hazardClearedMs, nowMs) < BOT_HAZARD_REENTRY_HOLD_MS;
     // A tank in a tank soak set stands in its impacts (`UpdateTankSoakOrder`): no other effect walks it off.
     bool const soakingSlam = TankSoakHeld();
+    // A tank given a home order (`UpdateTankHomeOrder`) waits at the home of a boss its script holds away: a front arc
+    // whose reach from its caster ends short of the home spot does not walk it off the way there.
+    std::optional<BotOrder::Order> homeOrder;
+    if (sBotLfgMgr->IsPartyTank(me))
+        if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+            homeOrder = BotTankOrders::OpenOf(*controller, me->GetGUID(), BotOrder::TankRole::Home);
     for (BotHazard::Hazard const& hazard : hazards)
     {
         if (soakingSlam)
             break;
+        if (homeOrder && hazard.Frontal && hazard.Source
+            && hazard.Source->GetExactDist2d(homeOrder->Tank.X, homeOrder->Tank.Y) > hazard.Radius)
+            continue;
         // A moving effect the manoeuvre stepped out of stays its cause while the bot is still in its way.
         if (!hazard.Source || (!hazard.Inside && !(hazard.Moving && _hazardAvoidActive && hazard.SameAs(_hazardSource, _hazardSpot))))
             continue;
