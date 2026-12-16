@@ -1,0 +1,2 @@
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry IN (257361,257368) AND StaticFlags1 & 0x20000000" == 10
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_29_world_twin_fangs_floating.sql'" == 1
