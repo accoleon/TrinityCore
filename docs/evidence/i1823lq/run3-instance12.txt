@@ -1,0 +1,13 @@
+instance 12: window 344.5 s (Nek'zali death -> Twin Fangs pull), 25 bots
+Hazard.liquid rows in window: 0; step_outs 0 (in combat 0, out of combat 0); step_outs after a chase posture row within 3 s: 0
+dry-spot rows: {'melee_dry_edge': 1080, 'melee_dry_release': 8, 'melee_dry_spot': 43}; dry_melee target switches: 1075
+melee idle gaps (consecutive damage-done rows of a melee bot over 3 s while the raid deals damage at least every 2 s):
+  Doukrathh      damage rows   846  gaps > 3 s:   0  longest   0.0 s
+  Thaedrelxh     damage rows  1085  gaps > 3 s:   0  longest   0.0 s
+  Gedorzeixh     damage rows   647  gaps > 3 s:   0  longest   0.0 s
+  Kiatoxh        damage rows   927  gaps > 3 s:   0  longest   0.0 s
+  Brebroularxh   damage rows  2244  gaps > 3 s:   0  longest   0.0 s
+  Tharmaxh       damage rows   683  gaps > 3 s:   1  longest   3.6 s
+  Saeleitouh     damage rows   605  gaps > 3 s:   1  longest   3.3 s
+  Buteih         damage rows   645  gaps > 3 s:   1  longest   4.0 s
+worst melee gap: 4.0 s

@@ -1481,6 +1481,9 @@ private:
         uint32 LogMs = 0;
     };
     MeleeDrySpot _meleeDry;
+    /// The target a melee damage dealer left for one that stands dry, and until when the assist does not take it again.
+    ObjectGuid _meleeDryLeft;
+    uint32 _meleeDryLeftUntilMs = 0;
     uint32 _encounterReachHoldLogMs = 0;
     /// @return true when \a target is held by another party member in an instance with a live healer; \a healerAt
     /// is the healer bot's spot when it has one, else where it stands.
