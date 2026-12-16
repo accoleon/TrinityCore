@@ -3697,22 +3697,34 @@ bool BotSteer::EyesMeetAt(Map const* map, PhaseShift const& phase, float x, floa
 
 float BotSteer::EyeZ(Map const* map, PhaseShift const& phase, float x, float y, float z, float height)
 {
-    float const low = z + EYE_FEET_YD;
     float const top = z + height;
-    if (top <= low || map->isInLineOfSight(phase, x, y, low, x, y, top, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
-        return top;
-    // The first surface over the feet: the shortest upward probe that is blocked (a longer one holds every surface a
-    // shorter one does), to a hundredth of a yard.
-    float clear = low, blocked = top;
-    while (blocked - clear > 0.01f)
+    float low = z + EYE_FEET_YD;
+    float const floorTop = z + EYE_FLOOR_YD;
+    while (true)
     {
-        float const mid = 0.5f * (clear + blocked);
-        if (map->isInLineOfSight(phase, x, y, low, x, y, mid, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
-            clear = mid;
-        else
-            blocked = mid;
+        if (top <= low || map->isInLineOfSight(phase, x, y, low, x, y, top, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
+            return top;
+        // The first surface over the probe's start: the shortest upward probe that is blocked (a longer one holds every
+        // surface a shorter one does), to a hundredth of a yard.
+        float clear = low, blocked = top;
+        while (blocked - clear > 0.01f)
+        {
+            float const mid = 0.5f * (clear + blocked);
+            if (map->isInLineOfSight(phase, x, y, low, x, y, mid, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
+                clear = mid;
+            else
+                blocked = mid;
+        }
+        // A surface within EYE_FLOOR_YD of the feet is the floor the unit stands on, not a ceiling: a unit on a
+        // gameobject floor (a bridge, a lift) stands at or just inside its top face, whose triangles hit the probe from
+        // below. The probe starts again over that surface.
+        if (blocked <= floorTop)
+        {
+            low = blocked + EYE_FEET_YD;
+            continue;
+        }
+        return std::max(z + EYE_FEET_YD, clear - EYE_CEILING_YD);
     }
-    return std::max(low, clear - EYE_CEILING_YD);
 }
 
 bool BotSteer::EyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit)
