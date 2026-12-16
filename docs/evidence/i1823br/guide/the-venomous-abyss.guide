@@ -49,7 +49,11 @@ walk 512 0.4 484.8 2606 | the ramp, lower
 walk 540 0 468.0 2607 | the floor of the Pit of Fangs: the causeway's south end at the foot of the stair
 walk 564 0 467.8 2607 | the causeway's north end at the platform's south edge
 walk 587 0 468.4 2607 | the Venomfang Infusers
-walk 640 0 464.5 2607 | the Hatchlings of Vexhul
+# The platform is a triangle (base x 563..590, apex north at x 688) round a venom pool of its own (x 592..640, |y| <= 18
+# at its base, closing to the north tip at x 640): the walk goes up its west side, the side's middle, not along the pool.
+walk 604 42 468.4 2607 | the platform's west side, past the venom in its middle
+walk 622 33 468.4 2607 | the west side
+walk 646 12 468.4 2607 | the Hatchlings of Vexhul, north of the venom in the platform's middle
 # The Twin Fangs: the step names Vexhul, so the instance route's boss row carries a creature name the raid finder wing
 # filter knows.
 kill 257361 691 0 2607 | Vexhul
