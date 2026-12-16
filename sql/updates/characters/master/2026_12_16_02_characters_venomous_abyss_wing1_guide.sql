@@ -5,7 +5,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_guide` ADD COLUMN `lfg_dungeon_id
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- The Venomous Abyss (instance map 3004): stacks/active/i1823int/tree/docs/evidence/i1823int/guide/the-venomous-abyss.guide sha256 5665e79310cb07a69cd2abac4c315ad522c474f21ec34e7ee1668be534032e2b
+-- The Venomous Abyss (instance map 3004): dungeon_guides/the-venomous-abyss.guide sha256 5665e79310cb07a69cd2abac4c315ad522c474f21ec34e7ee1668be534032e2b
 DELETE FROM bot_guide_step_path WHERE step_id >= 1003004000 AND step_id < 1003005000;
 DELETE FROM bot_guide_step WHERE source = 'native' AND instance_map = 3004;
 DELETE p FROM bot_guide_step_path p JOIN bot_guide_step s ON s.id = p.step_id WHERE s.instance_map = 3004 AND s.source <> 'native';
