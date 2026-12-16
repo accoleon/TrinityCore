@@ -10796,8 +10796,10 @@ Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
     }
     if (!mine)
     {
+        // A drop_edge bearer gets its order once it has held its place for the aura's first ticks.
+        int32 const wait = CARRIED_ORDER_WAIT_MS + (carried.Row->DropEdge ? int32(BotPositionPlan::Config().DropEdgeHoldMs) : 0);
         Aura const* const aura = me->GetAura(carried.Row->TriggerSpellId);
-        if (aura && aura->GetMaxDuration() - aura->GetDuration() > CARRIED_ORDER_WAIT_MS)
+        if (aura && aura->GetMaxDuration() - aura->GetDuration() > wait)
             return {};
         return false;
     }

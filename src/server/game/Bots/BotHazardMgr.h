@@ -390,6 +390,8 @@ namespace BotHazard
         float LineHalfWidth = 0.0f;     // cast_line rows: the polygon's largest |y|
         float LineHalfAngle = 0.0f;     // cast_line rows whose polygon is a wedge from the caster: its half angle (0: a line)
         uint32 LineAreaTriggerId = 0;   // cast_line rows: the create properties id of that areatrigger
+        bool DropEdge = false;          // aura rows: the bearer carries the area to the outer edge of its floor before it expires,
+                                        // away from the other bearers and the earlier drops (`drop_edge`)
     };
 
     /// Read `characters.bot_hazard_spell_area` (boot); logs the row count.

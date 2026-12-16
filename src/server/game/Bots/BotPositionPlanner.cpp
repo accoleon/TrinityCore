@@ -208,14 +208,19 @@ namespace BotPositionPlan
             uint32 Inside;      // the members and taken spots the area would hit
             float Travel;
             bool Reaches;       // the bearer still reaches its victim (and a ranged one the boss) from here
+            bool Edge;          // a drop_edge spot on the outer edge of the floor
         };
         std::vector<Candidate> candidates;
         float const reach = member.RunSpeed * float(std::max<int32>(need.RemainingMs - int32(config.SpreadReactionMs), 0)) / 1000.0f;
 
-        auto consider = [&](float x, float y)
+        auto consider = [&](float x, float y, bool edge = false)
         {
             if (need.HasNoGo && std::hypot(x - need.NoGoX, y - need.NoGoY) < need.NoGoRadius + member.CombatReach)
                 return;
+            // A drop_edge bearer's drop lands clear of every live drop.
+            for (SpreadNeed::Drop const& drop : need.Drops)
+                if (std::hypot(x - drop.X, y - drop.Y) < 2.0f * drop.Radius + config.DropGapYd)
+                    return;
             if (need.HasArena && std::hypot(x - need.ArenaX, y - need.ArenaY) > need.ArenaRadius - member.CombatReach)
                 return;
             for (auto const& [ax, ay] : avoid)
@@ -226,7 +231,7 @@ namespace BotPositionPlan
                 return;
             float const centreYd = need.HasCentre ? std::hypot(x - need.CentreX, y - need.CentreY) : 0.0f;
             // A walk ends within the outer ring round the boss (its casters keep it in reach); the bearer's own place stays.
-            if (travel > 0.5f && centreYd > config.SpreadMaxCentreYd)
+            if (!edge && travel > 0.5f && centreYd > config.SpreadMaxCentreYd)
                 return;
             float margin = 1000.0f;
             uint32 inside = 0;
@@ -247,9 +252,13 @@ namespace BotPositionPlan
             }
             bool const reaches = (!member.HasVictim || std::hypot(x - member.VictimX, y - member.VictimY) <= member.VictimReachYd)
                 && (member.CentreReachYd <= 0.0f || !need.HasCentre || centreYd <= member.CentreReachYd);
-            candidates.push_back({ x, y, travel + config.SpreadCentreWeight * centreYd, margin, inside, travel, reaches });
+            float const score = edge ? travel : travel + config.SpreadCentreWeight * centreYd;
+            candidates.push_back({ x, y, score, margin, inside, travel, reaches, edge });
         };
 
+        if (need.DropEdge)
+            for (auto const& [ex, ey] : need.Edge)
+                consider(ex, ey, true);
         consider(member.X, member.Y);
         // A ring round the bearer's victim inside its reach: a spot from which it keeps dealing damage.
         if (member.HasVictim && member.VictimReachYd > 0.0f)
@@ -284,6 +293,8 @@ namespace BotPositionPlan
                 return aClear;
             if (aClear)
             {
+                if (a.Edge != b.Edge)
+                    return a.Edge;
                 if (a.Reaches != b.Reaches)
                     return a.Reaches;
                 return a.Score < b.Score;
@@ -308,6 +319,7 @@ namespace BotPositionPlan
             spot.Y = candidate.Y;
             spot.TravelYd = candidate.Travel;
             spot.ClearYd = candidate.Margin;
+            spot.Edge = candidate.Edge;
             spot.Found = true;
             break;
         }
@@ -774,6 +786,9 @@ namespace BotPositionPlan
                     taken.emplace_back(member->X, member->Y);
                     continue;
                 }
+                // A drop_edge bearer stays with the raid for the aura's first ticks.
+                if (need->DropEdge && need->ElapsedMs < int32(config.DropEdgeHoldMs))
+                    continue;
                 Order const* const last = lane.AreaOrderOf(member->Guid, need->Bearer, need->CastId);
                 if (last && IsOpen(last->State))
                 {

@@ -207,6 +207,23 @@ struct BotPositionBoard
     uint32 LastPlanMs = 0;
     /// When it last planned the pair stands (`stand between`), getMSTime().
     uint32 PairPlanMs = 0;
+    /// A drop_edge aura seen on a bearer, by its cast id: where the bearer stood and how much of the aura was left, so the
+    /// drop its expiry leaves is found and its spell learned.
+    struct DropWatch
+    {
+        ObjectGuid Bearer;
+        ObjectGuid Caster;
+        uint32 Aura = 0;
+        float X = 0.0f;
+        float Y = 0.0f;
+        int32 RemainingMs = 0;
+        uint32 SeenMs = 0;
+    };
+    std::map<ObjectGuid, DropWatch> DropWatches;
+    /// The outer-edge spots of each drop_edge bearer's floor, by the aura's cast id (found once per aura).
+    std::map<ObjectGuid, std::vector<std::pair<float, float>>> DropEdges;
+    /// The areatrigger spell a drop_edge aura's expiry leaves, by aura spell (learned from the first drop).
+    std::map<uint32, uint32> DropSpells;
 };
 
 /// The target coordination of one instance: the lane's state (`BotTargetPlan`). Written by `BotAI` (`PlanTargetOrders`,

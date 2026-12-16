@@ -472,3 +472,83 @@ TEST_CASE("Stack planner: one point, refusal and reassignment, outcome", "[botsp
         REQUIRE(f.Lane.Find(away)->Why == Reason::Range);
     }
 }
+
+TEST_CASE("Spread planner: drop_edge", "[botspread]")
+{
+    Fixture f;
+    BotPositionPlan::Snapshot snapshot = Raid25();
+    constexpr float EdgeYd = 45.0f;
+    auto dropEdge = [&](uint64 bearer, int32 elapsedMs)
+    {
+        BotPositionPlan::SpreadNeed need = Crosswinds(bearer, 12000 - elapsedMs);
+        need.DropEdge = true;
+        need.ElapsedMs = elapsedMs;
+        for (uint32 i = 0; i < 72; ++i)
+        {
+            float const angle = 2.0f * float(M_PI) * float(i) / 72.0f;
+            need.Edge.emplace_back(std::cos(angle) * EdgeYd, std::sin(angle) * EdgeYd);
+        }
+        return need;
+    };
+    auto onEdge = [&](BotOrder::Order const* order) { return std::abs(std::hypot(order->Position.X, order->Position.Y) - EdgeYd) < 0.01f; };
+
+    SECTION("the bearer holds its place for the aura's first ticks: no order")
+    {
+        snapshot.Spreads.push_back(dropEdge(29, int32(f.Config.DropEdgeHoldMs) - 200));
+        Plan(f, snapshot);
+        REQUIRE(Of(f, OrderKind::Spread).empty());
+    }
+
+    SECTION("after the hold the bearer walks to the outer edge, past the outer ring round the boss, within its reach")
+    {
+        snapshot.Spreads.push_back(dropEdge(29, int32(f.Config.DropEdgeHoldMs) + 100));
+        Plan(f, snapshot);
+        auto const orders = Of(f, OrderKind::Spread);
+        REQUIRE(orders.size() == 1);
+        REQUIRE(onEdge(orders[0]));
+        REQUIRE(EdgeYd > f.Config.SpreadMaxCentreYd);
+        REQUIRE(orders[0]->Position.ClearYd >= f.Config.SpreadClearYd);
+        REQUIRE(orders[0]->Position.TravelYd <= 7.0f * (12000 - f.Config.DropEdgeHoldMs - 100 - f.Config.SpreadReactionMs) / 1000.0f);
+        // The nearest edge spot to the bearer (22 yd out at 4.0 rad): 23 yd away.
+        REQUIRE(orders[0]->Position.TravelYd <= EdgeYd - 22.0f + 1.0f);
+    }
+
+    SECTION("the bearers take edge spots clear of each other and of the live drops")
+    {
+        std::vector<BotPositionPlan::SpreadNeed::Drop> drops;
+        // Drops already on the edge nearest the bearers (round 4.0 rad).
+        for (float const angle : { 3.9f, 4.0f, 4.1f })
+            drops.push_back({ std::cos(angle) * EdgeYd, std::sin(angle) * EdgeYd, 4.0f });
+        for (uint64 const bearer : { 26, 29, 43 })
+        {
+            BotPositionPlan::SpreadNeed need = dropEdge(bearer, int32(f.Config.DropEdgeHoldMs) + 100);
+            need.Drops = drops;
+            snapshot.Spreads.push_back(need);
+        }
+        Plan(f, snapshot);
+        auto const orders = Of(f, OrderKind::Spread);
+        REQUIRE(orders.size() == 3);
+        float const hitYd = AreaYd + 2.0f * 1.5f;
+        for (BotOrder::Order const* order : orders)
+        {
+            REQUIRE(onEdge(order));
+            for (BotPositionPlan::SpreadNeed::Drop const& drop : drops)
+                REQUIRE(std::hypot(order->Position.X - drop.X, order->Position.Y - drop.Y) >= 2.0f * drop.Radius + f.Config.DropGapYd);
+            for (BotOrder::Order const* other : orders)
+                if (other != order)
+                    REQUIRE(std::hypot(other->Position.X - order->Position.X, other->Position.Y - order->Position.Y)
+                        >= hitYd + f.Config.SpreadClearYd - 0.01f);
+        }
+    }
+
+    SECTION("with no edge spot in reach the rings round the boss stand in")
+    {
+        BotPositionPlan::SpreadNeed need = dropEdge(29, int32(f.Config.DropEdgeHoldMs) + 100);
+        need.Edge.clear();
+        snapshot.Spreads.push_back(need);
+        Plan(f, snapshot);
+        auto const orders = Of(f, OrderKind::Spread);
+        REQUIRE(orders.size() == 1);
+        REQUIRE(std::hypot(orders[0]->Position.X, orders[0]->Position.Y) <= f.Config.SpreadMaxCentreYd + 0.01f);
+    }
+}
