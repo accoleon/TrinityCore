@@ -1,0 +1,5 @@
+PASS  2  log  78 == 78  areatrigger 42396 Caustic Globule #[0-9]+ formed
+PASS  3  log  78 == 78  casts 1289201 Caustic Globule on .* - contact: globule
+PASS  4  log  0 == 0  casts 1290338 Caustic Globule on none - rupture
+PASS  5  log  3 == 3  BotEncounterReport: encounter .*'The Twin Fangs'.* closed ki
+check: 4 passed, 0 failed
