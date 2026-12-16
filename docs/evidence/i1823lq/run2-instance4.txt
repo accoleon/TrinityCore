@@ -1,0 +1,35 @@
+instance 4: window 347.2 s (Nek'zali death -> Twin Fangs pull), 25 bots
+Hazard.liquid rows in window: 44; step_outs 22 (in combat 1, out of combat 21); step_outs after a chase posture row within 3 s: 0
+  +  309.1 s Doukrathd      step_out at (595.9, 21.0, 466.17) combat True victim 261490
+  +  336.1 s Shasuhiathd    step_out at (594.0, 19.9, 466.2) combat False victim 0
+  +  336.2 s Breltokd       step_out at (594.6, 20.2, 466.19) combat False victim 0
+  +  336.3 s Shasuhiathd    step_out at (595.2, 20.6, 466.19) combat False victim 0
+  +  336.5 s Breltokd       step_out at (595.6, 20.8, 466.2) combat False victim 0
+  +  336.6 s Sithelrird     step_out at (592.1, 18.8, 466.19) combat False victim 0
+  +  336.8 s Keiheivlorld   step_out at (595.0, 20.5, 466.2) combat False victim 0
+  +  336.8 s Shasuhiathd    step_out at (595.3, 20.7, 466.2) combat False victim 0
+  +  337.0 s Breltokd       step_out at (595.1, 20.6, 466.21) combat False victim 0
+  +  337.1 s Keiheivlorld   step_out at (595.9, 21.0, 466.2) combat False victim 0
+  +  337.1 s Sithelrird     step_out at (595.3, 20.7, 466.2) combat False victim 0
+  +  337.1 s Shasuhiathd    step_out at (595.3, 20.7, 466.19) combat False victim 0
+  +  337.4 s Breltokd       step_out at (595.5, 20.8, 466.2) combat False victim 0
+  +  337.4 s Sithelrird     step_out at (596.3, 21.3, 466.22) combat False victim 0
+  +  337.5 s Reglaed        step_out at (597.3, 21.8, 466.19) combat False victim 0
+  +  337.6 s Keiheivlorld   step_out at (595.9, 21.0, 466.21) combat False victim 0
+  +  337.7 s Flolarsiard    step_out at (592.6, 19.1, 466.18) combat False victim 0
+  +  337.8 s Breltokd       step_out at (595.5, 20.8, 466.2) combat False victim 0
+  +  337.8 s Reglaed        step_out at (597.8, 22.1, 466.2) combat False victim 0
+  +  337.9 s Sithelrird     step_out at (596.1, 21.1, 466.19) combat False victim 0
+  +  338.2 s Flolarsiard    step_out at (595.9, 21.0, 466.22) combat False victim 0
+  +  338.3 s Reglaed        step_out at (597.8, 22.1, 466.2) combat False victim 0
+dry-spot rows: {'melee_dry_edge': 4, 'melee_dry_release': 2, 'melee_dry_spot': 32}; dry_melee target switches: 0
+melee idle gaps (consecutive damage-done rows of a melee bot over 3 s while the raid deals damage at least every 2 s):
+  Doukrathd      damage rows   679  gaps > 3 s:   0  longest   0.0 s
+  Thaedrelxd     damage rows   826  gaps > 3 s:   0  longest   0.0 s
+  Gedorzeixd     damage rows   699  gaps > 3 s:   0  longest   0.0 s
+  Kiatoxd        damage rows   848  gaps > 3 s:   1  longest   3.6 s
+  Brebroularxd   damage rows  1732  gaps > 3 s:   0  longest   0.0 s
+  Tharmaxd       damage rows   565  gaps > 3 s:   0  longest   0.0 s
+  Saeleitoud     damage rows   503  gaps > 3 s:   1  longest   3.3 s
+  Buteid         damage rows   603  gaps > 3 s:   0  longest   0.0 s
+worst melee gap: 3.6 s

@@ -280,8 +280,9 @@ namespace
     // Deep Breath 357210, whose flight to its destination is scripted.
     bool SpellLandsCaster(SpellInfo const* info)
     {
-        // Deep Breath; Felblade, whose dummy's script casts the charge (213243) at the target.
-        if (info->Id == 357210 || info->Id == 232893)
+        // Deep Breath; Felblade, whose dummy's script casts the charge (213243) at the target; Skull Bash, whose dummy's
+        // script casts the charge (221514) at the target.
+        if (info->Id == 357210 || info->Id == 232893 || info->Id == 106839)
             return true;
         if (!SpellMovesCaster(info))
             return false;
@@ -293,11 +294,11 @@ namespace
 
     // Where a charge at a unit puts the caster: `Spell::CheckCast` shortens the charge path to the target's combat reach
     // (`ShortenPathUntilDist`), on the caster's side of the target. Charge 100 (whose script casts Charge Effect 198337),
-    // Felblade 232893 (its script casts 213243) and a SPELL_EFFECT_CHARGE spell with an explicit unit target land there;
+    // Felblade 232893 (its script casts 213243), Skull Bash 106839 (its script casts 221514) and a SPELL_EFFECT_CHARGE spell with an explicit unit target land there;
     // a jump or leap lands at the target's own point.
     bool ChargeLandsAtReach(SpellInfo const* info)
     {
-        if (info->Id == 100 || info->Id == 232893)
+        if (info->Id == 100 || info->Id == 232893 || info->Id == 106839)
             return true;
         return info->HasEffect(SPELL_EFFECT_CHARGE) && info->NeedsExplicitUnitTarget();
     }
@@ -5032,8 +5033,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 continue;
             }
             // Nor one that lands in a liquid that hurts the bot (a flying target over a venom pool): the liquid step-out
-            // walks the bot back out at once.
-            if (!bot->IsImmuneToEnvironmentalDamage())
+            // walks the bot back out at once. A bot in melee reach of its target is not carried far.
+            if (!bot->IsImmuneToEnvironmentalDamage() && !bot->IsWithinMeleeRange(castTarget))
             {
                 float landZ = bot->GetMap()->GetHeight(bot->GetPhaseShift(), landX, landY, castTarget->GetPositionZ() + 2.0f, true, 50.0f);
                 if (!std::isfinite(landZ) || landZ <= INVALID_HEIGHT)

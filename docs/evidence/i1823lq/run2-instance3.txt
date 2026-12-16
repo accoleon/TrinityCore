@@ -1,0 +1,15 @@
+instance 3: window 303.1 s (Nek'zali death -> Twin Fangs pull), 25 bots
+Hazard.liquid rows in window: 5; step_outs 2 (in combat 2, out of combat 0); step_outs after a chase posture row within 3 s: 0
+  +  266.1 s Thaedrelxc     step_out at (595.6, -20.9, 466.22) combat True victim 269071
+  +  267.3 s Doukrathc      step_out at (595.1, -20.6, 466.22) combat True victim 269071
+dry-spot rows: {'melee_dry_edge': 2, 'melee_dry_release': 20, 'melee_dry_spot': 71}; dry_melee target switches: 0
+melee idle gaps (consecutive damage-done rows of a melee bot over 3 s while the raid deals damage at least every 2 s):
+  Doukrathc      damage rows   801  gaps > 3 s:   3  longest   3.7 s
+  Thaedrelxc     damage rows  1126  gaps > 3 s:   2  longest   3.6 s
+  Gedorzeixc     damage rows   873  gaps > 3 s:   1  longest   6.4 s
+  Kiatoxc        damage rows  1028  gaps > 3 s:   2  longest   4.4 s
+  Brebroularxc   damage rows  2441  gaps > 3 s:   2  longest   4.5 s
+  Tharmaxc       damage rows   733  gaps > 3 s:   2  longest   6.2 s
+  Saeleitouc     damage rows   621  gaps > 3 s:   2  longest   5.0 s
+  Buteic         damage rows   716  gaps > 3 s:   1  longest   3.8 s
+worst melee gap: 6.4 s
