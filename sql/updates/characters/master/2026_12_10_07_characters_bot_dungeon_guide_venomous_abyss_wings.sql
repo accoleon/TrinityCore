@@ -5,7 +5,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_guide` ADD COLUMN `lfg_dungeon_id
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- The Venomous Abyss (instance map 3004): dungeon_guides/the-venomous-abyss.guide sha256 047936a7a54c5fd31c5876b457443f5f95db0d8de593d03b75bef07d10196ac2
+-- The Venomous Abyss (instance map 3004): dungeon_guides/the-venomous-abyss.guide sha256 5e6bef9600adf37f90eaf76e30b3ffa4273f5b43896e09372612daced1760a37
 DELETE FROM bot_guide_step_path WHERE step_id >= 1003004000 AND step_id < 1003005000;
 DELETE FROM bot_guide_step WHERE source = 'native' AND instance_map = 3004;
 DELETE p FROM bot_guide_step_path p JOIN bot_guide_step s ON s.id = p.step_id WHERE s.instance_map = 3004 AND s.source <> 'native';
@@ -33,7 +33,7 @@ INSERT INTO bot_guide_step_path (step_id,idx,map_id,x,y,loc_uimap) VALUES (10030
 INSERT INTO bot_guide_step_path (step_id,idx,map_id,x,y,loc_uimap) VALUES (1003004001,6,3004,452.0,-13.0,2606);
 INSERT INTO bot_guide_step_path (step_id,idx,map_id,x,y,loc_uimap) VALUES (1003004001,7,3004,479.0,-5.7,2606);
 INSERT INTO bot_guide_step_path (step_id,idx,map_id,x,y,loc_uimap) VALUES (1003004001,8,3004,512.0,0.4,2606);
-INSERT INTO bot_guide_step_path (step_id,idx,map_id,x,y,loc_uimap) VALUES (1003004001,9,3004,547.0,2.4,2607);
+INSERT INTO bot_guide_step_path (step_id,idx,map_id,x,y,loc_uimap) VALUES (1003004001,9,3004,540.0,3.0,2607);
 INSERT INTO bot_guide_step_path (step_id,idx,map_id,x,y,loc_uimap) VALUES (1003004001,10,3004,587.0,0.0,2607);
 INSERT INTO bot_guide_step_path (step_id,idx,map_id,x,y,loc_uimap) VALUES (1003004001,11,3004,640.0,0.0,2607);
 INSERT INTO bot_dungeon_guide (instance_map,lfg_dungeon_id,source,guide,map_name,ui_maps,floors,faction,level_min,level_max,boss_count) VALUES (3004,3316,'native','The Venomous Abyss: The Soulcoilers','The Venomous Abyss','2606,2607',2,'Both',NULL,NULL,2);
