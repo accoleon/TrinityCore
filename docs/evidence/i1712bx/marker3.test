@@ -1,0 +1,11 @@
+key Escape
+key Escape
+type .appear Traefoumiani
+key Return
+wait-log 'Toxic Fumes on Vexhul' 1 120
+type .go xyz 655 0 476 3004 0
+key Return
+sleep 2
+shot framing
+wait-log 'casts 1288538 Stone Breaker on none - slam 1 of 3' 1 60
+record 11

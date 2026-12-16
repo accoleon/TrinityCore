@@ -1,0 +1,16 @@
+key Escape
+type .gm on
+key Return
+type .cheat god
+key Return
+type .appear Traefoumiang
+key Return
+wait-log 'Toxic Fumes on Vexhul' 1 120
+type .go xyz 652 14 469 3004 5.8
+key Return
+sleep 2
+shot pull-start
+wait-log 'casts 1289192 Caustic Deluge' 1 30
+record 8
+wait-log 'Stone Breaker - slam 1 of 3' 1 40
+record 12

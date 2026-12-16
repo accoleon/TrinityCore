@@ -1,0 +1,14 @@
+key Escape
+type .gm on
+key Return
+type .cheat god
+key Return
+type .appear Traefoumianh
+key Return
+wait-log 'Toxic Fumes on Vexhul' 1 120
+type .go xyz 664 10 469 3004 5.6
+key Return
+wait-log 'casts 1289192 Caustic Deluge' 1 30
+record 7
+wait-log 'slam 1 of 3' 1 40
+record 11
