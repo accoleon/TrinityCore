@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=148859 AND ScriptName='spell_pri_shadowy_apparition_shadeburst'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (391284,373280) AND ScriptName IN ('spell_pri_tormented_spirits','spell_pri_idol_of_nzoth')" == 2
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (280752,391284,373280,375767)" == 4
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_26_world_shadow_apparitions_idols_hallucinations.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_pri_screams_of_the_void','spell_pri_screams_of_the_void_buff')" == 2

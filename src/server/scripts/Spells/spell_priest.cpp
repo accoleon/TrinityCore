@@ -400,16 +400,25 @@ struct MaddeningTentaclesEffectiveness
     float Pct = 100.0f;
 };
 
+// The custom argument of a Shadowy Apparition conjuring (341263) or one apparition (148859): whether the apparition
+// that reaches the caster's primary target explodes in a Shadeburst (1231479). Apparitions conjured by an Idol effect
+// do not.
+struct ShadowyApparitionShadeburst
+{
+    bool Triggers = true;
+};
+
 namespace ShadowIdols
 {
     // Shadowy Apparitions (341491): one conjuring sends an apparition at every target afflicted by the caster's
     // Vampiric Touch (341263 selects them).
-    void ConjureShadowyApparitions(Unit* caster)
+    void ConjureShadowyApparitions(Unit* caster, bool triggersShadeburst = true)
     {
         if (!caster->HasAura(341491 /*Shadowy Apparitions*/))
             return;
         caster->CastSpell(caster, SPELL_PRIEST_SHADOWY_APPARITION_DUMMY, CastSpellExtraArgsInit{
-            .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS)
+            .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS),
+            .CustomArg = ShadowyApparitionShadeburst{ triggersShadeburst }
         });
     }
 
@@ -418,7 +427,7 @@ namespace ShadowIdols
     {
         TC_LOG_INFO("spells.cast", "Shadow idol: {} activates {}", caster->GetName(), idol);
         if (caster->HasAura(SPELL_PRIEST_VOID_APPARITIONS_IDOLS))
-            ConjureShadowyApparitions(caster);
+            ConjureShadowyApparitions(caster, false);
     }
 
     // Idol of N'Zoth: the target sees a nightmare (Horrific Vision) or a vision of N'Zoth; each deals its damage to the
@@ -1045,6 +1054,23 @@ class spell_pri_auspicious_spirits : public SpellScript
     void Register() override
     {
         OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_pri_auspicious_spirits::PreventTarget, EFFECT_1, TARGET_UNIT_CASTER);
+    }
+};
+
+// 148859 - Shadowy Apparition: effect 2 (Shadeburst) only for the apparition its conjuring marks to explode.
+class spell_pri_shadowy_apparition_shadeburst : public SpellScript
+{
+    void PreventShadeburst(SpellEffIndex effIndex)
+    {
+        ShadowyApparitionShadeburst const* apparition = std::any_cast<ShadowyApparitionShadeburst>(&GetSpell()->m_customArg);
+        if (!apparition || !apparition->Triggers)
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_pri_shadowy_apparition_shadeburst::PreventShadeburst, EFFECT_2, SPELL_EFFECT_TRIGGER_MISSILE);
+        OnEffectHitTarget += SpellEffectFn(spell_pri_shadowy_apparition_shadeburst::PreventShadeburst, EFFECT_2, SPELL_EFFECT_TRIGGER_MISSILE);
     }
 };
 
@@ -5253,6 +5279,71 @@ class spell_pri_tormented_spirits : public AuraScript
     }
 };
 
+// 375767 - Screams of the Void
+// Shadow Word: Madness grants Screams of the Void (393919): Shadow Word: Pain and Vampiric Touch tick faster, the period
+// changed by the talent's effect 1 percent (-28.6, 40 percent faster as the talent's effect 0 states).
+class spell_pri_screams_of_the_void : public AuraScript
+{
+    static constexpr uint32 SPELL_PRIEST_SCREAMS_OF_THE_VOID_BUFF = 393919;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_SCREAMS_OF_THE_VOID_BUFF }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_PRIEST_DEVOURING_PLAGUE;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Unit* caster = eventInfo.GetActor();
+        caster->CastSpell(caster, SPELL_PRIEST_SCREAMS_OF_THE_VOID_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = {
+                { SPELLVALUE_BASE_POINT0, GetEffect(EFFECT_1)->GetAmount() },
+                { SPELLVALUE_BASE_POINT1, GetEffect(EFFECT_0)->GetAmount() }
+            }
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pri_screams_of_the_void::CheckProc);
+        OnProc += AuraProcFn(spell_pri_screams_of_the_void::HandleProc);
+    }
+};
+
+// 393919 - Screams of the Void (buff)
+// Its period modifier reaches the caster's Shadow Word: Pain and Vampiric Touch already ticking: their period is
+// recalculated when the buff starts and when it ends.
+class spell_pri_screams_of_the_void_buff : public AuraScript
+{
+    static constexpr float SearchRange = 100.0f;
+
+    void RecalculateDots(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* caster = GetTarget();
+        std::list<Unit*> enemies;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, SearchRange);
+        Trinity::UnitListSearcher searcher(caster, enemies, check);
+        Cell::VisitAllObjects(caster, searcher, SearchRange);
+        for (Unit* enemy : enemies)
+            for (uint32 dot : { uint32(SPELL_PRIEST_SHADOW_WORD_PAIN), uint32(SPELL_PRIEST_VAMPIRIC_TOUCH) })
+                if (Aura* aura = enemy->GetAura(dot, caster->GetGUID()))
+                    for (AuraEffect* effect : aura->GetAuraEffects())
+                        if (effect && effect->IsPeriodic())
+                            effect->CalculatePeriodic(caster, false, false);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pri_screams_of_the_void_buff::RecalculateDots, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pri_screams_of_the_void_buff::RecalculateDots, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 373280 - Idol of N'Zoth
 // Horrific Visions per harmful cast at its target: Shadow Word: Madness 12, Void Volley 10, Voidform 10, Mind Blast 6,
 // Vampiric Touch 4, Shadow Word: Death 4, Shadow Word: Pain 3; per tick: Void Torrent 2, Mind Flay and Mind Flay:
@@ -5394,10 +5485,18 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
 
+        // Only the apparition that floats to the caster's primary target can explode in a Shadeburst.
+        ShadowyApparitionShadeburst const* conjuring = std::any_cast<ShadowyApparitionShadeburst>(&GetSpell()->m_customArg);
+        ObjectGuid primary = caster->GetTarget();
+        if (primary.IsEmpty() && caster->GetVictim())
+            primary = caster->GetVictim()->GetGUID();
+        bool const shadeburst = (!conjuring || conjuring->Triggers) && target->GetGUID() == primary;
+
         caster->SendPlaySpellVisual(target, GetSpellVisual(static_cast<Races>(caster->GetRace()), caster->GetGender()), 0, 0, 6.0f);
         caster->CastSpell(target, SPELL_PRIEST_SHADOWY_APPARITION_MISSILE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-            .TriggeringSpell = GetSpell()
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = ShadowyApparitionShadeburst{ shadeburst }
         });
         HandleIdolOfYoggSaron();
     }
@@ -7020,6 +7119,7 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_atonement_effect_aura);
     RegisterSpellScript(spell_pri_atonement_passive);
     RegisterSpellScript(spell_pri_auspicious_spirits);
+    RegisterSpellScript(spell_pri_shadowy_apparition_shadeburst);
     RegisterSpellScript(spell_pri_benediction);
     RegisterSpellScript(spell_pri_binding_heals);
     RegisterSpellScript(spell_pri_blaze_of_light);
@@ -7139,6 +7239,8 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_shadowy_apparitions);
     RegisterSpellScript(spell_pri_tormented_spirits);
     RegisterSpellScript(spell_pri_idol_of_nzoth);
+    RegisterSpellScript(spell_pri_screams_of_the_void);
+    RegisterSpellScript(spell_pri_screams_of_the_void_buff);
     RegisterSpellScript(spell_pri_shadowy_apparition_dummy);
     RegisterSpellScript(spell_pri_surge_of_light);
     RegisterSpellScript(spell_pri_trail_of_light);
