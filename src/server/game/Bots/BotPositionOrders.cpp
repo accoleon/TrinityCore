@@ -139,7 +139,7 @@ namespace
     constexpr uint32 EDGE_RAYS = 24;
     constexpr float EDGE_STEP_YD = 2.0f;
     constexpr float EDGE_CLIMB_YD = 2.0f;       // a step up or down the floor's surface takes, at most
-    constexpr float EDGE_LOOKAHEAD_YD = 25.0f;  // past a drop, a floor at its height this near makes it a gap, not the edge
+    constexpr float EDGE_LOOKAHEAD_YD = 80.0f;  // past a drop, a floor at its height this near makes it a gap (a hole across the floor), not the edge
     constexpr float EDGE_BACK_YD = 2.5f;        // the spot stands this far inside the edge
     // A drop is the areatrigger nearest the bearer's last place within this, not attached to a unit, and found within
     // DROP_WATCH_MS of the aura's end.
