@@ -72,7 +72,7 @@ when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and 
 when knows(378081) and ready_ms(378081) >= 30000 and not has_aura(378081) and victim and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 378081 self
 when has_aura(378081) and knows(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 when has_aura(378081) and knows(8004) and target_hp_pct <= 80 -> cast 8004 party_member
-when has_aura(378081) and knows(188443) and victim and target_enemies_within(10) >= 2 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188443 victim
+when has_aura(378081) and knows(188443) and victim and group_members < 10 and target_enemies_within(10) >= 2 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188443 victim
 when has_aura(378081) and knows(188196) and victim and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188196 victim
 # The heal priority (Wowhead / Icy Veins / Method raid healing): every Stormstream Totem grant, Riptide on cooldown,
 # Nature's Swiftness, Surging Totem kept down, Healing Stream Totem on cooldown, then Chain Heal or Healing Wave.
@@ -100,10 +100,10 @@ when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and c
 when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80 percent, not 60.
 when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 -> cast 8004 party_member
-# Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent. In a raid (10+ members) Flame Shock and
-# Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
-# step 8: 188443 Chain Lightning on two or more enemies (target_enemies_within counts the target), Lightning Bolt on one
-when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 and target_enemies_within(10) >= 2 -> cast 188443
+# Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent. In a raid (10+ members) Chain Lightning, Flame
+# Shock and Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
+# step 8: 188443 Chain Lightning on two or more enemies (target_enemies_within counts the target) outside a raid, Lightning Bolt on one
+when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 and target_enemies_within(10) >= 2 and group_members < 10 -> cast 188443
 # step 9: 470411 Flame Shock
 when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(470411) and count(party_members, hp_pct < 70) == 0 and group_members < 10 -> cast 470411
 # step 10: 51505 Lava Burst
