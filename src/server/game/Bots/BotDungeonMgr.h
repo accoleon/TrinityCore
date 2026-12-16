@@ -959,6 +959,7 @@ private:
         uint32 GateTryMs = 0;
         uint32 GateMoveMs = 0;
         uint32 GateUses = 0;
+        int32 GateLastWs = 0;       // the gate's world state at its last rise: a rise is progress for the stall clock
         bool GateHeld = false;
         /// The order the three give-up clocks below belong to; they reset when
         /// the run starts acting on a new one. `GuideStepMs` is when the run

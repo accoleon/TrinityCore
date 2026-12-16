@@ -24,6 +24,10 @@
 #include "Creature.h"
 #include "CreatureTextMgr.h"
 #include "Player.h"
+#include "Spell.h"
+#include "SpellAuras.h"
+#include "SpellAuraEffects.h"
+#include "SpellScript.h"
 #include "CreatureAI.h"
 #include "Map.h"
 #include "TemporarySummon.h"
@@ -32,6 +36,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <set>
 #include <vector>
 
 static constexpr ObjectData creatureData[] =
@@ -153,6 +158,9 @@ VenomousAbyssRaidFinderWing const* FindRaidFinderWing(uint32 lfgDungeonsId)
             return &wing;
     return nullptr;
 }
+
+// The Venomfang Seers the Blood Sacrifice Altar calls come in at the two sides of the room before the Pit of Fangs door.
+Position const BloodAltarSeerSpawns[] = { { 450.0f, 20.0f, 511.55f, 4.7f }, { 450.0f, -20.0f, 511.63f, 1.6f } };
 
 class instance_the_venomous_abyss : public InstanceMapScript
 {
@@ -426,6 +434,13 @@ public:
                     TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) spawned (spawn {}), encounter {} {}", creature->GetName(),
                         creature->GetEntry(), creature->GetSpawnId(), boss.BossId, GetBossStateName(GetBossState(boss.BossId)));
             ApplyGate(creature, true);
+            if (creature->GetEntry() == NPC_BLOOD_SACRIFICE_ALTAR)
+            {
+                _altar = creature->GetGUID();
+                UpdateAltar();
+            }
+            else if (creature->GetEntry() == NPC_WAYSTONE)
+                _waystone = creature->GetGUID();
             if (!KeepsTrash(creature))
                 RemoveOtherWingTrash(creature);
         }
@@ -437,6 +452,12 @@ public:
             {
                 _entranceDoor = go->GetGUID();
                 UpdateEntranceDoor();
+                return;
+            }
+            if (go->GetEntry() == GO_PIT_OF_FANGS_DOOR)
+            {
+                _pitDoor = go->GetGUID();
+                UpdatePitDoor();
                 return;
             }
             if (go->GetEntry() != GO_TOMB_BRIDGE && go->GetEntry() != GO_TOMB_BRIDGE_WEST)
@@ -451,6 +472,180 @@ public:
             std::erase(_tombBridges, go->GetGUID());
             if (go->GetGUID() == _entranceDoor)
                 _entranceDoor.Clear();
+            if (go->GetGUID() == _pitDoor)
+                _pitDoor.Clear();
+        }
+
+        // The Blood Sacrifice Altar before the door to the Pit of Fangs. Each player who clicks it channels Sacrifice
+        // (60 s, a bleed every second); every tick of every channel fills the Blood Sacrificed bar (world state 31579,
+        // 0-100) by SacrificePerTick hundredths of a point: twenty channels fill it in about 33 s. Players near the
+        // altar carry the aura that shows the bar while it fills. A quarter of the way the altar calls two Venomfang
+        // Seers to the channellers; at 100 the bar goes, the channels end and the door opens four seconds later.
+        bool BloodBarFull() const { return _bloodSacrificed >= BloodSacrificedMax; }
+
+        uint32 BloodBarValue() const { return std::min<uint32>(_bloodSacrificed, BloodSacrificedMax) / 100; }
+
+        void UpdateAltar()
+        {
+            Creature* altar = _altar.IsEmpty() ? nullptr : instance->GetCreature(_altar);
+            if (altar && BloodBarFull() && altar->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+                altar->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+        }
+
+        void BloodSacrificeTick()
+        {
+            if (BloodBarFull() || _pitDoorOpen != 0)
+                return;
+            uint32 const before = BloodBarValue();
+            _bloodSacrificed = std::min<uint32>(_bloodSacrificed + SacrificePerTick, BloodSacrificedMax);
+            uint32 const after = BloodBarValue();
+            if (!_sacrificeStartMs)
+            {
+                _sacrificeStartMs = GameTime::GetGameTimeMS();
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: Blood Sacrifice Altar: the first Sacrifice tick in instance {}",
+                    instance->GetInstanceId());
+            }
+            if (after == before)
+                return;
+            instance->SetWorldStateValue(WORLD_STATE_BLOOD_SACRIFICED, int32(after), false);
+            if (after / 10 != before / 10 || after == 100)
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: Blood Sacrificed {} (world state {}) in instance {}, {} channelling, {:.1f} s after the first tick",
+                    after, uint32(WORLD_STATE_BLOOD_SACRIFICED), instance->GetInstanceId(), CountChannellers(),
+                    (GameTime::GetGameTimeMS() - _sacrificeStartMs) / 1000.0);
+            if (!_seersCalled && after >= SeersCallValue)
+                CallSeers();
+            if (!BloodBarFull())
+                return;
+            UpdateAltar();
+            for (MapReference const& ref : instance->GetPlayers())
+                if (Player* player = ref.GetSource())
+                {
+                    if (player->HasAura(SPELL_SACRIFICE))
+                        player->InterruptSpell(CURRENT_CHANNELED_SPELL);
+                    player->RemoveAurasDueToSpell(SPELL_SACRIFICE_WIDGET);
+                }
+            _pitDoorTimer = PitDoorDelayMs;
+        }
+
+        uint32 CountChannellers() const
+        {
+            uint32 count = 0;
+            for (MapReference const& ref : instance->GetPlayers())
+                if (Player const* player = ref.GetSource())
+                    if (player->HasAura(SPELL_SACRIFICE))
+                        ++count;
+            return count;
+        }
+
+        // The Seers come from the Pit of Fangs side of the room and each attacks a channelling player.
+        void CallSeers()
+        {
+            _seersCalled = true;
+            Creature* altar = _altar.IsEmpty() ? nullptr : instance->GetCreature(_altar);
+            if (!altar)
+                return;
+            std::vector<Player*> channellers;
+            for (MapReference const& ref : instance->GetPlayers())
+                if (Player* player = ref.GetSource())
+                    if (player->IsAlive() && player->HasAura(SPELL_SACRIFICE))
+                        channellers.push_back(player);
+            for (Position const& from : BloodAltarSeerSpawns)
+            {
+                Creature* seer = altar->SummonCreature(NPC_VENOMFANG_SEER, from, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 60s);
+                if (!seer)
+                    continue;
+                Player* victim = channellers.empty() ? nullptr : channellers[urand(0, uint32(channellers.size()) - 1)];
+                if (victim && seer->IsAIEnabled())
+                    seer->AI()->AttackStart(victim);
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: Blood Sacrifice Altar calls {} ({}) at ({:.1f}, {:.1f}) on {}",
+                    seer->GetName(), seer->GetEntry(), from.GetPositionX(), from.GetPositionY(), victim ? victim->GetName() : std::string("nobody"));
+            }
+        }
+
+        // Every second: the players within BloodWidgetRangeYd of the altar see the bar while it fills.
+        void UpdateBloodWidget(uint32 diff)
+        {
+            _widgetTimer += diff;
+            if (_widgetTimer < 1000)
+                return;
+            _widgetTimer = 0;
+            Creature* altar = _altar.IsEmpty() ? nullptr : instance->GetCreature(_altar);
+            bool const shown = altar && !BloodBarFull() && _pitDoorOpen == 0;
+            for (MapReference const& ref : instance->GetPlayers())
+            {
+                Player* player = ref.GetSource();
+                if (!player)
+                    continue;
+                bool const near = shown && player->IsAlive() && player->IsWithinDist(altar, BloodWidgetRangeYd);
+                if (near && !player->HasAura(SPELL_SACRIFICE_WIDGET))
+                    player->CastSpell(player, SPELL_SACRIFICE_WIDGET, true);
+                else if (!near && player->HasAura(SPELL_SACRIFICE_WIDGET))
+                    player->RemoveAurasDueToSpell(SPELL_SACRIFICE_WIDGET);
+            }
+        }
+
+        // A raid finder instance of another wing does not pass this door: it stands open there.
+        bool PitDoorOpens() const
+        {
+            return _pitDoorOpen != 0 || (_wing && _wing->LfgDungeonsId != 3316);
+        }
+
+        void UpdatePitDoor()
+        {
+            GameObject* go = _pitDoor.IsEmpty() ? nullptr : instance->GetGameObject(_pitDoor);
+            if (!go)
+                return;
+            bool const open = PitDoorOpens();
+            GOState const goState = open ? GO_STATE_ACTIVE : GO_STATE_READY;
+            if (go->GetGoState() == goState)
+                return;
+            go->SetGoState(goState);
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} ({}) at ({:.1f}, {:.1f}) in instance {} {} (Blood Sacrificed {})", go->GetName(),
+                go->GetEntry(), go->GetPositionX(), go->GetPositionY(), instance->GetInstanceId(), open ? "opens" : "is shut", BloodBarValue());
+        }
+
+        void OpenPitDoor()
+        {
+            _pitDoorOpen = 1;
+            UpdatePitDoor();
+            UpdateCheckpoint();
+        }
+
+        // A released player comes back at the Waystone inside the door once the door is open, else at the entrance.
+        void UpdateCheckpoint()
+        {
+            if (_pitDoorOpen == 0 || GetEntranceLocation() == SAFE_LOC_PIT_WAYSTONE)
+                return;
+            SetEntranceLocation(SAFE_LOC_PIT_WAYSTONE);
+            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: checkpoint is now world_safe_locs {} (the Waystone inside the Pit of Fangs door) in instance {}",
+                SAFE_LOC_PIT_WAYSTONE, instance->GetInstanceId());
+        }
+
+        Optional<uint32> ComputeEntranceLocationForCompletedEncounters(uint32 /*completedEncountersMask*/) const override
+        {
+            if (_pitDoorOpen != 0)
+                return SAFE_LOC_PIT_WAYSTONE;
+            return {};
+        }
+
+        // A player who comes within WaystoneDiscoverYd of the Waystone with the door open discovers it.
+        void UpdateWaystoneDiscovery()
+        {
+            if (_pitDoorOpen == 0 || _waystone.IsEmpty())
+                return;
+            Creature* waystone = instance->GetCreature(_waystone);
+            if (!waystone)
+                return;
+            for (MapReference const& ref : instance->GetPlayers())
+            {
+                Player* player = ref.GetSource();
+                if (!player || !player->IsAlive() || _waystoneDiscovered.contains(player->GetGUID()) || !player->IsWithinDist(waystone, WaystoneDiscoverYd))
+                    continue;
+                _waystoneDiscovered.insert(player->GetGUID());
+                player->CastSpell(player, SPELL_WAYSTONE, true);
+                TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: {} discovers the Waystone inside the Pit of Fangs door in instance {}",
+                    player->GetName(), instance->GetInstanceId());
+            }
         }
 
         // The Venomfang Juggernauts of the first trash pack: the ones spawned in the entry corridor, before the arch.
@@ -543,6 +738,10 @@ public:
                 if (Creature* creature = GetCreature(boss.Slot))
                     ApplyGate(creature, true);
             UpdateEntranceDoor();
+            instance->SetWorldStateValue(WORLD_STATE_BLOOD_SACRIFICED, int32(BloodBarValue()), false);
+            UpdateAltar();
+            UpdatePitDoor();
+            UpdateCheckpoint();
         }
 
         std::string GetSaveStateSummary() const
@@ -553,10 +752,12 @@ public:
             return summary;
         }
 
-        void SetData(uint32 type, uint32 /*data*/) override
+        void SetData(uint32 type, uint32 data) override
         {
             if (type == DATA_REFRESH_GATE)
                 RefreshAllGates();
+            else if (type == DATA_BLOOD_SACRIFICE_TICK && data == NPC_BLOOD_SACRIFICE_ALTAR)
+                BloodSacrificeTick();
         }
 
         // Zul'jarra greets the first player and reports the wing progress.
@@ -650,6 +851,19 @@ public:
         void Update(uint32 diff) override
         {
             CheckWipes(diff);
+            UpdateBloodWidget(diff);
+            UpdateWaystoneDiscovery();
+
+            if (_pitDoorTimer)
+            {
+                if (_pitDoorTimer > diff)
+                    _pitDoorTimer -= diff;
+                else
+                {
+                    _pitDoorTimer = 0;
+                    OpenPitDoor();
+                }
+            }
 
             if (_explorersRespawnTimer)
             {
@@ -745,6 +959,23 @@ public:
         ObjectGuid _entranceDoor;
         PersistentInstanceScriptValue<uint32> _entranceDoorOpen{ *this, "EntranceDoorOpen", 0 };
         static constexpr float EntranceArchX = 100.0f;
+        ObjectGuid _pitDoor;
+        ObjectGuid _altar;
+        ObjectGuid _waystone;
+        PersistentInstanceScriptValue<uint32> _bloodSacrificed{ *this, "BloodSacrificed", 0 }; // hundredths of a point
+        PersistentInstanceScriptValue<uint32> _pitDoorOpen{ *this, "PitOfFangsDoorOpen", 0 };
+        uint32 _pitDoorTimer = 0;
+        uint32 _widgetTimer = 0;
+        uint32 _sacrificeStartMs = 0;
+        bool _seersCalled = false;
+        std::set<ObjectGuid> _waystoneDiscovered;
+        static constexpr uint32 BloodSacrificedMax = 10000;
+        static constexpr uint32 SacrificePerTick = 15;
+        static constexpr uint32 SeersCallValue = 25;
+        static constexpr uint32 PitDoorDelayMs = 4000;
+        static constexpr float BloodWidgetRangeYd = 40.0f;
+        static constexpr float WaystoneDiscoverYd = 10.0f;
+        static constexpr uint32 SAFE_LOC_PIT_WAYSTONE = 918230;
     };
 
     InstanceScript* GetInstanceScript(InstanceMap* map) const override
@@ -753,7 +984,23 @@ public:
     }
 };
 
+// 1296697 - Sacrifice: each tick of the channel's bleed fills the Blood Sacrificed bar of the instance.
+class spell_venomous_abyss_sacrifice : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        if (InstanceScript* instance = GetTarget()->GetInstanceScript())
+            instance->SetData(DATA_BLOOD_SACRIFICE_TICK, NPC_BLOOD_SACRIFICE_ALTAR);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_venomous_abyss_sacrifice::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
 void AddSC_instance_the_venomous_abyss()
 {
     new instance_the_venomous_abyss();
+    RegisterSpellScript(spell_venomous_abyss_sacrifice);
 }

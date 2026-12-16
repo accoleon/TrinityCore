@@ -61,7 +61,10 @@ enum TheVenomousAbyssDataTypes
     DATA_ENCOUNTER_GATED = 70,
 
     // InstanceScript::SetData: a boss that evaded or came home asks for its gate flags to be applied again.
-    DATA_REFRESH_GATE = 80
+    DATA_REFRESH_GATE = 80,
+    // InstanceScript::SetData: one tick of a player's Sacrifice channel at the Blood Sacrifice Altar (the value is the
+    // altar creature's entry).
+    DATA_BLOOD_SACRIFICE_TICK = 81
 };
 
 enum TheVenomousAbyssCreatureIds
@@ -83,6 +86,9 @@ enum TheVenomousAbyssCreatureIds
     BOSS_GORE_RATTLE       = 259555, // Ula'tek's tail: the second creature of DungeonEncounter 3492
     NPC_ZULJARRA           = 259319, // portal hall: announces the wing gates
     NPC_VENOMFANG_JUGGERNAUT = 261477, // the first trash pack stands before the entrance arch
+    NPC_VENOMFANG_SEER     = 261490,
+    NPC_BLOOD_SACRIFICE_ALTAR = 266208, // before the door to the Pit of Fangs (UiWidget set 2135)
+    NPC_WAYSTONE           = 247012,
 
     NPC_RESTLESS_AMANI     = 261509, // Nek'zali: summoned by 1290322
     NPC_PROFANED_SARCOPHAGUS = 261542, // Nek'zali: the sarcophagi a Restless Amani rises from
@@ -136,7 +142,17 @@ enum VenomousAbyssGameObjects
     // The north gate of The Soulcoil Well stays shut until Nek'zali is defeated. The entrance arch beyond the entry
     // corridor stays shut until both Venomfang Juggernauts in front of it are dead.
     GO_SOULCOIL_WELL_NORTH_GATE = 99138505,
-    GO_SOULCOILERS_ENTRANCE_DOOR = 99138506
+    GO_SOULCOILERS_ENTRANCE_DOOR = 99138506,
+    // The door at the head of the stair down to the Pit of Fangs opens when the Blood Sacrificed bar is full.
+    GO_PIT_OF_FANGS_DOOR = 99138507
+};
+
+enum VenomousAbyssBloodAltar
+{
+    WORLD_STATE_BLOOD_SACRIFICED = 31579, // UiWidget 8093 "Blood Sacrificed", 0-100
+    SPELL_SACRIFICE              = 1296697, // the channel a player starts by clicking the altar
+    SPELL_SACRIFICE_WIDGET       = 1296708, // shows UiWidget 8093
+    SPELL_WAYSTONE               = 1228297  // "you will now revive at the most recently discovered Waystone"
 };
 
 // InstanceScript actions sent to the encounter adds the instance places.

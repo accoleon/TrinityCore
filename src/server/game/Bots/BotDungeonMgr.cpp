@@ -7510,6 +7510,20 @@ bool BotDungeonMgr::GuideStepAhead(Player* bot, Run const& run, BotGuideStep con
     return !BotTravelMgr::InReach(bot, step.WorldX, step.WorldY, z, arrive, hasZ);
 }
 
+// The channelled click spell of a gate's creature use, 0 for none. A channelled use is held: every member that
+// does not heal keeps a channel up at the same spawn until the world state is reached (a ritual many players feed at
+// once), where any other use is spent by one member.
+static uint32 GateHeldClickSpell(BotDungeonMgr::GateUse const& use)
+{
+    if (use.UseType != 2)
+        return 0;
+    for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(use.Entry))
+        if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE))
+            if (spell->IsChanneled())
+                return info.spellId;
+    return 0;
+}
+
 bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, uint32 now, GateTarget& out)
 {
     if (step.Action != BotGuideAction::Kill || !run.Guided)
@@ -7558,6 +7572,7 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
     if (run.GateBuiltBoss != gate->BossEntry)
     {
         run.GateBuiltBoss = gate->BossEntry;
+        run.GateLastWs = have;
         run.GateSpawns.clear();
         for (uint32 i = 0; i < gate->Uses.size(); ++i)
         {
@@ -7614,6 +7629,13 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
     }
     if (pyreWork && run.GateCur == pick->Key && run.GateBestMs)
         run.GateBestMs = now ? now : 1;
+    // A held use stands still at its spawn: the world state's rise is its progress.
+    if (have > run.GateLastWs)
+    {
+        run.GateLastWs = have;
+        if (run.GateCur == pick->Key && run.GateBestMs)
+            run.GateBestMs = now ? now : 1;
+    }
     if (run.GateCur != pick->Key || !run.GateBestMs || toPick < run.GateBest - 1.0f)
     {
         run.GateBest = toPick;
@@ -7682,6 +7704,8 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     Group* const group = bot->GetGroup();
     if (!group)
         return true;
+    GateUse const& use = gate.Gate.Uses[sp.UseIdx];
+    uint32 const heldSpell = GateHeldClickSpell(use);
     Player* user = nullptr;
     float best = 0.0f;
     for (GroupReference const& reference : group->GetMembers())
@@ -7690,6 +7714,10 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
         if (!member || !member->IsInWorld() || member->GetMapId() != bot->GetMapId() || !member->IsAlive() || IsCrossing(member))
             continue;
         if (!BotRunRef::OfBot(member->GetGUID()).Member())
+            continue;
+        // A held use: the healers heal the channellers, and a member already channelling holds its channel.
+        if (heldSpell && (sBotRotationMgr->IsPartyHealer(member) || member->IsInCombat() || member->HasAura(heldSpell)
+            || member->GetCurrentSpell(CURRENT_CHANNELED_SPELL)))
             continue;
         float const d = std::hypot(sp.X - member->GetPositionX(), sp.Y - member->GetPositionY());
         if (!user || d < best)
@@ -7701,7 +7729,6 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     if (!user)
         return true;
 
-    GateUse const& use = gate.Gate.Uses[sp.UseIdx];
     BotTravelMgr::PlanHop plan;
     plan.Kind = use.HasGossip ? 4 : (use.UseType == 1 ? 1 : 2);
     plan.HasSrc = true;
@@ -7747,11 +7774,15 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     }
     else if (outcome == BotTravelMgr::HopOutcome::Executed)
     {
-        run.GateUsed.insert(sp.Key);
-        run.GateCur = 0;
         ++run.GateUses;
-        run.GateSettleMs = now + BOT_DUNGEON_GATE_SETTLE_MS;
-        row("used").Emit();
+        // A held use stays the gate's spawn: the next member starts its own channel on the next try.
+        if (!heldSpell)
+        {
+            run.GateUsed.insert(sp.Key);
+            run.GateCur = 0;
+            run.GateSettleMs = now + BOT_DUNGEON_GATE_SETTLE_MS;
+        }
+        row("used").UInt("held_spell", heldSpell).Emit();
     }
     else
     {
