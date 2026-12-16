@@ -1,0 +1,15 @@
+log "finder dungeon scenario entries" >= 1
+log "instance [0-9]+ difficulty 17 created for LFGDungeons 3316" >= 1
+log "conversation 921911 \(line 93994\)" >= 1
+log "conversation 921912 \(line 94001\)" >= 1
+log "encounter 0 \(DungeonEncounter 3470\) NOT_STARTED -> IN_PROGRESS" >= 1
+log "encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE" >= 1
+log "Blood Sacrifice Altar: the first Sacrifice tick" >= 1
+log "Blood Sacrificed 50 \(world state 31579\)" >= 1
+log "Blood Sacrificed 100 \(world state 31579\)" >= 1
+log "Blood Sacrifice Altar calls Venomfang Seer" >= 2
+log "Pit of Fangs Door \(99138507\) at \(458.0, 0.0\) in instance .* opens" >= 1
+log "checkpoint is now world_safe_locs 918230" >= 1
+log "discovers the Waystone inside the Pit of Fangs door" >= 1
+log "encounter 5 \(DungeonEncounter 3421\) NOT_STARTED -> IN_PROGRESS" >= 1
+log "encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE" >= 1
