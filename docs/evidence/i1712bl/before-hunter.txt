@@ -1,0 +1,66 @@
+== pull 1 (180.912s) spec 253
+  Salels               0   217200    4239485   23.4 k/s hits   95 crit  51% avg 44626
+  Salels          271298        0    3015041   16.7 k/s hits   99 crit  45% avg 30454
+  Salels               0   193455    2944226   16.3 k/s hits   40 crit  65% avg 73605
+  Salels          271298   321538    2927752   16.2 k/s hits  100 crit   0% avg 29277
+  Salels          271298    83381    2691285   14.9 k/s hits   69 crit  33% avg 39004
+  Salels          271298  1264355    2514500   13.9 k/s hits   41 crit  32% avg 61329
+  Salels           42718    83381    1978651   10.9 k/s hits   41 crit  46% avg 48259
+  Salels               0       75    1931096   10.7 k/s hits   67 crit  39% avg 28822
+  Salels           42718  1264355    1851384   10.2 k/s hits   28 crit  57% avg 66120
+  Salels           42718   321538    1667793    9.2 k/s hits   50 crit   0% avg 33355
+  Salels          271298   201754    1586938    8.8 k/s hits   98 crit  41% avg 16193
+  Salels           42718   201754    1527734    8.4 k/s hits   84 crit  44% avg 18187
+  Salels               0   471938     956191    5.3 k/s hits    8 crit  13% avg 119523
+  Salels           42718    16827     846441    4.7 k/s hits   47 crit  34% avg 18009
+  Salels               0   471936     529373    2.9 k/s hits    4 crit  50% avg 132343
+  Salels           42718   344572     422685    2.3 k/s hits    4 crit  50% avg 105671
+  Salels           42718        0     308011    1.7 k/s hits   69 crit  42% avg 4463
+  Salels               0  1286970     186917    1.0 k/s hits   28 crit   0% avg 6675
+  Salels               0  1287663      46248    0.3 k/s hits  123 crit   0% avg 376
+  Salels               0        0       2392    0.0 k/s hits    1 crit 100% avg 2392
+  total Salels 177.8 k/s
+== pull 2 (182.643s) spec 253
+  Salelsa              0   217200    4383255   24.0 k/s hits  102 crit  55% avg 42973
+  Salelsa              0   193455    3770906   20.6 k/s hits   46 crit  80% avg 81976
+  Salelsa         271298        0    3545774   19.4 k/s hits  111 crit  52% avg 31943
+  Salelsa         271298    83381    3121805   17.1 k/s hits   71 crit  49% avg 43969
+  Salelsa         271298   321538    3057900   16.7 k/s hits  102 crit   0% avg 29979
+  Salelsa         271298  1264355    2664397   14.6 k/s hits   41 crit  41% avg 64985
+  Salelsa              0       75    2161225   11.8 k/s hits   73 crit  44% avg 29605
+  Salelsa          42718  1264355    2089821   11.4 k/s hits   28 crit  39% avg 74636
+  Salelsa          42718   321538    2052855   11.2 k/s hits   63 crit   0% avg 32585
+  Salelsa         271298   201754    1825387   10.0 k/s hits  115 crit  43% avg 15872
+  Salelsa          42718    83381    1659133    9.1 k/s hits   38 crit  34% avg 43661
+  Salelsa          42718   201754    1517629    8.3 k/s hits   83 crit  47% avg 18284
+  Salelsa              0   471938    1281456    7.0 k/s hits    8 crit  50% avg 160182
+  Salelsa          42718    16827     775288    4.2 k/s hits   41 crit  41% avg 18909
+  Salelsa              0   471936     518353    2.8 k/s hits    4 crit  50% avg 129588
+  Salelsa          42718   344572     421320    2.3 k/s hits    5 crit  20% avg 84264
+  Salelsa          42718        0     289031    1.6 k/s hits   65 crit  43% avg 4446
+  Salelsa              0  1286970     225794    1.2 k/s hits   34 crit   0% avg 6641
+  Salelsa              0  1287663      57152    0.3 k/s hits  152 crit   0% avg 376
+  Salelsa              0        0      11185    0.1 k/s hits    7 crit  29% avg 1597
+  total Salelsa 194.0 k/s
+== pull 3 (178.673s) spec 253
+  Salelsb              0   217200    4453749   24.9 k/s hits   99 crit  55% avg 44987
+  Salelsb         271298  1264355    3163712   17.7 k/s hits   42 crit  29% avg 75326
+  Salelsb              0   193455    3091816   17.3 k/s hits   42 crit  71% avg 73614
+  Salelsb         271298        0    2950008   16.5 k/s hits   98 crit  45% avg 30102
+  Salelsb         271298    83381    2767699   15.5 k/s hits   67 crit  39% avg 41308
+  Salelsb          42718  1264355    2500173   14.0 k/s hits   31 crit  32% avg 80650
+  Salelsb         271298   321538    2433949   13.6 k/s hits   84 crit   0% avg 28975
+  Salelsb          42718    83381    2000703   11.2 k/s hits   43 crit  44% avg 46527
+  Salelsb              0       75    1985069   11.1 k/s hits   70 crit  37% avg 28358
+  Salelsb          42718   321538    1540131    8.6 k/s hits   48 crit   0% avg 32086
+  Salelsb         271298   201754    1426438    8.0 k/s hits   91 crit  38% avg 15675
+  Salelsb          42718   201754    1374472    7.7 k/s hits   80 crit  38% avg 17180
+  Salelsb              0   471938    1138224    6.4 k/s hits    8 crit  38% avg 142278
+  Salelsb          42718    16827     727886    4.1 k/s hits   37 crit  49% avg 19672
+  Salelsb          42718   344572     584469    3.3 k/s hits    6 crit  33% avg 97411
+  Salelsb              0   471936     433590    2.4 k/s hits    4 crit  25% avg 108397
+  Salelsb          42718        0     292825    1.6 k/s hits   62 crit  50% avg 4722
+  Salelsb              0  1286970     192979    1.1 k/s hits   29 crit   0% avg 6654
+  Salelsb              0  1287663      56024    0.3 k/s hits  149 crit   0% avg 376
+  Salelsb              0        0       2187    0.0 k/s hits    2 crit   0% avg 1093
+  total Salelsb 185.3 k/s

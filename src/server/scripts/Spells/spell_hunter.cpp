@@ -2367,10 +2367,22 @@ namespace HunterBeastCleave
         if (!hunter->HasAura(Talent))
             return;
         hunter->CastSpell(hunter, HunterBuff, TRIGGERED_FULL_MASK);
-        Aura const* buff = hunter->GetAura(HunterBuff);
+        Aura* buff = hunter->GetAura(HunterBuff);
         if (!buff)
             return;
-        int32 const duration = buff->GetDuration();
+        // The talent's effect 1 lengthens 268877 by its amount in milliseconds; its spell modifier names no class mask
+        // 268877 carries, so the length is set here.
+        int32 duration = buff->GetDuration();
+        if (AuraEffect const* lengthen = hunter->GetAuraEffect(Talent, EFFECT_1))
+        {
+            int32 const full = buff->GetSpellInfo()->GetDuration() + lengthen->GetAmount();
+            if (duration < full)
+            {
+                duration = full;
+                buff->SetMaxDuration(duration);
+                buff->SetDuration(duration);
+            }
+        }
         std::vector<Unit*> pets;
         if (pet && pet->IsAlive())
             pets.push_back(pet);
