@@ -1,0 +1,7 @@
+observe i1712bc check docs/evidence/i1712bc/fix.check (after wave 1, build 1eaee9fedc, encounters 4-6)
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_15_21_world
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM creature_template WHERE entry IN (21722
+PASS  3  log  14 >= 3  The Blood is Life: Liagletox.* summoned a Blood Beast, resul
+PASS  4  log  6 >= 3  Raise Abomination: Liagletox.* raised an Abomination, result
+PASS  5  log  11 >= 3  Blood Beast: Liagletox.* stored [0-9]+ damage, Blood Eruptio
+check: 5 passed, 0 failed
