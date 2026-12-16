@@ -1744,6 +1744,8 @@ private:
     bool _carriedRefusedLogged = false;
     bool _carriedNarrow = false;
     bool _carriedLeastBad = false;      // the spot is a boss encounter's least-bad drop
+    uint64 _carriedWaitOrderId = 0;     // the order whose wait for a cast in progress was logged
+    uint64 _carriedMoveOrderId = 0;     // the order whose first step was logged
     uint64 _carriedOrderId = 0;         // the controller's spread or stack order the spot is from (0: the bot's own)
     uint32 _stackMoveMs = 0;            // UpdateEncounterStack's last walk order
     /// The charge-block episode (one per charger the plan gives this bot).

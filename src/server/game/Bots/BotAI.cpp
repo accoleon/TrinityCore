@@ -10749,7 +10749,22 @@ bool BotAI::MoveToCarriedSpot()
     BotHazard::CarriedArea area;
     bool const finishCast = BotHazard::GetCarriedArea(me, area) && area.Row->DropEdge;
     if (finishCast && me->IsMovementPreventedByCasting())
+    {
+        if (_carriedWaitOrderId != _carriedOrderId)
+        {
+            _carriedWaitOrderId = _carriedOrderId;
+            Spell const* const cast = me->GetCurrentSpell(CURRENT_GENERIC_SPELL) ? me->GetCurrentSpell(CURRENT_GENERIC_SPELL)
+                : me->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried_wait_cast").UInt("order_id", uint32(_carriedOrderId))
+                .UInt("spell", cast ? cast->GetSpellInfo()->Id : 0).UInt("left_ms", cast ? uint32(std::max(cast->GetTimer(), 0)) : 0).Emit();
+        }
         return true;
+    }
+    if (finishCast && _carriedMoveOrderId != _carriedOrderId)
+    {
+        _carriedMoveOrderId = _carriedOrderId;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried_move").UInt("order_id", uint32(_carriedOrderId)).Emit();
+    }
     if (me->IsMovementPreventedByCasting())
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
