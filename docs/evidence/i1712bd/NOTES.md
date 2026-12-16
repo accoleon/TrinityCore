@@ -5,8 +5,17 @@ Stage: three copies of `docs/reference/wcl/3421-raid-finder-twin-fangs.stage` (v
 After and after2: the same file staged three times with `--suffix c/d/e` and `h/i/j` (fresh bots) after every bot of
 the previous wave was logged out (`i1712bd-park*.stage`). Nek'zali: two copies of
 `3470-raid-finder-nekzali-vNkXcCVTYx2p8BZD-3.stage` (`--suffix f/g`) in the after wave's boot. Per-pull measures:
-`before-measures.txt`, `after-measures.txt`, `after2-measures.txt` (`measure.sh` over the archived sqlite and
-Server.log); telemetry `--ref` per pull under `before/`, `after/`, `after2/`.
+`before-measures.txt`, `after-measures.txt`, `after2-measures.txt`, `after3-measures.txt` (`measure.sh` over the archived sqlite and
+Server.log); telemetry `--ref` per pull under `before/`, `after/`, `after2/`, `after3/`.
+
+| wave | build | pulls | kills s | deaths | Spittle | Clotted Bolt | slam on none | Stone Breaker 1310371 | 1310371 misses | Deadly Venom | swaps at 3 stacks |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| before | 600bf5ae9c (base) | 1-3 | 179.3 / 176.8 / 190.2 | 0 | 0 | 1 (t=36.0) | 0 | 0.83 / 0.79 / 0.78 | 2 of 18 | 0.17 / 0.13 / 0.12 | yes |
+| after | d4724d0ba0 | 4-6 | 174.9 / 186.1 / 170.0 | 0 | 0 | 1 (t=35.3) | 0 | 0.81 / 0.98 / 0.87 | 0 of 18 | 0.66 / 0.13 / 0.14 | yes |
+| after2 | c562c44cdc (+ escape path liquid) | 9-11 | 179.6 / 184.0 / 186.3 | 1 (Vile Flood, Gortrudej) | 1 (t=1.5) | 0 | 0 | 0.72 / 0.75 / 1.05 | 0 of 18 | 0.09 / 0.06 / 0.16 | yes |
+| after3 | ac55367f0a (+ target_loose) | 12-14 | 183.9 / 168.4 / 169.0 | 0 | 0 | 1 (t=1.5) | 0 | 0.79 / 0.82 / 0.88 | 0 of 18 | 0.09 / 0.18 / 0.29 | yes |
+
+The acceptance is read on after3 (the branch head): `after.check` 6 of 6 (`after3-check-result.txt`).
 
 ## Gap 1: Stone Breaker 1310371
 
@@ -32,8 +41,13 @@ Cause: `BotTankOrders::Plan` issued a taunt only for a boss whose victim is not 
 Fix (tank lane): at the pull each boss is taunted once by its lane tank (why `opening`) within 3 s of the first plan that
 sees it engaged, even when it is the boss's victim; an opening taunt lands once cast. After: opening taunts fired at
 0.04 / 0.10 s; one refused `cooldown` (Dalithe's rotation had cast Taunt 355 on Ithraz at 0.04 s, before the lane's
-first plan). Spittle at t < 5 s: 0 in 6 after pulls (the base wave on this stage had none either; the i1712ba waves'
-1.5 s Spittles came from the YrXc raid composition).
+first plan). After2 pulls 9 and 10: the Protection warrior's rotation line 86 (`target_loose`, the own-target taunt) cast
+Taunt 355 on Ithraz, its assist target before the lane's hold moved it to Vexhul, at 0.07-0.17 s; the opening taunt then
+waited on the cooldown until its 6 s deadline and pull 10's first Vexhul swing (1.5 s) went to a Retribution paladin out
+of reach (Spittle). Fix: `target_loose` reads 0 on a boss of an encounter the tank lane runs (the peel already skips
+them). After3: the opening taunt fired at 0.09 / 0.29 / 0.35 s in all three pulls, Spittle 0. Clotted Bolt at 1.5 s in
+pull 13: Ithraz's first victim was a Retribution paladin while the Guardian walked into Ithraz's reach for its held
+taunt (fired 1.14 s, landed at the next threat update 2.12 s).
 
 ## Gap 3: the Vile Flood still-home order
 
@@ -54,7 +68,16 @@ and the tank walks `still_boss_home`; Spittle after the flood 0 in 6 after pulls
 The Coiling Ichor bearer Vlaetheikc dropped its Congealed Gore pool at the platform's edge (674.3,-21.9); the ground-hazard
 escape chose a ring spot (669.7,-28.8) whose walk crosses the venom, the liquid step-out turned it back, and the two took
 turns for 22 s (22 Deadly Venom ticks). Fix (per-bot hazard engine, `EscapeSpotUsable`): a spot whose path dips into a
-harmful liquid is rejected (`rejected_liquid`).
+harmful liquid is rejected (`rejected_liquid`). After2 / after3: 0.06-0.29.
+
+## Residuals
+
+- After2 pull 11: Gortrudej (Balance) died to Vile Flood 1294605 (hits at 175.3 and 178.8 s) standing at the front-arc
+  escape spot (666.3,9.1), 61 yd from the centre hole: the torrent's areatrigger reaches past the 52 yd `FloodReach`
+  cone the script shows the bots.
+- Stone Breaker per hit is lower on the Guardian druid (95-170k at stacks 0-2) than on the Protection warrior (125-300k),
+  and the tank swap at 3 stacks keeps both sets at stacks 0-2 where the reference tank carried its stacks into the second
+  set; with every hit landing the after waves read 0.72-1.05 (two of nine under 0.75 in after2, none in after3).
 
 ## Nek'zali (after wave boot, d4724d0ba0)
 
