@@ -1,0 +1,12 @@
+time                   id  event                 by         att  trip  payload
+12-16 10:44:33.346   1543  Combat.spec.spec_set  gm                    {"from":1451,"to":65,"to_name":"holy","why":"gm","class_counts":"1 holy"}
+12-16 10:45:50.180  11362  Combat.spec.spec_set  framework             {"from":65,"to":70,"to_name":"retribution","why":"lfg_role"}
+12-16 10:45:50.188  11372  Combat.spec.spec_set  gm                    {"from":70,"to":65,"to_name":"holy","why":"gm","class_counts":"1 holy"}
+(times PST (America/Los_Angeles; --utc for UTC))
+spans: tools/telemetry/telemetry i1823hp attempts Getelsith | tools/telemetry/telemetry i1823hp trips Getelsith
+time                   id  event                 by         att  trip  payload
+12-16 10:44:33.614   1584  Combat.spec.spec_set  gm                    {"from":1451,"to":65,"to_name":"holy","why":"gm","class_counts":"2 holy"}
+12-16 10:45:50.181  11363  Combat.spec.spec_set  framework             {"from":65,"to":70,"to_name":"retribution","why":"lfg_role"}
+12-16 10:45:50.199  11375  Combat.spec.spec_set  gm                    {"from":70,"to":65,"to_name":"holy","why":"gm","class_counts":"2 holy"}
+(times PST (America/Los_Angeles; --utc for UTC))
+spans: tools/telemetry/telemetry i1823hp attempts Vlishougels | tools/telemetry/telemetry i1823hp trips Vlishougels

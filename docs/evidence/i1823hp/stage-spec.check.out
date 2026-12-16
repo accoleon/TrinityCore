@@ -1,0 +1,5 @@
+PASS  1  log  0 == 0  the loadout cannot be applied
+PASS  2  log  1 == 1  Stage '3470-raid-finder-nekzali.stage' done: 211 lines, 211 
+PASS  3  log  1 == 1  DungeonEncounter 3470\) map 3004 instance 1 difficulty 17 cl
+PASS  4  log  1 == 1  DungeonEncounter 3421\) map 3004 instance 1 difficulty 17 cl
+check: 4 passed, 0 failed

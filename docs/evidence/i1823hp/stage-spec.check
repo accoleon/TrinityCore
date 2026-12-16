@@ -1,0 +1,4 @@
+log Bots.log "the loadout cannot be applied" == 0
+log Bots.log "Stage '3470-raid-finder-nekzali.stage' done: 211 lines, 211 ok" == 1
+log Server.log "DungeonEncounter 3470\) map 3004 instance 1 difficulty 17 closed kill" == 1
+log Server.log "DungeonEncounter 3421\) map 3004 instance 1 difficulty 17 closed kill" == 1
