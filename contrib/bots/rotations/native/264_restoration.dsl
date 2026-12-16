@@ -98,8 +98,8 @@ when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 5394 self
 when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
-# In a raid of ten or more Chain Heal is the filler ahead of the damage rows from 3 members at 95 percent, while mana
-# lasts: the raid finder Restoration shamans of the ranked The Twin Fangs kills cast Chain Heal 11 and Lightning Bolt 4 a minute.
+# In a raid of ten or more Chain Heal is the filler ahead of the damage rows from 3 members at 95 percent while mana
+# lasts: raid finder Restoration shamans cast Chain Heal about three times as often as Lightning Bolt.
 when knows(1064) and ready(1064) and in_combat and group_members >= 10 and self_mana_pct >= 30 and count(party_members, hp_pct <= 95) >= 3 and target_hp_pct <= 95 -> cast 1064 party_member
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80 percent, not 60.
 when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 -> cast 8004 party_member

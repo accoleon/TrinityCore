@@ -1,0 +1,97 @@
+reference vNkXcCVTYx2p8BZD#1: kill 160.2 s, raid damage 3.42 M/s
+  before enc 1: kill 167.9 s, raid damage 3.27 M/s (0.96 of the reference), deaths 0, raid healing 657 k/s
+  before enc 2: kill 171.4 s, raid damage 3.20 M/s (0.94 of the reference), deaths 0, raid healing 672 k/s
+  before enc 3: kill 176.6 s, raid damage 3.11 M/s (0.91 of the reference), deaths 0, raid healing 684 k/s
+  after1 enc 4: kill 182.5 s, raid damage 3.01 M/s (0.88 of the reference), deaths 0, raid healing 647 k/s
+  after1 enc 5: kill 191.1 s, raid damage 2.87 M/s (0.84 of the reference), deaths 0, raid healing 687 k/s
+  after1 enc 6: kill 179.3 s, raid damage 3.06 M/s (0.89 of the reference), deaths 0, raid healing 653 k/s
+  after2 enc 7: kill 185.4 s, raid damage 2.96 M/s (0.87 of the reference), deaths 0, raid healing 704 k/s
+  after2 enc 8: kill 187.4 s, raid damage 2.93 M/s (0.86 of the reference), deaths 0, raid healing 650 k/s
+  after2 enc 9: kill 186.6 s, raid damage 2.94 M/s (0.86 of the reference), deaths 0, raid healing 639 k/s
+
+== Druid-Restoration
+  reference Druid-Restoration 1: damage 10.2 k/s, healing 57.2 k/s
+  reference Druid-Restoration 2: damage 7.3 k/s, healing 241.0 k/s
+  reference Druid-Restoration 3: damage 0.0 k/s, healing 92.3 k/s
+  before enc 1 Traefoumian: damage 28.2 k/s, healing 109.0 k/s overheal 38.9%
+  before enc 1 Fivliashek: damage 25.0 k/s, healing 103.0 k/s overheal 38.2%
+  before enc 1 Haflaedros: damage 23.6 k/s, healing 101.7 k/s overheal 43.6%
+  before enc 2 Traefoumianb: damage 29.0 k/s, healing 106.6 k/s overheal 41.1%
+  before enc 2 Haflaedrosb: damage 22.5 k/s, healing 99.7 k/s overheal 43.4%
+  before enc 2 Fivliashekb: damage 22.4 k/s, healing 83.5 k/s overheal 40.2%
+  before enc 3 Traefoumiana: damage 31.3 k/s, healing 96.5 k/s overheal 35.7%
+  before enc 3 Fivliasheka: damage 22.5 k/s, healing 105.8 k/s overheal 38.9%
+  before enc 3 Haflaedrosa: damage 20.6 k/s, healing 133.3 k/s overheal 37.8%
+  after1 enc 4 Fivliashekb: damage 15.1 k/s, healing 97.5 k/s overheal 34.1%
+  after1 enc 4 Haflaedrosb: damage 13.1 k/s, healing 102.9 k/s overheal 35.8%
+  after1 enc 4 Traefoumianb: damage 10.9 k/s, healing 107.7 k/s overheal 41.0%
+  after1 enc 5 Traefoumiana: damage 11.5 k/s, healing 112.5 k/s overheal 32.9%
+  after1 enc 5 Haflaedrosa: damage 10.7 k/s, healing 107.3 k/s overheal 36.7%
+  after1 enc 5 Fivliasheka: damage 9.4 k/s, healing 93.6 k/s overheal 36.1%
+  after1 enc 6 Traefoumian: damage 12.9 k/s, healing 98.8 k/s overheal 36.5%
+  after1 enc 6 Haflaedros: damage 10.0 k/s, healing 106.1 k/s overheal 46.0%
+  after1 enc 6 Fivliashek: damage 10.0 k/s, healing 113.1 k/s overheal 36.5%
+  after2 enc 7 Haflaedros: damage 12.7 k/s, healing 102.7 k/s overheal 42.1%
+  after2 enc 7 Fivliashek: damage 11.8 k/s, healing 100.1 k/s overheal 37.6%
+  after2 enc 7 Traefoumian: damage 10.6 k/s, healing 116.0 k/s overheal 40.3%
+  after2 enc 8 Fivliasheka: damage 13.6 k/s, healing 86.7 k/s overheal 42.1%
+  after2 enc 8 Haflaedrosa: damage 12.4 k/s, healing 90.2 k/s overheal 43.6%
+  after2 enc 8 Traefoumiana: damage 12.4 k/s, healing 106.5 k/s overheal 38.9%
+  after2 enc 9 Haflaedrosb: damage 13.3 k/s, healing 85.1 k/s overheal 43.0%
+  after2 enc 9 Fivliashekb: damage 12.6 k/s, healing 96.6 k/s overheal 36.9%
+  after2 enc 9 Traefoumianb: damage 9.7 k/s, healing 96.0 k/s overheal 40.9%
+  ability                                              reference                            before                            after1                            after2
+                                        k/s  casts/min  mean hit          k/s  casts/min  mean hit          k/s  casts/min  mean hit          k/s  casts/min  mean hit
+      5176 Wrath              3.9 / 3.6 / 0.0  6.7 / 1.5 / 0.0  35k/cast / 145k/cast / -                   0.6  0.0  33.8k                 10.0  15.4  39.1k                 11.3  16.2  39.8k
+      8921 Moonfire           1.9 / 1.1 / 0.0  1.1 / 0.0 / 0.0  99k/cast / - / -                                 -                                 -                                 -
+    164812 Moonfire           0.0 / 0.0 / 0.0  0.0 / 0.0 / 0.0  - / - / -                    4.8  0.0  6.1k                    0.8  0.0  6.0k                    0.8  0.0  5.9k
+    164815 Sunfire            2.0 / 0.0 / 0.0  0.0 / 0.0 / 0.0  66k/cast / - / -                    6.5  0.0  3.6k                                 -                                 -
+    197626 Starsurge          2.2 / 2.5 / 0.0  1.5 / 1.1 / 0.0  86k/cast / 134k/cast / -                   5.8  4.2  85.1k                                 -                                 -
+    197628 Starfire           0.0 / 0.0 / 0.0  0.0 / 0.0 / 0.0  - / - / -                  11.5  5.6  59.7k                                 -                                 -
+   1286970 Rune of Unleashed Fire0.0 / 0.0 / 0.0  0.0 / 0.0 / 0.0  - / - / -                    0.2  0.0  6.7k                    0.1  0.0  6.7k                    0.1  0.0  6.7k
+   1302265 Omnium Folio       0.2 / 0.1 / 0.0  0.0 / 0.0 / 0.0  - / - / -                                 -                                 -                                 -
+
+== Shaman-Restoration
+  reference Shaman-Restoration 1: damage 26.6 k/s, healing 128.3 k/s
+  before enc 1 Tukriachelk: damage 65.5 k/s, healing 115.0 k/s overheal 27.7%
+  before enc 2 Tukriachelkb: damage 63.1 k/s, healing 144.2 k/s overheal 25.2%
+  before enc 3 Tukriachelka: damage 60.0 k/s, healing 124.9 k/s overheal 24.6%
+  after1 enc 4 Tukriachelkb: damage 57.5 k/s, healing 120.6 k/s overheal 23.5%
+  after1 enc 5 Tukriachelka: damage 43.4 k/s, healing 130.3 k/s overheal 22.7%
+  after1 enc 6 Tukriachelk: damage 58.6 k/s, healing 111.7 k/s overheal 21.6%
+  after2 enc 7 Tukriachelk: damage 44.9 k/s, healing 165.2 k/s overheal 26.9%
+  after2 enc 8 Tukriachelka: damage 35.0 k/s, healing 131.4 k/s overheal 30.8%
+  after2 enc 9 Tukriachelkb: damage 42.4 k/s, healing 141.5 k/s overheal 25.9%
+  ability                                              reference                            before                            after1                            after2
+                                        k/s  casts/min  mean hit          k/s  casts/min  mean hit          k/s  casts/min  mean hit          k/s  casts/min  mean hit
+     73921 Healing Rain                             19.9  0.0  -                                 -                                 -                                 -
+    188196 Lightning Bolt                     6.6  5.6  71k/cast                   4.9  4.1  76.7k                 34.3  25.3  80.2k                 18.7  14.1  82.3k
+    188443 Chain Lightning                           0.0  0.0  -                 35.5  18.3  57.9k                                 -                                 -
+    378597 Acid Rain                                 0.0  0.0  -                  21.5  0.0  17.9k                  22.2  0.0  17.5k                  20.3  0.0  16.9k
+   1302265 Omnium Folio                              0.1  0.0  -                                 -                                 -                                 -
+
+== Druid-Guardian
+  reference Druid-Guardian 1: damage 60.6 k/s, healing 20.3 k/s
+  before enc 1 Vlaetheik: damage 95.2 k/s, healing 24.2 k/s overheal 72.1%
+  before enc 2 Vlaetheikb: damage 88.9 k/s, healing 25.0 k/s overheal 69.5%
+  before enc 3 Vlaetheika: damage 89.1 k/s, healing 25.7 k/s overheal 68.5%
+  after1 enc 4 Vlaetheikb: damage 87.5 k/s, healing 23.9 k/s overheal 71.9%
+  after1 enc 5 Vlaetheika: damage 77.0 k/s, healing 27.0 k/s overheal 62.0%
+  after1 enc 6 Vlaetheik: damage 90.5 k/s, healing 26.6 k/s overheal 65.3%
+  after2 enc 7 Vlaetheik: damage 91.5 k/s, healing 21.0 k/s overheal 75.8%
+  after2 enc 8 Vlaetheika: damage 86.1 k/s, healing 23.2 k/s overheal 71.4%
+  after2 enc 9 Vlaetheikb: damage 96.3 k/s, healing 21.1 k/s overheal 75.0%
+  ability                                              reference                            before                            after1                            after2
+                                        k/s  casts/min  mean hit          k/s  casts/min  mean hit          k/s  casts/min  mean hit          k/s  casts/min  mean hit
+         0 Melee                                     0.0  0.0  -                   7.7  0.0  12.0k                   8.0  0.0  12.3k                   7.7  0.0  12.0k
+         1 Melee                                     4.7  0.0  -                                 -                                 -                                 -
+      8921 Moonfire                         17.5  14.2  74k/cast                                 -                                 -                                 -
+     33917 Mangle                             4.1  6.0  41k/cast                 13.1  14.7  40.7k                 13.0  14.1  42.2k                 13.0  14.1  43.4k
+     77758 Thrash                           24.7  7.9  189k/cast                 22.9  16.0  46.4k                 23.3  15.4  45.2k                 22.8  16.2  46.4k
+    164812 Moonfire                                  0.0  0.0  -                   16.0  0.0  7.2k                   15.7  0.0  7.1k                   15.5  0.0  7.2k
+    192090 Thrash                                    0.0  0.0  -                  10.4  0.0  11.7k                  10.7  0.0  12.0k                  10.4  0.0  12.0k
+    211545 Fury of Elune                             0.0  0.0  -                    2.2  0.0  4.6k                    1.1  0.0  4.4k                    1.8  0.0  4.9k
+    414613 Lunar Beam                                0.0  0.0  -                   8.0  0.0  13.6k                   3.9  0.0  13.7k                   3.8  0.0  14.2k
+    428682 Boundless Moonlight                       0.0  0.0  -                   2.0  0.0  26.4k                                 -                   1.3  0.0  21.6k
+   1270292 Lunar Beam                                0.0  0.0  -                   4.3  0.0  14.6k                   4.4  0.0  14.5k                   4.3  0.0  14.4k
+   1308093 Spirit's Wrath                            3.5  0.0  -                   3.5  0.0  45.2k                   4.6  0.0  45.8k                   9.9  0.0  44.8k
