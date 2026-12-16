@@ -289,6 +289,12 @@ class TC_GAME_API PathGenerator
         // NormalizePath keeps a navmesh point's own z when the ground search lands more than this under it and no surface
         // was recovered near it: the navmesh was built on geometry there that the height search does not see.
         static constexpr float NAVMESH_KEEP_DROP_YD = 8.0f;
+        // A navmesh point on a liquid's surface (the mmaps generator lays walkable polygons on it) with a gameobject floor
+        // at most DECK_SEARCH_UP_YD above it and no lower than the liquid's level (a causeway or bridge spawned over the
+        // liquid; the navmesh is built without gameobjects) is put on that floor. True when \a z changed.
+        static bool RaiseOntoGameObjectDeck(WorldObject const* source, float x, float y, float navZ, float& z);
+        static constexpr float DECK_SEARCH_UP_YD = 2.5f;
+        static constexpr float DECK_SEARCH_DOWN_YD = 3.0f;
 
     private:
 
