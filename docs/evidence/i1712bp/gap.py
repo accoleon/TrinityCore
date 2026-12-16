@@ -4,7 +4,7 @@
 import sqlite3, sys, re, statistics
 db, ref, before, after = sys.argv[1:5]
 SPEC, LABEL = 258, 'Priest-Shadow 1'
-ALIAS = {147193: [413231], 120644: [390964, 120644], 373277: [373279], 373280: [1243105, 1243106]}
+ALIAS = {147193: [413231, 1264176, 1264177], 120644: [390964, 120644], 373277: [373279], 373280: [1243105, 1243106]}
 CASTS = {147193: [341263], 373280: [], 373277: []}
 retail, names, sect = {}, {}, None
 for line in open(ref):

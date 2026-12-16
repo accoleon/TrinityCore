@@ -5,8 +5,14 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (391284,'spell_pri_tormented_spirits'),
 (373280,'spell_pri_idol_of_nzoth'),
 (148859,'spell_pri_shadowy_apparition_shadeburst'),
+(1264175,'spell_pri_shadowy_apparition_shadeburst'),
 (375767,'spell_pri_screams_of_the_void'),
 (393919,'spell_pri_screams_of_the_void_buff');
+
+-- Void Apparition (1264175) carries the Shadowy Apparition missile's Auspicious Spirits Insanity rule.
+DELETE FROM `spell_script_names` WHERE `spell_id`=1264175 AND `ScriptName`='spell_pri_auspicious_spirits';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(1264175,'spell_pri_auspicious_spirits');
 
 -- Hallucinations (280752): Dispel Magic (528), Mass Dispel (32375), Purify Disease (213634) and Power Word: Shield (17)
 -- casts generate Insanity; the client data proc has no class mask, so every successful cast procced it.
