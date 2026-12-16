@@ -234,6 +234,8 @@ enum VenomousAbyssSpells : uint32
     SPELL_SUBMERGE                  = 1308556,
     SPELL_SANGUINE_STORM            = 1306872, // 18 s aura: globs of gore (1306876)
     SPELL_SANGUINE_STORM_IMPACT     = 1306876,
+    SPELL_UNCOILED_WRATH            = 1308583, // the surviving twin: a periodic dummy every 3 s -> 1308711
+    SPELL_UNCOILED_WRATH_STACK      = 1308711, // stacking: damage done +10% (raid finder and normal) per application
     // Spawn of Vexhul
     SPELL_CORROSIVE_SPIT            = 1291478, // 5 s cast at a player: a frontal line
     SPELL_CORROSIVE_SPIT_DAMAGE     = 1293295,
@@ -3353,6 +3355,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     void Reset() override
     {
         _Reset();
+        me->RemoveAurasDueToSpell(SPELL_UNCOILED_WRATH);
+        me->RemoveAurasDueToSpell(SPELL_UNCOILED_WRATH_STACK);
         _floodTicks = 0;
         _flooding = false;
         _submerged = false;
@@ -3516,11 +3520,13 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         }
     }
 
-    // The fumes run until the encounter ends: the surviving twin carries them on.
+    // The fumes run until the encounter ends: the surviving twin carries them on, and enters Uncoiled Wrath.
     void CarryToxicFumes()
     {
         if (!me->HasAura(SPELL_TOXIC_FUMES))
             Cast(SPELL_TOXIC_FUMES, me, true, "partner died");
+        if (!me->HasAura(SPELL_UNCOILED_WRATH))
+            Cast(SPELL_UNCOILED_WRATH, me, true, "partner died");
     }
 
     Unit* TankTarget()
@@ -6398,6 +6404,23 @@ class spell_twin_fangs_eternal_venom : public AuraScript
     }
 };
 
+// 1308583 - Uncoiled Wrath: every period the surviving twin gains a stack of 1308711 (damage done).
+class spell_twin_fangs_uncoiled_wrath : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit* target = GetTarget();
+        target->CastSpell(target, SPELL_UNCOILED_WRATH_STACK, Triggered());
+        Aura const* wrath = target->GetAura(SPELL_UNCOILED_WRATH_STACK);
+        LogAbility(target, DATA_TWIN_FANGS, SPELL_UNCOILED_WRATH_STACK, target, Trinity::StringFormat("{} stack(s)", wrath ? wrath->GetStackAmount() : 0));
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_twin_fangs_uncoiled_wrath::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
 // 1290814 - Coiling Ichor: when the debuff runs out, the ichor forms a pool of Congealed Gore (1292505) at its bearer.
 class spell_ithraz_coiling_ichor : public AuraScript
 {
@@ -6418,19 +6441,54 @@ class spell_ithraz_coiling_ichor : public AuraScript
     }
 };
 
-// 1290654 - Ravenous Feast strike: the strike's damage is split evenly among the players within its 14 yd. Each of them
-// is Feasted (1310096, 8 s, refreshed by every strike); a strike consumes Eternal Venom stacks only from a player who
-// is not Feasted yet ("Ravenous Feast does not consume Eternal Venom"), so a Ravenous Feast consumes once per player.
+// 1290654 - Ravenous Feast strike: the strike's damage is split evenly among the players within its 14 yd (other units
+// in reach take no share). Each of them is Feasted (1310096, 8 s, refreshed by every strike); a strike consumes Eternal
+// Venom stacks only from a player who is not Feasted yet ("Ravenous Feast does not consume Eternal Venom"), so a
+// Ravenous Feast consumes once per player. A strike that reaches fewer players than 1290516 effect 2 strikes every
+// player of the map for the full, unsplit damage.
 class spell_ithraz_ravenous_feast_strike : public SpellScript
 {
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        targets.remove_if([](WorldObject const* target) { return !target->IsPlayer(); });
+        _struck = targets.size();
+    }
+
+    static int64 StrikeDamage(Unit const* caster)
+    {
+        SpellInfo const* damage = sSpellMgr->GetSpellInfo(SPELL_RAVENOUS_FEAST_DAMAGE, caster->GetMap()->GetDifficultyID());
+        return damage ? int64(damage->GetEffect(EFFECT_0).CalcValue(caster)) : 0;
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        SpellInfo const* feast = sSpellMgr->GetSpellInfo(SPELL_RAVENOUS_FEAST, caster->GetMap()->GetDifficultyID());
+        std::size_t const required = feast && feast->GetEffects().size() > EFFECT_2 ? std::size_t(std::max(0, feast->GetEffect(EFFECT_2).CalcValueAsInt())) : 1;
+        if (_struck >= required)
+            return;
+        std::vector<Player*> const players = LivingPlayers(caster);
+        LogEncounter(caster, DATA_TWIN_FANGS, Trinity::StringFormat("Ravenous Feast strike reached {} player(s), fewer than {}: full damage on all {} players",
+            _struck, required, players.size()));
+        int64 const full = StrikeDamage(caster);
+        for (Player* player : players)
+        {
+            CastSpellExtraArgs args = Triggered();
+            args.AddSpellBP0(SpellEffectValue(full));
+            LogAbility(caster, DATA_TWIN_FANGS, SPELL_RAVENOUS_FEAST_DAMAGE, player, "full effect: the strike reached too few players");
+            caster->CastSpell(player, SPELL_RAVENOUS_FEAST_DAMAGE, args);
+        }
+    }
+
     void HandleHit(SpellEffIndex /*effIndex*/)
     {
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
-        int64 const struck = std::max<int64>(1, GetUnitTargetCountForEffect(EFFECT_0));
+        int64 const struck = std::max<int64>(1, int64(_struck));
+        if (!target->IsPlayer())
+            return;
         CastSpellExtraArgs args = Triggered();
-        if (SpellInfo const* damage = sSpellMgr->GetSpellInfo(SPELL_RAVENOUS_FEAST_DAMAGE, caster->GetMap()->GetDifficultyID()))
-            args.AddSpellBP0(damage->GetEffect(EFFECT_0).CalcValue(caster) / SpellEffectValue(struck));
+        args.AddSpellBP0(SpellEffectValue(StrikeDamage(caster) / struck));
         LogAbility(caster, DATA_TWIN_FANGS, SPELL_RAVENOUS_FEAST_DAMAGE, target, Trinity::StringFormat("split among {}", struck));
         caster->CastSpell(target, SPELL_RAVENOUS_FEAST_DAMAGE, args);
 
@@ -6452,8 +6510,12 @@ class spell_ithraz_ravenous_feast_strike : public SpellScript
 
     void Register() override
     {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_ithraz_ravenous_feast_strike::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_ithraz_ravenous_feast_strike::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_ithraz_ravenous_feast_strike::HandleAfterCast);
     }
+
+    std::size_t _struck = 0;
 };
 
 // The ground effects of the raid's areatriggers (areatrigger_create_properties.ScriptName at_venomous_abyss_ground). The spell
@@ -6759,6 +6821,7 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_ithraz_stone_breaker_shatter);
     RegisterSpellScript(spell_ithraz_coiling_ichor);
     RegisterSpellScript(spell_ithraz_ravenous_feast_strike);
+    RegisterSpellScript(spell_twin_fangs_uncoiled_wrath);
     RegisterSpellScript(spell_deadly_venom_liquid);
     RegisterSpellScript(spell_deadly_venom_liquid_contact);
 }
