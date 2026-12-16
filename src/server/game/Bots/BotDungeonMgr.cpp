@@ -5347,7 +5347,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             return false;
         }
         run.RangedPullWalking = false;
-        RangedPullTaunt(bot, run, target);
+        if (!RangedPullTaunt(bot, run, target))
+            RangedPullGiveUp(bot, run, target, "taunt_failed");
         return false;
     }
 
@@ -7296,6 +7297,17 @@ bool BotDungeonMgr::RangedPullTaunt(Player* bot, Run& run, Unit* target)
     return result == SPELL_CAST_OK;
 }
 
+void BotDungeonMgr::RangedPullGiveUp(Player* bot, Run& run, Unit* target, char const* why)
+{
+    TC_LOG_INFO("bots", "Bot '{}' ranged pull given up ({}): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd",
+        bot->GetName(), why, target->GetEntry(), target->GetName(), target->ToCreature() ? target->ToCreature()->GetSpawnId() : 0,
+        target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), bot->GetExactDist(target));
+    RunRow("pull", "ranged_pull", bot, run.Group, run.InstanceId).Str("result", "given_up").Str("why", why)
+        .UInt("entry", target->GetEntry()).Str("name", target->GetName()).Real("target_yd", bot->GetExactDist(target)).Emit();
+    // The pack's idle clock is spent: the next tick gives the pack up (`never_engaged`) and the walk goes on.
+    run.PackIdleMs = std::numeric_limits<uint32>::max() / 2;
+}
+
 void BotDungeonMgr::RangedPullWalkStep(Player* bot, Run& run)
 {
     Creature* const target = run.Pack.empty() ? nullptr : ObjectAccessor::GetCreature(*bot, run.Pack.front());
@@ -7314,9 +7326,12 @@ void BotDungeonMgr::RangedPullWalkStep(Player* bot, Run& run)
     if (arrived || (sees && (!run.RangedPullTryMs || getMSTimeDiff(run.RangedPullTryMs, now) >= 1000)))
     {
         run.RangedPullTryMs = now ? now : 1;
-        if (RangedPullTaunt(bot, run, target) || arrived)
+        bool const cast = RangedPullTaunt(bot, run, target);
+        if (cast || arrived)
         {
             run.RangedPullWalking = false;
+            if (!cast)
+                RangedPullGiveUp(bot, run, target, "taunt_failed_on_point");
             return;
         }
     }
@@ -7391,6 +7406,11 @@ bool BotDungeonMgr::PickRangedPullPoint(Player* tank, Run const& run, Creature* 
         float ux, uy, uz;
         target->GetHitSpherePointFor({ c.X, c.Y, c.Z + eye }, ux, uy, uz);
         if (!BotSteer::EyesMeetAt(map, phase, c.X, c.Y, c.Z + eye, ux, uy, uz))
+            continue;
+        // The taunt's own test (`Spell::IsWithinLOS` with the target as the source, `WorldObject::IsWithinLOSInMap`): from
+        // the target's hit-sphere point to the caster's position raised by the target's collision height.
+        if (!map->isInLineOfSight(phase, ux, uy, uz, c.X, c.Y, c.Z + target->GetCollisionHeight(), LINEOFSIGHT_ALL_CHECKS,
+                VMAP::ModelIgnoreFlags::M2))
             continue;
         ++paths;
         PathGenerator path(tank);
@@ -9615,8 +9635,22 @@ bool BotDungeonMgr::MemberSpotClear(Player* bot, float x, float y, float z, Crea
 Creature* BotDungeonMgr::PathEntersUnengagedBoss(Player* bot, std::vector<G3D::Vector3> const& points, float& outX, float& outY,
     float& outZ, float& outMargin, Unit const* target)
 {
+    if (!bot || !InRunOnMap(bot))
+    {
+        outMargin = std::numeric_limits<float>::max();
+        return nullptr;
+    }
+    return WalkEntersUnengagedBoss(bot, points, outX, outY, outZ, outMargin, target);
+}
+
+Creature* BotDungeonMgr::WalkEntersUnengagedBoss(Unit* mover, std::vector<G3D::Vector3> const& points, float& outX, float& outY,
+    float& outZ, float& outMargin, Unit const* target) const
+{
     outMargin = std::numeric_limits<float>::max();
-    if (!bot || points.empty() || !bot->GetMap() || !bot->GetMap()->IsDungeon() || !InRunOnMap(bot))
+    if (!mover || !mover->GetMap() || !mover->GetMap()->IsDungeon())
+        return nullptr;
+    Player* const owner = mover->GetCharmerOrOwnerPlayerOrPlayerItself();
+    if (!owner)
         return nullptr;
 
     struct BossCheck
@@ -9628,28 +9662,31 @@ Creature* BotDungeonMgr::PathEntersUnengagedBoss(Player* bot, std::vector<G3D::V
             return creature && creature->IsAlive() && !creature->IsInCombat() && IsEncounterBoss(creature)
                 && Bot->IsValidAttackTarget(creature);
         }
-    } check{ bot };
+    } check{ owner };
     std::vector<Unit*> bosses;
-    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), bosses, check);
-    Cell::VisitAllObjects(bot->GetPositionX(), bot->GetPositionY(), bot->GetMap(), searcher, BOT_DUNGEON_BOSS_PULL_TRASH_RANGE);
+    Trinity::UnitListSearcher searcher(mover->GetPhaseShift(), bosses, check);
+    Cell::VisitAllObjects(mover->GetPositionX(), mover->GetPositionY(), mover->GetMap(), searcher, BOT_DUNGEON_BOSS_PULL_TRASH_RANGE);
     if (bosses.empty())
         return nullptr;
 
-    // The walk is sampled every 2 yd from the bot's own position (the spline's first point) to its end.
-    for (size_t i = 0; i < points.size(); ++i)
+    // The walk is sampled every 2 yd from the mover's own position to the walk's end.
+    G3D::Vector3 a(mover->GetPositionX(), mover->GetPositionY(), mover->GetPositionZ());
+    std::vector<G3D::Vector3> walk{ a };
+    walk.insert(walk.end(), points.begin(), points.end());
+    for (size_t i = 0; i < walk.size(); ++i)
     {
-        G3D::Vector3 const a = i ? points[i - 1] : G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
-        G3D::Vector3 const& b = points[i];
-        uint32 const steps = std::max<uint32>(1u, uint32((b - a).length() / 2.0f));
+        G3D::Vector3 const from = i ? walk[i - 1] : walk[0];
+        G3D::Vector3 const& to = walk[i];
+        uint32 const steps = i ? std::max<uint32>(1u, uint32((to - from).length() / 2.0f)) : 1u;
         for (uint32 k = 1; k <= steps; ++k)
         {
-            G3D::Vector3 const p = a + (b - a) * (float(k) / float(steps));
+            G3D::Vector3 const p = from + (to - from) * (float(k) / float(steps));
             for (Unit* unit : bosses)
             {
                 Creature* const boss = unit->ToCreature();
                 if (boss == target || std::fabs(boss->GetPositionZ() - p.z) > BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT)
                     continue;
-                float const margin = boss->GetExactDist2d(p.x, p.y) - (AggroRadius(boss, bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN);
+                float const margin = boss->GetExactDist2d(p.x, p.y) - (AggroRadius(boss, mover) + BOT_DUNGEON_CLEAR_SPOT_MARGIN);
                 if (margin < 0.0f)
                 {
                     outX = p.x;
@@ -9662,6 +9699,56 @@ Creature* BotDungeonMgr::PathEntersUnengagedBoss(Player* bot, std::vector<G3D::V
         }
     }
     return nullptr;
+}
+
+bool BotDungeonMgr::PetMoveAllowed(Unit* pet, Unit* target)
+{
+    if (!pet || !target || !pet->IsInWorld() || !pet->GetMap() || !pet->GetMap()->IsDungeon())
+        return true;
+    Player* const owner = pet->GetCharmerOrOwnerPlayerOrPlayerItself();
+    if (!owner || owner == pet || !owner->GetSession() || !owner->GetSession()->IsBotSession() || !InRunOnMap(owner))
+        return true;
+    BotRunRef const entry = BotRunRef::OfBot(owner->GetGUID());
+    if (!entry.Member() || !entry)
+        return true;
+    Run& run = *entry;
+
+    char const* why = nullptr;
+    Creature* boss = nullptr;
+    float x = target->GetPositionX(), y = target->GetPositionY(), z = target->GetPositionZ(), margin = 0.0f;
+    Creature* const creature = target->ToCreature();
+    // An encounter boss not fighting the party is the tank's to open: a pet or guardian does not attack it.
+    if (creature && creature->IsAlive() && !creature->IsInCombat() && IsEncounterBoss(creature))
+    {
+        why = "boss_target";
+        boss = creature;
+    }
+    else
+    {
+        // The pet's walk to its target (its spline, else the straight line) does not enter an un-engaged boss's aggro radius.
+        std::vector<G3D::Vector3> points;
+        if (pet->movespline->Initialized() && !pet->movespline->Finalized())
+            points.assign(pet->movespline->GetPathPoints().begin(), pet->movespline->GetPathPoints().end());
+        points.emplace_back(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        if ((boss = WalkEntersUnengagedBoss(pet, points, x, y, z, margin, target)))
+            why = "boss_radius";
+    }
+    if (!why)
+        return true;
+
+    uint32 const now = getMSTime();
+    std::pair<uint32, uint32>& throttle = run.PetRefusedBy[pet->GetGUID()];
+    ++throttle.second;
+    if (!throttle.first || getMSTimeDiff(throttle.first, now) >= BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
+    {
+        throttle.first = now ? now : 1;
+        RunRow("pull", "pet_refused", owner, run.Group, run.InstanceId).Str("why", why).Str("pet", pet->GetName())
+            .UInt("pet_entry", pet->GetEntry()).Str("target", target->GetName()).UInt("entry", target->GetEntry())
+            .Str("boss", boss->GetName()).UInt("boss_entry", boss->GetEntry()).Real("margin_yd", margin)
+            .Real("x", x).Real("y", y).Real("z", z).Real("boss_yd", boss->GetExactDist2d(pet)).UInt("refused", throttle.second).Emit();
+        throttle.second = 0;
+    }
+    return false;
 }
 
 bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)

@@ -22,6 +22,7 @@
  */
 
 #include "ScriptMgr.h"
+#include "BotDungeonMgr.h"
 #include "AreaTriggerAI.h"
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
@@ -5516,8 +5517,10 @@ static void CastSearingVolleys(Unit* shaman)
 
     std::list<TempSummon*> totems;
     shaman->GetAllMinionsByEntry(totems, NPC_SHAMAN_SEARING_TOTEM);
+    SpellInfo const* const volley = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_SEARING_VOLLEY, shaman->GetMap()->GetDifficultyID());
     for (TempSummon* totem : totems)
-        if (totem->IsAlive())
+        // A bot's totem in a dungeon run shoots no volley whose area reaches a creature the party is not fighting.
+        if (totem->IsAlive() && sBotDungeonMgr->PetAreaAllowed(totem, volley, nullptr))
             totem->CastSpell(totem, SPELL_SHAMAN_SEARING_VOLLEY, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK
             });

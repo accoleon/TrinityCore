@@ -21,6 +21,9 @@
  */
 
 #include "ScriptMgr.h"
+#include "BotDungeonMgr.h"
+#include "Player.h"
+#include "WorldSession.h"
 #include "CellImpl.h"
 #include "CombatAI.h"
 #include "GridNotifiersImpl.h"
@@ -44,6 +47,11 @@ struct npc_pet_dk_bloodworm : public AggressorAI
     {
         Unit* owner = me->GetOwner();
         if (owner && !target->IsInCombatWith(owner))
+            return false;
+        // A bot's ghoul in a dungeon run does not fight what its owner's run refuses to it (an un-engaged encounter
+        // boss, or a walk into one's aggro radius).
+        if (owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
+            && me->GetMap()->IsDungeon() && !sBotDungeonMgr->PetMoveAllowed(me, const_cast<Unit*>(target)))
             return false;
         return AggressorAI::CanAIAttack(target);
     }
@@ -124,6 +132,11 @@ struct npc_pet_dk_risen_ghoul : public AggressorAI
     {
         Unit* owner = me->GetOwner();
         if (owner && !target->IsInCombatWith(owner))
+            return false;
+        // A bot's ghoul in a dungeon run does not fight what its owner's run refuses to it (an un-engaged encounter
+        // boss, or a walk into one's aggro radius).
+        if (owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
+            && me->GetMap()->IsDungeon() && !sBotDungeonMgr->PetMoveAllowed(me, const_cast<Unit*>(target)))
             return false;
         return AggressorAI::CanAIAttack(target);
     }

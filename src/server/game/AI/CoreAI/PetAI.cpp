@@ -84,6 +84,23 @@ void PetAI::UpdateAI(uint32 diff)
             StopAttack();
             return;
         }
+
+        // A bot's pet in a dungeon run gives up a target it may not fight (`BotDungeonMgr::PetMoveAllowed`: an
+        // encounter boss not fighting the party, or a walk into such a boss's aggro radius), tested every 500 ms.
+        if (owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
+            && me->GetMap()->IsDungeon())
+        {
+            uint32 const nowMs = GameTime::GetGameTimeMS();
+            if (nowMs >= _botMoveTestMs)
+            {
+                _botMoveTestMs = nowMs + 500;
+                if (!sBotDungeonMgr->PetMoveAllowed(me, me->GetVictim()))
+                {
+                    StopAttack();
+                    return;
+                }
+            }
+        }
     }
     else
     {
@@ -518,6 +535,12 @@ bool PetAI::CanAttack(Unit* target)
     // Hmmm...
     if (!target)
         return false;
+
+    // A bot's pet in a dungeon run does not attack what `BotDungeonMgr::PetMoveAllowed` refuses.
+    if (Unit* const owner = me->GetCharmerOrOwner())
+        if (owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
+            && me->GetMap()->IsDungeon() && target->IsAlive() && !sBotDungeonMgr->PetMoveAllowed(me, target))
+            return false;
 
     if (!target->IsAlive())
     {

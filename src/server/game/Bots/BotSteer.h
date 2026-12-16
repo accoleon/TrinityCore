@@ -273,11 +273,11 @@ namespace BotSteer
     TC_GAME_API bool EyesMeetAt(Map const* map, PhaseShift const& phase, float x, float y, float ez, float ux, float uy, float uz);
     constexpr float EYE_FEET_YD = 0.1f;      // the ceiling probe starts this far over the feet
     constexpr float EYE_CEILING_YD = 0.1f;   // an eye under a low ceiling sits this far under it
-    constexpr float EYE_FLOOR_YD = 0.5f;     // a surface this close over the feet is the floor stood on, not a ceiling
     /// The eye z of a unit with eye height \a height standing at (x, y, z), for EyesMeetAt: z + height, or, where a
     /// model surface (M2s ignored) is lower than that over the feet - a rock overhang over a slope, a unit scaled up by an
-    /// aura - EYE_CEILING_YD under that surface (never under z + EYE_FEET_YD), so the eye is never inside geometry. A surface
-    /// within EYE_FLOOR_YD over the feet is the floor the unit stands in (a gameobject floor's top face) and is passed over.
+    /// aura - EYE_CEILING_YD under that surface (never under z + EYE_FEET_YD), so the eye is never inside geometry. The
+    /// feet are the floor the unit stands on: the map's or a gameobject's top surface within SURFACE_STEP_UP_YD over z (a
+    /// unit sunk into a gameobject floor's top face), else z; the eye height and the probe are measured from it.
     TC_GAME_API float EyeZ(Map const* map, PhaseShift const& phase, float x, float y, float z, float height);
     TC_GAME_API bool EyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit);
     /// EyesMeet from \a viewer's own eye (EyeZ at its position with its collision height) to \a unit.
