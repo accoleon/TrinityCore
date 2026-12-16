@@ -173,6 +173,10 @@ namespace
     /// aggro radius, is pulled first.
     constexpr float BOT_DUNGEON_PATH_AGGRO_MARGIN = 5.0f;
     constexpr float BOT_DUNGEON_PATH_AGGRO_HEIGHT = 6.0f;
+    /// The reach of the trash list written as a guide order's encounter goes in progress (`LogBossPullTrash`): the
+    /// boss's floor and the way the party walked onto it.
+    constexpr float BOT_DUNGEON_BOSS_PULL_TRASH_RANGE = 130.0f;
+    constexpr float BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT = 12.0f;
     /// How many times one pick may move to the group its path passes
     /// before the candidate is given up for this tick.
     constexpr uint32 BOT_DUNGEON_PATH_HOPS = 3;
@@ -4448,6 +4452,22 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             run.EngagedSeen.clear();
     }
 
+    // The trash still alive round a guide order's boss as its encounter goes in progress, once per order.
+    if (run.Guided && run.Guide)
+        if (BotGuideStep const* const killStep = CurrentGuideStep(run))
+            if (killStep->Action == BotGuideAction::Kill && run.BossPullTrashOrder != killStep->Order)
+            {
+                InstanceScript* linkedScript = nullptr;
+                uint32 linkedBoss = 0;
+                if (GuideLinkedEncounter(bot, run, *killStep, linkedScript, linkedBoss) && linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
+                {
+                    run.BossPullTrashOrder = killStep->Order;
+                    bool const point = killStep->HasWorldCoordinate && killStep->InstanceMap == run.MapId;
+                    LogBossPullTrash(bot, run, *killStep, point ? killStep->WorldX : bot->GetPositionX(),
+                        point ? killStep->WorldY : bot->GetPositionY(), bot->GetPositionZ());
+                }
+            }
+
     float const pullRangeYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
     uint32 const pullRange = uint32(pullRangeYards);
 
@@ -7048,6 +7068,51 @@ bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector
 
     outPack = LinkedPack(bot, anchor, nearby, packRadius, maxPack);
     return true;
+}
+
+void BotDungeonMgr::LogBossPullTrash(Player* bot, Run& run, BotGuideStep const& step, float x, float y, float z)
+{
+    struct TrashCheck
+    {
+        Player* Bot;
+        float X;
+        float Y;
+        float Z;
+        float RadiusSq;
+
+        bool operator()(Unit* unit) const
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            if (!creature || IsEncounterBoss(creature) || !IsFightableHostile(Bot, creature))
+                return false;
+            float const dx = creature->GetPositionX() - X;
+            float const dy = creature->GetPositionY() - Y;
+            return dx * dx + dy * dy <= RadiusSq && std::fabs(creature->GetPositionZ() - Z) <= BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT;
+        }
+    } check{ bot, x, y, z, BOT_DUNGEON_BOSS_PULL_TRASH_RANGE * BOT_DUNGEON_BOSS_PULL_TRASH_RANGE };
+
+    std::vector<Unit*> found;
+    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
+    Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, BOT_DUNGEON_BOSS_PULL_TRASH_RANGE);
+
+    uint32 inCombat = 0;
+    for (Unit* unit : found)
+    {
+        Creature* const creature = unit->ToCreature();
+        Unit* const victim = creature->GetVictim();
+        if (creature->IsInCombat())
+            ++inCombat;
+        TC_LOG_INFO("bots", "Bot '{}' boss pull: trash alive at '{}' (order {}): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd, {}, victim '{}', {}{}",
+            bot->GetName(), step.NpcName, step.Order, creature->GetEntry(), creature->GetName(), creature->GetSpawnId(),
+            creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), creature->GetExactDist2d(x, y),
+            creature->IsInCombat() ? "in combat" : "out of combat", victim ? victim->GetName() : std::string(),
+            creature->IsFlying() || creature->CanFly() ? "flying" : "ground",
+            BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.PullSkip.count(creature->GetGUID()) ? ", given up" : "");
+    }
+    TC_LOG_INFO("bots", "Bot '{}' boss pull: '{}' (order {}) in progress with {} trash alive within {:.0f} yd ({} in combat)",
+        bot->GetName(), step.NpcName, step.Order, uint32(found.size()), BOT_DUNGEON_BOSS_PULL_TRASH_RANGE, inCombat);
+    RunRow("pull", "boss_pull_trash", bot, run.Group, run.InstanceId).UInt("order", step.Order).Str("boss_name", step.NpcName)
+        .UInt("alive", uint32(found.size())).UInt("in_combat", inCombat).Emit();
 }
 
 Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss, std::vector<ObjectGuid> const& bossPack,
