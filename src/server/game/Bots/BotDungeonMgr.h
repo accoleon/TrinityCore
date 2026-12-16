@@ -592,6 +592,7 @@ private:
         /// The head the current pick chose for a ranged pull, and the creatures a ranged pull was tried on (each once).
         ObjectGuid RangedPullTarget;
         std::set<ObjectGuid> RangedPullDone;   // bot-state: owner Run
+        std::set<std::pair<ObjectGuid, std::string>> RangedPullRefusedLogged;   // bot-state: owner Run
         /// The hold spot the tank picked when the current pack was pulled: where it holds the fight
         /// (no un-engaged hostile's aggro radius reaches it), when the pack was first seen fighting the party
         /// (`HoldOpenedMs`, the wait's start), and the rows' throttles.
@@ -1509,7 +1510,7 @@ private:
     /// Whether the puller can pull \a creature to where it stands with its class taunt instead of walking to it: it
     /// knows a taunt, the creature is within the taunt's range and in its line of sight, and no ranged pull was tried on
     /// it yet.
-    bool RangedPullable(Player* bot, Run const& run, Creature const* creature) const;
+    bool RangedPullable(Player* bot, Run& run, Creature const* creature) const;
     /// The state of the instance boss a kill order ends with: its linked encounter's, or the one the instance script
     /// maps its creature to; TO_BE_DECIDED when neither.
     uint32 KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step) const;

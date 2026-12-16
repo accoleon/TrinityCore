@@ -7173,15 +7173,33 @@ bool BotDungeonMgr::NearUnengagedBoss(Player* bot, Creature* creature) const
     return false;
 }
 
-bool BotDungeonMgr::RangedPullable(Player* bot, Run const& run, Creature const* creature) const
+bool BotDungeonMgr::RangedPullable(Player* bot, Run& run, Creature const* creature) const
 {
-    if (!creature || !creature->IsAlive() || creature->IsInCombat() || run.RangedPullDone.count(creature->GetGUID()))
-        return false;
+    char const* why = nullptr;
     uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(bot, BotRotationDsl::DerivedSpell::Taunt);
     SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, bot->GetMap()->GetDifficultyID()) : nullptr;
-    if (!info || bot->GetSpellHistory()->HasCooldown(info))
-        return false;
-    return bot->IsWithinDistInMap(creature, info->GetMaxRange(false, bot)) && bot->IsWithinLOSInMap(creature);
+    if (!creature || !creature->IsAlive() || creature->IsInCombat())
+        why = "in_combat";
+    else if (run.RangedPullDone.count(creature->GetGUID()))
+        why = "tried";
+    else if (!info)
+        why = "no_taunt";
+    else if (bot->GetSpellHistory()->HasCooldown(info))
+        why = "taunt_cooldown";
+    else if (!bot->IsWithinDistInMap(creature, info->GetMaxRange(false, bot)))
+        why = "out_of_range";
+    else if (!bot->IsWithinLOSInMap(creature))
+        why = "out_of_sight";
+    if (!why)
+        return true;
+    // Each refusal reason once per creature, so a creature the ranged pull never reaches says why.
+    if (creature && std::string_view(why) != "in_combat" && std::string_view(why) != "tried"
+        && run.RangedPullRefusedLogged.insert({ creature->GetGUID(), why }).second)
+        TC_LOG_INFO("bots", "Bot '{}' ranged pull refused ({}): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd from ({:.1f}, {:.1f}, {:.1f})",
+            bot->GetName(), why, creature->GetEntry(), creature->GetName(), creature->GetSpawnId(), creature->GetPositionX(),
+            creature->GetPositionY(), creature->GetPositionZ(), bot->GetExactDist(creature), bot->GetPositionX(), bot->GetPositionY(),
+            bot->GetPositionZ());
+    return false;
 }
 
 uint32 BotDungeonMgr::KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step) const
@@ -7232,9 +7250,10 @@ void BotDungeonMgr::LogBossPullTrash(Player* bot, Run& run, BotGuideStep const& 
         Unit* const victim = creature->GetVictim();
         if (creature->IsInCombat())
             ++inCombat;
-        TC_LOG_INFO("bots", "Bot '{}' boss pull: trash alive at '{}' (order {}): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd, {}, victim '{}', {}{}",
+        TC_LOG_INFO("bots", "Bot '{}' boss pull: trash alive at '{}' (order {}): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd, {:.1f} yd from the tank{}, {}, victim '{}', {}{}",
             bot->GetName(), step.NpcName, step.Order, creature->GetEntry(), creature->GetName(), creature->GetSpawnId(),
             creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), creature->GetExactDist2d(x, y),
+            bot->GetExactDist(creature), bot->IsWithinLOSInMap(creature) ? "" : " (out of its sight)",
             creature->IsInCombat() ? "in combat" : "out of combat", victim ? victim->GetName() : std::string(),
             creature->IsFlying() || creature->CanFly() ? "flying" : "ground",
             BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.PullSkip.count(creature->GetGUID())
