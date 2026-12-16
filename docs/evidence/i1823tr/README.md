@@ -26,7 +26,21 @@ Stage: `docs/reference/wcl/3470-raid-finder-nekzali.stage` (25 bots, raid finder
     Hatchling at (619.6, 3.4) from (637, 19). 12 alive. 305.8 s, 2018.5 k/s.
 - Built after run 3, not run: the walk clear heads no encounter boss (`walk_clear_boss`), and the guide drops the
   (580, 0) waypoint (migration `2026_12_16_05_...platform_clear_order.sql`).
-- `platform-clear.check` / `.check.out`: the acceptance lines; line 6 (no ground pack or Hatchling alive at a Vexhul
+- Run 4 (raids h, i, j, commit a70367475f: ranged pull, area openers count Halo's ring, waypoints toward the
+  near-twin Hatchlings) and run 5 (raids k, l, m, commit 3fb6995c1b: the same plus the trash list's sight flag and the
+  ranged pull's refusal lines): `run4-hij-*`, `run5-klm-*`, `run4-twin-fangs-1{6,7,8}-ref.*`, `run5-twin-fangs-2{2,3,4}-ref.*`.
+  - Alive at the Vexhul pull: h 1 Hatchling; i 1 Infuser + 2 Hatchlings; j 2 Hatchlings; k 1 Hatchling; l 3 Hatchlings;
+    m 1 Infuser + 3 Hatchlings. No Juggernaut or Seer alive in any. Every Hatchling left is out of the tank's sight
+    (z 464.3-464.7 in the venom, below the platform edge at 468.4): the walk clear's sight filter never offers it, so
+    no ranged pull ran (no `ranged pull` line in six raids).
+  - The twins were engaged by the tank (h, i, j, l, m: Ithraz at 29-34 yd) or by an Arms warrior (k: Saeleitouk, 31.1 yd,
+    meleeing the Hatchling 99401766 from its far side at (663, 24)); no Halo engage. The area-open gate refused Halo
+    120644 at radius 61 (46 yd ring + 15 yd walk) 3 times on Vexhul, 127 on Hatchlings.
+  - Kills: h 196.9 s (in band), i 214.3, j 212.5, k 206.1, l 208.6, m 213.3 s; raid 2581-2786 k/s.
+  - `pit-stalls.txt` (`pit_stalls.py`: tank rows past x 455 to the twins' engage, stretches >= 10 s
+    moving < 3 yd with no damage or pull): 45-47 s holds at the causeway's south end (544-552, +-9) in h, j, k, l, m:
+    `lead regroup holding walk ... 'Mellezelh' is 0 yd back, out of line of sight` (eyes_meet false at 0 yd on the
+    causeway gameobject floor) until its 45 s give-up; none in e, f, g. the acceptance lines; line 6 (no ground pack or Hatchling alive at a Vexhul
   pull) fails (25 lines over raids e, f, g).
 - `guide/the-venomous-abyss.guide`: the guide (root `dungeon_guides/the-venomous-abyss.guide` plus the platform
   waypoints), compiled into `sql/updates/characters/master/2026_12_16_05_characters_venomous_abyss_wing1_platform_clear_order.sql`.
