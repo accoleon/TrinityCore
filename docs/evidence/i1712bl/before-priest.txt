@@ -1,0 +1,51 @@
+== pull 1 (180.912s) spec 258
+  Sharglouflou         0   335467    7041791   38.9 k/s hits  140 crit  21% avg 50298
+  Sharglouflou         0  1231479    3398452   18.8 k/s hits  346 crit  21% avg 9822
+  Sharglouflou         0   199486    2600504   14.4 k/s hits  194 crit   0% avg 13404
+  Sharglouflou         0  1242189    2574277   14.2 k/s hits  253 crit  27% avg 10175
+  Sharglouflou         0     8092    1816051   10.0 k/s hits   13 crit 100% avg 139696
+  Sharglouflou         0    32379    1802396   10.0 k/s hits    6 crit  17% avg 300399
+  Sharglouflou         0   413231    1668310    9.2 k/s hits  180 crit  27% avg 9268
+  Sharglouflou         0  1227621    1578119    8.7 k/s hits   25 crit  40% avg 63124
+  Sharglouflou         0    34914    1335313    7.4 k/s hits  159 crit  42% avg 8398
+  Sharglouflou         0   391403    1051771    5.8 k/s hits   30 crit  27% avg 35059
+  Sharglouflou         0      589    1013023    5.6 k/s hits  283 crit  41% avg 3579
+  Sharglouflou         0   390964     698199    3.9 k/s hits   24 crit  17% avg 29091
+  Sharglouflou         0  1286970     249888    1.4 k/s hits   38 crit   0% avg 6576
+  Sharglouflou         0    15407      76296    0.4 k/s hits    4 crit   0% avg 19074
+  Sharglouflou         0  1287663      73320    0.4 k/s hits  195 crit   0% avg 376
+  Sharglouflou         0        0        109    0.0 k/s hits    1 crit   0% avg 109
+  total Sharglouflou 149.1 k/s
+== pull 2 (182.643s) spec 258
+  Shargloufloa         0   335467    7313735   40.0 k/s hits  148 crit  18% avg 49417
+  Shargloufloa         0  1231479    3611062   19.8 k/s hits  353 crit  26% avg 10229
+  Shargloufloa         0  1242189    2571212   14.1 k/s hits  262 crit  23% avg 9813
+  Shargloufloa         0   199486    2478474   13.6 k/s hits  181 crit   0% avg 13693
+  Shargloufloa         0    32379    2329123   12.8 k/s hits    7 crit  29% avg 332731
+  Shargloufloa         0     8092    1691977    9.3 k/s hits   12 crit 100% avg 140998
+  Shargloufloa         0   413231    1589892    8.7 k/s hits  181 crit  20% avg 8783
+  Shargloufloa         0  1227621    1337024    7.3 k/s hits   27 crit  11% avg 49519
+  Shargloufloa         0    34914    1282770    7.0 k/s hits  157 crit  39% avg 8170
+  Shargloufloa         0   391403    1029302    5.6 k/s hits   35 crit   6% avg 29408
+  Shargloufloa         0      589    1019974    5.6 k/s hits  279 crit  43% avg 3655
+  Shargloufloa         0   390964     833150    4.6 k/s hits   24 crit  38% avg 34714
+  Shargloufloa         0  1286970     217008    1.2 k/s hits   33 crit   0% avg 6576
+  Shargloufloa         0  1287663      69936    0.4 k/s hits  186 crit   0% avg 376
+  Shargloufloa         0        0        108    0.0 k/s hits    1 crit   0% avg 108
+  total Shargloufloa 149.9 k/s
+== pull 3 (178.673s) spec 258
+  Sharglouflob         0   335467    7853303   44.0 k/s hits  149 crit  26% avg 52706
+  Sharglouflob         0  1231479    3934343   22.0 k/s hits  394 crit  23% avg 9985
+  Sharglouflob         0   199486    3047524   17.1 k/s hits  231 crit   0% avg 13192
+  Sharglouflob         0  1242189    2209683   12.4 k/s hits  237 crit  24% avg 9323
+  Sharglouflob         0     8092    1956189   10.9 k/s hits   14 crit 100% avg 139727
+  Sharglouflob         0   413231    1744720    9.8 k/s hits  206 crit  18% avg 8469
+  Sharglouflob         0  1227621    1619260    9.1 k/s hits   29 crit  24% avg 55836
+  Sharglouflob         0    32379    1592420    8.9 k/s hits    7 crit  14% avg 227488
+  Sharglouflob         0    34914    1354862    7.6 k/s hits  176 crit  35% avg 7698
+  Sharglouflob         0   391403    1206740    6.8 k/s hits   34 crit  32% avg 35492
+  Sharglouflob         0      589    1082937    6.1 k/s hits  310 crit  40% avg 3493
+  Sharglouflob         0   390964     894175    5.0 k/s hits   26 crit  31% avg 34391
+  Sharglouflob         0  1286970     190704    1.1 k/s hits   29 crit   0% avg 6576
+  Sharglouflob         0  1287663      50760    0.3 k/s hits  135 crit   0% avg 376
+  total Sharglouflob 160.8 k/s

@@ -5148,10 +5148,11 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringSpell = GetSpell()
         });
+        HandleIdolOfYoggSaron();
     }
 
-    // Idol of Yogg-Saron (373273): each conjuring adds a stack of 373276; at the talent's effect 0 stacks they are spent
-    // on a Thing from Beyond (373277).
+    // Idol of Yogg-Saron (373273): each apparition conjured adds a stack of 373276; at the talent's effect 0 stacks they
+    // are spent on a Thing from Beyond (373277).
     void HandleIdolOfYoggSaron() const
     {
         Unit* caster = GetCaster();
@@ -5171,7 +5172,6 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
     {
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_shadowy_apparition_dummy::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_pri_shadowy_apparition_dummy::HandleEffectHit, EFFECT_0, SPELL_EFFECT_DUMMY);
-        AfterCast += SpellCastFn(spell_pri_shadowy_apparition_dummy::HandleIdolOfYoggSaron);
     }
 };
 
