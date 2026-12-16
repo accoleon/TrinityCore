@@ -3733,12 +3733,29 @@ static constexpr uint32 SPELL_FESTERING_SCYTHE_HASTE = 1241077;
 static constexpr uint32 SPELL_VAMPIRIC_STRIKE = 433895;
 static constexpr uint32 SPELL_INFLICTION_OF_SORROW = 434143;
 static constexpr uint32 DATA_LORD_MAGUS_SECONDS = 1;
+static constexpr uint32 SPELL_THE_BLOOD_IS_LIFE = 434260;
+static constexpr uint32 SPELL_PACT_OF_THE_SANLAYN = 434261;
+static constexpr uint32 SPELL_SUMMON_BLOOD_BEAST = 434237;
+static constexpr uint32 SPELL_BLOOD_ERUPTION = 434246;
+static constexpr uint32 SPELL_CORRUPTED_BLOOD = 434574;
+static constexpr uint32 NPC_BLOOD_BEAST = 217228;
+static constexpr uint32 SPELL_RAISE_ABOMINATION_TALENT = 1242608;
+static constexpr uint32 SPELL_SUMMON_ABOMINATION = 288853;
+static constexpr uint32 SPELL_DISEASE_CLOUD = 1244347;
+static constexpr uint32 NPC_ABOMINATION = 149555;
+static constexpr uint32 DATA_BLOOD_BEAST_STORE = 2;
 
-// The owner's attack power share a Magus of the Dead or Lord of the Dead casts with (SimulationCraft midnight
-// magus_base_pet_t ap_from_ap 0.4664, lord_of_the_dead_pet_t 0.7).
+// The owner's attack power share a summon's spells use (SimulationCraft midnight magus_base_pet_t ap_from_ap 0.4664,
+// lord_of_the_dead_pet_t 0.7, blood_beast_pet_t 3.0, abomination_pet_t 2.34).
 float OwnerAttackPowerShare(Creature const* summon)
 {
-    return summon->GetEntry() == NPC_LORD_OF_THE_DEAD ? 0.7f : 0.4664f;
+    switch (summon->GetEntry())
+    {
+        case NPC_LORD_OF_THE_DEAD: return 0.7f;
+        case NPC_BLOOD_BEAST: return 3.0f;
+        case NPC_ABOMINATION: return 2.34f;
+        default: return 0.4664f;
+    }
 }
 
 // Death Knight Unholy 12.1 Class Set 4pc 1296655: Necrotic Bolt (effect 0) and Withering Grasp (effect 1) deal that much more
@@ -4264,13 +4281,15 @@ class spell_dk_scourge_strike_plagues : public SpellScript
 };
 
 // 1233448 - Dark Transformation (aura on the pet): Magus of the Dead 390196 raises a Magus of the Dead for its effect 0
-// milliseconds; Reaping 377514 grants Reaping 1242654 (Soul Reaper on any target, its cooldown reset by the buff's effect 1).
+// milliseconds; The Blood is Life 434260 summons a Blood Beast 434237; Reaping 377514 grants Reaping 1242654 (Soul Reaper on any
+// target, its cooldown reset by the buff's effect 1).
 class spell_dk_dark_transformation_magus : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         using namespace spell_dk_lord_of_the_dead_impl;
-        return ValidateSpellInfo({ SPELL_MAGUS_OF_THE_DEAD_TALENT, SPELL_SUMMON_MAGUS, SPELL_REAPING_TALENT, SPELL_REAPING_BUFF });
+        return ValidateSpellInfo({ SPELL_MAGUS_OF_THE_DEAD_TALENT, SPELL_SUMMON_MAGUS, SPELL_REAPING_TALENT, SPELL_REAPING_BUFF,
+            SPELL_THE_BLOOD_IS_LIFE, SPELL_SUMMON_BLOOD_BEAST });
     }
 
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
@@ -4281,6 +4300,14 @@ class spell_dk_dark_transformation_magus : public AuraScript
             return;
         if (AuraEffect const* magus = owner->GetAuraEffect(SPELL_MAGUS_OF_THE_DEAD_TALENT, EFFECT_0))
             SummonMagus(owner, Milliseconds(magus->GetAmountAsInt()), "Dark Transformation");
+        // The Blood is Life 434260: Dark Transformation summons a Blood Beast 434237; one at a time (the spell's description).
+        if (owner->HasAura(SPELL_THE_BLOOD_IS_LIFE))
+        {
+            for (TempSummon* beast : OwnedSummons(owner, NPC_BLOOD_BEAST))
+                beast->UnSummon();
+            SpellCastResult const result = owner->CastSpell(owner->GetPosition(), SPELL_SUMMON_BLOOD_BEAST, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            TC_LOG_DEBUG("spells.dk", "The Blood is Life: {} summoned a Blood Beast, result {}", owner->GetName(), uint32(result));
+        }
         if (owner->HasAura(SPELL_REAPING_TALENT))
             owner->CastSpell(owner, SPELL_REAPING_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     }
@@ -4291,13 +4318,14 @@ class spell_dk_dark_transformation_magus : public AuraScript
     }
 };
 
-// 42650 - Army of the Dead: Magus of the Dead 390196 raises a Magus of the Dead for its effect 0 milliseconds.
+// 42650 - Army of the Dead: Magus of the Dead 390196 raises a Magus of the Dead for its effect 0 milliseconds; Raise Abomination
+// 1242608 raises an Abomination 288853.
 class spell_dk_army_of_the_dead_magus : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         using namespace spell_dk_lord_of_the_dead_impl;
-        return ValidateSpellInfo({ SPELL_MAGUS_OF_THE_DEAD_TALENT, SPELL_SUMMON_MAGUS });
+        return ValidateSpellInfo({ SPELL_MAGUS_OF_THE_DEAD_TALENT, SPELL_SUMMON_MAGUS, SPELL_RAISE_ABOMINATION_TALENT, SPELL_SUMMON_ABOMINATION });
     }
 
     void HandleAfterCast() const
@@ -4306,6 +4334,12 @@ class spell_dk_army_of_the_dead_magus : public SpellScript
         Unit* caster = GetCaster();
         if (AuraEffect const* magus = caster->GetAuraEffect(SPELL_MAGUS_OF_THE_DEAD_TALENT, EFFECT_0))
             SummonMagus(caster, Milliseconds(magus->GetAmountAsInt()), "Army of the Dead");
+        // Raise Abomination 1242608: Army of the Dead also raises an Abomination 288853.
+        if (caster->HasAura(SPELL_RAISE_ABOMINATION_TALENT))
+        {
+            SpellCastResult const result = caster->CastSpell(caster->GetPosition(), SPELL_SUMMON_ABOMINATION, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            TC_LOG_DEBUG("spells.dk", "Raise Abomination: {} raised an Abomination, result {}", caster->GetName(), uint32(result));
+        }
     }
 
     void Register() override
@@ -4483,6 +4517,177 @@ class spell_dk_magus_withering_grasp : public AuraScript
     }
 };
 
+namespace spell_dk_lord_of_the_dead_impl
+{
+// The owner's victim, else its selected hostile target, when it is alive, attackable by the summon and in combat with the owner.
+Unit* SelectOwnerTarget(Creature const* summon, Unit* owner)
+{
+    auto valid = [&](Unit* who) { return who && who->IsAlive() && summon->IsValidAttackTarget(who) && who->IsInCombatWith(owner); };
+    if (Unit* victim = owner->GetVictim(); valid(victim))
+        return victim;
+    if (Player* player = owner->ToPlayer())
+        if (Unit* selected = player->GetSelectedUnit(); valid(selected))
+            return selected;
+    return nullptr;
+}
+}
+
+// 217228 - Blood Beast (The Blood is Life 434260): attacks its owner's target and casts Corrupted Blood 434574 on its 3 s cooldown.
+// It stores the damage it deals and, with Pact of the San'layn 434261, that effect 0 percent of its owner's Shadow damage; as it
+// expires or dies its owner casts Blood Eruption 434246 at it for The Blood is Life effect 1 percent of the store
+// (SimulationCraft midnight blood_beast_pet_t::demise, the_blood_is_life_t).
+struct npc_dk_blood_beast : public ScriptedAI
+{
+    npc_dk_blood_beast(Creature* creature) : ScriptedAI(creature) { }
+
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+
+    void SetData(uint32 id, uint32 value) override
+    {
+        if (id == spell_dk_lord_of_the_dead_impl::DATA_BLOOD_BEAST_STORE)
+            _stored += value;
+    }
+
+    void DamageDealt(Unit* /*victim*/, uint32& damage, DamageEffectType /*damageType*/) override
+    {
+        _stored += damage;
+    }
+
+    void JustDied(Unit* /*killer*/) override
+    {
+        Erupt();
+    }
+
+    void Erupt()
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        if (_erupted)
+            return;
+        _erupted = true;
+        Unit* owner = SummonOwner(me);
+        AuraEffect const* talent = owner ? owner->GetAuraEffect(SPELL_THE_BLOOD_IS_LIFE, EFFECT_1) : nullptr;
+        if (!talent || !_stored)
+            return;
+        int32 const amount = int32(CalculatePct(double(_stored), talent->GetAmountAsInt()));
+        SpellCastResult const result = owner->CastSpell(me->GetPosition(), SPELL_BLOOD_ERUPTION, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, amount } }
+        });
+        TC_LOG_DEBUG("spells.dk", "Blood Beast: {} stored {} damage, Blood Eruption {} result {}", owner->GetName(), _stored, amount, uint32(result));
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        if (TempSummon* summon = me->ToTempSummon(); summon && summon->GetTimer() <= Milliseconds(diff + 200))
+        {
+            Erupt();
+            return;
+        }
+
+        _corruptedBloodCooldown = _corruptedBloodCooldown > diff ? _corruptedBloodCooldown - diff : 0;
+        Unit* owner = SummonOwner(me);
+        if (!owner)
+            return;
+        Unit* target = SelectOwnerTarget(me, owner);
+        if (!target)
+            return;
+        if (me->GetVictim() != target)
+            AttackStart(target);
+        if (!_corruptedBloodCooldown && me->IsWithinMeleeRange(target) && !me->HasUnitState(UNIT_STATE_CASTING))
+        {
+            me->CastSpell(target, SPELL_CORRUPTED_BLOOD, CastSpellExtraArgs(TRIGGERED_IGNORE_POWER_COST));
+            _corruptedBloodCooldown = 3000;
+        }
+    }
+
+private:
+    uint64 _stored = 0;
+    uint32 _corruptedBloodCooldown = 0;
+    bool _erupted = false;
+};
+
+// 149555 - Abomination (Raise Abomination 1242608): attacks its owner's target and casts Disease Cloud 1244347 on arrival and every
+// talent effect 0 seconds (SimulationCraft midnight abomination_pet_t::arise).
+struct npc_dk_abomination : public ScriptedAI
+{
+    npc_dk_abomination(Creature* creature) : ScriptedAI(creature) { }
+
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        _diseaseCloudTimer = _diseaseCloudTimer > diff ? _diseaseCloudTimer - diff : 0;
+        Unit* owner = SummonOwner(me);
+        if (!owner)
+            return;
+        Unit* target = SelectOwnerTarget(me, owner);
+        if (!target)
+            return;
+        if (me->GetVictim() != target)
+            AttackStart(target);
+        if (!_diseaseCloudTimer)
+        {
+            AuraEffect const* talent = owner->GetAuraEffect(SPELL_RAISE_ABOMINATION_TALENT, EFFECT_0);
+            me->CastSpell(me, SPELL_DISEASE_CLOUD, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            _diseaseCloudTimer = uint32(std::max(talent ? talent->GetAmountAsInt() : 2, 1) * IN_MILLISECONDS);
+        }
+    }
+
+private:
+    uint32 _diseaseCloudTimer = 0;
+};
+
+// 434574 - Corrupted Blood (Blood Beast), 1244347 - Disease Cloud (Abomination): the attack power coefficient applies to the owner's
+// attack power times the summon's share.
+class spell_dk_summon_owner_attack_power : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit* /*victim*/, int32& damage, int32& /*flatMod*/, float& /*pctMod*/) const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Creature* summon = GetCaster()->ToCreature();
+        Unit* owner = summon ? SummonOwner(summon) : nullptr;
+        if (!owner)
+            return;
+        damage = int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * OwnerAttackPowerShare(summon) * spellEffectInfo.BonusCoefficientFromAP);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dk_summon_owner_attack_power::CalculateDamage);
+    }
+};
+
+// 434261 - Pact of the San'layn: effect 0 percent of the Death Knight's Shadow damage (spell_proc: Shadow school, harmful spell and
+// periodic hits) goes into the Blood Beast's store.
+class spell_dk_pact_of_the_sanlayn : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        return damageInfo && damageInfo->GetDamage() && (damageInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* owner = GetTarget();
+        uint32 const share = CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), aurEff->GetAmountAsInt());
+        if (!share)
+            return;
+        for (TempSummon* beast : OwnedSummons(owner, NPC_BLOOD_BEAST))
+            if (beast->AI())
+                beast->AI()->SetData(DATA_BLOOD_BEAST_STORE, share);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_pact_of_the_sanlayn::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_pact_of_the_sanlayn::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 void AddSC_deathknight_spell_scripts()
 {
     RegisterSpellScript(spell_dk_frostwyrms_fury);
@@ -4567,6 +4772,10 @@ void AddSC_deathknight_spell_scripts()
     RegisterCreatureAI(npc_dk_magus_of_the_dead);
     RegisterSpellScript(spell_dk_magus_of_the_dead_bolt);
     RegisterSpellScript(spell_dk_magus_withering_grasp);
+    RegisterCreatureAI(npc_dk_blood_beast);
+    RegisterCreatureAI(npc_dk_abomination);
+    RegisterSpellScript(spell_dk_summon_owner_attack_power);
+    RegisterSpellScript(spell_dk_pact_of_the_sanlayn);
     RegisterSpellScript(spell_dk_outbreak);
     RegisterSpellScript(spell_dk_outbreak_aoe);
     RegisterSpellScript(spell_dk_epidemic_graveyard);
