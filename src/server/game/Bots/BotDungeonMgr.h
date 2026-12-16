@@ -741,6 +741,9 @@ private:
             uint32 MovedMs = 0;
         };
         std::map<ObjectGuid, LinkHoldGain> LinkHoldBest;   // bot-state: owner Run
+        /// A gather hold's members beyond the gather radius: each one's best distance to the holding anchor and when it
+        /// last cut it (`GatherHold`'s straggler recovery).
+        std::map<ObjectGuid, LinkHoldGain> RegroupGain;   // bot-state: owner Run
         bool LinkHoldExtended = false;   // the `extended` row of this hold was written
         /// The engaged hold: when the run began holding its walk and
         /// its next pull because creatures were still fighting the party and none

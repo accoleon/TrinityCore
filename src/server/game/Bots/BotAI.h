@@ -362,6 +362,10 @@ public:
     /// claimed (`GetClaimedSpot`). \a ownSpot: (x, y) is where \a me stands now; a member standing there yields only when
     /// its guid is the higher one (one of two stacked bots moves, not both).
     static bool SpotCrowded(Player const* me, float x, float y, float minYd, bool ownSpot = false);
+    /// The run's gather hold found this member not coming (`BotDungeonMgr::GatherHold`): the follow layer's teleport to
+    /// \a anchor, unless the anchor stands off the navmesh. One `Group.follow.unstick` row (why `regroup`). True when the
+    /// bot was teleported.
+    bool RegroupUnstick(Player* anchor, uint32 heldMs, char const* hold);
 
 private:
     std::unique_ptr<BotFightMgr::Fight> _fight;
@@ -456,6 +460,8 @@ private:
     float _stallBestYd = 0.0f;
     float _stallX = 0.0f, _stallY = 0.0f, _stallZ = 0.0f;   ///< where the follower stood when the window began
     float _stallAnchorX = 0.0f, _stallAnchorY = 0.0f, _stallAnchorZ = 0.0f;   ///< the anchor at the last sample
+    uint32 _stallStrandProbeMs = 0;   ///< when the stranded test (`UpdateFollowStall`) last asked the pathfinder
+    bool _stallStranded = false;      ///< its answer: the follower's own walk does not reach near its goal
 
     void StartFollow(Unit* target, char const* why = "start");
     void StopFollow();
