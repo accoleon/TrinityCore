@@ -1,0 +1,22 @@
+pull 1 (before): kill 192.1 s
+pull 2 (after): kill 166.9 s
+pull 3 (after): kill 165.2 s
+pull 4 (after): kill 170.9 s
+spell     name                   p1 k/s ratio  p2 k/s ratio  p3 k/s ratio  p4 k/s ratio
+1         Melee                   34.1  0.91 ok     45.7  1.22 ok     40.6  1.08 ok     38.2  1.02 ok  
+32409     Shadow Word: Death       0.6  1.15 ok      0.4  0.84 ok      0.5  1.08 ok      0.5  1.05 ok  
+1289201   Caustic Globule          8.1  0.62 low     9.3  0.71 low    10.6  0.81 ok      9.6  0.73 low 
+1289237   Caustic Deluge          10.3  0.71 low    12.5  0.86 ok     12.7  0.87 ok     12.6  0.87 ok  
+1289994   Caustic Deluge             -     -           -     -         1.6  0.19 low     2.6  0.30 low 
+1290480   Eternal Venom          115.3  0.72 low   103.2  0.64 low   118.0  0.73 low   109.0  0.68 low 
+1290662   Ravenous Feast          24.5  0.72 low    25.9  0.76 ok     27.8  0.82 ok     25.5  0.75 ok  
+1290878   Coiling Ichor           28.4  0.55 low    39.4  0.76 ok     33.0  0.64 low    32.1  0.62 low 
+1292552   Congealed Gore           6.6  1.03 ok      3.3  0.52 low     4.9  0.76 ok      2.9  0.46 low 
+1292806   Stir the Depths         32.7  0.71 low    38.3  0.84 ok     38.6  0.84 ok     37.9  0.83 ok  
+1292807   Stir the Depths          4.7  0.92 ok        -     -         0.5  0.10 low     0.5  0.09 low 
+1293295   Corrosive Spit           9.1  0.80 ok      4.8  0.43 low     5.8  0.51 low     3.5  0.30 low 
+1294976   Toxic Fumes            329.5  0.92 ok    333.2  0.93 ok    333.2  0.94 ok    331.6  0.93 ok  
+1295115   Clotted Bolt             3.7  0.20 low       -     -         1.1  0.06 low       -     -     
+1297338   Deadly Venom             4.1  0.40 low     1.2  0.12 low     2.2  0.22 low     2.2  0.21 low 
+1308122   Venomous Emergence       9.3  0.77 ok     11.2  0.94 ok     11.4  0.95 ok      9.7  0.81 ok  
+1310371   Stone Breaker            5.5  0.71 low     8.1  1.05 ok      8.1  1.04 ok      6.4  0.82 ok  

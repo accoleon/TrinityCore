@@ -1,0 +1,3 @@
+db world "SELECT DecalPropertiesId FROM areatrigger_create_properties WHERE Id=42634" == 82
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_29_world_twin_fangs_congealed_gore_decal.sql'" == 1
+log Server.log "casts 1292505 Congealed Gore on .* - pool at the ichor's bearer \(" >= 42
