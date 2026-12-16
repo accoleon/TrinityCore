@@ -1,0 +1,79 @@
+type .gm on
+type .go xyz 650 0 470 3004 0
+sleep 5
+type /cleartarget
+shot base
+type .npc animkitprobe 0 0
+type .npc animkitprobe 0 36843
+sleep 2
+shot ai-36843
+type .npc animkitprobe 0 37933
+sleep 2
+shot ai-37933
+type .npc animkitprobe 0 39004
+sleep 2
+shot ai-39004
+type .npc animkitprobe 0 39007
+sleep 2
+shot ai-39007
+type .npc animkitprobe 0 36538
+sleep 2
+shot ai-36538
+type .npc animkitprobe 0 13024
+sleep 2
+shot ai-13024
+type .npc animkitprobe 0 36541
+sleep 2
+shot ai-36541
+type .npc animkitprobe 0 36892
+sleep 2
+shot ai-36892
+type .npc animkitprobe 0 37746
+sleep 2
+shot ai-37746
+type .npc animkitprobe 0 36682
+sleep 2
+shot ai-36682
+type .npc animkitprobe 0 37714
+sleep 2
+shot ai-37714
+type .npc animkitprobe 0 36128
+sleep 2
+shot ai-36128
+type .npc animkitprobe 0 36193
+sleep 2
+shot ai-36193
+type .npc animkitprobe 0 36211
+sleep 2
+shot ai-36211
+type .npc animkitprobe 0 36357
+sleep 2
+shot ai-36357
+type .npc animkitprobe 0 37271
+sleep 2
+shot ai-37271
+type .npc animkitprobe 0 37922
+sleep 2
+shot ai-37922
+type .npc animkitprobe 0 36787
+sleep 2
+shot ai-36787
+type .npc animkitprobe 0 35480
+sleep 2
+shot ai-35480
+type .npc animkitprobe 0 0
+type .npc animkitprobe 1 36843
+sleep 2
+shot k1-36843
+type .npc animkitprobe 2 36843
+sleep 2
+shot k2-36843
+type .npc animkitprobe 5 1
+sleep 2
+shot k5-1
+type .npc animkitprobe 6 1
+sleep 2
+shot k6-1
+type .npc animkitprobe 3 36538
+sleep 1
+shot oneshot-36538
