@@ -1,0 +1,55 @@
+# vNkXcCVTYx2p8BZD fight 1, DeathKnight-Unholy 1 (actor 12): DamageDone by ability (pets grouped by summon spell), 160.2 s
+ 1292072 Lord of the Dead             22.9 k/s hits  187 crit   77 uses   0 per    19599 32 
+ 1306624 Perfected Guillotine         17.2 k/s hits   27 crit    7 uses   0 per   102198 1 
+ 1240996 Dread Plague                 11.7 k/s hits   52 crit   24 uses   0 per    36154 32 
+ 1247378 Putrefy                       9.3 k/s hits   80 crit   29 uses   8 per    18696 32 
+       1 Melee                         9.3 k/s hits  189 crit   60 uses 189 per     7872 1 
+  434237 Blood Beast                   9.1 k/s hits   79 crit   20 uses   0 per    18535 33 
+  191587 Virulent Plague               9.1 k/s hits   92 crit   34 uses   0 per    15818 32 
+ 1282535 Lesser Ghoul                  8.4 k/s hits 1182 crit  399 uses   0 per     1132 33 
+ 1242294 Army of the Damned            7.2 k/s hits   21 crit    7 uses   0 per    54901 32 
+ 1291718 Venomfang                     5.0 k/s hits   93 crit   27 uses   0 per     8665 8 
+  433895 Vampiric Strike               4.4 k/s hits   29 crit   17 uses  17 per    24040 32 
+  288853 Raise Abomination             4.2 k/s hits   77 crit   21 uses   0 per     8647 41 
+  207317 Epidemic                      2.9 k/s hits   50 crit   21 uses  13 per     9208 32 
+  458128 Festering Scythe              1.8 k/s hits   32 crit    9 uses  17 per     8965 32 
+  343294 Soul Reaper                   1.8 k/s hits    5 crit    2 uses   5 per    57073 48 
+  383269 Graveyard                     1.8 k/s hits   30 crit   10 uses   9 per     9474 32 
+   91778 Sweeping Claws                1.8 k/s hits   47 crit   16 uses   0 per     6014 32 
+ 1302265 Omnium Folio                  1.2 k/s hits   23 crit    0 uses   0 per     8678 110 
+   55090 Scourge Strike                1.2 k/s hits   11 crit    6 uses  11 per    17684 32 
+   85948 Festering Strike              0.9 k/s hits   17 crit    5 uses  17 per     8616 1 
+   91776 Claw                          0.3 k/s hits   34 crit   12 uses   0 per     1433 1 
+ 1277098 Lesser Ghoul                  0.1 k/s hits   24 crit    9 uses   0 per      431 1 
+   43265 Death and Decay               0.0 k/s hits   11 crit    2 uses   1 per      457 32 
+   91797 Monstrous Blow                0.0 k/s hits    1 crit    0 uses   0 per      865 1 
+   47481 Gnaw                          0.0 k/s hits    1 crit    0 uses   0 per       17 1 
+total 131.53591136079902 totalTime 160208
+
+# the same player's pets (petOwner 12), DamageDone by ability
+[{'id': 29, 'name': '尘土垂涎者', 'gameID': 43647263, 'petOwner': 12}, {'id': 42, 'name': 'Lesser Ghoul', 'gameID': 258578, 'petOwner': 12}, {'id': 55, 'name': 'Magus of the Dead', 'gameID': 163366, 'petOwner': 12}, {'id': 59, 'name': 'Lesser Ghoul', 'gameID': 237409, 'petOwner': 12}, {'id': 61, 'name': 'Lord of the Dead', 'gameID': 264321, 'petOwner': 12}, {'id': 62, 'name': 'Abomination', 'gameID': 149555, 'petOwner': 12}, {'id': 65, 'name': 'Blood Beast', 'gameID': 217228, 'petOwner': 12}]
+== 尘土垂涎者 43647263
+      91778 Sweeping Claws               1.76 k/s hits   47 per     6014
+          1 Melee                        1.51 k/s hits  118 per     2044
+      91776 Claw                         0.30 k/s hits   34 per     1433
+      91797 Monstrous Blow               0.01 k/s hits    1 per      865
+      91800 Gnaw                         0.00 k/s hits    1 per       17
+== Lesser Ghoul 258578
+          1 Melee                        0.06 k/s hits   24 per      431
+== Magus of the Dead 163366
+    1297091 Withering Grasp              5.71 k/s hits    0 per   914198
+    1297055 Necrotic Bolt                1.49 k/s hits   21 per    11368
+== Lesser Ghoul 237409
+          1 Melee                        2.31 k/s hits  568 per      652
+    1294264 Death Order                  2.18 k/s hits  104 per     3361
+    1247379 Ruptured Viscera             1.46 k/s hits   63 per     3719
+     199373 Claw                         1.22 k/s hits  311 per      626
+    1300330 Epidemic Order               1.18 k/s hits  136 per     1390
+== Lord of the Dead 264321
+    1297086 Necrotic Bolt               22.88 k/s hits  187 per    19599
+== Abomination 149555
+    1244347 Disease Cloud                2.31 k/s hits   48 per     7720
+          1 Melee                        1.84 k/s hits   29 per    10181
+== Blood Beast 217228
+     434574 Corrupted Blood              5.31 k/s hits   24 per    35461
+          1 Melee                        0.96 k/s hits   49 per     3150
