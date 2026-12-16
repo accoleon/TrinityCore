@@ -10743,8 +10743,13 @@ bool BotAI::MoveToCarriedSpot()
     if (arrived)
         return true;
 
-    // A cast that holds the bot in place is let finish when it is about to land, else cancelled (as the hazard
+    // A drop_edge bearer lets a cast in progress finish and moves when it ends (the rotation starts no new cast that holds
+    // in place while _carriedMoving); any other carried area cancels a cast that is not about to land (as the hazard
     // escape does).
+    BotHazard::CarriedArea area;
+    bool const finishCast = BotHazard::GetCarriedArea(me, area) && area.Row->DropEdge;
+    if (finishCast && me->IsMovementPreventedByCasting())
+        return true;
     if (me->IsMovementPreventedByCasting())
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
@@ -10796,10 +10801,8 @@ Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
     }
     if (!mine)
     {
-        // A drop_edge bearer gets its order once it has held its place for the aura's first ticks.
-        int32 const wait = CARRIED_ORDER_WAIT_MS + (carried.Row->DropEdge ? int32(BotPositionPlan::Config().DropEdgeHoldMs) : 0);
         Aura const* const aura = me->GetAura(carried.Row->TriggerSpellId);
-        if (aura && aura->GetMaxDuration() - aura->GetDuration() > wait)
+        if (aura && aura->GetMaxDuration() - aura->GetDuration() > CARRIED_ORDER_WAIT_MS)
             return {};
         return false;
     }
