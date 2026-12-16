@@ -4760,25 +4760,20 @@ private:
 };
 
 // 47468 - Claw (Risen Ghoul autocast): the ghoul strikes with Sweeping Claws 91778 while its Dark Transformation 1233448 is up and
-// with Claw 91776 otherwise, the latter only once it holds more than 70 Energy (SimulationCraft midnight ghoul_pet_t action list:
-// sweeping_claws, claw,if=energy>70). The ghoul takes its owner's pet critical strike auras.
+// with Claw 91776 otherwise. Each strike spends 40 of the ghoul's Energy, which regenerates 10 per second at its owner's haste
+// (SimulationCraft midnight base_ghoul_pet_t, ghoul_pet_t action list): the autocast waits that long before the next strike.
+// The ghoul takes its owner's pet critical strike auras.
 class spell_dk_ghoul_claw : public SpellScript
 {
     static constexpr uint32 SPELL_GHOUL_CLAW = 91776;
     static constexpr uint32 SPELL_SWEEPING_CLAWS = 91778;
     static constexpr uint32 SPELL_DARK_TRANSFORMATION = 1233448;
+    static constexpr float STRIKE_ENERGY = 40.0f;
+    static constexpr float ENERGY_PER_SECOND = 10.0f;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_GHOUL_CLAW, SPELL_SWEEPING_CLAWS });
-    }
-
-    SpellCastResult CheckCast()
-    {
-        Unit* caster = GetCaster();
-        if (!caster->HasAura(SPELL_DARK_TRANSFORMATION) && caster->GetPower(POWER_ENERGY) <= 70)
-            return SPELL_FAILED_NO_POWER;
-        return SPELL_CAST_OK;
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/)
@@ -4788,18 +4783,21 @@ class spell_dk_ghoul_claw : public SpellScript
         Unit* target = GetHitUnit();
         if (!target)
             return;
-        if (Unit* owner = caster->GetOwner())
+        Unit* owner = caster->GetOwner();
+        if (owner)
             ApplyPetCritMastery(owner, caster);
         bool const transformed = caster->HasAura(SPELL_DARK_TRANSFORMATION);
         SpellCastResult const result = caster->CastSpell(target, transformed ? SPELL_SWEEPING_CLAWS : SPELL_GHOUL_CLAW,
-            CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
-        TC_LOG_DEBUG("spells.dk", "Ghoul Claw: {} energy {} transformed {} result {}", caster->GetGUID().GetCounter(), caster->GetPower(POWER_ENERGY),
-            transformed ? 1 : 0, uint32(result));
+            CastSpellExtraArgs(TriggerCastFlags(TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_CASTER_AURASTATE)).SetTriggeringSpell(GetSpell()));
+        float const ownerHaste = owner ? std::max(*owner->m_unitData->ModHaste, 0.1f) : 1.0f;
+        Milliseconds const wait(int64(STRIKE_ENERGY / ENERGY_PER_SECOND * ownerHaste * float(IN_MILLISECONDS)));
+        caster->GetSpellHistory()->AddCooldown(GetSpellInfo()->Id, 0, wait);
+        TC_LOG_DEBUG("spells.dk", "Ghoul Claw: {} transformed {} result {} next in {} ms", caster->GetGUID().GetCounter(), transformed ? 1 : 0,
+            uint32(result), wait.count());
     }
 
     void Register() override
     {
-        OnCheckCast += SpellCheckCastFn(spell_dk_ghoul_claw::CheckCast);
         OnEffectHitTarget += SpellEffectFn(spell_dk_ghoul_claw::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
