@@ -1,0 +1,54 @@
+== pull 10 (188.106s) spec 258
+  Sharglouflou         0   335467    7433704   39.5 k/s hits  150 crit  23% avg 49558
+  Sharglouflou         0  1231479    3352382   17.8 k/s hits  337 crit  24% avg 9947
+  Sharglouflou         0  1242189    2808495   14.9 k/s hits  258 crit  30% avg 10885
+  Sharglouflou         0   199486    2225654   11.8 k/s hits  184 crit   0% avg 12095
+  Sharglouflou         0    32379    2111250   11.2 k/s hits    6 crit  50% avg 351875
+  Sharglouflou         0     8092    1785795    9.5 k/s hits   13 crit 100% avg 137368
+  Sharglouflou         0   413231    1539583    8.2 k/s hits  176 crit  20% avg 8747
+  Sharglouflou         0  1227621    1327634    7.1 k/s hits   26 crit  15% avg 51062
+  Sharglouflou         0    34914    1262027    6.7 k/s hits  159 crit  34% avg 7937
+  Sharglouflou         0   391403    1176846    6.3 k/s hits   33 crit  27% avg 35662
+  Sharglouflou         0      589     971650    5.2 k/s hits  287 crit  36% avg 3385
+  Sharglouflou         0   390964     756651    4.0 k/s hits   25 crit  28% avg 30266
+  Sharglouflou    189988   373279     589756    3.1 k/s hits  123 crit  20% avg 4794
+  Sharglouflou         0  1286970     184128    1.0 k/s hits   28 crit   0% avg 6576
+  Sharglouflou         0  1287663      58280    0.3 k/s hits  155 crit   0% avg 376
+  Sharglouflou         0        0        114    0.0 k/s hits    1 crit   0% avg 114
+  total Sharglouflou 146.6 k/s
+== pull 11 (184.637s) spec 258
+  Shargloufloa         0   335467    7716855   41.8 k/s hits  154 crit  28% avg 50109
+  Shargloufloa         0  1231479    3507083   19.0 k/s hits  357 crit  22% avg 9823
+  Shargloufloa         0  1242189    2398066   13.0 k/s hits  242 crit  25% avg 9909
+  Shargloufloa         0   199486    2365985   12.8 k/s hits  199 crit   0% avg 11889
+  Shargloufloa         0     8092    1856659   10.1 k/s hits   14 crit 100% avg 132618
+  Shargloufloa         0    32379    1735619    9.4 k/s hits    7 crit   0% avg 247945
+  Shargloufloa         0   413231    1663010    9.0 k/s hits  185 crit  25% avg 8989
+  Shargloufloa         0  1227621    1282926    6.9 k/s hits   25 crit  16% avg 51317
+  Shargloufloa         0    34914    1275223    6.9 k/s hits  159 crit  39% avg 8020
+  Shargloufloa         0   391403    1065801    5.8 k/s hits   31 crit  23% avg 34380
+  Shargloufloa         0      589     984119    5.3 k/s hits  281 crit  40% avg 3502
+  Shargloufloa         0   390964     766158    4.1 k/s hits   24 crit  25% avg 31923
+  Shargloufloa    189988   373279     580785    3.1 k/s hits  122 crit  20% avg 4760
+  Shargloufloa         0  1286970     184128    1.0 k/s hits   28 crit   0% avg 6576
+  Shargloufloa         0  1287663      58656    0.3 k/s hits  156 crit   0% avg 376
+  Shargloufloa         0    15407      54272    0.3 k/s hits    3 crit   0% avg 18090
+  total Shargloufloa 148.9 k/s
+== pull 12 (186.035s) spec 258
+  Sharglouflob         0   335467    7783272   41.8 k/s hits  150 crit  31% avg 51888
+  Sharglouflob         0  1231479    3814173   20.5 k/s hits  372 crit  26% avg 10253
+  Sharglouflob         0   199486    2851224   15.3 k/s hits  217 crit   0% avg 13139
+  Sharglouflob         0  1242189    2568707   13.8 k/s hits  254 crit  28% avg 10113
+  Sharglouflob         0     8092    1791467    9.6 k/s hits   13 crit 100% avg 137805
+  Sharglouflob         0   413231    1786051    9.6 k/s hits  196 crit  26% avg 9112
+  Sharglouflob         0  1227621    1733836    9.3 k/s hits   29 crit  31% avg 59787
+  Sharglouflob         0    32379    1643961    8.8 k/s hits    8 crit   0% avg 205495
+  Sharglouflob         0    34914    1421116    7.6 k/s hits  176 crit  38% avg 8074
+  Sharglouflob         0      589    1098987    5.9 k/s hits  318 crit  37% avg 3455
+  Sharglouflob         0   391403     973937    5.2 k/s hits   28 crit  25% avg 34783
+  Sharglouflob         0   390964     729113    3.9 k/s hits   25 crit  12% avg 29164
+  Sharglouflob    189988   373279     673762    3.6 k/s hits  135 crit  22% avg 4990
+  Sharglouflob         0  1286970     190704    1.0 k/s hits   29 crit   0% avg 6576
+  Sharglouflob         0  1287663      59408    0.3 k/s hits  158 crit   0% avg 376
+  Sharglouflob         0        0         93    0.0 k/s hits    1 crit   0% avg 93
+  total Sharglouflob 156.5 k/s
