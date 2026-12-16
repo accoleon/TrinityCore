@@ -240,7 +240,7 @@ namespace
                             cast.WindowToMs = rule.ToMs;
                         }
                     for (BotEncounter::SoakRule const& rule : policy->Soaks)
-                        if (rule.CastSpell == declared.SpellId && (!rule.CasterEntry || rule.CasterEntry == cast.CasterEntry))
+                        if (rule.CastSpell == declared.SpellId && !rule.AtAreaTrigger && (!rule.CasterEntry || rule.CasterEntry == cast.CasterEntry))
                         {
                             cast.Soak = true;
                             cast.Soakers = rule.Soakers;
@@ -388,7 +388,7 @@ namespace
                 continue;
             BotEncounter::SoakRule const* rule = nullptr;
             for (BotEncounter::SoakRule const& r : policy->Soaks)
-                if (r.CastSpell == entry->Spell && (!r.CasterEntry || r.CasterEntry == entry->CasterEntry))
+                if (r.CastSpell == entry->Spell && !r.AtAreaTrigger && (!r.CasterEntry || r.CasterEntry == entry->CasterEntry))
                     rule = &r;
             if (!rule)
                 continue;

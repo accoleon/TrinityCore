@@ -1021,7 +1021,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "stand_ranged_yd, stand_healer_yd, stand_ranged_arc, stand_healer_arc, carried_aura, carried_min_yd, carried_dispel_min_yd, carried_dispel_clear_yd, "
         "carried_burst_spell, carried_burst_delay_ms, carried_dispel_wait_left_ms, tank_swap_aura, tank_swap_stacks FROM bot_encounter", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_UNITS, "SELECT dungeon_encounter_id, kind, entry FROM bot_encounter_unit ORDER BY dungeon_encounter_id, kind, idx", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_SOAKS, "SELECT dungeon_encounter_id, caster_entry, cast_spell, radius, soakers, at_caster FROM bot_encounter_soak ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_SOAKS, "SELECT dungeon_encounter_id, caster_entry, cast_spell, radius, soakers, at_caster, areatrigger, prefer_low_aura FROM bot_encounter_soak ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_HOLD_CASTS, "SELECT dungeon_encounter_id, cast_spell FROM bot_encounter_hold_cast ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_WALK_OUTS, "SELECT dungeon_encounter_id, caster_entry, cast_spell, yards FROM bot_encounter_walk_out ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTER_RAID_COOLDOWNS, "SELECT dungeon_encounter_id, cast_spell, from_ms, to_ms FROM bot_encounter_raid_cooldown ORDER BY dungeon_encounter_id, idx", CONNECTION_SYNCH);

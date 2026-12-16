@@ -200,6 +200,8 @@ uint32 LoadPolicies(bool reload)
                 rule.Radius = f[3].GetFloat();
                 rule.Soakers = f[4].GetUInt8();
                 rule.AtCaster = f[5].GetUInt8() != 0;
+                rule.AtAreaTrigger = f[6].GetUInt8() != 0;
+                rule.PreferLowAura = f[7].GetUInt32();
                 p->Soaks.push_back(rule);
                 ++rules;
             }
@@ -412,8 +414,9 @@ std::vector<std::string> DumpPolicy(Policy const& policy)
     lines.push_back(Trinity::StringFormat("  spread {}", DumpList(policy.SpreadAdds)));
     lines.push_back(Trinity::StringFormat("  shield {}", policy.BossShieldAura));
     for (SoakRule const& rule : policy.Soaks)
-        lines.push_back(Trinity::StringFormat("  soak caster={} spell={} radius={} soakers={} at_caster={}", rule.CasterEntry,
-            rule.CastSpell, DumpFloat(rule.Radius), uint32(rule.Soakers), rule.AtCaster ? 1 : 0));
+        lines.push_back(Trinity::StringFormat("  soak caster={} spell={} radius={} soakers={} at_caster={} areatrigger={} prefer_low={}",
+            rule.CasterEntry, rule.CastSpell, DumpFloat(rule.Radius), uint32(rule.Soakers), rule.AtCaster ? 1 : 0, rule.AtAreaTrigger ? 1 : 0,
+            rule.PreferLowAura));
     lines.push_back(Trinity::StringFormat("  tank_swap aura={} stacks={} hold={} per_boss={} close={}", policy.TankSwap.Aura,
         uint32(policy.TankSwap.Stacks), DumpList(policy.TankSwap.HoldCasts), policy.TankSwap.PerBoss ? 1 : 0, DumpFloat(policy.TankSwap.CloseYd)));
     lines.push_back(Trinity::StringFormat("  tanks {}", policy.TankEachBoss ? "each_boss" : "-"));

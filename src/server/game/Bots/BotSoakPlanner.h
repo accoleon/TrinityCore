@@ -68,6 +68,10 @@ namespace BotSoakPlan
         float X = 0.0f;
         float Y = 0.0f;
         float RunSpeed = 7.0f;          // yards per second
+        std::vector<std::pair<uint32, uint32>> AuraStacks;  // (aura, stacks) of each aura a cast's `PreferLowAura` names
+
+        /// The stacks of \a aura the member carries (0 when it is not listed).
+        uint32 StacksOf(uint32 aura) const;
     };
 
     /// One soak cast in progress.
@@ -84,6 +88,7 @@ namespace BotSoakPlan
         float Radius = 0.0f;
         uint8 RuleSoakers = 0;          // the rule's soaker count (`bot_encounter_soak.soakers`): the cap
         bool AtCaster = false;
+        uint32 PreferLowAura = 0;       // the soakers with the fewest stacks of this aura are taken first (0: none)
         int32 RemainingMs = 0;
         std::vector<ObjectGuid> Planned;    // the members the pull plan assigned to it ahead (`BotPullPlan`): soakers taken first
     };
@@ -192,7 +197,7 @@ namespace BotSoakPlan
 
     /// The new orders: for each cast of the snapshot the lane has not resolved, enough orders that its open orders reach
     /// `HitsFor` (see the namespace). The members the pull plan assigned (`Cast::Planned`) that reach the circle are taken
-    /// before the others, nearest first within each; another member is chosen only for a planned one dead, refused or out of reach. A replacement of a failed order carries its id in `Replaces` and its attempt + 1.
+    /// before the others, then (a cast with `PreferLowAura`) the fewest stacks of that aura first, nearest first within each; another member is chosen only for a planned one dead, refused or out of reach. A replacement of a failed order carries its id in `Replaces` and its attempt + 1.
     std::vector<Order> PlanSoaks(Snapshot const& snapshot, Lane const& lane, Config const& config);
 }
 

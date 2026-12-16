@@ -33,11 +33,14 @@ namespace BotSoakOrders
     /// lane's sweep, the plan and its commit, and the `Group.controller.order` rows of the changes.
     void Plan(BotInstanceController& controller, Map* map);
 
-    /// Whether \a spellId is the cast of a soak rule of any encounter.
+    /// Whether \a spellId is the cast of a soak rule of any encounter (an areatrigger rule's spell is not: its circles land
+    /// through `NoteCastLanded` from the areatrigger's script).
     bool IsSoakCast(uint32 spellId);
 
     /// \a caster's soak cast \a castId of \a spellId landed on \a hit (the players its area selected): the lane closes the
-    /// cast's orders (`BotSoakPlan::Lane::Land`) and writes one `Group.controller.soak` row.
+    /// cast's orders (`BotSoakPlan::Lane::Land`) and writes one `Group.controller.soak` row. The circle of an areatrigger
+    /// rule is keyed by the areatrigger: \a caster is the areatrigger and \a castId its guid, \a hit the player it touched
+    /// (empty when nobody did).
     void NoteCastLanded(WorldObject* caster, ObjectGuid castId, uint32 spellId, std::vector<ObjectGuid> const& hit);
 }
 

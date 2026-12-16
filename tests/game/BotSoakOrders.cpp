@@ -508,6 +508,75 @@ TEST_CASE("Soak planner: outcome from the cast", "[botsoak]")
     }
 }
 
+TEST_CASE("Soak planner: a globule round itself, the fewest stacks of the rule's aura first", "[botsoak]")
+{
+    // An areatrigger circle: its guid is both the caster and the cast key; one soaker.
+    constexpr uint32 EternalVenom = 1290336;
+    ObjectGuid const Globule = Guid(800);
+    Fixture f;
+    BotSoakPlan::Snapshot snapshot = Raid25();
+    BotSoakPlan::Cast globule;
+    globule.Party = Raid;
+    globule.Caster = Globule;
+    globule.CastId = Globule;
+    globule.Spell = 1289993;
+    globule.Radius = 2.5f;
+    globule.RuleSoakers = 1;
+    globule.AtCaster = true;
+    globule.RemainingMs = 10000;
+    // Member 10 (2 yd) carries 4 stacks, member 11 (4 yd) 1 stack, member 12 (6 yd) none listed, the rest 2.
+    for (BotSoakPlan::Member& member : snapshot.Members)
+        member.AuraStacks.emplace_back(EternalVenom, member.Guid == Guid(10) ? 4u : member.Guid == Guid(11) ? 1u : 2u);
+    for (BotSoakPlan::Member& member : snapshot.Members)
+        if (member.Guid == Guid(12))
+            member.AuraStacks.clear();
+
+    SECTION("without prefer_low the nearest member soaks")
+    {
+        snapshot.Casts.push_back(globule);
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        REQUIRE(open[0]->Bot == Guid(10));
+        REQUIRE(open[0]->Target == Globule);
+    }
+
+    SECTION("with prefer_low the member with the fewest stacks soaks, a tie to the nearer")
+    {
+        globule.PreferLowAura = EternalVenom;
+        snapshot.Casts.push_back(globule);
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        REQUIRE(open[0]->Bot == Guid(12));
+
+        // The contact closes the order; a second globule takes the next fewest (member 11), not the first soaker.
+        BotSoakPlan::LandResult const result = f.Lane.Land(Globule, Globule, { Guid(12) }, Now + 2000);
+        REQUIRE(result.Landed == 1);
+        BotSoakPlan::Snapshot next = snapshot;
+        next.NowMs = Now + 2100;
+        for (BotSoakPlan::Member& member : next.Members)
+            if (member.Guid == Guid(12))
+                member.AuraStacks = { { EternalVenom, 3u } };
+        next.Casts[0].Caster = next.Casts[0].CastId = Guid(801);
+        Plan(f, next);
+        std::vector<BotSoakPlan::Order const*> const second = OpenOrders(f.Lane);
+        REQUIRE(second.size() == 1);
+        REQUIRE(second[0]->Bot == Guid(11));
+    }
+
+    SECTION("a globule nobody touched: its rupture reports no hit and misses the order")
+    {
+        globule.PreferLowAura = EternalVenom;
+        snapshot.Casts.push_back(globule);
+        Plan(f, snapshot);
+        BotSoakPlan::LandResult const result = f.Lane.Land(Globule, Globule, {}, Now + 10000);
+        REQUIRE(result.Tracked);
+        REQUIRE(result.Missed == 1);
+        REQUIRE(OpenOrders(f.Lane).empty());
+    }
+}
+
 TEST_CASE("Soak orders neither make a bot busy nor are blocked by other kinds", "[botsoak]")
 {
     Fixture f;

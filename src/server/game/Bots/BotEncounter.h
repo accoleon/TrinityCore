@@ -41,7 +41,9 @@ class WorldObject;
 ///   * soak: a creature of `CasterEntry` casting `CastSpell` at a party member is answered by the `Soakers` alive
 ///     non-tank members nearest that member, who stand within `Radius` of it until the cast ends; an `AtCaster` rule
 ///     is a circle around the casting creature itself (a marker on the floor), answered by the `Soakers` alive
-///     non-tank members nearest it;
+///     non-tank members nearest it; an `AtAreaTrigger` rule is a circle around each areatrigger the caster's
+///     `CastSpell` created, answered while it lasts; `PreferLowAura` takes the soakers with the fewest stacks of
+///     that aura first;
 ///   * intercept adds: each living creature of the listed entries is stepped on by the nearest alive member that is
 ///     neither a tank nor a healer and is not already sent to another one (a fragment that must not reach its boss);
 ///   * spread adds: while the boss carries no shield aura, the damage dealers split over the living adds of these
@@ -129,6 +131,10 @@ namespace BotEncounter
         float Radius = 0.0f;
         uint8 Soakers = 0;
         bool AtCaster = false;
+        /// The circles are the areatriggers `CastSpell` of a `CasterEntry` creature created, each answered until it is gone.
+        bool AtAreaTrigger = false;
+        /// The soakers with the fewest stacks of this aura are taken first (0: the nearest first).
+        uint32 PreferLowAura = 0;
     };
 
     struct TankSwapRule
