@@ -791,6 +791,7 @@ constexpr float LatentCultistOrbitRadPerSec = 4.5f * float(M_PI) / 180.0f;
 constexpr float NekzaliSarcophagusSearchRange = 120.0f;
 constexpr float NekzaliRiseBeforeSarcophagus = 4.0f; // a rise is this far from its sarcophagus, toward the well
 constexpr uint32 NekzaliAmaniPerRise = 2;
+constexpr float NekzaliPrePullRangeYd = 90.0f;     // a player this near her starts her taunts
 constexpr uint32 NekzaliAmaniRises = 3;
 
 // Restless Amani positions (x, y and the ground's z) and their counts in 12 Warcraft Logs raid finder kills (90 rises,
@@ -911,7 +912,10 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
         EVENT_ESSENCE_REND_DEBUFF,
         EVENT_TETHER,
         EVENT_UNCOILING_ENERGY,
-        EVENT_INTERMISSION_AMANI
+        EVENT_INTERMISSION_AMANI,
+        EVENT_JAWAE_ANSWER,
+        EVENT_UNCOILING_TALK,
+        EVENT_STAGE_TWO_AMANI_TALK
     };
 
     static constexpr uint32 EchoCount = 2;
@@ -926,6 +930,9 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
         // health the wipe left.
         me->SetFullHealth();
         _stage = STAGE_ONE;
+        _stageTwoAmaniSaid = false;
+        _coilsSaid = false;
+        _amaniSaid = false;
         _ignitionCount = 0;
         _amaniWave = 0;
         _invokeCount = 0;
@@ -954,6 +961,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
         me->CastSpell(me, SPELL_SOULCOIL_RITE_PASSIVE, Triggered());
         CastAt(SPELL_SOULCOIL_WELL, WellPosition(), "the Soulcoil Well opens");
         LogStage(STAGE_ONE, me->GetHealthPct());
+        _prePullDone = true;
+        Play(CONVERSATION_NEKZALI_PULL, 92673);
 
         events.ScheduleEvent(EVENT_IGNITION_PRECAST, 0ms);
         events.ScheduleEvent(EVENT_ESSENCE_REND, NekzaliTimers::EssenceRendFirst);
@@ -1090,6 +1099,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
     {
         LogStage(STAGE_TWO, me->GetHealthPct());
         events.Reset();
+        Play(CONVERSATION_NEKZALI_STAGE_TWO, 92968);
+        events.ScheduleEvent(EVENT_UNCOILING_TALK, 8s);
         RemoveTethers();
         me->SetControlled(false, UNIT_STATE_ROOT);
         me->SetReactState(REACT_AGGRESSIVE);
@@ -1118,6 +1129,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
 
     void JustDied(Unit* killer) override
     {
+        Talk(3);
         DimSarcophagi();
         VenomousAbyssBossAI::JustDied(killer);
     }
@@ -1466,8 +1478,44 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
         }
     }
 
+    void Play(uint32 conversationId, uint32 firstLineId) { PlayVenomousAbyssConversation(me, conversationId, firstLineId); }
+
+    // Before the pull she taunts the raid once it nears the Soulcoil Well: three conversations, 11.4 s and 19.1 s apart.
+    void UpdatePrePull(uint32 diff)
+    {
+        if (_prePullDone || me->IsEngaged() || !me->IsAlive())
+            return;
+        if (!_prePullStarted)
+        {
+            _prePullMs += diff;
+            if (_prePullMs < 1000)
+                return;
+            _prePullMs = 0;
+            Map::PlayerList const& players = me->GetMap()->GetPlayers();
+            for (auto const& ref : players)
+                if (Player* player = ref.GetSource(); player && player->IsAlive() && me->GetDistance2d(player) <= NekzaliPrePullRangeYd)
+                {
+                    _prePullStarted = true;
+                    _prePullMs = 0;
+                    Play(CONVERSATION_NEKZALI_WAIT_1, 92663);
+                    break;
+                }
+            return;
+        }
+        uint32 const before = _prePullMs;
+        _prePullMs += diff;
+        if (before < 11400 && _prePullMs >= 11400)
+            Play(CONVERSATION_NEKZALI_WAIT_2, 92665);
+        if (before < 19100 && _prePullMs >= 19100)
+        {
+            Play(CONVERSATION_NEKZALI_WAIT_3, 92666);
+            _prePullDone = true;
+        }
+    }
+
     void UpdateAI(uint32 diff) override
     {
+        UpdatePrePull(diff);
         if (!UpdateVictim() && _stage != STAGE_INTERMISSION)
             return;
 
@@ -1488,11 +1536,18 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                 {
                     // Five Rites: the aura ticks as it lands and once a second for its 4 s.
                     Cast(SPELL_SOULCOIL_IGNITION, me, true);
+                    if (_ignitionCount < 2)
+                        Talk(_ignitionCount);
                     Milliseconds const next = ++_ignitionCount == 1 ? NekzaliTimers::IgnitionFirstRepeat : NekzaliTimers::IgnitionRepeat;
                     events.ScheduleEvent(EVENT_IGNITION_PRECAST, next - NekzaliTimers::IgnitionPrecastCast);
                     break;
                 }
                 case EVENT_ESSENCE_REND:
+                    if (_stage == STAGE_ONE && !_coilsSaid)
+                    {
+                        _coilsSaid = true;
+                        Play(CONVERSATION_NEKZALI_COILS, 91742);
+                    }
                     Cast(SPELL_ESSENCE_REND, me, true);
                     events.ScheduleEvent(EVENT_ESSENCE_REND, _stage == STAGE_TWO ? NekzaliTimers::EssenceRendTwoRepeat : NekzaliTimers::EssenceRendRepeat);
                     break;
@@ -1509,6 +1564,16 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                 case EVENT_RESTLESS_AMANI:
                     Cast(SPELL_RESTLESS_AMANI, me, true, StageName(_stage));
                     ++_amaniWave;
+                    if (_stage == STAGE_ONE && !_amaniSaid)
+                    {
+                        _amaniSaid = true;
+                        Play(CONVERSATION_NEKZALI_AMANI, 93213);
+                    }
+                    else if (_stage == STAGE_TWO && !_stageTwoAmaniSaid)
+                    {
+                        _stageTwoAmaniSaid = true;
+                        events.ScheduleEvent(EVENT_STAGE_TWO_AMANI_TALK, 10500ms);
+                    }
                     ChooseAmaniSarcophagi();
                     // Three pairs rise 12.7, 13.9 and 15.2 s after Restless Amani.
                     events.ScheduleEvent(EVENT_AMANI_RISE, 12700ms);
@@ -1539,6 +1604,15 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                 case EVENT_AMANI_RISE:
                     RaiseAmani();
                     break;
+                case EVENT_JAWAE_ANSWER:
+                    Play(CONVERSATION_JAWAE_ANSWER, 97721);
+                    break;
+                case EVENT_UNCOILING_TALK:
+                    Talk(2);
+                    break;
+                case EVENT_STAGE_TWO_AMANI_TALK:
+                    Talk(4);
+                    break;
                 case EVENT_RITUAL_CHANNEL:
                     // She retreats to the Soulcoil Well while the Echoes of Jawae are called.
                     me->AttackStop();
@@ -1547,6 +1621,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                     me->GetMotionMaster()->MovePoint(0, WellPosition());
                     break;
                 case EVENT_SOUL_TRANSFER:
+                    Play(CONVERSATION_NEKZALI_JAWAE, 92940);
+                    events.ScheduleEvent(EVENT_JAWAE_ANSWER, 2s);
                     for (uint32 i = 0; i < EchoCount; ++i)
                     {
                         // The Echoes stand on the outer floor on both sides of the well.
@@ -1638,6 +1714,12 @@ private:
     uint32 _meleeCastingMs = 0;
     uint32 _meleeOutOfReachMs = 0;
     uint8 _stage = STAGE_ONE;
+    bool _prePullStarted = false;
+    bool _prePullDone = false;
+    uint32 _prePullMs = 0;
+    bool _stageTwoAmaniSaid = false;
+    bool _coilsSaid = false;
+    bool _amaniSaid = false;
     uint32 _ignitionCount = 0;
     uint32 _amaniWave = 0;
     uint32 _invokeCount = 0;
