@@ -16,6 +16,7 @@
  */
 
 #include "ScenarioMgr.h"
+#include "Containers.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
 #include "InstanceScenario.h"
@@ -33,8 +34,31 @@ ScenarioMgr* ScenarioMgr::Instance()
     return &instance;
 }
 
+uint32 ScenarioMgr::GetLfgDungeonScenarioId(uint32 lfgDungeonsId, TeamId team) const
+{
+    ScenarioDBData const* data = Trinity::Containers::MapGetValuePtr(_lfgDungeonScenarioDBData, lfgDungeonsId);
+    if (!data)
+        return 0;
+
+    switch (team)
+    {
+        case TEAM_ALLIANCE:
+            return data->Scenario_A;
+        case TEAM_HORDE:
+            return data->Scenario_H;
+        default:
+            return 0;
+    }
+}
+
 InstanceScenario* ScenarioMgr::CreateInstanceScenarioForTeam(InstanceMap* map, TeamId team) const
 {
+    // A finder dungeon that shares its map and difficulty with other finder dungeons (a raid finder wing) names its
+    // own scenario; the instance was created for that dungeon.
+    if (Optional<uint32> lfgDungeonsId = map->GetLfgDungeonsId())
+        if (uint32 scenarioID = GetLfgDungeonScenarioId(*lfgDungeonsId, team))
+            return CreateInstanceScenario(map, scenarioID);
+
     auto dbDataItr = _scenarioDBData.find(std::make_pair(map->GetId(), map->GetDifficultyID()));
     // No scenario registered for this map and difficulty in the database
     if (dbDataItr == _scenarioDBData.end())
@@ -115,6 +139,62 @@ void ScenarioMgr::LoadDBData()
     while (result->NextRow());
 
     TC_LOG_INFO("server.loading", ">> Loaded {} instance scenario entries in {} ms", _scenarioDBData.size(), GetMSTimeDiffToNow(oldMSTime));
+
+    LoadLfgDungeonDBData();
+}
+
+void ScenarioMgr::LoadLfgDungeonDBData()
+{
+    _lfgDungeonScenarioDBData.clear();
+
+    uint32 oldMSTime = getMSTime();
+
+    //                                                  0           1           2
+    QueryResult result = WorldDatabase.Query("SELECT dungeon_id, scenario_A, scenario_H FROM lfg_dungeon_scenarios");
+    if (!result)
+    {
+        TC_LOG_INFO("server.loading", ">> Loaded 0 finder dungeon scenarios. DB table `lfg_dungeon_scenarios` is empty!");
+        return;
+    }
+
+    do
+    {
+        Field* fields = result->Fetch();
+
+        uint32 lfgDungeonsId = fields[0].GetUInt32();
+        LFGDungeonsEntry const* dungeon = sLFGDungeonsStore.LookupEntry(lfgDungeonsId);
+        if (!dungeon)
+        {
+            TC_LOG_ERROR("sql.sql", "ScenarioMgr::LoadLfgDungeonDBData: DB Table `lfg_dungeon_scenarios` contained a non-existing LFGDungeons (Id: {})!", lfgDungeonsId);
+            continue;
+        }
+
+        uint32 scenarioAllianceId = fields[1].GetUInt32();
+        if (scenarioAllianceId > 0 && !_scenarioData.contains(scenarioAllianceId))
+        {
+            TC_LOG_ERROR("sql.sql", "ScenarioMgr::LoadLfgDungeonDBData: DB Table `lfg_dungeon_scenarios`, column scenario_A contained an invalid scenario (Id: {}) for LFGDungeons {}!", scenarioAllianceId, lfgDungeonsId);
+            continue;
+        }
+
+        uint32 scenarioHordeId = fields[2].GetUInt32();
+        if (scenarioHordeId > 0 && !_scenarioData.contains(scenarioHordeId))
+        {
+            TC_LOG_ERROR("sql.sql", "ScenarioMgr::LoadLfgDungeonDBData: DB Table `lfg_dungeon_scenarios`, column scenario_H contained an invalid scenario (Id: {}) for LFGDungeons {}!", scenarioHordeId, lfgDungeonsId);
+            continue;
+        }
+
+        if (scenarioHordeId == 0)
+            scenarioHordeId = scenarioAllianceId;
+
+        ScenarioDBData& data = _lfgDungeonScenarioDBData[lfgDungeonsId];
+        data.MapID = uint32(dungeon->MapID);
+        data.DifficultyID = Difficulty(dungeon->DifficultyID);
+        data.Scenario_A = scenarioAllianceId;
+        data.Scenario_H = scenarioHordeId;
+    }
+    while (result->NextRow());
+
+    TC_LOG_INFO("server.loading", ">> Loaded {} finder dungeon scenario entries in {} ms", _lfgDungeonScenarioDBData.size(), GetMSTimeDiffToNow(oldMSTime));
 }
 
 void ScenarioMgr::LoadDB2Data()
