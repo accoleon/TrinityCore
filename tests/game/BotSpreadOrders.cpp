@@ -492,23 +492,16 @@ TEST_CASE("Spread planner: drop_edge", "[botspread]")
     };
     auto onEdge = [&](BotOrder::Order const* order) { return std::abs(std::hypot(order->Position.X, order->Position.Y) - EdgeYd) < 0.01f; };
 
-    SECTION("the bearer holds its place for the aura's first ticks: no order")
+    SECTION("at once the bearer walks to the outer edge, past the outer ring round the boss, within its reach")
     {
-        snapshot.Spreads.push_back(dropEdge(29, int32(f.Config.DropEdgeHoldMs) - 200));
-        Plan(f, snapshot);
-        REQUIRE(Of(f, OrderKind::Spread).empty());
-    }
-
-    SECTION("after the hold the bearer walks to the outer edge, past the outer ring round the boss, within its reach")
-    {
-        snapshot.Spreads.push_back(dropEdge(29, int32(f.Config.DropEdgeHoldMs) + 100));
+        snapshot.Spreads.push_back(dropEdge(29, 100));
         Plan(f, snapshot);
         auto const orders = Of(f, OrderKind::Spread);
         REQUIRE(orders.size() == 1);
         REQUIRE(onEdge(orders[0]));
         REQUIRE(EdgeYd > f.Config.SpreadMaxCentreYd);
         REQUIRE(orders[0]->Position.ClearYd >= f.Config.SpreadClearYd);
-        REQUIRE(orders[0]->Position.TravelYd <= 7.0f * (12000 - f.Config.DropEdgeHoldMs - 100 - f.Config.SpreadReactionMs) / 1000.0f);
+        REQUIRE(orders[0]->Position.TravelYd <= 7.0f * (12000 - 100 - f.Config.SpreadReactionMs) / 1000.0f);
         // The nearest edge spot to the bearer (22 yd out at 4.0 rad): 23 yd away.
         REQUIRE(orders[0]->Position.TravelYd <= EdgeYd - 22.0f + 1.0f);
     }
@@ -521,7 +514,7 @@ TEST_CASE("Spread planner: drop_edge", "[botspread]")
             drops.push_back({ std::cos(angle) * EdgeYd, std::sin(angle) * EdgeYd, 4.0f });
         for (uint64 const bearer : { 26, 29, 43 })
         {
-            BotPositionPlan::SpreadNeed need = dropEdge(bearer, int32(f.Config.DropEdgeHoldMs) + 100);
+            BotPositionPlan::SpreadNeed need = dropEdge(bearer, 100);
             need.Drops = drops;
             snapshot.Spreads.push_back(need);
         }
@@ -543,7 +536,7 @@ TEST_CASE("Spread planner: drop_edge", "[botspread]")
 
     SECTION("with no edge spot in reach the rings round the boss stand in")
     {
-        BotPositionPlan::SpreadNeed need = dropEdge(29, int32(f.Config.DropEdgeHoldMs) + 100);
+        BotPositionPlan::SpreadNeed need = dropEdge(29, 100);
         need.Edge.clear();
         snapshot.Spreads.push_back(need);
         Plan(f, snapshot);

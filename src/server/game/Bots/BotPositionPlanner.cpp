@@ -786,9 +786,6 @@ namespace BotPositionPlan
                     taken.emplace_back(member->X, member->Y);
                     continue;
                 }
-                // A drop_edge bearer stays with the raid for the aura's first ticks.
-                if (need->DropEdge && need->ElapsedMs < int32(config.DropEdgeHoldMs))
-                    continue;
                 Order const* const last = lane.AreaOrderOf(member->Guid, need->Bearer, need->CastId);
                 if (last && IsOpen(last->State))
                 {

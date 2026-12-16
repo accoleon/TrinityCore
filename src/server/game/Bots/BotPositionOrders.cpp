@@ -385,7 +385,6 @@ namespace BotPositionOrders
                     BotPositionBoard& board = controller.PositionBoard();
                     board.DropWatches[need.CastId] = { player->GetGUID(), need.AuraCaster, need.Spell, player->GetPositionX(),
                         player->GetPositionY(), need.RemainingMs, snapshot.NowMs };
-                    if (need.ElapsedMs >= int32(config.DropEdgeHoldMs))
                     {
                         auto edge = board.DropEdges.find(need.CastId);
                         if (edge == board.DropEdges.end())
