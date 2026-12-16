@@ -871,7 +871,7 @@ void BotHazard::LoadSpellAreas()
     g_spotAreas.clear();
     g_lineAreas.clear();
     uint32 count = 0;
-    if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry, area_yd FROM bot_hazard_spell_area"))
+    if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry, area_yd, drop_edge FROM bot_hazard_spell_area"))
     {
         do
         {
@@ -882,6 +882,7 @@ void BotHazard::LoadSpellAreas()
             row.AreaSpellId = fields[2].GetUInt32();
             row.GatherEntry = fields[3].GetUInt32();
             row.AreaYd = fields[4].GetFloat();
+            row.DropEdge = fields[5].GetUInt8() != 0;
             if (!sSpellMgr->GetSpellInfo(row.TriggerSpellId, DIFFICULTY_NONE) || !sSpellMgr->GetSpellInfo(row.AreaSpellId, DIFFICULTY_NONE))
             {
                 TC_LOG_ERROR("bots", "bot_hazard_spell_area: trigger spell {} or area spell {} does not exist, row skipped", row.TriggerSpellId, row.AreaSpellId);

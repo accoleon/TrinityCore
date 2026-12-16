@@ -57,7 +57,10 @@
 /// the bearer still reaches its victim from it (a ranged dealer the boss as well), then by its walk and its distance from
 /// the boss; the world answers whether a spot is walkable. When no spot is clear the one with the fewest members inside
 /// the area is ordered. An area whose damage is shared (`Stack`) instead forms on its bearer: the bearer holds still and
-/// the nearest members that reach it before it lands get a `Stack` order to stand inside it.
+/// the nearest members that reach it before it lands get a `Stack` order to stand inside it. A `drop_edge` aura (its
+/// expiry leaves a lasting drop) gets no order for its first `DropEdgeHoldMs`; then its spot is one of the outer-edge spots
+/// of the bearer's floor (`SpreadNeed::Edge`) the run reaches, clear of the members, the other bearers' spots and the live
+/// drops by both radii and `DropGapYd`, the nearest first; the rings above stand in when no edge spot is clear.
 /// A spread refused for its walk (range), unanswered or refused while held in place (once it moves) is given again to its
 /// bearer with another spot while the aura leaves time; a refused or dead stack member's place goes to the next nearest
 /// member. The outcome is read when the area lands (its deadline and `SpreadOutcomeMs`): the bot's position at the
@@ -174,6 +177,19 @@ namespace BotPositionPlan
         float ArenaX = 0.0f;
         float ArenaY = 0.0f;
         float ArenaRadius = 0.0f;
+        // A `drop_edge` aura: its expiry leaves a lasting drop (a pool) where the bearer stands. The bearer holds its place
+        // for `DropEdgeHoldMs` of the aura, then walks to a spot on the outer edge of its floor, clear of the other bearers'
+        // spots and of the live drops.
+        bool DropEdge = false;
+        int32 ElapsedMs = 0;            // the aura's time run so far
+        std::vector<std::pair<float, float>> Edge;      // spots on the outer edge of the bearer's floor (the world's answer)
+        struct Drop
+        {
+            float X = 0.0f;
+            float Y = 0.0f;
+            float Radius = 0.0f;
+        };
+        std::vector<Drop> Drops;        // the live drops the earlier auras of this spell left
     };
 
     struct Snapshot
@@ -223,6 +239,8 @@ namespace BotPositionPlan
         uint32 SpreadOutcomeMs = 500;   // the outcome is read this long after the aura's expiry (its area lands then)
         uint32 SpreadLateMs = 1500;     // no spread is given again once the aura ends within this
         uint32 StackMax = 0;            // the members a stack orders besides its bearer (0: every one that reaches it)
+        uint32 DropEdgeHoldMs = 2200;   // a drop_edge bearer stays with the raid this long (its area's first two ticks)
+        float DropGapYd = 2.0f;         // a drop_edge spot clears every live drop by both drops' radius and this
     };
 
     /// The world's answer for a walk-out spot: whether \a bot can stand at (x, y) (a floor, a path, no ground hazard).

@@ -24,6 +24,7 @@
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPositionPlanner.h"
+#include "AreaTrigger.h"
 #include "Creature.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -128,6 +129,120 @@ namespace
             order.Position.Slot = uint8(i);
             order.Position.Of = uint8(eligible.size());
             out.push_back(std::move(order));
+        }
+    }
+}
+
+namespace
+{
+    // The outer-edge search of a drop_edge bearer's floor: rays round the bearer, sampled along the floor.
+    constexpr uint32 EDGE_RAYS = 24;
+    constexpr float EDGE_STEP_YD = 2.0f;
+    constexpr float EDGE_CLIMB_YD = 2.0f;       // a step up or down the floor's surface takes, at most
+    constexpr float EDGE_LOOKAHEAD_YD = 25.0f;  // past a drop, a floor at its height this near makes it a gap, not the edge
+    constexpr float EDGE_BACK_YD = 2.5f;        // the spot stands this far inside the edge
+    // A drop is the areatrigger nearest the bearer's last place within this, not attached to a unit, and found within
+    // DROP_WATCH_MS of the aura's end.
+    constexpr float DROP_FIND_YD = 4.0f;
+    constexpr uint32 DROP_WATCH_MS = 3000;
+    constexpr int32 DROP_END_MS = 2000;         // an aura last seen with this little left ended by expiring
+
+    /// Spots on the outer edge of \a bearer's floor within \a reachYd: along each ray the last floor point before the floor
+    /// drops away, when no floor at that height follows within EDGE_LOOKAHEAD_YD (a hole or a gap in the floor is no edge).
+    std::vector<std::pair<float, float>> FloorOuterEdge(Player* bearer, float reachYd)
+    {
+        std::vector<std::pair<float, float>> out;
+        Map* const map = bearer->GetMap();
+        PhaseShift const& phaseShift = bearer->GetPhaseShift();
+        float const x0 = bearer->GetPositionX();
+        float const y0 = bearer->GetPositionY();
+        for (uint32 ray = 0; ray < EDGE_RAYS; ++ray)
+        {
+            float const angle = 2.0f * float(M_PI) * float(ray) / float(EDGE_RAYS);
+            float const dx = std::cos(angle);
+            float const dy = std::sin(angle);
+            float z = bearer->GetPositionZ();
+            float lastYd = 0.0f;
+            bool dropped = false;
+            for (float yd = EDGE_STEP_YD; yd <= reachYd + EDGE_BACK_YD; yd += EDGE_STEP_YD)
+            {
+                float const h = map->GetHeight(phaseShift, x0 + dx * yd, y0 + dy * yd, z + EDGE_CLIMB_YD + 1.0f, true, 10.0f);
+                if (h <= INVALID_HEIGHT || std::abs(h - z) > EDGE_CLIMB_YD)
+                {
+                    dropped = true;
+                    break;
+                }
+                z = h;
+                lastYd = yd;
+            }
+            if (!dropped || lastYd < EDGE_BACK_YD + EDGE_STEP_YD)
+                continue;
+            bool gap = false;
+            for (float yd = lastYd + 2.0f * EDGE_STEP_YD; yd <= lastYd + EDGE_LOOKAHEAD_YD && !gap; yd += EDGE_STEP_YD)
+            {
+                float const h = map->GetHeight(phaseShift, x0 + dx * yd, y0 + dy * yd, z + 3.0f, true, 6.0f);
+                gap = h > INVALID_HEIGHT && std::abs(h - z) <= 3.0f;
+            }
+            if (gap)
+                continue;
+            float const spotYd = lastYd - EDGE_BACK_YD;
+            out.emplace_back(x0 + dx * spotYd, y0 + dy * spotYd);
+        }
+        return out;
+    }
+
+    /// The live drops of the drop_edge aura \a aura cast by \a caster: its areatriggers of the learned drop spell.
+    std::vector<BotPositionPlan::SpreadNeed::Drop> LiveDrops(BotPositionBoard const& board, Unit* caster, uint32 aura)
+    {
+        std::vector<BotPositionPlan::SpreadNeed::Drop> out;
+        auto const learned = board.DropSpells.find(aura);
+        if (!caster || learned == board.DropSpells.end())
+            return out;
+        for (AreaTrigger* const trigger : caster->GetAreaTriggers(learned->second))
+            out.push_back({ trigger->GetPositionX(), trigger->GetPositionY(), trigger->GetMaxSearchRadius() });
+        return out;
+    }
+
+    /// The drop_edge auras that ended since the last plan: the areatrigger their expiry left at the bearer names the drop
+    /// spell (learned once per aura spell).
+    void LearnDrops(BotPositionBoard& board, Map* map, uint32 now)
+    {
+        for (auto it = board.DropWatches.begin(); it != board.DropWatches.end();)
+        {
+            BotPositionBoard::DropWatch const& watch = it->second;
+            if (watch.SeenMs == now)
+            {
+                ++it;
+                continue;
+            }
+            bool done = getMSTimeDiff(watch.SeenMs, now) > DROP_WATCH_MS || watch.RemainingMs > DROP_END_MS
+                || board.DropSpells.contains(watch.Aura);
+            if (!done)
+                if (Unit* const caster = map->GetCreature(watch.Caster))
+                {
+                    AreaTrigger const* best = nullptr;
+                    float bestYd = DROP_FIND_YD;
+                    for (AreaTrigger* const trigger : caster->GetAreaTriggers([](AreaTrigger const* at) { return !at->HasAreaTriggerFlag(AreaTriggerFieldFlags::Attached); }))
+                        if (float const yd = trigger->GetExactDist2d(watch.X, watch.Y); yd <= bestYd)
+                        {
+                            best = trigger;
+                            bestYd = yd;
+                        }
+                    if (best)
+                    {
+                        board.DropSpells[watch.Aura] = best->GetSpellId();
+                        TC_LOG_INFO("bots", "Bot drop_edge: aura {} leaves areatrigger spell {} ({:.1f} yd from its bearer's last place)",
+                            watch.Aura, best->GetSpellId(), bestYd);
+                        done = true;
+                    }
+                }
+            if (done)
+            {
+                board.DropEdges.erase(it->first);
+                it = board.DropWatches.erase(it);
+            }
+            else
+                ++it;
         }
     }
 }
@@ -263,6 +378,28 @@ namespace BotPositionOrders
                     need.ArenaY = policy->Arena.Y;
                     need.ArenaRadius = policy->Arena.Radius;
                 }
+                if (carried.Row->DropEdge && aura)
+                {
+                    need.DropEdge = true;
+                    need.ElapsedMs = aura->GetMaxDuration() - aura->GetDuration();
+                    BotPositionBoard& board = controller.PositionBoard();
+                    board.DropWatches[need.CastId] = { player->GetGUID(), need.AuraCaster, need.Spell, player->GetPositionX(),
+                        player->GetPositionY(), need.RemainingMs, snapshot.NowMs };
+                    if (need.ElapsedMs >= int32(config.DropEdgeHoldMs))
+                    {
+                        auto edge = board.DropEdges.find(need.CastId);
+                        if (edge == board.DropEdges.end())
+                        {
+                            float const reachYd = player->GetSpeed(MOVE_RUN)
+                                * float(std::max<int32>(need.RemainingMs - int32(config.SpreadReactionMs), 0)) / 1000.0f;
+                            edge = board.DropEdges.emplace(need.CastId, FloorOuterEdge(player, reachYd)).first;
+                            TC_LOG_INFO("bots", "Bot drop_edge: {} carries aura {}: {} outer-edge spots within {:.1f} yd of ({:.1f}, {:.1f})",
+                                player->GetName(), need.Spell, edge->second.size(), reachYd, player->GetPositionX(), player->GetPositionY());
+                        }
+                        need.Edge = edge->second;
+                        need.Drops = LiveDrops(board, aura->GetCaster(), need.Spell);
+                    }
+                }
                 snapshot.Spreads.push_back(need);
             }
             if (!hasStand && policy->WalkOuts.empty() && !policy->StandPair.BossA && snapshot.Spreads.size() == spreadsBefore)
@@ -388,6 +525,7 @@ namespace BotPositionOrders
             }
         }
 
+        LearnDrops(controller.PositionBoard(), map, snapshot.NowMs);
         lane.Sweep(snapshot, config);
         BotPositionPlan::UsableFn const usable = [map](ObjectGuid guid, float x, float y)
         {
