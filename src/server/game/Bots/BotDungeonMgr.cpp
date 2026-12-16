@@ -27,6 +27,9 @@
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "AbstractFollower.h"
+#include "AreaTriggerDataStore.h"
+#include "AreaTriggerTemplate.h"
+#include "SpellHistory.h"
 #include "BotEncounter.h"
 #include "BotGuideMgr.h"
 #include "BotHazardMgr.h"
@@ -178,6 +181,9 @@ namespace
     /// boss's floor and the way the party walked onto it.
     constexpr float BOT_DUNGEON_BOSS_PULL_TRASH_RANGE = 130.0f;
     constexpr float BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT = 12.0f;
+    /// A creature within an un-engaged encounter boss's aggro distance plus this is pulled by a ranged taunt, not walked to:
+    /// the tank's melee spot and the party's spread round it would reach the boss.
+    constexpr float BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD = 15.0f;
     /// How many times one pick may move to the group its path passes
     /// before the candidate is given up for this tick.
     constexpr uint32 BOT_DUNGEON_PATH_HOPS = 3;
@@ -4593,6 +4599,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 run.PackLastTickMs = 0;
                 run.PackEngaged = false;
                 run.PackWalkClear = false;
+                run.PackRanged = false;
                 return false;
             }
         }
@@ -4664,6 +4671,13 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                     row.UInt("entry", nearest->GetEntry()).Str("name", nearest->GetName()).Real("distance", bot->GetDistance(nearest));
                 row.Emit();
 
+                if (run.PackRanged)
+                    for (ObjectGuid const& guid : run.Pack)
+                        if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid); member && member->IsAlive())
+                            TC_LOG_INFO("bots", "Bot '{}' ranged pull given up ({}, {:.1f} s): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f})",
+                                bot->GetName(), reason, (now - run.PackStartedMs) / 1000.0, member->GetEntry(), member->GetName(),
+                                member->GetSpawnId(), member->GetPositionX(), member->GetPositionY(), member->GetPositionZ());
+
                 // A walk-clear pack given up on is not picked
                 // again for this guide step, once per creature.
                 if (run.PackWalkClear)
@@ -4687,6 +4701,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 run.PackLastTickMs = 0;
                 run.PackEngaged = false;
                 run.PackWalkClear = false;
+                run.PackRanged = false;
                 return false;
             }
         }
@@ -4698,6 +4713,11 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // victim: a re-open here would swap it back to the nearest pack member and
         // the rotation, which casts on the victim, would never reach the pick.
         if (BotAI::PartyAssistHoldsTarget(bot))
+            return false;
+
+        // A ranged pull is fought where the party stands: the tank does not walk to its creature (the pack's idle
+        // timeout above gives it up when it never comes).
+        if (run.PackRanged)
             return false;
 
         if (!PartyFightingPack(bot, run))
@@ -5277,6 +5297,37 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
     run.AddsSeen.clear();
     PickHoldSpot(bot, run, target);
+
+    // A ranged pull: the tank's taunt brings the creature to where the party stands, and the tank does not walk to it.
+    run.PackRanged = run.RangedPullTarget == target->GetGUID();
+    run.RangedPullTarget = ObjectGuid::Empty;
+    if (run.PackRanged)
+    {
+        run.PackWalkClear = true;
+        run.RangedPullDone.insert(target->GetGUID());
+        uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(bot, BotRotationDsl::DerivedSpell::Taunt);
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
+        if (bot->IsNonMeleeSpellCast(false))
+            bot->InterruptNonMeleeSpells(false);
+        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "ranged_pull"))
+        {
+            bot->GetMotionMaster()->MoveIdle();
+            bot->StopMoving();
+        }
+        BotAI::FaceForAction(bot, target);
+        SpellCastResult const result = taunt ? bot->CastSpell(target, taunt, CastSpellExtraArgs()) : SPELL_FAILED_UNKNOWN;
+        TC_LOG_INFO("bots", "Bot '{}' ranged pull: {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd, taunt {}: {}",
+            bot->GetName(), target->GetEntry(), target->GetName(), target->ToCreature() ? target->ToCreature()->GetSpawnId() : 0,
+            target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), bot->GetExactDist(target), taunt,
+            result == SPELL_CAST_OK ? "cast" : "failed");
+        RunRow("pull", "ranged_pull", bot, run.Group, run.InstanceId).Str("result", result == SPELL_CAST_OK ? "taunted" : "failed")
+            .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("taunt", taunt).UInt("cast_result", uint32(result))
+            .Real("target_yd", bot->GetExactDist(target)).Emit();
+        if (result == SPELL_CAST_OK && bot->GetVictim() != target)
+            bot->Attack(target, false);
+        return false;
+    }
 
     OpenOn(bot, target, movementOverridden);
     return false;
@@ -6109,6 +6160,22 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             continue;
         }
 
+        // A creature beside an encounter boss that is not fighting is never walked to: on the walk it is pulled by a
+        // ranged taunt (or passed over), and in a fight already on the party waits for it where it stands.
+        bool const nearBoss = NearUnengagedBoss(bot, creature);
+        if (nearBoss && (engagedOnly || !onTheWay || !RangedPullable(bot, run, creature)))
+        {
+            ++run.PullRefused["near_boss"];
+            continue;
+        }
+        if (nearBoss)
+        {
+            ++run.PullRefused["ranged_near_boss"];
+            run.RangedPullTarget = creature->GetGUID();
+            outPack = { creature->GetGUID() };
+            return creature;
+        }
+
         if (probes && probed >= probes)
             break;
 
@@ -6126,6 +6193,13 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
                 return nullptr;
 
             ++run.PullRefused[PullReachKey(reach)];
+            // On the walk, a creature the puller cannot walk to (one over a liquid) is pulled to it by its taunt.
+            if (onTheWay && !engagedOnly && RangedPullable(bot, run, creature))
+            {
+                run.RangedPullTarget = creature->GetGUID();
+                outPack = { creature->GetGUID() };
+                return creature;
+            }
             continue;
         }
 
@@ -7079,6 +7153,37 @@ bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector
     return true;
 }
 
+bool BotDungeonMgr::NearUnengagedBoss(Player* bot, Creature* creature) const
+{
+    if (!creature || IsEncounterBoss(creature))
+        return false;
+    std::list<Creature*> near;
+    Trinity::AnyUnitInObjectRangeCheck check(creature, BOT_DUNGEON_BOSS_PULL_TRASH_RANGE, false, true);
+    Trinity::CreatureListSearcher<Trinity::AnyUnitInObjectRangeCheck> searcher(creature, near, check);
+    Cell::VisitGridObjects(creature, searcher, BOT_DUNGEON_BOSS_PULL_TRASH_RANGE);
+    for (Creature* boss : near)
+    {
+        if (!boss->IsAlive() || boss->IsInCombat() || !IsEncounterBoss(boss) || !bot->IsValidAttackTarget(boss))
+            continue;
+        if (std::fabs(boss->GetPositionZ() - creature->GetPositionZ()) > BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT)
+            continue;
+        if (creature->GetExactDist2d(boss) <= boss->GetAttackDistance(bot) + BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD)
+            return true;
+    }
+    return false;
+}
+
+bool BotDungeonMgr::RangedPullable(Player* bot, Run const& run, Creature const* creature) const
+{
+    if (!creature || !creature->IsAlive() || creature->IsInCombat() || run.RangedPullDone.count(creature->GetGUID()))
+        return false;
+    uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(bot, BotRotationDsl::DerivedSpell::Taunt);
+    SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, bot->GetMap()->GetDifficultyID()) : nullptr;
+    if (!info || bot->GetSpellHistory()->HasCooldown(info))
+        return false;
+    return bot->IsWithinDistInMap(creature, info->GetMaxRange(false, bot)) && bot->IsWithinLOSInMap(creature);
+}
+
 uint32 BotDungeonMgr::KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step) const
 {
     InstanceScript* script = nullptr;
@@ -7247,16 +7352,29 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
             break;
         ++probed;
 
-        PullReach const reach = HeadReach(bot, head, nullptr, [this, &run, bot](Creature* c) { return PatrolReachable(bot, run, c); });
-        if (reach != PullReach::Yes)
+        // A room creature the puller cannot walk to (one flying over a liquid), or whose melee spot would reach a boss
+        // that is not fighting, is pulled to the puller by its taunt; once that was tried, or when the taunt does not
+        // reach it, it does not hold the boss: it is named once, and the boss is pulled with it alive.
+        bool const nearBoss = NearUnengagedBoss(bot, head);
+        PullReach const reach = nearBoss ? PullReach::Yes
+            : HeadReach(bot, head, nullptr, [this, &run, bot](Creature* c) { return PatrolReachable(bot, run, c); });
+        if ((nearBoss || reach != PullReach::Yes) && RangedPullable(bot, run, head))
         {
-            ++run.PullRefused[Trinity::StringFormat("boss_room_{}", PullReachKey(reach))];
-            // A room creature the puller cannot walk to (one flying over a liquid) does not hold the boss: it is named
-            // once, and the boss is pulled with it alive.
+            run.RangedPullTarget = head->GetGUID();
+            RunRow("pull", "boss_room", bot, run.Group, run.InstanceId).Str("result", "ranged_pull").UInt("boss", boss->GetEntry())
+                .Str("boss_name", boss->GetName()).UInt("entry", head->GetEntry()).Str("name", head->GetName())
+                .UInt("spawn_id", head->GetSpawnId()).Real("boss_yd", head->GetExactDist2d(boss)).Bool("near_boss", nearBoss)
+                .Str("reach", PullReachKey(reach)).Emit();
+            outPack = { head->GetGUID() };
+            return head;
+        }
+        if (nearBoss || reach != PullReach::Yes)
+        {
+            ++run.PullRefused[Trinity::StringFormat("boss_room_{}", nearBoss ? "near_boss" : PullReachKey(reach))];
             if (run.BossRoomUnreachable.insert(head->GetGUID()).second)
                 TC_LOG_INFO("bots", "Bot '{}' boss room of '{}': {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) is not reached ({}), the boss is not held for it",
                     bot->GetName(), boss->GetName(), head->GetEntry(), head->GetName(), head->GetSpawnId(), head->GetPositionX(),
-                    head->GetPositionY(), head->GetPositionZ(), PullReachKey(reach));
+                    head->GetPositionY(), head->GetPositionZ(), nearBoss ? "near_boss" : PullReachKey(reach));
             continue;
         }
 
@@ -9260,6 +9378,18 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
                     || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE)))
                 if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, info->Difficulty))
                     self(triggered, self, false);
+            // An areatrigger the spell puts round the caster (Halo 120644: a ring created where the priest stands, or
+            // attached to the priest with Divine Halo) reaches what its shape reaches, the largest the shape grows to.
+            bool const atCaster = ((effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER) || effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER_2))
+                    && effect.TargetA.GetTarget() == TARGET_DEST_CASTER)
+                || (effect.IsAura(SPELL_AURA_AREA_TRIGGER) && effect.TargetA.GetTarget() == TARGET_UNIT_CASTER);
+            if (atCaster && effect.MiscValue > 0)
+                if (AreaTriggerCreateProperties const* const at = sAreaTriggerDataStore->GetAreaTriggerCreateProperties({ uint32(effect.MiscValue), false }))
+                    if (float const r = at->Shape.GetMaxSearchRadius(); r > radius)
+                    {
+                        radius = r;
+                        casterCentered = true;
+                    }
             for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
             {
                 SpellImplicitTargetInfo const& target = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
