@@ -133,6 +133,9 @@ struct npc_pet_pri_thing_from_beyond : public ScriptedAI
             }
             me->StopMoving();
             me->SetFacingToObject(target);
+            // The Thing casts with its priest's spell haste.
+            if (Unit* owner = me->GetOwner())
+                me->SetModCastingSpeed(owner->m_unitData->ModCastingSpeed);
             me->CastSpell(target, SPELL_PRIEST_VOID_SPIKE, false);
         }
     }
