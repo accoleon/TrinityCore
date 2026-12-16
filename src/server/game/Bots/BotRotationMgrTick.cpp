@@ -5031,6 +5031,24 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteBlocked("lands_in_no_go", castId, rule.Line);
                 continue;
             }
+            // Nor one that lands in a liquid that hurts the bot (a flying target over a venom pool): the liquid step-out
+            // walks the bot back out at once.
+            if (!bot->IsImmuneToEnvironmentalDamage())
+            {
+                float landZ = bot->GetMap()->GetHeight(bot->GetPhaseShift(), landX, landY, castTarget->GetPositionZ() + 2.0f, true, 50.0f);
+                if (!std::isfinite(landZ) || landZ <= INVALID_HEIGHT)
+                    landZ = castTarget->GetPositionZ();
+                if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(bot, landX, landY, landZ); liquid.Contact && liquid.Harmful)
+                {
+                    if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 19u))
+                        FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_liquid")
+                            .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                            .Str("target", castTarget->GetName()).UInt("liquid", liquid.Entry).Real("land_x", landX).Real("land_y", landY)
+                            .Real("land_z", landZ).Emit();
+                    noteBlocked("lands_in_liquid", castId, rule.Line);
+                    continue;
+                }
+            }
         }
 
         if (action.Kind == BotRotationDsl::ActionKind::PetCast)
