@@ -1484,7 +1484,7 @@ private:
     /// `PickNextPack`, so a guide step never stops the run dead.
     ///
     /// A boss head is pulled only once its room is clear: a fightable un-engaged creature within
-    /// `Bot.Dungeon.BossRoomClearRange` of the edge of the boss or of another living boss of its encounter, within `BOT_DUNGEON_PATH_AGGRO_HEIGHT` of its height and in its
+    /// `Bot.Dungeon.BossRoomClearRange` of the boss or of another living boss of its encounter, within `BOT_DUNGEON_PATH_AGGRO_HEIGHT` of its height and in its
     /// line of sight, that is no encounter boss and no guide kill target, is returned instead with its pack (\a bossRoom set).
     /// When the density gate refuses that pack, the boss is returned with \a bossRoomHold set: the caller holds it for at
     /// most `Bot.Dungeon.PullTimeoutSeconds`, then pulls it.
