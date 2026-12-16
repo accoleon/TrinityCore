@@ -394,6 +394,8 @@ namespace
     // (out of its frontal cleave), then 45 degrees off it either side, then the flanks. None is inside the 120-degree front
     // arc; the side spots hold a tighter tolerance so the chase never drifts into it.
     constexpr float BOT_DPS_MELEE_SIDE_TOLERANCE = float(M_PI) / 8.0f;
+    /// How long a melee damage dealer leaves a target with no dry spot in reach once it took another that stands dry.
+    constexpr uint32 BOT_MELEE_DRY_GIVE_BACK_MS = 5000;
 
     /// The spot machinery the party healer's spot (`BotAI::PickHealerSpot`) and a damage dealer's spot
     /// (`BotAI::UpdateStandSpot`, `BotAI::PickMeleeDpsAngle`) share: the two-way eye-height sight test, the
@@ -3727,6 +3729,9 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     // So is a victim it left out of sight for another enemy, for a while.
     if (auto const blocked = _sightBlocked.find(target->GetGUID());
         blocked != _sightBlocked.end() && getMSTimeDiff(blocked->second, getMSTime()) < BOT_SIGHT_BLOCKED_FORGET_MS)
+        return false;
+    // And a target a melee damage dealer left for one that stands dry (`UpdateMeleeDrySpot`), for a while.
+    if (target->GetGUID() == _meleeDryLeft && _meleeDryLeftUntilMs && getMSTime() < _meleeDryLeftUntilMs)
         return false;
     // And a walking add its stand found no spot for (`UpdateStandSpot`).
     if (auto const given = _standGivenBack.find(target->GetGUID());
@@ -8341,8 +8346,9 @@ bool BotAI::UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank)
             .UInt("candidates", uint32(candidates.size())).UInt("paths", tried).Bool("tank", isTank).Emit();
     }
 
-    // At the edge a non-tank takes another enemy of the fight whose melee spot towards it is dry.
-    if (edge && !isTank)
+    // At the edge a melee damage dealer takes another enemy of the fight whose melee spot towards it is dry, at most once per
+    // give-back window: a target the assist hands back within it (a raid mark) is fought from the edge.
+    if (edge && !isTank && !IsMeleeHealer(me) && (!_meleeDryLeftUntilMs || now >= _meleeDryLeftUntilMs))
     {
         Unit* best = nullptr;
         float bestYd = 40.0f;
@@ -8372,6 +8378,8 @@ bool BotAI::UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank)
         {
             BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("target", best->GetName())
                 .UInt("entry", best->GetEntry()).Str("reason", "dry_melee").Str("left", target->GetName()).Emit();
+            _meleeDryLeft = target->GetGUID();
+            _meleeDryLeftUntilMs = now + BOT_MELEE_DRY_GIVE_BACK_MS;
             _assistTarget = best->GetGUID();
             _assistTargetSinceMs = now;
             me->Attack(best, !StealthHoldsMelee(me, best));

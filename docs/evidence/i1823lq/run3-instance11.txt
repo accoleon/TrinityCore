@@ -1,0 +1,18 @@
+instance 11: window 282.2 s (Nek'zali death -> Twin Fangs pull), 25 bots
+Hazard.liquid rows in window: 6; step_outs 3 (in combat 3, out of combat 0); step_outs after a chase posture row within 3 s: 2
+  +  257.5 s Kiatoxg        step_out at (594.7, 20.2, 466.1) combat True victim 269071
+  +  260.6 s Vlishougelsg   step_out at (603.0, 27.1, 465.9) combat True victim 261477
+  +  260.6 s Getelsithg     step_out at (603.0, 27.1, 465.89) combat True victim 261477
+  chase-caused: +  260.6 s Vlishougelsg   after take_spot_behind 'Venomfang Juggernaut'
+  chase-caused: +  260.6 s Getelsithg     after take_spot_behind 'Venomfang Juggernaut'
+dry-spot rows: {'melee_dry_edge': 10, 'melee_dry_release': 9, 'melee_dry_spot': 40}; dry_melee target switches: 0
+melee idle gaps (consecutive damage-done rows of a melee bot over 3 s while the raid deals damage at least every 2 s):
+  Doukrathg      damage rows   614  gaps > 3 s:   2  longest   4.4 s
+  Thaedrelxg     damage rows   904  gaps > 3 s:   2  longest   4.4 s
+  Gedorzeixg     damage rows   445  gaps > 3 s:   1  longest   3.8 s
+  Kiatoxg        damage rows   779  gaps > 3 s:   2  longest   5.0 s
+  Brebroularxg   damage rows  1613  gaps > 3 s:   0  longest   0.0 s
+  Tharmaxg       damage rows   509  gaps > 3 s:   2  longest   4.6 s
+  Saeleitoug     damage rows   478  gaps > 3 s:   2  longest   5.5 s
+  Buteig         damage rows   550  gaps > 3 s:   2  longest   3.8 s
+worst melee gap: 5.5 s
