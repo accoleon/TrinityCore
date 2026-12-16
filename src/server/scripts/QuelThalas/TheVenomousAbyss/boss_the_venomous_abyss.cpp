@@ -6445,9 +6445,24 @@ class spell_ithraz_coiling_ichor : public AuraScript
 // in reach take no share). Each of them is Feasted (1310096, 8 s, refreshed by every strike); a strike consumes Eternal
 // Venom stacks only from a player who is not Feasted yet ("Ravenous Feast does not consume Eternal Venom"), so a
 // Ravenous Feast consumes once per player. A strike that reaches fewer players than 1290516 effect 2 strikes every
-// player of the map for the full, unsplit damage.
+// player of the map for the full, unsplit damage. On a flexible raid difficulty (Difficulty MinPlayers below MaxPlayers:
+// raid finder, Normal, Heroic) the strike's damage grows with the players in the instance by the flex factor
+// 1 + 0.105 per player above MinPlayers; Mythic does not scale.
 class spell_ithraz_ravenous_feast_strike : public SpellScript
 {
+    static double GroupSizeFactor(Map const* map)
+    {
+        InstanceMap const* instance = map->ToInstanceMap();
+        DifficultyEntry const* difficulty = sDifficultyStore.LookupEntry(map->GetDifficultyID());
+        if (!instance || !difficulty || difficulty->MinPlayers >= difficulty->MaxPlayers)
+            return 1.0;
+        uint32 players = 0;
+        for (MapReference const& ref : map->GetPlayers())
+            if (Player const* player = ref.GetSource(); player && !player->IsGameMaster())
+                ++players;
+        return instance->GetGroupSizeHealthFactor(std::clamp<uint32>(players, difficulty->MinPlayers, difficulty->MaxPlayers));
+    }
+
     void FilterTargets(std::list<WorldObject*>& targets)
     {
         targets.remove_if([](WorldObject const* target) { return !target->IsPlayer(); });
@@ -6457,7 +6472,7 @@ class spell_ithraz_ravenous_feast_strike : public SpellScript
     static int64 StrikeDamage(Unit const* caster)
     {
         SpellInfo const* damage = sSpellMgr->GetSpellInfo(SPELL_RAVENOUS_FEAST_DAMAGE, caster->GetMap()->GetDifficultyID());
-        return damage ? int64(damage->GetEffect(EFFECT_0).CalcValue(caster)) : 0;
+        return damage ? int64(damage->GetEffect(EFFECT_0).CalcValue(caster) * GroupSizeFactor(caster->GetMap())) : 0;
     }
 
     void HandleAfterCast()
@@ -6489,7 +6504,7 @@ class spell_ithraz_ravenous_feast_strike : public SpellScript
             return;
         CastSpellExtraArgs args = Triggered();
         args.AddSpellBP0(SpellEffectValue(StrikeDamage(caster) / struck));
-        LogAbility(caster, DATA_TWIN_FANGS, SPELL_RAVENOUS_FEAST_DAMAGE, target, Trinity::StringFormat("split among {}", struck));
+        LogAbility(caster, DATA_TWIN_FANGS, SPELL_RAVENOUS_FEAST_DAMAGE, target, Trinity::StringFormat("split among {} (strike {})", struck, StrikeDamage(caster)));
         caster->CastSpell(target, SPELL_RAVENOUS_FEAST_DAMAGE, args);
 
         bool const feasted = target->HasAura(SPELL_FEASTED);
