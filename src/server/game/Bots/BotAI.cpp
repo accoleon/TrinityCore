@@ -8847,6 +8847,30 @@ namespace
             return false;
         }
 
+        // A walk that dips into a liquid that hurts the bot (a platform's edge sloping under a venom surface) is no
+        // escape either: the liquid step-out turns the bot back before it gets there, and the two take turns.
+        if (!bot->IsImmuneToEnvironmentalDamage())
+        {
+            constexpr float LIQUID_PATH_STEP_YD = 1.0f;
+            Movement::PointsArray const& points = path.GetPath();
+            for (size_t i = 1; i < points.size(); ++i)
+            {
+                G3D::Vector3 const& from = points[i - 1];
+                G3D::Vector3 const& to = points[i];
+                uint32 const steps = std::max<uint32>(1, uint32((to - from).length() / LIQUID_PATH_STEP_YD));
+                for (uint32 step = 1; step <= steps; ++step)
+                {
+                    G3D::Vector3 const at = from + (to - from) * (float(step) / float(steps));
+                    if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(bot, at.x, at.y, at.z); liquid.Contact && liquid.Harmful)
+                    {
+                        if (rejects)
+                            ++rejects->Liquid;
+                        return false;
+                    }
+                }
+            }
+        }
+
         if (hold.Has && !hold.InMelee && !hold.Victim->IsWithinLOS(x, y, z))
         {
             if (rejects)
