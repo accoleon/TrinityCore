@@ -1,0 +1,23 @@
+type .gm on
+type .appear Dalithd
+sleep 4
+type .go xyz 630 2 468.6 3004 3.14
+sleep 3
+shot flood2-pull
+wait-log 'Submerge: [0-9]+ Noxious Slick' 1 300
+sleep 2
+shot flood2-submerge
+wait-log 'Vexhul \(257361\) rises at \(' 1 60
+shot flood2-cast-0
+sleep 1
+shot flood2-cast-1
+sleep 1
+shot flood2-cast-2
+sleep 1
+shot flood2-cast-3
+sleep 2
+shot flood2-torrent-1
+sleep 4
+shot flood2-torrent-5
+sleep 5
+shot flood2-torrent-10
