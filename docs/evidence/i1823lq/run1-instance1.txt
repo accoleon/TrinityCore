@@ -1,0 +1,14 @@
+instance 1: window 321.8 s (Nek'zali death -> Twin Fangs pull), 25 bots
+Hazard.liquid rows in window: 2; step_outs 1 (in combat 1, out of combat 0); step_outs after a chase posture row within 3 s: 0
+  +  197.6 s Kiatoxa        step_out at (548.6, 16.9, 465.83) combat True victim 269071
+dry-spot rows: {'melee_dry_edge': 40, 'melee_dry_release': 1, 'melee_dry_spot': 24}; dry_melee target switches: 0
+melee idle gaps (consecutive damage-done rows of a melee bot over 3 s while the raid deals damage at least every 2 s):
+  Doukratha      damage rows   613  gaps > 3 s:   0  longest   0.0 s
+  Thaedrelxa     damage rows   867  gaps > 3 s:   0  longest   0.0 s
+  Gedorzeixa     damage rows   725  gaps > 3 s:   0  longest   0.0 s
+  Kiatoxa        damage rows   920  gaps > 3 s:   0  longest   0.0 s
+  Brebroularxa   damage rows  1903  gaps > 3 s:   0  longest   0.0 s
+  Tharmaxa       damage rows   621  gaps > 3 s:   0  longest   0.0 s
+  Saeleitoua     damage rows   584  gaps > 3 s:   0  longest   0.0 s
+  Buteia         damage rows   616  gaps > 3 s:   0  longest   0.0 s
+worst melee gap: 0.0 s

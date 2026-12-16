@@ -1,0 +1,27 @@
+instance 2: window 306.7 s (Nek'zali death -> Twin Fangs pull), 25 bots
+Hazard.liquid rows in window: 28; step_outs 14 (in combat 2, out of combat 12); step_outs after a chase posture row within 3 s: 0
+  +  180.0 s Kiatoxb        step_out at (548.6, 17.1, 466.03) combat True victim 269071
+  +  270.4 s Thaedrelxb     step_out at (592.8, 19.2, 466.19) combat True victim 269071
+  +  283.3 s Doukrathb      step_out at (591.3, 18.4, 466.21) combat False victim 0
+  +  283.7 s Doukrathb      step_out at (591.3, 18.4, 466.21) combat False victim 0
+  +  283.9 s Doukrathb      step_out at (592.5, 19.1, 466.22) combat False victim 0
+  +  285.1 s Doukrathb      step_out at (591.1, 18.3, 466.22) combat False victim 0
+  +  285.5 s Breltokb       step_out at (591.7, 18.6, 466.21) combat False victim 0
+  +  285.7 s Doukrathb      step_out at (593.2, 19.5, 466.21) combat False victim 0
+  +  285.9 s Breltokb       step_out at (592.0, 18.8, 466.21) combat False victim 0
+  +  286.0 s Reglaeb        step_out at (591.5, 18.5, 466.2) combat False victim 0
+  +  286.3 s Breltokb       step_out at (591.9, 18.7, 466.17) combat False victim 0
+  +  286.4 s Reglaeb        step_out at (591.9, 18.7, 466.21) combat False victim 0
+  +  286.7 s Breltokb       step_out at (592.1, 18.8, 466.19) combat False victim 0
+  +  287.6 s Breltokb       step_out at (591.8, 18.6, 466.22) combat False victim 0
+dry-spot rows: {'melee_dry_edge': 43, 'melee_dry_release': 1, 'melee_dry_spot': 36}; dry_melee target switches: 0
+melee idle gaps (consecutive damage-done rows of a melee bot over 3 s while the raid deals damage at least every 2 s):
+  Doukrathb      damage rows   589  gaps > 3 s:   0  longest   0.0 s
+  Thaedrelxb     damage rows   827  gaps > 3 s:   0  longest   0.0 s
+  Gedorzeixb     damage rows   664  gaps > 3 s:   0  longest   0.0 s
+  Kiatoxb        damage rows   737  gaps > 3 s:   0  longest   0.0 s
+  Brebroularxb   damage rows  1698  gaps > 3 s:   0  longest   0.0 s
+  Tharmaxb       damage rows   552  gaps > 3 s:   0  longest   0.0 s
+  Saeleitoub     damage rows   490  gaps > 3 s:   0  longest   0.0 s
+  Buteib         damage rows   543  gaps > 3 s:   0  longest   0.0 s
+worst melee gap: 0.0 s

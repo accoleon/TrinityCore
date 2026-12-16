@@ -8161,7 +8161,9 @@ bool BotAI::UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank)
         float turned = std::fabs(Position::NormalizeOrientation(target->GetOrientation() - _meleeDry.TargetPos.GetOrientation()));
         if (turned > float(M_PI))
             turned = 2.0f * float(M_PI) - turned;
-        if (_meleeDry.Target != target->GetGUID() || target->GetExactDist2d(&_meleeDry.TargetPos) > 2.0f || turned > float(M_PI_4))
+        // An edge hold (the target out in the liquid, moving in it) is tested on its own cadence only.
+        if (_meleeDry.Target != target->GetGUID()
+            || (!_meleeDry.Edge && (target->GetExactDist2d(&_meleeDry.TargetPos) > 2.0f || turned > float(M_PI_4))))
         {
             _meleeDry.Has = false;
             _meleeDry.TestMs = 0;
@@ -8297,15 +8299,19 @@ bool BotAI::UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank)
     }
     else
     {
-        // No dry spot in reach: the dry edge nearest the target, else where the bot stands when that is dry.
+        // No dry spot in reach: the dry edge nearest the target when it is nearer the target than the bot and a short walk
+        // away, else where the bot stands when that is dry. A target far out in the liquid is not walked after.
+        constexpr float DRY_EDGE_MAX_WALK_YD = 15.0f;
         edge = true;
         float gz = map->GetHeight(me->GetPhaseShift(), tx, ty, tz + 2.0f, true, 50.0f);
         if (!std::isfinite(gz) || gz <= INVALID_HEIGHT)
             gz = tz;
         BotHazard::LiquidExit const exit = BotHazard::FindDryPointNear(me, tx, ty, gz);
-        if (exit.Found && walkable(exit.X, exit.Y, exit.Z))
+        bool const herePlain = dry(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+        if (exit.Found && me->GetExactDist(exit.X, exit.Y, exit.Z) <= DRY_EDGE_MAX_WALK_YD
+            && (!herePlain || target->GetExactDist(exit.X, exit.Y, exit.Z) + 1.0f < me->GetExactDist(target)) && walkable(exit.X, exit.Y, exit.Z))
             px = exit.X, py = exit.Y, pz = exit.Z;
-        else if (dry(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ()))
+        else if (herePlain)
             px = me->GetPositionX(), py = me->GetPositionY(), pz = me->GetPositionZ();
         else
         {
@@ -8322,7 +8328,7 @@ bool BotAI::UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank)
     _meleeDry.X = px;
     _meleeDry.Y = py;
     _meleeDry.Z = pz;
-    if (moved && (now >= _meleeDry.LogMs || edge))
+    if (moved && now >= _meleeDry.LogMs)
     {
         _meleeDry.LogMs = now + 2000;
         BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", edge ? "melee_dry_edge" : "melee_dry_spot")
@@ -8809,6 +8815,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
         floor0 = z0;
     uint32 ledgeRefused = 0;
     uint32 aggroRefused = 0;
+    uint32 liquidRefused = 0;
     for (uint32 i = 0; i < 6; ++i)
     {
         if (i)
@@ -8833,6 +8840,12 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
                 ++aggroRefused;
                 continue;
             }
+            // So is a step into a liquid that hurts the tank: the liquid step-out walks it back at once.
+            if (!me->IsImmuneToEnvironmentalDamage() && SpotInHarmfulLiquid(x, y, z))
+            {
+                ++liquidRefused;
+                continue;
+            }
             found = true;
             break;
         }
@@ -8854,7 +8867,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     // Diagnostic only: the point's x/y/z after UpdateAllowedPositionZ and the z it started from.
     BotEvent("Combat", "spacing", "step_back").Bot(me).Str("what", "step").Str("target", target->GetName()).UInt("entry", target->GetEntry())
         .Int("outside_arc", behind).Int("attackers", attackers).Real("step_yd", stepYd)
-        .Real("dest_x", x).Real("dest_y", y).Real("dest_z", z).Real("z0", z0).UInt("ledge_refused", ledgeRefused).UInt("aggro_refused", aggroRefused).Emit();
+        .Real("dest_x", x).Real("dest_y", y).Real("dest_z", z).Real("z0", z0).UInt("ledge_refused", ledgeRefused).UInt("aggro_refused", aggroRefused).UInt("liquid_refused", liquidRefused).Emit();
     return true;
 }
 
