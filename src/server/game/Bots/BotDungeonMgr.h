@@ -222,6 +222,13 @@ public:
     /// walk's own \a target is not counted.
     Creature* PathEntersUnengagedBoss(Player* bot, std::vector<G3D::Vector3> const& points, float& outX, float& outY, float& outZ,
         float& outMargin, Unit const* target = nullptr);
+    /// The same test for any \a mover (a bot, its pet or guardian) whose owner is a bot, without the run check.
+    Creature* WalkEntersUnengagedBoss(Unit* mover, std::vector<G3D::Vector3> const& points, float& outX, float& outY, float& outZ,
+        float& outMargin, Unit const* target = nullptr) const;
+    /// Whether a bot's pet or guardian \a pet in a dungeon run may attack \a target: not an encounter boss that is not
+    /// fighting (the tank opens on it), and not along a walk that enters an un-engaged encounter boss's aggro radius
+    /// (`AggroRadius` + `BOT_DUNGEON_CLEAR_SPOT_MARGIN`). A refusal writes a throttled `Group.pull.pet_refused` row.
+    bool PetMoveAllowed(Unit* pet, Unit* target);
     /// The sight pull's point for \a member, a non-tank member of a run whose tank is pulling a target out of
     /// an encounter boss's aggro radius by line of sight (`TankSightPull`, phase moving, asked for by the tank within the
     /// last `BOT_DUNGEON_SIGHT_SEEN_MS`). The point is out of the target's sight (or beyond its spell range) and clear of
@@ -606,6 +613,7 @@ private:
         float RangedPullZ = 0.0f;
         bool RangedPullWalking = false;
         uint32 RangedPullTryMs = 0;
+        std::map<ObjectGuid, std::pair<uint32, uint32>> PetRefusedBy;   // pet -> (last row ms, refusals since)
         std::set<std::pair<ObjectGuid, std::string>> RangedPullRefusedLogged;   // bot-state: owner Run
         std::set<std::pair<uint32, uint32>> GuidePathKeptLogged;   // (order, waypoint) kept from a `passed` skip, logged once
         /// The hold spot the tank picked when the current pack was pulled: where it holds the fight
@@ -1540,6 +1548,8 @@ private:
     bool RangedPullTaunt(Player* bot, Run& run, Unit* target);
     /// The ranged pull's walk to its sight point: the taunt once the tank stands on it or sees the target in range.
     void RangedPullWalkStep(Player* bot, Run& run);
+    /// A ranged pull whose taunt failed: logged (`ranged pull given up (<why>)`) and the pack given up on the next tick.
+    void RangedPullGiveUp(Player* bot, Run& run, Unit* target, char const* why);
     /// The state of the instance boss a kill order ends with: its linked encounter's, or the one the instance script
     /// maps its creature to; TO_BE_DECIDED when neither.
     uint32 KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step) const;

@@ -3697,34 +3697,29 @@ bool BotSteer::EyesMeetAt(Map const* map, PhaseShift const& phase, float x, floa
 
 float BotSteer::EyeZ(Map const* map, PhaseShift const& phase, float x, float y, float z, float height)
 {
-    float const top = z + height;
-    float low = z + EYE_FEET_YD;
-    float const floorTop = z + EYE_FLOOR_YD;
-    while (true)
+    // The floor the unit stands on: the map's or a gameobject's top surface under a probe from a step up over the feet
+    // (`Map::GetHeight` takes the higher of the two). A unit on a gameobject floor stands at or sunk into its top face,
+    // up to its step height; its eye is measured from that face, and the ceiling probe starts over it.
+    float base = z;
+    float const floor = const_cast<Map*>(map)->GetHeight(phase, x, y, z + SURFACE_STEP_UP_YD, true, 2.0f * SURFACE_STEP_UP_YD);
+    if (floor > INVALID_HEIGHT && floor > z && floor - z <= SURFACE_STEP_UP_YD)
+        base = floor;
+    float const low = base + EYE_FEET_YD;
+    float const top = base + height;
+    if (top <= low || map->isInLineOfSight(phase, x, y, low, x, y, top, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
+        return top;
+    // The first surface over the feet: the shortest upward probe that is blocked (a longer one holds every surface a
+    // shorter one does), to a hundredth of a yard.
+    float clear = low, blocked = top;
+    while (blocked - clear > 0.01f)
     {
-        if (top <= low || map->isInLineOfSight(phase, x, y, low, x, y, top, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
-            return top;
-        // The first surface over the probe's start: the shortest upward probe that is blocked (a longer one holds every
-        // surface a shorter one does), to a hundredth of a yard.
-        float clear = low, blocked = top;
-        while (blocked - clear > 0.01f)
-        {
-            float const mid = 0.5f * (clear + blocked);
-            if (map->isInLineOfSight(phase, x, y, low, x, y, mid, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
-                clear = mid;
-            else
-                blocked = mid;
-        }
-        // A surface within EYE_FLOOR_YD of the feet is the floor the unit stands on, not a ceiling: a unit on a
-        // gameobject floor (a bridge, a lift) stands at or just inside its top face, whose triangles hit the probe from
-        // below. The probe starts again over that surface.
-        if (blocked <= floorTop)
-        {
-            low = blocked + EYE_FEET_YD;
-            continue;
-        }
-        return std::max(z + EYE_FEET_YD, clear - EYE_CEILING_YD);
+        float const mid = 0.5f * (clear + blocked);
+        if (map->isInLineOfSight(phase, x, y, low, x, y, mid, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
+            clear = mid;
+        else
+            blocked = mid;
     }
+    return std::max(low, clear - EYE_CEILING_YD);
 }
 
 bool BotSteer::EyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit)

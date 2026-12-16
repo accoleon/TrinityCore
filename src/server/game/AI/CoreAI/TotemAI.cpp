@@ -94,6 +94,14 @@ void TotemAI::UpdateAI(uint32 diff)
     }
 
     // If have target
+    // A bot's totem whose spell is an area that reaches a creature the party is not fighting does not cast it
+    // (`BotDungeonMgr::PetAreaAllowed`); it searches again on the next update.
+    if (victim && me->GetOwner() && BotDoorRows::AsBot(me->GetOwner()) && !sBotDungeonMgr->PetAreaAllowed(me, spellInfo, victim))
+    {
+        _victimGUID.Clear();
+        victim = nullptr;
+    }
+
     if (victim)
     {
         // remember

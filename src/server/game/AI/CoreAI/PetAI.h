@@ -73,6 +73,7 @@ class TC_GAME_API PetAI : public CreatureAI
         /// The next test of a bot's pet's area channel (`BotDungeonMgr::PetAreaAllowed`), and per refused
         /// area autocast the time its next test is due (nothing here is saved: the pet's autocast state is untouched).
         uint32 _botAreaChannelTestMs = 0;
+        uint32 _botMoveTestMs = 0;
         std::vector<std::pair<uint32, uint32>> _botAreaRefusedUntil;
 };
 
