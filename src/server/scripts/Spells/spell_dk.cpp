@@ -4790,8 +4790,11 @@ class spell_dk_ghoul_claw : public SpellScript
             return;
         if (Unit* owner = caster->GetOwner())
             ApplyPetCritMastery(owner, caster);
-        caster->CastSpell(target, caster->HasAura(SPELL_DARK_TRANSFORMATION) ? SPELL_SWEEPING_CLAWS : SPELL_GHOUL_CLAW,
+        bool const transformed = caster->HasAura(SPELL_DARK_TRANSFORMATION);
+        SpellCastResult const result = caster->CastSpell(target, transformed ? SPELL_SWEEPING_CLAWS : SPELL_GHOUL_CLAW,
             CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        TC_LOG_DEBUG("spells.dk", "Ghoul Claw: {} energy {} transformed {} result {}", caster->GetGUID().GetCounter(), caster->GetPower(POWER_ENERGY),
+            transformed ? 1 : 0, uint32(result));
     }
 
     void Register() override

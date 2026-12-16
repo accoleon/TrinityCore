@@ -90,7 +90,11 @@ when in_combat and victim and knows(47541) and has_aura(1242223) and ready(47541
 when in_combat and victim and knows(47541) and has_aura(81340) and ready(47541) and affordable(47541) -> cast 47541 victim
 when in_combat and victim and knows(1247378) and find_pet_aura(1233448) and ready(1247378) and affordable(1247378) -> cast 1247378 victim
 when in_combat and victim and knows(85948) and aura_stacks(1254252) == 0 and ready(85948) and affordable(85948) -> cast 85948 victim
-when in_combat and victim and knows(55090) and aura_stacks(1254252) >= 1 and ready(55090) and affordable(55090) -> cast 55090 victim
+# Rune pooling: while the Festering Scythe buff 1241077 has under 3 s left and no Festering Scythe 458123 is ready, a Scourge
+# Strike (1 rune) that would leave fewer than 2 runes waits, so the Festering Strike rule above (2 runes) fires at the next rune
+# instead of losing each returning rune to Scourge Strike (SimulationCraft midnight single_target puts that Festering Strike
+# line first; the reference Unholy casts Festering Strike and Festering Scythe 17 times each per kill).
+when in_combat and victim and knows(55090) and aura_stacks(1254252) >= 1 and (power(5) >= 3 or not knows(455397) or has_aura(458123) or self_aura_remaining(1241077) >= 3000) and ready(55090) and affordable(55090) -> cast 55090 victim
 when in_combat and victim and knows(47541) and ready(47541) and affordable(47541) -> cast 47541 victim
 # Rune Strike 316239 (overridden by Festering Strike for Unholy) only before the builders are learned.
 when in_combat and victim and knows(316239) and not knows(85948) and not knows(55090) and ready(316239) and affordable(316239) -> cast 316239 victim
