@@ -1,0 +1,80 @@
+type .gm on
+type .go xyz 650 0 470 3004 0
+sleep 4
+type /target Vexhul
+type .npc playemote 0
+type /target Ithraz
+type .npc playemote 0
+type /cleartarget
+sleep 3
+shot emote-0
+type /target Vexhul
+type .npc playemote 373
+type /target Ithraz
+type .npc playemote 373
+type /cleartarget
+sleep 3
+shot emote-373
+type /target Vexhul
+type .npc playemote 429
+type /target Ithraz
+type .npc playemote 429
+type /cleartarget
+sleep 3
+shot emote-429
+type /target Vexhul
+type .npc playemote 416
+type /target Ithraz
+type .npc playemote 416
+type /cleartarget
+sleep 3
+shot emote-416
+type /target Vexhul
+type .npc playemote 417
+type /target Ithraz
+type .npc playemote 417
+type /cleartarget
+sleep 3
+shot emote-417
+type /target Vexhul
+type .npc playemote 419
+type /target Ithraz
+type .npc playemote 419
+type /cleartarget
+sleep 3
+shot emote-419
+type /target Vexhul
+type .npc playemote 420
+type /target Ithraz
+type .npc playemote 420
+type /cleartarget
+sleep 3
+shot emote-420
+type /target Vexhul
+type .npc playemote 421
+type /target Ithraz
+type .npc playemote 421
+type /cleartarget
+sleep 3
+shot emote-421
+type /target Vexhul
+type .npc playemote 26
+type /target Ithraz
+type .npc playemote 26
+type /cleartarget
+sleep 3
+shot emote-26
+type /target Vexhul
+type .npc playemote 375
+type /target Ithraz
+type .npc playemote 375
+type /cleartarget
+sleep 3
+shot emote-375
+type /target Vexhul
+type .npc playemote 474
+type /target Ithraz
+type .npc playemote 474
+type /cleartarget
+sleep 3
+shot emote-474

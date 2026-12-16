@@ -1,0 +1,14 @@
+type /target Vexhul
+type .npc playemote 0
+type /target Ithraz
+type .npc playemote 0
+type .gm off
+type .go xyz 670 0 469 3004 0
+sleep 4
+type /target Vexhul
+type /startattack
+type /cast Judgment
+sleep 5
+shot combat-pose
+type .go xyz 560 0 470 3004 0
+type .gm on
