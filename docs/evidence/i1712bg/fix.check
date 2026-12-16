@@ -1,0 +1,10 @@
+# Risen Ghoul: each Claw 91776 / Sweeping Claws 91778 strike spends 40 Energy (47468 does not consume; the cooldown pacing is gone)
+log "Ghoul Claw: [0-9]+ transformed [01] result 0 energy ([4-9][0-9]|100) -> ([0-9]|[1-5][0-9])$" >= 20
+log "Ghoul Claw: .* result [1-9]" == 0
+log "Ghoul Claw: .* next in" == 0
+# Dreadblade pet crit 1250728 at the owner's effect 5 amount (20 + 0.2 x Mastery), not twice it
+log "Summon damage: 264321 .*1250728:(1[5-9]|2[0-9]|3[0-5])\.00" >= 10
+log "Summon damage: .*1250728:(4[0-9]|5[0-9])\.00" == 0
+# Forbidden Sacrifice adds 3% of displayed Mastery per application (3 / 1.8 points)
+log "Summon damage owner: .*1256576:(1\.67|3\.33|5\.00|6\.67|8\.33|11\.67|13\.33)" >= 10
+log "Summon damage owner: .*1256576:(3\.00|6\.00|9\.00|12\.00) " == 0
