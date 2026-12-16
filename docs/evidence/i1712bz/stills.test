@@ -1,0 +1,8 @@
+sleep 2
+expect eval "return GetNumGroupMembers()" 1 == 0
+key Escape
+type .appear Gelchanesd
+key Return
+sleep 6
+expect eval "return (GetInstanceInfo())" 1 == The Venomous Abyss
+shot appear
