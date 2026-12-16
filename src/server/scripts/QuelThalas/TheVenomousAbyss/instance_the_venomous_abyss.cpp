@@ -628,7 +628,8 @@ public:
             return {};
         }
 
-        // A player who comes within WaystoneDiscoverYd of the Waystone with the door open discovers it.
+        // A player who comes within WaystoneDiscoverYd of the Waystone with the door open discovers it: the radius takes
+        // in the landing at the head of the stair, which the way down crosses.
         void UpdateWaystoneDiscovery()
         {
             if (_pitDoorOpen == 0 || _waystone.IsEmpty())
@@ -974,7 +975,7 @@ public:
         static constexpr uint32 SeersCallValue = 25;
         static constexpr uint32 PitDoorDelayMs = 4000;
         static constexpr float BloodWidgetRangeYd = 40.0f;
-        static constexpr float WaystoneDiscoverYd = 10.0f;
+        static constexpr float WaystoneDiscoverYd = 20.0f;
         static constexpr uint32 SAFE_LOC_PIT_WAYSTONE = 918230;
     };
 
