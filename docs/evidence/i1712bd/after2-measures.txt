@@ -1,0 +1,80 @@
+== after2 pull 9 (instance 27)
+kill time 179.6 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338  1297338  Deadly Venom  player  id  0.9  10.3  0.09  low   8  79  7  5+
+1310371  1310371  Stone Breaker  Ithraz  id  5.6  7.8  0.72  low   6  5  2  1
+deaths 0
+spittle 0 clotted_bolt 0 slam_on_none 0
+  hit|29.0|Vlaetheikh|normal|110262|20581
+  hit|32.5|Vlaetheikh|normal|140312|0
+  hit|36.0|Vlaetheikh|normal|152040|5757
+  hit|105.0|Dalithh|normal|124997|62498
+  hit|108.5|Dalithh|normal|197530|98765
+  hit|112.0|Dalithh|normal|276463|138231
+  tank_swap|one_boss_each|Ithraz|3|taunted|1
+  tank_swap|one_boss_each|Vexhul|0|taunted|3
+  tank_swap|stacks|Ithraz|3|taunted|1
+  taunt (first 8 s)|Vlaetheikh|Ithraz|held|issued||0.07
+  taunt (first 8 s)|Dalithh|Vexhul|opening|issued||0.07
+  taunt (first 8 s)|Vlaetheikh|Ithraz|held|accepted||0.08
+  taunt (first 8 s)|Dalithh|Vexhul|opening|accepted||0.08
+  taunt (first 8 s)|Vlaetheikh|Ithraz|held|landed||1.10
+  taunt (first 8 s)|Dalithh|Vexhul|opening|expired|deadline|6.07
+  taunt (first 8 s)|Dalithh|Vexhul|one_boss_each|issued||6.07
+  taunt (first 8 s)|Dalithh|Vexhul|one_boss_each|refused|cooldown|6.08
+  taunt (first 8 s)|Dalithh|Vexhul|one_boss_each|issued||7.64
+  taunt (first 8 s)|Dalithh|Vexhul|one_boss_each|refused|cooldown|7.65
+  home order|Dalithh|issued||168.58
+  home order|Dalithh|accepted||168.59
+== after2 pull 10 (instance 28)
+kill time 184.0 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338  1297338  Deadly Venom  player  id  0.6  10.3  0.06  low   6  79  5  5+
+1310371  1310371  Stone Breaker  Ithraz  id  5.8  7.8  0.75  low   6  5  2  1
+deaths 0
+spittle 1 clotted_bolt 0 slam_on_none 0
+  [3421 t=1.5s i28] Vexhul (257361) casts 1295107 Concentrated Spittle on Rasarri
+  hit|29.0|Vlaetheiki|normal|94871|34616
+  hit|32.5|Vlaetheiki|normal|165441|16579
+  hit|36.0|Vlaetheiki|normal|204745|0
+  hit|105.0|Dalithi|normal|130825|65412
+  hit|108.5|Dalithi|normal|200037|100018
+  hit|112.0|Dalithi|normal|276463|138231
+  tank_swap|one_boss_each|Ithraz|3|taunted|1
+  tank_swap|one_boss_each|Vexhul|0|taunted|3
+  tank_swap|stacks|Ithraz|3|taunted|1
+  taunt (first 8 s)|Vlaetheiki|Ithraz|held|issued||0.00
+  taunt (first 8 s)|Dalithi|Vexhul|opening|issued||0.00
+  taunt (first 8 s)|Dalithi|Vexhul|opening|accepted||0.02
+  taunt (first 8 s)|Vlaetheiki|Ithraz|held|accepted||0.02
+  taunt (first 8 s)|Vlaetheiki|Ithraz|held|landed||1.03
+  taunt (first 8 s)|Dalithi|Vexhul|opening|expired|deadline|6.08
+  taunt (first 8 s)|Dalithi|Vexhul|held|issued||6.08
+  taunt (first 8 s)|Dalithi|Vexhul|held|refused|cooldown|6.09
+  taunt (first 8 s)|Dalithi|Vexhul|one_boss_each|issued||7.60
+  taunt (first 8 s)|Dalithi|Vexhul|one_boss_each|refused|cooldown|7.61
+  home order|Dalithi|issued||168.59
+  home order|Dalithi|accepted||168.60
+== after2 pull 11 (instance 29)
+kill time 186.3 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338  1297338  Deadly Venom  player  id  1.7  10.3  0.16  low   15  79  7  5+
+1310371  1310371  Stone Breaker  Ithraz  id  8.1  7.8  1.05  ok  6  5  2  1
+deaths 1
+spittle 0 clotted_bolt 0 slam_on_none 0
+  hit|29.0|Dalithj|normal|130825|65412
+  hit|32.5|Dalithj|normal|221533|110766
+  hit|36.0|Dalithj|normal|300015|172508
+  hit|105.0|Vlaetheikj|normal|169291|0
+  hit|108.5|Vlaetheikj|normal|257751|0
+  hit|112.0|Vlaetheikj|normal|438658|0
+  tank_swap|one_boss_each|Ithraz|3|taunted|1
+  tank_swap|one_boss_each|Vexhul|0|taunted|2
+  tank_swap|opening|Ithraz|0|taunted|1
+  tank_swap|stacks|Ithraz|3|taunted|1
+  taunt (first 8 s)|Vlaetheikj|Vexhul|held|issued||0.02
+  taunt (first 8 s)|Dalithj|Ithraz|opening|issued||0.02
+  taunt (first 8 s)|Dalithj|Ithraz|opening|accepted||0.03
+  taunt (first 8 s)|Dalithj|Ithraz|opening|fired||0.03
+  taunt (first 8 s)|Vlaetheikj|Vexhul|held|accepted||0.03
+  taunt (first 8 s)|Dalithj|Ithraz|opening|landed||0.13
+  taunt (first 8 s)|Vlaetheikj|Vexhul|held|landed||1.04
+  home order|Vlaetheikj|issued||168.60
+  home order|Vlaetheikj|accepted||168.61

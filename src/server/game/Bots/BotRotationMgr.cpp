@@ -2550,6 +2550,11 @@ namespace BotRotationDsl
                         return Value::Num(0);
                     if (victim->HasAuraTypeWithCaster(SPELL_AURA_MOD_TAUNT, bot->GetGUID()))
                         return Value::Num(0);
+                    // The controller's tank lane gives each boss of its encounter its tank and taunts it (the opening
+                    // taunt included): the own-target taunt leaves those bosses to it.
+                    if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot); policy && policy->TankEachBoss
+                        && std::find(policy->BossEntries.begin(), policy->BossEntries.end(), victim->GetEntry()) != policy->BossEntries.end())
+                        return Value::Num(0);
                     return Value::Num(BotAI::LooseVictim(bot, victim) ? 1 : 0);
                 }
                 case G_LooseEnemies:
