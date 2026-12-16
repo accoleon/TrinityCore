@@ -586,6 +586,12 @@ private:
         /// when one of these drops or a member dies (progress on the pack).
         std::map<ObjectGuid, uint64> PackHealth;   // bot-state: owner Run
         bool PackWalkClear = false;
+        /// The pack is a ranged pull (`RangedPullHead`): the tank taunted it from where it stands and holds there; the
+        /// pack's idle timeout gives it up.
+        bool PackRanged = false;
+        /// The head the current pick chose for a ranged pull, and the creatures a ranged pull was tried on (each once).
+        ObjectGuid RangedPullTarget;
+        std::set<ObjectGuid> RangedPullDone;   // bot-state: owner Run
         /// The hold spot the tank picked when the current pack was pulled: where it holds the fight
         /// (no un-engaged hostile's aggro radius reaches it), when the pack was first seen fighting the party
         /// (`HoldOpenedMs`, the wait's start), and the rows' throttles.
@@ -1497,6 +1503,13 @@ private:
     /// of (\a x, \a y) and `BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT` of \a z as the guide order's encounter goes in progress,
     /// and one summary line; written once per order.
     void LogBossPullTrash(Player* bot, Run& run, BotGuideStep const& step, float x, float y, float z);
+    /// Whether \a creature stands so near an encounter boss that is not fighting (within the boss's aggro distance of the
+    /// puller plus `BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD`) that a melee approach to it would pull the boss.
+    bool NearUnengagedBoss(Player* bot, Creature* creature) const;
+    /// Whether the puller can pull \a creature to where it stands with its class taunt instead of walking to it: it
+    /// knows a taunt, the creature is within the taunt's range and in its line of sight, and no ranged pull was tried on
+    /// it yet.
+    bool RangedPullable(Player* bot, Run const& run, Creature const* creature) const;
     /// The state of the instance boss a kill order ends with: its linked encounter's, or the one the instance script
     /// maps its creature to; TO_BE_DECIDED when neither.
     uint32 KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step) const;
