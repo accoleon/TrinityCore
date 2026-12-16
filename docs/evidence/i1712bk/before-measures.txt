@@ -1,0 +1,78 @@
+== before pull 1 (instance 1)
+kill time 168.2 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338  1297338  Deadly Venom  player  id  2.5  10.3  0.25  low   22  79  9  5+
+1310371  1310371  Stone Breaker  Ithraz  id  6.9  7.8  0.89  ok  6  5  2  1
+deaths 0
+spittle 0 clotted_bolt 0 slam_on_none 0
+  hit|29.0|Vlaetheik|normal|108612|36503
+  hit|32.5|Vlaetheik|normal|166840|0
+  hit|36.0|Vlaetheik|normal|206491|5507
+  hit|105.0|Dalith|normal|149855|74927
+  hit|108.5|Dalith|normal|227996|113998
+  hit|112.0|Dalith|normal|300504|172789
+  tank_swap|held|Ithraz|0|taunted|1
+  tank_swap|one_boss_each|Ithraz|3|taunted|1
+  tank_swap|one_boss_each|Vexhul|0|taunted|2
+  tank_swap|opening|Vexhul|0|taunted|1
+  tank_swap|stacks|Ithraz|3|taunted|1
+  taunt (first 8 s)|Vlaetheik|Ithraz|held|issued||0.03
+  taunt (first 8 s)|Dalith|Vexhul|opening|issued||0.03
+  taunt (first 8 s)|Dalith|Vexhul|opening|accepted||0.03
+  taunt (first 8 s)|Dalith|Vexhul|opening|fired||0.03
+  taunt (first 8 s)|Vlaetheik|Ithraz|held|accepted||0.03
+  taunt (first 8 s)|Dalith|Vexhul|opening|landed||0.15
+  taunt (first 8 s)|Vlaetheik|Ithraz|held|fired||0.84
+  taunt (first 8 s)|Vlaetheik|Ithraz|held|landed||1.07
+== before pull 2 (instance 2)
+kill time 172.2 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338  1297338  Deadly Venom  player  id  1.9  10.3  0.18  low   16  79  8  5+
+1310371  1310371  Stone Breaker  Ithraz  id  6.8  7.8  0.87  ok  6  5  2  1
+deaths 0
+spittle 0 clotted_bolt 0 slam_on_none 0
+  hit|29.1|Vlaetheika|normal|128254|0
+  hit|32.5|Vlaetheika|normal|162643|0
+  hit|36.0|Vlaetheika|normal|245159|0
+  hit|105.0|Dalitha|normal|133506|66753
+  hit|108.5|Dalitha|normal|227996|113998
+  hit|112.0|Dalitha|normal|276125|138062
+  tank_swap|held|Ithraz|0|taunted|1
+  tank_swap|one_boss_each|Ithraz|3|taunted|1
+  tank_swap|one_boss_each|Vexhul|0|taunted|2
+  tank_swap|opening|Vexhul|0|taunted|1
+  tank_swap|stacks|Ithraz|3|taunted|1
+  taunt (first 8 s)|Vlaetheika|Ithraz|held|issued||0.02
+  taunt (first 8 s)|Dalitha|Vexhul|opening|issued||0.02
+  taunt (first 8 s)|Dalitha|Vexhul|opening|accepted||0.03
+  taunt (first 8 s)|Vlaetheika|Ithraz|held|accepted||0.03
+  taunt (first 8 s)|Dalitha|Vexhul|opening|fired||0.08
+  taunt (first 8 s)|Dalitha|Vexhul|opening|landed||0.14
+  taunt (first 8 s)|Vlaetheika|Ithraz|held|fired||0.89
+  taunt (first 8 s)|Vlaetheika|Ithraz|held|landed||1.06
+  home order|Dalitha|issued||168.55
+  home order|Dalitha|accepted||168.56
+  home order|Dalitha|fired||168.71
+== before pull 3 (instance 3)
+kill time 172.1 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338  1297338  Deadly Venom  player  id  2.0  10.3  0.19  low   18  79  7  5+
+1310371  1310371  Stone Breaker  Ithraz  id  6.7  7.8  0.85  ok  6  5  2  1
+deaths 0
+spittle 0 clotted_bolt 0 slam_on_none 0
+  hit|29.0|Vlaetheikb|normal|105158|33577
+  hit|32.5|Vlaetheikb|normal|200805|0
+  hit|36.0|Vlaetheikb|normal|207782|0
+  hit|105.1|Dalithb|normal|133506|66753
+  hit|108.6|Dalithb|normal|197530|98765
+  hit|112.1|Dalithb|normal|300504|172789
+  tank_swap|held|Ithraz|0|taunted|1
+  tank_swap|one_boss_each|Ithraz|3|taunted|1
+  tank_swap|one_boss_each|Vexhul|0|taunted|2
+  tank_swap|opening|Vexhul|0|taunted|1
+  tank_swap|stacks|Ithraz|3|taunted|1
+  taunt (first 8 s)|Vlaetheikb|Ithraz|held|issued||0.06
+  taunt (first 8 s)|Dalithb|Vexhul|opening|issued||0.06
+  taunt (first 8 s)|Dalithb|Vexhul|opening|accepted||0.07
+  taunt (first 8 s)|Dalithb|Vexhul|opening|fired||0.07
+  taunt (first 8 s)|Vlaetheikb|Ithraz|held|accepted||0.07
+  taunt (first 8 s)|Dalithb|Vexhul|opening|landed||0.17
+  taunt (first 8 s)|Vlaetheikb|Ithraz|held|fired||0.92
+  taunt (first 8 s)|Vlaetheikb|Ithraz|held|landed||1.10
