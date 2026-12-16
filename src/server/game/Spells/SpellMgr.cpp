@@ -5560,6 +5560,13 @@ void SpellMgr::LoadSpellInfoCorrections()
             spellInfo->MaxAffectedTargets = 1;
     }
 
+    // Caustic Deluge (Vexhul, The Twin Fangs): every tick strikes its target and applies Envenomed; a level-based
+    // spell miss would drop a tick and its Envenomed stack.
+    ApplySpellFix({ 1289237 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx3 |= SPELL_ATTR3_NO_AVOIDANCE;
+    });
+
     DB2HotfixGenerator summonProperties(sSummonPropertiesStore);
     summonProperties.ApplyHotfix(121, [](SummonPropertiesEntry* properties)
     {
