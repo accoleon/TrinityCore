@@ -2941,10 +2941,18 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
         float Distance = 0.0f;
     };
     Candidate best;
+    // The controller's tank lane gives each boss of its encounter its tank and taunts it: no peel taunt on those.
+    BotEncounter::Policy const* const tankLane = [bot]() -> BotEncounter::Policy const*
+    {
+        BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot);
+        return policy && policy->TankEachBoss ? policy : nullptr;
+    }();
 
     for (Unit* const mob : BotAI::PartyFightEnemies(bot))
     {
         if (mob == bot->GetVictim() || !ThreatManager::CanHaveThreatList(mob))
+            continue;
+        if (tankLane && std::find(tankLane->BossEntries.begin(), tankLane->BossEntries.end(), mob->GetEntry()) != tankLane->BossEntries.end())
             continue;
         if (!bot->IsValidAttackTarget(mob) || !bot->IsWithinDistInMap(mob, range))
             continue;
