@@ -1,0 +1,194 @@
+# summarize.sh per wave (before = c1e952d0a6 base; after1-lanes = fc310c19f0, superseded; after = final branch)
+== before-pull1
+kill time 165.3 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1294976  1294976  Toxic Fumes  Vexhul  id  334.2  356.3  0.94  ok  1951  2000  25  5+
+1290480  1290480  Eternal Venom  Vexhul  id  96.4  160.8  0.60  low   2886  3072  25  5+
+1  1  Melee  Ithraz, Vexhul  id  55.9  37.6  1.49  high  76  49  2  3
+1310371  1310371  Stone Breaker  Ithraz  id  8.5  7.8  1.09  ok  6  5  2  1
+  cast: 1295115  Clotted Bolt  0  10  0.00  missing  4.4  5.7  n/a
+  cast: 1289192  Caustic Deluge  2  2  1.00  ok  10.0  10.0  76.0  76.2  1.00  ok
+  cast: 1310360  Envenomed  20  22  0.91  ok  11.0  11.0  4.3  3.9  1.10  ok
+  cast: 1289994  Caustic Deluge  26  26  1.00  ok  13.0  13.0  3.2  3.2  1.00  ok
+  cast: 1289201  Caustic Globule  25  26  0.96  ok  16.6  15.3  3.5  3.4  1.02  ok
+  cast: 1290336  Eternal Venom  3  93  0.03  low  44.0  15.3  38.0  1.5  24.53  high
+  cast: 1288538  Stone Breaker  6  6  1.00  ok  27.5  27.5  16.6  16.6  1.00  ok
+  cast: 1289092  Stone Breaker  6  5  1.20  ok  29.0  32.5  16.6  19.9  0.83  ok
+  cast: 1291404  Venomous Emergence  2  2  1.00  ok  41.0  41.3  76.0  76.2  1.00  ok
+  cast: 1291478  Corrosive Spit  8  11  0.73  low  45.2  45.2  12.1  8.5  1.42  high
+  cast: 1290809  Coiling Ichor  2  2  1.00  ok  50.0  50.0  76.0  76.2  1.00  ok
+  cast: 1290956  Stir the Depths  2  2  1.00  ok  58.5  58.8  76.0  76.2  1.00  ok
+  cast: 1290516  Ravenous Feast  2  2  1.00  ok  71.0  71.2  76.0  76.3  1.00  ok
+  cast: 1295107  Concentrated Spittle  0  2  0.00  missing  94.7  2.5  n/a
+== before-pull2
+kill time 181.0 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1294976  1294976  Toxic Fumes  Ithraz, Vexhul  id  332.9  356.3  0.93  ok  2137  2000  25  5+
+1290480  1290480  Eternal Venom  Vexhul  id  108.1  160.8  0.67  low   3060  3072  25  5+
+1  1  Melee  Ithraz, Vexhul  id  53.4  37.6  1.42  high  82  49  2  3
+1310371  1310371  Stone Breaker  Ithraz  id  6.0  7.8  0.77  ok  6  5  2  1
+  cast: 1295115  Clotted Bolt  0  10  0.00  missing  4.4  5.7  n/a
+  cast: 1289192  Caustic Deluge  2  2  1.00  ok  10.0  10.0  76.0  76.2  1.00  ok
+  cast: 1310360  Envenomed  21  22  0.95  ok  11.0  11.0  4.0  3.9  1.05  ok
+  cast: 1289994  Caustic Deluge  26  26  1.00  ok  13.0  13.0  3.2  3.2  1.00  ok
+  cast: 1289201  Caustic Globule  26  26  1.00  ok  17.9  15.3  3.3  3.4  0.96  ok
+  cast: 1290336  Eternal Venom  2  93  0.02  low  44.0  15.3  76.0  1.5  49.07  high
+  cast: 1288538  Stone Breaker  6  6  1.00  ok  27.5  27.5  16.6  16.6  1.00  ok
+  cast: 1289092  Stone Breaker  6  5  1.20  ok  29.0  32.5  16.6  19.9  0.83  ok
+  cast: 1291404  Venomous Emergence  2  2  1.00  ok  41.0  41.3  76.0  76.2  1.00  ok
+  cast: 1291478  Corrosive Spit  10  11  0.91  ok  45.2  45.2  8.7  8.5  1.02  ok
+  cast: 1290809  Coiling Ichor  2  2  1.00  ok  50.0  50.0  76.0  76.2  1.00  ok
+  cast: 1290956  Stir the Depths  2  2  1.00  ok  58.5  58.8  76.0  76.2  1.00  ok
+  cast: 1290516  Ravenous Feast  2  2  1.00  ok  71.0  71.2  76.0  76.3  1.00  ok
+  cast: 1295107  Concentrated Spittle  0  2  0.00  missing  94.7  2.5  n/a
+== before-pull3
+kill time 175.0 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1294976  1294976  Toxic Fumes  Vexhul  id  331.8  356.3  0.93  ok  2051  2000  25  5+
+1290480  1290480  Eternal Venom  Vexhul  id  110.9  160.8  0.69  low   3095  3072  25  5+
+1  1  Melee  Ithraz, Vexhul  id  52.7  37.6  1.40  high  81  49  2  3
+1310371  1310371  Stone Breaker  Ithraz  id  6.1  7.8  0.79  ok  6  5  2  1
+  cast: 1295115  Clotted Bolt  0  10  0.00  missing  4.4  5.7  n/a
+  cast: 1289192  Caustic Deluge  2  2  1.00  ok  10.0  10.0  76.0  76.2  1.00  ok
+  cast: 1310360  Envenomed  22  22  1.00  ok  11.0  11.0  3.9  3.9  1.00  ok
+  cast: 1289994  Caustic Deluge  26  26  1.00  ok  13.0  13.0  3.2  3.2  1.00  ok
+  cast: 1289201  Caustic Globule  26  26  1.00  ok  15.9  15.3  3.3  3.4  0.97  ok
+  cast: 1290336  Eternal Venom  2  93  0.02  low  44.0  15.3  76.0  1.5  49.07  high
+  cast: 1288538  Stone Breaker  6  6  1.00  ok  27.5  27.5  16.6  16.6  1.00  ok
+  cast: 1289092  Stone Breaker  6  5  1.20  ok  29.0  32.5  16.6  19.9  0.83  ok
+  cast: 1291404  Venomous Emergence  2  2  1.00  ok  41.0  41.3  76.0  76.2  1.00  ok
+  cast: 1291478  Corrosive Spit  10  11  0.91  ok  45.2  45.2  9.4  8.5  1.11  ok
+  cast: 1290809  Coiling Ichor  2  2  1.00  ok  50.0  50.0  76.0  76.2  1.00  ok
+  cast: 1290956  Stir the Depths  2  2  1.00  ok  58.5  58.8  76.0  76.2  1.00  ok
+  cast: 1290516  Ravenous Feast  2  2  1.00  ok  71.0  71.2  76.0  76.3  1.00  ok
+  cast: 1295107  Concentrated Spittle  0  2  0.00  missing  94.7  2.5  n/a
+== after1-lanes-pull4
+kill time 166.6 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1294976  1294976  Toxic Fumes  Vexhul  id  338.4  356.3  0.95  ok  1987  2000  25  5+
+1290480  1290480  Eternal Venom  Vexhul  id  78.7  160.8  0.49  low   2803  3072  25  5+
+1  1  Melee  Ithraz, Vexhul  id  49.1  37.6  1.31  ok  61  49  2  3
+1310371  1310371  Stone Breaker  Ithraz  id  9.0  7.8  1.15  ok  6  5  2  1
+  cast: 1295115  Clotted Bolt  0  10  0.00  missing  4.4  5.7  n/a
+  cast: 1289192  Caustic Deluge  2  2  1.00  ok  10.0  10.0  76.0  76.2  1.00  ok
+  cast: 1310360  Envenomed  22  22  1.00  ok  11.0  11.0  3.9  3.9  1.00  ok
+  cast: 1289994  Caustic Deluge  26  26  1.00  ok  13.0  13.0  3.2  3.2  1.00  ok
+  cast: 1290336  Eternal Venom  3  93  0.03  low  14.5  15.3  52.8  1.5  34.06  high
+  cast: 1289201  Caustic Globule  23  26  0.88  ok  16.0  15.3  3.8  3.4  1.11  ok
+  cast: 1288538  Stone Breaker  6  6  1.00  ok  27.5  27.5  16.6  16.6  1.00  ok
+  cast: 1289092  Stone Breaker  6  5  1.20  ok  29.0  32.5  16.6  19.9  0.83  ok
+  cast: 1291404  Venomous Emergence  2  2  1.00  ok  41.0  41.3  76.0  76.2  1.00  ok
+  cast: 1291478  Corrosive Spit  8  11  0.73  low  45.2  45.2  12.1  8.5  1.42  high
+  cast: 1290809  Coiling Ichor  2  2  1.00  ok  50.0  50.0  76.0  76.2  1.00  ok
+  cast: 1290956  Stir the Depths  2  2  1.00  ok  58.5  58.8  76.0  76.2  1.00  ok
+  cast: 1290516  Ravenous Feast  2  2  1.00  ok  71.0  71.2  76.0  76.3  1.00  ok
+  cast: 1295107  Concentrated Spittle  2  2  1.00  ok  133.2  94.7  7.3  2.5  2.92  high
+== after1-lanes-pull5
+kill time 170.1 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1294976  1294976  Toxic Fumes  Ithraz, Vexhul  id  330.1  356.3  0.93  ok  2015  2000  25  5+
+1290480  1290480  Eternal Venom  Vexhul  id  88.9  160.8  0.55  low   2778  3072  25  5+
+1  1  Melee  Ithraz, Vexhul  id  52.8  37.6  1.40  high  69  49  2  3
+1310371  1310371  Stone Breaker  Ithraz  id  10.0  7.8  1.29  ok  7  5  3  1
+  cast: 1295115  Clotted Bolt  0  10  0.00  missing  4.4  5.7  n/a
+  cast: 1289192  Caustic Deluge  2  2  1.00  ok  10.0  10.0  76.0  76.2  1.00  ok
+  cast: 1310360  Envenomed  20  22  0.91  ok  11.5  11.0  4.2  3.9  1.10  ok
+  cast: 1289994  Caustic Deluge  26  26  1.00  ok  13.0  13.0  3.2  3.2  1.00  ok
+  cast: 1289201  Caustic Globule  24  26  0.92  ok  15.4  15.3  3.8  3.4  1.10  ok
+  cast: 1290336  Eternal Venom  5  93  0.05  low  44.0  15.3  19.0  1.5  12.27  high
+  cast: 1288538  Stone Breaker  6  6  1.00  ok  27.5  27.5  16.6  16.6  1.00  ok
+  cast: 1289092  Stone Breaker  6  5  1.20  ok  29.0  32.5  16.6  19.9  0.83  ok
+  cast: 1291404  Venomous Emergence  2  2  1.00  ok  41.0  41.3  76.0  76.2  1.00  ok
+  cast: 1291478  Corrosive Spit  9  11  0.82  ok  45.2  45.2  10.6  8.5  1.25  ok
+  cast: 1290809  Coiling Ichor  2  2  1.00  ok  50.0  50.0  76.0  76.2  1.00  ok
+  cast: 1290956  Stir the Depths  2  2  1.00  ok  58.5  58.8  76.0  76.2  1.00  ok
+  cast: 1290516  Ravenous Feast  2  2  1.00  ok  71.0  71.2  76.0  76.3  1.00  ok
+  cast: 1295107  Concentrated Spittle  0  2  0.00  missing  94.7  2.5  n/a
+== after1-lanes-pull6
+kill time 167.5 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1294976  1294976  Toxic Fumes  Vexhul  id  329.7  356.3  0.93  ok  1957  2000  25  5+
+1290480  1290480  Eternal Venom  Vexhul  id  108.6  160.8  0.68  low   2989  3072  25  5+
+1  1  Melee  Ithraz, Vexhul  id  49.2  37.6  1.31  ok  71  49  2  3
+1310371  1310371  Stone Breaker  Ithraz  id  6.3  7.8  0.81  ok  6  5  2  1
+  cast: 1295115  Clotted Bolt  1  10  0.10  low  1.5  4.4  5.7  n/a
+  cast: 1289192  Caustic Deluge  2  2  1.00  ok  10.0  10.0  76.0  76.2  1.00  ok
+  cast: 1310360  Envenomed  21  22  0.95  ok  11.0  11.0  4.0  3.9  1.05  ok
+  cast: 1289994  Caustic Deluge  26  26  1.00  ok  13.0  13.0  3.2  3.2  1.00  ok
+  cast: 1289201  Caustic Globule  26  26  1.00  ok  15.3  15.3  3.4  3.4  1.00  ok
+  cast: 1290336  Eternal Venom  6  93  0.06  low  44.0  15.3  15.2  1.5  9.81  high
+  cast: 1288538  Stone Breaker  6  6  1.00  ok  27.5  27.5  16.6  16.6  1.00  ok
+  cast: 1289092  Stone Breaker  6  5  1.20  ok  29.0  32.5  16.6  19.9  0.83  ok
+  cast: 1291404  Venomous Emergence  2  2  1.00  ok  41.0  41.3  76.0  76.2  1.00  ok
+  cast: 1291478  Corrosive Spit  8  11  0.73  low  45.2  45.2  11.1  8.5  1.31  ok
+  cast: 1290809  Coiling Ichor  2  2  1.00  ok  50.0  50.0  76.0  76.2  1.00  ok
+  cast: 1290956  Stir the Depths  2  2  1.00  ok  58.5  58.8  76.0  76.2  1.00  ok
+  cast: 1290516  Ravenous Feast  2  2  1.00  ok  71.0  71.2  76.0  76.3  1.00  ok
+  cast: 1295107  Concentrated Spittle  0  2  0.00  missing  94.7  2.5  n/a
+== after-pull7
+kill time 174.4 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1294976  1294976  Toxic Fumes  Ithraz, Vexhul  id  331.7  356.3  0.93  ok  2044  2000  25  5+
+1290480  1290480  Eternal Venom  Vexhul  id  109.9  160.8  0.68  low   3099  3072  25  5+
+1  1  Melee  Ithraz, Vexhul  id  40.9  37.6  1.09  ok  59  49  2  3
+1310371  1310371  Stone Breaker  Ithraz  id  6.3  7.8  0.80  ok  6  5  2  1
+  cast: 1295115  Clotted Bolt  1  10  0.10  low  1.5  4.4  5.7  n/a
+  cast: 1289192  Caustic Deluge  2  2  1.00  ok  10.0  10.0  76.0  76.2  1.00  ok
+  cast: 1310360  Envenomed  20  22  0.91  ok  11.0  11.0  4.3  3.9  1.10  ok
+  cast: 1289994  Caustic Deluge  26  26  1.00  ok  13.0  13.0  3.2  3.2  1.00  ok
+  cast: 1289201  Caustic Globule  25  26  0.96  ok  15.7  15.3  3.5  3.4  1.02  ok
+  cast: 1290336  Eternal Venom  2  93  0.02  low  44.0  15.3  76.0  1.5  49.07  high
+  cast: 1288538  Stone Breaker  6  6  1.00  ok  27.5  27.5  16.6  16.6  1.00  ok
+  cast: 1289092  Stone Breaker  6  5  1.20  ok  29.0  32.5  16.6  19.9  0.83  ok
+  cast: 1291404  Venomous Emergence  2  2  1.00  ok  41.0  41.3  76.0  76.2  1.00  ok
+  cast: 1291478  Corrosive Spit  9  11  0.82  ok  45.2  45.2  10.6  8.5  1.25  ok
+  cast: 1290809  Coiling Ichor  2  2  1.00  ok  50.0  50.0  76.0  76.2  1.00  ok
+  cast: 1290956  Stir the Depths  2  2  1.00  ok  58.5  58.8  76.0  76.2  1.00  ok
+  cast: 1290516  Ravenous Feast  2  2  1.00  ok  71.0  71.2  76.0  76.3  1.00  ok
+  cast: 1295107  Concentrated Spittle  0  2  0.00  missing  94.7  2.5  n/a
+== after-pull8
+kill time 183.3 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1294976  1294976  Toxic Fumes  Vexhul  id  337.0  356.3  0.95  ok  2188  2000  25  5+
+1290480  1290480  Eternal Venom  Vexhul  id  112.9  160.8  0.70  low   3088  3072  25  5+
+1  1  Melee  Ithraz, Vexhul  id  43.8  37.6  1.16  ok  67  49  2  3
+1310371  1310371  Stone Breaker  Ithraz  id  5.9  7.8  0.76  ok  6  5  2  1
+  cast: 1295115  Clotted Bolt  1  10  0.10  low  1.5  4.4  5.7  n/a
+  cast: 1289192  Caustic Deluge  2  2  1.00  ok  10.0  10.0  76.0  76.2  1.00  ok
+  cast: 1310360  Envenomed  21  22  0.95  ok  11.0  11.0  4.0  3.9  1.05  ok
+  cast: 1289994  Caustic Deluge  26  26  1.00  ok  13.0  13.0  3.2  3.2  1.00  ok
+  cast: 1289201  Caustic Globule  24  26  0.92  ok  15.6  15.3  3.7  3.4  1.09  ok
+  cast: 1290336  Eternal Venom  2  93  0.02  low  44.0  15.3  76.0  1.5  49.07  high
+  cast: 1288538  Stone Breaker  6  6  1.00  ok  27.5  27.5  16.6  16.6  1.00  ok
+  cast: 1289092  Stone Breaker  6  5  1.20  ok  29.0  32.5  16.6  19.9  0.83  ok
+  cast: 1291404  Venomous Emergence  2  2  1.00  ok  41.0  41.3  76.0  76.2  1.00  ok
+  cast: 1291478  Corrosive Spit  10  11  0.91  ok  45.2  45.2  9.4  8.5  1.11  ok
+  cast: 1290809  Coiling Ichor  2  2  1.00  ok  50.0  50.0  76.0  76.2  1.00  ok
+  cast: 1290956  Stir the Depths  2  2  1.00  ok  58.5  58.8  76.0  76.2  1.00  ok
+  cast: 1290516  Ravenous Feast  2  2  1.00  ok  71.0  71.2  76.0  76.3  1.00  ok
+  cast: 1295107  Concentrated Spittle  0  2  0.00  missing  94.7  2.5  n/a
+== after-pull9
+kill time 181.7 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1294976  1294976  Toxic Fumes  Vexhul  id  331.1  356.3  0.93  ok  2136  2000  25  5+
+1290480  1290480  Eternal Venom  Vexhul  id  110.9  160.8  0.69  low   3209  3072  25  5+
+1  1  Melee  Ithraz, Vexhul  id  44.9  37.6  1.20  ok  72  49  2  3
+1310371  1310371  Stone Breaker  Ithraz  id  5.9  7.8  0.76  ok  6  5  2  1
+  cast: 1295115  Clotted Bolt  0  10  0.00  missing  4.4  5.7  n/a
+  cast: 1289192  Caustic Deluge  2  2  1.00  ok  10.0  10.0  76.0  76.2  1.00  ok
+  cast: 1310360  Envenomed  21  22  0.95  ok  11.0  11.0  4.0  3.9  1.05  ok
+  cast: 1289994  Caustic Deluge  26  26  1.00  ok  13.0  13.0  3.2  3.2  1.00  ok
+  cast: 1289201  Caustic Globule  22  26  0.85  ok  17.8  15.3  3.9  3.4  1.13  ok
+  cast: 1290336  Eternal Venom  3  93  0.03  low  44.0  15.3  38.0  1.5  24.53  high
+  cast: 1288538  Stone Breaker  6  6  1.00  ok  27.5  27.5  16.6  16.6  1.00  ok
+  cast: 1289092  Stone Breaker  6  5  1.20  ok  29.0  32.5  16.6  19.9  0.83  ok
+  cast: 1291404  Venomous Emergence  2  2  1.00  ok  41.0  41.3  76.0  76.2  1.00  ok
+  cast: 1291478  Corrosive Spit  10  11  0.91  ok  45.2  45.2  9.4  8.5  1.11  ok
+  cast: 1290809  Coiling Ichor  2  2  1.00  ok  50.0  50.0  76.0  76.2  1.00  ok
+  cast: 1290956  Stir the Depths  2  2  1.00  ok  58.5  58.8  76.0  76.2  1.00  ok
+  cast: 1290516  Ravenous Feast  2  2  1.00  ok  71.0  71.2  76.0  76.3  1.00  ok
+  cast: 1295107  Concentrated Spittle  0  2  0.00  missing  94.7  2.5  n/a
+
+# venom_stacks.py (Eternal Venom ticks from the scripts.venomous_abyss.venom debug lines): per instance ticks, stack-ticks, mean stacks per tick, mean per 20 s bucket
+# order: before (i1-i3), after1-lanes (i4-i6), after (i1-i3 of the last boot = encounters 9, 8, 7)
+i1 ticks 3054 stack-ticks 6726 mean 2.20 | 0:1.00 20:1.29 40:1.55 60:1.59 80:1.78 100:2.06 120:3.17 140:3.06 160:2.73
+i2 ticks 3217 stack-ticks 8554 mean 2.66 | 0:1.00 20:1.64 40:1.59 60:1.87 80:2.01 100:2.73 120:3.39 140:3.47 160:3.82
+i3 ticks 3233 stack-ticks 8368 mean 2.59 | 0:1.00 20:1.41 40:1.60 60:1.74 80:2.04 100:2.60 120:3.51 140:3.47 160:3.69
+i4 ticks 2943 stack-ticks 5511 mean 1.87 | 0:1.11 20:1.26 40:1.58 60:1.57 80:1.37 100:1.80 120:2.49 140:2.44 160:2.32
+i5 ticks 2925 stack-ticks 6606 mean 2.26 | 0:2.20 20:1.47 40:1.59 60:1.67 80:1.98 100:2.28 120:2.97 140:2.90 160:2.87
+i6 ticks 3107 stack-ticks 7595 mean 2.44 | 0:1.29 20:1.19 40:1.54 60:1.64 80:2.23 100:2.65 120:3.46 140:3.29 160:3.05
+i1 ticks 3367 stack-ticks 8939 mean 2.65 | 0:2.00 20:1.63 40:1.59 60:1.64 80:1.78 100:2.49 120:3.65 140:3.54 160:3.87
+i2 ticks 3241 stack-ticks 9019 mean 2.78 | 0:1.00 20:1.27 40:1.62 60:1.72 80:1.96 100:2.96 120:4.30 140:4.27 160:3.30 180:1.28
+i3 ticks 3254 stack-ticks 8036 mean 2.47 | 0:1.00 20:1.17 40:1.61 60:1.78 80:2.05 100:2.59 120:3.49 140:3.38 160:3.34
+reference vNkXcCVTYx2p8BZD#1 (wcl-ref events 1290480,1290336, stacks rebuilt from applydebuff/applydebuffstack/removedebuffstack): ticks 3072 stack-ticks 9505 mean 3.09 | 0:1.27 20:1.61 40:1.84 60:1.94 80:2.33 100:3.35 120:4.75 140:4.76

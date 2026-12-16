@@ -1,0 +1,32 @@
+The Twin Fangs (DungeonEncounter 3421), raid finder, reference vNkXcCVTYx2p8BZD#1 (160.2 s).
+
+Eternal Venom 1290480 (per tick = 1290480 effect 0 x stacks of 1290336)
+- Per stack: the reference's unmitigatedAmount / stacks is 3351 on every tick (min 2506 after mitigation, one 3854);
+  ours: the scripts.venomous_abyss.venom debug line reads "3351 per stack" on every tick. Same value.
+- Tick count: ours 2886-3367 vs 3072. Same.
+- Stacks per tick: reference mean 3.09 (4.75 at 120-160 s); ours 2.20-2.78 (3.1-4.3 at 120-160 s), measures.txt.
+- Where the reference's 138 Eternal Venom casts come from (each matched to a damage event on the same player within
+  0.25 s): Venomous Emergence 1308122 50, Caustic Globule 1289201 25, Corrosive Spit 1293295 13, Caustic Deluge splash
+  1289994 1, and 49 with no damage event of their own = Stir the Depths waves (1292807 damage on 21 of them).
+- Ours in the first 160 s (before wave): Caustic Globule 26 per pull, Venomous Emergence 2 x 25, Corrosive Spit 4 / 13
+  / 8, Stir the Depths waves 15 / 17 / 25 (whole pull: 22 / 20 / 31). Ravenous Feast consumes 26-28 vs the
+  reference's 28 (removedebuffstack/removedebuff at 75.47 s and 151.73 s). The deficit is the stacks from the avoidable
+  mechanics: the waves (about half of the reference's) and Corrosive Spit; the damage rows say the same (1293295
+  0.34-0.93, 1289994 0.12, 1292807 ours 0 ticks vs 21).
+- The reference's waves come in lanes: per-player gaps between wave stacks are 2.0 s seven times (a Mage-Frost
+  struck at 114.5, 116.5, 118.5, 120.5 with 1292807 ticking every second 115.5-121.5, a Shaman-Enhancement at 94.1,
+  96.1, 98.1); our random bearing per emission gives no such run. A lane model (two lanes, each holding its bearing for 4
+  emissions, 5.5 yd spheres; commit fc310c19f0, wave after1-lanes) cut our wave stacks to 0 / 11 / 13 per pull (the
+  bots stand clear of a fixed lane) and Eternal Venom to 0.49 / 0.55 / 0.68; reverted.
+
+Boss melee (spell 1)
+- Reference: Ithraz 23 swings (21 landed), Vexhul 37 (28 landed). Every interval is 2.73-2.95 s or 3.29-3.33 s: no
+  swing comes early after a parry. Ithraz has no swing from 20.1 s to 59.1 s (Stone Breaker 27.5-36.0 s, Clotted Bolt
+  36.5-45.7 s) or from 95.5 s to 115.5 s (Stone Breaker 103.7-112.2 s); after a cast its next swing is a full attack
+  time later (Coiling Ichor ends 129.2 s, swing 132.5 s).
+- Ours before: 76-82 landed, Ithraz 50-58 swings with 8-24 intervals under 2.6 s (parry haste: Unit.cpp:1617, applied
+  unless CREATURE_FLAG_EXTRA_NO_PARRY_HASTEN; the twins had flags_extra 0) and 5-10 swings inside the Stone Breaker
+  casts (BeginCastAt only schedules the impact: no cast bar, and Creature::Update swings after the AI tick whatever
+  UpdateAI returns, Creature.cpp:870).
+- After: no interval under 2.6 s; Ithraz 38-39 swings, none from the first Stone Breaker cast to 2.75 s after the
+  third impact; Vexhul unchanged at 52-53 (it swings through Stone Breaker in the reference too).
