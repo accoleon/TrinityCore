@@ -1,0 +1,9 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_15_21_world
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM creature_template WHERE entry IN (21722
+PASS  3  log  14 >= 3  The Blood is Life: Liagletox.* summoned a Blood Beast, resul
+PASS  4  log  7 >= 3  Raise Abomination: Liagletox.* raised an Abomination, result
+PASS  5  log  12 >= 3  Blood Beast: Liagletox.* stored [0-9]+ damage, Blood Eruptio
+PASS  6  log  64 >= 3  Army of the Dead orders: Liagletox.* [1-9][0-9]* army ghouls
+PASS  7  log  155 >= 3  Ruptured Viscera: Liagletox.* scheduled [1-9]
+PASS  8  log  10 >= 3  Commander of the Dead: Liagletox.* buff 1 empowered [1-9]
+check: 8 passed, 0 failed
