@@ -6084,6 +6084,14 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             continue;
         }
 
+        // An encounter boss heads no walk-clear pull: the guide's kill step (or the proximity pick) opens on it once
+        // its room is clear (`PickBossRoomTrash`), whichever boss of the encounter the step names.
+        if (onTheWay && IsEncounterBoss(creature))
+        {
+            ++run.PullRefused["walk_clear_boss"];
+            continue;
+        }
+
         std::vector<ObjectGuid> pack = packOf(creature);
 
         // The density gate: the one pass-over decision both
