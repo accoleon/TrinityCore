@@ -263,6 +263,9 @@ enum PriestSpells
     SPELL_PRIEST_VISION_OF_NZOTH_INSANITY           = 1243114,
     SPELL_PRIEST_VOID_APPARITIONS_IDOLS             = 1264096,
     SPELL_PRIEST_VOID_APPARITIONS_TENTACLE_SLAM     = 1264107,
+    SPELL_PRIEST_VOID_APPARITIONS_VOID              = 1264104,
+    SPELL_PRIEST_VOID_APPARITION_MISSILE            = 1264175,
+    SPELL_PRIEST_VOID_APPARITION_VOID_BOLT          = 1264177,
     SPELL_PRIEST_TORMENTED_SPIRITS                  = 391284,
     SPELL_PRIEST_ENERGY_CYCLE                       = 453828,
     SPELL_PRIEST_MADDENING_TENTACLES                = 1279353,
@@ -1033,7 +1036,7 @@ class spell_pri_atonement_passive : public AuraScript
     }
 };
 
-// 155271 - Auspicious Spirits (attached to 148859 - Shadowy Apparition)
+// 155271 - Auspicious Spirits (attached to 148859 - Shadowy Apparition and 1264175 - Void Apparition)
 class spell_pri_auspicious_spirits : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1057,7 +1060,7 @@ class spell_pri_auspicious_spirits : public SpellScript
     }
 };
 
-// 148859 - Shadowy Apparition: effect 2 (Shadeburst) only for the apparition its conjuring marks to explode.
+// 148859 - Shadowy Apparition, 1264175 - Void Apparition: effect 2 (Shadeburst) only for the apparition its conjuring marks to explode.
 class spell_pri_shadowy_apparition_shadeburst : public SpellScript
 {
     void PreventShadeburst(SpellEffIndex effIndex)
@@ -5280,15 +5283,15 @@ class spell_pri_tormented_spirits : public AuraScript
 };
 
 // 375767 - Screams of the Void
-// Shadow Word: Madness grants Screams of the Void (393919): Shadow Word: Pain and Vampiric Touch tick faster, the period
-// changed by the talent's effect 1 percent (-28.6, 40 percent faster as the talent's effect 0 states).
+// Shadow Word: Madness grants Screams of the Void (393919): Shadow Word: Pain and Vampiric Touch tick 40 percent faster.
+// The talent's label modifiers set the buff's values (effect 0 period -28.6 percent, effect 1 the 40 of its tooltip).
 class spell_pri_screams_of_the_void : public AuraScript
 {
     static constexpr uint32 SPELL_PRIEST_SCREAMS_OF_THE_VOID_BUFF = 393919;
 
-    bool Validate(SpellInfo const* spellInfo) override
+    bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PRIEST_SCREAMS_OF_THE_VOID_BUFF }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+        return ValidateSpellInfo({ SPELL_PRIEST_SCREAMS_OF_THE_VOID_BUFF });
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)
@@ -5299,13 +5302,7 @@ class spell_pri_screams_of_the_void : public AuraScript
     void HandleProc(ProcEventInfo& eventInfo)
     {
         Unit* caster = eventInfo.GetActor();
-        caster->CastSpell(caster, SPELL_PRIEST_SCREAMS_OF_THE_VOID_BUFF, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .SpellValueOverrides = {
-                { SPELLVALUE_BASE_POINT0, GetEffect(EFFECT_1)->GetAmount() },
-                { SPELLVALUE_BASE_POINT1, GetEffect(EFFECT_0)->GetAmount() }
-            }
-        });
+        caster->CastSpell(caster, SPELL_PRIEST_SCREAMS_OF_THE_VOID_BUFF, TRIGGERED_FULL_MASK);
     }
 
     void Register() override
@@ -5472,7 +5469,8 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PRIEST_VAMPIRIC_TOUCH, SPELL_PRIEST_SHADOWY_APPARITION_MISSILE });
+        return ValidateSpellInfo({ SPELL_PRIEST_VAMPIRIC_TOUCH, SPELL_PRIEST_SHADOWY_APPARITION_MISSILE, SPELL_PRIEST_VOID_APPARITION_MISSILE,
+            SPELL_PRIEST_VOID_APPARITION_VOID_BOLT });
     }
 
     void FilterTargets(std::list<WorldObject*>& targets) const
@@ -5492,8 +5490,18 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
             primary = caster->GetVictim()->GetGUID();
         bool const shadeburst = (!conjuring || conjuring->Triggers) && target->GetGUID() == primary;
 
+        // Void Apparitions (1264104): its effect 1 chance makes the apparition a Void Apparition (1264175, its damage
+        // 1264176 raised by the talent's effect 0) that releases a Void Bolt (1264177) at the target.
+        uint32 missile = SPELL_PRIEST_SHADOWY_APPARITION_MISSILE;
+        if (AuraEffect const* voidApparitions = caster->GetAuraEffect(SPELL_PRIEST_VOID_APPARITIONS_VOID, EFFECT_1))
+            if (roll_chance(voidApparitions->GetAmount()))
+            {
+                missile = SPELL_PRIEST_VOID_APPARITION_MISSILE;
+                caster->CastSpell(target, SPELL_PRIEST_VOID_APPARITION_VOID_BOLT, TRIGGERED_FULL_MASK);
+            }
+
         caster->SendPlaySpellVisual(target, GetSpellVisual(static_cast<Races>(caster->GetRace()), caster->GetGender()), 0, 0, 6.0f);
-        caster->CastSpell(target, SPELL_PRIEST_SHADOWY_APPARITION_MISSILE, CastSpellExtraArgsInit{
+        caster->CastSpell(target, missile, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringSpell = GetSpell(),
             .CustomArg = ShadowyApparitionShadeburst{ shadeburst }

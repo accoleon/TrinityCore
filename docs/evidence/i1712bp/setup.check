@@ -3,3 +3,4 @@ db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (391284,3732
 db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (280752,391284,373280,375767)" == 4
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_26_world_shadow_apparitions_idols_hallucinations.sql'" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_pri_screams_of_the_void','spell_pri_screams_of_the_void_buff')" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1264175" == 2
