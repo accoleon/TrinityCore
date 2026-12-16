@@ -27,6 +27,7 @@
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "AbstractFollower.h"
+#include "BotEncounter.h"
 #include "BotGuideMgr.h"
 #include "BotHazardMgr.h"
 #include "BotGuideCondition.h"
@@ -4457,9 +4458,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         if (BotGuideStep const* const killStep = CurrentGuideStep(run))
             if (killStep->Action == BotGuideAction::Kill && run.BossPullTrashOrder != killStep->Order)
             {
-                InstanceScript* linkedScript = nullptr;
-                uint32 linkedBoss = 0;
-                if (GuideLinkedEncounter(bot, run, *killStep, linkedScript, linkedBoss) && linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
+                if (KillStepBossState(bot, run, *killStep) == uint32(IN_PROGRESS))
                 {
                     run.BossPullTrashOrder = killStep->Order;
                     bool const point = killStep->HasWorldCoordinate && killStep->InstanceMap == run.MapId;
@@ -7070,6 +7069,22 @@ bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector
     return true;
 }
 
+uint32 BotDungeonMgr::KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step) const
+{
+    InstanceScript* script = nullptr;
+    uint32 bossIndex = 0;
+    if (GuideLinkedEncounter(bot, run, step, script, bossIndex))
+        return script->GetBossState(bossIndex);
+    if (step.Action != BotGuideAction::Kill || !step.NpcId)
+        return TO_BE_DECIDED;
+    Map* const map = bot ? bot->GetMap() : nullptr;
+    InstanceMap* const instanceMap = map && map->GetId() == run.MapId ? map->ToInstanceMap() : nullptr;
+    if (InstanceScript* const instance = instanceMap ? instanceMap->GetInstanceScript() : nullptr)
+        if (Optional<uint32> boss = instance->GetBossIdOfCreatureEntry(step.NpcId))
+            return instance->GetBossState(*boss);
+    return TO_BE_DECIDED;
+}
+
 void BotDungeonMgr::LogBossPullTrash(Player* bot, Run& run, BotGuideStep const& step, float x, float y, float z)
 {
     struct TrashCheck
@@ -7107,7 +7122,8 @@ void BotDungeonMgr::LogBossPullTrash(Player* bot, Run& run, BotGuideStep const& 
             creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), creature->GetExactDist2d(x, y),
             creature->IsInCombat() ? "in combat" : "out of combat", victim ? victim->GetName() : std::string(),
             creature->IsFlying() || creature->CanFly() ? "flying" : "ground",
-            BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.PullSkip.count(creature->GetGUID()) ? ", given up" : "");
+            BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.PullSkip.count(creature->GetGUID())
+                || run.BossRoomUnreachable.count(creature->GetGUID()) ? ", given up" : "");
     }
     TC_LOG_INFO("bots", "Bot '{}' boss pull: '{}' (order {}) in progress with {} trash alive within {:.0f} yd ({} in combat)",
         bot->GetName(), step.NpcName, step.Order, uint32(found.size()), BOT_DUNGEON_BOSS_PULL_TRASH_RANGE, inCombat);
@@ -7123,28 +7139,59 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
     if (range <= 0.0f)
         return nullptr;
 
+    // The room is measured round every living boss of the boss's encounter (the twins of a council fight each have
+    // one), from the boss's edge: a large boss's room reaches as far past its centre as its combat reach.
+    std::vector<Creature*> centres{ boss };
+    for (BotEncounter::Policy const& policy : BotEncounter::Policies())
+    {
+        if (policy.MapId != boss->GetMapId()
+            || std::find(policy.BossEntries.begin(), policy.BossEntries.end(), boss->GetEntry()) == policy.BossEntries.end())
+            continue;
+        for (uint32 entry : policy.BossEntries)
+        {
+            if (entry == boss->GetEntry())
+                continue;
+            std::list<Creature*> others;
+            boss->GetCreatureListWithEntryInGrid(others, entry, BOT_DUNGEON_BOSS_PULL_TRASH_RANGE);
+            for (Creature* other : others)
+                if (other->IsAlive() && std::find(centres.begin(), centres.end(), other) == centres.end())
+                    centres.push_back(other);
+        }
+        break;
+    }
+
     struct RoomCheck
     {
         Player* Bot;
-        Creature* Boss;
+        Creature* Centre;
         float RadiusSq;
 
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            if (!creature || creature == Boss || IsEncounterBoss(creature) || !IsFightableHostile(Bot, creature))
+            if (!creature || creature == Centre || IsEncounterBoss(creature) || !IsFightableHostile(Bot, creature))
                 return false;
             if (creature->IsInCombat() || !creature->HasReactState(REACT_AGGRESSIVE))
                 return false;
-            float const dx = creature->GetPositionX() - Boss->GetPositionX();
-            float const dy = creature->GetPositionY() - Boss->GetPositionY();
-            return dx * dx + dy * dy <= RadiusSq && std::fabs(creature->GetPositionZ() - Boss->GetPositionZ()) <= BOT_DUNGEON_PATH_AGGRO_HEIGHT;
+            float const dx = creature->GetPositionX() - Centre->GetPositionX();
+            float const dy = creature->GetPositionY() - Centre->GetPositionY();
+            return dx * dx + dy * dy <= RadiusSq && std::fabs(creature->GetPositionZ() - Centre->GetPositionZ()) <= BOT_DUNGEON_PATH_AGGRO_HEIGHT;
         }
-    } check{ bot, boss, range * range };
+    };
 
     std::vector<Unit*> found;
-    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
-    Cell::VisitAllObjects(boss->GetPositionX(), boss->GetPositionY(), bot->GetMap(), searcher, range);
+    std::map<ObjectGuid, Creature*> seenBy;   // a room creature and the boss whose room it stands in
+    for (Creature* centre : centres)
+    {
+        float const reach = range + centre->GetCombatReach();
+        RoomCheck check{ bot, centre, reach * reach };
+        std::vector<Unit*> near;
+        Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), near, check);
+        Cell::VisitAllObjects(centre->GetPositionX(), centre->GetPositionY(), bot->GetMap(), searcher, reach);
+        for (Unit* unit : near)
+            if (seenBy.emplace(unit->GetGUID(), centre).second)
+                found.push_back(unit);
+    }
 
     found.erase(std::remove_if(found.begin(), found.end(), [&](Unit* unit)
     {
@@ -7153,7 +7200,7 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
             return true;
         if (BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.PullSkip.count(creature->GetGUID()))
             return true;
-        if (!boss->IsWithinLOSInMap(creature))
+        if (!seenBy[creature->GetGUID()]->IsWithinLOSInMap(creature))
             return true;
         // A creature a guide kill order names is the guide's own target, pulled in its order.
         return run.Guide && std::any_of(run.Guide->Steps.begin(), run.Guide->Steps.end(), [creature](BotGuideStep const& row)
@@ -7195,6 +7242,12 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
         if (reach != PullReach::Yes)
         {
             ++run.PullRefused[Trinity::StringFormat("boss_room_{}", PullReachKey(reach))];
+            // A room creature the puller cannot walk to (one flying over a liquid) does not hold the boss: it is named
+            // once, and the boss is pulled with it alive.
+            if (run.BossRoomUnreachable.insert(head->GetGUID()).second)
+                TC_LOG_INFO("bots", "Bot '{}' boss room of '{}': {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) is not reached ({}), the boss is not held for it",
+                    bot->GetName(), boss->GetName(), head->GetEntry(), head->GetName(), head->GetSpawnId(), head->GetPositionX(),
+                    head->GetPositionY(), head->GetPositionZ(), PullReachKey(reach));
             continue;
         }
 
