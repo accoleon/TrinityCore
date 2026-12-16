@@ -1,0 +1,6 @@
+log Server.log "BotEncounterReport: encounter .*DungeonEncounter 3421.* closed kill" >= 3
+log Server.log "BotEncounterReport: encounter .*DungeonEncounter 3421.* closed (wipe|reset)" == 0
+log Server.log "\[3421 t=[0-9.]+s i[0-9]+\] Vexhul \(257361\) casts 1295107 Concentrated Spittle" <= 1
+log Server.log "\[3421 t=[0-9.]+s i[0-9]+\] Ithraz \(257368\) casts 1295115 Clotted Bolt" <= 1
+log Server.log "\[3421 t=[0-9.]+s i[0-9]+\] .*1289153 Stone Breaker" == 0
+log Server.log "BotEncounterReport: encounter .*DungeonEncounter 3421.* 0 deaths" >= 3
