@@ -1,0 +1,35 @@
+== after enc 1 (instance 1)
+kill time 171.6 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338 1297338 Deadly Venom player id 1.6 10.3 0.15 low (review: missing or weak mechanic, or positioning) 14
+1310371 1310371 Stone Breaker Ithraz id 8.1 7.8 1.04 ok 6 5 2 1
+encounter 1 instance 1 171.6 s: Deadly Venom ticks 14, per role {'dps': 8, 'tank': 6}
+tank deluge splash hits|1
+boss peels|1
+tank_swap|one_boss_each|0|3
+tank_swap|one_boss_each|3|1
+tank_swap|stacks|3|1
+deluge-keyed soak walks (radius 16)|0
+== after enc 2 (instance 3)
+kill time 167.3 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338 1297338 Deadly Venom player id 4.3 10.3 0.42 low (review: missing or weak mechanic, or positioning) 36
+1310371 1310371 Stone Breaker Ithraz id 4.9 7.8 0.63 low (review: missing or weak mechanic, or positioning) 5 
+encounter 2 instance 3 167.3 s: Deadly Venom ticks 36, per role {'tank': 5, 'dps': 29, 'healer': 2}
+tank deluge splash hits|5
+boss peels|2
+tank_swap|one_boss_each|0|3
+tank_swap|one_boss_each|3|1
+tank_swap|stacks|3|1
+deluge-keyed soak walks (radius 16)|0
+== after enc 3 (instance 2)
+kill time 193.9 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338 1297338 Deadly Venom player id 2.0 10.3 0.19 low (review: missing or weak mechanic, or positioning) 18
+1310371 1310371 Stone Breaker Ithraz id 4.6 7.8 0.60 low (review: missing or weak mechanic, or positioning) 5 
+[3421 t=1.5s i2] Vexhul (257361) casts 1295107 Concentrated Spittle on Disorthorth
+[3421 t=186.5s i2] Vexhul (257361) casts 1295107 Concentrated Spittle on Haethal
+encounter 3 instance 2 193.9 s: Deadly Venom ticks 18, per role {'dps': 15, 'tank': 1, 'healer': 2}
+tank deluge splash hits|0
+boss peels|0
+tank_swap|held|0|1
+tank_swap|one_boss_each|0|3
+tank_swap|stacks|3|2
+deluge-keyed soak walks (radius 16)|0
