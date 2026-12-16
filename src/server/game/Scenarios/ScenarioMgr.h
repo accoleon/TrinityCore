@@ -113,8 +113,11 @@ public:
 
     InstanceScenario* CreateInstanceScenarioForTeam(InstanceMap* map, TeamId team) const;
     InstanceScenario* CreateInstanceScenario(InstanceMap* map, uint32 scenarioID) const;
+    // The scenario `lfg_dungeon_scenarios` gives a finder dungeon for the team, 0 when it gives none.
+    uint32 GetLfgDungeonScenarioId(uint32 lfgDungeonsId, TeamId team) const;
 
     void LoadDBData();
+    void LoadLfgDungeonDBData();
     void LoadDB2Data();
     void LoadScenarioPOI();
 
@@ -124,6 +127,7 @@ private:
     ScenarioDataContainer _scenarioData;
     ScenarioPOIContainer _scenarioPOIStore;
     ScenarioDBDataContainer _scenarioDBData;
+    std::unordered_map<uint32, ScenarioDBData> _lfgDungeonScenarioDBData;
 };
 
 #define sScenarioMgr ScenarioMgr::Instance()

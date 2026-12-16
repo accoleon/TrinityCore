@@ -43,6 +43,7 @@
 #include "TemporarySummon.h"
 #include "EncounterTimeline.h"
 #include "InstanceScript.h"
+#include "LFGMgr.h"
 #include "Log.h"
 #include "MMapManager.h"
 #include "MapManager.h"
@@ -3079,7 +3080,30 @@ bool InstanceMap::AddPlayerToMap(Player* player, bool initPlayer /*= true*/)
     if (i_data)
         i_data->OnPlayerEnter(player);
 
-    if (i_scenario)
+    // A finder instance a member entered without the finder's teleport does not know its finder dungeon: the
+    // entering player's finder group names it, and with it the dungeon's own scenario.
+    bool scenarioCreated = false;
+    if (!i_scenario && !i_lfgDungeonsId)
+    {
+        Group const* group = player->GetGroup();
+        if (group && group->isLFGGroup())
+        {
+            uint32 const lfgDungeonsId = sLFGMgr->GetDungeon(group->GetGUID());
+            LFGDungeonsEntry const* dungeon = sLFGDungeonsStore.LookupEntry(lfgDungeonsId);
+            if (dungeon && uint32(dungeon->MapID) == GetId() && Difficulty(dungeon->DifficultyID) == GetDifficultyID())
+            {
+                if (uint32 scenarioId = sScenarioMgr->GetLfgDungeonScenarioId(lfgDungeonsId, GetTeamIdInInstance()))
+                {
+                    TC_LOG_INFO("maps", "InstanceMap: instance {} of map {} takes scenario {} of LFGDungeons {} from {}'s finder group",
+                        GetInstanceId(), GetId(), scenarioId, lfgDungeonsId, player->GetName());
+                    SetInstanceScenario(sScenarioMgr->CreateInstanceScenario(this, scenarioId));
+                    scenarioCreated = i_scenario != nullptr;
+                }
+            }
+        }
+    }
+
+    if (i_scenario && !scenarioCreated)
         i_scenario->OnPlayerEnter(player);
 
     if (i_challengeModeRun)
