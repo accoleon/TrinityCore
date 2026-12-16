@@ -1,0 +1,27 @@
+# .bots walkcheck on map 3004 (raid j's instance), the Soulcoil Well outer-ledge drop links (2026_12_11_11 migration):
+# each link from its own near mouth judged as a jump (what TryNavLinkCross asked of a `drop` hop) and as a deliberate drop
+# (what dev-tools/nav-links validated); 216.94,58.26 stands 2 yd behind the 79 deg mouth on the ledge.
+$ observe i1823st console 'bots walkcheck Thaedrelxj 216.57 56.3 530.2 215.73 51.88 522.9 jump'
+walkcheck map 3004 (216.6,56.3,530.2) -> (215.7,51.9,522.9) jump: verdict=knee_hit validated=1 segment=1 at=(215.7,51.9) ground_z=530.0 line_z=522.9 detail=0.50 steps=1 probes=1 rays=1 max_below=0.00 max_above=0.00 hit=(216.5,56.0,530.0) slides=0 us=9.4 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 216.57 56.3 530.2 215.73 51.88 522.9 drop'
+walkcheck map 3004 (216.6,56.3,530.2) -> (215.7,51.9,522.9) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=9 probes=14 rays=19 max_below=1.40 max_above=1.58 hit=(0.0,0.0,0.0) slides=0 us=30.3 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 216.94 58.26 530.2 216.57 56.3 530.2'
+walkcheck map 3004 (216.9,58.3,530.2) -> (216.6,56.3,530.2) walk: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=4 probes=5 rays=9 max_below=0.00 max_above=0.23 hit=(0.0,0.0,0.0) slides=0 us=17.7 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 216.94 58.26 530.2 215.73 51.88 522.9 drop'
+walkcheck map 3004 (216.9,58.3,530.2) -> (215.7,51.9,522.9) drop: verdict=below_ground validated=1 segment=1 at=(216.5,55.8) ground_z=530.0 line_z=527.4 detail=2.58 steps=5 probes=10 rays=9 max_below=2.02 max_above=0.00 hit=(0.0,0.0,0.0) slides=0 us=29.7 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 236.94 48.47 530.2 234.65 44.89 522.4 jump'
+walkcheck map 3004 (236.9,48.5,530.2) -> (234.6,44.9,522.4) jump: verdict=knee_hit validated=1 segment=1 at=(234.6,44.9) ground_z=530.0 line_z=522.4 detail=0.50 steps=1 probes=1 rays=1 max_below=0.00 max_above=0.00 hit=(236.8,48.2,530.0) slides=0 us=23.6 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 236.94 48.47 530.2 234.65 44.89 522.4 drop'
+walkcheck map 3004 (236.9,48.5,530.2) -> (234.6,44.9,522.4) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=9 probes=15 rays=19 max_below=1.61 max_above=0.80 hit=(0.0,0.0,0.0) slides=0 us=43.2 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 211.68 54 529.8 211.17 49.28 522.7 jump'
+walkcheck map 3004 (211.7,54.0,529.8) -> (211.2,49.3,522.7) jump: verdict=knee_hit validated=1 segment=1 at=(211.2,49.3) ground_z=529.4 line_z=522.7 detail=0.50 steps=1 probes=1 rays=1 max_below=0.00 max_above=0.00 hit=(211.6,53.6,529.3) slides=0 us=11.3 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 211.68 54 529.8 211.17 49.28 522.7 drop'
+walkcheck map 3004 (211.7,54.0,529.8) -> (211.2,49.3,522.7) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=10 probes=12 rays=21 max_below=0.85 max_above=0.68 hit=(0.0,0.0,0.0) slides=0 us=45.3 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 199.87 56.25 530.2 200.48 50.54 522.6 jump'
+walkcheck map 3004 (199.9,56.2,530.2) -> (200.5,50.5,522.6) jump: verdict=knee_hit validated=1 segment=1 at=(200.5,50.5) ground_z=530.0 line_z=522.6 detail=0.50 steps=1 probes=1 rays=1 max_below=0.00 max_above=0.00 hit=(199.9,55.9,530.0) slides=0 us=11.4 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 199.87 56.25 530.2 200.48 50.54 522.6 drop'
+walkcheck map 3004 (199.9,56.2,530.2) -> (200.5,50.5,522.6) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=12 probes=16 rays=25 max_below=1.04 max_above=1.01 hit=(0.0,0.0,0.0) slides=0 us=35.0 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 251.92 35.83 530.2 248.77 33.37 522.7 jump'
+walkcheck map 3004 (251.9,35.8,530.2) -> (248.8,33.4,522.7) jump: verdict=knee_hit validated=1 segment=1 at=(248.8,33.4) ground_z=530.0 line_z=522.7 detail=0.50 steps=1 probes=1 rays=1 max_below=0.00 max_above=0.00 hit=(251.7,35.7,530.0) slides=0 us=10.2 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxj 251.92 35.83 530.2 248.77 33.37 522.7 drop'
+walkcheck map 3004 (251.9,35.8,530.2) -> (248.8,33.4,522.7) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=8 probes=14 rays=17 max_below=1.54 max_above=0.75 hit=(0.0,0.0,0.0) slides=0 us=31.2 grids_loaded=1

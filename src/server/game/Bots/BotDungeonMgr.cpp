@@ -4043,8 +4043,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // jump line straight from the bot to the far mouth ran into the loft floor before the ramp's lip (a bot 3 yd behind
     // the near mouth on the level loft: the line's knee height falls below the floor within 1.5 yd, knee_hit).
     // A `drop` hop also walks to its near mouth first: the mouth is the edge, and the straight line from a bot standing
-    // a few yards back on the ledge dives into a steep slope's face before the edge (the outer ledge of the Soulcoil
-    // Well arena: knee_hit from every point of a 4 yd mouth but its edge).
+    // a few yards back on the ledge dives into a steep slope's face before the edge.
     bool const walkLink = chosen->Kind == "walk";
     bool const dropLink = chosen->Kind == "drop";
     // A `swim` link leaves a pool the way a swimmer does: it rises from wherever the bot stands on the bed to the
@@ -4056,43 +4055,25 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     bool const viaMouth = chosen->UseType == 0 && (((walkLink || dropLink) && std::hypot(bx - nearX, by - nearY) > 0.5f)
         || swimLink);
 
-    // The hop is a deliberate jump/drop along a straight spline: its line must clear geometry at knee
-    // and head height (BotWalkValidator, Jump). A refused link is not launched, and is not taken or approached by this
-    // bot again for BOT_DUNGEON_NAV_REFUSED_COOLDOWN_MS.
-    // A `drop` hop's first leg is a walk on the bot's own floor to the edge: it is judged by the ground rules like any
-    // walked leg, and only the drop from the near mouth to the far mouth as a jump. Judged as one jump line from where
-    // the bot stands, the knee ray ran into the rise between a bot on the ledge behind the mouth and the edge.
+    // A jump hop (a link neither `walk` nor `drop`) is a straight spline: its line must clear geometry at knee and head
+    // height (BotWalkValidator, Jump). A refused link is not launched, and is not taken or approached by this bot again
+    // for BOT_DUNGEON_NAV_REFUSED_COOLDOWN_MS.
+    // A `drop` hop walks to the edge and falls off it: it is judged as a walk that drops on purpose (DeliberateDrop: the
+    // ground rules and the rays of every walked step, a fall allowed), the way dev-tools/nav-links validates the link.
+    // Judged as one straight jump line, its knee ray hits the lip of the edge within half a yard of the near mouth (every
+    // drop link of the Soulcoil Well's outer ledge: knee_hit from its own mouth), so the link was never crossed and the
+    // approach walked the follower from mouth to mouth.
     {
         BotWalkValidator::Mode const walkMode = BotWalkValidator::CurrentMode();
         if (chosen->UseType == 0 && walkMode != BotWalkValidator::Mode::Off && !bot->GetTransport() && !bot->GetVehicle())
         {
-            BotWalkValidator::Result verdict;
-            char const* leg = "hop";
-            if (dropLink && viaMouth)
-            {
-                Movement::PointsArray const walkPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(nearX, nearY, nearZ) };
-                BotWalkValidator::Options walkOptions;
-                verdict = BotWalkValidator::Validate(bot, walkPath, walkOptions);
-                leg = "walk_to_mouth";
-                if (verdict.Ok())
-                {
-                    Movement::PointsArray const dropPath = { G3D::Vector3(nearX, nearY, nearZ), G3D::Vector3(farX, farY, farZ) };
-                    BotWalkValidator::Options dropOptions;
-                    dropOptions.Jump = true;
-                    dropOptions.FromPath = true;
-                    verdict = BotWalkValidator::Validate(bot, dropPath, dropOptions);
-                    leg = "drop";
-                }
-            }
-            else
-            {
-                Movement::PointsArray hopPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(farX, farY, farZ) };
-                if (viaMouth)
-                    hopPath.insert(hopPath.begin() + 1, G3D::Vector3(nearX, nearY, nearZ));
-                BotWalkValidator::Options walkOptions;
-                walkOptions.Jump = !walkLink;
-                verdict = BotWalkValidator::Validate(bot, hopPath, walkOptions);
-            }
+            Movement::PointsArray hopPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(farX, farY, farZ) };
+            if (viaMouth)
+                hopPath.insert(hopPath.begin() + 1, G3D::Vector3(nearX, nearY, nearZ));
+            BotWalkValidator::Options walkOptions;
+            walkOptions.Jump = !walkLink && !dropLink;
+            walkOptions.DeliberateDrop = dropLink;
+            BotWalkValidator::Result const verdict = BotWalkValidator::Validate(bot, hopPath, walkOptions);
             if (!verdict.Ok())
             {
                 BotEvent("Travel", "navlink", "cross").Bot(bot).Str("via", "dungeon").UInt("link", chosen->Id)
@@ -4102,7 +4083,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
                     .Real("from_x", bx).Real("from_y", by).Real("from_z", bz)
                     .Real("near_x", nearX).Real("near_y", nearY).Real("near_z", nearZ)
                     .Real("far_x", farX).Real("far_y", farY).Real("far_z", farZ)
-                    .Str("leg", leg).UInt("segment", verdict.Segment).Real("at_x", verdict.X).Real("at_y", verdict.Y)
+                    .UInt("segment", verdict.Segment).Real("at_x", verdict.X).Real("at_y", verdict.Y)
                     .Real("ground_z", verdict.GroundZ).Real("line_z", verdict.LineZ).Real("detail", verdict.Detail)
                     .Str("why", BotWalkValidator::ReasonName(verdict.Why)).Emit();
                 if (walkMode == BotWalkValidator::Mode::Enforce)
