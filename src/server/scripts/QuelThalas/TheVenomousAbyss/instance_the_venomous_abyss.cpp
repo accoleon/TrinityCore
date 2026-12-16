@@ -85,6 +85,11 @@ struct VenomousAbyssRaidFinderWing
     char const* Name;
 };
 
+constexpr uint32 RaidFinderSoulcoilers = 3316;
+// The Pit of Fangs lies east of the Blood Altar door: the first living player past this x speaks the Pit of Fangs
+// conversation.
+constexpr float PitOfFangsEntryX = 540.0f;
+
 static constexpr VenomousAbyssRaidFinderWing RaidFinderWings[] =
 {
     { 3316, DATA_NEKZALI,            DATA_TWIN_FANGS, "The Soulcoilers"     },
@@ -261,6 +266,8 @@ public:
             TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: encounter {} (DungeonEncounter {}) {} -> {}",
                 id, id < EncounterCount ? encounters[id].DungeonEncounterId[0] : 0, GetBossStateName(previous), GetBossStateName(state));
 
+            if (state == DONE && id == DATA_NEKZALI && _wing && _wing->LfgDungeonsId == RaidFinderSoulcoilers)
+                _killLineTimer = 1000;
             if (state == DONE)
             {
                 RefreshAllGates();
@@ -665,7 +672,7 @@ public:
         // pack (its trash is removed), so its arch stands open.
         bool EntranceDoorOpens() const
         {
-            return _entranceDoorOpen != 0 || (_wing && _wing->LfgDungeonsId != 3316);
+            return _entranceDoorOpen != 0 || (_wing && _wing->LfgDungeonsId != RaidFinderSoulcoilers);
         }
 
         void UpdateEntranceDoor()
@@ -697,6 +704,9 @@ public:
                 return;
             _entranceDoorOpen = 1;
             UpdateEntranceDoor();
+            // The raid passes the arch into the Soulcoil Well: Zul'jarra and Orweyna answer.
+            if (_wing && _wing->LfgDungeonsId == RaidFinderSoulcoilers)
+                _wellLineTimer = 2000;
         }
 
         // A bridge is extended and walkable in GO_STATE_READY (its collision is on) and withdrawn in GO_STATE_ACTIVE.
@@ -783,7 +793,14 @@ public:
             if (_greeted)
                 return;
             _greeted = true;
-            Say(0, 312348);
+            if (_wing && _wing->LfgDungeonsId == RaidFinderSoulcoilers)
+                PlayConversation(player, CONVERSATION_ENTRY, 93994);
+        }
+
+        void PlayConversation(Unit* source, uint32 conversationId, uint32 firstLineId)
+        {
+            if (source)
+                PlayVenomousAbyssConversation(source, conversationId, firstLineId);
         }
 
         void AnnounceWingProgress(uint32 id)
@@ -852,6 +869,41 @@ public:
             }
         }
 
+        // The Soulcoilers wing's speech: the Soulcoil Well line after the arch opens, Zul'jarra after Nek'zali's kill and
+        // Orweyna and Zul'jarra at the Pit of Fangs.
+        void UpdateWingSpeech(uint32 diff)
+        {
+            if (!_wing || _wing->LfgDungeonsId != RaidFinderSoulcoilers)
+                return;
+            Creature* zuljarra = GetCreature(DATA_CREATURE_ZULJARRA);
+            if (_wellLineTimer)
+            {
+                _wellLineTimer = _wellLineTimer > diff ? _wellLineTimer - diff : 0;
+                if (!_wellLineTimer && zuljarra)
+                    PlayConversation(zuljarra, CONVERSATION_SOULCOIL_WELL, 94001);
+            }
+            if (_killLineTimer)
+            {
+                _killLineTimer = _killLineTimer > diff ? _killLineTimer - diff : 0;
+                if (!_killLineTimer && zuljarra)
+                    PlayConversation(zuljarra, CONVERSATION_ZULJARRA_KILL, 94003);
+            }
+            _pitCheckMs += diff;
+            if (_pitSpoken || _pitCheckMs < 1000 || GetBossState(DATA_NEKZALI) != DONE)
+                return;
+            _pitCheckMs = 0;
+            for (MapReference const& ref : instance->GetPlayers())
+            {
+                Player* player = ref.GetSource();
+                if (player && player->IsAlive() && player->GetPositionX() >= PitOfFangsEntryX)
+                {
+                    _pitSpoken = true;
+                    PlayConversation(player, CONVERSATION_PIT_OF_FANGS, 97054);
+                    break;
+                }
+            }
+        }
+
         void Update(uint32 diff) override
         {
             CheckWipes(diff);
@@ -879,6 +931,8 @@ public:
                     RespawnDeadExplorers();
                 }
             }
+
+            UpdateWingSpeech(diff);
 
             if (!_secondLineTimer)
                 return;
@@ -958,6 +1012,10 @@ public:
         static constexpr float WipeCheckRangeYd = 100.0f;
         static constexpr uint32 WipeCheckGraceMs = 10000;
         bool _greeted = false;
+        uint32 _wellLineTimer = 0;
+        uint32 _killLineTimer = 0;
+        uint32 _pitCheckMs = 0;
+        bool _pitSpoken = false;
         uint32 _secondLineTimer = 0;
         VenomousAbyssRaidFinderWing const* _wing = nullptr;
         ObjectGuid _entranceDoor;

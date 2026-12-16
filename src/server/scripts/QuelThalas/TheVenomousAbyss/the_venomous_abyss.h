@@ -18,7 +18,10 @@
 #ifndef DEF_THE_VENOMOUS_ABYSS_H_
 #define DEF_THE_VENOMOUS_ABYSS_H_
 
+#include "Conversation.h"
 #include "CreatureAIImpl.h"
+#include "Log.h"
+#include "Unit.h"
 
 #define VAScriptName "instance_the_venomous_abyss"
 #define VADataHeader "TheVenomousAbyss"
@@ -191,6 +194,34 @@ constexpr VenomousAbyssBoss VenomousAbyssBosses[] =
     { BOSS_ULATEK,             DATA_CREATURE_ULATEK,            DATA_ULATEK             },
     { BOSS_GORE_RATTLE,        DATA_CREATURE_GORE_RATTLE,       DATA_ULATEK             }
 };
+
+
+// conversation_template ids (first ConversationLine in the comment) the raid finder wing's speech plays.
+enum TheVenomousAbyssConversations : uint32
+{
+    CONVERSATION_ENTRY          = 921911, // 93994 Orweyna, Zul'jarra
+    CONVERSATION_SOULCOIL_WELL  = 921912, // 94001
+    CONVERSATION_NEKZALI_WAIT_1 = 921913, // 92663
+    CONVERSATION_NEKZALI_WAIT_2 = 921914, // 92665
+    CONVERSATION_NEKZALI_WAIT_3 = 921915, // 92666
+    CONVERSATION_NEKZALI_PULL   = 921916, // 92673
+    CONVERSATION_NEKZALI_COILS  = 921917, // 91742
+    CONVERSATION_NEKZALI_AMANI  = 921918, // 93213 Furious, Enraged and Restless Amani
+    CONVERSATION_NEKZALI_JAWAE  = 921919, // 92940
+    CONVERSATION_JAWAE_ANSWER   = 921920, // 97721
+    CONVERSATION_NEKZALI_STAGE_TWO = 921921, // 92968
+    CONVERSATION_ZULJARRA_KILL  = 921922, // 94003
+    CONVERSATION_PIT_OF_FANGS   = 921923  // 97054 Orweyna, Zul'jarra
+};
+
+// Starts a conversation sourced at `source` and logs it with the line chain it opens.
+inline bool PlayVenomousAbyssConversation(Unit* source, uint32 conversationId, uint32 firstLineId)
+{
+    Conversation* conversation = Conversation::CreateConversation(conversationId, source, source->GetPosition(), ObjectGuid::Empty);
+    TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: conversation {} (line {}) {} at {} ({})", conversationId, firstLineId,
+        conversation ? "plays" : "FAILED", source->GetName(), source->GetEntry());
+    return conversation != nullptr;
+}
 
 template <class AI, class T>
 inline AI* GetTheVenomousAbyssAI(T* obj)
