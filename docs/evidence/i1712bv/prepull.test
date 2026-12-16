@@ -1,0 +1,12 @@
+wait-db "SELECT online FROM characters WHERE name='Andra'" == 1
+sleep 8
+click 638 535 left
+sleep 1
+type .gm on
+type .go xyz 650 0 470 3004 0
+sleep 6
+type /cleartarget
+shot after-prepull-650
+type .go xyz 628 0 468.6 3004 0
+sleep 4
+shot after-prepull-628

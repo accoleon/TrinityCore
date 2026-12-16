@@ -1,0 +1,12 @@
+key Escape
+sleep 1
+type .gm on
+type .go xyz 650 0 470 3004 0
+sleep 5
+type /cleartarget
+shot base
+type .npc animkitprobe 0 0
+type .npc animkitprobe 0 36843
+sleep 2
+shot ai-36843
+type .npc animkitprobe 0 37933

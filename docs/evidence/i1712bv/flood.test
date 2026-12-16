@@ -1,0 +1,16 @@
+type .gm on
+type .appear Dalith
+sleep 4
+type .go xyz 625 2 468.6 3004 3.14
+sleep 3
+shot flood-pull
+wait-log 'Vexhul \(257361\) rises at \(' 1 400
+shot flood-cast-0
+sleep 2
+shot flood-cast-2
+sleep 3
+shot flood-torrent-1
+sleep 4
+shot flood-torrent-5
+sleep 5
+shot flood-torrent-10

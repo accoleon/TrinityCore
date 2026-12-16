@@ -1,0 +1,21 @@
+wait-db "SELECT online FROM characters WHERE name='Andra'" == 1
+sleep 2
+key Escape
+sleep 1
+type .gm on
+type .go xyz 650 0 470 3004 0
+sleep 6
+type /cleartarget
+type .npc animkitprobe 17 0
+shot grav-0
+type .npc animkitprobe 15 1
+sleep 3
+shot grav-disabled
+type .npc animkitprobe 17 0
+type .npc animkitprobe 14 100
+sleep 3
+shot grav-disabled-up10
+type .npc animkitprobe 14 -100
+type .npc animkitprobe 16 1
+sleep 3
+shot grav-canfly
