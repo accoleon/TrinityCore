@@ -219,22 +219,25 @@ namespace BotSoakPlan
             return std::hypot(member.X - cast.X, member.Y - cast.Y);
         }
 
-        /// Whether \a member reaches the circle of \a cast before it lands. The cast's first plan takes every member
-        /// within `MaxWalkYd` (a healer never further); a replacement, ordered later in the cast, only one whose run in
-        /// the time left reaches the circle.
-        bool Reaches(Member const& member, Cast const& cast, float distance, Config const& config, bool replacement)
+        /// How well \a member reaches the circle of \a cast before it lands: 0 = not at all, 1 = only at its full run speed
+        /// (or, in a cast's first plan, within `MaxWalkYd`), 2 = at `TravelSlack` of its run speed, with time to spare.
+        /// A healer is never walked beyond `MaxWalkYd`.
+        int ReachTier(Member const& member, Cast const& cast, float distance, Config const& config, bool replacement)
         {
             if (distance <= cast.Radius)
-                return true;
+                return 2;
             if (!member.CanMove)
-                return false;
+                return 0;
             float const runSeconds = float(std::max<int32>(cast.RemainingMs - int32(config.ReactionMs), 0)) / 1000.0f;
-            bool const runReaches = distance <= cast.Radius + member.RunSpeed * runSeconds;
-            if (replacement)
-                return runReaches && (!member.Healer || distance <= config.MaxWalkYd);
-            if (distance <= config.MaxWalkYd)
-                return true;
-            return !member.Healer && runReaches;
+            float const reach = member.RunSpeed * runSeconds;
+            bool const runReaches = distance <= cast.Radius + reach;
+            if (member.Healer && distance > config.MaxWalkYd)
+                return 0;
+            if (distance <= cast.Radius + reach * TravelSlack)
+                return 2;
+            if (runReaches)
+                return 1;
+            return !replacement && distance <= config.MaxWalkYd ? 1 : 0;
         }
 
         Order MakeOrder(Member const& member, Cast const& cast, uint32 planned, uint8 rank, bool marked, float distance, uint32 now)
@@ -346,8 +349,9 @@ namespace BotSoakPlan
                     }
                 }
 
-            // The candidates: living members nearest the circle that reach it in time, tanks apart.
-            std::vector<std::pair<float, Member const*>> candidates;
+            // The candidates: living members that reach the circle in time: those with time to spare first, a tank last.
+            struct Candidate { int Tier; float Distance; Member const* Who; };
+            std::vector<Candidate> candidates;
             for (Member const& member : snapshot.Members)
             {
                 if (member.Party != cast.Party || !member.Alive || member.Guid == cast.Marked)
@@ -360,19 +364,20 @@ namespace BotSoakPlan
                         ++present;
                     continue;
                 }
-                if (member.Tank)
+                if (member.Tank && distance <= cast.Radius)
                 {
                     // A tank keeps its spot: one already in the circle is a hit the plan counts on.
-                    if (distance <= cast.Radius)
-                        ++present;
+                    ++present;
                     continue;
                 }
                 if (std::find(busy.begin(), busy.end(), member.Guid) != busy.end()
                     || std::find(failedBots.begin(), failedBots.end(), member.Guid) != failedBots.end())
                     continue;
-                if (!Reaches(member, cast, distance, config, known))
+                int const tier = ReachTier(member, cast, distance, config, known);
+                if (!tier)
                     continue;
-                candidates.emplace_back(distance, &member);
+                // A tank outside the circle is a last resort and only where it can run there in time.
+                candidates.push_back({ member.Tank ? 0 : tier, distance, &member });
             }
             auto const isPlanned = [&cast](Member const* member)
             {
@@ -380,16 +385,18 @@ namespace BotSoakPlan
             };
             std::sort(candidates.begin(), candidates.end(), [&](auto const& a, auto const& b)
             {
-                bool const aPlanned = isPlanned(a.second), bPlanned = isPlanned(b.second);
+                if (a.Tier != b.Tier)
+                    return a.Tier > b.Tier;
+                bool const aPlanned = isPlanned(a.Who), bPlanned = isPlanned(b.Who);
                 if (aPlanned != bPlanned)
                     return aPlanned;
                 if (cast.PreferLowAura)
                 {
-                    uint32 const aStacks = a.second->StacksOf(cast.PreferLowAura), bStacks = b.second->StacksOf(cast.PreferLowAura);
+                    uint32 const aStacks = a.Who->StacksOf(cast.PreferLowAura), bStacks = b.Who->StacksOf(cast.PreferLowAura);
                     if (aStacks != bStacks)
                         return aStacks < bStacks;
                 }
-                return a.first != b.first ? a.first < b.first : a.second->Guid < b.second->Guid;
+                return a.Distance != b.Distance ? a.Distance < b.Distance : a.Who->Guid < b.Who->Guid;
             });
 
             uint32 const have = open + present;
@@ -405,7 +412,8 @@ namespace BotSoakPlan
             std::size_t next = 0;
             for (uint32 n = have; n < planned && next < candidates.size(); ++n, ++next)
             {
-                auto const& [distance, member] = candidates[next];
+                float const distance = candidates[next].Distance;
+                Member const* const member = candidates[next].Who;
                 Order order = MakeOrder(*member, cast, planned, uint8(std::min<uint32>(++rank, 255)), false, distance, now);
                 if (!toReplace.empty())
                 {

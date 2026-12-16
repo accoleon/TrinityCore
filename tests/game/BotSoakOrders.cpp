@@ -515,6 +515,7 @@ TEST_CASE("Soak planner: a globule round itself, the fewest stacks of the rule's
     ObjectGuid const Globule = Guid(800);
     Fixture f;
     BotSoakPlan::Snapshot snapshot = Raid25();
+    snapshot.Members[0].X = 40.0f;      // the Raid25 tank that stands at the centre is not in this globule's circle
     BotSoakPlan::Cast globule;
     globule.Party = Raid;
     globule.Caster = Globule;
@@ -608,4 +609,97 @@ TEST_CASE("Soak orders neither make a bot busy nor are blocked by other kinds", 
     Plan(f, snapshot);
     REQUIRE(!BotOrder::BusyForOtherKind(f.Orders, Guid(10), BotOrder::OrderKind::External));
     REQUIRE(!BotOrder::BusyForOtherKind(f.Orders, Guid(10), BotOrder::OrderKind::Dispel));
+}
+
+TEST_CASE("Soak planner: a globule soaker is picked by travel time, a tank only as the last resort", "[botsoak]")
+{
+    constexpr uint32 EternalVenom = 1290336;
+    ObjectGuid const Globule = Guid(810);
+    Fixture f;
+    BotSoakPlan::Cast globule;
+    globule.Party = Raid;
+    globule.Caster = Globule;
+    globule.CastId = Globule;
+    globule.Spell = 1289993;
+    globule.Radius = 2.5f;
+    globule.RuleSoakers = 1;
+    globule.AtCaster = true;
+    globule.PreferLowAura = EternalVenom;
+    globule.RemainingMs = 6000;
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+
+    SECTION("a far member with no stacks is not picked over a near one that reaches it with time to spare")
+    {
+        BotSoakPlan::Member far = MemberAt(2, 25.4f);   // 4.5 s at 7 yd/s reaches 25.4 yd only at full speed
+        BotSoakPlan::Member near = MemberAt(3, 12.0f);
+        near.AuraStacks = { { EternalVenom, 3u } };
+        snapshot.Members = { far, near };
+        snapshot.Casts.push_back(globule);
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        REQUIRE(open[0]->Bot == Guid(3));
+    }
+
+    SECTION("a member that reaches it only at full speed is still taken when no other can")
+    {
+        snapshot.Members = { MemberAt(2, 25.4f) };
+        snapshot.Casts.push_back(globule);
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        REQUIRE(open[0]->Bot == Guid(2));
+    }
+
+    SECTION("a tank outside the circle is not taken while another member can reach it")
+    {
+        BotSoakPlan::Member tank = MemberAt(2, 6.0f, true);
+        tank.AuraStacks = { { EternalVenom, 0u } };
+        BotSoakPlan::Member other = MemberAt(3, 15.0f);
+        other.AuraStacks = { { EternalVenom, 5u } };
+        snapshot.Members = { tank, other };
+        snapshot.Casts.push_back(globule);
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        REQUIRE(open[0]->Bot == Guid(3));
+    }
+
+    SECTION("a tank is taken when no other member can reach it")
+    {
+        snapshot.Members = { MemberAt(2, 6.0f, true), MemberAt(3, 60.0f) };
+        snapshot.Casts.push_back(globule);
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        REQUIRE(open[0]->Bot == Guid(2));
+    }
+
+    SECTION("a refused order goes at once to the next member that reaches it in the time left")
+    {
+        BotSoakPlan::Member first = MemberAt(2, 5.0f);
+        first.AuraStacks = { { EternalVenom, 0u } };
+        BotSoakPlan::Member second = MemberAt(3, 9.0f);
+        second.AuraStacks = { { EternalVenom, 1u } };
+        BotSoakPlan::Member third = MemberAt(4, 40.0f);
+        snapshot.Members = { first, second, third };
+        snapshot.Casts.push_back(globule);
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).size() == 1);
+        BotSoakPlan::Order const* const order = OpenOrders(f.Lane)[0];
+        REQUIRE(order->Bot == Guid(2));
+        uint64 const refusedId = order->Id;
+        f.Orders.Ack(refusedId, BotSoakPlan::Reason::Range, Now + 100);
+
+        BotSoakPlan::Snapshot next = snapshot;
+        next.NowMs = Now + 150;
+        next.Casts[0].RemainingMs = 5850;
+        Plan(f, next);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 1);
+        REQUIRE(open[0]->Bot == Guid(3));
+        REQUIRE(open[0]->Replaces == refusedId);
+    }
 }

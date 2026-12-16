@@ -14385,7 +14385,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
             float const runSeconds = float(std::max<int64>(BotOrder::Diff(mine->LandMs, now) - BOT_SOAK_ORDER_REACTION_MS, 0)) / 1000.0f;
             if (me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT))
                 refusal = BotOrder::Reason::Stunned;
-            else if (distance > mine->Radius + me->GetSpeed(MOVE_RUN) * runSeconds)
+            else if (distance > mine->Radius + me->GetSpeed(MOVE_RUN) * runSeconds * BotSoakPlan::TravelSlack)
                 refusal = BotOrder::Reason::Range;
         }
     }
