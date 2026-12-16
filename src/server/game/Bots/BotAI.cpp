@@ -1630,6 +1630,9 @@ char const* BotAI::StopFails(Player* anchor, float x, float y, float z, float hi
     me->UpdateAllowedPositionZ(x, y, sz);
     if (!BotEyesMeet(me->GetMap(), me->GetPhaseShift(), x, y, BotSteer::EyeZ(me->GetMap(), me->GetPhaseShift(), x, y, sz, me->GetCollisionHeight()), anchor))
         return "sight";
+    // A stop in a liquid that hurts the follower: the liquid step-out walks it back out, and the stop walks it in again.
+    if (!me->IsImmuneToEnvironmentalDamage() && (SpotInHarmfulLiquid(x, y, z) || SpotInHarmfulLiquid(x, y, sz)))
+        return "liquid";
     if (!sBotDungeonMgr->MemberMoveAllowed(me, x, y, z, "follow", 0.0f, false))
         return "aggro";
     return nullptr;
