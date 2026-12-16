@@ -19,6 +19,7 @@
 #include "AreaTrigger.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
+#include "BotHazardMgr.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -36,6 +37,7 @@
 #include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "Timer.h"
+#include <cmath>
 #include <list>
 
 namespace
@@ -133,6 +135,9 @@ namespace BotSoakOrders
                             cast.RemainingMs = areaTrigger->GetDuration();
                             cast.X = areaTrigger->GetPositionX();
                             cast.Y = areaTrigger->GetPositionY();
+                            for (BotHazard::PendingImpactInfo const& impact : BotHazard::PendingImpactsOf(map->GetId(), map->GetInstanceId(), 0))
+                                if (std::hypot(impact.X - cast.X, impact.Y - cast.Y) <= impact.Radius + rule.Radius)
+                                    cast.UnderImpact = true;
                             snapshot.Casts.push_back(cast);
                         }
                         continue;

@@ -2658,7 +2658,7 @@ std::vector<BotHazard::PendingImpactInfo> BotHazard::PendingImpactsOf(uint32 map
     std::lock_guard<std::mutex> guard(g_spotLock);
     for (PendingImpact const& entry : g_pendingImpacts)
     {
-        if (entry.MapId != mapId || entry.InstanceId != instanceId || entry.SpellId != spellId || entry.LandsAtMs < now
+        if (entry.MapId != mapId || entry.InstanceId != instanceId || (spellId && entry.SpellId != spellId) || entry.LandsAtMs < now
             || entry.HalfAngle > 0.0f || entry.HalfWidth > 0.0f)
             continue;
         PendingImpactInfo info;

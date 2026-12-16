@@ -398,6 +398,9 @@ namespace BotSoakPlan
             // Late in the cast no new soaker is walked in; the first plan of a cast always orders.
             if (known && cast.RemainingMs < int32(config.LateMs))
                 continue;
+            // An areatrigger circle under impacts still landing waits for them while it has time.
+            if (open == 0 && failedBots.empty() && cast.UnderImpact && cast.RemainingMs > int32(config.ImpactHoldMs))
+                continue;
             uint32 rank = openSoakers;
             std::size_t next = 0;
             for (uint32 n = have; n < planned && next < candidates.size(); ++n, ++next)
