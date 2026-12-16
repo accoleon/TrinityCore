@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=414613 AND ScriptName='spell_dru_lunar_beam_damage'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_24_world_spell_dru_lunar_beam_damage.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_19_characters_bot_rotation_healer_raid_damage.sql'" == 1
+db "SELECT LOCATE('ready(197628) and in_combat', rotation) > 0 AND LOCATE('group_members < 10 -> cast 197628', rotation) > 0 FROM bot_rotation_strategies WHERE name='native' AND spec_id=105" == 1
+db "SELECT LOCATE('group_members < 10 -> cast 188443', rotation) > 0 FROM bot_rotation_strategies WHERE name='native' AND spec_id=264" == 1
+db "SELECT LOCATE('group_members >= 10 and self_mana_pct >= 30 and count(party_members, hp_pct <= 95) >= 3', rotation) > 0 FROM bot_rotation_strategies WHERE name='native' AND spec_id=264" == 1
+log "Reapplying update \"2026_12_15_19_characters_bot_rotation_healer_raid_damage.sql\"" >= 1

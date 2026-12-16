@@ -122,9 +122,8 @@ when group_members <= 5 and knows(1822) and self_level >= 10 and ready(1822) and
 when group_members <= 5 and knows(5221) and self_level >= 5 and ready(5221) and in_combat and not own_aura_up(5221) and not weapon_imbued(5221) and not poison_class_up(5221) and not heal_not_needed(5221) and not dot_still_running(5221) and not any(party_members, hp_pct <= 90) -> cast 5221
 # step 13: 93402 Sunfire
 # The damage over time rules read the auras 164815 and 164812: the casts 93402 and 8921 carry no periodic effect of their own.
-# In a raid of ten or more Sunfire, Moonfire, Starsurge and Starfire stay off and Wrath is the only damage spell: the raid
-# finder Restoration druids of the ten ranked The Twin Fangs kills cast no Starfire, Wrath 1.5 and Moonfire 1.1 a minute
-# (median of the players that cast them), and most cast no damage spell.
+# In a raid of ten or more Sunfire, Moonfire, Starsurge and Starfire stay off and Wrath is the only damage spell: raid
+# finder Restoration druids cast no Starfire and spend their free global cooldowns on Wrath, when on any damage spell.
 when knows(93402) and self_level >= 23 and ready(93402) and in_combat and target_aura_remaining(164815) <= 5400 and not any(party_members, hp_pct <= 90) and group_members < 10 -> cast 93402
 # step 14: 8921 Moonfire
 when knows(8921) and self_level >= 10 and ready(8921) and in_combat and target_aura_remaining(164812) <= 4800 and not any(party_members, hp_pct <= 90) and group_members < 10 -> cast 8921
