@@ -216,6 +216,12 @@ public:
     /// margin (\a outNearest, nullptr when none is near; \a outMargin its 2D distance minus its aggro radius plus
     /// `BOT_DUNGEON_CLEAR_SPOT_MARGIN`, negative = it reaches the point). True for a bot outside a run.
     bool MemberSpotClear(Player* bot, float x, float y, float z, Creature*& outNearest, float& outMargin);
+    /// The un-engaged encounter boss whose aggro radius (`Creature::GetAttackDistance` + `BOT_DUNGEON_CLEAR_SPOT_MARGIN`)
+    /// the walk along \a points (a member's chase spline) enters, with the first point inside it, or null. Only for a member
+    /// of a dungeon run on the run's map; a boss pulls the whole encounter, so its radius is kept whatever the sight. The
+    /// walk's own \a target is not counted.
+    Creature* PathEntersUnengagedBoss(Player* bot, std::vector<G3D::Vector3> const& points, float& outX, float& outY, float& outZ,
+        float& outMargin, Unit const* target = nullptr);
     /// The sight pull's point for \a member, a non-tank member of a run whose tank is pulling a target out of
     /// an encounter boss's aggro radius by line of sight (`TankSightPull`, phase moving, asked for by the tank within the
     /// last `BOT_DUNGEON_SIGHT_SEEN_MS`). The point is out of the target's sight (or beyond its spell range) and clear of
@@ -592,7 +598,15 @@ private:
         /// The head the current pick chose for a ranged pull, and the creatures a ranged pull was tried on (each once).
         ObjectGuid RangedPullTarget;
         std::set<ObjectGuid> RangedPullDone;   // bot-state: owner Run
+        /// The ranged pull's sight point: a creature out of the puller's sight below its floor is taunted from a point on
+        /// the puller's floor that sees it (`PickRangedPullPoint`); the tank walks there first (`RangedPullWalking`).
+        ObjectGuid RangedPullPointTarget;
+        float RangedPullX = 0.0f;
+        float RangedPullY = 0.0f;
+        float RangedPullZ = 0.0f;
+        bool RangedPullWalking = false;
         std::set<std::pair<ObjectGuid, std::string>> RangedPullRefusedLogged;   // bot-state: owner Run
+        std::set<std::pair<uint32, uint32>> GuidePathKeptLogged;   // (order, waypoint) kept from a `passed` skip, logged once
         /// The hold spot the tank picked when the current pack was pulled: where it holds the fight
         /// (no un-engaged hostile's aggro radius reaches it), when the pack was first seen fighting the party
         /// (`HoldOpenedMs`, the wait's start), and the rows' throttles.
@@ -1436,6 +1450,9 @@ private:
     /// (`Travel.steer.path_waypoint_skipped`: `other_map`; `passed` - the puller stands in reach of a later waypoint or
     /// of the step's point; `no_progress` for half the walk timeout).
     void AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& step, uint32 now, uint32 walkTimeoutMs);
+    /// The un-engaged hostile the walk clear would pull from guide waypoint \a point (within `Bot.Dungeon.WalkClearRange`
+    /// of it and in sight of a party standing there), or null.
+    Creature* WaypointWalkClearTrash(Player* bot, Run& run, BotGuideStep const& point, float range);
     /// The `Travel.steer.path_waypoint[_skipped]` row of waypoint \a idx of \a step's order.
     void GuidePathRow(Player* bot, Run const& run, BotGuideStep const& point, uint32 idx, uint32 count, uint32 now,
         char const* skipReason) const;
@@ -1510,7 +1527,17 @@ private:
     /// Whether the puller can pull \a creature to where it stands with its class taunt instead of walking to it: it
     /// knows a taunt, the creature is within the taunt's range and in its line of sight, and no ranged pull was tried on
     /// it yet.
-    bool RangedPullable(Player* bot, Run& run, Creature const* creature) const;
+    bool RangedPullable(Player* bot, Run& run, Creature const* creature, bool fromPoint = false) const;
+    /// The ranged pull's sight point for \a tank against \a target: a dry point on the tank's own floor within the
+    /// taunt's \a range of the target, from which the tank's eye and the target see each other, clear of every
+    /// un-engaged aggro radius and of every un-engaged encounter boss's aggro radius plus
+    /// `BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD`, reached on the navmesh along such points. False when none.
+    bool PickRangedPullPoint(Player* tank, Run const& run, Creature* target, float range, float& x, float& y, float& z,
+        uint32& tested) const;
+    /// The ranged pull's taunt on \a target from where \a bot stands (log line and `Group.pull.ranged_pull` row).
+    void RangedPullTaunt(Player* bot, Run& run, Unit* target);
+    /// The ranged pull's walk to its sight point: the taunt once the tank stands on it or sees the target in range.
+    void RangedPullWalkStep(Player* bot, Run& run);
     /// The state of the instance boss a kill order ends with: its linked encounter's, or the one the instance script
     /// maps its creature to; TO_BE_DECIDED when neither.
     uint32 KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step) const;

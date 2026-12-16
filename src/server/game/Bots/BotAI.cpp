@@ -7674,6 +7674,15 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
                 MeleeGatePick(target, wantRel, "chase_end", nearest, margin, end.x, end.y, end.z);
                 return true;
             }
+            // The walk to the end is tested too, against the encounter bosses not yet engaged: a chase that leads round
+            // a pit or a ledge to a target below it can pass inside a boss's aggro radius on the way and pull it.
+            float px = 0.0f, py = 0.0f, pz = 0.0f;
+            if (Creature* const boss = sBotDungeonMgr->PathEntersUnengagedBoss(me, me->movespline->GetPathPoints(), px, py, pz, margin, target))
+            {
+                _meleeGateOwn = true;
+                MeleeGatePick(target, wantRel, "chase_path", boss, margin, px, py, pz);
+                return true;
+            }
             // A chase spline that steps off a ledge under the target's floor (Shadowfang Keep: the path along
             // the hall floor polygon's edge, its ground search at the floor's collision hole 2 yd lower) is refused too.
             auto const& pts = me->movespline->GetPathPoints();
@@ -7728,6 +7737,27 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
     }
 
     // The gate's own mode: the bot walks to or stands on the spot it picked (fixed in world space), or stands out.
+    // A walk to the spot that passes inside an un-engaged encounter boss's aggro radius is stopped: the member stands
+    // out where it is and looks for a spot again on the gate's test clock.
+    if (me->movespline->Initialized() && !me->movespline->Finalized() && me->movespline->GetId() != _meleeGateSplineId)
+    {
+        _meleeGateSplineId = me->movespline->GetId();
+        float px = 0.0f, py = 0.0f, pz = 0.0f;
+        if (Creature* const boss = sBotDungeonMgr->PathEntersUnengagedBoss(me, me->movespline->GetPathPoints(), px, py, pz, margin, target))
+        {
+            motion->MoveIdle();
+            me->StopMoving();
+            _meleeGateSpotSet = false;
+            _meleeGateHeld = true;
+            _meleeGateNextMs = now + BOT_FOLLOW_GATE_TEST_MS;
+            BotEvent("Group", "pull", "melee_gate").Bot(me).Str("why", "walk_path").Str("result", "stand")
+                .Str("target", target->GetName()).UInt("entry", target->GetEntry())
+                .Str("nearest_name", boss->GetName()).UInt("nearest_entry", boss->GetEntry()).Real("margin_yd", margin)
+                .Real("x", px).Real("y", py).Real("z", pz).Emit();
+            FaceForAction(me, target);
+            return true;
+        }
+    }
     bool repick = false;
     char const* why = "";
     float testX = me->GetPositionX(), testY = me->GetPositionY(), testZ = me->GetPositionZ();
