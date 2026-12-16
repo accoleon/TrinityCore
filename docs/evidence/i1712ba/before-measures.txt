@@ -1,0 +1,30 @@
+== before enc 6 (instance 8)
+kill time 183.8 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338 1297338 Deadly Venom player id 1.1 10.3 0.11 low (review: missing or weak mechanic, or positioning) 11
+1310371 1310371 Stone Breaker Ithraz id 3.8 7.8 0.49 low (review: missing or weak mechanic, or positioning) 4 
+encounter 6 instance 8 183.8 s: Deadly Venom ticks 11, per role {'tank': 6, 'dps': 4, 'healer': 1}
+tank deluge splash hits|0
+boss peels|2
+tank_swap|one_boss_each|0|3
+tank_swap|stacks|3|2
+deluge-keyed soak walks (radius 16)|2
+== before enc 7 (instance 6)
+kill time 166.8 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338 1297338 Deadly Venom player id 0.7 10.3 0.07 low (review: missing or weak mechanic, or positioning) 6 
+1310371 1310371 Stone Breaker Ithraz id 6.6 7.8 0.85 ok 6 5 2 1
+encounter 7 instance 6 166.8 s: Deadly Venom ticks 6, per role {'tank': 3, 'dps': 3}
+tank deluge splash hits|0
+boss peels|1
+tank_swap|one_boss_each|0|3
+tank_swap|stacks|3|2
+deluge-keyed soak walks (radius 16)|2
+== before enc 8 (instance 7)
+kill time 196.8 s against the reference 160.2 s, band 160.2 - 200.3 s (x1.25): in band
+1297338 1297338 Deadly Venom player id 1.3 10.3 0.13 low (review: missing or weak mechanic, or positioning) 13
+1310371 1310371 Stone Breaker Ithraz id 7.4 7.8 0.95 ok 6 5 2 1
+encounter 8 instance 7 196.8 s: Deadly Venom ticks 13, per role {'dps': 13}
+tank deluge splash hits|0
+boss peels|1
+tank_swap|one_boss_each|0|3
+tank_swap|stacks|3|2
+deluge-keyed soak walks (radius 16)|2
