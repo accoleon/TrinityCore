@@ -311,6 +311,12 @@ namespace
     /// A gather hold not asked for this long has ended (the run walked, fought or left the question):
     /// the next ask starts a new hold with a fresh bound. A hold asked every tick keeps its clock.
     constexpr uint32 BOT_DUNGEON_GATHER_HOLD_GAP_MS = 5000;
+    /// A gather hold does not wait out its bound for a member that does not come: a living bot member out of combat,
+    /// not crossing a link, beyond the gather radius, that has not cut its distance to the holding anchor by
+    /// BOT_DUNGEON_REGROUP_GAIN_YD within BOT_DUNGEON_REGROUP_STUCK_MS (a member walks about 7 yd a second) is put
+    /// beside the anchor by the follow layer's teleport (`BotAI::RegroupUnstick`).
+    constexpr float BOT_DUNGEON_REGROUP_GAIN_YD = 5.0f;
+    constexpr uint32 BOT_DUNGEON_REGROUP_STUCK_MS = 6000;
     /// The *human leash*. The gather hold above waits for the
     /// *party*; a person inside it is a different fact with a different rule,
     /// because she has no compiled route to fall back on and no server-side
@@ -493,6 +499,10 @@ namespace
     ///     (the march's emit sites run every tick, and a path is not free);
     ///   * how often the straight spline is re-emitted while the hop lasts.
     constexpr uint32 BOT_DUNGEON_NAV_CROSS_DEADLINE_MS = 12000;
+    /// A link whose crossing the walk validator refused from inside its mouth is neither crossed nor approached by that
+    /// bot again for this long: its geometry does not change, and a shorter cooldown walked a follower round the
+    /// mouths of a ledge's drop links, refused at each, without end.
+    constexpr uint32 BOT_DUNGEON_NAV_REFUSED_COOLDOWN_MS = 120000;
     // A `use` crossing walks to the object, uses it and waits out the server's script (Den of Nalorakk: the
     // meditation is 3 s, then the teleport): 45 s from the commit.
     constexpr uint32 BOT_DUNGEON_NAV_USE_DEADLINE_MS = 45000;
@@ -4047,17 +4057,42 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         || swimLink);
 
     // The hop is a deliberate jump/drop along a straight spline: its line must clear geometry at knee
-    // and head height (BotWalkValidator, Jump). A refused link is not launched; its cooldown still applies.
+    // and head height (BotWalkValidator, Jump). A refused link is not launched, and is not taken or approached by this
+    // bot again for BOT_DUNGEON_NAV_REFUSED_COOLDOWN_MS.
+    // A `drop` hop's first leg is a walk on the bot's own floor to the edge: it is judged by the ground rules like any
+    // walked leg, and only the drop from the near mouth to the far mouth as a jump. Judged as one jump line from where
+    // the bot stands, the knee ray ran into the rise between a bot on the ledge behind the mouth and the edge.
     {
         BotWalkValidator::Mode const walkMode = BotWalkValidator::CurrentMode();
         if (chosen->UseType == 0 && walkMode != BotWalkValidator::Mode::Off && !bot->GetTransport() && !bot->GetVehicle())
         {
-            Movement::PointsArray hopPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(farX, farY, farZ) };
-            if (viaMouth)
-                hopPath.insert(hopPath.begin() + 1, G3D::Vector3(nearX, nearY, nearZ));
-            BotWalkValidator::Options walkOptions;
-            walkOptions.Jump = !walkLink;
-            BotWalkValidator::Result const verdict = BotWalkValidator::Validate(bot, hopPath, walkOptions);
+            BotWalkValidator::Result verdict;
+            char const* leg = "hop";
+            if (dropLink && viaMouth)
+            {
+                Movement::PointsArray const walkPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(nearX, nearY, nearZ) };
+                BotWalkValidator::Options walkOptions;
+                verdict = BotWalkValidator::Validate(bot, walkPath, walkOptions);
+                leg = "walk_to_mouth";
+                if (verdict.Ok())
+                {
+                    Movement::PointsArray const dropPath = { G3D::Vector3(nearX, nearY, nearZ), G3D::Vector3(farX, farY, farZ) };
+                    BotWalkValidator::Options dropOptions;
+                    dropOptions.Jump = true;
+                    dropOptions.FromPath = true;
+                    verdict = BotWalkValidator::Validate(bot, dropPath, dropOptions);
+                    leg = "drop";
+                }
+            }
+            else
+            {
+                Movement::PointsArray hopPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(farX, farY, farZ) };
+                if (viaMouth)
+                    hopPath.insert(hopPath.begin() + 1, G3D::Vector3(nearX, nearY, nearZ));
+                BotWalkValidator::Options walkOptions;
+                walkOptions.Jump = !walkLink;
+                verdict = BotWalkValidator::Validate(bot, hopPath, walkOptions);
+            }
             if (!verdict.Ok())
             {
                 BotEvent("Travel", "navlink", "cross").Bot(bot).Str("via", "dungeon").UInt("link", chosen->Id)
@@ -4065,11 +4100,22 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
                     .Str("result", walkMode == BotWalkValidator::Mode::Enforce ? "refused" : "would_refuse")
                     .Str("reason", reason ? reason : "")
                     .Real("from_x", bx).Real("from_y", by).Real("from_z", bz)
+                    .Real("near_x", nearX).Real("near_y", nearY).Real("near_z", nearZ)
                     .Real("far_x", farX).Real("far_y", farY).Real("far_z", farZ)
+                    .Str("leg", leg).UInt("segment", verdict.Segment).Real("at_x", verdict.X).Real("at_y", verdict.Y)
+                    .Real("ground_z", verdict.GroundZ).Real("line_z", verdict.LineZ).Real("detail", verdict.Detail)
                     .Str("why", BotWalkValidator::ReasonName(verdict.Why)).Emit();
                 if (walkMode == BotWalkValidator::Mode::Enforce)
                 {
-                    cooldowns[chosen->Id] = now + cooldownMs;
+                    cooldowns[chosen->Id] = now + std::max(cooldownMs, BOT_DUNGEON_NAV_REFUSED_COOLDOWN_MS);
+                    // An approach that led into this mouth ends here, not at the next ask's in_mouth row.
+                    if (auto const held = _navApproach.find(bot->GetGUID()); held != _navApproach.end() && held->second.LinkId == chosen->Id)
+                    {
+                        BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", chosen->Id)
+                            .Str("result", "refused").Str("reason", reason ? reason : "")
+                            .Real("to_mouth", bot->GetExactDist(held->second.Nx, held->second.Ny, held->second.Nz)).Emit();
+                        _navApproach.erase(held);
+                    }
                     return false;
                 }
             }
@@ -11118,10 +11164,47 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     {
         clock.SinceMs = 0;
         clock.TimedOut = false;
+        run.RegroupGain.clear();
         return PartyHoldDecision::Advance;
     }
 
     float const gatherRadius = GatherRadiusFor(bot);
+
+    // A member that does not come is recovered instead of waited for: a living bot member out of combat, beyond the
+    // gather radius, not mid-hop and not being teleported, whose distance to the anchor has not fallen by
+    // BOT_DUNGEON_REGROUP_GAIN_YD within BOT_DUNGEON_REGROUP_STUCK_MS (a ledge a knockback threw it onto, a navmesh
+    // island, a walk that turns round between the mouths of links it cannot cross) gets the follow layer's bounded
+    // teleport to the anchor. A member that walks toward the anchor gains every second and is waited for.
+    if (!bot->IsInCombat())
+        if (Group* const group = bot->GetGroup())
+        {
+            std::set<ObjectGuid> seen;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || member == bot || !member->IsInWorld() || member->GetMap() != bot->GetMap() || !member->IsAlive()
+                    || IsRealPlayer(member) || member->IsInCombat() || member->IsBeingTeleported() || IsCrossing(member))
+                    continue;
+                float const yd = bot->GetExactDist(member);
+                if (yd <= gatherRadius)
+                    continue;
+                seen.insert(member->GetGUID());
+                Run::LinkHoldGain& g = run.RegroupGain[member->GetGUID()];
+                if (!g.BestMs || yd < g.BestYd - BOT_DUNGEON_REGROUP_GAIN_YD)
+                {
+                    g.BestYd = yd;
+                    g.BestMs = now ? now : 1;
+                    continue;
+                }
+                if (getMSTimeDiff(g.BestMs, now) < BOT_DUNGEON_REGROUP_STUCK_MS)
+                    continue;
+                g.BestMs = 0;
+                if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()))
+                    ai->RegroupUnstick(bot, getMSTimeDiff(clock.SinceMs ? clock.SinceMs : now, now), holdName);
+            }
+            for (auto it = run.RegroupGain.begin(); it != run.RegroupGain.end();)
+                it = seen.count(it->first) ? std::next(it) : run.RegroupGain.erase(it);
+        }
 
     // The hold is *bounded*: an unbounded hold stalls the run for good
     // when a member is frozen by the questing layer. The

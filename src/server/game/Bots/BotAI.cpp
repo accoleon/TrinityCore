@@ -1527,6 +1527,13 @@ namespace
     constexpr uint32 BOT_STALL_MS = 30000;
     constexpr uint32 BOT_STALL_LINK_ASK_MS = 2500;
     constexpr float BOT_STALL_ANCHOR_JUMP_YD = 15.0f;
+    /// A stranded follower: its own path to the goal is NOPATH, or INCOMPLETE short of the polygon cap with its end more
+    /// than BOT_STALL_NEAR_YD from the goal (a navmesh island it cannot walk off: a ledge a knockback threw it onto, a
+    /// shelf above a drop whose links refused it). No walk of its own gets it nearer, so it is stuck after
+    /// BOT_STALL_STRANDED_MS instead of BOT_STALL_MS, and its walking about on the island does not restart the window.
+    /// The pathfinder is asked at most every BOT_STALL_STRANDED_PROBE_MS.
+    constexpr uint32 BOT_STALL_STRANDED_MS = 5000;
+    constexpr uint32 BOT_STALL_STRANDED_PROBE_MS = 1000;
     /// A held approach is dropped when the follower stands this near its anchor.
     constexpr float BOT_STALL_APPROACH_NEAR_ANCHOR_YD = 15.0f;
 
@@ -2265,7 +2272,21 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
     _stallAnchorX = ax;
     _stallAnchorY = ay;
     _stallAnchorZ = az;
-    bool const moved = _stallBestMs && me->GetExactDist(_stallX, _stallY, _stallZ) > BOT_STALL_MOVE_YD;
+    if (_stallBestMs && !me->IsInCombat() && goalYd > BOT_STALL_NEAR_YD
+        && (!_stallStrandProbeMs || getMSTimeDiff(_stallStrandProbeMs, now) >= BOT_STALL_STRANDED_PROBE_MS))
+    {
+        _stallStrandProbeMs = now ? now : 1;
+        PathGenerator own(me);
+        own.CalculatePath(gx, gy, gz, false);
+        PathType const type = own.GetPathType();
+        G3D::Vector3 const end = own.GetActualEndPosition();
+        float const endGap = std::sqrt((end.x - gx) * (end.x - gx) + (end.y - gy) * (end.y - gy) + (end.z - gz) * (end.z - gz));
+        _stallStranded = (type & PATHFIND_NOPATH)
+            || ((type & PATHFIND_INCOMPLETE) && own.GetPolyLength() < MAX_PATH_LENGTH && endGap > BOT_STALL_NEAR_YD);
+    }
+    else if (!_stallBestMs || me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD)
+        _stallStranded = false;
+    bool const moved = _stallBestMs && !_stallStranded && me->GetExactDist(_stallX, _stallY, _stallZ) > BOT_STALL_MOVE_YD;
     if (me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD || anchorJumped || moved || !_stallBestMs
         || goalYd < _stallBestYd - BOT_STALL_GAIN_YD)
     {
@@ -2277,7 +2298,8 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
         return false;
     }
     uint32 const stalledMs = getMSTimeDiff(_stallBestMs, now);
-    if (stalledMs < BOT_STALL_MS)
+    uint32 const stallMs = _stallStranded ? BOT_STALL_STRANDED_MS : BOT_STALL_MS;
+    if (stalledMs < stallMs)
         return false;
 
     // An approach that made no progress is dropped and the follower goes to the teleport at once.
@@ -2288,7 +2310,7 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
         _stallBestMs = 0;
         return true;
     }
-    if (!approachDropped && stalledMs < BOT_STALL_MS + BOT_STALL_LINK_ASK_MS)
+    if (!approachDropped && stalledMs < stallMs + BOT_STALL_LINK_ASK_MS)
         return false;
 
     // ... else the teleport to the anchor's position.
@@ -2328,7 +2350,7 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
     ev.Bot(me);
     GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
     ev.Str("anchor", anchor->GetName()).Real("anchor_yd", std::sqrt((fx - ax) * (fx - ax) + (fy - ay) * (fy - ay) + (fz - az) * (fz - az)))
-        .Str("why", "stalled").Str("mode", "teleport").Bool("teleported", ok).UInt("hold_ms", stalledMs)
+        .Str("why", "stalled").Str("mode", "teleport").Bool("teleported", ok).UInt("hold_ms", stalledMs).Bool("stranded", _stallStranded)
         .Str("goal", goal == STALL_GOAL_APPROACH_MOUTH ? "approach_mouth" : goal == STALL_GOAL_CROSSED_MOUTH ? "crossed_mouth" : "anchor")
         .Real("goal_yd", goalYd).Real("best_yd", _stallBestYd)
         .Real("from_x", fx).Real("from_y", fy).Real("from_z", fz)
@@ -2337,6 +2359,41 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
         .Real("anchor_path_end_x", end.x).Real("anchor_path_end_y", end.y).Real("anchor_path_end_z", end.z)
         .Real("anchor_x", ax).Real("anchor_y", ay).Real("anchor_z", az).Emit();
     _stallBestMs = 0;
+    _stopUnreached = 0;
+    _stopCutSinceMs = 0;
+    _stop = FollowStop();
+    _stop.LastMs = now ? now : 1;
+    _anchorTrail.clear();
+    return true;
+}
+
+bool BotAI::RegroupUnstick(Player* anchor, uint32 heldMs, char const* hold)
+{
+    if (!anchor || !anchor->IsInWorld() || anchor->GetMap() != me->GetMap())
+        return false;
+    float const ax = anchor->GetPositionX(), ay = anchor->GetPositionY(), az = anchor->GetPositionZ();
+    float const fx = me->GetPositionX(), fy = me->GetPositionY(), fz = me->GetPositionZ();
+    float const anchorYd = std::sqrt((fx - ax) * (fx - ax) + (fy - ay) * (fy - ay) + (fz - az) * (fz - az));
+    // An anchor with no navmesh polygon within UNDERWORLD_POLY_YD stands off the mesh: a member put beside it is
+    // stranded with it.
+    BotSteer::PolyHit const atAnchor = BotSteer::NearestPoly(BotSteer::NavQuery(me->GetMap(), me->GetPhaseShift(), ax, ay),
+        ax, ay, az, { BotSteer::UNDERWORLD_POLY_YD }, BotSteer::UNDERWORLD_POLY_YD);
+    bool const anchorOnMesh = atAnchor.Found && atAnchor.Dist <= BotSteer::UNDERWORLD_POLY_YD;
+    bool const ok = anchorOnMesh && BotSteer::TeleportToSafeSpot(me, WorldLocation(me->GetMapId(), ax, ay, az, anchor->GetOrientation()));
+    Group const* group = me->GetGroup();
+    BotEvent ev("Group", "follow", "unstick");
+    ev.Bot(me);
+    GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+    ev.Str("anchor", anchor->GetName()).Real("anchor_yd", anchorYd).Str("why", "regroup").Str("mode", anchorOnMesh ? "teleport" : "hold")
+        .Str("reason", anchorOnMesh ? "" : "anchor_off_mesh").Str("hold", hold ? hold : "").Bool("teleported", ok).UInt("hold_ms", heldMs)
+        .Bool("stranded", _stallStranded).Real("from_x", fx).Real("from_y", fy).Real("from_z", fz)
+        .Real("anchor_x", ax).Real("anchor_y", ay).Real("anchor_z", az).Emit();
+    if (!ok)
+        return false;
+    uint32 const now = getMSTime();
+    sBotDungeonMgr->DropNavApproach(me, "regroup");
+    _stallBestMs = 0;
+    _stallStranded = false;
     _stopUnreached = 0;
     _stopCutSinceMs = 0;
     _stop = FollowStop();
