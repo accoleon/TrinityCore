@@ -4,7 +4,7 @@ bots-events.sqlite: every pull (Group.pull.pull pulling / cleared), each out-of-
 and the next pulling one, and in each walk the longest window in which the run's leader (the bot writing
 Group.lead.regroup) moved less than STILL_YD - the stall.
 
-usage: segments.py <bots-events.sqlite> [--from-encounter 3470] [--to-encounter 3421]
+usage: segments.py <bots-events.sqlite> [instance_id]
 """
 import json
 import math
@@ -16,19 +16,20 @@ STILL_YD = 3.0
 
 def main() -> int:
     path = sys.argv[1]
+    inst = int(sys.argv[2]) if len(sys.argv) > 2 else 1
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    t0 = db.execute("SELECT ended_ms FROM encounter WHERE encounter_id=3470 AND result='kill' ORDER BY id LIMIT 1").fetchone()
+    t0 = db.execute("SELECT ended_ms FROM encounter WHERE encounter_id=3470 AND result='kill' AND instance_id=? ORDER BY id LIMIT 1", (inst,)).fetchone()
     if not t0:
         print("no Nek'zali kill")
         return 1
     t0 = t0[0]
-    t1 = db.execute("SELECT opened_ms FROM encounter WHERE encounter_id=3421 AND opened_ms>? ORDER BY id LIMIT 1", (t0,)).fetchone()
+    t1 = db.execute("SELECT opened_ms FROM encounter WHERE encounter_id=3421 AND opened_ms>? AND instance_id=? ORDER BY id LIMIT 1", (t0, inst)).fetchone()
     t1 = t1[0] if t1 else None
-    leader = db.execute("SELECT guid FROM event WHERE feature='lead' AND type='regroup' AND t>? GROUP BY guid "
-                        "ORDER BY COUNT(*) DESC LIMIT 1", (t0,)).fetchone()[0]
+    leader = db.execute("SELECT guid FROM event WHERE feature='lead' AND type='regroup' AND t>? AND json_extract(payload,'$.instance_id')=? GROUP BY guid "
+                        "ORDER BY COUNT(*) DESC LIMIT 1", (t0, inst)).fetchone()[0]
     end = t1 or db.execute("SELECT MAX(t) FROM event").fetchone()[0]
     pulls = db.execute("SELECT t, payload FROM event WHERE subsystem='Group' AND feature='pull' AND type='pull' AND t BETWEEN ? AND ? "
-                       "ORDER BY t", (t0, end)).fetchall()
+                       "AND json_extract(payload,'$.instance_id')=? ORDER BY t", (t0, end, inst)).fetchall()
     pos = db.execute("SELECT t, x, y, z FROM event WHERE guid=? AND t BETWEEN ? AND ? AND x<>0 ORDER BY t", (leader, t0, end)).fetchall()
 
     def rel(t):
