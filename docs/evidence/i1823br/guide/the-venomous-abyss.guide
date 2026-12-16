@@ -42,7 +42,7 @@ walk 452 -13 511 2606 | the head of the ramp
 walk 479 -5.7 508.5 2606 | the ramp
 walk 512 0.4 484.8 2606 | the ramp, lower
 # The Deadly Venom pool (liquid 1294, surface z 466.2, spell 1315732) fills the floor at the foot of the ramp from x 542
-# to 561 across its width; the Pit of Fangs Causeway (gameobject 99138508, x 533.6..568.9, y -12..12, top z 467.8) spans
+# to 561 across its width; the Pit of Fangs Causeway (gameobject 99138508, x 528.3..574.2, y -15.7..15.7, top z 467.8) spans
 # it on the centre line. The floor point is the causeway's south end on the stair foot and the next its north end on the
 # platform edge, both dry: the leg between them runs on the causeway's top (PathGenerator puts a point on a liquid's
 # navmesh surface onto a gameobject floor over it), and a point in the pool would turn every leg back to the bank.

@@ -6,13 +6,16 @@
 -- The gap on the centre line y = 0: the stair foot ends at x 541.5 (z 468.0), the platform starts at x 561 (z 467.6;
 -- 468.6 at y +-12); the stair is about 30 yd wide (y -15..15).
 -- Display 127160 (FileDataID 8014772) is a 35.3 x 24.1 x 7.0 stone slab whose collision top sits at +2.91 over its
--- origin on its centre line and +3.34 at its corners: its long X axis along the gap (orientation 0), x 533.6..568.9,
--- y -12..12, centre-line top z 467.8, level with both edges. It is always there (type 5).
+-- origin on its centre line and +3.34 at its corners. At size 1.3 (45.9 x 31.3) it spans the gap as wide as the stair
+-- (a raid standing round a Hatchling of Vexhul over the causeway's edge at size 1 stepped off its 24 yd width): its
+-- long X axis along the gap (orientation 0), x 528.3..574.2, y -15.7..15.7, centre-line top z 467.8 (+3.78), level
+-- with both edges; its corners (+4.34, z 468.4) stay under the platform's floor (z 468.6) and the stair's.
+-- It is always there (type 5).
 DELETE FROM `gameobject_template` WHERE `entry` = 99138508;
 INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `ScriptName`, `VerifiedBuild`) VALUES
-(99138508, 5, 127160, 'Pit of Fangs Causeway', 1, '', 0);
+(99138508, 5, 127160, 'Pit of Fangs Causeway', 1.3, '', 0);
 
 SET @OGUID := 99823100;
 DELETE FROM `gameobject` WHERE `guid` = @OGUID;
 INSERT INTO `gameobject` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`position_x`,`position_y`,`position_z`,`orientation`,`rotation0`,`rotation1`,`rotation2`,`rotation3`,`spawntimesecs`,`animprogress`,`state`,`ScriptName`,`StringId`,`VerifiedBuild`) VALUES
-(@OGUID,99138508,3004,0,0,'14,15,16,17',0,0,0,-1,551.25,0,464.9,0,0,0,0,1,300,255,1,'',NULL,0);
+(@OGUID,99138508,3004,0,0,'14,15,16,17',0,0,0,-1,551.25,0,464.02,0,0,0,0,1,300,255,1,'',NULL,0);

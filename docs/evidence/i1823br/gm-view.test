@@ -1,0 +1,20 @@
+# The client character Andra as an invisible GM outside the raid, its camera on a raid member (.bots view):
+# the still of the causeway is taken through that viewpoint.
+key Escape
+sleep 1
+key Escape
+sleep 1
+key Return
+type .gm on
+key Return
+sleep 1
+key Return
+type .gm visible off
+key Return
+sleep 1
+key Return
+type .bots view Doukrath
+key Return
+sleep 4
+sleep 8
+shot view-start
