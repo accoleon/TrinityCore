@@ -223,7 +223,7 @@ namespace BotOrder
         ObjectGuid From;                // a taunt: the tank the boss is on
         std::string FromName;
         uint8 FromStacks = 0;           // a taunt: the swap aura's stacks `From` carries for the boss
-        std::string Why;                // a taunt: stacks | one_boss_each | held (a boss with no tank of the party)
+        std::string Why;                // a taunt: stacks | one_boss_each | held (a boss with no tank of the party) | opening
         float CloseYd = 0.0f;           // a taunt of a boss that holds its ground: from inside its melee reach less this
         float X = 0.0f;                 // a soak's impact or a home's spot
         float Y = 0.0f;

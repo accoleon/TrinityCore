@@ -23,6 +23,7 @@
 #include "ObjectGuid.h"
 #include <map>
 #include <optional>
+#include <set>
 
 class BotInstanceController;
 class Map;
@@ -34,7 +35,9 @@ class Map;
 ///   * Taunt: a boss whose tank is not the one the lane holds it on is taunted by that tank: a swap (the tank swap
 ///     aura's stacks on the boss's tank reached the rule's, never during a hold cast or a tank soak set), the taunt back
 ///     that leaves each tank one boss (a tank that holds none takes the boss it carries the fewest stacks of), or a boss
-///     no party tank holds. A boss that holds its ground is taunted from inside its melee reach less the rule's `close`;
+///     no party tank holds, and the opening taunt: at the pull each boss is taunted by its lane tank once, even when it
+///     is the boss's victim, so the boss's first swing finds the tank and not a damage dealer that opened on it. A boss
+///     that holds its ground is taunted from inside its melee reach less the rule's `close`;
 ///   * Soak: the tank a tank soak rule's impact is announced for (the script's pending impact of that spell, else the
 ///     caster's tank) stands in it until it lands; between two impacts of a set it holds by the last;
 ///   * Home: a still-home boss that its script holds farther from its home than its tank's melee reach: the tank waits
@@ -50,6 +53,8 @@ namespace BotTankOrders
         std::map<ObjectGuid, std::map<ObjectGuid, ObjectGuid>> Owner;   // bot-state: owner State - party -> boss -> tank
         std::map<ObjectGuid, uint32> SoakSetEndMs;                      // bot-state: owner State - tank -> getMSTime()
         std::map<ObjectGuid, uint32> LastTauntMs;                       // bot-state: owner State - boss -> getMSTime()
+        std::map<ObjectGuid, std::map<ObjectGuid, uint32>> PullMs;      // bot-state: owner State - party -> boss -> getMSTime() first planned
+        std::map<ObjectGuid, std::set<ObjectGuid>> Opened;              // bot-state: owner State - party -> bosses given their opening taunt
         uint32 LastPlanMs = 0;
     };
 

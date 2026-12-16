@@ -5307,6 +5307,19 @@ void SpellMgr::LoadSpellInfoCorrections()
     // ENDOF DARKFLAME CLEFT SPELLS
     //
 
+    // THE VENOMOUS ABYSS SPELLS
+    //
+
+    // Stone Breaker (Ithraz): the slam's damage on each player in it never misses (retail raid finder kills: every
+    // Stone Breaker hit lands); its DB2 DefenseType melee gives a boss's spell the melee miss roll otherwise.
+    ApplySpellFix({ 1310371 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx3 |= SPELL_ATTR3_ALWAYS_HIT;
+    });
+
+    // ENDOF THE VENOMOUS ABYSS SPELLS
+    //
+
     // Sanctification (Templar buff): "Multiple applications may overlap" - each Judgment's stack falls off 10 s after
     // that Judgment instead of every new stack refreshing the whole aura (DB2 SpellMisc has no Attributes15 bit for it)
     ApplySpellFix({ 433671 }, [](SpellInfo* spellInfo)
