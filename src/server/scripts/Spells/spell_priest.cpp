@@ -255,6 +255,17 @@ enum PriestSpells
     SPELL_PRIEST_IDOL_OF_YOGG_SARON                 = 373273,
     SPELL_PRIEST_IDOL_OF_YOGG_SARON_STACK           = 373276,
     SPELL_PRIEST_THING_FROM_BEYOND                  = 373277,
+    SPELL_PRIEST_IDOL_OF_NZOTH                      = 373280,
+    SPELL_PRIEST_HORRIFIC_VISIONS                   = 1243069,
+    SPELL_PRIEST_HORRIFIC_VISION_DAMAGE             = 1243105,
+    SPELL_PRIEST_VISION_OF_NZOTH_DAMAGE             = 1243106,
+    SPELL_PRIEST_HORRIFIC_VISION_INSANITY           = 1243113,
+    SPELL_PRIEST_VISION_OF_NZOTH_INSANITY           = 1243114,
+    SPELL_PRIEST_VOID_APPARITIONS_IDOLS             = 1264096,
+    SPELL_PRIEST_VOID_APPARITIONS_TENTACLE_SLAM     = 1264107,
+    SPELL_PRIEST_TORMENTED_SPIRITS                  = 391284,
+    SPELL_PRIEST_ENERGY_CYCLE                       = 453828,
+    SPELL_PRIEST_MADDENING_TENTACLES                = 1279353,
     SPELL_PRIEST_SHIELD_DISCIPLINE                  = 197045,
     SPELL_PRIEST_SHIELD_DISCIPLINE_EFFECT           = 47755,
     SPELL_PRIEST_SIN_AND_PUNISHMENT                 = 87204,
@@ -382,6 +393,108 @@ class RaidCheck
     private:
         Unit const* _caster;
 };
+
+// The custom argument of a Shadow Word: Madness cast by Maddening Tentacles: the percent of a cast's damage it deals.
+struct MaddeningTentaclesEffectiveness
+{
+    float Pct = 100.0f;
+};
+
+namespace ShadowIdols
+{
+    // Shadowy Apparitions (341491): one conjuring sends an apparition at every target afflicted by the caster's
+    // Vampiric Touch (341263 selects them).
+    void ConjureShadowyApparitions(Unit* caster)
+    {
+        if (!caster->HasAura(341491 /*Shadowy Apparitions*/))
+            return;
+        caster->CastSpell(caster, SPELL_PRIEST_SHADOWY_APPARITION_DUMMY, CastSpellExtraArgsInit{
+            .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS)
+        });
+    }
+
+    // Void Apparitions (1264096): every activated Idol effect conjures Shadowy Apparitions.
+    void OnIdolEffect(Unit* caster, char const* idol)
+    {
+        TC_LOG_INFO("spells.cast", "Shadow idol: {} activates {}", caster->GetName(), idol);
+        if (caster->HasAura(SPELL_PRIEST_VOID_APPARITIONS_IDOLS))
+            ConjureShadowyApparitions(caster);
+    }
+
+    // Idol of N'Zoth: the target sees a nightmare (Horrific Vision) or a vision of N'Zoth; each deals its damage to the
+    // target and grants Insanity over 3 sec.
+    void TriggerNzothVision(Unit* caster, Unit* target, bool visionOfNzoth)
+    {
+        caster->CastSpell(target, visionOfNzoth ? SPELL_PRIEST_VISION_OF_NZOTH_DAMAGE : SPELL_PRIEST_HORRIFIC_VISION_DAMAGE, TRIGGERED_FULL_MASK);
+        caster->CastSpell(caster, visionOfNzoth ? SPELL_PRIEST_VISION_OF_NZOTH_INSANITY : SPELL_PRIEST_HORRIFIC_VISION_INSANITY, TRIGGERED_FULL_MASK);
+        OnIdolEffect(caster, visionOfNzoth ? "Vision of N'Zoth" : "Horrific Vision");
+    }
+
+    // Idol of N'Zoth (373280): harmful casts add Horrific Visions (1243069) to the target. Crossing the talent's effect 0
+    // count (50) shows a Horrific Vision; reaching its effect 1 count (100) shows a Vision of N'Zoth and starts the count
+    // again from the overflow. A target with no stacks yet only gains them.
+    void AddHorrificVisions(Unit* caster, Unit* target, int32 stacks)
+    {
+        AuraEffect const* nightmare = caster->GetAuraEffect(SPELL_PRIEST_IDOL_OF_NZOTH, EFFECT_0);
+        AuraEffect const* vision = caster->GetAuraEffect(SPELL_PRIEST_IDOL_OF_NZOTH, EFFECT_1);
+        if (!nightmare || !vision || !target || stacks <= 0 || !caster->IsValidAttackTarget(target))
+            return;
+
+        Aura* visions = target->GetAura(SPELL_PRIEST_HORRIFIC_VISIONS, caster->GetGUID());
+        int32 const current = visions ? visions->GetStackAmount() : 0;
+        int32 const total = current + stacks;
+        auto setStacks = [&](int32 count)
+        {
+            if (count <= 0)
+            {
+                if (visions)
+                    visions->Remove();
+                return;
+            }
+            if (!visions)
+                visions = caster->AddAura(SPELL_PRIEST_HORRIFIC_VISIONS, target);
+            if (visions)
+            {
+                visions->SetStackAmount(uint8(std::min(count, 99)));
+                visions->RefreshDuration();
+            }
+        };
+
+        if (total < vision->GetAmount())
+            setStacks(total);
+        if (!current)
+            return;
+
+        if (current < nightmare->GetAmount() && total >= nightmare->GetAmount() && total < vision->GetAmount())
+            TriggerNzothVision(caster, target, false);
+        else if (total >= vision->GetAmount())
+        {
+            setStacks(total - vision->GetAmount());
+            TriggerNzothVision(caster, target, true);
+        }
+    }
+
+    // Void Apparitions (1264107): Tentacle Slam activates one Idol effect, drawn 3 Y'Shaarj, 4 Horrific Vision,
+    // 1 Vision of N'Zoth, 2 Thing from Beyond, 7 Void Tendril or Lasher in 17. The Shadowfiend of Y'Shaarj and the
+    // Void Tendril of C'Thun are not summoned here; their draw conjures the Void Apparitions only.
+    void TriggerRandomIdol(Unit* caster, Unit* target)
+    {
+        uint32 const draw = urand(0, 16);
+        if (draw < 3)
+            OnIdolEffect(caster, "Idol of Y'Shaarj (Shadowfiend not summoned)");
+        else if (draw < 7)
+            TriggerNzothVision(caster, target, false);
+        else if (draw < 8)
+            TriggerNzothVision(caster, target, true);
+        else if (draw < 10)
+        {
+            caster->CastSpell(caster, SPELL_PRIEST_THING_FROM_BEYOND, TRIGGERED_FULL_MASK);
+            OnIdolEffect(caster, "Thing from Beyond");
+        }
+        else
+            OnIdolEffect(caster, "Idol of C'Thun (Void Tendril not summoned)");
+    }
+}
 
 // 108945 - Angelic Bulwark
 class spell_pri_angelic_bulwark : public AuraScript
@@ -2504,11 +2617,16 @@ class spell_pri_mind_flay_insanity : public SpellScript
         return ValidateSpellInfo({ SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF });
     }
 
-    // The cast spends one stack of the Mind Flay: Insanity buff that put it on the button.
+    // The cast spends one stack of the Mind Flay: Insanity buff that put it on the button. Energy Cycle (453828): the
+    // cast has its effect 1 chance to conjure Shadowy Apparitions.
     void HandleAfterCast() const
     {
-        if (Aura* buff = GetCaster()->GetAura(SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF))
+        Unit* caster = GetCaster();
+        if (Aura* buff = caster->GetAura(SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF))
             buff->ModStackAmount(-1);
+        if (AuraEffect const* energyCycle = caster->GetAuraEffect(SPELL_PRIEST_ENERGY_CYCLE, EFFECT_1))
+            if (roll_chance(energyCycle->GetAmount()))
+                ShadowIdols::ConjureShadowyApparitions(caster);
     }
 
     void Register() override
@@ -3337,7 +3455,7 @@ class spell_pri_mind_devourer : public SpellScript
 };
 
 // 373204 - Mind Devourer (Aura)
-// Attached to 335467 - Devouring Plague
+// Attached to 335467 - Shadow Word: Madness
 class spell_pri_mind_devourer_buff_aura : public AuraScript
 {
     void CalculateDamage(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
@@ -3347,13 +3465,16 @@ class spell_pri_mind_devourer_buff_aura : public AuraScript
 
     void Register() override
     {
-        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_pri_mind_devourer_buff_aura::CalculateDamage, EFFECT_1, SPELL_AURA_PERIODIC_LEECH);
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_pri_mind_devourer_buff_aura::CalculateDamage, EFFECT_2, SPELL_AURA_PERIODIC_LEECH);
     }
 
 public:
     SpellEffectValue DamageIncrease = 0.0;
 };
 
+// The cast's damage change (Mind Devourer's increase, or the Maddening Tentacles percent) applies to the instant damage
+// and is handed to the periodic aura it applies or refreshes. A Maddening Tentacles application keeps the full value of
+// a Shadow Word: Madness already on the target.
 class spell_pri_mind_devourer_buff : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -3363,11 +3484,19 @@ class spell_pri_mind_devourer_buff : public SpellScript
 
     void OnPrecast() override
     {
+        if (MaddeningTentaclesEffectiveness const* tentacles = std::any_cast<MaddeningTentaclesEffectiveness>(&GetSpell()->m_customArg))
+        {
+            _fromTentacles = true;
+            _damageIncrease = tentacles->Pct - 100.0f;
+            return;
+        }
+
         AuraEffect const* mindDevourer = GetCaster()->GetAuraEffect(SPELL_PRIEST_MIND_DEVOURER_AURA, EFFECT_1);
         if (!mindDevourer || !GetSpell()->m_appliedMods.contains(mindDevourer->GetBase()))
             return;
 
         _damageIncrease = mindDevourer->GetAmount();
+        _consumesMindDevourer = true;
     }
 
     void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
@@ -3375,25 +3504,34 @@ class spell_pri_mind_devourer_buff : public SpellScript
         AddPct(pctMod, _damageIncrease);
     }
 
+    void HandleBeforeHit(SpellMissInfo /*missInfo*/)
+    {
+        if (Unit* target = GetHitUnit())
+            _targetHadMadness = target->HasAura(GetSpellInfo()->Id, GetCaster()->GetGUID());
+    }
+
     void ModifyAuraValueAndRemoveBuff(SpellEffIndex /*effIndex*/) const
     {
-        if (!_damageIncrease)
-            return;
+        if (!(_fromTentacles && _targetHadMadness))
+            if (Aura* madness = GetHitAura())
+                if (spell_pri_mind_devourer_buff_aura* script = madness->GetScript<spell_pri_mind_devourer_buff_aura>())
+                    script->DamageIncrease = _damageIncrease;
 
-        if (Aura* devouringPlague = GetHitAura())
-            if (spell_pri_mind_devourer_buff_aura* script = devouringPlague->GetScript<spell_pri_mind_devourer_buff_aura>())
-                script->DamageIncrease = _damageIncrease;
-
-        GetCaster()->RemoveAurasDueToSpell(SPELL_PRIEST_MIND_DEVOURER_AURA);
+        if (_consumesMindDevourer)
+            GetCaster()->RemoveAurasDueToSpell(SPELL_PRIEST_MIND_DEVOURER_AURA);
     }
 
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_pri_mind_devourer_buff::CalculateDamage);
-        OnEffectHitTarget += SpellEffectFn(spell_pri_mind_devourer_buff::ModifyAuraValueAndRemoveBuff, EFFECT_1, SPELL_EFFECT_APPLY_AURA);
+        BeforeHit += BeforeSpellHitFn(spell_pri_mind_devourer_buff::HandleBeforeHit);
+        OnEffectHitTarget += SpellEffectFn(spell_pri_mind_devourer_buff::ModifyAuraValueAndRemoveBuff, EFFECT_2, SPELL_EFFECT_APPLY_AURA);
     }
 
     SpellEffectValue _damageIncrease = 0.0;
+    bool _fromTentacles = false;
+    bool _consumesMindDevourer = false;
+    bool _targetHadMadness = false;
 };
 
 // 390686 - Painful Punishment
@@ -5072,6 +5210,119 @@ public:
     }
 };
 
+// 391284 - Tormented Spirits
+// Shadow Word: Pain damage (its impact and its ticks) has a chance to conjure Shadowy Apparitions. The chance falls with
+// the number of targets the caster's Shadow Word: Pain is on (divided by that number to the 0.9th power) and a critical
+// strike raises it by effect 0 percent. The base chance is not in the client data: 13 percent, SimulationCraft's value.
+class spell_pri_tormented_spirits : public AuraScript
+{
+    static constexpr float BaseChance = 13.0f;
+    static constexpr float SearchRange = 60.0f;
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!damage || !damage->GetDamage() || !eventInfo.GetSpellInfo() || eventInfo.GetSpellInfo()->Id != SPELL_PRIEST_SHADOW_WORD_PAIN)
+            return false;
+
+        Unit* caster = eventInfo.GetActor();
+        std::list<Unit*> enemies;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, SearchRange);
+        Trinity::UnitListSearcher searcher(caster, enemies, check);
+        Cell::VisitAllObjects(caster, searcher, SearchRange);
+        size_t const afflicted = std::max<size_t>(1, std::ranges::count_if(enemies, [caster](Unit const* enemy)
+        {
+            return enemy->HasAura(SPELL_PRIEST_SHADOW_WORD_PAIN, caster->GetGUID());
+        }));
+
+        float chance = BaseChance / std::pow(float(afflicted), 0.9f);
+        if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
+            AddPct(chance, aurEff->GetAmount());
+        return roll_chance(chance);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        ShadowIdols::ConjureShadowyApparitions(eventInfo.GetActor());
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pri_tormented_spirits::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pri_tormented_spirits::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 373280 - Idol of N'Zoth
+// Horrific Visions per harmful cast at its target: Shadow Word: Madness 12, Void Volley 10, Voidform 10, Mind Blast 6,
+// Vampiric Touch 4, Shadow Word: Death 4, Shadow Word: Pain 3; per tick: Void Torrent 2, Mind Flay and Mind Flay:
+// Insanity 1 (SimulationCraft's counts; the client data has none).
+class spell_pri_idol_of_nzoth : public AuraScript
+{
+    static int32 CastStacks(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case SPELL_PRIEST_DEVOURING_PLAGUE: return 12;
+            case 1242173: /*Void Volley*/       return 10;
+            case 228260:  /*Voidform*/          return 10;
+            case SPELL_PRIEST_MIND_BLAST:       return 6;
+            case SPELL_PRIEST_VAMPIRIC_TOUCH:   return 4;
+            case SPELL_PRIEST_SHADOW_WORD_DEATH: return 4;
+            case SPELL_PRIEST_SHADOW_WORD_PAIN: return 3;
+            default:                            return 0;
+        }
+    }
+
+    static int32 TickStacks(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case 263165: /*Void Torrent*/       return 2;
+            case 15407:  /*Mind Flay*/          return 1;
+            case 391403: /*Mind Flay: Insanity*/ return 1;
+            default:                            return 0;
+        }
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+
+        if (!(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST))
+        {
+            _stacks = TickStacks(spellInfo->Id);
+            _target = eventInfo.GetActionTarget();
+        }
+        else
+        {
+            _stacks = CastStacks(spellInfo->Id);
+            _target = nullptr;
+            if (Spell const* spell = eventInfo.GetProcSpell())
+                _target = spell->m_targets.GetUnitTarget();
+            if (!_target)
+                _target = ObjectAccessor::GetUnit(*eventInfo.GetActor(), eventInfo.GetActor()->GetTarget());
+        }
+        return _stacks > 0 && _target;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        ShadowIdols::AddHorrificVisions(eventInfo.GetActor(), _target, _stacks);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pri_idol_of_nzoth::CheckProc);
+        OnProc += AuraProcFn(spell_pri_idol_of_nzoth::HandleProc);
+    }
+
+    int32 _stacks = 0;
+    Unit* _target = nullptr;
+};
+
 // 341263 - Shadowy Apparition (Dummy)
 class spell_pri_shadowy_apparition_dummy : public SpellScript
 {
@@ -5166,6 +5417,7 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
         caster->RemoveAurasDueToSpell(SPELL_PRIEST_IDOL_OF_YOGG_SARON_STACK);
         caster->CastSpell(caster, SPELL_PRIEST_THING_FROM_BEYOND, TRIGGERED_FULL_MASK);
         TC_LOG_INFO("spells.cast", "Idol of Yogg-Saron: {} summons a Thing from Beyond", caster->GetName());
+        ShadowIdols::OnIdolEffect(caster, "Thing from Beyond");
     }
 
     void Register() override
@@ -6306,6 +6558,20 @@ class spell_pri_tentacle_slam : public SpellScript
 
             for (Unit* enemy : enemies)
                 caster->AddAura(SPELL_PRIEST_VAMPIRIC_TOUCH, enemy);
+
+            // After the Vampiric Touch: Maddening Tentacles (1279353) afflicts the target with Shadow Word: Madness at its
+            // effect 0 percent, and Void Apparitions (1264107) has its effect 0 chance to activate an Idol effect.
+            Unit* target = ObjectAccessor::GetUnit(*caster, targetGuid);
+            if (!target || !target->IsAlive() || !caster->IsValidAttackTarget(target))
+                return;
+            if (AuraEffect const* tentacles = caster->GetAuraEffect(SPELL_PRIEST_MADDENING_TENTACLES, EFFECT_0))
+                caster->CastSpell(target, SPELL_PRIEST_DEVOURING_PLAGUE, CastSpellExtraArgsInit{
+                    .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS),
+                    .CustomArg = MaddeningTentaclesEffectiveness{ float(tentacles->GetAmount()) }
+                });
+            if (AuraEffect const* idols = caster->GetAuraEffect(SPELL_PRIEST_VOID_APPARITIONS_TENTACLE_SLAM, EFFECT_0))
+                if (roll_chance(idols->GetAmount()))
+                    ShadowIdols::TriggerRandomIdol(caster, target);
         }, SlamDelay);
     }
 
@@ -6871,6 +7137,8 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_shadow_mend_periodic_damage);
     RegisterSpellScript(spell_pri_shadow_word_death);
     RegisterSpellScript(spell_pri_shadowy_apparitions);
+    RegisterSpellScript(spell_pri_tormented_spirits);
+    RegisterSpellScript(spell_pri_idol_of_nzoth);
     RegisterSpellScript(spell_pri_shadowy_apparition_dummy);
     RegisterSpellScript(spell_pri_surge_of_light);
     RegisterSpellScript(spell_pri_trail_of_light);
