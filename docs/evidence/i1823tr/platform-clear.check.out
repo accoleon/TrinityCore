@@ -3,5 +3,5 @@ PASS  2  log  3 >= 3  Pit of Fangs Door \(99138507\) at \(458.0, 0.0\) in instan
 PASS  3  log  3 >= 3  DungeonEncounter 3421\) NOT_STARTED -> IN_PROGRESS
 PASS  4  log  3 >= 3  DungeonEncounter 3421\) IN_PROGRESS -> DONE
 PASS  5  log  3 >= 3  boss pull: 'Vexhul' \(order [0-9]+\) in progress with
-FAIL  6  log  25 == 0  boss pull: trash alive at 'Vexhul'.*(Juggernaut|Seer|Infuser
+FAIL  6  log  8 == 0  boss pull: trash alive at 'Vexhul'.*(Juggernaut|Seer|Infuser
 check: 5 passed, 1 failed
