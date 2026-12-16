@@ -3389,6 +3389,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _stoneBreakerTarget = Position();
         _stoneBreakerSlam = 0;
         _stoneBreakerCastMs = 0;
+        _stoneBreakerCast = false;
         _fallingGlobs.clear();
         _emergenceHits.clear();
         RemovePlayerAuras();
@@ -3809,11 +3810,21 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         if (slam == 0)
                             StoneBreakerRoar(target);
                         _stoneBreakerCastMs = 1500;
+                        // The 1.5 s cast at the slam's point: its start shows the cast bar and Ithraz's slam (precast
+                        // SpellVisualAnim on the caster), its end the impact at the point. A refused cast lands as a
+                        // triggered slam at the point when its cast time is over.
+                        SpellCastResult const result = me->CastSpell(point, SPELL_STONE_BREAKER, CastSpellExtraArgs());
+                        _stoneBreakerCast = result == SPELL_CAST_OK;
+                        if (!_stoneBreakerCast)
+                            LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("Stone Breaker cast refused ({}): slam {} lands triggered",
+                                uint32(result), slam + 1));
                     }
                     break;
                 }
                 case EVENT_STONE_BREAKER_IMPACT:
-                    me->CastSpell(_stoneBreakerTarget, SPELL_STONE_BREAKER, Triggered());
+                    if (!_stoneBreakerCast)
+                        me->CastSpell(_stoneBreakerTarget, SPELL_STONE_BREAKER, Triggered());
+                    _stoneBreakerCast = false;
                     // A finished cast restarts the swing timer, as a cast with a cast bar does: the next slam's cast begins
                     // 2 s later, so Ithraz swings at nobody between the slams of a set.
                     _stoneBreakerCastMs = 0;
@@ -4025,6 +4036,7 @@ private:
     Position _stoneBreakerTarget;
     uint32 _stoneBreakerSlam = 0;
     uint32 _stoneBreakerCastMs = 0;
+    bool _stoneBreakerCast = false;
     std::set<ObjectGuid> _floodHit;
     std::deque<std::pair<uint32, Position>> _fallingGlobs;
     std::deque<std::pair<uint32, ObjectGuid>> _emergenceHits;
