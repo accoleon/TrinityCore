@@ -3,3 +3,6 @@ db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (217228,149555) 
 log Server.log "The Blood is Life: Liagletox.* summoned a Blood Beast, result 0" >= 3
 log Server.log "Raise Abomination: Liagletox.* raised an Abomination, result 0" >= 3
 log Server.log "Blood Beast: Liagletox.* stored [0-9]+ damage, Blood Eruption [0-9]+ result 0" >= 3
+log Server.log "Army of the Dead orders: Liagletox.* [1-9][0-9]* army ghouls, [0-9]+ Death Orders" >= 3
+log Server.log "Ruptured Viscera: Liagletox.* scheduled [1-9]" >= 3
+log Server.log "Commander of the Dead: Liagletox.* buff 1 empowered [1-9]" >= 3
