@@ -3238,11 +3238,12 @@ private:
 // (at the first slam Ithraz roars and knocks its tank back; the three slams land one after
 // another at three points of the platform its tank must stand in, or the slam strikes the whole raid), Coiling Ichor 50 s
 // (a pool of Congealed Gore where each debuff expires), Ravenous Feast 71 s. The twins' energy fills from the pull (and from
-// each emergence) to 100 in 162.5 s; at 100 they submerge (Ithraz showers the platform with venom), and 6 s later Vexhul rises
-// in the venom hole at the centre of the triangular platform ring and Ithraz begins Sanguine Storm; two sets run again 1 s
-// after the storm and the flood are over. Vexhul's Vile Flood (a 4 s cast, then 14 s of venom) starts on its tank and sweeps half a turn around the
-// platform, clockwise or counter-clockwise at random; then Vexhul returns to its spawn point. The twins otherwise fight
-// from their spawn points in the venom off the platform's edge and never move; their melee reaches the platform.
+// each emergence) to 100 in 162.5 s; at 100 they submerge (both shower their corner of the platform with venom that leaves
+// Noxious Slick), and 6 s later Ithraz rises in the venom off the next corner of the triangular platform ring and begins
+// Sanguine Storm while Vexhul rises in the venom hole at the centre; two sets run again 1 s after the storm and the flood
+// are over. Vexhul's Vile Flood (a 4 s cast, then 14 s of venom) starts on its tank and sweeps half a turn around the
+// platform, clockwise or counter-clockwise at random; then Vexhul rises beside Ithraz. The twins otherwise fight from the
+// venom off a corner's edge and never move; their melee reaches the platform.
 struct boss_twin_fangs : public VenomousAbyssBossAI
 {
     boss_twin_fangs(Creature* creature) : VenomousAbyssBossAI(creature)
@@ -3298,6 +3299,24 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     static constexpr uint32 FloodTickMs = 250;
     static constexpr float FloodTurnRate = float(M_PI) / 14.0f;
     static constexpr uint32 FloodAreaTrigger = 42841;
+    // Vile Flood is cast at Surge (265238, an invisible stalker), which turns round Vexhul with the torrent so the
+    // channel tracks it (retail raid finder kills: the begincast names no target, the cast and its aura land on Surge).
+    static constexpr uint32 NpcSurge = 265238;
+    static constexpr float SurgeRadius = 10.0f;
+
+    // The triangular platform ring round the centre pool: each corner's bearing from FloodCentre and how far its outer
+    // tip reaches (the collision floor at the platform's height along rays from the pool in 3 yd steps: tips at 84 yd
+    // toward 0 degrees, 72 yd toward 117 and 75 yd toward 245). The twins spawn in the venom off corner 0; each submerge
+    // showers the corner they stand at with Noxious Slick and brings them up at the next corner, so the third submerge
+    // leaves the whole platform slicked.
+    static constexpr float CornerBearings[3] = { 0.0f, 2.04f, 4.28f };
+    static constexpr float CornerReach[3] = { 84.0f, 72.0f, 75.0f };
+    // Submerge's venom: SlickImpacts impacts (6 yd each, each forming Noxious Slick, areatrigger 44108) per twin on the
+    // corner's platform, within SlickSpreadYd of a point SlickInsetYd in from the tip, on the twin's side of the corner.
+    static constexpr uint32 SlickImpacts = 8;
+    static constexpr float SlickSpreadYd = 20.0f;
+    static constexpr float SlickInsetYd = 18.0f;
+    static constexpr float PlatformZ = 468.4f;
 
     // How long a Sanguine Storm glob falls between its marked point and its impact.
     static constexpr uint32 SanguineStormFallMs = 2000;
@@ -3373,6 +3392,76 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _fallingGlobs.clear();
         _emergenceHits.clear();
         RemovePlayerAuras();
+        DespawnSurge();
+        _corner = 0;
+        Position const spawn = SpawnPosition();
+        if (me->GetHomePosition().GetExactDist2d(spawn) > 1.0f)
+        {
+            me->SetHomePosition(spawn);
+            me->NearTeleportTo(spawn);
+        }
+    }
+
+    Position SpawnPosition() const
+    {
+        return me->GetRespawnPosition();
+    }
+
+    // Where this twin stands at `corner`: its spawn's bearing and distance past corner 0's tip, carried to that corner.
+    Position CornerPosition(uint32 corner) const
+    {
+        Position const spawn = SpawnPosition();
+        float const offset = FloodCentre.GetAbsoluteAngle(spawn) - CornerBearings[0];
+        float const margin = FloodCentre.GetExactDist2d(spawn) - CornerReach[0];
+        float const bearing = CornerBearings[corner] + offset;
+        float const dist = CornerReach[corner] + margin;
+        Position pos(FloodCentre.GetPositionX() + dist * std::cos(bearing), FloodCentre.GetPositionY() + dist * std::sin(bearing),
+            spawn.GetPositionZ());
+        pos.SetOrientation(pos.GetAbsoluteAngle(FloodCentre));
+        return pos;
+    }
+
+    // Submerge: the venom showers this twin's side of `corner`; each impact forms Noxious Slick where it lands on the platform.
+    void ShowerCorner(uint32 corner)
+    {
+        float const side = FloodCentre.GetAbsoluteAngle(me) - CornerBearings[corner];
+        float const bearing = CornerBearings[corner] + std::clamp(Position::NormalizeOrientation(side + float(M_PI)) - float(M_PI), -0.35f, 0.35f);
+        float const dist = CornerReach[corner] - SlickInsetYd;
+        Position const center(FloodCentre.GetPositionX() + dist * std::cos(bearing), FloodCentre.GetPositionY() + dist * std::sin(bearing), PlatformZ);
+        uint32 cast = 0;
+        for (uint32 attempt = 0; attempt < SlickImpacts * 6 && cast < SlickImpacts; ++attempt)
+        {
+            Position const pos = RandomFloorPoint(me, center, 0.0f, SlickSpreadYd);
+            if (std::fabs(pos.GetPositionZ() - PlatformZ) > 1.5f)
+                continue;
+            CastAt(SPELL_SUBMERGE, pos);
+            ++cast;
+        }
+        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Submerge: {} Noxious Slick impact(s) on corner {} round ({:.1f}, {:.1f})",
+            me->GetName(), me->GetEntry(), cast, corner, center.GetPositionX(), center.GetPositionY()));
+    }
+
+    void DespawnSurge()
+    {
+        if (Creature* surge = ObjectAccessor::GetCreature(*me, _surge))
+            surge->DespawnOrUnsummon();
+        _surge.Clear();
+    }
+
+    // Surge stands SurgeRadius from Vexhul on the torrent's bearing.
+    void PlaceSurge(float bearing)
+    {
+        Position const pos(me->GetPositionX() + SurgeRadius * std::cos(bearing), me->GetPositionY() + SurgeRadius * std::sin(bearing),
+            me->GetPositionZ(), bearing);
+        if (Creature* surge = ObjectAccessor::GetCreature(*me, _surge))
+            surge->NearTeleportTo(pos);
+        else if (TempSummon* summon = me->SummonCreature(NpcSurge, pos, TEMPSUMMON_TIMED_DESPAWN, 30s))
+        {
+            summon->SetReactState(REACT_PASSIVE);
+            summon->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE | UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_IMMUNE_TO_NPC);
+            summon->SetDisableGravity(true);
+            _surge = summon->GetGUID();
+        }
     }
 
     void JustEngagedWith(Unit* who) override
@@ -3764,12 +3853,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                              EVENT_CAUSTIC_SPLASH })
                         events.CancelEvent(pending);
                     LogStage(me, DATA_TWIN_FANGS, "Stage One", "Submerge");
-                    if (!IsVexhul())
-                    {
-                        // The venom lands around three players.
-                        for (Player* player : RandomPlayers(me, 3))
-                            CastAt(SPELL_SUBMERGE, player->GetPosition());
-                    }
+                    ShowerCorner(_corner);
                     events.ScheduleEvent(EVENT_SUBMERGE_END, 6s);
                     break;
                 }
@@ -3778,6 +3862,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     _submerged = false;
                     _energyMs = 0;
                     me->SetPower(POWER_ENERGY, 0);
+                    // Both twins come up beside the next corner: Ithraz there at once, Vexhul after Vile Flood.
+                    _corner = (_corner + 1) % 3;
+                    me->SetHomePosition(CornerPosition(_corner));
                     if (IsVexhul())
                     {
                         // Vexhul rises in the centre hole; its globules spin the way the torrent will turn while it casts.
@@ -3791,7 +3878,11 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) rises at ({:.1f}, {:.1f}): Vile Flood turns {} from {}",
                             me->GetName(), me->GetEntry(), centre.GetPositionX(), centre.GetPositionY(),
                             _floodDirection > 0.0f ? "counter-clockwise" : "clockwise", floodTarget ? floodTarget->GetName() : std::string("nobody")));
-                        Cast(SPELL_VILE_FLOOD, floodTarget, false);
+                        PlaceSurge(centre.GetOrientation());
+                        if (Creature* surge = ObjectAccessor::GetCreature(*me, _surge))
+                            Cast(SPELL_VILE_FLOOD, surge, false);
+                        else
+                            Cast(SPELL_VILE_FLOOD, floodTarget, false);
                         NoteFloodSweep(centre.GetOrientation(), 0, 4000);
                         _floodTicks = 0;
                         _floodHit.clear();
@@ -3799,6 +3890,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     }
                     else
                     {
+                        me->NearTeleportTo(me->GetHomePosition());
+                        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) rises at corner {} ({:.1f}, {:.1f})", me->GetName(),
+                            me->GetEntry(), _corner, me->GetHomePosition().GetPositionX(), me->GetHomePosition().GetPositionY()));
                         Cast(SPELL_SANGUINE_STORM, me, true);
                         _stormImpacts = 0;
                         events.ScheduleEvent(EVENT_SANGUINE_STORM_IMPACT, 1s);
@@ -3825,6 +3919,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                             me->GetOrientation(), flood ? flood->GetOrientation() : -1.0f, me->GetVictim() ? me->GetVictim()->GetName() : std::string("none"));
                     }
                     me->SetFacingTo(bearing);
+                    PlaceSurge(bearing);
                     if (_floodTicks % 4 == 0)
                         NoteFloodSweep(bearing, elapsedMs, 1250);
                     std::vector<Player*> const inLine = PlayersInBearing(me, bearing, FloodReach(), float(M_PI) / 3.0f);
@@ -3841,7 +3936,10 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                             me->GetName(), me->GetEntry(), _floodHit.size()));
                         _flooding = false;
                         _offSpawnWaitMs = 1000;
+                        DespawnSurge();
                         me->NearTeleportTo(me->GetHomePosition());
+                        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) rises at corner {} ({:.1f}, {:.1f})", me->GetName(),
+                            me->GetEntry(), _corner, me->GetHomePosition().GetPositionX(), me->GetHomePosition().GetPositionY()));
                     }
                     break;
                 }
@@ -3917,6 +4015,8 @@ private:
     bool _offSpawnLogged = false;
     uint32 _offSpawnWaitMs = 0;
     ObjectGuid _floodTarget;
+    ObjectGuid _surge;
+    uint32 _corner = 0;
     uint32 _stormImpacts = 0;
     uint32 _feastStrikes = 0;
     uint32 _splashesLeft = 0;
