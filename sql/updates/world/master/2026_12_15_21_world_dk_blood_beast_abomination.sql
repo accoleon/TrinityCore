@@ -15,3 +15,9 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 DELETE FROM `spell_proc` WHERE `SpellId`=434261;
 INSERT INTO `spell_proc` (`SpellId`,`SchoolMask`,`SpellFamilyName`,`SpellFamilyMask0`,`SpellFamilyMask1`,`SpellFamilyMask2`,`SpellFamilyMask3`,`ProcFlags`,`ProcFlags2`,`SpellTypeMask`,`SpellPhaseMask`,`HitMask`,`AttributesMask`,`DisableEffectsMask`,`ProcsPerMinute`,`Chance`,`Cooldown`,`Charges`) VALUES
 (434261,32,0,0,0,0,0,0x50010,0,1,2,0,0,0,0,100,0,0);
+
+-- Lesser Ghoul summons: Army of the Dead orders in place of a 275430 ghoul, Ruptured Viscera as a ghoul expires.
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (275430,1294026) AND `ScriptName`='spell_dk_lesser_ghoul_summon';
+INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
+(275430,'spell_dk_lesser_ghoul_summon'),
+(1294026,'spell_dk_lesser_ghoul_summon');

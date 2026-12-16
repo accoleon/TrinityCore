@@ -4687,6 +4687,111 @@ class spell_dk_pact_of_the_sanlayn : public AuraScript
     }
 };
 
+// 275430 - Lesser Ghoul, 1294026 - Lesser Ghoul (Army of the Dead). While Army of the Dead 42650 is up a 275430 summon raises no
+// ghoul: every Army of the Dead ghoul executes its Orders instead, Epidemic Order 1300330 around itself when 3 or more enemies
+// stand within 8 yards of its target, else Death Order 1294264 on the target (SimulationCraft midnight
+// summon_lesser_ghoul_t::execute, lesser_ghoul_pet_t::trigger_orders). With Necromancer's Cunning 288848 a ghoul that expires
+// explodes in Ruptured Viscera 1247379 (lesser_ghoul_pet_t::dismiss); a putrefied ghoul is removed before that.
+class spell_dk_lesser_ghoul_summon : public SpellScript
+{
+    static constexpr uint32 SPELL_ARMY_OF_THE_DEAD = 42650;
+    static constexpr uint32 SPELL_ARMY_GHOUL = 1294026;
+    static constexpr uint32 SPELL_DEATH_ORDER = 1294264;
+    static constexpr uint32 SPELL_EPIDEMIC_ORDER = 1300330;
+    static constexpr uint32 SPELL_NECROMANCERS_CUNNING = 288848;
+    static constexpr uint32 SPELL_RUPTURED_VISCERA = 1247379;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_ARMY_OF_THE_DEAD, SPELL_ARMY_GHOUL, SPELL_DEATH_ORDER, SPELL_EPIDEMIC_ORDER, SPELL_NECROMANCERS_CUNNING,
+            SPELL_RUPTURED_VISCERA });
+    }
+
+    static std::vector<TempSummon*> ArmyGhouls(Unit* owner)
+    {
+        std::vector<TempSummon*> ghouls = spell_dk_lord_of_the_dead_impl::OwnedSummons(owner, NPC_DK_LESSER_GHOUL);
+        std::erase_if(ghouls, [](TempSummon const* ghoul) { return *ghoul->m_unitData->CreatedBySpell != SPELL_ARMY_GHOUL; });
+        return ghouls;
+    }
+
+    static uint32 EnemiesNear(Unit* owner, Unit* target)
+    {
+        std::list<Unit*> enemies;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(target, owner, 8.0f);
+        Trinity::UnitListSearcher searcher(target, enemies, check);
+        Cell::VisitAllObjects(target, searcher, 8.0f);
+        return uint32(std::ranges::count_if(enemies, [owner](Unit* enemy) { return enemy->IsAlive() && enemy->IsInCombatWith(owner); }));
+    }
+
+    void HandleSummon(SpellEffIndex effIndex)
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        if (GetSpellInfo()->Id == SPELL_ARMY_GHOUL || !caster->HasAura(SPELL_ARMY_OF_THE_DEAD))
+            return;
+        std::vector<TempSummon*> const army = ArmyGhouls(caster);
+        if (army.empty())
+            return;
+
+        PreventHitDefaultEffect(effIndex);
+        uint32 deathOrders = 0;
+        uint32 epidemicOrders = 0;
+        for (TempSummon* ghoul : army)
+        {
+            Unit* target = SelectOwnerTarget(ghoul, caster);
+            if (!target)
+                continue;
+            if (EnemiesNear(caster, target) >= 3)
+            {
+                ghoul->CastSpell(ghoul, SPELL_EPIDEMIC_ORDER, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+                ++epidemicOrders;
+            }
+            else
+            {
+                ghoul->CastSpell(target, SPELL_DEATH_ORDER, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+                ++deathOrders;
+            }
+        }
+        _ordered = true;
+        TC_LOG_DEBUG("spells.dk", "Army of the Dead orders: {} {} army ghouls, {} Death Orders, {} Epidemic Orders", caster->GetName(), army.size(),
+            deathOrders, epidemicOrders);
+    }
+
+    void ScheduleViscera() const
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        if (_ordered || !caster->HasAura(SPELL_NECROMANCERS_CUNNING))
+            return;
+        // A ghoul summoned this cast still holds the full duration; its timer is then lowered by 1 ms so a later cast in the same
+        // update does not schedule it again.
+        Milliseconds const duration(GetSpellInfo()->GetDuration());
+        uint32 scheduled = 0;
+        std::vector<TempSummon*> const ghouls = OwnedSummons(caster, NPC_DK_LESSER_GHOUL);
+        for (TempSummon* ghoul : ghouls)
+        {
+            if (ghoul->GetTimer() != duration || duration <= 500ms)
+                continue;
+            ghoul->ModifyTimer(-1ms);
+            ++scheduled;
+            ghoul->m_Events.AddEventAtOffset([ghoul]()
+            {
+                if (ghoul->IsAlive())
+                    ghoul->CastSpell(ghoul, SPELL_RUPTURED_VISCERA, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            }, duration - 300ms);
+        }
+        TC_LOG_DEBUG("spells.dk", "Ruptured Viscera: {} spell {} scheduled {} of {} ghouls", caster->GetName(), GetSpellInfo()->Id, scheduled, ghouls.size());
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_dk_lesser_ghoul_summon::HandleSummon, EFFECT_1, SPELL_EFFECT_SUMMON);
+        AfterCast += SpellCastFn(spell_dk_lesser_ghoul_summon::ScheduleViscera);
+    }
+
+    bool _ordered = false;
+};
+
 void AddSC_deathknight_spell_scripts()
 {
     RegisterSpellScript(spell_dk_frostwyrms_fury);
@@ -4775,6 +4880,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterCreatureAI(npc_dk_abomination);
     RegisterSpellScript(spell_dk_summon_owner_attack_power);
     RegisterSpellScript(spell_dk_pact_of_the_sanlayn);
+    RegisterSpellScript(spell_dk_lesser_ghoul_summon);
     RegisterSpellScript(spell_dk_outbreak);
     RegisterSpellScript(spell_dk_outbreak_aoe);
     RegisterSpellScript(spell_dk_epidemic_graveyard);

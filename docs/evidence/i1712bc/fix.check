@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_15_21_world_dk_blood_beast_abomination.sql'" == 1
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (217228,149555) AND ScriptName IN ('npc_dk_blood_beast','npc_dk_abomination')" == 2
+log Server.log "The Blood is Life: Liagletox.* summoned a Blood Beast, result 0" >= 3
+log Server.log "Raise Abomination: Liagletox.* raised an Abomination, result 0" >= 3
+log Server.log "Blood Beast: Liagletox.* stored [0-9]+ damage, Blood Eruption [0-9]+ result 0" >= 3
