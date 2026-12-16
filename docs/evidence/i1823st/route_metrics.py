@@ -24,8 +24,10 @@ for suf in suffixes:
     if not grp:
         print(f"raid {suf}: no regroup row"); continue
     group, inst = grp
+    # instance ids and group guids restart with the worldserver: rows count from the lead's own first row
+    first = con.execute("select min(t) from event where guid=?", (lead[0],)).fetchone()[0]
     died = con.execute("select min(t) from event where feature='pull' and type='kill' and json_extract(payload,'$.name')="
-                       "'Nek''zali the Soulcoiler' and json_extract(payload,'$.instance_id')=?", (inst,)).fetchone()[0]
+                       "'Nek''zali the Soulcoiler' and json_extract(payload,'$.instance_id')=? and t>?", (inst, first)).fetchone()[0]
     if not died:
         print(f"raid {suf}: Nek'zali not dead"); continue
     eng = con.execute("select min(t) from event where feature='pull' and type='engaged' and json_extract(payload,'$.name') in "
