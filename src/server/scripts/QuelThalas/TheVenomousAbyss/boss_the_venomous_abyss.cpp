@@ -3271,7 +3271,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         EVENT_VILE_FLOOD_DAMAGE,
         EVENT_SANGUINE_STORM_IMPACT,
         EVENT_CAUSTIC_SPLASH,
-        EVENT_STIR_THE_DEPTHS_WAVES
+        EVENT_STIR_THE_DEPTHS_WAVES,
+        EVENT_ENERGY_RESUME,
+        EVENT_ENRAGE_TICK
     };
 
     enum Groups : uint32
@@ -3287,8 +3289,34 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         return me->GetMap()->GetDifficultyID() == DIFFICULTY_LFR_NEW ? 7 : 3;
     }
 
-    // The twins' energy reaches 100 (the submerge) this long after the pull and after each emergence.
-    static constexpr uint32 EnergyFillMs = 162500;
+    // One difficulty's set schedule: when each ability of a set begins after the set's start, the set's length and how long
+    // the twins' energy takes to fill from 0 to 100 (it fills from the pull and again from the start of the sets that follow
+    // each submerge).
+    struct SetTimings
+    {
+        Milliseconds deluge, emergence, stirTheDepths;
+        Milliseconds stoneBreaker[3];
+        Milliseconds ichor, feast, length;
+        uint32 energyFillMs;
+    };
+    static constexpr SetTimings NormalTimings = { 10000ms, 41000ms, 58500ms, { 27500ms, 31000ms, 34500ms }, 50000ms, 71000ms, 76000ms, 162500 };
+    static constexpr SetTimings HeroicTimings = { 8900ms, 36700ms, 52200ms, { 25000ms, 28000ms, 31000ms }, 44400ms, 63300ms, 67750ms, 144500 };
+
+    // Raid finder, normal and mythic run the normal schedule.
+    SetTimings const& Timings() const
+    {
+        return me->GetMap()->GetDifficultyID() == DIFFICULTY_HEROIC_RAID ? HeroicTimings : NormalTimings;
+    }
+    uint32 EnergyFillMs() const { return Timings().energyFillMs; }
+
+    // The third time the energy fills the twins do not submerge: Vexhul's Caustic Rain and Ithraz's Sanguine Storm (the
+    // 600 s aura) strike every player every 3 s.
+    static constexpr uint32 EnrageFill = 3;
+    static constexpr Milliseconds EnrageTickInterval = 3s;
+    static constexpr uint32 SPELL_CAUSTIC_RAIN_ENRAGE = 1308801;
+    static constexpr uint32 SPELL_CAUSTIC_RAIN_DAMAGE = 1308835;
+    static constexpr uint32 SPELL_SANGUINE_STORM_ENRAGE = 1313532;
+    static constexpr uint32 SPELL_SANGUINE_STORM_ENRAGE_DAMAGE = 1313533;
     // The two sets after the submerge begin 1 s after Sanguine Storm's 18 s and Vile Flood's 4 s cast and 14 s torrent are
     // over (retail raid finder kills: the third set's abilities 187.5 s after the pull, the submerge ending at 168.5 s), so
     // no set ability turns Vexhul off the torrent.
@@ -3379,6 +3407,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _floodTicks = 0;
         _flooding = false;
         _submerged = false;
+        _enraged = false;
+        _fills = 0;
         _energyMs = 0;
         _offSpawnLogged = false;
         _stormImpacts = 0;
@@ -3480,22 +3510,39 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
         _energyMs = 0;
         _submerged = false;
+        _enraged = false;
+        _fills = 0;
     }
 
-    // The energy that submerges the twins: 100 after EnergyFillMs out of the venom.
+    // The energy fills over EnergyFillMs. It stays at 100 through the submerge and the emergence's Sanguine Storm and Vile
+    // Flood and restarts from 0 (EVENT_ENERGY_RESUME) when the sets resume. The first two fills submerge the twins, the
+    // third is the enrage.
     void UpdateEnergy(uint32 diff)
     {
-        if (_submerged)
+        if (_submerged || _enraged)
             return;
-        _energyMs = std::min<uint32>(_energyMs + diff, EnergyFillMs);
-        int32 const energy = int32(uint64(_energyMs) * 100 / EnergyFillMs);
+        uint32 const fillMs = EnergyFillMs();
+        _energyMs = std::min<uint32>(_energyMs + diff, fillMs);
+        int32 const energy = int32(uint64(_energyMs) * 100 / fillMs);
         if (me->GetPower(POWER_ENERGY) != energy)
             me->SetPower(POWER_ENERGY, energy);
-        if (energy >= 100)
+        if (energy < 100)
+            return;
+        if (++_fills >= EnrageFill)
+            StartEnrage();
+        else
         {
             _submerged = true;
             events.ScheduleEvent(EVENT_SUBMERGE, 0ms);
         }
+    }
+
+    void StartEnrage()
+    {
+        _enraged = true;
+        LogStage(me, DATA_TWIN_FANGS, "Stage One", "Enrage");
+        LogAbility(me, DATA_TWIN_FANGS, IsVexhul() ? SPELL_CAUSTIC_RAIN_ENRAGE : SPELL_SANGUINE_STORM_ENRAGE, nullptr, "enrage: every player every 3 s");
+        events.ScheduleEvent(EVENT_ENRAGE_TICK, EnrageTickInterval);
     }
 
     // The arc the torrent still sweeps from its bearing at `elapsedMs` to its end, shown to the bots until `showMs` from now:
@@ -3558,23 +3605,23 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     void ScheduleSet(Milliseconds offset, uint32 setsLeft)
     {
         _setsLeft = setsLeft;
+        SetTimings const& timings = Timings();
         if (IsVexhul())
         {
-            events.ScheduleEvent(EVENT_CAUSTIC_DELUGE, offset + 10s, GROUP_SET);
-            events.ScheduleEvent(EVENT_VENOMOUS_EMERGENCE, offset + 41s, GROUP_SET);
-            events.ScheduleEvent(EVENT_STIR_THE_DEPTHS, offset + 58500ms, GROUP_SET);
+            events.ScheduleEvent(EVENT_CAUSTIC_DELUGE, offset + timings.deluge, GROUP_SET);
+            events.ScheduleEvent(EVENT_VENOMOUS_EMERGENCE, offset + timings.emergence, GROUP_SET);
+            events.ScheduleEvent(EVENT_STIR_THE_DEPTHS, offset + timings.stirTheDepths, GROUP_SET);
         }
         else
         {
             _stoneBreakerSlam = 0;
-            events.ScheduleEvent(EVENT_STONE_BREAKER, offset + 27500ms, GROUP_SET);
-            events.ScheduleEvent(EVENT_STONE_BREAKER, offset + 31s, GROUP_SET);
-            events.ScheduleEvent(EVENT_STONE_BREAKER, offset + 34500ms, GROUP_SET);
-            events.ScheduleEvent(EVENT_COILING_ICHOR, offset + 50s, GROUP_SET);
-            events.ScheduleEvent(EVENT_RAVENOUS_FEAST, offset + 71s, GROUP_SET);
+            for (Milliseconds slam : timings.stoneBreaker)
+                events.ScheduleEvent(EVENT_STONE_BREAKER, offset + slam, GROUP_SET);
+            events.ScheduleEvent(EVENT_COILING_ICHOR, offset + timings.ichor, GROUP_SET);
+            events.ScheduleEvent(EVENT_RAVENOUS_FEAST, offset + timings.feast, GROUP_SET);
         }
         if (setsLeft > 1)
-            events.ScheduleEvent(EVENT_SET, offset + 76s, GROUP_SET);
+            events.ScheduleEvent(EVENT_SET, offset + timings.length, GROUP_SET);
     }
 
     void RemovePlayerAuras()
@@ -3868,11 +3915,23 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     events.ScheduleEvent(EVENT_SUBMERGE_END, 6s);
                     break;
                 }
-                case EVENT_SUBMERGE_END:
-                    LogStage(me, DATA_TWIN_FANGS, "Submerge", "Stage One");
-                    _submerged = false;
+                case EVENT_ENERGY_RESUME:
                     _energyMs = 0;
                     me->SetPower(POWER_ENERGY, 0);
+                    _submerged = false;
+                    break;
+                case EVENT_ENRAGE_TICK:
+                    if (me->IsAlive())
+                    {
+                        uint32 const damage = IsVexhul() ? SPELL_CAUSTIC_RAIN_DAMAGE : SPELL_SANGUINE_STORM_ENRAGE_DAMAGE;
+                        for (Player* player : LivingPlayers(me))
+                            me->CastSpell(player, damage, Triggered());
+                        events.ScheduleEvent(EVENT_ENRAGE_TICK, EnrageTickInterval);
+                    }
+                    break;
+                case EVENT_SUBMERGE_END:
+                    LogStage(me, DATA_TWIN_FANGS, "Submerge", "Stage One");
+                    events.ScheduleEvent(EVENT_ENERGY_RESUME, SetsAfterSubmerge);
                     // Both twins come up beside the next corner: Ithraz there at once, Vexhul after Vile Flood.
                     _corner = (_corner + 1) % 3;
                     me->SetHomePosition(CornerPosition(_corner));
@@ -4022,6 +4081,8 @@ private:
     float _floodDirection = 1.0f;
     bool _flooding = false;
     bool _submerged = false;
+    bool _enraged = false;
+    uint32 _fills = 0;
     uint32 _energyMs = 0;
     bool _offSpawnLogged = false;
     uint32 _offSpawnWaitMs = 0;
