@@ -1,0 +1,5 @@
+# Caustic Globule acceptance over one boot's wave of three Twin Fangs pulls: every globule formed is touched, none ruptures.
+log "areatrigger 42396 Caustic Globule #[0-9]+ formed" == 78
+log "casts 1289201 Caustic Globule on .* - contact: globule" == 78
+log "casts 1290338 Caustic Globule on none - rupture" == 0
+log "BotEncounterReport: encounter .*'The Twin Fangs'.* closed kill .* 0 deaths" == 3

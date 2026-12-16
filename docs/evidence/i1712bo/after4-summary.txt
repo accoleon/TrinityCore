@@ -1,0 +1,126 @@
+== after4-pull15 (encounter 15, instance 4)
+kill 183.2 s, band 160.2-200.3: in band; deaths 0
+globules formed 26, touched 26, ruptured 0; contacts vs reference 26: 1.00
+  taken  1294976 Toxic Fumes        333.2 k/s vs   356.3: 0.94 ok
+  taken        1 Melee               37.5 k/s vs    37.6: 1.00 ok
+  taken  1310371 Stone Breaker        6.0 k/s vs     7.8: 0.77 ok
+  taken  1289201 Caustic Globule      9.6 k/s vs    13.1: 0.74 low
+  1290480 from unavoidable stacks (1289201, 1308122): 81.7 k/s vs 92.7: 0.88 ok; every stack 0.61 low
+    source  1308122 Venomous Emergence   unavoidable n  50 ref  50 ratio 0.87 ok
+    source  1292807 Stir the Depths      avoidable   n   7 ref  38 ratio 0.16 low
+    source  1289201 Caustic Globule      unavoidable n  26 ref  26 ratio 0.87 ok
+    source  1293295 Corrosive Spit       avoidable   n  10 ref  13 ratio 0.67 low
+    source  1289994 Caustic Deluge       avoidable   n   3 ref  10 ratio 0.26 low
+    source  1294605 Vile Flood           avoidable   n   2 ref   0 ratio - high
+    source        - no source event      -           n   0 ref  11 ratio 0.00 missing
+    contact t=17.9s Sashegeln (dps Shaman-Enhancement) 682 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=18.2s Sashegeln (dps Shaman-Enhancement) 5197 ms after it formed, 4.4 yd, 1 stack(s) before
+    contact t=18.3s Shadaflelm (dps Shaman-Enhancement) 1845 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=18.4s Shadaflelm (dps Shaman-Enhancement) 3116 ms after it formed, 4.4 yd, 1 stack(s) before
+    contact t=18.7s Sashegeln (dps Shaman-Enhancement) 4941 ms after it formed, 4.4 yd, 2 stack(s) before
+    contact t=18.8s Sashegeln (dps Shaman-Enhancement) 4231 ms after it formed, 4.4 yd, 3 stack(s) before
+    contact t=19.2s Lougaem (dps Warrior-Arms) 1612 ms after it formed, 4.9 yd, 0 stack(s) before
+    contact t=19.3s Sharglouflou (dps Priest-Shadow) 4367 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=19.3s Sharglouflou (dps Priest-Shadow) 3637 ms after it formed, 4.4 yd, 1 stack(s) before
+    contact t=19.5s Sashegeln (dps Shaman-Enhancement) 2637 ms after it formed, 4.4 yd, 4 stack(s) before
+    contact t=19.6s Sashegeln (dps Shaman-Enhancement) 5432 ms after it formed, 4.4 yd, 5 stack(s) before
+    contact t=19.7s Vlunou (dps Druid-Feral) 3598 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=19.8s Sashegeln (dps Shaman-Enhancement) 6440 ms after it formed, 4.3 yd, 6 stack(s) before
+    contact t=92.5s Brardul (dps Paladin-Retribution) 2000 ms after it formed, 4.0 yd, 0 stack(s) before
+    contact t=92.8s Brardul (dps Paladin-Retribution) 2982 ms after it formed, 4.0 yd, 1 stack(s) before
+    contact t=93.2s Brardul (dps Paladin-Retribution) 0 ms after it formed, 3.4 yd, 4 stack(s) before
+    contact t=93.6s Brardul (dps Paladin-Retribution) 0 ms after it formed, 3.0 yd, 6 stack(s) before
+    contact t=93.9s Vlunou (dps Druid-Feral) 1869 ms after it formed, 3.9 yd, 1 stack(s) before
+    contact t=94.1s Traefoumian (healer Druid-Restoration) 5096 ms after it formed, 3.9 yd, 0 stack(s) before
+    contact t=94.2s Traefoumian (healer Druid-Restoration) 3238 ms after it formed, 4.0 yd, 1 stack(s) before
+    contact t=94.3s Traefoumian (healer Druid-Restoration) 4111 ms after it formed, 3.9 yd, 2 stack(s) before
+    contact t=94.4s Boushorth (dps Paladin-Retribution) 1609 ms after it formed, 4.0 yd, 0 stack(s) before
+    contact t=94.8s Boushorth (dps Paladin-Retribution) 3451 ms after it formed, 3.8 yd, 1 stack(s) before
+    contact t=95.4s Lougaem (dps Warrior-Arms) 3707 ms after it formed, 4.4 yd, 1 stack(s) before
+    contact t=95.5s Lougaem (dps Warrior-Arms) 3034 ms after it formed, 4.4 yd, 2 stack(s) before
+    contact t=97.0s Gelchanes (tank Warrior-Protection) 7656 ms after it formed, 3.7 yd, 0 stack(s) before
+  soakers: Sashegeln (dps Shaman-Enhancement) x7, Brardul (dps Paladin-Retribution) x4, Lougaem (dps Warrior-Arms) x3, Traefoumian (healer Druid-Restoration) x3, Shadaflelm (dps Shaman-Enhancement) x2, Sharglouflou (dps Priest-Shadow) x2, Vlunou (dps Druid-Feral) x2, Boushorth (dps Paladin-Retribution) x2, Gelchanes (tank Warrior-Protection) x1
+== after4-pull16 (encounter 16, instance 5)
+kill 170.6 s, band 160.2-200.3: in band; deaths 0
+globules formed 26, touched 26, ruptured 0; contacts vs reference 26: 1.00
+  taken  1294976 Toxic Fumes        330.3 k/s vs   356.3: 0.93 ok
+  taken        1 Melee               41.6 k/s vs    37.6: 1.11 ok
+  taken  1310371 Stone Breaker        8.2 k/s vs     7.8: 1.06 ok
+  taken  1289201 Caustic Globule      8.0 k/s vs    13.1: 0.61 low
+  1290480 from unavoidable stacks (1289201, 1308122): 69.1 k/s vs 92.7: 0.75 low; every stack 0.58 low
+    source  1308122 Venomous Emergence   unavoidable n  50 ref  50 ratio 0.94 ok
+    source  1292807 Stir the Depths      avoidable   n  36 ref  38 ratio 0.89 ok
+    source  1289201 Caustic Globule      unavoidable n  26 ref  26 ratio 0.94 ok
+    source  1293295 Corrosive Spit       avoidable   n   5 ref  13 ratio 0.36 low
+    source  1289994 Caustic Deluge       avoidable   n   6 ref  10 ratio 0.56 low
+    source  1294605 Vile Flood           avoidable   n   0 ref   0 ratio - ok
+    source        - no source event      -           n   0 ref  11 ratio 0.00 missing
+    contact t=16.4s Boushortha (dps Paladin-Retribution) 731 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=17.5s Boushortha (dps Paladin-Retribution) 663 ms after it formed, 4.4 yd, 1 stack(s) before
+    contact t=17.5s Boushortha (dps Paladin-Retribution) 2988 ms after it formed, 4.4 yd, 2 stack(s) before
+    contact t=17.7s Boushortha (dps Paladin-Retribution) 3959 ms after it formed, 4.4 yd, 3 stack(s) before
+    contact t=17.8s Boushortha (dps Paladin-Retribution) 1374 ms after it formed, 4.1 yd, 4 stack(s) before
+    contact t=18.1s Gortrudea (dps Druid-Balance) 3909 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=18.2s Gortrudea (dps Druid-Balance) 2135 ms after it formed, 4.4 yd, 1 stack(s) before
+    contact t=18.5s Dalitha (tank Warrior-Protection) 3596 ms after it formed, 4.8 yd, 0 stack(s) before
+    contact t=18.8s Gortrudea (dps Druid-Balance) 3477 ms after it formed, 4.4 yd, 2 stack(s) before
+    contact t=19.1s Gortrudea (dps Druid-Balance) 6108 ms after it formed, 4.4 yd, 3 stack(s) before
+    contact t=19.5s Gelchanesa (tank Warrior-Protection) 6166 ms after it formed, 4.9 yd, 0 stack(s) before
+    contact t=20.0s Livlaa (dps Shaman-Elemental) 2447 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=20.6s Varvotha (dps Mage-Arcane) 3454 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=89.8s Shadaflelma (dps Shaman-Enhancement) 0 ms after it formed, 3.4 yd, 1 stack(s) before
+    contact t=90.9s Boushortha (dps Paladin-Retribution) 0 ms after it formed, 2.9 yd, 7 stack(s) before
+    contact t=91.3s Boushortha (dps Paladin-Retribution) 0 ms after it formed, 3.4 yd, 9 stack(s) before
+    contact t=91.7s Boushortha (dps Paladin-Retribution) 0 ms after it formed, 1.7 yd, 11 stack(s) before
+    contact t=94.6s Rasarra (dps Paladin-Retribution) 1348 ms after it formed, 4.0 yd, 0 stack(s) before
+    contact t=94.6s Vlunoua (dps Druid-Feral) 5217 ms after it formed, 4.0 yd, 0 stack(s) before
+    contact t=94.8s Rasarra (dps Paladin-Retribution) 5839 ms after it formed, 4.0 yd, 1 stack(s) before
+    contact t=94.8s Theizaka (healer Monk-Mistweaver) 2403 ms after it formed, 4.0 yd, 0 stack(s) before
+    contact t=94.8s Gelchanesa (tank Warrior-Protection) 4312 ms after it formed, 3.7 yd, 1 stack(s) before
+    contact t=95.0s Theizaka (healer Monk-Mistweaver) 4815 ms after it formed, 4.0 yd, 1 stack(s) before
+    contact t=95.9s Traefoumiana (healer Druid-Restoration) 3868 ms after it formed, 4.0 yd, 1 stack(s) before
+    contact t=96.6s Traefoumiana (healer Druid-Restoration) 2962 ms after it formed, 3.9 yd, 2 stack(s) before
+    contact t=97.2s Liagletoxa (dps DeathKnight-Unholy) 4393 ms after it formed, 4.0 yd, 0 stack(s) before
+  soakers: Boushortha (dps Paladin-Retribution) x8, Gortrudea (dps Druid-Balance) x4, Gelchanesa (tank Warrior-Protection) x2, Rasarra (dps Paladin-Retribution) x2, Theizaka (healer Monk-Mistweaver) x2, Traefoumiana (healer Druid-Restoration) x2, Dalitha (tank Warrior-Protection) x1, Livlaa (dps Shaman-Elemental) x1, Varvotha (dps Mage-Arcane) x1, Shadaflelma (dps Shaman-Enhancement) x1, Vlunoua (dps Druid-Feral) x1, Liagletoxa (dps DeathKnight-Unholy) x1
+== after4-pull17 (encounter 17, instance 6)
+kill 188.1 s, band 160.2-200.3: in band; deaths 0
+globules formed 26, touched 26, ruptured 0; contacts vs reference 26: 1.00
+  taken  1294976 Toxic Fumes        332.9 k/s vs   356.3: 0.93 ok
+  taken        1 Melee               43.0 k/s vs    37.6: 1.14 ok
+  taken  1310371 Stone Breaker        6.2 k/s vs     7.8: 0.80 ok
+  taken  1289201 Caustic Globule      8.8 k/s vs    13.1: 0.67 low
+  1290480 from unavoidable stacks (1289201, 1308122): 87.5 k/s vs 92.7: 0.94 ok; every stack 0.88 ok
+    source  1308122 Venomous Emergence   unavoidable n  50 ref  50 ratio 0.85 ok
+    source  1292807 Stir the Depths      avoidable   n  58 ref  38 ratio 1.30 ok
+    source  1289201 Caustic Globule      unavoidable n  26 ref  26 ratio 0.85 ok
+    source  1293295 Corrosive Spit       avoidable   n   6 ref  13 ratio 0.39 low
+    source  1289994 Caustic Deluge       avoidable   n   1 ref  10 ratio 0.09 low
+    source  1294605 Vile Flood           avoidable   n   2 ref   0 ratio - high
+    source        - no source event      -           n   0 ref  11 ratio 0.00 missing
+    contact t=18.1s Shadaflelmb (dps Shaman-Enhancement) 2805 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=18.2s Vlunoub (dps Druid-Feral) 1765 ms after it formed, 3.7 yd, 0 stack(s) before
+    contact t=18.4s Vlunoub (dps Druid-Feral) 5346 ms after it formed, 4.4 yd, 1 stack(s) before
+    contact t=18.7s Vlunoub (dps Druid-Feral) 1835 ms after it formed, 4.3 yd, 2 stack(s) before
+    contact t=18.7s Sashegelnb (dps Shaman-Enhancement) 4591 ms after it formed, 4.3 yd, 0 stack(s) before
+    contact t=18.9s Brardulb (dps Paladin-Retribution) 5484 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=19.3s Brardulb (dps Paladin-Retribution) 3617 ms after it formed, 4.4 yd, 1 stack(s) before
+    contact t=19.3s Vlunoub (dps Druid-Feral) 3287 ms after it formed, 4.4 yd, 3 stack(s) before
+    contact t=19.4s Brardulb (dps Paladin-Retribution) 5642 ms after it formed, 4.4 yd, 2 stack(s) before
+    contact t=19.4s Vlunoub (dps Druid-Feral) 4891 ms after it formed, 4.4 yd, 4 stack(s) before
+    contact t=20.0s Boushorthb (dps Paladin-Retribution) 5052 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=20.4s Theizakb (healer Monk-Mistweaver) 3232 ms after it formed, 4.3 yd, 0 stack(s) before
+    contact t=20.5s Varvothb (dps Mage-Arcane) 2913 ms after it formed, 4.4 yd, 0 stack(s) before
+    contact t=90.5s Rasarrb (dps Paladin-Retribution) 0 ms after it formed, 3.5 yd, 1 stack(s) before
+    contact t=94.4s Sharglouflob (dps Priest-Shadow) 3438 ms after it formed, 3.9 yd, 2 stack(s) before
+    contact t=94.4s Liagletoxb (dps DeathKnight-Unholy) 2701 ms after it formed, 4.0 yd, 2 stack(s) before
+    contact t=94.6s Kiazothob (dps Mage-Frost) 5177 ms after it formed, 4.0 yd, 1 stack(s) before
+    contact t=94.7s Sharglouflob (dps Priest-Shadow) 4565 ms after it formed, 3.9 yd, 3 stack(s) before
+    contact t=94.9s Vlunoub (dps Druid-Feral) 1326 ms after it formed, 4.0 yd, 6 stack(s) before
+    contact t=95.0s Sharglouflob (dps Priest-Shadow) 5960 ms after it formed, 4.0 yd, 4 stack(s) before
+    contact t=95.0s Sharglouflob (dps Priest-Shadow) 2925 ms after it formed, 4.0 yd, 5 stack(s) before
+    contact t=95.5s Lougaemb (dps Warrior-Arms) 5747 ms after it formed, 3.9 yd, 3 stack(s) before
+    contact t=95.6s Lougaemb (dps Warrior-Arms) 2795 ms after it formed, 4.0 yd, 4 stack(s) before
+    contact t=96.2s Boushorthb (dps Paladin-Retribution) 2955 ms after it formed, 4.0 yd, 2 stack(s) before
+    contact t=96.3s Boushorthb (dps Paladin-Retribution) 3889 ms after it formed, 3.9 yd, 3 stack(s) before
+    contact t=99.0s Beteixb (dps Warlock-Demonology) 7712 ms after it formed, 4.0 yd, 1 stack(s) before
+  soakers: Vlunoub (dps Druid-Feral) x6, Sharglouflob (dps Priest-Shadow) x4, Brardulb (dps Paladin-Retribution) x3, Boushorthb (dps Paladin-Retribution) x3, Lougaemb (dps Warrior-Arms) x2, Shadaflelmb (dps Shaman-Enhancement) x1, Sashegelnb (dps Shaman-Enhancement) x1, Theizakb (healer Monk-Mistweaver) x1, Varvothb (dps Mage-Arcane) x1, Rasarrb (dps Paladin-Retribution) x1, Liagletoxb (dps DeathKnight-Unholy) x1, Kiazothob (dps Mage-Frost) x1, Beteixb (dps Warlock-Demonology) x1
