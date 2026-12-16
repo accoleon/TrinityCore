@@ -3812,20 +3812,50 @@ void ApplyCommanderOfTheDead(Unit* owner, Unit* summon)
         empowered->SetDuration(buff->GetDuration());
 }
 
-// Mastery: Dreadblade 77515 raises the critical strike damage of its owner's summons by the mastery's effect 6 percent
+// Mastery: Dreadblade 77515 raises the critical strike damage of its owner's summons by the mastery's effect 5 percent
 // (1250728) and Grave Mastery 1238900 by 1238902's percent; the summon holds both for its lifetime (SimulationCraft midnight
 // death_knight_pet_t::arise, mastery_dreadblade_crit, grave_mastery).
 void ApplyPetCritMastery(Unit* owner, Unit* summon)
 {
     if (!summon->IsAlive())
         return;
-    if (AuraEffect const* mastery = owner->GetAuraEffect(SPELL_MASTERY_DREADBLADE, EFFECT_6); mastery && !summon->HasAura(SPELL_MASTERY_DREADBLADE_PET_CRIT))
-        summon->CastSpell(summon, SPELL_MASTERY_DREADBLADE_PET_CRIT, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, int32(std::lround(mastery->GetAmount())) } }
-        });
+    if (AuraEffect const* mastery = owner->GetAuraEffect(SPELL_MASTERY_DREADBLADE, EFFECT_5); mastery && !summon->HasAura(SPELL_MASTERY_DREADBLADE_PET_CRIT))
+    {
+        // 1250728 has no points of its own: the owner's Dreadblade effect 5 (flat points to spell label 5503) gives them through
+        // the summon's spell modifier owner. A summon without one takes the effect's amount directly.
+        summon->CastSpell(summon, SPELL_MASTERY_DREADBLADE_PET_CRIT, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (AuraEffect* petCrit = summon->GetAuraEffect(SPELL_MASTERY_DREADBLADE_PET_CRIT, EFFECT_0); petCrit && petCrit->GetAmount() < 0.5f)
+            petCrit->ChangeAmount(mastery->GetAmount());
+    }
     if (owner->HasAura(SPELL_GRAVE_MASTERY_TALENT) && !summon->HasAura(SPELL_GRAVE_MASTERY_PET))
         summon->CastSpell(summon, SPELL_GRAVE_MASTERY_PET, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+}
+
+// The percent damage factors a summon's spell takes in Unit::SpellDamagePctDone, each with the auras that make it.
+void LogSummonDamageFactors(Unit const* summon, Unit const* owner, SpellInfo const* spellInfo, Unit const* victim, int32 damage, float pctMod)
+{
+    if (!sLog->ShouldLog("spells.dk", LOG_LEVEL_DEBUG))
+        return;
+    auto describe = [](Unit const* unit, AuraType type)
+    {
+        std::string text;
+        for (AuraEffect const* aurEff : unit->GetAuraEffectsByType(type))
+            text += Trinity::StringFormat("{}:{:.2f} ", aurEff->GetId(), aurEff->GetAmount());
+        return text;
+    };
+    float vers = 0.0f;
+    if (Player const* player = owner->ToPlayer())
+        vers = player->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + player->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY);
+    TC_LOG_DEBUG("spells.dk", "Summon damage: {} {} spell {} owner ap {:.0f} base {} scriptPct {:.4f} ownerSummon {:.4f} [{}] ownerPet [{}] summonSchool {:.4f} [{}] vers {:.2f} versus {:.4f} crit auras [{}]",
+        summon->GetEntry(), summon->GetGUID().GetCounter(), spellInfo->Id, owner->GetTotalAttackPowerValue(BASE_ATTACK), damage, pctMod,
+        owner->GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PCT_DONE_SUMMON), describe(owner, SPELL_AURA_MOD_DAMAGE_PCT_DONE_SUMMON),
+        describe(owner, SPELL_AURA_MOD_DAMAGE_PCT_DONE_PET),
+        summon->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, spellInfo->GetSchoolMask()), describe(summon, SPELL_AURA_MOD_DAMAGE_PERCENT_DONE),
+        vers, victim ? summon->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, victim->GetCreatureTypeMask()) : 1.0f,
+        describe(summon, SPELL_AURA_MOD_CRIT_DAMAGE_BONUS));
+    if (Player const* player = owner->ToPlayer())
+        TC_LOG_DEBUG("spells.dk", "Summon damage owner: {} str {:.0f} mastery {:.2f} rating {:.2f} auras [{}]", player->GetName(), player->GetStat(STAT_STRENGTH),
+            *player->m_activePlayerData->Mastery, player->GetRatingBonusValue(CR_MASTERY), describe(player, SPELL_AURA_MASTERY));
 }
 
 // A new summon takes its owner's pet critical strike auras and, while Dark Transformation's buff is up, Commander of the Dead.
@@ -3934,11 +3964,15 @@ void SummonMagus(Unit* caster, Milliseconds duration, char const* source)
     SummonLordIfReady(caster);
 }
 
-// Forbidden Sacrifice 1256576: `points` Mastery for its duration per application; applications overlap, so each one
-// adds its points and takes them back when its own duration ends.
-void AddForbiddenSacrifice(Unit* caster, int32 points)
+// Forbidden Sacrifice 1256576: `masteryPercent` of Mastery for its duration per application; applications overlap, so each
+// one adds its points and takes them back when its own duration ends.
+void AddForbiddenSacrifice(Unit* caster, float masteryPercent)
 {
     SpellInfo const* buffInfo = sSpellMgr->AssertSpellInfo(SPELL_FORBIDDEN_SACRIFICE, DIFFICULTY_NONE);
+    // The talent grants percent of the displayed Mastery; the buff holds Mastery points, the percent over Dreadblade's points
+    // per Mastery (effect 0 bonus coefficient).
+    float const pointsPerPercent = sSpellMgr->AssertSpellInfo(SPELL_MASTERY_DREADBLADE, DIFFICULTY_NONE)->GetEffect(EFFECT_0).BonusCoefficient;
+    float const points = pointsPerPercent > 0.0f ? masteryPercent / pointsPerPercent : masteryPercent;
     if (AuraEffect* buff = caster->GetAuraEffect(SPELL_FORBIDDEN_SACRIFICE, EFFECT_0))
     {
         buff->ChangeAmount(buff->GetAmount() + points);
@@ -3953,7 +3987,7 @@ void AddForbiddenSacrifice(Unit* caster, int32 points)
     caster->m_Events.AddEventAtOffset([caster, points]()
     {
         if (AuraEffect* buff = caster->GetAuraEffect(SPELL_FORBIDDEN_SACRIFICE, EFFECT_0))
-            if (buff->GetAmount() > points)
+            if (buff->GetAmount() > points + 0.001f)
                 buff->ChangeAmount(buff->GetAmount() - points);
     }, Milliseconds(buffInfo->GetMaxDuration()));
 }
@@ -3975,7 +4009,7 @@ void Putrefy(Unit* caster, Unit* target, char const* source)
         if (stacks > 0)
             caster->CastSpell(caster, SPELL_LESSER_GHOUL_STACKS, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
                 .AddSpellMod(SPELLVALUE_AURA_STACK, stacks));
-        AddForbiddenSacrifice(caster, int32(sacrifice->GetSpellInfo()->GetEffect(EFFECT_0).CalcValue(caster)));
+        AddForbiddenSacrifice(caster, sacrifice->GetSpellInfo()->GetEffect(EFFECT_0).CalcValue(caster));
     }
 }
 
@@ -4546,6 +4580,7 @@ class spell_dk_magus_of_the_dead_bolt : public SpellScript
             AddPct(pctMod, summon->AI()->GetData(DATA_LORD_MAGUS_SECONDS));
         if (GetSpellInfo()->Id == SPELL_MAGUS_NECROTIC_BOLT || GetSpellInfo()->Id == SPELL_LORD_NECROTIC_BOLT)
             ApplyClassSet4pc(owner, victim, EFFECT_0, pctMod);
+        LogSummonDamageFactors(summon, owner, GetSpellInfo(), victim, damage, pctMod);
     }
 
     void Register() override
@@ -4760,16 +4795,13 @@ private:
 };
 
 // 47468 - Claw (Risen Ghoul autocast): the ghoul strikes with Sweeping Claws 91778 while its Dark Transformation 1233448 is up and
-// with Claw 91776 otherwise. Each strike spends 40 of the ghoul's Energy, which regenerates 10 per second at its owner's haste
-// (SimulationCraft midnight base_ghoul_pet_t, ghoul_pet_t action list): the autocast waits that long before the next strike.
-// The ghoul takes its owner's pet critical strike auras.
+// with Claw 91776 otherwise; the strike spends its 40 Energy (SimulationCraft midnight ghoul_pet_t action list), so the autocast
+// waits for the Energy to regenerate. The ghoul takes its owner's pet critical strike auras.
 class spell_dk_ghoul_claw : public SpellScript
 {
     static constexpr uint32 SPELL_GHOUL_CLAW = 91776;
     static constexpr uint32 SPELL_SWEEPING_CLAWS = 91778;
     static constexpr uint32 SPELL_DARK_TRANSFORMATION = 1233448;
-    static constexpr float STRIKE_ENERGY = 40.0f;
-    static constexpr float ENERGY_PER_SECOND = 10.0f;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
@@ -4783,17 +4815,16 @@ class spell_dk_ghoul_claw : public SpellScript
         Unit* target = GetHitUnit();
         if (!target)
             return;
-        Unit* owner = caster->GetOwner();
-        if (owner)
+        if (Unit* owner = caster->GetOwner())
             ApplyPetCritMastery(owner, caster);
+        // 47468 only requires the Energy (SPELL_ATTR6_DO_NOT_CONSUME_RESOURCES); the strike it casts spends it.
         bool const transformed = caster->HasAura(SPELL_DARK_TRANSFORMATION);
+        int32 const energyBefore = caster->GetPower(POWER_ENERGY);
         SpellCastResult const result = caster->CastSpell(target, transformed ? SPELL_SWEEPING_CLAWS : SPELL_GHOUL_CLAW,
-            CastSpellExtraArgs(TriggerCastFlags(TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_CASTER_AURASTATE)).SetTriggeringSpell(GetSpell()));
-        float const ownerHaste = owner ? std::max(*owner->m_unitData->ModHaste, 0.1f) : 1.0f;
-        Milliseconds const wait(int64(STRIKE_ENERGY / ENERGY_PER_SECOND * ownerHaste * float(IN_MILLISECONDS)));
-        caster->GetSpellHistory()->AddCooldown(GetSpellInfo()->Id, 0, wait);
-        TC_LOG_DEBUG("spells.dk", "Ghoul Claw: {} transformed {} result {} next in {} ms", caster->GetGUID().GetCounter(), transformed ? 1 : 0,
-            uint32(result), wait.count());
+            CastSpellExtraArgs(TriggerCastFlags((TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_POWER_COST) | TRIGGERED_IGNORE_CASTER_AURASTATE))
+                .SetTriggeringSpell(GetSpell()));
+        TC_LOG_DEBUG("spells.dk", "Ghoul Claw: {} transformed {} result {} energy {} -> {}", caster->GetGUID().GetCounter(), transformed ? 1 : 0,
+            uint32(result), energyBefore, caster->GetPower(POWER_ENERGY));
     }
 
     void Register() override
@@ -4806,7 +4837,7 @@ class spell_dk_ghoul_claw : public SpellScript
 // attack power times the summon's share.
 class spell_dk_summon_owner_attack_power : public SpellScript
 {
-    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit* /*victim*/, int32& damage, int32& /*flatMod*/, float& /*pctMod*/) const
+    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit* victim, int32& damage, int32& /*flatMod*/, float& pctMod) const
     {
         using namespace spell_dk_lord_of_the_dead_impl;
         Creature* summon = GetCaster()->ToCreature();
@@ -4814,6 +4845,7 @@ class spell_dk_summon_owner_attack_power : public SpellScript
         if (!owner)
             return;
         damage = int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * OwnerAttackPowerShare(summon) * spellEffectInfo.BonusCoefficientFromAP);
+        LogSummonDamageFactors(summon, owner, GetSpellInfo(), victim, damage, pctMod);
     }
 
     void Register() override

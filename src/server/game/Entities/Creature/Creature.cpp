@@ -966,8 +966,10 @@ void Creature::Regenerate(Powers power)
     }
     case POWER_ENERGY:
     {
-        // For deathknight's ghoul.
+        // For deathknight's ghoul: 10 Energy per second, hastened by its owner's melee haste.
         addvalue = 20;
+        if (Unit const* owner = GetCharmerOrOwner(); owner && owner->IsPlayer())
+            addvalue /= std::clamp(*owner->m_unitData->ModHaste, 0.25f, 1.0f);
         break;
     }
     case POWER_MANA:
