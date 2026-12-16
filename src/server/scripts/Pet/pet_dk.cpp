@@ -24,6 +24,7 @@
 #include "BotDungeonMgr.h"
 #include "Player.h"
 #include "WorldSession.h"
+#include "PetDefines.h"
 #include "CellImpl.h"
 #include "CombatAI.h"
 #include "GridNotifiersImpl.h"
@@ -145,6 +146,33 @@ struct npc_pet_dk_risen_ghoul : public AggressorAI
     {
         me->CastSpell(me, SPELL_DK_BIRTH, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
     }
+
+    // A bot's ghoul in a dungeon run drops a target its owner's run refuses to it (tested every 500 ms) and follows
+    // its owner again.
+    void UpdateAI(uint32 diff) override
+    {
+        if (_botMoveTestMs <= diff)
+        {
+            _botMoveTestMs = 500;
+            Unit* const owner = me->GetOwner();
+            Unit* const victim = me->GetVictim();
+            if (victim && owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
+                && me->GetMap()->IsDungeon() && !sBotDungeonMgr->PetMoveAllowed(me, victim))
+            {
+                me->AttackStop();
+                me->InterruptNonMeleeSpells(false);
+                me->GetMotionMaster()->Clear();
+                me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, me->GetFollowAngle());
+                return;
+            }
+        }
+        else
+            _botMoveTestMs -= diff;
+        AggressorAI::UpdateAI(diff);
+    }
+
+private:
+    uint32 _botMoveTestMs = 0;
 };
 
 void AddSC_deathknight_pet_scripts()

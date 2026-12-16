@@ -9732,6 +9732,37 @@ bool BotDungeonMgr::PetMoveAllowed(Unit* pet, Unit* target)
         points.emplace_back(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         if ((boss = WalkEntersUnengagedBoss(pet, points, x, y, z, margin, target)))
             why = "boss_radius";
+        else
+        {
+            // The pet fights from melee reach round the target, on any side: the target's point counts with that ring.
+            float const ring = target->GetCombatReach() + pet->GetCombatReach();
+            struct BossCheck
+            {
+                Player* Bot;
+                bool operator()(Unit* unit) const
+                {
+                    Creature* const c = unit ? unit->ToCreature() : nullptr;
+                    return c && c->IsAlive() && !c->IsInCombat() && IsEncounterBoss(c) && Bot->IsValidAttackTarget(c);
+                }
+            } check{ owner };
+            std::vector<Unit*> bosses;
+            Trinity::UnitListSearcher searcher(pet->GetPhaseShift(), bosses, check);
+            Cell::VisitAllObjects(target->GetPositionX(), target->GetPositionY(), pet->GetMap(), searcher, BOT_DUNGEON_BOSS_PULL_TRASH_RANGE);
+            for (Unit* unit : bosses)
+            {
+                Creature* const b = unit->ToCreature();
+                if (b == target || std::fabs(b->GetPositionZ() - target->GetPositionZ()) > BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT)
+                    continue;
+                float const m = b->GetExactDist2d(target) - (AggroRadius(b, pet) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + ring);
+                if (m < 0.0f)
+                {
+                    boss = b;
+                    margin = m;
+                    why = "boss_radius_melee";
+                    break;
+                }
+            }
+        }
     }
     if (!why)
         return true;
