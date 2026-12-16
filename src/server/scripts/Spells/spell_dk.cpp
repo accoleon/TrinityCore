@@ -3734,7 +3734,6 @@ static constexpr uint32 SPELL_VAMPIRIC_STRIKE = 433895;
 static constexpr uint32 SPELL_INFLICTION_OF_SORROW = 434143;
 static constexpr uint32 DATA_LORD_MAGUS_SECONDS = 1;
 static constexpr uint32 SPELL_THE_BLOOD_IS_LIFE = 434260;
-static constexpr uint32 SPELL_PACT_OF_THE_SANLAYN = 434261;
 static constexpr uint32 SPELL_SUMMON_BLOOD_BEAST = 434237;
 static constexpr uint32 SPELL_BLOOD_ERUPTION = 434246;
 static constexpr uint32 SPELL_CORRUPTED_BLOOD = 434574;
