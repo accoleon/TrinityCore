@@ -1,0 +1,17 @@
+type .appear Dalithe
+sleep 2
+type .go xyz 630 2 468.6 3004 3.14
+wait-log 'i6\] Vexhul \(257361\) rises at \(' 1 30
+shot flood3-cast-0
+sleep 1
+shot flood3-cast-1
+sleep 1
+shot flood3-cast-2
+sleep 1
+shot flood3-cast-3
+sleep 2
+shot flood3-torrent-1
+sleep 4
+shot flood3-torrent-5
+sleep 5
+shot flood3-torrent-10
