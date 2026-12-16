@@ -40,7 +40,27 @@ Stage: `docs/reference/wcl/3470-raid-finder-nekzali.stage` (25 bots, raid finder
   - `pit-stalls.txt` (`pit_stalls.py`: tank rows past x 455 to the twins' engage, stretches >= 10 s
     moving < 3 yd with no damage or pull): 45-47 s holds at the causeway's south end (544-552, +-9) in h, j, k, l, m:
     `lead regroup holding walk ... 'Mellezelh' is 0 yd back, out of line of sight` (eyes_meet false at 0 yd on the
-    causeway gameobject floor) until its 45 s give-up; none in e, f, g. the acceptance lines; line 6 (no ground pack or Hatchling alive at a Vexhul
-  pull) fails (25 lines over raids e, f, g).
+    causeway gameobject floor) until its 45 s give-up; none in e, f, g. `platform-clear.check`: the acceptance lines;
+  line 6 (no ground pack or Hatchling alive at a Vexhul pull) fails (25 lines over raids e, f, g).
 - `guide/the-venomous-abyss.guide`: the guide (root `dungeon_guides/the-venomous-abyss.guide` plus the platform
-  waypoints), compiled into `sql/updates/characters/master/2026_12_16_05_characters_venomous_abyss_wing1_platform_clear_order.sql`.
+  waypoints), compiled into `sql/updates/characters/master/2026_12_16_06_characters_venomous_abyss_wing1_platform_ranged_pulls.sql`.
+- Round 3 (`pit_stalls.py` now measures from Nek'zali the Soulcoiler's `pull kill` row in the tank's instance):
+  - Run 6 (raids n, o, p, commit 4f8f6f0f9d: EyeZ passes over a gameobject floor, `path_kept`, the ranged pull's sight
+    point, the chase-path gate): `run6-nop-partial-lines.txt`. Raid n pulled the twins with 9 alive: the chase gate
+    read Vexhul's aggro radius as `GetAttackDistance` = 5 yd (combat reach 17.5 x scale 1.6 clamps it), so a
+    Retribution paladin's chase to Hatchling 99401765 went to (664, -23), 28 yd from Vexhul. Stopped by the rebuild.
+  - Run 7 (raids q, r, s, commit 26ebb61ae8: the aggro radius counts the combat reaches): `run7-*`.
+    - Engages (`run7-qrs-server-lines.txt`): q and r Ithraz by a Risen Ghoul (26125) at 33.5 yd; s Vexhul by a Searing
+      Totem (2523) at 56.8 yd. No member engage; the chase-path gate stood the melee out (`melee_gate` chase_path / walk_path rows).
+    - Alive at the Vexhul pull (`run7-qrs-boss-pull.txt`): q, r 1 Hatchling (99401766 at (659.8, 43.9), 34 yd from the
+      tank, out of its sight, 34.8 yd from the last waypoint (646, 12): never in walk-clear range, not logged as given
+      up); s 1 Infuser (99401776, the twins came 3 min before the north side was walked) + 3 Hatchlings.
+    - Hatchlings ranged-pulled from sight points: 99401770, 99401764, 99401765, 99401767; given up (no_sight_point):
+      99401762, 99401763 (the causeway pair), 99401769.
+    - Kills: q 209.4 s, r 206.4 s, s 248.6 s: in band against YrXcwT3CxzbGtPQg#6 (200.0-250.0 s), too slow against the
+      default vNkXcCVTYx2p8BZD#1 (160.2-200.3 s); raid 2641.8 / 2658.3 / 2560.9 k/s.
+    - Stalls (`run7-pit-stalls.txt`): q none; r 10.1 s at (367, -31) (walk hold, members flapping strung_out/gathered at
+      the Blood Sacrifice Altar); s 49.5 s on the causeway at (549.3, -8.4): `lead sight` tank_z 467.296, tank_eye_z
+      467.702: the tank stands 0.50 yd under the causeway's top face (467.80), just past EYE_FLOOR_YD 0.5, so its eye
+      still collapsed; the member beside it at z 467.334 got eye 468.861.
+    - `run7-platform-clear.check.out`: lines 1-5 PASS, line 6 FAIL (6 lines).
