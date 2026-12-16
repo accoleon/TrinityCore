@@ -565,6 +565,29 @@ TEST_CASE("Soak planner: a globule round itself, the fewest stacks of the rule's
         REQUIRE(second[0]->Bot == Guid(11));
     }
 
+    SECTION("a globule under impacts still landing waits for them while it has time")
+    {
+        globule.UnderImpact = true;
+        snapshot.Casts.push_back(globule);
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).empty());
+        BotSoakPlan::Snapshot later = snapshot;
+        later.NowMs = Now + 1000;
+        later.Casts[0].RemainingMs = 9000;
+        later.Casts[0].UnderImpact = false;
+        Plan(f, later);
+        REQUIRE(OpenOrders(f.Lane).size() == 1);
+    }
+
+    SECTION("a globule under impacts gets its soaker once little of it is left")
+    {
+        globule.UnderImpact = true;
+        globule.RemainingMs = int32(f.Config.ImpactHoldMs);
+        snapshot.Casts.push_back(globule);
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).size() == 1);
+    }
+
     SECTION("a globule nobody touched: its rupture reports no hit and misses the order")
     {
         globule.PreferLowAura = EternalVenom;

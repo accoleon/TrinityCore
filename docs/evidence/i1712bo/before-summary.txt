@@ -1,0 +1,45 @@
+== before-pull1 (encounter 1, instance 1)
+kill 167.6 s, band 160.2-200.3: in band; deaths 0
+globules formed 0, touched 0, ruptured 0; contacts vs reference 26: 0.00
+  taken  1294976 Toxic Fumes        332.1 k/s vs   356.3: 0.93 ok
+  taken        1 Melee               46.9 k/s vs    37.6: 1.25 ok
+  taken  1310371 Stone Breaker        6.7 k/s vs     7.8: 0.86 ok
+  taken  1289201 Caustic Globule      9.9 k/s vs    13.1: 0.76 ok
+  1290480 from unavoidable stacks (1289201, 1308122): 75.9 k/s vs 92.7: 0.82 ok; every stack 0.63 low
+    source  1308122 Venomous Emergence   unavoidable n  50 ref  50 ratio 0.96 ok
+    source  1292807 Stir the Depths      avoidable   n  21 ref  38 ratio 0.53 low
+    source  1289201 Caustic Globule      unavoidable n  26 ref  26 ratio 0.96 ok
+    source  1293295 Corrosive Spit       avoidable   n   7 ref  13 ratio 0.51 low
+    source  1289994 Caustic Deluge       avoidable   n   2 ref  10 ratio 0.19 low
+    source        - no source event      -           n   0 ref  11 ratio 0.00 missing
+  soakers: 
+== before-pull2 (encounter 2, instance 2)
+kill 165.8 s, band 160.2-200.3: in band; deaths 0
+globules formed 0, touched 0, ruptured 0; contacts vs reference 26: 0.00
+  taken  1294976 Toxic Fumes        328.6 k/s vs   356.3: 0.92 ok
+  taken        1 Melee               44.5 k/s vs    37.6: 1.18 ok
+  taken  1310371 Stone Breaker        6.5 k/s vs     7.8: 0.83 ok
+  taken  1289201 Caustic Globule     10.1 k/s vs    13.1: 0.77 ok
+  1290480 from unavoidable stacks (1289201, 1308122): 76.0 k/s vs 92.7: 0.82 ok; every stack 0.57 low
+    source  1308122 Venomous Emergence   unavoidable n  50 ref  50 ratio 0.97 ok
+    source  1292807 Stir the Depths      avoidable   n  10 ref  38 ratio 0.25 low
+    source  1289201 Caustic Globule      unavoidable n  26 ref  26 ratio 0.97 ok
+    source  1293295 Corrosive Spit       avoidable   n   9 ref  13 ratio 0.67 low
+    source  1289994 Caustic Deluge       avoidable   n   0 ref  10 ratio 0.00 missing
+    source        - no source event      -           n   0 ref  11 ratio 0.00 missing
+  soakers: 
+== before-pull3 (encounter 3, instance 3)
+kill 167.4 s, band 160.2-200.3: in band; deaths 0
+globules formed 0, touched 0, ruptured 0; contacts vs reference 26: 0.00
+  taken  1294976 Toxic Fumes        330.6 k/s vs   356.3: 0.93 ok
+  taken        1 Melee               45.8 k/s vs    37.6: 1.22 ok
+  taken  1310371 Stone Breaker        6.1 k/s vs     7.8: 0.78 ok
+  taken  1289201 Caustic Globule      9.7 k/s vs    13.1: 0.74 low
+  1290480 from unavoidable stacks (1289201, 1308122): 71.4 k/s vs 92.7: 0.77 ok; every stack 0.48 low
+    source  1308122 Venomous Emergence   unavoidable n  50 ref  50 ratio 0.96 ok
+    source  1292807 Stir the Depths      avoidable   n  16 ref  38 ratio 0.40 low
+    source  1289201 Caustic Globule      unavoidable n  26 ref  26 ratio 0.96 ok
+    source  1293295 Corrosive Spit       avoidable   n   3 ref  13 ratio 0.22 low
+    source  1289994 Caustic Deluge       avoidable   n   0 ref  10 ratio 0.00 missing
+    source        - no source event      -           n   0 ref  11 ratio 0.00 missing
+  soakers: 

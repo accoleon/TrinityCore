@@ -89,6 +89,7 @@ namespace BotSoakPlan
         uint8 RuleSoakers = 0;          // the rule's soaker count (`bot_encounter_soak.soakers`): the cap
         bool AtCaster = false;
         uint32 PreferLowAura = 0;       // the soakers with the fewest stacks of this aura are taken first (0: none)
+        bool UnderImpact = false;       // an areatrigger circle a scripted impact still to land covers (`NotePendingImpact`)
         int32 RemainingMs = 0;
         std::vector<ObjectGuid> Planned;    // the members the pull plan assigned to it ahead (`BotPullPlan`): soakers taken first
     };
@@ -117,6 +118,9 @@ namespace BotSoakPlan
         uint32 ReactionMs = 1500;       // a soaker turns and starts this long after its order
         float MaxWalkYd = 30.0f;        // a soaker within this always reaches; a healer is never walked further
         uint32 LateMs = 1000;           // no new soaker is ordered once the cast lands within this
+        /// An areatrigger circle under a pending impact gets its first soaker once the impacts are over, or once this
+        /// little of it is left: a soaker does not walk through the impacts still landing round it while it has time.
+        uint32 ImpactHoldMs = 6000;
         uint32 AckTimeoutMs = 600;      // an order not acknowledged within this (a few bot ticks): refused{unknown}
         uint32 OutcomeMs = 1500;        // a cast past its end with no hit reported this long: its orders expire{no_outcome}
         uint32 KeepMs = 60000;          // a closed record stays this long

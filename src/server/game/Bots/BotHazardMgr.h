@@ -429,7 +429,7 @@ namespace BotHazard
         int64 InMs = 0;
         uint32 Spot = 0;
     };
-    /// The pending point impacts of `spellId` still to land on the map instance.
+    /// The pending point impacts of `spellId` (0: of every spell) still to land on the map instance.
     std::vector<PendingImpactInfo> PendingImpactsOf(uint32 mapId, uint32 instanceId, uint32 spellId);
 
     /// How long before a pending impact (`NotePendingImpact`) lands `bot` has to start walking out of it: the walk from
