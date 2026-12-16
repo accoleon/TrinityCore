@@ -3537,6 +3537,22 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             target->GetGUID());
     }
 
+    // Where an acid splash lands: a point within minYd to maxYd of `center` on the platform's floor (within
+    // StoneBreakerPlatformYd of its height), never in the venom round it, whose bed lies 20 yd under the surface and out of
+    // every player's reach; the last point tried when none is found.
+    Position CausticSplashPoint(Position const& center, float minYd, float maxYd) const
+    {
+        Position const search(center.GetPositionX(), center.GetPositionY(), ArenaCentre.GetPositionZ());
+        Position pos = search;
+        for (uint32 attempt = 0; attempt < 32; ++attempt)
+        {
+            pos = RandomFloorPoint(me, search, minYd, maxYd);
+            if (std::fabs(pos.GetPositionZ() - ArenaCentre.GetPositionZ()) <= StoneBreakerPlatformYd)
+                break;
+        }
+        return pos;
+    }
+
     // No swing for at least `ms` from now.
     void HoldSwing(uint32 ms)
     {
@@ -3612,7 +3628,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     {
                         float const minYd = BotHazard::GetAreaSpellRadius(SPELL_CAUSTIC_DELUGE_SPLASH, me) + target->GetCombatReach()
                             + CausticSplashClearYd;
-                        Position const splash = RandomFloorPoint(me, target->GetPosition(), minYd, std::max(minYd, CausticSplashMaxYd));
+                        Position const splash = CausticSplashPoint(target->GetPosition(), minYd, std::max(minYd, CausticSplashMaxYd));
                         LogAbility(me, DATA_TWIN_FANGS, SPELL_CAUSTIC_DELUGE_SPLASH, nullptr, "acid splash");
                         me->CastSpell(splash, SPELL_CAUSTIC_DELUGE_SPLASH, Triggered());
                         me->CastSpell(splash, SPELL_CAUSTIC_GLOBULE_FORM, Triggered());
@@ -6628,8 +6644,9 @@ struct at_twin_fangs_caustic_globule : AreaTriggerAI
     void OnCreate(Spell const* /*creatingSpell*/) override
     {
         if (Unit* caster = at->GetCaster())
-            LogEncounter(caster, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) areatrigger 42396 Caustic Globule #{} formed at ({:.1f}, {:.1f}), duration {} ms",
-                caster->GetName(), caster->GetEntry(), at->GetGUID().GetCounter(), at->GetPositionX(), at->GetPositionY(), at->GetDuration()));
+            LogEncounter(caster, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) areatrigger 42396 Caustic Globule #{} formed at ({:.1f}, {:.1f}, {:.1f}), duration {} ms",
+                caster->GetName(), caster->GetEntry(), at->GetGUID().GetCounter(), at->GetPositionX(), at->GetPositionY(), at->GetPositionZ(),
+                at->GetDuration()));
     }
 
     void OnUnitEnter(Unit* unit) override
