@@ -64,3 +64,19 @@ Stage: `docs/reference/wcl/3470-raid-finder-nekzali.stage` (25 bots, raid finder
       467.702: the tank stands 0.50 yd under the causeway's top face (467.80), just past EYE_FLOOR_YD 0.5, so its eye
       still collapsed; the member beside it at z 467.334 got eye 468.861.
     - `run7-platform-clear.check.out`: lines 1-5 PASS, line 6 FAIL (6 lines).
+- Round 4:
+  - Run 8 (raids t, u, v, commit 661f10ed62: EyeZ from the floor under a step-up probe, PetMoveAllowed in PetAI and the
+    Risen Ghoul, PetAreaAllowed on totem casts and the Lively Totems volley, the taunt's own sight test, the (640, 32)
+    waypoint): `run8-*`. t: Ithraz engaged by a Risen Ghoul at 32.1 yd (meleeing Hatchling 99401766, 40.7 yd from
+    Ithraz), 1 Hatchling (99401768) left, logged no_sight_point; 45.4 s causeway hold (tank z 467.88, eye 467.98: the
+    height query returned the collision top 467.8 under the planks' face). u: 0 trash, Ithraz engaged by the tank at
+    32.2 yd, no stall, 198.1 s (0.9 s under the YrXcwT3CxzbGtPQg#6 band). v: held at the Blood Sacrifice Altar by a
+    straggler 245-289 yd back (Buteiv), stopped by the rebuild.
+  - Run 9 (raids w, x, y, commit 07ae1941b6: EyeZ passes over any surface within SURFACE_STEP_UP_YD of the feet; the pet
+    test counts the melee ring round the target; the Risen Ghoul re-tests its victim): `run9-*`.
+    - x, y: 0 trash alive (`boss pull: 'Vexhul' (order 3) in progress with 0 trash alive`), Ithraz engaged by the tank
+      (32.2 / 30.3 yd); no `lead sight` row with eyes_meet false on the causeway in w, x, y.
+    - Kills: y (encounter 44) 208.9 s in band; x (encounter 45) 199.3 s, 0.7 s under the band. Raid 2625.7 / 2752.3 k/s.
+    - Stalls: y none; x 11.5 s at (611, -47): the tank stands on its hold spot while the taunted Hatchling 99401764
+      climbs out of the venom (pull rows before it, damage after); w 30.0 s at (427, -10) holding for stragglers
+      (Brebroularxw 183 yd, Vlishougelsw 191 yd back) and had not reached the twins when the run ended.
