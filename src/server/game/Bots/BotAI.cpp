@@ -6975,6 +6975,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         }
         if ((!strict && !loose) || picker.InTeleportTrigger(x, y, z))
             return;
+        // A spot in a liquid that hurts the bot: the liquid step-out takes it back out at once.
+        if (!me->IsImmuneToEnvironmentalDamage() && SpotInHarmfulLiquid(x, y, z))
+            return;
         if (nearResting(x, y, z, false))
         {
             ++restingRejected;
@@ -7170,7 +7173,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         if (!complete)
             walk.clear();
         for (G3D::Vector3 const& p : walk)
-            if (!misses(p.x, p.y, p.z, 0.0f) && !picker.InTeleportTrigger(p.x, p.y, p.z))
+            if (!misses(p.x, p.y, p.z, 0.0f) && !picker.InTeleportTrigger(p.x, p.y, p.z)
+                && (me->IsImmuneToEnvironmentalDamage() || !SpotInHarmfulLiquid(p.x, p.y, p.z)))
             {
                 pick = { p.x, p.y, p.z, me->GetExactDist(p.x, p.y, p.z), me->GetExactDist(p.x, p.y, p.z), false, "tank_line" };
                 picked = true;
@@ -8111,6 +8115,267 @@ bool BotAI::ChaseFallsShort(Unit* target)
     return _chaseShort;
 }
 
+bool BotAI::SpotInHarmfulLiquid(float x, float y, float z) const
+{
+    BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(me, x, y, z);
+    return liquid.Contact && liquid.Harmful;
+}
+
+bool BotAI::UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank)
+{
+    if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true) || me->IsImmuneToEnvironmentalDamage() || me->GetTransport()
+        || me->GetVehicle())
+    {
+        _meleeDry = MeleeDrySpot();
+        return false;
+    }
+
+    uint32 const now = getMSTime();
+    MotionMaster* const motion = me->GetMotionMaster();
+    auto release = [&](char const* why)
+    {
+        if (!_meleeDry.Has)
+            return;
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "melee_dry_release").Str("why", why)
+            .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Emit();
+        _meleeDry.Has = false;
+        _meleeChaseGenerator = nullptr;     // the chase is installed again
+    };
+    auto hold = [&]()
+    {
+        if (me->GetExactDist2d(_meleeDry.X, _meleeDry.Y) > 1.0f)
+            EncounterMoveTo(_meleeDry.X, _meleeDry.Y, _meleeDry.Z, "melee_dry_spot");
+        else if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+        {
+            motion->MoveIdle();
+            me->StopMoving();
+        }
+        _meleeChaseGenerator = nullptr;
+        FaceForAction(me, target);
+        return true;
+    };
+
+    // A hold of another target, or of a target that moved or turned since the pick, is tested again at once.
+    if (_meleeDry.Has)
+    {
+        float turned = std::fabs(Position::NormalizeOrientation(target->GetOrientation() - _meleeDry.TargetPos.GetOrientation()));
+        if (turned > float(M_PI))
+            turned = 2.0f * float(M_PI) - turned;
+        if (_meleeDry.Target != target->GetGUID() || target->GetExactDist2d(&_meleeDry.TargetPos) > 2.0f || turned > float(M_PI_4))
+        {
+            _meleeDry.Has = false;
+            _meleeDry.TestMs = 0;
+        }
+    }
+    if (_meleeDry.Target != target->GetGUID())
+        _meleeDry.TestMs = 0;
+    if (now < _meleeDry.TestMs)
+        return _meleeDry.Has ? hold() : false;
+    _meleeDry.TestMs = now + (_meleeDry.Has ? 1000 : 250);
+
+    BotSpotPicker picker(me);
+    Map* const map = me->GetMap();
+    float const tx = target->GetPositionX(), ty = target->GetPositionY(), tz = target->GetPositionZ();
+    float const reach = std::max(0.5f, target->GetCombatReach() + me->GetCombatReach() * 0.5f);
+    float const meleeRange = me->GetMeleeRange(target);
+    // The ground of a melee spot on \a bearing: the target's floor or one above it in reach (`MeleeGround`), else the floor
+    // under a unit that hovers or flies over it.
+    auto ground = [&](float radius, float bearing, float& x, float& y, float& z)
+    {
+        if (picker.MeleeGround(target, radius, bearing, x, y, z))
+            return true;
+        x = tx + radius * std::cos(bearing);
+        y = ty + radius * std::sin(bearing);
+        z = map->GetHeight(me->GetPhaseShift(), x, y, tz + 2.0f, true, 50.0f);
+        return std::isfinite(z) && z > INVALID_HEIGHT;
+    };
+
+    // The spot the chase takes: melee reach on the wanted bearing.
+    {
+        float x, y, z;
+        bool const wet = ground(reach, Position::NormalizeOrientation(target->GetOrientation() + wantRel), x, y, z)
+            && SpotInHarmfulLiquid(x, y, z);
+        if (!wet)
+        {
+            release("chase_spot_dry");
+            return false;
+        }
+    }
+
+    // A dry spot: no harmful liquid at it nor a yard round it, where the liquid's edge runs between cells.
+    auto dry = [&](float x, float y, float z)
+    {
+        if (SpotInHarmfulLiquid(x, y, z))
+            return false;
+        for (uint32 k = 0; k < 4; ++k)
+        {
+            float const a = float(k) * float(M_PI) * 0.5f;
+            if (SpotInHarmfulLiquid(x + std::cos(a), y + std::sin(a), z))
+                return false;
+        }
+        return true;
+    };
+    // The front arc of a target a non-tank stands out of (its cleaves and parries), taken last.
+    auto frontPenalty = [&](float x, float y)
+    {
+        if (isTank)
+            return 0.0f;
+        float rel = std::fabs(Position::NormalizeOrientation(target->GetAbsoluteAngle(x, y) - target->GetOrientation()));
+        if (rel > float(M_PI))
+            rel = 2.0f * float(M_PI) - rel;
+        return rel < float(M_PI_4) ? 30.0f : 0.0f;
+    };
+
+    struct Candidate
+    {
+        float X, Y, Z, Score;
+        bool Current;
+    };
+    std::vector<Candidate> candidates;
+    if (me->IsWithinMeleeRange(target) && dry(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ()))
+        candidates.push_back({ me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), frontPenalty(me->GetPositionX(), me->GetPositionY()), true });
+    std::vector<float> radii = { reach };
+    if (meleeRange - 1.0f > reach + 0.5f)
+        radii.push_back(meleeRange - 1.0f);
+    constexpr uint32 DRY_BEARINGS = 16;
+    for (float r : radii)
+        for (uint32 i = 0; i < DRY_BEARINGS; ++i)
+        {
+            float x, y, z;
+            float const bearing = float(i) * 2.0f * float(M_PI) / float(DRY_BEARINGS);
+            if (!ground(r, bearing, x, y, z) || target->GetExactDist(x, y, z) > meleeRange - 0.3f || !dry(x, y, z))
+                continue;
+            candidates.push_back({ x, y, z, me->GetExactDist2d(x, y) + frontPenalty(x, y), false });
+        }
+    std::sort(candidates.begin(), candidates.end(), [](Candidate const& a, Candidate const& b) { return a.Score < b.Score; });
+
+    // The walk to a spot is complete, ends at it and does not dip into the liquid on the way.
+    auto walkable = [&](float x, float y, float z)
+    {
+        PathGenerator path(me);
+        if (!path.CalculatePath(x, y, z, false)
+            || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT | PATHFIND_NOT_USING_PATH)))
+            return false;
+        Movement::PointsArray const& points = path.GetPath();
+        if (points.empty() || std::hypot(points.back().x - x, points.back().y - y) > 1.5f
+            || path.GetPathLength() > me->GetExactDist2d(x, y) * 2.0f + 10.0f)
+            return false;
+        for (size_t i = 1; i < points.size(); ++i)
+        {
+            G3D::Vector3 const& from = points[i - 1];
+            G3D::Vector3 const& to = points[i];
+            uint32 const steps = std::max<uint32>(1, uint32((to - from).length()));
+            for (uint32 step = 1; step <= steps; ++step)
+            {
+                G3D::Vector3 const at = from + (to - from) * (float(step) / float(steps));
+                if (SpotInHarmfulLiquid(at.x, at.y, at.z))
+                    return false;
+            }
+        }
+        return true;
+    };
+
+    constexpr uint32 DRY_MAX_PATHS = 6;
+    uint32 tried = 0;
+    Candidate const* pick = nullptr;
+    for (Candidate const& c : candidates)
+    {
+        if (c.Current || (picker.Sees(target, c.X, c.Y, c.Z) && !picker.InTeleportTrigger(c.X, c.Y, c.Z) && walkable(c.X, c.Y, c.Z)))
+        {
+            pick = &c;
+            break;
+        }
+        if (!c.Current && ++tried >= DRY_MAX_PATHS)
+            break;
+    }
+
+    bool edge = false;
+    float px = 0.0f, py = 0.0f, pz = 0.0f;
+    if (pick)
+    {
+        px = pick->X, py = pick->Y, pz = pick->Z;
+    }
+    else
+    {
+        // No dry spot in reach: the dry edge nearest the target, else where the bot stands when that is dry.
+        edge = true;
+        float gz = map->GetHeight(me->GetPhaseShift(), tx, ty, tz + 2.0f, true, 50.0f);
+        if (!std::isfinite(gz) || gz <= INVALID_HEIGHT)
+            gz = tz;
+        BotHazard::LiquidExit const exit = BotHazard::FindDryPointNear(me, tx, ty, gz);
+        if (exit.Found && walkable(exit.X, exit.Y, exit.Z))
+            px = exit.X, py = exit.Y, pz = exit.Z;
+        else if (dry(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ()))
+            px = me->GetPositionX(), py = me->GetPositionY(), pz = me->GetPositionZ();
+        else
+        {
+            release("no_dry_spot");
+            return false;
+        }
+    }
+
+    bool const moved = !_meleeDry.Has || std::hypot(px - _meleeDry.X, py - _meleeDry.Y) > 1.0f || edge != _meleeDry.Edge;
+    _meleeDry.Has = true;
+    _meleeDry.Edge = edge;
+    _meleeDry.Target = target->GetGUID();
+    _meleeDry.TargetPos = target->GetPosition();
+    _meleeDry.X = px;
+    _meleeDry.Y = py;
+    _meleeDry.Z = pz;
+    if (moved && (now >= _meleeDry.LogMs || edge))
+    {
+        _meleeDry.LogMs = now + 2000;
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", edge ? "melee_dry_edge" : "melee_dry_spot")
+            .Str("target", target->GetName()).UInt("entry", target->GetEntry())
+            .Real("want_deg", wantRel * (180.0f / float(M_PI))).Real("spot_x", px).Real("spot_y", py).Real("spot_z", pz)
+            .Real("spot_target_yd", target->GetExactDist(px, py, pz)).Real("melee_range", meleeRange)
+            .UInt("candidates", uint32(candidates.size())).UInt("paths", tried).Bool("tank", isTank).Emit();
+    }
+
+    // At the edge a non-tank takes another enemy of the fight whose melee spot towards it is dry.
+    if (edge && !isTank)
+    {
+        Unit* best = nullptr;
+        float bestYd = 40.0f;
+        auto consider = [&](Unit* unit)
+        {
+            if (!unit || unit == target || !unit->IsAlive() || !unit->IsInCombat() || !IsAssistTargetInReach(unit))
+                return;
+            float const yd = me->GetExactDist(unit);
+            if (yd >= bestYd)
+                return;
+            float x, y, z;
+            float const toward = unit->GetAbsoluteAngle(me);
+            float const r = std::max(0.5f, unit->GetCombatReach() + me->GetCombatReach() * 0.5f);
+            if (!picker.MeleeGround(unit, r, toward, x, y, z) || !dry(x, y, z))
+                return;
+            best = unit;
+            bestYd = yd;
+        };
+        for (Unit* attacker : me->getAttackers())
+            consider(attacker);
+        if (Group* const group = me->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* member = reference.GetSource())
+                    if (member != me && member->IsAlive() && member->IsInMap(me))
+                        consider(member->GetVictim());
+        if (best)
+        {
+            BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("target", best->GetName())
+                .UInt("entry", best->GetEntry()).Str("reason", "dry_melee").Str("left", target->GetName()).Emit();
+            _assistTarget = best->GetGUID();
+            _assistTargetSinceMs = now;
+            me->Attack(best, !StealthHoldsMelee(me, best));
+            if (!me->IsInCombatWith(best))
+                me->SetInCombatWith(best);
+            _meleeDry = MeleeDrySpot();
+            _meleeChaseGenerator = nullptr;
+            return true;
+        }
+    }
+    return hold();
+}
+
 void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
 {
     MotionMaster* const motion = me->GetMotionMaster();
@@ -8278,6 +8543,11 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // the ends of the chase's moves and the spot it stands on; a refusal hands the bot's movement for this target
             // to the gate (a tested spot at melee reach, a step out, or a stand: `MeleeGateHolds`).
             if ((!isTank || tankGated) && MeleeGateHolds(target, wantBehind ? wantAngle : target->GetRelativeAngle(me)))
+                return;
+
+            // A chase whose spot lies in a liquid that hurts the bot takes the nearest dry spot in reach instead; the liquid
+            // step-out would take the bot back out of it, and the chase in again.
+            if (UpdateMeleeDrySpot(target, wantBehind ? wantAngle : target->GetRelativeAngle(me), isTank))
                 return;
 
             // A chase whose navmesh path ends short of the target (Shadowfang Keep's loft over the upper hallway:
