@@ -54,6 +54,10 @@ namespace BotSoakPlan
     using BotOrder::OrderState;
     using BotOrder::Reason;
 
+    /// The share of a soaker's straight-line run a plan counts on (paths wind, a bot starts late): a member is chosen, and an
+    /// accepted order is kept, only while it reaches the circle at this share of its run speed in the time left.
+    constexpr float TravelSlack = 0.6f;
+
     /// One member of a run party on the instance.
     struct Member
     {

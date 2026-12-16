@@ -28,6 +28,7 @@
 #include "BotRotationMgr.h"
 #include "BotSoakPlanner.h"
 #include "Creature.h"
+#include "DB2Stores.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "Map.h"
@@ -91,6 +92,8 @@ namespace BotSoakOrders
                 member.Alive = player->IsAlive();
                 member.CanMove = !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
                 member.Tank = sBotLfgMgr->IsPartyTank(player);
+                if (ChrSpecializationEntry const* const spec = sChrSpecializationStore.LookupEntry(uint32(player->GetPrimarySpecialization())))
+                    member.Tank = member.Tank || spec->Role == uint8(ChrSpecializationRole::Tank);
                 member.Healer = sBotRotationMgr->IsPartyHealer(player);
                 member.X = player->GetPositionX();
                 member.Y = player->GetPositionY();
