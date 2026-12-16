@@ -1,0 +1,6 @@
+log "DungeonEncounter 3470\) IN_PROGRESS -> DONE" >= 3
+log "Pit of Fangs Door \(99138507\) at \(458.0, 0.0\) in instance [0-9]+ opens" >= 3
+log "DungeonEncounter 3421\) NOT_STARTED -> IN_PROGRESS" >= 3
+log "DungeonEncounter 3421\) IN_PROGRESS -> DONE" >= 3
+log Bots.log "boss pull: 'Vexhul' \(order [0-9]+\) in progress with" >= 3
+log Bots.log "boss pull: trash alive at 'Vexhul'.*(Juggernaut|Seer|Infuser|Hatchling)" == 0

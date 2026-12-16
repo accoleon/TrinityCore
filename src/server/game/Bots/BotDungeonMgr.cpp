@@ -5077,8 +5077,10 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             }
 
             // The step's encounter boss waits for its room before the walk reaches it: the walk's point can stand
-            // inside the boss's reach, so the room's trash is pulled from where the walk is once the boss is near.
-            if (!gateActive && !IsCrossing(bot))
+            // inside the boss's reach, so the room's trash is pulled from where the walk is once the boss is near. The
+            // step's own `path` waypoints are walked first: each leads the walk clear to a pack of its own, and the room
+            // is the last leg's.
+            if (!gateActive && !IsCrossing(bot) && &GuideWalkTarget(run, walkStep) == &walkStep)
             {
                 bool refused = false;
                 Creature* const trash = PickBossRoomTrashAhead(bot, run, walkStep, density, pack, refused);
@@ -7139,8 +7141,7 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
     if (range <= 0.0f)
         return nullptr;
 
-    // The room is measured round every living boss of the boss's encounter (the twins of a council fight each have
-    // one), from the boss's edge: a large boss's room reaches as far past its centre as its combat reach.
+    // The room is measured round every living boss of the boss's encounter (the twins of a council fight each have one).
     std::vector<Creature*> centres{ boss };
     for (BotEncounter::Policy const& policy : BotEncounter::Policies())
     {
@@ -7183,7 +7184,7 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
     std::map<ObjectGuid, Creature*> seenBy;   // a room creature and the boss whose room it stands in
     for (Creature* centre : centres)
     {
-        float const reach = range + centre->GetCombatReach();
+        float const reach = range;
         RoomCheck check{ bot, centre, reach * reach };
         std::vector<Unit*> near;
         Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), near, check);
