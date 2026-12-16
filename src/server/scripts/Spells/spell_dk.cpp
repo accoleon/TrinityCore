@@ -3746,6 +3746,10 @@ static constexpr uint32 DATA_BLOOD_BEAST_STORE = 2;
 static constexpr uint32 SPELL_COMMANDER_OF_THE_DEAD_TALENT = 390259;
 static constexpr uint32 SPELL_COMMANDER_OF_THE_DEAD_BUFF = 390260;
 static constexpr uint32 SPELL_COMMANDER_OF_THE_DEAD_PET = 390264;
+static constexpr uint32 SPELL_MASTERY_DREADBLADE = 77515;
+static constexpr uint32 SPELL_MASTERY_DREADBLADE_PET_CRIT = 1250728;
+static constexpr uint32 SPELL_GRAVE_MASTERY_TALENT = 1238900;
+static constexpr uint32 SPELL_GRAVE_MASTERY_PET = 1238902;
 
 // The owner's attack power share a summon's spells use (SimulationCraft midnight magus_base_pet_t ap_from_ap 0.4664,
 // lord_of_the_dead_pet_t 0.7, blood_beast_pet_t 3.0, abomination_pet_t 2.34).
@@ -3808,6 +3812,29 @@ void ApplyCommanderOfTheDead(Unit* owner, Unit* summon)
         empowered->SetDuration(buff->GetDuration());
 }
 
+// Mastery: Dreadblade 77515 raises the critical strike damage of its owner's summons by the mastery's effect 6 percent
+// (1250728) and Grave Mastery 1238900 by 1238902's percent; the summon holds both for its lifetime (SimulationCraft midnight
+// death_knight_pet_t::arise, mastery_dreadblade_crit, grave_mastery).
+void ApplyPetCritMastery(Unit* owner, Unit* summon)
+{
+    if (!summon->IsAlive())
+        return;
+    if (AuraEffect const* mastery = owner->GetAuraEffect(SPELL_MASTERY_DREADBLADE, EFFECT_6); mastery && !summon->HasAura(SPELL_MASTERY_DREADBLADE_PET_CRIT))
+        summon->CastSpell(summon, SPELL_MASTERY_DREADBLADE_PET_CRIT, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, int32(std::lround(mastery->GetAmount())) } }
+        });
+    if (owner->HasAura(SPELL_GRAVE_MASTERY_TALENT) && !summon->HasAura(SPELL_GRAVE_MASTERY_PET))
+        summon->CastSpell(summon, SPELL_GRAVE_MASTERY_PET, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+}
+
+// A new summon takes its owner's pet critical strike auras and, while Dark Transformation's buff is up, Commander of the Dead.
+void EmpowerSummon(Unit* owner, Unit* summon)
+{
+    ApplyPetCritMastery(owner, summon);
+    ApplyCommanderOfTheDead(owner, summon);
+}
+
 // Lord of the Dead: once effect 4 magi of any source (Lord of the Dead, Magus of the Dead) are up, the oldest of them are
 // sacrificed for a Lord of the Dead (effect 5 milliseconds) that deals 1% more damage per second the magi had left
 // (SimulationCraft midnight magus_pet_t::arise).
@@ -3839,7 +3866,7 @@ void SummonLordIfReady(Unit* caster)
     if (!lord)
         return;
     lord->ModifyTimer(lordDuration - lord->GetTimer());
-    ApplyCommanderOfTheDead(caster, lord);
+    EmpowerSummon(caster, lord);
     if (lord->AI())
         lord->AI()->SetData(DATA_LORD_MAGUS_SECONDS, uint32(remaining.count() / 1000));
     Aura const* unholyAura = caster->GetAura(SPELL_UNHOLY_AURA_HASTE);
@@ -3899,7 +3926,7 @@ void SummonMagus(Unit* caster, Milliseconds duration, char const* source)
         if (std::ranges::find(before, magus) == before.end())
         {
             magus->ModifyTimer(duration - magus->GetTimer());
-            ApplyCommanderOfTheDead(caster, magus);
+            EmpowerSummon(caster, magus);
         }
     TC_LOG_DEBUG("spells.dk", "Magus of the Dead: {} raised a magus ({}) for {} ms, {} magi up",
         caster->GetName(), source, duration.count(), magi.size());
@@ -4344,6 +4371,8 @@ class spell_dk_dark_transformation_magus : public AuraScript
             for (TempSummon* beast : OwnedSummons(owner, NPC_BLOOD_BEAST))
                 beast->UnSummon();
             SpellCastResult const result = owner->CastSpell(owner->GetPosition(), SPELL_SUMMON_BLOOD_BEAST, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            for (TempSummon* beast : OwnedSummons(owner, NPC_BLOOD_BEAST))
+                ApplyPetCritMastery(owner, beast);
             TC_LOG_DEBUG("spells.dk", "The Blood is Life: {} summoned a Blood Beast, result {}", owner->GetName(), uint32(result));
         }
         if (owner->HasAura(SPELL_REAPING_TALENT))
@@ -4377,7 +4406,7 @@ class spell_dk_army_of_the_dead_magus : public SpellScript
         {
             SpellCastResult const result = caster->CastSpell(caster->GetPosition(), SPELL_SUMMON_ABOMINATION, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
             for (TempSummon* abomination : OwnedSummons(caster, NPC_ABOMINATION))
-                ApplyCommanderOfTheDead(caster, abomination);
+                EmpowerSummon(caster, abomination);
             TC_LOG_DEBUG("spells.dk", "Raise Abomination: {} raised an Abomination, result {}", caster->GetName(), uint32(result));
         }
     }
@@ -4679,6 +4708,99 @@ private:
     uint32 _diseaseCloudTimer = 0;
 };
 
+// 237409 - Lesser Ghoul: attacks its owner's target with melee swings at its owner's melee haste and casts Claw 199373 whenever
+// it holds 40 Energy, on a 1.5 s global cooldown; Energy starts at 100 and regenerates 10 per second at its owner's haste
+// (SimulationCraft midnight base_ghoul_pet_t, lesser_ghoul_pet_t::lesser_ghoul_claw_base_t).
+struct npc_dk_lesser_ghoul : public ScriptedAI
+{
+    static constexpr uint32 SPELL_CLAW = 199373;
+    static constexpr float CLAW_COST = 40.0f;
+    static constexpr float MAX_ENERGY = 100.0f;
+    static constexpr float ENERGY_PER_SECOND = 10.0f;
+    static constexpr uint32 GLOBAL_COOLDOWN = 1500;
+
+    npc_dk_lesser_ghoul(Creature* creature) : ScriptedAI(creature) { }
+
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* owner = SummonOwner(me);
+        if (!owner)
+            return;
+        float const ownerHaste = std::max(*owner->m_unitData->ModHaste, 0.1f);
+        if (!_hasted)
+        {
+            _hasted = true;
+            float const hastePct = (1.0f / ownerHaste - 1.0f) * 100.0f;
+            if (hastePct > 0.0f)
+                me->ApplyAttackTimePercentMod(BASE_ATTACK, hastePct, true);
+        }
+        _energy = std::min(MAX_ENERGY, _energy + ENERGY_PER_SECOND / ownerHaste * float(diff) / float(IN_MILLISECONDS));
+        _globalCooldown = _globalCooldown > diff ? _globalCooldown - diff : 0;
+
+        Unit* target = SelectOwnerTarget(me, owner);
+        if (!target)
+            return;
+        if (me->GetVictim() != target)
+            AttackStart(target);
+        if (!_globalCooldown && _energy >= CLAW_COST && me->IsWithinMeleeRange(target) && !me->HasUnitState(UNIT_STATE_CASTING))
+        {
+            me->CastSpell(target, SPELL_CLAW, CastSpellExtraArgs(TRIGGERED_IGNORE_POWER_COST));
+            _energy -= CLAW_COST;
+            _globalCooldown = GLOBAL_COOLDOWN;
+        }
+    }
+
+private:
+    float _energy = MAX_ENERGY;
+    uint32 _globalCooldown = 0;
+    bool _hasted = false;
+};
+
+// 47468 - Claw (Risen Ghoul autocast): the ghoul strikes with Sweeping Claws 91778 while its Dark Transformation 1233448 is up and
+// with Claw 91776 otherwise, the latter only once it holds more than 70 Energy (SimulationCraft midnight ghoul_pet_t action list:
+// sweeping_claws, claw,if=energy>70). The ghoul takes its owner's pet critical strike auras.
+class spell_dk_ghoul_claw : public SpellScript
+{
+    static constexpr uint32 SPELL_GHOUL_CLAW = 91776;
+    static constexpr uint32 SPELL_SWEEPING_CLAWS = 91778;
+    static constexpr uint32 SPELL_DARK_TRANSFORMATION = 1233448;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_GHOUL_CLAW, SPELL_SWEEPING_CLAWS });
+    }
+
+    SpellCastResult CheckCast()
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(SPELL_DARK_TRANSFORMATION) && caster->GetPower(POWER_ENERGY) <= 70)
+            return SPELL_FAILED_NO_POWER;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        using namespace spell_dk_lord_of_the_dead_impl;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        if (Unit* owner = caster->GetOwner())
+            ApplyPetCritMastery(owner, caster);
+        caster->CastSpell(target, caster->HasAura(SPELL_DARK_TRANSFORMATION) ? SPELL_SWEEPING_CLAWS : SPELL_GHOUL_CLAW,
+            CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_dk_ghoul_claw::CheckCast);
+        OnEffectHitTarget += SpellEffectFn(spell_dk_ghoul_claw::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 // 434574 - Corrupted Blood (Blood Beast), 1244347 - Disease Cloud (Abomination): the attack power coefficient applies to the owner's
 // attack power times the summon's share.
 class spell_dk_summon_owner_attack_power : public SpellScript
@@ -4815,7 +4937,7 @@ class spell_dk_lesser_ghoul_summon : public SpellScript
             if (ghoul->GetTimer() != duration || duration <= 500ms)
                 continue;
             ghoul->ModifyTimer(-1ms);
-            ApplyCommanderOfTheDead(caster, ghoul);
+            EmpowerSummon(caster, ghoul);
             if (!viscera)
                 continue;
             ++scheduled;
@@ -4923,6 +5045,8 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_magus_withering_grasp);
     RegisterCreatureAI(npc_dk_blood_beast);
     RegisterCreatureAI(npc_dk_abomination);
+    RegisterCreatureAI(npc_dk_lesser_ghoul);
+    RegisterSpellScript(spell_dk_ghoul_claw);
     RegisterSpellScript(spell_dk_summon_owner_attack_power);
     RegisterSpellScript(spell_dk_pact_of_the_sanlayn);
     RegisterSpellScript(spell_dk_lesser_ghoul_summon);

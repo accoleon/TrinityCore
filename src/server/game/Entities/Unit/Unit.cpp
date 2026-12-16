@@ -8429,6 +8429,11 @@ int32 Unit::MeleeDamageBonusDone(Unit* pVictim, int32 damage, WeaponAttackType a
         // melee attack
         for (AuraEffect const* autoAttackDamage : GetAuraEffectsByType(SPELL_AURA_MOD_AUTOATTACK_DAMAGE))
             AddPct(DoneTotalMod, autoAttackDamage->GetAmount());
+
+        // a player's pet or guardian swings with its owner's Versatility (a player's own is in its weapon damage)
+        if (!IsPlayer())
+            if (Player* modOwner = GetSpellModOwner())
+                AddPct(DoneTotalMod, modOwner->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + modOwner->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY));
     }
 
     if (IsSummon())

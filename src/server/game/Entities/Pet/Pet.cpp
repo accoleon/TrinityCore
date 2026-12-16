@@ -1071,6 +1071,7 @@ bool Guardian::InitStatsForLevel(uint8 petlevel)
                     SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, float(petlevel - 30 + (petlevel / 4)));
                     break;
                 }
+                case PET_GHOUL:
                 case PET_LESSER_GHOUL: // its damage is its share of the owner's attack power (Guardian::UpdateAttackPowerAndDamage)
                 {
                     SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, 0.0f);

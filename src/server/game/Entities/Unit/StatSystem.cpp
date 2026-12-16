@@ -1425,7 +1425,10 @@ void Guardian::UpdateAttackPowerAndDamage(bool ranged)
         }
         else if (IsPetGhoul()) //ghouls benefit from deathknight's attack power (may be summon pet or not)
         {
-            bonusAP = owner->GetTotalAttackPowerValue(BASE_ATTACK) * 0.22f;
+            // The Risen Ghoul fights with 0.474 of its death knight's attack power and nothing of its own strength
+            // (SimulationCraft midnight ghoul_pet_t); its weapon carries no base damage.
+            val = 0.0f;
+            bonusAP = owner->GetTotalAttackPowerValue(BASE_ATTACK) * 0.474f;
             SetBonusDamage(int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * 0.1287f));
         }
         else if (IsSpiritWolf()) //wolf benefit from shaman's attack power
