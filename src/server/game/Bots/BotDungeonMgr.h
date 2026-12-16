@@ -605,6 +605,7 @@ private:
         float RangedPullY = 0.0f;
         float RangedPullZ = 0.0f;
         bool RangedPullWalking = false;
+        uint32 RangedPullTryMs = 0;
         std::set<std::pair<ObjectGuid, std::string>> RangedPullRefusedLogged;   // bot-state: owner Run
         std::set<std::pair<uint32, uint32>> GuidePathKeptLogged;   // (order, waypoint) kept from a `passed` skip, logged once
         /// The hold spot the tank picked when the current pack was pulled: where it holds the fight
@@ -1534,8 +1535,9 @@ private:
     /// `BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD`, reached on the navmesh along such points. False when none.
     bool PickRangedPullPoint(Player* tank, Run const& run, Creature* target, float range, float& x, float& y, float& z,
         uint32& tested) const;
-    /// The ranged pull's taunt on \a target from where \a bot stands (log line and `Group.pull.ranged_pull` row).
-    void RangedPullTaunt(Player* bot, Run& run, Unit* target);
+    /// The ranged pull's taunt on \a target from where \a bot stands (log line and `Group.pull.ranged_pull` row); true
+    /// when the cast went off.
+    bool RangedPullTaunt(Player* bot, Run& run, Unit* target);
     /// The ranged pull's walk to its sight point: the taunt once the tank stands on it or sees the target in range.
     void RangedPullWalkStep(Player* bot, Run& run);
     /// The state of the instance boss a kill order ends with: its linked encounter's, or the one the instance script
