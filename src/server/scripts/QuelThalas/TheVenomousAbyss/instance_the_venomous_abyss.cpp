@@ -628,19 +628,22 @@ public:
             return {};
         }
 
-        // A player who comes within WaystoneDiscoverYd of the Waystone with the door open discovers it: the radius takes
-        // in the landing at the head of the stair, which the way down crosses.
+        // A player who steps through the open door onto the landing at the head of the stair (past the passage's east end,
+        // where the Waystone stands) discovers it.
+        static bool PastPitDoor(Player const* player)
+        {
+            return player->GetPositionX() > PitPassageEastX && player->GetPositionX() < PitLandingEndX
+                && std::abs(player->GetPositionY()) < PitLandingHalfWidth && player->GetPositionZ() > PitLandingMinZ;
+        }
+
         void UpdateWaystoneDiscovery()
         {
-            if (_pitDoorOpen == 0 || _waystone.IsEmpty())
-                return;
-            Creature* waystone = instance->GetCreature(_waystone);
-            if (!waystone)
+            if (_pitDoorOpen == 0)
                 return;
             for (MapReference const& ref : instance->GetPlayers())
             {
                 Player* player = ref.GetSource();
-                if (!player || !player->IsAlive() || _waystoneDiscovered.contains(player->GetGUID()) || !player->IsWithinDist(waystone, WaystoneDiscoverYd))
+                if (!player || !player->IsAlive() || _waystoneDiscovered.contains(player->GetGUID()) || !PastPitDoor(player))
                     continue;
                 _waystoneDiscovered.insert(player->GetGUID());
                 player->CastSpell(player, SPELL_WAYSTONE, true);
@@ -975,7 +978,10 @@ public:
         static constexpr uint32 SeersCallValue = 25;
         static constexpr uint32 PitDoorDelayMs = 4000;
         static constexpr float BloodWidgetRangeYd = 40.0f;
-        static constexpr float WaystoneDiscoverYd = 20.0f;
+        static constexpr float PitPassageEastX = 470.0f;
+        static constexpr float PitLandingEndX = 495.0f;
+        static constexpr float PitLandingHalfWidth = 25.0f;
+        static constexpr float PitLandingMinZ = 495.0f;
         static constexpr uint32 SAFE_LOC_PIT_WAYSTONE = 918230;
     };
 
