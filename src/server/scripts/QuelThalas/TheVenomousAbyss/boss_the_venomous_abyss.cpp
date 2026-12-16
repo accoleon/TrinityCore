@@ -392,6 +392,32 @@ void LogEncounter(WorldObject const* source, uint32 bossId, std::string_view tex
         source->GetInstanceId(), text);
 }
 
+// One Eternal Venom (1290336) stack on `target` from the hit of `sourceSpell`. Every stack is Vexhul's aura: a Spawn of Vexhul
+// casts it for its summoner, so all stacks share one aura and its ticks outlive the spawn. `asCast` true: `caster` casts
+// Eternal Venom at the target (the combat log's cast); false: the source spell applies the stack itself, without a cast.
+// The line names the source spell, whether the raid can avoid it and the stack count after the grant.
+void GrantEternalVenom(Unit* caster, Unit* target, uint32 sourceSpell, bool avoidable, bool asCast)
+{
+    Unit* owner = caster;
+    if (TempSummon const* summon = caster->ToTempSummon())
+        if (Unit* summoner = summon->GetSummonerUnit())
+            owner = summoner;
+
+    CastSpellExtraArgs args = Triggered();
+    args.SetOriginalCaster(owner->GetGUID());
+    caster->CastSpell(target, SPELL_ETERNAL_VENOM, args);
+
+    Aura const* venom = target->GetAura(SPELL_ETERNAL_VENOM, owner->GetGUID());
+    SpellInfo const* source = sSpellMgr->GetSpellInfo(sourceSpell, DIFFICULTY_NONE);
+    std::string const note = Trinity::StringFormat("source {} {}, {}, {} stack(s)", sourceSpell, source ? source->SpellName->Str[LOCALE_enUS] : "?",
+        avoidable ? "avoidable" : "unavoidable", venom ? venom->GetStackAmount() : 0);
+    if (asCast)
+        LogAbility(caster, DATA_TWIN_FANGS, SPELL_ETERNAL_VENOM, target, note);
+    else
+        LogEncounter(caster, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) applies {} Eternal Venom on {} - {}", caster->GetName(), caster->GetEntry(),
+            uint32(SPELL_ETERNAL_VENOM), target->GetName(), note));
+}
+
 // A random living player within range, for the adds that keep no threat list.
 Player* RandomPlayer(WorldObject const* source, float range)
 {
@@ -3278,6 +3304,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     static constexpr Milliseconds CausticSplashInterval = 380ms;
     static constexpr uint32 CausticGlobuleFlightMinMs = 1800;
     static constexpr uint32 CausticGlobuleFlightMaxMs = 8600;
+    // Venomous Emergence: the hits (1308122) and their Eternal Venom stacks reach the players over 0.25 to 1 s after the cast ends.
+    static constexpr uint32 EmergenceHitMinMs = 250;
+    static constexpr uint32 EmergenceHitMaxMs = 1000;
     // How far from the deluge's target a splash lands: never on the target itself (retail raid finder kills: no splash
     // strikes the deluge's target), at most CausticSplashMaxYd.
     static constexpr float CausticSplashClearYd = 0.5f;
@@ -3338,6 +3367,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         _stoneBreakerCastMs = 0;
         _fallingGlobs.clear();
         _flyingGlobules.clear();
+        _emergenceHits.clear();
         RemovePlayerAuras();
     }
 
@@ -3546,7 +3576,18 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                 continue;
             LogAbility(me, DATA_TWIN_FANGS, SPELL_CAUSTIC_GLOBULE, player);
             me->CastSpell(player, SPELL_CAUSTIC_GLOBULE, Triggered());
-            me->CastSpell(player, SPELL_ETERNAL_VENOM, Triggered());
+            GrantEternalVenom(me, player, SPELL_CAUSTIC_GLOBULE, false, true);
+        }
+
+        // The Venomous Emergence hits whose venom has reached their players.
+        while (!_emergenceHits.empty() && _emergenceHits.front().first <= GameTime::GetGameTimeMS())
+        {
+            Player* player = ObjectAccessor::GetPlayer(*me, _emergenceHits.front().second);
+            _emergenceHits.pop_front();
+            if (!player || !player->IsAlive())
+                continue;
+            me->CastSpell(player, SPELL_VENOMOUS_EMERGENCE_HIT, Triggered());
+            GrantEternalVenom(me, player, SPELL_VENOMOUS_EMERGENCE_HIT, false, true);
         }
 
         while (uint32 eventId = events.ExecuteEvent())
@@ -3605,13 +3646,11 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     break;
                 case EVENT_EMERGENCE_SPAWN:
                 {
+                    // Each player is hit EmergenceHitMinMs to EmergenceHitMaxMs after the cast ends, and takes its stack then.
                     LogAbility(me, DATA_TWIN_FANGS, SPELL_VENOMOUS_EMERGENCE_HIT, nullptr, "all players");
-                    LogAbility(me, DATA_TWIN_FANGS, SPELL_ETERNAL_VENOM, nullptr, "all players");
                     for (Player* player : LivingPlayers(me))
-                    {
-                        me->CastSpell(player, SPELL_VENOMOUS_EMERGENCE_HIT, Triggered());
-                        me->CastSpell(player, SPELL_ETERNAL_VENOM, Triggered());
-                    }
+                        _emergenceHits.push_back({ GameTime::GetGameTimeMS() + urand(EmergenceHitMinMs, EmergenceHitMaxMs), player->GetGUID() });
+                    std::ranges::sort(_emergenceHits, {}, &std::pair<uint32, ObjectGuid>::first);
                     // The spawns rise from the venom off the platform's west edge, behind the raid, at three fixed points and
                     // at Vexhul's own depth: the pool's bed is no collision floor (the one under it lies 20 yd lower), so the
                     // height is not snapped to the ground.
@@ -3882,6 +3921,7 @@ private:
     std::set<ObjectGuid> _floodHit;
     std::deque<std::pair<uint32, Position>> _fallingGlobs;
     std::deque<std::pair<uint32, ObjectGuid>> _flyingGlobules;
+    std::deque<std::pair<uint32, ObjectGuid>> _emergenceHits;
 };
 
 // 264023 - Spawn of Vexhul: joins the fight where Venomous Emergence calls it, never moves, and spits (Corrosive Spit, a 5 s cast) at
@@ -6290,6 +6330,21 @@ class spell_deadly_venom_liquid_contact : public SpellScript
     }
 };
 
+// 1289994 - Caustic Deluge (acid splash): a player hit takes an Eternal Venom stack from the splash itself, without a cast of
+// Eternal Venom.
+class spell_vexhul_caustic_deluge_splash : public SpellScript
+{
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        GrantEternalVenom(GetCaster(), GetHitUnit(), GetSpellInfo()->Id, true, false);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_vexhul_caustic_deluge_splash::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 // 1290336 - Eternal Venom: every second the bearer takes 1290480 once per stack; at the stack count of effect 1 the venom
 // overloads (1303196: a share of maximum health and a stun) and is gone.
 class spell_twin_fangs_eternal_venom : public AuraScript
@@ -6481,7 +6536,9 @@ struct at_venomous_abyss_ground : AreaTriggerAI
             return;
 
         LogEdge(caster, unit, "enters");
-        if (_effect->ExtraSpell)
+        if (_effect->ExtraSpell == SPELL_ETERNAL_VENOM)
+            GrantEternalVenom(caster, unit, _effect->LoggedSpell, true, true);
+        else if (_effect->ExtraSpell)
             caster->CastSpell(unit, _effect->ExtraSpell, Triggered());
         if (_effect->LoggedSpell)
         {
@@ -6613,7 +6670,7 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_sszorak_venomous_surge);
     RegisterSpellScript(spell_vexhul_caustic_deluge);
     RegisterSpellScriptWithArgs((spell_sentinels_apply_debuff<SPELL_ENVENOMED, SPELL_EFFECT_SCHOOL_DAMAGE, DATA_TWIN_FANGS>), "spell_vexhul_caustic_deluge_tick");
-    RegisterSpellScriptWithArgs((spell_sentinels_apply_debuff<SPELL_ETERNAL_VENOM, SPELL_EFFECT_SCHOOL_DAMAGE, DATA_TWIN_FANGS>), "spell_vexhul_caustic_deluge_splash");
+    RegisterSpellScript(spell_vexhul_caustic_deluge_splash);
     RegisterSpellScript(spell_ithraz_stone_breaker);
     RegisterSpellScript(spell_ithraz_stone_breaker_shatter);
     RegisterSpellScript(spell_ithraz_coiling_ichor);
