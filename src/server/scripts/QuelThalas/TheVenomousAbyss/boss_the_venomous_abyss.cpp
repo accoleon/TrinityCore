@@ -3287,15 +3287,11 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
     // 1289521 are over, two waves rise in the venom hole at the centre of the platform ring and roll outward on random
     // bearings across the platform into the sea, StirWaveSpeed yards a second. Retail raid finder kills: the first
     // player struck 15 to 19 s after the cast and the last 62 to 67 s after it, at 57 to 77 yd from the centre, the
-    // fronts reaching the players farther from the centre later at 5 to 7 yd/s; one Eternal Venom stack per entry. The
-    // waves roll in lanes: each of the two holds its bearing for StirLaneEmissions emissions, so a player standing in a
-    // lane is struck by one wave after another every 2 s and stays inside the stream (retail raid finder kills: a player
-    // struck four times 2 s apart while the wave's damage ticks every second without a break).
+    // fronts reaching the players farther from the centre later at 5 to 7 yd/s; one Eternal Venom stack per entry.
     static constexpr Milliseconds StirWaveFirstDelay = 6s;
     static constexpr Milliseconds StirWaveInterval = 2s;
     static constexpr uint32 StirWaveEmissions = 25;
     static constexpr uint32 StirWavesPerEmission = 2;
-    static constexpr uint32 StirLaneEmissions = 4;
     static constexpr float StirWaveSpeed = 5.5f;
     static constexpr float StirWaveReach = 100.0f;
     static constexpr uint32 StirWaveAreaTrigger = 42316;
@@ -3511,6 +3507,13 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             target->GetGUID());
     }
 
+    // No swing for at least `ms` from now.
+    void HoldSwing(uint32 ms)
+    {
+        if (me->getAttackTimer(BASE_ATTACK) < ms)
+            me->setAttackTimer(BASE_ATTACK, ms);
+    }
+
     // A cast with a cast time at a point: logged when it begins; the spell lands at the point when the cast time is over.
     void BeginCastAt(uint32 spellId, Position const& pos, Milliseconds castTime, uint32 landEvent, std::string_view note = {})
     {
@@ -3631,12 +3634,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                     SpellInfo const* wavesSpell = sSpellMgr->GetSpellInfo(SPELL_STIR_THE_DEPTHS_WAVES, me->GetMap()->GetDifficultyID());
                     int32 const travelMs = int32(StirWaveReach / StirWaveSpeed * 1000.0f);
                     std::string bearings;
-                    if ((StirWaveEmissions - _stirWavesLeft) % StirLaneEmissions == 0)
-                        for (float& lane : _stirLanes)
-                            lane = frand(0.0f, 2.0f * float(M_PI));
                     for (uint32 i = 0; i < StirWavesPerEmission; ++i)
                     {
-                        float const bearing = _stirLanes[i];
+                        float const bearing = frand(0.0f, 2.0f * float(M_PI));
                         Position start(FloodCentre.GetPositionX(), FloodCentre.GetPositionY(), FloodCentre.GetPositionZ(), bearing);
                         G3D::Vector3 const path[2] =
                         {
@@ -3819,14 +3819,19 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
             }
         }
 
-        // Vexhul neither swings nor turns to its victim while it pours Vile Flood.
+        // Vexhul neither swings nor turns to its victim while it pours Vile Flood. The creature's update swings after this
+        // whenever the attack timer is out, so a held swing keeps the timer from running out.
         if (_flooding)
+        {
+            HoldSwing(FloodTickMs);
             return;
+        }
 
         // Ithraz neither swings nor lances while it casts Stone Breaker.
         if (_stoneBreakerCastMs)
         {
             _stoneBreakerCastMs = _stoneBreakerCastMs > diff ? _stoneBreakerCastMs - diff : 0;
+            HoldSwing(std::max<uint32>(_stoneBreakerCastMs, 1));
             return;
         }
 
@@ -3870,7 +3875,6 @@ private:
     uint32 _feastStrikes = 0;
     uint32 _splashesLeft = 0;
     uint32 _stirWavesLeft = 0;
-    std::array<float, StirWavesPerEmission> _stirLanes = { };
     ObjectGuid _delugeTarget;
     Position _stoneBreakerTarget;
     uint32 _stoneBreakerSlam = 0;
