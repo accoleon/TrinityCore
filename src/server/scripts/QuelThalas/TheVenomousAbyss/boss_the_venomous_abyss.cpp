@@ -6531,7 +6531,9 @@ class spell_ithraz_coiling_ichor : public AuraScript
         Unit* caster = GetCaster();
         if (!caster || !caster->IsAlive())
             return;
-        LogAbility(caster, DATA_TWIN_FANGS, SPELL_CONGEALED_GORE, GetTarget(), "pool at the ichor's bearer");
+        Unit const* bearer = GetTarget();
+        LogAbility(caster, DATA_TWIN_FANGS, SPELL_CONGEALED_GORE, bearer, Trinity::StringFormat("pool at the ichor's bearer ({:.1f}, {:.1f}), {:.1f} yd from the centre pool",
+            bearer->GetPositionX(), bearer->GetPositionY(), bearer->GetExactDist2d(605.0f, 2.0f)));
         caster->CastSpell(GetTarget()->GetPosition(), SPELL_CONGEALED_GORE, Triggered());
     }
 
@@ -6717,6 +6719,12 @@ struct at_venomous_abyss_ground : AreaTriggerAI
             if (SpellInfo const* visualSpell = sSpellMgr->GetSpellInfo(visualSpellId, at->GetMap()->GetDifficultyID()))
                 at->SetSpellVisual({ caster->GetCastSpellXSpellVisualId(visualSpell), 0 });
         }
+        // Coiling Ichor constricts over its 12 s: the area shrinks to a quarter of its radius as the tick damage grows.
+        if (IsCoilingIchor())
+        {
+            at->SetTimeToTargetScale(std::max(at->GetDuration(), 1));
+            at->SetOverrideScaleCurve(std::array<DBCPosition2D, 2>{ { { 0.0f, 1.0f }, { 1.0f, CoilingIchorEndScale } } });
+        }
         LogEncounter(caster, _effect->BossId, Trinity::StringFormat("{} ({}) areatrigger {} created at ({:.1f}, {:.1f}) facing {:.2f}, duration {} ms", caster->GetName(),
             caster->GetEntry(), _effect->CreatePropertiesId, start.GetPositionX(), start.GetPositionY(), start.GetOrientation(), at->GetDuration()));
     }
@@ -6787,6 +6795,14 @@ struct at_venomous_abyss_ground : AreaTriggerAI
             return;
         _tick -= _effect->TickMs;
 
+        // Coiling Ichor's tick n (1 to 12) deals 1 + (n - 1) / 11 of the first tick's damage: twice the first at the last.
+        ++_ticks;
+        CastSpellExtraArgs args = Triggered();
+        if (IsCoilingIchor())
+            if (SpellInfo const* tickSpell = sSpellMgr->GetSpellInfo(_effect->TickSpell, at->GetMap()->GetDifficultyID()))
+                args.AddSpellBP0(tickSpell->GetEffect(EFFECT_0).CalcBaseValue(caster, nullptr, 0, -1)
+                    * (1.0f + float(std::min<uint32>(_ticks, CoilingIchorTicks) - 1) / float(CoilingIchorTicks - 1)));
+
         // A player killed by the tick leaves the areatrigger and is erased from the inside set: iterate a copy.
         GuidUnorderedSet const inside = at->GetInsideUnits();
         for (ObjectGuid const& guid : inside)
@@ -6796,11 +6812,17 @@ struct at_venomous_abyss_ground : AreaTriggerAI
                 continue;
             if (_logged.insert(guid).second)
                 LogAbility(caster, _effect->BossId, _effect->TickSpell, player, Trinity::StringFormat("areatrigger {}", _effect->CreatePropertiesId));
-            caster->CastSpell(player, _effect->TickSpell, Triggered());
+            caster->CastSpell(player, _effect->TickSpell, args);
         }
     }
 
 private:
+    static constexpr uint32 CoilingIchorTicks = 12;
+    static constexpr float CoilingIchorEndScale = 0.25f;
+
+    bool IsCoilingIchor() const { return _effect && _effect->TickSpell == 1290878; }
+
+    uint32 _ticks = 0;
     GroundEffect const* _effect = nullptr;
     bool _replaced = false;
     uint32 _tick = 0;
