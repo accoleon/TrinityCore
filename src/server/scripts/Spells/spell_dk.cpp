@@ -3743,6 +3743,9 @@ static constexpr uint32 SPELL_SUMMON_ABOMINATION = 288853;
 static constexpr uint32 SPELL_DISEASE_CLOUD = 1244347;
 static constexpr uint32 NPC_ABOMINATION = 149555;
 static constexpr uint32 DATA_BLOOD_BEAST_STORE = 2;
+static constexpr uint32 SPELL_COMMANDER_OF_THE_DEAD_TALENT = 390259;
+static constexpr uint32 SPELL_COMMANDER_OF_THE_DEAD_BUFF = 390260;
+static constexpr uint32 SPELL_COMMANDER_OF_THE_DEAD_PET = 390264;
 
 // The owner's attack power share a summon's spells use (SimulationCraft midnight magus_base_pet_t ap_from_ap 0.4664,
 // lord_of_the_dead_pet_t 0.7, blood_beast_pet_t 3.0, abomination_pet_t 2.34).
@@ -3788,6 +3791,23 @@ std::vector<TempSummon*> OwnedSummons(Unit* owner, uint32 entry)
     return owned;
 }
 
+// Commander of the Dead 390259: while its owner's buff 390260 (from Dark Transformation) is up a Magus, Lord of the Dead,
+// Abomination or Lesser Ghoul deals the talent's effect 1 percent more damage (390264 for the buff's remaining time;
+// SimulationCraft midnight death_knight_pet_t::composite_player_multiplier).
+void ApplyCommanderOfTheDead(Unit* owner, Unit* summon)
+{
+    AuraEffect const* talent = owner->GetAuraEffect(SPELL_COMMANDER_OF_THE_DEAD_TALENT, EFFECT_1);
+    Aura const* buff = owner->GetAura(SPELL_COMMANDER_OF_THE_DEAD_BUFF);
+    if (!talent || !buff || !summon->IsAlive())
+        return;
+    owner->CastSpell(summon, SPELL_COMMANDER_OF_THE_DEAD_PET, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK,
+        .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, talent->GetAmountAsInt() } }
+    });
+    if (Aura* empowered = summon->GetAura(SPELL_COMMANDER_OF_THE_DEAD_PET, owner->GetGUID()))
+        empowered->SetDuration(buff->GetDuration());
+}
+
 // Lord of the Dead: once effect 4 magi of any source (Lord of the Dead, Magus of the Dead) are up, the oldest of them are
 // sacrificed for a Lord of the Dead (effect 5 milliseconds) that deals 1% more damage per second the magi had left
 // (SimulationCraft midnight magus_pet_t::arise).
@@ -3819,6 +3839,7 @@ void SummonLordIfReady(Unit* caster)
     if (!lord)
         return;
     lord->ModifyTimer(lordDuration - lord->GetTimer());
+    ApplyCommanderOfTheDead(caster, lord);
     if (lord->AI())
         lord->AI()->SetData(DATA_LORD_MAGUS_SECONDS, uint32(remaining.count() / 1000));
     Aura const* unholyAura = caster->GetAura(SPELL_UNHOLY_AURA_HASTE);
@@ -3876,7 +3897,10 @@ void SummonMagus(Unit* caster, Milliseconds duration, char const* source)
     std::vector<TempSummon*> const magi = OwnedSummons(caster, NPC_MAGUS_OF_THE_DEAD);
     for (TempSummon* magus : magi)
         if (std::ranges::find(before, magus) == before.end())
+        {
             magus->ModifyTimer(duration - magus->GetTimer());
+            ApplyCommanderOfTheDead(caster, magus);
+        }
     TC_LOG_DEBUG("spells.dk", "Magus of the Dead: {} raised a magus ({}) for {} ms, {} magi up",
         caster->GetName(), source, duration.count(), magi.size());
     AddUnholyAura(caster);
@@ -4280,7 +4304,8 @@ class spell_dk_scourge_strike_plagues : public SpellScript
 };
 
 // 1233448 - Dark Transformation (aura on the pet): Magus of the Dead 390196 raises a Magus of the Dead for its effect 0
-// milliseconds; The Blood is Life 434260 summons a Blood Beast 434237; Reaping 377514 grants Reaping 1242654 (Soul Reaper on any
+// milliseconds; Commander of the Dead 390259 applies its buff 390260 and empowers the summons up; The Blood is Life 434260
+// summons a Blood Beast 434237; Reaping 377514 grants Reaping 1242654 (Soul Reaper on any
 // target, its cooldown reset by the buff's effect 1).
 class spell_dk_dark_transformation_magus : public AuraScript
 {
@@ -4288,7 +4313,8 @@ class spell_dk_dark_transformation_magus : public AuraScript
     {
         using namespace spell_dk_lord_of_the_dead_impl;
         return ValidateSpellInfo({ SPELL_MAGUS_OF_THE_DEAD_TALENT, SPELL_SUMMON_MAGUS, SPELL_REAPING_TALENT, SPELL_REAPING_BUFF,
-            SPELL_THE_BLOOD_IS_LIFE, SPELL_SUMMON_BLOOD_BEAST });
+            SPELL_THE_BLOOD_IS_LIFE, SPELL_SUMMON_BLOOD_BEAST, SPELL_COMMANDER_OF_THE_DEAD_TALENT, SPELL_COMMANDER_OF_THE_DEAD_BUFF,
+            SPELL_COMMANDER_OF_THE_DEAD_PET });
     }
 
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
@@ -4297,6 +4323,19 @@ class spell_dk_dark_transformation_magus : public AuraScript
         Unit* owner = GetTarget()->GetOwner();
         if (!owner)
             return;
+        if (owner->HasAura(SPELL_COMMANDER_OF_THE_DEAD_TALENT))
+        {
+            owner->CastSpell(owner, SPELL_COMMANDER_OF_THE_DEAD_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            uint32 empowered = 0;
+            for (uint32 entry : { NPC_MAGUS_OF_THE_DEAD, NPC_LORD_OF_THE_DEAD, NPC_ABOMINATION, uint32(NPC_DK_LESSER_GHOUL) })
+                for (TempSummon* summon : OwnedSummons(owner, entry))
+                {
+                    ApplyCommanderOfTheDead(owner, summon);
+                    ++empowered;
+                }
+            TC_LOG_DEBUG("spells.dk", "Commander of the Dead: {} buff {} empowered {} summons", owner->GetName(),
+                owner->HasAura(SPELL_COMMANDER_OF_THE_DEAD_BUFF) ? 1 : 0, empowered);
+        }
         if (AuraEffect const* magus = owner->GetAuraEffect(SPELL_MAGUS_OF_THE_DEAD_TALENT, EFFECT_0))
             SummonMagus(owner, Milliseconds(magus->GetAmountAsInt()), "Dark Transformation");
         // The Blood is Life 434260: Dark Transformation summons a Blood Beast 434237; one at a time (the spell's description).
@@ -4337,6 +4376,8 @@ class spell_dk_army_of_the_dead_magus : public SpellScript
         if (caster->HasAura(SPELL_RAISE_ABOMINATION_TALENT))
         {
             SpellCastResult const result = caster->CastSpell(caster->GetPosition(), SPELL_SUMMON_ABOMINATION, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            for (TempSummon* abomination : OwnedSummons(caster, NPC_ABOMINATION))
+                ApplyCommanderOfTheDead(caster, abomination);
             TC_LOG_DEBUG("spells.dk", "Raise Abomination: {} raised an Abomination, result {}", caster->GetName(), uint32(result));
         }
     }
@@ -4687,7 +4728,7 @@ class spell_dk_pact_of_the_sanlayn : public AuraScript
     }
 };
 
-// 275430 - Lesser Ghoul, 1294026 - Lesser Ghoul (Army of the Dead). While Army of the Dead 42650 is up a 275430 summon raises no
+// 275430 - Lesser Ghoul, 1294026 - Lesser Ghoul (Army of the Dead): a new ghoul takes Commander of the Dead. While Army of the Dead 42650 is up a 275430 summon raises no
 // ghoul: every Army of the Dead ghoul executes its Orders instead, Epidemic Order 1300330 around itself when 3 or more enemies
 // stand within 8 yards of its target, else Death Order 1294264 on the target (SimulationCraft midnight
 // summon_lesser_ghoul_t::execute, lesser_ghoul_pet_t::trigger_orders). With Necromancer's Cunning 288848 a ghoul that expires
@@ -4761,8 +4802,9 @@ class spell_dk_lesser_ghoul_summon : public SpellScript
     {
         using namespace spell_dk_lord_of_the_dead_impl;
         Unit* caster = GetCaster();
-        if (_ordered || !caster->HasAura(SPELL_NECROMANCERS_CUNNING))
+        if (_ordered)
             return;
+        bool const viscera = caster->HasAura(SPELL_NECROMANCERS_CUNNING);
         // A ghoul summoned this cast still holds the full duration; its timer is then lowered by 1 ms so a later cast in the same
         // update does not schedule it again.
         Milliseconds const duration(GetSpellInfo()->GetDuration());
@@ -4773,6 +4815,9 @@ class spell_dk_lesser_ghoul_summon : public SpellScript
             if (ghoul->GetTimer() != duration || duration <= 500ms)
                 continue;
             ghoul->ModifyTimer(-1ms);
+            ApplyCommanderOfTheDead(caster, ghoul);
+            if (!viscera)
+                continue;
             ++scheduled;
             ghoul->m_Events.AddEventAtOffset([ghoul]()
             {
