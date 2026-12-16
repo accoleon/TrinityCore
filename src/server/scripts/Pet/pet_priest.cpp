@@ -24,6 +24,9 @@
 #include "Creature.h"
 #include "PassiveAI.h"
 #include "PetAI.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "ScriptedCreature.h"
 #include "TemporarySummon.h"
 
 enum PriestSpells
@@ -32,7 +35,8 @@ enum PriestSpells
     SPELL_PRIEST_ATONEMENT_PASSIVE          = 195178,
     SPELL_PRIEST_DIVINE_IMAGE_SPELL_CHECK   = 405216,
     SPELL_PRIEST_INVOKE_THE_NAARU           = 196687,
-    SPELL_PRIEST_LIGHTWELL_CHARGES          = 59907
+    SPELL_PRIEST_LIGHTWELL_CHARGES          = 59907,
+    SPELL_PRIEST_VOID_SPIKE                 = 373279
 };
 
 // 198236 - Divine Image
@@ -91,9 +95,53 @@ struct npc_pet_pri_shadowfiend_mindbender : public PetAI
     }
 };
 
+// 189988 - Thing from Beyond (Idol of Yogg-Saron 373273): for its duration it casts Void Spike at its priest's target,
+// or its own, with the priest's spell power.
+struct npc_pet_pri_thing_from_beyond : public ScriptedAI
+{
+    npc_pet_pri_thing_from_beyond(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        if (me->ToTempSummon() && me->ToTempSummon()->IsGuardian() && summoner->IsUnit())
+            static_cast<Guardian*>(me)->SetBonusDamage(summoner->ToUnit()->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
+        me->SetReactState(REACT_PASSIVE);
+    }
+
+    Unit* SpikeTarget() const
+    {
+        Unit* owner = me->GetOwner();
+        Unit* target = owner ? owner->GetVictim() : nullptr;
+        if ((!target || !me->IsValidAttackTarget(target)) && owner)
+            if (Player* player = owner->ToPlayer())
+                target = ObjectAccessor::GetUnit(*player, player->GetTarget());
+        if (!target || !me->IsValidAttackTarget(target))
+            target = me->GetVictim();
+        return target && me->IsValidAttackTarget(target) ? target : nullptr;
+    }
+
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+        if (Unit* target = SpikeTarget())
+        {
+            if (!me->IsWithinDistInMap(target, 40.0f) || !me->IsWithinLOSInMap(target))
+            {
+                me->GetMotionMaster()->MoveChase(target, 30.0f);
+                return;
+            }
+            me->StopMoving();
+            me->SetFacingToObject(target);
+            me->CastSpell(target, SPELL_PRIEST_VOID_SPIKE, false);
+        }
+    }
+};
+
 void AddSC_priest_pet_scripts()
 {
     RegisterCreatureAI(npc_pet_pri_divine_image);
     RegisterCreatureAI(npc_pet_pri_lightwell);
     RegisterCreatureAI(npc_pet_pri_shadowfiend_mindbender);
+    RegisterCreatureAI(npc_pet_pri_thing_from_beyond);
 }

@@ -252,6 +252,9 @@ enum PriestSpells
     SPELL_PRIEST_SHADOW_WORD_PAIN                   = 589,
     SPELL_PRIEST_SHADOWY_APPARITION_DUMMY           = 341263,
     SPELL_PRIEST_SHADOWY_APPARITION_MISSILE         = 148859,
+    SPELL_PRIEST_IDOL_OF_YOGG_SARON                 = 373273,
+    SPELL_PRIEST_IDOL_OF_YOGG_SARON_STACK           = 373276,
+    SPELL_PRIEST_THING_FROM_BEYOND                  = 373277,
     SPELL_PRIEST_SHIELD_DISCIPLINE                  = 197045,
     SPELL_PRIEST_SHIELD_DISCIPLINE_EFFECT           = 47755,
     SPELL_PRIEST_SIN_AND_PUNISHMENT                 = 87204,
@@ -5147,10 +5150,28 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
         });
     }
 
+    // Idol of Yogg-Saron (373273): each conjuring adds a stack of 373276; at the talent's effect 0 stacks they are spent
+    // on a Thing from Beyond (373277).
+    void HandleIdolOfYoggSaron() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* idol = caster->GetAuraEffect(SPELL_PRIEST_IDOL_OF_YOGG_SARON, EFFECT_0);
+        if (!idol)
+            return;
+        caster->CastSpell(caster, SPELL_PRIEST_IDOL_OF_YOGG_SARON_STACK, TRIGGERED_FULL_MASK);
+        Aura const* stacks = caster->GetAura(SPELL_PRIEST_IDOL_OF_YOGG_SARON_STACK);
+        if (!stacks || stacks->GetStackAmount() < idol->GetAmount())
+            return;
+        caster->RemoveAurasDueToSpell(SPELL_PRIEST_IDOL_OF_YOGG_SARON_STACK);
+        caster->CastSpell(caster, SPELL_PRIEST_THING_FROM_BEYOND, TRIGGERED_FULL_MASK);
+        TC_LOG_INFO("spells.cast", "Idol of Yogg-Saron: {} summons a Thing from Beyond", caster->GetName());
+    }
+
     void Register() override
     {
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_shadowy_apparition_dummy::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_pri_shadowy_apparition_dummy::HandleEffectHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_pri_shadowy_apparition_dummy::HandleIdolOfYoggSaron);
     }
 };
 

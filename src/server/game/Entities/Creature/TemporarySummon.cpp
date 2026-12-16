@@ -708,6 +708,11 @@ void Guardian::InitStats(WorldObject* summoner, Milliseconds duration)
 void Guardian::MakeHunterCompanion()
 {
     m_unitTypeMask |= UNIT_MASK_HUNTER_PET;
+    // A hunter's companion swings the hunter pet's weapon (Pet::InitStatsForLevel, HUNTER_PET), not the creature
+    // template's level damage: the owner's attack power carries its damage.
+    uint8 const petLevel = GetLevel();
+    SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, float(petLevel - (petLevel / 4)));
+    SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, float(petLevel + (petLevel / 4)));
     UpdateAllStats();
 }
 

@@ -2348,6 +2348,59 @@ namespace HunterCompanion
     }
 }
 
+// Beast Cleave (115939): Wild Thrash grants the hunter 268877 and every pet 118455 for 268877's duration (its base
+// 4 s plus the talent's effect 1 duration modifier). While they are up, a pet's melee swing, basic attack and Bestial
+// Wrath strike deal the talent's effect 0 percent of their damage (118459) to the other enemies around the pet; with
+// Kill Cleave (378207) its Kill Command deals 378207 effect 0 percent of its damage (389448) the same way. The cleave
+// spells ignore the caster's modifiers (SPELL_ATTR3_IGNORE_CASTER_MODIFIERS): the amount is the share of the hit.
+namespace HunterBeastCleave
+{
+    static constexpr uint32 Talent          = 115939;
+    static constexpr uint32 HunterBuff      = 268877;
+    static constexpr uint32 PetBuff         = 118455;
+    static constexpr uint32 Damage          = 118459;
+    static constexpr uint32 KillCleave      = 378207;
+    static constexpr uint32 KillCleaveDamage = 389448;
+
+    static void Grant(Unit* hunter, Unit* pet)
+    {
+        if (!hunter->HasAura(Talent))
+            return;
+        hunter->CastSpell(hunter, HunterBuff, TRIGGERED_FULL_MASK);
+        Aura const* buff = hunter->GetAura(HunterBuff);
+        if (!buff)
+            return;
+        int32 const duration = buff->GetDuration();
+        std::vector<Unit*> pets;
+        if (pet && pet->IsAlive())
+            pets.push_back(pet);
+        for (Creature* companion : HunterCompanion::All(hunter))
+            pets.push_back(companion);
+        for (Unit* beast : pets)
+            if (Aura* petBuff = hunter->AddAura(PetBuff, beast))
+            {
+                petBuff->SetMaxDuration(duration);
+                petBuff->SetDuration(duration);
+            }
+        TC_LOG_INFO("spells.cast", "Beast Cleave: {} Wild Thrash grants {} ms to {} pets", hunter->GetName(), duration, pets.size());
+    }
+
+    // The share of a pet's hit to the enemies around it, when its hunter's Beast Cleave is up.
+    static void Cleave(Unit* pet, Unit* victim, uint32 damage, uint32 cleaveSpell, uint32 pctAura)
+    {
+        Unit* hunter = pet->GetOwner();
+        if (!hunter || !victim || !damage || !hunter->HasAura(HunterBuff))
+            return;
+        AuraEffect const* pct = hunter->GetAuraEffect(pctAura, EFFECT_0);
+        if (!pct)
+            return;
+        int32 const amount = int32(CalculatePct(damage, pct->GetAmount()));
+        if (amount <= 0)
+            return;
+        pet->CastSpell(victim, cleaveSpell, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, amount));
+    }
+}
+
 // Howl of the Pack Leader (471876): in combat, the first Kill Command after the 471877 wait summons the next Beast in
 // the Wyvern, Boar, Bear order and starts the wait again. Dire Summons shortens the wait per Kill Command and Cobra Shot;
 // Pack Mentality raises that Kill Command's damage and shortens Barbed Shot's recharge; Stampede! ends the wait on
@@ -2454,7 +2507,8 @@ namespace HunterPackLeader
     }
 }
 
-// 83381 - Kill Command (the pet's strike): a Howl of the Pack Leader Kill Command adds its bonus percent.
+// 83381 - Kill Command (the pet's strike): a Howl of the Pack Leader Kill Command adds its bonus percent; with Kill
+// Cleave and Beast Cleave up, a share of the hit strikes the enemies around the pet (389448).
 class spell_hun_kill_command_damage : public SpellScript
 {
     void CalcHowl(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
@@ -2463,9 +2517,16 @@ class spell_hun_kill_command_damage : public SpellScript
             AddPct(pctMod, howl->Pct);
     }
 
+    void HandleKillCleave() const
+    {
+        if (GetHitDamage() > 0)
+            HunterBeastCleave::Cleave(GetCaster(), GetHitUnit(), uint32(GetHitDamage()), HunterBeastCleave::KillCleaveDamage, HunterBeastCleave::KillCleave);
+    }
+
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_hun_kill_command_damage::CalcHowl);
+        AfterHit += SpellHitFn(spell_hun_kill_command_damage::HandleKillCleave);
     }
 };
 
@@ -2581,11 +2642,17 @@ class spell_hun_bestial_wrath : public SpellScript
         if (caster->HasAura(HunterPackLeader::Stampede))
             caster->RemoveAurasDueToSpell(HunterPackLeader::Wait);
 
-        // The pet's own Bestial Wrath strike on the hunter's target, and with Bloodshed its bleed.
+        // The pet's own Bestial Wrath strike on the hunter's target, and each companion's beside it; with Bloodshed
+        // their bleeds.
         pet->CastSpell(target, SPELL_HUNTER_BESTIAL_WRATH_PET_DAMAGE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
+        for (Creature* companion : HunterCompanion::All(caster))
+            companion->CastSpell(target, SPELL_HUNTER_BESTIAL_WRATH_PET_DAMAGE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
         // Bloodshed: every pet tears into the target, the pet and each Animal Companion with its own bleed.
         if (caster->HasAura(SPELL_HUNTER_BLOODSHED_TALENT))
         {
@@ -2716,6 +2783,59 @@ class spell_hun_wildfire_bomb : public SpellScript
     }
 };
 
+// 118455 - Beast Cleave (on the pet): its melee swing, basic attack and Bestial Wrath strike cleave.
+class spell_hun_beast_cleave_pet : public AuraScript
+{
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!damage || !damage->GetDamage() || !eventInfo.GetActionTarget())
+            return false;
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return true;
+        switch (spell->Id)
+        {
+            case 16827:  // Claw
+            case 17253:  // Bite
+            case 49966:  // Smack
+            case SPELL_HUNTER_BESTIAL_WRATH_PET_DAMAGE:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    static void HandleProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        HunterBeastCleave::Cleave(eventInfo.GetActor(), eventInfo.GetActionTarget(), eventInfo.GetDamageInfo()->GetDamage(),
+            HunterBeastCleave::Damage, HunterBeastCleave::Talent);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_hun_beast_cleave_pet::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_hun_beast_cleave_pet::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 118459 - Beast Cleave, 389448 - Kill Cleave, 1299409 - Cobra Cleave: the share of the hit goes to the enemies around
+// the hit target, not to the target itself.
+class spell_hun_cleave_others : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit const* hitTarget = GetExplTargetUnit();
+        targets.remove_if([hitTarget](WorldObject const* target) { return target == hitTarget; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_hun_cleave_others::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_hun_cleave_others::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
 // 1264359 - Wild Thrash: the pet and each companion beside it (Animal Companion, Nature's Ally) thrash every enemy
 // around them (1264355)
 class spell_hun_wild_thrash : public SpellScript
@@ -2749,6 +2869,8 @@ class spell_hun_wild_thrash : public SpellScript
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringSpell = GetSpell()
             });
+
+        HunterBeastCleave::Grant(GetCaster(), pet);
     }
 
     void Register() override
@@ -3010,6 +3132,8 @@ void AddSC_hunter_spell_scripts()
     RegisterSpellScript(spell_hun_barbed_scales);
     RegisterSpellScript(spell_hun_bestial_wrath_scent_of_blood);
     RegisterSpellScript(spell_hun_bestial_wrath);
+    RegisterSpellScript(spell_hun_beast_cleave_pet);
+    RegisterSpellScript(spell_hun_cleave_others);
     RegisterSpellScript(spell_hun_wildfire_bomb);
     RegisterSpellScript(spell_hun_latent_poison_damage);
     RegisterSpellScript(spell_hun_latent_poison_trigger);
