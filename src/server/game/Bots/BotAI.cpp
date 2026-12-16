@@ -15613,6 +15613,11 @@ bool BotAI::UpdateTankSoakOrder(Unit* target)
         _tankSoakLogged = 0;
         return false;
     }
+    // Between two impacts, out of the melee reach of a boss that holds its ground: the boss's swing at a victim out of
+    // its reach is its ranged attack, so the tank steps back in; the next impact's order walks it out again.
+    if (!mine)
+        if (Creature* const boss = target ? target->ToCreature() : nullptr; boss && HoldsItsGround(boss) && !me->IsWithinMeleeRange(boss))
+            return false;
     _cleaveSpot.Has = false;
     _meleeChaseGenerator = nullptr;
     MotionMaster* const motion = me->GetMotionMaster();
