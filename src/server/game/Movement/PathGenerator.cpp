@@ -1251,6 +1251,24 @@ bool PathGenerator::RecoverGroundSurface(WorldObject const* source, float x, flo
     return true;
 }
 
+bool PathGenerator::RaiseOntoGameObjectDeck(WorldObject const* source, float x, float y, float navZ, float& z)
+{
+    Unit const* unit = source ? source->ToUnit() : nullptr;
+    if (!unit || !source->GetMap())
+        return false;
+    // The gameobject tree first: most points have no gameobject floor near them, and the liquid query costs more.
+    float const deck = source->GetMap()->GetGameObjectFloor(source->GetPhaseShift(), x, y, navZ + DECK_SEARCH_UP_YD,
+        DECK_SEARCH_UP_YD + DECK_SEARCH_DOWN_YD);
+    if (deck <= INVALID_HEIGHT || deck + unit->GetHoverOffset() <= z)
+        return false;
+    LiquidData liquid;
+    if (source->GetMap()->GetLiquidStatus(source->GetPhaseShift(), x, y, navZ, {}, &liquid) == LIQUID_MAP_NO_WATER
+        || deck < liquid.level)
+        return false;
+    z = deck + unit->GetHoverOffset();
+    return true;
+}
+
 void PathGenerator::NormalizePath(bool navmeshPoints)
 {
     Unit const* unit = _source->ToUnit();
@@ -1262,6 +1280,10 @@ void PathGenerator::NormalizePath(bool navmeshPoints)
         float const navZ = p.z;
         float groundZ = navZ;
         _source->UpdateAllowedPositionZ(p.x, p.y, p.z, &groundZ);
+        // A ground unit's point on a liquid's navmesh surface under a gameobject floor (a causeway or bridge laid over the
+        // liquid: the mmaps hold no gameobjects) walks on that floor, not in the liquid under it.
+        if (ground && RaiseOntoGameObjectDeck(_source, p.x, p.y, navZ, p.z))
+            continue;
         // A point put on a liquid surface (max_z above the ground) is the swimmer's height, not a ground search.
         if (!ground || p.z != groundZ || p.z >= navZ - SURFACE_MISS_DROP_YD)
             continue;
