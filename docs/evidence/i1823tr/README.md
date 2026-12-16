@@ -29,4 +29,4 @@ Stage: `docs/reference/wcl/3470-raid-finder-nekzali.stage` (25 bots, raid finder
 - `platform-clear.check` / `.check.out`: the acceptance lines; line 6 (no ground pack or Hatchling alive at a Vexhul
   pull) fails (25 lines over raids e, f, g).
 - `guide/the-venomous-abyss.guide`: the guide (root `dungeon_guides/the-venomous-abyss.guide` plus the platform
-  waypoints), compiled into `sql/updates/characters/master/2026_12_16_04_characters_venomous_abyss_wing1_platform_clear_edges.sql`.
+  waypoints), compiled into `sql/updates/characters/master/2026_12_16_05_characters_venomous_abyss_wing1_platform_clear_order.sql`.
