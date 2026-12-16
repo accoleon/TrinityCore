@@ -277,7 +277,8 @@ namespace BotSteer
     /// model surface (M2s ignored) is lower than that over the feet - a rock overhang over a slope, a unit scaled up by an
     /// aura - EYE_CEILING_YD under that surface (never under z + EYE_FEET_YD), so the eye is never inside geometry. The
     /// feet are the floor the unit stands on: the map's or a gameobject's top surface within SURFACE_STEP_UP_YD over z (a
-    /// unit sunk into a gameobject floor's top face), else z; the eye height and the probe are measured from it.
+    /// unit sunk into a gameobject floor's top face), else z, and over any surface the upward probe meets within that step;
+    /// the eye height and the probe are measured from it.
     TC_GAME_API float EyeZ(Map const* map, PhaseShift const& phase, float x, float y, float z, float height);
     TC_GAME_API bool EyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit);
     /// EyesMeet from \a viewer's own eye (EyeZ at its position with its collision height) to \a unit.
