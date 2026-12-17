@@ -1,0 +1,7 @@
+# item 1781: the client (Andra) received the leader's raid chat lines: its CHAT_MSG_RAID recorder holds 49 lines
+# (41 secret, inside the encounter) between 06:25:58 and 06:29:17 UTC, the window in which the server posted 48
+# Group.controller.chat rows of party 5 plus one guide line (`kill Gorefang the Reaver`).
+log Server.log "WTH reply req=[0-9]+ player=Andra ok=1 json=.*n.:49,.secret.:41" >= 1
+# a line the client could read outside the encounter, verbatim
+log Server.log "WTH reply req=[0-9]+ player=Andra ok=1 json=.*External: Vlishougelka Blessing of Sacrifice on Andra" >= 1
+log Server.log "WTH reply req=[0-9]+ player=Andra ok=1 json=.*Kick: Doukrathka .2nd., Thaedrelxka .Kiatoxka out of range. on Poison" >= 1

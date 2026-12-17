@@ -1,0 +1,9 @@
+# tests binary at 3f0a765bb8 (cmake --build /build/.dev-loop-tests --target tests; -DBUILD_TESTING=1 -DTOOLS=0 -DSCRIPTS=none -DSERVERS=1)
+build=0
+[botchat]: All tests passed (33 assertions in 5 test cases)
+[botkick]: All tests passed (65 assertions in 12 test cases)
+[botsoak]: All tests passed (636 assertions in 12 test cases)
+[botdispel]: All tests passed (136 assertions in 11 test cases)
+[botorder]: All tests passed (53 assertions in 7 test cases)
+whole binary: All tests passed (3196 assertions in 195 test cases)
+
