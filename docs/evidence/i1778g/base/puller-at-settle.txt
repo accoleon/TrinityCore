@@ -1,0 +1,41 @@
+# base run 2: the puller's rows from the entrance settle's 'over' row (dt 0) to its entry quest (bots-events.sqlite: id | dt ms | feature | type | x | y | payload)
+== Thaedrelxpa
+1952|-314|run|sync|-45.0|0.0|{"result":"alive_again","group":"Party-0-000000000002"}
+3513|-57|lead|regroup|-45.0|0.0|{"group":"Party-0-000000000002","instance_id":1,"result":"gathered","near":25,"members":25,"crossing":0,"radius":26.83281707763672,"pack_engaged":false,"in_combat":false}
+3516|0|run|sync|-45.0|0.0|{"group":"Party-0-000000000002","instance_id":1,"result":"over","landed":25,"members":25,"human":"","human_moved_yd":0}
+3520|53|steer|leg|-45.0|0.0|{"caller":"dungeon_guide_path","surface_leg":"surface","surface_added":5,"dst_x":27,"dst_y":-6,"dst_z":554.1098022460938,"leg_x":27,"leg_y":-6,"leg_z":554.1098022460938,"turn_deg":0,"leg":1,"far":fals
+3592|99|run|entry_quest|-45.0|0.0|{"group":"Party-0-000000000002","instance_id":1,"result":"walk","quest":96794,"giver":265781,"distance":12.782659530639648}
+3768|1342|run|entry_quest|-35.4|4.2|{"group":"Party-0-000000000002","instance_id":1,"result":"accepted","quest":96794,"giver":265781,"seconds":1.242}
+3769|1342|run|entry_quest|-35.4|4.2|{"group":"Party-0-000000000002","instance_id":1,"result":"turned_in","quest":96794,"giver":265781,"seconds":1.242}
+== Thaedrelxpb
+4910|-117|run|sync|-45.0|0.0|{"result":"alive_again","group":"Party-0-000000000004"}
+6022|0|lead|regroup|-45.0|0.0|{"group":"Party-0-000000000004","instance_id":2,"result":"gathered","near":25,"members":25,"crossing":0,"radius":26.83281707763672,"pack_engaged":false,"in_combat":false}
+6025|0|run|sync|-45.0|0.0|{"group":"Party-0-000000000004","instance_id":2,"result":"over","landed":25,"members":25,"human":"","human_moved_yd":0}
+6028|0|steer|leg|-45.0|0.0|{"caller":"dungeon_guide_path","surface_leg":"surface","surface_added":3,"dst_x":27,"dst_y":-6,"dst_z":554.1098022460938,"leg_x":27,"leg_y":-6,"leg_z":554.1098022460938,"turn_deg":0,"leg":1,"far":fals
+6072|15|run|entry_quest|-45.0|0.0|{"group":"Party-0-000000000004","instance_id":2,"result":"walk","quest":96794,"giver":265781,"distance":12.782659530639648}
+10119|8771|run|entry_quest|27.0|-6.0|{"group":"Party-0-000000000004","instance_id":2,"result":"done","seconds":8.755}
+10121|8771|lead|regroup|27.0|-6.0|{"group":"Party-0-000000000004","instance_id":2,"result":"strung_out","near":7,"members":25,"crossing":0,"radius":26.83281707763672,"straggler":"Bogilpb","straggler_yd":64.55992889404297,"recovering":
+== Thaedrelxpc
+8342|-237|run|sync|-45.0|0.0|{"result":"alive_again","group":"Party-0-000000000006"}
+9913|0|lead|regroup|-45.0|0.0|{"group":"Party-0-000000000006","instance_id":3,"result":"gathered","near":25,"members":25,"crossing":0,"radius":26.83281707763672,"pack_engaged":false,"in_combat":false}
+9916|0|run|sync|-45.0|0.0|{"group":"Party-0-000000000006","instance_id":3,"result":"over","landed":25,"members":25,"human":"","human_moved_yd":0}
+9919|1|steer|leg|-45.0|0.0|{"caller":"dungeon_guide_path","surface_leg":"surface","surface_added":3,"dst_x":27,"dst_y":-6,"dst_z":554.1098022460938,"leg_x":27,"leg_y":-6,"leg_z":554.1098022460938,"turn_deg":0,"leg":1,"far":fals
+10036|49|run|entry_quest|-45.0|0.0|{"group":"Party-0-000000000006","instance_id":3,"result":"walk","quest":96794,"giver":265781,"distance":12.782659530639648}
+13899|8810|run|entry_quest|27.0|-6.0|{"group":"Party-0-000000000006","instance_id":3,"result":"done","seconds":8.762}
+13901|8810|lead|regroup|27.0|-6.0|{"group":"Party-0-000000000006","instance_id":3,"result":"strung_out","near":7,"members":25,"crossing":0,"radius":26.83281707763672,"straggler":"Sithelrirpc","straggler_yd":63.952430725097656,"recover
+== Thaedrelxpd
+12475|-104|run|sync|-45.0|0.0|{"result":"alive_again","group":"Party-0-000000000008"}
+13601|0|lead|regroup|-45.0|0.0|{"group":"Party-0-000000000008","instance_id":4,"result":"gathered","near":25,"members":25,"crossing":0,"radius":26.83281707763672,"pack_engaged":false,"in_combat":false}
+13604|0|run|sync|-45.0|0.0|{"group":"Party-0-000000000008","instance_id":4,"result":"over","landed":25,"members":25,"human":"","human_moved_yd":0}
+13607|0|steer|leg|-45.0|0.0|{"caller":"dungeon_guide_path","surface_leg":"surface","surface_added":3,"dst_x":27,"dst_y":-6,"dst_z":554.1098022460938,"leg_x":27,"leg_y":-6,"leg_z":554.1098022460938,"turn_deg":0,"leg":1,"far":fals
+13671|25|run|entry_quest|-45.0|0.0|{"group":"Party-0-000000000008","instance_id":4,"result":"walk","quest":96794,"giver":265781,"distance":12.782659530639648}
+18702|8792|run|entry_quest|27.0|-6.0|{"group":"Party-0-000000000008","instance_id":4,"result":"done","seconds":8.768}
+18704|8792|lead|regroup|27.0|-6.0|{"group":"Party-0-000000000008","instance_id":4,"result":"strung_out","near":7,"members":25,"crossing":0,"radius":26.83281707763672,"straggler":"Keiheivlorpd","straggler_yd":63.11974334716797,"recover
+== Thaedrelxpe
+16830|-243|run|sync|-45.0|0.0|{"result":"alive_again","group":"Party-0-00000000000A"}
+18401|0|lead|regroup|-45.0|0.0|{"group":"Party-0-00000000000A","instance_id":5,"result":"gathered","near":25,"members":25,"crossing":0,"radius":26.83281707763672,"pack_engaged":false,"in_combat":false}
+18404|0|run|sync|-45.0|0.0|{"group":"Party-0-00000000000A","instance_id":5,"result":"over","landed":25,"members":25,"human":"","human_moved_yd":0}
+18407|0|steer|leg|-45.0|0.0|{"caller":"dungeon_guide_path","surface_leg":"surface","surface_added":3,"dst_x":27,"dst_y":-6,"dst_z":554.1098022460938,"leg_x":27,"leg_y":-6,"leg_z":554.1098022460938,"turn_deg":0,"leg":1,"far":fals
+18567|46|run|entry_quest|-45.0|0.0|{"group":"Party-0-00000000000A","instance_id":5,"result":"walk","quest":96794,"giver":265781,"distance":12.782659530639648}
+21657|8804|run|entry_quest|27.0|-6.0|{"group":"Party-0-00000000000A","instance_id":5,"result":"done","seconds":8.758}
+21659|8804|lead|regroup|27.0|-6.0|{"group":"Party-0-00000000000A","instance_id":5,"result":"strung_out","near":6,"members":25,"crossing":0,"radius":26.83281707763672,"straggler":"Batreglerpe","straggler_yd":64.02772521972656,"recoveri

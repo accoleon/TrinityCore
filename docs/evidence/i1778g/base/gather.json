@@ -1,0 +1,2133 @@
+[
+ {
+  "raid": "pa",
+  "instance": 1,
+  "placed": [
+   {
+    "id": 6756,
+    "dt_s": 13.51,
+    "who": "Batreglerpa",
+    "owner": null
+   },
+   {
+    "id": 6787,
+    "dt_s": 13.64,
+    "who": "Thaenorpa",
+    "owner": null
+   },
+   {
+    "id": 6815,
+    "dt_s": 13.82,
+    "who": "Keiheivlorpa",
+    "owner": null
+   },
+   {
+    "id": 6826,
+    "dt_s": 13.87,
+    "who": "Bogilpa",
+    "owner": null
+   },
+   {
+    "id": 6886,
+    "dt_s": 14.04,
+    "who": "Sithelrirpa",
+    "owner": null
+   }
+  ],
+  "took_first_gather": 24,
+  "took": [
+   {
+    "id": 6758,
+    "dt_s": 13.52,
+    "who": "Batreglerpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6759,
+    "dt_s": 13.53,
+    "who": "Thaedrelxpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6790,
+    "dt_s": 13.65,
+    "who": "Thaenorpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6805,
+    "dt_s": 13.73,
+    "who": "Mellezelpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6807,
+    "dt_s": 13.76,
+    "who": "Kiatoxpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6810,
+    "dt_s": 13.8,
+    "who": "Tharmaxpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6813,
+    "dt_s": 13.81,
+    "who": "Shasuhiathpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6818,
+    "dt_s": 13.82,
+    "who": "Breltokpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6819,
+    "dt_s": 13.83,
+    "who": "Keiheivlorpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6829,
+    "dt_s": 13.88,
+    "who": "Bogilpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6836,
+    "dt_s": 13.9,
+    "who": "Hahorxpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6839,
+    "dt_s": 13.93,
+    "who": "Briafaespa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6846,
+    "dt_s": 13.94,
+    "who": "Reglaepa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6871,
+    "dt_s": 13.97,
+    "who": "Serakrurpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6874,
+    "dt_s": 13.99,
+    "who": "Zeflarmpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6876,
+    "dt_s": 14.0,
+    "who": "Brebroularpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6880,
+    "dt_s": 14.01,
+    "who": "Gedorzeixpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6888,
+    "dt_s": 14.04,
+    "who": "Vlishougelpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6889,
+    "dt_s": 14.04,
+    "who": "Getelsithpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6890,
+    "dt_s": 14.04,
+    "who": "Sithelrirpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6897,
+    "dt_s": 14.06,
+    "who": "Saeleitoupa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6898,
+    "dt_s": 14.06,
+    "who": "Bezeikpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 6919,
+    "dt_s": 14.14,
+    "who": "Buteipa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 7067,
+    "dt_s": 14.88,
+    "who": "Flolarsiarpa",
+    "owner": "Batreglerpa"
+   }
+  ],
+  "no_item": [
+   {
+    "id": 7999,
+    "dt_s": 17.98,
+    "who": "Doukrathpa",
+    "owner": "Batreglerpa"
+   },
+   {
+    "id": 10857,
+    "dt_s": 22.0,
+    "who": "Doukrathpa",
+    "owner": "Sithelrirpa"
+   },
+   {
+    "id": 13690,
+    "dt_s": 26.45,
+    "who": "Doukrathpa",
+    "owner": "Thaenorpa"
+   },
+   {
+    "id": 14882,
+    "dt_s": 30.46,
+    "who": "Doukrathpa",
+    "owner": "Bogilpa"
+   }
+  ],
+  "waited": [
+   {
+    "id": 15204,
+    "dt_s": 31.35,
+    "who": "Thaedrelxpa",
+    "owner": null,
+    "pending": "'Doukrathpa' has not taken item 113509 from 'Keiheivlorpa''s Refreshment Table"
+   }
+  ],
+  "deaths": 0,
+  "wipe_rows": 0,
+  "healers_took": [
+   "Bezeikpa",
+   "Breltokpa",
+   "Flolarsiarpa",
+   "Getelsithpa",
+   "Hahorxpa",
+   "Reglaepa",
+   "Vlishougelpa"
+  ],
+  "healers": [
+   "Bezeikpa",
+   "Breltokpa",
+   "Flolarsiarpa",
+   "Getelsithpa",
+   "Hahorxpa",
+   "Reglaepa",
+   "Vlishougelpa"
+  ],
+  "pulls": [
+   {
+    "id": 20970,
+    "dt_s": 42.2,
+    "pull_n": 1,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 33483,
+    "dt_s": 65.9,
+    "pull_n": 2,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 99.6,
+    "min_name": "Reglaepa",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 33814,
+    "dt_s": 68.5,
+    "pull_n": 3,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 90734,
+    "dt_s": 148.8,
+    "pull_n": 4,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 116557,
+    "dt_s": 167.4,
+    "pull_n": 5,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 89.0,
+    "min_name": "Flolarsiarpa",
+    "healer_median": 99.1,
+    "gate": "in_combat"
+   },
+   {
+    "id": 156231,
+    "dt_s": 190.1,
+    "pull_n": 6,
+    "name": "Nek'zali the Soulcoiler",
+    "boss": "Nek'zali",
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 96.0,
+    "gate": "ready"
+   },
+   {
+    "id": 212327,
+    "dt_s": 237.7,
+    "pull_n": 7,
+    "name": "Echo of Jawae",
+    "boss": null,
+    "healer_mana_min": 71.8,
+    "min_name": "Flolarsiarpa",
+    "healer_median": 99.6,
+    "gate": "in_combat"
+   },
+   {
+    "id": 369785,
+    "dt_s": 296.7,
+    "pull_n": 8,
+    "name": "Nek'zali the Soulcoiler",
+    "boss": null,
+    "healer_mana_min": 95.1,
+    "min_name": "Reglaepa",
+    "healer_median": 100.0,
+    "gate": "in_combat"
+   },
+   {
+    "id": 506172,
+    "dt_s": 345.7,
+    "pull_n": 9,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 577132,
+    "dt_s": 376.6,
+    "pull_n": 10,
+    "name": "Writhing Behemoth",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 94.8,
+    "gate": "ready"
+   },
+   {
+    "id": 627793,
+    "dt_s": 394.1,
+    "pull_n": 11,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 90.6,
+    "min_name": "Flolarsiarpa",
+    "healer_median": 96.3,
+    "gate": "in_combat"
+   },
+   {
+    "id": 686947,
+    "dt_s": 416.1,
+    "pull_n": 12,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 737866,
+    "dt_s": 441.3,
+    "pull_n": 13,
+    "name": "Gorefang the Reaver",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 789015,
+    "dt_s": 469.1,
+    "pull_n": 14,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 97.5,
+    "min_name": "Reglaepa",
+    "healer_median": 98.6,
+    "gate": "ready"
+   },
+   {
+    "id": 855527,
+    "dt_s": 503.4,
+    "pull_n": 15,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 90.7,
+    "min_name": "Flolarsiarpa",
+    "healer_median": 96.1,
+    "gate": "in_combat"
+   },
+   {
+    "id": 948496,
+    "dt_s": 565.6,
+    "pull_n": 16,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 100.0,
+    "min_name": "Hahorxpa",
+    "healer_median": 92.5,
+    "gate": "ready"
+   },
+   {
+    "id": 963139,
+    "dt_s": 575.8,
+    "pull_n": 17,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 98.0,
+    "min_name": "Reglaepa",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 974086,
+    "dt_s": 587.6,
+    "pull_n": 18,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 988241,
+    "dt_s": 598.9,
+    "pull_n": 19,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 92.3,
+    "min_name": "Reglaepa",
+    "healer_median": 99.8,
+    "gate": "in_combat"
+   },
+   {
+    "id": 999278,
+    "dt_s": 607.6,
+    "pull_n": 20,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1034147,
+    "dt_s": 633.5,
+    "pull_n": 21,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 96.5,
+    "min_name": "Breltokpa",
+    "healer_median": 98.6,
+    "gate": "ready"
+   },
+   {
+    "id": 1055519,
+    "dt_s": 654.5,
+    "pull_n": 22,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1076885,
+    "dt_s": 677.6,
+    "pull_n": 23,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.5,
+    "gate": "ready"
+   },
+   {
+    "id": 1109428,
+    "dt_s": 709.8,
+    "pull_n": 24,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1153083,
+    "dt_s": 735.2,
+    "pull_n": 25,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.1,
+    "gate": "ready"
+   },
+   {
+    "id": 1173295,
+    "dt_s": 754.5,
+    "pull_n": 26,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1179688,
+    "dt_s": 767.0,
+    "pull_n": 27,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 98.6,
+    "min_name": "Reglaepa",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1189007,
+    "dt_s": 778.4,
+    "pull_n": 28,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 99.2,
+    "min_name": "Reglaepa",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1199703,
+    "dt_s": 791.8,
+    "pull_n": 29,
+    "name": "Ithraz",
+    "boss": "Twin Fangs",
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "in_combat"
+   }
+  ],
+  "encounters": [
+   {
+    "enc": 1,
+    "boss": "Nek'zali",
+    "result": "kill",
+    "seconds": 141.3,
+    "deaths": 0
+   },
+   {
+    "enc": 6,
+    "boss": "Twin Fangs",
+    "result": "kill",
+    "seconds": 189.6,
+    "deaths": 0
+   }
+  ]
+ },
+ {
+  "raid": "pb",
+  "instance": 2,
+  "placed": [
+   {
+    "id": 11219,
+    "dt_s": 13.51,
+    "who": "Batreglerpb",
+    "owner": null
+   },
+   {
+    "id": 11259,
+    "dt_s": 13.69,
+    "who": "Bogilpb",
+    "owner": null
+   },
+   {
+    "id": 11267,
+    "dt_s": 13.74,
+    "who": "Keiheivlorpb",
+    "owner": null
+   },
+   {
+    "id": 11307,
+    "dt_s": 13.9,
+    "who": "Thaenorpb",
+    "owner": null
+   },
+   {
+    "id": 11567,
+    "dt_s": 15.08,
+    "who": "Sithelrirpb",
+    "owner": null
+   }
+  ],
+  "took_first_gather": 0,
+  "took": [],
+  "no_item": [],
+  "waited": [],
+  "deaths": 3,
+  "wipe_rows": 0,
+  "healers_took": [],
+  "healers": [
+   "Bezeikpb",
+   "Breltokpb",
+   "Flolarsiarpb",
+   "Getelsithpb",
+   "Hahorxpb",
+   "Reglaepb",
+   "Vlishougelpb"
+  ],
+  "pulls": [
+   {
+    "id": 35918,
+    "dt_s": 65.2,
+    "pull_n": 1,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 39.3,
+    "min_name": "Vlishougelpb",
+    "healer_median": null,
+    "gate": "gave_up"
+   },
+   {
+    "id": 89336,
+    "dt_s": 131.2,
+    "pull_n": 2,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 77.2,
+    "min_name": "Breltokpb",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 89669,
+    "dt_s": 134.3,
+    "pull_n": 3,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 79.6,
+    "min_name": "Breltokpb",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 185508,
+    "dt_s": 209.7,
+    "pull_n": 4,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 206808,
+    "dt_s": 224.1,
+    "pull_n": 5,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 93.0,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 100.0,
+    "gate": "in_combat"
+   },
+   {
+    "id": 261636,
+    "dt_s": 247.9,
+    "pull_n": 6,
+    "name": "Nek'zali the Soulcoiler",
+    "boss": "Nek'zali",
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 398262,
+    "dt_s": 294.6,
+    "pull_n": 7,
+    "name": "Echo of Jawae",
+    "boss": null,
+    "healer_mana_min": 80.3,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 96.9,
+    "gate": "in_combat"
+   },
+   {
+    "id": 556699,
+    "dt_s": 357.2,
+    "pull_n": 8,
+    "name": "Nek'zali the Soulcoiler",
+    "boss": null,
+    "healer_mana_min": 88.4,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 99.1,
+    "gate": "in_combat"
+   },
+   {
+    "id": 678032,
+    "dt_s": 402.7,
+    "pull_n": 9,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 95.5,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 752845,
+    "dt_s": 438.2,
+    "pull_n": 10,
+    "name": "Writhing Behemoth",
+    "boss": null,
+    "healer_mana_min": 97.1,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 98.8,
+    "gate": "ready"
+   },
+   {
+    "id": 783586,
+    "dt_s": 454.9,
+    "pull_n": 11,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 83.9,
+    "min_name": "Reglaepb",
+    "healer_median": 99.8,
+    "gate": "in_combat"
+   },
+   {
+    "id": 830915,
+    "dt_s": 480.2,
+    "pull_n": 12,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 98.3,
+    "min_name": "Breltokpb",
+    "healer_median": 98.7,
+    "gate": "ready"
+   },
+   {
+    "id": 871673,
+    "dt_s": 504.4,
+    "pull_n": 13,
+    "name": "Gorefang the Reaver",
+    "boss": null,
+    "healer_mana_min": 95.2,
+    "min_name": "Reglaepb",
+    "healer_median": 99.0,
+    "gate": "ready"
+   },
+   {
+    "id": 912789,
+    "dt_s": 529.7,
+    "pull_n": 14,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 99.7,
+    "min_name": "Hahorxpb",
+    "healer_median": 99.3,
+    "gate": "ready"
+   },
+   {
+    "id": 953707,
+    "dt_s": 559.7,
+    "pull_n": 15,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 88.3,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 99.0,
+    "gate": "in_combat"
+   },
+   {
+    "id": 1030776,
+    "dt_s": 620.1,
+    "pull_n": 16,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 70.1,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 79.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1043306,
+    "dt_s": 631.7,
+    "pull_n": 17,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 77.8,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 99.2,
+    "gate": "ready"
+   },
+   {
+    "id": 1052998,
+    "dt_s": 641.9,
+    "pull_n": 18,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 85.4,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 99.2,
+    "gate": "ready"
+   },
+   {
+    "id": 1064074,
+    "dt_s": 653.2,
+    "pull_n": 19,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 90.4,
+    "min_name": "Reglaepb",
+    "healer_median": 99.3,
+    "gate": "in_combat"
+   },
+   {
+    "id": 1073528,
+    "dt_s": 663.1,
+    "pull_n": 20,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 95.2,
+    "min_name": "Reglaepb",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1085197,
+    "dt_s": 678.6,
+    "pull_n": 21,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 96.5,
+    "min_name": "Reglaepb",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1113524,
+    "dt_s": 702.2,
+    "pull_n": 22,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 90.2,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1142923,
+    "dt_s": 718.7,
+    "pull_n": 23,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 97.0,
+    "min_name": "Reglaepb",
+    "healer_median": 99.2,
+    "gate": "ready"
+   },
+   {
+    "id": 1162080,
+    "dt_s": 731.3,
+    "pull_n": 24,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1182872,
+    "dt_s": 761.6,
+    "pull_n": 25,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1206237,
+    "dt_s": 787.5,
+    "pull_n": 26,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 91.4,
+    "min_name": "Flolarsiarpb",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1253113,
+    "dt_s": 806.7,
+    "pull_n": 27,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 97.5,
+    "min_name": "Reglaepb",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1278230,
+    "dt_s": 820.8,
+    "pull_n": 28,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 97.8,
+    "min_name": "Reglaepb",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1297101,
+    "dt_s": 831.9,
+    "pull_n": 29,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 96.9,
+    "min_name": "Reglaepb",
+    "healer_median": 99.9,
+    "gate": "ready"
+   },
+   {
+    "id": 1320406,
+    "dt_s": 846.4,
+    "pull_n": 30,
+    "name": "Ithraz",
+    "boss": "Twin Fangs",
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "in_combat"
+   }
+  ],
+  "encounters": [
+   {
+    "enc": 2,
+    "boss": "Nek'zali",
+    "result": "kill",
+    "seconds": 141.4,
+    "deaths": 0
+   },
+   {
+    "enc": 7,
+    "boss": "Twin Fangs",
+    "result": "kill",
+    "seconds": 204.6,
+    "deaths": 2
+   }
+  ]
+ },
+ {
+  "raid": "pc",
+  "instance": 3,
+  "placed": [
+   {
+    "id": 15407,
+    "dt_s": 13.66,
+    "who": "Sithelrirpc",
+    "owner": null
+   },
+   {
+    "id": 15468,
+    "dt_s": 13.72,
+    "who": "Thaenorpc",
+    "owner": null
+   },
+   {
+    "id": 15488,
+    "dt_s": 13.8,
+    "who": "Keiheivlorpc",
+    "owner": null
+   },
+   {
+    "id": 15575,
+    "dt_s": 14.12,
+    "who": "Bogilpc",
+    "owner": null
+   },
+   {
+    "id": 15840,
+    "dt_s": 14.97,
+    "who": "Batreglerpc",
+    "owner": null
+   }
+  ],
+  "took_first_gather": 0,
+  "took": [],
+  "no_item": [],
+  "waited": [],
+  "deaths": 1,
+  "wipe_rows": 0,
+  "healers_took": [],
+  "healers": [
+   "Bezeikpc",
+   "Breltokpc",
+   "Flolarsiarpc",
+   "Getelsithpc",
+   "Hahorxpc",
+   "Reglaepc",
+   "Vlishougelpc"
+  ],
+  "pulls": [
+   {
+    "id": 44596,
+    "dt_s": 65.1,
+    "pull_n": 1,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 40.1,
+    "min_name": "Vlishougelpc",
+    "healer_median": null,
+    "gate": "gave_up"
+   },
+   {
+    "id": 101003,
+    "dt_s": 138.6,
+    "pull_n": 2,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 90.4,
+    "min_name": "Breltokpc",
+    "healer_median": null,
+    "gate": "gave_up"
+   },
+   {
+    "id": 105747,
+    "dt_s": 141.7,
+    "pull_n": 3,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 92.8,
+    "min_name": "Breltokpc",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 215795,
+    "dt_s": 221.2,
+    "pull_n": 4,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 260644,
+    "dt_s": 239.1,
+    "pull_n": 5,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 89.4,
+    "min_name": "Breltokpc",
+    "healer_median": 98.0,
+    "gate": "in_combat"
+   },
+   {
+    "id": 309151,
+    "dt_s": 260.7,
+    "pull_n": 6,
+    "name": "Nek'zali the Soulcoiler",
+    "boss": "Nek'zali",
+    "healer_mana_min": 99.4,
+    "min_name": "Flolarsiarpc",
+    "healer_median": 99.4,
+    "gate": "ready"
+   },
+   {
+    "id": 467935,
+    "dt_s": 308.4,
+    "pull_n": 7,
+    "name": "Echo of Jawae",
+    "boss": null,
+    "healer_mana_min": 76.4,
+    "min_name": "Flolarsiarpc",
+    "healer_median": 95.9,
+    "gate": "in_combat"
+   },
+   {
+    "id": 612405,
+    "dt_s": 370.8,
+    "pull_n": 8,
+    "name": "Nek'zali the Soulcoiler",
+    "boss": null,
+    "healer_mana_min": 92.6,
+    "min_name": "Reglaepc",
+    "healer_median": 99.9,
+    "gate": "in_combat"
+   },
+   {
+    "id": 733345,
+    "dt_s": 419.9,
+    "pull_n": 9,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.6,
+    "gate": "ready"
+   },
+   {
+    "id": 790403,
+    "dt_s": 451.7,
+    "pull_n": 10,
+    "name": "Writhing Behemoth",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 96.2,
+    "gate": "ready"
+   },
+   {
+    "id": 828437,
+    "dt_s": 470.3,
+    "pull_n": 11,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 94.9,
+    "min_name": "Flolarsiarpc",
+    "healer_median": 98.7,
+    "gate": "in_combat"
+   },
+   {
+    "id": 871982,
+    "dt_s": 496.2,
+    "pull_n": 12,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 98.0,
+    "min_name": "Breltokpc",
+    "healer_median": 99.3,
+    "gate": "ready"
+   },
+   {
+    "id": 912538,
+    "dt_s": 521.2,
+    "pull_n": 13,
+    "name": "Gorefang the Reaver",
+    "boss": null,
+    "healer_mana_min": 92.0,
+    "min_name": "Flolarsiarpc",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 948342,
+    "dt_s": 547.0,
+    "pull_n": 14,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 96.7,
+    "min_name": "Reglaepc",
+    "healer_median": 96.6,
+    "gate": "ready"
+   },
+   {
+    "id": 991784,
+    "dt_s": 583.6,
+    "pull_n": 15,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 88.3,
+    "min_name": "Flolarsiarpc",
+    "healer_median": 96.8,
+    "gate": "in_combat"
+   },
+   {
+    "id": 1065133,
+    "dt_s": 645.9,
+    "pull_n": 16,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 69.0,
+    "min_name": "Flolarsiarpc",
+    "healer_median": 69.3,
+    "gate": "ready"
+   },
+   {
+    "id": 1267905,
+    "dt_s": 807.5,
+    "pull_n": 17,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 1290028,
+    "dt_s": 818.4,
+    "pull_n": 18,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1311155,
+    "dt_s": 831.0,
+    "pull_n": 19,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 92.6,
+    "min_name": "Reglaepc",
+    "healer_median": 99.9,
+    "gate": "in_combat"
+   },
+   {
+    "id": 1320992,
+    "dt_s": 838.2,
+    "pull_n": 20,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 93.2,
+    "min_name": "Reglaepc",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1462755,
+    "dt_s": 884.9,
+    "pull_n": 21,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 1517757,
+    "dt_s": 899.6,
+    "pull_n": 22,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 99.3,
+    "min_name": "Reglaepc",
+    "healer_median": 99.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1631098,
+    "dt_s": 928.6,
+    "pull_n": 23,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 88.8,
+    "min_name": "Flolarsiarpc",
+    "healer_median": 99.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1708073,
+    "dt_s": 949.6,
+    "pull_n": 24,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 95.3,
+    "min_name": "Reglaepc",
+    "healer_median": 96.6,
+    "gate": "ready"
+   },
+   {
+    "id": 1753792,
+    "dt_s": 963.4,
+    "pull_n": 25,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 97.4,
+    "min_name": "Reglaepc",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1789522,
+    "dt_s": 975.1,
+    "pull_n": 26,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 95.6,
+    "min_name": "Reglaepc",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1831430,
+    "dt_s": 990.1,
+    "pull_n": 27,
+    "name": "Ithraz",
+    "boss": "Twin Fangs",
+    "healer_mana_min": 97.9,
+    "min_name": "Reglaepc",
+    "healer_median": 100.0,
+    "gate": "in_combat"
+   }
+  ],
+  "encounters": [
+   {
+    "enc": 4,
+    "boss": "Nek'zali",
+    "result": "kill",
+    "seconds": 145.0,
+    "deaths": 0
+   },
+   {
+    "enc": 10,
+    "boss": "Twin Fangs",
+    "result": "kill",
+    "seconds": 210.6,
+    "deaths": 1
+   }
+  ]
+ },
+ {
+  "raid": "pd",
+  "instance": 4,
+  "placed": [
+   {
+    "id": 20331,
+    "dt_s": 13.77,
+    "who": "Keiheivlorpd",
+    "owner": null
+   },
+   {
+    "id": 20427,
+    "dt_s": 14.05,
+    "who": "Sithelrirpd",
+    "owner": null
+   },
+   {
+    "id": 20448,
+    "dt_s": 14.1,
+    "who": "Thaenorpd",
+    "owner": null
+   },
+   {
+    "id": 20585,
+    "dt_s": 14.53,
+    "who": "Batreglerpd",
+    "owner": null
+   },
+   {
+    "id": 20651,
+    "dt_s": 14.68,
+    "who": "Bogilpd",
+    "owner": null
+   }
+  ],
+  "took_first_gather": 0,
+  "took": [],
+  "no_item": [],
+  "waited": [],
+  "deaths": 1,
+  "wipe_rows": 0,
+  "healers_took": [],
+  "healers": [
+   "Bezeikpd",
+   "Breltokpd",
+   "Flolarsiarpd",
+   "Getelsithpd",
+   "Hahorxpd",
+   "Reglaepd",
+   "Vlishougelpd"
+  ],
+  "pulls": [
+   {
+    "id": 57119,
+    "dt_s": 65.0,
+    "pull_n": 1,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 40.3,
+    "min_name": "Vlishougelpd",
+    "healer_median": null,
+    "gate": "gave_up"
+   },
+   {
+    "id": 105003,
+    "dt_s": 133.4,
+    "pull_n": 2,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 79.9,
+    "min_name": "Breltokpd",
+    "healer_median": null,
+    "gate": "gave_up"
+   },
+   {
+    "id": 109796,
+    "dt_s": 136.5,
+    "pull_n": 3,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 82.3,
+    "min_name": "Breltokpd",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 205089,
+    "dt_s": 206.7,
+    "pull_n": 4,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 243774,
+    "dt_s": 224.9,
+    "pull_n": 5,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 90.4,
+    "min_name": "Flolarsiarpd",
+    "healer_median": 94.2,
+    "gate": "in_combat"
+   },
+   {
+    "id": 295813,
+    "dt_s": 246.4,
+    "pull_n": 6,
+    "name": "Nek'zali the Soulcoiler",
+    "boss": "Nek'zali",
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 449772,
+    "dt_s": 294.4,
+    "pull_n": 7,
+    "name": "Echo of Jawae",
+    "boss": null,
+    "healer_mana_min": 76.4,
+    "min_name": "Flolarsiarpd",
+    "healer_median": 98.6,
+    "gate": "in_combat"
+   },
+   {
+    "id": 587617,
+    "dt_s": 354.7,
+    "pull_n": 8,
+    "name": "Nek'zali the Soulcoiler",
+    "boss": null,
+    "healer_mana_min": 87.4,
+    "min_name": "Reglaepd",
+    "healer_median": 100.0,
+    "gate": "in_combat"
+   },
+   {
+    "id": 716388,
+    "dt_s": 401.0,
+    "pull_n": 9,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 773129,
+    "dt_s": 431.9,
+    "pull_n": 10,
+    "name": "Writhing Behemoth",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 98.6,
+    "gate": "ready"
+   },
+   {
+    "id": 805249,
+    "dt_s": 450.7,
+    "pull_n": 11,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 88.1,
+    "min_name": "Reglaepd",
+    "healer_median": 99.0,
+    "gate": "in_combat"
+   },
+   {
+    "id": 857339,
+    "dt_s": 478.2,
+    "pull_n": 12,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 98.1,
+    "min_name": "Breltokpd",
+    "healer_median": 94.6,
+    "gate": "ready"
+   },
+   {
+    "id": 901624,
+    "dt_s": 504.7,
+    "pull_n": 13,
+    "name": "Gorefang the Reaver",
+    "boss": null,
+    "healer_mana_min": 94.9,
+    "min_name": "Flolarsiarpd",
+    "healer_median": 96.9,
+    "gate": "ready"
+   },
+   {
+    "id": 935999,
+    "dt_s": 528.4,
+    "pull_n": 14,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 98.7,
+    "min_name": "Reglaepd",
+    "healer_median": 99.1,
+    "gate": "ready"
+   },
+   {
+    "id": 974602,
+    "dt_s": 561.6,
+    "pull_n": 15,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 91.0,
+    "min_name": "Flolarsiarpd",
+    "healer_median": 94.2,
+    "gate": "in_combat"
+   },
+   {
+    "id": 1049742,
+    "dt_s": 621.5,
+    "pull_n": 16,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 76.8,
+    "min_name": "Flolarsiarpd",
+    "healer_median": 77.9,
+    "gate": "ready"
+   },
+   {
+    "id": 1058754,
+    "dt_s": 631.6,
+    "pull_n": 17,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 83.2,
+    "min_name": "Flolarsiarpd",
+    "healer_median": 99.2,
+    "gate": "ready"
+   },
+   {
+    "id": 1070451,
+    "dt_s": 642.7,
+    "pull_n": 18,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 91.7,
+    "min_name": "Flolarsiarpd",
+    "healer_median": 99.3,
+    "gate": "ready"
+   },
+   {
+    "id": 1076663,
+    "dt_s": 650.9,
+    "pull_n": 19,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 95.6,
+    "min_name": "Hahorxpd",
+    "healer_median": 100.0,
+    "gate": "in_combat"
+   },
+   {
+    "id": 1084745,
+    "dt_s": 661.3,
+    "pull_n": 20,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 95.7,
+    "min_name": "Reglaepd",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1102485,
+    "dt_s": 677.4,
+    "pull_n": 21,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1146651,
+    "dt_s": 704.7,
+    "pull_n": 22,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 88.5,
+    "min_name": "Flolarsiarpd",
+    "healer_median": 99.4,
+    "gate": "ready"
+   },
+   {
+    "id": 1171117,
+    "dt_s": 724.7,
+    "pull_n": 23,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 97.9,
+    "min_name": "Reglaepd",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1179594,
+    "dt_s": 740.2,
+    "pull_n": 24,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.9,
+    "gate": "ready"
+   },
+   {
+    "id": 1205618,
+    "dt_s": 770.9,
+    "pull_n": 25,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1267792,
+    "dt_s": 799.6,
+    "pull_n": 26,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 91.5,
+    "min_name": "Flolarsiarpd",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1299469,
+    "dt_s": 817.3,
+    "pull_n": 27,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.1,
+    "gate": "ready"
+   },
+   {
+    "id": 1322986,
+    "dt_s": 831.4,
+    "pull_n": 28,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 99.7,
+    "min_name": "Reglaepd",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1351801,
+    "dt_s": 842.1,
+    "pull_n": 29,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 97.2,
+    "min_name": "Reglaepd",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1391873,
+    "dt_s": 857.3,
+    "pull_n": 30,
+    "name": "Ithraz",
+    "boss": "Twin Fangs",
+    "healer_mana_min": 98.3,
+    "min_name": "Reglaepd",
+    "healer_median": 99.8,
+    "gate": "in_combat"
+   }
+  ],
+  "encounters": [
+   {
+    "enc": 3,
+    "boss": "Nek'zali",
+    "result": "kill",
+    "seconds": 143.1,
+    "deaths": 0
+   },
+   {
+    "enc": 9,
+    "boss": "Twin Fangs",
+    "result": "kill",
+    "seconds": 203.1,
+    "deaths": 1
+   }
+  ]
+ },
+ {
+  "raid": "pe",
+  "instance": 5,
+  "placed": [
+   {
+    "id": 24827,
+    "dt_s": 13.64,
+    "who": "Batreglerpe",
+    "owner": null
+   },
+   {
+    "id": 25015,
+    "dt_s": 13.77,
+    "who": "Sithelrirpe",
+    "owner": null
+   },
+   {
+    "id": 25174,
+    "dt_s": 14.0,
+    "who": "Keiheivlorpe",
+    "owner": null
+   },
+   {
+    "id": 25694,
+    "dt_s": 14.61,
+    "who": "Bogilpe",
+    "owner": null
+   },
+   {
+    "id": 25956,
+    "dt_s": 14.92,
+    "who": "Thaenorpe",
+    "owner": null
+   }
+  ],
+  "took_first_gather": 0,
+  "took": [],
+  "no_item": [],
+  "waited": [],
+  "deaths": 1,
+  "wipe_rows": 0,
+  "healers_took": [],
+  "healers": [
+   "Bezeikpe",
+   "Breltokpe",
+   "Flolarsiarpe",
+   "Getelsithpe",
+   "Hahorxpe",
+   "Reglaepe",
+   "Vlishougelpe"
+  ],
+  "pulls": [
+   {
+    "id": 68465,
+    "dt_s": 65.2,
+    "pull_n": 1,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 44.6,
+    "min_name": "Getelsithpe",
+    "healer_median": null,
+    "gate": "gave_up"
+   },
+   {
+    "id": 112752,
+    "dt_s": 130.2,
+    "pull_n": 2,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 80.9,
+    "min_name": "Breltokpe",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 117522,
+    "dt_s": 133.3,
+    "pull_n": 3,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 83.2,
+    "min_name": "Breltokpe",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 221961,
+    "dt_s": 208.2,
+    "pull_n": 4,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 266286,
+    "dt_s": 224.8,
+    "pull_n": 5,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 92.3,
+    "min_name": "Flolarsiarpe",
+    "healer_median": 98.2,
+    "gate": "in_combat"
+   },
+   {
+    "id": 315221,
+    "dt_s": 246.8,
+    "pull_n": 6,
+    "name": "Nek'zali the Soulcoiler",
+    "boss": "Nek'zali",
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.0,
+    "gate": "ready"
+   },
+   {
+    "id": 474594,
+    "dt_s": 294.7,
+    "pull_n": 7,
+    "name": "Echo of Jawae",
+    "boss": null,
+    "healer_mana_min": 73.2,
+    "min_name": "Flolarsiarpe",
+    "healer_median": 98.0,
+    "gate": "in_combat"
+   },
+   {
+    "id": 618794,
+    "dt_s": 356.7,
+    "pull_n": 8,
+    "name": "Nek'zali the Soulcoiler",
+    "boss": null,
+    "healer_mana_min": 92.6,
+    "min_name": "Reglaepe",
+    "healer_median": 98.9,
+    "gate": "in_combat"
+   },
+   {
+    "id": 735295,
+    "dt_s": 405.1,
+    "pull_n": 9,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.6,
+    "gate": "ready"
+   },
+   {
+    "id": 797809,
+    "dt_s": 439.4,
+    "pull_n": 10,
+    "name": "Writhing Behemoth",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 835577,
+    "dt_s": 458.2,
+    "pull_n": 11,
+    "name": "Venomfang Assassin",
+    "boss": null,
+    "healer_mana_min": 92.9,
+    "min_name": "Breltokpe",
+    "healer_median": 100.0,
+    "gate": "in_combat"
+   },
+   {
+    "id": 876763,
+    "dt_s": 483.3,
+    "pull_n": 12,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 99.3,
+    "min_name": "Flolarsiarpe",
+    "healer_median": 95.9,
+    "gate": "in_combat"
+   },
+   {
+    "id": 915344,
+    "dt_s": 507.2,
+    "pull_n": 13,
+    "name": "Gorefang the Reaver",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 97.8,
+    "gate": "ready"
+   },
+   {
+    "id": 949605,
+    "dt_s": 532.0,
+    "pull_n": 14,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 996023,
+    "dt_s": 570.7,
+    "pull_n": 15,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 87.5,
+    "min_name": "Flolarsiarpe",
+    "healer_median": 94.1,
+    "gate": "in_combat"
+   },
+   {
+    "id": 1066274,
+    "dt_s": 630.8,
+    "pull_n": 16,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 75.0,
+    "min_name": "Flolarsiarpe",
+    "healer_median": 70.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1075252,
+    "dt_s": 641.0,
+    "pull_n": 17,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 80.9,
+    "min_name": "Flolarsiarpe",
+    "healer_median": 99.3,
+    "gate": "ready"
+   },
+   {
+    "id": 1084015,
+    "dt_s": 651.6,
+    "pull_n": 18,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 89.3,
+    "min_name": "Flolarsiarpe",
+    "healer_median": 99.3,
+    "gate": "ready"
+   },
+   {
+    "id": 1091976,
+    "dt_s": 659.6,
+    "pull_n": 19,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 92.6,
+    "min_name": "Flolarsiarpe",
+    "healer_median": 99.8,
+    "gate": "in_combat"
+   },
+   {
+    "id": 1104020,
+    "dt_s": 670.5,
+    "pull_n": 20,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 95.4,
+    "min_name": "Reglaepe",
+    "healer_median": 99.4,
+    "gate": "ready"
+   },
+   {
+    "id": 1130576,
+    "dt_s": 686.7,
+    "pull_n": 21,
+    "name": "Venomfang Juggernaut",
+    "boss": null,
+    "healer_mana_min": 99.8,
+    "min_name": "Reglaepe",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1167153,
+    "dt_s": 711.0,
+    "pull_n": 22,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 88.8,
+    "min_name": "Flolarsiarpe",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1180272,
+    "dt_s": 733.3,
+    "pull_n": 23,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": 99.4,
+    "gate": "ready"
+   },
+   {
+    "id": 1211837,
+    "dt_s": 765.9,
+    "pull_n": 24,
+    "name": "Venomfang Seer",
+    "boss": null,
+    "healer_mana_min": 100,
+    "min_name": "",
+    "healer_median": null,
+    "gate": "ready"
+   },
+   {
+    "id": 1264117,
+    "dt_s": 788.8,
+    "pull_n": 25,
+    "name": "Venomfang Infuser",
+    "boss": null,
+    "healer_mana_min": 96.5,
+    "min_name": "Flolarsiarpe",
+    "healer_median": 99.3,
+    "gate": "ready"
+   },
+   {
+    "id": 1298062,
+    "dt_s": 808.2,
+    "pull_n": 26,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 96.8,
+    "min_name": "Reglaepe",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1320509,
+    "dt_s": 821.9,
+    "pull_n": 27,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 98.0,
+    "min_name": "Reglaepe",
+    "healer_median": 99.8,
+    "gate": "ready"
+   },
+   {
+    "id": 1350426,
+    "dt_s": 833.2,
+    "pull_n": 28,
+    "name": "Hatchling of Vexhul",
+    "boss": null,
+    "healer_mana_min": 98.6,
+    "min_name": "Reglaepe",
+    "healer_median": 100.0,
+    "gate": "ready"
+   },
+   {
+    "id": 1390078,
+    "dt_s": 848.4,
+    "pull_n": 29,
+    "name": "Ithraz",
+    "boss": "Twin Fangs",
+    "healer_mana_min": 99.2,
+    "min_name": "Reglaepe",
+    "healer_median": 99.8,
+    "gate": "in_combat"
+   }
+  ],
+  "encounters": [
+   {
+    "enc": 5,
+    "boss": "Nek'zali",
+    "result": "kill",
+    "seconds": 144.7,
+    "deaths": 0
+   },
+   {
+    "enc": 8,
+    "boss": "Twin Fangs",
+    "result": "kill",
+    "seconds": 212.2,
+    "deaths": 1
+   }
+  ]
+ }
+]
