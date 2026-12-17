@@ -1,0 +1,35 @@
+id  start                     map  encounter                       difficulty   result  duration  players  raid_dps
+ 1  2026-12-16 21:16:57 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:30      25/0      2295018
+ 2  2026-12-16 21:17:28 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:15      25/0      2282446
+ 3  2026-12-16 21:18:01 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:16      25/0      2260443
+ 4  2026-12-16 21:18:14 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:24      25/0      2134710
+ 5  2026-12-16 21:18:20 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:24      25/0      2143150
+ 6  2026-12-16 21:18:41 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:06      25/0      2941231
+ 7  2026-12-16 21:18:48 PST  3004  The Twin Fangs (3421)           Raid Finder  wipe    4:28      25/0      1403810
+ 8  2026-12-16 21:18:58 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    2:49      25/0      3244761
+ 9  2026-12-16 21:19:01 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:02      25/0      3005918
+10  2026-12-16 21:19:02 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:09      25/0      2887774
+11  2026-12-16 21:35:08 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:23      25/0      2148352
+12  2026-12-16 21:35:09 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:19      25/0      2219086
+13  2026-12-16 21:35:32 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:26      25/0      2115567
+14  2026-12-16 21:35:34 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:24      25/0      2141381
+15  2026-12-16 21:35:38 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:26      25/0      2110341
+16  2026-12-16 21:36:10 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    2:59      25/0      3056122
+17  2026-12-16 21:36:40 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:21      25/0      2715909
+18  2026-12-16 21:36:41 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:10      25/0      2878233
+19  2026-12-16 21:36:43 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:25      25/0      2667789
+20  2026-12-16 21:36:52 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:08      25/0      2917732
+21  2026-12-16 21:37:11 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:12      25/0      2842665
+22  2026-12-16 21:47:33 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:23      25/0      2145370
+23  2026-12-16 21:47:44 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:28      25/0      2081833
+24  2026-12-16 21:47:46 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:23      25/0      2156286
+25  2026-12-16 21:47:52 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:19      25/0      2206784
+26  2026-12-16 21:47:56 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:23      25/0      2149160
+27  2026-12-16 21:48:42 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:18      25/0      2757742
+28  2026-12-16 21:48:42 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:19      25/0      2748989
+29  2026-12-16 21:48:44 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:31      25/0      2594650
+30  2026-12-16 21:48:45 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:06      25/0      2935743
+31  2026-12-16 21:49:06 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:09      25/0      2892414
+32  2026-12-16 21:49:39 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:24      25/0      2682332
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1780a encounter <id>
