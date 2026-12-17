@@ -3213,6 +3213,10 @@ void BotAI::UpdateSpacing(uint32 now)
     if (sBotDungeonMgr->ShelterOwnsMovement(me))
         return;
 
+    // A member waiting at a chained pull's stop point is not stepped aside from it.
+    if (sBotDungeonMgr->ChainGatherOwnsMovement(me))
+        return;
+
     // `quiet`: the framework's Bot.* keys are documented in `configs/bots.d/bots.conf`, a root-repo
     // file a slice must not write; reading quietly keeps the worldserver from flooding
     // "Missing name" until the canonical config carries the key.
@@ -3614,11 +3618,11 @@ void BotAI::UpdateInstanceParty()
     if (sBotDungeonMgr->PrePullOwnsMovement(me))
         return;
 
-    // While the tank gathers a chained pull the member waits at the pull's stop point and opens on nothing.
+    // While the tank gathers a chained pull the member waits at the pull's stop point and fights, from there, only what
+    // already fights the party.
     if (sBotDungeonMgr->ChainGatherOwnsMovement(me))
     {
-        if (!_assistTarget.IsEmpty())
-            StopPartyAssist("the tank gathers a chained pull");
+        UpdateChainGatherAssist();
         return;
     }
 
@@ -5156,6 +5160,73 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     TankPlaceSkull(target);
 
     return AssistEngageTarget(target, anchor);
+}
+
+void BotAI::UpdateChainGatherAssist()
+{
+    Group* const group = me->GetGroup();
+    if (!me->IsAlive() || !group || !sConfigMgr->GetBoolDefault("Bot.Assist.Enabled", true))
+    {
+        StopPartyAssist("the tank gathers a chained pull");
+        return;
+    }
+
+    CombatPosture const posture = ResolveCombatPosture(me);
+    float const reach = PostureReach(me, posture);
+    auto const usable = [&](Unit* unit) -> bool
+    {
+        Creature* const creature = unit ? unit->ToCreature() : nullptr;
+        if (!creature || !creature->IsAlive() || creature->IsControlledByPlayer() || !me->IsValidAttackTarget(creature)
+            || CarriesNoDamageMark(creature))
+            return false;
+        if (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(creature) : me->GetDistance(creature) > reach)
+            return false;
+        if (!me->IsWithinLOSInMap(creature))
+            return false;
+        return sBotDungeonMgr->OpenAllowed(me, creature, "chain_assist");
+    };
+
+    Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
+    if (target && !usable(target))
+    {
+        StopPartyAssist("it is out of reach of the chained pull's stop point");
+        target = nullptr;
+    }
+
+    if (!target)
+    {
+        // The candidates are what attacks a member: during the gather that is the tank's growing pack.
+        Unit* best = nullptr;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || member->GetMap() != me->GetMap())
+                continue;
+            for (Unit* const attacker : member->getAttackers())
+                if (attacker && (!best || attacker->GetHealth() < best->GetHealth()) && usable(attacker))
+                    best = attacker;
+        }
+        if (!best)
+        {
+            StopAssistAttack();
+            return;
+        }
+        target = best;
+        _assistTarget = target->GetGUID();
+        _assistTargetSinceMs = getMSTime();
+        BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", "chain_gather")
+            .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Str("reason", "chain_gather").Emit();
+    }
+
+    if (me->GetVictim() != target)
+    {
+        if (me->IsMounted() || me->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(me);
+        me->Attack(target, posture == CombatPosture::Melee && !StealthHoldsMelee(me, target));
+        if (!me->IsInCombatWith(target))
+            me->SetInCombatWith(target);
+    }
+    FaceForAction(me, target);
 }
 
 void BotAI::RefreshCarriedTarget(Player* anchor)

@@ -483,6 +483,10 @@ namespace
     constexpr uint32 BOT_DUNGEON_CHAIN_TARGET_MS = 10000;
     constexpr float BOT_DUNGEON_CHAIN_TANK_HP_PCT = 45.0f;
     constexpr float BOT_DUNGEON_CHAIN_MEMBER_YD = 6.0f;
+    // How far from a chained pull's stop point a creature fighting the party may be for a waiting member to damage it
+    // (a 40 yd spell from a member up to 6 yd off), and for its pet to run to it.
+    constexpr float BOT_DUNGEON_CHAIN_ASSIST_YD = 34.0f;
+    constexpr float BOT_DUNGEON_CHAIN_PET_YD = 10.0f;
     /// The longest the puller waits, before a countdown, for the members' combat from the last pack to end.
     constexpr uint32 BOT_DUNGEON_PREPULL_SETTLE_MS = 12000;
     /// How far past a boss's aggro radius the puller starts the pre-pull phase of a boss the guide walks into.
@@ -10550,7 +10554,10 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         Creature* const creature = unit->ToCreature();
         if (creature->GetExactDist(x, y, z) > radius + creature->GetCombatReach() + BOT_DUNGEON_AREA_OPEN_MARGIN)
             continue;
-        if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || FightsParty(creature, group))
+        // During a chained pull's gather a member's area spell takes only what fights the party: the chain's creatures
+        // the tank has not reached are in the pack but would come for the member.
+        bool const packCounts = !run.ChainGathering || bot->GetGUID() == run.Tank;
+        if ((packCounts && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()) || FightsParty(creature, group))
             continue;
         if (PrePullOpenerWindow(run.PrePullBoss, run.PrePullStartMs, run.PrePullLandMs, creature->GetGUID(), getMSTime()))
             continue;
@@ -10602,9 +10609,14 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
     if (!tank || !tank->IsAlive() || !tank->IsInWorld() || tank->GetMap() != bot->GetMap())
         return true;
 
-    // While the tank gathers a chained pull the members wait at its stop point and open on nothing.
+    // While the tank gathers a chained pull the members wait at its stop point and fight only what already fights the
+    // party near it: a member's damage on a creature farther off draws nothing new, but its pet would run there.
     if (run.ChainGathering && !run.Pack.empty())
-        return false;
+    {
+        Group* const party = bot->GetGroup();
+        float const reach = std::strcmp(kind, "pet") == 0 ? BOT_DUNGEON_CHAIN_PET_YD : BOT_DUNGEON_CHAIN_ASSIST_YD;
+        return party && FightsParty(creature, party) && creature->GetExactDist2d(run.ChainStopX, run.ChainStopY) <= reach;
+    }
 
     Group* const group = bot->GetGroup();
     if (!group || FightsParty(creature, group))
