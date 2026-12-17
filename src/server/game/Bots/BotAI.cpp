@@ -5765,7 +5765,7 @@ char const* MoveOwnerName(MoveOwner owner)
     }
 }
 
-bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker)
+bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold)
 {
     if (MoveOwnerRank(asker) >= MoveOwnerRank(owner))
         return false;
@@ -5778,9 +5778,12 @@ bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker)
             case MoveOwner::Soak:
             case MoveOwner::Intercept:
             case MoveOwner::Arena:
-            case MoveOwner::Hazard:
             case MoveOwner::TankSwap:
                 return false;
+            case MoveOwner::Hazard:
+                if (!carriedHold)
+                    return false;
+                break;
             default:
                 break;
         }
@@ -5858,7 +5861,7 @@ bool BotAI::MayMove(MoveOwner asker, char const* caller)
         ReleaseMove(_moveOwner, "expired");
         return true;
     }
-    if (!MoveOwnerRefuses(_moveOwner, asker))
+    if (!MoveOwnerRefuses(_moveOwner, asker, _moveOwner == MoveOwner::Hazard && CarriedKeepsFeet()))
         return true;
     ++_moveOwnerRefusals;
     MoveRefusal& refusal = _moveRefusals[std::string(MoveOwnerName(_moveOwner)) + '|' + caller];
@@ -5874,6 +5877,15 @@ bool BotAI::MayMove(MoveOwner asker, char const* caller)
         refusal.Pending = 0;
     }
     return false;
+}
+
+bool BotAI::CarriedKeepsFeet() const
+{
+    if (!_carriedActive || !_carriedHasSpot)
+        return false;
+    BotEncounter::NoGo noGo;
+    return BotEncounter::ActiveNoGo(me, noGo) && noGo.Rule->Carried.Aura == _carriedSpellId && noGo.Rule->Carried.DispelMinYd > 0.0f
+        && me->HasAura(_carriedSpellId);
 }
 
 bool BotAI::MayMoveBot(Player* bot, MoveOwner asker, char const* caller)

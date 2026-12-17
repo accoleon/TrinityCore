@@ -58,7 +58,9 @@ namespace BotOrder
         // a battle res need held back: the dead member lies in a lasting hazard, or the encounter has no charge left
         Hazard, NoCharge,
         // a lust order's member carries an exhaustion aura (Sated, Exhaustion, Temporal Displacement, ...)
-        Sated
+        Sated,
+        // a dispel held back: the bearer's carried aura has not released its walk-out hold
+        Held
     };
 
     /// The tactic verbs, in `BotEncounter::Tactic`'s values.

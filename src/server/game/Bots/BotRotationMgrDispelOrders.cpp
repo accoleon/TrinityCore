@@ -82,6 +82,21 @@ namespace
         return mask;
     }
 
+    /// Whether \a target bears an aura of a type in \a mask whose walk-out hold has not released (`BotEncounter::DispelHeld`).
+    bool DispelHeldOn(Unit* target, uint32 mask)
+    {
+        if (!target || !target->IsPlayer())
+            return false;
+        for (auto const& entry : target->GetAppliedAuras())
+        {
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+            if (info && info->Dispel >= DISPEL_MAGIC && info->Dispel <= DISPEL_POISON && (mask & (1u << info->Dispel))
+                && !entry.second->IsPositive() && BotEncounter::DispelHeld(target, entry.first))
+                return true;
+        }
+        return false;
+    }
+
     BotDispelPlan::Reason DispelOrderRefusal(Player* bot, uint32 spell, Unit* target)
     {
         using Reason = BotDispelPlan::Reason;
@@ -102,6 +117,10 @@ namespace
             return Reason::Range;
         if (target != bot && !bot->IsWithinLOSInMap(target))
             return Reason::LineOfSight;
+        // An encounter's carried aura leaves its area where the debuff ends, dispelled or not: the cure waits while the
+        // bearer stands where the walk-out hold has not released, whatever it was when the order was issued.
+        if (DispelHeldOn(target, TypeMaskOf(info, bot)))
+            return Reason::Held;
         return Reason::None;
     }
 }
@@ -299,6 +318,9 @@ std::pair<uint32, Unit*> BotRotationMgr::AssignedDispel(Player* bot) const
         return { 0, nullptr };
     Unit* const target = ObjectAccessor::GetUnit(*bot, order->Target);
     if (!target || !target->IsAlive())
+        return { 0, nullptr };
+    // The cast re-checks the walk-out hold; the executor's next pass refuses the order for it.
+    if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(order->Spell, DIFFICULTY_NONE); info && DispelHeldOn(target, TypeMaskOf(info, bot)))
         return { 0, nullptr };
     return { order->Spell, target };
 }
