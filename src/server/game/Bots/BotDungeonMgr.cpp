@@ -477,6 +477,15 @@ namespace
     constexpr float BOT_DUNGEON_PREPULL_SPOT_DZ = 3.0f;
     constexpr float BOT_DUNGEON_PREPULL_SPOT_ARRIVED_YD = 1.0f;
     constexpr uint32 BOT_DUNGEON_PREPULL_SPOT_GRACE_MS = 1500;
+    /// A chained pull's gather (`bot_dungeon_pull_chain`): its bound, the bound on one creature that does not join,
+    /// the tank's health below which it stops walking to more and returns, the stop point's arrival, the members'
+    /// wait radius round it and the return walk's re-issue interval.
+    constexpr uint32 BOT_DUNGEON_CHAIN_GATHER_MS = 45000;
+    constexpr uint32 BOT_DUNGEON_CHAIN_TARGET_MS = 10000;
+    constexpr float BOT_DUNGEON_CHAIN_TANK_HP_PCT = 45.0f;
+    constexpr float BOT_DUNGEON_CHAIN_STOP_ARRIVED_YD = 4.0f;
+    constexpr float BOT_DUNGEON_CHAIN_MEMBER_YD = 6.0f;
+    constexpr uint32 BOT_DUNGEON_CHAIN_MOVE_MS = 1000;
     /// The longest the puller waits, before a countdown, for the members' combat from the last pack to end.
     constexpr uint32 BOT_DUNGEON_PREPULL_SETTLE_MS = 12000;
     /// How far past a boss's aggro radius the puller starts the pre-pull phase of a boss the guide walks into.
@@ -3590,6 +3599,36 @@ void BotDungeonMgr::LoadDungeonGates(bool reload)
     }
     BotEvent("Debug", "startup", "dungeon_gates").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
         .UInt("rows", rows).Emit();
+    LoadPullChains(reload);
+}
+
+void BotDungeonMgr::LoadPullChains(bool reload)
+{
+    std::map<uint32, std::map<uint64, uint32>> freshOf;
+    std::map<uint32, std::map<uint32, std::vector<uint64>>> fresh;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_PULL_CHAINS)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            uint32 const mapId = fields[0].GetUInt32();
+            uint32 const chain = fields[1].GetUInt32();
+            uint64 const spawn = fields[2].GetUInt64();
+            if (!chain || !spawn || !freshOf[mapId].emplace(spawn, chain).second)
+                continue;
+            fresh[mapId][chain].push_back(spawn);
+            ++rows;
+        } while (result->NextRow());
+    }
+
+    {
+        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+        _pullChainOf.swap(freshOf);
+        _pullChains.swap(fresh);
+    }
+    BotEvent("Debug", "startup", "pull_chains").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", rows).Emit();
 }
 
 std::vector<BotDungeonMgr::DungeonGate> BotDungeonMgr::CopyDungeonGates(uint32 mapId) const
@@ -4770,6 +4809,9 @@ bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool mov
 
 bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
+    if (run.ChainGathering && (!bot->IsAlive() || run.Wipe || run.Ending || run.Pack.empty()))
+        ChainEnd(bot, run, now, !bot->IsAlive() ? "tank_dead" : run.Wipe ? "wipe" : run.Ending ? "ending" : "pack_gone");
+
     if (!bot->IsAlive())
     {
         run.PackLastTickMs = 0;
@@ -4951,6 +4993,16 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             run.PackLastTickMs = 0;
             run.PackEngaged = false;
             run.PackWalkClear = false;
+            return false;
+        }
+
+        // A chained pull is gathered before the close-in watchdog and the re-open below own the tank: the gather walks
+        // it to each chain creature and back to the stop point, and is bounded by itself.
+        if (run.ChainGathering)
+        {
+            ChainGatherStep(bot, run, now, movementOverridden);
+            run.PackIdleMs = 0;
+            run.PackLastTickMs = now;
             return false;
         }
 
@@ -5673,6 +5725,20 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // the fight whatever the pull does). The re-open (`NearestAlivePackMember`) never opens on one left out.
     DropUnreachableMembers(bot, run, target, pack, density.EngagedGuids);
 
+    // A pack of a chained pull the guide names takes the chain's other creatures: the tank gathers them before the
+    // party engages. Never while the party fights already, nor on a ranged pull.
+    if (std::string_view(picker) != "engaged" && run.RangedPullTarget != target->GetGUID())
+    {
+        bool fighting = false;
+        if (Group* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMapId() == run.MapId
+                    && member->IsAlive() && member->IsInCombat())
+                    fighting = true;
+        if (!fighting)
+            ChainBegin(bot, run, pack, now);
+    }
+
     ++run.Pulls;
     run.Pack = std::move(pack);
     run.PackAlive.clear();
@@ -5737,6 +5803,12 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
     run.AddsSeen.clear();
     PickHoldSpot(bot, run, target);
+    if (run.ChainGathering && run.HoldSpotSet)
+    {
+        run.ChainStopX = run.HoldX;
+        run.ChainStopY = run.HoldY;
+        run.ChainStopZ = run.HoldZ;
+    }
 
     // A ranged pull: the tank's taunt brings the creature to where the party stands, and the tank does not walk to it.
     run.PackRanged = run.RangedPullTarget == target->GetGUID();
@@ -10533,6 +10605,10 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
     if (!tank || !tank->IsAlive() || !tank->IsInWorld() || tank->GetMap() != bot->GetMap())
         return true;
 
+    // While the tank gathers a chained pull the members wait at its stop point and open on nothing.
+    if (run.ChainGathering && !run.Pack.empty())
+        return false;
+
     Group* const group = bot->GetGroup();
     if (!group || FightsParty(creature, group))
         return true;
@@ -10578,6 +10654,9 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
 {
     if (!tank->IsAlive() || run.Wipe || run.Ending || IsCrossing(tank))
         return false;
+    // The chained pull's gather moves the tank (`ChainGatherStep`).
+    if (run.ChainGathering)
+        return true;
     if (tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED) || tank->GetVehicle())
         return false;
 
@@ -12916,4 +12995,235 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
     std::sort(status.begin(), status.end(), [](RunStatus const& a, RunStatus const& b) { return a.Group < b.Group; });
 
     return status;
+}
+
+bool BotDungeonMgr::ChainBegin(Player* bot, Run& run, std::vector<ObjectGuid>& pack, uint32 now)
+{
+    if (run.ChainGathering)
+        return false;
+
+    uint32 chain = 0;
+    std::vector<uint64> spawns;
+    {
+        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+        auto const of = _pullChainOf.find(run.MapId);
+        if (of == _pullChainOf.end())
+            return false;
+        for (ObjectGuid const& guid : pack)
+            if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
+                if (auto const it = of->second.find(member->GetSpawnId()); it != of->second.end() && !run.ChainsDone.count(it->second))
+                {
+                    chain = it->second;
+                    break;
+                }
+        if (!chain)
+            return false;
+        spawns = _pullChains[run.MapId][chain];
+    }
+    run.ChainsDone.insert(chain);
+
+    uint32 added = 0;
+    uint32 living = 0;
+    Map* const map = bot->GetMap();
+    for (uint64 const spawn : spawns)
+    {
+        auto const range = map->GetCreatureBySpawnIdStore().equal_range(spawn);
+        for (auto it = range.first; it != range.second; ++it)
+        {
+            Creature* const creature = it->second;
+            if (!creature || !creature->IsAlive() || !IsFightableHostile(bot, creature) || BotAI::HoldsUnreachable(bot, creature->GetGUID()))
+                continue;
+            ++living;
+            if (std::find(pack.begin(), pack.end(), creature->GetGUID()) != pack.end())
+                continue;
+            pack.push_back(creature->GetGUID());
+            ++added;
+        }
+    }
+
+    RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", added ? "begin" : "nothing_to_gather").UInt("chain", chain)
+        .UInt("spawns", spawns.size()).UInt("living", living).UInt("added", added).UInt("pack", pack.size())
+        .Real("tank_hp_pct", bot->GetHealthPct()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Emit();
+    if (!added)
+        return false;
+
+    run.ChainId = chain;
+    run.ChainGathering = true;
+    run.ChainStartMs = now ? now : 1;
+    run.ChainStopX = bot->GetPositionX();
+    run.ChainStopY = bot->GetPositionY();
+    run.ChainStopZ = bot->GetPositionZ();
+    run.ChainTarget = ObjectGuid::Empty;
+    run.ChainTargetSinceMs = 0;
+    run.ChainMoveMs = 0;
+    run.ChainSkipped.clear();
+    return true;
+}
+
+void BotDungeonMgr::ChainGatherStep(Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    if (getMSTimeDiff(run.ChainStartMs, now) >= BOT_DUNGEON_CHAIN_GATHER_MS)
+    {
+        ChainEnd(bot, run, now, "timeout");
+        return;
+    }
+
+    Group* const group = bot->GetGroup();
+    bool const low = bot->GetHealthPct() < BOT_DUNGEON_CHAIN_TANK_HP_PCT;
+
+    // The nearest chain creature that is not fighting the party yet; none once the tank's health runs low.
+    Creature* next = nullptr;
+    if (!low)
+    {
+        float best = 0.0f;
+        for (ObjectGuid const& guid : run.Pack)
+        {
+            if (run.ChainSkipped.count(guid))
+                continue;
+            Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
+            if (!creature || !creature->IsAlive() || FightsParty(creature, group) || BotAI::HoldsUnreachable(bot, guid))
+                continue;
+            float const d = bot->GetExactDist(creature);
+            if (!next || d < best)
+            {
+                next = creature;
+                best = d;
+            }
+        }
+    }
+
+    MotionMaster* const motion = bot->GetMotionMaster();
+    if (next)
+    {
+        if (run.ChainTarget != next->GetGUID())
+        {
+            run.ChainTarget = next->GetGUID();
+            run.ChainTargetSinceMs = now ? now : 1;
+        }
+        else if (getMSTimeDiff(run.ChainTargetSinceMs, now) >= BOT_DUNGEON_CHAIN_TARGET_MS)
+        {
+            run.ChainSkipped.insert(next->GetGUID());
+            RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "skip").UInt("chain", run.ChainId)
+                .UInt("entry", next->GetEntry()).Str("name", next->GetName()).UInt("spawn_id", uint32(next->GetSpawnId()))
+                .Real("distance", bot->GetExactDist(next)).Emit();
+            run.ChainTarget = ObjectGuid::Empty;
+            return;
+        }
+
+        // The tank walks into it: its auto attack and the rotation's opener on the victim draw it, and its pack with it.
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
+        if (bot->GetVictim() != next)
+            bot->Attack(next, true);
+        if (movementOverridden)
+            return;
+        bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
+        AbstractFollower* const chase = chasing ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)) : nullptr;
+        if (chase && chase->GetTarget() == next)
+            return;
+        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_gather"))
+            motion->MoveChase(next);
+        return;
+    }
+
+    // Everything of the chain is on the tank (or skipped): back to the stop point, where the party waits.
+    if (bot->GetExactDist2d(run.ChainStopX, run.ChainStopY) <= BOT_DUNGEON_CHAIN_STOP_ARRIVED_YD)
+    {
+        ChainEnd(bot, run, now, low ? "tank_health" : "gathered");
+        return;
+    }
+    if (movementOverridden)
+        return;
+    bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && bot->isMoving();
+    if (pointing && run.ChainMoveMs && getMSTimeDiff(run.ChainMoveMs, now) < BOT_DUNGEON_CHAIN_MOVE_MS)
+        return;
+    if (BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_return"))
+    {
+        run.ChainMoveMs = now ? now : 1;
+        motion->MovePoint(0, run.ChainStopX, run.ChainStopY, run.ChainStopZ, true);
+    }
+}
+
+void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reason)
+{
+    run.ChainGathering = false;
+    Group* const group = bot->GetGroup();
+
+    // The pack is what the party fights now: the chain creatures that never joined leave it (a later pull takes them)
+    // and every creature fighting a member joins it.
+    std::vector<ObjectGuid> kept;
+    uint32 dropped = 0;
+    for (ObjectGuid const& guid : run.Pack)
+    {
+        Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
+        if (creature && creature->IsAlive() && !FightsParty(creature, group))
+        {
+            run.PackAlive.erase(guid);
+            run.PackHealth.erase(guid);
+            ++dropped;
+            continue;
+        }
+        kept.push_back(guid);
+    }
+    uint32 joined = 0;
+    if (group)
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || member->GetMap() != bot->GetMap())
+                continue;
+            for (Unit* attacker : member->getAttackers())
+            {
+                Creature* const creature = attacker ? attacker->ToCreature() : nullptr;
+                if (!creature || creature->IsControlledByPlayer() || !creature->IsAlive()
+                    || std::find(kept.begin(), kept.end(), creature->GetGUID()) != kept.end())
+                    continue;
+                kept.push_back(creature->GetGUID());
+                run.PackAlive[creature->GetGUID()] = true;
+                run.PackHealth[creature->GetGUID()] = creature->GetHealth();
+                ++joined;
+            }
+        }
+    run.Pack = std::move(kept);
+    uint32 alive = 0;
+    for (auto const& [guid, a] : run.PackAlive)
+        alive += a ? 1 : 0;
+
+    RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", reason).UInt("chain", run.ChainId).UInt("pull_n", run.Pulls)
+        .Real("seconds", run.ChainStartMs ? getMSTimeDiff(run.ChainStartMs, now) / 1000.0 : 0.0).UInt("pack", run.Pack.size())
+        .UInt("alive", alive).UInt("dropped", dropped).UInt("joined", joined).UInt("skipped", run.ChainSkipped.size())
+        .Real("tank_hp_pct", bot->GetHealthPct()).Real("stop_yd", bot->GetExactDist2d(run.ChainStopX, run.ChainStopY)).Emit();
+    run.ChainTarget = ObjectGuid::Empty;
+    run.ChainSkipped.clear();
+}
+
+bool BotDungeonMgr::ChainGatherOwnsMovement(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || !entry.Member() || entry->MapId != bot->GetMapId())
+        return false;
+    Run& run = *entry;
+    if (!run.ChainGathering || run.Tank == bot->GetGUID() || run.Wipe || run.Ending || run.Pack.empty()
+        || getMSTimeDiff(run.ChainStartMs, getMSTime()) > BOT_DUNGEON_CHAIN_GATHER_MS + 5000)
+        return false;
+
+    MotionMaster* const motion = bot->GetMotionMaster();
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (bot->GetExactDist2d(run.ChainStopX, run.ChainStopY) > BOT_DUNGEON_CHAIN_MEMBER_YD)
+    {
+        if ((active != POINT_MOTION_TYPE || !bot->isMoving()) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
+            motion->MovePoint(0, run.ChainStopX, run.ChainStopY, run.ChainStopZ, true);
+    }
+    else if (active == CHASE_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait_idle"))
+        {
+            motion->MoveIdle();
+            bot->StopMoving();
+        }
+    }
+    return true;
 }

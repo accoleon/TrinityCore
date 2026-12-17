@@ -3614,6 +3614,14 @@ void BotAI::UpdateInstanceParty()
     if (sBotDungeonMgr->PrePullOwnsMovement(me))
         return;
 
+    // While the tank gathers a chained pull the member waits at the pull's stop point and opens on nothing.
+    if (sBotDungeonMgr->ChainGatherOwnsMovement(me))
+    {
+        if (!_assistTarget.IsEmpty())
+            StopPartyAssist("the tank gathers a chained pull");
+        return;
+    }
+
     UpdateEncounterMarks();
     // The tank swap holds the feet only while it walks back into taunt range; the taunt itself moves nothing.
     _tankSwapWalked = false;
