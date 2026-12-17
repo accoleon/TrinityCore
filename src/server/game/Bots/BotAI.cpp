@@ -5128,8 +5128,30 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         return false;
     }
 
+    // In a chained pull a damage dealer takes the lowest-health creature fighting the party when it needs a target, and
+    // the marks do not move it off it.
+    bool const chainFocus = !isTank && sBotDungeonMgr->ChainPullFocus(me);
+    if (chainFocus && !target && !ordered)
+    {
+        Unit* const low = ChainFocusPick([&](Unit* unit)
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            return creature && creature->IsAlive() && !creature->IsControlledByPlayer() && me->IsValidAttackTarget(creature)
+                && !CarriesNoDamageMark(creature) && IsAssistTargetInReach(creature) && IsPartyFighting(creature)
+                && sBotDungeonMgr->OpenAllowed(me, creature, "assist");
+        });
+        if (low)
+        {
+            target = low;
+            _assistTarget = target->GetGUID();
+            _assistTargetSinceMs = getMSTime();
+            BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", "chain_pull")
+                .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Str("reason", "chain_lowest_health").Emit();
+        }
+    }
+
     // A non-tank also re-picks while it holds a target, to switch to a higher-ranked marked enemy.
-    if (!target || isTank || !AssistMarkList().empty() || (ordered && ordered != target))
+    if (!target || isTank || (!chainFocus && !AssistMarkList().empty()) || (ordered && ordered != target))
     {
         AssistPick const pick = ResolvePartyAssistTarget(anchor, target);
         if (!target && !pick.Target)
@@ -5196,16 +5218,7 @@ void BotAI::UpdateChainGatherAssist()
     if (!target)
     {
         // The candidates are what attacks a member: during the gather that is the tank's growing pack.
-        Unit* best = nullptr;
-        for (GroupReference const& reference : group->GetMembers())
-        {
-            Player* const member = reference.GetSource();
-            if (!member || member->GetMap() != me->GetMap())
-                continue;
-            for (Unit* const attacker : member->getAttackers())
-                if (attacker && (!best || attacker->GetHealth() < best->GetHealth()) && usable(attacker))
-                    best = attacker;
-        }
+        Unit* const best = ChainFocusPick(usable);
         if (!best)
         {
             StopAssistAttack();
@@ -5227,6 +5240,24 @@ void BotAI::UpdateChainGatherAssist()
             me->SetInCombatWith(target);
     }
     FaceForAction(me, target);
+}
+
+Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const
+{
+    Group* const group = me->GetGroup();
+    if (!group)
+        return nullptr;
+    Unit* best = nullptr;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member->GetMap() != me->GetMap())
+            continue;
+        for (Unit* const attacker : member->getAttackers())
+            if (attacker && (!best || attacker->GetHealth() < best->GetHealth()) && usable(attacker))
+                best = attacker;
+    }
+    return best;
 }
 
 void BotAI::RefreshCarriedTarget(Player* anchor)

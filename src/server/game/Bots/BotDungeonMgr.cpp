@@ -2888,6 +2888,7 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     {
         run.PackClearedLogged = true;
         run.PackClearedMs = now;
+        run.ChainFighting = false;
         RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "cleared").UInt("pull_n", run.Pulls)
             .UInt("kills", run.Kills).UInt("deaths", run.Deaths).Emit();
         return;
@@ -13064,6 +13065,7 @@ bool BotDungeonMgr::ChainBegin(Player* bot, Run& run, std::vector<ObjectGuid>& p
 
     run.ChainId = chain;
     run.ChainGathering = true;
+    run.ChainFighting = false;
     run.ChainStartMs = now ? now : 1;
     run.ChainStopX = bot->GetPositionX();
     run.ChainStopY = bot->GetPositionY();
@@ -13197,6 +13199,7 @@ void BotDungeonMgr::ChainGatherStep(Player* bot, Run& run, uint32 now, bool move
 void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reason)
 {
     run.ChainGathering = false;
+    run.ChainFighting = !run.Wipe && !run.Ending && bot->IsAlive();
     Group* const group = bot->GetGroup();
 
     // The pack is what the party fights now: the chain creatures that never joined leave it (a later pull takes them)
@@ -13252,6 +13255,17 @@ void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reas
     run.ChainTrail.clear();
     run.ChainWaitIdx = 0;
     run.ChainWaitMs = 0;
+}
+
+bool BotDungeonMgr::ChainPullFocus(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || !entry.Member() || entry->MapId != bot->GetMapId())
+        return false;
+    Run const& run = *entry;
+    return (run.ChainGathering || run.ChainFighting) && run.Tank != bot->GetGUID() && !run.Wipe && !run.Ending && !run.Pack.empty();
 }
 
 bool BotDungeonMgr::ChainGatherOwnsMovement(Player* bot)

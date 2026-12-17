@@ -24,7 +24,8 @@ chained and one our route pulls alone compare the same enemies; a pair whose ref
   order     Spearman rank correlation of the pairs' death order, ours against the reference
   alive     per pair, our death on the pull's combat clock (our packs summed in order) against the reference's death after
             P's first hit x f_w x DPS_ref / DPS_ours; a pair past 1.33 of it is alive too long
-            (route when our pack holding it was first hit after that time, else pack)
+            (route when our pack holding it was first hit after that time, else pack; a pack pair whose own first hit is
+            already past that time was reached late inside the pull, the last summary line)
   left      creatures our party damaged in a pack and that never died (per entry)
 Band 0.75-1.33.
 
@@ -258,7 +259,7 @@ for pid, rp in sorted(rpulls.items()):
             if id(q["k"]["pack"]) not in pk_ids:
                 pk_ids.append(id(q["k"]["pack"]))
         packs_p = sorted({id(q["k"]["pack"]): q["k"]["pack"] for q in pp}.values(), key=lambda q: q["first"])
-        t_ours, clock, at, engaged = 0.0, 0.0, {}, {}
+        t_ours, clock, at, engaged, hit_at = 0.0, 0.0, {}, {}, {}
         for pk in packs_p:
             m = [q for q in pp if q["k"]["pack"] is pk]
             dm = sum(q["k"]["damage"] for q in m)
@@ -266,6 +267,7 @@ for pid, rp in sorted(rpulls.items()):
             for q in m:
                 at[id(q["k"])] = clock + max(q["k"]["t"] - pk["first"], 0) / 1000.0
                 engaged[id(q["k"])] = clock
+                hit_at[id(q["k"])] = clock + max(first_by_guid.get((s, q["k"]["guid"]), pk["first"]) - pk["first"], 0) / 1000.0
             clock += pk["dur"]
         ents = {}
         for q in pp:
@@ -287,6 +289,7 @@ for pid, rp in sorted(rpulls.items()):
             # route: our pack holding it was first hit after the latest allowed death (the reference chained it into an
             # earlier pull than our route reaches it); pack: it was in a pack under way in time and died late in it
             alive.append(dict(entry=q["r"]["entry"], ours=at[id(q["k"])], ref_s=ref_at, late=late, pack_start=engaged[id(q["k"])],
+                              first_hit=hit_at[id(q["k"])], hit_late=late and hit_at[id(q["k"])] > HI * ref_at + 1.0,
                               cause=None if not late else ("route" if engaged[id(q["k"])] > HI * ref_at + 1.0 else "pack")))
         rows.append(dict(pull=pid, name=rp["name"], party=s, pairs=len(pp), ref_enemies=len(rp["enemies"]),
                          ref_dur=rp["dur"], s_ref=s_ref, f_w=f_w, t_scale=t_scale, ref_dur_scaled=t_ref_s, ours_dur=t_ours,
@@ -307,7 +310,7 @@ for row in rows:
     for a in row["alive"]:
         if a["late"]:
             print(f"      late ({a['cause']}): {a['entry']} {names.get(a['entry'], '')} died {a['ours']:.1f} s against {a['ref_s']:.1f} s "
-                  f"(its pack first hit at {a['pack_start']:.1f} s)")
+                  f"(its pack first hit at {a['pack_start']:.1f} s, itself first hit at {a['first_hit']:.1f} s)")
 print()
 for s, res in results.items():
     up = {}
@@ -382,3 +385,5 @@ if out_json:
     json.dump(dict(dps_ref=dps_ref, parties={s: dict(dps=r["dps"], left=r["left"]) for s, r in results.items()}, scaling=scal,
                    rows=rows),
               open(out_json, "w"), indent=1, default=str)
+_late = [a for row in rows for a in row["alive"] if a["late"] and a["cause"] == "pack"]
+print(f"pack-late pairs first hit after their allowed death (reached late inside the pull): {sum(a['hit_late'] for a in _late)}/{len(_late)}")

@@ -30,6 +30,7 @@ class BotInstanceController;
 #include <vector>
 #include <array>
 #include <deque>
+#include <functional>
 #include <unordered_map>
 
 namespace BotEncounter
@@ -551,6 +552,9 @@ private:
     /// the party and that `BotDungeonMgr::OpenAllowed` lets through (near the members' wait point); it never moves for it.
     /// The lowest-health one in its reach (melee range for a melee posture), the held one while it stays in reach.
     void UpdateChainGatherAssist();
+    /// The lowest-health creature attacking a party member that \a usable accepts (null when none): a chained pull's
+    /// damage dealers kill its creatures lowest health first.
+    Unit* ChainFocusPick(std::function<bool(Unit*)> const& usable) const;
     /// A bearer holding its carried area at its spot keeps fighting from there: when its target died, left the fight or
     /// the controller ordered another, it takes the assist's pick (`ResolvePartyAssistTarget`) and attacks it without the
     /// posture's walk, which the carried spot owns.

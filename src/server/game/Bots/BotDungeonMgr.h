@@ -317,6 +317,9 @@ public:
     /// to the wait point (`ChainTrailStep`) and fights only what already fights the party: true while the gather owns its
     /// movement (it moves it).
     bool ChainGatherOwnsMovement(Player* bot);
+    /// Whether \a bot, a member other than the tank, is in a chained pull (gathering or fighting it): its damage goes to
+    /// the lowest-health creature fighting the party first (`BotAI::ChainFocusPick`).
+    bool ChainPullFocus(Player* bot);
 
     /// The shelter phase of an instance hazard the instance script reports (`InstanceScript::GetBotShelterState`):
     /// whether the run of \a bot is moving its members into shelter or holding them there, and \a bot stands in the
@@ -635,6 +638,8 @@ private:
         /// not fighting the party; the members walk the trail up to it.
         std::vector<Position> ChainTrail;   // bot-state: owner Run
         Position ChainWait;
+        /// The party fights a gathered chained pull: set at the gather's end, cleared with the pack.
+        bool ChainFighting = false;
         uint32 ChainWaitIdx = 0;
         uint32 ChainWaitMs = 0;
         std::set<uint32> ChainsDone;   // bot-state: owner Run
