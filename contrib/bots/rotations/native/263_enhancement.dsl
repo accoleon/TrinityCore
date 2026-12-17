@@ -63,14 +63,15 @@ when knows(444995) and ready(444995) and victim and in_combat and victim_distanc
 # run: the pre-cast Crash Lightning and the pre-pot Potion of Recklessness (no pre-pull hook); the rest run in the opener's order below.
 # step 9: 197214 Sundering ahead of the Hot Hand Lava Lash with two or more enemies (AoE rule 3), outside the Primordial Storm window
 when knows(197214) and self_level >= 10 and ready(197214) and victim and in_combat and target_enemies_within(10) >= 2 and not has_aura(1218125) -> cast 197214 victim
-# step 10: 384352 Doom Winds ahead of Lava Lash with two or more enemies (AoE rule 4)
-when knows(384352) and self_level >= 10 and ready(384352) and victim and in_combat and target_enemies_within(10) >= 2 and not own_aura_up(384352) -> cast 384352
+# step 10: 384352 Doom Winds ahead of Lava Lash with two or more enemies (AoE rule 4); Doom Winds (60 s) is held for the next
+# boss while its pull comes within the cooldown (`boss_reserve`), here and at step 13
+when knows(384352) and self_level >= 10 and ready(384352) and victim and in_combat and target_enemies_within(10) >= 2 and not own_aura_up(384352) and not boss_reserve(384352) -> cast 384352
 # step 11: 60103 Lava Lash with Hot Hand or Whirling Fire
 when knows(60103) and self_level >= 11 and ready(60103) and victim and in_combat and (has_aura(215785) or has_aura(453405)) -> cast 60103 victim
 # step 12: 197214 Sundering on cooldown after the Hot Hand Lava Lash, outside the Primordial Storm window (inside it, Sundering resolves to Primordial Storm)
 when knows(197214) and self_level >= 10 and ready(197214) and victim and in_combat and not has_aura(1218125) -> cast 197214 victim
 # step 13: 384352 Doom Winds
-when knows(384352) and self_level >= 10 and ready(384352) and in_combat and not own_aura_up(384352) -> cast 384352
+when knows(384352) and self_level >= 10 and ready(384352) and in_combat and not own_aura_up(384352) and not boss_reserve(384352) -> cast 384352
 # step 14: 1218090 Primordial Storm (cast through Sundering 197214) at 10 Maelstrom Weapon, or 5 when the window ends
 when knows(197214) and ready(197214) and victim and in_combat and has_aura(1218125) and (aura_stacks(344179) >= 10 or (self_aura_remaining(1218125) < 3500 and aura_stacks(344179) >= 5)) -> cast 197214 victim
 # step 15: 187874 Crash Lightning on cooldown (Storm Unleashed: overlapping applications)

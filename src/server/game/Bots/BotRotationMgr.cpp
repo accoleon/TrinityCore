@@ -512,6 +512,9 @@ namespace
     constexpr float BOT_RESERVE_YD_PER_S = 6.0f;
     /// How often one bot's held spell writes its `Combat.cooldown.reserve` row.
     constexpr uint32 BOT_RESERVE_LOG_MS = 30000;
+    /// A major cooldown is a minute or more; a spell gated by the reserve whose record reads less is taken as this long.
+    constexpr uint32 BOT_RESERVE_MAJOR_MS = 60000;
+    constexpr uint32 BOT_RESERVE_UNKNOWN_MS = 120000;
 
     bool IsLustSpell(uint32 spellId)
     {
@@ -536,7 +539,11 @@ namespace
         if (!info)
             return false;
 
-        uint32 const cooldownMs = BaseCooldownMs(bot, info);
+        // A row gates only a major cooldown with `boss_reserve`; one whose spell record carries less than a minute has its
+        // cooldown elsewhere (Celestial Alignment 194223 reads 1 s) and is read as two minutes.
+        uint32 cooldownMs = BaseCooldownMs(bot, info);
+        if (cooldownMs < BOT_RESERVE_MAJOR_MS)
+            cooldownMs = BOT_RESERVE_UNKNOWN_MS;
         float distanceYd = 0.0f;
         uint32 bossEntry = 0;
         bool const bossLeft = sBotDungeonMgr->NextBossOf(bot, distanceYd, bossEntry);

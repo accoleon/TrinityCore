@@ -45,7 +45,9 @@ when knows(740) and ready(740) and in_combat and group_members >= 10 and (raid_c
 # Convoke the Spirits 391528 (2 min, 16 druid spells over 4 s: Wild Growth, Swiftmend, Regrowth and Rejuvenation on the injured,
 # Moonfire and Wrath on the enemy): the throughput cooldown on the raid's damage, once four members are at or below 85 percent in a
 # raid of ten or more, or two at or below 70 percent in a smaller group.
-when knows(391528) and ready(391528) and in_combat and ((group_members >= 10 and count(party_members, hp_pct <= 85) >= 4) or (group_members < 10 and count(party_members, hp_pct <= 70) >= 2)) -> cast 391528
+# Convoke the Spirits (2 min) is held for the next boss while its pull comes within the cooldown (`boss_reserve`), unless
+# four members are at half health or less.
+when knows(391528) and ready(391528) and in_combat and ((group_members >= 10 and count(party_members, hp_pct <= 85) >= 4) or (group_members < 10 and count(party_members, hp_pct <= 70) >= 2)) and (not boss_reserve(391528) or count(party_members, hp_pct <= 50) >= 4) -> cast 391528
 # Nature's Swiftness 132158 (1 min): the next Regrowth is instant and heals more. Pressed when a member is at or below 60 percent and
 # spent by the Regrowth row after it on the most injured member.
 when knows(132158) and ready(132158) and in_combat and not has_aura(132158) and any(party_members, hp_pct <= 60) -> cast 132158 self
