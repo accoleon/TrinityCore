@@ -11,3 +11,7 @@ Archived outside the tree; repo-relative path and md5. bots-events-<set>.sqlite 
 | `bots-events-after1.sqlite` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1847a/bots-events-after1.sqlite` | `d9c20e3df6cb9e6374f691d8449ad840` | - | 481718272 |
 | `bots-events-after2.sqlite` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1847a/bots-events-after2.sqlite` | `b284b4b3120a484887a6ac77cf64bea2` | - | 714104832 |
 | `bots-events-after3.sqlite` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1847a/bots-events-after3.sqlite` | `7f73c2b3d83588414396369b420a53f8` | - | 1053622272 |
+| `Server-before2.log` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1847a/Server-before2.log` | `d7726be26b7b91ae4980946d34e0f6d3` | 142366 | 17279790 |
+| `Server-after4.log` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1847a/Server-after4.log` | `0bf57e0f44b7a6d8227cc1791e8cd567` | 139744 | 16937635 |
+| `bots-events-before2.sqlite` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1847a/bots-events-before2.sqlite` | `6130d083d784ad26127346545943e1dc` | - | 1411457024 |
+| `bots-events-after4.sqlite` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1847a/bots-events-after4.sqlite` | `83f24da808ff70b1f7e8b0af3cc1e330` | - | 1760829440 |
