@@ -1,0 +1,1616 @@
+[
+ {
+  "encounter": 48,
+  "instance": 36,
+  "result": "kill",
+  "duration_s": 132.5,
+  "begun_serverlog": 5,
+  "cast_ids_seen": 5,
+  "interrupted": 5,
+  "fraction": 1.0,
+  "attempts_without_bar": 0,
+  "kicks_fired": 6,
+  "kicks_per_interrupted": 1.2,
+  "doubled_casts": 1,
+  "landed_twice_casts": 0,
+  "kick_orders_issued": 6,
+  "order_states": {
+   "accepted/-": 6,
+   "cancelled/other_interrupt": 1,
+   "fired/-": 5,
+   "fired/own": 1,
+   "issued/-": 6,
+   "landed/-": 5,
+   "missed/no_outcome": 1
+  },
+  "kickers": {
+   "Broudukln 15487": 1,
+   "Gardrelvarln 31935 own": 1,
+   "Brorzelvialn 93985": 3,
+   "Feldridelxln 116705": 1
+  },
+  "ordered_kick_spells": [
+   2139,
+   15487,
+   106839,
+   116705
+  ],
+  "wasted_ordered_kicks": 1,
+  "wasted_ordered_detail": [
+   {
+    "order_id": 65,
+    "bot": "Broudukln",
+    "spell": 1286922,
+    "kick_spell": 15487,
+    "reason": "no_outcome",
+    "ordinal": 1
+   }
+  ],
+  "missed_unordered": {
+   "31935 not_casting": 49,
+   "31935 not_interruptible": 14
+  },
+  "deaths": [],
+  "casts": [
+   {
+    "cast_id": 37463,
+    "outcomes": [
+     [
+      1797479483539,
+      1545,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479483114,
+      65,
+      "Broudukln",
+      15487,
+      "issued",
+      "",
+      3805
+     ],
+     [
+      1797479483127,
+      65,
+      "Broudukln",
+      15487,
+      "accepted",
+      "",
+      3792
+     ],
+     [
+      1797479483268,
+      65,
+      "Broudukln",
+      15487,
+      "fired",
+      "",
+      3651
+     ],
+     [
+      1797479483439,
+      65,
+      "Broudukln",
+      15487,
+      "missed",
+      "no_outcome",
+      3480
+     ],
+     [
+      1797479483439,
+      66,
+      "Farvlarln",
+      2139,
+      "issued",
+      "",
+      3479
+     ],
+     [
+      1797479483452,
+      66,
+      "Farvlarln",
+      2139,
+      "accepted",
+      "",
+      3466
+     ],
+     [
+      1797479483539,
+      71,
+      "Gardrelvarln",
+      31935,
+      "fired",
+      "own",
+      0
+     ],
+     [
+      1797479483539,
+      71,
+      "Gardrelvarln",
+      31935,
+      "landed",
+      "",
+      0
+     ],
+     [
+      1797479483539,
+      66,
+      "Farvlarln",
+      2139,
+      "cancelled",
+      "other_interrupt",
+      3379
+     ]
+    ]
+   },
+   {
+    "cast_id": 58284,
+    "outcomes": [
+     [
+      1797479519224,
+      1546,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479519024,
+      110,
+      "Brorzelvialn",
+      106839,
+      "issued",
+      "",
+      3901
+     ],
+     [
+      1797479519037,
+      110,
+      "Brorzelvialn",
+      106839,
+      "accepted",
+      "",
+      3889
+     ],
+     [
+      1797479519224,
+      110,
+      "Brorzelvialn",
+      93985,
+      "fired",
+      "",
+      3701
+     ],
+     [
+      1797479519224,
+      110,
+      "Brorzelvialn",
+      93985,
+      "landed",
+      "",
+      3701
+     ]
+    ]
+   },
+   {
+    "cast_id": 71002,
+    "outcomes": [
+     [
+      1797479543232,
+      1547,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479543181,
+      129,
+      "Feldridelxln",
+      116705,
+      "issued",
+      "",
+      3749
+     ],
+     [
+      1797479543193,
+      129,
+      "Feldridelxln",
+      116705,
+      "accepted",
+      "",
+      3736
+     ],
+     [
+      1797479543232,
+      129,
+      "Feldridelxln",
+      116705,
+      "fired",
+      "",
+      3697
+     ],
+     [
+      1797479543232,
+      129,
+      "Feldridelxln",
+      116705,
+      "landed",
+      "",
+      3697
+     ]
+    ]
+   },
+   {
+    "cast_id": 83132,
+    "outcomes": [
+     [
+      1797479567121,
+      1546,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479567030,
+      149,
+      "Brorzelvialn",
+      106839,
+      "issued",
+      "",
+      3901
+     ],
+     [
+      1797479567040,
+      149,
+      "Brorzelvialn",
+      106839,
+      "accepted",
+      "",
+      3892
+     ],
+     [
+      1797479567121,
+      149,
+      "Brorzelvialn",
+      93985,
+      "fired",
+      "",
+      3811
+     ],
+     [
+      1797479567121,
+      149,
+      "Brorzelvialn",
+      93985,
+      "landed",
+      "",
+      3811
+     ]
+    ]
+   },
+   {
+    "cast_id": 97296,
+    "outcomes": [
+     [
+      1797479593399,
+      1546,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479593247,
+      161,
+      "Brorzelvialn",
+      106839,
+      "issued",
+      "",
+      3727
+     ],
+     [
+      1797479593261,
+      161,
+      "Brorzelvialn",
+      106839,
+      "accepted",
+      "",
+      3713
+     ],
+     [
+      1797479593399,
+      161,
+      "Brorzelvialn",
+      93985,
+      "fired",
+      "",
+      3575
+     ],
+     [
+      1797479593399,
+      161,
+      "Brorzelvialn",
+      93985,
+      "landed",
+      "",
+      3575
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "encounter": 49,
+  "instance": 38,
+  "result": "kill",
+  "duration_s": 141.3,
+  "begun_serverlog": 5,
+  "cast_ids_seen": 5,
+  "interrupted": 5,
+  "fraction": 1.0,
+  "attempts_without_bar": 0,
+  "kicks_fired": 6,
+  "kicks_per_interrupted": 1.2,
+  "doubled_casts": 1,
+  "landed_twice_casts": 0,
+  "kick_orders_issued": 6,
+  "order_states": {
+   "accepted/-": 6,
+   "fired/-": 6,
+   "issued/-": 6,
+   "landed/-": 5,
+   "missed/no_outcome": 1
+  },
+  "kickers": {
+   "Brouduklq 15487": 1,
+   "Thavumarthlq 57994": 1,
+   "Brorzelvialq 93985": 3,
+   "Feldridelxlq 116705": 1
+  },
+  "ordered_kick_spells": [
+   15487,
+   57994,
+   106839,
+   116705
+  ],
+  "wasted_ordered_kicks": 1,
+  "wasted_ordered_detail": [
+   {
+    "order_id": 48,
+    "bot": "Brouduklq",
+    "spell": 1286922,
+    "kick_spell": 15487,
+    "reason": "no_outcome",
+    "ordinal": 1
+   }
+  ],
+  "missed_unordered": {
+   "31935 not_casting": 34,
+   "31935 not_interruptible": 14
+  },
+  "deaths": [],
+  "casts": [
+   {
+    "cast_id": 36086,
+    "outcomes": [
+     [
+      1797479509640,
+      1607,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479509101,
+      48,
+      "Brouduklq",
+      15487,
+      "issued",
+      "",
+      3793
+     ],
+     [
+      1797479509109,
+      48,
+      "Brouduklq",
+      15487,
+      "accepted",
+      "",
+      3785
+     ],
+     [
+      1797479509294,
+      48,
+      "Brouduklq",
+      15487,
+      "fired",
+      "",
+      3600
+     ],
+     [
+      1797479509540,
+      48,
+      "Brouduklq",
+      15487,
+      "missed",
+      "no_outcome",
+      3354
+     ],
+     [
+      1797479509540,
+      72,
+      "Thavumarthlq",
+      57994,
+      "issued",
+      "",
+      3355
+     ],
+     [
+      1797479509555,
+      72,
+      "Thavumarthlq",
+      57994,
+      "accepted",
+      "",
+      3340
+     ],
+     [
+      1797479509640,
+      72,
+      "Thavumarthlq",
+      57994,
+      "fired",
+      "",
+      3255
+     ],
+     [
+      1797479509640,
+      72,
+      "Thavumarthlq",
+      57994,
+      "landed",
+      "",
+      3255
+     ]
+    ]
+   },
+   {
+    "cast_id": 54869,
+    "outcomes": [
+     [
+      1797479545029,
+      1596,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479544989,
+      139,
+      "Brorzelvialq",
+      106839,
+      "issued",
+      "",
+      3915
+     ],
+     [
+      1797479544998,
+      139,
+      "Brorzelvialq",
+      106839,
+      "accepted",
+      "",
+      3907
+     ],
+     [
+      1797479545029,
+      139,
+      "Brorzelvialq",
+      93985,
+      "fired",
+      "",
+      3876
+     ],
+     [
+      1797479545029,
+      139,
+      "Brorzelvialq",
+      93985,
+      "landed",
+      "",
+      3876
+     ]
+    ]
+   },
+   {
+    "cast_id": 67072,
+    "outcomes": [
+     [
+      1797479569039,
+      1597,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479569011,
+      168,
+      "Feldridelxlq",
+      116705,
+      "issued",
+      "",
+      3909
+     ],
+     [
+      1797479569019,
+      168,
+      "Feldridelxlq",
+      116705,
+      "accepted",
+      "",
+      3900
+     ],
+     [
+      1797479569039,
+      168,
+      "Feldridelxlq",
+      116705,
+      "fired",
+      "",
+      3880
+     ],
+     [
+      1797479569039,
+      168,
+      "Feldridelxlq",
+      116705,
+      "landed",
+      "",
+      3880
+     ]
+    ]
+   },
+   {
+    "cast_id": 80176,
+    "outcomes": [
+     [
+      1797479593074,
+      1596,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479593062,
+      187,
+      "Brorzelvialq",
+      106839,
+      "issued",
+      "",
+      3856
+     ],
+     [
+      1797479593074,
+      187,
+      "Brorzelvialq",
+      106839,
+      "accepted",
+      "",
+      3843
+     ],
+     [
+      1797479593074,
+      187,
+      "Brorzelvialq",
+      93985,
+      "fired",
+      "",
+      3843
+     ],
+     [
+      1797479593074,
+      187,
+      "Brorzelvialq",
+      93985,
+      "landed",
+      "",
+      3843
+     ]
+    ]
+   },
+   {
+    "cast_id": 92668,
+    "outcomes": [
+     [
+      1797479619017,
+      1596,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479618998,
+      198,
+      "Brorzelvialq",
+      106839,
+      "issued",
+      "",
+      3933
+     ],
+     [
+      1797479619007,
+      198,
+      "Brorzelvialq",
+      106839,
+      "accepted",
+      "",
+      3923
+     ],
+     [
+      1797479619017,
+      198,
+      "Brorzelvialq",
+      93985,
+      "fired",
+      "",
+      3913
+     ],
+     [
+      1797479619017,
+      198,
+      "Brorzelvialq",
+      93985,
+      "landed",
+      "",
+      3913
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "encounter": 50,
+  "instance": 35,
+  "result": "kill",
+  "duration_s": 122.2,
+  "begun_serverlog": 5,
+  "cast_ids_seen": 5,
+  "interrupted": 5,
+  "fraction": 1.0,
+  "attempts_without_bar": 0,
+  "kicks_fired": 6,
+  "kicks_per_interrupted": 1.2,
+  "doubled_casts": 1,
+  "landed_twice_casts": 0,
+  "kick_orders_issued": 6,
+  "order_states": {
+   "accepted/-": 6,
+   "fired/-": 6,
+   "issued/-": 6,
+   "landed/-": 5,
+   "missed/no_outcome": 1
+  },
+  "kickers": {
+   "Brouduklm 15487": 1,
+   "Farvlarlm 2139": 1,
+   "Brorzelvialm 93985": 2,
+   "Feldridelxlm 116705": 1,
+   "Gardrelvarlm 96231": 1
+  },
+  "ordered_kick_spells": [
+   2139,
+   15487,
+   96231,
+   106839,
+   116705
+  ],
+  "wasted_ordered_kicks": 1,
+  "wasted_ordered_detail": [
+   {
+    "order_id": 70,
+    "bot": "Brouduklm",
+    "spell": 1286922,
+    "kick_spell": 15487,
+    "reason": "no_outcome",
+    "ordinal": 1
+   }
+  ],
+  "missed_unordered": {
+   "31935 not_casting": 36,
+   "31935 not_interruptible": 17
+  },
+  "deaths": [],
+  "casts": [
+   {
+    "cast_id": 35832,
+    "outcomes": [
+     [
+      1797479521287,
+      1529,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479520699,
+      70,
+      "Brouduklm",
+      15487,
+      "issued",
+      "",
+      3766
+     ],
+     [
+      1797479520708,
+      70,
+      "Brouduklm",
+      15487,
+      "accepted",
+      "",
+      3757
+     ],
+     [
+      1797479520861,
+      70,
+      "Brouduklm",
+      15487,
+      "fired",
+      "",
+      3604
+     ],
+     [
+      1797479521028,
+      70,
+      "Brouduklm",
+      15487,
+      "missed",
+      "no_outcome",
+      3438
+     ],
+     [
+      1797479521028,
+      71,
+      "Farvlarlm",
+      2139,
+      "issued",
+      "",
+      3438
+     ],
+     [
+      1797479521038,
+      71,
+      "Farvlarlm",
+      2139,
+      "accepted",
+      "",
+      3427
+     ],
+     [
+      1797479521287,
+      71,
+      "Farvlarlm",
+      2139,
+      "fired",
+      "",
+      3178
+     ],
+     [
+      1797479521287,
+      71,
+      "Farvlarlm",
+      2139,
+      "landed",
+      "",
+      3178
+     ]
+    ]
+   },
+   {
+    "cast_id": 55369,
+    "outcomes": [
+     [
+      1797479556798,
+      1521,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479556596,
+      117,
+      "Brorzelvialm",
+      106839,
+      "issued",
+      "",
+      3878
+     ],
+     [
+      1797479556605,
+      117,
+      "Brorzelvialm",
+      106839,
+      "accepted",
+      "",
+      3869
+     ],
+     [
+      1797479556798,
+      117,
+      "Brorzelvialm",
+      93985,
+      "fired",
+      "",
+      3676
+     ],
+     [
+      1797479556798,
+      117,
+      "Brorzelvialm",
+      93985,
+      "landed",
+      "",
+      3676
+     ]
+    ]
+   },
+   {
+    "cast_id": 67634,
+    "outcomes": [
+     [
+      1797479580649,
+      1522,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479580557,
+      136,
+      "Feldridelxlm",
+      116705,
+      "issued",
+      "",
+      3920
+     ],
+     [
+      1797479580565,
+      136,
+      "Feldridelxlm",
+      116705,
+      "accepted",
+      "",
+      3912
+     ],
+     [
+      1797479580649,
+      136,
+      "Feldridelxlm",
+      116705,
+      "fired",
+      "",
+      3828
+     ],
+     [
+      1797479580649,
+      136,
+      "Feldridelxlm",
+      116705,
+      "landed",
+      "",
+      3828
+     ]
+    ]
+   },
+   {
+    "cast_id": 80260,
+    "outcomes": [
+     [
+      1797479604732,
+      1520,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479604702,
+      157,
+      "Gardrelvarlm",
+      96231,
+      "issued",
+      "",
+      3773
+     ],
+     [
+      1797479604712,
+      157,
+      "Gardrelvarlm",
+      96231,
+      "accepted",
+      "",
+      3763
+     ],
+     [
+      1797479604732,
+      157,
+      "Gardrelvarlm",
+      96231,
+      "fired",
+      "",
+      3743
+     ],
+     [
+      1797479604732,
+      157,
+      "Gardrelvarlm",
+      96231,
+      "landed",
+      "",
+      3743
+     ]
+    ]
+   },
+   {
+    "cast_id": 94415,
+    "outcomes": [
+     [
+      1797479632870,
+      1521,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479632717,
+      172,
+      "Brorzelvialm",
+      106839,
+      "issued",
+      "",
+      1782
+     ],
+     [
+      1797479632729,
+      172,
+      "Brorzelvialm",
+      106839,
+      "accepted",
+      "",
+      1770
+     ],
+     [
+      1797479632870,
+      172,
+      "Brorzelvialm",
+      93985,
+      "fired",
+      "",
+      1629
+     ],
+     [
+      1797479632870,
+      172,
+      "Brorzelvialm",
+      93985,
+      "landed",
+      "",
+      1629
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "encounter": 51,
+  "instance": 37,
+  "result": "kill",
+  "duration_s": 130.3,
+  "begun_serverlog": 5,
+  "cast_ids_seen": 5,
+  "interrupted": 5,
+  "fraction": 1.0,
+  "attempts_without_bar": 0,
+  "kicks_fired": 6,
+  "kicks_per_interrupted": 1.2,
+  "doubled_casts": 1,
+  "landed_twice_casts": 0,
+  "kick_orders_issued": 6,
+  "order_states": {
+   "accepted/-": 6,
+   "fired/-": 6,
+   "issued/-": 6,
+   "landed/-": 5,
+   "missed/no_outcome": 1
+  },
+  "kickers": {
+   "Brouduklp 15487": 1,
+   "Shatreltialp 147362": 1,
+   "Brorzelvialp 93985": 1,
+   "Gardrelvarlp 96231": 1,
+   "Braetinlp 57994": 1,
+   "Tiatekorthlp 96231": 1
+  },
+  "ordered_kick_spells": [
+   15487,
+   57994,
+   96231,
+   106839,
+   147362
+  ],
+  "wasted_ordered_kicks": 1,
+  "wasted_ordered_detail": [
+   {
+    "order_id": 49,
+    "bot": "Brouduklp",
+    "spell": 1286922,
+    "kick_spell": 15487,
+    "reason": "no_outcome",
+    "ordinal": 1
+   }
+  ],
+  "missed_unordered": {
+   "31935 not_casting": 40,
+   "31935 not_interruptible": 14
+  },
+  "deaths": [],
+  "casts": [
+   {
+    "cast_id": 39989,
+    "outcomes": [
+     [
+      1797479599127,
+      1588,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479598627,
+      49,
+      "Brouduklp",
+      15487,
+      "issued",
+      "",
+      3928
+     ],
+     [
+      1797479598634,
+      49,
+      "Brouduklp",
+      15487,
+      "accepted",
+      "",
+      3920
+     ],
+     [
+      1797479598801,
+      49,
+      "Brouduklp",
+      15487,
+      "fired",
+      "",
+      3754
+     ],
+     [
+      1797479599044,
+      49,
+      "Brouduklp",
+      15487,
+      "missed",
+      "no_outcome",
+      3511
+     ],
+     [
+      1797479599044,
+      73,
+      "Shatreltialp",
+      147362,
+      "issued",
+      "",
+      3513
+     ],
+     [
+      1797479599054,
+      73,
+      "Shatreltialp",
+      147362,
+      "accepted",
+      "",
+      3502
+     ],
+     [
+      1797479599127,
+      73,
+      "Shatreltialp",
+      147362,
+      "fired",
+      "",
+      3429
+     ],
+     [
+      1797479599127,
+      73,
+      "Shatreltialp",
+      147362,
+      "landed",
+      "",
+      3429
+     ]
+    ]
+   },
+   {
+    "cast_id": 61993,
+    "outcomes": [
+     [
+      1797479634786,
+      1571,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479634737,
+      129,
+      "Brorzelvialp",
+      106839,
+      "issued",
+      "",
+      3824
+     ],
+     [
+      1797479634745,
+      129,
+      "Brorzelvialp",
+      106839,
+      "accepted",
+      "",
+      3815
+     ],
+     [
+      1797479634786,
+      129,
+      "Brorzelvialp",
+      93985,
+      "fired",
+      "",
+      3774
+     ],
+     [
+      1797479634786,
+      129,
+      "Brorzelvialp",
+      93985,
+      "landed",
+      "",
+      3774
+     ]
+    ]
+   },
+   {
+    "cast_id": 74712,
+    "outcomes": [
+     [
+      1797479658780,
+      1570,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479658704,
+      155,
+      "Gardrelvarlp",
+      96231,
+      "issued",
+      "",
+      3873
+     ],
+     [
+      1797479658722,
+      155,
+      "Gardrelvarlp",
+      96231,
+      "accepted",
+      "",
+      3855
+     ],
+     [
+      1797479658780,
+      155,
+      "Gardrelvarlp",
+      96231,
+      "fired",
+      "",
+      3796
+     ],
+     [
+      1797479658780,
+      155,
+      "Gardrelvarlp",
+      96231,
+      "landed",
+      "",
+      3796
+     ]
+    ]
+   },
+   {
+    "cast_id": 87844,
+    "outcomes": [
+     [
+      1797479687001,
+      1576,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479686828,
+      173,
+      "Braetinlp",
+      57994,
+      "issued",
+      "",
+      3741
+     ],
+     [
+      1797479686835,
+      173,
+      "Braetinlp",
+      57994,
+      "accepted",
+      "",
+      3735
+     ],
+     [
+      1797479687001,
+      173,
+      "Braetinlp",
+      57994,
+      "fired",
+      "",
+      3568
+     ],
+     [
+      1797479687001,
+      173,
+      "Braetinlp",
+      57994,
+      "landed",
+      "",
+      3568
+     ]
+    ]
+   },
+   {
+    "cast_id": 100975,
+    "outcomes": [
+     [
+      1797479714172,
+      1578,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479712751,
+      184,
+      "Tiatekorthlp",
+      96231,
+      "issued",
+      "",
+      3848
+     ],
+     [
+      1797479712761,
+      184,
+      "Tiatekorthlp",
+      96231,
+      "accepted",
+      "",
+      3837
+     ],
+     [
+      1797479714172,
+      184,
+      "Tiatekorthlp",
+      96231,
+      "fired",
+      "",
+      2427
+     ],
+     [
+      1797479714172,
+      184,
+      "Tiatekorthlp",
+      96231,
+      "landed",
+      "",
+      2427
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "encounter": 52,
+  "instance": 34,
+  "result": "kill",
+  "duration_s": 129.0,
+  "begun_serverlog": 5,
+  "cast_ids_seen": 5,
+  "interrupted": 5,
+  "fraction": 1.0,
+  "attempts_without_bar": 0,
+  "kicks_fired": 5,
+  "kicks_per_interrupted": 1.0,
+  "doubled_casts": 0,
+  "landed_twice_casts": 0,
+  "kick_orders_issued": 5,
+  "order_states": {
+   "accepted/-": 5,
+   "fired/-": 5,
+   "issued/-": 5,
+   "landed/-": 5
+  },
+  "kickers": {
+   "Dreihurlk 147362": 1,
+   "Brorzelvialk 93985": 1,
+   "Gardrelvarlk 96231": 2,
+   "Tiatekorthlk 96231": 1
+  },
+  "ordered_kick_spells": [
+   96231,
+   106839,
+   147362
+  ],
+  "wasted_ordered_kicks": 0,
+  "wasted_ordered_detail": [],
+  "missed_unordered": {
+   "31935 not_casting": 47,
+   "31935 not_interruptible": 15
+  },
+  "deaths": [],
+  "casts": [
+   {
+    "cast_id": 35283,
+    "outcomes": [
+     [
+      1797479855361,
+      1516,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479855304,
+      57,
+      "Dreihurlk",
+      147362,
+      "issued",
+      "",
+      3873
+     ],
+     [
+      1797479855312,
+      57,
+      "Dreihurlk",
+      147362,
+      "accepted",
+      "",
+      3865
+     ],
+     [
+      1797479855361,
+      57,
+      "Dreihurlk",
+      147362,
+      "fired",
+      "",
+      3815
+     ],
+     [
+      1797479855361,
+      57,
+      "Dreihurlk",
+      147362,
+      "landed",
+      "",
+      3815
+     ]
+    ]
+   },
+   {
+    "cast_id": 58780,
+    "outcomes": [
+     [
+      1797479891311,
+      1496,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479891243,
+      125,
+      "Brorzelvialk",
+      106839,
+      "issued",
+      "",
+      3950
+     ],
+     [
+      1797479891252,
+      125,
+      "Brorzelvialk",
+      106839,
+      "accepted",
+      "",
+      3941
+     ],
+     [
+      1797479891311,
+      125,
+      "Brorzelvialk",
+      93985,
+      "fired",
+      "",
+      3882
+     ],
+     [
+      1797479891311,
+      125,
+      "Brorzelvialk",
+      93985,
+      "landed",
+      "",
+      3882
+     ]
+    ]
+   },
+   {
+    "cast_id": 69147,
+    "outcomes": [
+     [
+      1797479915401,
+      1495,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479915390,
+      142,
+      "Gardrelvarlk",
+      96231,
+      "issued",
+      "",
+      3799
+     ],
+     [
+      1797479915400,
+      142,
+      "Gardrelvarlk",
+      96231,
+      "accepted",
+      "",
+      3789
+     ],
+     [
+      1797479915401,
+      142,
+      "Gardrelvarlk",
+      96231,
+      "fired",
+      "",
+      3789
+     ],
+     [
+      1797479915401,
+      142,
+      "Gardrelvarlk",
+      96231,
+      "landed",
+      "",
+      3789
+     ]
+    ]
+   },
+   {
+    "cast_id": 81597,
+    "outcomes": [
+     [
+      1797479939438,
+      1503,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479939296,
+      162,
+      "Tiatekorthlk",
+      96231,
+      "issued",
+      "",
+      3894
+     ],
+     [
+      1797479939304,
+      162,
+      "Tiatekorthlk",
+      96231,
+      "accepted",
+      "",
+      3886
+     ],
+     [
+      1797479939438,
+      162,
+      "Tiatekorthlk",
+      96231,
+      "fired",
+      "",
+      3752
+     ],
+     [
+      1797479939438,
+      162,
+      "Tiatekorthlk",
+      96231,
+      "landed",
+      "",
+      3752
+     ]
+    ]
+   },
+   {
+    "cast_id": 93003,
+    "outcomes": [
+     [
+      1797479965542,
+      1495,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797479965349,
+      175,
+      "Gardrelvarlk",
+      96231,
+      "issued",
+      "",
+      3858
+     ],
+     [
+      1797479965359,
+      175,
+      "Gardrelvarlk",
+      96231,
+      "accepted",
+      "",
+      3847
+     ],
+     [
+      1797479965542,
+      175,
+      "Gardrelvarlk",
+      96231,
+      "fired",
+      "",
+      3664
+     ],
+     [
+      1797479965542,
+      175,
+      "Gardrelvarlk",
+      96231,
+      "landed",
+      "",
+      3664
+     ]
+    ]
+   }
+  ]
+ }
+]

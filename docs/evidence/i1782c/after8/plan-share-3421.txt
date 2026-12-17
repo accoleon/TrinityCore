@@ -1,0 +1,58 @@
+== encounter 88 instance 91 party 49: kill 168.9 s, deaths 0
+   versions 2: v1 pre -1 pull; v2 162507 phase:2
+   orders issued (counted kinds) 169, from a plan entry 168 = 99.4%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             4       3      1      0 |        2     0    0       0    0     1     0
+     soak                23      23      0      0 |        0    23    0       0    0     0     0
+     spread              14      14      0      0 | 
+     stand              128     128      0      0 | 
+     tank                22       0      0     22 | 
+     target             144     144      0      0 | 
+== encounter 90 instance 93 party 53: kill 164.3 s, deaths 0
+   versions 9: v1 pre -1 pull; v2 91311 spent:Fivliashekuj:external; v3 93373 spent:Haflaedrosuj:external; v4 114325 refusal:Liagletoxuj:stand:stunned; v5 116478 refusal:Liagletoxuj:stand:stunned (+2); v6 118636 refusal:Liagletoxuj:stand:stunned (+3); v7 120831 refusal:Liagletoxuj:stand:stunned (+3); v8 122926 refusal:Liagletoxuj:stand:stunned (+1); v9 162423 phase:2
+   orders issued (counted kinds) 195, from a plan entry 195 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             6       6      0      0 |        2     2    0       0    0     1     1
+     soak                20      20      0      0 |        0    20    0       0    0     0     0
+     spread              16      16      0      0 | 
+     stand              153     153      0      0 | 
+     tank                19       0      0     19 | 
+     target             145     145      0      0 | 
+     unexplained: {'t_ms': 68556, 'kind': 'external', 'bot': 'Traefoumiauj', 'entry': 49, 'planned': ['Theizakuj'], 'reason': ''}
+== encounter 91 instance 92 party 51: kill 203.4 s, deaths 0
+   versions 18: v1 pre -1 pull; v2 102030 spent:Fivliashekui:external; v3 104147 refusal:Vlunouui:stand:stunned; v4 106286 refusal:Vlunouui:stand:stunned (+3); v5 108456 refusal:Vlunouui:stand:stunned (+3); v6 110596 refusal:Vlunouui:stand:stunned (+3); v7 112683 refusal:Vlunouui:stand:stunned (+1); v8 117063 refusal:Rasarrui:stand:stunned (+1); v9 119238 refusal:Rasarrui:stand:stunned (+8); v10 121352 refusal:Boushorthui:stand:stunned (+9); v11 123510 refusal:Boushorthui:stand:stunned (+6); v12 125658 refusal:Boushorthui:stand:stunned (+1); v13 127799 refusal:Boushorthui:stand:stunned (+19); v14 129920 refusal:Lougaemui:stand:stunned (+6); v15 162703 phase:2; v16 172654 spent:Traefoumiaui:external; v17 186598 refusal:Sashegelnui:stand:stunned; v18 187610 phase:3
+   orders issued (counted kinds) 344, from a plan entry 344 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             7       7      0      0 |        5     1    0       0    0     1     0
+     soak                23      23      0      0 |        0    23    0       0    0     0     0
+     spread              13      13      0      0 | 
+     stand              301     301      0      0 | 
+     tank                21       0      0     21 | 
+     target             272     272      0      0 | 
+== encounter 93 instance 95 party 57: kill 188.4 s, deaths 1
+   versions 7: v1 pre -1 pull; v2 162548 phase:2; v3 162548 death:Kiazothoul; v4 164582 spent:Fivliashekul:external (+1); v5 173859 refusal:Haflaedrosul:group_cooldown:busy; v6 183029 spent:Haflaedrosul:external; v7 187365 phase:3
+   orders issued (counted kinds) 154, from a plan entry 154 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             8       8      0      0 |        5     2    0       0    0     1     0
+     group_cooldown       2       2      0      0 |        1     0    0       1    0     0     0
+     soak                21      21      0      0 |        0    21    0       0    0     0     0
+     spread              13      13      0      0 | 
+     stand              110     110      0      0 | 
+     tank                24       0      0     24 | 
+     target             226     226      0      0 | 
+== encounter 94 instance 94 party 55: kill 172.8 s, deaths 0
+   versions 3: v1 pre -1 pull; v2 162584 phase:2; v3 164612 spent:Traefoumiauk:external (+1)
+   orders issued (counted kinds) 190, from a plan entry 189 = 99.5%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             6       6      0      0 |        5     0    0       0    0     1     0
+     group_cooldown       1       0      0      1 |        0     0    0       0    0     0     0
+     soak                25      25      0      0 |        0    25    0       0    0     0     0
+     spread              14      14      0      0 | 
+     stand              144     144      0      0 | 
+     tank                23       0      0     23 | 
+     target             161     158      0      3 | 
+== pooled: 5 pulls; kill median 172.8 s, worst 203.4 s; deaths 1; re-plans after a death 1
+   orders 1052, from a plan entry 1050 = 99.8%
+   external        planned   30  same bot   19 = 63.3%  (none 5, dead 0, refused 0, busy 0, spent 5, other 1)
+   group_cooldown  planned    2  same bot    1 = 50.0%  (none 0, dead 0, refused 1, busy 0, spent 0, other 0)
+   soak            planned  112  same bot    0 = 0.0%  (none 112, dead 0, refused 0, busy 0, spent 0, other 0)

@@ -1,0 +1,30 @@
+== encounter 38 instance 11 party 15: 5 bars
+     0.208s cast 37413 entry 2 planned Shatreltialf (plan_assign row 4013746) kicked Gardrelvarlf (row 4018142) -> other | row 4016903 0.208s Shatreltialf same=True cancelled{other_interrupt}
+     36.15s cast 54577 entry 14 planned Brorzelvialf (plan) kicked Brorzelvialf (row 4152188) -> planned | row 4140430 36.15s Brorzelvialf same=True landed
+    60.221s cast 66307 entry 23 planned Feldridelxlf (plan) kicked None (row None) -> ended | row 4225444 60.221s Feldridelxlf same=True cancelled{cast_ended}
+    88.215s cast 78470 entry 32 planned Gardrelvarlf (plan_assign row 4273158) kicked Gardrelvarlf (row 4328173) -> planned | row 4326080 88.215s Gardrelvarlf same=True landed
+   114.189s cast 90711 entry 42 planned Tiatekorthlf (plan) kicked None (row None) -> completed | row 4438279 114.189s Tiatekorthlf same=True refused{range}
+== encounter 39 instance 13 party 19: 5 bars
+     0.177s cast 36450 entry 2 planned Thesorslh (plan_assign row 4024748) kicked Thesorslh (row 4038231) -> planned | row 4027285 0.177s Thesorslh same=True landed
+    36.239s cast 54458 entry 14 planned Brorzelvialh (plan) kicked Brorzelvialh (row 4165054) -> planned | row 4154127 36.239s Brorzelvialh same=True landed
+    60.232s cast 67228 entry 23 planned Feldridelxlh (plan) kicked Feldridelxlh (row 4248635) -> planned | row 4237275 60.232s Feldridelxlh same=True landed
+    84.469s cast 78917 entry 102 planned Brorzelvialh (plan_assign row 4313612) kicked Brorzelvialh (row 4337872) -> planned | row 4325811 84.469s Brorzelvialh same=True landed
+    110.29s cast 89197 entry 226 planned Gardrelvarlh (plan) kicked None (row None) -> ended | row 4437322 110.29s Gardrelvarlh same=True cancelled{cast_ended}
+== encounter 40 instance 14 party 21: 4 bars
+     0.042s cast 34059 entry 2 planned Vletrarkli (plan_assign row 4257207) kicked Gardrelvarli (row 4261998) -> other | row 4259507 0.042s Vletrarkli same=True cancelled{other_interrupt}
+    36.302s cast 51703 entry 14 planned Brorzelviali (plan) kicked Brorzelviali (row 4420106) -> planned | row 4406068 36.302s Brorzelviali same=True landed
+    60.205s cast 64212 entry 23 planned Feldridelxli (plan) kicked None (row None) -> completed | row 4499355 60.205s Feldridelxli same=True refused{cooldown}
+   110.245s cast 87771 entry 368 planned Brorzelviali (plan_assign row 4600470) kicked Braetinli (row 4611715) -> other | row 4606226 110.245s Brorzelviali same=True refused{range}; row 4609448 112.136s Braetinli same=False landed
+== encounter 41 instance 15 party 23: 5 bars
+     0.228s cast 35512 entry 2 planned Shatreltialj (plan_assign row 4295821) kicked Shatreltialj (row 4312186) -> planned | row 4299518 0.228s Shatreltialj same=True landed
+    36.126s cast 54992 entry 14 planned Brorzelvialj (plan) kicked Gardrelvarlj (row 4458015) -> other | row 4451115 36.126s Brorzelvialj same=True cancelled{other_interrupt}
+    60.071s cast 65529 entry 23 planned Feldridelxlj (plan) kicked None (row None) -> ended | row 4528427 60.071s Feldridelxlj same=True cancelled{cast_ended}
+    88.259s cast 80640 entry 32 planned Braetinlj (plan) kicked Gardrelvarlj (row 4588828) -> other | row 4588512 88.259s Braetinlj same=True cancelled{other_interrupt}
+   114.174s cast 94801 entry 42 planned Tiatekorthlj (plan) kicked Tiatekorthlj (row 4638730) -> planned | row 4632853 114.174s Tiatekorthlj same=True landed
+== encounter 42 instance 12 party 17: 5 bars
+     0.268s cast 37248 entry 2 planned Shatreltialg (plan_assign row 4606978) kicked Shatreltialg (row 4615191) -> planned | row 4609187 0.268s Shatreltialg same=True landed
+    36.167s cast 57602 entry 14 planned Brorzelvialg (plan) kicked Brorzelvialg (row 4666202) -> planned | row 4663624 36.167s Brorzelvialg same=True landed
+    60.185s cast 68954 entry 23 planned Feldridelxlg (plan) kicked None (row None) -> ended | row 4684743 60.185s Feldridelxlg same=True cancelled{cast_ended}
+    88.208s cast 83300 entry 32 planned Braetinlg (plan) kicked Gardrelvarlg (row 4711560) -> other | row 4710456 88.208s Braetinlg same=True cancelled{other_interrupt}
+   114.165s cast 97817 entry 42 planned Tiatekorthlg (plan) kicked None (row None) -> completed | row 4739434 114.165s Tiatekorthlg same=True refused{range}; row 4744250 117.585s Brorzelvialg same=False refused{cooldown}
+== pooled: bars 24, kicked by the planned kicker 11, by another 6, ended by the caster or the kill 4, completed 3, doubled 0, wasted 0; kick orders 26, to the plan entry's kicker 24

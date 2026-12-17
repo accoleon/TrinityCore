@@ -1,0 +1,383 @@
+[
+ {
+  "encounter": 101,
+  "instance": 100,
+  "party": 45,
+  "result": "kill",
+  "duration_s": 140.8,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 114
+   },
+   {
+    "version": 2,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 35300,
+    "entries": 113
+   },
+   {
+    "version": 3,
+    "reason": "refusal:Sithelrirnq:soak:range",
+    "before_pull": false,
+    "at_ms": 67147,
+    "entries": 113
+   },
+   {
+    "version": 4,
+    "reason": "phase:3",
+    "before_pull": false,
+    "at_ms": 103881,
+    "entries": 114
+   }
+  ],
+  "orders": {
+   "stand": {
+    "issued": 45,
+    "planned": 45,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "target": {
+    "issued": 118,
+    "planned": 118,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 3,
+    "planned": 3,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 2,
+    "planned": 2,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 2,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "dispel": {
+    "issued": 4,
+    "planned": 0,
+    "unplanned": 4,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "walk_out": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 1,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "soak": {
+    "issued": 24,
+    "planned": 24,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 24,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   }
+  },
+  "counted_issued": 75,
+  "counted_planned": 75,
+  "share": 1.0,
+  "death_replans": 0,
+  "unexplained": []
+ },
+ {
+  "encounter": 103,
+  "instance": 101,
+  "party": 47,
+  "result": "kill",
+  "duration_s": 143.4,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 114
+   },
+   {
+    "version": 2,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 36366,
+    "entries": 113
+   },
+   {
+    "version": 3,
+    "reason": "phase:3",
+    "before_pull": false,
+    "at_ms": 104438,
+    "entries": 114
+   }
+  ],
+  "orders": {
+   "target": {
+    "issued": 118,
+    "planned": 118,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "stand": {
+    "issued": 43,
+    "planned": 43,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 3,
+    "planned": 3,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "dispel": {
+    "issued": 2,
+    "planned": 0,
+    "unplanned": 2,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "walk_out": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 1,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "soak": {
+    "issued": 24,
+    "planned": 24,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 24,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   }
+  },
+  "counted_issued": 71,
+  "counted_planned": 71,
+  "share": 1.0,
+  "death_replans": 0,
+  "unexplained": []
+ },
+ {
+  "encounter": 106,
+  "instance": 102,
+  "party": 49,
+  "result": "kill",
+  "duration_s": 141.5,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 114
+   },
+   {
+    "version": 2,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 37058,
+    "entries": 113
+   },
+   {
+    "version": 3,
+    "reason": "phase:3",
+    "before_pull": false,
+    "at_ms": 104520,
+    "entries": 114
+   }
+  ],
+  "orders": {
+   "stand": {
+    "issued": 49,
+    "planned": 49,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "target": {
+    "issued": 116,
+    "planned": 116,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 3,
+    "planned": 3,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 2,
+    "planned": 2,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 2,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "dispel": {
+    "issued": 4,
+    "planned": 0,
+    "unplanned": 4,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "walk_out": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 1,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "soak": {
+    "issued": 24,
+    "planned": 24,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 24,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   }
+  },
+  "counted_issued": 79,
+  "counted_planned": 79,
+  "share": 1.0,
+  "death_replans": 0,
+  "unexplained": []
+ }
+]

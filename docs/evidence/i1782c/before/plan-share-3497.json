@@ -1,0 +1,488 @@
+[
+ {
+  "encounter": 6,
+  "instance": 4,
+  "party": 8,
+  "result": "kill",
+  "duration_s": 137.3,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 97
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bortrald:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 133825,
+    "entries": 97
+   }
+  ],
+  "orders": {
+   "target": {
+    "issued": 61,
+    "planned": 0,
+    "unplanned": 61,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "kick": {
+    "issued": 5,
+    "planned": 5,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 4,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 1
+   },
+   "external": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 1,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 4,
+    "planned": 3,
+    "unplanned": 1,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   }
+  },
+  "counted_issued": 10,
+  "counted_planned": 9,
+  "share": 0.9,
+  "death_replans": 0,
+  "unexplained": [
+   {
+    "t_ms": 114303,
+    "kind": "kick",
+    "bot": "Brorzelviaxd",
+    "entry": 42,
+    "planned": [
+     "Tiatekorthd"
+    ],
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "encounter": 7,
+  "instance": 3,
+  "party": 6,
+  "result": "kill",
+  "duration_s": 136.2,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 97
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bortralc:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 74122,
+    "entries": 97
+   },
+   {
+    "version": 3,
+    "reason": "spent:Gaeflarrc:group_cooldown",
+    "before_pull": false,
+    "at_ms": 103683,
+    "entries": 97
+   },
+   {
+    "version": 4,
+    "reason": "refusal:Bortralc:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 106079,
+    "entries": 97
+   },
+   {
+    "version": 5,
+    "reason": "refusal:Bortralc:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 134002,
+    "entries": 97
+   }
+  ],
+  "orders": {
+   "kick": {
+    "issued": 5,
+    "planned": 5,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 4,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 1,
+    "other": 0
+   },
+   "target": {
+    "issued": 40,
+    "planned": 0,
+    "unplanned": 40,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 7,
+    "planned": 4,
+    "unplanned": 3,
+    "no_plan": 0,
+    "same": 2,
+    "none": 0,
+    "dead": 0,
+    "refused": 1,
+    "busy": 0,
+    "spent": 1,
+    "other": 0
+   },
+   "external": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 1,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   }
+  },
+  "counted_issued": 13,
+  "counted_planned": 10,
+  "share": 0.7692,
+  "death_replans": 0,
+  "unexplained": []
+ },
+ {
+  "encounter": 8,
+  "instance": 2,
+  "party": 4,
+  "result": "kill",
+  "duration_s": 135.0,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 97
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bortralb:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 73953,
+    "entries": 97
+   },
+   {
+    "version": 3,
+    "reason": "spent:Gaeflarrb:group_cooldown",
+    "before_pull": false,
+    "at_ms": 103037,
+    "entries": 97
+   },
+   {
+    "version": 4,
+    "reason": "refusal:Bortralb:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 105858,
+    "entries": 97
+   },
+   {
+    "version": 5,
+    "reason": "refusal:Bortralb:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 134010,
+    "entries": 97
+   }
+  ],
+  "orders": {
+   "target": {
+    "issued": 125,
+    "planned": 0,
+    "unplanned": 125,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "kick": {
+    "issued": 5,
+    "planned": 5,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 5,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 2,
+    "planned": 2,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 2,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 7,
+    "planned": 4,
+    "unplanned": 3,
+    "no_plan": 0,
+    "same": 2,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 1,
+    "spent": 1,
+    "other": 0
+   }
+  },
+  "counted_issued": 14,
+  "counted_planned": 11,
+  "share": 0.7857,
+  "death_replans": 0,
+  "unexplained": []
+ },
+ {
+  "encounter": 9,
+  "instance": 5,
+  "party": 10,
+  "result": "kill",
+  "duration_s": 131.3,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 97
+   },
+   {
+    "version": 2,
+    "reason": "refusal:Bortrale:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 74028,
+    "entries": 97
+   },
+   {
+    "version": 3,
+    "reason": "spent:Gaeflarre:group_cooldown",
+    "before_pull": false,
+    "at_ms": 103298,
+    "entries": 97
+   },
+   {
+    "version": 4,
+    "reason": "refusal:Bortrale:group_cooldown:cooldown",
+    "before_pull": false,
+    "at_ms": 105991,
+    "entries": 97
+   }
+  ],
+  "orders": {
+   "kick": {
+    "issued": 5,
+    "planned": 5,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 5,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "target": {
+    "issued": 102,
+    "planned": 0,
+    "unplanned": 102,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 1,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 5,
+    "planned": 3,
+    "unplanned": 2,
+    "no_plan": 0,
+    "same": 2,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 1,
+    "other": 0
+   }
+  },
+  "counted_issued": 11,
+  "counted_planned": 9,
+  "share": 0.8182,
+  "death_replans": 0,
+  "unexplained": []
+ },
+ {
+  "encounter": 10,
+  "instance": 1,
+  "party": 2,
+  "result": "kill",
+  "duration_s": 132.3,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 97
+   }
+  ],
+  "orders": {
+   "target": {
+    "issued": 76,
+    "planned": 0,
+    "unplanned": 76,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "kick": {
+    "issued": 5,
+    "planned": 5,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 4,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 1
+   },
+   "group_cooldown": {
+    "issued": 3,
+    "planned": 3,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 2,
+    "planned": 2,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 2,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   }
+  },
+  "counted_issued": 10,
+  "counted_planned": 10,
+  "share": 1.0,
+  "death_replans": 0,
+  "unexplained": [
+   {
+    "t_ms": 114152,
+    "kind": "kick",
+    "bot": "Brorzelviaxa",
+    "entry": 42,
+    "planned": [
+     "Tiatekortha"
+    ],
+    "reason": ""
+   }
+  ]
+ }
+]

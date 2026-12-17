@@ -1,0 +1,45 @@
+== encounter 95 instance 83 party 33: kill 126.3 s, deaths 0
+   versions 2: v1 pre -1 pull; v1 pre -1 pull
+   orders issued (counted kinds) 11, from a plan entry 11 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             3       3      0      0 |        3     0    0       0    0     0     0
+     group_cooldown       3       3      0      0 |        3     0    0       0    0     0     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              85       0     85      0 | 
+== encounter 96 instance 84 party 35: kill 126.1 s, deaths 0
+   versions 4: v1 pre -1 pull; v1 pre -1 pull; v2 84062 spent:Gaeflarrmg:external; v3 108276 spent:Gaeflarrmg:group_cooldown
+   orders issued (counted kinds) 12, from a plan entry 12 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             4       4      0      0 |        2     2    0       0    0     0     0
+     group_cooldown       3       3      0      0 |        2     0    0       0    0     1     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              48       0     48      0 | 
+== encounter 97 instance 87 party 41: kill 125.2 s, deaths 0
+   versions 2: v1 pre -1 pull; v1 pre -1 pull
+   orders issued (counted kinds) 10, from a plan entry 10 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             2       2      0      0 |        1     1    0       0    0     0     0
+     group_cooldown       3       3      0      0 |        3     0    0       0    0     0     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              53       0     53      0 | 
+== encounter 98 instance 85 party 37: kill 130.8 s, deaths 0
+   versions 6: v1 pre -1 pull; v1 pre -1 pull; v2 73976 refusal:Bortralmh:group_cooldown:cooldown; v3 103399 spent:Gaeflarrmh:group_cooldown; v4 106014 refusal:Bortralmh:group_cooldown:cooldown; v5 123779 spent:Saeglukmh:external
+   orders issued (counted kinds) 12, from a plan entry 10 = 83.3%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             2       2      0      0 |        2     0    0       0    0     0     0
+     group_cooldown       5       3      2      0 |        2     0    0       0    0     1     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              64       0     64      0 | 
+== encounter 99 instance 86 party 39: kill 121.8 s, deaths 0
+   versions 8: v1 pre -1 pull; v2 pre -1 death:Thesorsmi; v3 pre -1 death:Seiglukreimi; v1 pre -1 pull; v2 73855 refusal:Bortralmi:group_cooldown:cooldown; v3 103473 spent:Gaeflarrmi:group_cooldown; v4 105809 refusal:Bortralmi:group_cooldown:cooldown; v5 119060 spent:Gaeflarrmi:external
+   orders issued (counted kinds) 12, from a plan entry 10 = 83.3%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             2       2      0      0 |        2     0    0       0    0     0     0
+     group_cooldown       5       3      2      0 |        2     0    0       0    0     1     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              60       0     60      0 | 
+== pooled: 5 pulls; kill median 126.1 s, worst 130.8 s; deaths 0; re-plans after a death 0
+   orders 57, from a plan entry 53 = 93.0%
+   external        planned   13  same bot   10 = 76.9%  (none 3, dead 0, refused 0, busy 0, spent 0, other 0)
+   group_cooldown  planned   15  same bot   12 = 80.0%  (none 0, dead 0, refused 0, busy 0, spent 3, other 0)
+   kick            planned   25  same bot   25 = 100.0%  (none 0, dead 0, refused 0, busy 0, spent 0, other 0)

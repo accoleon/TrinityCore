@@ -1,0 +1,207 @@
+[
+ {
+  "encounter": 6,
+  "kill_s": 137.3,
+  "bars": 5,
+  "interrupted": 5,
+  "boss_ended": 0,
+  "kill": 0,
+  "completed": 0,
+  "doubled": 0,
+  "kick_orders": 5,
+  "planned": 5,
+  "same_bot": 4,
+  "icebound_damage_rows": 0,
+  "bar_list": [
+   {
+    "cast_id": 39215,
+    "first_ms": 185,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 53109,
+    "first_ms": 36244,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 62632,
+    "first_ms": 60239,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 72564,
+    "first_ms": 88425,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 84086,
+    "first_ms": 114303,
+    "end": "interrupted"
+   }
+  ]
+ },
+ {
+  "encounter": 7,
+  "kill_s": 136.2,
+  "bars": 5,
+  "interrupted": 5,
+  "boss_ended": 0,
+  "kill": 0,
+  "completed": 0,
+  "doubled": 0,
+  "kick_orders": 5,
+  "planned": 5,
+  "same_bot": 4,
+  "icebound_damage_rows": 0,
+  "bar_list": [
+   {
+    "cast_id": 38017,
+    "first_ms": 267,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 52138,
+    "first_ms": 36176,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 61792,
+    "first_ms": 60142,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 70684,
+    "first_ms": 84469,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 81697,
+    "first_ms": 110158,
+    "end": "interrupted"
+   }
+  ]
+ },
+ {
+  "encounter": 8,
+  "kill_s": 135.0,
+  "bars": 5,
+  "interrupted": 4,
+  "boss_ended": 1,
+  "kill": 0,
+  "completed": 0,
+  "doubled": 0,
+  "kick_orders": 5,
+  "planned": 5,
+  "same_bot": 5,
+  "icebound_damage_rows": 0,
+  "bar_list": [
+   {
+    "cast_id": 38373,
+    "first_ms": 237,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 53596,
+    "first_ms": 36341,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 63168,
+    "first_ms": 60339,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 72499,
+    "first_ms": 84462,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 82885,
+    "first_ms": 110335,
+    "end": "boss_ended"
+   }
+  ]
+ },
+ {
+  "encounter": 9,
+  "kill_s": 131.3,
+  "bars": 5,
+  "interrupted": 5,
+  "boss_ended": 0,
+  "kill": 0,
+  "completed": 0,
+  "doubled": 0,
+  "kick_orders": 5,
+  "planned": 5,
+  "same_bot": 5,
+  "icebound_damage_rows": 0,
+  "bar_list": [
+   {
+    "cast_id": 35540,
+    "first_ms": 330,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 52494,
+    "first_ms": 36147,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 64170,
+    "first_ms": 60160,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 75274,
+    "first_ms": 84151,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 88859,
+    "first_ms": 110273,
+    "end": "interrupted"
+   }
+  ]
+ },
+ {
+  "encounter": 10,
+  "kill_s": 132.3,
+  "bars": 5,
+  "interrupted": 3,
+  "boss_ended": 1,
+  "kill": 0,
+  "completed": 1,
+  "doubled": 0,
+  "kick_orders": 5,
+  "planned": 5,
+  "same_bot": 4,
+  "icebound_damage_rows": 1,
+  "bar_list": [
+   {
+    "cast_id": 37552,
+    "first_ms": 181,
+    "end": "completed"
+   },
+   {
+    "cast_id": 59757,
+    "first_ms": 36098,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 70346,
+    "first_ms": 60100,
+    "end": "boss_ended"
+   },
+   {
+    "cast_id": 88395,
+    "first_ms": 88046,
+    "end": "interrupted"
+   },
+   {
+    "cast_id": 100501,
+    "first_ms": 114152,
+    "end": "interrupted"
+   }
+  ]
+ }
+]

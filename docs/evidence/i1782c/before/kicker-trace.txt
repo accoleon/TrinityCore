@@ -1,0 +1,31 @@
+== encounter 6 instance 4 party 8: 5 bars
+     0.185s cast 39215 entry 2 planned Broudukd (plan_assign row 574566) kicked Gardrelvard (row 579324) -> other | row 577690 0.185s Broudukd same=True cancelled{other_interrupt}
+    36.244s cast 53109 entry 14 planned Brorzelviaxd (plan) kicked Gardrelvard (row 688331) -> other | row 688214 36.244s Brorzelviaxd same=True cancelled{other_interrupt}
+    60.239s cast 62632 entry 23 planned Feldridelxd (plan) kicked Gardrelvard (row 738629) -> other | row 738210 60.239s Feldridelxd same=True cancelled{other_interrupt}
+    88.425s cast 72564 entry 32 planned Braetind (plan) kicked Gardrelvard (row 783197) -> other | row 782979 88.425s Braetind same=True cancelled{other_interrupt}
+   114.303s cast 84086 entry 42 planned Tiatekorthd (plan) kicked Brorzelviaxd (row 835831) -> other | row 829753 114.303s Brorzelviaxd same=False landed
+== encounter 7 instance 3 party 6: 5 bars
+     0.267s cast 38017 entry 2 planned Thesorsc (plan_assign row 580485) kicked Gardrelvarc (row 583845) -> other | row 582678 0.267s Thesorsc same=True cancelled{other_interrupt}
+    36.176s cast 52138 entry 14 planned Brorzelviaxc (plan) kicked Gardrelvarc (row 698821) -> other | row 693656 36.176s Brorzelviaxc same=True cancelled{other_interrupt}
+    60.142s cast 61792 entry 23 planned Feldridelxc (plan) kicked Feldridelxc (row 745911) -> planned | row 740932 60.142s Feldridelxc same=True landed
+    84.469s cast 70684 entry 102 planned Gardrelvarc (plan) kicked Gardrelvarc (row 782814) -> planned | row 778419 84.469s Gardrelvarc same=True landed
+   110.158s cast 81697 entry 227 planned Gardrelvarc (plan) kicked Brorzelviaxc (row 831549) -> other | row 825880 110.158s Brorzelviaxc same=False landed
+== encounter 8 instance 2 party 4: 5 bars
+     0.237s cast 38373 entry 2 planned Broudukb (plan_assign row 594833) kicked Gardrelvarb (row 602341) -> other | row 600933 0.237s Broudukb same=True cancelled{other_interrupt}
+    36.341s cast 53596 entry 14 planned Brorzelviaxb (plan) kicked Gardrelvarb (row 712015) -> other | row 710063 36.341s Brorzelviaxb same=True cancelled{other_interrupt}
+    60.339s cast 63168 entry 23 planned Feldridelxb (plan) kicked Gardrelvarb (row 752756) -> other | row 751122 60.339s Feldridelxb same=True cancelled{other_interrupt}
+    84.462s cast 72499 entry 102 planned Gardrelvarb (plan) kicked Gardrelvarb (row 796366) -> planned | row 791378 84.462s Gardrelvarb same=True landed
+   110.335s cast 82885 entry 226 planned Gardrelvarb (plan) kicked None (row None) -> ended | row 838070 110.335s Gardrelvarb same=True cancelled{cast_ended}
+== encounter 9 instance 5 party 10: 5 bars
+      0.33s cast 35540 entry 2 planned Thesorse (plan_assign row 755189) kicked Gardrelvare (row 759419) -> other | row 756220 0.33s Thesorse same=True cancelled{other_interrupt}
+    36.147s cast 52494 entry 14 planned Brorzelviaxe (plan) kicked Gardrelvare (row 822387) -> other | row 819828 36.147s Brorzelviaxe same=True cancelled{other_interrupt}
+     60.16s cast 64170 entry 23 planned Feldridelxe (plan) kicked Gardrelvare (row 864219) -> other | row 862271 60.16s Feldridelxe same=True cancelled{other_interrupt}
+    84.151s cast 75274 entry 102 planned Brorzelviaxe (plan_assign row 880867) kicked Brorzelviaxe (row 889783) -> planned | row 887638 84.151s Brorzelviaxe same=True landed
+   110.273s cast 88859 entry 227 planned Gardrelvare (plan) kicked Gardrelvare (row 910031) -> planned | row 908937 110.273s Gardrelvare same=True landed
+== encounter 10 instance 1 party 2: 5 bars
+     0.181s cast 37552 entry 2 planned Brouduka (plan_assign row 921382) kicked None (row None) -> completed wasted 1 | row 923274 0.181s Brouduka same=True missed{no_outcome}
+    36.098s cast 59757 entry 14 planned Brorzelviaxa (plan) kicked Brorzelviaxa (row 965622) -> planned | row 962091 36.098s Brorzelviaxa same=True landed
+      60.1s cast 70346 entry 23 planned Feldridelxa (plan) kicked None (row None) -> ended | row 988297 60.1s Feldridelxa same=True cancelled{cast_ended}
+    88.046s cast 88395 entry 32 planned Braetina (plan) kicked Gardrelvara (row 1022949) -> other | row 1021146 88.046s Braetina same=True cancelled{other_interrupt}
+   114.152s cast 100501 entry 42 planned Tiatekortha (plan) kicked Gardrelvara (row 1054431) -> other | row 1051689 114.152s Brorzelviaxa same=False cancelled{other_interrupt}
+== pooled: bars 25, kicked by the planned kicker 6, by another 16, ended by the caster or the kill 2, completed 1, doubled 0, wasted 1; kick orders 25, to the plan entry's kicker 22

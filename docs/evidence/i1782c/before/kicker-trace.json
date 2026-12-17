@@ -1,0 +1,600 @@
+{
+ "pulls": [
+  {
+   "encounter": 6,
+   "instance": 4,
+   "party": 8,
+   "bars": [
+    {
+     "cast_id": 39215,
+     "t_s": 0.185,
+     "plan_entry": 2,
+     "planned": "Broudukd",
+     "planned_from": "plan_assign row 574566",
+     "kicked": "Gardrelvard",
+     "kick_row": 579324,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 577690,
+       "t_s": 0.185,
+       "order_id": 74,
+       "bot": "Broudukd",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 53109,
+     "t_s": 36.244,
+     "plan_entry": 14,
+     "planned": "Brorzelviaxd",
+     "planned_from": "plan",
+     "kicked": "Gardrelvard",
+     "kick_row": 688331,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 688214,
+       "t_s": 36.244,
+       "order_id": 120,
+       "bot": "Brorzelviaxd",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 62632,
+     "t_s": 60.239,
+     "plan_entry": 23,
+     "planned": "Feldridelxd",
+     "planned_from": "plan",
+     "kicked": "Gardrelvard",
+     "kick_row": 738629,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 738210,
+       "t_s": 60.239,
+       "order_id": 138,
+       "bot": "Feldridelxd",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 72564,
+     "t_s": 88.425,
+     "plan_entry": 32,
+     "planned": "Braetind",
+     "planned_from": "plan",
+     "kicked": "Gardrelvard",
+     "kick_row": 783197,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 782979,
+       "t_s": 88.425,
+       "order_id": 162,
+       "bot": "Braetind",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 84086,
+     "t_s": 114.303,
+     "plan_entry": 42,
+     "planned": "Tiatekorthd",
+     "planned_from": "plan",
+     "kicked": "Brorzelviaxd",
+     "kick_row": 835831,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 829753,
+       "t_s": 114.303,
+       "order_id": 173,
+       "bot": "Brorzelviaxd",
+       "same": false,
+       "end": "landed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "encounter": 7,
+   "instance": 3,
+   "party": 6,
+   "bars": [
+    {
+     "cast_id": 38017,
+     "t_s": 0.267,
+     "plan_entry": 2,
+     "planned": "Thesorsc",
+     "planned_from": "plan_assign row 580485",
+     "kicked": "Gardrelvarc",
+     "kick_row": 583845,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 582678,
+       "t_s": 0.267,
+       "order_id": 52,
+       "bot": "Thesorsc",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 52138,
+     "t_s": 36.176,
+     "plan_entry": 14,
+     "planned": "Brorzelviaxc",
+     "planned_from": "plan",
+     "kicked": "Gardrelvarc",
+     "kick_row": 698821,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 693656,
+       "t_s": 36.176,
+       "order_id": 113,
+       "bot": "Brorzelviaxc",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 61792,
+     "t_s": 60.142,
+     "plan_entry": 23,
+     "planned": "Feldridelxc",
+     "planned_from": "plan",
+     "kicked": "Feldridelxc",
+     "kick_row": 745911,
+     "verdict": "planned",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 740932,
+       "t_s": 60.142,
+       "order_id": 127,
+       "bot": "Feldridelxc",
+       "same": true,
+       "end": "landed"
+      }
+     ]
+    },
+    {
+     "cast_id": 70684,
+     "t_s": 84.469,
+     "plan_entry": 102,
+     "planned": "Gardrelvarc",
+     "planned_from": "plan",
+     "kicked": "Gardrelvarc",
+     "kick_row": 782814,
+     "verdict": "planned",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 778419,
+       "t_s": 84.469,
+       "order_id": 139,
+       "bot": "Gardrelvarc",
+       "same": true,
+       "end": "landed"
+      }
+     ]
+    },
+    {
+     "cast_id": 81697,
+     "t_s": 110.158,
+     "plan_entry": 227,
+     "planned": "Gardrelvarc",
+     "planned_from": "plan",
+     "kicked": "Brorzelviaxc",
+     "kick_row": 831549,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 825880,
+       "t_s": 110.158,
+       "order_id": 154,
+       "bot": "Brorzelviaxc",
+       "same": false,
+       "end": "landed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "encounter": 8,
+   "instance": 2,
+   "party": 4,
+   "bars": [
+    {
+     "cast_id": 38373,
+     "t_s": 0.237,
+     "plan_entry": 2,
+     "planned": "Broudukb",
+     "planned_from": "plan_assign row 594833",
+     "kicked": "Gardrelvarb",
+     "kick_row": 602341,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 600933,
+       "t_s": 0.237,
+       "order_id": 74,
+       "bot": "Broudukb",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 53596,
+     "t_s": 36.341,
+     "plan_entry": 14,
+     "planned": "Brorzelviaxb",
+     "planned_from": "plan",
+     "kicked": "Gardrelvarb",
+     "kick_row": 712015,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 710063,
+       "t_s": 36.341,
+       "order_id": 138,
+       "bot": "Brorzelviaxb",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 63168,
+     "t_s": 60.339,
+     "plan_entry": 23,
+     "planned": "Feldridelxb",
+     "planned_from": "plan",
+     "kicked": "Gardrelvarb",
+     "kick_row": 752756,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 751122,
+       "t_s": 60.339,
+       "order_id": 165,
+       "bot": "Feldridelxb",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 72499,
+     "t_s": 84.462,
+     "plan_entry": 102,
+     "planned": "Gardrelvarb",
+     "planned_from": "plan",
+     "kicked": "Gardrelvarb",
+     "kick_row": 796366,
+     "verdict": "planned",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 791378,
+       "t_s": 84.462,
+       "order_id": 182,
+       "bot": "Gardrelvarb",
+       "same": true,
+       "end": "landed"
+      }
+     ]
+    },
+    {
+     "cast_id": 82885,
+     "t_s": 110.335,
+     "plan_entry": 226,
+     "planned": "Gardrelvarb",
+     "planned_from": "plan",
+     "kicked": null,
+     "kick_row": null,
+     "verdict": "ended",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 838070,
+       "t_s": 110.335,
+       "order_id": 191,
+       "bot": "Gardrelvarb",
+       "same": true,
+       "end": "cancelled{cast_ended}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "encounter": 9,
+   "instance": 5,
+   "party": 10,
+   "bars": [
+    {
+     "cast_id": 35540,
+     "t_s": 0.33,
+     "plan_entry": 2,
+     "planned": "Thesorse",
+     "planned_from": "plan_assign row 755189",
+     "kicked": "Gardrelvare",
+     "kick_row": 759419,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 756220,
+       "t_s": 0.33,
+       "order_id": 44,
+       "bot": "Thesorse",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 52494,
+     "t_s": 36.147,
+     "plan_entry": 14,
+     "planned": "Brorzelviaxe",
+     "planned_from": "plan",
+     "kicked": "Gardrelvare",
+     "kick_row": 822387,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 819828,
+       "t_s": 36.147,
+       "order_id": 132,
+       "bot": "Brorzelviaxe",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 64170,
+     "t_s": 60.16,
+     "plan_entry": 23,
+     "planned": "Feldridelxe",
+     "planned_from": "plan",
+     "kicked": "Gardrelvare",
+     "kick_row": 864219,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 862271,
+       "t_s": 60.16,
+       "order_id": 170,
+       "bot": "Feldridelxe",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 75274,
+     "t_s": 84.151,
+     "plan_entry": 102,
+     "planned": "Brorzelviaxe",
+     "planned_from": "plan_assign row 880867",
+     "kicked": "Brorzelviaxe",
+     "kick_row": 889783,
+     "verdict": "planned",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 887638,
+       "t_s": 84.151,
+       "order_id": 186,
+       "bot": "Brorzelviaxe",
+       "same": true,
+       "end": "landed"
+      }
+     ]
+    },
+    {
+     "cast_id": 88859,
+     "t_s": 110.273,
+     "plan_entry": 227,
+     "planned": "Gardrelvare",
+     "planned_from": "plan",
+     "kicked": "Gardrelvare",
+     "kick_row": 910031,
+     "verdict": "planned",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 908937,
+       "t_s": 110.273,
+       "order_id": 202,
+       "bot": "Gardrelvare",
+       "same": true,
+       "end": "landed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "encounter": 10,
+   "instance": 1,
+   "party": 2,
+   "bars": [
+    {
+     "cast_id": 37552,
+     "t_s": 0.181,
+     "plan_entry": 2,
+     "planned": "Brouduka",
+     "planned_from": "plan_assign row 921382",
+     "kicked": null,
+     "kick_row": null,
+     "verdict": "completed",
+     "doubled": false,
+     "wasted": 1,
+     "orders": [
+      {
+       "row": 923274,
+       "t_s": 0.181,
+       "order_id": 77,
+       "bot": "Brouduka",
+       "same": true,
+       "end": "missed{no_outcome}"
+      }
+     ]
+    },
+    {
+     "cast_id": 59757,
+     "t_s": 36.098,
+     "plan_entry": 14,
+     "planned": "Brorzelviaxa",
+     "planned_from": "plan",
+     "kicked": "Brorzelviaxa",
+     "kick_row": 965622,
+     "verdict": "planned",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 962091,
+       "t_s": 36.098,
+       "order_id": 141,
+       "bot": "Brorzelviaxa",
+       "same": true,
+       "end": "landed"
+      }
+     ]
+    },
+    {
+     "cast_id": 70346,
+     "t_s": 60.1,
+     "plan_entry": 23,
+     "planned": "Feldridelxa",
+     "planned_from": "plan",
+     "kicked": null,
+     "kick_row": null,
+     "verdict": "ended",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 988297,
+       "t_s": 60.1,
+       "order_id": 159,
+       "bot": "Feldridelxa",
+       "same": true,
+       "end": "cancelled{cast_ended}"
+      }
+     ]
+    },
+    {
+     "cast_id": 88395,
+     "t_s": 88.046,
+     "plan_entry": 32,
+     "planned": "Braetina",
+     "planned_from": "plan",
+     "kicked": "Gardrelvara",
+     "kick_row": 1022949,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 1021146,
+       "t_s": 88.046,
+       "order_id": 184,
+       "bot": "Braetina",
+       "same": true,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    },
+    {
+     "cast_id": 100501,
+     "t_s": 114.152,
+     "plan_entry": 42,
+     "planned": "Tiatekortha",
+     "planned_from": "plan",
+     "kicked": "Gardrelvara",
+     "kick_row": 1054431,
+     "verdict": "other",
+     "doubled": false,
+     "wasted": 0,
+     "orders": [
+      {
+       "row": 1051689,
+       "t_s": 114.152,
+       "order_id": 198,
+       "bot": "Brorzelviaxa",
+       "same": false,
+       "end": "cancelled{other_interrupt}"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "total": {
+  "bars": 25,
+  "planned_kicker": 6,
+  "other_kicker": 16,
+  "ended": 2,
+  "completed": 1,
+  "doubled": 0,
+  "wasted": 1,
+  "orders": 25,
+  "orders_same": 22
+ }
+}
