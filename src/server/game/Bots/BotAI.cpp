@@ -1531,8 +1531,10 @@ namespace
     /// than BOT_STALL_NEAR_YD from the goal (a navmesh island it cannot walk off: a ledge a knockback threw it onto, a
     /// shelf above a drop whose links refused it). No walk of its own gets it nearer, so it is stuck after
     /// BOT_STALL_STRANDED_MS instead of BOT_STALL_MS, and its walking about on the island does not restart the window.
-    /// The pathfinder is asked at most every BOT_STALL_STRANDED_PROBE_MS.
-    constexpr uint32 BOT_STALL_STRANDED_MS = 5000;
+    /// The follow layer asks for a nav-link approach every probe while the anchor is far, so a link off the island
+    /// is walked to within that window; the teleport is what is left when none is taken. The pathfinder is asked at most
+    /// every BOT_STALL_STRANDED_PROBE_MS.
+    constexpr uint32 BOT_STALL_STRANDED_MS = 12500;
     constexpr uint32 BOT_STALL_STRANDED_PROBE_MS = 1000;
     /// A held approach is dropped when the follower stands this near its anchor.
     constexpr float BOT_STALL_APPROACH_NEAR_ANCHOR_YD = 15.0f;
