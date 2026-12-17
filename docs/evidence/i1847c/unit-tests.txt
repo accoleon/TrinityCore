@@ -1,0 +1,8 @@
+# tests binary at 9576a79ef6 (code 652b5bc2f8 + the test), BUILD_TESTING=1 build in /build/.ln of wow-i1847c-builder (cmake -DBUILD_TESTING=1 -DTOOLS=0 -DSCRIPTS=none -DSERVERS=1 -DCMAKE_BUILD_TYPE=Release -DWITH_WARNINGS=1; cmake --build /build/.ln --target tests)
+build 0
+===============================================================================
+All tests passed (670 assertions in 9 test cases)
+
+===============================================================================
+All tests passed (3365 assertions in 214 test cases)
+
