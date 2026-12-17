@@ -129,3 +129,36 @@ for suf in suffixes:
                         "and type='cross' and e.t>=? and json_extract(payload,'$.from_x') between 335 and 385 order by e.id",
                         (*guids, first)).fetchall()
     print(f"  altar nav-link crossings: " + (", ".join(f"{n} link {l} {r}{'/' + w if w else ''} from ({x:.0f}, {y:.0f}, {z:.0f})" for n, l, r, w, x, y, z in drops) or "none"))
+
+    # Tail Whip knockbacks of the raid's members, by where each landed
+    def place(x, y, z):
+        if z < 510:
+            return "pool"
+        if 336 <= x <= 347 and 36 <= y <= 50:
+            return "west rock"
+        if 367 <= x <= 381 and 22 <= y <= 33 and z < 519:
+            return "floor island"
+        if 352 <= x <= 385 and 28 <= y <= 56 and z > 518.5:
+            return "altar slope/ledge"
+        return "floor"
+    knocks = con.execute(f"select b.name, e.guid, e.t from event e join bot b on b.guid=e.guid where e.guid in ({','.join('?' * len(guids))}) "
+                         "and feature='knockback' and type='started' and json_extract(payload,'$.spell')=1299461 and e.t>=? order by e.id",
+                         (*guids, first)).fetchall()
+    landed = {}
+    for n, g, t in knocks:
+        row = con.execute("select x, y, z from event where guid=? and feature='knockback' and type='landed' and "
+                          "json_extract(payload,'$.phase')='landing' and t>=? order by id limit 1", (g, t)).fetchone()
+        p = place(*row) if row else "no landing row"
+        landed.setdefault(p, []).append(f"{n} ({row[0]:.0f}, {row[1]:.0f}, {row[2]:.0f})" if row else n)
+    print(f"  Tail Whip knockbacks: {len(knocks)}" + "".join(f", {p} {len(v)}" for p, v in sorted(landed.items())))
+    for p, v in sorted(landed.items()):
+        if p != "floor":
+            print(f"    {p}: " + ", ".join(v))
+    # melee spots picked against the Writhing Behemoth's knockback
+    spots = con.execute(f"select json_extract(payload,'$.knock_kept'), count(*) from event where guid in ({','.join('?' * len(guids))}) "
+                        "and feature='spacing' and type='posture' and json_extract(payload,'$.what')='dps_spot' "
+                        "and json_extract(payload,'$.reason')='knock_landing' and t>=? group by 1", (*guids, first)).fetchall()
+    print("  melee spots judged against a knockback: " + (", ".join(f"{'landing kept' if k else 'no landing kept'} {c}" for k, c in spots) or "none"))
+    past = con.execute("select json_extract(payload,'$.member'), x, y, z, t from event where guid=? and feature='lead' and type='regroup' "
+                       "and json_extract(payload,'$.state')='walk_past' and t>=? order by id", (lead[0], first)).fetchall()
+    print(f"  walk hold walked past stranded members: {len(past)}" + "".join(f"; {m} +{(t - died) / 1000:.0f} s" for m, x, y, z, t in past))
