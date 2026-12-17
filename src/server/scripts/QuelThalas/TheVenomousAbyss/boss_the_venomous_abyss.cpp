@@ -3372,7 +3372,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
         EVENT_CAUSTIC_SPLASH,
         EVENT_STIR_THE_DEPTHS_WAVES,
         EVENT_ENERGY_RESUME,
-        EVENT_ENRAGE_TICK
+        EVENT_ENRAGE_TICK,
+        EVENT_NOXIOUS_SLICK
     };
 
     enum Groups : uint32
@@ -3443,7 +3444,12 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
     static constexpr uint32 SlickImpacts = 8;
     static constexpr float SlickSpreadYd = 20.0f;
     static constexpr float SlickInsetYd = 18.0f;
+    // The venom lands and the slick forms SlickDelay after the submerge, just before the twins rise (retail raid finder
+    // kills: the first Noxious Slick on a player 5.85 to 6.5 s after the energy fills, on players standing still, often two
+    // or three at once; no player takes Submerge damage).
+    static constexpr Milliseconds SlickDelay = 5800ms;
     static constexpr float PlatformZ = 468.4f;
+    static constexpr uint32 NoxiousSlickAreaTrigger = 44108;
 
     // How long a Sanguine Storm glob falls between its marked point and its impact.
     static constexpr uint32 SanguineStormFallMs = 2000;
@@ -3551,9 +3557,11 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
         return pos;
     }
 
-    // Submerge: the venom showers this twin's side of `corner`; each impact forms Noxious Slick where it lands on the platform.
+    // Submerge: the venom showers this twin's side of `corner`; each impact forms Noxious Slick where it lands on the platform
+    // SlickDelay later (FormSlicks).
     void ShowerCorner(uint32 corner)
     {
+        _slickPoints.clear();
         float const side = FloodCentre.GetAbsoluteAngle(me) - CornerBearings[corner];
         float const bearing = CornerBearings[corner] + std::clamp(Position::NormalizeOrientation(side + float(M_PI)) - float(M_PI), -0.35f, 0.35f);
         float const dist = CornerReach[corner] - SlickInsetYd;
@@ -3565,10 +3573,25 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
             if (std::fabs(pos.GetPositionZ() - PlatformZ) > 1.5f)
                 continue;
             CastAt(SPELL_SUBMERGE, pos);
+            _slickPoints.push_back(pos);
             ++cast;
         }
         LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Submerge: {} Noxious Slick impact(s) on corner {} round ({:.1f}, {:.1f})",
             me->GetName(), me->GetEntry(), cast, corner, center.GetPositionX(), center.GetPositionY()));
+    }
+
+    // The Noxious Slick (areatrigger 44108, until the encounter ends) where each of the submerge's impacts lands.
+    void FormSlicks()
+    {
+        SpellInfo const* submerge = sSpellMgr->GetSpellInfo(SPELL_SUBMERGE, me->GetMap()->GetDifficultyID());
+        SpellCastVisual const visual = { submerge ? me->GetCastSpellXSpellVisualId(submerge) : 0u, 0 };
+        uint32 formed = 0;
+        for (Position const& pos : _slickPoints)
+            if (AreaTrigger::CreateAreaTrigger({ NoxiousSlickAreaTrigger, false }, pos, -1, me, nullptr, visual, submerge))
+                ++formed;
+        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Submerge: the venom lands, {} Noxious Slick(s) formed",
+            me->GetName(), me->GetEntry(), formed));
+        _slickPoints.clear();
     }
 
     void DespawnSurge()
@@ -4064,9 +4087,13 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                         events.CancelEvent(pending);
                     LogStage(me, DATA_TWIN_FANGS, "Stage One", "Submerge");
                     ShowerCorner(_corner);
+                    events.ScheduleEvent(EVENT_NOXIOUS_SLICK, SlickDelay);
                     events.ScheduleEvent(EVENT_SUBMERGE_END, SubmergeLength);
                     break;
                 }
+                case EVENT_NOXIOUS_SLICK:
+                    FormSlicks();
+                    break;
                 case EVENT_ENERGY_RESUME:
                     _energyMs = 0;
                     me->SetPower(POWER_ENERGY, 0);
@@ -4241,6 +4268,7 @@ private:
     ObjectGuid _floodTarget;
     ObjectGuid _surge;
     uint32 _corner = 0;
+    std::vector<Position> _slickPoints;
     uint32 _stormImpacts = 0;
     uint32 _feastStrikes = 0;
     uint32 _splashesLeft = 0;
@@ -6768,6 +6796,28 @@ class spell_ithraz_coiling_ichor : public AuraScript
     }
 };
 
+// 1308556 - Submerge: an impact of the twins' venom. It strikes no player (retail raid finder, normal and heroic kills log
+// no Submerge event, while players stand where its Noxious Slick forms), and its Noxious Slick forms when the venom lands,
+// laid by boss_twin_fangs (FormSlicks), not at the cast.
+class spell_twin_fangs_submerge : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        targets.clear();
+    }
+
+    void PreventSlick(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_twin_fangs_submerge::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnEffectHit += SpellEffectFn(spell_twin_fangs_submerge::PreventSlick, EFFECT_1, SPELL_EFFECT_CREATE_AREATRIGGER);
+    }
+};
+
 // 1290654 - Ravenous Feast strike: the strike's damage is split evenly among the players within its 14 yd (other units
 // in reach take no share). Each of them is Feasted (1310096, 8 s, refreshed by every strike); a strike consumes Eternal
 // Venom stacks only from a player who is not Feasted yet ("Ravenous Feast does not consume Eternal Venom"), so a
@@ -7183,6 +7233,7 @@ void AddSC_boss_the_venomous_abyss()
     RegisterSpellScript(spell_ithraz_stone_breaker_shatter);
     RegisterSpellScript(spell_ithraz_coiling_ichor);
     RegisterSpellScript(spell_ithraz_ravenous_feast_strike);
+    RegisterSpellScript(spell_twin_fangs_submerge);
     RegisterSpellScript(spell_twin_fangs_uncoiled_wrath);
     RegisterSpellScript(spell_deadly_venom_liquid);
     RegisterSpellScript(spell_deadly_venom_liquid_contact);
