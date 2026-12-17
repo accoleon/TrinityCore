@@ -128,7 +128,7 @@ namespace BotDispelPlan
     }
 
     uint64 Lane::Outcome(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, ObjectGuid bearer,
-        std::string const& bearerName, std::vector<Attempt> const& attempts, uint32 nowMs, bool triggered)
+        std::string const& bearerName, std::vector<Attempt> const& attempts, uint32 nowMs, bool triggered, bool human)
     {
         Order* order = nullptr;
         for (Order& candidate : _board.Of(OrderKind::Dispel))
@@ -153,7 +153,7 @@ namespace BotDispelPlan
                     for (Order& other : _board.Of(OrderKind::Dispel))
                         if (other.Id != keep && OpenOrder(other) && !other.Dispel.OutcomeSeen
                             && SameApplication(other, bearer, attempt.Aura, attempt.Caster))
-                            _board.SetState(other, OrderState::Cancelled, Reason::NeedGone, nowMs);
+                            _board.SetState(other, OrderState::Cancelled, human ? Reason::Covered : Reason::NeedGone, nowMs);
         };
         if (order)
         {

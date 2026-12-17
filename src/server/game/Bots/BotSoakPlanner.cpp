@@ -176,6 +176,55 @@ namespace BotSoakPlan
                 _board.SetState(*order, OrderState::Refused, Reason::Unknown, now);
         }
 
+        // A human who walked into a circle after its plan is a hit the plan counts on: the bots still walking in beyond the
+        // planned hits stand down (covered), the farthest first. A member already in the circle keeps its spot.
+        for (Cast const& cast : snapshot.Casts)
+        {
+            Tracked const* const tracked = FindTracked(cast.Caster, cast.CastId);
+            if (!tracked || !tracked->Planned || tracked->Resolved)
+                continue;
+            auto const distance = [&cast](Member const& member) { return std::hypot(member.X - cast.X, member.Y - cast.Y); };
+            uint32 humans = 0;
+            uint32 present = 0;
+            for (Member const& member : snapshot.Members)
+            {
+                if (member.Party != cast.Party || !member.Alive)
+                    continue;
+                bool const marked = !cast.AtCaster && member.Guid == cast.Marked;
+                bool const inside = marked || distance(member) <= cast.Radius;
+                if (inside && !member.Bot)
+                {
+                    ++humans;
+                    ++present;
+                }
+                else if (inside && member.Tank && !marked)
+                    ++present;
+            }
+            if (!humans)
+                continue;
+            uint32 open = 0;
+            std::vector<std::pair<float, uint64>> walking;
+            for (Order const& order : Orders())
+            {
+                if (order.Soak.Caster != cast.Caster || order.Soak.CastId != cast.CastId || !IsOpen(order.State))
+                    continue;
+                Member const* const member = snapshot.FindMember(order.Bot);
+                // A tank in the circle is counted as present already.
+                if (member && member->Tank && distance(*member) <= cast.Radius && !order.Soak.Marked)
+                    continue;
+                ++open;
+                if (!order.Soak.Marked && IsUnfired(order.State) && member && distance(*member) > cast.Radius)
+                    walking.emplace_back(distance(*member), order.Id);
+            }
+            if (open + present <= tracked->Planned)
+                continue;
+            std::sort(walking.begin(), walking.end(), [](auto const& a, auto const& b) { return a.first > b.first; });
+            uint32 const extra = std::min<uint32>(open + present - tracked->Planned, uint32(walking.size()));
+            for (uint32 i = 0; i < extra; ++i)
+                if (Order* const order = Find(walking[i].second))
+                    _board.SetState(*order, OrderState::Cancelled, Reason::Covered, now);
+        }
+
         std::erase_if(_state.Casts, [&](Tracked const& cast)
         {
             uint32 const end = cast.Resolved ? cast.ResolvedMs : cast.LandMs + config.OutcomeMs;

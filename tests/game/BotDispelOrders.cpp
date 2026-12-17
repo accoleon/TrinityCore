@@ -478,3 +478,22 @@ TEST_CASE("Dispel lane: a triggered dispel takes no record and still closes anot
     REQUIRE(Only(fixture).State == BotOrder::OrderState::Cancelled);
     REQUIRE(Only(fixture).Why == BotOrder::Reason::NeedGone);
 }
+
+TEST_CASE("Dispel lane: a human's dispel is its own record and cancels the bot's order as covered", "[botdispel]")
+{
+    Fixture fixture;
+    Plan(fixture, Raid25());
+    uint64 const id = Only(fixture).Id;
+    REQUIRE(fixture.Orders.Ack(id, BotOrder::Reason::None, Now + 10));
+    ObjectGuid human;
+    human.SetRawValue(1, 777);
+    fixture.Lane.Outcome(human, "Accoleon", Raid, 4987, Bearer, "bearer", { { EssenceRend, Boss, true } }, Now + 30, false, true);
+    BotOrder::Order const* const order = fixture.Orders.Find(id);
+    REQUIRE(order->State == BotOrder::OrderState::Cancelled);
+    REQUIRE(order->Why == BotOrder::Reason::Covered);
+    bool recorded = false;
+    for (BotOrder::Order const& other : fixture.Orders.All())
+        if (other.Bot == human && other.State == BotOrder::OrderState::Landed && other.Why == BotOrder::Reason::Own)
+            recorded = true;
+    REQUIRE(recorded);
+}

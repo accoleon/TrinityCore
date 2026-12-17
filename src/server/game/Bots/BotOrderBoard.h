@@ -369,6 +369,8 @@ namespace BotOrder
 
         /// Called with every order `Issue` adds, before its change is recorded: the pull plan's link (`BotPullPlan`).
         void SetLinker(std::function<void(Order&)> linker) { _linker = std::move(linker); }
+        /// Called with every state change as `SetState` records it: the controller's chat view (`BotOrderChat`).
+        void SetObserver(std::function<void(Change const&)> observer) { _observer = std::move(observer); }
         /// The orders refused since the last call (a refusal re-plans the pull plan), as they stood then.
         std::vector<Order> TakeRefusals();
 
@@ -377,6 +379,7 @@ namespace BotOrder
         std::vector<Change> _changes;
         std::vector<Order> _refusals;
         std::function<void(Order&)> _linker;
+        std::function<void(Change const&)> _observer;
         uint64 _nextId = 1;
     };
 

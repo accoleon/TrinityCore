@@ -703,3 +703,50 @@ TEST_CASE("Soak planner: a globule soaker is picked by travel time, a tank only 
         REQUIRE(open[0]->Replaces == refusedId);
     }
 }
+
+TEST_CASE("Soak planner: a human who walks into the circle stands down the farthest bot still walking in", "[botsoak]")
+{
+    Fixture f;
+    BotSoakPlan::Snapshot snapshot = Raid25();
+    snapshot.Casts = { Pyre(CastA) };
+    Plan(f, snapshot);
+    std::vector<BotSoakPlan::Order const*> const before = OpenOrders(f.Lane);
+    REQUIRE(!before.empty());
+    std::size_t const planned = before.size();
+
+    // Member 26 (34 yd out, never ordered: the farthest) is made a human and walks into the circle.
+    for (BotSoakPlan::Member& member : snapshot.Members)
+        if (member.Guid == Guid(26))
+        {
+            member.Bot = false;
+            member.X = 1.0f;
+        }
+    // The ordered soakers have not reached the circle yet.
+    float farthest = 0.0f;
+    ObjectGuid farthestBot;
+    for (BotSoakPlan::Order const* order : before)
+        if (!order->Soak.Marked)
+            for (BotSoakPlan::Member& member : snapshot.Members)
+                if (member.Guid == order->Bot)
+                {
+                    member.X = std::max(member.X, 11.0f);
+                    if (member.X >= farthest)
+                    {
+                        farthest = member.X;
+                        farthestBot = member.Guid;
+                    }
+                }
+    snapshot.NowMs = Now + 200;
+    snapshot.Casts[0].RemainingMs = 6800;
+    Plan(f, snapshot);
+    std::vector<BotSoakPlan::Order const*> const after = OpenOrders(f.Lane);
+    REQUIRE(after.size() == planned - 1);
+    bool covered = false;
+    for (BotSoakPlan::Order const& order : f.Lane.Orders())
+        if (order.State == BotSoakPlan::OrderState::Cancelled && order.Why == BotSoakPlan::Reason::Covered)
+        {
+            covered = true;
+            REQUIRE(order.Bot == farthestBot);
+        }
+    REQUIRE(covered);
+}

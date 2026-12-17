@@ -23,6 +23,7 @@
 #include "BotDispelPlanner.h"
 #include "BotExternalPlanner.h"
 #include "BotKickPlanner.h"
+#include "BotOrderChat.h"
 #include "BotOrderBoard.h"
 #include "BotPositionPlanner.h"
 #include "BotPullPlan.h"
@@ -38,6 +39,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -443,6 +445,24 @@ public:
     BotBattleResPlan::Lane BattleResLane() { return BotBattleResPlan::Lane(_orderBoard, _resourceBoard.BattleRes); }
     BotDefensivePlan::Lane DefensiveLane() { return BotDefensivePlan::Lane(_orderBoard, _resourceBoard.Defensive); }
 
+    // ---- the leader and the chat view ---------------------------------------------------------------------------------
+    /// The leader of one run's group: a bot tank, else a bot healer (lowest guid among equals), chosen at the run's start
+    /// and again when it dies or leaves; and the humans of the group on the instance.
+    struct ChatParty
+    {
+        ObjectGuid Leader;
+        std::string LeaderName;
+        char const* LeaderRole = "";
+        std::vector<std::string> Humans;
+        BotOrderChat::View View;
+        uint32 Posted = 0;          // lines posted
+        uint32 Noted = 0;           // order changes described for it
+    };
+    /// The chat party of \a group, or null (no run here, or not checked yet).
+    ChatParty const* FindChatParty(ObjectGuid group) const;
+    /// Whether a human is a member of a run's group on this instance (the chat view is on).
+    bool HumanPresent() const { return _chatHuman; }
+
 private:
     friend class BotDungeonMgr;
 
@@ -452,6 +472,12 @@ private:
     void AddMember(ObjectGuid bot, ObjectGuid group);
     /// Drop \a bot's place here; returns its run's group guid, or empty when it had none.
     ObjectGuid RemoveMember(ObjectGuid bot);
+    /// The leaders and humans of the runs' groups (once a second), then the chat lines of the order changes seen since the
+    /// last tick, posted by each group's leader while a human is a member.
+    void UpdateChat(InstanceMap* map, uint32 now);
+    void RefreshLeaders(InstanceMap* map);
+    /// The chat item of one order change, or none (a change no person acts on).
+    std::optional<BotOrderChat::Item> Describe(BotOrder::Change const& change, uint32 now) const;
 
     uint32 const _instanceId;
     uint32 const _mapId;
@@ -477,6 +503,14 @@ private:
     BotTankOrders::State _tankState;
     BotResourceBoard _resourceBoard;
     BotOrder::Board _orderBoard;
+    // The chat view, under _mutex: the parties by group guid, the order changes waiting to be described (taken only while
+    // a human is present), the throttle's limits and the next leader check.
+    std::map<ObjectGuid, ChatParty> _chatParties;
+    std::vector<BotOrder::Change> _chatInbox;
+    BotOrderChat::Config _chatConfig;
+    bool _chatEnabled = true;
+    bool _chatHuman = false;
+    uint32 _chatCheckMs = 0;
 };
 
 /// The controllers by instance id, and two indexes: each bot and each group to the instance whose controller holds
