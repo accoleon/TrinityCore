@@ -70,3 +70,18 @@ after-12 ran on i1789b (378-504 online, 1-11 ms).
   per spec), `cdtimes.py` (first verified cast of each major; `cast_verified` rows are written in batches, so these
   times are when the cast was verified, not when it was cast).
 - `before2-before3-pulls.txt`, `after8-cace-pulls.txt` .. `after12-h10-pulls.txt`, `pull-coordination-after11.check`.
+
+### Result: after-12 (dae0ef4d30, 10 raids) against before2+before3 (cb485f7557, 10 raids), both on i1789b
+
+| clause | before | after-12 | verdict |
+|---|---|---|---|
+| boss pull from the countdown | 0/20 | Nek'zali 9/10 (hk engaged during the Venomfang Juggernaut fight, before any hold), Twin Fangs 8/10 (hb, hj: the twins engaged during the countdown) | not every pull |
+| damage dealers' and tanks' first hit within 2.5 s | 0.95 / 0.93 | 0.95 (hk 9/18) / 0.99 | pass |
+| lust on trash / in the boss fight | 0 / 20 | 0 / 20 | pass |
+| major cooldowns ready at the pull | 0.91 / 0.95 | 1.00 / 1.00 | pass |
+| raid damage, first 20 s (median) | Nek'zali 69.75 M, Twin Fangs 97.55 M | Nek'zali 72.5 M, Twin Fangs 98.1 M | pass |
+| deaths (all of them) | Twin Fangs 6 over 10 raids, all Submerge (1308556) at 162.5 s; Nek'zali 0 | Twin Fangs 4, all Submerge at 162.5 s; Nek'zali 0 | pass |
+| trash time added | - | 5.0 s per boss pull | - |
+
+`pull-coordination-after12.check.out`: rows 3 and 5 fail. Row 3 counts encounters 44-46, the boot re-stage's ba-be raids parked
+mid-fight (NOT_STARTED); row 5 is the two twins pulls engaged during the countdown.

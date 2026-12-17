@@ -1,0 +1,23 @@
+suffix	enc	id	result	kill_s	prepull	hold_s	openers	opener_median	lust_boss	lust_trash	ready	dmg20_m	deaths
+hb	Nek'zali	47	kill	137.3	started,pull	5.0	18/18	0.5	1	0	24/24	74.5	0
+hn	Nek'zali	48	kill	143.0	started,pull	5.0	18/18	0.6	1	0	24/24	74.6	0
+hj	Nek'zali	49	kill	140.4	started,pull	5.0	18/18	0.6	1	0	24/24	65.8	0
+hc	Nek'zali	50	kill	135.4	started,pull	5.0	18/18	0.6	1	0	24/24	71.6	0
+ha	Nek'zali	51	kill	141.6	started,pull	5.0	18/18	0.5	1	0	24/24	73.4	0
+hk	Nek'zali	52	kill	147.1	-		9/18	2.4	1	0	24/24	61.4	0
+hd	Nek'zali	53	kill	141.2	started,pull	5.0	18/18	0.6	1	0	24/24	74.9	0
+hg	Nek'zali	54	kill	142.2	started,pull	5.0	18/18	0.5	1	0	24/24	70.7	0
+hf	Nek'zali	55	kill	135.8	started,pull	5.0	18/18	0.6	1	0	24/24	75.2	0
+hp	Nek'zali	56	kill	140.9	started,pull	5.0	18/18	0.5	1	0	24/24	68.7	0
+hn	Twin Fangs	57	kill	216.0	started,pull	5.0	18/18	0.7	1	0	24/24	91.5	1
+hc	Twin Fangs	58	kill	204.5	started,pull	5.0	18/18	0.5	1	0	24/24	101.1	1
+hb	Twin Fangs	59	kill	199.9	started		17/18	0.3	1	0	24/24	95.1	1
+hf	Twin Fangs	60	kill	206.4	started,pull	5.0	18/18	0.6	1	0	24/24	97.0	1
+ha	Twin Fangs	61	kill	200.9	started,pull	5.0	18/18	0.5	1	0	24/24	96.8	0
+hj	Twin Fangs	62	kill	198.8	started		17/18	0.3	1	0	24/24	101.5	0
+hg	Twin Fangs	63	kill	200.1	started,pull	5.0	18/18	0.5	1	0	24/24	99.4	0
+hd	Twin Fangs	64	kill	195.6	started,pull	5.0	18/18	0.4	1	0	24/24	96.4	0
+hp	Twin Fangs	65	kill	211.2	started,pull	5.0	18/18	0.5	1	0	24/24	99.2	0
+hk	Twin Fangs	66	kill	198.9	started,pull	5.0	18/18	0.4	1	0	24/24	100.6	0
+# Nek'zali: n=10 kill median 141.1 worst 147.1 | dmg20 median 72.5M worst 61.4M | opener share 0.95 | ready share 1.00 | lust trash 0 boss 10 | deaths 0
+# Twin Fangs: n=10 kill median 200.5 worst 216.0 | dmg20 median 98.1M worst 91.5M | opener share 0.99 | ready share 1.00 | lust trash 0 boss 10 | deaths 4

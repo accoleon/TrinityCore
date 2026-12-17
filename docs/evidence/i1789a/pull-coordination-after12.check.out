@@ -1,0 +1,6 @@
+PASS  1  log  10 >= 10  encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE
+PASS  2  log  10 >= 10  encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE
+FAIL  3  log  3 == 0  DungeonEncounter (3470|3421)\) IN_PROGRESS -> (FAIL|NOT_STAR
+PASS  4  log  11 >= 10  pre-pull: countdown over, pulling 259927 'Nek'zali the Soulc
+FAIL  5  log  8 >= 10  pre-pull: countdown over, pulling 257361 'Vexhul'
+check: 3 passed, 2 failed
