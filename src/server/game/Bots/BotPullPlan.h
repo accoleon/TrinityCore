@@ -23,6 +23,7 @@
 #include "ObjectGuid.h"
 #include <map>
 #include <set>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -86,6 +87,7 @@ namespace BotPullPlan
         ObjectGuid Guid;
         std::string Name;
         BotPullPlan::Role RoleOf = BotPullPlan::Role::Ranged;
+        std::optional<BotPullPlan::Role> StandAs;   // the place the position planner stands it in, when not its role's (a melee healer)
         bool Alive = true;
         uint8 KickRank = 0xFF;          // the interrupt rank (0xFF: no interrupt)
         Ability Kick;

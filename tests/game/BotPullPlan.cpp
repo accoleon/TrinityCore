@@ -301,6 +301,28 @@ TEST_CASE("Pull plan: a stand pair's spot is the member's planned stand, whateve
     }
 }
 
+TEST_CASE("Pull plan: a healer standing with the melee has its stand planned there and stays a healer", "[botpullplan]")
+{
+    Input in = Fixture();
+    in.Members[2].StandAs = Role::Melee;
+    in.Members[3].RaidCooldowns.clear();
+    Plan plan = Build(in);
+    OrderRef stand;
+    stand.Kind = BotOrder::OrderKind::Stand;
+    stand.Bot = in.Members[2].Guid;
+    stand.Phase = 1;
+    stand.Role = BotOrder::PositionRole::Melee;
+    bool same = false;
+    REQUIRE(Match(plan, stand, same) != 0);
+    REQUIRE(same);
+    stand.Role = BotOrder::PositionRole::Healer;
+    REQUIRE(Match(plan, stand, same) == 0);
+    // It is still the healer the group cooldown windows go to (the other healer has none).
+    REQUIRE(!Of(plan, EntryKind::GroupCooldown).empty());
+    for (Entry const* window : Of(plan, EntryKind::GroupCooldown))
+        REQUIRE(window->Bot == in.Members[2].Guid);
+}
+
 TEST_CASE("Pull plan: group cooldown windows go to healers only", "[botpullplan]")
 {
     Input in = Fixture();
