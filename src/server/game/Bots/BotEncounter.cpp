@@ -1047,14 +1047,32 @@ namespace
         return nullptr;
     }
 
+    /// Whether (px, py) lies in a ground hazard of `hazards`: a circle on the ground (an area trigger, a ground effect, an
+    /// announced impact), not a front shape and not a creature's reach.
+    bool InsideGroundHazard(std::vector<BotHazard::Hazard> const& hazards, float px, float py, float clearance)
+    {
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!hazard.Source || hazard.Frontal || hazard.HalfWidth > 0.0f || hazard.Radius <= 0.0f || hazard.ReachEntry)
+                continue;
+            float cx = 0.0f;
+            float cy = 0.0f;
+            BotHazard::GetCentre(hazard, cx, cy);
+            if (std::hypot(px - cx, py - cy) <= hazard.Radius + clearance)
+                return true;
+        }
+        return false;
+    }
+
     /// A walk of `bot` to (x, y) round the front shapes announced in the fight: an end inside one moves out of it on the
     /// bot's side, and a walk that enters one goes by the waypoint round it the bot reaches without entering any, the
     /// shorter way to the end first. With no such waypoint the bot waits where it stands until the shape has landed.
     /// True when rewritten. A shape the bot stands in is the escape's.
     bool FrontShapeDetour(Player* bot, float& x, float& y, float& z)
     {
+        std::vector<BotHazard::Hazard> const all = BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE);
         std::vector<BotHazard::Hazard> shapes;
-        for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE))
+        for (BotHazard::Hazard const& hazard : all)
             if (RoutedFrontShape(hazard))
                 shapes.push_back(hazard);
         if (shapes.empty())
@@ -1108,6 +1126,53 @@ namespace
                 first = &hazard;
             }
         }
+        // A walk held short of a front shape does not end in a ground hazard: it ends at the nearest point out of every ground
+        // hazard and every front shape that the bot reaches without entering a front shape, else where it was sent.
+        auto outOfGround = [&](float& ex, float& ey, float& ez)
+        {
+            if (!InsideGroundHazard(all, ex, ey, clearance))
+                return false;
+            float bestYd = -1.0f;
+            float bestX = 0.0f;
+            float bestY = 0.0f;
+            float bestZ = 0.0f;
+            for (float ring = 2.0f; ring <= 16.0f; ring += 2.0f)
+            {
+                for (uint32 step = 0; step < 16; ++step)
+                {
+                    float const angle = float(step) * float(M_PI) / 8.0f;
+                    float const px = ex + ring * std::cos(angle);
+                    float const py = ey + ring * std::sin(angle);
+                    float pz = 0.0f;
+                    if (InsideGroundHazard(all, px, py, clearance))
+                        continue;
+                    bool blocked = false;
+                    for (BotHazard::Hazard const& hazard : all)
+                        if (RoutedFrontShape(hazard) && (InsideFrontShape(hazard, px, py, clearance)
+                            || WalkEntersFrontShape(hazard, fromX, fromY, px, py, clearance)))
+                            blocked = true;
+                    if (blocked || !WaypointFloor(bot, px, py, pz))
+                        continue;
+                    float const yd = std::hypot(px - fromX, py - fromY);
+                    if (bestYd < 0.0f || yd < bestYd)
+                    {
+                        bestYd = yd;
+                        bestX = px;
+                        bestY = py;
+                        bestZ = pz;
+                    }
+                }
+                if (bestYd >= 0.0f)
+                    break;
+            }
+            if (bestYd < 0.0f)
+                return false;
+            ex = bestX;
+            ey = bestY;
+            ez = bestZ;
+            return true;
+        };
+
         if (!first)
         {
             if (rewritten && !WaypointFloor(bot, x, y, z))
@@ -1115,6 +1180,13 @@ namespace
                 x = fromX;
                 y = fromY;
                 z = bot->GetPositionZ();
+            }
+            if (rewritten && outOfGround(x, y, z))
+            {
+                if (FrontLogDue(bot))
+                    BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", clampedIn->SpellId)
+                        .Str("what", "end_out_of_ground").Real("x", x).Real("y", y).Emit();
+                return true;
             }
             if (rewritten && FrontLogDue(bot))
                 BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", clampedIn->SpellId)
@@ -1155,6 +1227,19 @@ namespace
         }
         if (bestCost < 0.0f)
         {
+            float wx = fromX;
+            float wy = fromY;
+            float wz = bot->GetPositionZ();
+            if (outOfGround(wx, wy, wz))
+            {
+                if (FrontLogDue(bot))
+                    BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", first->SpellId).Str("what", "wait_out_of_ground")
+                        .Str("source", first->Source->GetName()).Real("x", wx).Real("y", wy).Emit();
+                x = wx;
+                y = wy;
+                z = wz;
+                return true;
+            }
             if (FrontLogDue(bot))
                 BotEvent("Combat", "encounter", "front_detour").Bot(bot).UInt("spell", first->SpellId).Str("what", "wait")
                 .Str("source", first->Source->GetName()).Real("to_x", x).Real("to_y", y).Emit();
