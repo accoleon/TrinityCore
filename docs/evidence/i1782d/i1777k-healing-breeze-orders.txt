@@ -1,0 +1,16 @@
+p2 #6   Kriadrarb    caster 176  cast_id 13569  due_in     0 -> landed                 after    10 ms (due_in    -10) next -              | landed
+p1 #13  Vorgufena    caster 99   cast_id 0      due_in  2351 -> cancelled:not_cast     after  4379 ms (due_in  -2028) next #17 cancelled  | cast held past due+2 s, re-predicted and re-ordered
+p1 #17  Vorgufena    caster 99   cast_id 0      due_in   110 -> cancelled:caster_dead  after  1819 ms (due_in  -1709) next -              | predicted cast, caster died before it started
+p1 #20  Flodima      caster 86   cast_id 0      due_in  2453 -> cancelled:caster_dead  after  1860 ms (due_in    593) next -              | predicted cast, caster died before it started
+p2 #15  Flodimb      caster 100  cast_id 0      due_in  2401 -> cancelled:caster_dead  after  2442 ms (due_in    -41) next -              | predicted cast, caster died before it started
+p2 #20  Vorgufenb    caster 86   cast_id 0      due_in  2340 -> landed                 after  2786 ms (due_in   -447) next -              | landed
+p2 #25  Kriadrarb    caster 134  cast_id 0      due_in  1399 -> landed                 after  1406 ms (due_in     -7) next -              | landed
+p1 #24  Kriadrara    caster 130  cast_id 0      due_in  2284 -> cancelled:not_cast     after  4309 ms (due_in  -2025) next #25 landed     | cast held past due+2 s, re-predicted and re-ordered
+p1 #25  Vorgufena    caster 130  cast_id 0      due_in   186 -> landed                 after   364 ms (due_in   -178) next -              | landed
+p2 #30  Vorgufenb    caster 130  cast_id 0      due_in  2413 -> cancelled:caster_dead  after  2781 ms (due_in   -369) next -              | predicted cast, caster died before it started
+p1 #28  Kriadrara    caster 134  cast_id 0      due_in   421 -> cancelled:not_cast     after  2460 ms (due_in  -2038) next #29 cancelled  | cast held past due+2 s, re-predicted and re-ordered
+p1 #29  Vorgufena    caster 134  cast_id 0      due_in  2441 -> cancelled:caster_dead  after  1837 ms (due_in    604) next -              | predicted cast, caster died before it started
+p2 #32  Brachorhoub  caster 142  cast_id 0      due_in  2336 -> cancelled:not_cast     after  4373 ms (due_in  -2037) next #36 landed     | cast held past due+2 s, re-predicted and re-ordered
+p2 #36  Flodimb      caster 142  cast_id 0      due_in  1650 -> landed                 after  1750 ms (due_in   -100) next -              | landed
+p2 #37  Vorgufenb    caster 116  cast_id 0      due_in  2321 -> cancelled:not_cast     after  4384 ms (due_in  -2062) next -              | predicted cast never came
+p1 #33  Vorgufena    caster 142  cast_id 0      due_in   728 -> landed                 after   903 ms (due_in   -175) next -              | landed
