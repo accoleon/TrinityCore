@@ -84,7 +84,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_HUNGERING_PYRE_MARK       = 1294742, // the Echo's instant mark when the cast begins
     SPELL_SLITHERING_FLAME          = 1294933, // on every player outside a Hungering Pyre as it lands
     SPELL_UNCOILING_EVENT           = 1290001, // the stage two event
-    SPELL_UNCOILING                 = 1290003, // 5 s cast, periodic dummy -> 1292315 every second
+    SPELL_UNCOILING                 = 1290003, // 5 s self channel from the stage's start; its periodic dummy launches Anguished Echoes
     SPELL_UNCOILING_DAMAGE          = 1292315,
     SPELL_UNCOILING_OVERFLOW        = 1307890, // the overflowing well: 1292315 every 850 ms until she dies
     SPELL_INVOKE                    = 1299673, // 5 s cast, Soulcoil Rite when it completes
@@ -873,6 +873,8 @@ namespace NekzaliTimers
     constexpr Milliseconds EchoPyre = 18s;               // an Echo's Hungering Pyre from its Soul Transfer's start
     // Stage Two, from the Uncoiling.
     constexpr Milliseconds UncoilingEnergyFirst = 8s;
+    // The overflowing well's first raid damage lands 3.3 s into Stage Two: its 850 ms periodic aura starts 2.45 s in.
+    constexpr Milliseconds UncoilingOverflow = 2450ms;
     constexpr Milliseconds InvokeFirst = 13s;
     constexpr Milliseconds InvokeRepeatOdd = 48s;        // after the first, third, ... Invoke
     constexpr Milliseconds InvokeRepeatEven = 32s;
@@ -919,7 +921,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
         EVENT_INTERMISSION_AMANI,
         EVENT_JAWAE_ANSWER,
         EVENT_UNCOILING_TALK,
-        EVENT_STAGE_TWO_AMANI_TALK
+        EVENT_STAGE_TWO_AMANI_TALK,
+        EVENT_UNCOILING_OVERFLOW
     };
 
     static constexpr uint32 EchoCount = 2;
@@ -1109,7 +1112,9 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
         me->SetControlled(false, UNIT_STATE_ROOT);
         me->SetReactState(REACT_AGGRESSIVE);
         Cast(SPELL_UNCOILING_EVENT, me, true);
-        Cast(SPELL_UNCOILING, me, false);
+        // Uncoiling is a 5 s channel that starts with the stage: the spell's 5 s cast time is not cast first.
+        LogAbility(me, DATA_NEKZALI, SPELL_UNCOILING, me);
+        me->CastSpell(me, SPELL_UNCOILING, CastSpellExtraArgs(TRIGGERED_IGNORE_CAST_TIME));
         if (Unit* victim = SelectTarget(SelectTargetMethod::MaxThreat, 0))
             AttackStart(victim);
 
@@ -1117,14 +1122,13 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
         int32 const before = me->GetPower(POWER_ENERGY);
         me->SetPower(POWER_ENERGY, 0);
         me->CastSpell(me, SPELL_UNCOILING_ENERGY, Triggered());
-        // The overflowing well deals its raid damage every 850 ms for the rest of the fight.
-        Cast(SPELL_UNCOILING_OVERFLOW, me, true, "the Soulcoil Well overflows until she dies");
         LogEncounter(me, DATA_NEKZALI, Trinity::StringFormat("{} ({}) Uncoiling: energy {} -> 0", me->GetName(), me->GetEntry(), before));
         _energyStep = 0;
 
         _barrageCount = 0;
         _invokeCount = 0;
         events.ScheduleEvent(EVENT_UNCOILING_ENERGY, NekzaliTimers::UncoilingEnergyFirst);
+        events.ScheduleEvent(EVENT_UNCOILING_OVERFLOW, NekzaliTimers::UncoilingOverflow);
         events.ScheduleEvent(EVENT_INVOKE, NekzaliTimers::InvokeFirst);
         events.ScheduleEvent(EVENT_RESTLESS_AMANI, NekzaliTimers::AmaniTwoFirst);
         events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, NekzaliTimers::BarrageTwoFirst);
@@ -1628,6 +1632,10 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                     break;
                 case EVENT_STAGE_TWO_AMANI_TALK:
                     SayLine(4);
+                    break;
+                case EVENT_UNCOILING_OVERFLOW:
+                    // The overflowing well deals its raid damage every 850 ms for the rest of the fight.
+                    Cast(SPELL_UNCOILING_OVERFLOW, me, true, "the Soulcoil Well overflows until she dies");
                     break;
                 case EVENT_RITUAL_CHANNEL:
                     // She retreats to the Soulcoil Well while the Echoes of Jawae are called.
@@ -6184,15 +6192,16 @@ class spell_nekzali_essence_rend_debuff : public AuraScript
     }
 };
 
-// 1290003 - Uncoiling: the periodic dummy is the raid damage around the caster and a launch of Anguished Echoes.
+// 1290003 - Uncoiling: each tick of the channel's periodic dummy launches Anguished Echoes. The raid damage (1292315) is
+// the overflowing well's alone (1307890): the channel's ticks deal none.
 class spell_nekzali_uncoiling : public AuraScript
 {
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
     {
+        PreventDefaultAction();
         Unit* caster = GetCaster();
         if (!caster)
             return;
-        caster->CastSpell(caster->GetPosition(), SPELL_UNCOILING_DAMAGE, Triggered());
         if (Creature* boss = caster->ToCreature(); boss && boss->IsAIEnabled())
             boss->AI()->DoAction(ACTION_NEKZALI_ANGUISHED_ECHOES);
     }
