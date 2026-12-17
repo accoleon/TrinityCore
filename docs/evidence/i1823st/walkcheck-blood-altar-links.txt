@@ -1,0 +1,33 @@
+# .bots walkcheck on map 3004: each Blood Sacrifice Altar link from the knockback landing spots (stalled/regroup teleport rows of raids a-o) through its near mouth to its far mouth (drop)
+$ observe i1823st console 'bots walkcheck Kiatoxp 361.1 41.0 533.7 358.0 34.0 516.0 drop'
+walkcheck map 3004 (361.1,41.0,533.7) -> (358.0,34.0,516.0) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=16 probes=18 rays=33 max_below=0.49 max_above=6.80 hit=(0.0,0.0,0.0) slides=0 us=78.5 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 361.8 40.4 534.4 361.1 41.0 533.7 drop'
+walkcheck map 3004 (361.8,40.4,534.4) -> (361.1,41.0,533.7) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=2 probes=4 rays=6 max_below=0.00 max_above=7.80 hit=(0.0,0.0,0.0) slides=0 us=22.8 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 362.1 40.0 534.7 361.1 41.0 533.7 drop'
+walkcheck map 3004 (362.1,40.0,534.7) -> (361.1,41.0,533.7) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=3 probes=5 rays=8 max_below=0.06 max_above=7.80 hit=(0.0,0.0,0.0) slides=0 us=25.7 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 361.2 41.1 533.0 361.1 41.0 533.7 drop'
+walkcheck map 3004 (361.2,41.1,533.0) -> (361.1,41.0,533.7) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=1 probes=2 rays=4 max_below=0.00 max_above=7.80 hit=(0.0,0.0,0.0) slides=0 us=18.4 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 359.6 38.2 524.0 358.0 36.0 516.5 drop'
+walkcheck map 3004 (359.6,38.2,524.0) -> (358.0,36.0,516.5) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=6 probes=15 rays=15 max_below=2.04 max_above=0.70 hit=(0.0,0.0,0.0) slides=2 us=69.7 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 360.3 38.1 524.9 359.6 38.2 524.0 drop'
+walkcheck map 3004 (360.3,38.1,524.9) -> (359.6,38.2,524.0) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=2 probes=3 rays=5 max_below=0.35 max_above=0.00 hit=(0.0,0.0,0.0) slides=0 us=26.8 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 358.6 38.5 521.2 359.6 38.2 524.0 drop'
+walkcheck map 3004 (358.6,38.5,521.2) -> (359.6,38.2,524.0) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=3 probes=10 rays=19 max_below=0.00 max_above=1.77 hit=(0.0,0.0,0.0) slides=3 us=61.5 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 362.2 31.4 523.1 366.0 24.0 518.0 drop'
+walkcheck map 3004 (362.2,31.4,523.1) -> (366.0,24.0,518.0) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=17 probes=18 rays=35 max_below=1.72 max_above=1.02 hit=(0.0,0.0,0.0) slides=0 us=76.4 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 360.5 32.9 522.7 362.2 31.4 523.1 drop'
+walkcheck map 3004 (360.5,32.9,522.7) -> (362.2,31.4,523.1) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=5 probes=6 rays=11 max_below=0.13 max_above=0.00 hit=(0.0,0.0,0.0) slides=0 us=36.5 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 363.9 30.7 523.8 362.2 31.4 523.1 drop'
+walkcheck map 3004 (363.9,30.7,523.8) -> (362.2,31.4,523.1) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=4 probes=5 rays=9 max_below=0.13 max_above=0.00 hit=(0.0,0.0,0.0) slides=0 us=39.1 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 366.6 29.9 518.7 366.0 24.0 518.0 drop'
+walkcheck map 3004 (366.6,29.9,518.7) -> (366.0,24.0,518.0) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=12 probes=13 rays=25 max_below=0.00 max_above=1.23 hit=(0.0,0.0,0.0) slides=0 us=71.2 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 379.2 34.8 529.9 378.0 39.0 526.05 drop'
+walkcheck map 3004 (379.2,34.8,529.9) -> (378.0,39.0,526.0) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=9 probes=10 rays=19 max_below=0.00 max_above=5.49 hit=(0.0,0.0,0.0) slides=0 us=64.1 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 377.3 36.1 530.4 379.2 34.8 529.9 drop'
+walkcheck map 3004 (377.3,36.1,530.4) -> (379.2,34.8,529.9) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=5 probes=6 rays=12 max_below=0.00 max_above=6.96 hit=(0.0,0.0,0.0) slides=0 us=43.9 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 374.81 44.36 530.51 377.98 44.82 525.87 drop'
+walkcheck map 3004 (374.8,44.4,530.5) -> (378.0,44.8,525.9) drop: verdict=head_hit validated=1 segment=1 at=(376.8,44.6) ground_z=526.4 line_z=527.6 detail=1.88 steps=4 probes=14 rays=17 max_below=1.97 max_above=0.00 hit=(376.6,44.6,530.1) slides=0 us=73.8 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 373.61 47.84 529.56 376.43 49.34 524.78 drop'
+walkcheck map 3004 (373.6,47.8,529.6) -> (376.4,49.3,524.8) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=7 probes=9 rays=15 max_below=1.46 max_above=1.94 hit=(0.0,0.0,0.0) slides=0 us=53.2 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Kiatoxp 375.61 39.14 531.45 378.77 39.65 526.38 drop'
+walkcheck map 3004 (375.6,39.1,531.5) -> (378.8,39.7,526.4) drop: verdict=head_hit validated=1 segment=1 at=(377.6,39.5) ground_z=525.1 line_z=528.3 detail=1.88 steps=4 probes=14 rays=17 max_below=1.14 max_above=0.00 hit=(377.3,39.4,530.0) slides=0 us=75.5 grids_loaded=1

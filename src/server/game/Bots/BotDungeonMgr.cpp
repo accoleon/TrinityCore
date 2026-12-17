@@ -311,12 +311,14 @@ namespace
     /// A gather hold not asked for this long has ended (the run walked, fought or left the question):
     /// the next ask starts a new hold with a fresh bound. A hold asked every tick keeps its clock.
     constexpr uint32 BOT_DUNGEON_GATHER_HOLD_GAP_MS = 5000;
-    /// A gather hold does not wait out its bound for a member that does not come: a living bot member out of combat,
-    /// not crossing a link, beyond the gather radius, that has not cut its distance to the holding anchor by
-    /// BOT_DUNGEON_REGROUP_GAIN_YD within BOT_DUNGEON_REGROUP_STUCK_MS (a member walks about 7 yd a second) is put
-    /// beside the anchor by the follow layer's teleport (`BotAI::RegroupUnstick`).
+    /// A gather hold does not wait out its bound for a member that cannot come: a living bot member out of combat,
+    /// not crossing a link and holding no nav-link approach, beyond the gather radius, that has not cut its distance to
+    /// the holding anchor by BOT_DUNGEON_REGROUP_GAIN_YD within BOT_DUNGEON_REGROUP_STUCK_MS and whose own path to the
+    /// anchor does not get there (NOPATH, or INCOMPLETE short of the polygon cap with its end beyond the gather radius)
+    /// is put beside the anchor by the follow layer's teleport (`BotAI::RegroupUnstick`). A member with a walk or a link
+    /// walks it.
     constexpr float BOT_DUNGEON_REGROUP_GAIN_YD = 5.0f;
-    constexpr uint32 BOT_DUNGEON_REGROUP_STUCK_MS = 6000;
+    constexpr uint32 BOT_DUNGEON_REGROUP_STUCK_MS = 15000;
     /// The *human leash*. The gather hold above waits for the
     /// *party*; a person inside it is a different fact with a different rule,
     /// because she has no compiled route to fall back on and no server-side
@@ -11151,11 +11153,11 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
 
     float const gatherRadius = GatherRadiusFor(bot);
 
-    // A member that does not come is recovered instead of waited for: a living bot member out of combat, beyond the
-    // gather radius, not mid-hop and not being teleported, whose distance to the anchor has not fallen by
-    // BOT_DUNGEON_REGROUP_GAIN_YD within BOT_DUNGEON_REGROUP_STUCK_MS (a ledge a knockback threw it onto, a navmesh
-    // island, a walk that turns round between the mouths of links it cannot cross) gets the follow layer's bounded
-    // teleport to the anchor. A member that walks toward the anchor gains every second and is waited for.
+    // A member that cannot come is recovered instead of waited for: a living bot member out of combat, beyond the
+    // gather radius, not mid-hop, holding no nav-link approach and not being teleported, whose distance to the anchor has
+    // not fallen by BOT_DUNGEON_REGROUP_GAIN_YD within BOT_DUNGEON_REGROUP_STUCK_MS and whose own path to the anchor does
+    // not reach it gets the follow layer's bounded teleport to the anchor. A member that walks toward the anchor gains
+    // every second and is waited for.
     if (!bot->IsInCombat())
         if (Group* const group = bot->GetGroup())
         {
@@ -11179,6 +11181,22 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
                 }
                 if (getMSTimeDiff(g.BestMs, now) < BOT_DUNGEON_REGROUP_STUCK_MS)
                     continue;
+                {
+                    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+                    if (_navApproach.count(member->GetGUID()))
+                        continue;
+                }
+                PathGenerator own(member);
+                own.CalculatePath(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), false);
+                PathType const ownType = own.GetPathType();
+                G3D::Vector3 const ownEnd = own.GetActualEndPosition();
+                bool const noWalk = (ownType & PATHFIND_NOPATH) || ((ownType & PATHFIND_INCOMPLETE)
+                    && own.GetPolyLength() < MAX_PATH_LENGTH && bot->GetExactDist(ownEnd.x, ownEnd.y, ownEnd.z) > gatherRadius);
+                if (!noWalk)
+                {
+                    g.BestMs = now ? now : 1;   // asked again after another BOT_DUNGEON_REGROUP_STUCK_MS
+                    continue;
+                }
                 g.BestMs = 0;
                 if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()))
                     ai->RegroupUnstick(bot, getMSTimeDiff(clock.SinceMs ? clock.SinceMs : now, now), holdName);
