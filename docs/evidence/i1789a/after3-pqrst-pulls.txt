@@ -1,0 +1,14 @@
+# Nek'zali t: Doukratht spell 102558 cast 176.6 s before the pull
+suffix	enc	id	result	kill_s	prepull	hold_s	openers	opener_median	lust_boss	lust_trash	ready	dmg20_m	deaths
+p	Nek'zali	21	kill	137.7	started,pull	5.0	18/18	0.3	1	0	24/24	68.5	0
+q	Nek'zali	22	kill	141.8	started,pull	5.0	18/18	0.4	1	0	24/24	67.6	0
+s	Nek'zali	23	kill	140.2	started,pull	5.0	18/18	0.4	1	0	24/24	71.8	0
+r	Nek'zali	24	kill	141.1	started,pull	5.0	18/18	0.3	1	0	24/24	73.5	0
+t	Nek'zali	25	kill	140.3	started,pull	5.0	18/18	0.3	1	0	23/24	68.6	0
+p	Twin Fangs	26	kill	202.0	-		17/18	0.4	1	0	24/24	99.6	0
+s	Twin Fangs	27	kill	197.2	-		17/18	0.4	1	0	24/24	98.8	1
+q	Twin Fangs	28	kill	200.9	-		17/18	0.4	1	0	24/24	98.8	0
+r	Twin Fangs	29	kill	210.3	-		17/18	0.4	1	0	24/24	96.6	2
+t	Twin Fangs	30	kill	216.2	-		17/18	0.6	1	0	24/24	91.9	0
+# Nek'zali: n=5 kill median 140.3 worst 141.8 | dmg20 median 68.6M worst 67.6M | opener share 1.00 | ready share 0.99 | lust trash 0 boss 5 | deaths 0
+# Twin Fangs: n=5 kill median 202.0 worst 216.2 | dmg20 median 98.8M worst 91.9M | opener share 0.94 | ready share 1.00 | lust trash 0 boss 5 | deaths 3

@@ -465,6 +465,8 @@ namespace
     constexpr uint32 BOT_DUNGEON_PREPULL_COUNTDOWN_S = 5;
     /// A countdown that never reaches its end (the puller is stuck between holds) is dropped after this long.
     constexpr uint32 BOT_DUNGEON_PREPULL_STALE_MS = 30000;
+    /// How far past a boss's aggro radius the puller starts the pre-pull phase of a boss the guide walks into.
+    constexpr float BOT_DUNGEON_PREPULL_REACH_YD = 15.0f;
     /// The openers' casts end this long after the countdown, so the puller's opening comes first.
     constexpr uint32 BOT_DUNGEON_PREPULL_LAND_SLACK_MS = 400;
     /// Whether \a creature is the boss \a prePullBoss of a run's pre-pull phase while its openers are being cast: from the
@@ -5005,6 +5007,26 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             run.GuideProgressMs = now;
         return false;
     }
+
+    // A boss the guide walks into (its encounter starts on its aggro radius, The Twin Fangs) gets its pre-pull phase
+    // before the walk reaches it: the puller holds the countdown at the radius's edge and opens on the boss after it.
+    if (run.Guided && run.Guide)
+        if (BotGuideStep const* const killStep = CurrentGuideStep(run); killStep && killStep->Action == BotGuideAction::Kill)
+            for (uint32 const entry : killStep->NpcEntries())
+            {
+                Creature* const boss = bot->FindNearestCreature(entry, BOT_DUNGEON_PREPULL_REACH_YD + 30.0f);
+                if (!boss || !IsEncounterBoss(boss) || boss->IsInCombat() || run.PrePullDone == boss->GetGUID()
+                    || bot->GetExactDist2d(boss) > AggroRadius(boss, bot) + BOT_DUNGEON_PREPULL_REACH_YD)
+                    continue;
+                if (PrePullHolds(bot, run, boss, now, movementOverridden))
+                {
+                    run.GuideProgressMs = now;
+                    return false;
+                }
+                if (run.PrePullDone == boss->GetGUID() && !run.Wipe)
+                    OpenOn(bot, boss, movementOverridden);
+                break;
+            }
 
     // No pack: pick the next one.
     std::vector<ObjectGuid> pack;
