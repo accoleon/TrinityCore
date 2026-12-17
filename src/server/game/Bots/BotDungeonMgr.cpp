@@ -487,6 +487,12 @@ namespace
     // (a 40 yd spell from a member up to 6 yd off), and for its pet to run to it.
     constexpr float BOT_DUNGEON_CHAIN_ASSIST_YD = 34.0f;
     constexpr float BOT_DUNGEON_CHAIN_PET_YD = 10.0f;
+    // The gather's trail: a point every 3 yd of the tank's walk; the members wait at the newest point at least 12 yd
+    // behind the tank, re-chosen every 500 ms, and walk up the trail in steps of 8 yd.
+    constexpr float BOT_DUNGEON_CHAIN_TRAIL_STEP_YD = 3.0f;
+    constexpr float BOT_DUNGEON_CHAIN_TRAIL_BACK_YD = 12.0f;
+    constexpr uint32 BOT_DUNGEON_CHAIN_WAIT_PICK_MS = 500;
+    constexpr float BOT_DUNGEON_CHAIN_WALK_STEP_YD = 8.0f;
     /// The longest the puller waits, before a countdown, for the members' combat from the last pack to end.
     constexpr uint32 BOT_DUNGEON_PREPULL_SETTLE_MS = 12000;
     /// How far past a boss's aggro radius the puller starts the pre-pull phase of a boss the guide walks into.
@@ -10615,7 +10621,7 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
     {
         Group* const party = bot->GetGroup();
         float const reach = std::strcmp(kind, "pet") == 0 ? BOT_DUNGEON_CHAIN_PET_YD : BOT_DUNGEON_CHAIN_ASSIST_YD;
-        return party && FightsParty(creature, party) && creature->GetExactDist2d(run.ChainStopX, run.ChainStopY) <= reach;
+        return party && FightsParty(creature, party) && creature->GetExactDist2d(run.ChainWait) <= reach;
     }
 
     Group* const group = bot->GetGroup();
@@ -13065,7 +13071,55 @@ bool BotDungeonMgr::ChainBegin(Player* bot, Run& run, std::vector<ObjectGuid>& p
     run.ChainTarget = ObjectGuid::Empty;
     run.ChainTargetSinceMs = 0;
     run.ChainSkipped.clear();
+    run.ChainTrail.clear();
+    run.ChainWait.Relocate(run.ChainStopX, run.ChainStopY, run.ChainStopZ);
+    run.ChainWaitIdx = 0;
+    run.ChainWaitMs = 0;
     return true;
+}
+
+bool BotDungeonMgr::ChainPointClear(Player* bot, Run const& run, float x, float y, float z) const
+{
+    Group* const group = bot->GetGroup();
+    for (ObjectGuid const& guid : run.Pack)
+    {
+        Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
+        if (!creature || !creature->IsAlive() || FightsParty(creature, group))
+            continue;
+        if (creature->GetExactDist2d(x, y) <= AggroRadius(creature, bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN)
+            return false;
+    }
+    Creature* nearest = nullptr;
+    float margin = 0.0f;
+    return ClearOfUnengaged(bot, run, x, y, z, nearest, margin);
+}
+
+void BotDungeonMgr::ChainTrailStep(Player* bot, Run& run, uint32 now)
+{
+    if (run.ChainTrail.empty())
+    {
+        run.ChainTrail.emplace_back(run.ChainStopX, run.ChainStopY, run.ChainStopZ);
+        run.ChainWait = run.ChainTrail.front();
+        run.ChainWaitIdx = 0;
+        run.ChainWaitMs = 0;
+    }
+    if (bot->GetExactDist2d(run.ChainTrail.back()) >= BOT_DUNGEON_CHAIN_TRAIL_STEP_YD)
+        run.ChainTrail.emplace_back(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+
+    if (run.ChainWaitMs && getMSTimeDiff(run.ChainWaitMs, now) < BOT_DUNGEON_CHAIN_WAIT_PICK_MS)
+        return;
+    run.ChainWaitMs = now ? now : 1;
+    for (size_t i = run.ChainTrail.size(); i-- > run.ChainWaitIdx + 1;)
+    {
+        Position const& point = run.ChainTrail[i];
+        if (bot->GetExactDist2d(point) < BOT_DUNGEON_CHAIN_TRAIL_BACK_YD)
+            continue;
+        if (!ChainPointClear(bot, run, point.GetPositionX(), point.GetPositionY(), point.GetPositionZ()))
+            continue;
+        run.ChainWait = point;
+        run.ChainWaitIdx = uint32(i);
+        break;
+    }
 }
 
 void BotDungeonMgr::ChainGatherStep(Player* bot, Run& run, uint32 now, bool movementOverridden)
@@ -13075,6 +13129,7 @@ void BotDungeonMgr::ChainGatherStep(Player* bot, Run& run, uint32 now, bool move
         ChainEnd(bot, run, now, "timeout");
         return;
     }
+    ChainTrailStep(bot, run, now);
 
     Group* const group = bot->GetGroup();
     bool const low = bot->GetHealthPct() < BOT_DUNGEON_CHAIN_TANK_HP_PCT;
@@ -13189,9 +13244,14 @@ void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reas
     RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", reason).UInt("chain", run.ChainId).UInt("pull_n", run.Pulls)
         .Real("seconds", run.ChainStartMs ? getMSTimeDiff(run.ChainStartMs, now) / 1000.0 : 0.0).UInt("pack", run.Pack.size())
         .UInt("alive", alive).UInt("dropped", dropped).UInt("joined", joined).UInt("skipped", run.ChainSkipped.size())
-        .Real("tank_hp_pct", bot->GetHealthPct()).Real("stop_yd", bot->GetExactDist2d(run.ChainStopX, run.ChainStopY)).Emit();
+        .Real("tank_hp_pct", bot->GetHealthPct()).Real("stop_yd", bot->GetExactDist2d(run.ChainStopX, run.ChainStopY))
+        .Real("wait_yd", run.ChainTrail.empty() ? -1.0f : bot->GetExactDist2d(run.ChainWait)).UInt("trail", uint32(run.ChainTrail.size()))
+        .UInt("wait_idx", run.ChainWaitIdx).Emit();
     run.ChainTarget = ObjectGuid::Empty;
     run.ChainSkipped.clear();
+    run.ChainTrail.clear();
+    run.ChainWaitIdx = 0;
+    run.ChainWaitMs = 0;
 }
 
 bool BotDungeonMgr::ChainGatherOwnsMovement(Player* bot)
@@ -13209,10 +13269,31 @@ bool BotDungeonMgr::ChainGatherOwnsMovement(Player* bot)
 
     MotionMaster* const motion = bot->GetMotionMaster();
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
-    if (bot->GetExactDist2d(run.ChainStopX, run.ChainStopY) > BOT_DUNGEON_CHAIN_MEMBER_YD)
+    // Until the tank's trail has its first point the wait point is the stop point.
+    Position const wait = run.ChainTrail.empty() ? Position(run.ChainStopX, run.ChainStopY, run.ChainStopZ) : run.ChainWait;
+    if (bot->GetExactDist2d(wait) > BOT_DUNGEON_CHAIN_MEMBER_YD)
     {
+        // The member walks up the tank's trail, a step at a time from the trail point nearest it, so its walk stays on
+        // ground the tank has cleared.
+        Position step = wait;
+        if (!run.ChainTrail.empty())
+        {
+            uint32 const last = std::min<uint32>(run.ChainWaitIdx, uint32(run.ChainTrail.size() - 1));
+            uint32 nearest = 0;
+            float best = std::numeric_limits<float>::max();
+            for (uint32 i = 0; i <= last; ++i)
+                if (float const d = bot->GetExactDist2d(run.ChainTrail[i]); d < best)
+                {
+                    best = d;
+                    nearest = i;
+                }
+            uint32 k = nearest;
+            while (k < last && bot->GetExactDist2d(run.ChainTrail[k]) < BOT_DUNGEON_CHAIN_WALK_STEP_YD)
+                ++k;
+            step = run.ChainTrail[k];
+        }
         if ((active != POINT_MOTION_TYPE || !bot->isMoving()) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
-            motion->MovePoint(0, run.ChainStopX, run.ChainStopY, run.ChainStopZ, true);
+            motion->MovePoint(0, step.GetPositionX(), step.GetPositionY(), step.GetPositionZ(), true);
     }
     else if (active == CHASE_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
     {
