@@ -181,10 +181,12 @@ namespace BotDispelPlan
             uint32 spell, uint32 nowMs);
         /// The dispel effect: \a bot's \a spell reached \a bearer and tried \a attempts (none: the bearer had nothing to
         /// dispel). The bot's open order on the bearer is Landed when its aura was removed, Missed when it was resisted
-        /// or not among the removed; with no order an `Own` record takes the outcome. Returns the order id (0: no
-        /// record).
+        /// or not among the removed; with no order an `Own` record takes the outcome. A \a human dispeller holds no
+        /// order: its cast is its `Own` record, and the bots' orders on the auras it removed are cancelled as covered.
+        /// Returns the order id (0: no record).
         uint64 Outcome(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, ObjectGuid bearer,
-            std::string const& bearerName, std::vector<Attempt> const& attempts, uint32 nowMs, bool triggered = false);
+            std::string const& bearerName, std::vector<Attempt> const& attempts, uint32 nowMs, bool triggered = false,
+            bool human = false);
         /// \a aura of \a caster ended on \a bearer (dispelled by anyone, expired, the bearer died): its open orders close.
         void AuraEnded(ObjectGuid bearer, uint32 aura, ObjectGuid caster, bool bearerDied, uint32 nowMs);
 

@@ -320,7 +320,12 @@ uint64 BotRotationMgr::FireDispelOrder(Player* bot, Unit* target, SpellInfo cons
 uint64 BotRotationMgr::NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* target, std::vector<BotDispelPlan::Attempt> const& attempts, bool triggered)
 {
     Player* const bot = dispeller ? dispeller->ToPlayer() : nullptr;
-    if (!bot || !target || !sBotMgr->IsBotLoggedIn(bot->GetGUID()))
+    if (!bot || !target)
+        return 0;
+    // A human's dispel is cover: recorded as its own, it cancels the bots' orders on the auras it removed. Its passive
+    // procs are not recorded.
+    bool const human = !sBotMgr->IsBotLoggedIn(bot->GetGUID());
+    if (human && triggered)
         return 0;
     Group const* const group = bot->GetGroup();
     if (!group)
@@ -329,7 +334,7 @@ uint64 BotRotationMgr::NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* 
     if (!controller)
         return 0;
     uint64 const id = controller->DispelLane().Outcome(bot->GetGUID(), bot->GetName(), group->GetGUID(), spellId, target->GetGUID(),
-        target->GetName(), attempts, GameTime::GetGameTimeMS(), triggered);
+        target->GetName(), attempts, GameTime::GetGameTimeMS(), triggered, human);
     BotOrder::EmitChanges(controller->OrderBoard(), target->GetMap());
     return id;
 }

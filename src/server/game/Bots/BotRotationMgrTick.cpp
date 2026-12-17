@@ -7146,7 +7146,10 @@ void BotRotationMgr::NoteKickOutcome(Unit* kicker, Unit* victim, ObjectGuid cast
         : outcome == "not-casting" ? BotKickPlan::OrderReason::NotCasting : BotKickPlan::OrderReason::NotInterruptible;
     Player* const player = kicker ? kicker->ToPlayer() : nullptr;
     bool const isBot = player && sBotMgr->IsBotLoggedIn(player->GetGUID());
-    kickBoard.Controller()->KickLane().Outcome(isBot ? player->GetGUID() : ObjectGuid::Empty, isBot ? player->GetName() : std::string(),
+    // A human's landed kick is recorded as the human's own (the cover that cancels the bots' orders on the cast); its miss
+    // changes nothing on the board.
+    bool const recorded = isBot || (player && reason == BotKickPlan::OrderReason::None && !castId.IsEmpty());
+    kickBoard.Controller()->KickLane().Outcome(recorded ? player->GetGUID() : ObjectGuid::Empty, recorded ? player->GetName() : std::string(),
         victim->GetGUID(), victim->GetEntry(), castId, spellId, kickSpellId, reason, getMSTime());
     BotOrder::EmitChanges(kickBoard.Controller()->OrderBoard(), victim->GetMap());
 }

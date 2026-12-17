@@ -207,6 +207,8 @@ namespace BotOrder
         _changes.push_back(order);
         if (state == OrderState::Refused && _refusals.size() < 256)
             _refusals.push_back(order);
+        if (_observer)
+            _observer(order);
     }
 
     bool Board::Ack(uint64 id, Reason refusal, uint32 nowMs)

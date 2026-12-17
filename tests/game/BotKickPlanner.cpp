@@ -363,3 +363,39 @@ TEST_CASE("Kick board: a kick at a cast that already ended is one record, fired 
     REQUIRE(Kicks(own).size() == 1);
     REQUIRE(Kicks(own)[0].State == OrderState::Missed);
 }
+
+TEST_CASE("Kick board: a human's landed kick is the human's own record and cancels the bot's order on the cast", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
+    snapshot.OpenCasts = { Guid(11) };
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    board.Commit(PlanKicks(snapshot, board, Config()), Now);
+    uint64 const ordered = Kicks(board)[0].Id;
+    REQUIRE(boardOrders.Ack(ordered, OrderReason::None, Now + 50));
+
+    // The human (no kicker of the snapshot) kicks first.
+    ObjectGuid const human = Guid(77);
+    board.Outcome(human, "Accoleon", Shivercore, 244759, Guid(11), Shroud, 1766, OrderReason::None, Now + 300);
+    REQUIRE(board.Find(ordered)->State == OrderState::Cancelled);
+    REQUIRE(board.Find(ordered)->Why == OrderReason::OtherInterrupt);
+    std::vector<Order> const kicks = Kicks(board);
+    REQUIRE(kicks.size() == 2);
+    REQUIRE(kicks[1].Bot == human);
+    REQUIRE(kicks[1].State == OrderState::Landed);
+    REQUIRE(kicks[1].Kick.CastId == Guid(11));
+
+    // The cast is over: no order is issued for it, and no bot kick is left open on it.
+    snapshot.NowMs = Now + 400;
+    snapshot.Needs.clear();
+    snapshot.OpenCasts.clear();
+    board.Sweep(snapshot, Config());
+    REQUIRE(PlanKicks(snapshot, board, Config()).empty());
+    uint32 open = 0;
+    for (Order const& order : board.Orders())
+        if (IsOpen(order.State) && order.Bot != human)
+            ++open;
+    REQUIRE(open == 0);
+}

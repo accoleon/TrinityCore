@@ -24,6 +24,7 @@
 #include "BotPositionOrders.h"
 #include "BotPullPlanOrders.h"
 #include "BotSoakOrders.h"
+#include "Config.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "Log.h"
@@ -183,6 +184,31 @@ BotInstanceController::BotInstanceController(uint32 instanceId, uint32 mapId) : 
 {
     // Every order the planners issue is stamped with the pull plan entry it carries out.
     _orderBoard.SetLinker([this](BotOrder::Order& order) { BotPullPlanOrders::Link(*this, order); });
+    // While a human is a member, the order changes a person can act on wait for the chat view's next tick.
+    _orderBoard.SetObserver([this](BotOrder::Change const& change)
+    {
+        if (!_chatHuman || change.Why == BotOrder::Reason::Own)
+            return;
+        switch (change.State)
+        {
+            case BotOrder::OrderState::Issued:
+            case BotOrder::OrderState::Cancelled:
+            case BotOrder::OrderState::Refused:
+            case BotOrder::OrderState::Expired:
+            case BotOrder::OrderState::Missed:
+                if (_chatInbox.size() < 512)
+                    _chatInbox.push_back(change);
+                break;
+            default:
+                break;
+        }
+    });
+    _chatEnabled = sConfigMgr->GetBoolDefault("Bot.Controller.Chat.Enable", true);
+    _chatConfig.MergeMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Controller.Chat.MergeMs", 300)));
+    _chatConfig.LabelGapMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Controller.Chat.KindGapMs", 2000)));
+    _chatConfig.WindowMs = uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Controller.Chat.WindowMs", 2000)));
+    _chatConfig.Lines = uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Controller.Chat.LinesPerWindow", 3)));
+    _chatConfig.RepeatMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Controller.Chat.RepeatMs", 10000)));
     TC_LOG_DEBUG("bots", "BotInstanceController: created for instance {} (map {})", _instanceId, _mapId);
 }
 
@@ -524,6 +550,8 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
         _targetBoard.LastPlanMs = now;
         BotAI::PlanTargetOrders(*this, map);
     }
+    if (map)
+        UpdateChat(map, now);
     if (_nextCloseMs && now < _nextCloseMs)
         return;
 
