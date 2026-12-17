@@ -469,6 +469,14 @@ namespace
     constexpr uint32 BOT_DUNGEON_PREPULL_LAND_SLACK_MS = 400;
     /// The longest walk the land moment allows for (a boss pulled from far off is opened by a ranged pull).
     constexpr uint32 BOT_DUNGEON_PREPULL_WALK_MAX_MS = 6000;
+    /// Whether \a creature is the boss \a prePullBoss of a run's pre-pull phase while its openers are being cast: from the
+    /// countdown's start \a startMs to two seconds past the openers' moment \a landMs.
+    bool PrePullOpenerWindow(ObjectGuid prePullBoss, uint32 startMs, uint32 landMs, ObjectGuid creature, uint32 now)
+    {
+        return !prePullBoss.IsEmpty() && prePullBoss == creature && startMs && landMs && int32(now - startMs) >= 0
+            && int32(now - landMs) <= 2000;
+    }
+
     /// How often the puller re-reads the next boss of the guide for the cooldown reserve.
     constexpr uint32 BOT_DUNGEON_NEXT_BOSS_REFRESH_MS = 2000;
     /// The reach the next boss's live creature is searched in round the puller.
@@ -10285,6 +10293,8 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
             continue;
         if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || FightsParty(creature, group))
             continue;
+        if (PrePullOpenerWindow(run.PrePullBoss, run.PrePullStartMs, run.PrePullLandMs, creature->GetGUID(), getMSTime()))
+            continue;
         if (caster && !AreaSelects(caster, sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()), explicitTarget, creature))
             continue;
         hit = creature;
@@ -10338,6 +10348,10 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
         return true;
 
     uint32 const now = getMSTime();
+    // The pre-pull phase's openers are cast at its boss before the puller's pull lands.
+    if (PrePullOpenerWindow(run.PrePullBoss, run.PrePullStartMs, run.PrePullLandMs, creature->GetGUID(), now))
+        return true;
+
     std::pair<uint32, uint32>& throttle = run.OpenRefusedBy[bot->GetGUID()];
     ++throttle.second;
     if (throttle.first && getMSTimeDiff(throttle.first, now) < BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
