@@ -9181,6 +9181,9 @@ namespace
         if (!victim || !victim->IsAlive() || victim->GetMap() != bot->GetMap()
             || !bot->IsValidAttackTarget(victim))
             return hold;
+        // A victim under the ground (a boss that submerged) has no reach to keep: the escape goes where the ground is safe.
+        if (victim->GetStandState() == UNIT_STAND_STATE_SUBMERGED)
+            return hold;
 
         float const meleeBand = bot->GetMeleeRange(victim) + BOT_HAZARD_KEEP_VICTIM_TOLERANCE;
         hold.Has = true;

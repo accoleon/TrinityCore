@@ -3569,7 +3569,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
         _emergenceHits.clear();
         RemovePlayerAuras();
         DespawnSurge();
-        me->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
+        me->SetStandState(UNIT_STAND_STATE_STAND);
         _corner = 0;
         Position const spawn = SpawnPosition();
         if (me->GetHomePosition().GetExactDist2d(spawn) > 1.0f)
@@ -3908,7 +3908,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
 
     // Where an acid splash lands: a point within minYd to maxYd of `center` on the platform's floor (within
     // StoneBreakerPlatformYd of its height), never in the venom round it, whose bed lies 20 yd under the surface and out of
-    // every player's reach; the last point tried when none is found.
+    // every player's reach. The globule's spell (1289993) puts its areatrigger on the map height at its point
+    // (TARGET_DEST_DEST_GROUND), which at the platform's rim is the venom's bed under a floor the bots stand on, so that
+    // height must be the platform's too. The last point tried when none is found.
     Position CausticSplashPoint(Position const& center, float minYd, float maxYd) const
     {
         Position const search(center.GetPositionX(), center.GetPositionY(), ArenaCentre.GetPositionZ());
@@ -3916,7 +3918,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
         for (uint32 attempt = 0; attempt < 32; ++attempt)
         {
             pos = RandomFloorPoint(me, search, minYd, maxYd);
-            if (std::fabs(pos.GetPositionZ() - ArenaCentre.GetPositionZ()) <= StoneBreakerPlatformYd)
+            if (std::fabs(pos.GetPositionZ() - ArenaCentre.GetPositionZ()) <= StoneBreakerPlatformYd
+                && std::fabs(me->GetMapHeight(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ()) - ArenaCentre.GetPositionZ())
+                    <= StoneBreakerPlatformYd)
                 break;
         }
         return pos;
@@ -4137,9 +4141,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                              EVENT_CAUSTIC_SPLASH })
                         events.CancelEvent(pending);
                     LogStage(me, DATA_TWIN_FANGS, "Stage One", "Submerge");
-                    // Under the venom the twins cannot be attacked until they rise (retail raid finder kills: the raid's
-                    // damage events fall from 130-200 a second before the submerge to 36-80 a second until the emergence).
-                    me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
+                    // Under the venom the twins stay attackable (retail raid finder kills keep hitting them until they rise,
+                    // at a quarter of the rate) but hold no one in their reach: they stand submerged.
+                    me->SetStandState(UNIT_STAND_STATE_SUBMERGED);
                     ShowerCorner(_corner);
                     events.ScheduleEvent(EVENT_SLICK_RINGS, SlickRingDelay);
                     events.ScheduleEvent(EVENT_NOXIOUS_SLICK, SlickDelay);
@@ -4168,7 +4172,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                     }
                     break;
                 case EVENT_SUBMERGE_END:
-                    me->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
+                    me->SetStandState(UNIT_STAND_STATE_STAND);
                     LogStage(me, DATA_TWIN_FANGS, "Submerge", "Stage One");
                     events.ScheduleEvent(EVENT_ENERGY_RESUME, SetsAfterSubmerge);
                     // Both twins come up beside the next corner: Ithraz there at once, Vexhul after Vile Flood.
