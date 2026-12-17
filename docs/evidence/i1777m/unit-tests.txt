@@ -1,0 +1,6 @@
+tests binary at slice/i1777m fa19b8b042 (code), BUILD_TESTING=1 build in /build/.dev-loop-tests of wow-i1777m-builder (run as uid 1000)
+$ make -j16 tests && ./bin/Release/bin/tests
+[100%] Built target tests
+All tests passed (3386 assertions in 217 test cases)
+
+whole worldserver: ./dev-loop.sh --stack i1777m built and deployed it (warnings as errors); running revision ok: i1777m runs fa19b8b0424c (its tree HEAD); the after wave ran on it
