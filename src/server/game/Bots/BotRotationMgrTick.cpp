@@ -3500,15 +3500,12 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
 
     float const range = ResurrectRange(bot, inCombat);
 
-    // In combat on an instance whose controller plans the battle res, the bot raises only the member its accepted order
-    // names: the controller chooses the raiser and the target and keeps the casts within the encounter's charges.
-    std::optional<ObjectGuid> ordered;
-    if (inCombat)
-    {
-        ordered = BattleResOrderTarget(bot);
-        if (ordered && ordered->IsEmpty())
-            return false;
-    }
+    // While an encounter of an instance whose controller plans the battle res is in progress, every resurrection spends one
+    // of its charges (a bot out of combat, just raised, included): the bot raises only the member its accepted order names,
+    // so the controller chooses the raiser and the target and keeps the casts within the encounter's charges.
+    std::optional<ObjectGuid> const ordered = BattleResOrderTarget(bot);
+    if (ordered && ordered->IsEmpty())
+        return false;
 
     Player* target = nullptr;
     for (GroupReference const& reference : group->GetMembers())
@@ -3590,7 +3587,7 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         }
         if (result == SPELL_CAST_OK)
         {
-            uint64 const orderId = inCombat && spellId == spells.BattleRes ? FireBattleResOrder(bot, target, spellId) : 0;
+            uint64 const orderId = ordered ? FireBattleResOrder(bot, target, spellId) : 0;
             BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "raised").Str("target", target->GetName()).UInt("spell", spellId)
                 .Bool("in_combat", inCombat).Real("distance", bot->GetDistance(target)).UInt("map", bot->GetMapId())
                 .UInt("order_id", orderId).Emit();

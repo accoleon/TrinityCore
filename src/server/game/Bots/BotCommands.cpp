@@ -675,7 +675,7 @@ public:
             { "set", HandleBotsSetCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // The projected-health heal's staging - a damage rate, an enemy cast bar, a melee.
             { "hurt", HandleBotsHurtCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
-            // `.bots kill <bot>`: the bot dies at once (a forced death for a battle res test).
+            // `.bots kill <bot> [<bot> ...]`: the bots die at once, in one call (forced deaths for a battle res test).
             { "kill", HandleBotsKillCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "enemycast", HandleBotsEnemyCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // The console's `.damage` for a HEALTH_PCT staging - an enemy near a bot set to a health percent.
@@ -1880,25 +1880,33 @@ public:
         return true;
     }
 
-    static bool HandleBotsKillCommand(ChatHandler* handler, std::string_view botName)
+    static bool HandleBotsKillCommand(ChatHandler* handler, Tail names)
     {
-        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
-        if (!bot || !sBotMgr->IsBotLoggedIn(bot->GetGUID()))
+        std::vector<Player*> bots;
+        for (std::string_view const name : Trinity::Tokenize(names, ' ', false))
         {
-            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            Player* bot = ObjectAccessor::FindConnectedPlayerByName(name);
+            if (!bot || !sBotMgr->IsBotLoggedIn(bot->GetGUID()) || !bot->IsAlive())
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online or already dead.", name));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            bots.push_back(bot);
+        }
+        if (bots.empty())
+        {
+            handler->SendSysMessage("Usage: .bots kill <bot> [<bot> ...]");
             handler->SetSentErrorMessage(true);
             return false;
         }
-        if (!bot->IsAlive())
+        for (Player* const bot : bots)
         {
-            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is already dead.", botName));
-            handler->SetSentErrorMessage(true);
-            return false;
+            BotEvent("Debug", "test", "kill").Bot(bot).By("gm").Real("hp_pct", bot->GetHealthPct()).Bool("in_combat", bot->IsInCombat()).Emit();
+            Unit::DealDamage(nullptr, bot, uint32(std::min<uint64>(bot->GetHealth(), std::numeric_limits<uint32>::max())), nullptr, DIRECT_DAMAGE,
+                SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+            handler->SendSysMessage(Trinity::StringFormat("killed {}: {}", bot->GetName(), bot->IsAlive() ? "still alive" : "dead"));
         }
-        BotEvent("Debug", "test", "kill").Bot(bot).By("gm").Real("hp_pct", bot->GetHealthPct()).Bool("in_combat", bot->IsInCombat()).Emit();
-        Unit::DealDamage(nullptr, bot, uint32(std::min<uint64>(bot->GetHealth(), std::numeric_limits<uint32>::max())), nullptr, DIRECT_DAMAGE,
-            SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
-        handler->SendSysMessage(Trinity::StringFormat("killed {}: {}", bot->GetName(), bot->IsAlive() ? "still alive" : "dead"));
         return true;
     }
 

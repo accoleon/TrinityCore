@@ -71,19 +71,27 @@ namespace
     /// Whether \a dead's corpse lies in a lasting hazard: a harmful liquid, or a ground effect (an area trigger, a persistent
     /// area, a creature's harmful aura) it lies inside. A cast in progress, a front arc, a moving wave and an announced impact
     /// pass; the member raised there would not die again at once from them.
-    bool CorpseInHazard(Player* dead)
+    /// \a spell receives the hazard's spell (the liquid's spell for a liquid).
+    bool CorpseInHazard(Player* dead, uint32& spell)
     {
+        spell = 0;
         if (!dead->GetMap())
             return false;
         BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(dead, dead->GetPositionX(), dead->GetPositionY(), dead->GetPositionZ());
         if (liquid.Contact && liquid.Harmful)
+        {
+            spell = liquid.SpellId;
             return true;
+        }
         for (BotHazard::Hazard const& hazard : BotHazard::Collect(dead, BOT_BATTLE_RES_HAZARD_SEARCH_YD))
         {
             if (hazard.Frontal || hazard.Moving || hazard.LandsAtMs || hazard.TriggerSpellId || !hazard.Inside)
                 continue;
             if (BotHazard::GetHazardDistance(dead, hazard) <= hazard.Radius)
+            {
+                spell = hazard.AuraTriggerSpellId ? hazard.AuraTriggerSpellId : hazard.SpellId;
                 return true;
+            }
         }
         return false;
     }
@@ -175,6 +183,7 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
     snapshot.Encounter = script && script->IsEncounterInProgress();
     snapshot.Charges = script ? script->GetCombatResurrectionCharges() : 0;
 
+    std::map<ObjectGuid, uint32> hazardSpells;
     if (enabled)
     {
         for (ObjectGuid const& groupGuid : controller.RunGroups())
@@ -205,7 +214,10 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                 auto const since = lane.Own().DeadSince.find(entry.Guid);
                 entry.DiedMs = since != lane.Own().DeadSince.end() ? since->second : now;
                 entry.Requested = member->IsResurrectRequested();
-                entry.InHazard = snapshot.Encounter && CorpseInHazard(member);
+                uint32 hazardSpell = 0;
+                entry.InHazard = snapshot.Encounter && CorpseInHazard(member, hazardSpell);
+                if (entry.InHazard)
+                    hazardSpells[entry.Guid] = hazardSpell;
                 snapshot.Dead.push_back(std::move(entry));
             }
             if (dead.empty())
@@ -257,7 +269,8 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
         event.By("framework").Str("target", hold.Name).UInt("party", hold.Party.GetCounter())
             .Str("target_role", BotOrder::MemberRoleName(hold.Role)).Str("reason", BotOrder::ReasonName(hold.Why))
             .UInt("charges", snapshot.Charges).UInt("in_flight", lane.InFlight(snapshot))
-            .Int("dead_for_ms", BotOrder::Diff(now, hold.DiedMs)).UInt("dead", uint32(snapshot.Dead.size())).Emit();
+            .Int("dead_for_ms", BotOrder::Diff(now, hold.DiedMs)).UInt("dead", uint32(snapshot.Dead.size()))
+            .UInt("hazard_spell", hazardSpells.count(hold.Target) ? hazardSpells[hold.Target] : 0).Emit();
     }
 }
 

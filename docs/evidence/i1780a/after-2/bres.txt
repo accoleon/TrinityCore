@@ -1,0 +1,18 @@
+== pull 22 Nek'zali the Soulcoiler kill 144s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 23 Nek'zali the Soulcoiler kill 148s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 24 Nek'zali the Soulcoiler kill 143s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 25 Nek'zali the Soulcoiler kill 140s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 26 Nek'zali the Soulcoiler kill 144s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 27 The Twin Fangs kill 199s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 28 The Twin Fangs kill 200s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 29 The Twin Fangs kill 211s deaths=1 in_combat_casts=1 accepted=1 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=1 issued=1 acked=1
+  cast t=109.0s raiser=Gortrudeav target=Brardulav role=dps dead_for=0.4s spell=20484 order=239 others_dead=-
+  order 239 raiser=Gortrudeav(damage) target=Brardulav(damage) dead_for=0ms charges=1 in_flight=0 states=issued>accepted>fired>landed
+== pull 30 The Twin Fangs kill 187s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 31 The Twin Fangs kill 190s deaths=3 in_combat_casts=1 accepted=1 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=1 issued=1 acked=1
+  cast t=52.6s raiser=Gortrudem target=Livlam role=dps dead_for=0.7s spell=20484 order=124 others_dead=-
+  order 124 raiser=Gortrudem(damage) target=Livlam(damage) dead_for=0ms charges=1 in_flight=0 states=issued>accepted>fired>landed
+  hold t=53.1s target=Tukriachelkm(healer) reason=no_charge
+  hold t=54.1s target=Dalithm(tank) reason=hazard
+== pull 32 The Twin Fangs kill 204s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== total pulls=11 deaths=4 casts=2 accepted=2 declined=0 over_allowance=0 priority_violation=0 orders=2 acked=2
