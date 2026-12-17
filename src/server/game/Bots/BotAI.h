@@ -1217,6 +1217,7 @@ private:
     float _encounterMoveY = 0.0f;
     /// The generator the last order installed, the bot's position at the last logged order and that log's time.
     MovementGenerator const* _encounterMoveGen = nullptr;
+    uint32 _hazardCrossLogMs = 0;     // the last `avoid hazard what=cross` line (one a second)
     float _encounterMoveFromX = 0.0f;
     float _encounterMoveFromY = 0.0f;
     uint32 _encounterMoveLogMs = 0;

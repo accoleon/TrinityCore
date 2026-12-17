@@ -250,6 +250,8 @@ namespace BotHazard
     constexpr float SHARED_SCAN_SPREAD = 30.0f;
     // How many yards a primary (straight-away / sideways) escape may cost over a ring spot and still win.
     constexpr float PRIMARY_PREFERENCE_YD = 3.0f;
+    // How much farther from its group an escape spot with no victim may take a bot before it ranks after the spots nearer.
+    constexpr float TOWARD_SLACK_YD = 2.0f;
     // Rings: angles per ring, and the ring radii as fractions of the hold limit (or yards around the bot).
     constexpr uint32 RING_ANGLES = 24;
 
@@ -299,6 +301,11 @@ namespace BotHazard
         bool HasPreferArc = false;
         float PreferBearing = 0.0f;
         float PreferHalfArc = 0.0f;
+        // Toward: with no victim to stay near, the side the bot's group stands on (its members' centre): a spot that takes the
+        // bot away from it ranks after every spot that does not (out of the effect toward the group, not past it).
+        bool HasToward = false;
+        float TowardX = 0.0f;
+        float TowardY = 0.0f;
         float Clearance = COMBAT_SPOT_CLEARANCE;
         bool HasPrimary = false;        // today's point, offered as the first candidate
         EscapeKind PrimaryKind = EscapeKind::Straight;

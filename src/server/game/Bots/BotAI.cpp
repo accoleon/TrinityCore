@@ -9107,6 +9107,10 @@ namespace
     // once the bot stands inside the effect's own radius - not at the trigger margin, which another mover
     // (the posture's chase) can cross by half a yard and back on every tick.
     constexpr uint32 BOT_HAZARD_REENTRY_HOLD_MS = 1000;
+    // The group members an escape with no victim leans toward: those within this many yards of the bot.
+    constexpr float BOT_HAZARD_TOWARD_GROUP_YD = 40.0f;
+    // The farthest an encounter walk crosses a lasting ground area on its straight way out of it rather than escaping back.
+    constexpr float BOT_HAZARD_CROSS_MAX_YD = 20.0f;
 
     /// Whether a hazard's escape point still leaves the bot able
     /// to attack the victim it already holds.
@@ -9830,6 +9834,29 @@ bool BotAI::UpdateCombatHazardAvoidance()
     query.BotX = me->GetPositionX();
     query.BotY = me->GetPositionY();
     VictimHold const hold = GetVictimHold(me);
+    // No victim to stay near (none, or one that cannot be attacked now: a boss under the surface): the escape leans
+    // toward the centre of the group members within BOT_HAZARD_TOWARD_GROUP_YD, the side the group fights from.
+    if (!hold.Has && me->IsInCombat())
+        if (Group const* const group = me->GetGroup())
+        {
+            float sumX = 0.0f;
+            float sumY = 0.0f;
+            uint32 members = 0;
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource())
+                    if (member != me && member->IsAlive() && member->IsInMap(me) && me->GetExactDist2d(member) <= BOT_HAZARD_TOWARD_GROUP_YD)
+                    {
+                        sumX += member->GetPositionX();
+                        sumY += member->GetPositionY();
+                        ++members;
+                    }
+            if (members >= 2)
+            {
+                query.HasToward = true;
+                query.TowardX = sumX / float(members);
+                query.TowardY = sumY / float(members);
+            }
+        }
     // A boss encounter with a `bot_boss_arena` row keeps every spot (escape, carried drop) inside it.
     query.HasArena = ResolveBossArena(me, hold.Has ? hold.Victim : nullptr, query.ArenaX, query.ArenaY, query.ArenaRadius);
     // Every 5 s in an arena: where the member stands (the run's tally reads the spread and the centre distance).
@@ -9985,6 +10012,47 @@ bool BotAI::UpdateCombatHazardAvoidance()
         return std::any_of(_hazardBlockedSpots.begin(), _hazardBlockedSpots.end(), [spotX, spotY](BlockedEscapeSpot const& spot)
             { return std::hypot(spot.X - spotX, spot.Y - spotY) < BOT_HAZARD_BLOCKED_SPOT_YD; });
     };
+
+    // An encounter walk (`EncounterMoveTo`) whose end lies out of every ground area and beyond the field the bot stands in
+    // crosses it once: when every hazard the bot stands in is a lasting ground area (not a line, an arc, a mover or an
+    // impact still to land) and the straight way on to the walk's end leaves them all within BOT_HAZARD_CROSS_MAX_YD, the
+    // walk goes on instead of an escape back the way it came, which the walk would undo on its next order.
+    if (!candidates.empty() && _encounterMoveGen && _encounterMoveMs && getMSTimeDiff(_encounterMoveMs, getMSTime()) < 3000
+        && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen
+        && std::all_of(candidates.begin(), candidates.end(), [](BotHazard::Hazard const& hazard)
+            { return hazard.Source && hazard.Source->ToAreaTrigger() && !hazard.Frontal && !hazard.Moving && hazard.HalfWidth <= 0.0f
+                && !hazard.LandsAtMs; }))
+    {
+        auto const inGround = [&query](float px, float py)
+        {
+            return std::any_of(query.Shapes.begin(), query.Shapes.end(), [px, py](BotHazard::EscapeShape const& shape)
+                { return !shape.Frontal && shape.HalfWidth <= 0.0f && std::hypot(px - shape.X, py - shape.Y) <= shape.Radius; });
+        };
+        float const endX = _encounterMoveX;
+        float const endY = _encounterMoveY;
+        float const walkYd = std::hypot(endX - me->GetPositionX(), endY - me->GetPositionY());
+        if (walkYd > 1.0f && !inGround(endX, endY))
+        {
+            float exitYd = -1.0f;
+            for (float d = 0.5f; d <= std::min(walkYd, BOT_HAZARD_CROSS_MAX_YD); d += 0.5f)
+                if (!inGround(me->GetPositionX() + (endX - me->GetPositionX()) * d / walkYd, me->GetPositionY() + (endY - me->GetPositionY()) * d / walkYd))
+                {
+                    exitYd = d;
+                    break;
+                }
+            if (exitYd > 0.0f)
+            {
+                if (!_hazardCrossLogMs || getMSTimeDiff(_hazardCrossLogMs, getMSTime()) >= 1000)
+                {
+                    _hazardCrossLogMs = getMSTime() ? getMSTime() : 1;
+                    BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "cross").Str("source", BotHazard::GetSourceName(candidates.front()))
+                        .UInt("spell_id", candidates.front().SpellId).Real("exit_yd", exitYd).Real("walk_yd", walkYd)
+                        .Real("end_x", endX).Real("end_y", endY).Emit();
+                }
+                return false;
+            }
+        }
+    }
 
     while (!candidates.empty())
     {
