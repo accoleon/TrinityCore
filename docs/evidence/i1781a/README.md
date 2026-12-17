@@ -41,12 +41,15 @@ The client side (`client-chat.check`, 3/3 PASS): Andra's `CHAT_MSG_RAID` recorde
 
 ## Human cover
 
-- **Soak, never issued**: Nek'zali's first Hungering Pyre (pull 6, cast 41862): `Group.controller.soak` planned 13,
-  ordered 11, unordered 2, hits 13. Andra stood beside the marked tank Doukrathka (the driver's in-fight position,
-  then `.appear Doukrathka` at the soak order), inside the circle when it was planned: the plan counted her and ordered
-  two fewer bots. The no-human pull 7: ordered 13 of 13 on its first Pyre. The second Pyre of pull 6 (cast 49859) ended
-  before it landed (all 11 orders `cancelled cast_ended`). The walk-in after the plan (`Cancelled{covered}`) did not
-  occur on the server: Andra was already inside; it is covered by the unit test.
+- **Soak, never issued**: Nek'zali's first Hungering Pyre (pull 6, cast 41862, planned at 68.4 s):
+  `Group.controller.soak` planned 13, ordered 11, unordered 2, hits 13. The driver had put Andra beside the other tank
+  Thaedrelxka at 65.3 s (`human-ka.txt`; a gap of 3 s with no order of the party reads as out of the fight), and
+  `.appear Doukrathka` (the marked tank, the circle's centre) landed at 70.1 s, 1.7 s after the plan. The two unordered
+  hits are not named by the row; a tank standing in the circle and a human are the two members the planner counts
+  without an order, and Thaedrelxka and Andra stood together there. The no-human pull 7 ordered 13 of 13 on its first
+  Pyre (cast 40603). The second Pyre of pull 6 (cast 49859) ended before it landed (all 11 orders `cancelled
+  cast_ended`). No `Cancelled{covered}` soak order occurred on the server (Andra was inside the circle before and
+  after the plan); the walk-in path is the unit test `Soak planner: a human who walks into the circle ...`.
 - **Kick**: no human kick landed. The bots' planned kicker fires 7-38 ms after its order is issued (pull 4 orders 135,
   151, 164, 172: accepted 7-11 ms, fired 29-180 ms after issue), and the order is issued at the cast's first planner
   tick (no predicted order on Icebound Flames); the driver pressed 32-200 ms after the order row (`human-kick-he.txt`),
