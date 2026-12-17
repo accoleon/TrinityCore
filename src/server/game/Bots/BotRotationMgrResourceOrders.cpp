@@ -1,0 +1,506 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotRotationMgr.h"
+#include "BotAI.h"
+#include "BotEventLog.h"
+#include "BotExternalPlanner.h"
+#include "BotHazardMgr.h"
+#include "BotInstanceController.h"
+#include "BotLfgMgr.h"
+#include "BotMgr.h"
+#include "BotOrderEmit.h"
+#include "BotResourcePlanner.h"
+#include "BotTimeline.h"
+#include "Config.h"
+#include "GameTime.h"
+#include "Group.h"
+#include "GroupMgr.h"
+#include "InstanceScript.h"
+#include "Map.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "SpellAuras.h"
+#include "SpellHistory.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "BotRotationMgrInternal.h"
+#include <algorithm>
+
+using namespace BotRotationDetail;
+
+namespace
+{
+    /// The reach a lasting ground hazard is searched round a corpse.
+    constexpr float BOT_BATTLE_RES_HAZARD_SEARCH_YD = 15.0f;
+    /// An open external order on a member counts as its cover this long ahead.
+    constexpr uint32 BOT_DEFENSIVE_EXTERNAL_ORDER_COVER_MS = 8000;
+
+    BotOrder::MemberRole RoleOf(Player const* player)
+    {
+        if (sBotLfgMgr->IsPartyTank(player))
+            return BotOrder::MemberRole::Tank;
+        if (sBotRotationMgr->IsPartyHealer(player))
+            return BotOrder::MemberRole::Healer;
+        return BotOrder::MemberRole::Damage;
+    }
+
+    bool CanAct(Player const* player)
+    {
+        return !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
+            && !player->HasAuraType(SPELL_AURA_MOD_SILENCE) && !player->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE);
+    }
+
+    /// Whether \a dead's corpse lies in a lasting hazard: a harmful liquid, or a ground effect (an area trigger, a persistent
+    /// area, a creature's harmful aura) it lies inside. A cast in progress, a front arc, a moving wave and an announced impact
+    /// pass; the member raised there would not die again at once from them.
+    bool CorpseInHazard(Player* dead)
+    {
+        if (!dead->GetMap())
+            return false;
+        BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(dead, dead->GetPositionX(), dead->GetPositionY(), dead->GetPositionZ());
+        if (liquid.Contact && liquid.Harmful)
+            return true;
+        for (BotHazard::Hazard const& hazard : BotHazard::Collect(dead, BOT_BATTLE_RES_HAZARD_SEARCH_YD))
+        {
+            if (hazard.Frontal || hazard.Moving || hazard.LandsAtMs || hazard.TriggerSpellId || !hazard.Inside)
+                continue;
+            if (BotHazard::GetHazardDistance(dead, hazard) <= hazard.Radius)
+                return true;
+        }
+        return false;
+    }
+
+    uint32 RemainingMs(Player* player, SpellInfo const* info)
+    {
+        if (player->GetSpellHistory()->IsReady(info))
+            return 0;
+        return uint32(std::max<int64>(1, std::chrono::duration_cast<Milliseconds>(player->GetSpellHistory()->GetRemainingCooldown(info)).count()));
+    }
+
+    /// The members of \a group on \a map.
+    std::vector<Player*> MembersOn(Group* group, Map* map)
+    {
+        std::vector<Player*> members;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource())
+                if (member->IsInWorld() && member->GetMap() == map)
+                    members.push_back(member);
+        return members;
+    }
+}
+
+void BotRotationMgr::PlanResourceOrders(BotInstanceController& controller, Map* map)
+{
+    PlanBattleResOrders(controller, map);
+    PlanDefensiveOrders(controller, map);
+    BotOrder::EmitChanges(controller.OrderBoard(), map);
+}
+
+void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map* map)
+{
+    BotBattleResPlan::Lane lane = controller.BattleResLane();
+    BotBattleResPlan::Config const config;
+    uint32 const now = GameTime::GetGameTimeMS();
+    BotBattleResPlan::Snapshot snapshot;
+    snapshot.NowMs = now;
+
+    bool const enabled = sConfigMgr->GetBoolDefault("Bot.Controller.BattleResOrders", true)
+        && sConfigMgr->GetBoolDefault("Bot.Resurrect.Enabled", true);
+    InstanceMap* const instance = map->ToInstanceMap();
+    InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
+    snapshot.Encounter = script && script->IsEncounterInProgress();
+    snapshot.Charges = script ? script->GetCombatResurrectionCharges() : 0;
+
+    if (enabled)
+    {
+        for (ObjectGuid const& groupGuid : controller.RunGroups())
+        {
+            Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+            if (!group)
+                continue;
+            std::vector<Player*> const members = MembersOn(group, map);
+            if (members.empty())
+                continue;
+            if (snapshot.Encounter)
+                snapshot.Parties.push_back(groupGuid);
+
+            std::vector<Player*> dead;
+            for (Player* const member : members)
+            {
+                if (member->IsAlive())
+                {
+                    snapshot.Living.push_back(member->GetGUID());
+                    continue;
+                }
+                dead.push_back(member);
+                BotBattleResPlan::Dead entry;
+                entry.Guid = member->GetGUID();
+                entry.Name = member->GetName();
+                entry.Party = groupGuid;
+                entry.Role = RoleOf(member);
+                auto const since = lane.Own().DeadSince.find(entry.Guid);
+                entry.DiedMs = since != lane.Own().DeadSince.end() ? since->second : now;
+                entry.Requested = member->IsResurrectRequested();
+                entry.InHazard = snapshot.Encounter && CorpseInHazard(member);
+                snapshot.Dead.push_back(std::move(entry));
+            }
+            if (dead.empty())
+                continue;
+
+            for (Player* const member : members)
+            {
+                if (!member->IsAlive() || !sBotMgr->IsBotLoggedIn(member->GetGUID()))
+                    continue;
+                ResurrectSpells const spells = GetResurrectSpells(member);
+                if (!spells.BattleRes)
+                    continue;
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(spells.BattleRes, DIFFICULTY_NONE);
+                if (!info)
+                    continue;
+                BotBattleResPlan::Agent agent;
+                agent.Bot = member->GetGUID();
+                agent.Name = member->GetName();
+                agent.Party = groupGuid;
+                agent.Role = RoleOf(member);
+                agent.CanAct = CanAct(member);
+                agent.Spell = spells.BattleRes;
+                agent.ReadyInMs = RemainingMs(member, info);
+                float const range = ResurrectRange(member, true);
+                for (Player* const corpse : dead)
+                    if (member->IsWithinDistInMap(corpse, range) && member->IsWithinLOSInMap(corpse))
+                        agent.InReach.push_back(corpse->GetGUID());
+                snapshot.Agents.push_back(std::move(agent));
+            }
+        }
+    }
+
+    lane.Sweep(snapshot, config);
+    std::vector<BotBattleResPlan::Held> held;
+    std::vector<BotBattleResPlan::Order> orders = BotBattleResPlan::PlanBattleRes(snapshot, lane, config, held);
+    lane.Commit(snapshot, std::move(orders));
+
+    // One row per member and reason a need was held for, while the member stays dead.
+    for (BotBattleResPlan::Held const& hold : held)
+    {
+        std::pair<ObjectGuid, uint32> const key{ hold.Target, uint32(hold.Why) };
+        std::vector<std::pair<ObjectGuid, uint32>>& logged = lane.Own().HeldLogged;
+        if (std::find(logged.begin(), logged.end(), key) != logged.end())
+            continue;
+        logged.push_back(key);
+        BotEvent event("Group", "controller", "battle_res_hold");
+        if (Player const* const player = ObjectAccessor::GetPlayer(map, hold.Target))
+            event.Bot(player);
+        event.By("framework").Str("target", hold.Name).UInt("party", hold.Party.GetCounter())
+            .Str("target_role", BotOrder::MemberRoleName(hold.Role)).Str("reason", BotOrder::ReasonName(hold.Why))
+            .UInt("charges", snapshot.Charges).UInt("in_flight", lane.InFlight(snapshot))
+            .Int("dead_for_ms", BotOrder::Diff(now, hold.DiedMs)).UInt("dead", uint32(snapshot.Dead.size())).Emit();
+    }
+}
+
+void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map* map)
+{
+    BotDefensivePlan::Lane lane = controller.DefensiveLane();
+    BotDefensivePlan::Config const config;
+    uint32 const now = GameTime::GetGameTimeMS();
+    BotDefensivePlan::Snapshot snapshot;
+    snapshot.NowMs = now;
+
+    if (sConfigMgr->GetBoolDefault("Bot.Controller.DefensiveOrders", true) && sBotTimeline->PredictedDefensive())
+    {
+        BotExternalPlan::Config const externalConfig;
+        for (ObjectGuid const& groupGuid : controller.RunGroups())
+        {
+            Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+            if (!group)
+                continue;
+            std::vector<Player*> const members = MembersOn(group, map);
+            if (std::none_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && member->IsInCombat(); }))
+                continue;
+            snapshot.Parties.push_back(groupGuid);
+
+            for (Player* const player : members)
+            {
+                BotRotationDsl::Program const* const program = RotationProgramOf(player);
+                if (!program)
+                    continue;
+                std::vector<uint32> const spells = SelfDeadlySpellsOf(*program);
+                if (spells.empty())
+                    continue;
+                BotDefensivePlan::Member member;
+                member.Guid = player->GetGUID();
+                member.Name = player->GetName();
+                member.Party = groupGuid;
+                member.Alive = player->IsAlive();
+                member.HealthPct = player->GetHealthPct();
+                if (member.Alive)
+                {
+                    for (uint32 spell : spells)
+                    {
+                        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+                        if (!info || !player->HasSpell(spell))
+                            continue;
+                        BotDefensivePlan::Defensive defensive;
+                        defensive.Spell = spell;
+                        defensive.ReadyInMs = RemainingMs(player, info);
+                        int32 const duration = info->GetMaxDuration();
+                        defensive.DurationMs = duration > 0 ? uint32(duration) : 0;
+                        defensive.RecoveryMs = SpellRecoveryMs(info, player);
+                        if (Aura const* const aura = player->GetAura(spell, player->GetGUID()))
+                            defensive.StandsUntilMs = now + uint32(aura->GetDuration() > 0 ? aura->GetDuration() : 10000);
+                        member.Defensives.push_back(defensive);
+                    }
+                    member.CoveredUntilMs = ExternalAuraEndMs(player, now);
+                    if (controller.ExternalLane().OpenOrderOn(member.Guid, now, externalConfig.OutcomeMs))
+                        member.CoveredUntilMs = std::max(member.CoveredUntilMs, now + BOT_DEFENSIVE_EXTERNAL_ORDER_COVER_MS);
+
+                    // The predicted hit: the timeline ability that takes the member's projection below the floor once the
+                    // claimed externals are walked in, at its first landing on the member.
+                    BotTimeline::ListPtr list;
+                    BotTimeline::View const view = TimelineViewOf(player, nullptr, &list);
+                    if (list && view.Present && view.DeadlyClaimed && view.ByAbility && view.Driver >= 0)
+                    {
+                        BotTimeline::Entry const& driver = list->Entries[uint32(view.Driver)];
+                        for (BotTimeline::Member const& projected : list->Members)
+                        {
+                            if (projected.Guid != member.Guid)
+                                continue;
+                            for (BotTimeline::PathEvent const& event : projected.Events)
+                                if (event.Kind == 0 && event.Entry == view.Driver)
+                                {
+                                    uint32 const landMs = list->BuiltMs + event.Ms;
+                                    if (BotOrder::After(landMs, now))
+                                        member.Hits.push_back({ driver.Caster, driver.SpellId, landMs, view.ClaimedLowestPct });
+                                    break;
+                                }
+                            break;
+                        }
+                    }
+                }
+                snapshot.Members.push_back(std::move(member));
+            }
+        }
+    }
+
+    lane.Sweep(snapshot, config);
+    std::vector<BotDefensivePlan::Order> orders = BotDefensivePlan::PlanDefensives(snapshot, lane, config);
+    lane.Commit(snapshot, std::move(orders));
+
+    // One row per predicted hit once its watch ends: what was ordered for it and the member's lowest health.
+    for (BotDefensivePlan::Need& need : lane.Needs())
+    {
+        if (need.Reported || !BotOrder::After(now, need.LandMs + config.WatchMs))
+            continue;
+        need.Reported = true;
+        BotOrder::Order const* const order = need.Order ? controller.OrderBoard().Find(need.Order) : nullptr;
+        BotEvent event("Group", "controller", "defensive_hit");
+        if (Player const* const player = ObjectAccessor::GetPlayer(map, need.Member))
+            event.Bot(player);
+        event.By("framework").Str("member", need.Name).UInt("party", need.Party.GetCounter())
+            .UInt("caster_guid", need.Caster.GetCounter()).UInt("driver_spell", need.Spell)
+            .Real("projected_pct", need.ProjectedPct).Real("lowest_pct", need.LowestPct).Bool("died", need.Died)
+            .Bool("covered", need.CoveredUntilMs && !BotOrder::After(need.LandMs, need.CoveredUntilMs))
+            .Bool("own_standing", need.OwnStanding).Bool("no_defensive", need.NoDefensive).UInt("orders", need.Orders)
+            .UInt("order_id", need.Order).Str("order_state", order ? BotOrder::StateName(order->State) : "")
+            .Str("order_reason", order ? BotOrder::ReasonName(order->Why) : "").UInt("spell", order ? order->Spell : 0)
+            .Int("fired_lead_ms", order && order->Defense.FiredMs ? BotOrder::Diff(order->Defense.LandMs, order->Defense.FiredMs) : 0)
+            .Int("predicted_for_ms", BotOrder::Diff(need.LandMs, need.FirstMs))
+            .Int("last_seen_before_land_ms", BotOrder::Diff(need.LandMs, need.LastMs)).Emit();
+    }
+}
+
+void BotRotationMgr::RunBattleResOrders(Player* bot)
+{
+    BotBattleResPlan::Config const config;
+    uint32 const now = GameTime::GetGameTimeMS();
+    struct Mine { uint64 Id; BotOrder::OrderState State; ObjectGuid Target; uint32 StateMs; };
+    std::vector<Mine> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return;
+        for (BotOrder::Order const& order : controller->BattleResLane().Orders())
+            if (order.Bot == bot->GetGUID() && order.Why != BotOrder::Reason::Own && BotOrder::IsUnfired(order.State))
+                mine.push_back({ order.Id, order.State, order.Target, order.StateMs });
+    }
+    if (mine.empty())
+        return;
+
+    ResurrectSpells const spells = GetResurrectSpells(bot);
+    SpellInfo const* const info = spells.BattleRes ? sSpellMgr->GetSpellInfo(spells.BattleRes, DIFFICULTY_NONE) : nullptr;
+    std::vector<std::pair<uint64, BotOrder::Reason>> answers;
+    for (Mine const& order : mine)
+    {
+        using Reason = BotOrder::Reason;
+        Player* const target = ObjectAccessor::GetPlayer(*bot, order.Target);
+        Reason refusal = Reason::None;
+        if (!bot->IsAlive())
+            refusal = Reason::Dead;
+        else if (bot->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            refusal = Reason::Stunned;
+        else if (bot->HasAuraType(SPELL_AURA_MOD_SILENCE) || bot->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE))
+            refusal = Reason::Silenced;
+        else if (!info)
+            refusal = Reason::NotKnown;
+        else if (!bot->GetSpellHistory()->IsReady(info))
+            refusal = Reason::Cooldown;
+        else if (!target || target->IsAlive() || target->GetMap() != bot->GetMap())
+            refusal = Reason::TargetDead;
+        else if (!bot->IsWithinDistInMap(target, ResurrectRange(bot, true)) || !bot->IsWithinLOSInMap(target))
+            refusal = Reason::Range;
+        else if (order.State == BotOrder::OrderState::Accepted && BotOrder::Diff(now, order.StateMs) > int64(config.FireTimeoutMs))
+            refusal = Reason::Busy;
+        if (order.State == BotOrder::OrderState::Issued || refusal != Reason::None)
+            answers.emplace_back(order.Id, refusal);
+    }
+    if (answers.empty())
+        return;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return;
+    BotOrder::Board& orders = controller->OrderBoard();
+    for (auto const& [id, refusal] : answers)
+        orders.Ack(id, refusal, now);
+    BotOrder::EmitChanges(orders, bot->GetMap());
+}
+
+std::optional<ObjectGuid> BotRotationMgr::BattleResOrderTarget(Player* bot) const
+{
+    Group const* const group = bot->GetGroup();
+    if (!group)
+        return std::nullopt;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return std::nullopt;
+    BotBattleResPlan::Lane lane = controller->BattleResLane();
+    if (!lane.Planned(group->GetGUID()))
+        return std::nullopt;
+    BotOrder::Order const* const order = lane.AcceptedOrderOf(bot->GetGUID());
+    return order ? order->Target : ObjectGuid::Empty;
+}
+
+uint64 BotRotationMgr::FireBattleResOrder(Player* bot, Unit* target, uint32 spell)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || !target)
+        return 0;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return 0;
+    uint64 const id = controller->BattleResLane().Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), target->GetGUID(),
+        target->GetName(), spell, GameTime::GetGameTimeMS());
+    BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
+    return id;
+}
+
+void BotRotationMgr::NoteBattleResOutcome(ObjectGuid raiser, Player* target, bool accepted)
+{
+    if (!target || raiser.IsEmpty())
+        return;
+    BotControllerRef const controller = BotControllerRef::OfObject(target);
+    if (!controller)
+        return;
+    controller->BattleResLane().Outcome(raiser, target->GetGUID(), accepted, GameTime::GetGameTimeMS());
+    BotOrder::EmitChanges(controller->OrderBoard(), target->GetMap());
+}
+
+void BotRotationMgr::RunDefensiveOrders(Player* bot)
+{
+    uint32 const now = GameTime::GetGameTimeMS();
+    struct Mine { uint64 Id; BotOrder::OrderState State; uint32 Spell; uint32 FireAtMs; uint32 DeadlineMs; };
+    std::vector<Mine> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return;
+        for (BotOrder::Order const& order : controller->DefensiveLane().Orders())
+            if (order.Bot == bot->GetGUID() && order.Why != BotOrder::Reason::Own && BotOrder::IsUnfired(order.State))
+                mine.push_back({ order.Id, order.State, order.Spell, order.Defense.FireAtMs, order.Defense.DeadlineMs });
+    }
+    if (mine.empty())
+        return;
+
+    std::vector<std::pair<uint64, BotOrder::Reason>> answers;
+    Mine const* due = nullptr;
+    for (Mine const& order : mine)
+    {
+        using Reason = BotOrder::Reason;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE);
+        Reason refusal = Reason::None;
+        if (!bot->IsAlive())
+            refusal = Reason::Dead;
+        else if (!info || !bot->HasSpell(order.Spell))
+            refusal = Reason::NotKnown;
+        else if (int64(RemainingMs(bot, info)) > BotOrder::Diff(order.FireAtMs, now))
+            refusal = Reason::Cooldown;
+        if (order.State == BotOrder::OrderState::Issued || refusal != Reason::None)
+            answers.emplace_back(order.Id, refusal);
+        if (refusal == Reason::None && order.State == BotOrder::OrderState::Accepted && !BotOrder::After(order.FireAtMs, now))
+            due = &order;
+    }
+    if (!answers.empty())
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return;
+        BotOrder::Board& orders = controller->OrderBoard();
+        for (auto const& [id, refusal] : answers)
+            orders.Ack(id, refusal, now);
+        BotOrder::EmitChanges(orders, bot->GetMap());
+    }
+    if (!due || !CanAct(bot))
+        return;
+
+    // The hit is due: the defensive is cast now (it is off the global cooldown for most specs; one on it waits a tick).
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(due->Spell, DIFFICULTY_NONE);
+    if (!info || bot->GetSpellHistory()->HasGlobalCooldown(info))
+        return;
+    SpellCastResult result;
+    {
+        BotCastSiteScope const castSite(BotCastSite::Rotation);
+        result = bot->CastSpell(bot, due->Spell);
+    }
+    if (result == SPELL_CAST_OK)
+    {
+        BotEvent("Combat", "rotation", "defensive_order").Bot(bot).UInt("spell", due->Spell).UInt("order_id", due->Id)
+            .Int("land_in_ms", BotOrder::Diff(due->DeadlineMs, now)).Real("hp_pct", bot->GetHealthPct()).Emit();
+        OnTimelineDefensiveCast(bot, info);
+    }
+    else if (SkipLogOnce(bot, 0xF0000050u | (due->Spell & 0xFFFF)))
+        BotEvent("Combat", "rotation", "defensive_order").Bot(bot).Str("what", "refused").UInt("spell", due->Spell)
+            .UInt("order_id", due->Id).UInt("result", uint32(result)).Emit();
+}
+
+bool BotRotationMgr::DefensiveOrderHolds(Player* bot) const
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    return controller && controller->DefensiveLane().Holds(bot->GetGUID(), GameTime::GetGameTimeMS());
+}
+
+uint64 BotRotationMgr::FireDefensiveOrder(Player* bot, SpellInfo const* info)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || !info)
+        return 0;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return 0;
+    uint64 const id = controller->DefensiveLane().Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), info->Id,
+        bot->HasAura(info->Id, bot->GetGUID()), GameTime::GetGameTimeMS());
+    BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
+    return id;
+}

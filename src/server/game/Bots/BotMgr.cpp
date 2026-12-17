@@ -1401,6 +1401,7 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
                 BotEvent("Combat", "death", "resurrection_answer").Bot(bot).Str("what", "declined").Str("resurrecter", casterName)
                     .Str("resurrecter_guid", casterGuid.ToString()).Str("reason", "combat_resurrection_charge_spent").Emit();
                 bot->ClearResurrectRequestData();
+                sBotRotationMgr->NoteBattleResOutcome(casterGuid, bot, false);
                 return;
             }
 
@@ -1409,6 +1410,8 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
     bool const battleRes = caster && caster->IsInCombat();
     BotEvent("Combat", "death", "resurrection_answer").Bot(bot).Str("what", "accepted").Str("resurrecter", casterName)
         .Str("resurrecter_guid", casterGuid.ToString()).Bool("battle_res", battleRes).Emit();
+    if (battleRes)
+        sBotRotationMgr->NoteBattleResOutcome(casterGuid, bot, true);
 
     // The core's own answer path, on the bot's own session: it re-checks the
     // guards (the player must be dead, the request must be by *this* resurrecter),

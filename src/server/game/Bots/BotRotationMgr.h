@@ -984,6 +984,33 @@ public:
     /// The executor, every engaged tick: \a bot accepts its issued dispel order or refuses it with the reason, and
     /// refuses an accepted one it can no longer cast or its row has not cast in time.
     void RunDispelOrders(Player* bot);
+    // ---- Battle res and personal defensive orders (an instance with a controller; the orders are the battle_res and
+    // defensive records of `BotInstanceController::OrderBoard()`) ----------------------------------------------------------
+
+    /// The controller's tick: plans the battle res orders (`BotBattleResPlan`: the dead members, the raisers with a battle
+    /// res and their reach, the encounter's charges) and the defensive orders (`BotDefensivePlan`: each member's predicted
+    /// hit from the timeline, its `self_deadly` defensives, the externals covering it), and logs every state change
+    /// (`Group.controller.order`), the held battle res needs (`Group.controller.battle_res_hold`) and each predicted hit's
+    /// result (`Group.controller.defensive_hit`). Requires the controller's lock.
+    void PlanResourceOrders(BotInstanceController& controller, Map* map);
+    /// The executor, every engaged tick: \a bot accepts its issued battle res order or refuses it with the reason, and
+    /// refuses an accepted one it can no longer cast or has not cast in time.
+    void RunBattleResOrders(Player* bot);
+    /// The battle res \a bot may cast in combat: no answer where the lane does not plan its party (the assistant picks),
+    /// an empty guid while it holds no accepted order, else the order's dead member.
+    std::optional<ObjectGuid> BattleResOrderTarget(Player* bot) const;
+    /// The cast site: \a bot's battle res \a spell was cast at \a target (SPELL_CAST_OK). Returns the order id.
+    uint64 FireBattleResOrder(Player* bot, Unit* target, uint32 spell);
+    /// The resurrect answer: \a target accepted (or declined) \a raiser's battle res request.
+    void NoteBattleResOutcome(ObjectGuid raiser, Player* target, bool accepted);
+    /// The executor, every engaged tick: \a bot acknowledges its defensive orders and casts the accepted one whose fire
+    /// time has come.
+    void RunDefensiveOrders(Player* bot);
+    /// Whether \a bot's `self_deadly` rows wait for its defensive order (`BotDefensivePlan::Lane::Holds`).
+    bool DefensiveOrderHolds(Player* bot) const;
+    /// The cast site: \a bot's defensive \a info was cast (an order's or a `self_deadly` row's). Returns the order id.
+    uint64 FireDefensiveOrder(Player* bot, SpellInfo const* info);
+
     /// Whether the dispel rows' own walk (`dispel_target`, `dispel_candidate` ...) leaves \a member to the planner for
     /// \a bot: its party is planned and \a member has an open dispel order or a need the planner has yet to order.
     bool DispelClaimed(Player* bot, Unit const* member);
@@ -1002,6 +1029,9 @@ public:
     void NoteDefensiveSkippedForExternal(Player* bot, BotTimeline::View const& view);
 
 private:
+    void PlanBattleResOrders(BotInstanceController& controller, Map* map);
+    void PlanDefensiveOrders(BotInstanceController& controller, Map* map);
+
     // `UpdateBot` runs on all
     // `MapUpdate.Threads` at once, so no tick-path write may land in a container shared by two
     // bots without a lock. The per-bot state lives on the bot's own `BotAI`

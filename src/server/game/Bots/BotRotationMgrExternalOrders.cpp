@@ -188,6 +188,17 @@ namespace
 
 namespace BotRotationDetail
 {
+    BotRotationDsl::Program const* RotationProgramOf(Player* player) { return ProgramOf(player); }
+
+    std::vector<uint32> SelfDeadlySpellsOf(BotRotationDsl::Program const& program) { return WallSpellsOf(program); }
+
+    uint32 ExternalAuraEndMs(Unit const* member, uint32 nowMs)
+    {
+        return CoverOf(member, false, {}, {}, nowMs).EndMs;
+    }
+
+    uint32 SpellRecoveryMs(SpellInfo const* info, Player const* bot) { return RecoveryMsOf(info, bot); }
+
     char const* ExternalRowKind(BotRotationDsl::Rule const& rule)
     {
         if (!rule.Action.SpellId)
