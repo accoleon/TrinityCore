@@ -1,0 +1,59 @@
+# Every Nek'zali (3470) and The Twin Fangs (3421) death per pull: deaths.py output (label, encounter, id, raid suffix, seconds into the fight, fight length, member, spell, spell name, killer)
+# before: f48e71438a (abcde, label 'earlier' ids 1-10 on i1789a) and cb485f7557 (before2 ba-be, before3 fa-fe on i1789b); after: every after wave
+earlier	3421	6	ha	191.5	200.8	Thaedrelxa	1295115	Clotted Bolt	Ithraz
+earlier	3421	10	he	162.5	203.7	Saeleitoue	1308556	Submerge	Ithraz
+earlier	3421	10	he	162.5	203.7	Vlishougelse	1308556	Submerge	Ithraz
+earlier	3421	10	he	162.5	203.7	Kiatoxe	1308556	Submerge	Ithraz
+earlier	3421	27	hs	162.5	197.2	Sithelrirs	1308556	Submerge	Ithraz
+earlier	3421	29	hr	162.5	210.3	Sithelrirr	1308556	Submerge	Ithraz
+earlier	3421	29	hr	162.5	210.3	Getelsithr	1308556	Submerge	Ithraz
+earlier	3421	46	za	162.5	204.1	Sithelrirza	1308556	Submerge	Ithraz
+earlier	3421	48	zb	162.5	199.2	Getelsithzb	1308556	Submerge	Vexhul
+earlier	3421	56	zh	162.5	198.0	Bogilzh	1308556	Submerge	Vexhul
+earlier	3421	60	zj	162.5	202.8	Getelsithzj	1308556	Submerge	Ithraz
+earlier	3421	68	zn	162.5	201.8	Saeleitouzn	1308556	Submerge	Ithraz
+earlier	3421	69	zo	162.5	212.7	Bezeikzo	1308556	Submerge	Ithraz
+earlier	3421	70	zm	103.8	238.5	Briafaeszm	1290338	Caustic Globule (rupture)	Vexhul
+earlier	3421	70	zm	104.1	238.5	Saeleitouzm	1303196	Eternal Venom (overload)	Vexhul
+earlier	3421	70	zm	104.2	238.5	Mellezelzm	1303196	Eternal Venom (overload)	Vexhul
+earlier	3421	70	zm	104.2	238.5	Shasuhiathzm	1303196	Eternal Venom (overload)	Vexhul
+earlier	3421	70	zm	104.4	238.5	Gedorzeixzm	1303196	Eternal Venom (overload)	Vexhul
+earlier	3421	70	zm	162.5	238.5	Sithelrirzm	1308556	Submerge	Vexhul
+earlier	3470	16	hk	107.9	149.2	Reglaek	1289855	1289855	Echo of Jawae
+# earlier 3421: Caustic Globule (rupture) 1 over 30 pulls
+# earlier 3421: Clotted Bolt 1 over 30 pulls
+# earlier 3421: Eternal Venom (overload) 4 over 30 pulls
+# earlier 3421: Submerge 13 over 30 pulls
+# earlier 3470: 1289855 1 over 40 pulls
+before2	3421	7	be	162.5	216.2	Getelsithbe	1308556	Submerge	Vexhul
+before2	3421	7	be	162.5	216.2	Kiatoxbe	1308556	Submerge	Ithraz
+# before2 3421: Submerge 2 over 5 pulls
+before3	3421	17	fe	162.5	205.6	Saeleitoufe	1308556	Submerge	Ithraz
+before3	3421	17	fe	162.5	205.6	Vlishougelfe	1308556	Submerge	Ithraz
+before3	3421	17	fe	162.5	205.6	Kiatoxfe	1308556	Submerge	Ithraz
+before3	3421	20	fa	162.5	198.8	Getelsithfa	1308556	Submerge	Ithraz
+# before3 3421: Submerge 4 over 5 pulls
+after8	3421	78	cb	103.7	209.5	Sithelrircb	1303196	Eternal Venom (overload)	Vexhul
+after8	3421	80	cd	162.5	224.2	Saeleitoucd	1308556	Submerge	Ithraz
+after8	3421	80	cd	162.5	224.2	Vlishougelcd	1308556	Submerge	Ithraz
+after8	3470	72	cb	85.4	149.1	Kiatoxcb	1288554	1288554	Nek'zali the Soulcoiler
+after8	3470	72	cb	90.0	149.1	Saeleitoucb	1288554	1288554	Nek'zali the Soulcoiler
+# after8 3421: Eternal Venom (overload) 1 over 5 pulls
+# after8 3421: Submerge 2 over 5 pulls
+# after8 3470: 1288554 2 over 5 pulls
+after9	3421	86	de	162.6	204.4	Bogilde	1308556	Submerge	Ithraz
+after9	3421	87	da	162.6	216.3	Reglaeda	1308556	Submerge	Ithraz
+after9	3421	87	da	162.6	216.3	Vlishougelda	1290480	1290480	Vexhul
+after9	3421	87	da	207.9	216.3	Tharmaxda	1303196	Eternal Venom (overload)	Vexhul
+# after9 3421: 1290480 1 over 5 pulls
+# after9 3421: Eternal Venom (overload) 1 over 5 pulls
+# after9 3421: Submerge 2 over 5 pulls
+after10	3421	96	ec	1.5	216.6	Tharmaxec	0	0	Ithraz
+after10	3421	96	ec	162.5	216.6	Getelsithec	1308556	Submerge	Ithraz
+after10	3421	97	eb	162.6	210.7	Getelsitheb	1308556	Submerge	Ithraz
+after10	3421	97	eb	162.6	210.7	Bogileb	1308556	Submerge	Ithraz
+after10	3421	100	ed	162.5	213.8	Vlishougeled	1308556	Submerge	Ithraz
+# after10 3421: 0 1 over 5 pulls
+# after10 3421: Submerge 4 over 5 pulls
+after11	3421	40	gn	162.5	200.1	Getelsithgn	1308556	Submerge	Ithraz
+# after11 3421: Submerge 1 over 10 pulls

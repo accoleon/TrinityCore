@@ -79,10 +79,12 @@ def main():
         # this raid's encounter windows (to tell trash from boss)
         windows = [(o, e) for (_i, _en, ins, o, e, _r) in encs if ins == inst]
 
+        # A cast at the boss can come up to a second before the encounter's opening is recorded (the boss is attacked
+        # in the tick before the encounter state changes): a boss window starts 1 s before the opening.
         def in_boss(t):
-            return any(o <= t <= e for o, e in windows)
+            return any(o - 1000 <= t <= e for o, e in windows)
 
-        lust_boss = sum(1 for (g, sp), ts in casts.items() if sp in LUST for t in ts if opened <= t <= ended)
+        lust_boss = sum(1 for (g, sp), ts in casts.items() if sp in LUST for t in ts if opened - 1000 <= t <= ended)
         lust_trash = sum(1 for (g, sp), ts in casts.items() if sp in LUST for t in ts if not in_boss(t))
         pairs = [(g, sp) for (g, sp) in casts if sp in MAJOR_MS and sp not in LUST]
         spent = [(g, sp) for (g, sp) in pairs if any(opened - MAJOR_MS[sp] <= t < opened for t in casts[(g, sp)])]

@@ -1,0 +1,26 @@
+# Nek'zali ga: Keiheivlorga spell 190319 cast 0.4 s before the pull
+# Nek'zali ga: Briafaesga spell 10060 cast 0.3 s before the pull
+# Nek'zali ga: Bogilga spell 365350 cast 0.1 s before the pull
+suffix	enc	id	result	kill_s	prepull	hold_s	openers	opener_median	lust_boss	lust_trash	ready	dmg20_m	deaths
+ga	Nek'zali	24	kill	152.8	-		10/18	2.4	1	0	21/24	80.5	0
+gb	Nek'zali	25	kill	137.5	started,pull	5.0	18/18	0.4	1	0	24/24	68.5	0
+gk	Nek'zali	26	kill	138.2	started,pull	5.0	18/18	0.4	1	0	24/24	71.8	0
+gd	Nek'zali	27	kill	139.9	started,pull	5	18/18	0.3	1	0	24/24	70.2	0
+gp	Nek'zali	28	kill	139.8	started,pull	5.0	18/18	0.4	1	0	24/24	78.0	0
+gn	Nek'zali	29	kill	134.6	started,pull	5.0	18/18	0.3	1	0	24/24	72.2	0
+gf	Nek'zali	30	kill	139.7	started,pull	5.0	18/18	0.3	1	0	24/24	73.2	0
+gh	Nek'zali	31	kill	141.8	started,pull	5.0	18/18	0.4	1	0	24/24	71.2	0
+gj	Nek'zali	32	kill	143.7	started,pull	5.0	18/18	0.4	1	0	24/24	67.4	0
+gc	Nek'zali	33	kill	150.7	started,pull	5.0	17/18	0.5	1	0	24/24	57.6	0
+ga	Twin Fangs	34	kill	199.9	started,pull	5.0	18/18	0.3	1	0	24/24	96.9	0
+gk	Twin Fangs	35	kill	207.2	started,pull	5.0	18/18	0.3	1	0	24/24	95.7	0
+gb	Twin Fangs	36	kill	203.4	started,pull	5.0	18/18	0.3	1	0	24/24	93.7	0
+gd	Twin Fangs	37	kill	206.2	started,pull	5.0	18/18	0.3	1	0	24/24	103.0	0
+gp	Twin Fangs	38	kill	197.3	started,pull	5.0	18/18	0.2	1	0	24/24	95.4	0
+gh	Twin Fangs	39	kill	193.0	started,pull	5.0	18/18	0.3	1	0	24/24	104.2	0
+gn	Twin Fangs	40	kill	200.1	started,pull	5.0	18/18	0.2	1	0	24/24	103.5	1
+gf	Twin Fangs	41	kill	202.2	started,pull	5.0	18/18	0.4	1	0	24/24	95.5	0
+gj	Twin Fangs	42	kill	207.6	started,pull	5.0	18/18	0.3	1	0	24/24	97.6	0
+gc	Twin Fangs	43	kill	204.3	started,pull	5.0	18/18	0.2	1	0	24/24	99.8	0
+# Nek'zali: n=10 kill median 139.9 worst 152.8 | dmg20 median 71.5M worst 57.6M | opener share 0.95 | ready share 0.99 | lust trash 0 boss 10 | deaths 0
+# Twin Fangs: n=10 kill median 202.8 worst 207.6 | dmg20 median 97.3M worst 93.7M | opener share 1.00 | ready share 1.00 | lust trash 0 boss 10 | deaths 1
