@@ -43,8 +43,8 @@ when in_combat and knows(85673) and self_hp_pct <= 50 and power(9) >= 3 and read
 # consumed Divine Purpose) or with two or more enemies within its 8 yards, except while Divine Arbiter waits for a Verdict
 # (aura_stacks(1296661) == 3) or Empyrean Legacy 387178 turns the next Verdict into a Divine Storm, else Templar's Verdict (Final
 # Verdict through its override): SimulationCraft's midnight `ds_castable`.
-# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
-when knows(31884) and ready(31884) and in_combat and victim and not has_aura(31884) and (boss_fight or not is_in_instance) -> cast 31884 self
+# Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
+when knows(31884) and ready(31884) and in_combat and victim and not has_aura(31884) and (not boss_reserve(31884)) -> cast 31884 self
 when knows(343527) and ready(343527) and in_combat and victim -> cast 343527 victim
 # Hammer of Light 427453 (Templar): Wake of Ashes 255937 turns into it for 20 s (427441) and it costs 3 Holy Power, or none
 # under Light's Deliverance 433732; it goes ahead of the 5 Holy Power spenders, as SimulationCraft casts it before Final Verdict.

@@ -38,9 +38,9 @@ when in_combat and knows(22842) and self_hp_pct <= 75 and power(1) >= 100 and no
 when in_combat and knows(192081) and (attackers >= 1 or enemies_within(8) >= 1) and power(1) >= 400 and ready(192081) -> cast 192081
 
 # 6. Short cooldowns: Berserk 50334 / Incarnation 102558, Lunar Beam 204066.
-# Inside an instance Berserk and Incarnation wait for the boss fight (`boss_fight`) unless the bear is in danger; outside an instance they are used as before.
-when in_combat and knows(50334) and enemies_within(8) >= 1 and ready(50334) and (boss_fight or not is_in_instance or self_deadly or self_hp_pct <= 40) -> cast 50334
-when in_combat and knows(102558) and enemies_within(8) >= 1 and ready(102558) and (boss_fight or not is_in_instance or self_deadly or self_hp_pct <= 40) -> cast 102558
+# Inside an instance Berserk and Incarnation are held for the next boss while its pull comes within their cooldown (`boss_reserve`) unless the bear is in danger; outside an instance they are used as before.
+when in_combat and knows(50334) and enemies_within(8) >= 1 and ready(50334) and (not boss_reserve(50334) or self_deadly or self_hp_pct <= 40) -> cast 50334
+when in_combat and knows(102558) and enemies_within(8) >= 1 and ready(102558) and (not boss_reserve(102558) or self_deadly or self_hp_pct <= 40) -> cast 102558
 when in_combat and knows(204066) and enemies_within(8) >= 1 and ready(204066) -> cast 204066
 
 # 7. Ranged opener: Moonfire 8921 (debuff 164812) on a mob out of melee.

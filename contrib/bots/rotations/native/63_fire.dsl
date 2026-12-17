@@ -7,11 +7,16 @@ out_of_melee_rotation 0
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
+# The pre-pull opener (SimulationCraft midnight precombat `pyroblast`): in a boss pull's countdown it is started so
+# it lands at the moment the countdown times the openers to (`prepull_opener`), on the boss (`prepull_target`).
+when knows(11366) and ready(11366) and not in_combat and not is_moving and prepull_opener(11366) -> cast 11366 prepull_target
+
 # The raid haste spell at a raid boss (at least 80 M maximum health; raid finder trash and adds stay under 50 M), while the
 # bot carries no exhaustion aura: Sated 57724, Exhaustion 57723, Temporal Displacement 80354, Exhaustion 390435,
 # Fatigued 264689, Insanity 95809. Only the group's raid haste caster casts it (`lust_caster`: the first of mage, shaman, evoker
-# on the map, none while a member is exhausted), so one cast serves the raid.
-when knows(80353) and ready(80353) and in_combat and lust_caster and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 80353
+# on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
+# of the instance is left (`boss_reserve`).
+when knows(80353) and ready(80353) and in_combat and lust_caster and not boss_reserve(80353) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 80353
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl
@@ -48,9 +53,9 @@ when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >=
 # 3 + 999 * !talent.fuel_the_fire). Fireball is the filler; Fire Blast turns Heating Up 48107 into Hot Streak!.
 # The engine starts no rule while the bot casts, so Fire Blast fires between casts instead of `use_while_casting`.
 # Combustion on cooldown in a boss fight (`boss_fight`); outside an instance also at a boss-size target or a pack. Inside a
-# dungeon or raid it waits for the boss like Arcane Surge, so a raid boss pull opens with it instead of finding it spent
-# on the trash before the pull.
-when knows(190319) and self_level >= 29 and ready(190319) and in_combat and victim and not has_aura(190319) and (boss_fight or (not is_in_instance and (victim_max_hp >= 5000000 or target_enemies_within(8) >= 3))) -> cast 190319
+# dungeon or raid it is held for the next boss while its pull comes within the cooldown (`boss_reserve`), so a raid boss
+# pull opens with it instead of finding it spent on the trash before the pull.
+when knows(190319) and self_level >= 29 and ready(190319) and in_combat and victim and not has_aura(190319) and (boss_fight or (is_in_instance and not boss_reserve(190319)) or (not is_in_instance and (victim_max_hp >= 5000000 or target_enemies_within(8) >= 3))) -> cast 190319
 # Meteor inside Combustion, or on cooldown when Combustion is more than 30 s away.
 when knows(153561) and ready(153561) and in_combat and victim and (has_aura(190319) or not knows(190319) or cd_remaining(190319) > 30000) -> cast 153561
 # Hot Streak! (and Hyperthermia 383874): Flamestrike at 3+ enemies with Fuel the Fire, else Pyroblast.

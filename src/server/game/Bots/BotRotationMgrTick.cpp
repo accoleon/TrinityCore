@@ -5474,6 +5474,25 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         if (result == SPELL_CAST_OK)
             NoteConjureCast(bot, spellId);
+        // A raid haste spell or a cooldown of a minute or more cast in an instance: whether it was a boss fight and
+        // whether the pre-pull phase's opener row cast it (the cooldown reserve's and the opener's measure).
+        if (result == SPELL_CAST_OK && bot->GetMap() && bot->GetMap()->Instanceable())
+        {
+            static constexpr uint32 hasteSpells[] = { 80353, 2825, 32182, 390386, 264667 };
+            bool const haste = std::find(std::begin(hasteSpells), std::end(hasteSpells), castId) != std::end(hasteSpells);
+            uint32 const cooldownMs = std::max(castInfo->RecoveryTime, castInfo->CategoryRecoveryTime);
+            bool const opener = rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_PrePullOpener);
+            if (haste || cooldownMs >= 60000 || opener)
+            {
+                InstanceScript const* const instance = bot->GetInstanceScript();
+                Unit* const victimNow = bot->GetVictim();
+                FightSpan(BotEvent("Combat", "cooldown", "cast").Bot(bot), bot).UInt("spell", castId).UInt("line", rule.Line)
+                    .Bool("haste", haste).Bool("opener", opener).UInt("cooldown_ms", cooldownMs)
+                    .Bool("encounter", instance && instance->IsEncounterInProgress()).Bool("in_combat", bot->IsInCombat())
+                    .UInt("target_entry", castTarget->ToCreature() ? castTarget->GetEntry() : 0)
+                    .UInt("victim_entry", victimNow && victimNow->ToCreature() ? victimNow->GetEntry() : 0).Emit();
+            }
+        }
         // A cast started while the bot walks: what its walk is spent on.
         if (result == SPELL_CAST_OK && bot->isMoving() && bot->IsInCombat())
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "moving_cast").UInt("spell", castId)

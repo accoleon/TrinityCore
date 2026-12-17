@@ -17,6 +17,7 @@
 
 #include "BotDungeonMgr.h"
 #include "BotInstanceController.h"
+#include "BotPrePull.h"
 #include "BotEventLog.h"
 #include "BotWalkValidator.h"
 #include "BotAI.h"
@@ -61,6 +62,7 @@
 #include "LootItemType.h"
 #include <chrono>
 #include "Map.h"
+#include "MiscPackets.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
 #include "MoveSpline.h"
@@ -458,6 +460,19 @@ namespace
     /// How long the puller waits between pulls for its healers' `ready` (a Conjured Mana Bun takes a healer
     /// from a quarter of its mana to full in about 20 s).
     constexpr uint32 BOT_DUNGEON_HEALER_HOLD_MS = 45000;
+
+    /// The pre-pull countdown before a boss pull: the group countdown the members see and time their openers to.
+    constexpr uint32 BOT_DUNGEON_PREPULL_COUNTDOWN_S = 5;
+    /// A countdown that never reaches its end (the puller is stuck between holds) is dropped after this long.
+    constexpr uint32 BOT_DUNGEON_PREPULL_STALE_MS = 30000;
+    /// The openers land this long after the puller's walk into melee reach, so the puller's first threat comes first.
+    constexpr uint32 BOT_DUNGEON_PREPULL_LAND_SLACK_MS = 400;
+    /// The longest walk the land moment allows for (a boss pulled from far off is opened by a ranged pull).
+    constexpr uint32 BOT_DUNGEON_PREPULL_WALK_MAX_MS = 6000;
+    /// How often the puller re-reads the next boss of the guide for the cooldown reserve.
+    constexpr uint32 BOT_DUNGEON_NEXT_BOSS_REFRESH_MS = 2000;
+    /// The reach the next boss's live creature is searched in round the puller.
+    constexpr float BOT_DUNGEON_NEXT_BOSS_SEARCH_YD = 400.0f;
     // --- the wipe cascade ----------------------------------
     //
     // The reference's own tuning, ported as defaults (its wipe pair is hardcoded):
@@ -2251,6 +2266,111 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
     run.HealerHoldSinceMs = 0;
     run.HealerHoldSpentPull = run.Pulls;
     return false;
+}
+
+bool BotDungeonMgr::PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 now, bool movementOverridden)
+{
+    if (run.Wipe || run.Ending || run.PrePullDone == boss->GetGUID())
+        return false;
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return false;
+
+    auto const clear = [&run]()
+    {
+        run.PrePullBoss = ObjectGuid::Empty;
+        run.PrePullStartMs = 0;
+        run.PrePullEndMs = 0;
+        run.PrePullLandMs = 0;
+    };
+
+    // A fight on the party ends the phase: the pull goes ahead as the fight stands.
+    uint32 members = 0;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
+            continue;
+        ++members;
+        if (member->IsInCombat())
+        {
+            if (run.PrePullBoss == boss->GetGUID())
+                RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "aborted").Str("why", "in_combat")
+                    .UInt("entry", boss->GetEntry()).Str("name", boss->GetName()).Str("member", member->GetName())
+                    .Real("seconds", getMSTimeDiff(run.PrePullStartMs, now) / 1000.0).Emit();
+            run.PrePullDone = boss->GetGUID();
+            clear();
+            return false;
+        }
+    }
+
+    if (run.PrePullBoss != boss->GetGUID() || !run.PrePullEndMs
+        || getMSTimeDiff(run.PrePullStartMs, now) >= BOT_DUNGEON_PREPULL_STALE_MS)
+    {
+        run.PrePullBoss = boss->GetGUID();
+        run.PrePullStartMs = now ? now : 1;
+        run.PrePullEndMs = run.PrePullStartMs + BOT_DUNGEON_PREPULL_COUNTDOWN_S * IN_MILLISECONDS;
+        // The puller walks from where it holds into melee reach of the boss after the countdown; the openers land then.
+        float const walkYd = std::max(0.0f, bot->GetExactDist2d(boss) - bot->GetMeleeRange(boss));
+        run.PrePullLandMs = BotPrePull::LandMs(run.PrePullStartMs, BOT_DUNGEON_PREPULL_COUNTDOWN_S * IN_MILLISECONDS, walkYd,
+            bot->GetSpeed(MOVE_RUN), BOT_DUNGEON_PREPULL_WALK_MAX_MS, BOT_DUNGEON_PREPULL_LAND_SLACK_MS);
+
+        // The group countdown a player sees (`/countdown`): the same timer a member's own countdown starts.
+        group->StartCountdown(CountdownTimerType::PlayerCountdown, Seconds(BOT_DUNGEON_PREPULL_COUNTDOWN_S));
+        WorldPackets::Misc::StartTimer timer;
+        timer.Type = CountdownTimerType::PlayerCountdown;
+        timer.TotalTime = Seconds(BOT_DUNGEON_PREPULL_COUNTDOWN_S);
+        timer.TimeLeft = Seconds(BOT_DUNGEON_PREPULL_COUNTDOWN_S);
+        timer.PlayerGuid = bot->GetGUID();
+        group->BroadcastPacket(timer.Write(), false);
+
+        RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "started").UInt("entry", boss->GetEntry())
+            .Str("name", boss->GetName()).Str("guid", boss->GetGUID().ToString()).UInt("countdown_s", BOT_DUNGEON_PREPULL_COUNTDOWN_S)
+            .UInt("land_ms", run.PrePullLandMs - run.PrePullStartMs).Real("walk_yd", walkYd).UInt("members", members).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' pre-pull: countdown {} s on {} '{}' ({} members), openers land {} ms after it starts",
+            bot->GetName(), BOT_DUNGEON_PREPULL_COUNTDOWN_S, boss->GetEntry(), boss->GetName(), members,
+            run.PrePullLandMs - run.PrePullStartMs);
+    }
+
+    if (int32(now - run.PrePullEndMs) < 0)
+    {
+        KeepGuideClocks(run, now);
+        HoldAnchor(bot, movementOverridden);
+        return true;
+    }
+
+    // The countdown is over: the puller opens on the boss; `PrePullLandMs` stays for the openers until the fight is on.
+    RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "pull").UInt("entry", boss->GetEntry())
+        .Str("name", boss->GetName()).Real("seconds", getMSTimeDiff(run.PrePullStartMs, now) / 1000.0)
+        .Real("boss_yd", bot->GetExactDist2d(boss)).Emit();
+    TC_LOG_INFO("bots", "Bot '{}' pre-pull: countdown over, pulling {} '{}'", bot->GetName(), boss->GetEntry(), boss->GetName());
+    run.PrePullDone = boss->GetGUID();
+    run.PrePullEndMs = 0;
+    return false;
+}
+
+bool BotDungeonMgr::PrePullOf(Player* bot, ObjectGuid& boss, uint32& landMs) const
+{
+    BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
+    if (!run || run->PrePullBoss.IsEmpty() || !run->PrePullLandMs)
+        return false;
+    if (int32(getMSTime() - run->PrePullLandMs) > 2000)
+        return false;
+    boss = run->PrePullBoss;
+    landMs = run->PrePullLandMs;
+    return true;
+}
+
+bool BotDungeonMgr::NextBossOf(Player* bot, float& distanceYd, uint32& bossEntry) const
+{
+    BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
+    if (!run || !run->Guided || !run->NextBossKnown)
+        return false;
+    bossEntry = run->NextBossEntry;
+    distanceYd = run->NextBossHasPoint && bot->GetMapId() == run->MapId
+        ? bot->GetExactDist2d(run->NextBossX, run->NextBossY) : 0.0f;
+    return true;
 }
 
 bool BotDungeonMgr::IsRunFinished(Player* bot) const
@@ -4555,6 +4675,39 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 }
             }
 
+    // The next boss of the guide, for the members' cooldown reserve (`NextBossOf`).
+    if (run.Guided && run.Guide && (!run.NextBossRefreshMs || getMSTimeDiff(run.NextBossRefreshMs, now) >= BOT_DUNGEON_NEXT_BOSS_REFRESH_MS))
+    {
+        run.NextBossRefreshMs = now ? now : 1;
+        run.NextBossKnown = false;
+        run.NextBossHasPoint = false;
+        run.NextBossEntry = 0;
+        if (BotGuideStep const* const current = CurrentGuideStep(run))
+            for (BotGuideStep const& step : run.Guide->Steps)
+            {
+                if (step.Order < current->Order || step.Action != BotGuideAction::Kill || !step.NpcId)
+                    continue;
+                uint32 const state = KillStepBossState(bot, run, step);
+                if (state == uint32(TO_BE_DECIDED) || state == uint32(DONE))
+                    continue;
+                run.NextBossKnown = true;
+                run.NextBossEntry = step.NpcId;
+                if (Creature const* const live = bot->FindNearestCreature(step.NpcId, BOT_DUNGEON_NEXT_BOSS_SEARCH_YD))
+                {
+                    run.NextBossHasPoint = true;
+                    run.NextBossX = live->GetPositionX();
+                    run.NextBossY = live->GetPositionY();
+                }
+                else if (step.HasWorldCoordinate && step.InstanceMap == run.MapId)
+                {
+                    run.NextBossHasPoint = true;
+                    run.NextBossX = step.WorldX;
+                    run.NextBossY = step.WorldY;
+                }
+                break;
+            }
+    }
+
     float const pullRangeYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
     uint32 const pullRange = uint32(pullRangeYards);
 
@@ -5315,6 +5468,16 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.PatrolWaitTotalSinceMs = 0;
     run.PatrolWaitDone.clear();
     run.PatrolInPack.clear();
+
+    // A boss pull opens after the pre-pull phase: the countdown, the members' openers timed to land at the pull.
+    if (std::string_view(picker) != "engaged")
+        if (Creature* const boss = target->ToCreature(); boss && IsEncounterBoss(boss) && !boss->IsInCombat()
+            && PrePullHolds(bot, run, boss, now, movementOverridden))
+        {
+            if (run.Guided)
+                run.GuideProgressMs = now;
+            return false;
+        }
 
     // The pack the pull commits to holds only the creatures the puller can reach - the head's own reach
     // test, once per commit, on every other member (the creatures already fighting the party are kept: they are in

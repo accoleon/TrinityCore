@@ -7,12 +7,17 @@ out_of_melee_rotation 0
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
+# The pre-pull opener (SimulationCraft midnight precombat `stormkeeper`, a buff on the shaman): in a boss pull's countdown it is started so
+# it lands at the moment the countdown times the openers to (`prepull_opener`), on the boss (`prepull_target`).
+when knows(191634) and ready(191634) and not in_combat and not is_moving and not has_aura(191634) and prepull_opener(191634) -> cast 191634
+
 # The raid haste spell at a raid boss (at least 80 M maximum health; raid finder trash and adds stay under 50 M), while the
 # bot carries no exhaustion aura: Sated 57724, Exhaustion 57723, Temporal Displacement 80354, Exhaustion 390435,
 # Fatigued 264689, Insanity 95809. Only the group's raid haste caster casts it (`lust_caster`: the first of mage, shaman, evoker
-# on the map, none while a member is exhausted), so one cast serves the raid.
-when knows(2825) and ready(2825) and in_combat and lust_caster and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 2825
-when knows(32182) and ready(32182) and in_combat and lust_caster and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 32182
+# on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
+# of the instance is left (`boss_reserve`).
+when knows(2825) and ready(2825) and in_combat and lust_caster and not boss_reserve(2825) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 2825
+when knows(32182) and ready(32182) and in_combat and lust_caster and not boss_reserve(32182) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 32182
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl

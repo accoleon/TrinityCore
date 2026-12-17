@@ -7,6 +7,10 @@ out_of_melee_rotation 0
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
+# The pre-pull opener (SimulationCraft midnight precombat `wrath`): in a boss pull's countdown it is started so
+# it lands at the moment the countdown times the openers to (`prepull_opener`), on the boss (`prepull_target`).
+when knows(190984) and ready(190984) and not in_combat and not is_moving and prepull_opener(190984) -> cast 190984 prepull_target
+
 include _shared/recovery.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_druid.dsl
@@ -36,8 +40,8 @@ when knows(93402) and ready(93402) and in_combat and target_aura_remaining(16481
 # on Nek'zali and the Echo of Jawae about every 21 s and never on the walking adds.
 when knows(8921) and ready(8921) and in_combat and victim_max_hp >= max_hp * 20 and target_aura_remaining(164812) <= 4800 -> cast 8921
 when knows(205636) and ready(205636) and in_combat and not own_aura_up(205636) and not weapon_imbued(205636) and not poison_class_up(205636) and not heal_not_needed(205636) and not dot_still_running(205636) -> cast 205636
-# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
-when knows(194223) and ready(194223) and in_combat and not own_aura_up(194223) and not weapon_imbued(194223) and not poison_class_up(194223) and not heal_not_needed(194223) and not dot_still_running(194223) and (boss_fight or not is_in_instance) -> cast 194223
+# Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
+when knows(194223) and ready(194223) and in_combat and not own_aura_up(194223) and not weapon_imbued(194223) and not poison_class_up(194223) and not heal_not_needed(194223) and not dot_still_running(194223) and (not boss_reserve(194223)) -> cast 194223
 # Fury of Elune is held for an Eclipse (Lunar 48518 or Solar 48517): the Eclipse's Arcane bonus and Incarnation's
 # raise every beam tick, and retail casts every Fury of Elune inside one.
 when knows(202770) and ready(202770) and in_combat and (has_aura(48518) or has_aura(48517)) and target_enemies_within(8) >= 1 and not own_aura_up(202770) and not weapon_imbued(202770) and not poison_class_up(202770) and not heal_not_needed(202770) and not dot_still_running(202770) -> cast 202770
@@ -47,7 +51,7 @@ when knows(191034) and ready(191034) and in_combat and affordable(191034) and ta
 # The Eclipse button is pressed only when no Eclipse is up: a press during an Eclipse (or Incarnation's) restarts it
 # at 15 s and spends a charge, while holding it banks the charge (Improved Eclipse: two) for the next window.
 when knows(1233346) and ready(1233346) and in_combat and not has_aura(48518) and not has_aura(48517) and not own_aura_up(1233346) and not weapon_imbued(1233346) and not poison_class_up(1233346) and not heal_not_needed(1233346) and not dot_still_running(1233346) -> cast 1233346
-when knows(391528) and ready(391528) and in_combat and not own_aura_up(391528) and not weapon_imbued(391528) and not poison_class_up(391528) and not heal_not_needed(391528) and not dot_still_running(391528) and (boss_fight or not is_in_instance) -> cast 391528
+when knows(391528) and ready(391528) and in_combat and not own_aura_up(391528) and not weapon_imbued(391528) and not poison_class_up(391528) and not heal_not_needed(391528) and not dot_still_running(391528) and (not boss_reserve(391528)) -> cast 391528
 when knows(88747) and ready(88747) and in_combat and not own_aura_up(88747) and not weapon_imbued(88747) and not poison_class_up(88747) and not heal_not_needed(88747) and not dot_still_running(88747) -> cast 88747
 when knows(274281) and ready(274281) and in_combat and not own_aura_up(274281) and not weapon_imbued(274281) and not poison_class_up(274281) and not heal_not_needed(274281) and not dot_still_running(274281) -> cast 274281
 # Starweaver: Starweaver's Warp 393942 makes the next Starfall free - it is spent on Starfall ahead of Starsurge
