@@ -1,0 +1,14 @@
+# Twin Fangs v: Keiheivlorlv spell 190319 cast 0.0 s before the pull
+suffix	enc	id	result	kill_s	prepull	hold_s	openers	opener_median	lust_boss	lust_trash	ready	dmg20_m	deaths
+u	Nek'zali	31	kill	142.9	started,pull	5.0	18/18	0.3	1	0	24/24	69.0	0
+v	Nek'zali	32	kill	140.7	started,pull	5.0	18/18	0.3	1	0	24/24	69.2	0
+w	Nek'zali	33	kill	143.1	started,pull	5.0	18/18	0.4	1	0	24/24	69.3	0
+y	Nek'zali	34	kill	139.9	started,pull	5.0	18/18	0.4	1	0	24/24	71.6	0
+x	Nek'zali	35	kill	146.5	started,pull	5.0	18/18	0.4	1	0	24/24	68.2	0
+u	Twin Fangs	36	interrupted	101.6	started,pull	5.0	18/18	0.3	1	0	24/24	87.1	0
+v	Twin Fangs	37	interrupted	95.6	started,pull	5.0	18/18	0.3	1	0	23/24	90.0	0
+w	Twin Fangs	38	interrupted	37.7	started,pull	5.0	18/18	0.3	1	0	24/24	88.4	0
+y	Twin Fangs	39	interrupted	35.8	started,pull	5.0	18/18	0.4	1	0	24/24	83.7	0
+x	Twin Fangs	40	interrupted	9.7	started,pull	5.0	18/18	0.2	1	0	24/24	36.1	0
+# Nek'zali: n=5 kill median 142.9 worst 146.5 | dmg20 median 69.2M worst 68.2M | opener share 1.00 | ready share 1.00 | lust trash 0 boss 5 | deaths 0
+# Twin Fangs: n=5 kill median 37.7 worst 101.6 | dmg20 median 87.1M worst 36.1M | opener share 1.00 | ready share 0.99 | lust trash 0 boss 5 | deaths 0
