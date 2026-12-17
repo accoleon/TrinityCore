@@ -3481,12 +3481,12 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
     // kills: the first Noxious Slick on a player 5.85 to 6.5 s after the energy fills, on players standing still, often two
     // or three at once; no player takes Submerge damage).
     static constexpr Milliseconds SlickDelay = 5800ms;
-    // The impacts' rings show on the platform SlickRingDelay after the submerge, until the venom lands in them (the guide
-    // video: no ring at the submerge, the first rings 2.2-2.7 s after it, all of them shown 2 s before the venom lands; the
-    // retail raid finder players stand still until ~165.5 s and step out of the rings before the slick forms).
+    // Each impact's Noxious Slick (areatrigger 44108) appears SlickRingDelay after the submerge as the ring the venom falls
+    // into and coats the platform SlickDelay after it (the guide video: no ring at the submerge, the first rings 2.2-2.7 s
+    // after it, the venom landing in them ~3.3 s later; retail raid finder players stand still until ~165.5 s and step out
+    // of the rings before the first Noxious Slick at 168.35-169.03 s). Until the venom lands the area lays nothing
+    // (at_venomous_abyss_ground, GroundEffect::FormingMs).
     static constexpr Milliseconds SlickRingDelay = 2500ms;
-    // The ring of an impact: a custom areatrigger with no action, drawn with Submerge's visual, the impact's 6 yd.
-    static constexpr uint32 SlickRingAreaTrigger = 44108;
     static constexpr float PlatformZ = 468.4f;
     static constexpr uint32 NoxiousSlickAreaTrigger = 44108;
     static constexpr uint32 SPELL_NOXIOUS_SLICK = 1309471;
@@ -3569,6 +3569,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
         _emergenceHits.clear();
         RemovePlayerAuras();
         DespawnSurge();
+        me->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
         _corner = 0;
         Position const spawn = SpawnPosition();
         if (me->GetHomePosition().GetExactDist2d(spawn) > 1.0f)
@@ -3597,8 +3598,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
         return pos;
     }
 
-    // Submerge: the venom showers this twin's side of `corner`; each impact forms Noxious Slick where it lands on the platform
-    // SlickDelay later (FormSlicks).
+    // Submerge: the venom showers this twin's side of `corner`; each impact's Noxious Slick shows as a ring SlickRingDelay
+    // later and coats the platform there SlickDelay after the submerge (ShowSlickRings).
     void ShowerCorner(uint32 corner)
     {
         _slickPoints.clear();
@@ -3620,36 +3621,24 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
             me->GetName(), me->GetEntry(), cast, corner, center.GetPositionX(), center.GetPositionY()));
     }
 
-    // The rings of the submerge's impacts: each impact's point is marked on the platform until the venom lands there, and is
-    // announced to the bots as a ground impact of Submerge's radius landing with the slick.
+    // The submerge's impacts form their Noxious Slick areas (areatrigger 44108, until the encounter ends): each shows as the
+    // ring the venom falls into and lays the slick when it lands; each is announced to the bots as a ground impact of
+    // Submerge's radius landing then.
     void ShowSlickRings()
     {
         SpellInfo const* submerge = sSpellMgr->GetSpellInfo(SPELL_SUBMERGE, me->GetMap()->GetDifficultyID());
         SpellCastVisual const visual = { submerge ? me->GetCastSpellXSpellVisualId(submerge) : 0u, 0 };
         float const radius = BotHazard::GetAreaSpellRadius(SPELL_SUBMERGE, me);
         uint32 const landsInMs = uint32((SlickDelay - SlickRingDelay).count());
-        uint32 shown = 0;
+        uint32 formed = 0;
         for (Position const& pos : _slickPoints)
         {
             BotHazard::NotePendingImpact(me, pos.GetPositionX(), pos.GetPositionY(), radius, SPELL_SUBMERGE, landsInMs);
-            if (AreaTrigger::CreateAreaTrigger({ SlickRingAreaTrigger, true }, pos, int32(landsInMs), me, nullptr, visual, submerge))
-                ++shown;
-        }
-        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Submerge: {} impact ring(s) of {:.1f} yd shown, the venom lands in {} ms",
-            me->GetName(), me->GetEntry(), shown, radius, landsInMs));
-    }
-
-    // The Noxious Slick (areatrigger 44108, until the encounter ends) where each of the submerge's impacts lands.
-    void FormSlicks()
-    {
-        SpellInfo const* submerge = sSpellMgr->GetSpellInfo(SPELL_SUBMERGE, me->GetMap()->GetDifficultyID());
-        SpellCastVisual const visual = { submerge ? me->GetCastSpellXSpellVisualId(submerge) : 0u, 0 };
-        uint32 formed = 0;
-        for (Position const& pos : _slickPoints)
             if (AreaTrigger::CreateAreaTrigger({ NoxiousSlickAreaTrigger, false }, pos, -1, me, nullptr, visual, submerge))
                 ++formed;
-        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Submerge: the venom lands, {} Noxious Slick(s) formed",
-            me->GetName(), me->GetEntry(), formed));
+        }
+        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Submerge: {} Noxious Slick ring(s) of {:.1f} yd formed, the venom lands in {} ms",
+            me->GetName(), me->GetEntry(), formed, radius, landsInMs));
         _slickPoints.clear();
     }
 
@@ -4148,6 +4137,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                              EVENT_CAUSTIC_SPLASH })
                         events.CancelEvent(pending);
                     LogStage(me, DATA_TWIN_FANGS, "Stage One", "Submerge");
+                    // Under the venom the twins cannot be attacked until they rise (retail raid finder kills: the raid's
+                    // damage events fall from 130-200 a second before the submerge to 36-80 a second until the emergence).
+                    me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
                     ShowerCorner(_corner);
                     events.ScheduleEvent(EVENT_SLICK_RINGS, SlickRingDelay);
                     events.ScheduleEvent(EVENT_NOXIOUS_SLICK, SlickDelay);
@@ -4158,7 +4150,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                     ShowSlickRings();
                     break;
                 case EVENT_NOXIOUS_SLICK:
-                    FormSlicks();
+                    LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Submerge: the venom lands in the Noxious Slick rings",
+                        me->GetName(), me->GetEntry()));
                     break;
                 case EVENT_ENERGY_RESUME:
                     _energyMs = 0;
@@ -4175,6 +4168,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                     }
                     break;
                 case EVENT_SUBMERGE_END:
+                    me->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
                     LogStage(me, DATA_TWIN_FANGS, "Submerge", "Stage One");
                     events.ScheduleEvent(EVENT_ENERGY_RESUME, SetsAfterSubmerge);
                     // Both twins come up beside the next corner: Ithraz there at once, Vexhul after Vile Flood.
@@ -6864,7 +6858,7 @@ class spell_ithraz_coiling_ichor : public AuraScript
 
 // 1308556 - Submerge: an impact of the twins' venom. It strikes no player (retail raid finder, normal and heroic kills log
 // no Submerge event, while players stand where its Noxious Slick forms), and its Noxious Slick forms when the venom lands,
-// laid by boss_twin_fangs (FormSlicks), not at the cast.
+// laid by boss_twin_fangs (ShowSlickRings), not at the cast.
 class spell_twin_fangs_submerge : public SpellScript
 {
     void FilterTargets(std::list<WorldObject*>& targets)
@@ -6991,6 +6985,7 @@ struct GroundEffect
     bool FromCaster;      // the destination only gives the direction: the areatrigger starts at the caster
     bool EnemiesOnly;     // the caster is hostile to the players inside (false: a neutral object)
     bool EncounterBound;  // removed when the caster is gone or the encounter is not in progress
+    uint32 FormingMs = 0; // from its creation the area lays nothing for this long (shown, not yet landed)
 };
 
 constexpr GroundEffect GroundEffects[] =
@@ -7005,7 +7000,7 @@ constexpr GroundEffect GroundEffects[] =
     { 42488, DATA_TWIN_FANGS,         0,       0, 1290878,    1000, false, true,  false },
     { 42654, DATA_TWIN_FANGS,         0,       0, 1290878,    1000, false, true,  false },
     // Submerge: the Noxious Slick left by each impact
-    { 44108, DATA_TWIN_FANGS,   1309471,       0,       0,       0, false, true,  true },
+    { 44108, DATA_TWIN_FANGS,   1309471,       0,       0,       0, false, true,  true, 3300 },
     // Bouncy Mushroom
     { 43347, DATA_LOST_EXPLORERS, 1299854,     0,       0,       0, false, false, true },
     // Zul'jan: an Axegrinder's spin
@@ -7028,6 +7023,7 @@ struct at_venomous_abyss_ground : AreaTriggerAI
         for (GroundEffect const& effect : GroundEffects)
             if (effect.CreatePropertiesId == id)
                 _effect = &effect;
+        _formingMs = _effect ? _effect->FormingMs : 0;
     }
 
     void OnCreate(Spell const* creatingSpell) override
@@ -7086,6 +7082,13 @@ struct at_venomous_abyss_ground : AreaTriggerAI
         }
 
         LogEdge(caster, unit, "enters");
+        // Still forming: the template action's spell is taken back; the area lays it when the venom lands (OnUpdate).
+        if (_formingMs > 0)
+        {
+            if (_effect->LoggedSpell)
+                unit->RemoveAurasDueToSpell(_effect->LoggedSpell, caster->GetGUID());
+            return;
+        }
         if (_effect->ExtraSpell == SPELL_ETERNAL_VENOM)
             GrantEternalVenom(caster, unit, _effect->LoggedSpell, true, true);
         else if (_effect->ExtraSpell)
@@ -7137,6 +7140,25 @@ struct at_venomous_abyss_ground : AreaTriggerAI
             }
         }
 
+        // The venom lands: the players standing in the area take its spell as they would entering it.
+        if (_formingMs > 0 && caster)
+        {
+            _formingMs = _formingMs > diff ? _formingMs - diff : 0;
+            if (_formingMs == 0 && _effect->LoggedSpell)
+            {
+                GuidUnorderedSet const inside = at->GetInsideUnits();
+                for (ObjectGuid const& guid : inside)
+                {
+                    Player* player = ObjectAccessor::GetPlayer(*at, guid);
+                    if (!player || !caster->IsValidAttackTarget(player))
+                        continue;
+                    caster->CastSpell(player, _effect->LoggedSpell, Triggered());
+                    LogAbility(caster, _effect->BossId, _effect->LoggedSpell, player, Trinity::StringFormat("areatrigger {}, landed on the player in it",
+                        _effect->CreatePropertiesId));
+                }
+            }
+        }
+
         if (!_effect->TickSpell || !caster)
             return;
 
@@ -7176,6 +7198,7 @@ private:
     GroundEffect const* _effect = nullptr;
     bool _replaced = false;
     uint32 _tick = 0;
+    uint32 _formingMs = 0;
     std::set<ObjectGuid> _logged;
 };
 

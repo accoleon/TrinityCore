@@ -2036,7 +2036,11 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
         // does not: the walk round that shape starts inside the one being left, or runs through it.
         float const postureRank = spot.KeepsPosture ? 0.0f : 10000.0f;
         float const crossRank = WalkCrossesOtherShape(query, x, y) ? 1000.0f : 0.0f;
-        ranked.push_back({ postureRank + crossRank + spot.Travel - bonus, spot });
+        // With no victim, a spot that takes the bot more than TOWARD_SLACK_YD farther from its group comes after every
+        // spot that does not.
+        float const awayRank = query.HasToward && std::hypot(x - query.TowardX, y - query.TowardY)
+            > std::hypot(query.BotX - query.TowardX, query.BotY - query.TowardY) + TOWARD_SLACK_YD ? 500.0f : 0.0f;
+        ranked.push_back({ postureRank + crossRank + awayRank + spot.Travel - bonus, spot });
     };
 
     // Today's point first: its direction is the one the manoeuvre has always used.
