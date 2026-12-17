@@ -1,0 +1,5 @@
+tests binary at slice/i1777i 3c0d82cf4c (code), BUILD_TESTING=1 build in /build/.dev-loop-tests of wow-i1777i-builder (dev-loop cmake arguments plus -DBUILD_TESTING=1, TOOLS=0)
+$ tests
+All tests passed (3350 assertions in 213 test cases)
+
+whole worldserver: ./dev-loop.sh --stack i1777i built and deployed it; running revision ok: i1777i runs 3c0d82cf4c52
