@@ -242,3 +242,35 @@ TEST_CASE("Escape chooser: a melee damage dealer's spot is behind its target", "
     CHECK(std::fabs(std::atan2(spot.Y, spot.X)) >= float(M_PI) - float(M_PI_4) - 0.001f);
     CHECK(std::hypot(spot.X, spot.Y - 5.0f) > 3.0f + COMBAT_SPOT_CLEARANCE);
 }
+
+TEST_CASE("Escape chooser: an announced impact's toward point takes the bot through the field toward it, not to the open side behind", "[bothazard]")
+{
+    // A field of forming impacts between the bot and the toward point (the platform's centre at x 605), the open tip behind it.
+    EscapeQuery query;
+    query.BotX = 676.0f;
+    query.BotY = -2.0f;
+    for (auto const& [x, y] : { std::pair{ 676.0f, -2.0f }, { 668.0f, -2.0f }, { 668.0f, 8.0f }, { 668.0f, -12.0f }, { 660.0f, 3.0f },
+             { 660.0f, -7.0f }, { 676.0f, 10.0f }, { 676.0f, -14.0f }, { 652.0f, -2.0f } })
+        query.Shapes.push_back(Ground(x, y, 7.5f));
+
+    // With the group's centre on the field: the nearest open spot is the tip, behind the field.
+    query.HasToward = true;
+    query.TowardX = 670.0f;
+    query.TowardY = 0.0f;
+    EscapeChoice const group = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(group.Safe.empty());
+    CHECK(group.Safe.front().X > 676.0f);
+
+    // With the impact's toward point: a spot nearer to it than the bot, past the field if it must.
+    query.TowardImpact = true;
+    query.TowardX = 605.0f;
+    query.TowardY = 2.0f;
+    EscapeChoice const toward = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(toward.Safe.empty());
+    EscapeSpot const& spot = toward.Safe.front();
+    CHECK(std::hypot(spot.X - 605.0f, spot.Y - 2.0f) < std::hypot(676.0f - 605.0f, -2.0f - 2.0f));
+    CHECK(spot.X < 676.0f);
+    CHECK(spot.Travel <= TOWARD_IMPACT_RING_YD + 0.1f);
+    for (EscapeShape const& shape : query.Shapes)
+        CHECK(std::hypot(spot.X - shape.X, spot.Y - shape.Y) > shape.Radius);
+}
