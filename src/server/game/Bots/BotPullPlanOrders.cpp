@@ -110,16 +110,18 @@ namespace
     /// The nearest living boss of an encounter policy on \a map with a declared pull timeline.
     Creature* FindPlannedBoss(Player* anchor, Map const* map)
     {
+        Creature* nearest = nullptr;
         for (BotEncounter::Policy const& policy : BotEncounter::Policies())
         {
             if (policy.MapId != map->GetId())
                 continue;
             for (uint32 const entry : policy.BossEntries)
                 if (Creature* const boss = anchor->FindNearestCreature(entry, BOT_PULL_PLAN_SEARCH_YD, true))
-                    if (boss->AI() && dynamic_cast<ScriptedPullTimeline const*>(boss->AI()))
-                        return boss;
+                    if (boss->AI() && dynamic_cast<ScriptedPullTimeline const*>(boss->AI())
+                        && (!nearest || anchor->GetDistance(boss) < anchor->GetDistance(nearest)))
+                        nearest = boss;
         }
-        return nullptr;
+        return nearest;
     }
 
     BotPullPlan::EntryKind EntryKindOf(BotOrder::OrderKind kind)
@@ -605,7 +607,7 @@ namespace BotPullPlanOrders
                 party.SearchMs = now + 600000;
                 continue;
             }
-            ScriptedPullTimeline const* const timeline = boss->AI() ? dynamic_cast<ScriptedPullTimeline const*>(boss->AI()) : nullptr;
+            ScriptedPullTimeline const* timeline = boss->AI() ? dynamic_cast<ScriptedPullTimeline const*>(boss->AI()) : nullptr;
             if (!timeline)
                 continue;
             bool const engaged = boss->IsEngaged();
@@ -621,6 +623,23 @@ namespace BotPullPlanOrders
                     party.Boss = bossGuid;
                     party.BossEntry = bossEntry;
                     continue;
+                }
+                // A party walking past one planned boss to another plans the encounter it comes nearer.
+                if (members.Anchor && now >= party.SearchMs)
+                {
+                    party.SearchMs = now + BOT_PULL_PLAN_SEARCH_MS;
+                    Creature* const nearer = FindPlannedBoss(members.Anchor, map);
+                    if (nearer && PolicyOfBoss(nearer->GetMapId(), nearer->GetEntry()) != PolicyOfBoss(boss->GetMapId(), boss->GetEntry()))
+                    {
+                        party = BotPullPlanBoard::Party();
+                        party.SearchMs = now + BOT_PULL_PLAN_SEARCH_MS;
+                        party.Boss = nearer->GetGUID();
+                        party.BossEntry = nearer->GetEntry();
+                        boss = nearer;
+                        timeline = dynamic_cast<ScriptedPullTimeline const*>(boss->AI());
+                        if (!timeline || boss->IsEngaged())
+                            continue;
+                    }
                 }
                 // Before the pull: the plan is written once the party is near, and again when a member dies meanwhile.
                 std::vector<std::string> deaths;
