@@ -1,12 +1,7 @@
-./bin/Release/bin/tests
-===============================================================================
+# tests binary (BUILD_TESTING build of 1866f8e1d6 in /build/.dev-loop-tests of wow-i1780b-builder)
+$ tests "[botlust]"
 All tests passed (53 assertions in 5 test cases)
-
-===============================================================================
+$ tests "[botpullplan]"
 All tests passed (235 assertions in 27 test cases)
-
-All tests passed (36 assertions in 4 test cases)
-
-===============================================================================
+$ tests
 All tests passed (3345 assertions in 213 test cases)
-
