@@ -1,0 +1,50 @@
+run 3
+   1289855 Hungering Pyre               cast_bar   entries    10  members mean    8.8  zero    0
+   1290138 Rending Slash                cast_bar   entries    87  members mean    7.0  zero    0
+   1290138 Rending Slash                update_ic  entries   102  members mean    5.1  zero   33
+   1290140 Enrage                       update_ic  entries    75  members mean    0.0  zero   75
+   1290147 Poison Bolt                  cast_bar   entries    59  members mean    1.0  zero    0
+   1290147 Poison Bolt                  update_ic  entries    98  members mean   24.0  zero    0
+   1290198 Toxin Infusion               update_ic  entries    17  members mean    0.0  zero   17
+   1290956 Stir the Depths              boss_event entries     9  members mean    0.0  zero    9
+   1297026 Flame Spit                   cast_bar   entries    20  members mean    1.0  zero    0
+   1297026 Flame Spit                   update_ic  entries    26  members mean   24.0  zero    0
+   1297029 Serpent Ward                 update_ic  entries    48  members mean    0.0  zero   48
+   1299461 Tail Whip                    cast_bar   entries     5  members mean    2.6  zero    0
+   1299461 Tail Whip                    update_ic  entries     6  members mean    0.0  zero    6
+   1302106 Fan of Knives                update_ic  entries    33  members mean    0.0  zero   33
+   1303333 Gore                         cast_bar   entries     5  members mean    1.0  zero    0
+   1303333 Gore                         update_ic  entries     5  members mean    1.0  zero    0
+   1303342 Skullsplit                   cast_bar   entries     5  members mean   10.0  zero    0
+   1303342 Skullsplit                   update_ic  entries     5  members mean   10.0  zero    0
+   1303357 Impale                       cast_bar   entries     5  members mean   25.0  zero    0
+   1303357 Impale                       update_ic  entries     5  members mean    0.0  zero    5
+   1303375 Spew Venom                   cast_bar   entries    16  members mean    1.0  zero    0
+   1303375 Spew Venom                   update_ic  entries    59  members mean   13.7  zero   23
+   1303951 Savage Bellow                cast_bar   entries    87  members mean   24.7  zero    0
+   1303951 Savage Bellow                update_ic  entries    87  members mean    0.0  zero   87
+run 4
+   1289855 Hungering Pyre               cast_bar   entries    10  members mean    8.6  zero    0
+   1290138 Rending Slash                cast_bar   entries    86  members mean    6.5  zero    0
+   1290138 Rending Slash                update_ic  entries   109  members mean    5.5  zero   32
+   1290140 Enrage                       update_ic  entries    80  members mean    0.0  zero   80
+   1290147 Poison Bolt                  cast_bar   entries    51  members mean    1.0  zero    0
+   1290147 Poison Bolt                  update_ic  entries   102  members mean   24.0  zero    0
+   1290198 Toxin Infusion               update_ic  entries    20  members mean    0.0  zero   20
+   1290956 Stir the Depths              boss_event entries    10  members mean    0.0  zero   10
+   1297026 Flame Spit                   cast_bar   entries    21  members mean    1.0  zero    0
+   1297026 Flame Spit                   update_ic  entries    27  members mean   24.0  zero    0
+   1297029 Serpent Ward                 update_ic  entries    45  members mean    0.0  zero   45
+   1299461 Tail Whip                    cast_bar   entries     5  members mean    3.6  zero    0
+   1299461 Tail Whip                    update_ic  entries     6  members mean    2.7  zero    0
+   1302106 Fan of Knives                update_ic  entries    30  members mean    3.2  zero   19
+   1303333 Gore                         cast_bar   entries     5  members mean    1.0  zero    0
+   1303333 Gore                         update_ic  entries     6  members mean    1.0  zero    0
+   1303342 Skullsplit                   cast_bar   entries     5  members mean   10.0  zero    0
+   1303342 Skullsplit                   update_ic  entries     5  members mean   10.0  zero    0
+   1303357 Impale                       cast_bar   entries     5  members mean   25.0  zero    0
+   1303357 Impale                       update_ic  entries     5  members mean    0.0  zero    5
+   1303375 Spew Venom                   cast_bar   entries    19  members mean    1.0  zero    0
+   1303375 Spew Venom                   update_ic  entries    56  members mean   14.8  zero   19
+   1303951 Savage Bellow                cast_bar   entries    87  members mean   24.1  zero    0
+   1303951 Savage Bellow                update_ic  entries    88  members mean   21.8  zero    1
