@@ -1,0 +1,114 @@
+## tools/wcl-ref/wcl-ref events 3470 --difficulty raid-finder --ability 2825,32182,80353,264667,390386 --type cast --kills 10 --offline
+points used: 0 (33 cached responses, 0 live requests)
+
+== vNkXcCVTYx2p8BZD#3: 3470, raid-finder, 141.2 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+    2.7  cast         Evoker-Preservation#216    Environment                                           390386 Fury of the Aspects
+summary per ability:
+  390386 : first 2.7 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== 4FPYv9xTKHgcLfrM#2: 3470, raid-finder, 137.0 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+    7.2  cast         Evoker-Augmentation#3      Environment                                           390386 Fury of the Aspects
+summary per ability:
+  390386 : first 7.2 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== YrXcwT3CxzbGtPQg#1: 3470, raid-finder, 156.1 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+    4.5  cast         Mage-Arcane#15             Environment                                           80353 Time Warp
+summary per ability:
+  80353 Time Warp: first 4.5 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== 4XywCMHbAdz9fcKr#15: 3470, raid-finder, 204.3 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+  184.1  cast         Shaman-Enhancement#264     Environment                                           2825 Bloodlust
+summary per ability:
+  2825 : first 184.1 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== c8N64RMyFKbCwGJD#2: 3470, raid-finder, 194.0 s, 2 events
+      t  type         source                     target                        amount       x       y  ability
+    4.2  cast         Evoker-Preservation#10     Environment                                           390386 Fury of the Aspects
+   13.7  cast         Shaman-Restoration#15      Environment                                           2825 Bloodlust
+summary per ability:
+  2825 : first 13.7 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  390386 : first 4.2 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== vA1kCT6mPNJVq8yc#4: 3470, raid-finder, 200.9 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+   32.6  cast         精魂刺                        Environment                                           264667 Primal Rage
+summary per ability:
+  264667 Primal Rage: first 32.6 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== T39wyHdYvPLpJMRG#43: 3470, raid-finder, 204.9 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+    2.9  cast         Mage-Frost#745             Environment                                           80353 Time Warp
+summary per ability:
+  80353 Time Warp: first 2.9 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== 4MAwrvqaP6b1fmpN#7: 3470, raid-finder, 206.1 s, 0 events
+summary per ability:
+
+== over 8 kills (median of each kill's value)
+  2825 : in 2 kills; first 98.9 s; events per kill 1; interval - s; targets per volley -; amount per target -
+  80353 Time Warp: in 2 kills; first 3.7 s; events per kill 1; interval - s; targets per volley -; amount per target -
+  264667 Primal Rage: in 1 kills; first 32.6 s; events per kill 1; interval - s; targets per volley -; amount per target -
+  390386 : in 3 kills; first 4.2 s; events per kill 1; interval - s; targets per volley -; amount per target -
+## tools/wcl-ref/wcl-ref events 3421 --difficulty raid-finder --ability 2825,32182,80353,264667,390386 --type cast --kills 10 --offline
+points used: 0 (33 cached responses, 0 live requests)
+
+== vNkXcCVTYx2p8BZD#1: 3421, raid-finder, 160.2 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+    2.8  cast         Shaman-Restoration#19      Environment                                           2825 Bloodlust
+summary per ability:
+  2825 Bloodlust: first 2.8 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== YrXcwT3CxzbGtPQg#6: 3421, raid-finder, 200.0 s, 2 events
+      t  type         source                     target                        amount       x       y  ability
+    4.4  cast         Shaman-Enhancement#5       Environment                                           32182 Heroism
+    6.6  cast         Mage-Arcane#11             Environment                                           80353 Time Warp
+summary per ability:
+  32182 : first 4.4 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  80353 Time Warp: first 6.6 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== vA1kCT6mPNJVq8yc#9: 3421, raid-finder, 233.2 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+   10.2  cast         精魂刺                        Environment                                           264667 Primal Rage
+summary per ability:
+  264667 Primal Rage: first 10.2 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== zrG1KwxhtqMYaLCy#42: 3421, raid-finder, 227.7 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+   14.9  cast         Shaman-Restoration#620     Environment                                           32182 Heroism
+summary per ability:
+  32182 : first 14.9 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== 4FPYv9xTKHgcLfrM#6: 3421, raid-finder, 204.7 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+    2.1  cast         Shaman-Elemental#15        Environment                                           32182 Heroism
+summary per ability:
+  32182 : first 2.1 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== c8N64RMyFKbCwGJD#7: 3421, raid-finder, 283.1 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+    3.6  cast         Evoker-Preservation#10     Environment                                           390386 Fury of the Aspects
+summary per ability:
+  390386 Fury of the Aspects: first 3.6 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== T39wyHdYvPLpJMRG#49: 3421, raid-finder, 309.7 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+    9.9  cast         Shaman-Elemental#826       Environment                                           2825 Bloodlust
+summary per ability:
+  2825 Bloodlust: first 9.9 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== 4XywCMHbAdz9fcKr#23: 3421, raid-finder, 382.6 s, 1 events
+      t  type         source                     target                        amount       x       y  ability
+    2.2  cast         Mage-Arcane#348            Environment                                           80353 Time Warp
+summary per ability:
+  80353 Time Warp: first 2.2 s; cast 1; casts 1; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+== over 8 kills (median of each kill's value)
+  2825 Bloodlust: in 2 kills; first 6.3 s; events per kill 1; interval - s; targets per volley -; amount per target -
+  32182 : in 3 kills; first 4.4 s; events per kill 1; interval - s; targets per volley -; amount per target -
+  80353 Time Warp: in 2 kills; first 4.4 s; events per kill 1; interval - s; targets per volley -; amount per target -
+  264667 Primal Rage: in 1 kills; first 10.2 s; events per kill 1; interval - s; targets per volley -; amount per target -
+  390386 Fury of the Aspects: in 1 kills; first 3.6 s; events per kill 1; interval - s; targets per volley -; amount per target -
