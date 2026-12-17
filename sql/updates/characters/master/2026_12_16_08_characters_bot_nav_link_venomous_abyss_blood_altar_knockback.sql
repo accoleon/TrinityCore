@@ -25,7 +25,7 @@ DELETE FROM `bot_nav_link` WHERE `map_id` = 3004 AND `created_by` = 'slice-i1823
 INSERT INTO `bot_nav_link`
   (`map_id`, `from_x`, `from_y`, `from_z`, `to_x`, `to_y`, `to_z`, `radius`, `bidirectional`, `kind`, `comment`, `verified`, `created_by`)
 VALUES
-  (3004, 361.1, 41.0, 533.7, 358.0, 34.0, 516.0, 2.5, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (361, 41, 534) to the floor', 1, 'slice-i1823st'),
+  (3004, 361.1, 41.0, 533.7, 358.0, 34.0, 516.0, 3, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (361, 41, 534) to the floor', 1, 'slice-i1823st'),
   (3004, 359.6, 38.2, 524.0, 358.0, 34.0, 516.0, 3, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (360, 38, 524) to the floor', 1, 'slice-i1823st'),
   (3004, 356.3, 42.7, 527.0, 358.0, 36.0, 516.5, 2, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (356, 43, 527) to the floor', 1, 'slice-i1823st'),
   (3004, 367.3, 28.8, 516.4, 366.0, 24.0, 518.0, 3, 0, 'walk', 'Blood Sacrifice Altar: the floor island east of the altar (x 367-380, y 24-32, z 517) up its step to the floor', 1, 'slice-i1823st'),

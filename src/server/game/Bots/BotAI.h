@@ -1454,6 +1454,7 @@ private:
         float Tolerance = float(M_PI_4);
         uint32 NextMs = 0;
         uint32 MissSinceMs = 0;      ///< since when the melee place misses the victim's or healer's sight
+        bool KnockJudged = false;    ///< the pick tested where the victim's knockback around itself throws the spot
     };
     DpsSpot _dpsSpot;
     /// The angle of the melee chase this branch last installed (`_meleeChaseGenerator`).
