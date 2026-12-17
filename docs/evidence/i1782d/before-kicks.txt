@@ -1,0 +1,12 @@
+spell                issued landed  land% completed  other final states
+Arc Lightning             7      4    57%         1  cancelled:caster_dead 3
+Earth Bolt               72     37    51%        13  cancelled:caster_dead 15, cancelled:not_cast 19, refused:range 1
+Frigid Roar              19     14    74%         3  cancelled:caster_dead 1, cancelled:not_cast 2, refused:cooldown 1, refused:range 1
+Healing Breeze           14      3    21%         3  cancelled:caster_dead 9, cancelled:not_cast 2
+Lightning Bolt           26     13    50%         1  cancelled:caster_dead 8, cancelled:not_cast 5
+Scavenge                  3      3   100%         0  
+casts that went off of spells with no kick order: 1238760 x12, 1238687 x11, 1246847 x11, 1246957 x7, 1241463 x4, 1235072 x3, 1309947 x3, 1235548 x3, 1235623 x3, 1242860 x3, 1240280 x2, 1246986 x2, 1255385 x2
+run instance 3: finished 3/3 bosses, 1487 s, deaths 0, wipes 0, pulls 53, killed 136
+run instance 2: finished 3/3 bosses, 1537 s, deaths 0, wipes 0, pulls 51, killed 138
+run instance 1: finished 3/3 bosses, 1548 s, deaths 0, wipes 0, pulls 52, killed 137
+heal spell 1297696 (Healing Breeze): heal 1053417 effective 1053417
