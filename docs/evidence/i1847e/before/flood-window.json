@@ -1,0 +1,91 @@
+[
+ {
+  "encounter": 1,
+  "instance": 1,
+  "result": "kill",
+  "kill_s": 306.5,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [
+   [
+    240.7,
+    "Livlaba",
+    1303196,
+    "Vexhul"
+   ]
+  ],
+  "flood_deaths": [],
+  "flood_per_player": 0.0,
+  "flood_victims": 0,
+  "flood_total": 0,
+  "ticks_per_victim": 0,
+  "max_ticks": 0
+ },
+ {
+  "encounter": 2,
+  "instance": 3,
+  "result": "kill",
+  "kill_s": 296.7,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [],
+  "flood_deaths": [],
+  "flood_per_player": 0.0,
+  "flood_victims": 0,
+  "flood_total": 0,
+  "ticks_per_victim": 0,
+  "max_ticks": 0
+ },
+ {
+  "encounter": 3,
+  "instance": 2,
+  "result": "kill",
+  "kill_s": 295.7,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [],
+  "flood_deaths": [],
+  "flood_per_player": 0.0,
+  "flood_victims": 0,
+  "flood_total": 0,
+  "ticks_per_victim": 0,
+  "max_ticks": 0
+ },
+ {
+  "encounter": 4,
+  "instance": 4,
+  "result": "kill",
+  "kill_s": 302.8,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [
+   [
+    281.0,
+    "Zargomunbd",
+    1303196,
+    "Vexhul"
+   ]
+  ],
+  "flood_deaths": [],
+  "flood_per_player": 0.0,
+  "flood_victims": 0,
+  "flood_total": 0,
+  "ticks_per_victim": 0,
+  "max_ticks": 0
+ },
+ {
+  "encounter": 5,
+  "instance": 5,
+  "result": "kill",
+  "kill_s": 301.8,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [],
+  "flood_deaths": [],
+  "flood_per_player": 0.0,
+  "flood_victims": 0,
+  "flood_total": 0,
+  "ticks_per_victim": 0,
+  "max_ticks": 0
+ }
+]
