@@ -26,3 +26,14 @@ Video B is `$RUNTIME_ROOT/reference-media/nekzali-guide-b-c_nOTzW1sJ0.mp4` (docs
 | `client/20261217-012459-rings-c.png` | `.../client/20261217-012459-rings-c.png` | `e69ac3249973bd7e016b7ab3c76e1a26` | - |
 | `client/20261217-012459-rings-d.png` | `.../client/20261217-012459-rings-d.png` | `6d7da44cf7019340809fdec7c89eef41` | - |
 | `client/20261217-012500-slick-b.png` (pull 7, just after 168.3 s) | `.../client/20261217-012500-slick-b.png` | `6f80f191d45e21f5ff8b337f19105bb9` | - |
+
+## Run 3
+
+| window | archive path (repo-relative) | md5 | bytes |
+|---|---|---|---|
+| `bots-events-after6.sqlite` (encounters 1-5 = after6 ka-ke; 6 = kf, staged only for the client still), build be1e4c5471 | `stacks/evidence-archive-2026-12-17/docs/evidence/i1847b/bots-events-after6.sqlite` | `d881bfa21c3553eb2765cf565afef455` | 401608704 |
+| `Server-after6.log` | `stacks/evidence-archive-2026-12-17/docs/evidence/i1847b/Server-after6.log` | `5e2b44da9134ad8b9344db8158c3d6ee` | 14456755 |
+| `client/20261217-015226-forming-ring.png` (pull 6, the 44108 forming at 165.0 s) | `.../client/20261217-015226-forming-ring.png` | `ebdc6f711f299e8cabb56a63d551c372` | - |
+| `client/20261217-015229-landed.png` (pull 6, the landing at 168.3 s) | `.../client/20261217-015229-landed.png` | `69df98c66f086c0217f10fc9a48226fa` | - |
+| `bots-events-after7.sqlite` (encounters 1-5 = after7 la-le), build 77851f11ed | `stacks/evidence-archive-2026-12-17/docs/evidence/i1847b/bots-events-after7.sqlite` | `cb7c337e22bf9c96c103a6685892a0d6` | 360415232 |
+| `Server-after7.log` | `stacks/evidence-archive-2026-12-17/docs/evidence/i1847b/Server-after7.log` | `b8ee07cb17950025a4c20a4652768cf3` | 13446749 |

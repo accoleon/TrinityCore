@@ -78,3 +78,79 @@ visual (a DecalPropertiesId or another spell's ring) that is not identified.
 
 abilities-lower-gear.txt: after4 against after5. Worse: Noxious Slick 2.62 -> 3.25 k/s, Eternal Venom 1303196 2.50 -> 7.75
 (two deaths to it), Caustic Globule 1290338 11.28 -> 15.85, Caustic Deluge 1289994 0.34 -> 0.52.
+
+## Run 3
+
+### Rings are areatrigger 44108 in a forming state
+
+- The client data holds no AreaTriggerCreateProperties, decal or SpellForVisuals row for 44108, and no ring or marker
+  spell (round 1). The guide video shows the first rings at fight 164.7-165.2 s; Warcraft Logs' first 1309471 per fight
+  lands at 168.35-169.03 s: 3.3-4 s apart, the venom's flight. Nothing in the data tells a separate ring object from the
+  slick, so the rings are taken as the slick's own areatrigger before the venom lands.
+- Script (`boss_the_venomous_abyss.cpp`): EVENT_SLICK_RINGS, SlickRingDelay = 2.5 s after the submerge
+  (165.0 s) creates the eight 44108 per twin (`ShowSlickRings`) and announces each as a 6 yd impact landing in 3300 ms
+  (`NotePendingImpact`); `at_venomous_abyss_ground` holds 44108 in its forming state for `FormingMs` = 3300 ms: a unit
+  entering then loses the 1309471 the template action applied, and at the landing every unit inside gets 1309471.
+  The custom ring areatrigger and its SQL (`2026_12_17_01_world_twin_fangs_slick_rings.sql`) are gone.
+- Client: the 44108 decal (dark purple pools) shows from the forming at 165.0 s (archive `client/20261217-015226-forming-ring.png`)
+  and is unchanged at the landing (`client/20261217-015229-landed.png`). No distinct ring visual exists in the data.
+
+### Escape inward, cross once
+
+- The twins carry UNIT_FLAG_NON_ATTACKABLE while submerged, so `GetVictimHold` holds no bot to the submerged twin at the
+  corner tip; an announced impact with no victim hold ranks every spot farther than 2 yd from the group centre (members
+  within 40 yd) after the spots that are not (`EscapeQuery::HasToward`, `ChooseEscapeSpot`).
+- `UpdateCombatHazardAvoidance`: a bot on an encounter walk (`EncounterMoveTo`, its generator active, ordered < 3 s ago)
+  standing only in lasting ground areatriggers, whose straight way on to the walk's end leaves them within 20 yd, goes on
+  (`avoid hazard what=cross`) instead of escaping back.
+- `FrontShapeDetour`: a waypoint round a front shape (Vile Flood) is never inside a ground hazard, and its cost adds 8x
+  the yards its two walks cross inside one (`GroundYdOnWalk`).
+
+### after6 (forming 44108, toward-group on every victimless escape, cross once)
+
+`after6/submerge-window.txt`, `after6/slick-entries.txt`, `after6/encounter-N-ref.*`, `abilities-lower-gear.txt`.
+
+| measure (5 pulls) | after4 | after5 | after6 |
+|---|---|---|---|
+| Submerge+Slick per raid member, median (worst) | 28732 | 40298 (54205) | 30381 (50749) |
+| ratio to retail median 6903 | 4.16 | 5.84 | 4.40 |
+| bots in a ring at its forming | - | - | 24, 5, 12, 14, 7 (no damage: the forming takes 1309471 back) |
+| slick entries after the landing | - | 57, 77, 98, 59, 48 | 156, 10, 160, 188, 124 |
+| Caustic Globule 1290338 (vs reference) | 11.28 | 15.85 | 36.11 |
+| Eternal Venom 1303196 | 2.50 | 7.75 | 8.51 |
+| deaths | 1 | 4 | 30 (27 in pull 2, a wipe after 20 untouched Caustic Globules at 90-103 s) |
+
+- The entries after the landing follow a `hazard` steer leg (65-119 per pull): the escape out of a slick
+  (`avoid ground Submerge ring`) and the Vile Flood detour (`encounter front_detour round`) alternate on a slick's rim, the
+  detour's waypoint taking the bot back in (Vlaetheikkd, pull 4, 172.0-174.1 s: seven apply/remove pairs at (679,-3)).
+- Toward-group on every victimless escape moved the Caustic Globule soak: untouched ruptures per pull 5,1,0,1,7 (after5)
+  against 1,20,4,0,10 (after6). It now applies to an announced impact only.
+
+### Eternal Venom 1303196 deaths
+
+Each is the stack cap (11-12 stacks) bursting: the stacks come from Stir the Depths, Corrosive Spit, Caustic Globule
+ruptures and contacts, Caustic Deluge and Venomous Emergence; none from Submerge or Noxious Slick (1309471 adds no
+stack). after5: Zargomunja (pull 1, 201.9 s: Stir the Depths x2, Caustic Deluge, a globule contact), Brardulja (pull 1,
+247.5 s: Caustic Globule ruptures), Telfloseljc (pull 3, 239.6 s). after6: Telfloselkd (pull 4, 240.6 s: Stir the Depths,
+Venomous Emergence, Corrosive Spit x3), Varvothkb and Telfloselkb (pull 2, after the wipe's globule ruptures). They come from
+the movement only as far as the globule soak moved (after6's toward-group escape); the slick walk-out adds none.
+
+### after7 (build 77851f11ed: detour waypoints round ground hazards, toward-group on announced impacts only)
+
+`after7/submerge-window.txt`, `after7/slick-entries.txt`, `after7/encounter-N-ref.*`, `abilities-lower-gear.txt`.
+
+| measure (5 pulls) | after4 | after5 | after6 | after7 |
+|---|---|---|---|---|
+| Submerge+Slick per raid member, median (worst) | 28732 | 40298 (54205) | 30381 (50749) | 24514 (57668) |
+| per pull | - | - | 29145, 16252, 47197, 30381, 50749 | 24514, 32105, 57668, 10410, 18612 |
+| ratio to retail median 6903 (Done-when 0.75-1.33) | 4.16 | 5.84 | 4.40 | 3.55 |
+| Submerge deaths | 0 | 0 | 1 | 0 |
+| Noxious Slick 1309471 k/s | 2.62 | 3.25 | 3.14 | 2.26 |
+| Caustic Globule 1290338 vs reference | 11.28 | 15.85 | 36.11 | 20.49 |
+| Eternal Venom 1303196 vs reference | 2.50 | 7.75 | 8.51 | 8.33 |
+| deaths (all 1303196 but one 1289201) | 1 | 4 | 30 | 6 |
+
+- Still about 3.5x retail. Pull 3 (worst): the slick entries after the landing follow `avoid ground Submerge ring` (41),
+  the Vile Flood detour `round` (19) and `avoid front_arc Vile Flood ring` (13); 48 `no_spot` and 48 `least_bad` in
+  160-200 s. The escape out of one slick and the Vile Flood escape/detour still alternate on the rims.
+- Not done: Submerge+Slick within 0.75-1.33 of retail; Caustic Globule 1290338 and Eternal Venom 1303196 are worse than after4.
