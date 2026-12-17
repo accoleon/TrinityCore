@@ -1,0 +1,1428 @@
+[
+ {
+  "encounter": 77,
+  "instance": 58,
+  "result": "kill",
+  "duration_s": 120.9,
+  "begun_serverlog": 5,
+  "cast_ids_seen": 5,
+  "interrupted": 5,
+  "fraction": 1.0,
+  "attempts_without_bar": 0,
+  "kicks_fired": 5,
+  "kicks_per_interrupted": 1.0,
+  "doubled_casts": 0,
+  "landed_twice_casts": 0,
+  "kick_orders_issued": 5,
+  "order_states": {
+   "accepted/-": 5,
+   "fired/-": 5,
+   "issued/-": 5,
+   "landed/-": 5
+  },
+  "kickers": {
+   "Shatreltiamb 147362": 1,
+   "Gardrelvarmb 96231": 1,
+   "Brorzelviamb 93985": 1,
+   "Feldridelxmb 116705": 1,
+   "Braetinmb 57994": 1
+  },
+  "ordered_kick_spells": [
+   57994,
+   96231,
+   106839,
+   116705,
+   147362
+  ],
+  "wasted_ordered_kicks": 0,
+  "wasted_ordered_detail": [],
+  "missed_unordered": {
+   "31935 not_casting": 34,
+   "31935 not_interruptible": 7
+  },
+  "deaths": [],
+  "casts": [
+   {
+    "cast_id": 35995,
+    "outcomes": [
+     [
+      1797481750755,
+      138,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797481750567,
+      80,
+      "Shatreltiamb",
+      147362,
+      "issued",
+      "",
+      3868
+     ],
+     [
+      1797481750580,
+      80,
+      "Shatreltiamb",
+      147362,
+      "accepted",
+      "",
+      3854
+     ],
+     [
+      1797481750755,
+      80,
+      "Shatreltiamb",
+      147362,
+      "fired",
+      "",
+      3678
+     ],
+     [
+      1797481750755,
+      80,
+      "Shatreltiamb",
+      147362,
+      "landed",
+      "",
+      3678
+     ]
+    ]
+   },
+   {
+    "cast_id": 53544,
+    "outcomes": [
+     [
+      1797481786711,
+      2094,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797481786695,
+      129,
+      "Gardrelvarmb",
+      96231,
+      "issued",
+      "",
+      3743
+     ],
+     [
+      1797481786711,
+      129,
+      "Gardrelvarmb",
+      96231,
+      "accepted",
+      "",
+      3727
+     ],
+     [
+      1797481786711,
+      129,
+      "Gardrelvarmb",
+      96231,
+      "fired",
+      "",
+      3727
+     ],
+     [
+      1797481786711,
+      129,
+      "Gardrelvarmb",
+      96231,
+      "landed",
+      "",
+      3727
+     ]
+    ]
+   },
+   {
+    "cast_id": 64116,
+    "outcomes": [
+     [
+      1797481810820,
+      2095,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797481810636,
+      147,
+      "Brorzelviamb",
+      106839,
+      "issued",
+      "",
+      3808
+     ],
+     [
+      1797481810651,
+      147,
+      "Brorzelviamb",
+      106839,
+      "accepted",
+      "",
+      3793
+     ],
+     [
+      1797481810820,
+      147,
+      "Brorzelviamb",
+      93985,
+      "fired",
+      "",
+      3624
+     ],
+     [
+      1797481810820,
+      147,
+      "Brorzelviamb",
+      93985,
+      "landed",
+      "",
+      3624
+     ]
+    ]
+   },
+   {
+    "cast_id": 76529,
+    "outcomes": [
+     [
+      1797481838811,
+      2096,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797481838682,
+      158,
+      "Feldridelxmb",
+      116705,
+      "issued",
+      "",
+      3773
+     ],
+     [
+      1797481838708,
+      158,
+      "Feldridelxmb",
+      116705,
+      "accepted",
+      "",
+      3747
+     ],
+     [
+      1797481838811,
+      158,
+      "Feldridelxmb",
+      116705,
+      "fired",
+      "",
+      3644
+     ],
+     [
+      1797481838811,
+      158,
+      "Feldridelxmb",
+      116705,
+      "landed",
+      "",
+      3644
+     ]
+    ]
+   },
+   {
+    "cast_id": 89761,
+    "outcomes": [
+     [
+      1797481864648,
+      2100,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797481864640,
+      166,
+      "Braetinmb",
+      57994,
+      "issued",
+      "",
+      3870
+     ],
+     [
+      1797481864648,
+      166,
+      "Braetinmb",
+      57994,
+      "accepted",
+      "",
+      3862
+     ],
+     [
+      1797481864648,
+      166,
+      "Braetinmb",
+      57994,
+      "fired",
+      "",
+      3862
+     ],
+     [
+      1797481864648,
+      166,
+      "Braetinmb",
+      57994,
+      "landed",
+      "",
+      3862
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "encounter": 78,
+  "instance": 57,
+  "result": "kill",
+  "duration_s": 125.9,
+  "begun_serverlog": 5,
+  "cast_ids_seen": 5,
+  "interrupted": 5,
+  "fraction": 1.0,
+  "attempts_without_bar": 0,
+  "kicks_fired": 5,
+  "kicks_per_interrupted": 1.0,
+  "doubled_casts": 0,
+  "landed_twice_casts": 0,
+  "kick_orders_issued": 5,
+  "order_states": {
+   "accepted/-": 5,
+   "fired/-": 5,
+   "issued/-": 5,
+   "landed/-": 5
+  },
+  "kickers": {
+   "Shatreltiama 147362": 3,
+   "Brorzelviama 93985": 1,
+   "Feldridelxma 116705": 1
+  },
+  "ordered_kick_spells": [
+   106839,
+   116705,
+   147362
+  ],
+  "wasted_ordered_kicks": 0,
+  "wasted_ordered_detail": [],
+  "missed_unordered": {
+   "31935 not_casting": 42,
+   "31935 not_interruptible": 10
+  },
+  "deaths": [],
+  "casts": [
+   {
+    "cast_id": 35067,
+    "outcomes": [
+     [
+      1797481765663,
+      113,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797481765464,
+      47,
+      "Shatreltiama",
+      147362,
+      "issued",
+      "",
+      3835
+     ],
+     [
+      1797481765477,
+      47,
+      "Shatreltiama",
+      147362,
+      "accepted",
+      "",
+      3822
+     ],
+     [
+      1797481765663,
+      47,
+      "Shatreltiama",
+      147362,
+      "fired",
+      "",
+      3636
+     ],
+     [
+      1797481765663,
+      47,
+      "Shatreltiama",
+      147362,
+      "landed",
+      "",
+      3636
+     ]
+    ]
+   },
+   {
+    "cast_id": 52673,
+    "outcomes": [
+     [
+      1797481801518,
+      113,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797481801464,
+      115,
+      "Shatreltiama",
+      147362,
+      "issued",
+      "",
+      3845
+     ],
+     [
+      1797481801484,
+      115,
+      "Shatreltiama",
+      147362,
+      "accepted",
+      "",
+      3825
+     ],
+     [
+      1797481801518,
+      115,
+      "Shatreltiama",
+      147362,
+      "fired",
+      "",
+      3791
+     ],
+     [
+      1797481801518,
+      115,
+      "Shatreltiama",
+      147362,
+      "landed",
+      "",
+      3791
+     ]
+    ]
+   },
+   {
+    "cast_id": 63133,
+    "outcomes": [
+     [
+      1797481825490,
+      2071,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797481825400,
+      149,
+      "Brorzelviama",
+      106839,
+      "issued",
+      "",
+      3914
+     ],
+     [
+      1797481825413,
+      149,
+      "Brorzelviama",
+      106839,
+      "accepted",
+      "",
+      3901
+     ],
+     [
+      1797481825490,
+      149,
+      "Brorzelviama",
+      93985,
+      "fired",
+      "",
+      3824
+     ],
+     [
+      1797481825490,
+      149,
+      "Brorzelviama",
+      93985,
+      "landed",
+      "",
+      3824
+     ]
+    ]
+   },
+   {
+    "cast_id": 73988,
+    "outcomes": [
+     [
+      1797481853674,
+      2072,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797481853501,
+      162,
+      "Feldridelxma",
+      116705,
+      "issued",
+      "",
+      3820
+     ],
+     [
+      1797481853518,
+      162,
+      "Feldridelxma",
+      116705,
+      "accepted",
+      "",
+      3803
+     ],
+     [
+      1797481853674,
+      162,
+      "Feldridelxma",
+      116705,
+      "fired",
+      "",
+      3646
+     ],
+     [
+      1797481853674,
+      162,
+      "Feldridelxma",
+      116705,
+      "landed",
+      "",
+      3646
+     ]
+    ]
+   },
+   {
+    "cast_id": 88221,
+    "outcomes": [
+     [
+      1797481879547,
+      113,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797481879504,
+      182,
+      "Shatreltiama",
+      147362,
+      "issued",
+      "",
+      3840
+     ],
+     [
+      1797481879516,
+      182,
+      "Shatreltiama",
+      147362,
+      "accepted",
+      "",
+      3828
+     ],
+     [
+      1797481879547,
+      182,
+      "Shatreltiama",
+      147362,
+      "fired",
+      "",
+      3797
+     ],
+     [
+      1797481879547,
+      182,
+      "Shatreltiama",
+      147362,
+      "landed",
+      "",
+      3797
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "encounter": 79,
+  "instance": 61,
+  "result": "kill",
+  "duration_s": 136.0,
+  "begun_serverlog": 5,
+  "cast_ids_seen": 4,
+  "interrupted": 4,
+  "fraction": 1.0,
+  "attempts_without_bar": 1,
+  "kicks_fired": 4,
+  "kicks_per_interrupted": 1.0,
+  "doubled_casts": 0,
+  "landed_twice_casts": 0,
+  "kick_orders_issued": 4,
+  "order_states": {
+   "accepted/-": 4,
+   "fired/-": 4,
+   "issued/-": 4,
+   "landed/-": 4
+  },
+  "kickers": {
+   "Shatreltiame 147362": 3,
+   "Brorzelviame 93985": 1
+  },
+  "ordered_kick_spells": [
+   106839,
+   147362
+  ],
+  "wasted_ordered_kicks": 0,
+  "wasted_ordered_detail": [],
+  "missed_unordered": {
+   "31935 not_casting": 25,
+   "31935 not_interruptible": 12
+  },
+  "deaths": [
+   {
+    "encounter": 79,
+    "guid": 2180,
+    "t_ms": 1797482237377,
+    "spell": 1291935,
+    "killer_entry": 261848,
+    "killer_name": "Trader Gebbo"
+   },
+   {
+    "encounter": 79,
+    "guid": 2178,
+    "t_ms": 1797482237378,
+    "spell": 1291935,
+    "killer_entry": 261848,
+    "killer_name": "Trader Gebbo"
+   }
+  ],
+  "casts": [
+   {
+    "cast_id": 41316,
+    "outcomes": [
+     [
+      1797482141684,
+      213,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482141496,
+      57,
+      "Shatreltiame",
+      147362,
+      "issued",
+      "",
+      3839
+     ],
+     [
+      1797482141505,
+      57,
+      "Shatreltiame",
+      147362,
+      "accepted",
+      "",
+      3830
+     ],
+     [
+      1797482141684,
+      57,
+      "Shatreltiame",
+      147362,
+      "fired",
+      "",
+      3651
+     ],
+     [
+      1797482141684,
+      57,
+      "Shatreltiame",
+      147362,
+      "landed",
+      "",
+      3651
+     ]
+    ]
+   },
+   {
+    "cast_id": 65412,
+    "outcomes": [
+     [
+      1797482177610,
+      213,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482177539,
+      142,
+      "Shatreltiame",
+      147362,
+      "issued",
+      "",
+      3807
+     ],
+     [
+      1797482177548,
+      142,
+      "Shatreltiame",
+      147362,
+      "accepted",
+      "",
+      3798
+     ],
+     [
+      1797482177610,
+      142,
+      "Shatreltiame",
+      147362,
+      "fired",
+      "",
+      3736
+     ],
+     [
+      1797482177610,
+      142,
+      "Shatreltiame",
+      147362,
+      "landed",
+      "",
+      3736
+     ]
+    ]
+   },
+   {
+    "cast_id": 75689,
+    "outcomes": [
+     [
+      1797482201659,
+      2167,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482201458,
+      175,
+      "Brorzelviame",
+      106839,
+      "issued",
+      "",
+      3892
+     ],
+     [
+      1797482201468,
+      175,
+      "Brorzelviame",
+      106839,
+      "accepted",
+      "",
+      3882
+     ],
+     [
+      1797482201659,
+      175,
+      "Brorzelviame",
+      93985,
+      "fired",
+      "",
+      3691
+     ],
+     [
+      1797482201659,
+      175,
+      "Brorzelviame",
+      93985,
+      "landed",
+      "",
+      3691
+     ]
+    ]
+   },
+   {
+    "cast_id": 102436,
+    "outcomes": [
+     [
+      1797482251508,
+      213,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482251477,
+      202,
+      "Shatreltiame",
+      147362,
+      "issued",
+      "",
+      3900
+     ],
+     [
+      1797482251486,
+      202,
+      "Shatreltiame",
+      147362,
+      "accepted",
+      "",
+      3891
+     ],
+     [
+      1797482251508,
+      202,
+      "Shatreltiame",
+      147362,
+      "fired",
+      "",
+      3869
+     ],
+     [
+      1797482251508,
+      202,
+      "Shatreltiame",
+      147362,
+      "landed",
+      "",
+      3869
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "encounter": 80,
+  "instance": 59,
+  "result": "kill",
+  "duration_s": 149.9,
+  "begun_serverlog": 6,
+  "cast_ids_seen": 6,
+  "interrupted": 6,
+  "fraction": 1.0,
+  "attempts_without_bar": 0,
+  "kicks_fired": 6,
+  "kicks_per_interrupted": 1.0,
+  "doubled_casts": 0,
+  "landed_twice_casts": 0,
+  "kick_orders_issued": 6,
+  "order_states": {
+   "accepted/-": 6,
+   "fired/-": 6,
+   "issued/-": 6,
+   "landed/-": 6
+  },
+  "kickers": {
+   "Farvlarmc 2139": 1,
+   "Gardrelvarmc 96231": 2,
+   "Brorzelviamc 93985": 1,
+   "Shatreltiamc 147362": 2
+  },
+  "ordered_kick_spells": [
+   2139,
+   96231,
+   106839,
+   147362
+  ],
+  "wasted_ordered_kicks": 0,
+  "wasted_ordered_detail": [],
+  "missed_unordered": {
+   "31935 not_casting": 43,
+   "31935 not_interruptible": 11
+  },
+  "deaths": [],
+  "casts": [
+   {
+    "cast_id": 45133,
+    "outcomes": [
+     [
+      1797482155421,
+      2127,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482154977,
+      46,
+      "Farvlarmc",
+      2139,
+      "issued",
+      "",
+      3909
+     ],
+     [
+      1797482154982,
+      46,
+      "Farvlarmc",
+      2139,
+      "accepted",
+      "",
+      3904
+     ],
+     [
+      1797482155421,
+      46,
+      "Farvlarmc",
+      2139,
+      "fired",
+      "",
+      3465
+     ],
+     [
+      1797482155421,
+      46,
+      "Farvlarmc",
+      2139,
+      "landed",
+      "",
+      3465
+     ]
+    ]
+   },
+   {
+    "cast_id": 65258,
+    "outcomes": [
+     [
+      1797482191118,
+      2118,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482190998,
+      131,
+      "Gardrelvarmc",
+      96231,
+      "issued",
+      "",
+      3882
+     ],
+     [
+      1797482191009,
+      131,
+      "Gardrelvarmc",
+      96231,
+      "accepted",
+      "",
+      3870
+     ],
+     [
+      1797482191118,
+      131,
+      "Gardrelvarmc",
+      96231,
+      "fired",
+      "",
+      3762
+     ],
+     [
+      1797482191118,
+      131,
+      "Gardrelvarmc",
+      96231,
+      "landed",
+      "",
+      3762
+     ]
+    ]
+   },
+   {
+    "cast_id": 76480,
+    "outcomes": [
+     [
+      1797482215128,
+      2119,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482215011,
+      153,
+      "Brorzelviamc",
+      106839,
+      "issued",
+      "",
+      3871
+     ],
+     [
+      1797482215022,
+      153,
+      "Brorzelviamc",
+      106839,
+      "accepted",
+      "",
+      3860
+     ],
+     [
+      1797482215128,
+      153,
+      "Brorzelviamc",
+      93985,
+      "fired",
+      "",
+      3754
+     ],
+     [
+      1797482215128,
+      153,
+      "Brorzelviamc",
+      93985,
+      "landed",
+      "",
+      3754
+     ]
+    ]
+   },
+   {
+    "cast_id": 91057,
+    "outcomes": [
+     [
+      1797482243130,
+      163,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482243069,
+      177,
+      "Shatreltiamc",
+      147362,
+      "issued",
+      "",
+      3815
+     ],
+     [
+      1797482243080,
+      177,
+      "Shatreltiamc",
+      147362,
+      "accepted",
+      "",
+      3804
+     ],
+     [
+      1797482243130,
+      177,
+      "Shatreltiamc",
+      147362,
+      "fired",
+      "",
+      3754
+     ],
+     [
+      1797482243130,
+      177,
+      "Shatreltiamc",
+      147362,
+      "landed",
+      "",
+      3754
+     ]
+    ]
+   },
+   {
+    "cast_id": 101209,
+    "outcomes": [
+     [
+      1797482269229,
+      2118,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482269167,
+      185,
+      "Gardrelvarmc",
+      96231,
+      "issued",
+      "",
+      3750
+     ],
+     [
+      1797482269179,
+      185,
+      "Gardrelvarmc",
+      96231,
+      "accepted",
+      "",
+      3738
+     ],
+     [
+      1797482269229,
+      185,
+      "Gardrelvarmc",
+      96231,
+      "fired",
+      "",
+      3688
+     ],
+     [
+      1797482269229,
+      185,
+      "Gardrelvarmc",
+      96231,
+      "landed",
+      "",
+      3688
+     ]
+    ]
+   },
+   {
+    "cast_id": 117367,
+    "outcomes": [
+     [
+      1797482300198,
+      163,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482300076,
+      199,
+      "Shatreltiamc",
+      147362,
+      "issued",
+      "",
+      3919
+     ],
+     [
+      1797482300086,
+      199,
+      "Shatreltiamc",
+      147362,
+      "accepted",
+      "",
+      3909
+     ],
+     [
+      1797482300198,
+      199,
+      "Shatreltiamc",
+      147362,
+      "fired",
+      "",
+      3797
+     ],
+     [
+      1797482300198,
+      199,
+      "Shatreltiamc",
+      147362,
+      "landed",
+      "",
+      3797
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "encounter": 85,
+  "instance": 60,
+  "result": "kill",
+  "duration_s": 124.8,
+  "begun_serverlog": 5,
+  "cast_ids_seen": 5,
+  "interrupted": 5,
+  "fraction": 1.0,
+  "attempts_without_bar": 0,
+  "kicks_fired": 5,
+  "kicks_per_interrupted": 1.0,
+  "doubled_casts": 0,
+  "landed_twice_casts": 0,
+  "kick_orders_issued": 5,
+  "order_states": {
+   "accepted/-": 5,
+   "fired/-": 5,
+   "issued/-": 5,
+   "landed/-": 5
+  },
+  "kickers": {
+   "Shatreltiamd 147362": 2,
+   "Gardrelvarmd 96231": 2,
+   "Feldridelxmd 116705": 1
+  },
+  "ordered_kick_spells": [
+   96231,
+   116705,
+   147362
+  ],
+  "wasted_ordered_kicks": 0,
+  "wasted_ordered_detail": [],
+  "missed_unordered": {
+   "31935 not_casting": 42,
+   "31935 not_interruptible": 11
+  },
+  "deaths": [],
+  "casts": [
+   {
+    "cast_id": 44089,
+    "outcomes": [
+     [
+      1797482516227,
+      188,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482516075,
+      79,
+      "Shatreltiamd",
+      147362,
+      "issued",
+      "",
+      3854
+     ],
+     [
+      1797482516092,
+      79,
+      "Shatreltiamd",
+      147362,
+      "accepted",
+      "",
+      3837
+     ],
+     [
+      1797482516227,
+      79,
+      "Shatreltiamd",
+      147362,
+      "fired",
+      "",
+      3702
+     ],
+     [
+      1797482516227,
+      79,
+      "Shatreltiamd",
+      147362,
+      "landed",
+      "",
+      3702
+     ]
+    ]
+   },
+   {
+    "cast_id": 64361,
+    "outcomes": [
+     [
+      1797482552119,
+      2142,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482552003,
+      120,
+      "Gardrelvarmd",
+      96231,
+      "issued",
+      "",
+      3937
+     ],
+     [
+      1797482552012,
+      120,
+      "Gardrelvarmd",
+      96231,
+      "accepted",
+      "",
+      3928
+     ],
+     [
+      1797482552119,
+      120,
+      "Gardrelvarmd",
+      96231,
+      "fired",
+      "",
+      3821
+     ],
+     [
+      1797482552119,
+      120,
+      "Gardrelvarmd",
+      96231,
+      "landed",
+      "",
+      3821
+     ]
+    ]
+   },
+   {
+    "cast_id": 77116,
+    "outcomes": [
+     [
+      1797482576214,
+      2144,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482576074,
+      129,
+      "Feldridelxmd",
+      116705,
+      "issued",
+      "",
+      3867
+     ],
+     [
+      1797482576083,
+      129,
+      "Feldridelxmd",
+      116705,
+      "accepted",
+      "",
+      3858
+     ],
+     [
+      1797482576214,
+      129,
+      "Feldridelxmd",
+      116705,
+      "fired",
+      "",
+      3727
+     ],
+     [
+      1797482576214,
+      129,
+      "Feldridelxmd",
+      116705,
+      "landed",
+      "",
+      3727
+     ]
+    ]
+   },
+   {
+    "cast_id": 89510,
+    "outcomes": [
+     [
+      1797482600323,
+      188,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482600149,
+      151,
+      "Shatreltiamd",
+      147362,
+      "issued",
+      "",
+      3802
+     ],
+     [
+      1797482600160,
+      151,
+      "Shatreltiamd",
+      147362,
+      "accepted",
+      "",
+      3791
+     ],
+     [
+      1797482600324,
+      151,
+      "Shatreltiamd",
+      147362,
+      "fired",
+      "",
+      3627
+     ],
+     [
+      1797482600324,
+      151,
+      "Shatreltiamd",
+      147362,
+      "landed",
+      "",
+      3627
+     ]
+    ]
+   },
+   {
+    "cast_id": 101521,
+    "outcomes": [
+     [
+      1797482626168,
+      2142,
+      "interrupted"
+     ]
+    ],
+    "orders": [
+     [
+      1797482626147,
+      165,
+      "Gardrelvarmd",
+      96231,
+      "issued",
+      "",
+      3828
+     ],
+     [
+      1797482626157,
+      165,
+      "Gardrelvarmd",
+      96231,
+      "accepted",
+      "",
+      3818
+     ],
+     [
+      1797482626168,
+      165,
+      "Gardrelvarmd",
+      96231,
+      "fired",
+      "",
+      3807
+     ],
+     [
+      1797482626168,
+      165,
+      "Gardrelvarmd",
+      96231,
+      "landed",
+      "",
+      3807
+     ]
+    ]
+   }
+  ]
+ }
+]

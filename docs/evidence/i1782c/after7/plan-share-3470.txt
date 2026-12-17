@@ -1,0 +1,39 @@
+== encounter 69 instance 62 party 43: kill 141.5 s, deaths 0
+   versions 3: v1 pre -1 pull; v2 34985 phase:2; v3 104468 phase:3
+   orders issued (counted kinds) 79, from a plan entry 78 = 98.7%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     dispel               3       0      3      0 | 
+     external             3       3      0      0 |        2     0    0       0    1     0     0
+     group_cooldown       3       3      0      0 |        3     0    0       0    0     0     0
+     soak                24      24      0      0 |       24     0    0       0    0     0     0
+     stand               48      47      1      0 | 
+     target             120     120      0      0 | 
+     walk_out             1       1      0      0 |        1     0    0       0    0     0     0
+== encounter 70 instance 76 party 45: kill 138.3 s, deaths 0
+   versions 4: v1 pre -1 pull; v2 31871 phase:2; v3 33937 spent:Getelsithnl:group_cooldown; v4 102125 phase:3
+   orders issued (counted kinds) 66, from a plan entry 64 = 97.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     dispel               4       0      4      0 | 
+     group_cooldown       3       2      1      0 |        2     0    0       0    0     0     0
+     soak                24      24      0      0 |       24     0    0       0    0     0     0
+     stand               38      37      1      0 | 
+     target             118     118      0      0 | 
+     walk_out             1       1      0      0 |        1     0    0       0    0     0     0
+== encounter 71 instance 77 party 47: kill 141.5 s, deaths 0
+   versions 3: v1 pre -1 pull; v2 34575 phase:2; v3 103185 phase:3
+   orders issued (counted kinds) 83, from a plan entry 82 = 98.8%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     dispel               3       0      3      0 | 
+     external             2       2      0      0 |        1     0    0       0    0     0     1
+     group_cooldown       3       3      0      0 |        3     0    0       0    0     0     0
+     soak                25      25      0      0 |       24     0    0       0    1     0     0
+     stand               52      51      1      0 | 
+     target             117     117      0      0 | 
+     walk_out             1       1      0      0 |        1     0    0       0    0     0     0
+     unexplained: {'t_ms': 61771, 'kind': 'external', 'bot': 'Breltoknm', 'entry': 117, 'planned': ['Vlishougelnm'], 'reason': ''}
+== pooled: 3 pulls; kill median 141.5 s, worst 141.5 s; deaths 0; re-plans after a death 0
+   orders 228, from a plan entry 224 = 98.2%
+   external        planned    5  same bot    3 = 60.0%  (none 0, dead 0, refused 0, busy 1, spent 0, other 1)
+   group_cooldown  planned    8  same bot    8 = 100.0%  (none 0, dead 0, refused 0, busy 0, spent 0, other 0)
+   soak            planned   73  same bot   72 = 98.6%  (none 0, dead 0, refused 0, busy 1, spent 0, other 0)
+   walk_out        planned    3  same bot    3 = 100.0%  (none 0, dead 0, refused 0, busy 0, spent 0, other 0)

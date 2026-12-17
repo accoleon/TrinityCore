@@ -1,0 +1,30 @@
+pull 48 (instance 36, kill 132.5 s): 1286922 cast bars 5 (Server.log cast attempts 5), interrupted 5, fraction of bars 1.0, kicks fired 6, per interrupted 1.2, doubled 1, landed twice 0
+  kick orders issued 6; states {'accepted/-': 6, 'cancelled/other_interrupt': 1, 'fired/-': 5, 'fired/own': 1, 'issued/-': 6, 'landed/-': 5, 'missed/no_outcome': 1}
+  kickers {'Broudukln 15487': 1, 'Gardrelvarln 31935 own': 1, 'Brorzelvialn 93985': 3, 'Feldridelxln 116705': 1}
+  wasted ordered kicks 1 [{'order_id': 65, 'bot': 'Broudukln', 'spell': 1286922, 'kick_spell': 15487, 'reason': 'no_outcome', 'ordinal': 1}]
+  missed with no order (rotation interrupt effects) {'31935 not_casting': 49, '31935 not_interruptible': 14}
+  deaths []
+pull 49 (instance 38, kill 141.3 s): 1286922 cast bars 5 (Server.log cast attempts 5), interrupted 5, fraction of bars 1.0, kicks fired 6, per interrupted 1.2, doubled 1, landed twice 0
+  kick orders issued 6; states {'accepted/-': 6, 'fired/-': 6, 'issued/-': 6, 'landed/-': 5, 'missed/no_outcome': 1}
+  kickers {'Brouduklq 15487': 1, 'Thavumarthlq 57994': 1, 'Brorzelvialq 93985': 3, 'Feldridelxlq 116705': 1}
+  wasted ordered kicks 1 [{'order_id': 48, 'bot': 'Brouduklq', 'spell': 1286922, 'kick_spell': 15487, 'reason': 'no_outcome', 'ordinal': 1}]
+  missed with no order (rotation interrupt effects) {'31935 not_casting': 34, '31935 not_interruptible': 14}
+  deaths []
+pull 50 (instance 35, kill 122.2 s): 1286922 cast bars 5 (Server.log cast attempts 5), interrupted 5, fraction of bars 1.0, kicks fired 6, per interrupted 1.2, doubled 1, landed twice 0
+  kick orders issued 6; states {'accepted/-': 6, 'fired/-': 6, 'issued/-': 6, 'landed/-': 5, 'missed/no_outcome': 1}
+  kickers {'Brouduklm 15487': 1, 'Farvlarlm 2139': 1, 'Brorzelvialm 93985': 2, 'Feldridelxlm 116705': 1, 'Gardrelvarlm 96231': 1}
+  wasted ordered kicks 1 [{'order_id': 70, 'bot': 'Brouduklm', 'spell': 1286922, 'kick_spell': 15487, 'reason': 'no_outcome', 'ordinal': 1}]
+  missed with no order (rotation interrupt effects) {'31935 not_casting': 36, '31935 not_interruptible': 17}
+  deaths []
+pull 51 (instance 37, kill 130.3 s): 1286922 cast bars 5 (Server.log cast attempts 5), interrupted 5, fraction of bars 1.0, kicks fired 6, per interrupted 1.2, doubled 1, landed twice 0
+  kick orders issued 6; states {'accepted/-': 6, 'fired/-': 6, 'issued/-': 6, 'landed/-': 5, 'missed/no_outcome': 1}
+  kickers {'Brouduklp 15487': 1, 'Shatreltialp 147362': 1, 'Brorzelvialp 93985': 1, 'Gardrelvarlp 96231': 1, 'Braetinlp 57994': 1, 'Tiatekorthlp 96231': 1}
+  wasted ordered kicks 1 [{'order_id': 49, 'bot': 'Brouduklp', 'spell': 1286922, 'kick_spell': 15487, 'reason': 'no_outcome', 'ordinal': 1}]
+  missed with no order (rotation interrupt effects) {'31935 not_casting': 40, '31935 not_interruptible': 14}
+  deaths []
+pull 52 (instance 34, kill 129.0 s): 1286922 cast bars 5 (Server.log cast attempts 5), interrupted 5, fraction of bars 1.0, kicks fired 5, per interrupted 1.0, doubled 0, landed twice 0
+  kick orders issued 5; states {'accepted/-': 5, 'fired/-': 5, 'issued/-': 5, 'landed/-': 5}
+  kickers {'Dreihurlk 147362': 1, 'Brorzelvialk 93985': 1, 'Gardrelvarlk 96231': 2, 'Tiatekorthlk 96231': 1}
+  wasted ordered kicks 0 []
+  missed with no order (rotation interrupt effects) {'31935 not_casting': 47, '31935 not_interruptible': 15}
+  deaths []

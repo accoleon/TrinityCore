@@ -1,0 +1,45 @@
+== encounter 77 instance 58 party 35: kill 120.9 s, deaths 0
+   versions 2: v1 pre -1 pull; v1 pre -1 pull
+   orders issued (counted kinds) 11, from a plan entry 11 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             3       3      0      0 |        3     0    0       0    0     0     0
+     group_cooldown       3       3      0      0 |        3     0    0       0    0     0     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              62       0     62      0 | 
+== encounter 78 instance 57 party 33: kill 125.9 s, deaths 0
+   versions 4: v1 pre -1 pull; v1 pre -1 pull; v2 86738 spent:Gaeflarrma:group_cooldown; v3 107202 spent:Saeglukma:group_cooldown
+   orders issued (counted kinds) 10, from a plan entry 10 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             2       2      0      0 |        2     0    0       0    0     0     0
+     group_cooldown       3       3      0      0 |        2     0    0       0    0     1     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              77       0     77      0 | 
+== encounter 79 instance 61 party 41: kill 136.0 s, deaths 2
+   versions 10: v1 pre -1 pull; v2 pre -1 death:Krordrugunme; v3 pre -1 death:Seiglukreime; v1 pre -1 pull; v2 73997 refusal:Bortralme:group_cooldown:cooldown; v3 96156 death:Thesorsme; v4 96156 death:Thavumarthme; v5 103817 spent:Gaeflarrme:group_cooldown; v6 106000 refusal:Bortralme:group_cooldown:cooldown; v7 134043 refusal:Bortralme:group_cooldown:cooldown
+   orders issued (counted kinds) 13, from a plan entry 10 = 76.9%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             2       2      0      0 |        2     0    0       0    0     0     0
+     group_cooldown       7       4      3      0 |        2     0    0       1    0     1     0
+     kick                 4       4      0      0 |        4     0    0       0    0     0     0
+     target             110       0    110      0 | 
+== encounter 80 instance 59 party 37: kill 149.9 s, deaths 0
+   versions 12: v1 pre -1 pull; v2 pre -1 death:Shatreltiamc; v3 pre -1 death:Bortralmc; v4 pre -1 death:Douglaechimc; v5 pre -1 death:Tiatekorthmc; v6 pre -1 death:Gaeflarrmc; v7 pre -1 death:Gardrelvarmc; v8 pre -1 death:Giadovenmc; v1 pre -1 pull; v2 86467 spent:Saeglukmc:group_cooldown; v3 107863 spent:Gaeflarrmc:group_cooldown; v4 134039 refusal:Bortralmc:group_cooldown:cooldown
+   orders issued (counted kinds) 13, from a plan entry 12 = 92.3%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             3       3      0      0 |        3     0    0       0    0     0     0
+     group_cooldown       4       3      1      0 |        2     0    0       0    0     1     0
+     kick                 6       6      0      0 |        6     0    0       0    0     0     0
+     target              90       0     90      0 | 
+== encounter 85 instance 60 party 39: kill 124.8 s, deaths 0
+   versions 8: v2 pre -1 death:Gaeflarrmd; v3 pre -1 death:Noubathmd; v1 pre -1 pull; v2 pre -1 death:Brorzelviamd; v3 74366 refusal:Bortralmd:group_cooldown:cooldown; v4 103363 spent:Gaeflarrmd:group_cooldown; v5 106046 refusal:Bortralmd:group_cooldown:cooldown; v6 110358 spent:Saeglukmd:external
+   orders issued (counted kinds) 15, from a plan entry 13 = 86.7%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             5       5      0      0 |        4     1    0       0    0     0     0
+     group_cooldown       5       3      2      0 |        2     0    0       0    0     1     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              45       0     45      0 | 
+== pooled: 5 pulls; kill median 125.9 s, worst 149.9 s; deaths 2; re-plans after a death 2
+   orders 62, from a plan entry 56 = 90.3%
+   external        planned   15  same bot   14 = 93.3%  (none 1, dead 0, refused 0, busy 0, spent 0, other 0)
+   group_cooldown  planned   16  same bot   11 = 68.8%  (none 0, dead 0, refused 1, busy 0, spent 4, other 0)
+   kick            planned   25  same bot   25 = 100.0%  (none 0, dead 0, refused 0, busy 0, spent 0, other 0)

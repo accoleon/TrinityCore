@@ -1,0 +1,59 @@
+== encounter 33 instance 22 party 27: kill 194.2 s, deaths 3
+   versions 9: v1 pre -1 pull; v2 162377 phase:2; v3 162377 death:Salelstl; v4 162377 death:Shargloufltl; v5 162377 death:Livlatl; v6 171076 spent:Fivliashektl:external; v7 173872 refusal:Haflaedrostl:group_cooldown:busy; v8 175923 spent:Traefoumiatl:external; v9 187434 phase:3
+   orders issued (counted kinds) 172, from a plan entry 172 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             4       4      0      0 |        1     0    0       0    0     3     0
+     group_cooldown       2       2      0      0 |        1     0    0       1    0     0     0
+     soak                22      22      0      0 |        0    22    0       0    0     0     0
+     spread              14      14      0      0 | 
+     stand              130     130      0      0 | 
+     tank                20       0      0     20 | 
+     target             162     162      0      0 | 
+== encounter 34 instance 21 party 25: kill 199.7 s, deaths 0
+   versions 5: v1 pre -1 pull; v2 162350 phase:2; v3 164426 spent:Fivliashektk:external; v4 173925 refusal:Haflaedrostk:group_cooldown:busy; v5 187556 phase:3
+   orders issued (counted kinds) 130, from a plan entry 130 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             4       4      0      0 |        3     0    0       0    1     0     0
+     group_cooldown       3       3      0      0 |        1     0    0       2    0     0     0
+     soak                20      20      0      0 |        0    20    0       0    0     0     0
+     spread              14      14      0      0 | 
+     stand               89      89      0      0 | 
+     tank                22       0      0     22 | 
+     target             170     170      0      0 | 
+== encounter 35 instance 33 party 33: kill 201.0 s, deaths 0
+   versions 6: v1 pre -1 pull; v2 64316 spent:Haflaedrosto:external; v3 162554 phase:2; v4 164585 spent:Haflaedrosto:group_cooldown; v5 166685 spent:Traefoumiato:external; v6 187471 phase:3
+   orders issued (counted kinds) 186, from a plan entry 185 = 99.5%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             7       6      1      0 |        4     1    0       0    0     1     0
+     group_cooldown       1       1      0      0 |        0     0    0       0    1     0     0
+     soak                21      21      0      0 |        0    21    0       0    0     0     0
+     spread              15      15      0      0 | 
+     stand              142     142      0      0 | 
+     tank                23       0      0     23 | 
+     target             192     192      0      0 | 
+== encounter 36 instance 26 party 29: kill 193.8 s, deaths 1
+   versions 14: v1 pre -1 pull; v2 103729 refusal:Dalithtm:stand:stunned (+1); v3 105785 refusal:Dalithtm:stand:stunned (+2); v4 107893 refusal:Dalithtm:stand:stunned (+4); v5 110004 refusal:Dalithtm:stand:stunned (+3); v6 112114 refusal:Dalithtm:stand:stunned (+3); v7 138203 refusal:Vlunoutm:stand:stunned; v8 140295 refusal:Vlunoutm:stand:stunned (+2); v9 142414 refusal:Vlunoutm:stand:stunned (+3); v10 144520 refusal:Vlunoutm:stand:stunned (+1); v11 162618 phase:2; v12 175406 spent:Traefoumiatm:external; v13 178458 death:Shadaflelmtm; v14 187650 phase:3
+   orders issued (counted kinds) 185, from a plan entry 184 = 99.5%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             7       6      1      0 |        4     1    0       0    0     1     0
+     soak                25      25      0      0 |        0    25    0       0    0     0     0
+     spread              15      15      0      0 | 
+     stand              138     138      0      0 | 
+     tank                15       0      0     15 | 
+     target             212     212      0      0 | 
+== encounter 37 instance 32 party 31: kill 209.2 s, deaths 0
+   versions 6: v1 pre -1 pull; v2 138448 spent:Traefoumiatn:external; v3 162668 phase:2; v4 164703 spent:Fivliashektn:external; v5 173989 refusal:Haflaedrostn:group_cooldown:busy; v6 187559 phase:3
+   orders issued (counted kinds) 257, from a plan entry 256 = 99.6%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             5       4      1      0 |        3     1    0       0    0     0     0
+     group_cooldown       2       2      0      0 |        1     0    0       1    0     0     0
+     soak                24      24      0      0 |        0    24    0       0    0     0     0
+     spread              15      15      0      0 | 
+     stand              211     211      0      0 | 
+     tank                21       0      0     21 | 
+     target             176     176      0      0 | 
+== pooled: 5 pulls; kill median 199.7 s, worst 209.2 s; deaths 4; re-plans after a death 4
+   orders 930, from a plan entry 927 = 99.7%
+   external        planned   24  same bot   15 = 62.5%  (none 3, dead 0, refused 0, busy 1, spent 5, other 0)
+   group_cooldown  planned    8  same bot    3 = 37.5%  (none 0, dead 0, refused 4, busy 1, spent 0, other 0)
+   soak            planned  112  same bot    0 = 0.0%  (none 112, dead 0, refused 0, busy 0, spent 0, other 0)
