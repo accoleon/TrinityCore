@@ -1,0 +1,6 @@
+== pull 33 The Twin Fangs kill 205s deaths=3 in_combat_casts=1 accepted=1 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=1 issued=1 acked=1
+  cast t=47.2s raiser=Gortrudep target=Dalithp role=tank dead_for=0.4s spell=20484 order=102 others_dead=dps+healer
+  order 102 raiser=Gortrudep(damage) target=Dalithp(tank) dead_for=0ms charges=1 in_flight=0 states=issued>accepted>fired>landed
+  hold t=47.0s target=Tukriachelkp(healer) reason=no_charge
+  hold t=47.0s target=Livlap(damage) reason=no_charge
+== total pulls=1 deaths=3 casts=1 accepted=1 declined=0 over_allowance=0 priority_violation=0 orders=1 acked=1
