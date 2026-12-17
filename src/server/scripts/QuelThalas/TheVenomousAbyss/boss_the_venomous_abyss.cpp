@@ -489,19 +489,6 @@ std::vector<Player*> PlayersInCone(Unit const* source, float range, float arc)
     return players;
 }
 
-// The living players within `range` of `source` inside the arc (`arc` radians in all) centred on `bearing`.
-std::vector<Player*> PlayersInBearing(Unit const* source, float bearing, float range, float arc)
-{
-    std::vector<Player*> players;
-    for (Player* player : LivingPlayers(source))
-    {
-        float const delta = std::fabs(Position::NormalizeOrientation(source->GetAbsoluteAngle(player) - bearing));
-        if (source->GetExactDist2d(player) <= range && std::min(delta, 2.0f * float(M_PI) - delta) <= arc / 2.0f)
-            players.push_back(player);
-    }
-    return players;
-}
-
 // A stage change of a boss creature: "[<DungeonEncounter> t=<s>s] <name> (<entry>) stage <from> -> <to>".
 void LogStage(Creature const* boss, uint32 bossId, char const* from, char const* to)
 {
@@ -3384,8 +3371,8 @@ private:
 // each emergence) to 100 in 162.5 s; at 100 they submerge (both shower their corner of the platform with venom that leaves
 // Noxious Slick), and 6 s later Ithraz rises in the venom off the next corner of the triangular platform ring and begins
 // Sanguine Storm while Vexhul rises in the venom hole at the centre; two sets run again 1 s after the storm and the flood
-// are over. Vexhul's Vile Flood (a 4 s cast, then 14 s of venom) starts on its tank and sweeps half a turn around the
-// platform, clockwise or counter-clockwise at random; then Vexhul rises beside Ithraz. The twins otherwise fight from the
+// are over. Vexhul's Vile Flood (a 4 s cast, then 14 s of venom in a beam 12 yd wide and 75 yd long) starts toward its tank
+// and sweeps 190 degrees around the platform, clockwise or counter-clockwise at random; then Vexhul rises beside Ithraz. The twins otherwise fight from the
 // venom off a corner's edge and never move; their melee reaches the platform.
 struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
 {
@@ -3476,12 +3463,21 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
     // over (retail raid finder kills: the third set's abilities 187.5 s after the pull, the submerge ending at 168.5 s), so
     // no set ability turns Vexhul off the torrent.
     static constexpr Milliseconds SetsAfterSubmerge = 19s;
-    // Vile Flood: Vexhul rises in the venom hole at the centre of the platform ring; the torrent turns half a turn in its 14 s.
+    // The venom hole at the centre of the platform ring.
     static constexpr Position FloodCentre = { 605.0f, 2.0f, 464.55f, 0.0f };
+    // Vile Flood (retail raid finder: Vexhul's own events through the cast at (611.5, -0.3); the victims' bearings from it over
+    // the channel fit a line turning 13.0-14.3 degrees a second, median 13.6, either way): Vexhul rises at FloodPoint, the
+    // torrent starts where Vexhul faces as the cast begins and turns 190 degrees in its 14 s.
+    static constexpr Position FloodPoint = { 611.5f, -0.3f, 464.55f, 0.0f };
     static constexpr uint32 FloodDurationMs = 14000;
     static constexpr uint32 FloodTickMs = 250;
-    static constexpr float FloodTurnRate = float(M_PI) / 14.0f;
+    static constexpr float FloodTurnRate = float(M_PI) * 190.0f / 180.0f / 14.0f;
+    // The torrent is areatrigger 42841, a box FloodBeamHalfWidth either side of the line (retail victims 90 % within 5.7 yd of
+    // the fitted line at every distance) out to its reach. The bots are shown it as a cone that holds the box from
+    // FloodBeamInnerYd out (the nearest platform a victim stood on, 22 yd from Vexhul).
     static constexpr uint32 FloodAreaTrigger = 42841;
+    static constexpr float FloodBeamHalfWidth = 6.0f;
+    static constexpr float FloodBeamInnerYd = 22.0f;
     // Vile Flood is cast at Surge (265238, an invisible stalker), which turns round Vexhul with the torrent so the
     // channel tracks it (retail raid finder kills: the begincast names no target, the cast and its aura land on Surge).
     static constexpr uint32 NpcSurge = 265238;
@@ -3741,27 +3737,49 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
     }
 
     // The arc the torrent still sweeps from its bearing at `elapsedMs` to its end, shown to the bots until `showMs` from now:
-    // the beam's own 60 degrees plus the turn left, so the way out is behind the beam or past its reach.
+    // the beam's own arc plus the turn left, so the way out is behind the beam or past its reach.
     void NoteFloodSweep(float bearing, uint32 elapsedMs, uint32 showMs)
     {
         float const turnLeft = FloodTurnRate * float(FloodDurationMs - std::min(elapsedMs, FloodDurationMs)) / 1000.0f;
-        BotHazard::NotePendingCone(me, FloodReach(), float(M_PI) / 3.0f + turnLeft, bearing + _floodDirection * turnLeft / 2.0f,
+        BotHazard::NotePendingCone(me, FloodReach(), FloodBeamArc() + turnLeft, bearing + _floodDirection * turnLeft / 2.0f,
             SPELL_VILE_FLOOD_DAMAGE, showMs);
     }
 
-    // How far the torrent reaches: the farthest corner of its areatrigger's polygon (42841), a triangle whose straight
-    // far side lies past the length of its centre line on either side of it.
+    // The beam's arc as the bots see it: the box's width where the platform begins.
+    static float FloodBeamArc()
+    {
+        return 2.0f * std::atan(FloodBeamHalfWidth / FloodBeamInnerYd);
+    }
+
+    // The living players inside the box of the torrent on `bearing`.
+    std::vector<Player*> PlayersInFlood(float bearing) const
+    {
+        std::vector<Player*> players;
+        float const reach = FloodReach();
+        for (Player* player : LivingPlayers(me))
+        {
+            float const dx = player->GetPositionX() - me->GetPositionX();
+            float const dy = player->GetPositionY() - me->GetPositionY();
+            float const along = dx * std::cos(bearing) + dy * std::sin(bearing);
+            float const across = -dx * std::sin(bearing) + dy * std::cos(bearing);
+            if (along >= 0.0f && along <= reach && std::fabs(across) <= FloodBeamHalfWidth)
+                players.push_back(player);
+        }
+        return players;
+    }
+
+    // How far the torrent reaches: the length of its areatrigger's polygon (42841) along its line.
     static float FloodReach()
     {
         float reach = 0.0f;
         if (AreaTriggerCreateProperties const* properties = sAreaTriggerDataStore->GetAreaTriggerCreateProperties({ .Id = FloodAreaTrigger, .IsCustom = false }))
             if (properties->Shape.IsPolygon())
                 for (auto const& vertex : std::get<AreaTriggerShapeInfo::Polygon>(properties->Shape.Data).PolygonVertices)
-                    reach = std::max(reach, std::hypot(vertex.Pos.GetPositionX(), vertex.Pos.GetPositionY()));
-        return reach > 0.0f ? reach : 45.0f;
+                    reach = std::max(reach, vertex.Pos.GetPositionX());
+        return reach > 0.0f ? reach : 75.0f;
     }
 
-    // The bearing of the beam: from Vexhul toward its tank when the torrent starts, then turning FloodTurnRate per second.
+    // The bearing of the beam: where Vexhul faces as the cast begins, then turning FloodTurnRate per second from the channel's start.
     float FloodBearingAt(uint32 elapsedMs) const
     {
         return Position::NormalizeOrientation(_floodBearing + _floodDirection * FloodTurnRate * float(elapsedMs) / 1000.0f);
@@ -4205,22 +4223,24 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                     me->SetHomePosition(CornerPosition(_corner));
                     if (IsVexhul())
                     {
-                        // Vexhul rises in the centre hole; its globules spin the way the torrent will turn while it casts.
+                        // Vexhul rises in the centre hole facing its tank; the cast's globule ring (1294293's precast visual)
+                        // shows while it casts, and the torrent starts on that bearing.
                         Unit* floodTarget = TankTarget();
-                        _floodTarget = floodTarget ? floodTarget->GetGUID() : ObjectGuid::Empty;
-                        Position centre = FloodCentre;
+                        Position centre = FloodPoint;
                         centre.SetOrientation(floodTarget ? centre.GetAbsoluteAngle(floodTarget) : me->GetOrientation());
                         me->NearTeleportTo(centre);
+                        _floodBearing = centre.GetOrientation();
                         _floodDirection = urand(0, 1) ? 1.0f : -1.0f;
                         _flooding = true;
                         LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) rises at ({:.1f}, {:.1f}): Vile Flood turns {} from {}",
                             me->GetName(), me->GetEntry(), centre.GetPositionX(), centre.GetPositionY(),
                             _floodDirection > 0.0f ? "counter-clockwise" : "clockwise", floodTarget ? floodTarget->GetName() : std::string("nobody")));
                         PlaceSurge(centre.GetOrientation());
-                        if (Creature* surge = ObjectAccessor::GetCreature(*me, _surge))
-                            Cast(SPELL_VILE_FLOOD, surge, false);
-                        else
-                            Cast(SPELL_VILE_FLOOD, floodTarget, false);
+                        Unit* surge = ObjectAccessor::GetCreature(*me, _surge);
+                        LogAbility(me, DATA_TWIN_FANGS, SPELL_VILE_FLOOD, surge ? surge : floodTarget);
+                        SpellCastResult const result = me->CastSpell(surge ? surge : floodTarget ? floodTarget : me, SPELL_VILE_FLOOD);
+                        if (result != SPELL_CAST_OK)
+                            LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood cast failed: {}", me->GetName(), me->GetEntry(), uint32(result)));
                         NoteFloodSweep(centre.GetOrientation(), 0, 4000);
                         _floodTicks = 0;
                         _floodHit.clear();
@@ -4242,11 +4262,6 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                     // The torrent runs for 14 s from Vexhul's tank around the platform; Vexhul turns with it, and the
                     // areatrigger of Vile Flood (42841) on Vexhul turns with Vexhul: the damage over time and Eternal
                     // Venom on its players.
-                    if (_floodTicks == 0)
-                    {
-                        Unit* target = ObjectAccessor::GetUnit(*me, _floodTarget);
-                        _floodBearing = target ? me->GetAbsoluteAngle(target) : me->GetOrientation();
-                    }
                     uint32 const elapsedMs = _floodTicks * FloodTickMs;
                     float const bearing = FloodBearingAt(elapsedMs);
                     if (sLog->ShouldLog("scripts.venomous_abyss.edge", LOG_LEVEL_DEBUG))
@@ -4260,12 +4275,13 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                     PlaceSurge(bearing);
                     if (_floodTicks % 4 == 0)
                         NoteFloodSweep(bearing, elapsedMs, 1250);
-                    std::vector<Player*> const inLine = PlayersInBearing(me, bearing, FloodReach(), float(M_PI) / 3.0f);
+                    std::vector<Player*> const inLine = PlayersInFlood(bearing);
                     for (Player* player : inLine)
                         _floodHit.insert(player->GetGUID());
                     if (_floodTicks == 0)
-                        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood: {} player(s) in the line, {} alive on the map", me->GetName(),
-                            me->GetEntry(), inLine.size(), LivingPlayers(me).size()));
+                        LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood: {} player(s) in the line, {} alive on the map; aura {}, areatrigger {}",
+                            me->GetName(), me->GetEntry(), inLine.size(), LivingPlayers(me).size(), me->HasAura(SPELL_VILE_FLOOD) ? "on" : "missing",
+                            me->GetAreaTrigger(SPELL_VILE_FLOOD) ? "on" : "missing"));
                     if (++_floodTicks * FloodTickMs < FloodDurationMs)
                         events.ScheduleEvent(EVENT_VILE_FLOOD_DAMAGE, Milliseconds(FloodTickMs));
                     else
@@ -4354,7 +4370,6 @@ private:
     uint32 _energyMs = 0;
     bool _offSpawnLogged = false;
     uint32 _offSpawnWaitMs = 0;
-    ObjectGuid _floodTarget;
     ObjectGuid _surge;
     uint32 _corner = 0;
     std::vector<Position> _slickPoints;
