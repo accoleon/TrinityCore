@@ -16,6 +16,10 @@
 --   slope (367, 30, 519) -> (366, 24, 518)      off mesh             NORMAL                                            ok
 --   island south (379, 35, 530) -> (378, 39, 526) UNANCHORED (off mesh) NORMAL                                          ok, and from (377.3, 36.1, 530.4)
 --   island north-east (374, 48, 530) -> (376, 49, 525) NEEDED NOPATH  NORMAL                                            ok
+--   west rock island (339, 41, 519) -> (336, 30, 520.5) (the island over the pool's west arm; landing (341, 43, 518))
+--                                                                                                                   ok from (341, 43, 518), (340, 44, 519.2), (342, 42, 518.5)
+--   west rock slope (341.5, 45, 523) -> (339, 41, 519) (the landing (342, 47, 523), off mesh; a walk of 2.5 yd to the
+--                                                    cliff edge, the drop ends in the island link's mouth)  ok, and from (342, 47, 523)
 -- The island's east and south-east edges are left out: the drop's head ray clears their overhang by under 2 yd
 -- (head_hit for a bot of greater height). A near mouth off the navmesh is where the knockback lands: TryNavLinkCross takes a link by the bot's distance to its
 -- near mouth, not by a path to it. The blood pool under the altar's east edge (liquid 1256, level 501.5, navmesh islands
@@ -32,7 +36,9 @@ VALUES
   (3004, 362.2, 31.4, 523.1, 366.0, 24.0, 518.0, 3, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (362, 31, 523) to the floor', 1, 'slice-i1823st'),
   (3004, 366.6, 29.9, 518.7, 366.0, 24.0, 518.0, 2, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (367, 30, 519) to the floor', 1, 'slice-i1823st'),
   (3004, 379.2, 34.8, 529.9, 378.0, 39.0, 526.05, 3, 0, 'drop', 'Blood Sacrifice Altar: ledge island south end (379, 35, 530) to the floor', 1, 'slice-i1823st'),
-  (3004, 373.61, 47.84, 529.56, 376.43, 49.34, 524.78, 3, 0, 'drop', 'Blood Sacrifice Altar: ledge island north-east edge to the floor', 1, 'slice-i1823st')
+  (3004, 373.61, 47.84, 529.56, 376.43, 49.34, 524.78, 3, 0, 'drop', 'Blood Sacrifice Altar: ledge island north-east edge to the floor', 1, 'slice-i1823st'),
+  (3004, 339.0, 40.5, 518.5, 336.0, 30.0, 520.5, 3, 0, 'drop', 'Blood Sacrifice Altar: the rock island west of the altar over the Deadly Venom pool (x 338-343, y 40-47, z 517-521) to the floor', 1, 'slice-i1823st'),
+  (3004, 341.5, 44.6, 522.8, 339.0, 40.5, 518.5, 3, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the rock slope west of the altar (342, 47, 523) to the rock island below', 1, 'slice-i1823st')
 AS `new`
 ON DUPLICATE KEY UPDATE
   `radius` = `new`.`radius`,
