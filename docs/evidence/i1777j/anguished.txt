@@ -1,0 +1,31 @@
+retail: kill, Stage One hit times from the pull, Stage Two hit times from its start
+  4FPYv9xTKHgcLfrM-2: S1 3 [8.0, 10.0, 12.7] | S2 2 [9.5, 11.1]
+  4XywCMHbAdz9fcKr-15: S1 3 [7.1, 13.6, 15.3] | S2 1 [9.1]
+  Qd8PDF6ZC7MtLWXG-22: S1 11 [8.0, 8.0, 8.0, 8.0, 8.0, 11.0, 13.6, 14.4, 14.5, 16.1, 16.1] | S2 3 [9.5, 9.5, 10.4]
+  T39wyHdYvPLpJMRG-43: S1 15 [7.1, 8.1, 8.1, 8.1, 10.1, 10.1, 11.1, 13.6, 14.1, 15.3, 15.3, 15.8, 16.2, 16.2, 16.6] | S2 0 []
+  YrXcwT3CxzbGtPQg-1: S1 4 [7.0, 9.4, 10.0, 15.3] | S2 2 [10.7, 11.2]
+  c8N64RMyFKbCwGJD-2: S1 3 [12.4, 13.7, 14.5] | S2 8 [9.1, 9.1, 9.1, 9.8, 9.8, 9.8, 10.0, 10.7]
+  vA1kCT6mPNJVq8yc-4: S1 2 [11.9, 12.3] | S2 2 [9.5, 10.9]
+  vNkXcCVTYx2p8BZD-3: S1 4 [9.1, 11.1, 13.6, 14.4] | S2 0 []
+  pooled: S1 times 12.3 (7.0-16.6), hits/kill 3.5 (2.0-15.0); S2 offsets 9.8 (9.1-11.2), hits/kill 2.0 (0.0-8.0); damage per hit 154.3 (0.0-176.5) k
+ours before: encounter, launches and hits per stage (Stage One from the pull, Stage Two from its start)
+  1 i1: S1 launches 3.0-7.0 (10), hits 2 [7.0, 7.0] | S2 launches +5.0-+10.0 (12), hits 2 [13.0, 13.0]
+  2 i2: S1 launches 3.0-7.0 (10), hits 3 [9.0, 10.0, 11.0] | S2 launches +5.0-+10.0 (12), hits 9 [9.0, 9.0, 10.0, 10.0, 10.0, 11.0, 13.0, 13.0, 14.0]
+  3 i4: S1 launches 3.0-7.0 (10), hits 4 [7.0, 7.0, 7.0, 9.0] | S2 launches +5.1-+10.0 (12), hits 26 [9.1, 10.1, 10.1, 10.1, 10.1, 10.1, 10.1, 10.1, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 12.1, 12.1, 12.1, 12.1, 12.1, 12.1, 12.1, 12.1, 14.0]
+  4 i5: S1 launches 3.0-7.0 (10), hits 4 [9.0, 9.0, 9.0, 9.0] | S2 launches +5.0-+10.0 (12), hits 6 [10.1, 10.1, 10.1, 11.1, 12.1, 12.1]
+  5 i3: S1 launches 3.0-7.0 (10), hits 0 [] | S2 launches +5.0-+9.9 (12), hits 0 []
+  pooled: S1 times 9.0 (7.0-11.0), hits/kill 3.0 (0.0-4.0); S2 offsets 11.0 (9.0-14.0), hits/kill 6.0 (0.0-26.0); damage per hit 169.5 (116.6-180.2) k
+ours after: encounter, launches and hits per stage (Stage One from the pull, Stage Two from its start)
+  6 i8: S1 launches 3.0-7.0 (10), hits 1 [11.0] | S2 launches +0.1-+5.1 (12), hits 10 [5.1, 5.1, 5.1, 7.1, 7.1, 7.1, 7.1, 7.1, 7.1, 7.1]
+  7 i7: S1 launches 3.0-7.0 (10), hits 6 [7.0, 9.0, 9.0, 9.0, 9.0, 10.0] | S2 launches +0.0-+5.0 (12), hits 17 [6.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 9.0]
+  8 i6: S1 launches 3.0-7.0 (10), hits 2 [7.0, 11.0] | S2 launches +0.0-+5.0 (12), hits 14 [8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 9.0, 9.0, 9.0, 9.0, 9.0]
+  9 i9: S1 launches 3.0-7.0 (10), hits 22 [7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0] | S2 launches +0.0-+5.0 (12), hits 4 [5.0, 7.0, 7.0, 7.0]
+  10 i10: S1 launches 3.0-7.0 (10), hits 6 [8.0, 10.0, 10.0, 10.0, 10.0, 10.0] | S2 launches +0.0-+5.0 (12), hits 0 []
+  pooled: S1 times 10.0 (7.0-11.0), hits/kill 6.0 (1.0-22.0); S2 offsets 7.1 (5.0-9.0), hits/kill 10.0 (0.0-17.0); damage per hit 162.7 (106.4-177.7) k
+ours after2: encounter, launches and hits per stage (Stage One from the pull, Stage Two from its start)
+  11 i15: S1 launches 3.1-9.3 (10), hits 3 [7.4, 7.4, 7.4] | S2 launches +5.5-+6.8 (6), hits 3 [9.6, 10.6, 10.6]
+  12 i11: S1 launches 3.4-12.6 (10), hits 4 [11.6, 11.6, 16.6, 16.6] | S2 launches +5.2-+6.5 (6), hits 4 [9.6, 9.6, 9.6, 9.6]
+  13 i12: S1 launches 6.0-10.5 (10), hits 22 [10.0, 10.0, 10.0, 11.5, 11.5, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7, 13.7] | S2 launches +5.2-+7.1 (6), hits 2 [9.2, 11.1]
+  14 i14: S1 launches 4.3-11.5 (10), hits 0 [] | S2 launches +5.3-+6.6 (6), hits 3 [9.7, 10.6, 10.6]
+  15 i13: S1 launches 3.3-11.4 (10), hits 4 [7.3, 8.2, 8.2, 8.2] | S2 launches +6.0-+7.2 (6), hits 10 [10.4, 10.9, 10.9, 10.9, 10.9, 10.9, 10.9, 10.9, 10.9, 11.1]
+  pooled: S1 times 13.7 (7.3-16.6), hits/kill 4.0 (0.0-22.0); S2 offsets 10.6 (9.2-11.1), hits/kill 3.0 (2.0-10.0); damage per hit 162.9 (105.2-176.4) k

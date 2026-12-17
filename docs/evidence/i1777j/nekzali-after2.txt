@@ -1,0 +1,59 @@
+Reference kills (schema 4 exports):
+  4FPYv9xTKHgcLfrM#2     kill 137.0 s, phase 2 at 61.5 s, phase 3 at 106.7 s; Restless Amani units 0 (alive at kill 0), damage 0.0 M; Echo of Jawae deaths [80.1, 106.7]
+  4XywCMHbAdz9fcKr#15    kill 204.3 s, phase 2 at 94.3 s, phase 3 at 152.1 s; Restless Amani units 12 (alive at kill 6), damage 12.1 M; Echo of Jawae deaths [118.5, 152.1]
+  Qd8PDF6ZC7MtLWXG#22    kill 192.0 s, phase 2 at 78.6 s, phase 3 at 131.9 s; Restless Amani units 12 (alive at kill 4), damage 21.6 M; Echo of Jawae deaths [101.2, 131.9]
+  T39wyHdYvPLpJMRG#43    kill 204.9 s, phase 2 at 84.8 s, phase 3 at 150.3 s; Restless Amani units 16 (alive at kill 9), damage 16.4 M; Echo of Jawae deaths [113.6, 150.3]
+  YrXcwT3CxzbGtPQg#1     kill 156.1 s, phase 2 at 64.0 s, phase 3 at 121.2 s; Restless Amani units 6 (alive at kill 1), damage 10.0 M; Echo of Jawae deaths [89.8, 121.2]
+  c8N64RMyFKbCwGJD#2     kill 194.0 s, phase 2 at 83.7 s, phase 3 at 141.1 s; Restless Amani units 9 (alive at kill 5), damage 11.6 M; Echo of Jawae deaths [107.1, 141.1]
+  vA1kCT6mPNJVq8yc#4     kill 200.9 s, phase 2 at 83.5 s, phase 3 at 143.9 s; Restless Amani units 8 (alive at kill 1), damage 13.4 M; Echo of Jawae deaths [109.2, 143.9]
+  vNkXcCVTYx2p8BZD#3     kill 141.2 s, phase 2 at 60.7 s, phase 3 at 108.1 s; Restless Amani units 0 (alive at kill 0), damage 0.0 M; Echo of Jawae deaths [79.0, 108.1]
+
+Per reference kill, damage by target per phase: M (k/s)
+  4FPYv9xTKHgcLfrM#2     kill 137.0 s | p1 62s Nek'zali 162.7 (2644), Echo 3.7 (60) | p2 45s Echo 82.1 (1820) | p3 30s Nek'zali 60.1 (1979), Echo 0.1 (2)
+  4XywCMHbAdz9fcKr#15    kill 204.3 s | p1 94s Nek'zali 131.9 (1398), Echo 3.7 (39), Restless 11.5 (121) | p2 58s Echo 82.2 (1421) | p3 52s Nek'zali 91.1 (1746), Restless 0.7 (13)
+  Qd8PDF6ZC7MtLWXG#22    kill 192.0 s | p1 79s Nek'zali 132.0 (1680), Echo 4.4 (56), Restless 11.4 (146) | p2 53s Echo 81.4 (1527) | p3 60s Nek'zali 91.0 (1514), Echo 0.1 (1), Restless 10.1 (169)
+  T39wyHdYvPLpJMRG#43    kill 204.9 s | p1 85s Nek'zali 135.2 (1594), Echo 1.1 (12), Restless 8.3 (98) | p2 65s Echo 84.8 (1295), Restless 5.1 (78) | p3 55s Nek'zali 87.8 (1609), Restless 3.0 (56)
+  YrXcwT3CxzbGtPQg#1     kill 156.1 s | p1 64s Nek'zali 143.1 (2234), Echo 4.3 (67), Restless 2.7 (42) | p2 57s Echo 81.6 (1427), Restless 7.3 (128) | p3 35s Nek'zali 79.9 (2289), Echo 0.1 (2)
+  c8N64RMyFKbCwGJD#2     kill 194.0 s | p1 84s Nek'zali 136.9 (1636), Echo 4.6 (55), Restless 6.5 (77) | p2 57s Echo 81.3 (1415), Restless 1.2 (20) | p3 53s Nek'zali 86.2 (1628), Restless 4.0 (75)
+  vA1kCT6mPNJVq8yc#4     kill 200.9 s | p1 83s Nek'zali 137.0 (1642), Echo 4.5 (53), Restless 7.6 (91) | p2 60s Echo 81.4 (1347) | p3 57s Nek'zali 85.9 (1507), Restless 5.7 (101)
+  vNkXcCVTYx2p8BZD#3     kill 141.2 s | p1 61s Nek'zali 155.7 (2565), Echo 3.6 (59) | p2 47s Echo 82.3 (1735) | p3 33s Nek'zali 67.2 (2029)
+
+Our pulls:
+  encounter 11 (i15): kill 142.2 s, deaths 0, Intermission note 38.2 s, tether 61.2 s, Stage Two 106.4 s; Restless Amani units 0; Echo of Jawae deaths [76.4, 106.4]; Juggernaut damage 0.0 M
+  encounter 12 (i11): kill 144.7 s, deaths 0, Intermission note 39.5 s, tether 62.5 s, Stage Two 108.3 s; Restless Amani units 0; Echo of Jawae deaths [78.4, 108.3]; Juggernaut damage 0.0 M
+  encounter 13 (i12): kill 140.8 s, deaths 0, Intermission note 36.2 s, tether 59.2 s, Stage Two 105.3 s; Restless Amani units 0; Echo of Jawae deaths [74.3, 105.3]; Juggernaut damage 0.0 M
+  encounter 14 (i14): kill 143.8 s, deaths 0, Intermission note 37.0 s, tether 60.0 s, Stage Two 108.3 s; Restless Amani units 0; Echo of Jawae deaths [78.2, 108.3]; Juggernaut damage 0.0 M
+  encounter 15 (i13): kill 144.3 s, deaths 0, Intermission note 39.0 s, tether 62.0 s, Stage Two 108.5 s; Restless Amani units 0; Echo of Jawae deaths [78.4, 108.4]; Juggernaut damage 0.0 M
+
+Damage by target per phase, ours cut at the tether (as Warcraft Logs); median (min-max) over 5 pulls and over 8 reference kills; ratio = our median / reference median
+phase target                                 ours M                ref M  ratio M flag                ours k/s                ref k/s  ratio k/s flag  ours-in-ref-range
+    1 Nek'zali the Soulcoiler   143.8 (141.6-145.5)  137.0 (131.9-162.7)   1.05   pass  2334.1 (2265.9-2429.2) 1660.6 (1398.2-2643.7)   1.41     high  5/5
+    1 Echo of Jawae                12.8 (11.7-13.0)        4.0 (1.1-4.6)    3.2   high     205.1 (195.3-217.7)       55.6 (12.5-67.3)   3.69     high  0/5
+    1 Restless Amani                  0.0 (0.0-0.0)       7.1 (0.0-11.5)    0.0    low           0.0 (0.0-0.0)       84.4 (0.0-145.7)    0.0      low  5/5
+    2 Echo of Jawae                73.1 (72.9-74.1)     81.8 (81.3-84.8)   0.89   pass  1582.3 (1533.8-1630.4) 1424.0 (1295.1-1819.6)   1.11     pass  0/5
+    2 Restless Amani                  0.0 (0.0-0.0)        0.0 (0.0-7.3)   None    n/a           0.0 (0.0-0.0)        0.0 (0.0-127.8)   None      n/a  5/5
+    3 Nek'zali the Soulcoiler      79.2 (77.5-81.4)     86.1 (60.1-91.1)   0.92   pass  2235.9 (2188.8-2237.0) 1687.2 (1507.4-2289.2)   1.33     pass  5/5
+    3 Restless Amani                  0.0 (0.0-0.0)       1.8 (0.0-10.1)    0.0    low           0.0 (0.0-0.0)       34.1 (0.0-168.8)    0.0      low  5/5
+phase lengths s: ours ['61.2 (59.2-62.5)', '46.1 (45.2-48.3)', '35.8 (35.4-36.4)'] ref ['81.0 (60.7-94.3)', '57.3 (45.1-65.5)', '52.6 (30.4-60.1)']
+
+Damage by target per phase, ours cut at the stage notes (as telemetry --ref); median (min-max) over 5 pulls and over 8 reference kills; ratio = our median / reference median
+phase target                                 ours M                ref M  ratio M flag                ours k/s                ref k/s  ratio k/s flag  ours-in-ref-range
+    1 Nek'zali the Soulcoiler   111.5 (111.4-111.5)  137.0 (131.9-162.7)   0.81   pass  2917.2 (2824.7-3080.4) 1660.6 (1398.2-2643.7)   1.76     high  0/5
+    1 Echo of Jawae                   0.0 (0.0-0.0)        4.0 (1.1-4.6)    0.0    low           0.0 (0.0-0.0)       55.6 (12.5-67.3)    0.0      low  0/5
+    1 Restless Amani                  0.0 (0.0-0.0)       7.1 (0.0-11.5)    0.0    low           0.0 (0.0-0.0)       84.4 (0.0-145.7)    0.0      low  5/5
+    2 Nek'zali the Soulcoiler      32.3 (30.1-34.0)        0.0 (0.0-0.0)   None    n/a     467.5 (437.8-477.3)          0.0 (0.0-0.1)   None      n/a  0/5
+    2 Echo of Jawae                85.9 (85.9-85.9)     81.8 (81.3-84.8)   1.05   pass  1242.1 (1204.0-1259.7) 1424.0 (1295.1-1819.6)   0.87     pass  0/5
+    2 Restless Amani                  0.0 (0.0-0.0)        0.0 (0.0-7.3)   None    n/a           0.0 (0.0-0.0)        0.0 (0.0-127.8)   None      n/a  5/5
+    3 Nek'zali the Soulcoiler      79.2 (77.5-81.4)     86.1 (60.1-91.1)   0.92   pass  2235.9 (2188.8-2237.0) 1687.2 (1507.4-2289.2)   1.33     pass  5/5
+    3 Restless Amani                  0.0 (0.0-0.0)       1.8 (0.0-10.1)    0.0    low           0.0 (0.0-0.0)       34.1 (0.0-168.8)    0.0      low  5/5
+phase lengths s: ours ['38.2 (36.2-39.5)', '69.1 (68.2-71.3)', '35.8 (35.4-36.4)'] ref ['81.0 (60.7-94.3)', '57.3 (45.1-65.5)', '52.6 (30.4-60.1)']
+
+Enemy unit lifetimes (first damage taken to death, s) and deaths (s into the pull); median (min-max)
+  Echo of Jawae 1              lifetime ours 26.3 (25.7-28.9) n 5, ref 34.2 (24.9-39.2) n 8, ratio 0.77 pass; ours past the ref median lifetime 0, past the ref longest 0; death ours 78.2 (74.3-78.4), ref 104.2 (79.0-118.5)
+  Echo of Jawae 2              lifetime ours 28.9 (28.7-30.0) n 5, ref 28.6 (24.0-33.1) n 8, ratio 1.01 pass; ours past the ref median lifetime 5, past the ref longest 0; death ours 108.3 (105.3-108.4), ref 136.5 (106.7-152.1)
+  Restless Amani (all units)   lifetime ours - n 0, ref 10.4 (4.5-26.3) n 37, ratio None n/a; ours past the ref median lifetime 0, past the ref longest 0; death ours -, ref 77.2 (64.0-199.8)
+  Echo of Jawae 2 death after Echo of Jawae 1 death: ours 30.1 (29.9-31.0), ref 32.5 (26.6-36.7), ratio 0.92; ours past the ref longest 0
+  Echo of Jawae 2 first damage relative to Echo of Jawae 1 death: ours 1.0 (1.0-1.2), ref 3.5 (2.5-5.2)
+  Restless Amani lifetimes in the references incl. alive at the kill: 10.0 (2.8-131.5) n 63; alive at the reference kill 26
+
+Kill time ours 143.8 (140.8-144.7) s n 5, deaths 0; reference 193.0 (137.0-204.9) s n 8

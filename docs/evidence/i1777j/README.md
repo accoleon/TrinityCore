@@ -78,3 +78,33 @@ damage 1.21 -> 1.40 (per pull 0.21-1.70 before, 0.50-1.83 after); the Soul Trans
 Anguished Echoes after the channel fix: its launches follow the channel's ticks, so Stage Two's landings moved from
 +9.0..+14.0 s to +4.0..+9.0 s after the stage start; retail's Stage Two hits are at +9.1..+11.2 s. The ratio was already
 outside before (damage 2.09 high, 3.16 after). Retail logs no launch event, so the trigger cannot be read from them.
+
+## Follow-up: Anguished Echoes on the reference kills' windows (commit 217179eb7d, wave 3 = encounters 11-15)
+
+Retail (`anguished.txt`, the 1294846 damage rows of the 8 kills; no 1295585/1295586 event is logged): Stage One hits at
+7.0-16.6 s from the pull (median 12.3), 3.5 (2-15) hits per kill; Stage Two hits 9.1-11.2 s after its start (median 9.8),
+2.0 (0-8) per kill; 154 k per hit. With the 4 s flight (1295585 Attr9 MISSILE_SPEED_IS_DELAY) the launches run 3.0-12.6 s
+(from the Ignition aura, 9.6 s, past its 4 s) and 5.1-7.2 s into Stage Two (after the 5 s Uncoiling channel). Neither is the
+1-s tick grid (fractional hit times), so the script now launches single missiles at random moments of those windows: ten
+from the Ignition aura over 9.6 s, six over 5.1-7.2 s of Stage Two; the channel's ticks launch none.
+
+| measure | before (1-5) | after (6-10, channel fix) | wave 3 (11-15) | retail |
+|---|---|---|---|---|
+| Stage One hit times | 9.0 (7.0-11.0) | 10.0 (7.0-11.0) | 13.7 (7.3-16.6) | 12.3 (7.0-16.6) |
+| Stage One hits per kill | 3.0 (0-4) | 6.0 (1-22) | 4.0 (0-22) | 3.5 (2-15) |
+| Stage Two hit offsets | 11.0 (9.0-14.0) | 7.1 (5.0-9.0) | 10.6 (9.2-11.1) | 9.8 (9.1-11.2) |
+| Stage Two hits per kill | 6.0 (0-26) | 10.0 (0-17) | 3.0 (2-10) | 2.0 (0-8) |
+| damage per hit | 170 k | 163 k | 163 k | 154 k |
+| Anguished Echoes damage (telemetry --ref) | 2.09 high | 3.16 high | 1.45 high | - |
+| Uncoiling first hit / rate | +0.85 s, 1.33 | +3.30 s, 1.08 | +3.30 s, 1.07 | +3.40 s, 1.11 |
+| Uncoiling damage | 1.38 high | 1.16 ok | 1.13 ok | - |
+| kill / deaths | 142.4 s / 0 | 142.1 s / 0 | 143.8 s / 0 | 193.0 s |
+
+The rows read as variation (`compare-after2.txt`, before 1-5 against wave 3; per pull, the three waves pooled):
+- Soul Transfer 1295085 damage: before 1.70 0.99 1.21 1.39 0.21; after 1.82 0.98 1.83 0.50 1.40; wave 3 0.56 1.51 2.59 1.55
+  0.77; pooled 1.39 (0.21-2.59); Mann-Whitney before vs wave 3 p = 0.60, before vs after p = 0.46.
+- Soul Transfer / Hungering Pyre interval: before 0.76 0.76 0.76 0.73 0.73; after 0.72 0.70 0.71 0.78 0.74; wave 3 0.72 0.74
+  0.72 0.80 0.75; pooled 0.74 (0.70-0.80); p = 0.46 and 0.25.
+- Soulcoil Well 1290390 hits per pull, all at 15-20 s (Essence Rend pulls into the well): before 0 2 0 0 0, after 9 0 8 0 0,
+  wave 3 0 0 4 0 0; the ratio exists only for the pulls with hits (1.04 one pull, 4.11 two, 2.14 one).
+- Hollowing Strikes: 0.76 before, 0.92 after, 0.91 wave 3 (inside).
