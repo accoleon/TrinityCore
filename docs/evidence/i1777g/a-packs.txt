@@ -1,0 +1,44 @@
+run 4: 134 pulls over 5 instances
+== per raid ==
+suffix inst trash_pulls trash_s taken_trash deaths_trash  boss kills (s) / deaths
+ab        6          23   269.2    40347773            0  Nek'zali kill 139.6/0; Twin Fangs kill 202.7/0
+ac        7          25   270.7    38859434            0  Nek'zali kill 134.8/0; Twin Fangs kill 204.2/0
+ad        8          24   287.3    42371073            0  Nek'zali kill 139.4/0; Twin Fangs kill 201.5/0
+ae        9          23   288.7    42003264            0  Nek'zali kill 144.0/0; Twin Fangs kill 203.9/0
+aa       10          24   280.5    35998722            0  Nek'zali kill 146.0/0; Twin Fangs kill 212.2/0
+== run.end: inst deaths wipes seconds bosses ended_by ==
+6 0 0 1124 2/2 finished
+7 0 0 983 2/2 finished
+8 0 0 1011 2/2 finished
+9 0 0 980 2/2 finished
+10 0 0 1035 2/2 finished
+== per pack, paired by its first creature (median over raids) ==
+key                      name                     n  ttk_med ttk_max  taken_med  taken_max deaths marked ctrl orders unacked broken  why
+pack#99401728            Venomfang Juggernaut     5     18.5    18.7    3184083    4575160      0      0    0      0       0      0  
+pack#99401730            Venomfang Assassin       5     17.8    19.9    2648171    4252612      0      0    0      0       0      0  
+pack#99401736            Venomfang Juggernaut     5     13.7    14.3    6152873    7109340      0      0    0      0       0      0  
+pack#99401737            Venomfang Juggernaut     5      8.4    12.8    1021179    2086010      0      0    0      0       0      0  
+pack#99401740            Nek'zali the Soulcoiler  5     31.5    33.7    6336743    9609391      0      0    0      0       0      0  
+pack#99401741            Venomfang Juggernaut     5     17.8    19.5    4987239    6197537      0      0    0      0       0      0  
+pack#99401745            Writhing Behemoth        5     14.4    14.6    1576737    2735651      0      0    0      0       0      0  
+pack#0                   Echo of Jawae            10     32.7    58.8    3124165   13036322      0      0    0      0       0      0  
+pack#99401746            Venomfang Assassin       5     14.5    16.6    3025372    3483410      0      0    0      0       0      0  
+pack#99401749            Venomfang Juggernaut     5     17.4    17.5    2414384    3997497      0      0    0      0       0      0  
+pack#99401751            Gorefang the Reaver      5     18.8    19.7    2237584    2314198      0      0    0      0       0      0  
+pack#99823001            Venomfang Juggernaut     5     11.5    12.8     554328    3874339      0      0    0      0       0      0  
+pack#99401763            Hatchling of Vexhul      5      4.7     5.8          0      29601      0      0    0      0       0      0  
+pack#99401762            Hatchling of Vexhul      5      5.2     6.4      11120      24407      0      0    0      0       0      0  
+pack#99401753            Venomfang Infuser        5      6.6     9.5      41476      49380      0      0    0      0       0      0  
+pack#99401752            Hatchling of Vexhul      2      2.4     2.7       2401       4802      0      0    0      0       0      0  
+pack#99401754            Venomfang Seer           5     22.9    29.2    5002659    5845819      0      0    0      0       0      0  
+pack#99401770            Hatchling of Vexhul      5      7.6     8.0          0         68      0      0    0      0       0      0  
+pack#99401773            Venomfang Infuser        4     12.9    13.4      55253      77382      0      0    0      0       0      0  
+pack#99401769            Hatchling of Vexhul      1      5.0     5.0       6933       6933      0      0    0      0       0      0  
+pack#99401765            Hatchling of Vexhul      4      5.7     6.3          9         53      0      0    0      0       0      0  
+pack#99401758            Venomfang Seer           5     22.4    25.8    5144353    7443958      0      0    0      0       0      0  
+pack#99401764            Hatchling of Vexhul      3      6.5     6.6      19062      30454      0      0    0      0       0      0  
+pack#99401775            Venomfang Infuser        5     10.8    12.3      39335      49103      0      0    0      0       0      0  
+pack#99401767            Hatchling of Vexhul      5      5.9     6.1          0      42173      0      0    0      0       0      0  
+pack#99401766            Hatchling of Vexhul      5      5.0     5.5          0        103      0      0    0      0       0      0  
+pack#99401768            Hatchling of Vexhul      5      6.8     7.2          0      19588      0      0    0      0       0      0  
+pack#99401951            Ithraz                   5    203.9   212.2  172175966  197223877      0      0    0      0       0      0  

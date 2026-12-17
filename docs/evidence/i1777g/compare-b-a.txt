@@ -1,0 +1,40 @@
+pack             name                       n  ttk_b  ttk_a ttk_x  taken_b  taken_a  tk_x   dth mark ctrl  ord unack brk  why (after)
+pack#99401728    Venomfang Juggernaut    5/5    18.6   18.5  1.00    3.73M    3.18M  0.85  0/0     0    0    0     0   0  
+pack#99401730    Venomfang Assassin      5/5    20.6   17.8  0.87    3.29M    2.65M  0.81  0/0     0    0    0     0   0  
+pack#99401736    Venomfang Juggernaut    5/5    13.0   13.7  1.06    5.32M    6.15M  1.16  0/0     0    0    0     0   0  
+pack#99401737    Venomfang Juggernaut    5/5    12.7    8.4  0.66    1.57M    1.02M  0.65  0/0     0    0    0     0   0  
+pack#99401741    Venomfang Juggernaut    5/5    20.0   17.8  0.89    5.27M    4.99M  0.95  0/0     0    0    0     0   0  
+pack#99401745    Writhing Behemoth       5/5    13.6   14.4  1.06    1.12M    1.58M  1.41  0/0     0    0    0     0   0  
+pack#99401746    Venomfang Juggernaut    5/5    16.2   14.5  0.90    3.00M    3.03M  1.01  0/0     0    0    0     0   0  
+pack#99401749    Venomfang Juggernaut    5/5    16.6   17.4  1.05    3.30M    2.41M  0.73  0/0     0    0    0     0   0  
+pack#99401751    Gorefang the Reaver     5/5    17.8   18.8  1.06    0.66M    2.24M  3.37  0/0     0    0    0     0   0  
+pack#99823001    Venomfang Juggernaut    5/5    11.1   11.5  1.03    0.41M    0.55M  1.34  0/0     0    0    0     0   0  
+pack#99401763    Hatchling of Vexhul     5/5     4.7    4.7  1.00    0.01M    0.00M   nan  0/0     0    0    0     0   0  
+pack#99401762    Hatchling of Vexhul     5/5     6.2    5.2  0.85    0.01M    0.01M   nan  0/0     0    0    0     0   0  
+pack#99401753    Venomfang Infuser       5/5     5.6    6.6  1.19    0.03M    0.04M   nan  0/0     0    0    0     0   0  
+pack#99401752    Hatchling of Vexhul     2/2     3.4    2.4  0.72    0.01M    0.00M   nan  0/0     0    0    0     0   0  
+pack#99401769    Hatchling of Vexhul     2/1     0.7    5.0  6.82    0.00M    0.01M   nan  0/0     0    0    0     0   0  
+pack#99401770    Hatchling of Vexhul     5/5     7.6    7.6  1.01    0.00M    0.00M   nan  0/0     0    0    0     0   0  
+pack#99401754    Venomfang Seer          5/5    21.0   22.9  1.09    4.46M    5.00M  1.12  0/0     0    0    0     0   0  
+pack#99401773    Venomfang Infuser       5/4    12.1   12.9  1.06    0.07M    0.06M   nan  0/0     0    0    0     0   0  
+pack#99401764    Hatchling of Vexhul     4/3     6.4    6.5  1.01    0.06M    0.02M   nan  0/0     0    0    0     0   0  
+pack#99401765    Hatchling of Vexhul     5/4     5.9    5.7  0.96    0.00M    0.00M   nan  0/0     0    0    0     0   0  
+pack#99401758    Venomfang Seer          5/5    23.2   22.4  0.97    4.85M    5.14M  1.06  0/0     0    0    0     0   0  
+pack#99401775    Venomfang Infuser       5/5    11.8   10.8  0.91    0.05M    0.04M   nan  0/0     0    0    0     0   0  
+pack#99401767    Hatchling of Vexhul     5/5     5.8    5.9  1.01    0.00M    0.00M   nan  0/0     0    0    0     0   0  
+pack#99401766    Hatchling of Vexhul     5/5     5.1    5.0  0.98    0.00M    0.00M   nan  0/0     0    0    0     0   0  
+pack#99401768    Hatchling of Vexhul     5/5     6.4    6.8  1.07    0.00M    0.00M   nan  0/0     0    0    0     0   0  
+sum of per-pack medians: time to kill 285.9 -> 283.2 s (0.991), damage taken 37.2 -> 38.1 M (1.024)
+== per raid ==
+before ba trash pulls 25 trash 289.9 s taken 41.2 M deaths 0  Nek'zali kill 139.1 s/0 deaths; Twin Fangs kill 205.4 s/0 deaths
+before bb trash pulls 23 trash 267.4 s taken 40.3 M deaths 0  Nek'zali kill 143.8 s/0 deaths; Twin Fangs kill 206.2 s/0 deaths
+before bc trash pulls 25 trash 294.6 s taken 39.7 M deaths 0  Nek'zali kill 144.0 s/0 deaths; Twin Fangs kill 208.5 s/1 deaths
+before bd trash pulls 25 trash 286.9 s taken 39.5 M deaths 0  Nek'zali kill 145.3 s/0 deaths; Twin Fangs kill 213.9 s/0 deaths
+before be trash pulls 25 trash 302.7 s taken 39.7 M deaths 0  Nek'zali kill 139.8 s/0 deaths; Twin Fangs kill 198.4 s/0 deaths
+before raids 5: median trash 289.9 s (worst 302.7), trash damage taken median 39.7 M (worst 41.2), trash deaths 0, boss deaths 1, boss wipes 0; Nek'zali median 143.8 (worst 145.3, n 5); Twin Fangs median 206.2 (worst 213.9, n 5)
+after  aa trash pulls 24 trash 280.5 s taken 36.0 M deaths 0  Nek'zali kill 146.0 s/0 deaths; Twin Fangs kill 212.2 s/0 deaths
+after  ab trash pulls 23 trash 269.2 s taken 40.3 M deaths 0  Nek'zali kill 139.6 s/0 deaths; Twin Fangs kill 202.7 s/0 deaths
+after  ac trash pulls 25 trash 270.7 s taken 38.9 M deaths 0  Nek'zali kill 134.8 s/0 deaths; Twin Fangs kill 204.2 s/0 deaths
+after  ad trash pulls 24 trash 287.3 s taken 42.4 M deaths 0  Nek'zali kill 139.4 s/0 deaths; Twin Fangs kill 201.5 s/0 deaths
+after  ae trash pulls 23 trash 288.7 s taken 42.0 M deaths 0  Nek'zali kill 144.0 s/0 deaths; Twin Fangs kill 203.9 s/0 deaths
+after  raids 5: median trash 280.5 s (worst 288.7), trash damage taken median 40.3 M (worst 42.4), trash deaths 0, boss deaths 0, boss wipes 0; Nek'zali median 139.6 (worst 146.0, n 5); Twin Fangs median 203.9 (worst 212.2, n 5)
