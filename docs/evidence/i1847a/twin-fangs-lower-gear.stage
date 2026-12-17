@@ -1,4 +1,4 @@
-# 3421-raid-finder-twin-fangs.stage with every damage-spec bot's gear block replaced by `gear provision dps heroic` (lower
+# 3421-raid-finder-twin-fangs.stage with every damage-spec bot's gear block replaced by `gear provision dps mythic` (lower
 # item level) so the raid finder pulls last past the first submerge's emergence (item 1847); tanks and healers keep the
 # reference gear. Both sides of the measure stage this file.
 
@@ -219,106 +219,106 @@ bot Haflaedros Worgen Male Druid Restoration 90
 bot Shadaflelm Dwarf Male Shaman Enhancement 90
   runes none
   talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDbwCMDDNYBgZZGzYssYsxMz2YZmZmZwCzAAMDjZGmJwMDGMGA
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Shaman-Elemental 1
 bot Livla Dwarf Female Shaman Elemental 90
   runes 1279599 1287555 1279609 1279614
   talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMLLzMmZmZbZZMmxMDAAAAAWMjhNYBmhhGbAwsMzMjZ2WMtxMjxyMzMjhFLGLDjZmFAgZAmZghhLA
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Druid-Balance 1
 bot Gortrude Worgen Female Druid Balance 90
   runes 1279596 1287555 1279609
   talents CYGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWoMbNjxMDwsYmZmZhBjZZmlZWYmxGLzsMmZM2wwAM22mZwY2GATAAAAWMzMzMYzwYMAAMzglBA
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Paladin-Retribution 4
 bot Zargomun Dwarf Male Paladin Retribution 90
   runes none
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzMzAAAAAAYmysMDzM2Gz2wMbzYMGDzYhNAMLz2Mzs1AAAALAGYBYsxgZMzsBMzMMGGMA
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Paladin-Retribution 1
 bot Rasarr Dwarf Female Paladin Retribution 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzMzAAAAAAYmyYGmZsNzsNMz2MmZMGmxCbAYWmtZmZrBAAAWAMAgZYgZMzsBMzMMGGMA
-  gear provision dps heroic
+  gear provision dps mythic
   .bots give Rasarr 241322 1
 
 # reference-player: Paladin-Retribution 2
 bot Brardul Human Male Paladin Retribution 90
   runes 1279599 1279604 1287555 1279609 1279614
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzYGAAAAAAzUmlZYmx2Y2GmZbGjxYYGLsBgZZ2mZmtGAAAYBwAAmhZwMmZ2AmZGGzYwA
-  gear provision dps heroic
+  gear provision dps mythic
   .bots give Brardul 241322 1
 
 # reference-player: Warrior-Arms 1
 bot Lougaem Dwarf Female Warrior Arms 90
   runes 1279599 1279604 1287555 1279610
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYGzAAAAMMNMGzMbLzMzMDzYmBAAAAwYZmBmsYssNwCYAzwEYGsBmZYYwsMz2AMzAgZYA
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Priest-Shadow 1
 bot Sharglouflou Draenei Male Priest Shadow 90
   runes 1279599 1287555 1279609 1279614
   talents CIQAAAAAAAAAAAAAAAAAAAAAAMMDPAAAAAAAAAAAAghZxMmZbmxMzyMGjx2MzYmZGbIDLbz0AMDwMbmhZzAQGjFAMzYwYmZGzGzstMAzgB
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Mage-Arcane 1
 bot Varvoth Gnome Male Mage Arcane 90
   runes 1279599 1287555 1279613 1279614
   talents C4DAAAAAAAAAAAAAAAAAAAAAAMzwYZmxsgZGamZGAAAGAwMz0sssNDAgNAA2YMzMsZZGzsMjxMmZG2YmZmZGAgBAAYAmZAzAghZmB
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Hunter-BeastMastery 1
 bot Salels NightElf Male Hunter BeastMastery 90
   runes 1279599 1279603 1287555 1279612 1279614
   talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsAzwQDbAAYGzMzsMzwMzMjZGMzYmhZGzMzwMzYGzgx0MAAAAAAAAYegxAYmNgxMLgtBA
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: DeathKnight-Unholy 1
 bot Liagletox Human Male DeathKnight Unholy 90
   runes 1279599 1287555 1279609 1279614
   talents CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMjBz2MzMTz2MzYmZMAAAAAAAAMPwYYAwyMY2MzYmZMwAzYTjlNAbD2wAmBwMzMzYGMzAmxA
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Warlock-Demonology 1
 bot Beteix Gnome Male Warlock Demonology 90
   runes 1279596 1279604 1287555 1279609 1279616
   talents CoQAAAAAAAAAAAAAAAAAAAAAAwMjZGNbmx2MzYWGAAAAAAAwYGDLwAbDL0wixMjlZbmZGzAAzMmZmZmBYMzMmNAAwYGzMDYZGDYA
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Mage-Arcane 2
 bot Telflosel Draenei Male Mage Arcane 90
   runes 1279599 1287555 1279609 1279614
   talents C4DAAAAAAAAAAAAAAAAAAAAAAMzALzMzsgZGamZGAAAGAwMz0sssNDAgNAA2gZmhNLzYmlZMmZmZGWYGz8AzAAMAAADwMDGzAghZmB
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Mage-Frost 1
 bot Kiazotho Human Male Mage Frost 90
   runes 1279596 1287555 1279610
   talents CAEAAAAAAAAAAAAAAAAAAAAAAMzwYZmZmFMzEzMmZmZmZWMzMzMzMzsMTzMbzCAAAsAAALAAAAAstMmZmBz2MmZGbLAAAgZGMDjBMAGA
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Druid-Feral 1
 bot Vlunou NightElf Male Druid Feral 90
   runes 1279599 1287555 1279610 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAwYMzCzMzMGzmxyMbzMzMmZAAAAYLY2MMmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAmZAWYwAAAYmNMA
-  gear provision dps heroic
+  gear provision dps mythic
   .bots give Vlunou 241322 1
 
 # reference-player: Shaman-Enhancement 1
 bot Sashegeln Draenei Female Shaman Enhancement 90
   runes 1279596 1287555 1279612 1279614
   talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDLwGMDDNYBgZ5BGzYstMjFmZMWMzMzYmFMAAzwYmxMTgZGMYMA
-  gear provision dps heroic
+  gear provision dps mythic
 
 # reference-player: Paladin-Retribution 3
 bot Boushorth Human Male Paladin Retribution 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZbbmZWGjZmBAAAAAYmyYGMjtZmthZ2mxYMzwM2YDAz2sMzMbNAAAwCgBAMDDMjZsBMzMmxMGMA
-  gear provision dps heroic
+  gear provision dps mythic
 
 raid Gelchanes,Vlaetheik,Dalith,Traefoumian,Fivliashek,Tukriachelk,Theizak,Haflaedros,Shadaflelm,Livla,Gortrude,Zargomun,Rasarr,Brardul,Lougaem,Sharglouflou,Varvoth,Salels,Liagletox,Beteix,Telflosel,Kiazotho,Vlunou,Sashegeln,Boushorth
   finder 3316
