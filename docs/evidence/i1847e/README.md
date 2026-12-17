@@ -55,7 +55,8 @@ the reference: `abilities.txt`. Acceptance rows: `vile-flood.check` -> `vile-flo
 Other abilities (median ratio to the reference): Sanguine Storm 4.12 -> 2.41, Noxious Slick 1.63 -> 0.79 (k/s), Eternal Venom
 1303196 3.09 -> 3.02; Concentrated Spittle 0.14 -> 1.43: Vexhul's lance at a tank out of melee range, 1-10 casts a pull at
 57-71 s, 187-196 s and 244-259 s in both sets (before pull 2: 5 casts; after pulls 24-25 at 57-71 s, before any Vile Flood
-code runs), so the spread is the tanks' stand, not the flood. Everything else within 0.1.
+code runs), so the spread is the tanks' stand, not the flood. Corrosive Spit 0.81 -> 1.03 (before range 0.68-1.81), Clotted
+Bolt 0.09 -> 0.18, Congealed Gore 0.33 -> 0.41, Stone Breaker 1289153 0.36 in one after pull; every other ability within 0.1.
 
 The bots are hit less than retail players: they leave the announced sweep (beam + the whole remaining turn, from the
 begincast) before the torrent reaches them; retail players stand in the sweep and step behind the beam as it comes.
