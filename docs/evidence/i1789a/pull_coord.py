@@ -65,12 +65,12 @@ def main():
             sp = json.loads(payload).get("spell")
             if sp in MAJOR_MS or sp in LUST:
                 casts[(g, sp)].append(t)
-        # one cast can carry both a cast row and a cooldown cast row: merge casts within 1 s
+        # one cast can carry both a cooldown cast row and its cast_verified row (read up to 2 s later): merge casts within 3 s
         for k, ts in casts.items():
             ts.sort()
             merged = []
             for t in ts:
-                if not merged or t - merged[-1] > 1000:
+                if not merged or t - merged[-1] > 3000:
                     merged.append(t)
             casts[k] = merged
         # this raid's encounter windows (to tell trash from boss)
