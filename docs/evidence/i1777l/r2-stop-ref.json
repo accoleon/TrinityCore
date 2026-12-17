@@ -1,0 +1,2836 @@
+{
+ "dps_ref": 863310.4447973773,
+ "parties": {
+  "a": {
+   "dps": 341111.6049717821,
+   "left": {
+    "241814": 1,
+    "246404": 1
+   }
+  },
+  "b": {
+   "dps": 345772.6451085371,
+   "left": {
+    "241814": 1,
+    "246404": 1,
+    "247301": 1
+   }
+  }
+ },
+ "scaling": {
+  "241808": {
+   "name": "Territorial Matriarch",
+   "hm": 5.75,
+   "h_normal": 1342310.6523359867,
+   "h_keyed": 3990825,
+   "f": 0.3363491639788732,
+   "key_mult": 1.0699987407790617
+  },
+  "241809": {
+   "name": "Curious Yearling",
+   "hm": 1.2,
+   "h_normal": 280134.39700924937,
+   "h_keyed": 832868,
+   "f": 0.33634909374504646,
+   "key_mult": 1.069998964207956
+  },
+  "241812": {
+   "name": "The Hoardmonger",
+   "hm": 35,
+   "h_normal": 8170586.579436441,
+   "h_keyed": 24291978,
+   "f": 0.3363491675908994,
+   "key_mult": 1.0699987292884328
+  },
+  "241813": {
+   "name": "Thornclaw Gatherer",
+   "hm": 5,
+   "h_normal": 1167226.6542052059,
+   "h_keyed": 3470283,
+   "f": 0.33634912605260314,
+   "key_mult": 1.0699988614306646
+  },
+  "241814": {
+   "name": "Earthwhisper Tender",
+   "hm": 4.5,
+   "h_normal": 1050503.9887846853,
+   "h_keyed": 3123255,
+   "f": 0.3363490937450465,
+   "key_mult": 1.069998964207956
+  },
+  "241816": {
+   "name": "Keen-Eyed Striker",
+   "hm": 4.5,
+   "h_normal": 1050503.9887846853,
+   "h_keyed": 3123255,
+   "f": 0.3363490937450465,
+   "key_mult": 1.069998964207956
+  },
+  "241869": {
+   "name": "Avatar of Determination",
+   "hm": 10,
+   "h_normal": 2334453.3084104117,
+   "h_keyed": 6593537,
+   "f": 0.3540517492220657,
+   "key_mult": 1.0164988104429753
+  },
+  "241872": {
+   "name": "Frigid Mauler",
+   "hm": 5.5,
+   "h_normal": 1283949.3196257264,
+   "h_keyed": 3817311,
+   "f": 0.33634915248606323,
+   "key_mult": 1.0699987773401534
+  },
+  "241874": {
+   "name": "Frostfang",
+   "hm": 4.3,
+   "h_normal": 1003814.922616477,
+   "h_keyed": 2984443,
+   "f": 0.33634916887890876,
+   "key_mult": 1.0699987251909993
+  },
+  "241876": {
+   "name": "Glacial Revenant",
+   "hm": 4.75,
+   "h_normal": 1108865.3214949456,
+   "h_keyed": 3296768,
+   "f": 0.33634921277291746,
+   "key_mult": 1.0699985855547771
+  },
+  "241911": {
+   "name": "Terra Rumbler",
+   "hm": 4.5,
+   "h_normal": 1050503.9887846853,
+   "h_keyed": 3123255,
+   "f": 0.3363490937450465,
+   "key_mult": 1.069998964207956
+  },
+  "244100": {
+   "name": "Sentinel of Winter",
+   "hm": null,
+   "h_normal": null,
+   "h_keyed": 21862781,
+   "f": null,
+   "key_mult": null
+  },
+  "244759": {
+   "name": "Fractured Shivercore",
+   "hm": 1.25,
+   "h_normal": 291806.66355130146,
+   "h_keyed": 867571,
+   "f": 0.33634902912995185,
+   "key_mult": 1.0699991697625386
+  },
+  "244889": {
+   "name": "Loa Speaker Nanea",
+   "hm": 12,
+   "h_normal": 2801343.970092494,
+   "h_keyed": 7912244,
+   "f": 0.3540517671209955,
+   "key_mult": 1.0164987590543295
+  },
+  "245139": {
+   "name": "Stormbound Mystic",
+   "hm": 4.5,
+   "h_normal": 1050503.9887846853,
+   "h_keyed": 2967092,
+   "f": 0.3540517074579033,
+   "key_mult": 1.0164989303498153
+  },
+  "245143": {
+   "name": "Ruthless Totemcaller",
+   "hm": 5,
+   "h_normal": 1167226.6542052059,
+   "h_keyed": 3296768,
+   "f": 0.3540518029188605,
+   "key_mult": 1.0164986562770382
+  },
+  "245145": {
+   "name": "Bonded Beasttamer",
+   "hm": 4.75,
+   "h_normal": 1108865.3214949456,
+   "h_keyed": 3131930,
+   "f": 0.35405175770050595,
+   "key_mult": 1.0164987861009853
+  },
+  "245146": {
+   "name": "Grizzled Warbringer",
+   "hm": 8.5,
+   "h_normal": 1984285.31214885,
+   "h_keyed": 5604507,
+   "f": 0.3540517144770896,
+   "key_mult": 1.0164989101974051
+  },
+  "245190": {
+   "name": "Loyal Saberfang",
+   "hm": 4,
+   "h_normal": 933781.3233641647,
+   "h_keyed": 2637415,
+   "f": 0.3540517223736745,
+   "key_mult": 1.0164988875259438
+  },
+  "245567": {
+   "name": "Starvation Effigy",
+   "hm": 0.65,
+   "h_normal": 151739.46504667678,
+   "h_keyed": 428580,
+   "f": 0.3540516707421643,
+   "key_mult": 1.0164990357624217
+  },
+  "245752": {
+   "name": "Keen-Eyed Striker",
+   "hm": 4.5,
+   "h_normal": 1050503.9887846853,
+   "h_keyed": 2967092,
+   "f": 0.3540517074579033,
+   "key_mult": 1.0164989303498153
+  },
+  "245855": {
+   "name": "Spirit of Hunger",
+   "hm": 7.5,
+   "h_normal": 1750839.9813078088,
+   "h_keyed": 4945153,
+   "f": 0.3540517313231378,
+   "key_mult": 1.016498861831621
+  },
+  "246404": {
+   "name": "Nalorakk",
+   "hm": null,
+   "h_normal": null,
+   "h_keyed": 22487432,
+   "f": null,
+   "key_mult": null
+  },
+  "246591": {
+   "name": "Glacial Tomb",
+   "hm": 0.25,
+   "h_normal": 58361.33271026029,
+   "h_keyed": 173514,
+   "f": 0.3363494168208922,
+   "key_mult": 1.0699979364350418
+  },
+  "248666": {
+   "name": "Magma Totem",
+   "hm": 0.01,
+   "h_normal": 2334.453308410412,
+   "h_keyed": 6594,
+   "f": 0.3540268893555371,
+   "key_mult": 1.016570189271855
+  },
+  "250478": {
+   "name": "The Winter Squall",
+   "hm": 5,
+   "h_normal": 1167226.6542052059,
+   "h_keyed": 3296768,
+   "f": 0.3540518029188605,
+   "key_mult": 1.0164986562770382
+  },
+  "272074": {
+   "name": "Volatile Totem",
+   "hm": 0.1,
+   "h_normal": 23344.533084104118,
+   "h_keyed": 65935,
+   "f": 0.35405373601431894,
+   "key_mult": 1.0164931063033025
+  }
+ },
+ "rows": [
+  {
+   "pull": 1,
+   "name": "Spirit of Hunger",
+   "party": "a",
+   "pairs": 16,
+   "ref_enemies": 25,
+   "ref_dur": 78.628,
+   "s_ref": 0.7408869176646303,
+   "f_w": 0.3390558981483654,
+   "t_scale": 0.8581077101315671,
+   "ref_dur_scaled": 49.98859832549213,
+   "ours_dur": 57.57618416106898,
+   "packs": [
+    1,
+    3,
+    9,
+    11
+   ],
+   "time_ratio": 1.151786329077915,
+   "rho": 0.20588235294117652,
+   "entries": {
+    "241813": {
+     "name": "Thornclaw Gatherer",
+     "n": 5,
+     "ours": 6711550,
+     "ref": 21521260.0,
+     "ref_s": 7238656.992550846,
+     "ratio": 0.9271816590987415
+    },
+    "241814": {
+     "name": "Earthwhisper Tender",
+     "n": 3,
+     "ours": 3604517,
+     "ref": 13575867.0,
+     "ref_s": 4566230.562253283,
+     "ratio": 0.7893856761847984
+    },
+    "241809": {
+     "name": "Curious Yearling",
+     "n": 2,
+     "ours": 560270,
+     "ref": 1846607.0,
+     "ref_s": 621104.590953259,
+     "ratio": 0.9020541920968717
+    },
+    "241808": {
+     "name": "Territorial Matriarch",
+     "n": 1,
+     "ours": 1543656,
+     "ref": 5089874.0,
+     "ref_s": 1711974.8646578032,
+     "ratio": 0.9016814626589466
+    },
+    "245855": {
+     "name": "Spirit of Hunger",
+     "n": 1,
+     "ours": 2101009,
+     "ref": 6320060.0,
+     "ref_s": 2237628.18506611,
+     "ratio": 0.9389446441647884
+    },
+    "241816": {
+     "name": "Keen-Eyed Striker",
+     "n": 3,
+     "ours": 3151515,
+     "ref": 12130301.0,
+     "ref_s": 4080015.7482046317,
+     "ratio": 0.7724271656026797
+    },
+    "245752": {
+     "name": "Keen-Eyed Striker",
+     "n": 1,
+     "ours": 1050505,
+     "ref": 3456665.0,
+     "ref_s": 1223838.1453599734,
+     "ratio": 0.8583692247074142
+    }
+   },
+   "alive": [
+    {
+     "entry": 241813,
+     "ours": 48.99,
+     "ref_s": 45.627303163115684,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 50.150999999999996,
+     "ref_s": 47.32978886001671,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241814,
+     "ours": 55.179,
+     "ref_s": 64.55544303319779,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 50.462,
+     "ref_s": 45.223992539353844,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241814,
+     "ours": 59.644999999999996,
+     "ref_s": 57.88537180234511,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 52.905,
+     "ref_s": 47.789734592647235,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241814,
+     "ours": 50.150000000000006,
+     "ref_s": 67.47129303222485,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 27.888,
+     "ref_s": 31.62126911834825,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 48.99,
+     "ref_s": 51.68725981206481,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 245855,
+     "ours": 50.453,
+     "ref_s": 39.33908986327156,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 33.211,
+     "ref_s": 29.983999607417218,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 40.194,
+     "ref_s": 48.58605854764932,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 42.405,
+     "ref_s": 46.45194467255212,
+     "late": false,
+     "pack_start": 17.62,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 14.305,
+     "ref_s": 49.65011210821247,
+     "late": false,
+     "pack_start": 9.195,
+     "cause": null
+    },
+    {
+     "entry": 245752,
+     "ours": 9.195,
+     "ref_s": 47.06549168529619,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 65.17399999999999,
+     "ref_s": 41.390825398196135,
+     "late": true,
+     "pack_start": 59.644999999999996,
+     "cause": "route"
+    }
+   ]
+  },
+  {
+   "pull": 1,
+   "name": "Spirit of Hunger",
+   "party": "b",
+   "pairs": 18,
+   "ref_enemies": 25,
+   "ref_dur": 78.628,
+   "s_ref": 0.8428989665170289,
+   "f_w": 0.33872831040863166,
+   "t_scale": 0.8457224493063864,
+   "ref_dur_scaled": 56.05064430877289,
+   "ours_dur": 66.49643397959673,
+   "packs": [
+    1,
+    5,
+    11,
+    13
+   ],
+   "time_ratio": 1.1863634182914986,
+   "rho": 0.2053663570691434,
+   "entries": {
+    "241813": {
+     "name": "Thornclaw Gatherer",
+     "n": 7,
+     "ours": 9497236,
+     "ref": 30325188.0,
+     "ref_s": 10199850.481180886,
+     "ratio": 0.9311152175733128
+    },
+    "241814": {
+     "name": "Earthwhisper Tender",
+     "n": 3,
+     "ours": 3944071,
+     "ref": 13575867.0,
+     "ref_s": 4566230.562253283,
+     "ratio": 0.8637476680664438
+    },
+    "241809": {
+     "name": "Curious Yearling",
+     "n": 2,
+     "ours": 630300,
+     "ref": 1846607.0,
+     "ref_s": 621104.590953259,
+     "ratio": 1.014804928478516
+    },
+    "241808": {
+     "name": "Territorial Matriarch",
+     "n": 1,
+     "ours": 1899167,
+     "ref": 5089874.0,
+     "ref_s": 1711974.8646578032,
+     "ratio": 1.1093428059059813
+    },
+    "245855": {
+     "name": "Spirit of Hunger",
+     "n": 1,
+     "ours": 2287156,
+     "ref": 6320060.0,
+     "ref_s": 2237628.18506611,
+     "ratio": 1.0221340682354816
+    },
+    "241816": {
+     "name": "Keen-Eyed Striker",
+     "n": 3,
+     "ours": 3414140,
+     "ref": 12130301.0,
+     "ref_s": 4080015.7482046317,
+     "ratio": 0.8367957896982031
+    },
+    "245752": {
+     "name": "Keen-Eyed Striker",
+     "n": 1,
+     "ours": 1050505,
+     "ref": 3456665.0,
+     "ref_s": 1223838.1453599734,
+     "ratio": 0.8583692247074142
+    }
+   },
+   "alive": [
+    {
+     "entry": 241813,
+     "ours": 16.239,
+     "ref_s": 44.968754074519175,
+     "late": false,
+     "pack_start": 8.738,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 17.033,
+     "ref_s": 44.014779151701575,
+     "late": false,
+     "pack_start": 8.738,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 55.989,
+     "ref_s": 44.968754074519175,
+     "late": false,
+     "pack_start": 22.549999999999997,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 58.303999999999995,
+     "ref_s": 46.64666741394305,
+     "late": false,
+     "pack_start": 22.549999999999997,
+     "cause": null
+    },
+    {
+     "entry": 241814,
+     "ours": 61.208,
+     "ref_s": 63.62369986131945,
+     "late": false,
+     "pack_start": 22.549999999999997,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 58.153999999999996,
+     "ref_s": 44.57126452334518,
+     "late": false,
+     "pack_start": 22.549999999999997,
+     "cause": null
+    },
+    {
+     "entry": 241814,
+     "ours": 65.42099999999999,
+     "ref_s": 57.049899262860905,
+     "late": false,
+     "pack_start": 22.549999999999997,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 62.092,
+     "ref_s": 47.09997464677127,
+     "late": false,
+     "pack_start": 22.549999999999997,
+     "cause": null
+    },
+    {
+     "entry": 241814,
+     "ours": 58.916999999999994,
+     "ref_s": 66.49746474406255,
+     "late": false,
+     "pack_start": 22.549999999999997,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 50.93599999999999,
+     "ref_s": 31.164872256940342,
+     "late": true,
+     "pack_start": 22.549999999999997,
+     "cause": "pack"
+    },
+    {
+     "entry": 241808,
+     "ours": 61.8,
+     "ref_s": 50.94124601152088,
+     "late": false,
+     "pack_start": 22.549999999999997,
+     "cause": null
+    },
+    {
+     "entry": 245855,
+     "ours": 65.049,
+     "ref_s": 38.771299966001976,
+     "late": true,
+     "pack_start": 22.549999999999997,
+     "cause": "pack"
+    },
+    {
+     "entry": 241809,
+     "ours": 49.590999999999994,
+     "ref_s": 29.551233823663754,
+     "late": true,
+     "pack_start": 22.549999999999997,
+     "cause": "pack"
+    },
+    {
+     "entry": 241816,
+     "ours": 40.114999999999995,
+     "ref_s": 47.8848050797276,
+     "late": false,
+     "pack_start": 22.549999999999997,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 54.32299999999999,
+     "ref_s": 45.78149334830262,
+     "late": false,
+     "pack_start": 22.549999999999997,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 22.549999999999997,
+     "ref_s": 48.933500916867516,
+     "late": false,
+     "pack_start": 8.738,
+     "cause": null
+    },
+    {
+     "entry": 245752,
+     "ours": 8.738,
+     "ref_s": 46.38618489955668,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 70.41399999999999,
+     "ref_s": 40.793422342293546,
+     "late": true,
+     "pack_start": 65.42099999999999,
+     "cause": "route"
+    }
+   ]
+  },
+  {
+   "pull": 2,
+   "name": "Spirit of Hunger",
+   "party": "a",
+   "pairs": 16,
+   "ref_enemies": 20,
+   "ref_dur": 72.841,
+   "s_ref": 0.8441741990440489,
+   "f_w": 0.34076554161593126,
+   "t_scale": 0.8624346020957127,
+   "ref_dur_scaled": 53.03152871872467,
+   "ours_dur": 48.06142165939488,
+   "packs": [
+    8,
+    12
+   ],
+   "time_ratio": 0.9062801473121608,
+   "rho": 0.21764705882352942,
+   "entries": {
+    "241809": {
+     "name": "Curious Yearling",
+     "n": 6,
+     "ours": 1736834,
+     "ref": 4734113.0,
+     "ref_s": 1592314.6172366433,
+     "ratio": 1.0907605703037258
+    },
+    "241808": {
+     "name": "Territorial Matriarch",
+     "n": 2,
+     "ours": 3221542,
+     "ref": 7746257.0,
+     "ref_s": 2605447.065915494,
+     "ratio": 1.2364641915563248
+    },
+    "241814": {
+     "name": "Earthwhisper Tender",
+     "n": 4,
+     "ours": 5627047,
+     "ref": 12197388.0,
+     "ref_s": 4102580.399856705,
+     "ratio": 1.3715872576675259
+    },
+    "241813": {
+     "name": "Thornclaw Gatherer",
+     "n": 2,
+     "ours": 3297360,
+     "ref": 6705219.0,
+     "ref_s": 2255294.5506413095,
+     "ratio": 1.4620529274379577
+    },
+    "245855": {
+     "name": "Spirit of Hunger",
+     "n": 2,
+     "ours": 4202018,
+     "ref": 10431924.0,
+     "ref_s": 3693440.7532313927,
+     "ratio": 1.1376974157020532
+    }
+   },
+   "alive": [
+    {
+     "entry": 241809,
+     "ours": 22.037,
+     "ref_s": 11.278057291605634,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241809,
+     "ours": 24.159,
+     "ref_s": 11.952481150444482,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241809,
+     "ours": 26.825,
+     "ref_s": 11.811041875700784,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241809,
+     "ours": 24.159,
+     "ref_s": 11.672189904763375,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241808,
+     "ours": 42.27,
+     "ref_s": 24.240449361104194,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241814,
+     "ours": 36.055,
+     "ref_s": 62.8205988512538,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 36.055,
+     "ref_s": 62.8016252900077,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 37.923,
+     "ref_s": 62.798175551599314,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 20.886,
+     "ref_s": 49.326947066864285,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 20.886,
+     "ref_s": 49.60206370493282,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 245855,
+     "ours": 41.448,
+     "ref_s": 57.309641743862194,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 245855,
+     "ours": 35.093,
+     "ref_s": 24.16455511611977,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241814,
+     "ours": 70.71300000000001,
+     "ref_s": 34.54395555234168,
+     "late": true,
+     "pack_start": 42.27,
+     "cause": "pack"
+    },
+    {
+     "entry": 241813,
+     "ours": 79.744,
+     "ref_s": 28.19902418472352,
+     "late": true,
+     "pack_start": 42.27,
+     "cause": "route"
+    },
+    {
+     "entry": 241814,
+     "ours": 63.764,
+     "ref_s": 27.919595373644505,
+     "late": true,
+     "pack_start": 42.27,
+     "cause": "route"
+    },
+    {
+     "entry": 241814,
+     "ours": 78.511,
+     "ref_s": 35.101088305295505,
+     "late": true,
+     "pack_start": 42.27,
+     "cause": "pack"
+    }
+   ]
+  },
+  {
+   "pull": 2,
+   "name": "Spirit of Hunger",
+   "party": "b",
+   "pairs": 16,
+   "ref_enemies": 20,
+   "ref_dur": 72.841,
+   "s_ref": 0.8441741990440489,
+   "f_w": 0.34076554161593126,
+   "t_scale": 0.8508089216014311,
+   "ref_dur_scaled": 52.316659895617335,
+   "ours_dur": 41.0133561205081,
+   "packs": [
+    8,
+    14
+   ],
+   "time_ratio": 0.7839444682121969,
+   "rho": 0.20588235294117652,
+   "entries": {
+    "241809": {
+     "name": "Curious Yearling",
+     "n": 6,
+     "ours": 1792858,
+     "ref": 4734113.0,
+     "ref_s": 1592314.6172366433,
+     "ratio": 1.125944571878255
+    },
+    "241808": {
+     "name": "Territorial Matriarch",
+     "n": 2,
+     "ours": 2815555,
+     "ref": 7746257.0,
+     "ref_s": 2605447.065915494,
+     "ratio": 1.0806417972689377
+    },
+    "241814": {
+     "name": "Earthwhisper Tender",
+     "n": 4,
+     "ours": 4682442,
+     "ref": 12197388.0,
+     "ref_s": 4102580.399856705,
+     "ratio": 1.14134070356392
+    },
+    "241813": {
+     "name": "Thornclaw Gatherer",
+     "n": 2,
+     "ours": 2690383,
+     "ref": 6705219.0,
+     "ref_s": 2255294.5506413095,
+     "ratio": 1.1929186807261916
+    },
+    "245855": {
+     "name": "Spirit of Hunger",
+     "n": 2,
+     "ours": 3851850,
+     "ref": 10431924.0,
+     "ref_s": 3693440.7532313927,
+     "ratio": 1.0428893428519235
+    }
+   },
+   "alive": [
+    {
+     "entry": 241809,
+     "ours": 25.158,
+     "ref_s": 11.126028267781914,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241809,
+     "ours": 26.721,
+     "ref_s": 11.791360844474234,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241809,
+     "ours": 26.721,
+     "ref_s": 11.651828181331599,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241809,
+     "ours": 26.721,
+     "ref_s": 11.514847944953768,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241808,
+     "ours": 35.135,
+     "ref_s": 23.91368635945142,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241814,
+     "ours": 34.663,
+     "ref_s": 61.97377265836983,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 32.764,
+     "ref_s": 61.95505486209461,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 34.664,
+     "ref_s": 61.9516516264082,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 22.262,
+     "ref_s": 48.66201627099385,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 21.132,
+     "ref_s": 48.933424316984706,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 245855,
+     "ours": 36.518,
+     "ref_s": 56.53710364933669,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 245855,
+     "ours": 33.575,
+     "ref_s": 23.838815174350497,
+     "late": true,
+     "pack_start": 0.0,
+     "cause": "pack"
+    },
+    {
+     "entry": 241814,
+     "ours": 57.952,
+     "ref_s": 34.07830054582372,
+     "late": true,
+     "pack_start": 36.518,
+     "cause": "pack"
+    },
+    {
+     "entry": 241813,
+     "ours": 61.182,
+     "ref_s": 27.818899309601996,
+     "late": true,
+     "pack_start": 36.518,
+     "cause": "pack"
+    },
+    {
+     "entry": 241814,
+     "ours": 59.679,
+     "ref_s": 27.543237219003124,
+     "late": true,
+     "pack_start": 36.518,
+     "cause": "pack"
+    },
+    {
+     "entry": 241814,
+     "ours": 61.973,
+     "ref_s": 34.62792310917825,
+     "late": true,
+     "pack_start": 36.518,
+     "cause": "pack"
+    }
+   ]
+  },
+  {
+   "pull": 5,
+   "name": "Territorial Matriarch",
+   "party": "a",
+   "pairs": 19,
+   "ref_enemies": 24,
+   "ref_dur": 48.187000000000005,
+   "s_ref": 0.8302790146616079,
+   "f_w": 0.33634912396192174,
+   "t_scale": 0.8512572060947489,
+   "ref_dur_scaled": 34.05765577233128,
+   "ours_dur": 28.223411653972494,
+   "packs": [
+    12
+   ],
+   "time_ratio": 0.8286950764503711,
+   "rho": 0.6894736842105262,
+   "entries": {
+    "241814": {
+     "name": "Earthwhisper Tender",
+     "n": 1,
+     "ours": 1708759,
+     "ref": 4315363.0,
+     "ref_s": 1451468.4342309053,
+     "ratio": 1.1772622536606703
+    },
+    "241809": {
+     "name": "Curious Yearling",
+     "n": 8,
+     "ours": 2740073,
+     "ref": 9707328.0,
+     "ref_s": 3265050.9754859144,
+     "ratio": 0.8392129313056788
+    },
+    "241813": {
+     "name": "Thornclaw Gatherer",
+     "n": 5,
+     "ours": 8934889,
+     "ref": 22635021.0,
+     "ref_s": 7613269.531532319,
+     "ratio": 1.1735942045653123
+    },
+    "241808": {
+     "name": "Territorial Matriarch",
+     "n": 3,
+     "ours": 6071104,
+     "ref": 15698932.0,
+     "ref_s": 5280322.65356118,
+     "ratio": 1.1497600427703971
+    },
+    "241816": {
+     "name": "Keen-Eyed Striker",
+     "n": 2,
+     "ours": 3046460,
+     "ref": 8333890.0,
+     "ref_s": 2803096.3488709056,
+     "ratio": 1.0868195812202894
+    }
+   },
+   "alive": [
+    {
+     "entry": 241814,
+     "ours": 28.522,
+     "ref_s": 30.697186108982738,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 15.639,
+     "ref_s": 22.40168463558941,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 28.572,
+     "ref_s": 39.04120924312347,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 24.142,
+     "ref_s": 39.52642585059748,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 28.443,
+     "ref_s": 33.36162116405931,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 37.253,
+     "ref_s": 38.695598817449,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 19.25,
+     "ref_s": 22.903926387185315,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 19.249,
+     "ref_s": 20.69661645178163,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 27.147,
+     "ref_s": 26.25362349316815,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 22.949,
+     "ref_s": 38.612175611251715,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 10.545,
+     "ref_s": 39.04120924312347,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 19.25,
+     "ref_s": 22.819651923781933,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 28.443,
+     "ref_s": 38.612175611251715,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 17.706,
+     "ref_s": 20.57829170013446,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 37.715,
+     "ref_s": 39.52642585059748,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 30.187,
+     "ref_s": 41.01953099008767,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 19.77,
+     "ref_s": 24.484711018903262,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 19.25,
+     "ref_s": 22.993308393825263,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 19.25,
+     "ref_s": 22.68430202801287,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    }
+   ]
+  },
+  {
+   "pull": 5,
+   "name": "Territorial Matriarch",
+   "party": "b",
+   "pairs": 19,
+   "ref_enemies": 24,
+   "ref_dur": 48.187000000000005,
+   "s_ref": 0.8302790146616079,
+   "f_w": 0.33634912396192174,
+   "t_scale": 0.8397821977028498,
+   "ref_dur_scaled": 33.59855612184044,
+   "ours_dur": 21.842481947849752,
+   "packs": [
+    14
+   ],
+   "time_ratio": 0.6501018040370861,
+   "rho": 0.5280701754385965,
+   "entries": {
+    "241814": {
+     "name": "Earthwhisper Tender",
+     "n": 1,
+     "ours": 1271962,
+     "ref": 4315363.0,
+     "ref_s": 1451468.4342309053,
+     "ratio": 0.8763277037257645
+    },
+    "241809": {
+     "name": "Curious Yearling",
+     "n": 8,
+     "ours": 2381140,
+     "ref": 9707328.0,
+     "ref_s": 3265050.9754859144,
+     "ratio": 0.7292811101197683
+    },
+    "241813": {
+     "name": "Thornclaw Gatherer",
+     "n": 5,
+     "ours": 6711550,
+     "ref": 22635021.0,
+     "ref_s": 7613269.531532319,
+     "ratio": 0.8815594892841222
+    },
+    "241808": {
+     "name": "Territorial Matriarch",
+     "n": 3,
+     "ours": 4996743,
+     "ref": 15698932.0,
+     "ref_s": 5280322.65356118,
+     "ratio": 0.9462950141181378
+    },
+    "241816": {
+     "name": "Keen-Eyed Striker",
+     "n": 2,
+     "ours": 2487581,
+     "ref": 8333890.0,
+     "ref_s": 2803096.3488709056,
+     "ratio": 0.8874404195924283
+    }
+   },
+   "alive": [
+    {
+     "entry": 241814,
+     "ours": 29.296,
+     "ref_s": 30.283385831362466,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 12.832,
+     "ref_s": 22.0997083147482,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 21.002,
+     "ref_s": 38.5149309332458,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 26.69,
+     "ref_s": 38.99360678593642,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 20.119,
+     "ref_s": 32.91190411017239,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 16.868,
+     "ref_s": 38.17397936097844,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 11.98,
+     "ref_s": 22.595179811392878,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 15.555,
+     "ref_s": 20.41762457274939,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 25.627,
+     "ref_s": 25.89972275935359,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 20.119,
+     "ref_s": 38.091680705603565,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 8.066,
+     "ref_s": 38.5149309332458,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 11.98,
+     "ref_s": 22.512041373820296,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 24.663,
+     "ref_s": 38.091680705603565,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 12.251,
+     "ref_s": 20.300894847268694,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241813,
+     "ours": 23.743,
+     "ref_s": 38.99360678593642,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 29.295,
+     "ref_s": 40.46658476070723,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 13.624,
+     "ref_s": 24.15465535252707,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 10.945,
+     "ref_s": 22.68335694215168,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 19.237,
+     "ref_s": 22.378516004385542,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    }
+   ]
+  },
+  {
+   "pull": 6,
+   "name": "Territorial Matriarch",
+   "party": "a",
+   "pairs": 18,
+   "ref_enemies": 21,
+   "ref_dur": 42.941,
+   "s_ref": 1.0,
+   "f_w": 0.33634913738990946,
+   "t_scale": 0.851257240079292,
+   "ref_dur_scaled": 36.55383714624488,
+   "ours_dur": 30.321990798091235,
+   "packs": [
+    13,
+    14
+   ],
+   "time_ratio": 0.82951594593965,
+   "rho": 0.8864809081527347,
+   "entries": {
+    "241874": {
+     "name": "Frostfang",
+     "n": 5,
+     "ours": 5019080,
+     "ref": 14525918.0,
+     "ref_s": 4885780.44650318,
+     "ratio": 1.0272831648815133
+    },
+    "241809": {
+     "name": "Curious Yearling",
+     "n": 6,
+     "ours": 1680810,
+     "ref": 4787814.0,
+     "ref_s": 1610376.8999198459,
+     "ratio": 1.0437370283215437
+    },
+    "241808": {
+     "name": "Territorial Matriarch",
+     "n": 3,
+     "ours": 4026933,
+     "ref": 10984442.0,
+     "ref_s": 3694607.8834744217,
+     "ratio": 1.0899486838676526
+    },
+    "241911": {
+     "name": "Terra Rumbler",
+     "n": 3,
+     "ours": 3151515,
+     "ref": 9303320.0,
+     "ref_s": 3129163.250820166,
+     "ratio": 1.0071430434874165
+    },
+    "241816": {
+     "name": "Keen-Eyed Striker",
+     "n": 1,
+     "ours": 1050505,
+     "ref": 3080911.0,
+     "ref_s": 1036261.622759145,
+     "ratio": 1.0137449625924877
+    }
+   },
+   "alive": [
+    {
+     "entry": 241874,
+     "ours": 15.673,
+     "ref_s": 28.2617403706325,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 19.897,
+     "ref_s": 28.2617403706325,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 22.631,
+     "ref_s": 27.447087191876616,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 12.982,
+     "ref_s": 17.42012816098263,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 18.632,
+     "ref_s": 27.447087191876616,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 2.748,
+     "ref_s": 16.903415016254502,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 10.796,
+     "ref_s": 16.902563759014424,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 26.79,
+     "ref_s": 29.148750414795117,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 24.133,
+     "ref_s": 33.12837801216581,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 6.69,
+     "ref_s": 17.068558920829883,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 15.272,
+     "ref_s": 21.46360005135927,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241911,
+     "ours": 22.781,
+     "ref_s": 26.445157420303286,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 20.47,
+     "ref_s": 29.148750414795117,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 26.49,
+     "ref_s": 32.289038373447625,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 16.524,
+     "ref_s": 17.18007361928027,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 11.849,
+     "ref_s": 16.902563759014424,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241911,
+     "ours": 35.23,
+     "ref_s": 32.7095594500468,
+     "late": false,
+     "pack_start": 26.79,
+     "cause": null
+    },
+    {
+     "entry": 241911,
+     "ours": 35.463,
+     "ref_s": 36.55383714624488,
+     "late": false,
+     "pack_start": 26.79,
+     "cause": null
+    }
+   ]
+  },
+  {
+   "pull": 6,
+   "name": "Territorial Matriarch",
+   "party": "b",
+   "pairs": 18,
+   "ref_enemies": 21,
+   "ref_dur": 42.941,
+   "s_ref": 1.0,
+   "f_w": 0.33634913738990946,
+   "t_scale": 0.839782231229279,
+   "ref_dur_scaled": 36.06108879121647,
+   "ours_dur": 30.335730205367515,
+   "packs": [
+    15,
+    16
+   ],
+   "time_ratio": 0.841231677196516,
+   "rho": 0.8390092879256966,
+   "entries": {
+    "241874": {
+     "name": "Frostfang",
+     "n": 5,
+     "ours": 5019080,
+     "ref": 14525918.0,
+     "ref_s": 4885780.44650318,
+     "ratio": 1.0272831648815133
+    },
+    "241809": {
+     "name": "Curious Yearling",
+     "n": 6,
+     "ours": 1680810,
+     "ref": 4787814.0,
+     "ref_s": 1610376.8999198459,
+     "ratio": 1.0437370283215437
+    },
+    "241808": {
+     "name": "Territorial Matriarch",
+     "n": 3,
+     "ours": 4026933,
+     "ref": 10984442.0,
+     "ref_s": 3694607.8834744217,
+     "ratio": 1.0899486838676526
+    },
+    "241911": {
+     "name": "Terra Rumbler",
+     "n": 3,
+     "ours": 3151515,
+     "ref": 9303320.0,
+     "ref_s": 3129163.250820166,
+     "ratio": 1.0071430434874165
+    },
+    "241816": {
+     "name": "Keen-Eyed Striker",
+     "n": 1,
+     "ours": 1050505,
+     "ref": 3080911.0,
+     "ref_s": 1036261.622759145,
+     "ratio": 1.0137449625924877
+    }
+   },
+   "alive": [
+    {
+     "entry": 241874,
+     "ours": 18.533,
+     "ref_s": 27.880770076812066,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 19.686,
+     "ref_s": 27.880770076812066,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 21.572,
+     "ref_s": 27.077098481525645,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 12.376,
+     "ref_s": 17.185303579875963,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 22.753,
+     "ref_s": 27.077098481525645,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 2.78,
+     "ref_s": 16.675555765519793,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 12.156,
+     "ref_s": 16.674715983288564,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 22.112,
+     "ref_s": 28.755823161752968,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 25.41,
+     "ref_s": 32.681805092749855,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 5.589,
+     "ref_s": 16.838473518378272,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241808,
+     "ours": 21.572,
+     "ref_s": 21.174269178215038,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241911,
+     "ours": 18.894,
+     "ref_s": 26.088674795368778,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241816,
+     "ours": 21.572,
+     "ref_s": 28.755823161752968,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 18.208,
+     "ref_s": 31.85377981275778,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 14.01,
+     "ref_s": 16.948484990669307,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241809,
+     "ours": 8.762,
+     "ref_s": 16.674715983288564,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241911,
+     "ours": 34.028,
+     "ref_s": 32.26863223498504,
+     "late": false,
+     "pack_start": 25.41,
+     "cause": null
+    },
+    {
+     "entry": 241911,
+     "ours": 35.152,
+     "ref_s": 36.06108879121647,
+     "late": false,
+     "pack_start": 25.41,
+     "cause": null
+    }
+   ]
+  },
+  {
+   "pull": 7,
+   "name": "Frigid Mauler",
+   "party": "a",
+   "pairs": 11,
+   "ref_enemies": 15,
+   "ref_dur": 54.11,
+   "s_ref": 0.7951665509083525,
+   "f_w": 0.3363491709640214,
+   "t_scale": 0.8512573250511343,
+   "ref_dur_scaled": 36.62659100782516,
+   "ours_dur": 28.1407068794769,
+   "packs": [
+    14,
+    15,
+    17
+   ],
+   "time_ratio": 0.7683135695993308,
+   "rho": 0.40909090909090906,
+   "entries": {
+    "241874": {
+     "name": "Frostfang",
+     "n": 5,
+     "ours": 5019080,
+     "ref": 14398348.0,
+     "ref_s": 4842872.383029299,
+     "ratio": 1.0363849391506121
+    },
+    "241872": {
+     "name": "Frigid Mauler",
+     "n": 2,
+     "ours": 2567900,
+     "ref": 7214615.0,
+     "ref_s": 2426629.640763239,
+     "ratio": 1.0582166956438923
+    },
+    "241876": {
+     "name": "Glacial Revenant",
+     "n": 3,
+     "ours": 3326598,
+     "ref": 9383922.0,
+     "ref_s": 3156274.7774224617,
+     "ratio": 1.0539633696647384
+    },
+    "241911": {
+     "name": "Terra Rumbler",
+     "n": 1,
+     "ours": 1050505,
+     "ref": 2965565.0,
+     "ref_s": 997465.1001920289,
+     "ratio": 1.0531746923253356
+    }
+   },
+   "alive": [
+    {
+     "entry": 241874,
+     "ours": 33.137,
+     "ref_s": 46.061533858516874,
+     "late": false,
+     "pack_start": 20.371000000000002,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 37.112,
+     "ref_s": 42.82249973669731,
+     "late": false,
+     "pack_start": 20.371000000000002,
+     "cause": null
+    },
+    {
+     "entry": 241872,
+     "ours": 20.371000000000002,
+     "ref_s": 29.96851412842518,
+     "late": false,
+     "pack_start": 8.673,
+     "cause": null
+    },
+    {
+     "entry": 241872,
+     "ours": 20.371000000000002,
+     "ref_s": 32.5376087354295,
+     "late": false,
+     "pack_start": 8.673,
+     "cause": null
+    },
+    {
+     "entry": 241876,
+     "ours": 18.311999999999998,
+     "ref_s": 29.60843227992855,
+     "late": false,
+     "pack_start": 8.673,
+     "cause": null
+    },
+    {
+     "entry": 241876,
+     "ours": 35.184000000000005,
+     "ref_s": 42.514344585028795,
+     "late": false,
+     "pack_start": 20.371000000000002,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 30.597,
+     "ref_s": 41.2076645910753,
+     "late": false,
+     "pack_start": 20.371000000000002,
+     "cause": null
+    },
+    {
+     "entry": 241911,
+     "ours": 15.942,
+     "ref_s": 45.82658683680276,
+     "late": false,
+     "pack_start": 8.673,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 1.907,
+     "ref_s": 36.03883011336482,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 2.56,
+     "ref_s": 37.086727880502764,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241876,
+     "ours": 41.454,
+     "ref_s": 39.219127479755855,
+     "late": false,
+     "pack_start": 20.371000000000002,
+     "cause": null
+    }
+   ]
+  },
+  {
+   "pull": 7,
+   "name": "Frigid Mauler",
+   "party": "b",
+   "pairs": 10,
+   "ref_enemies": 15,
+   "ref_dur": 54.11,
+   "s_ref": 0.7257488829312931,
+   "f_w": 0.33634917116346175,
+   "t_scale": 0.8397823155536489,
+   "ref_dur_scaled": 32.97847999911587,
+   "ours_dur": 32.89640560140157,
+   "packs": [
+    16,
+    17,
+    19
+   ],
+   "time_ratio": 0.9975112740879355,
+   "rho": 0.3090909090909091,
+   "entries": {
+    "241874": {
+     "name": "Frostfang",
+     "n": 4,
+     "ours": 4015264,
+     "ref": 11433442.0,
+     "ref_s": 3845628.7141252086,
+     "ratio": 1.0441111970200638
+    },
+    "241872": {
+     "name": "Frigid Mauler",
+     "n": 2,
+     "ours": 2567900,
+     "ref": 7214615.0,
+     "ref_s": 2426629.640763239,
+     "ratio": 1.0582166956438923
+    },
+    "241876": {
+     "name": "Glacial Revenant",
+     "n": 3,
+     "ours": 3326598,
+     "ref": 9383922.0,
+     "ref_s": 3156274.7774224617,
+     "ratio": 1.0539633696647384
+    },
+    "241911": {
+     "name": "Terra Rumbler",
+     "n": 1,
+     "ours": 1050505,
+     "ref": 2965565.0,
+     "ref_s": 997465.1001920289,
+     "ratio": 1.0531746923253356
+    }
+   },
+   "alive": [
+    {
+     "entry": 241874,
+     "ours": 38.120000000000005,
+     "ref_s": 45.44062109460794,
+     "late": false,
+     "pack_start": 24.829,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 36.299,
+     "ref_s": 42.24524938392631,
+     "late": false,
+     "pack_start": 24.829,
+     "cause": null
+    },
+    {
+     "entry": 241872,
+     "ours": 24.829,
+     "ref_s": 29.564536419066208,
+     "late": false,
+     "pack_start": 9.742,
+     "cause": null
+    },
+    {
+     "entry": 241872,
+     "ours": 19.868000000000002,
+     "ref_s": 32.098999447407124,
+     "late": false,
+     "pack_start": 9.742,
+     "cause": null
+    },
+    {
+     "entry": 241876,
+     "ours": 21.53,
+     "ref_s": 29.209308499587014,
+     "late": false,
+     "pack_start": 9.742,
+     "cause": null
+    },
+    {
+     "entry": 241876,
+     "ours": 32.811,
+     "ref_s": 41.94124818569588,
+     "late": false,
+     "pack_start": 24.829,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 49.945,
+     "ref_s": 40.65218233132103,
+     "late": false,
+     "pack_start": 24.829,
+     "cause": null
+    },
+    {
+     "entry": 241911,
+     "ours": 16.254,
+     "ref_s": 45.20884117551513,
+     "late": false,
+     "pack_start": 9.742,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 2.421,
+     "ref_s": 35.55302411127928,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 241876,
+     "ours": 39.856,
+     "ref_s": 38.69045084218771,
+     "late": false,
+     "pack_start": 24.829,
+     "cause": null
+    }
+   ]
+  },
+  {
+   "pull": 8,
+   "name": "Avatar of Determination",
+   "party": "a",
+   "pairs": 14,
+   "ref_enemies": 23,
+   "ref_dur": 59.165,
+   "s_ref": 0.9697702373947047,
+   "f_w": 0.3387581792576672,
+   "t_scale": 0.8573542211730941,
+   "ref_dur_scaled": 49.191946829393366,
+   "ours_dur": 68.02379274724272,
+   "packs": [
+    17,
+    18
+   ],
+   "time_ratio": 1.3828237573756053,
+   "rho": 0.25274725274725274,
+   "entries": {
+    "241874": {
+     "name": "Frostfang",
+     "n": 5,
+     "ours": 5019080,
+     "ref": 14531156.0,
+     "ref_s": 4887542.243449768,
+     "ratio": 1.0269128633571438
+    },
+    "241869": {
+     "name": "Avatar of Determination",
+     "n": 1,
+     "ours": 2334454,
+     "ref": 6581773.0,
+     "ref_s": 2330288.2436325634,
+     "ratio": 1.001787657118736
+    },
+    "241911": {
+     "name": "Terra Rumbler",
+     "n": 2,
+     "ours": 2101010,
+     "ref": 6057373.0,
+     "ref_s": 2037391.9190257136,
+     "ratio": 1.031225254395192
+    },
+    "241872": {
+     "name": "Frigid Mauler",
+     "n": 4,
+     "ours": 5135800,
+     "ref": 14768042.0,
+     "ref_s": 4967218.410578586,
+     "ratio": 1.0339388316532225
+    },
+    "241876": {
+     "name": "Glacial Revenant",
+     "n": 2,
+     "ours": 2217732,
+     "ref": 6427554.0,
+     "ref_s": 2161902.727955417,
+     "ratio": 1.0258241369154397
+    }
+   },
+   "alive": [
+    {
+     "entry": 241874,
+     "ours": 60.048,
+     "ref_s": 28.986288863641136,
+     "late": true,
+     "pack_start": 21.235,
+     "cause": "pack"
+    },
+    {
+     "entry": 241874,
+     "ours": 63.867,
+     "ref_s": 28.939134381476617,
+     "late": true,
+     "pack_start": 21.235,
+     "cause": "pack"
+    },
+    {
+     "entry": 241869,
+     "ours": 91.835,
+     "ref_s": 33.90493003051118,
+     "late": true,
+     "pack_start": 21.235,
+     "cause": "pack"
+    },
+    {
+     "entry": 241911,
+     "ours": 81.467,
+     "ref_s": 49.19412785669097,
+     "late": true,
+     "pack_start": 21.235,
+     "cause": "pack"
+    },
+    {
+     "entry": 241872,
+     "ours": 76.439,
+     "ref_s": 48.2467514422947,
+     "late": true,
+     "pack_start": 21.235,
+     "cause": "pack"
+    },
+    {
+     "entry": 241911,
+     "ours": 60.599,
+     "ref_s": 49.49334447988038,
+     "late": false,
+     "pack_start": 21.235,
+     "cause": null
+    },
+    {
+     "entry": 241872,
+     "ours": 67.439,
+     "ref_s": 33.48911323324223,
+     "late": true,
+     "pack_start": 21.235,
+     "cause": "pack"
+    },
+    {
+     "entry": 241872,
+     "ours": 58.295,
+     "ref_s": 31.59350305022852,
+     "late": true,
+     "pack_start": 21.235,
+     "cause": "pack"
+    },
+    {
+     "entry": 241874,
+     "ours": 51.468,
+     "ref_s": 46.460882599591145,
+     "late": false,
+     "pack_start": 21.235,
+     "cause": null
+    },
+    {
+     "entry": 241872,
+     "ours": 70.42,
+     "ref_s": 50.725362495706115,
+     "late": true,
+     "pack_start": 21.235,
+     "cause": "pack"
+    },
+    {
+     "entry": 241874,
+     "ours": 67.439,
+     "ref_s": 43.34525735984812,
+     "late": true,
+     "pack_start": 21.235,
+     "cause": "pack"
+    },
+    {
+     "entry": 241876,
+     "ours": 65.967,
+     "ref_s": 33.14788625321533,
+     "late": true,
+     "pack_start": 21.235,
+     "cause": "pack"
+    },
+    {
+     "entry": 241874,
+     "ours": 43.343,
+     "ref_s": 44.16831741217429,
+     "late": false,
+     "pack_start": 21.235,
+     "cause": null
+    },
+    {
+     "entry": 241876,
+     "ours": 21.235,
+     "ref_s": 37.25718503529798,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    }
+   ]
+  },
+  {
+   "pull": 8,
+   "name": "Avatar of Determination",
+   "party": "b",
+   "pairs": 14,
+   "ref_enemies": 23,
+   "ref_dur": 59.165,
+   "s_ref": 0.9697702373947047,
+   "f_w": 0.3387581792576672,
+   "t_scale": 0.8457970245792173,
+   "ref_dur_scaled": 48.52883584643823,
+   "ours_dur": 48.56380658852935,
+   "packs": [
+    19,
+    20
+   ],
+   "time_ratio": 1.000720617782833,
+   "rho": 0.19999999999999996,
+   "entries": {
+    "241874": {
+     "name": "Frostfang",
+     "n": 5,
+     "ours": 5019080,
+     "ref": 14531156.0,
+     "ref_s": 4887542.243449768,
+     "ratio": 1.0269128633571438
+    },
+    "241869": {
+     "name": "Avatar of Determination",
+     "n": 1,
+     "ours": 2334454,
+     "ref": 6581773.0,
+     "ref_s": 2330288.2436325634,
+     "ratio": 1.001787657118736
+    },
+    "241911": {
+     "name": "Terra Rumbler",
+     "n": 2,
+     "ours": 2101010,
+     "ref": 6057373.0,
+     "ref_s": 2037391.9190257136,
+     "ratio": 1.031225254395192
+    },
+    "241872": {
+     "name": "Frigid Mauler",
+     "n": 4,
+     "ours": 5135800,
+     "ref": 14768042.0,
+     "ref_s": 4967218.410578586,
+     "ratio": 1.0339388316532225
+    },
+    "241876": {
+     "name": "Glacial Revenant",
+     "n": 2,
+     "ours": 2217732,
+     "ref": 6427554.0,
+     "ref_s": 2161902.727955417,
+     "ratio": 1.0258241369154397
+    }
+   },
+   "alive": [
+    {
+     "entry": 241874,
+     "ours": 60.964999999999996,
+     "ref_s": 28.595551603998757,
+     "late": true,
+     "pack_start": 25.116,
+     "cause": "pack"
+    },
+    {
+     "entry": 241874,
+     "ours": 65.556,
+     "ref_s": 28.5490327676469,
+     "late": true,
+     "pack_start": 25.116,
+     "cause": "pack"
+    },
+    {
+     "entry": 241869,
+     "ours": 73.703,
+     "ref_s": 33.44788913400973,
+     "late": true,
+     "pack_start": 25.116,
+     "cause": "pack"
+    },
+    {
+     "entry": 241911,
+     "ours": 66.429,
+     "ref_s": 48.53098747333091,
+     "late": true,
+     "pack_start": 25.116,
+     "cause": "pack"
+    },
+    {
+     "entry": 241872,
+     "ours": 60.683,
+     "ref_s": 47.596381761170875,
+     "late": false,
+     "pack_start": 25.116,
+     "cause": null
+    },
+    {
+     "entry": 241911,
+     "ours": 63.583,
+     "ref_s": 48.82617063490906,
+     "late": false,
+     "pack_start": 25.116,
+     "cause": null
+    },
+    {
+     "entry": 241872,
+     "ours": 63.461999999999996,
+     "ref_s": 33.03767757708881,
+     "late": true,
+     "pack_start": 25.116,
+     "cause": "pack"
+    },
+    {
+     "entry": 241872,
+     "ours": 45.305,
+     "ref_s": 31.16762035574416,
+     "late": true,
+     "pack_start": 25.116,
+     "cause": "pack"
+    },
+    {
+     "entry": 241874,
+     "ours": 64.723,
+     "ref_s": 45.83458655897237,
+     "late": true,
+     "pack_start": 25.116,
+     "cause": "pack"
+    },
+    {
+     "entry": 241872,
+     "ours": 64.694,
+     "ref_s": 50.04158095922939,
+     "late": false,
+     "pack_start": 25.116,
+     "cause": null
+    },
+    {
+     "entry": 241874,
+     "ours": 61.396,
+     "ref_s": 42.76096017165149,
+     "late": true,
+     "pack_start": 25.116,
+     "cause": "pack"
+    },
+    {
+     "entry": 241876,
+     "ours": 63.582,
+     "ref_s": 32.70105036130628,
+     "late": true,
+     "pack_start": 25.116,
+     "cause": "pack"
+    },
+    {
+     "entry": 241874,
+     "ours": 65.094,
+     "ref_s": 43.572925315247545,
+     "late": true,
+     "pack_start": 25.116,
+     "cause": "pack"
+    },
+    {
+     "entry": 241876,
+     "ours": 19.681,
+     "ref_s": 36.75495550011447,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    }
+   ]
+  },
+  {
+   "pull": 11,
+   "name": "Grizzled Warbringer",
+   "party": "a",
+   "pairs": 11,
+   "ref_enemies": 32,
+   "ref_dur": 113.382,
+   "s_ref": 0.5705630280997025,
+   "f_w": 0.35405172296228243,
+   "t_scale": 0.8960602511812251,
+   "ref_dur_scaled": 57.967550961737174,
+   "ours_dur": 61.733000000000004,
+   "packs": [
+    21,
+    22,
+    24,
+    25,
+    26
+   ],
+   "time_ratio": 1.0649578768775017,
+   "rho": 0.6090909090909091,
+   "entries": {
+    "245143": {
+     "name": "Ruthless Totemcaller",
+     "n": 1,
+     "ours": 1167227,
+     "ref": 3293079.0,
+     "ref_s": 1165920.5571042383,
+     "ratio": 1.0011205247971666
+    },
+    "245139": {
+     "name": "Stormbound Mystic",
+     "n": 5,
+     "ours": 5252525,
+     "ref": 14729210.0,
+     "ref_s": 5214901.950006024,
+     "ratio": 1.0072145268222987
+    },
+    "245146": {
+     "name": "Grizzled Warbringer",
+     "n": 3,
+     "ours": 5952858,
+     "ref": 16686138.0,
+     "ref_s": 5907755.766901314,
+     "ratio": 1.0076344105745492
+    },
+    "245145": {
+     "name": "Bonded Beasttamer",
+     "n": 1,
+     "ours": 1108866,
+     "ref": 3114140.0,
+     "ref_s": 1102566.7407254537,
+     "ratio": 1.005713267997184
+    },
+    "245190": {
+     "name": "Loyal Saberfang",
+     "n": 1,
+     "ours": 933782,
+     "ref": 2600485.0,
+     "ref_s": 920706.193256905,
+     "ratio": 1.0142019319940063
+    }
+   },
+   "alive": [
+    {
+     "entry": 245143,
+     "ours": 5.758,
+     "ref_s": 41.690099246457685,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 245139,
+     "ours": 8.16,
+     "ref_s": 59.04409813108447,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 245139,
+     "ours": 8.641,
+     "ref_s": 61.486758375804484,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 245139,
+     "ours": 44.552,
+     "ref_s": 88.88469661592163,
+     "late": false,
+     "pack_start": 30.212,
+     "cause": null
+    },
+    {
+     "entry": 245139,
+     "ours": 36.963,
+     "ref_s": 33.33254528369039,
+     "late": false,
+     "pack_start": 30.212,
+     "cause": null
+    },
+    {
+     "entry": 245146,
+     "ours": 56.027,
+     "ref_s": 94.1024554585499,
+     "late": false,
+     "pack_start": 44.552,
+     "cause": null
+    },
+    {
+     "entry": 245146,
+     "ours": 61.733000000000004,
+     "ref_s": 101.59710339942967,
+     "late": false,
+     "pack_start": 44.552,
+     "cause": null
+    },
+    {
+     "entry": 245139,
+     "ours": 55.763999999999996,
+     "ref_s": 94.47342440253892,
+     "late": false,
+     "pack_start": 44.552,
+     "cause": null
+    },
+    {
+     "entry": 245145,
+     "ours": 21.936,
+     "ref_s": 67.35953726204623,
+     "late": false,
+     "pack_start": 8.641,
+     "cause": null
+    },
+    {
+     "entry": 245190,
+     "ours": 15.367,
+     "ref_s": 36.01982997698289,
+     "late": false,
+     "pack_start": 8.641,
+     "cause": null
+    },
+    {
+     "entry": 245146,
+     "ours": 30.212,
+     "ref_s": 36.01624573597817,
+     "late": false,
+     "pack_start": 21.936,
+     "cause": null
+    }
+   ]
+  },
+  {
+   "pull": 11,
+   "name": "Grizzled Warbringer",
+   "party": "b",
+   "pairs": 11,
+   "ref_enemies": 32,
+   "ref_dur": 113.382,
+   "s_ref": 0.5705630280997025,
+   "f_w": 0.35405172296228243,
+   "t_scale": 0.8839812945176768,
+   "ref_dur_scaled": 57.18614420361367,
+   "ours_dur": 62.783,
+   "packs": [
+    23,
+    24,
+    26,
+    27,
+    28
+   ],
+   "time_ratio": 1.0978708369716008,
+   "rho": 0.6090909090909091,
+   "entries": {
+    "245143": {
+     "name": "Ruthless Totemcaller",
+     "n": 1,
+     "ours": 1167227,
+     "ref": 3293079.0,
+     "ref_s": 1165920.5571042383,
+     "ratio": 1.0011205247971666
+    },
+    "245139": {
+     "name": "Stormbound Mystic",
+     "n": 5,
+     "ours": 5252525,
+     "ref": 14729210.0,
+     "ref_s": 5214901.950006024,
+     "ratio": 1.0072145268222987
+    },
+    "245146": {
+     "name": "Grizzled Warbringer",
+     "n": 3,
+     "ours": 5952858,
+     "ref": 16686138.0,
+     "ref_s": 5907755.766901314,
+     "ratio": 1.0076344105745492
+    },
+    "245145": {
+     "name": "Bonded Beasttamer",
+     "n": 1,
+     "ours": 1108866,
+     "ref": 3114140.0,
+     "ref_s": 1102566.7407254537,
+     "ratio": 1.005713267997184
+    },
+    "245190": {
+     "name": "Loyal Saberfang",
+     "n": 1,
+     "ours": 933782,
+     "ref": 2600485.0,
+     "ref_s": 920706.193256905,
+     "ratio": 1.0142019319940063
+    }
+   },
+   "alive": [
+    {
+     "entry": 245143,
+     "ours": 5.815,
+     "ref_s": 41.12811370872944,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 245139,
+     "ours": 8.123,
+     "ref_s": 60.65791244850846,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 245139,
+     "ours": 9.107,
+     "ref_s": 58.24817943965328,
+     "late": false,
+     "pack_start": 0.0,
+     "cause": null
+    },
+    {
+     "entry": 245139,
+     "ours": 44.312,
+     "ref_s": 87.68652450968095,
+     "late": false,
+     "pack_start": 29.397,
+     "cause": null
+    },
+    {
+     "entry": 245139,
+     "ours": 34.69,
+     "ref_s": 32.88322017476306,
+     "late": false,
+     "pack_start": 29.397,
+     "cause": null
+    },
+    {
+     "entry": 245146,
+     "ours": 56.035,
+     "ref_s": 92.83394758765739,
+     "late": false,
+     "pack_start": 44.312,
+     "cause": null
+    },
+    {
+     "entry": 245146,
+     "ours": 62.783,
+     "ref_s": 100.22756713500324,
+     "late": false,
+     "pack_start": 44.312,
+     "cause": null
+    },
+    {
+     "entry": 245139,
+     "ours": 58.809999999999995,
+     "ref_s": 93.1999158435877,
+     "late": false,
+     "pack_start": 44.312,
+     "cause": null
+    },
+    {
+     "entry": 245145,
+     "ours": 20.929,
+     "ref_s": 66.45152585277732,
+     "late": false,
+     "pack_start": 9.107,
+     "cause": null
+    },
+    {
+     "entry": 245190,
+     "ours": 14.488999999999999,
+     "ref_s": 35.53428007702157,
+     "late": false,
+     "pack_start": 9.107,
+     "cause": null
+    },
+    {
+     "entry": 245146,
+     "ours": 29.397,
+     "ref_s": 35.53074415184351,
+     "late": false,
+     "pack_start": 20.929,
+     "cause": null
+    }
+   ]
+  }
+ ]
+}
