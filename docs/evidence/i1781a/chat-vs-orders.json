@@ -1,0 +1,1076 @@
+[
+ {
+  "encounter": 1,
+  "result": "kill",
+  "duration_s": 129.8,
+  "deaths": 0,
+  "party": 8,
+  "humans": false,
+  "orders_issued": 82,
+  "orders_by_kind": {
+   "target": 72,
+   "kick": 5,
+   "external": 2,
+   "group_cooldown": 3
+  },
+  "lines": 0,
+  "lines_matched": 0,
+  "kinds_said": [],
+  "kinds_unsaid": [
+   "external",
+   "group_cooldown",
+   "kick",
+   "target"
+  ],
+  "orders_named": 0,
+  "cover": {
+   "other_interrupt": 0,
+   "covered": 0,
+   "human_records": 0
+  },
+  "doubled_kicks": {},
+  "cover_rows": [],
+  "chat": []
+ },
+ {
+  "encounter": 2,
+  "result": "kill",
+  "duration_s": 126.5,
+  "deaths": 0,
+  "party": 6,
+  "humans": false,
+  "orders_issued": 119,
+  "orders_by_kind": {
+   "target": 108,
+   "kick": 5,
+   "external": 1,
+   "group_cooldown": 5
+  },
+  "lines": 0,
+  "lines_matched": 0,
+  "kinds_said": [],
+  "kinds_unsaid": [
+   "external",
+   "group_cooldown",
+   "kick",
+   "target"
+  ],
+  "orders_named": 0,
+  "cover": {
+   "other_interrupt": 0,
+   "covered": 0,
+   "human_records": 0
+  },
+  "doubled_kicks": {},
+  "cover_rows": [],
+  "chat": []
+ },
+ {
+  "encounter": 4,
+  "result": "kill",
+  "duration_s": 132.1,
+  "deaths": 1,
+  "party": 10,
+  "humans": true,
+  "orders_issued": 73,
+  "orders_by_kind": {
+   "target": 64,
+   "kick": 4,
+   "group_cooldown": 3,
+   "external": 2
+  },
+  "lines": 27,
+  "lines_matched": 27,
+  "kinds_said": [
+   "external",
+   "group_cooldown",
+   "kick",
+   "target"
+  ],
+  "kinds_unsaid": [],
+  "orders_named": 58,
+  "cover": {
+   "other_interrupt": 0,
+   "covered": 0,
+   "human_records": 0
+  },
+  "doubled_kicks": {},
+  "cover_rows": [],
+  "chat": [
+   {
+    "row": 409114,
+    "t_s": -2.3,
+    "text": "Target: Kuhounhe, Shatreltiahe, Broudukhe, Kounucharnhe, Farbinhe, Thesorshe, Seiglukreihe, Thavumarthhe, Sarkriamhe, Biaziafiaxhe, Farvlarhe, Tiatekorthhe, Brorzelviahe, Bortralhe, Braetinhe, Gaeflarrhe, Saeglukhe, Noubathhe on Scrollsage Iku (+4 more)",
+    "kinds": "target",
+    "orders": [
+     59,
+     60,
+     61,
+     62,
+     63,
+     64,
+     65,
+     66,
+     67,
+     68,
+     69,
+     70,
+     71,
+     72,
+     73,
+     74,
+     75,
+     76
+    ],
+    "matched": true,
+    "dropped": 4
+   },
+   {
+    "row": 410700,
+    "t_s": 0.716,
+    "text": "Target: Vletrarkhe, Dreihurhe, Kuhounhe, Broudukhe on First Mate Nama; Douglaechihe, Giadovenhe, Shatreltiahe, Kounucharnhe on Trader Gebbo",
+    "kinds": "target",
+    "orders": [
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 412269,
+    "t_s": 2.725,
+    "text": "Target: Douglaechihe, Giadovenhe, Shatreltiahe, Kounucharnhe on First Mate Nama",
+    "kinds": "target",
+    "orders": [
+     88,
+     89,
+     90,
+     91
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 413737,
+    "t_s": 4.728,
+    "text": "Target: Vletrarkhe, Farbinhe, Thesorshe on Trader Gebbo; Braetinhe (Bortralhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     94,
+     95,
+     96,
+     97
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 415642,
+    "t_s": 6.728,
+    "text": "Target: Seiglukreihe, Tiatekorthhe on Trader Gebbo",
+    "kinds": "target",
+    "orders": [
+     98,
+     100
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 419097,
+    "t_s": 10.278,
+    "text": "Target: Bortralhe (Braetinhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     101
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 423796,
+    "t_s": 15.299,
+    "text": "Target: Braetinhe (Bortralhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     106
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 425846,
+    "t_s": 17.303,
+    "text": "Target: Bortralhe (Braetinhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     107
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 428496,
+    "t_s": 20.838,
+    "text": "Target: Braetinhe (Bortralhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     114
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 432795,
+    "t_s": 25.867,
+    "text": "Target: Bortralhe (Braetinhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     124
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 437521,
+    "t_s": 30.9,
+    "text": "Target: Braetinhe (Bortralhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     129
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 441633,
+    "t_s": 35.926,
+    "text": "Target: Bortralhe (Braetinhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     134
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 442193,
+    "t_s": 36.378,
+    "text": "Kick: Brorzelviahe on Icebound Flames (Scrollsage Iku)",
+    "kinds": "kick",
+    "orders": [
+     135
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 445867,
+    "t_s": 40.952,
+    "text": "Target: Braetinhe (Bortralhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     137
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 446241,
+    "t_s": 41.352,
+    "text": "Cooldown: Bortralhe Rewind for Blink Nova",
+    "kinds": "group_cooldown",
+    "orders": [
+     138
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 449917,
+    "t_s": 45.994,
+    "text": "Target: Bortralhe (Braetinhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     140
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 453645,
+    "t_s": 51.02,
+    "text": "Target: Braetinhe (Bortralhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     145
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 458431,
+    "t_s": 56.132,
+    "text": "Target: Bortralhe (Braetinhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     147
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 462266,
+    "t_s": 60.532,
+    "text": "Kick: Brorzelviahe (2nd) on Icebound Flames (Scrollsage Iku)",
+    "kinds": "kick",
+    "orders": [
+     151
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 462762,
+    "t_s": 61.156,
+    "text": "Target: Braetinhe (Bortralhe out of range) on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     153
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 466739,
+    "t_s": 66.201,
+    "text": "Target: Bortralhe on Scrollsage Iku",
+    "kinds": "target",
+    "orders": [
+     154
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 470597,
+    "t_s": 72.406,
+    "text": "Cooldown: Braetinhe Spirit Link Totem for Blink Nova",
+    "kinds": "group_cooldown",
+    "orders": [
+     158
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 475033,
+    "t_s": 79.495,
+    "text": "External: Noubathhe Pain Suppression on Tiatekorthhe",
+    "kinds": "external",
+    "orders": [
+     162
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 477536,
+    "t_s": 83.45,
+    "text": "External: Noubathhe Pain Suppression on Douglaechihe",
+    "kinds": "external",
+    "orders": [
+     163
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 481252,
+    "t_s": 88.43,
+    "text": "Kick: Feldridelxhe (3rd) on Icebound Flames (Scrollsage Iku)",
+    "kinds": "kick",
+    "orders": [
+     164
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 495345,
+    "t_s": 107.352,
+    "text": "Cooldown: Gaeflarrhe Tranquility for Blink Nova",
+    "kinds": "group_cooldown",
+    "orders": [
+     171
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 502094,
+    "t_s": 114.473,
+    "text": "Kick: Gardrelvarhe (4th) on Icebound Flames (Scrollsage Iku)",
+    "kinds": "kick",
+    "orders": [
+     172
+    ],
+    "matched": true,
+    "dropped": 0
+   }
+  ]
+ },
+ {
+  "encounter": 6,
+  "result": "kill",
+  "duration_s": 146.5,
+  "deaths": 0,
+  "party": 5,
+  "humans": true,
+  "orders_issued": 210,
+  "orders_by_kind": {
+   "stand": 59,
+   "target": 119,
+   "group_cooldown": 3,
+   "external": 3,
+   "dispel": 3,
+   "walk_out": 1,
+   "soak": 22
+  },
+  "lines": 41,
+  "lines_matched": 41,
+  "kinds_said": [
+   "dispel",
+   "external",
+   "group_cooldown",
+   "soak",
+   "stand",
+   "target",
+   "walk_out"
+  ],
+  "kinds_unsaid": [],
+  "orders_named": 157,
+  "cover": {
+   "other_interrupt": 0,
+   "covered": 0,
+   "human_records": 0
+  },
+  "doubled_kicks": {},
+  "cover_rows": [],
+  "chat": [
+   {
+    "row": 598766,
+    "t_s": 0.349,
+    "text": "Stand: Thaenorka, Zeflarmka, Batreglerka, Bogilka, Keiheivlorka, Serakrurka, Mellezelka at ranged spot (Nek'zali the Soulcoiler); Flolarsiarka, Getelsithka, Hahorxka, Breltokka, Bezeikka, Reglaeka at healer spot (Nek'zali the Soulcoiler) (+11 more)",
+    "kinds": "stand",
+    "orders": [
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38
+    ],
+    "matched": true,
+    "dropped": 11
+   },
+   {
+    "row": 598820,
+    "t_s": 0.609,
+    "text": "Target: Batreglerka, Zeflarmka, Thaenorka, Tharmaxka, Shasuhiathka, Brebroularka, Kiatoxka, Gedorzeixka, Sithelrirka, Briafaeska, Vlishougelka, Getelsithka, Reglaeka, Bezeikka, Breltokka, Hahorxka, Flolarsiarka on Nek'zali the Soulcoiler (+5 more)",
+    "kinds": "target",
+    "orders": [
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60
+    ],
+    "matched": true,
+    "dropped": 5
+   },
+   {
+    "row": 599018,
+    "t_s": 1.383,
+    "text": "Cooldown: Vlishougelka Aura Mastery for Soulcoil Ignition",
+    "kinds": "group_cooldown",
+    "orders": [
+     61
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 599223,
+    "t_s": 2.358,
+    "text": "Stand: Doukrathka at tank spot (Nek'zali the Soulcoiler); Thaedrelxka, Vlishougelka, Gedorzeixka, Kiatoxka, Brebroularka, Tharmaxka, Saeleitouka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     62,
+     63,
+     64,
+     65,
+     66,
+     67,
+     68,
+     69
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 601472,
+    "t_s": 7.4,
+    "text": "Stand: Thaedrelxka at tank spot (Nek'zali the Soulcoiler); Doukrathka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     70,
+     71
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 602951,
+    "t_s": 10.492,
+    "text": "External: Bezeikka Ironbark on Brebroularka",
+    "kinds": "external",
+    "orders": [
+     72
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 606002,
+    "t_s": 16.982,
+    "text": "Stand: Hahorxka at healer spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     73
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 607336,
+    "t_s": 18.995,
+    "text": "Stand: Saeleitouka, Brebroularka at melee spot (Nek'zali the Soulcoiler); Reglaeka at healer spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     74,
+     75,
+     76
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 610226,
+    "t_s": 23.2,
+    "text": "Dispel: Hahorxka on Keiheivlorka (Essence Rend)",
+    "kinds": "dispel",
+    "orders": [
+     77
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 611817,
+    "t_s": 25.212,
+    "text": "Dispel: Bezeikka on Reglaeka (Essence Rend); Flolarsiarka on Tharmaxka (Essence Rend)",
+    "kinds": "dispel",
+    "orders": [
+     79,
+     80
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 614147,
+    "t_s": 28.405,
+    "text": "Walk out: Thaedrelxka from Possession Barrage",
+    "kinds": "walk_out",
+    "orders": [
+     81
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 616776,
+    "t_s": 32.403,
+    "text": "Cooldown: Getelsithka Aura Mastery for Possession Barrage",
+    "kinds": "group_cooldown",
+    "orders": [
+     82
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 617945,
+    "t_s": 34.054,
+    "text": "Stand: Reglaeka at healer spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     83
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 619346,
+    "t_s": 36.055,
+    "text": "Stand: Doukrathka at tank spot (Nek'zali the Soulcoiler); Thaedrelxka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     84,
+     85
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 623153,
+    "t_s": 41.524,
+    "text": "Stand: Thaedrelxka at tank spot (Nek'zali the Soulcoiler); Doukrathka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     86,
+     87
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 624401,
+    "t_s": 43.528,
+    "text": "Stand: Doukrathka at tank spot (Nek'zali the Soulcoiler); Thaedrelxka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     88,
+     89
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 626634,
+    "t_s": 49.656,
+    "text": "Stand: Thaedrelxka at tank spot (Nek'zali the Soulcoiler); Doukrathka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     90,
+     91
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 627304,
+    "t_s": 50.962,
+    "text": "Target: Keiheivlorka, Bogilka, Saeleitouka, Batreglerka, Zeflarmka, Thaenorka, Tharmaxka, Shasuhiathka, Brebroularka, Kiatoxka, Gedorzeixka, Sithelrirka, Briafaeska, Vlishougelka, Flolarsiarka, Thaedrelxka, Doukrathka on Echo of Jawae (+2 more)",
+    "kinds": "target",
+    "orders": [
+     96,
+     97,
+     98,
+     99,
+     100,
+     101,
+     102,
+     103,
+     104,
+     105,
+     106,
+     107,
+     108,
+     109,
+     115,
+     116,
+     117
+    ],
+    "matched": true,
+    "dropped": 2
+   },
+   {
+    "row": 627476,
+    "t_s": 51.657,
+    "text": "Stand: Doukrathka at tank spot (Nek'zali the Soulcoiler); Thaedrelxka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     92,
+     93
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 635893,
+    "t_s": 65.067,
+    "text": "Target: Getelsithka (Breltokka out of range), Breltokka (Getelsithka out of range) on Echo of Jawae",
+    "kinds": "target",
+    "orders": [
+     128,
+     129
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 636604,
+    "t_s": 66.089,
+    "text": "Stand: Doukrathka at tank spot (Nek'zali the Soulcoiler); Thaedrelxka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     133,
+     134
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 637125,
+    "t_s": 67.066,
+    "text": "Target: Hahorxka (Breltokka out of range) on Echo of Jawae",
+    "kinds": "target",
+    "orders": [
+     132
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 637939,
+    "t_s": 68.293,
+    "text": "Cooldown: Bezeikka Tranquility for Ritual of Awakening",
+    "kinds": "group_cooldown",
+    "orders": [
+     135
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 638239,
+    "t_s": 68.706,
+    "text": "Soak: Doukrathka (hold still), Vlishougelka, Brebroularka, Saeleitouka, Gedorzeixka, Kiatoxka, Tharmaxka, Sithelrirka, Briafaeska, Shasuhiathka, Thaenorka in Hungering Pyre",
+    "kinds": "soak",
+    "orders": [
+     136,
+     137,
+     138,
+     139,
+     140,
+     141,
+     142,
+     143,
+     144,
+     145,
+     146
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 639069,
+    "t_s": 70.102,
+    "text": "Target: Getelsithka (Hahorxka out of range) on Echo of Jawae",
+    "kinds": "target",
+    "orders": [
+     147
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 639263,
+    "t_s": 70.448,
+    "text": "External: Flolarsiarka Guardian Spirit on Andra",
+    "kinds": "external",
+    "orders": [
+     148
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 640158,
+    "t_s": 72.104,
+    "text": "Target: Breltokka (Reglaeka out of range) on Echo of Jawae",
+    "kinds": "target",
+    "orders": [
+     151
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 641701,
+    "t_s": 75.14,
+    "text": "Target: Hahorxka (Bezeikka out of range) on Echo of Jawae",
+    "kinds": "target",
+    "orders": [
+     153
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 642830,
+    "t_s": 77.147,
+    "text": "Target: Getelsithka (Hahorxka out of range) on Echo of Jawae",
+    "kinds": "target",
+    "orders": [
+     154
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 644656,
+    "t_s": 80.17,
+    "text": "Target: Breltokka (Reglaeka out of range) on Echo of Jawae",
+    "kinds": "target",
+    "orders": [
+     157
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 646323,
+    "t_s": 82.687,
+    "text": "Target: Zeflarmka, Thaenorka, Tharmaxka, Shasuhiathka, Brebroularka, Kiatoxka, Gedorzeixka, Sithelrirka, Briafaeska, Vlishougelka, Getelsithka, Reglaeka, Bezeikka, Breltokka, Hahorxka, Flolarsiarka, Thaedrelxka, Doukrathka on Echo of Jawae (+6 more)",
+    "kinds": "target",
+    "orders": [
+     166,
+     167,
+     168,
+     169,
+     170,
+     171,
+     172,
+     173,
+     174,
+     175,
+     176,
+     177,
+     178,
+     179,
+     180,
+     181,
+     182,
+     183
+    ],
+    "matched": true,
+    "dropped": 6
+   },
+   {
+    "row": 648001,
+    "t_s": 85.906,
+    "text": "Stand: Thaedrelxka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     184
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 649059,
+    "t_s": 87.909,
+    "text": "Stand: Doukrathka at tank spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     185
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 657784,
+    "t_s": 102.276,
+    "text": "Stand: Thaedrelxka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     186
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 658376,
+    "t_s": 103.307,
+    "text": "Soak: Doukrathka (hold still), Saeleitouka, Vlishougelka, Tharmaxka, Gedorzeixka, Kiatoxka, Brebroularka, Mellezelka, Serakrurka, Keiheivlorka, Bogilka in Hungering Pyre",
+    "kinds": "soak",
+    "orders": [
+     187,
+     188,
+     189,
+     190,
+     191,
+     192,
+     193,
+     194,
+     195,
+     196,
+     197
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 658840,
+    "t_s": 104.277,
+    "text": "Stand: Doukrathka at tank spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     198
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 661030,
+    "t_s": 108.677,
+    "text": "External: Vlishougelka Blessing of Sacrifice on Andra",
+    "kinds": "external",
+    "orders": [
+     199
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 661745,
+    "t_s": 109.853,
+    "text": "Target: Batreglerka, Zeflarmka, Thaenorka, Tharmaxka, Shasuhiathka, Brebroularka, Kiatoxka, Gedorzeixka, Sithelrirka, Briafaeska, Vlishougelka, Getelsithka, Reglaeka, Bezeikka, Breltokka, Hahorxka, Flolarsiarka on Nek'zali the Soulcoiler (+5 more)",
+    "kinds": "target",
+    "orders": [
+     206,
+     207,
+     208,
+     209,
+     210,
+     211,
+     212,
+     213,
+     214,
+     215,
+     216,
+     217,
+     218,
+     219,
+     220,
+     221,
+     222
+    ],
+    "matched": true,
+    "dropped": 5
+   },
+   {
+    "row": 669042,
+    "t_s": 122.566,
+    "text": "Stand: Thaedrelxka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     223
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 670032,
+    "t_s": 124.572,
+    "text": "Stand: Doukrathka at tank spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     224
+    ],
+    "matched": true,
+    "dropped": 0
+   },
+   {
+    "row": 676607,
+    "t_s": 135.025,
+    "text": "Stand: Thaedrelxka at tank spot (Nek'zali the Soulcoiler); Doukrathka at melee spot (Nek'zali the Soulcoiler)",
+    "kinds": "stand",
+    "orders": [
+     225,
+     226
+    ],
+    "matched": true,
+    "dropped": 0
+   }
+  ]
+ },
+ {
+  "encounter": 7,
+  "result": "kill",
+  "duration_s": 140.3,
+  "deaths": 0,
+  "party": 7,
+  "humans": false,
+  "orders_issued": 204,
+  "orders_by_kind": {
+   "stand": 49,
+   "target": 121,
+   "group_cooldown": 3,
+   "dispel": 3,
+   "walk_out": 1,
+   "soak": 25,
+   "external": 2
+  },
+  "lines": 0,
+  "lines_matched": 0,
+  "kinds_said": [],
+  "kinds_unsaid": [
+   "dispel",
+   "external",
+   "group_cooldown",
+   "soak",
+   "stand",
+   "target",
+   "walk_out"
+  ],
+  "orders_named": 0,
+  "cover": {
+   "other_interrupt": 0,
+   "covered": 0,
+   "human_records": 0
+  },
+  "doubled_kicks": {},
+  "cover_rows": [],
+  "chat": []
+ }
+]
