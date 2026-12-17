@@ -1,0 +1,174 @@
+Reference LGJvDXd9Y24gfBR7#4: Mythic+ keystone 2, affixes [165], timed (+3), 1003 s, rank 1 of the keystone-2 dps ranking
+  trash pulls 9; trash damage 423.4 M over 490.5 s; DPS_ref 863.3 k/s
+  party a: packs 49, DPS_ours 291.8 k/s, DPS_ref/DPS_ours 2.96
+  party b: packs 49, DPS_ours 282.2 k/s, DPS_ref/DPS_ours 3.06
+
+Scaling per entry: H_normal = 141482.0 x 1.65 x class mod x HealthModifier; H_keyed = reference max health; implied key multiplier = H_keyed / (141482.0 x 4.5847 x class mod x HealthModifier)
+  entry name                           HM   H_normal    H_keyed       f  key x
+ 241808 Territorial Matriarch        5.75    1342311    3990825  0.3363  1.070
+ 241809 Curious Yearling             1.20     280134     832868  0.3363  1.070
+ 241812 The Hoardmonger             35.00    8170587   24291978  0.3363  1.070
+ 241813 Thornclaw Gatherer           5.00    1167227    3470283  0.3363  1.070
+ 241814 Earthwhisper Tender          4.50    1050504    3123255  0.3363  1.070
+ 241816 Keen-Eyed Striker            4.50    1050504    3123255  0.3363  1.070
+ 241869 Avatar of Determination     10.00    2334453    6593537  0.3541  1.016
+ 241872 Frigid Mauler                5.50    1283949    3817311  0.3363  1.070
+ 241874 Frostfang                    4.30    1003815    2984443  0.3363  1.070
+ 241876 Glacial Revenant             4.75    1108865    3296768  0.3363  1.070
+ 241911 Terra Rumbler                4.50    1050504    3123255  0.3363  1.070
+ 244100 Sentinel of Winter           0.00          0   21862781  0.0000  0.000
+ 244759 Fractured Shivercore         1.25     291807     867571  0.3363  1.070
+ 244889 Loa Speaker Nanea           12.00    2801344    7912244  0.3541  1.016
+ 245139 Stormbound Mystic            4.50    1050504    2967092  0.3541  1.016
+ 245143 Ruthless Totemcaller         5.00    1167227    3296768  0.3541  1.016
+ 245145 Bonded Beasttamer            4.75    1108865    3131930  0.3541  1.016
+ 245146 Grizzled Warbringer          8.50    1984285    5604507  0.3541  1.016
+ 245190 Loyal Saberfang              4.00     933781    2637415  0.3541  1.016
+ 245567 Starvation Effigy            0.65     151739     428580  0.3541  1.016
+ 245752 Keen-Eyed Striker            4.50    1050504    2967092  0.3541  1.016
+ 245855 Spirit of Hunger             7.50    1750840    4945153  0.3541  1.016
+ 246404 Nalorakk                     0.00          0   22487432  0.0000  0.000
+ 246591 Glacial Tomb                 0.25      58361     173514  0.3363  1.070
+ 248666 Magma Totem                  0.01       2334       6594  0.3540  1.017
+ 250478 The Winter Squall            5.00    1167227    3296768  0.3541  1.016
+ 272074 Volatile Totem               0.10      23345      65935  0.3541  1.016
+
+Per reference trash pull and party, over the paired enemies: time against T_ref', damage by target against D_ref' (M), kill-order rank correlation, pairs alive past 1.33 of the scaled reference death
+pull  1 Spirit of Hunger       party a: pairs 18/25 packs  9  ours  68.1 s  ref  78.6 x share 0.84 x 1.002 =  66.4 s  ratio 1.03 pass  order rho 0.2  late 1/18
+     241808 Territorial Matriarch    n  1  ours   1.34  ref   5.09 x f =   1.71  ratio 0.78 pass
+     241809 Curious Yearling         n  2  ours   0.56  ref   1.85 x f =   0.62  ratio 0.90 pass
+     241813 Thornclaw Gatherer       n  7  ours   8.17  ref  30.33 x f =  10.20  ratio 0.80 pass
+     241814 Earthwhisper Tender      n  3  ours   3.15  ref  13.58 x f =   4.57  ratio 0.69 low
+     241816 Keen-Eyed Striker        n  3  ours   3.15  ref  12.13 x f =   4.08  ratio 0.77 pass
+     245752 Keen-Eyed Striker        n  1  ours   1.05  ref   3.46 x f =   1.22  ratio 0.86 pass
+     245855 Spirit of Hunger         n  1  ours   1.75  ref   6.32 x f =   2.24  ratio 0.78 pass
+      late (route): 241813 Thornclaw Gatherer died 75.8 s against 48.3 s (its pack first hit at 71.1 s)
+pull  1 Spirit of Hunger       party b: pairs 18/25 packs  9  ours  76.1 s  ref  78.6 x share 0.84 x 1.036 =  68.7 s  ratio 1.11 pass  order rho 0.2  late 1/18
+     241808 Territorial Matriarch    n  1  ours   1.34  ref   5.09 x f =   1.71  ratio 0.78 pass
+     241809 Curious Yearling         n  2  ours   0.56  ref   1.85 x f =   0.62  ratio 0.90 pass
+     241813 Thornclaw Gatherer       n  7  ours   8.18  ref  30.33 x f =  10.20  ratio 0.80 pass
+     241814 Earthwhisper Tender      n  3  ours   3.16  ref  13.58 x f =   4.57  ratio 0.69 low
+     241816 Keen-Eyed Striker        n  3  ours   3.15  ref  12.13 x f =   4.08  ratio 0.77 pass
+     245752 Keen-Eyed Striker        n  1  ours   1.05  ref   3.46 x f =   1.22  ratio 0.86 pass
+     245855 Spirit of Hunger         n  1  ours   1.75  ref   6.32 x f =   2.24  ratio 0.78 pass
+      late (route): 241813 Thornclaw Gatherer died 81.5 s against 50.0 s (its pack first hit at 77.3 s)
+pull  2 Spirit of Hunger       party a: pairs 15/20 packs  7  ours  47.1 s  ref  72.8 x share 0.78 x 1.009 =  57.2 s  ratio 0.82 pass  order rho -0.45  late 7/15
+     241808 Territorial Matriarch    n  2  ours   2.70  ref   7.75 x f =   2.61  ratio 1.03 pass
+     241809 Curious Yearling         n  6  ours   1.72  ref   4.73 x f =   1.59  ratio 1.08 pass
+     241813 Thornclaw Gatherer       n  1  ours   1.17  ref   3.41 x f =   1.15  ratio 1.02 pass
+     241814 Earthwhisper Tender      n  4  ours   4.50  ref  12.20 x f =   4.10  ratio 1.10 pass
+     245855 Spirit of Hunger         n  2  ours   3.50  ref  10.43 x f =   3.69  ratio 0.95 pass
+      late (route): 241809 Curious Yearling died 36.5 s against 14.0 s (its pack first hit at 33.6 s)
+      late (route): 241809 Curious Yearling died 37.3 s against 13.8 s (its pack first hit at 33.6 s)
+      late (route): 241809 Curious Yearling died 38.1 s against 13.2 s (its pack first hit at 33.6 s)
+      late (route): 241809 Curious Yearling died 36.0 s against 13.7 s (its pack first hit at 33.6 s)
+      late (pack): 241808 Territorial Matriarch died 42.3 s against 28.4 s (its pack first hit at 33.6 s)
+      late (route): 241814 Earthwhisper Tender died 73.2 s against 32.7 s (its pack first hit at 58.6 s)
+      late (route): 241814 Earthwhisper Tender died 74.8 s against 41.1 s (its pack first hit at 73.6 s)
+pull  2 Spirit of Hunger       party b: pairs 15/20 packs  6  ours  43.4 s  ref  72.8 x share 0.78 x 1.044 =  59.1 s  ratio 0.73 low   order rho -0.38  late 6/15
+     241808 Territorial Matriarch    n  2  ours   2.68  ref   7.75 x f =   2.61  ratio 1.03 pass
+     241809 Curious Yearling         n  6  ours   1.70  ref   4.73 x f =   1.59  ratio 1.07 pass
+     241813 Thornclaw Gatherer       n  1  ours   1.17  ref   3.41 x f =   1.15  ratio 1.02 pass
+     241814 Earthwhisper Tender      n  4  ours   4.20  ref  12.20 x f =   4.10  ratio 1.02 pass
+     245855 Spirit of Hunger         n  2  ours   3.50  ref  10.43 x f =   3.69  ratio 0.95 pass
+      late (route): 241809 Curious Yearling died 34.1 s against 14.5 s (its pack first hit at 28.2 s)
+      late (route): 241809 Curious Yearling died 34.3 s against 14.3 s (its pack first hit at 28.2 s)
+      late (route): 241809 Curious Yearling died 34.8 s against 13.6 s (its pack first hit at 28.2 s)
+      late (route): 241809 Curious Yearling died 31.0 s against 14.1 s (its pack first hit at 28.2 s)
+      late (route): 241814 Earthwhisper Tender died 63.2 s against 33.8 s (its pack first hit at 49.9 s)
+      late (pack): 241814 Earthwhisper Tender died 67.2 s against 42.5 s (its pack first hit at 49.9 s)
+pull  5 Territorial Matriarch  party a: pairs 19/24 packs  4  ours  36.5 s  ref  48.2 x share 0.83 x 0.995 =  39.8 s  ratio 0.92 pass  order rho 0.15  late 3/19
+     241808 Territorial Matriarch    n  3  ours   4.36  ref  15.70 x f =   5.28  ratio 0.83 pass
+     241809 Curious Yearling         n  8  ours   2.28  ref   9.71 x f =   3.27  ratio 0.70 low
+     241813 Thornclaw Gatherer       n  5  ours   5.84  ref  22.64 x f =   7.61  ratio 0.77 pass
+     241814 Earthwhisper Tender      n  1  ours   1.05  ref   4.32 x f =   1.45  ratio 0.72 low
+     241816 Keen-Eyed Striker        n  2  ours   2.31  ref   8.33 x f =   2.80  ratio 0.82 pass
+      late (pack): 241809 Curious Yearling died 35.9 s against 26.2 s (its pack first hit at 31.6 s)
+      late (pack): 241809 Curious Yearling died 38.4 s against 24.2 s (its pack first hit at 31.6 s)
+      late (pack): 241809 Curious Yearling died 38.4 s against 26.5 s (its pack first hit at 31.6 s)
+pull  5 Territorial Matriarch  party b: pairs 19/24 packs  5  ours  41.4 s  ref  48.2 x share 0.83 x 1.029 =  41.2 s  ratio 1.01 pass  order rho -0.41  late 9/19
+     241808 Territorial Matriarch    n  3  ours   4.04  ref  15.70 x f =   5.28  ratio 0.76 pass
+     241809 Curious Yearling         n  8  ours   2.24  ref   9.71 x f =   3.27  ratio 0.69 low
+     241813 Thornclaw Gatherer       n  5  ours   5.84  ref  22.64 x f =   7.61  ratio 0.77 pass
+     241814 Earthwhisper Tender      n  1  ours   1.05  ref   4.32 x f =   1.45  ratio 0.72 low
+     241816 Keen-Eyed Striker        n  2  ours   2.10  ref   8.33 x f =   2.80  ratio 0.75 low
+      late (route): 241809 Curious Yearling died 50.6 s against 27.1 s (its pack first hit at 46.5 s)
+      late (pack): 241809 Curious Yearling died 42.7 s against 27.7 s (its pack first hit at 35.2 s)
+      late (route): 241809 Curious Yearling died 50.6 s against 25.0 s (its pack first hit at 46.5 s)
+      late (pack): 241809 Curious Yearling died 42.7 s against 27.6 s (its pack first hit at 35.2 s)
+      late (route): 241809 Curious Yearling died 39.7 s against 24.9 s (its pack first hit at 35.2 s)
+      late (route): 241808 Territorial Matriarch died 62.4 s against 31.7 s (its pack first hit at 46.5 s)
+      late (route): 241809 Curious Yearling died 52.0 s against 29.6 s (its pack first hit at 46.5 s)
+      late (pack): 241809 Curious Yearling died 44.0 s against 27.8 s (its pack first hit at 35.2 s)
+      late (route): 241809 Curious Yearling died 56.7 s against 27.4 s (its pack first hit at 46.5 s)
+pull  6 Territorial Matriarch  party a: pairs 18/21 packs  6  ours  50.7 s  ref  42.9 x share 1.00 x 0.995 =  42.7 s  ratio 1.19 pass  order rho 0.68  late 4/18
+     241808 Territorial Matriarch    n  3  ours   4.03  ref  10.98 x f =   3.69  ratio 1.09 pass
+     241809 Curious Yearling         n  6  ours   1.68  ref   4.79 x f =   1.61  ratio 1.04 pass
+     241816 Keen-Eyed Striker        n  1  ours   1.05  ref   3.08 x f =   1.04  ratio 1.01 pass
+     241874 Frostfang                n  5  ours   5.02  ref  14.53 x f =   4.89  ratio 1.03 pass
+     241911 Terra Rumbler            n  3  ours   3.15  ref   9.30 x f =   3.13  ratio 1.01 pass
+      late (pack): 241874 Frostfang died 48.9 s against 32.1 s (its pack first hit at 39.7 s)
+      late (route): 241809 Curious Yearling died 34.2 s against 20.4 s (its pack first hit at 31.9 s)
+      late (pack): 241874 Frostfang died 47.1 s against 34.1 s (its pack first hit at 39.7 s)
+      late (route): 241809 Curious Yearling died 35.6 s against 20.1 s (its pack first hit at 31.9 s)
+pull  6 Territorial Matriarch  party b: pairs 18/21 packs  6  ours  47.4 s  ref  42.9 x share 1.00 x 1.029 =  44.2 s  ratio 1.07 pass  order rho 0.7  late 2/18
+     241808 Territorial Matriarch    n  3  ours   4.03  ref  10.98 x f =   3.69  ratio 1.09 pass
+     241809 Curious Yearling         n  6  ours   1.68  ref   4.79 x f =   1.61  ratio 1.04 pass
+     241816 Keen-Eyed Striker        n  1  ours   1.05  ref   3.08 x f =   1.04  ratio 1.01 pass
+     241874 Frostfang                n  5  ours   5.02  ref  14.53 x f =   4.89  ratio 1.03 pass
+     241911 Terra Rumbler            n  3  ours   3.15  ref   9.30 x f =   3.13  ratio 1.01 pass
+      late (pack): 241809 Curious Yearling died 30.2 s against 21.1 s (its pack first hit at 27.5 s)
+      late (pack): 241809 Curious Yearling died 32.6 s against 20.8 s (its pack first hit at 27.5 s)
+pull  7 Frigid Mauler          party a: pairs 10/15 packs  5  ours  33.6 s  ref  54.1 x share 0.73 x 0.995 =  39.1 s  ratio 0.86 pass  order rho 0.54  late 0/10
+     241872 Frigid Mauler            n  2  ours   2.57  ref   7.21 x f =   2.43  ratio 1.06 pass
+     241874 Frostfang                n  4  ours   4.02  ref  11.43 x f =   3.85  ratio 1.04 pass
+     241876 Glacial Revenant         n  3  ours   3.33  ref   9.38 x f =   3.16  ratio 1.05 pass
+     241911 Terra Rumbler            n  1  ours   1.05  ref   2.97 x f =   1.00  ratio 1.05 pass
+pull  7 Frigid Mauler          party b: pairs 11/15 packs  5  ours  37.8 s  ref  54.1 x share 0.80 x 1.029 =  44.3 s  ratio 0.85 pass  order rho 0.63  late 0/11
+     241872 Frigid Mauler            n  2  ours   2.57  ref   7.21 x f =   2.43  ratio 1.06 pass
+     241874 Frostfang                n  5  ours   5.02  ref  14.40 x f =   4.84  ratio 1.04 pass
+     241876 Glacial Revenant         n  3  ours   3.33  ref   9.38 x f =   3.16  ratio 1.05 pass
+     241911 Terra Rumbler            n  1  ours   1.05  ref   2.97 x f =   1.00  ratio 1.05 pass
+pull  8 Avatar of Determinatio party a: pairs 14/23 packs  6  ours  62.8 s  ref  59.2 x share 0.97 x 1.002 =  57.5 s  ratio 1.09 pass  order rho 0.41  late 2/14
+     241869 Avatar of Determination  n  1  ours   2.33  ref   6.58 x f =   2.33  ratio 1.00 pass
+     241872 Frigid Mauler            n  4  ours   5.14  ref  14.77 x f =   4.97  ratio 1.03 pass
+     241874 Frostfang                n  5  ours   5.02  ref  14.53 x f =   4.89  ratio 1.03 pass
+     241876 Glacial Revenant         n  2  ours   2.22  ref   6.43 x f =   2.16  ratio 1.03 pass
+     241911 Terra Rumbler            n  2  ours   2.10  ref   6.06 x f =   2.04  ratio 1.03 pass
+      late (pack): 241874 Frostfang died 48.1 s against 33.8 s (its pack first hit at 40.2 s)
+      late (route): 241869 Avatar of Determination died 76.6 s against 39.6 s (its pack first hit at 62.4 s)
+pull  8 Avatar of Determinatio party b: pairs 14/23 packs  5  ours  58.0 s  ref  59.2 x share 0.97 x 1.036 =  59.5 s  ratio 0.97 pass  order rho 0.38  late 1/14
+     241869 Avatar of Determination  n  1  ours   2.33  ref   6.58 x f =   2.33  ratio 1.00 pass
+     241872 Frigid Mauler            n  4  ours   5.14  ref  14.77 x f =   4.97  ratio 1.03 pass
+     241874 Frostfang                n  5  ours   5.02  ref  14.53 x f =   4.89  ratio 1.03 pass
+     241876 Glacial Revenant         n  2  ours   2.22  ref   6.43 x f =   2.16  ratio 1.03 pass
+     241911 Terra Rumbler            n  2  ours   2.10  ref   6.06 x f =   2.04  ratio 1.03 pass
+      late (pack): 241869 Avatar of Determination died 58.0 s against 41.0 s (its pack first hit at 46.9 s)
+pull 11 Grizzled Warbringer    party a: pairs 11/32 packs  6  ours  52.0 s  ref 113.4 x share 0.57 x 1.048 =  67.8 s  ratio 0.77 pass  order rho 0.6  late 0/11
+     245139 Stormbound Mystic        n  5  ours   5.25  ref  14.73 x f =   5.21  ratio 1.01 pass
+     245143 Ruthless Totemcaller     n  1  ours   1.17  ref   3.29 x f =   1.17  ratio 1.00 pass
+     245145 Bonded Beasttamer        n  1  ours   1.11  ref   3.11 x f =   1.10  ratio 1.01 pass
+     245146 Grizzled Warbringer      n  3  ours   5.95  ref  16.69 x f =   5.91  ratio 1.01 pass
+     245190 Loyal Saberfang          n  1  ours   0.93  ref   2.60 x f =   0.92  ratio 1.01 pass
+pull 11 Grizzled Warbringer    party b: pairs 11/32 packs  6  ours  59.2 s  ref 113.4 x share 0.57 x 1.083 =  70.1 s  ratio 0.84 pass  order rho 0.6  late 0/11
+     245139 Stormbound Mystic        n  5  ours   5.25  ref  14.73 x f =   5.21  ratio 1.01 pass
+     245143 Ruthless Totemcaller     n  1  ours   1.17  ref   3.29 x f =   1.17  ratio 1.00 pass
+     245145 Bonded Beasttamer        n  1  ours   1.11  ref   3.11 x f =   1.10  ratio 1.01 pass
+     245146 Grizzled Warbringer      n  3  ours   5.95  ref  16.69 x f =   5.91  ratio 1.01 pass
+     245190 Loyal Saberfang          n  1  ours   0.93  ref   2.60 x f =   0.92  ratio 1.01 pass
+
+party a: pairs 107, our kills unpaired 45 (241808 Territorial Matriarch x3, 241809 Curious Yearling x7, 241814 Earthwhisper Tender x1, 241816 Keen-Eyed Striker x4, 241869 Avatar of Determination x1, 241876 Glacial Revenant x2, 241911 Terra Rumbler x2, 245567 Starvation Effigy x4, 245752 Keen-Eyed Striker x2, 245855 Spirit of Hunger x1, 246591 Glacial Tomb x3, 247301 247301 x1, 254923 254923 x7, 254924 254924 x6, 254927 254927 x1)
+party a: creatures damaged in a pack and never killed: 241813 Thornclaw Gatherer x1, 246404 Nalorakk x1
+party b: pairs 108, our kills unpaired 38 (241808 Territorial Matriarch x2, 241809 Curious Yearling x7, 241816 Keen-Eyed Striker x4, 241869 Avatar of Determination x1, 241911 Terra Rumbler x2, 245567 Starvation Effigy x4, 245752 Keen-Eyed Striker x2, 245855 Spirit of Hunger x1, 247301 247301 x1, 248666 Magma Totem x1, 254923 254923 x6, 254924 254924 x7)
+party b: creatures damaged in a pack and never killed: 241808 Territorial Matriarch x1, 241813 Thornclaw Gatherer x1, 241814 Earthwhisper Tender x1, 241876 Glacial Revenant x2, 246404 Nalorakk x1, 247301 247301 x1
+
+Kill order inside our packs: per pack of 2+ paired enemies that the reference killed, the share of enemy pairs our party killed in the reference's order (concordant), and the first kill against the reference's first kill among them
+  party a: entry pairs concordant 69, discordant 33 (68% concordant); packs of 2+ entries 21, first kill the reference's first entry 14
+  party b: entry pairs concordant 71, discordant 30 (70% concordant); packs of 2+ entries 20, first kill the reference's first entry 16
+
+Replay of a lowest-health-first kill order (offline): in each of our packs, every enemy killed in ascending Normal health at the pack's measured damage per second (its damage over its first-hit-to-last-death time); a pair's death = its pack's first hit on the pull clock + the summed health of the enemies before it and its own / that rate
+  pairs late as measured 36, late under the replay 28 (fixed 8, newly late 0)
+time ratios: 14 pull-party rows, median 0.95, in band 13/14, range 0.73-1.19
+damage-by-target ratios: 72 pull-party-entry rows, median 1.01, in band 65/72, range 0.69-1.10
+kill-order rank correlation: 14 rows, median 0.40, range -0.45-0.70
+pairs dead later than 1.33 x the scaled reference death (+1 s): 36/211; its pack first hit already past that time (route) 22, inside its pack (pack) 14

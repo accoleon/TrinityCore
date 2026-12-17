@@ -1,0 +1,19 @@
+# Proposed `pull` lines for dungeon_guides/den-of-nalorakk.guide (the compiler, tools/dungeon-guide, has no `pull`
+# line yet; the slice writes the same rows by hand in sql/updates/characters/master/2026_12_17_01_characters_bot_dungeon_pull_chain.sql).
+# Grammar: pull CHAIN spawn S[,S...] | label  -> one bot_dungeon_pull_chain row per spawn (map from `map`, ordinal in line order).
+# A pull line stands after the `kill` whose walk passes its packs; chain ids are unique per map, a spawn belongs to one chain.
+
+pull 11 spawn 11000551,11000553,11000557,11000558,11000562,11000564,11000566,11000567,11000579,11000580,11000585,11000591,11000592,11000593 | reference pull 1: Curious Yearling x2, Earthwhisper Tender x3, Keen-Eyed Striker x3, Spirit of Hunger x1, Territorial Matriarch x1, Thornclaw Gatherer x4; 14 spawns, centre (4284, -5161), span 138 yd, link 60 yd
+pull 12 spawn 11000510,11000513,11000540,11000596 | reference pull 1: Keen-Eyed Striker x2, Thornclaw Gatherer x2;  4 spawns, centre (4259, -4998), span 104 yd, link 60 yd
+pull 21 spawn 11000505,11000525,11000529,11000530,11000535,11000541,11000565,11000608,11000611,11000613,11000618,11000619 | reference pull 2: Curious Yearling x6, Earthwhisper Tender x1, Spirit of Hunger x2, Territorial Matriarch x2, Thornclaw Gatherer x1; 12 spawns, centre (4178, -5099), span 138 yd, link 90 yd
+pull 51 spawn 12195003,12195004,12195005,12195006,12195007,12195008,12195009,12195010,12195011,12195012,12195013,12195015,12195016,12195017,12195019,12195020,12195021,12195027,12195028,12195089,12195090 | reference pull 5: Curious Yearling x8, Earthwhisper Tender x3, Keen-Eyed Striker x2, Territorial Matriarch x3, Thornclaw Gatherer x5; 21 spawns, centre (4241, -5473), span 83 yd, link 40 yd
+pull 52 spawn 11000501,11000517,11000519,11000532,11000537 | reference pull 5: Curious Yearling x3, Territorial Matriarch x2;  5 spawns, centre (4161, -4998), span 13 yd, link 40 yd
+pull 61 spawn 12195022,12195023,12195024,12195031,12195032,12195033,12195034,12195035,12195039,12195040,12195041,12195042,12195043,12195047,12195048,12195049 | reference pull 6: Curious Yearling x6, Frostfang x5, Keen-Eyed Striker x1, Terra Rumbler x1, Territorial Matriarch x3; 16 spawns, centre (4301, -5620), span 98 yd, link 40 yd
+pull 62 spawn 12195050,12195053,12195054,12195055 | reference pull 6: Frostfang x1, Terra Rumbler x3;  4 spawns, centre (4421, -5577), span 62 yd, link 40 yd
+pull 71 spawn 12195062,12195063,12195064,12195066,12195067,12195068,12195069 | reference pull 7: Frostfang x3, Glacial Revenant x3, Terra Rumbler x1;  7 spawns, centre (4468, -5470), span 63 yd, link 40 yd
+pull 72 spawn 12195052,12195056,12195057,12195058 | reference pull 7: Frigid Mauler x2, Glacial Revenant x1, Terra Rumbler x1;  4 spawns, centre (4424, -5518), span 31 yd, link 40 yd
+pull 81 spawn 12195071,12195072,12195074,12195075,12195077,12195078,12195080,12195081,12195082,12195083,12195084,12195085,12195086 | reference pull 8: Avatar of Determination x1, Frigid Mauler x4, Frostfang x4, Glacial Revenant x2, Terra Rumbler x2; 13 spawns, centre (4510, -5373), span 102 yd, link 40 yd
+pull 111 spawn 11000452,11000468,11000493 | reference pull 11: Ruthless Totemcaller x1, Stormbound Mystic x2;  3 spawns, centre (4619, -4894), span 11 yd, link 60 yd
+pull 112 spawn 11000460,11000470,11000483 | reference pull 11: Grizzled Warbringer x1, Stormbound Mystic x2;  3 spawns, centre (4818, -4869), span 82 yd, link 60 yd
+pull 113 spawn 11000481,11000482,11000486 | reference pull 11: Grizzled Warbringer x2, Stormbound Mystic x1;  3 spawns, centre (4937, -4855), span 8 yd, link 60 yd
+pull 114 spawn 11000643,11000645 | reference pull 11: Bonded Beasttamer x1, Loyal Saberfang x1;  2 spawns, centre (4695, -4885), span 3 yd, link 60 yd
