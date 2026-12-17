@@ -306,6 +306,7 @@ struct BotPullPlanBoard
         uint32 LastReplanMs = 0;
         bool LustSpent = false;
         uint32 SearchMs = 0;            // the next boss search, getMSTime()
+        std::set<uint32> Killed;                        // bot-state: owner BotPullPlanBoard - the boss entries of the encounters killed
     };
     std::map<ObjectGuid, Party> Parties;   // bot-state: owner BotPullPlanBoard
     uint32 LastPlanMs = 0;
