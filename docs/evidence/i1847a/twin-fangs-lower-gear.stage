@@ -1,0 +1,326 @@
+# 3421-raid-finder-twin-fangs.stage with every damage-spec bot's gear block replaced by `gear provision dps heroic` (lower
+# item level) so the raid finder pulls last past the first submerge's emergence (item 1847); tanks and healers keep the
+# reference gear. Both sides of the measure stage this file.
+
+# stage-library from-report: report vNkXcCVTYx2p8BZD, fight 1
+# reference: 3421-raid-finder-twin-fangs.json
+# encounter: The Twin Fangs (3421), difficulty: Raid Finder, kill, 25 players
+# bot item level (Warcraft Logs average equipped):
+#   Gelchanes    Warrior      Protection     328
+#   Vlaetheik    Druid        Guardian       328
+#   Dalith       Warrior      Protection     314
+#   Traefoumian  Druid        Restoration    325
+#   Fivliashek   Druid        Restoration    322
+#   Tukriachelk  Shaman       Restoration    327
+#   Theizak      Monk         Mistweaver     296
+#   Haflaedros   Druid        Restoration    328
+#   Shadaflelm   Shaman       Enhancement    274
+#   Livla        Shaman       Elemental      310
+#   Gortrude     Druid        Balance        327
+#   Zargomun     Paladin      Retribution    284
+#   Rasarr       Paladin      Retribution    328
+#   Brardul      Paladin      Retribution    326
+#   Lougaem      Warrior      Arms           327
+#   Sharglouflou Priest       Shadow         321
+#   Varvoth      Mage         Arcane         329
+#   Salels       Hunter       BeastMastery   327
+#   Liagletox    DeathKnight  Unholy         329
+#   Beteix       Warlock      Demonology     329
+#   Telflosel    Mage         Arcane         325
+#   Kiazotho     Mage         Frost          319
+#   Vlunou       Druid        Feral          321
+#   Sashegeln    Shaman       Enhancement    314
+#   Boushorth    Paladin      Retribution    314
+# bot names are generated; no player name is in this file
+
+# reference-player: Warrior-Protection 2
+# finder_role dps: tank spec past the wing's tank seats: no taunt cast, 167 casts, 10.07M damage taken
+bot Gelchanes Dwarf Male Warrior Protection 90
+  finder_role dps
+  runes 1279599 1279604 1287555 1279612 1279614
+  talents CkEAAAAAAAAAAAAAAAAAAAAAAkBAAGzMmZmxMmNzMLzYMGNmxMbLmZmZMDzMAAAAYZmBYGDwAbw2iRjZAMLYmNMMmBDAYmBAgZgxA
+  gear
+    head=,id=271456,bonus_id=13692/13440/40/13696/13698/12854,enchant_id=7961
+    neck=,id=273781,bonus_id=13440/42/13668/12699/12846,gem_id=240983
+    shoulder=,id=271454,bonus_id=6652/13440/13694/13697/12854,enchant_id=8001
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8790/13836
+    chest=,id=271459,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987
+    shirt=,id=167178
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13440/13691/13697/12846
+    waist=,id=272261,bonus_id=41/13696/13662/12846
+    legs=,id=271455,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=8159
+    feet=,id=271458,bonus_id=12846/6652/13440/1574,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=273792,bonus_id=6652/13668/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=273796,bonus_id=13440/6652/12699/12854
+    trinket2=,id=250229,bonus_id=13440/6652/12699/12850
+    main_hand=,id=251195,bonus_id=13440/6652/12701/12854,enchant_id=8039
+    off_hand=,id=244472,bonus_id=12214/8960/12497/13751/14001/8790/13836
+  .bots give Gelchanes 241322 1
+
+# reference-player: Druid-Guardian 1
+bot Vlaetheik NightElf Male Druid Guardian 90
+  runes 1279599 1287555 1279613 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWGzMzsMmBAAAAAgZsYALbzMYMLDgJAAAgNjZGgFjhBsYBgZGAD
+  gear
+    head=,id=271528,bonus_id=6652/13696/13440/13692/13698/12854,enchant_id=7961
+    neck=,id=251173,bonus_id=13440/6652/13668/12699/12854,gem_id=240983
+    shoulder=,id=271526,bonus_id=6652/13440/13694/13697/12854,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    wrist=,id=251183,bonus_id=13440/6652/13696/13662/12699/12846
+    hands=,id=193758,bonus_id=13440/6652/13662/12699/12846
+    waist=,id=159317,bonus_id=13440/40/13696/13662/12699/12846
+    legs=,id=271527,bonus_id=6652/13440/13693/13698/12846,enchant_id=8159
+    feet=,id=251153,bonus_id=13440/6652/13662/12699/12846,enchant_id=7993
+    finger1=,id=251194,bonus_id=13440/6652/13668/12699/12846,enchant_id=8025,gem_id=240890
+    finger2=,id=159459,bonus_id=13440/41/13668/12699/12846,enchant_id=8027,gem_id=240916
+    trinket1=,id=250228,bonus_id=13440/6652/12699/12854
+    trinket2=,id=159617,bonus_id=6652/12854
+    main_hand=,id=158370,bonus_id=6652/12854,enchant_id=8011
+
+# reference-player: Warrior-Protection 1
+bot Dalith Human Female Warrior Protection 90
+  runes 1279599 1287555 1279609 1279614
+  talents CkEAAAAAAAAAAAAAAAAAAAAAAkBAAGzwMzMzMmNzMLzYMGNzMGbmZmZGzwMDAAAAWmZAmxAMwGstY0YGAzCmZDGzMDGAwMDAAzADA
+  gear
+    head=,id=271456,bonus_id=6652/13696/13692/13698/12846
+    neck=,id=272229,bonus_id=6652/13668/12846
+    shoulder=,id=271454,bonus_id=6652/13694/13697/12846
+    back=,id=272230,bonus_id=12841/6652/13662
+    chest=,id=271459,bonus_id=6652/13690/13698/12846
+    wrist=,id=272262,bonus_id=12841/6652/13696/13662
+    hands=,id=272257,bonus_id=12841/6652/13662
+    waist=,id=272261,bonus_id=6652/13696/13662/12842
+    legs=,id=271455,bonus_id=6652/13693/13698/12846
+    feet=,id=272256,bonus_id=12841/6652/13662
+    finger1=,id=275527,bonus_id=6652/13668/12846
+    finger2=,id=272150,bonus_id=6652/13668/12846
+    trinket1=,id=274493,bonus_id=6652/12838
+    trinket2=,id=270164,bonus_id=40/13333/12838
+    main_hand=,id=251885,bonus_id=6652/12846
+    off_hand=,id=272276,bonus_id=6652/12846
+
+# reference-player: Druid-Restoration 1
+bot Traefoumian NightElf Male Druid Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CkGAAAAAAAAAAAAAAAAAAAAAAMMmZZMjZmxsN8AMmFzsZbGAAAAAAAAAAsZoZbmx0MDwsYmZmZxgBAAAAgBAYGAAAAAMbzs0sMziNmZmBzMbgmBAYmBgB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240892/240892
+    shoulder=,id=271526,bonus_id=13694/6652/13697/12846,enchant_id=8001
+    back=,id=272230,bonus_id=6652/13662/12846
+    chest=,id=271531,bonus_id=13334/13690/40/13698/12846
+    shirt=,id=52019
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240892
+    hands=,id=268234,bonus_id=6652/13662/13334/12846
+    waist=,id=277781,bonus_id=43/13696/13662/12838
+    legs=,id=271527,bonus_id=13334/6652/13693/13698/12854,enchant_id=7935
+    feet=,id=268247,bonus_id=6652/13662/13334/12846
+    finger1=,id=279010,bonus_id=6652/13668/12838,enchant_id=8025,gem_id=240892
+    finger2=,id=251136,bonus_id=13440/6652/13668/12699/12846,enchant_id=8025,gem_id=240892
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270167,bonus_id=6652/13334/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12854,enchant_id=8039
+    off_hand=,id=245769,bonus_id=12214/13667/12497/13751/14001/13771/8960/8793/13836
+
+# reference-player: Druid-Restoration 3
+# runes: Overload sized from the Core Rune heal half (no damage hit logged)
+bot Fivliashek Worgen Male Druid Restoration 90
+  runes 1279599 1287555 1279612 1279614
+  talents CkGAAAAAAAAAAAAAAAAAAAAAAMjxMLzMjZmxsNMDmNjNmBAAAAAAAAAALGa2YMNzAPgZZMzMDDzAAAAAwAAAAAAAAmtZWa2mZzGjZmhZmNMaGAgZGAGA
+  gear
+    head=,id=271528,bonus_id=12846/6652/13696/13440/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240983/240906
+    shoulder=,id=271526,bonus_id=6652/13440/13694/13697/12846,enchant_id=8001
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8790/13836
+    chest=,id=271531,bonus_id=12846/6652/13440/13690/13698/1574,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696
+    hands=,id=271529,bonus_id=13334/6652/13691/13697/12846,enchant_id=5447
+    waist=,id=159317,bonus_id=13440/6652/13696/13662/12699/12846
+    legs=,id=271527,bonus_id=13334/13693/6652/13698/12846,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13334/12846,enchant_id=7963
+    finger1=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240900
+    finger2=,id=251148,bonus_id=12843/13440/6652/13668/12699,enchant_id=8025,gem_id=240892
+    trinket1=,id=250248,bonus_id=12843/13440/6652/12699
+    trinket2=,id=270164,bonus_id=6652/13334/12854/13696
+    main_hand=,id=159636,bonus_id=13440/42/12701/12846,enchant_id=8039
+  .bots give Fivliashek 241322 1
+
+# reference-player: Shaman-Restoration 1
+bot Tukriachelk Draenei Female Shaman Restoration 90
+  runes 1279599 1287555 1279612 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstNzMzYMzYmBjFYDmxiGbDgZgNzgBLzMzoZbZmZzMmFWm5BmZMYWGAAAYmZwMDAMYG
+  gear
+    head=,id=271483,bonus_id=6652/13696/13440/13692/13698/12846,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240900/240892
+    shoulder=,id=271481,bonus_id=13334/13694/6652/13697/12854,enchant_id=8001
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836
+    chest=,id=271486,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987
+    wrist=,id=244584,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271484,bonus_id=6652/13440/13691/13697/12846
+    waist=,id=268254,bonus_id=6652/13696/13662/13334/12846
+    legs=,id=159375,bonus_id=13440/6652/13662/12699/12846,enchant_id=7935
+    feet=,id=268258,bonus_id=6652/13662/13334/12846,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240892
+    finger2=,id=268252,bonus_id=40/13668/13334/12854,enchant_id=7967,gem_id=240967
+    trinket1=,id=273796,bonus_id=13440/6652/12699/12846
+    trinket2=,id=270164,bonus_id=6652/13334/12854
+    main_hand=,id=271092,bonus_id=41/13334/12854,enchant_id=8689
+    off_hand=,id=251150,bonus_id=13440/6652/12699/12854
+  .bots give Tukriachelk 241324 1
+
+# reference-player: Monk-Mistweaver 1
+bot Theizak Dwarf Female Monk Mistweaver 90
+  runes 1279599 1287555 1279610
+  talents C4QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAghFLzsMsYbGzM2Y2YGzwMbLLzMWYGNjZAjxwwYmZmhZDGs8ATAAAAAAwitZZZ2mZAAgBjBYGwYgNZMDA
+  gear
+    head=,id=271519,bonus_id=13692/13439/42/13696/13698/12838,enchant_id=7991
+    neck=,id=50228,bonus_id=13440/6652/13668/12699/12806,gem_id=240888
+    shoulder=,id=250013,bonus_id=6652/13440/13340/13574/12806,enchant_id=8031
+    back=,id=155981,bonus_id=8902/12841/7756/13662/12699
+    chest=,id=250018,bonus_id=6652/13440/13336/13575/12806,enchant_id=7987
+    wrist=,id=50264,bonus_id=13440/6652/12667/13577/12699/12806
+    hands=,id=250016,bonus_id=6652/13440/13337/13574/12806
+    waist=,id=268227,bonus_id=6652/13696/13662/13333/12838
+    legs=,id=250014,bonus_id=6652/13440/13339/13575/12806,enchant_id=7937
+    feet=,id=268261,bonus_id=6652/13662/13333/12838
+    finger1=,id=49812,bonus_id=13440/6652/13668/12699/12806,enchant_id=7997,gem_id=240888
+    finger2=,id=151311,bonus_id=13440/6652/13668/12699/12806,enchant_id=7997,gem_id=240889
+    trinket1=,id=250256,bonus_id=13440/40/12699/13654
+    trinket2=,id=193757,bonus_id=13440/6652/12699/12843
+    main_hand=,id=249293,bonus_id=6652/13335/13654,enchant_id=8039
+    off_hand=,id=251094,bonus_id=13440/6652/12699/13654
+
+# reference-player: Druid-Restoration 2
+bot Haflaedros Worgen Male Druid Restoration 90
+  runes 1279599 1287555 1279612 1279614
+  talents CkGAAAAAAAAAAAAAAAAAAAAAAYMmZZmZMzMmthZwsZsNmBAAAAAAAAAAbGa2MjpZGgZZMzMDDzAAAAAwAAAAAAAAmtZWa2mZzGzMzMYmNQzAAMzAwA
+  gear
+    head=,id=271528,bonus_id=12846/6652/13696/13692/13698/1574,enchant_id=8017
+    neck=,id=240950,bonus_id=12214/13667/12497/13751/14001/8793/13836,gem_id=240983
+    shoulder=,id=271526,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12851
+    chest=,id=271531,bonus_id=41/13440/13690/13698/12846,enchant_id=7987
+    shirt=,id=89195
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8793/13836/13696
+    hands=,id=271529,bonus_id=12846/41/13440/13691/13697/1574
+    waist=,id=271525,bonus_id=41/13696/13440/12854
+    legs=,id=271527,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7935
+    feet=,id=271530,bonus_id=6652/12854/13440/1587,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8793/13836,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240892
+    trinket1=,id=250215,bonus_id=13440/6652/12699/12854
+    trinket2=,id=250214,bonus_id=13440/41/12699/12854
+    main_hand=,id=245770,bonus_id=12214/12497/13751/14004/13771/8960/8793/13836,enchant_id=8039
+
+# reference-player: Shaman-Enhancement 2
+bot Shadaflelm Dwarf Male Shaman Enhancement 90
+  runes none
+  talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDbwCMDDNYBgZZGzYssYsxMz2YZmZmZwCzAAMDjZGmJwMDGMGA
+  gear provision dps heroic
+
+# reference-player: Shaman-Elemental 1
+bot Livla Dwarf Female Shaman Elemental 90
+  runes 1279599 1287555 1279609 1279614
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMLLzMmZmZbZZMmxMDAAAAAWMjhNYBmhhGbAwsMzMjZ2WMtxMjxyMzMjhFLGLDjZmFAgZAmZghhLA
+  gear provision dps heroic
+
+# reference-player: Druid-Balance 1
+bot Gortrude Worgen Female Druid Balance 90
+  runes 1279596 1287555 1279609
+  talents CYGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWoMbNjxMDwsYmZmZhBjZZmlZWYmxGLzsMmZM2wwAM22mZwY2GATAAAAWMzMzMYzwYMAAMzglBA
+  gear provision dps heroic
+
+# reference-player: Paladin-Retribution 4
+bot Zargomun Dwarf Male Paladin Retribution 90
+  runes none
+  talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzMzAAAAAAYmysMDzM2Gz2wMbzYMGDzYhNAMLz2Mzs1AAAALAGYBYsxgZMzsBMzMMGGMA
+  gear provision dps heroic
+
+# reference-player: Paladin-Retribution 1
+bot Rasarr Dwarf Female Paladin Retribution 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzMzAAAAAAYmyYGmZsNzsNMz2MmZMGmxCbAYWmtZmZrBAAAWAMAgZYgZMzsBMzMMGGMA
+  gear provision dps heroic
+  .bots give Rasarr 241322 1
+
+# reference-player: Paladin-Retribution 2
+bot Brardul Human Male Paladin Retribution 90
+  runes 1279599 1279604 1287555 1279609 1279614
+  talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZZbmZWGzYGAAAAAAzUmlZYmx2Y2GmZbGjxYYGLsBgZZ2mZmtGAAAYBwAAmhZwMmZ2AmZGGzYwA
+  gear provision dps heroic
+  .bots give Brardul 241322 1
+
+# reference-player: Warrior-Arms 1
+bot Lougaem Dwarf Female Warrior Arms 90
+  runes 1279599 1279604 1287555 1279610
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYGzAAAAMMNMGzMbLzMzMDzYmBAAAAwYZmBmsYssNwCYAzwEYGsBmZYYwsMz2AMzAgZYA
+  gear provision dps heroic
+
+# reference-player: Priest-Shadow 1
+bot Sharglouflou Draenei Male Priest Shadow 90
+  runes 1279599 1287555 1279609 1279614
+  talents CIQAAAAAAAAAAAAAAAAAAAAAAMMDPAAAAAAAAAAAAghZxMmZbmxMzyMGjx2MzYmZGbIDLbz0AMDwMbmhZzAQGjFAMzYwYmZGzGzstMAzgB
+  gear provision dps heroic
+
+# reference-player: Mage-Arcane 1
+bot Varvoth Gnome Male Mage Arcane 90
+  runes 1279599 1287555 1279613 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAMzwYZmxsgZGamZGAAAGAwMz0sssNDAgNAA2YMzMsZZGzsMjxMmZG2YmZmZGAgBAAYAmZAzAghZmB
+  gear provision dps heroic
+
+# reference-player: Hunter-BeastMastery 1
+bot Salels NightElf Male Hunter BeastMastery 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsAzwQDbAAYGzMzsMzwMzMjZGMzYmhZGzMzwMzYGzgx0MAAAAAAAAYegxAYmNgxMLgtBA
+  gear provision dps heroic
+
+# reference-player: DeathKnight-Unholy 1
+bot Liagletox Human Male DeathKnight Unholy 90
+  runes 1279599 1287555 1279609 1279614
+  talents CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMjBz2MzMTz2MzYmZMAAAAAAAAMPwYYAwyMY2MzYmZMwAzYTjlNAbD2wAmBwMzMzYGMzAmxA
+  gear provision dps heroic
+
+# reference-player: Warlock-Demonology 1
+bot Beteix Gnome Male Warlock Demonology 90
+  runes 1279596 1279604 1287555 1279609 1279616
+  talents CoQAAAAAAAAAAAAAAAAAAAAAAwMjZGNbmx2MzYWGAAAAAAAwYGDLwAbDL0wixMjlZbmZGzAAzMmZmZmBYMzMmNAAwYGzMDYZGDYA
+  gear provision dps heroic
+
+# reference-player: Mage-Arcane 2
+bot Telflosel Draenei Male Mage Arcane 90
+  runes 1279599 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAMzALzMzsgZGamZGAAAGAwMz0sssNDAgNAA2gZmhNLzYmlZMmZmZGWYGz8AzAAMAAADwMDGzAghZmB
+  gear provision dps heroic
+
+# reference-player: Mage-Frost 1
+bot Kiazotho Human Male Mage Frost 90
+  runes 1279596 1287555 1279610
+  talents CAEAAAAAAAAAAAAAAAAAAAAAAMzwYZmZmFMzEzMmZmZmZWMzMzMzMzsMTzMbzCAAAsAAALAAAAAstMmZmBz2MmZGbLAAAgZGMDjBMAGA
+  gear provision dps heroic
+
+# reference-player: Druid-Feral 1
+bot Vlunou NightElf Male Druid Feral 90
+  runes 1279599 1287555 1279610 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAwYMzCzMzMGzmxyMbzMzMmZAAAAYLY2MMmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAmZAWYwAAAYmNMA
+  gear provision dps heroic
+  .bots give Vlunou 241322 1
+
+# reference-player: Shaman-Enhancement 1
+bot Sashegeln Draenei Female Shaman Enhancement 90
+  runes 1279596 1287555 1279612 1279614
+  talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDLwGMDDNYBgZ5BGzYstMjFmZMWMzMzYmFMAAzwYmxMTgZGMYMA
+  gear provision dps heroic
+
+# reference-player: Paladin-Retribution 3
+bot Boushorth Human Male Paladin Retribution 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZbbmZWGjZmBAAAAAYmyYGMjtZmthZ2mxYMzwM2YDAz2sMzMbNAAAwCgBAMDDMjZsBMzMmxMGMA
+  gear provision dps heroic
+
+raid Gelchanes,Vlaetheik,Dalith,Traefoumian,Fivliashek,Tukriachelk,Theizak,Haflaedros,Shadaflelm,Livla,Gortrude,Zargomun,Rasarr,Brardul,Lougaem,Sharglouflou,Varvoth,Salels,Liagletox,Beteix,Telflosel,Kiazotho,Vlunou,Sashegeln,Boushorth
+  finder 3316
+  cleared 3470  # the report holds no earlier kill of wing 3316: journal order
+  worldstate 31740 5  # Fury of the Dead week 5, 2026-10-15

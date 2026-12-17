@@ -1,0 +1,3 @@
+# tests binary (cmake --build /build/.dev-loop-tests --target tests; -DBUILD_TESTING=1 -DTOOLS=0 -DSCRIPTS=none -DSERVERS=1), slice tree at c5ca1da7f1; the change is in scripts only, which this binary does not link
+build 0
+whole binary: All tests passed (3127 assertions in 184 test cases)

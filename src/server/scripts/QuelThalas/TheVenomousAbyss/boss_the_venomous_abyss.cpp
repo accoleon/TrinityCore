@@ -3450,6 +3450,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
     static constexpr Milliseconds SlickDelay = 5800ms;
     static constexpr float PlatformZ = 468.4f;
     static constexpr uint32 NoxiousSlickAreaTrigger = 44108;
+    static constexpr uint32 SPELL_NOXIOUS_SLICK = 1309471;
 
     // How long a Sanguine Storm glob falls between its marked point and its impact.
     static constexpr uint32 SanguineStormFallMs = 2000;
@@ -3819,6 +3820,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
 
         // The aura survives its carrier's death and would keep ticking from the corpse beside the partner's.
         me->RemoveAurasDueToSpell(SPELL_TOXIC_FUMES);
+        // This twin's Noxious Slick areas end with it (at_venomous_abyss_ground); so does the slick they laid on the players.
+        for (Player* player : LivingPlayers(me))
+            player->RemoveAurasDueToSpell(SPELL_NOXIOUS_SLICK, me->GetGUID());
 
         for (VenomousAbyssBoss const& boss : VenomousAbyssBosses)
         {
@@ -7009,6 +7013,15 @@ struct at_venomous_abyss_ground : AreaTriggerAI
         Unit* caster = at->GetCaster();
         if (_replaced || !_effect || !caster || !unit->IsPlayer() || (_effect->EnemiesOnly && !caster->IsValidAttackTarget(unit)))
             return;
+
+        // An encounter-bound area whose caster has died is removed on its next update: what its template action laid on a
+        // player entering it in between is taken back, or it would outlast the area.
+        if (_effect->EncounterBound && !caster->IsAlive())
+        {
+            if (_effect->LoggedSpell)
+                unit->RemoveAurasDueToSpell(_effect->LoggedSpell, caster->GetGUID());
+            return;
+        }
 
         LogEdge(caster, unit, "enters");
         if (_effect->ExtraSpell == SPELL_ETERNAL_VENOM)
