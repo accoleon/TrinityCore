@@ -1,0 +1,463 @@
+[
+ {
+  "encounter": 108,
+  "instance": 109,
+  "party": 54,
+  "result": "kill",
+  "duration_s": 178.6,
+  "deaths": 1,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 282
+   },
+   {
+    "version": 2,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 162523,
+    "entries": 282
+   },
+   {
+    "version": 3,
+    "reason": "death:Shadaflelmqf",
+    "before_pull": false,
+    "at_ms": 162523,
+    "entries": 282
+   },
+   {
+    "version": 4,
+    "reason": "refusal:Shadaflelmqf:stand:dead (+1)",
+    "before_pull": false,
+    "at_ms": 164641,
+    "entries": 284
+   },
+   {
+    "version": 5,
+    "reason": "spent:Fivliashekqf:external",
+    "before_pull": false,
+    "at_ms": 166695,
+    "entries": 284
+   },
+   {
+    "version": 6,
+    "reason": "spent:Haflaedrosqf:external",
+    "before_pull": false,
+    "at_ms": 168739,
+    "entries": 284
+   }
+  ],
+  "orders": {
+   "tank": {
+    "issued": 14,
+    "planned": 0,
+    "unplanned": 0,
+    "no_plan": 14,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "target": {
+    "issued": 168,
+    "planned": 168,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "stand": {
+    "issued": 152,
+    "planned": 152,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 5,
+    "planned": 5,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 4,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 1,
+    "spent": 0,
+    "other": 0
+   },
+   "soak": {
+    "issued": 21,
+    "planned": 21,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 21,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "spread": {
+    "issued": 14,
+    "planned": 14,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 1,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   }
+  },
+  "counted_issued": 193,
+  "counted_planned": 193,
+  "share": 1.0,
+  "death_replans": 1,
+  "unexplained": []
+ },
+ {
+  "encounter": 109,
+  "instance": 110,
+  "party": 56,
+  "result": "kill",
+  "duration_s": 188.4,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 282
+   },
+   {
+    "version": 2,
+    "reason": "spent:Traefoumiaqg:external",
+    "before_pull": false,
+    "at_ms": 146798,
+    "entries": 282
+   },
+   {
+    "version": 3,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 162452,
+    "entries": 282
+   },
+   {
+    "version": 4,
+    "reason": "phase:3",
+    "before_pull": false,
+    "at_ms": 187539,
+    "entries": 282
+   }
+  ],
+  "orders": {
+   "stand": {
+    "issued": 212,
+    "planned": 212,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "tank": {
+    "issued": 25,
+    "planned": 0,
+    "unplanned": 0,
+    "no_plan": 25,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "target": {
+    "issued": 181,
+    "planned": 181,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "soak": {
+    "issued": 21,
+    "planned": 21,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 21,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 4,
+    "planned": 4,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 1
+   },
+   "spread": {
+    "issued": 14,
+    "planned": 14,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 1,
+    "planned": 1,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 1,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   }
+  },
+  "counted_issued": 252,
+  "counted_planned": 252,
+  "share": 1.0,
+  "death_replans": 0,
+  "unexplained": [
+   {
+    "t_ms": 146589,
+    "kind": "external",
+    "bot": "Traefoumiaqg",
+    "entry": 97,
+    "planned": [
+     "Fivliashekqg"
+    ],
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "encounter": 111,
+  "instance": 111,
+  "party": 58,
+  "result": "kill",
+  "duration_s": 205.1,
+  "deaths": 0,
+  "versions": [
+   {
+    "version": 1,
+    "reason": "pull",
+    "before_pull": true,
+    "at_ms": -1,
+    "entries": 282
+   },
+   {
+    "version": 2,
+    "reason": "spent:Fivliashekqh:external",
+    "before_pull": false,
+    "at_ms": 103721,
+    "entries": 282
+   },
+   {
+    "version": 3,
+    "reason": "phase:2",
+    "before_pull": false,
+    "at_ms": 162225,
+    "entries": 282
+   },
+   {
+    "version": 4,
+    "reason": "spent:Haflaedrosqh:group_cooldown",
+    "before_pull": false,
+    "at_ms": 164269,
+    "entries": 282
+   },
+   {
+    "version": 5,
+    "reason": "spent:Traefoumiaqh:external",
+    "before_pull": false,
+    "at_ms": 174101,
+    "entries": 282
+   },
+   {
+    "version": 6,
+    "reason": "refusal:Gelchanesqh:stand:stunned",
+    "before_pull": false,
+    "at_ms": 186332,
+    "entries": 282
+   },
+   {
+    "version": 7,
+    "reason": "phase:3",
+    "before_pull": false,
+    "at_ms": 187354,
+    "entries": 282
+   },
+   {
+    "version": 8,
+    "reason": "refusal:Gelchanesqh:stand:stunned",
+    "before_pull": false,
+    "at_ms": 189416,
+    "entries": 282
+   }
+  ],
+  "orders": {
+   "tank": {
+    "issued": 22,
+    "planned": 0,
+    "unplanned": 0,
+    "no_plan": 22,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "target": {
+    "issued": 268,
+    "planned": 268,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "stand": {
+    "issued": 108,
+    "planned": 108,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "soak": {
+    "issued": 25,
+    "planned": 25,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 25,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "external": {
+    "issued": 6,
+    "planned": 6,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 3,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 3,
+    "other": 0
+   },
+   "spread": {
+    "issued": 15,
+    "planned": 15,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 0,
+    "spent": 0,
+    "other": 0
+   },
+   "group_cooldown": {
+    "issued": 2,
+    "planned": 2,
+    "unplanned": 0,
+    "no_plan": 0,
+    "same": 0,
+    "none": 0,
+    "dead": 0,
+    "refused": 0,
+    "busy": 2,
+    "spent": 0,
+    "other": 0
+   }
+  },
+  "counted_issued": 156,
+  "counted_planned": 156,
+  "share": 1.0,
+  "death_replans": 0,
+  "unexplained": []
+ }
+]

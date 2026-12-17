@@ -19,7 +19,7 @@
 == encounter 64 instance 48 party 33: 5 bars
      0.263s cast 35446 entry 2 planned Dreihurly (plan_assign row 7083205) kicked Dreihurly (row 7084746) -> planned | row 7084440 0.263s Dreihurly same=True landed
     36.076s cast 57635 entry 14 planned Brorzelvialy (plan) kicked Brorzelvialy (row 7137714) -> planned | row 7137653 36.076s Brorzelvialy same=True landed
-    60.217s cast 67371 entry None planned Feldridelxly (no order; entry 23 plan) kicked Gardrelvarly (row 7175412) -> other | 
+    60.217s cast 67371 entry None planned Feldridelxly (no order; entry 23 plan) kicked Gardrelvarly (row 7175412) -> chained (aimed elsewhere at row 7175408; planned kick unspent True []) | 
     88.213s cast 82278 entry 32 planned Braetinly (plan) kicked Braetinly (row 7214154) -> planned | row 7214069 88.213s Braetinly same=True landed
    114.109s cast 95555 entry 42 planned Tiatekorthly (plan) kicked Tiatekorthly (row 7244205) -> planned | row 7244157 114.109s Tiatekorthly same=True landed
 == encounter 65 instance 46 party 29: 5 bars
@@ -27,5 +27,5 @@
     36.146s cast 65984 entry 14 planned Brorzelvialu (plan) kicked Brorzelvialu (row 7454441) -> planned | row 7454239 36.146s Brorzelvialu same=True landed
     60.238s cast 81458 entry 23 planned Feldridelxlu (plan) kicked Feldridelxlu (row 7491999) -> planned | row 7491807 60.238s Feldridelxlu same=True landed
     84.233s cast 96917 entry 102 planned Brorzelvialu (plan_assign row 7522186) kicked Brorzelvialu (row 7529830) -> planned | row 7529805 84.233s Brorzelvialu same=True landed
-   111.494s cast 113862 entry None planned Tiatekorthlu (no order; entry 42 plan) kicked Gardrelvarlu (row 7579400) -> other | 
-== pooled: bars 25, kicked by the planned kicker 23, by another 2, ended by the caster or the kill 0, completed 0, doubled 0, wasted 0; kick orders 22, to the plan entry's kicker 22
+   111.494s cast 113862 entry None planned Tiatekorthlu (no order; entry 42 plan) kicked Gardrelvarlu (row 7579400) -> chained (aimed elsewhere at row 7579396; planned kick unspent True []) | 
+== pooled: bars 25, kicked by the planned kicker 23, stopped by a chained interrupt 2 (planned kick unspent 2), by another 0, ended by the caster or the kill 0, completed 0, doubled 0, wasted 0; kick orders 22, to the plan entry's kicker 22

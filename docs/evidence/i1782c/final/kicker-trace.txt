@@ -1,0 +1,30 @@
+== encounter 113 instance 96 party 44: 5 bars
+     0.174s cast 30993 entry 2 planned Dreihurqa (plan_assign row 12382241) kicked Dreihurqa (row 12384412) -> planned | row 12384014 0.174s Dreihurqa same=True landed
+     36.21s cast 51262 entry 14 planned Brorzelviaqa (plan) kicked Brorzelviaqa (row 12487289) -> planned | row 12486680 36.21s Brorzelviaqa same=True landed
+    60.087s cast 60887 entry 23 planned Feldridelxqa (plan) kicked Feldridelxqa (row 12583303) -> planned | row 12582748 60.087s Feldridelxqa same=True landed
+     88.31s cast 74317 entry 32 planned Braetinqa (plan) kicked Braetinqa (row 12681452) -> planned | row 12680936 88.31s Braetinqa same=True landed
+   114.294s cast 87189 entry 42 planned Tiatekorthqa (plan) kicked Tiatekorthqa (row 12751073) -> planned | row 12750671 114.294s Tiatekorthqa same=True landed
+== encounter 114 instance 97 party 46: 5 bars
+      0.21s cast 40019 entry 2 planned Thesorsqb (plan_assign row 12456051) kicked Thesorsqb (row 12458085) -> planned | row 12457746 0.21s Thesorsqb same=True landed
+    37.058s cast 58855 entry 14 planned Brorzelviaqb (plan) kicked Brorzelviaqb (row 12597511) -> planned | row 12595591 37.058s Brorzelviaqb same=True landed
+    60.485s cast 69565 entry 23 planned Feldridelxqb (plan) kicked Feldridelxqb (row 12680742) -> planned | row 12680267 60.485s Feldridelxqb same=True landed
+    84.387s cast 79143 entry 102 planned Brorzelviaqb (plan_assign row 12720915) kicked Brorzelviaqb (row 12745549) -> planned | row 12745442 84.387s Brorzelviaqb same=True landed
+   110.288s cast 91182 entry 227 planned Brorzelviaqb (plan_assign row 12791635) kicked Brorzelviaqb (row 12797995) -> planned | row 12797913 110.288s Brorzelviaqb same=True landed
+== encounter 115 instance 99 party 50: 4 bars
+      0.22s cast 35192 entry 2 planned Dreihurqd (plan_assign row 12458163) kicked Dreihurqd (row 12459919) -> planned | row 12459851 0.22s Dreihurqd same=True landed
+    36.857s cast 55941 entry None planned Brorzelviaqd (no order; entry 14 plan) kicked Gardrelvarqd (row 12597940) -> chained (aimed elsewhere at row 12597931; planned kick unspent True []) | 
+    60.744s cast 67756 entry 23 planned Feldridelxqd (plan) kicked Feldridelxqd (row 12683430) -> planned | row 12683213 60.744s Feldridelxqd same=True landed
+   110.501s cast None entry None planned None (timeline row 12799199) kicked None (row None) -> ended | 
+== encounter 116 instance 98 party 48: 5 bars
+     0.205s cast 37888 entry 2 planned Vletrarkqc (plan_assign row 12465939) kicked Vletrarkqc (row 12468496) -> planned | row 12468075 0.205s Vletrarkqc same=True landed
+    36.264s cast 58357 entry 14 planned Brorzelviaqc (plan) kicked Brorzelviaqc (row 12605113) -> planned | row 12604415 36.264s Brorzelviaqc same=True landed
+    60.261s cast 67938 entry 23 planned Gardrelvarqc (plan_assign row 12653072) kicked Gardrelvarqc (row 12690644) -> planned | row 12690240 60.261s Gardrelvarqc same=True landed
+    84.259s cast 80535 entry 171 planned Gardrelvarqc (plan) kicked Gardrelvarqc (row 12752526) -> planned | row 12752192 84.259s Gardrelvarqc same=True landed
+   110.334s cast 93900 entry 295 planned Gardrelvarqc (plan) kicked Gardrelvarqc (row 12802746) -> planned | row 12802719 110.334s Gardrelvarqc same=True landed
+== encounter 117 instance 108 party 52: 5 bars
+     0.095s cast 35450 entry 2 planned Shatreltiaqe (plan_assign row 12587496) kicked Shatreltiaqe (row 12590742) -> planned | row 12590237 0.095s Shatreltiaqe same=True landed
+    36.124s cast 56434 entry 14 planned Brorzelviaqe (plan) kicked Brorzelviaqe (row 12712622) -> planned | row 12712118 36.124s Brorzelviaqe same=True landed
+     60.13s cast 67485 entry 23 planned Feldridelxqe (plan) kicked Feldridelxqe (row 12769153) -> planned | row 12768988 60.13s Feldridelxqe same=True landed
+    88.297s cast 79728 entry 32 planned Braetinqe (plan) kicked Braetinqe (row 12817533) -> planned | row 12817456 88.297s Braetinqe same=True landed
+   114.104s cast 93213 entry 42 planned Tiatekorthqe (plan) kicked Tiatekorthqe (row 12848175) -> planned | row 12848096 114.104s Tiatekorthqe same=True landed
+== pooled: bars 24, kicked by the planned kicker 22, stopped by a chained interrupt 1 (planned kick unspent 1), by another 0, ended by the caster or the kill 1, completed 0, doubled 0, wasted 0; kick orders 22, to the plan entry's kicker 22

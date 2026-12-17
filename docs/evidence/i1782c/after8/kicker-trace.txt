@@ -28,4 +28,4 @@
     60.138s cast 75664 entry 23 planned Feldridelxmi (plan) kicked Feldridelxmi (row 11083838) -> planned | row 11083750 60.138s Feldridelxmi same=True landed
     84.164s cast 85970 entry 102 planned Brorzelviami (plan_assign row 11102002) kicked Brorzelviami (row 11108746) -> planned | row 11108431 84.164s Brorzelviami same=True landed
     110.18s cast 99495 entry 227 planned Gardrelvarmi (plan) kicked Gardrelvarmi (row 11135302) -> planned | row 11135105 110.18s Gardrelvarmi same=True landed
-== pooled: bars 25, kicked by the planned kicker 25, by another 0, ended by the caster or the kill 0, completed 0, doubled 0, wasted 0; kick orders 25, to the plan entry's kicker 25
+== pooled: bars 25, kicked by the planned kicker 25, stopped by a chained interrupt 0 (planned kick unspent 0), by another 0, ended by the caster or the kill 0, completed 0, doubled 0, wasted 0; kick orders 25, to the plan entry's kicker 25

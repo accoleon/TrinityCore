@@ -1,4 +1,4 @@
-# tests binary at 70cd9629e8 (cmake --build /build/.dev-loop-tests --target tests; -DBUILD_TESTING=1 -DTOOLS=0 -DSCRIPTS=none -DSERVERS=1)
+# tests binary at af05844949 (cmake --build /build/.dev-loop-tests --target tests; -DBUILD_TESTING=1 -DTOOLS=0 -DSCRIPTS=none -DSERVERS=1)
 build 0
 [botpullplan]: All tests passed (221 assertions in 25 test cases)
 whole binary: All tests passed (3145 assertions in 187 test cases)
