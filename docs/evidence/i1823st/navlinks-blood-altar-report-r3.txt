@@ -1,0 +1,46 @@
+nav-links report mode: 10 link pair(s), cap 74 polygons, tolerance 7y, mmaps /home/accoleon/wowmidnight/data/mmaps
+nothing was written: no DB, no file, no mmap change
+
+map 3004  UNANCHORED      FARFROMPOLY_START Blood Sacrifice Altar: Tail Whip landing on the altar east slope (361, 41, 534) to the floor [verified=1]
+    from (   361.100,    41.000,   533.700) -> off-mesh
+    to   (   358.000,    34.000,   516.000) -> tile(3,1)#1743 dheight 0.226
+    no navmesh polygon within 7y of the start point
+map 3004  UNANCHORED      FARFROMPOLY_START Blood Sacrifice Altar: Tail Whip landing on the altar east slope (360, 38, 524) to the floor [verified=1]
+    from (   359.600,    38.200,   524.000) -> off-mesh
+    to   (   358.000,    34.000,   516.000) -> tile(3,1)#1743 dheight 0.226
+    no navmesh polygon within 7y of the start point
+map 3004  NEEDED          NOPATH           Blood Sacrifice Altar: Tail Whip landing on the altar east slope (356, 43, 527) to the floor [verified=1]
+    from (   356.300,    42.700,   527.000) -> tile(3,1)#1836 dheight 0.478
+    to   (   358.000,    36.000,   516.500) -> tile(3,1)#1733 dheight 0.017
+    start and end are on the mesh but disconnected (2 polygons in the reachable component)
+map 3004  UNANCHORED      FARFROMPOLY_START Blood Sacrifice Altar: the floor island east of the altar (x 367-380, y 24-32, z 517) up its step to the floor [verified=1]
+    from (   367.300,    28.800,   516.400) -> off-mesh
+    to   (   366.000,    24.000,   518.000) -> tile(3,1)#2048 dheight 0.063
+    no navmesh polygon within 7y of the start point
+map 3004  NEEDED          NOPATH           Blood Sacrifice Altar: Tail Whip landing on the altar east slope (362, 31, 523) to the floor [verified=1]
+    from (   362.200,    31.400,   523.100) -> tile(3,1)#1769 dheight 0.409
+    to   (   366.000,    24.000,   518.000) -> tile(3,1)#2048 dheight 0.063
+    start and end are on the mesh but disconnected (5 polygons in the reachable component)
+map 3004  UNANCHORED      FARFROMPOLY_START Blood Sacrifice Altar: Tail Whip landing on the altar east slope (367, 30, 519) to the floor [verified=1]
+    from (   366.600,    29.900,   518.700) -> off-mesh
+    to   (   366.000,    24.000,   518.000) -> tile(3,1)#2048 dheight 0.063
+    no navmesh polygon within 7y of the start point
+map 3004  UNANCHORED      FARFROMPOLY_START Blood Sacrifice Altar: ledge island south end (379, 35, 530) to the floor [verified=1]
+    from (   379.200,    34.800,   529.900) -> off-mesh
+    to   (   378.000,    39.000,   526.050) -> tile(3,1)#2103 dheight 0.002
+    no navmesh polygon within 7y of the start point
+map 3004  NEEDED          NOPATH           Blood Sacrifice Altar: ledge island north-east edge to the floor [verified=1]
+    from (   373.610,    47.840,   529.560) -> tile(3,1)#2182 dheight 0.004
+    to   (   376.430,    49.340,   524.780) -> tile(3,1)#2147 dheight 0.001
+    start and end are on the mesh but disconnected (8 polygons in the reachable component)
+map 3004  NEEDED          NOPATH           Blood Sacrifice Altar: the rock island west of the altar over the Deadly Venom pool (x 338-343, y 40-47, z 517-521) to the floor [verified=1]
+    from (   339.000,    40.500,   518.500) -> tile(3,1)#1345 dheight 2.349
+    to   (   336.000,    30.000,   520.500) -> tile(3,1)#1333 dheight 0.042
+    start and end are on the mesh but disconnected (7 polygons in the reachable component)
+map 3004  UNANCHORED      FARFROMPOLY_START Blood Sacrifice Altar: Tail Whip landing on the rock slope west of the altar (342, 47, 523) to the rock island below [verified=1]
+    from (   341.500,    44.600,   522.800) -> off-mesh
+    to   (   339.000,    40.500,   518.500) -> tile(3,1)#1345 dheight 2.349
+    no navmesh polygon within 7y of the start point
+
+summary: NEEDED=4, UNANCHORED=6
+cost: tiles loaded 1, portal edges unresolved 0, portal edges matched by fallback direction 0
