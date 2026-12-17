@@ -732,7 +732,8 @@ namespace BotPullPlanOrders
                 Replan(controller, map, party, groupGuid, boss, members, now, "death:" + member->GetName());
             }
 
-            // A refusal leaves its bot out of its kind's entries for a while; its re-plans are throttled.
+            // A refusal leaves its bot out of its kind's entries for a while; a refusal of an order its plan entry gave that
+            // bot re-plans (the re-plans throttled), another changes no entry.
             if (auto const refused = refusals.find(groupGuid); refused != refusals.end())
                 for (BotOrder::Order const& order : refused->second)
                 {
@@ -740,6 +741,8 @@ namespace BotPullPlanOrders
                     if (order.Kind == BotOrder::OrderKind::Tank)
                         continue;
                     party.Excluded.push_back({ order.Bot, EntryKindOf(order.Kind), nowRel + BOT_PULL_PLAN_REFUSAL_EXCLUDE_MS });
+                    if (order.PlanEntry && !order.PlanSameBot)
+                        continue;
                     party.PendingReasons.push_back(Trinity::StringFormat("refusal:{}:{}:{}", order.BotName, BotOrder::KindName(order.Kind),
                         BotOrder::ReasonName(order.Why)));
                 }
