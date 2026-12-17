@@ -474,6 +474,15 @@ public:
     /// mouth, `TryNavLinkCross` takes the link. \a reason names the caller in the `Travel.navlink.approach` row.
     bool TryNavLinkApproach(Player* bot, float tx, float ty, float tz, char const* reason, ObjectGuid targetGuid = ObjectGuid::Empty);
 
+    /// The pre-pull phase \a bot's run is in (the `prepull_opener` / `prepull_target` gates): the boss and the moment the
+    /// openers are timed to land (getMSTime). False when the run holds no countdown, or the landing is over 2 s past.
+    bool PrePullOf(Player* bot, ObjectGuid& boss, uint32& landMs) const;
+
+    /// The next boss of \a bot's guided run (the cooldown reserve, `boss_reserve`): true when a later or current kill
+    /// step names an encounter boss that is not defeated, with its distance from \a bot (2D, yards; a step on another
+    /// map or without a point reads as 0, the nearest). False when \a bot holds no guided run or every boss is done.
+    bool NextBossOf(Player* bot, float& distanceYd, uint32& bossEntry) const;
+
 private:
     BotDungeonMgr() = default;
     ~BotDungeonMgr() = default;
@@ -765,6 +774,23 @@ private:
         bool BossRoomHoldGaveUp = false;
         /// The guide order whose boss pull `LogBossPullTrash` has written (UINT32_MAX: none).
         uint32 BossPullTrashOrder = UINT32_MAX;
+        /// The pre-pull phase of a boss pull (`PrePullHolds`): the boss, when the countdown began and ends (getMSTime),
+        /// the moment the members' openers are timed to land (the end plus the puller's walk into reach), and the boss
+        /// whose countdown has run (its pull goes ahead; a new boss starts a new countdown).
+        ObjectGuid PrePullBoss;
+        uint32 PrePullStartMs = 0;
+        uint32 PrePullEndMs = 0;
+        uint32 PrePullLandMs = 0;
+        ObjectGuid PrePullDone;
+        /// The next boss of the guide (the cooldown reserve's question, `NextBossOf`), refreshed by the puller every
+        /// `BOT_DUNGEON_NEXT_BOSS_REFRESH_MS`: whether one is left, its entry and where it stands (the live creature,
+        /// else its kill step's point; `NextBossHasPoint` false when neither is on the run's map).
+        bool NextBossKnown = false;
+        bool NextBossHasPoint = false;
+        uint32 NextBossEntry = 0;
+        float NextBossX = 0.0f;
+        float NextBossY = 0.0f;
+        uint32 NextBossRefreshMs = 0;
         /// The party's conjured objects at the run's first
         /// gather. `ConjurePlaced` is the object each placer put down for the run
         /// (placer guid -> what it placed), recorded once and only while the run
@@ -1778,6 +1804,10 @@ private:
     /// healer on the run's map is not at its rotation row's `ready` condition (drinking back to its mana
     /// line); one hold per pull, bounded by BOT_DUNGEON_HEALER_HOLD_MS.
     bool HealerReadyHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// The pre-pull phase of a boss pull: true while the countdown before the puller opens on \a boss runs (the puller
+    /// holds, the group countdown is shown, the members' openers are timed to land at `PrePullLandMs`). Ends at once
+    /// when a member is in combat. One countdown per boss; `Group.pull.prepull` rows (started, pull, aborted).
+    bool PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 now, bool movementOverridden);
     /// The lowest mana percentage among the run's living healers on its map (100 with none), and its name.
     float HealerManaFloor(Player* bot, Run const& run, std::string& outName) const;
     /// The members still owed by the conjure hold ("'X' has not placed ...").

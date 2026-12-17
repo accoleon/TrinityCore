@@ -46,8 +46,8 @@ when in_combat and knows(190456) and attackers >= 1 and (power_pct(1) >= 80 or (
 
 # 6. Short cooldowns: Demoralizing Shout 1160, Avatar 107574.
 when in_combat and knows(1160) and enemies_within(10) >= 1 and ready(1160) -> cast 1160
-# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
-when in_combat and knows(107574) and enemies_within(8) >= 1 and ready(107574) and (boss_fight or not is_in_instance) -> cast 107574
+# Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
+when in_combat and knows(107574) and enemies_within(8) >= 1 and ready(107574) and (not boss_reserve(107574)) -> cast 107574
 
 # 7. Ranged opener and gap closer: Charge 100 (8-25 yd), Heroic Throw 57755.
 # In combat a Double Time 103827 build (2 charges) spends Charge only with both charges banked: one gap closer per

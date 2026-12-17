@@ -28,6 +28,8 @@
 #include "BotHealPredict.h"
 #include "BotConsumables.h"
 #include "BotDungeonMgr.h"
+#include "BotInstanceController.h"
+#include "BotPrePull.h"
 #include "BotLfgMgr.h"
 #include "BotQuestMgr.h"
 #include "CellImpl.h"
@@ -485,6 +487,112 @@ namespace
         return -1;
     }
 
+    /// The bot fights a boss (`boss_fight`): its instance's encounter is in progress, or \a victim is a boss creature or
+    /// (outside a raid) has ten times the bot's maximum health.
+    bool InBossFight(Player* bot, Unit* victim)
+    {
+        if (!bot->IsInCombat())
+            return false;
+        if (InstanceScript const* const instance = bot->GetInstanceScript())
+            if (instance->IsEncounterInProgress())
+                return true;
+        if (!victim)
+            return false;
+        if (Creature const* const creature = victim->ToCreature())
+            if (creature->IsDungeonBoss() || creature->isWorldBoss())
+                return true;
+        // Raid trash has ten times a player's health too: in a raid only the encounter or a boss counts.
+        if (bot->GetMap()->IsRaid())
+            return false;
+        return victim->GetMaxHealth() >= uint64(bot->GetMaxHealth()) * 10;
+    }
+
+    /// The pace the cooldown reserve reads the walk to the next boss at: a straight line is shorter than the route and
+    /// the trash on it, so the estimate errs towards holding.
+    constexpr float BOT_RESERVE_YD_PER_S = 6.0f;
+    /// How often one bot's held spell writes its `Combat.cooldown.reserve` row.
+    constexpr uint32 BOT_RESERVE_LOG_MS = 30000;
+
+    bool IsLustSpell(uint32 spellId)
+    {
+        return spellId == LUST_PET_SPELL || std::find(std::begin(LUST_SPELLS), std::end(LUST_SPELLS), spellId) != std::end(LUST_SPELLS);
+    }
+
+    /// The spell's cooldown as the spell book gives it: its own or its category's recovery, or one charge's.
+    uint32 BaseCooldownMs(Player* bot, SpellInfo const* info)
+    {
+        uint32 ms = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
+        if (info->ChargeCategoryId)
+            ms = std::max<uint32>(ms, uint32(bot->GetSpellHistory()->GetChargeRecoveryTime(info->ChargeCategoryId)));
+        return ms;
+    }
+
+    bool BossReserveHolds(Player* bot, Unit* victim, uint32 spellId)
+    {
+        Map* const map = bot->GetMap();
+        if (!map || !map->Instanceable() || InBossFight(bot, victim))
+            return false;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!info)
+            return false;
+
+        uint32 const cooldownMs = BaseCooldownMs(bot, info);
+        float distanceYd = 0.0f;
+        uint32 bossEntry = 0;
+        bool const bossLeft = sBotDungeonMgr->NextBossOf(bot, distanceYd, bossEntry);
+        bool guidedRun = bossLeft;
+        if (!bossLeft)
+        {
+            BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
+            guidedRun = run && run->Guided;
+        }
+        uint32 const etaMs = bossLeft ? BotPrePull::BossEtaMs(distanceYd, BOT_RESERVE_YD_PER_S) : 0;
+        BotPrePull::ReserveWhy const why = BotPrePull::Reserve(true, false, IsLustSpell(spellId), guidedRun, bossLeft, etaMs, cooldownMs);
+        bool const hold = BotPrePull::ReserveHolds(why);
+
+        if (hold && bot->IsInCombat())
+        {
+            static std::mutex loggedMutex;
+            static std::map<std::pair<ObjectGuid, uint32>, uint32> loggedMs;
+            uint32 const now = getMSTime();
+            bool emit = false;
+            {
+                std::lock_guard<std::mutex> lock(loggedMutex);
+                uint32& logged = loggedMs[{ bot->GetGUID(), spellId }];
+                if (!logged || getMSTimeDiff(logged, now) >= BOT_RESERVE_LOG_MS)
+                {
+                    logged = now ? now : 1;
+                    emit = true;
+                }
+            }
+            if (emit)
+                BotEvent("Combat", "cooldown", "reserve").Bot(bot).UInt("spell", spellId).Str("why", BotPrePull::ReserveWhyName(why))
+                    .UInt("cooldown_ms", cooldownMs).UInt("boss_entry", bossEntry).Real("boss_yd", distanceYd)
+                    .UInt("eta_ms", etaMs).UInt("victim_entry", victim && victim->ToCreature() ? victim->GetEntry() : 0).Emit();
+        }
+        return hold;
+    }
+
+    /// Whether \a spellId, started now, lands at the pre-pull phase's opener moment (`BotPrePull::OpenerDue`).
+    bool PrePullOpenerDue(Player* bot, uint32 spellId)
+    {
+        ObjectGuid bossGuid;
+        uint32 landMs = 0;
+        if (!sBotDungeonMgr->PrePullOf(bot, bossGuid, landMs))
+            return false;
+        Creature* const boss = ObjectAccessor::GetCreature(*bot, bossGuid);
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!boss || !boss->IsAlive() || !info)
+            return false;
+        int32 castMs = info->CalcCastTime();
+        bot->ModSpellCastTime(info, castMs);
+        int32 flightMs = 0;
+        if (info->Speed > 0.0f)
+            flightMs = info->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC) ? int32(info->Speed * 1000.0f)
+                : int32(bot->GetExactDist(boss) / info->Speed * 1000.0f);
+        return BotPrePull::OpenerDue(getMSTime(), landMs, castMs, flightMs);
+    }
+
     bool IsGroupLustCaster(Player* bot)
     {
         if (LustCasterRank(bot) < 0)
@@ -763,6 +871,16 @@ namespace BotRotationDsl
         // The bot fights a boss: its instance's encounter is in progress, or its victim is a boss creature or
         // (outside a raid) has ten times the bot's maximum health.
         { "boss_fight",              G_BossFight,            false },
+        // The spell (a raid haste spell or a major cooldown) is held for the next boss of the bot's instance: out of a
+        // boss fight, a raid haste spell while a boss is left, any other spell while the next boss's pull is nearer
+        // (`BOT_RESERVE_YD_PER_S`) than the spell's cooldown; an instance with no guided run holds it out of every boss
+        // fight. False outside an instance.
+        { "boss_reserve",            G_BossReserve,          false, 1 },
+        // The bot's run is in a boss pull's pre-pull phase and the spell, started now, lands at the moment the
+        // countdown times the openers to (its cast time and its missile's flight to `prepull_target` ahead of it).
+        { "prepull_opener",          G_PrePullOpener,        false, 1 },
+        // The boss of the bot's run's pre-pull phase (none outside it).
+        { "prepull_target",          G_PrePullTarget,        false },
         { "pet_guid",                G_PetGuid,              false },
         { "pet_hp_pct",              G_PetHpPct,             false },
         { "pet_has_spell",           G_PetHasSpell,          false, 1 },
@@ -950,6 +1068,7 @@ namespace BotRotationDsl
         { "hamstring_target",        TargetKind::PointerGate },
         { "walking_add_grip_target", TargetKind::PointerGate },
         { "tactic_target",           TargetKind::PointerGate },
+        { "prepull_target",          TargetKind::PointerGate },
         { "lowest_friend",           TargetKind::PointerGate },
         { "prescience_target",       TargetKind::PointerGate },
         { "top_damage_ally",         TargetKind::PointerGate },
@@ -2931,23 +3050,28 @@ namespace BotRotationDsl
                     return Value::Num(0);
                 }
                 case G_LustCaster:          return Value::Num(IsGroupLustCaster(bot) ? 1 : 0);
-                case G_BossFight:
+                case G_BossFight:           return Value::Num(InBossFight(bot, ctx.UnitFor(TargetKind::Victim)) ? 1 : 0);
+                case G_BossReserve:
                 {
-                    if (!bot->IsInCombat())
+                    if (node.Args.empty())
                         return Value::Num(0);
-                    if (InstanceScript const* const instance = bot->GetInstanceScript())
-                        if (instance->IsEncounterInProgress())
-                            return Value::Num(1);
-                    Unit* const victim = ctx.UnitFor(TargetKind::Victim);
-                    if (!victim)
+                    uint32 const spellId = uint32(EvalNumber(*node.Args[0], ctx, element));
+                    return Value::Num(BossReserveHolds(bot, ctx.UnitFor(TargetKind::Victim), spellId) ? 1 : 0);
+                }
+                case G_PrePullOpener:
+                {
+                    if (node.Args.empty())
                         return Value::Num(0);
-                    if (Creature const* const creature = victim->ToCreature())
-                        if (creature->IsDungeonBoss() || creature->isWorldBoss())
-                            return Value::Num(1);
-                    // Raid trash has ten times a player's health too: in a raid only the encounter or a boss counts.
-                    if (bot->GetMap()->IsRaid())
-                        return Value::Num(0);
-                    return Value::Num(victim->GetMaxHealth() >= uint64(bot->GetMaxHealth()) * 10 ? 1 : 0);
+                    return Value::Num(PrePullOpenerDue(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                }
+                case G_PrePullTarget:
+                {
+                    ObjectGuid boss;
+                    uint32 landMs = 0;
+                    if (!sBotDungeonMgr->PrePullOf(bot, boss, landMs))
+                        return Value::Unit_(nullptr);
+                    Creature* const creature = ObjectAccessor::GetCreature(*bot, boss);
+                    return Value::Unit_(creature && creature->IsAlive() ? creature : nullptr);
                 }
                 case G_PetCanBloodlust:
                 {

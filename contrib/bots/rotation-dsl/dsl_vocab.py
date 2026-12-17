@@ -229,6 +229,8 @@ GATES.update({
     "pet_can_bloodlust":           ("bool", 0),
     "lust_caster":                 ("bool", 0),   # this bot is its group's raid haste caster (one per group, none while a member is exhausted)
     "boss_fight":                  ("bool", 0),   # in combat with an encounter in progress, a boss victim, or (outside a raid) a victim of 10x the bot's health
+    "boss_reserve":                ("bool", 1),   # arg = spell id; the spell is held for the next boss: out of a boss fight in an instance, a raid haste spell while a boss is left, another spell while the next boss is nearer than its cooldown (no guided run: every non-boss fight)
+    "prepull_opener":              ("bool", 1),   # arg = spell id; the run's boss pre-pull countdown is on and the spell, started now, lands at the openers' moment
     "pet_aura_remaining":          ("int",  1),   # local://voidspark266-undeclared-names.txt - arg = spell id; find_pet_aura(id)->remaining.count() (ShouldBarbedShot / ShouldWildThrash)
     "pet_is_summon_of":            ("bool", 1),   # arg = summon spell id; 1 iff the bot's pet entry == that spell's SUMMON_PET MiscValue (Pet::Create sets the entry synchronously; the spellbook pet_has_spell reads is filled async)
     "areatrigger_active":          ("bool", 1),   # arg = spell id; 1 iff the bot owns an area trigger created by that spell (Unit::GetAreaTrigger) - Efflorescence 145205
@@ -253,6 +255,8 @@ GATES.update({
     "walking_add_grip_target":     ("ptr",  0),
     # The unit the encounter tactic step casts at (BotRotationMgr::RunEncounterTactics); none outside that step.
     "tactic_target":               ("ptr",  0),
+    # The boss of the bot's run's pre-pull phase (the countdown before a boss pull); none outside it.
+    "prepull_target":              ("ptr",  0),
     # The instance controller's kick order the bot holds (accepted, unfired, its cast open): 1, and its caster.
     "assigned_kick":               ("bool", 0),
     "assigned_kick_target":        ("ptr",  0),

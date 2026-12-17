@@ -10,8 +10,9 @@ out_of_melee_rotation 0
 # The raid haste spell at a raid boss (at least 80 M maximum health; raid finder trash and adds stay under 50 M), while the
 # bot carries no exhaustion aura: Sated 57724, Exhaustion 57723, Temporal Displacement 80354, Exhaustion 390435,
 # Fatigued 264689, Insanity 95809. Only the group's raid haste caster casts it (`lust_caster`: the first of mage, shaman, evoker
-# on the map, none while a member is exhausted), so one cast serves the raid.
-when knows(390386) and ready(390386) and in_combat and lust_caster and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 390386
+# on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
+# of the instance is left (`boss_reserve`).
+when knows(390386) and ready(390386) and in_combat and lust_caster and not boss_reserve(390386) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 390386
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl
@@ -29,8 +30,8 @@ when knows(363916) and self_level >= 60 and ready(363916) and in_combat and self
 # and Pyre spend Essence.
 # Blessing of the Bronze: the buff on the evoker is 381748 (the cast 364342 is not an aura), so the gate reads it.
 when knows(364342) and ready(364342) and in_combat and not has_aura(381748) -> cast 364342
-# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
-when knows(375087) and ready(375087) and in_combat and not own_aura_up(375087) and not weapon_imbued(375087) and not poison_class_up(375087) and not heal_not_needed(375087) and not dot_still_running(375087) and (boss_fight or not is_in_instance) -> cast 375087
+# Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
+when knows(375087) and ready(375087) and in_combat and not own_aura_up(375087) and not weapon_imbued(375087) and not poison_class_up(375087) and not heal_not_needed(375087) and not dot_still_running(375087) and (not boss_reserve(375087)) -> cast 375087
 # Empower ranks after SimulationCraft's midnight Scalecommander list (Mass Disintegrate). Eternity Surge with Eternity's
 # Span and Star Salvo strikes twice the rank's targets: rank 4 on 7+ enemies, 3 on 5-6, 2 on 3-4, else rank 1.
 when knows(359073) and ready(359073) and in_combat and victim and target_enemies_within(12) >= 7 -> cast 359073 victim
@@ -38,7 +39,7 @@ when knows(359073) and ready(359073) and in_combat and victim and target_enemies
 when knows(359073) and ready(359073) and in_combat and victim and target_enemies_within(12) >= 3 -> cast 359073 victim empower 2
 when knows(359073) and ready(359073) and in_combat and victim -> cast 359073 victim empower 1
 # Tip the Scales releases the next empower at its full rank at once: spent on a ready Fire Breath.
-when knows(370553) and ready(370553) and ready(357208) and in_combat and victim and not has_aura(370553) and (boss_fight or not is_in_instance) -> cast 370553
+when knows(370553) and ready(370553) and ready(357208) and in_combat and victim and not has_aura(370553) and (not boss_reserve(370553)) -> cast 370553
 # Fire Breath: the rank matches the enemy count up to 4 (rank 1 on one target or more than 4).
 when knows(357208) and ready(357208) and in_combat and victim and has_aura(370553) -> cast 357208 victim
 when knows(357208) and ready(357208) and in_combat and victim and target_enemies_within(8) == 4 -> cast 357208 victim
@@ -46,7 +47,7 @@ when knows(357208) and ready(357208) and in_combat and victim and target_enemies
 when knows(357208) and ready(357208) and in_combat and victim and target_enemies_within(8) == 2 -> cast 357208 victim empower 2
 when knows(357208) and ready(357208) and in_combat and victim -> cast 357208 victim empower 1
 # Deep Breath flies to the target's spot (minimum range 15 yards, maximum 50) and burns the enemies on the way: on 2+ enemies.
-when knows(357210) and ready(357210) and in_combat and victim and target_distance >= 16 and target_distance <= 45 and target_enemies_within(12) >= 2 and (boss_fight or not is_in_instance) -> cast_at 357210 at victim
+when knows(357210) and ready(357210) and in_combat and victim and target_distance >= 16 and target_distance <= 45 and target_enemies_within(12) >= 2 and (not boss_reserve(357210)) -> cast_at 357210 at victim
 # Hover (358267) on the move: its aura lets Disintegrate and Living Flame be cast and channelled while moving (aura 330,
 # class mask 4), so the evoker keeps its spenders and filler through a walk instead of Azure Strike.
 when knows(358267) and ready(358267) and in_combat and victim and is_moving and not has_aura(358267) -> cast 358267 self

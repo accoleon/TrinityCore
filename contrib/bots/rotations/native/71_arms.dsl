@@ -41,14 +41,14 @@ when knows(260708) and ready(260708) and in_combat and target_enemies_within(8) 
 # `cleave,if=dot.rend_dot.remains<=gcd|cooldown.colossus_smash.remains<2&dot.rend_dot.remains<=10`; Rend itself without Cleave.
 when knows(845) and knows(772) and ready(845) and in_combat and victim and affordable(845) and (target_aura_remaining(388539) <= 1500 or (cd_remaining(167105) < 2000 and target_aura_remaining(388539) <= 10000)) -> cast 845 victim
 when knows(772) and not knows(845) and ready(772) and in_combat and victim and affordable(772) and target_aura_remaining(388539) <= 1500 -> cast 772 victim
-# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
-when knows(107574) and ready(107574) and in_combat and victim and not has_aura(107574) and (boss_fight or not is_in_instance) -> cast 107574 self
-when knows(228920) and ready(228920) and in_combat and victim and (boss_fight or not is_in_instance) -> cast 228920 victim
+# Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
+when knows(107574) and ready(107574) and in_combat and victim and not has_aura(107574) and (not boss_reserve(107574)) -> cast 107574 self
+when knows(228920) and ready(228920) and in_combat and victim and (not boss_reserve(228920)) -> cast 228920 victim
 when knows(163201) and ready(163201) and in_combat and victim and aura_stacks(52437) >= 2 and affordable(163201) -> cast 163201 victim
 when knows(167105) and ready(167105) and in_combat and victim -> cast 167105 victim
 when knows(262161) and ready(262161) and in_combat and victim -> cast 262161 victim
 when knows(436358) and ready(436358) and in_combat and victim and target_aura(208086) -> cast 436358 victim
-when knows(227847) and ready(227847) and in_combat and victim and (target_aura(208086) or has_aura(107574)) and (boss_fight or not is_in_instance) -> cast 227847 victim
+when knows(227847) and ready(227847) and in_combat and victim and (target_aura(208086) or has_aura(107574)) and (not boss_reserve(227847)) -> cast 227847 victim
 when knows(12294) and ready(12294) and in_combat and victim and target_hp_pct < 20 and aura_stacks(386633) >= 2 and affordable(12294) -> cast 12294 victim
 when knows(12294) and ready(12294) and in_combat and victim and target_hp_pct >= 20 and affordable(12294) -> cast 12294 victim
 when knows(163201) and ready(163201) and in_combat and victim and (has_aura(52437) or target_hp_pct < 20) and affordable(163201) -> cast 163201 victim
@@ -58,6 +58,6 @@ when knows(7384) and ready(7384) and in_combat and victim -> cast 7384 victim
 when knows(845) and ready(845) and in_combat and affordable(845) and (target_enemies_within(8) >= 2 or (knows(772) and target_aura_remaining(388539) <= 5000)) -> cast 845 victim
 when knows(772) and not knows(845) and ready(772) and in_combat and victim and affordable(772) and target_aura_remaining(388539) <= 5000 -> cast 772 victim
 when knows(1680) and ready(1680) and in_combat and affordable(1680) and target_enemies_within(8) >= 3 -> cast 1680
-when knows(227847) and ready(227847) and in_combat and victim and target_enemies_within(8) >= 2 and (boss_fight or not is_in_instance) -> cast 227847 victim
+when knows(227847) and ready(227847) and in_combat and victim and target_enemies_within(8) >= 2 and (not boss_reserve(227847)) -> cast 227847 victim
 when knows(1464) and ready(1464) and in_combat and victim and power(1) >= 50 and affordable(1464) -> cast 1464 victim
 when knows(57755) and ready(57755) and in_combat and not own_aura_up(57755) and not weapon_imbued(57755) and not poison_class_up(57755) and not heal_not_needed(57755) and not dot_still_running(57755) -> cast 57755

@@ -6,6 +6,10 @@ out_of_melee_rotation 0
 
 # Hand-maintained: this file is the source (there is no importer). Tune the rules below, then run
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
+
+# The pre-pull opener (SimulationCraft midnight precombat `arcane_blast`): in a boss pull's countdown it is started so
+# it lands at the moment the countdown times the openers to (`prepull_opener`), on the boss (`prepull_target`).
+when knows(30451) and ready(30451) and not in_combat and not is_moving and prepull_opener(30451) -> cast 30451 prepull_target
 #
 # Item 1143: the Midnight Arcane priority (SimulationCraft midnight mage_arcane.simc, Sunfury list) at the spells a
 # level-22 Arcane Mage knows. Arcane Charges are power 16 (maximum 4); Arcane Blast builds one a cast, Arcane Barrage
@@ -18,8 +22,9 @@ out_of_melee_rotation 0
 # The raid haste spell at a raid boss (at least 80 M maximum health; raid finder trash and adds stay under 50 M), while the
 # bot carries no exhaustion aura: Sated 57724, Exhaustion 57723, Temporal Displacement 80354, Exhaustion 390435,
 # Fatigued 264689, Insanity 95809. Only the group's raid haste caster casts it (`lust_caster`: the first of mage, shaman, evoker
-# on the map, none while a member is exhausted), so one cast serves the raid.
-when knows(80353) and ready(80353) and in_combat and lust_caster and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 80353
+# on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
+# of the instance is left (`boss_reserve`).
+when knows(80353) and ready(80353) and in_combat and lust_caster and not boss_reserve(80353) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 80353
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl

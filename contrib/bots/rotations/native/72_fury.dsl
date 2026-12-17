@@ -43,9 +43,9 @@ when knows(386196) and not has_aura(386196) and ready(386196) -> cast 386196 sel
 # to end, then at the rage cap; Bladestorm and Execute inside Recklessness; Raging Blow and Bloodthirst build rage
 # and proc Enrage; Whirlwind first on 2+ targets only when its cleave buff 85739 is down.
 when knows(190411) and ready(190411) and victim and in_combat and target_enemies_within(10) >= 2 and not has_aura(85739) -> cast 190411 victim
-# Inside an instance a major cooldown (a cooldown over 60 s) waits for the boss fight (`boss_fight`); outside an instance it is used as before.
-when knows(1719) and ready(1719) and in_combat and victim and not has_aura(1719) and (boss_fight or not is_in_instance) -> cast 1719 self
-when knows(107574) and ready(107574) and in_combat and victim and not has_aura(107574) and (boss_fight or not is_in_instance) -> cast 107574 self
+# Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
+when knows(1719) and ready(1719) and in_combat and victim and not has_aura(1719) and (not boss_reserve(1719)) -> cast 1719 self
+when knows(107574) and ready(107574) and in_combat and victim and not has_aura(107574) and (not boss_reserve(107574)) -> cast 107574 self
 when knows(184367) and ready(184367) and victim and in_combat and affordable(184367) and self_aura_remaining(184362) < 1500 -> cast 184367 victim
 when knows(184367) and ready(184367) and victim and in_combat and self_power >= 95 -> cast 184367 victim
 when knows(227847) and ready(227847) and victim and in_combat and (has_aura(1719) or target_enemies_within(10) >= 2) -> cast 227847 victim
