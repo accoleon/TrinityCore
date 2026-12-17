@@ -56,7 +56,8 @@ for suf in suffixes:
     if cur:
         holds.append(cur)
     long_holds = [h for h in holds if h[1] - h[0] > 10000]
-    print(f"  regroup holds: {len(holds)}, over 10 s: {len(long_holds)}")
+    longest = max(((h[1] - h[0]) / 1000 for h in holds), default=0.0)
+    print(f"  regroup holds: {len(holds)}, longest {longest:.1f} s, over 10 s: {len(long_holds)}")
     for h in long_holds:
         print(f"    {(h[1] - h[0]) / 1000:.1f} s hold={h[2]} last why: {h[3]}")
 
