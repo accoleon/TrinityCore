@@ -1115,6 +1115,9 @@ namespace
         uint32 Spot = 0;
         ObjectGuid Exempt;              // a pending impact's own target: no hazard for it
         int64 LandsAtMs = 0;            // a pending impact: when it lands
+        bool HasToward = false;         // ... and the point its escape goes toward
+        float TowardX = 0.0f;
+        float TowardY = 0.0f;
     };
 
     /// One cast_spots cast in progress (or just ended): where each player on the caster's threat list stood the first
@@ -1154,6 +1157,9 @@ namespace
         float HalfAngle = 0.0f;         // > 0: a front arc from the caster along Facing (NotePendingCone), not a point
         float HalfWidth = 0.0f;         // > 0: a line from the caster along Facing, Radius long (NotePendingLine)
         float Facing = 0.0f;
+        bool HasToward = false;         // NotePendingImpactToward: the point its escape goes toward
+        float TowardX = 0.0f;
+        float TowardY = 0.0f;
     };
     std::vector<PendingImpact> g_pendingImpacts;
 
@@ -1442,6 +1448,9 @@ namespace
                 hazard.Spot = entry.Spot;
                 hazard.Exempt = entry.Exempt;
                 hazard.LandsAtMs = entry.LandsAtMs;
+                hazard.HasToward = entry.HasToward;
+                hazard.TowardX = entry.TowardX;
+                hazard.TowardY = entry.TowardY;
                 scan.Creatures.push_back(hazard);
             }
         }
@@ -1523,6 +1532,9 @@ namespace
                 hazard.PointY = creature.Y;
                 hazard.Spot = creature.Spot;
                 hazard.LandsAtMs = creature.LandsAtMs;
+                hazard.HasToward = creature.HasToward;
+                hazard.TowardX = creature.TowardX;
+                hazard.TowardY = creature.TowardY;
                 hazards.push_back(hazard);
             }
 
@@ -2038,8 +2050,13 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
         float const crossRank = WalkCrossesOtherShape(query, x, y) ? 1000.0f : 0.0f;
         // With no victim, a spot that takes the bot more than TOWARD_SLACK_YD farther from its group comes after every
         // spot that does not.
-        float const awayRank = query.HasToward && std::hypot(x - query.TowardX, y - query.TowardY)
-            > std::hypot(query.BotX - query.TowardX, query.BotY - query.TowardY) + TOWARD_SLACK_YD ? 500.0f : 0.0f;
+        // An announced impact's toward point: a spot no nearer to it than the bot comes after every spot that is, and before
+        // a spot whose walk crosses another shape (an impact field is walked through while it forms).
+        float const towardBotYd = std::hypot(query.BotX - query.TowardX, query.BotY - query.TowardY);
+        float const towardSpotYd = std::hypot(x - query.TowardX, y - query.TowardY);
+        float const awayRank = !query.HasToward ? 0.0f
+            : query.TowardImpact ? (towardSpotYd >= towardBotYd ? 5000.0f : 0.0f)
+            : towardSpotYd > towardBotYd + TOWARD_SLACK_YD ? 500.0f : 0.0f;
         ranked.push_back({ postureRank + crossRank + awayRank + spot.Travel - bonus, spot });
     };
 
@@ -2070,8 +2087,13 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
                 radii.push_back(query.PreferMin + (query.HoldLimit - query.PreferMin) * fraction);
     }
     else
+    {
         // Out to 21 yd: a creature reach row is a 10 yd reach plus both combat reaches and the clearance.
         radii = { 3.0f, 6.0f, 9.0f, 12.0f, 15.0f, 18.0f, 21.0f };
+        if (query.TowardImpact)
+            for (float radius = 24.0f; radius <= TOWARD_IMPACT_RING_YD; radius += 3.0f)
+                radii.push_back(radius);
+    }
 
     for (float const radius : radii)
         for (uint32 i = 0; i < RING_ANGLES; ++i)
@@ -2636,6 +2658,30 @@ void BotHazard::NotePendingImpact(WorldObject const* caster, float x, float y, f
     entry.Y = y;
     entry.Radius = std::max(radius, MIN_RADIUS);
     entry.LandsAtMs = int64(GameTime::GetGameTimeMS()) + int64(landsInMs);
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    entry.Spot = ++g_nextSpot;
+    if (!entry.Spot)
+        entry.Spot = ++g_nextSpot;
+    g_pendingImpacts.push_back(entry);
+}
+
+void BotHazard::NotePendingImpactToward(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,
+    float towardX, float towardY)
+{
+    if (!caster || !caster->IsInWorld())
+        return;
+    PendingImpact entry;
+    entry.MapId = caster->GetMapId();
+    entry.InstanceId = caster->GetInstanceId();
+    entry.Caster = caster->GetGUID();
+    entry.SpellId = spellId;
+    entry.X = x;
+    entry.Y = y;
+    entry.Radius = std::max(radius, MIN_RADIUS);
+    entry.LandsAtMs = int64(GameTime::GetGameTimeMS()) + int64(landsInMs);
+    entry.HasToward = true;
+    entry.TowardX = towardX;
+    entry.TowardY = towardY;
     std::lock_guard<std::mutex> guard(g_spotLock);
     entry.Spot = ++g_nextSpot;
     if (!entry.Spot)

@@ -3645,7 +3645,9 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
 
     // The submerge's impacts form their Noxious Slick areas (areatrigger 44108, until the encounter ends): each shows as the
     // ring the venom falls into and lays the slick when it lands; each is announced to the bots as a ground impact of
-    // Submerge's radius landing then.
+    // Submerge's radius landing then, left toward the platform's centre: the twins rise at the next corner and in the
+    // centre hole, so the raid leaves the showered corner inward (retail raid finder kills: from the rings to the landing
+    // the players step inward, few stay at the tip).
     void ShowSlickRings()
     {
         SpellInfo const* submerge = sSpellMgr->GetSpellInfo(SPELL_SUBMERGE, me->GetMap()->GetDifficultyID());
@@ -3655,7 +3657,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
         uint32 formed = 0;
         for (Position const& pos : _slickPoints)
         {
-            BotHazard::NotePendingImpact(me, pos.GetPositionX(), pos.GetPositionY(), radius, SPELL_SUBMERGE, landsInMs);
+            BotHazard::NotePendingImpactToward(me, pos.GetPositionX(), pos.GetPositionY(), radius, SPELL_SUBMERGE, landsInMs,
+                FloodCentre.GetPositionX(), FloodCentre.GetPositionY());
             if (AreaTrigger::CreateAreaTrigger({ NoxiousSlickAreaTrigger, false }, pos, -1, me, nullptr, visual, submerge))
                 ++formed;
         }

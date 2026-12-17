@@ -9837,10 +9837,20 @@ bool BotAI::UpdateCombatHazardAvoidance()
     query.BotX = me->GetPositionX();
     query.BotY = me->GetPositionY();
     VictimHold const hold = GetVictimHold(me);
+    // An announced impact whose ground the fight leaves (`NotePendingImpactToward`): the escape goes toward its point.
+    auto const towardImpact = std::find_if(candidates.begin(), candidates.end(),
+        [](BotHazard::Hazard const& hazard) { return hazard.LandsAtMs != 0 && hazard.HasToward; });
+    if (towardImpact != candidates.end())
+    {
+        query.HasToward = true;
+        query.TowardImpact = true;
+        query.TowardX = towardImpact->TowardX;
+        query.TowardY = towardImpact->TowardY;
+    }
     // An announced impact with no victim to stay near (none, or one that cannot be attacked now: a boss under the surface):
     // the escape leans toward the centre of the group members within BOT_HAZARD_TOWARD_GROUP_YD, the side the group
     // fights from.
-    if (!hold.Has && me->IsInCombat() && std::any_of(candidates.begin(), candidates.end(),
+    else if (!hold.Has && me->IsInCombat() && std::any_of(candidates.begin(), candidates.end(),
         [](BotHazard::Hazard const& hazard) { return hazard.LandsAtMs != 0; }))
         if (Group const* const group = me->GetGroup())
         {

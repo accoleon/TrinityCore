@@ -110,6 +110,11 @@ namespace BotHazard
         float HalfWidth = 0.0f;         // > 0: a line, not an arc (Frontal): Radius long and 2 * HalfWidth wide from Source along Facing
         int64 LandsAtMs = 0;            // a scripted impact announced before it lands (`NotePendingImpact`): when it lands
                                         // (GameTime ms); 0 for every other hazard
+        // A scripted impact whose ground the fight leaves for another part of the floor (`NotePendingImpact` with a toward
+        // point): the escape out of it goes toward (TowardX, TowardY), never away from it.
+        bool HasToward = false;
+        float TowardX = 0.0f;
+        float TowardY = 0.0f;
         // An area trigger travelling a spline path (a wave rolling across the ground): the unit vector of its travel,
         // its speed in yards a second and the yards it still travels. It reaches a spot ahead of it later, so the way out
         // is sideways off its path, not straight ahead of it.
@@ -252,6 +257,8 @@ namespace BotHazard
     constexpr float PRIMARY_PREFERENCE_YD = 3.0f;
     // How much farther from its group an escape spot with no victim may take a bot before it ranks after the spots nearer.
     constexpr float TOWARD_SLACK_YD = 2.0f;
+    // The farthest ring around the bot an escape toward an announced impact's toward point reaches.
+    constexpr float TOWARD_IMPACT_RING_YD = 33.0f;
     // Rings: angles per ring, and the ring radii as fractions of the hold limit (or yards around the bot).
     constexpr uint32 RING_ANGLES = 24;
 
@@ -306,6 +313,9 @@ namespace BotHazard
         bool HasToward = false;
         float TowardX = 0.0f;
         float TowardY = 0.0f;
+        // The toward point is an announced impact's own (`Hazard::HasToward`): a spot no nearer to it than the bot ranks after
+        // every spot that is, and the rings reach out to TOWARD_IMPACT_RING_YD, past a field of impacts.
+        bool TowardImpact = false;
         float Clearance = COMBAT_SPOT_CLEARANCE;
         bool HasPrimary = false;        // today's point, offered as the first candidate
         EscapeKind PrimaryKind = EscapeKind::Straight;
@@ -416,6 +426,10 @@ namespace BotHazard
     /// is the unit the impact is meant to strike (the tank under a slam that must hit somebody): no hazard for it.
     void NotePendingImpact(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,
         ObjectGuid exempt = ObjectGuid::Empty);
+    /// The same, for an impact whose ground the fight then leaves toward (towardX, towardY): a bot walks out of it toward
+    /// that point.
+    void NotePendingImpactToward(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,
+        float towardX, float towardY);
 
     /// The pending impacts (`NotePendingImpact`) announced for `exempt` (the unit they are meant to strike): when the
     /// first still to land does, and the last, in ms from now. False when none is pending.
