@@ -209,6 +209,96 @@ TEST_CASE("Kick board: a predicted order binds when its cast opens and is fired,
     REQUIRE(changes[3].State == OrderState::Landed);
 }
 
+TEST_CASE("Kick planner: a SmartAI timer's cast is ordered within the lead of its due time", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    Need need = Predicted(Shivercore, 2400, 3500);
+    need.Timer = true;
+    snapshot.Needs = { need };
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    REQUIRE(PlanKicks(snapshot, board, Config()).empty());
+
+    // A melee kicker out of reach is ordered its walk earlier.
+    snapshot.Reaches.clear();
+    Reach walk;
+    walk.Bot = Guid(1);
+    walk.Caster = Shivercore;
+    walk.StepIn = true;
+    walk.TravelMs = 1800;
+    snapshot.Reaches = { walk };
+    std::vector<Order> plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Kick.StepIn);
+
+    snapshot = Base();
+    snapshot.NowMs = Now + 1700;
+    snapshot.Needs = { need };
+    plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Bot == Guid(1));
+    REQUIRE(plan[0].Kick.CastId.IsEmpty());
+
+    // A boss event's prediction is ordered as soon as it is listed.
+    snapshot = Base();
+    snapshot.Needs = { Predicted(Shivercore, 2400, 3500) };
+    REQUIRE(PlanKicks(snapshot, board, Config()).size() == 1);
+}
+
+TEST_CASE("Kick board: a predicted order follows its cast's later due time, then binds", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    Need need = Predicted(Shivercore, 500, 3500);
+    need.Timer = true;
+    snapshot.Needs = { need };
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    board.Commit(PlanKicks(snapshot, board, Config()), Now);
+    REQUIRE(Kicks(board).size() == 1);
+    uint64 const id = Kicks(board)[0].Id;
+    REQUIRE(boardOrders.Ack(id, OrderReason::None, Now + 20));
+
+    // The caster's other cast holds the timer back: past the old due time plus the slack, the timeline still expects it.
+    snapshot.NowMs = Now + 2600;
+    snapshot.Needs[0].StartMs = Now + 3200;
+    snapshot.Needs[0].EndMs = Now + 3200 + 3500;
+    board.Sweep(snapshot, Config());
+    REQUIRE(board.Find(id)->State == OrderState::Accepted);
+    REQUIRE(board.Find(id)->Kick.DueMs == Now + 3200);
+    REQUIRE(PlanKicks(snapshot, board, Config()).empty());
+
+    snapshot.NowMs = Now + 3250;
+    snapshot.Needs = { OpenCast(Shivercore, 14, 3450) };
+    snapshot.Needs[0].EndMs = Now + 3250 + 3450;
+    snapshot.OpenCasts = { Guid(14) };
+    board.Sweep(snapshot, Config());
+    REQUIRE(board.Find(id)->Kick.CastId == Guid(14));
+    REQUIRE(board.Find(id)->State == OrderState::Accepted);
+    REQUIRE(Kicks(board).size() == 1);
+}
+
+TEST_CASE("Kick board: a predicted order the timeline no longer lists is not cast past the slack", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    Need need = Predicted(Shivercore, 500, 3500);
+    need.Timer = true;
+    snapshot.Needs = { need };
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    board.Commit(PlanKicks(snapshot, board, Config()), Now);
+    uint64 const id = Kicks(board)[0].Id;
+    REQUIRE(boardOrders.Ack(id, OrderReason::None, Now + 20));
+
+    snapshot.NowMs = Now + 2600;
+    snapshot.Needs.clear();
+    board.Sweep(snapshot, Config());
+    REQUIRE(board.Find(id)->State == OrderState::Cancelled);
+    REQUIRE(board.Find(id)->Why == OrderReason::NotCast);
+}
+
 TEST_CASE("Kick board: a refusal is reassigned to the next kicker in rank", "[botkick]")
 {
     Snapshot snapshot = Base();

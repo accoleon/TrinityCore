@@ -81,6 +81,7 @@ namespace BotKickPlan
         uint32 EndMs = 0;
         uint8 Danger = 5;
         ObjectGuid Planned;             // the kicker the pull plan assigned to this cast (`BotPullPlan`): asked first when it can kick
+        bool Timer = false;             // predicted from the caster's SmartAI event timers, which its other casts hold back
     };
 
     /// The world as the controller read it this tick: the kickers, their reach, the casts to kick, and for the casters
@@ -110,6 +111,8 @@ namespace BotKickPlan
         uint32 StepInMinLeftMs = 350;   // a step-in kicker arrives with at least this much of the cast left
         uint32 PlannedWaitMs = 1500;    // a planned kicker out of reach is waited for until this long before the cast's last window
         uint32 PredictSlackMs = 2000;   // a predicted cast that has not started this long after its due time: not cast
+        uint32 PredictLeadMs = 800;     // a SmartAI timer's cast is ordered this long before its due time (plus a step-in's walk)
+        uint32 PredictHoldMs = 8000;    // a predicted order follows its cast's moving due time for this long after its issue
         uint32 KeepMs = 15000;          // a closed record stays this long (reassignment history, the veto)
     };
 
@@ -151,8 +154,8 @@ namespace BotKickPlan
             uint32 spell, uint32 kickSpell, OrderReason reason, uint32 nowMs);
 
         /// The controller's sweep: ack timeouts, deadlines, misses past the grace, casts that ended or never started,
-        /// kickers that are gone, casters a tactic stun covers; binds predicted orders to the casts that opened; drops
-        /// old closed records.
+        /// kickers that are gone, casters a tactic stun covers; binds predicted orders to the casts that opened and moves
+        /// an unbound one to its cast's due time the timeline reads now; drops old closed records.
         void Sweep(Snapshot const& snapshot, Config const& config);
         /// Adds the planner's new orders (ids, ordinals and the issue time are given here).
         void Commit(std::vector<Order> orders, uint32 nowMs);
@@ -167,7 +170,9 @@ namespace BotKickPlan
     /// The new orders for the needs no open order covers. Needs are taken by danger, then by end; each goes to the
     /// first kicker in rank order of its group that: is alive, has not failed this cast already, will have its
     /// interrupt back before the cast's last window (its cooldown now and the kicks it is already committed to), and
-    /// reaches the caster (in range first, then a melee step-in that arrives in time). The kicker the pull plan assigned
+    /// reaches the caster (in range first, then a melee step-in that arrives in time). A cast predicted from SmartAI timers
+    /// (`Need::Timer`) is ordered once its due time is within PredictLeadMs (plus the shortest step-in walk when no kicker
+    /// stands in range). The kicker the pull plan assigned
     /// (`Need::Planned`) is asked before the ranked ones and takes the cast when it meets the same tests. A cast whose caster a
     /// tactic stun covers (`BotOrder::StunCoversKick`) gets no order.
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config);
