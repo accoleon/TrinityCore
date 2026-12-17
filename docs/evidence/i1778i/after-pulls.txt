@@ -1,0 +1,29 @@
+# after: 11 pull(s)
+
+| pull | inst | result | s | deaths | tank low % | Rend apps | dispel | expire | death | median ms | range ms | casts/removed | doubled | burst hits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | interrupted | 15.6 | 0 | 92.3 | 0 | 0 | 0 | 0 | None | - | None | 0 | 0 |
+| 2 | 7 | kill | 162.9 | 0 | 75.6 | 4 | 4 | 0 | 0 | 2682 | 2401-3103 | 1.0 | 0 | 0 |
+| 3 | 9 | kill | 143.7 | 0 | 89.8 | 4 | 4 | 0 | 0 | 4192 | 2682-5256 | 1.0 | 0 | 0 |
+| 4 | 8 | kill | 141.8 | 0 | 85.6 | 4 | 4 | 0 | 0 | 2923 | 2109-4649 | 1.0 | 0 | 0 |
+| 5 | 10 | kill | 139.7 | 0 | 87.9 | 4 | 4 | 0 | 0 | 3338 | 1714-4805 | 1.0 | 0 | 0 |
+| 6 | 11 | kill | 136.1 | 0 | 88.4 | 4 | 4 | 0 | 0 | 3168 | 2736-3665 | 1.0 | 0 | 0 |
+| 8 | 12 | kill | 137.0 | 0 | 90.0 | 4 | 4 | 0 | 0 | 4142 | 2951-8574 | 1.0 | 0 | 0 |
+| 9 | 13 | kill | 143.3 | 0 | 86.1 | 4 | 4 | 0 | 0 | 3304 | 1369-5066 | 1.0 | 0 | 0 |
+| 10 | 14 | kill | 139.6 | 0 | 86.5 | 4 | 4 | 0 | 0 | 2700 | 2333-3141 | 1.0 | 0 | 0 |
+| 11 | 15 | kill | 134.4 | 0 | 90.0 | 4 | 4 | 0 | 0 | 2871 | 1868-4054 | 1.0 | 0 | 0 |
+| 12 | 16 | kill | 142.0 | 0 | 86.9 | 4 | 4 | 0 | 0 | 3986 | 3672-4253 | 1.0 | 0 | 0 |
+
+Essence Rend 1287434: applications 40, removed by dispel 40 (1.0), expired 0, death 0, other 0, open 0; landing to removal median 3172 ms, range 1369-8574 ms (n=40); casts reaching 40, per removed 1.0; doubled 0 (apps hit by 2+ casts 0, late nothing 0)
+Poison Bolt 1290147: applications 0, dispel 0, expire 0, death 0, other 0; median None ms range -; casts per removed None; doubled 0
+All dispellable applications: 40, removed by dispel 40, casts reaching 40, doubled 0; rotation dispel casts on a pull player 48, of which removed nothing 8; triggered dispels 0, of which removed nothing 0
+
+Per dispellable debuff (pooled):
+
+| aura | name | type | apps | dispelled | expired | death | other | open | doubled | median ms | worst ms | casts/removed | who dispelled |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1287434 | Essence Rend | magic | 40 | 40 | 0 | 0 | 0 | 0 | 0 | 3172 | 8574 | 1.0 | Paladin-Holy 4987 16, Druid-Restoration 88423 9, Priest-Holy 527 6, Shaman-Restoration 77130 5, Priest-Discipline 527 4 |
+
+Dispel orders: issued 28, landed 28, no_outcome 0, own 20, own_landed 12, own_missed 8, reassigned 0, tiers:0 10, tiers:1 18
+Applications ended with an open order: 0 (strict, no same-cast allowance: 9); casts on a bearer another bot's open order held: 0
+Lowest tank health per pull: [92.3, 75.6, 89.8, 85.6, 87.9, 88.4, 90.0, 86.1, 86.5, 90.0, 86.9]; median 88; deaths 0 []; kills 10/11; kill time s [162.9, 143.7, 141.8, 139.7, 136.1, 137.0, 143.3, 139.6, 134.4, 142.0]; burst hits on players [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
