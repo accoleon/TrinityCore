@@ -6232,21 +6232,45 @@ Unit* BotRotationMgr::KickHeldByOther(Player* bot, Unit* target, SpellInfo const
     for (SpellEffectInfo const& effect : spell->GetEffects())
         if (effect.ChainTargets > 1)
             reach = spell->DmgClass == SPELL_DAMAGE_CLASS_MELEE ? 5.0f : spell->DmgClass == SPELL_DAMAGE_CLASS_RANGED ? 7.5f : 12.5f;
-    std::vector<std::pair<ObjectGuid, uint32>> held;
+    BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+    BotInstanceController* const controller = kickBoard.Controller();
+    if (!controller)
+        return nullptr;
+    auto const reaches = [&](Unit* caster)
     {
-        BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-        if (!kickBoard.Controlled())
-            return nullptr;
-        for (BotKickPlan::Order const& order : kickBoard.Controller()->KickLane().Orders())
-            if (order.Bot != bot->GetGUID() && BotKickPlan::IsUnfired(order.State))
-                held.emplace_back(order.Target, order.Spell);
-    }
+        return caster == target || (reach > 0.0f && caster->GetExactDist2d(target) <= reach + caster->GetCombatReach());
+    };
+    std::vector<std::pair<ObjectGuid, uint32>> held;
+    for (BotKickPlan::Order const& order : controller->KickLane().Orders())
+        if (order.Bot != bot->GetGUID() && BotKickPlan::IsUnfired(order.State))
+            held.emplace_back(order.Target, order.Spell);
     for (auto const& [casterGuid, castSpell] : held)
     {
         Unit* const caster = casterGuid == target->GetGUID() ? target : ObjectAccessor::GetUnit(*bot, casterGuid);
         if (!caster || !caster->IsAlive() || !KickableCast(caster, castSpell, bot))
             continue;
-        if (caster == target || (reach > 0.0f && caster->GetExactDist2d(target) <= reach + caster->GetCombatReach()))
+        if (reaches(caster))
+            return caster;
+    }
+
+    // A cast bar no order holds yet (it opened this tick, before the controller's next plan) whose pull plan entry names
+    // another living kicker is that kicker's as well.
+    Group const* const group = bot->GetGroup();
+    BotTimeline::ListPtr const list = group ? AcquireTimeline(bot) : nullptr;
+    if (!list)
+        return nullptr;
+    for (BotTimeline::Entry const& entry : list->Entries)
+    {
+        if (!IsCastBarSource(entry) || !entry.Interruptible || !entry.SpellId)
+            continue;
+        Unit* const caster = entry.Caster == target->GetGUID() ? target : ObjectAccessor::GetUnit(*bot, entry.Caster);
+        if (!caster || !caster->IsAlive() || !reaches(caster) || !KickableCast(caster, entry.SpellId, bot))
+            continue;
+        ObjectGuid const planned = BotPullPlanOrders::PlannedBot(*controller, group->GetGUID(), BotPullPlan::EntryKind::Kick, entry.SpellId,
+            caster->GetEntry(), getMSTime());
+        if (planned.IsEmpty() || planned == bot->GetGUID())
+            continue;
+        if (Player* const kicker = ObjectAccessor::GetPlayer(*bot, planned); kicker && kicker->IsAlive())
             return caster;
     }
     return nullptr;
