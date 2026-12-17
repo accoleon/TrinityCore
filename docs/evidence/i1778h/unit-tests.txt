@@ -1,0 +1,13 @@
+## slice/i1778h a90c3624e3, tests built in the slice builder (BUILD_TESTING=1, /build/tests-build, source /src = the slice tree); last line = [botdispel]
+cfg_rc=0
+build_rc=0
+Checking TMP env var
+Checking TEMP env var
+[100%] Built target tests
+bin=/build/tests-build/bin/Release/bin/tests
+Randomness seeded to: 2806833131
+===============================================================================
+All tests passed (3291 assertions in 208 test cases)
+
+All tests passed (136 assertions in 11 test cases)
+

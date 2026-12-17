@@ -1,0 +1,528 @@
+{
+ "encounter": 3470,
+ "encounter_name": "Nek'zali the Soulcoiler",
+ "difficulty": "raid-finder",
+ "abilities": [
+  527,
+  88423,
+  4987,
+  77130,
+  360823,
+  374251,
+  365585,
+  115450,
+  213644,
+  2782,
+  51886,
+  213634,
+  475,
+  89808,
+  1266617,
+  32375,
+  390632,
+  213652
+ ],
+ "types": [
+  "dispel"
+ ],
+ "kills": [
+  {
+   "report": "vA1kCT6mPNJVq8yc",
+   "fight": 4,
+   "reference": true,
+   "duration_s": 200.911,
+   "events": [
+    {
+     "t_s": 20.798,
+     "type": "dispel",
+     "source": "Priest-Discipline#289",
+     "target": "Priest-Discipline#289",
+     "ability": 527,
+     "ability_name": "Purify"
+    },
+    {
+     "t_s": 21.983,
+     "type": "dispel",
+     "source": "Shaman-Restoration#250",
+     "target": "Shaman-Elemental#285",
+     "ability": 77130,
+     "ability_name": "Purify Spirit"
+    },
+    {
+     "t_s": 24.216,
+     "type": "dispel",
+     "source": "Paladin-Holy#253",
+     "target": "Paladin-Holy#253",
+     "ability": 4987,
+     "ability_name": "Cleanse"
+    },
+    {
+     "t_s": 31.713,
+     "type": "dispel",
+     "source": "Shaman-Restoration#250",
+     "target": "Paladin-Retribution#266",
+     "ability": 77130,
+     "ability_name": "Purify Spirit"
+    },
+    {
+     "t_s": 62.355,
+     "type": "dispel",
+     "source": "Paladin-Holy#253",
+     "target": "Priest-Shadow#54",
+     "ability": 4987,
+     "ability_name": "Cleanse"
+    },
+    {
+     "t_s": 71.1,
+     "type": "dispel",
+     "source": "Priest-Discipline#289",
+     "target": "Shaman-Restoration#292",
+     "ability": 527,
+     "ability_name": "Purify"
+    }
+   ],
+   "summary": {
+    "527": {
+     "first_s": 20.798,
+     "events": 2,
+     "types": {
+      "dispel": 2
+     },
+     "casts": null,
+     "volleys": 2,
+     "interval_s": {
+      "median": 50.302,
+      "min": 50.302,
+      "max": 50.302
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 0.0,
+      "min": 0,
+      "max": 0,
+      "n": 2
+     }
+    },
+    "88423": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "4987": {
+     "first_s": 24.216,
+     "events": 2,
+     "types": {
+      "dispel": 2
+     },
+     "casts": null,
+     "volleys": 2,
+     "interval_s": {
+      "median": 38.139,
+      "min": 38.139,
+      "max": 38.139
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 0.0,
+      "min": 0,
+      "max": 0,
+      "n": 2
+     }
+    },
+    "77130": {
+     "first_s": 21.983,
+     "events": 2,
+     "types": {
+      "dispel": 2
+     },
+     "casts": null,
+     "volleys": 2,
+     "interval_s": {
+      "median": 9.73,
+      "min": 9.73,
+      "max": 9.73
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 1
+     },
+     "amount_per_target": {
+      "median": 0.0,
+      "min": 0,
+      "max": 0,
+      "n": 2
+     }
+    },
+    "360823": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "374251": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "365585": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "115450": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "213644": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "2782": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "51886": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "213634": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "475": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "89808": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "1266617": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "32375": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "390632": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "213652": {
+     "first_s": null,
+     "events": 0,
+     "types": {},
+     "casts": null,
+     "volleys": 0,
+     "interval_s": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "targets_per_volley": {
+      "median": null,
+      "min": null,
+      "max": null
+     },
+     "amount_per_target": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    }
+   }
+  }
+ ],
+ "ability_names": {
+  "527": "Purify",
+  "88423": "Nature's Cure",
+  "4987": "Cleanse",
+  "77130": "Purify Spirit",
+  "360823": "",
+  "374251": "",
+  "365585": "",
+  "115450": "Detox",
+  "213644": "Cleanse Toxins",
+  "2782": "Remove Corruption",
+  "51886": "",
+  "213634": "",
+  "475": "",
+  "89808": "",
+  "1266617": "",
+  "32375": "",
+  "390632": "",
+  "213652": ""
+ }
+}

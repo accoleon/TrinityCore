@@ -1,0 +1,547 @@
+[
+ {
+  "encounter": 6,
+  "instance": 37,
+  "result": "kill",
+  "duration_s": 143.7,
+  "dispel_casts_all": 5,
+  "rotation_casts_nothing": 1,
+  "triggered_casts_nothing": 0,
+  "triggered_casts": 0,
+  "per_aura": {
+   "1287434": {
+    "apps": 4,
+    "dispel": 4,
+    "expire": 0,
+    "death": 0,
+    "other": 0,
+    "open": 0,
+    "ages_ms": [
+     1410,
+     3489,
+     1129,
+     2385
+    ],
+    "age_median_ms": 1898,
+    "age_range_ms": "1129-3489",
+    "casts_reaching": 4,
+    "casts_per_removed": 1.0,
+    "multi_cast_apps": 0,
+    "late_nothing": 0,
+    "doubled": 0,
+    "name": "Essence Rend",
+    "dispel_type": "magic",
+    "by": {
+     "Paladin-Holy 4987": 2,
+     "Druid-Restoration 88423": 1,
+     "Shaman-Restoration 77130": 1
+    }
+   }
+  },
+  "rend": {
+   "apps": 4,
+   "dispel": 4,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [
+    1410,
+    3489,
+    1129,
+    2385
+   ],
+   "age_median_ms": 1898,
+   "age_range_ms": "1129-3489",
+   "casts_reaching": 4,
+   "casts_per_removed": 1.0,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "poison_bolt": {
+   "apps": 0,
+   "dispel": 0,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [],
+   "age_median_ms": null,
+   "age_range_ms": "-",
+   "casts_reaching": 0,
+   "casts_per_removed": null,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "all_apps": 4,
+  "all_multi_cast_apps": 0,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
+  "all_removed_by_dispel": 4,
+  "all_casts_reaching": 4,
+  "orders": {
+   "issued": 2,
+   "refused": {},
+   "landed": 2,
+   "missed": {},
+   "expired": {},
+   "cancelled": {},
+   "reassigned": 0,
+   "own": 3,
+   "own_landed": 2,
+   "own_missed": 1,
+   "no_outcome": 0,
+   "tiers": {
+    "1": 2
+   }
+  },
+  "open_orders_at_app_end": 0,
+  "open_orders_at_app_end_strict": 2,
+  "casts_on_other_bots_open_order": 0,
+  "tank_low_pct": {
+   "Doukrathae": 84.5,
+   "Thaedrelxae": 82.1
+  },
+  "tank_low_min_pct": 82.1,
+  "deaths": [],
+  "burst_hits_on_players": 0
+ },
+ {
+  "encounter": 7,
+  "instance": 33,
+  "result": "kill",
+  "duration_s": 142.3,
+  "dispel_casts_all": 4,
+  "rotation_casts_nothing": 1,
+  "triggered_casts_nothing": 0,
+  "triggered_casts": 0,
+  "per_aura": {
+   "1287434": {
+    "apps": 3,
+    "dispel": 3,
+    "expire": 0,
+    "death": 0,
+    "other": 0,
+    "open": 0,
+    "ages_ms": [
+     3187,
+     5626,
+     3687
+    ],
+    "age_median_ms": 3687,
+    "age_range_ms": "3187-5626",
+    "casts_reaching": 3,
+    "casts_per_removed": 1.0,
+    "multi_cast_apps": 0,
+    "late_nothing": 0,
+    "doubled": 0,
+    "name": "Essence Rend",
+    "dispel_type": "magic",
+    "by": {
+     "Druid-Restoration 88423": 1,
+     "Priest-Discipline 527": 1,
+     "Shaman-Restoration 77130": 1
+    }
+   }
+  },
+  "rend": {
+   "apps": 3,
+   "dispel": 3,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [
+    3187,
+    5626,
+    3687
+   ],
+   "age_median_ms": 3687,
+   "age_range_ms": "3187-5626",
+   "casts_reaching": 3,
+   "casts_per_removed": 1.0,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "poison_bolt": {
+   "apps": 0,
+   "dispel": 0,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [],
+   "age_median_ms": null,
+   "age_range_ms": "-",
+   "casts_reaching": 0,
+   "casts_per_removed": null,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "all_apps": 3,
+  "all_multi_cast_apps": 0,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
+  "all_removed_by_dispel": 3,
+  "all_casts_reaching": 3,
+  "orders": {
+   "issued": 2,
+   "refused": {},
+   "landed": 2,
+   "missed": {},
+   "expired": {},
+   "cancelled": {},
+   "reassigned": 0,
+   "own": 2,
+   "own_landed": 1,
+   "own_missed": 1,
+   "no_outcome": 0,
+   "tiers": {
+    "1": 1,
+    "0": 1
+   }
+  },
+  "open_orders_at_app_end": 0,
+  "open_orders_at_app_end_strict": 1,
+  "casts_on_other_bots_open_order": 0,
+  "tank_low_pct": {
+   "Doukrathaa": 89.5,
+   "Thaedrelxaa": 87.7
+  },
+  "tank_low_min_pct": 87.7,
+  "deaths": [],
+  "burst_hits_on_players": 0
+ },
+ {
+  "encounter": 8,
+  "instance": 34,
+  "result": "kill",
+  "duration_s": 144.1,
+  "dispel_casts_all": 5,
+  "rotation_casts_nothing": 1,
+  "triggered_casts_nothing": 0,
+  "triggered_casts": 0,
+  "per_aura": {
+   "1287434": {
+    "apps": 4,
+    "dispel": 4,
+    "expire": 0,
+    "death": 0,
+    "other": 0,
+    "open": 0,
+    "ages_ms": [
+     4665,
+     3247,
+     4283,
+     2893
+    ],
+    "age_median_ms": 3765,
+    "age_range_ms": "2893-4665",
+    "casts_reaching": 4,
+    "casts_per_removed": 1.0,
+    "multi_cast_apps": 0,
+    "late_nothing": 0,
+    "doubled": 0,
+    "name": "Essence Rend",
+    "dispel_type": "magic",
+    "by": {
+     "Druid-Restoration 88423": 1,
+     "Priest-Discipline 527": 1,
+     "Paladin-Holy 4987": 1,
+     "Priest-Holy 527": 1
+    }
+   }
+  },
+  "rend": {
+   "apps": 4,
+   "dispel": 4,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [
+    4665,
+    3247,
+    4283,
+    2893
+   ],
+   "age_median_ms": 3765,
+   "age_range_ms": "2893-4665",
+   "casts_reaching": 4,
+   "casts_per_removed": 1.0,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "poison_bolt": {
+   "apps": 0,
+   "dispel": 0,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [],
+   "age_median_ms": null,
+   "age_range_ms": "-",
+   "casts_reaching": 0,
+   "casts_per_removed": null,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "all_apps": 4,
+  "all_multi_cast_apps": 0,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
+  "all_removed_by_dispel": 4,
+  "all_casts_reaching": 4,
+  "orders": {
+   "issued": 3,
+   "refused": {},
+   "landed": 3,
+   "missed": {},
+   "expired": {},
+   "cancelled": {},
+   "reassigned": 0,
+   "own": 2,
+   "own_landed": 1,
+   "own_missed": 1,
+   "no_outcome": 0,
+   "tiers": {
+    "0": 1,
+    "1": 2
+   }
+  },
+  "open_orders_at_app_end": 0,
+  "open_orders_at_app_end_strict": 1,
+  "casts_on_other_bots_open_order": 0,
+  "tank_low_pct": {
+   "Doukrathab": 86.8,
+   "Thaedrelxab": 87.5
+  },
+  "tank_low_min_pct": 86.8,
+  "deaths": [],
+  "burst_hits_on_players": 0
+ },
+ {
+  "encounter": 9,
+  "instance": 35,
+  "result": "kill",
+  "duration_s": 138.5,
+  "dispel_casts_all": 3,
+  "rotation_casts_nothing": 0,
+  "triggered_casts_nothing": 0,
+  "triggered_casts": 0,
+  "per_aura": {
+   "1287434": {
+    "apps": 3,
+    "dispel": 3,
+    "expire": 0,
+    "death": 0,
+    "other": 0,
+    "open": 0,
+    "ages_ms": [
+     4927,
+     5198,
+     3212
+    ],
+    "age_median_ms": 4927,
+    "age_range_ms": "3212-5198",
+    "casts_reaching": 3,
+    "casts_per_removed": 1.0,
+    "multi_cast_apps": 0,
+    "late_nothing": 0,
+    "doubled": 0,
+    "name": "Essence Rend",
+    "dispel_type": "magic",
+    "by": {
+     "Paladin-Holy 4987": 1,
+     "Priest-Holy 527": 1,
+     "Shaman-Restoration 77130": 1
+    }
+   }
+  },
+  "rend": {
+   "apps": 3,
+   "dispel": 3,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [
+    4927,
+    5198,
+    3212
+   ],
+   "age_median_ms": 4927,
+   "age_range_ms": "3212-5198",
+   "casts_reaching": 3,
+   "casts_per_removed": 1.0,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "poison_bolt": {
+   "apps": 0,
+   "dispel": 0,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [],
+   "age_median_ms": null,
+   "age_range_ms": "-",
+   "casts_reaching": 0,
+   "casts_per_removed": null,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "all_apps": 3,
+  "all_multi_cast_apps": 0,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
+  "all_removed_by_dispel": 3,
+  "all_casts_reaching": 3,
+  "orders": {
+   "issued": 2,
+   "refused": {},
+   "landed": 2,
+   "missed": {},
+   "expired": {},
+   "cancelled": {},
+   "reassigned": 0,
+   "own": 1,
+   "own_landed": 1,
+   "own_missed": 0,
+   "no_outcome": 0,
+   "tiers": {
+    "0": 1,
+    "1": 1
+   }
+  },
+  "open_orders_at_app_end": 0,
+  "open_orders_at_app_end_strict": 1,
+  "casts_on_other_bots_open_order": 0,
+  "tank_low_pct": {
+   "Doukrathac": 90.9,
+   "Thaedrelxac": 87.3
+  },
+  "tank_low_min_pct": 87.3,
+  "deaths": [],
+  "burst_hits_on_players": 0
+ },
+ {
+  "encounter": 10,
+  "instance": 36,
+  "result": "kill",
+  "duration_s": 139.9,
+  "dispel_casts_all": 5,
+  "rotation_casts_nothing": 1,
+  "triggered_casts_nothing": 0,
+  "triggered_casts": 0,
+  "per_aura": {
+   "1287434": {
+    "apps": 4,
+    "dispel": 4,
+    "expire": 0,
+    "death": 0,
+    "other": 0,
+    "open": 0,
+    "ages_ms": [
+     9084,
+     3388,
+     3709,
+     4284
+    ],
+    "age_median_ms": 3996,
+    "age_range_ms": "3388-9084",
+    "casts_reaching": 4,
+    "casts_per_removed": 1.0,
+    "multi_cast_apps": 0,
+    "late_nothing": 0,
+    "doubled": 0,
+    "name": "Essence Rend",
+    "dispel_type": "magic",
+    "by": {
+     "Paladin-Holy 4987": 2,
+     "Druid-Restoration 88423": 1,
+     "Priest-Holy 527": 1
+    }
+   }
+  },
+  "rend": {
+   "apps": 4,
+   "dispel": 4,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [
+    9084,
+    3388,
+    3709,
+    4284
+   ],
+   "age_median_ms": 3996,
+   "age_range_ms": "3388-9084",
+   "casts_reaching": 4,
+   "casts_per_removed": 1.0,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "poison_bolt": {
+   "apps": 0,
+   "dispel": 0,
+   "expire": 0,
+   "death": 0,
+   "other": 0,
+   "open": 0,
+   "ages_ms": [],
+   "age_median_ms": null,
+   "age_range_ms": "-",
+   "casts_reaching": 0,
+   "casts_per_removed": null,
+   "multi_cast_apps": 0,
+   "late_nothing": 0,
+   "doubled": 0
+  },
+  "all_apps": 4,
+  "all_multi_cast_apps": 0,
+  "all_late_nothing": 0,
+  "all_doubled": 0,
+  "all_removed_by_dispel": 4,
+  "all_casts_reaching": 4,
+  "orders": {
+   "issued": 3,
+   "refused": {},
+   "landed": 3,
+   "missed": {},
+   "expired": {},
+   "cancelled": {},
+   "reassigned": 0,
+   "own": 2,
+   "own_landed": 1,
+   "own_missed": 1,
+   "no_outcome": 0,
+   "tiers": {
+    "1": 3
+   }
+  },
+  "open_orders_at_app_end": 0,
+  "open_orders_at_app_end_strict": 1,
+  "casts_on_other_bots_open_order": 0,
+  "tank_low_pct": {
+   "Thaedrelxad": 91.3,
+   "Doukrathad": 87.5
+  },
+  "tank_low_min_pct": 87.5,
+  "deaths": [],
+  "burst_hits_on_players": 0
+ }
+]

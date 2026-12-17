@@ -1,0 +1,747 @@
+{
+ "encounter": 3470,
+ "encounter_name": "Nek'zali the Soulcoiler",
+ "difficulty": "raid-finder",
+ "abilities": [
+  1287434
+ ],
+ "types": null,
+ "kills": [
+  {
+   "report": "Qd8PDF6ZC7MtLWXG",
+   "fight": 22,
+   "reference": true,
+   "duration_s": 191.995,
+   "events": [
+    {
+     "t_s": 19.991,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#306",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 62643,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 19.991,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#306",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 19.991,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#326",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 52814,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 19.991,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#326",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 19.991,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#313",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 57537,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 19.991,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#313",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 19.991,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 59053,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 19.991,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 20.978,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#306",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 24556,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 20.979,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#326",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 19858,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 20.979,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23621,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 20.979,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#313",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23015,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 21.689,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#326",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 21.976,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#306",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 24556,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 21.976,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#313",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23016,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 21.976,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23622,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 22.046,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#306",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 22.987,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#313",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 24226,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 22.987,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 4486,
+     "absorbed": 14702,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 23.966,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 22441,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 23.966,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#313",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 24227,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 23.989,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#313",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 24.99,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23621,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 25.982,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23622,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 26.988,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23622,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 27.985,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 24367,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 28.98,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 24368,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 29.977,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 24368,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 30.976,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 24367,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 31.984,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 24367,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 32.976,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 24367,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 33.873,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#307",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 59.991,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#28",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 59380,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 59.991,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#28",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 59.991,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#296",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 59677,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 59.991,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#296",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 59.991,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 59.991,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 47800,
+     "absorbed": 4331,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 59.992,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Monk-Mistweaver#273",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 59.992,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Monk-Mistweaver#273",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 39973,
+     "absorbed": 19138,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 60.997,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#28",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23752,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 60.997,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#296",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23871,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 60.998,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Monk-Mistweaver#273",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 16297,
+     "absorbed": 7111,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 60.998,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20853,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 61.231,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#296",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 61.984,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20853,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 61.984,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#28",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23752,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 61.996,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Monk-Mistweaver#273",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 5545,
+     "absorbed": 14462,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 62.993,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 24389,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 62.993,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#28",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 22565,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 62.993,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Monk-Mistweaver#273",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23400,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 63.631,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Monk-Mistweaver#273",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 63.996,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 24887,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 63.996,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#28",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 22566,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 64.747,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#28",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 65.073,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23642,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 66.028,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23642,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 66.991,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23643,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 67.997,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23643,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 68.992,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21279,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 69.993,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21279,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 70.994,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21279,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 71.987,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21279,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 72.166,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#325",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 191.946,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#293",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 191.946,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#293",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 41377,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 191.946,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#299",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 51526,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 191.946,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Hunter-BeastMastery#299",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 191.946,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Priest-Discipline#274",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 48622,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 191.946,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Priest-Discipline#274",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 191.964,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "DeathKnight-Frost#195",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 191.964,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "DeathKnight-Frost#195",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 29219,
+     "absorbed": 9586,
+     "unmitigatedAmount": 58976
+    }
+   ],
+   "summary": {
+    "1287434": {
+     "first_s": 19.991,
+     "events": 72,
+     "types": {
+      "damage": 52,
+      "applydebuff": 12,
+      "removedebuff": 8
+     },
+     "casts": null,
+     "volleys": 13,
+     "interval_s": {
+      "median": 2.4635,
+      "min": 1.001,
+      "max": 120.952
+     },
+     "targets_per_volley": {
+      "median": 1,
+      "min": 1,
+      "max": 4
+     },
+     "amount_per_target": {
+      "median": 51526,
+      "min": 21279,
+      "max": 121092,
+      "n": 27
+     }
+    }
+   }
+  }
+ ],
+ "ability_names": {
+  "1287434": "Essence Rend"
+ }
+}
