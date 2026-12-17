@@ -67,3 +67,45 @@ wave 2 has no return walk and no timeout.
 Files: `den_ref.py` (from i1777k), `chain_from_packs.py`, `chain_seams.py`, `chain-rows.txt`, `chain-positions.txt`
 (world `creature` rows of the chain spawns, slice DB), `chain-seams.txt`, `den-of-nalorakk.pull-lines.guide`,
 `after{1,2}-ref.{txt,json}`, `before-ref-i1777k.txt`, `unit-tests.txt`, `RAW-WINDOWS.md`.
+
+## Round 2: damage during the gather (bots c7d9681f0c base)
+
+Rebased onto bots c7d9681f0c. Four waves of two parties each (`--suffix a` / `b`, the same stage and bots.conf), one after
+the other because each side is its own build; den_ref.py from each wave's staging time (`r2-<wave>-ref.{txt,json}`),
+gather_stats.py for the gathers (`r2-<wave>-gathers.txt`).
+
+| wave | code | since (ms) |
+|---|---|---|
+| stop | ea45e87d7e: members fight, from the stop point, what already fights the party within 34 yd of it | 1797525522595 |
+| trail | f35cd56002: members wait on the tank's trail (newest point 12+ yd behind it, outside every un-engaged aggro radius) | 1797526919957 |
+| before | bots c7d9681f0c (no chains) | 1797528270385 |
+| focus | 64d5a6671a: trail + lowest-health-first target for the damage dealers through the whole chained pull | 1797529874966 |
+
+| | before | stop | trail | focus |
+|---|---|---|---|---|
+| run time a / b | 1498 / 1472 s | 1256 / 1307 s | 1209 / 1245 s | 1249 / 1308 s |
+| deaths, wipes | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+| DPS_ours a / b | 294 / 278 k/s | 341 / 346 k/s | 398 / 353 k/s | 343 / 327 k/s |
+| time ratios in band | 12/14, median 0.94 | 12/14, 0.95 | 10/14, 0.81 | 12/14, 0.92 |
+| damage by target in band | 66/72 | 69/72 | 69/72 | 69/72 |
+| pairs late past 1.33 | 44/213 (route 28, pack 16) | 45/211 (route 4, pack 41) | 39/214 (route 8, pack 31) | 31/212 (route 3, pack 28) |
+| pack-late first hit already late | 2/16 | - | 5/31 | 5/28 |
+| replay lowest health first | 39 | 21 | 20 | 19 |
+
+Per pull late (a / b): before 1: 2/1, 2: 7/7, 5: 11/7, 6: 5/1, 8: 1/2; stop 1: 1/4, 2: 10/10, 8: 10/10; trail 1: 5/7,
+2: 9/9, 5: 1/0, 8: 3/5; focus 1: 2/2, 2: 9/8, 8: 5/5. Pulls 7 and 11 have 0 late in every wave.
+
+Gathers (focus, `r2-focus-gathers.txt`): chain 21 17-19 s, chain 11 15 s, chain 81 11-16 s, chains 51/61 6-7 s, the
+rest under 4 s; the tank's lowest health inside any gather 99.8% (stop wave: chain 81 ran 26-28 s with the tank at
+82-90%, the one gather below 97%). Members' damage inside the long gathers: stop 0.3-1.3 M, trail 1.4-2.5 M, focus
+1.7-4.0 M (chain 21/11); round 1 0-0.02 M.
+
+Why the stop point alone does little: the creatures follow the tank, which ends its gather 95-140 yd from the stop point
+(`stop_yd`), so the 34 yd reach holds them for the first 2-3 s only (`Combat.target.assist` drop rows, "out of the
+reach"). The trail wait point keeps the members 13-18 yd behind the tank (`wait_yd`) through the walk.
+
+What is left (focus): pull 2 (17 of 31): the four Curious Yearlings are the far end of chain 21, first hit at 12.7-17.7 s
+against an allowed death of about 16 s (the reference's tank took them first); the Earthwhisper Tender / Thornclaw
+Gatherer pack is our second pack of the reference pull (first hit at 35-36 s against allowed deaths of 37-48 s) - a seam
+of chain 21, not a kill-order case. Pull 8 (10): Avatar of Determination, Frostfang, Frigid Mauler, Glacial Revenant of
+chain 81 die 17-43 s after their allowed death though first hit in time; killed slowly, the replay leaves 4 of them late.

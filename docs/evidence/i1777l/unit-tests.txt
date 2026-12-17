@@ -1,5 +1,5 @@
-tests binary at slice/i1777l d35573526d (code), BUILD_TESTING=1 build in /build/.dev-loop-tests of wow-i1777l-builder (dev-loop cmake arguments plus -DBUILD_TESTING=1, TOOLS=0)
+tests binary at slice/i1777l 64d5a6671a (code), BUILD_TESTING=1 build in /build/.dev-loop-tests of wow-i1777l-builder (run as uid 1000, the dev-loop builder user)
 $ ./bin/Release/bin/tests
-All tests passed (3350 assertions in 213 test cases)
+All tests passed (3365 assertions in 214 test cases)
 
-whole worldserver: ./dev-loop.sh --stack i1777l built and deployed it (warnings as errors); running revision ok: i1777l runs 6acdd1a4fc89+ (the d35573526d code before its commit); wave 2 ran on it
+whole worldserver: ./dev-loop.sh --stack i1777l --force built and deployed it (warnings as errors); running revision ok: i1777l runs 64d5a6671af5 (its tree HEAD); the focus wave ran on it
