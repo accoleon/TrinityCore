@@ -109,7 +109,8 @@ TC_GAME_API uint8 MoveOwnerRank(MoveOwner owner);
 TC_GAME_API char const* MoveOwnerName(MoveOwner owner);
 /// Whether a live claim of \a owner refuses \a asker: the rank, less the chases that today still replace the soak,
 /// intercept, arena, hazard and tank swap moves, and the run's moves, which stand down through BotDungeonMgr's movementOverridden.
-TC_GAME_API bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker);
+/// \a carriedHold: the hazard owner is a bearer waiting at its drop for its dispel, which those chases do not replace either.
+TC_GAME_API bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold = false);
 
 /// PlayerAI-driven controller for a server-side bot.
 ///
@@ -282,6 +283,8 @@ public:
     bool ClaimMove(MoveOwner owner, char const* caller, uint32 untilMs);
     void ReleaseMove(MoveOwner owner, char const* why = "ended");
     bool MayMove(MoveOwner asker, char const* caller);
+    /// A bearer of an encounter's carried aura (a `dispel_min` rule) that waits at its drop until the dispel lands or the aura ends.
+    bool CarriedKeepsFeet() const;
     MoveOwner MoveOwnerHeld() const { return _moveOwner; }
     /// `MayMove` for any player: true for a player that is not a bot.
     static bool MayMoveBot(Player* bot, MoveOwner asker, char const* caller);

@@ -135,6 +135,7 @@ namespace BotOrder
             case Reason::Hazard:           return "hazard";
             case Reason::NoCharge:         return "no_charge";
             case Reason::Sated:            return "sated";
+            case Reason::Held:             return "held";
         }
         return "unknown";
     }
