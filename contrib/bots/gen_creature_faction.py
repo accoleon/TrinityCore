@@ -30,12 +30,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
-for cand in (REPO, REPO.parents[2] if len(REPO.parents) > 2 else REPO, Path("/home/accoleon/wowmidnight")):
-    if (cand / "dev-tools/wowdb2").is_dir():
-        sys.path.insert(0, str(cand / "dev-tools/wowdb2"))
-        ROOT = cand
-        break
+from wowroot import REPO as ROOT  # noqa: E402
+sys.path.insert(0, str(ROOT / "dev-tools/wowdb2"))
 from wowdb2.db2 import DB2            # noqa: E402
 from wowdb2.tables import Field, Table, TABLES  # noqa: E402
 

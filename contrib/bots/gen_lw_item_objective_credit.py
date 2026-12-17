@@ -31,7 +31,7 @@ import subprocess
 from collections import defaultdict
 from pathlib import Path
 
-REPO = Path("/home/accoleon/wowmidnight")
+from wowroot import REPO  # noqa: E402
 CUSTOM_MIN = 9000000
 ID_BASE = 9500          # generated smart_scripts ids per source: ID_BASE .. ID_LAST
 ID_LAST = 9599

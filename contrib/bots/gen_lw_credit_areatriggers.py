@@ -29,7 +29,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("/home/accoleon/wowmidnight")
+from wowroot import REPO  # noqa: E402
 ID_BASE = 99451001
 ID_LAST = 99459999
 NEAR = 10.0

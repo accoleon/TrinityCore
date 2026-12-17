@@ -42,7 +42,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("/home/accoleon/wowmidnight")
+from wowroot import REPO  # noqa: E402
 
 EXPANSIONS = {
     # name: (guide name fragment, first id, last id, header label, ranges ignored when counting spawns)
