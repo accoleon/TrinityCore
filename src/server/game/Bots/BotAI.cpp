@@ -10121,6 +10121,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     float y = 0.0f;
     BotHazard::EscapeKind chosenKind = BotHazard::EscapeKind::Refused;
     bool sweepUrgent = false;          // the escape is from a sweeping beam that catches the bot at its run speed
+    Optional<BotHazard::Hazard> sweepHold;  // a sweep the bot escaped and holds its spot against when nothing else moves it
     uint32 chosenCandidates = 0;
     uint32 chosenSafe = 0;
     float chosenVictimYd = 0.0f;
@@ -10271,22 +10272,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
                     .Real("progress_deg", candidate->SweepProgress * 180.0f / float(M_PI)).Real("catch_s", sweepResult.CatchSec)
                     .Real("spot_x", spotX).Real("spot_y", spotY).Bool("usable", usable).Emit();
             };
-            // A bot that escaped the sweep holds where it stands while it is near its edge: its own walks (the melee chase
-            // round the caster, its stand spot) would take it back into the part still to be swept.
+            // A bot that escaped the sweep holds where it stands while it is near its edge and no other hazard needs a walk:
+            // its own walks (the melee chase round the caster, its stand spot) would take it back into the part still to be
+            // swept.
             if (sweepResult.Points.empty() && sweepResult.NearEdge && _hazardAvoidActive && candidate->SameAs(_hazardSource, _hazardSpot))
-            {
-                threat = candidate;
-                x = me->GetPositionX();
-                y = me->GetPositionY();
-                chosenKind = BotHazard::EscapeKind::Ring;
-                chosenCandidates = 0;
-                chosenSafe = 0;
-                chosenKeepsPosture = false;
-                chosenHoldRelaxed = true;
-                _hazardHoldLimit = std::numeric_limits<float>::max();
-                logSweep(x, y, true);
-                break;
-            }
+                sweepHold = *candidate;
             if (sweepResult.Points.empty())
             {
                 logSweep(0.0f, 0.0f, true);
@@ -10603,6 +10593,20 @@ bool BotAI::UpdateCombatHazardAvoidance()
     }
 
     _hazardRefusedLogged = std::move(refusedNow);
+
+    // No other hazard moves the bot: one that escaped a sweep holds where it stands near the sweep's edge.
+    if (!threat && sweepHold)
+    {
+        threat = &*sweepHold;
+        x = me->GetPositionX();
+        y = me->GetPositionY();
+        chosenKind = BotHazard::EscapeKind::Ring;
+        chosenCandidates = 0;
+        chosenSafe = 0;
+        chosenKeepsPosture = false;
+        chosenHoldRelaxed = true;
+        _hazardHoldLimit = std::numeric_limits<float>::max();
+    }
 
     if (!threat)
     {
