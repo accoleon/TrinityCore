@@ -2959,8 +2959,11 @@ BotHazard::SweepEscapeResult BotHazard::SweepEscape(SweepQuery const& query)
             float const qr = std::max(std::sqrt(qx * qx + qy * qy), 1.0f);
             if (qr > query.Reach + query.Clearance)
                 continue;
+            // No torrent before the beam starts: a spot passed by then is not hit.
             float const t = walkYd * f / speed;
-            float const beam = std::min(p + rate * std::max(t - startsIn, 0.0f), query.TotalRad);
+            if (t < startsIn)
+                continue;
+            float const beam = std::min(p + rate * (t - startsIn), query.TotalRad);
             float const qu = WrapAngle(query.Turn * (std::atan2(qy, qx) - query.StartBearing) - beam);
             if (std::fabs(qu) <= halfAt(qr))
                 return true;

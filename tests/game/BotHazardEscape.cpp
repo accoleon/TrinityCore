@@ -353,10 +353,14 @@ TEST_CASE("Sweep escape: a box beam standing at its start is left sideways behin
     CHECK(result.Place == SweepPlace::Ahead);
     CHECK(result.RunSpeedClear);
     REQUIRE_FALSE(result.Points.empty());
-    // Behind the start edge (clockwise of it), about the box's width plus the clearance away, not round the sweep.
+    // Out past the reach or behind the start edge (clockwise of it), a short step either way, not round the sweep.
     std::pair<float, float> const first = result.Points.front();
-    CHECK(first.second < -7.0f);
+    CHECK((first.second < -7.0f || std::hypot(first.first, first.second) > 77.0f));
     CHECK(std::hypot(first.first - 70.0f, first.second) < 12.0f);
+    bool behindOffered = false;
+    for (std::pair<float, float> const& point : result.Points)
+        behindOffered = behindOffered || (point.second < -7.0f && std::hypot(point.first - 70.0f, point.second) < 12.0f);
+    CHECK(behindOffered);
 
     // A bot 30 yd out at 25 degrees ahead, the beam 1 s into its turn at run speed 7: the beam turns 13.6 degrees a second,
     // 7 yd a second at 30 yd, and catches the walk across; at 1.6 times the speed one walk clears.
