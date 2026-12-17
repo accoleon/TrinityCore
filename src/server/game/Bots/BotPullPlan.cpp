@@ -96,8 +96,9 @@ namespace BotPullPlan
             switch (position)
             {
                 case BotOrder::PositionRole::Tank: return role == Role::Tank;
-                // A tank that does not hold the boss stands on the melee rim.
-                case BotOrder::PositionRole::Melee: return role == Role::Melee || role == Role::Tank;
+                // A tank that does not hold the boss stands on the melee rim, and so does a healer whose combat posture
+                // turns to melee (a Holy Paladin), before the pull or during it.
+                case BotOrder::PositionRole::Melee: return role == Role::Melee || role == Role::Tank || role == Role::Healer;
                 case BotOrder::PositionRole::Ranged: return role == Role::Ranged;
                 case BotOrder::PositionRole::Healer: return role == Role::Healer;
                 // A stand pair's spot is every member's stand of the phase, whatever its role.
@@ -391,7 +392,7 @@ namespace BotPullPlan
             {
                 std::vector<MemberDef const*> of;
                 for (MemberDef const& member : in.Members)
-                    if (member.Alive && member.StandAs.value_or(member.RoleOf) == role)
+                    if (member.Alive && member.RoleOf == role)
                         of.push_back(&member);
                 std::stable_sort(of.begin(), of.end(), [](MemberDef const* a, MemberDef const* b) { return a->Name < b->Name; });
                 for (std::size_t i = 0; i < of.size(); ++i)

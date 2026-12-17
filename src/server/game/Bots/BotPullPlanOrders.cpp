@@ -289,14 +289,6 @@ namespace
                 }
             else
                 member.RoleOf = sBotRotationMgr->IsPartyHealer(player) ? BotPullPlan::Role::Healer : BotPullPlan::Role::Ranged;
-            // A healer's stand is planned where the position planner places it: by its combat posture (a melee healer).
-            if (member.RoleOf == BotPullPlan::Role::Healer && sBotMgr->IsBotLoggedIn(player->GetGUID()))
-                switch (BotAI::ResolveCombatPosture(player))
-                {
-                    case BotAI::CombatPosture::Melee: member.StandAs = BotPullPlan::Role::Melee; break;
-                    case BotAI::CombatPosture::Healer: break;
-                    default: member.StandAs = BotPullPlan::Role::Ranged; break;
-                }
             if (sBotMgr->IsBotLoggedIn(player->GetGUID()))
             {
                 uint32 left = 0, recovery = 0;
