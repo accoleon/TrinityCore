@@ -465,6 +465,15 @@ namespace
     constexpr uint32 BOT_DUNGEON_PREPULL_COUNTDOWN_S = 5;
     /// A countdown that never reaches its end (the puller is stuck between holds) is dropped after this long.
     constexpr uint32 BOT_DUNGEON_PREPULL_STALE_MS = 30000;
+    /// The pre-pull spots of a boss the guide walks into: ranged and healers this far behind the melee edge, members of a
+    /// band this far apart, the height a spot may differ from the puller's hold, the arrival test, and how long past the
+    /// countdown the spot holds a member not yet in combat.
+    constexpr float BOT_DUNGEON_PREPULL_RANGED_BACK_YD = 4.0f;
+    constexpr float BOT_DUNGEON_PREPULL_HEALER_BACK_YD = 7.0f;
+    constexpr float BOT_DUNGEON_PREPULL_SPOT_SPACING_YD = 2.0f;
+    constexpr float BOT_DUNGEON_PREPULL_SPOT_DZ = 3.0f;
+    constexpr float BOT_DUNGEON_PREPULL_SPOT_ARRIVED_YD = 1.0f;
+    constexpr uint32 BOT_DUNGEON_PREPULL_SPOT_GRACE_MS = 1500;
     /// The longest the puller waits, before a countdown, for the members' combat from the last pack to end.
     constexpr uint32 BOT_DUNGEON_PREPULL_SETTLE_MS = 12000;
     /// How far past a boss's aggro radius the puller starts the pre-pull phase of a boss the guide walks into.
@@ -2339,6 +2348,7 @@ bool BotDungeonMgr::PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 n
     {
         run.PrePullBoss = boss->GetGUID();
         run.PrePullStartMs = now ? now : 1;
+        run.PrePullSpots.clear();
         run.PrePullEndMs = run.PrePullStartMs + BOT_DUNGEON_PREPULL_COUNTDOWN_S * IN_MILLISECONDS;
         // The puller's opening at the countdown's end puts the boss, and with the encounter the raid, in combat: the openers
         // land just after it.
@@ -2378,6 +2388,115 @@ bool BotDungeonMgr::PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 n
     run.PrePullDone = boss->GetGUID();
     run.PrePullEndMs = 0;
     return false;
+}
+
+namespace
+{
+    char const* MemberRole(Player* bot);
+}
+
+bool BotDungeonMgr::PrePullOwnsMovement(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || !entry.Member() || entry->MapId != bot->GetMapId())
+        return false;
+    Run& run = *entry;
+    uint32 const now = getMSTime();
+    if (!run.PrePullWalkIn || run.PrePullBoss.IsEmpty() || !run.PrePullEndMs || run.Wipe || run.Ending
+        || run.Tank == bot->GetGUID() || int32(now - run.PrePullEndMs) > int32(BOT_DUNGEON_PREPULL_SPOT_GRACE_MS))
+        return false;
+    Creature* const boss = ObjectAccessor::GetCreature(*bot, run.PrePullBoss);
+    if (!boss || !boss->IsAlive() || boss->IsInCombat())
+        return false;
+
+    auto spot = run.PrePullSpots.find(bot->GetGUID());
+    if (spot == run.PrePullSpots.end())
+    {
+        // The member's band: melee and tanks on the edge, ranged and healers a few yards behind them; its place in the
+        // band is its slot among the members of its band, alternating either side of the puller's bearing.
+        char const* const role = MemberRole(bot);
+        bool const melee = !strcmp(role, "melee") || !strcmp(role, "tank");
+        float const backYd = melee ? 0.0f : !strcmp(role, "healer") ? BOT_DUNGEON_PREPULL_HEALER_BACK_YD : BOT_DUNGEON_PREPULL_RANGED_BACK_YD;
+        uint32 slot = 0;
+        if (Group* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (member == bot)
+                    break;
+                if (!member || member->GetGUID() == run.Tank)
+                    continue;
+                char const* const other = MemberRole(member);
+                if ((!strcmp(other, "melee") || !strcmp(other, "tank")) == melee && (melee || !strcmp(other, role)))
+                    ++slot;
+            }
+
+        float const cx = run.PrePullCentreX;
+        float const cy = run.PrePullCentreY;
+        float const holdR = std::hypot(run.PrePullHoldX - cx, run.PrePullHoldY - cy);
+        float const bearing = std::atan2(run.PrePullHoldY - cy, run.PrePullHoldX - cx);
+        int32 const side = (slot % 2) ? -1 : 1;
+        float const offsetYd = float((slot + 1) / 2) * BOT_DUNGEON_PREPULL_SPOT_SPACING_YD * float(side);
+        float const angle = bearing + (holdR > 1.0f ? offsetYd / holdR : 0.0f);
+        Map* const map = bot->GetMap();
+
+        // Inward from the hold's radius along the member's bearing while the spot stays clear of every un-engaged
+        // creature's aggro radius and its margin (`ClearOfUnengaged`), then back by the band's yards.
+        std::array<float, 3> best = { run.PrePullHoldX, run.PrePullHoldY, run.PrePullHoldZ };
+        bool found = false;
+        float edgeR = holdR;
+        for (float r = holdR; r >= 2.0f; r -= 1.0f)
+        {
+            float const x = cx + std::cos(angle) * r;
+            float const y = cy + std::sin(angle) * r;
+            float const z = map->GetHeight(bot->GetPhaseShift(), x, y, run.PrePullHoldZ + 4.0f, true, 10.0f);
+            if (!std::isfinite(z) || z <= INVALID_HEIGHT || std::fabs(z - run.PrePullHoldZ) > BOT_DUNGEON_PREPULL_SPOT_DZ)
+                break;
+            Creature* nearest = nullptr;
+            float margin = 0.0f;
+            if (!ClearOfUnengaged(bot, run, x, y, z, nearest, margin))
+                break;
+            edgeR = r;
+            found = true;
+        }
+        if (found)
+        {
+            float const r = std::min(holdR, edgeR + backYd);
+            float const x = cx + std::cos(angle) * r;
+            float const y = cy + std::sin(angle) * r;
+            float const z = map->GetHeight(bot->GetPhaseShift(), x, y, run.PrePullHoldZ + 4.0f, true, 10.0f);
+            if (std::isfinite(z) && z > INVALID_HEIGHT)
+                best = { x, y, z };
+        }
+        spot = run.PrePullSpots.emplace(bot->GetGUID(), best).first;
+        RunRow("pull", "prepull_spot", bot, run.Group, run.InstanceId).Str("role", role).UInt("slot", slot)
+            .Bool("found", found).Real("centre_yd", std::hypot(best[0] - cx, best[1] - cy)).Real("hold_centre_yd", holdR)
+            .Real("boss_yd", boss->GetExactDist2d(best[0], best[1])).Real("walk_yd", bot->GetExactDist2d(best[0], best[1]))
+            .Real("x", best[0]).Real("y", best[1]).Real("z", best[2]).Emit();
+    }
+
+    std::array<float, 3> const& at = spot->second;
+    MotionMaster* const motion = bot->GetMotionMaster();
+    if (bot->GetExactDist2d(at[0], at[1]) > BOT_DUNGEON_PREPULL_SPOT_ARRIVED_YD)
+    {
+        if ((motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || !bot->isMoving())
+            && BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_prepull_spot"))
+            motion->MovePoint(0, at[0], at[1], at[2], true);
+    }
+    else
+    {
+        MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        if (active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE || active == CHASE_MOTION_TYPE)
+        {
+            motion->MoveIdle();
+            bot->StopMoving();
+        }
+        BotAI::FaceForAction(bot, boss);
+    }
+    return true;
 }
 
 bool BotDungeonMgr::PrePullOf(Player* bot, ObjectGuid& boss, uint32& landMs) const
@@ -5039,6 +5158,15 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 if (!boss || !IsEncounterBoss(boss) || boss->IsInCombat() || run.PrePullDone == boss->GetGUID()
                     || bot->GetExactDist2d(boss) > AggroRadius(boss, bot) + BOT_DUNGEON_PREPULL_REACH_YD)
                     continue;
+                if (run.PrePullBoss != boss->GetGUID() || !run.PrePullEndMs)
+                {
+                    run.PrePullWalkIn = killStep->HasWorldCoordinate;
+                    run.PrePullCentreX = killStep->HasWorldCoordinate ? killStep->WorldX : boss->GetPositionX();
+                    run.PrePullCentreY = killStep->HasWorldCoordinate ? killStep->WorldY : boss->GetPositionY();
+                    run.PrePullHoldX = bot->GetPositionX();
+                    run.PrePullHoldY = bot->GetPositionY();
+                    run.PrePullHoldZ = bot->GetPositionZ();
+                }
                 if (PrePullHolds(bot, run, boss, now, movementOverridden))
                 {
                     run.GuideProgressMs = now;
@@ -5522,6 +5650,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // A boss pull opens after the pre-pull phase: the countdown, the members' openers timed to land at the pull.
     if (std::string_view(picker) != "engaged")
         if (Creature* const boss = target->ToCreature(); boss && IsEncounterBoss(boss) && !boss->IsInCombat()
+            && ((run.PrePullBoss == boss->GetGUID() && run.PrePullEndMs) || !(run.PrePullWalkIn = false))
             && PrePullHolds(bot, run, boss, now, movementOverridden))
         {
             if (run.Guided)

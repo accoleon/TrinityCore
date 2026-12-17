@@ -310,6 +310,9 @@ public:
     /// or the spent `Bot.Dungeon.ConjureHoldSeconds`.
     /// A member walking to or standing at an instance-entry quest giver (`UpdateEntryQuests`) is held the same way.
     bool ConjureOwnsMovement(Player* bot) const;
+    /// During the countdown of a boss the guide walks into, a member (not the puller) walks to its pre-pull spot at the
+    /// edge of the boss's aggro radius and stands there: true while the countdown owns its movement (it moves it).
+    bool PrePullOwnsMovement(Player* bot);
 
     /// The shelter phase of an instance hazard the instance script reports (`InstanceScript::GetBotShelterState`):
     /// whether the run of \a bot is moving its members into shelter or holding them there, and \a bot stands in the
@@ -782,6 +785,16 @@ private:
         uint32 PrePullEndMs = 0;
         uint32 PrePullLandMs = 0;
         ObjectGuid PrePullDone;
+        /// A countdown on a boss the guide walks into (`PrePullWalkIn`): the members walk to the edge of the un-engaged
+        /// creatures' aggro radii toward the kill step's point (`PrePullCentreX/Y`), on the side the puller holds
+        /// (`PrePullHoldX/Y/Z`), one spot each (`PrePullSpots`, `PrePullOwnsMovement`).
+        bool PrePullWalkIn = false;
+        float PrePullCentreX = 0.0f;
+        float PrePullCentreY = 0.0f;
+        float PrePullHoldX = 0.0f;
+        float PrePullHoldY = 0.0f;
+        float PrePullHoldZ = 0.0f;
+        std::map<ObjectGuid, std::array<float, 3>> PrePullSpots;
         /// The boss whose pre-pull waits for the members' combat to end, and since when.
         ObjectGuid PrePullSettleBoss;
         uint32 PrePullSettleMs = 0;
