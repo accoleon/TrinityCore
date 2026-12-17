@@ -1962,15 +1962,35 @@ namespace BotRotationDsl
             return false;
         }
 
+        /// Whether \a spellId, cast by \a bot, takes an aura of \a type off: one of its dispel effects covers the type with a
+        /// value above zero after the bot's spell mods, the count `Spell::EffectDispel` removes (Cleanse 4987 covers Poison
+        /// and Disease only with Improved Cleanse, Nature's Cure 88423 Curse and Poison only with Improved Nature's Cure).
+        /// A spell with no dispel effect, or none named, does not narrow the walk.
+        bool SpellRemovesType(Player* bot, uint32 spellId, DispelType type)
+        {
+            SpellInfo const* const info = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+            if (!info || !info->HasEffect(SPELL_EFFECT_DISPEL))
+                return true;
+            for (SpellEffectInfo const& effect : info->GetEffects())
+                if (effect.IsEffect(SPELL_EFFECT_DISPEL) && (SpellInfo::GetDispelMask(DispelType(effect.MiscValue)) & (1u << type))
+                    && bot->ApplyEffectModifiers(info, effect.EffectIndex, effect.CalcValue(bot, nullptr, nullptr)) > 0.0)
+                    return true;
+            return false;
+        }
+
         /// The first party member in \a order's dispel walk that carries a debuff of that type
-        /// (`DispelTarget`/`DispelTargetWithPriority`): the ordered `dispel_candidate` scan.
-        Unit* FindDispelTarget(Player* bot, std::initializer_list<DispelType> order)
+        /// (`DispelTarget`/`DispelTargetWithPriority`): the ordered `dispel_candidate` scan. With \a spellId (the row's
+        /// dispel) the walk skips a type that spell does not remove for the bot.
+        Unit* FindDispelTarget(Player* bot, std::initializer_list<DispelType> order, uint32 spellId = 0)
         {
             Group* const group = bot->GetGroup();
             if (!group)
                 return nullptr;
 
             for (DispelType const type : order)
+            {
+                if (!SpellRemovesType(bot, spellId, type))
+                    continue;
                 for (GroupReference const& reference : group->GetMembers())
                 {
                     Player* const member = reference.GetSource();
@@ -1984,6 +2004,7 @@ namespace BotRotationDsl
                     if (HasDebuffOfType(member, type))
                         return member;
                 }
+            }
             return nullptr;
         }
 
@@ -2338,7 +2359,13 @@ namespace BotRotationDsl
                     return Value::Num(maxHealth ? int64(sBotHealPredict->Read(bot->GetGUID()).Damage * 100 / maxHealth) : 0);
                 }
                 case G_HasPet:              return Value::Num(bot->GetPet() && bot->GetPet()->IsAlive() ? 1 : 0);
-                case G_SelfDispellable:     return Value::Num(node.Args.empty() ? 0 : (HasDebuffOfType(bot, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
+                case G_SelfDispellable:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    DispelType const type = DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    return Value::Num(SpellRemovesType(bot, ctx.StepSpell, type) && HasDebuffOfType(bot, type) ? 1 : 0);
+                }
                 case G_MapId:               return Value::Num(int64(bot->GetMapId()));
                 case G_AoePreference:       return Value::Num(sConfigMgr->GetBoolDefault("Bot.Rotation.AoePreference", true) ? 1 : 0);
                 // `role` as an element field: with no element the name answers the bot's own
@@ -2775,7 +2802,7 @@ namespace BotRotationDsl
                     if (node.Args.empty())
                         return Value::Unit_(ctx.UnitFor(TargetKind::DispelCandidate));
                     DispelType const type = DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)));
-                    return Value::Unit_(FindDispelTarget(bot, { type }));
+                    return Value::Unit_(FindDispelTarget(bot, { type }, ctx.StepSpell));
                 }
                 case G_LowestManaCaster:    return Value::Unit_(ctx.UnitFor(TargetKind::LowestManaAlly));
                 case G_InBattleground:      return Value::Num(bot->InBattleground() ? 1 : 0);
@@ -3277,14 +3304,14 @@ namespace BotRotationDsl
                     Unit* const caster = ctx.UnitFor(TargetKind::Interruptible);
                     return Value::Unit_(caster ? caster : ctx.UnitFor(TargetKind::Attacker));
                 }
-                case G_DispelTarget:        return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_CURSE, DISPEL_POISON }));
-                case G_DispelCurse:         return Value::Unit_(FindDispelTarget(bot, { DISPEL_CURSE }));
-                case G_DispelCursePoison:   return Value::Unit_(FindDispelTarget(bot, { DISPEL_CURSE, DISPEL_POISON }));
-                case G_DispelDiseasePoison: return Value::Unit_(FindDispelTarget(bot, { DISPEL_DISEASE, DISPEL_POISON }));
-                case G_DispelDiseasePoisonMagic: return Value::Unit_(FindDispelTarget(bot, { DISPEL_DISEASE, DISPEL_POISON, DISPEL_MAGIC }));
-                case G_DispelMagicCurse:    return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_CURSE }));
-                case G_DispelMagicDiseasePoison: return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_DISEASE, DISPEL_POISON }));
-                case G_DispelMagicPoison:   return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_POISON }));
+                case G_DispelTarget:        return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_CURSE, DISPEL_POISON }, ctx.StepSpell));
+                case G_DispelCurse:         return Value::Unit_(FindDispelTarget(bot, { DISPEL_CURSE }, ctx.StepSpell));
+                case G_DispelCursePoison:   return Value::Unit_(FindDispelTarget(bot, { DISPEL_CURSE, DISPEL_POISON }, ctx.StepSpell));
+                case G_DispelDiseasePoison: return Value::Unit_(FindDispelTarget(bot, { DISPEL_DISEASE, DISPEL_POISON }, ctx.StepSpell));
+                case G_DispelDiseasePoisonMagic: return Value::Unit_(FindDispelTarget(bot, { DISPEL_DISEASE, DISPEL_POISON, DISPEL_MAGIC }, ctx.StepSpell));
+                case G_DispelMagicCurse:    return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_CURSE }, ctx.StepSpell));
+                case G_DispelMagicDiseasePoison: return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_DISEASE, DISPEL_POISON }, ctx.StepSpell));
+                case G_DispelMagicPoison:   return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_POISON }, ctx.StepSpell));
                 // `max_hp` overload: with no element it is the bot's own (the element's is
                 // `ElementField`, which `Evaluate` reaches first inside `any`/`count`).
                 case G_ElemMaxHp:           return Value::Num(int64(bot->GetMaxHealth()));

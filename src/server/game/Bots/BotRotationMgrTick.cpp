@@ -4886,8 +4886,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 
         // A generic `at <pointer-gate>` / `at first(...)` target carries its gate expression on the
         // action; a named target resolves through the cached `UnitFor`.
+        // The target's gate reads the row's spell: a dispel walk skips a type the row's dispel does not remove.
+        ctx.StepSpell = action.SpellId;
         Unit* target = action.TargetExpr ? BotRotationDsl::ResolveUnitGate(*action.TargetExpr, ctx)
                                          : ctx.UnitFor(action.Target);
+        ctx.StepSpell = 0;
         // An interrupt rule's kick goes to the cast the bot is assigned, not only its victim's.
         if (RuleIsInterruptAction(rule))
             if (Unit* const assigned = AssignedKickCaster(bot))
