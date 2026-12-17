@@ -31,3 +31,16 @@ $ observe i1823st console 'bots walkcheck Kiatoxp 373.61 47.84 529.56 376.43 49.
 walkcheck map 3004 (373.6,47.8,529.6) -> (376.4,49.3,524.8) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=7 probes=9 rays=15 max_below=1.46 max_above=1.94 hit=(0.0,0.0,0.0) slides=0 us=53.2 grids_loaded=1
 $ observe i1823st console 'bots walkcheck Kiatoxp 375.61 39.14 531.45 378.77 39.65 526.38 drop'
 walkcheck map 3004 (375.6,39.1,531.5) -> (378.8,39.7,526.4) drop: verdict=head_hit validated=1 segment=1 at=(377.6,39.5) ground_z=525.1 line_z=528.3 detail=1.88 steps=4 probes=14 rays=17 max_below=1.14 max_above=0.00 hit=(377.3,39.4,530.0) slides=0 us=75.5 grids_loaded=1
+# second link set (666306acef): the (360, 38, 524) link's far mouth, the (356, 43, 527) link, the floor island's walk link
+$ observe i1823st console 'bots walkcheck Thaedrelxv 359.6 38.2 524.0 358.0 34.0 516.0 drop'
+walkcheck map 3004 (359.6,38.2,524.0) -> (358.0,34.0,516.0) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=9 probes=13 rays=19 max_below=1.28 max_above=2.30 hit=(0.0,0.0,0.0) slides=0 us=65.0 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxv 359.1 38.0 521.9 358.0 34.0 516.0 drop'
+walkcheck map 3004 (359.1,38.0,521.9) -> (358.0,34.0,516.0) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=9 probes=12 rays=19 max_below=1.71 max_above=2.20 hit=(0.0,0.0,0.0) slides=0 us=57.3 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxv 358.7 37.6 521.3 358.0 34.0 516.0 drop'
+walkcheck map 3004 (358.7,37.6,521.3) -> (358.0,34.0,516.0) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=8 probes=11 rays=17 max_below=1.31 max_above=2.26 hit=(0.0,0.0,0.0) slides=0 us=56.0 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxv 360.3 38.1 524.9 358.0 34.0 516.0 drop'
+walkcheck map 3004 (360.3,38.1,524.9) -> (358.0,34.0,516.0) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=10 probes=13 rays=21 max_below=1.74 max_above=2.57 hit=(0.0,0.0,0.0) slides=0 us=71.2 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxv 356.3 42.7 527.0 358.0 36.0 516.5 drop'
+walkcheck map 3004 (356.3,42.7,527.0) -> (358.0,36.0,516.5) drop: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=14 probes=18 rays=29 max_below=2.42 max_above=0.75 hit=(0.0,0.0,0.0) slides=1 us=86.0 grids_loaded=1
+$ observe i1823st console 'bots walkcheck Thaedrelxv 367.3 28.8 516.4 366.0 24.0 518.0 walk'
+walkcheck map 3004 (367.3,28.8,516.4) -> (366.0,24.0,518.0) walk: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=10 probes=23 rays=45 max_below=0.73 max_above=0.40 hit=(0.0,0.0,0.0) slides=6 us=87.7 grids_loaded=1

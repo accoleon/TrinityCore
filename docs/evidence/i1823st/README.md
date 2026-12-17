@@ -32,3 +32,30 @@ more than 15 s (last known position, 1 s grid), and `navlink approach` rows endi
 
 No raid of the 15 left a member on the Soulcoil ledges after Nek'zali: no dungeon `navlink` row in any, so the drop
 crossing itself is shown by the walkcheck reads, not by an organic crossing.
+
+## Round 2: walkable ways off the Tail Whip landings; the teleport as the last resort
+
+The Writhing Behemoth's Tail Whip (1299461) is SpellEffect 144 (knock back to dest) with misc value 75 and base points
+300 (speed xy 7.5, speed z 30), radius 8 yd (SpellRadius 14) round the caster, every enemy: the `knockback started` rows
+carry exactly those speeds with the Behemoth's position as the origin, so the bots are thrown as retail players standing
+in the same place would be. The melee behind it land on the altar's east slopes (off the navmesh), on a closed ledge
+island (x 364-377, y 36-52, z 527-533), on a floor island east of the altar (x 367-380, y 24-32, z 517), and four of 39 in
+the Deadly Venom pool (liquid 1256, level 501.5) under the altar's edge.
+
+- `navlinks-blood-altar-report.txt` (dev-tools/nav-links on the migration) and `walkcheck-blood-altar-links.txt`
+  (`.bots walkcheck ... drop` from the landing spots): the links of
+  `sql/updates/characters/master/2026_12_16_08_characters_bot_nav_link_venomous_abyss_blood_altar_knockback.sql`.
+  Their far mouths reach the raid's floor (nav-links NORMAL from (358.4, 6.7, 516.4)). `flood.py`: the navmesh island
+  flood used to find the islands (the pool's islands at z 501-507 are closed; the nearest floor is 13.9 yd above them).
+- `r2a-qrstu-route.txt` (059ba7fec4, first link set, stopped before the twins): the links were crossed (`altar nav-link
+  crossings`), but the 10 s cut teleport took members at landings no link covered.
+- `r2b-vwxyz-route.txt` (666306acef, the final binary): the check's five raids.
+
+Result of the check (`r2b-vwxyz-route.txt`, raids v-z 150-240 s past Nek'zali, stopped there at the run's time budget):
+the altar links were crossed in v, w, x, y (`altar nav-link crossings`: links 255, 256, 259, 260, 262 from the slopes and
+the island) and v had no teleport. Four `cut` teleports remain at the altar, one per raid in w, x, y, z: two from the
+Deadly Venom pool (346, 33, 502) and (350, 46, 503), which has no way up, and two from new landing spots on the west
+side (342, 47, 523) and (341, 43, 518), which no link covers. Each of those members held the walk 11-15 s until the
+15 s teleport. In w, Brebroularxw stood at (362.5, 40.1, 535.7), 2.6 yd from the (361.1, 41.0, 533.7) mouth (radius
+2.5), for about 75 s while the lead held: no stall or cut teleport fired. It left later in combat by the steer
+`floor_exit` and link 262 (`r2b-brebroularxw-ledge-rows.txt`).
