@@ -3205,6 +3205,10 @@ void BotAI::UpdateSpacing(uint32 now)
     if (sBotDungeonMgr->ConjureOwnsMovement(me))
         return;
 
+    // A member walking to or standing on its pre-pull spot is not stepped aside.
+    if (sBotDungeonMgr->PrePullOwnsMovement(me))
+        return;
+
     // A member holding its shelter from an instance hazard is not stepped aside out of it.
     if (sBotDungeonMgr->ShelterOwnsMovement(me))
         return;
@@ -3604,6 +3608,10 @@ void BotAI::UpdateInstanceParty()
     // Soulwell to take from it, or a placer standing still to cast it - the
     // run's first gather owns its movement until the take / the place.
     if (sBotDungeonMgr->ConjureOwnsMovement(me))
+        return;
+
+    // During the countdown of a boss the guide walks into, the member stands on its pre-pull spot at the radius's edge.
+    if (sBotDungeonMgr->PrePullOwnsMovement(me))
         return;
 
     UpdateEncounterMarks();
