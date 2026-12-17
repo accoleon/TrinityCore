@@ -7002,7 +7002,18 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         }
     }
 
-    if (active && active->StepIn)
+    // An order taken in reach whose melee kicker has since drifted out of it (stepping out of a hazard, taking its spot
+    // behind its target) walks back in as a step-in does.
+    bool stepIn = active && active->StepIn;
+    if (active && !stepIn)
+    {
+        uint32 left = 0;
+        uint32 recovery = 0;
+        std::string why;
+        SpellInfo const* const kick = KickSpellOf(bot, left, recovery);
+        stepIn = kick && EvaluateKicker(bot, kick, caster, BotKickPlan::Diff(active->EndMs, nowMs), why) == KICK_STEP_IN;
+    }
+    if (active && stepIn)
     {
         StepInState state;
         bool begin = false;
