@@ -1,0 +1,20 @@
+== pull 1 Nek'zali the Soulcoiler kill 151s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 2 Nek'zali the Soulcoiler kill 135s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 3 Nek'zali the Soulcoiler kill 137s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 4 Nek'zali the Soulcoiler kill 145s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 5 Nek'zali the Soulcoiler kill 144s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 6 The Twin Fangs kill 186s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 7 The Twin Fangs wipe 269s deaths=27 in_combat_casts=7 accepted=2 declined=0 allowance=2 over_allowance=5 priority_violation=6 orders=0 issued=0 acked=0
+  cast t=102.8s raiser=Boushorthb target=Tukriachelkb role=healer dead_for=0.0s spell=391054 order=0 others_dead=-
+  cast t=102.9s raiser=Rasarrb target=Lougaemb role=dps dead_for=0.1s spell=391054 order=0 others_dead=dps+healer+healer
+  cast t=103.0s raiser=Haflaedrosb target=Livlab role=dps dead_for=0.1s spell=20484 order=0 others_dead=dps+healer+healer
+  cast t=103.5s raiser=Boushorthb target=Lougaemb role=dps dead_for=0.7s spell=391054 order=0 others_dead=dps+dps+healer+healer
+  cast t=103.8s raiser=Gortrudeb target=Lougaemb role=dps dead_for=0.9s spell=20484 order=0 others_dead=dps+dps+healer+healer+healer
+  cast t=104.4s raiser=Vlaetheikb target=Rasarrb role=dps dead_for=1.1s spell=20484 order=0 others_dead=dps+dps+healer+healer+healer
+  cast t=216.0s raiser=Traefoumianb target=Boushorthb role=dps dead_for=111.0s spell=20484 order=0 others_dead=dps+dps+dps+dps+dps+dps+dps+dps+dps+dps+dps+dps+dps+dps+healer+healer+healer+tank
+== pull 8 The Twin Fangs kill 169s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 9 The Twin Fangs kill 182s deaths=0 in_combat_casts=0 accepted=0 declined=0 allowance=1 over_allowance=0 priority_violation=0 orders=0 issued=0 acked=0
+== pull 10 The Twin Fangs kill 190s deaths=4 in_combat_casts=2 accepted=1 declined=0 allowance=1 over_allowance=1 priority_violation=0 orders=0 issued=0 acked=0
+  cast t=162.5s raiser=Traefoumian target=Boushorth role=dps dead_for=Nones spell=20484 order=0 others_dead=dps+dps+dps
+  cast t=162.9s raiser=Vlaetheik target=Sashegeln role=dps dead_for=0.4s spell=20484 order=0 others_dead=dps+dps+dps
+== total pulls=10 deaths=31 casts=9 accepted=3 declined=0 over_allowance=6 priority_violation=6 orders=0 acked=0

@@ -1,0 +1,9 @@
+tests binary at slice/i1780a (working tree after the fix), BUILD_TESTING=1 build in /build/.dev-loop-tests of wow-i1780a-builder (dev-loop's cmake arguments plus -DBUILD_TESTING=1, TOOLS=0)
+./bin/Release/bin/tests "[botbattleres],[botdefensive]"
+===============================================================================
+All tests passed (70 assertions in 10 test cases)
+
+./bin/Release/bin/tests
+===============================================================================
+All tests passed (3197 assertions in 194 test cases)
+
