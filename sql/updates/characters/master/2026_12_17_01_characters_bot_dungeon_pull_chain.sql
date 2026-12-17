@@ -2,7 +2,7 @@
 -- of a chain takes the chain's other living spawns; the tank walks to each while the party waits where the pull opened,
 -- and the party engages once every one of them fights it. Den of Nalorakk (map 2825): the Mythic+ reference LGJvDXd9Y24gfBR7#4's trash pulls as our packs' spawns,
 -- split at 40 yd seams (60 yd in the first dream pull and the Heart of Rage, 90 yd in the second dream pull); chain id = reference pull x 10 +
--- cluster rank (docs/evidence/i1777l/chain_from_packs.py, chain_seams.py).
+-- cluster rank (chain_from_packs.py and chain_seams.py in the slice evidence).
 CREATE TABLE IF NOT EXISTS `bot_dungeon_pull_chain` (
   `map_id` INT UNSIGNED NOT NULL,
   `chain` INT UNSIGNED NOT NULL,
