@@ -16,6 +16,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 6620326,
@@ -38,6 +39,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 6764929,
@@ -60,6 +62,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 6865792,
@@ -82,6 +85,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 6955079,
@@ -104,6 +108,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7017690,
@@ -133,6 +138,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 6666942,
@@ -155,6 +161,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 6815987,
@@ -177,6 +184,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 6912977,
@@ -199,6 +207,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 6996501,
@@ -221,6 +230,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7046466,
@@ -250,6 +260,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7008232,
@@ -272,6 +283,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7075401,
@@ -294,6 +306,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7107693,
@@ -316,6 +329,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7151758,
@@ -338,6 +352,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7192694,
@@ -367,6 +382,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7084440,
@@ -389,6 +405,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7137653,
@@ -408,10 +425,13 @@
      "planned_from": "no order; entry 23 plan",
      "kicked": "Gardrelvarly",
      "kick_row": 7175412,
-     "verdict": "other",
+     "verdict": "chained",
      "doubled": false,
      "wasted": 0,
-     "orders": []
+     "chained_from_row": 7175408,
+     "orders": [],
+     "planned_unspent": true,
+     "planned_order_end": []
     },
     {
      "cast_id": 82278,
@@ -424,6 +444,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7214069,
@@ -446,6 +467,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7244157,
@@ -475,6 +497,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": []
     },
     {
@@ -488,6 +511,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7454239,
@@ -510,6 +534,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7491807,
@@ -532,6 +557,7 @@
      "verdict": "planned",
      "doubled": false,
      "wasted": 0,
+     "chained_from_row": null,
      "orders": [
       {
        "row": 7529805,
@@ -551,10 +577,13 @@
      "planned_from": "no order; entry 42 plan",
      "kicked": "Gardrelvarlu",
      "kick_row": 7579400,
-     "verdict": "other",
+     "verdict": "chained",
      "doubled": false,
      "wasted": 0,
-     "orders": []
+     "chained_from_row": 7579396,
+     "orders": [],
+     "planned_unspent": true,
+     "planned_order_end": []
     }
    ]
   }
@@ -562,7 +591,9 @@
  "total": {
   "bars": 25,
   "planned_kicker": 23,
-  "other_kicker": 2,
+  "chained": 2,
+  "chained_unspent": 2,
+  "other_kicker": 0,
   "ended": 0,
   "completed": 0,
   "doubled": 0,

@@ -22,3 +22,5 @@ Archived outside the tree; each cited by repo-relative path and md5. A `bots-eve
 | `Server-after8.log` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1782c/Server-after8.log` | `b968c54acff066cee547808ef9f07f4a` | 148075 | 18061881 |
 | `bots-events-after9.sqlite` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1782c/bots-events-after9.sqlite` | `d206e2e051e3b043425641ef516bfa04` | - | 5303619584 |
 | `Server-after9.log` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1782c/Server-after9.log` | `8823a15ed2b5e96f53405f423a813f77` | 84497 | 11225958 |
+| `bots-events-final.sqlite` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1782c/bots-events-final.sqlite` | `81ff5fac05967d0419425a07c6791b59` | - | 5721083904 |
+| `Server-final.log` | `stacks/evidence-archive-2026-12-16/docs/evidence/i1782c/Server-final.log` | `e4b8c81003e961e1274c3d0053e30c22` | 106491 | 13314946 |

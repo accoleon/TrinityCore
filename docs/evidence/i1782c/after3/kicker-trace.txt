@@ -1,6 +1,6 @@
 == encounter 28 instance 67 party 28: 5 bars
      0.161s cast 33252 entry 2 planned Farvlarle (plan_assign row 3078280) kicked Farvlarle (row 3092730) -> planned | row 3080666 0.161s Farvlarle same=True landed
-    36.087s cast 50820 entry 14 planned Brorzelviale (plan) kicked Gardrelvarle (row 3194981) -> other | row 3193603 36.087s Brorzelviale same=True cancelled{other_interrupt}
+    36.087s cast 50820 entry 14 planned Brorzelviale (plan) kicked Gardrelvarle (row 3194981) -> chained (aimed elsewhere at row 3194977; planned kick unspent True ['cancelled{other_interrupt}']) | row 3193603 36.087s Brorzelviale same=True cancelled{other_interrupt}
     60.064s cast 62618 entry 23 planned Feldridelxle (plan) kicked None (row None) -> ended | row 3231113 60.064s Feldridelxle same=True cancelled{cast_ended}
     88.104s cast 73946 entry 32 planned Braetinle (plan) kicked Braetinle (row 3289466) -> planned | row 3282341 88.104s Braetinle same=True landed
    114.184s cast 84325 entry 42 planned Tiatekorthle (plan) kicked None (row None) -> completed | row 3332332 114.184s Tiatekorthle same=True refused{cooldown}
@@ -11,21 +11,22 @@
     84.261s cast 82828 entry 248 planned Gardrelvarla (plan) kicked Gardrelvarla (row 3401513) -> planned | row 3399211 84.261s Gardrelvarla same=True landed
    110.217s cast 96667 entry 373 planned Gardrelvarla (plan) kicked Gardrelvarla (row 3447655) -> planned | row 3444575 110.217s Gardrelvarla same=True landed
 == encounter 30 instance 64 party 22: 5 bars
-     0.123s cast 34726 entry 2 planned Brouduklb (plan_assign row 3329794) kicked Gardrelvarlb (row 3335823) -> other | row 3332154 0.123s Brouduklb same=True cancelled{other_interrupt}
-    36.238s cast 54724 entry 14 planned Brorzelvialb (plan) kicked Gardrelvarlb (row 3401620) -> other | row 3401380 36.238s Brorzelvialb same=True cancelled{other_interrupt}
+     0.123s cast 34726 entry 2 planned Brouduklb (plan_assign row 3329794) kicked Gardrelvarlb (row 3335823) -> chained (aimed elsewhere at row 3335816; planned kick unspent True ['cancelled{other_interrupt}']) | row 3332154 0.123s Brouduklb same=True cancelled{other_interrupt}
+    36.238s cast 54724 entry 14 planned Brorzelvialb (plan) kicked Gardrelvarlb (row 3401620) -> chained (aimed elsewhere at row 3401623; planned kick unspent True ['cancelled{other_interrupt}']) | row 3401380 36.238s Brorzelvialb same=True cancelled{other_interrupt}
     60.151s cast 65418 entry 23 planned Feldridelxlb (plan) kicked Feldridelxlb (row 3449551) -> planned | row 3443596 60.151s Feldridelxlb same=True landed
     84.226s cast 78096 entry 102 planned Brorzelvialb (plan_assign row 3477215) kicked Brorzelvialb (row 3500703) -> planned | row 3495068 84.226s Brorzelvialb same=True landed
    110.374s cast 91006 entry 227 planned Gardrelvarlb (plan) kicked Gardrelvarlb (row 3545739) -> planned | row 3543705 110.374s Gardrelvarlb same=True landed
-== encounter 31 instance 66 party 26: 5 bars
+== encounter 31 instance 66 party 26: 6 bars
       0.23s cast 36557 entry 2 planned Shatreltiald (plan_assign row 3415707) kicked Shatreltiald (row 3423477) -> planned | row 3417895 0.23s Shatreltiald same=True landed
     36.175s cast 58837 entry 14 planned Brorzelviald (plan) kicked Brorzelviald (row 3496894) -> planned | row 3490654 36.175s Brorzelviald same=True landed
+    60.039s cast None entry None planned None (timeline row 3536068) kicked None (row None) -> ended | 
     62.178s cast 71465 entry 23 planned Feldridelxld (plan) kicked Gardrelvarld (row 3540134) -> other | row 3539996 62.178s Gardrelvarld same=False landed
     84.132s cast 84348 entry 102 planned Gardrelvarld (plan) kicked Gardrelvarld (row 3581867) -> planned | row 3578091 84.132s Gardrelvarld same=True landed
    110.247s cast 98163 entry 226 planned Gardrelvarld (plan) kicked Gardrelvarld (row 3622197) -> planned | row 3619411 110.247s Gardrelvarld same=True landed
 == encounter 32 instance 65 party 24: 5 bars
      0.229s cast 37535 entry 2 planned Thesorslc (plan_assign row 3460045) kicked Thesorslc (row 3467926) -> planned | row 3461316 0.229s Thesorslc same=True landed
-    36.053s cast 57375 entry None planned Brorzelvialc (no order; entry 14 plan) kicked Gardrelvarlc (row 3534980) -> other | 
+    36.053s cast 57375 entry None planned Brorzelvialc (no order; entry 14 plan) kicked Gardrelvarlc (row 3534980) -> chained (aimed elsewhere at row 3534975; planned kick unspent True []) | 
     60.263s cast 67853 entry 23 planned Feldridelxlc (plan) kicked None (row None) -> ended | row 3577275 60.263s Feldridelxlc same=True cancelled{cast_ended}
     88.135s cast 81953 entry 32 planned Braetinlc (plan) kicked Braetinlc (row 3626829) -> planned | row 3621020 88.135s Braetinlc same=True landed
    114.273s cast 95185 entry 42 planned Tiatekorthlc (plan) kicked None (row None) -> completed | row 3660828 114.273s Tiatekorthlc same=True refused{cooldown}
-== pooled: bars 25, kicked by the planned kicker 16, by another 5, ended by the caster or the kill 2, completed 2, doubled 0, wasted 0; kick orders 24, to the plan entry's kicker 23
+== pooled: bars 26, kicked by the planned kicker 16, stopped by a chained interrupt 4 (planned kick unspent 4), by another 1, ended by the caster or the kill 3, completed 2, doubled 0, wasted 0; kick orders 24, to the plan entry's kicker 23

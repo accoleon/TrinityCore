@@ -1,0 +1,44 @@
+== encounter 113 instance 96 party 44: kill 128.3 s, deaths 0
+   versions 2: v1 pre -1 pull; v1 pre -1 pull
+   orders issued (counted kinds) 13, from a plan entry 13 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             5       5      0      0 |        2     2    0       0    0     1     0
+     group_cooldown       3       3      0      0 |        3     0    0       0    0     0     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              63       0     63      0 | 
+== encounter 114 instance 97 party 46: kill 141.3 s, deaths 0
+   versions 6: v1 pre -1 pull; v1 pre -1 pull; v2 73884 refusal:Bortralqb:group_cooldown:cooldown; v3 104146 spent:Gaeflarrqb:group_cooldown; v4 106165 refusal:Bortralqb:group_cooldown:cooldown; v5 134937 spent:Saeglukqb:group_cooldown
+   orders issued (counted kinds) 12, from a plan entry 10 = 83.3%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             1       1      0      0 |        1     0    0       0    0     0     0
+     group_cooldown       6       4      2      0 |        2     0    0       0    0     2     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              61       0     61      0 | 
+== encounter 115 instance 99 party 50: kill 133.3 s, deaths 0
+   versions 5: v1 pre -1 pull; v1 pre -1 pull; v2 74016 refusal:Bortralqd:group_cooldown:cooldown; v3 104476 spent:Gaeflarrqd:group_cooldown; v4 106498 refusal:Bortralqd:group_cooldown:cooldown
+   orders issued (counted kinds) 7, from a plan entry 5 = 71.4%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     group_cooldown       5       3      2      0 |        2     0    0       0    0     1     0
+     kick                 2       2      0      0 |        2     0    0       0    0     0     0
+     target              65       0     65      0 | 
+== encounter 116 instance 98 party 48: kill 131.1 s, deaths 1
+   versions 9: v1 pre -1 pull; v1 pre -1 pull; v2 73922 refusal:Bortralqc:group_cooldown:cooldown; v3 79322 spent:Saeglukqc:group_cooldown; v4 103872 spent:Gaeflarrqc:group_cooldown; v5 106000 refusal:Bortralqc:group_cooldown:cooldown; v6 110324 spent:Saeglukqc:external; v7 112375 spent:Gaeflarrqc:external; v8 124088 death:Seiglukreiqc
+   orders issued (counted kinds) 15, from a plan entry 13 = 86.7%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             5       5      0      0 |        4     0    0       0    0     1     0
+     group_cooldown       5       3      2      0 |        2     0    0       0    0     1     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              84       0     84      0 | 
+== encounter 117 instance 108 party 52: kill 128.2 s, deaths 0
+   versions 2: v1 pre -1 pull; v1 pre -1 pull
+   orders issued (counted kinds) 10, from a plan entry 10 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             2       2      0      0 |        2     0    0       0    0     0     0
+     group_cooldown       3       3      0      0 |        3     0    0       0    0     0     0
+     kick                 5       5      0      0 |        5     0    0       0    0     0     0
+     target              35       0     35      0 | 
+== pooled: 5 pulls; kill median 131.1 s, worst 141.3 s; deaths 1; re-plans after a death 1
+   orders 57, from a plan entry 51 = 89.5%
+   external        planned   13  same bot    9 = 69.2%  (none 2, dead 0, refused 0, busy 0, spent 2, other 0)
+   group_cooldown  planned   16  same bot   12 = 75.0%  (none 0, dead 0, refused 0, busy 0, spent 4, other 0)
+   kick            planned   22  same bot   22 = 100.0%  (none 0, dead 0, refused 0, busy 0, spent 0, other 0)

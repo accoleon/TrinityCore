@@ -1,0 +1,39 @@
+== encounter 108 instance 109 party 54: kill 178.6 s, deaths 1
+   versions 6: v1 pre -1 pull; v2 162523 phase:2; v3 162523 death:Shadaflelmqf; v4 164641 refusal:Shadaflelmqf:stand:dead (+1); v5 166695 spent:Fivliashekqf:external; v6 168739 spent:Haflaedrosqf:external
+   orders issued (counted kinds) 193, from a plan entry 193 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             5       5      0      0 |        4     0    0       0    1     0     0
+     group_cooldown       1       1      0      0 |        1     0    0       0    0     0     0
+     soak                21      21      0      0 |        0    21    0       0    0     0     0
+     spread              14      14      0      0 | 
+     stand              152     152      0      0 | 
+     tank                14       0      0     14 | 
+     target             168     168      0      0 | 
+== encounter 109 instance 110 party 56: kill 188.4 s, deaths 0
+   versions 4: v1 pre -1 pull; v2 146798 spent:Traefoumiaqg:external; v3 162452 phase:2; v4 187539 phase:3
+   orders issued (counted kinds) 252, from a plan entry 252 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             4       4      0      0 |        3     0    0       0    0     0     1
+     group_cooldown       1       1      0      0 |        1     0    0       0    0     0     0
+     soak                21      21      0      0 |        0    21    0       0    0     0     0
+     spread              14      14      0      0 | 
+     stand              212     212      0      0 | 
+     tank                25       0      0     25 | 
+     target             181     181      0      0 | 
+     unexplained: {'t_ms': 146589, 'kind': 'external', 'bot': 'Traefoumiaqg', 'entry': 97, 'planned': ['Fivliashekqg'], 'reason': ''}
+== encounter 111 instance 111 party 58: kill 205.1 s, deaths 0
+   versions 8: v1 pre -1 pull; v2 103721 spent:Fivliashekqh:external; v3 162225 phase:2; v4 164269 spent:Haflaedrosqh:group_cooldown; v5 174101 spent:Traefoumiaqh:external; v6 186332 refusal:Gelchanesqh:stand:stunned; v7 187354 phase:3; v8 189416 refusal:Gelchanesqh:stand:stunned
+   orders issued (counted kinds) 156, from a plan entry 156 = 100.0%
+     kind            issued planned unplan noplan | same-bot  none dead refused busy spent other
+     external             6       6      0      0 |        3     0    0       0    0     3     0
+     group_cooldown       2       2      0      0 |        0     0    0       0    2     0     0
+     soak                25      25      0      0 |        0    25    0       0    0     0     0
+     spread              15      15      0      0 | 
+     stand              108     108      0      0 | 
+     tank                22       0      0     22 | 
+     target             268     268      0      0 | 
+== pooled: 3 pulls; kill median 188.4 s, worst 205.1 s; deaths 1; re-plans after a death 1
+   orders 601, from a plan entry 601 = 100.0%
+   external        planned   15  same bot   10 = 66.7%  (none 0, dead 0, refused 0, busy 1, spent 3, other 1)
+   group_cooldown  planned    4  same bot    2 = 50.0%  (none 0, dead 0, refused 0, busy 2, spent 0, other 0)
+   soak            planned   67  same bot    0 = 0.0%  (none 67, dead 0, refused 0, busy 0, spent 0, other 0)

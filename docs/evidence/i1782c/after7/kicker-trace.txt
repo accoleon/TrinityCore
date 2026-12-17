@@ -28,4 +28,4 @@
     60.155s cast 77116 entry 120 planned Feldridelxmd (plan) kicked Feldridelxmd (row 9625650) -> planned | row 9625496 60.155s Feldridelxmd same=True landed
      84.23s cast 89510 entry 198 planned Shatreltiamd (plan) kicked Shatreltiamd (row 9654488) -> planned | row 9654357 84.23s Shatreltiamd same=True landed
    110.228s cast 101521 entry 323 planned Gardrelvarmd (plan) kicked Gardrelvarmd (row 9680598) -> planned | row 9680586 110.228s Gardrelvarmd same=True landed
-== pooled: bars 25, kicked by the planned kicker 25, by another 0, ended by the caster or the kill 0, completed 0, doubled 0, wasted 0; kick orders 25, to the plan entry's kicker 25
+== pooled: bars 25, kicked by the planned kicker 25, stopped by a chained interrupt 0 (planned kick unspent 0), by another 0, ended by the caster or the kill 0, completed 0, doubled 0, wasted 0; kick orders 25, to the plan entry's kicker 25

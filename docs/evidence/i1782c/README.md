@@ -20,30 +20,48 @@ band 160.2-200.3 s), `docs/reference/wcl/3470-raid-finder-nekzali.stage` (3 raid
 | after6 | `49818b68e7` | 61-65 | 56-60 | 53-55 |
 | after7 | `a043c465df` | 77-80, 85 | 72-76 | 69-71 |
 | after8 | `d7416e1db5` | 95-99 | 88, 90, 91, 93, 94 | 87, 89, 92 |
-| after9 | `70cd9629e8` (head) | not run (a stage line failed: `Bot 'Shatreltiamk' is already in a group`; parked) | 100, 102, 104, 105, 107 | 101, 103, 106 |
+| after9 | `70cd9629e8` | not run (a stage line failed: `Bot 'Shatreltiamk' is already in a group`; parked) | 100, 102, 104, 105, 107 | 101, 103, 106 |
+| final | `af05844949` (head) | 113-117 (suffixes qa-qe; after7's ma-me reused the before wave's Shatreltiama-e the same way) | 108, 109, 111 | 110, 112 |
+
+The after9 failure: a two-letter suffix truncates `Shatreltiam` to `Shatreltia`, so `mk` named the one-letter-suffix
+bot `Shatreltiamk` of an earlier wave, still online in its raid; `park-leftover.stage` logs the `Shatreltiam*` bots out
+and the final wave uses `q*` suffixes, checked absent from `characters` before staging.
 
 after2 was cut short and parked (encounters 18, 19 unused). Encounters 66-68, 81-84, 86 are raids of earlier waves that
 walked on to the next boss or logged back in after a park (item 1830); none is measured.
-The kick code is final from `a043c465df`; `d7416e1db5` and `70cd9629e8` change the stand match only.
+`af05844949` removes the kick hold; the other kick changes are final from `49818b68e7`.
 
 ## The Lost Explorers 3497: Icebound Flames bars (`<set>/kicker-trace.txt`, `bars.txt`, `kicks.txt`)
 
-| set | bars | kicked by the planned kicker | by another | ended | completed | doubled | wasted | kick orders to the plan entry's kicker |
-|---|---|---|---|---|---|---|---|---|
-| before | 25 | 6 | 16 | 2 | 1 | 0 | 1 | 22/25 |
-| after3 | 25 | 16 | 5 | 2 | 2 | 0 | 0 | 23/24 |
-| after4 | 24 | 11 | 6 | 4 | 3 | 0 | 0 | 24/26 |
-| after5 | 25 | 20 | 5 | 0 | 0 | 0 | 4 | 24/29 |
-| after6 | 25 | 23 | 2 | 0 | 0 | 0 | 0 | 22/22 |
-| after7 | 25 | 25 | 0 | 0 | 0 | 0 | 0 | 25/25 |
-| after8 | 25 | 25 | 0 | 0 | 0 | 0 | 0 | 25/25 |
+`chained` = stopped by an interrupt-effect spell another bot aimed at another target (the Protection Paladin's
+Avenger's Shield at Trader Gebbo bouncing to Scrollsage Iku: an own row of that bot with the same kick spell on another
+target in the 150 ms before the landing). Each chained bar also reports whether the planned kicker's kick stayed unspent
+(its order cancelled `other_interrupt`, none fired). A bar the party's timeline saw open with no order or kick is counted
+from its `Combat.timeline` cast-bar rows (ended when it closed before its landing).
+
+| set | bars | planned kicker | chained (planned kick unspent) | another | ended | completed | doubled | wasted | kick orders to the plan entry's kicker |
+|---|---|---|---|---|---|---|---|---|---|
+| before | 25 | 6 | 13 (13) | 3 | 2 | 1 | 0 | 1 | 22/25 |
+| after3 | 26 | 16 | 4 (4) | 1 | 3 | 2 | 0 | 0 | 23/24 |
+| after4 | 24 | 11 | 4 (4) | 2 | 4 | 3 | 0 | 0 | 24/26 |
+| after5 | 26 | 20 | 0 | 5 | 1 | 0 | 0 | 4 | 24/29 |
+| after6 | 25 | 23 | 2 (2) | 0 | 0 | 0 | 0 | 0 | 22/22 |
+| after7 | 25 | 25 | 0 | 0 | 0 | 0 | 0 | 0 | 25/25 |
+| after8 | 25 | 25 | 0 | 0 | 0 | 0 | 0 | 0 | 25/25 |
+| final (`af05844949`) | 24 | 22 | 1 (1) | 0 | 1 | 0 | 0 | 0 | 22/22 |
+
+after7 and after8 ran with the kick hold (`KickHeldByOther`, removed in `af05844949`: an Avenger's Shield bounce that
+stops a bar is a valid interrupt). The final set is the code without it: 23 of 23 stoppable bars stopped, 22 by the
+planned kicker and 1 by a chained interrupt (encounter 115 at 36.9 s, Gardrelvarqd's Avenger's Shield aimed at row
+12597931, landed on Iku at row 12597940, no order yet issued for the bar, the planned kick unspent). Its ended bar
+(encounter 115 at 110.5 s, timeline row 12799199) closed after 0.6 s as Trader Gebbo left Empowered; the boss log's
+84.5 s cast of that raid opened no cast bar (its target, Feldridelxqd, was thrown up by a Bouncy Mushroom).
 
 Causes, by the rows the trace names:
 - before / i1782b after4: the Protection Paladin's damage-rotation Avenger's Shield 31935 at Trader Gebbo bounces to
-  Scrollsage Iku and interrupts a bar ordered to another kicker (i1782b after4 rows 6929586-6929588; before: 16 bars).
-  Fixed in `030db971cd` (an interrupt-effect spell does not land on a bar another bot holds the order for) and
-  `a043c465df` (nor on a bar no order holds yet whose plan entry names another living kicker: after6 rows 7175412 and
-  7579400, Avenger's Shield in the tick the bar opened).
+  Scrollsage Iku and stops a bar ordered to another kicker (i1782b after4 rows 6929586-6929588; before: 13 bars). This
+  is a valid interrupt: the board cancels the planned kicker's order (`other_interrupt`) and its kick stays unspent. The
+  hold added in `030db971cd`/`a043c465df` is removed in `af05844949`; the trace counts these bars as `chained`.
 - i1782b after4 enc 66 row 6925447: the planned Protection Paladin was knocked back by Mighty Thud (row 6925019) and the
   planner gave the bar to the in-range kicker. Fixed in `030db971cd`: the planner waits for the planned kicker while the
   cast leaves `PlannedWaitMs` (1500 ms), steps a planned melee kicker in, and a kicker a few yards out keeps its order.
@@ -69,7 +87,8 @@ Causes, by the rows the trace names:
 | after6 | 187.3, 200.3, 185.8, 207.7, 195.3 | 4/5 | 1 (Stone Breaker) | 99.6 % |
 | after7 | 195.6, 186.2, 175.8, 193.5, 185.7 | 5/5 | 5 (Submerge) | 99.9 % |
 | after8 | 168.9, 164.3, 203.4, 188.4, 172.8 | 4/5 | 1 (Submerge) | 99.8 % |
-| after9 (head) | 187.9, 182.4, 189.6, 190.1, 184.6 | 5/5 | 0 | 100 % |
+| after9 | 187.9, 182.4, 189.6, 190.1, 184.6 | 5/5 | 0 | 100 % |
+| final (head) | 178.6, 188.4, 205.1 | 2/3 | 1 (Submerge) | 100 % (601/601) |
 
 plan_same_bot per kind (pooled per set; `spent` = the entry's member had landed that kind in the 120 s before):
 
@@ -82,6 +101,7 @@ plan_same_bot per kind (pooled per set; `spent` = the entry's member had landed 
 | after7 | 15/23 (spent 6) | 4/8 (dead 3) | 0/109 (none 109) |
 | after8 | 19/30 (spent 5, none 5) | 1/2 (refused 1) | 0/112 (none 112) |
 | after9 | 14/27 (spent 10, none 2) | 5/8 (refused 3, `busy`: Tranquility accepted, not fired in time) | 0/105 (none 105) |
+| final | 10/15 (spent 3, busy 1, other 1) | 2/4 (busy 2) | 0/67 (none 67) |
 
 Caustic Globule 1289993 is an areatrigger soak: planned as windows (the soak entries above), never assigned ahead
 (`AssignSoaks` skips areatrigger rules), so `none`. Coiling Ichor 1290814 is planned as a spread window. No walk-out
@@ -97,7 +117,8 @@ Deaths: the Submerge impacts (1308556, Noxious Slick on the corner) at 162.5 s a
 | after6 | 146.7, 143.5, 142.2 | 0 | 229/235 |
 | after7 | 141.5, 138.3, 141.5 | 0 | 224/228 |
 | after8 | 140.0, 138.4, 140.3 | 0 | 212/216 |
-| after9 (head) | 140.8, 143.4, 141.5 | 0 | 225/225 (100 %) |
+| after9 | 140.8, 143.4, 141.5 | 0 | 225/225 (100 %) |
+| final (head) | 142.8, 144.5 | 0 | 151/151 (100 %) |
 
 The unplanned rows before `70cd9629e8` are one Holy Paladin per raid whose stand order is `melee` (its combat posture)
 while its plan entry is a healer's stand; `d7416e1db5` planned by the plan-time posture, which flipped to the other Holy
