@@ -3748,13 +3748,12 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
         events.ScheduleEvent(EVENT_ENRAGE_TICK, EnrageTickInterval);
     }
 
-    // The arc the torrent still sweeps from its bearing at `elapsedMs` to its end, shown to the bots until `showMs` from now:
-    // the beam's own arc plus the turn left, so the way out is behind the beam or past its reach.
-    void NoteFloodSweep(float bearing, uint32 elapsedMs, uint32 showMs)
+    // The torrent's sweep shown to the bots: the box from `bearing`, turning _floodDirection through its whole turn once it
+    // starts in `startsInMs`; the part still to be swept is what they keep out of, ahead of the beam or behind it.
+    void NoteFloodSweep(float bearing, uint32 startsInMs)
     {
-        float const turnLeft = FloodTurnRate * float(FloodDurationMs - std::min(elapsedMs, FloodDurationMs)) / 1000.0f;
-        BotHazard::NotePendingCone(me, FloodReach(), FloodBeamArc() + turnLeft, bearing + _floodDirection * turnLeft / 2.0f,
-            SPELL_VILE_FLOOD_DAMAGE, showMs);
+        BotHazard::NotePendingSweep(me, FloodReach(), FloodBeamArc() / 2.0f, FloodBeamHalfWidth, bearing, _floodDirection,
+            FloodTurnRate, FloodTurnRate * float(FloodDurationMs) / 1000.0f, startsInMs, SPELL_VILE_FLOOD_DAMAGE);
     }
 
     // The beam's arc as the bots see it: the box's width where the platform begins.
@@ -4253,7 +4252,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                         SpellCastResult const result = me->CastSpell(surge ? surge : floodTarget ? floodTarget : me, SPELL_VILE_FLOOD);
                         if (result != SPELL_CAST_OK)
                             LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood cast failed: {}", me->GetName(), me->GetEntry(), uint32(result)));
-                        NoteFloodSweep(centre.GetOrientation(), 0, 4000);
+                        NoteFloodSweep(centre.GetOrientation(), 4000);
                         _floodTicks = 0;
                         _floodHit.clear();
                         events.ScheduleEvent(EVENT_VILE_FLOOD_DAMAGE, 4s);
@@ -4285,8 +4284,8 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                     }
                     me->SetFacingTo(bearing);
                     PlaceSurge(bearing);
-                    if (_floodTicks % 4 == 0)
-                        NoteFloodSweep(bearing, elapsedMs, 1250);
+                    if (_floodTicks == 0)
+                        NoteFloodSweep(bearing, 0);
                     std::vector<Player*> const inLine = PlayersInFlood(bearing);
                     for (Player* player : inLine)
                         _floodHit.insert(player->GetGUID());

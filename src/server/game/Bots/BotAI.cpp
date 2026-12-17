@@ -9847,6 +9847,11 @@ bool BotAI::UpdateBreath(uint32 now)
     return true;
 }
 
+bool BotAI::NeedsSweepSpeed() const
+{
+    return _sweepSpeedMs && _hazardAvoidActive && !_hazardArrived && getMSTimeDiff(_sweepSpeedMs, getMSTime()) < SWEEP_SPEED_HOLD_MS;
+}
+
 bool BotAI::UpdateCombatHazardAvoidance()
 {
     // Two gates on purpose: `Bot.Avoid.Hazards` is the quest layer's own switch
@@ -10231,6 +10236,82 @@ bool BotAI::UpdateCombatHazardAvoidance()
             chosenVictimYd = hold.Has ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
             chosenKeepsPosture = BotHazard::KeepsEscapePosture(keptQuery, x, y);
             break;
+        }
+
+        // A sweeping beam (`BotHazard::SweepEscape`): behind it, past its end or past its reach the bot stays; ahead of it
+        // the bot stays until the beam comes near, then takes the shortest walk the beam does not catch (behind its start
+        // edge, past its end bearing or out of its reach), else crosses to behind it.
+        if (candidate->Turn != 0.0f)
+        {
+            BotHazard::SweepQuery sweep;
+            sweep.CasterX = candidate->Source->GetPositionX();
+            sweep.CasterY = candidate->Source->GetPositionY();
+            sweep.Reach = candidate->Radius + me->GetCombatReach();
+            sweep.StartBearing = candidate->SweepStart;
+            sweep.Turn = candidate->Turn;
+            sweep.RateRad = candidate->SweepRate;
+            sweep.TotalRad = candidate->SweepTotal;
+            sweep.BeamHalfAngle = candidate->SweepBeamHalf;
+            sweep.BeamHalfWidthYd = candidate->SweepBeamHalfWidth > 0.0f ? candidate->SweepBeamHalfWidth + me->GetCombatReach() : 0.0f;
+            sweep.ProgressRad = candidate->SweepProgress;
+            sweep.StartsInMs = candidate->SweepStartsInMs;
+            sweep.BotX = me->GetPositionX();
+            sweep.BotY = me->GetPositionY();
+            sweep.SpeedYd = me->GetSpeed(MOVE_RUN);
+            sweep.Clearance = BotHazard::COMBAT_SPOT_CLEARANCE;
+            BotHazard::SweepEscapeResult const sweepResult = BotHazard::SweepEscape(sweep);
+            auto const logSweep = [&](float spotX, float spotY, bool usable)
+            {
+                uint32 const logNow = getMSTime();
+                uint8 const place = uint8(sweepResult.Place) | (sweepResult.Waiting ? 0x10 : 0) | (sweepResult.RunSpeedClear ? 0 : 0x20);
+                if (_sweepLogPlace == place && _sweepLogMs && getMSTimeDiff(_sweepLogMs, logNow) < 1000)
+                    return;
+                _sweepLogMs = logNow ? logNow : 1;
+                _sweepLogPlace = place;
+                BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "sweep").UInt("spell_id", candidate->SpellId)
+                    .Str("place", BotHazard::GetSweepPlaceName(sweepResult.Place)).Bool("waiting", sweepResult.Waiting)
+                    .Bool("run_speed_clear", sweepResult.RunSpeedClear).Real("turn", candidate->Turn)
+                    .Real("progress_deg", candidate->SweepProgress * 180.0f / float(M_PI)).Real("catch_s", sweepResult.CatchSec)
+                    .Real("spot_x", spotX).Real("spot_y", spotY).Bool("usable", usable).Emit();
+            };
+            if (sweepResult.Points.empty())
+            {
+                logSweep(0.0f, 0.0f, true);
+                candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
+                    [source, spot](BotHazard::Hazard const& hazard) { return hazard.SameAs(source, spot); }),
+                    candidates.end());
+                continue;
+            }
+            VictimHold const free;
+            float sweepZ = 0.0f;
+            // A spot out of the ground areas, reached without crossing one, first.
+            std::vector<std::pair<float, float>> sweepPoints;
+            for (bool const groundClear : { true, false })
+                for (std::pair<float, float> const& point : sweepResult.Points)
+                    if (BotHazard::EscapeWalkOutOfGround(query, point.first, point.second) == groundClear)
+                        sweepPoints.push_back(point);
+            for (auto const& [spotX, spotY] : sweepPoints)
+            {
+                if (blockedSpot(spotX, spotY) || !EscapeSpotUsable(me, free, spotX, spotY, sweepZ))
+                    continue;
+                threat = candidate;
+                x = spotX;
+                y = spotY;
+                chosenKind = BotHazard::EscapeKind::Ring;
+                chosenCandidates = uint32(sweepResult.Points.size());
+                chosenSafe = 0;
+                chosenKeepsPosture = false;
+                chosenHoldRelaxed = true;
+                _hazardHoldLimit = std::numeric_limits<float>::max();
+                // Caught at run speed: the bot's speed or dash spell (`outrun_beam`) carries it out.
+                if (!sweepResult.RunSpeedClear)
+                    _sweepSpeedMs = getMSTime() ? getMSTime() : 1;
+                logSweep(x, y, true);
+                break;
+            }
+            if (threat)
+                break;
+            logSweep(sweepResult.Points.front().first, sweepResult.Points.front().second, false);
         }
 
         // Today's point goes first (straight away from a ground effect, sideways out of a front arc), then

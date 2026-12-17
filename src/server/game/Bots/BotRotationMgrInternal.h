@@ -83,7 +83,7 @@ namespace BotRotationDsl
     // fields of a quantifier (`hp`, `max_hp`, ...).
     enum GateId : uint32
     {
-        G_InCombat = 0, G_IsAlive, G_SelfHpPct, G_IsMoving, G_HazardEscaping, G_WalkRemaining, G_Soaking, G_InPendingImpact,
+        G_InCombat = 0, G_IsAlive, G_SelfHpPct, G_IsMoving, G_HazardEscaping, G_OutrunBeam, G_WalkRemaining, G_Soaking, G_InPendingImpact,
         G_DamageTakenPct, G_HasPet, G_SelfDispellable, G_MapId,
         G_AoePreference, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
         G_SelfPosX, G_SelfPosY, G_SelfPosZ,

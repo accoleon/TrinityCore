@@ -1157,6 +1157,15 @@ namespace
         float HalfAngle = 0.0f;         // > 0: a front arc from the caster along Facing (NotePendingCone), not a point
         float HalfWidth = 0.0f;         // > 0: a line from the caster along Facing, Radius long (NotePendingLine)
         float Facing = 0.0f;
+        // NotePendingSweep: the turn (+1/-1, 0 for no sweep), start bearing, rate, whole turn, beam half angle and half
+        // width, and when the turning starts (GameTime ms).
+        float Turn = 0.0f;
+        float SweepStart = 0.0f;
+        float SweepRate = 0.0f;
+        float SweepTotal = 0.0f;
+        float SweepBeamHalf = 0.0f;
+        float SweepBeamHalfWidth = 0.0f;
+        int64 SweepStartMs = 0;
         bool HasToward = false;         // NotePendingImpactToward: the point its escape goes toward
         float TowardX = 0.0f;
         float TowardY = 0.0f;
@@ -1217,6 +1226,15 @@ namespace
         float Facing = 0.0f;            // the line's bearing: caster -> the cast's target
         uint32 TriggerSpellId = 0;
         ObjectGuid Exempt;              // a scripted cone's intended target: no hazard for it
+        // A sweeping beam's fields (Hazard::Turn and the sweep fields).
+        float Turn = 0.0f;
+        float SweepStart = 0.0f;
+        float SweepRate = 0.0f;
+        float SweepTotal = 0.0f;
+        float SweepBeamHalf = 0.0f;
+        float SweepBeamHalfWidth = 0.0f;
+        float SweepProgress = 0.0f;
+        uint32 SweepStartsInMs = 0;
         AreaTrigger* Landed = nullptr;  // a cast_line row's line that has landed: no hazard for the units already inside it
     };
 
@@ -1438,6 +1456,23 @@ namespace
                 {
                     SharedCone cone{ caster, entry.Radius, entry.HalfAngle, entry.SpellId, entry.HalfWidth, entry.Facing, entry.SpellId };
                     cone.Exempt = entry.Exempt;
+                    if (entry.Turn != 0.0f)
+                    {
+                        // A sweep shows the part of the circle still to be swept: from the beam's trailing edge now to the
+                        // leading edge at its end.
+                        float const progress = std::clamp(float(std::max<int64>(now - entry.SweepStartMs, 0)) * entry.SweepRate / 1000.0f,
+                            0.0f, entry.SweepTotal);
+                        cone.Turn = entry.Turn;
+                        cone.SweepStart = entry.SweepStart;
+                        cone.SweepRate = entry.SweepRate;
+                        cone.SweepTotal = entry.SweepTotal;
+                        cone.SweepBeamHalf = entry.SweepBeamHalf;
+                        cone.SweepBeamHalfWidth = entry.SweepBeamHalfWidth;
+                        cone.SweepProgress = progress;
+                        cone.SweepStartsInMs = uint32(std::max<int64>(entry.SweepStartMs - now, 0));
+                        cone.HalfAngle = (entry.SweepTotal - progress) * 0.5f + entry.SweepBeamHalf;
+                        cone.Facing = Position::NormalizeOrientation(entry.SweepStart + entry.Turn * (entry.SweepTotal + progress) * 0.5f);
+                    }
                     scan.Cones.push_back(cone);
                     continue;
                 }
@@ -1557,6 +1592,14 @@ namespace
             hazard.SpellId = cone.SpellId;
             hazard.HalfWidth = cone.HalfWidth;
             hazard.TriggerSpellId = cone.TriggerSpellId;
+            hazard.Turn = cone.Turn;
+            hazard.SweepStart = cone.SweepStart;
+            hazard.SweepRate = cone.SweepRate;
+            hazard.SweepTotal = cone.SweepTotal;
+            hazard.SweepBeamHalf = cone.SweepBeamHalf;
+            hazard.SweepBeamHalfWidth = cone.SweepBeamHalfWidth;
+            hazard.SweepProgress = cone.SweepProgress;
+            hazard.SweepStartsInMs = cone.SweepStartsInMs;
             hazards.push_back(hazard);
         }
 
@@ -2805,6 +2848,177 @@ void BotHazard::NotePendingCone(Unit const* caster, float radius, float arc, flo
     if (!entry.Spot)
         entry.Spot = ++g_nextSpot;
     g_pendingImpacts.push_back(entry);
+}
+
+bool BotHazard::EscapeWalkOutOfGround(EscapeQuery const& query, float x, float y)
+{
+    for (EscapeShape const& shape : query.Shapes)
+        if (!shape.Frontal && std::hypot(x - shape.X, y - shape.Y) <= shape.Radius + query.Clearance)
+            return false;
+    return !WalkCrossesOtherShape(query, x, y);
+}
+
+void BotHazard::NotePendingSweep(Unit const* caster, float reach, float beamHalfAngle, float beamHalfWidthYd, float startBearing,
+    float turn, float rateRad, float totalRad, uint32 startsInMs, uint32 spellId)
+{
+    if (!caster || !caster->IsInWorld() || rateRad <= 0.0f || totalRad <= 0.0f)
+        return;
+    PendingImpact entry;
+    entry.MapId = caster->GetMapId();
+    entry.InstanceId = caster->GetInstanceId();
+    entry.Caster = caster->GetGUID();
+    entry.SpellId = spellId;
+    entry.X = caster->GetPositionX();
+    entry.Y = caster->GetPositionY();
+    entry.Radius = std::max(reach, MIN_RADIUS);
+    entry.HalfAngle = totalRad * 0.5f + beamHalfAngle;
+    entry.Turn = turn >= 0.0f ? 1.0f : -1.0f;
+    entry.SweepStart = Position::NormalizeOrientation(startBearing);
+    entry.SweepRate = rateRad;
+    entry.SweepTotal = totalRad;
+    entry.SweepBeamHalf = beamHalfAngle;
+    entry.SweepBeamHalfWidth = std::max(beamHalfWidthYd, 0.0f);
+    entry.Facing = Position::NormalizeOrientation(startBearing + entry.Turn * totalRad * 0.5f);
+    int64 const now = int64(GameTime::GetGameTimeMS());
+    entry.SweepStartMs = now + int64(startsInMs);
+    entry.LandsAtMs = entry.SweepStartMs + int64(totalRad / rateRad * 1000.0f);
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    std::erase_if(g_pendingImpacts, [&entry](PendingImpact const& other)
+        { return other.Turn != 0.0f && other.Caster == entry.Caster && other.SpellId == entry.SpellId; });
+    entry.Spot = ++g_nextSpot;
+    if (!entry.Spot)
+        entry.Spot = ++g_nextSpot;
+    g_pendingImpacts.push_back(entry);
+}
+
+char const* BotHazard::GetSweepPlaceName(SweepPlace place)
+{
+    switch (place)
+    {
+        case SweepPlace::OutOfReach: return "out_of_reach";
+        case SweepPlace::Behind: return "behind";
+        case SweepPlace::NeverSwept: return "never_swept";
+        case SweepPlace::Ahead: return "ahead";
+        case SweepPlace::Caught: return "caught";
+    }
+    return "?";
+}
+
+BotHazard::SweepEscapeResult BotHazard::SweepEscape(SweepQuery const& query)
+{
+    SweepEscapeResult result;
+    float const dx = query.BotX - query.CasterX;
+    float const dy = query.BotY - query.CasterY;
+    float const r = std::max(std::sqrt(dx * dx + dy * dy), 1.0f);
+    if (r > query.Reach + query.Clearance)
+        return result;
+    // The beam's half angle at `radius` from the caster: a box keeps its width at every distance, an arc its angle; the
+    // clearance is kept from its edge.
+    auto const halfAt = [&](float radius)
+    {
+        float const half = query.BeamHalfWidthYd > 0.0f ? std::atan2(query.BeamHalfWidthYd, radius) : query.BeamHalfAngle;
+        return half + std::min(query.Clearance / radius, 0.5f);
+    };
+    float const halfHere = halfAt(r);
+    // The bot's angle in the beam's frame: 0 at the start bearing, growing the way the beam turns; the beam's own start
+    // width (just behind the start) counts as in the sweep.
+    float u = WrapAngle(query.Turn * (std::atan2(dy, dx) - query.StartBearing));
+    if (u < -halfHere)
+        u += float(2.0 * M_PI);
+    float const p = query.ProgressRad;
+    if (u < p - halfHere)
+    {
+        result.Place = SweepPlace::Behind;
+        return result;
+    }
+    if (u > query.TotalRad + halfHere)
+    {
+        result.Place = SweepPlace::NeverSwept;
+        return result;
+    }
+    float const startsIn = float(query.StartsInMs) / 1000.0f;
+    float const rate = std::max(query.RateRad, 0.001f);
+    auto const at = [&](float angle, float radius)
+    {
+        float const bearing = query.StartBearing + query.Turn * angle;
+        return std::pair<float, float>{ query.CasterX + radius * std::cos(bearing), query.CasterY + radius * std::sin(bearing) };
+    };
+    result.CatchSec = u <= p + halfHere ? 0.0f : startsIn + (u - p - halfHere) / rate;
+    float const outR = query.Reach + query.Clearance + 0.5f;
+    // Whether the straight walk to `point` at `speed` is caught: at each yard the beam, turned on by then, covers the spot
+    // the bot has reached.
+    auto const walkHit = [&](std::pair<float, float> const& point, float speed)
+    {
+        float const walkYd = std::hypot(point.first - query.BotX, point.second - query.BotY);
+        uint32 const steps = std::max(1u, uint32(std::ceil(walkYd)));
+        for (uint32 step = 0; step <= steps; ++step)
+        {
+            float const f = float(step) / float(steps);
+            float const qx = query.BotX + (point.first - query.BotX) * f - query.CasterX;
+            float const qy = query.BotY + (point.second - query.BotY) * f - query.CasterY;
+            float const qr = std::max(std::sqrt(qx * qx + qy * qy), 1.0f);
+            if (qr > query.Reach + query.Clearance)
+                continue;
+            float const t = walkYd * f / speed;
+            float const beam = std::min(p + rate * std::max(t - startsIn, 0.0f), query.TotalRad);
+            float const qu = WrapAngle(query.Turn * (std::atan2(qy, qx) - query.StartBearing) - beam);
+            if (std::fabs(qu) <= halfAt(qr))
+                return true;
+        }
+        return false;
+    };
+    float const behindAngle = std::max(p, 0.0f) - halfAt(r) - 0.02f;
+    std::pair<float, float> const behind = at(behindAngle, r);
+    std::pair<float, float> const out = at(u, outR);
+    // Behind it (across its start edge while it still stands there), past its end bearing at the bot's distance or nearer
+    // the caster (a walk inward turns faster round it), or out past its reach: the shortest walk the beam does not catch.
+    std::vector<std::pair<float, float>> candidates{ behind, out };
+    for (float const fraction : { 1.0f, 0.9f, 0.8f, 0.7f, 0.6f, 0.5f, 0.4f })
+    {
+        float const radius = r * fraction;
+        if (radius < SWEEP_MIN_RADIUS_YD && fraction < 1.0f)
+            continue;
+        for (float const past : { 0.05f, 0.3f })
+            candidates.push_back(at(query.TotalRad + halfAt(radius) + past, radius));
+    }
+    for (float const speedFactor : { 1.0f, SWEEP_SPEED_BOOST })
+    {
+        float const speed = std::max(query.SpeedYd, 0.1f) * speedFactor;
+        std::vector<std::pair<float, std::pair<float, float>>> clear;
+        for (std::pair<float, float> const& point : candidates)
+            if (!walkHit(point, speed))
+                clear.push_back({ std::hypot(point.first - query.BotX, point.second - query.BotY), point });
+        if (clear.empty())
+            continue;
+        std::stable_sort(clear.begin(), clear.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+        result.Place = SweepPlace::Ahead;
+        result.RunSpeedClear = speedFactor == 1.0f;
+        // A bot the beam reaches later than its shortest clear walk takes plus SWEEP_LEAVE_SLACK_S stays and fights; the
+        // walk is judged again as the beam comes.
+        if (result.RunSpeedClear && result.CatchSec > clear.front().first / speed + SWEEP_LEAVE_SLACK_S)
+        {
+            result.Waiting = true;
+            return result;
+        }
+        for (auto const& entry : clear)
+            result.Points.push_back(entry.second);
+        return result;
+    }
+    result.Place = SweepPlace::Caught;
+    result.RunSpeedClear = false;
+    // Across the beam to just behind its trailing edge, or out past its reach, the shorter first.
+    float const acrossYd = r * std::max(u - behindAngle, 0.0f);
+    if (acrossYd <= outR - r)
+    {
+        result.Points.push_back(behind);
+        result.Points.push_back(out);
+    }
+    else
+    {
+        result.Points.push_back(out);
+        result.Points.push_back(behind);
+    }
+    return result;
 }
 
 uint32 BotHazard::ImpactLeadMs(Player const* bot, Hazard const& hazard)

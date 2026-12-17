@@ -22,6 +22,7 @@
 #include "ObjectGuid.h"
 #include <G3D/Vector3.h>
 #include <string>
+#include <utility>
 #include <vector>
 
 class AreaTrigger;
@@ -108,6 +109,18 @@ namespace BotHazard
         float PointY = 0.0f;
         uint32 Spot = 0;
         float HalfWidth = 0.0f;         // > 0: a line, not an arc (Frontal): Radius long and 2 * HalfWidth wide from Source along Facing
+        // A sweeping beam (`NotePendingSweep`): the front arc above is the part still to be swept. Turn: +1 counter-clockwise,
+        // -1 clockwise, 0 for every other hazard; the rest are its start bearing, turn rate (radians a second), whole turn,
+        // beam half angle, the beam's half width in yards (0: an arc of SweepBeamHalf), how far it has turned and how long
+        // it still stands at its start.
+        float Turn = 0.0f;
+        float SweepStart = 0.0f;
+        float SweepRate = 0.0f;
+        float SweepTotal = 0.0f;
+        float SweepBeamHalf = 0.0f;
+        float SweepBeamHalfWidth = 0.0f;
+        float SweepProgress = 0.0f;
+        uint32 SweepStartsInMs = 0;
         int64 LandsAtMs = 0;            // a scripted impact announced before it lands (`NotePendingImpact`): when it lands
                                         // (GameTime ms); 0 for every other hazard
         // A scripted impact whose ground the fight leaves for another part of the floor (`NotePendingImpact` with a toward
@@ -372,6 +385,10 @@ namespace BotHazard
     /// refuse.
     EscapeChoice ChooseEscapeSpot(EscapeQuery const& query);
 
+    /// Whether a spot lies out of every ground shape of `query` (by its clearance) and the straight walk to it crosses
+    /// none the bot stands outside.
+    bool EscapeWalkOutOfGround(EscapeQuery const& query, float x, float y);
+
     // ---- Spell-area rows (characters.bot_hazard_spell_area) -------------------------------------------
     // A unit-targeted aura or a cast whose end is an area spell landing at a known centre, which none of the scans
     // above can see before it lands: an aura on a bot that, when it expires, lands `AreaSpellId` at the bearer, and a
@@ -473,9 +490,75 @@ namespace BotHazard
     void NotePendingCone(Unit const* caster, float radius, float arc, uint32 spellId, uint32 landsInMs,
         ObjectGuid exempt = ObjectGuid::Empty);
 
-    /// The same front arc along `facing` instead of the caster's facing now (a beam that turns: the arc it sweeps).
+    /// The same front arc along `facing` instead of the caster's facing now.
     void NotePendingCone(Unit const* caster, float radius, float arc, float facing, uint32 spellId, uint32 landsInMs,
         ObjectGuid exempt = ObjectGuid::Empty);
+
+    /// A beam that turns round its caster (a boss script's sweeping torrent): `reach` long and 2 * `beamHalfWidthYd` wide
+    /// (a box along its bearing), shown to the bots as an arc of 2 * `beamHalfAngle`; it starts at `startBearing` in
+    /// `startsInMs`, then turns `turn` (+1 counter-clockwise, -1 clockwise) at `rateRad` radians a second through
+    /// `totalRad`. A later note of the same caster and spell replaces it. The bots see the part of the circle still to be
+    /// swept as a front arc (`Hazard::Turn` and the sweep fields) and escape it by `SweepEscape`.
+    void NotePendingSweep(Unit const* caster, float reach, float beamHalfAngle, float beamHalfWidthYd, float startBearing,
+        float turn, float rateRad, float totalRad, uint32 startsInMs, uint32 spellId);
+
+    /// One bot against a sweeping beam (`NotePendingSweep`), in the beam's own angles.
+    struct SweepQuery
+    {
+        float CasterX = 0.0f;
+        float CasterY = 0.0f;
+        float Reach = 0.0f;             // the beam's reach from the caster's centre (the bot's combat reach added)
+        float StartBearing = 0.0f;
+        float Turn = 1.0f;
+        float RateRad = 0.0f;           // radians a second
+        float TotalRad = 0.0f;
+        float BeamHalfAngle = 0.0f;     // the beam's half angle when it has no width in yards
+        float BeamHalfWidthYd = 0.0f;   // > 0: the beam is a box this wide either side of its line (the bot's reach added)
+        float ProgressRad = 0.0f;       // how far the beam has turned now
+        uint32 StartsInMs = 0;          // the beam stands at its start bearing this long first
+        float BotX = 0.0f;
+        float BotY = 0.0f;
+        float SpeedYd = 7.0f;           // the bot's run speed, yards a second
+        float Clearance = 0.0f;         // the yards a spot keeps from the beam's edge
+    };
+
+    enum class SweepPlace : uint8
+    {
+        OutOfReach,     // past the beam's reach
+        Behind,         // in the part the beam has passed
+        NeverSwept,     // past the beam's end bearing
+        Ahead,          // in the part still to be swept, ahead of the beam: a walk the beam does not catch
+        Caught          // in the beam, or ahead of it but caught before it gets out: crosses to the behind side
+    };
+
+    struct SweepEscapeResult
+    {
+        SweepPlace Place = SweepPlace::OutOfReach;
+        std::vector<std::pair<float, float>> Points;   // best first; empty when the bot is safe where it stands
+        float CatchSec = -1.0f;         // Ahead/Caught: seconds until the beam's edge reaches the bot where it stands
+        // Ahead/Caught: whether the first point is reached at the run speed; false when it is caught on the way at run speed
+        // and its walk clears the beam only at SWEEP_SPEED_BOOST times that speed (a speed or dash spell outruns it).
+        bool RunSpeedClear = true;
+        // Ahead: the beam reaches the bot later than its walk out takes plus SWEEP_LEAVE_SLACK_S; it stays where it stands
+        // (Points empty) until then.
+        bool Waiting = false;
+    };
+
+    /// Where a bot goes from a sweeping beam: nowhere behind it, past its end or past its reach; ahead of it, the shortest
+    /// straight walk the turning beam does not catch on the way: behind it (back across its start edge before it turns),
+    /// past its end bearing at the bot's distance from the caster or nearer it, or out past its reach; with none, the
+    /// same walks at SWEEP_SPEED_BOOST times the run speed (`RunSpeedClear` false), then the shortest way to the behind side
+    /// (across the beam at its distance from the caster) or out past its reach, the shorter first.
+    /// An ahead bot whose shortest clear walk at run speed ends SWEEP_LEAVE_SLACK_S or more before the beam reaches it
+    /// stays (`Waiting`).
+    SweepEscapeResult SweepEscape(SweepQuery const& query);
+    /// The nearest the caster a sweep escape's spot past the end bearing lies (a walk inward turns faster round it).
+    constexpr float SWEEP_MIN_RADIUS_YD = 12.0f;
+    /// The run speed a speed or dash spell gives, as a factor of the bot's own: the walks a bot outruns only with one.
+    constexpr float SWEEP_SPEED_BOOST = 1.6f;
+    /// The seconds an ahead bot keeps between its walk out and the beam reaching it before it leaves.
+    constexpr float SWEEP_LEAVE_SLACK_S = 2.0f;
+    char const* GetSweepPlaceName(SweepPlace place);
 
     /// A boss script's line strike shown while it winds up (a beam the spell data does not carry): a line `length` long
     /// and 2 * `halfWidth` wide from the caster along `facing`, until `landsInMs` from now. `exempt` is the unit the

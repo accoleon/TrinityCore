@@ -748,6 +748,9 @@ namespace BotRotationDsl
         { "drinking",                G_Drinking,             false },
         { "is_moving",               G_IsMoving,             false },
         { "hazard_escaping",         G_HazardEscaping,       false },
+        // The bot's escape from a sweeping beam is one it outruns only faster than its run speed (`BotAI::NeedsSweepSpeed`):
+        // its speed or dash spell carries it out.
+        { "outrun_beam",             G_OutrunBeam,           false },
         // Yards from the bot to the end of the move it is walking (0 when it stands still): a long walk is worth a speed spell.
         { "walk_remaining",          G_WalkRemaining,        false },
         // The bot answers an encounter soak (`BotAI::UpdateEncounterSoak`): the soak's hit lands on it.
@@ -2341,6 +2344,11 @@ namespace BotRotationDsl
                 {
                     BotAI* const hazardAi = dynamic_cast<BotAI*>(bot->GetAI());
                     return Value::Num(hazardAi && hazardAi->IsHazardEscaping() ? 1 : 0);
+                }
+                case G_OutrunBeam:
+                {
+                    BotAI* const sweepAi = dynamic_cast<BotAI*>(bot->GetAI());
+                    return Value::Num(sweepAi && sweepAi->NeedsSweepSpeed() ? 1 : 0);
                 }
                 case G_WalkRemaining:
                 {

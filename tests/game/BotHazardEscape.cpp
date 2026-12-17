@@ -274,3 +274,96 @@ TEST_CASE("Escape chooser: an announced impact's toward point takes the bot thro
     for (EscapeShape const& shape : query.Shapes)
         CHECK(std::hypot(spot.X - shape.X, spot.Y - shape.Y) > shape.Radius);
 }
+
+TEST_CASE("Sweep escape: behind, past the end and past the reach stay; ahead waits, then runs on; caught crosses behind", "[bothazard]")
+{
+    // A beam from the origin starting at bearing 0, turning counter-clockwise through half a turn in 14 s, 60 degrees wide,
+    // 52 yd long; it has turned 45 degrees.
+    SweepQuery query;
+    query.Reach = 52.0f;
+    query.StartBearing = 0.0f;
+    query.Turn = 1.0f;
+    query.RateRad = float(M_PI) / 14.0f;
+    query.TotalRad = float(M_PI);
+    query.BeamHalfAngle = float(M_PI) / 6.0f;
+    query.ProgressRad = float(M_PI) / 4.0f;
+    query.SpeedYd = 7.0f;
+    query.Clearance = 2.0f;
+    auto place = [&query](float bearingDeg, float r)
+    {
+        query.BotX = r * std::cos(bearingDeg * float(M_PI) / 180.0f);
+        query.BotY = r * std::sin(bearingDeg * float(M_PI) / 180.0f);
+        return SweepEscape(query);
+    };
+    auto bearingOf = [](std::pair<float, float> const& point) { return std::atan2(point.second, point.first) * 180.0f / float(M_PI); };
+
+    CHECK(place(-20.0f, 30.0f).Place == SweepPlace::Behind);          // swept already
+    CHECK(place(-20.0f, 30.0f).Points.empty());
+    CHECK(place(-120.0f, 30.0f).Place == SweepPlace::NeverSwept);     // past the end bearing (180 + 30)
+    CHECK(place(100.0f, 70.0f).Place == SweepPlace::OutOfReach);
+
+    // Near the caster, 160 degrees, the beam 6 s away: the bot stays and fights.
+    SweepEscapeResult const early = place(160.0f, 15.0f);
+    CHECK(early.Place == SweepPlace::Ahead);
+    CHECK(early.Waiting);
+    CHECK(early.Points.empty());
+
+    // The beam has turned 110 degrees: the bot outruns it, and runs on counter-clockwise.
+    query.ProgressRad = 110.0f * float(M_PI) / 180.0f;
+    SweepEscapeResult const ahead = place(160.0f, 15.0f);
+    CHECK(ahead.Place == SweepPlace::Ahead);
+    CHECK_FALSE(ahead.Waiting);
+    CHECK(ahead.RunSpeedClear);
+    REQUIRE_FALSE(ahead.Points.empty());
+    float const stepDeg = bearingOf(ahead.Points.front());
+    CHECK((stepDeg > 160.0f || stepDeg < -130.0f));
+    query.ProgressRad = float(M_PI) / 4.0f;
+
+    // In the beam: across to behind it.
+    SweepEscapeResult const inBeam = place(45.0f, 30.0f);
+    CHECK(inBeam.Place == SweepPlace::Caught);
+    CHECK_FALSE(inBeam.RunSpeedClear);
+    REQUIRE_FALSE(inBeam.Points.empty());
+    CHECK(bearingOf(inBeam.Points.front()) < 45.0f - 30.0f);
+
+    // Clockwise: the mirror.
+    query.Turn = -1.0f;
+    CHECK(place(20.0f, 30.0f).Place == SweepPlace::Behind);
+    CHECK(place(-160.0f, 15.0f).Place == SweepPlace::Ahead);
+}
+
+TEST_CASE("Sweep escape: a box beam standing at its start is left sideways behind its start edge", "[bothazard]")
+{
+    // The Twin Fangs torrent: a box 6 yd either side of its line (plus the bot's reach), 75 yd long, 190 degrees in 14 s,
+    // starting in 4 s on bearing 0; the bot stands on the line 70 yd out.
+    SweepQuery query;
+    query.Reach = 75.0f;
+    query.StartBearing = 0.0f;
+    query.Turn = 1.0f;
+    query.RateRad = 190.0f * float(M_PI) / 180.0f / 14.0f;
+    query.TotalRad = 190.0f * float(M_PI) / 180.0f;
+    query.BeamHalfAngle = std::atan(6.0f / 22.0f);
+    query.BeamHalfWidthYd = 7.0f;
+    query.StartsInMs = 4000;
+    query.SpeedYd = 7.0f;
+    query.Clearance = 2.0f;
+    query.BotX = 70.0f;
+    query.BotY = 0.0f;
+    SweepEscapeResult const result = SweepEscape(query);
+    CHECK(result.Place == SweepPlace::Ahead);
+    CHECK(result.RunSpeedClear);
+    REQUIRE_FALSE(result.Points.empty());
+    // Behind the start edge (clockwise of it), about the box's width plus the clearance away, not round the sweep.
+    std::pair<float, float> const first = result.Points.front();
+    CHECK(first.second < -7.0f);
+    CHECK(std::hypot(first.first - 70.0f, first.second) < 12.0f);
+
+    // A bot 30 yd out at 25 degrees ahead, the beam 1 s into its turn at run speed 7: the beam turns 13.6 degrees a second,
+    // 7 yd a second at 30 yd, and catches the walk across; at 1.6 times the speed one walk clears.
+    query.StartsInMs = 0;
+    query.ProgressRad = 13.6f * float(M_PI) / 180.0f;
+    query.BotX = 30.0f * std::cos(25.0f * float(M_PI) / 180.0f);
+    query.BotY = 30.0f * std::sin(25.0f * float(M_PI) / 180.0f);
+    SweepEscapeResult const fast = SweepEscape(query);
+    CHECK((fast.Place == SweepPlace::Caught || !fast.RunSpeedClear));
+}
