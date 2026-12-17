@@ -424,9 +424,11 @@ namespace BotKickPlan
             if (BotOrder::StunCoversKick(lane.Board(), need.Caster, latest, snapshot.CasterStunned(need.Caster)))
                 continue;
             // A cast predicted from SmartAI timers is ordered shortly before it is due: an order issued earlier holds a
-            // kicker for a cast the caster may never start (it dies first, its timer waits for its other casts).
-            if (need.CastId.IsEmpty() && need.Timer && Diff(need.StartMs, now) > int64(config.PredictLeadMs) + int64(LeadWalkMs(snapshot, need)))
-                continue;
+            // kicker for a cast the caster may never start (it dies first, its timer waits for its other casts). Until
+            // then the kicker it would go to is held for it (no order), so the casts after it in this pass do not
+            // spend that kicker's interrupt.
+            bool const holdOnly = need.CastId.IsEmpty() && need.Timer
+                && Diff(need.StartMs, now) > int64(config.PredictLeadMs) + int64(LeadWalkMs(snapshot, need));
             Kicker const* inRange = nullptr;
             Kicker const* stepIn = nullptr;
             // The planned kicker first, then the rank order. A planned kicker that can kick but stands out of its reach for
@@ -489,6 +491,11 @@ namespace BotKickPlan
             Kicker const* const chosen = inRange ? inRange : stepIn;
             if (!chosen)
                 continue;
+            if (holdOnly)
+            {
+                committed.emplace_back(chosen->Bot, need.EndMs);
+                continue;
+            }
 
             Order order;
             order.Kind = OrderKind::Kick;

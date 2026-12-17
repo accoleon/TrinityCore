@@ -240,6 +240,15 @@ TEST_CASE("Kick planner: a SmartAI timer's cast is ordered within the lead of it
     REQUIRE(plan[0].Bot == Guid(1));
     REQUIRE(plan[0].Kick.CastId.IsEmpty());
 
+    // Before its lead the heal's kicker is held for it: a damage cast ending first goes to the next kicker.
+    snapshot = Base();
+    snapshot.Needs = { need, OpenCast(Shivercore2, 21, 2000, 4) };
+    snapshot.Needs[0].Danger = 2;
+    plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Target == Shivercore2);
+    REQUIRE(plan[0].Bot == Guid(2));
+
     // A boss event's prediction is ordered as soon as it is listed.
     snapshot = Base();
     snapshot.Needs = { Predicted(Shivercore, 2400, 3500) };
