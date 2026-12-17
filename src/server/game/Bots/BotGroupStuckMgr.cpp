@@ -25,6 +25,7 @@
 #include "DatabaseEnv.h"
 #include "Group.h"
 #include "Log.h"
+#include <algorithm>
 #include "Map.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
@@ -311,6 +312,14 @@ void BotGroupStuckMgr::Update(uint32 now)
         if (realCombat)
         {
             // A body legitimately stands still while it fights.
+            state.ProgressMs = now;
+            continue;
+        }
+
+        // A run that holds its pull on purpose (the healers' bounded `ready` hold) is waiting, not stuck.
+        if (std::any_of(runs.begin(), runs.end(), [group](BotDungeonMgr::RunStatus const& candidate)
+            { return candidate.Group == group->GetGUID() && candidate.Holding; }))
+        {
             state.ProgressMs = now;
             continue;
         }

@@ -5086,8 +5086,10 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 Creature* const member = ObjectAccessor::GetCreature(*bot, guid);
                 if (member)
                 {
+                    // Damage the creature takes outside combat is no fight: a player in GM mode deals it and starts
+                    // none (`CombatManager::CanBeginCombat`), and the creature regenerates it.
                     uint64 const hp = member->IsAlive() ? member->GetHealth() : 0;
-                    if (hp < prev)
+                    if (hp < prev && member->IsInCombat())
                         engaged = true;
                     run.PackHealth[guid] = hp;
                 }
@@ -12966,6 +12968,7 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
             line.Kills = run.Kills;
             line.Deaths = run.Deaths;
             line.Members = uint32(run.Alive.size());
+            line.Holding = run.HealerHoldSinceMs != 0;
 
             Player* const tank = ObjectAccessor::FindConnectedPlayer(run.Tank);
             if (tank)

@@ -2821,13 +2821,23 @@ bool BotMgr::EnableSelfBot(Player* player, std::string& error)
     }
     sBotRotationMgr->LoadBotRotation(guid);
 
+    // A character in GM mode begins no combat (`CombatManager::CanBeginCombat`): its taunts and hits land, no
+    // creature fights it and the party's pull never opens. The bot AI plays it with GM mode off.
+    bool const gmOff = player->IsGameMaster();
+    if (gmOff)
+    {
+        player->SetGameMaster(false);
+        player->UpdateTriggerVisibility();
+        TC_LOG_INFO("bots", "Bot '{}' self_bot: GM mode turned off", player->GetName());
+    }
+
     // The server owns the character's movement from here: the client stops sending its own and renders
     // the server's splines (`Player::SetClientControl` keeps it off while the self-bot lasts).
     player->StopMoving();
     player->SetClientControl(player, false);
     player->SetPlayerAI(new BotAI(player));
 
-    BotEvent("Pool", "login", "attached").Bot(player).By("gm").Str("reason", "self_bot").Emit();
+    BotEvent("Pool", "login", "attached").Bot(player).By("gm").Str("reason", "self_bot").Bool("gm_off", gmOff).Emit();
     TC_LOG_INFO("bots", "Bot '{}' self_bot on: the bot AI drives the client's character (spec {}, level {})",
         player->GetName(), uint32(player->GetPrimarySpecialization()), uint32(player->GetLevel()));
     return true;

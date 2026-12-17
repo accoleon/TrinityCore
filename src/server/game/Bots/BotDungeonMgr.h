@@ -352,6 +352,8 @@ public:
         std::string GuideStep;
         /// The tactic line each member was last handed, "Bot (role): tip".
         std::vector<std::string> Tips;
+        /// The run holds the pull on purpose, bounded: the healers' `ready` hold (`HealerReadyHolds`).
+        bool Holding = false;
     };
     std::vector<RunStatus> GetRuns() const;
 
