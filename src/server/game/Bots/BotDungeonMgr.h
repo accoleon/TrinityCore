@@ -775,13 +775,16 @@ private:
         /// The guide order whose boss pull `LogBossPullTrash` has written (UINT32_MAX: none).
         uint32 BossPullTrashOrder = UINT32_MAX;
         /// The pre-pull phase of a boss pull (`PrePullHolds`): the boss, when the countdown began and ends (getMSTime),
-        /// the moment the members' openers are timed to land (the end plus the puller's walk into reach), and the boss
+        /// the moment the members' openers are timed to land (just after the end), and the boss
         /// whose countdown has run (its pull goes ahead; a new boss starts a new countdown).
         ObjectGuid PrePullBoss;
         uint32 PrePullStartMs = 0;
         uint32 PrePullEndMs = 0;
         uint32 PrePullLandMs = 0;
         ObjectGuid PrePullDone;
+        /// The boss whose pre-pull waits for the members' combat to end, and since when.
+        ObjectGuid PrePullSettleBoss;
+        uint32 PrePullSettleMs = 0;
         /// The next boss of the guide (the cooldown reserve's question, `NextBossOf`), refreshed by the puller every
         /// `BOT_DUNGEON_NEXT_BOSS_REFRESH_MS`: whether one is left, its entry and where it stands (the live creature,
         /// else its kill step's point; `NextBossHasPoint` false when neither is on the run's map).
