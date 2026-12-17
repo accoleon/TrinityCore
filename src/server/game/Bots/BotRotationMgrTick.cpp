@@ -1262,8 +1262,7 @@ namespace
 
     // The kick danger of one spell from its effects alone (no spell list): 2 = it heals
     // (HEAL, HEAL_PCT, HEAL_MAX_HEALTH, a periodic heal or percent heal (OBS_MOD_HEALTH), a leech - HEALTH_LEECH and
-    // PERIODIC_LEECH count as heals; one
-    // level of triggered spell), 3 = it puts a crowd-control aura on its target (stun, fear, confuse, polymorph,
+    // PERIODIC_LEECH count as heals; one level of triggered spell), 3 = it puts a crowd-control aura on its target (stun, fear, confuse, polymorph,
     // charm, silence, pacify, root), 4 = anything else. Rank 1 (deadly) and the 4/5 split on damage are the
     // entry's. \a what names the effect that decided it.
     char const* HealEffectName(SpellInfo const* info, int depth)
