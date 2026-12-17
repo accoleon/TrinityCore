@@ -1,0 +1,8 @@
+observe: Bots.log since boot = 2 files (1 rotated)
+observe: Bots.log since boot = 2 files (1 rotated)
+PASS  1  log  10 >= 10  encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE
+PASS  2  log  10 >= 10  encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE
+PASS  3  log  0 == 0  DungeonEncounter (3470|3421)\) IN_PROGRESS -> (FAIL|NOT_STAR
+PASS  4  log  10 >= 10  pre-pull: countdown over, pulling 259927 'Nek'zali the Soulc
+PASS  5  log  10 >= 10  pre-pull: countdown over, pulling 257361 'Vexhul'
+check: 5 passed, 0 failed

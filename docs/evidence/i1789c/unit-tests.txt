@@ -1,0 +1,12 @@
+tests binary at slice/i1789c bd8ae8e9fa, BUILD_TESTING=1 build in /build/.dev-loop-tests of wow-i1789d-builder
+$ tests "[prepull]" / tests (last 3 lines each)
+Checking TEMP env var
+[100%] Built target tests
+done
+./bin/Release/bin/tests
+===============================================================================
+All tests passed (25 assertions in 3 test cases)
+
+===============================================================================
+All tests passed (3240 assertions in 200 test cases)
+
