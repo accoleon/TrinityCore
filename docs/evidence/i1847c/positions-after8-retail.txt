@@ -1,0 +1,27 @@
+# retail raid finder (10 fights, positions.json of i1847b, WCL x/y swapped to game x/y): per time bin, each player's last sampled position
+162.0-165.0: n 223 x med 660.8 p10 648.1 p90 675.3  y med 1.8  in zone 198 x>=680 9
+165.0-168.3: n 224 x med 654.7 p10 643.7 p90 669.5  y med 2.3  in zone 169 x>=680 2
+168.3-171.0: n 220 x med 645.5 p10 622.6 p90 665.5  y med 2.7  in zone 91 x>=680 1
+171.0-174.0: n 226 x med 624.3 p10 597.0 p90 655.5  y med 6.6  in zone 37 x>=680 1
+174.0-177.0: n 224 x med 602.8 p10 580.1 p90 648.8  y med 6.0  in zone 23 x>=680 1
+177.0-181.0: n 216 x med 587.2 p10 575.5 p90 643.0  y med -5.1  in zone 14 x>=680 0
+181.0-185.0: n 200 x med 586.4 p10 572.2 p90 629.6  y med -14.4  in zone 6 x>=680 0
+185.0-190.0: n 184 x med 587.8 p10 575.9 p90 625.9  y med -22.6  in zone 3 x>=680 0
+
+# after8 (bots-events-after8.sqlite, encounters 1-5): each bot's last event position per bin
+162.0-165.0: n 125 x med 675.3 p10 653.2 p90 684.4  y med -0.4  in zone 116 x>=680 27
+165.0-168.3: n 125 x med 673.1 p10 652.3 p90 686.7  y med -1.7  in zone 111 x>=680 45
+168.3-171.0: n 125 x med 662.7 p10 637.2 p90 685.5  y med 3.7  in zone 70 x>=680 27
+171.0-174.0: n 125 x med 650.3 p10 625.8 p90 672.8  y med 12.5  in zone 44 x>=680 5
+174.0-177.0: n 125 x med 643.7 p10 619.5 p90 657.8  y med 12.1  in zone 26 x>=680 3
+177.0-181.0: n 125 x med 636.6 p10 610.5 p90 650.3  y med 11.0  in zone 9 x>=680 2
+181.0-185.0: n 125 x med 627.2 p10 599.1 p90 645.2  y med 15.8  in zone 9 x>=680 2
+185.0-190.0: n 125 x med 616.8 p10 582.8 p90 644.7  y med 25.3  in zone 8 x>=680 0
+
+# after8: Noxious Slick ticks (damage > 0) 168.3-200 s by the bot's x at the landing (last position 166-168.4 s)
+1 ticks {'x>=680': 8, '<650': 0, '650-665': 1, '665-680': 1} bots {'x>=680': 13, '<650': 3, '650-665': 8, '665-680': 1}
+2 ticks {'665-680': 9, 'x>=680': 6, '650-665': 0} bots {'665-680': 14, 'x>=680': 6, '650-665': 5}
+3 ticks {'x>=680': 21, '<650': 0, '650-665': 0, '665-680': 1} bots {'x>=680': 11, '<650': 4, '650-665': 8, '665-680': 2}
+4 ticks {'x>=680': 22, '<650': 0, '650-665': 0, '665-680': 5} bots {'x>=680': 13, '<650': 2, '650-665': 7, '665-680': 3}
+5 ticks {'650-665': 5, '<650': 0, '665-680': 0, 'x>=680': 0} bots {'650-665': 21, '<650': 1, '665-680': 1, 'x>=680': 2}
+all ticks {'x>=680': 57, '<650': 0, '650-665': 6, '665-680': 16} bots {'x>=680': 45, '<650': 10, '650-665': 49, '665-680': 21}
