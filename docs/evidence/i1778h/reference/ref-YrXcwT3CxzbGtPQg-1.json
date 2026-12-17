@@ -1,0 +1,402 @@
+{
+ "encounter": 3470,
+ "encounter_name": "Nek'zali the Soulcoiler",
+ "difficulty": "raid-finder",
+ "abilities": [
+  1287434
+ ],
+ "types": null,
+ "kills": [
+  {
+   "report": "YrXcwT3CxzbGtPQg",
+   "fight": 1,
+   "reference": true,
+   "duration_s": 156.125,
+   "events": [
+    {
+     "t_s": 20.009,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 57081,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 20.009,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 20.01,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#16",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 62867,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 20.01,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#16",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 20.032,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Priest-Holy#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 20.032,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Priest-Holy#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 52838,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 20.032,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 60365,
+     "unmitigatedAmount": 67019
+    },
+    {
+     "t_s": 20.032,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 21.027,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 22832,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 21.027,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#16",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 18383,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 21.03,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 22939,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 21.03,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Priest-Holy#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 21136,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 22.001,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 22833,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 22.001,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#16",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 22241,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 22.022,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23115,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 22.022,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Priest-Holy#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 3397,
+     "absorbed": 17739,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 22.937,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Priest-Holy#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 23.006,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#16",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 22242,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 23.007,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 22833,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 23.033,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23116,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 24.023,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 22833,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 24.023,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#16",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 24644,
+     "unmitigatedAmount": 26808
+    },
+    {
+     "t_s": 24.025,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23292,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 24.081,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Arms#16",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 24.336,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Druid-Restoration#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 25.019,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23292,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 26.031,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23292,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 27.049,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23293,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 28.047,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23293,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 29.04,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23532,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 30.016,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23354,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 31.032,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23175,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 32.031,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23334,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 33.027,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23334,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 34.017,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23333,
+     "unmitigatedAmount": 25467
+    },
+    {
+     "t_s": 34.313,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Paladin-Retribution#3",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    }
+   ],
+   "summary": {
+    "1287434": {
+     "first_s": 20.009,
+     "events": 36,
+     "types": {
+      "damage": 28,
+      "applydebuff": 4,
+      "removedebuff": 4
+     },
+     "casts": null,
+     "volleys": 4,
+     "interval_s": {
+      "median": 3.983,
+      "min": 1.018,
+      "max": 6.022
+     },
+     "targets_per_volley": {
+      "median": 1.0,
+      "min": 1,
+      "max": 4
+     },
+     "amount_per_target": {
+      "median": 95110,
+      "min": 23292,
+      "max": 176119,
+      "n": 7
+     }
+    }
+   }
+  }
+ ],
+ "ability_names": {
+  "1287434": "Essence Rend"
+ }
+}

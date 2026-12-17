@@ -1,0 +1,23 @@
+# before: 5 pull(s)
+
+| pull | inst | result | s | deaths | tank low % | Rend apps | dispel | expire | death | median ms | range ms | casts/removed | doubled | burst hits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4 | kill | 140.9 | 0 | 88.1 | 4 | 4 | 0 | 0 | 2234 | 1884-12717 | 1.0 | 0 | 1 |
+| 2 | 1 | kill | 149.8 | 0 | 84.4 | 4 | 4 | 0 | 0 | 3034 | 2640-7631 | 1.0 | 0 | 0 |
+| 3 | 2 | kill | 143.4 | 0 | 88.3 | 4 | 4 | 0 | 0 | 2469 | 1292-2874 | 1.0 | 0 | 0 |
+| 4 | 5 | kill | 142.5 | 0 | 87.7 | 4 | 4 | 0 | 0 | 3338 | 1627-6670 | 1.0 | 0 | 0 |
+| 5 | 3 | kill | 145.4 | 0 | 89.3 | 3 | 3 | 0 | 0 | 3706 | 2899-3899 | 1.0 | 0 | 0 |
+
+Essence Rend 1287434: applications 19, removed by dispel 19 (1.0), expired 0, death 0, other 0, open 0; landing to removal median 2874 ms, range 1292-12717 ms (n=19); casts reaching 19, per removed 1.0; doubled 0 (apps hit by 2+ casts 0, late nothing 0)
+Poison Bolt 1290147: applications 0, dispel 0, expire 0, death 0, other 0; median None ms range -; casts per removed None; doubled 0
+All dispellable applications: 19, removed by dispel 19, casts reaching 19, doubled 0; rotation dispel casts on a pull player 25, of which removed nothing 6; triggered dispels 0, of which removed nothing 0
+
+Per dispellable debuff (pooled):
+
+| aura | name | type | apps | dispelled | expired | death | other | open | doubled | median ms | worst ms | casts/removed | who dispelled |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1287434 | Essence Rend | magic | 19 | 19 | 0 | 0 | 0 | 0 | 0 | 2874 | 12717 | 1.0 | Druid-Restoration 88423 8, Priest-Holy 527 4, Shaman-Restoration 77130 3, Paladin-Holy 4987 2, Priest-Discipline 527 2 |
+
+Dispel orders: issued 13, landed 12, no_outcome 0, own 13, own_landed 7, own_missed 6, reassigned 0, refused:busy 1, tiers:0 5, tiers:1 8
+Applications ended with an open order: 0 (strict, no same-cast allowance: 3); casts on a bearer another bot's open order held: 0
+Lowest tank health per pull: [88.1, 84.4, 88.3, 87.7, 89.3]; median 88; deaths 0 []; kills 5/5; kill time s [140.9, 149.8, 143.4, 142.5, 145.4]; burst hits on players [1, 0, 0, 0, 0]

@@ -1,0 +1,1180 @@
+{
+ "encounter": 3470,
+ "encounter_name": "Nek'zali the Soulcoiler",
+ "difficulty": "raid-finder",
+ "abilities": [
+  1287434
+ ],
+ "types": null,
+ "kills": [
+  {
+   "report": "c8N64RMyFKbCwGJD",
+   "fight": 2,
+   "reference": true,
+   "duration_s": 194.027,
+   "events": [
+    {
+     "t_s": 20.063,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#1",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 44986,
+     "absorbed": 5599,
+     "unmitigatedAmount": 63802
+    },
+    {
+     "t_s": 20.063,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#1",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 20.063,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 31371,
+     "absorbed": 23479,
+     "unmitigatedAmount": 63802
+    },
+    {
+     "t_s": 20.063,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 20.064,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 36952,
+     "absorbed": 20139,
+     "unmitigatedAmount": 63802
+    },
+    {
+     "t_s": 20.064,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 20.064,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 52945,
+     "unmitigatedAmount": 63802
+    },
+    {
+     "t_s": 20.064,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 21.079,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#1",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20304,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 21.079,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20554,
+     "absorbed": 2283,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 21.079,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 21.079,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23532,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 22.046,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 22.046,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#1",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20371,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 22.046,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21178,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 22.046,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 17262,
+     "absorbed": 5575,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 23.022,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#1",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 23.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 23.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20554,
+     "absorbed": 2283,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 23.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21179,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 24.061,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 11848,
+     "absorbed": 10989,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 24.061,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 24.061,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21178,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 25.063,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 25.063,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21179,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 25.063,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20553,
+     "absorbed": 2283,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 26.067,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 17147,
+     "absorbed": 5690,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 26.067,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 26.068,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21178,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 27.067,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21941,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 27.067,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23531,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 27.067,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20553,
+     "absorbed": 2283,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 28.045,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 17804,
+     "absorbed": 5033,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 28.045,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 28.046,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23532,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 29.062,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 29.062,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20554,
+     "absorbed": 2283,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 29.062,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 23531,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 30.04,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 30.04,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 18203,
+     "absorbed": 4634,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 30.04,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21178,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 31.051,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 31.051,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20554,
+     "absorbed": 2283,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 31.077,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21178,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 32.063,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 32.063,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 18450,
+     "absorbed": 4386,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 32.063,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21178,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 33.063,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20554,
+     "absorbed": 2283,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 33.063,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21178,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 33.064,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 33.573,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Destruction#21",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 34.059,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21940,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 34.059,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21179,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 34.37,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Elemental#11",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 35.066,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 21178,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 35.067,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warrior-Fury#17",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 60.04,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 52401,
+     "unmitigatedAmount": 63802
+    },
+    {
+     "t_s": 60.04,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 60.04,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20016,
+     "absorbed": 37456,
+     "unmitigatedAmount": 63802
+    },
+    {
+     "t_s": 60.04,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 60.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "DemonHunter-Devourer#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 48583,
+     "absorbed": 490,
+     "unmitigatedAmount": 63802
+    },
+    {
+     "t_s": 60.041,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "DemonHunter-Devourer#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 60.041,
+     "type": "applydebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 60.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 46731,
+     "absorbed": 5192,
+     "unmitigatedAmount": 63802
+    },
+    {
+     "t_s": 61.05,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "DemonHunter-Devourer#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 1052,
+     "absorbed": 15731,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 61.05,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 14959,
+     "absorbed": 8030,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 61.05,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20961,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 61.05,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 18829,
+     "absorbed": 2092,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 62.047,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20818,
+     "absorbed": 2171,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 62.047,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "DemonHunter-Devourer#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 18085,
+     "absorbed": 182,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 62.047,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20961,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 62.047,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 18899,
+     "absorbed": 2099,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 63.044,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 16308,
+     "absorbed": 6681,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 63.044,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20960,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 63.044,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "DemonHunter-Devourer#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 18085,
+     "absorbed": 182,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 63.045,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 18964,
+     "absorbed": 2107,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 63.857,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "DemonHunter-Devourer#6",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 64.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 3785,
+     "absorbed": 19204,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 64.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20961,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 64.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19033,
+     "absorbed": 2114,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 65.035,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 934,
+     "absorbed": 18721,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 65.035,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 678,
+     "absorbed": 20470,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 65.035,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20960,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 66.049,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20961,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 66.049,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 17199,
+     "absorbed": 4640,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 66.049,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19099,
+     "absorbed": 2122,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 67.049,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 19655,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 67.05,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19099,
+     "absorbed": 2122,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 67.05,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20961,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 68.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 13697,
+     "absorbed": 5959,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 68.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20961,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 68.041,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19099,
+     "absorbed": 2122,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 69.036,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 12915,
+     "absorbed": 8924,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 69.036,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 7427,
+     "absorbed": 13533,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 69.036,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 15172,
+     "absorbed": 6313,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 70.053,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20961,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 70.053,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 15495,
+     "absorbed": 6345,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 70.053,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19099,
+     "absorbed": 2122,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 71.043,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20960,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 71.043,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 16905,
+     "absorbed": 4935,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 71.043,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19099,
+     "absorbed": 2122,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 72.055,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 20961,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 72.055,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19656,
+     "absorbed": 2184,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 72.055,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19099,
+     "absorbed": 2122,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 72.302,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Warlock-Affliction#18",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 73.04,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 0,
+     "absorbed": 20961,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 73.04,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19291,
+     "absorbed": 2143,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 73.912,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Shaman-Restoration#15",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    },
+    {
+     "t_s": 74.057,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19291,
+     "absorbed": 2143,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 75.051,
+     "type": "damage",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend",
+     "amount": 19291,
+     "absorbed": 2143,
+     "unmitigatedAmount": 25521
+    },
+    {
+     "t_s": 75.051,
+     "type": "removedebuff",
+     "source": "Nek'zali the Soulcoiler",
+     "target": "Mage-Arcane#100",
+     "ability": 1287434,
+     "ability_name": "Essence Rend"
+    }
+   ],
+   "summary": {
+    "1287434": {
+     "first_s": 20.063,
+     "events": 111,
+     "types": {
+      "damage": 95,
+      "applydebuff": 8,
+      "removedebuff": 8
+     },
+     "casts": null,
+     "volleys": 14,
+     "interval_s": {
+      "median": 2.002,
+      "min": 1.002,
+      "max": 24.974
+     },
+     "targets_per_volley": {
+      "median": 3.0,
+      "min": 1,
+      "max": 4
+     },
+     "amount_per_target": {
+      "median": 52162.0,
+      "min": 21178,
+      "max": 111611,
+      "n": 42
+     }
+    }
+   }
+  }
+ ],
+ "ability_names": {
+  "1287434": "Essence Rend"
+ }
+}
