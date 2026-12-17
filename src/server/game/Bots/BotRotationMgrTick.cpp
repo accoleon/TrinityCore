@@ -1099,7 +1099,7 @@ namespace
     /// SMART_EVENT_UPDATE_IC: the event's own timer (it only counts down while engaged); a due
     /// timer on a caster that is casting lands after the current cast and after the casts of the
     /// events due before it, unless the action interrupts it (SMARTCAST_INTERRUPT_PREVIOUS;
-    /// `SmartScript::UpdateTimer` re-queues it otherwise).
+    /// `SmartScript::UpdateTimer` re-queues it otherwise), and after a school lockout on its spell.
     /// SMART_EVENT_HEALTH_PCT: the timer, or the time the caster's health drain (its own 5 s
     /// window) takes to reach the event's band, whichever is later. A stunned, silenced or pacified
     /// caster is skipped. Only SMART_ACTION_CAST events count.
@@ -1215,6 +1215,15 @@ namespace
                 continue;
 
             cast.InterruptsPrevious = (e.action.cast.castFlags & SMARTCAST_INTERRUPT_PREVIOUS) != 0;
+            // An interrupt's school lockout fails the cast until it ends; `SmartScript::ProcessAction` then retries the
+            // event when the lockout ends.
+            if ((info->PreventionType & SPELL_PREVENTION_TYPE_SILENCE) && !info->HasAttribute(SPELL_ATTR9_IGNORE_SCHOOL_LOCKOUT))
+            {
+                int64 const lockoutMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                    creature->GetSpellHistory()->GetRemainingSchoolLockout(info->GetSchoolMask())).count();
+                if (lockoutMs > 0)
+                    cast.DueMs = std::max(cast.DueMs, uint32(lockoutMs));
+            }
             timed.push_back(cast);
         }
 
