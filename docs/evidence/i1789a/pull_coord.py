@@ -42,7 +42,8 @@ def main():
         if a == "--since-ms":
             since = int(args[i + 1])
         if a == "--suffixes":
-            suffixes = set(args[i + 1])
+            # one-letter suffixes run together ("abcde"), longer ones comma-separated ("ga,gb")
+            suffixes = set(args[i + 1].split(",")) if "," in args[i + 1] else set(args[i + 1])
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     encs = db.execute(
         "select id, encounter_id, instance_id, opened_ms, ended_ms, result from encounter where encounter_id in (3470,3421)"
@@ -53,8 +54,10 @@ def main():
         if not players:
             continue
         suffix = players[0][1][-1]
-        if suffixes and suffix not in suffixes:
+        if suffixes and not any(players[0][1].endswith(x) for x in suffixes):
             continue
+        if suffixes:
+            suffix = next(x for x in suffixes if players[0][1].endswith(x))
         guids = {p[0] for p in players}
         gl = ",".join(str(g) for g in guids)
         # casts of the raid's members over the whole run (this instance's map time; the run is the raid's)
