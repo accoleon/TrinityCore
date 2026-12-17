@@ -465,6 +465,8 @@ namespace
     constexpr uint32 BOT_DUNGEON_PREPULL_COUNTDOWN_S = 5;
     /// A countdown that never reaches its end (the puller is stuck between holds) is dropped after this long.
     constexpr uint32 BOT_DUNGEON_PREPULL_STALE_MS = 30000;
+    /// The longest the puller waits, before a countdown, for the members' combat from the last pack to end.
+    constexpr uint32 BOT_DUNGEON_PREPULL_SETTLE_MS = 12000;
     /// How far past a boss's aggro radius the puller starts the pre-pull phase of a boss the guide walks into.
     constexpr float BOT_DUNGEON_PREPULL_REACH_YD = 15.0f;
     /// The openers' casts end this long after the countdown, so the puller's opening comes first.
@@ -2303,7 +2305,26 @@ bool BotDungeonMgr::PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 n
         ++members;
         if (member->IsInCombat())
         {
-            if (run.PrePullBoss == boss->GetGUID())
+            // Before the countdown, a member still in combat from the last pack (its combat outlasts the pack by a few
+            // seconds) is waited for at the hold, bounded: the walk on would carry the puller into the boss's radius.
+            bool const counting = run.PrePullBoss == boss->GetGUID() && run.PrePullEndMs;
+            if (!counting && !boss->IsInCombat())
+            {
+                if (run.PrePullSettleBoss != boss->GetGUID())
+                {
+                    run.PrePullSettleBoss = boss->GetGUID();
+                    run.PrePullSettleMs = now ? now : 1;
+                    RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "settling")
+                        .UInt("entry", boss->GetEntry()).Str("name", boss->GetName()).Str("member", member->GetName()).Emit();
+                }
+                if (getMSTimeDiff(run.PrePullSettleMs, now) < BOT_DUNGEON_PREPULL_SETTLE_MS)
+                {
+                    KeepGuideClocks(run, now);
+                    HoldAnchor(bot, movementOverridden);
+                    return true;
+                }
+            }
+            if (counting || run.PrePullSettleBoss == boss->GetGUID())
                 RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "aborted").Str("why", "in_combat")
                     .UInt("entry", boss->GetEntry()).Str("name", boss->GetName()).Str("member", member->GetName())
                     .Real("seconds", getMSTimeDiff(run.PrePullStartMs, now) / 1000.0).Emit();
