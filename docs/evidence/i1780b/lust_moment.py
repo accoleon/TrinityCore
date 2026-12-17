@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The raid haste moment per boss pull of a slice's event log (item 1780).
 
-usage: lust_moment.py <bots-events.sqlite> [--since-ms T]
+usage: lust_moment.py <bots-events.sqlite> [--since-ms T] [--until-ms T]
 
 Per encounter (Nek'zali 3470, The Twin Fangs 3421):
   lust_s     the raid haste cast (Bloodlust 2825, Heroism 32182, Time Warp 80353, Fury of the Aspects 390386) of the raid's
@@ -31,10 +31,13 @@ def main():
     since = 0
     if "--since-ms" in sys.argv:
         since = int(sys.argv[sys.argv.index("--since-ms") + 1])
+    until = 1 << 62
+    if "--until-ms" in sys.argv:
+        until = int(sys.argv[sys.argv.index("--until-ms") + 1])
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     encs = db.execute(
         "select id, encounter_id, instance_id, opened_ms, ended_ms, result from encounter where encounter_id in (3470,3421)"
-        " and opened_ms >= ? order by encounter_id desc, opened_ms", (since,)).fetchall()
+        " and opened_ms >= ? and opened_ms < ? order by encounter_id desc, opened_ms", (since, until)).fetchall()
     all_encs = db.execute("select instance_id, opened_ms, ended_ms from encounter").fetchall()
     per_boss = defaultdict(list)
     print(f"{'enc':>4} {'boss':<10} {'raid':<14} {'lust_s':>6} {'by':<34} {'seen_s':>6} {'trash':>5} "

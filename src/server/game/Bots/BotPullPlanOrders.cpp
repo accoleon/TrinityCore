@@ -40,6 +40,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <map>
+#include <set>
 
 namespace
 {
@@ -112,13 +113,16 @@ namespace
         return nullptr;
     }
 
-    /// The nearest living boss of an encounter policy on \a map with a declared pull timeline.
-    Creature* FindPlannedBoss(Player* anchor, Map const* map)
+    /// The nearest living boss of an encounter policy on \a map with a declared pull timeline, not of an encounter the party
+    /// has killed (\a killed: its boss entries).
+    Creature* FindPlannedBoss(Player* anchor, Map const* map, std::set<uint32> const& killed)
     {
         Creature* nearest = nullptr;
         for (BotEncounter::Policy const& policy : BotEncounter::Policies())
         {
             if (policy.MapId != map->GetId())
+                continue;
+            if (std::any_of(policy.BossEntries.begin(), policy.BossEntries.end(), [&](uint32 entry) { return killed.count(entry) != 0; }))
                 continue;
             for (uint32 const entry : policy.BossEntries)
                 if (Creature* const boss = anchor->FindNearestCreature(entry, BOT_PULL_PLAN_SEARCH_YD, true))
@@ -602,11 +606,15 @@ namespace BotPullPlanOrders
             if (!boss)
             {
                 if (party.Has)
+                {
+                    std::set<uint32> killed = std::move(party.Killed);
                     EndPlan(map, party, now, "boss_gone");
+                    party.Killed = std::move(killed);
+                }
                 if (!members.Anchor || (party.SearchMs && now < party.SearchMs))
                     continue;
                 party.SearchMs = now + BOT_PULL_PLAN_SEARCH_MS;
-                boss = FindPlannedBoss(members.Anchor, map);
+                boss = FindPlannedBoss(members.Anchor, map, party.Killed);
                 if (!boss)
                     continue;
                 party.Boss = boss->GetGUID();
@@ -614,9 +622,14 @@ namespace BotPullPlanOrders
             }
             if (!boss->IsAlive())
             {
+                // A killed encounter is not planned again; the run's next boss is planned as the party comes near it.
+                std::set<uint32> killed = std::move(party.Killed);
+                if (BotEncounter::Policy const* const policy = PolicyOfBoss(boss->GetMapId(), boss->GetEntry()))
+                    killed.insert(policy->BossEntries.begin(), policy->BossEntries.end());
+                killed.insert(boss->GetEntry());
                 EndPlan(map, party, now, "kill");
-                // A killed boss is not planned again.
-                party.SearchMs = now + 600000;
+                party.Killed = std::move(killed);
+                party.SearchMs = now + BOT_PULL_PLAN_SEARCH_MS;
                 continue;
             }
             ScriptedPullTimeline const* timeline = boss->AI() ? dynamic_cast<ScriptedPullTimeline const*>(boss->AI()) : nullptr;
@@ -631,19 +644,23 @@ namespace BotPullPlanOrders
                     // The boss reset: a wipe. The next approach plans the next pull.
                     ObjectGuid const bossGuid = party.Boss;
                     uint32 const bossEntry = party.BossEntry;
+                    std::set<uint32> killed = std::move(party.Killed);
                     EndPlan(map, party, now, "wipe");
                     party.Boss = bossGuid;
                     party.BossEntry = bossEntry;
+                    party.Killed = std::move(killed);
                     continue;
                 }
                 // A party walking past one planned boss to another plans the encounter it comes nearer.
                 if (members.Anchor && now >= party.SearchMs)
                 {
                     party.SearchMs = now + BOT_PULL_PLAN_SEARCH_MS;
-                    Creature* const nearer = FindPlannedBoss(members.Anchor, map);
+                    Creature* const nearer = FindPlannedBoss(members.Anchor, map, party.Killed);
                     if (nearer && PolicyOfBoss(nearer->GetMapId(), nearer->GetEntry()) != PolicyOfBoss(boss->GetMapId(), boss->GetEntry()))
                     {
+                        std::set<uint32> killed = std::move(party.Killed);
                         party = BotPullPlanBoard::Party();
+                        party.Killed = std::move(killed);
                         party.SearchMs = now + BOT_PULL_PLAN_SEARCH_MS;
                         party.Boss = nearer->GetGUID();
                         party.BossEntry = nearer->GetEntry();

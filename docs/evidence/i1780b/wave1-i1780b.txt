@@ -1,0 +1,19 @@
+ enc boss       raid           lust_s by                                 seen_s trash orders                                       dmg_lust  dmg20 first_hit kill_s deaths result
+   1 Nek'zali   Doukrathe        3.88 Hahorxe 264 32182 order              3.87     0 accepted=1,fired=1,issued=1,landed=1            120.8   68.1   18/18    145.2      0 kill
+   2 Nek'zali   Doukrathc        4.41 Hahorxc 264 32182 order              4.33     0 accepted=1,fired=1,issued=1,landed=1            115.1   64.1   18/18    142.0      0 kill
+   3 Nek'zali   Doukrathb        4.46 Hahorxb 264 32182 order              4.33     0 accepted=1,fired=1,issued=1,landed=1            111.4   60.3   18/18    152.9      0 kill
+   4 Nek'zali   Doukratha        4.49 Hahorxa 264 32182 order              4.60     0 accepted=1,fired=1,issued=1,landed=1            115.8   60.8   18/18    149.9      0 kill
+   5 Nek'zali   Doukrathd        3.44 Hahorxd 264 32182 order              3.30     0 accepted=1,fired=1,issued=1,landed=1            119.5   65.3   18/18    141.7      0 kill
+   6 Twin Fangs Gelchanesb       3.17 Tukriachelkb 264 32182 order         3.06     0 accepted=1,fired=1,issued=1,landed=1            171.5   91.8   20/20    206.6      1 kill
+   7 Twin Fangs Gelchanesa       3.23 Tukriachelka 264 32182 order         3.06     0 accepted=1,fired=1,issued=1,landed=1            173.2   92.9   20/20    192.6      0 kill
+   8 Twin Fangs Gelchanesd       3.04 Tukriachelkd 264 32182 order         3.08     0 accepted=1,fired=1,issued=1,landed=1            172.3   89.5   20/20    196.3      0 kill
+   9 Twin Fangs Gelchanese       3.18 Tukriachelke 264 32182 order         3.08     0 accepted=1,fired=1,issued=1,landed=1            179.6   96.2   20/20    176.0      0 kill
+  10 Twin Fangs Gelchanesc       3.85 Tukriachelkc 264 32182 order         3.85     0 accepted=1,fired=1,issued=1,landed=1            175.3   95.8   20/20    195.6      0 kill
+  11 Twin Fangs Doukrathe        0.59 Sithelrire 64 80353 row            -     0 -                                               175.1  100.8   18/18    200.2      0 kill
+  12 Twin Fangs Doukrathc        0.55 Sithelrirc 64 80353 row            -     0 -                                               175.5   97.3   18/18    198.4      1 kill
+  13 Twin Fangs Doukrathb        0.57 Sithelrirb 64 80353 row            -     0 -                                               174.0  100.6   18/18    199.8      0 kill
+  14 Twin Fangs Doukrathd        0.53 Sithelrird 64 80353 row            -     0 -                                               177.8  104.0   18/18    202.9      0 kill
+  15 Twin Fangs Doukratha        0.56 Sithelrira 64 80353 row            -     0 -                                               174.5  101.0   18/18    202.7      1 kill
+
+Nek'zali: pulls 5; lust in fight 5/5 median 4.41 s [3.44 .. 4.49]; trash casts 0; dmg_lust median 115.8 M; dmg20 median 64.1 M; first_hit median 1.00; kill median 145.2 s worst 152.9 s; deaths 0
+Twin Fangs: pulls 10; lust in fight 10/10 median 1.81 s [0.53 .. 3.85]; trash casts 0; dmg_lust median 174.8 M; dmg20 median 96.7 M; first_hit median 1.00; kill median 199.1 s worst 206.6 s; deaths 3
