@@ -1,0 +1,180 @@
+# after slice/i1778g 4febde2e09, raids qa-qe (run 3): 5 raid(s)
+## raid qa (instance 6): tables placed 5 (Thaenorqa +13.66s #2180065, Keiheivlorqa +13.75s #2180074, Bogilqa +13.79s #2180082, Batreglerqa +14.52s #2180181, Sithelrirqa +14.63s #2180196); took at the first gather 24 rows; healers took 7/7 [Bezeikqa, Breltokqa, Flolarsiarqa, Getelsithqa, Hahorxqa, Reglaeqa, Vlishougelqa]
+   took rows #2180067..#2180304 at +13.67..+15.46 s
+   no_item #2182532 +18.13 s Doukrathqa (table of Thaenorqa)
+   pull 1 +39.6 s trash Venomfang Juggernaut: healer min 100 % (), median None %, gate ready #2192306
+   pull 2 +66.5 s trash Venomfang Assassin: healer min 98.8 % (Flolarsiarqa), median 99.8 %, gate ready #2220000
+   pull 3 +69.0 s trash Venomfang Assassin: healer min 100 % (), median 99.8 %, gate ready #2223700
+   pull 4 +139.8 s trash Venomfang Juggernaut: healer min 100 % (), median None %, gate ready #2329840
+   pull 5 +156.7 s trash Venomfang Juggernaut: healer min 90.8 % (Reglaeqa), median 97.1 %, gate in_combat #2354140
+   pull 6 +178.3 s BOSS Nek'zali Nek'zali the Soulcoiler: healer min 95.5 % (Breltokqa), median 97.3 %, gate ready #2395500
+   pull 7 +224.1 s trash Echo of Jawae: healer min 94.2 % (Breltokqa), median 98.7 %, gate in_combat #2531241
+   pull 8 +283.7 s trash Nek'zali the Soulcoiler: healer min 89.6 % (Reglaeqa), median 100.0 %, gate in_combat #2698592
+   pull 9 +326.2 s trash Venomfang Juggernaut: healer min 100 % (), median 100.0 %, gate ready #2806104
+   pull 10 +365.6 s trash Writhing Behemoth: healer min 100 % (), median 99.9 %, gate ready #2892735
+   pull 11 +384.6 s trash Venomfang Juggernaut: healer min 100 % (), median 99.2 %, gate ready #2927097
+   pull 12 +417.4 s trash Venomfang Juggernaut: healer min 100 % (), median 99.1 %, gate ready #2981323
+   pull 13 +442.6 s trash Gorefang the Reaver: healer min 99.3 % (Flolarsiarqa), median 99.0 %, gate ready #3032107
+   pull 14 +465.9 s trash Venomfang Juggernaut: healer min 100 % (), median 99.6 %, gate ready #3068170
+   pull 15 +497.0 s trash Venomfang Seer: healer min 89.6 % (Flolarsiarqa), median 99.1 %, gate in_combat #3112318
+   pull 16 +557.4 s trash Hatchling of Vexhul: healer min 100 % (), median 92.3 %, gate ready #3180329
+   pull 17 +569.3 s trash Hatchling of Vexhul: healer min 98.2 % (Reglaeqa), median 99.8 %, gate ready #3191695
+   pull 18 +580.6 s trash Venomfang Infuser: healer min 98.8 % (Reglaeqa), median 99.8 %, gate ready #3203230
+   pull 19 +592.7 s trash Venomfang Infuser: healer min 90.0 % (Reglaeqa), median 99.9 %, gate in_combat #3218793
+   pull 20 +602.6 s trash Hatchling of Vexhul: healer min 95.7 % (Reglaeqa), median 100.0 %, gate ready #3231388
+   pull 21 +619.9 s trash Venomfang Juggernaut: healer min 100 % (), median 99.8 %, gate ready #3254322
+   pull 22 +644.6 s trash Venomfang Infuser: healer min 93.3 % (Reglaeqa), median 99.3 %, gate ready #3298410
+   pull 23 +663.5 s trash Hatchling of Vexhul: healer min 100 % (), median 99.8 %, gate ready #3328928
+   pull 24 +675.6 s trash Hatchling of Vexhul: healer min 97.6 % (Reglaeqa), median 99.8 %, gate ready #3341858
+   pull 25 +707.1 s trash Venomfang Seer: healer min 100 % (), median None %, gate ready #3379205
+   pull 26 +729.2 s trash Hatchling of Vexhul: healer min 95.3 % (Flolarsiarqa), median 99.3 %, gate ready #3401316
+   pull 27 +740.3 s trash Venomfang Infuser: healer min 98.0 % (Reglaeqa), median 99.8 %, gate ready #3409879
+   pull 28 +760.5 s trash Hatchling of Vexhul: healer min 99.4 % (Reglaeqa), median 99.8 %, gate ready #3435827
+   pull 29 +773.5 s trash Hatchling of Vexhul: healer min 100 % (), median 99.8 %, gate ready #3454914
+   pull 30 +789.0 s BOSS Twin Fangs Ithraz: healer min 100 % (), median 99.8 %, gate in_combat #3469927
+   deaths (Combat.death died, whole run) 0; wipe rows 0
+   encounter 12 Nek'zali: kill 135.8 s, deaths 0
+   encounter 16 Twin Fangs: kill 204.6 s, deaths 0
+## raid qb (instance 7): tables placed 5 (Batreglerqb +13.46s #2183423, Thaenorqb +13.59s #2183464, Keiheivlorqb +13.83s #2183503, Sithelrirqb +14.26s #2183747, Bogilqb +14.71s #2184005); took at the first gather 24 rows; healers took 7/7 [Bezeikqb, Breltokqb, Flolarsiarqb, Getelsithqb, Hahorxqb, Reglaeqb, Vlishougelqb]
+   took rows #2183426..#2184020 at +13.47..+14.73 s
+   no_item #2187127 +17.87 s Doukrathqb (table of Batreglerqb)
+   pull 1 +40.6 s trash Venomfang Juggernaut: healer min 100 % (), median None %, gate ready #2199536
+   pull 2 +66.3 s trash Venomfang Assassin: healer min 95.8 % (Reglaeqb), median 98.8 %, gate ready #2234321
+   pull 3 +68.8 s trash Venomfang Assassin: healer min 97.9 % (Reglaeqb), median 98.8 %, gate ready #2239458
+   pull 4 +98.4 s trash Venomfang Juggernaut: healer min 100 % (), median 100.0 %, gate ready #2290744
+   pull 5 +115.6 s trash Venomfang Juggernaut: healer min 95.0 % (Flolarsiarqb), median 98.0 %, gate in_combat #2321162
+   pull 6 +133.0 s BOSS Nek'zali Nek'zali the Soulcoiler: healer min 100 % (), median 99.8 %, gate ready #2331321
+   pull 7 +180.5 s trash Echo of Jawae: healer min 74.2 % (Flolarsiarqb), median 97.9 %, gate in_combat #2434622
+   pull 8 +242.0 s trash Nek'zali the Soulcoiler: healer min 87.6 % (Reglaeqb), median 98.4 %, gate in_combat #2613465
+   pull 9 +293.2 s trash Venomfang Juggernaut: healer min 100 % (), median 99.8 %, gate ready #2741799
+   pull 10 +334.3 s trash Writhing Behemoth: healer min 100 % (), median 97.6 %, gate ready #2849703
+   pull 11 +351.2 s trash Venomfang Assassin: healer min 90.8 % (Reglaeqb), median 99.1 %, gate in_combat #2882141
+   pull 12 +382.3 s trash Venomfang Juggernaut: healer min 100 % (), median 98.3 %, gate ready #2937082
+   pull 13 +407.1 s trash Gorefang the Reaver: healer min 98.2 % (Flolarsiarqb), median 97.9 %, gate ready #2979188
+   pull 14 +430.0 s trash Venomfang Juggernaut: healer min 97.9 % (Breltokqb), median 98.7 %, gate ready #3027620
+   pull 15 +465.9 s trash Venomfang Seer: healer min 93.3 % (Flolarsiarqb), median 94.0 %, gate in_combat #3080866
+   pull 16 +532.0 s trash Hatchling of Vexhul: healer min 100 % (), median 97.1 %, gate ready #3166603
+   pull 17 +543.6 s trash Hatchling of Vexhul: healer min 98.7 % (Reglaeqb), median 99.8 %, gate ready #3176433
+   pull 18 +556.3 s trash Venomfang Infuser: healer min 98.9 % (Reglaeqb), median 99.8 %, gate ready #3188381
+   pull 19 +568.0 s trash Venomfang Infuser: healer min 89.4 % (Reglaeqb), median 99.8 %, gate in_combat #3200323
+   pull 20 +575.5 s trash Venomfang Seer: healer min 100 % (), median 100.0 %, gate ready #3207273
+   pull 21 +625.8 s trash Hatchling of Vexhul: healer min 100 % (), median None %, gate ready #3278143
+   pull 22 +637.6 s trash Venomfang Seer: healer min 96.6 % (Reglaeqb), median 99.8 %, gate ready #3303669
+   pull 23 +670.1 s trash Venomfang Infuser: healer min 100 % (), median 98.2 %, gate ready #3347500
+   pull 24 +687.8 s trash Hatchling of Vexhul: healer min 95.8 % (Reglaeqb), median 99.8 %, gate ready #3368051
+   pull 25 +701.7 s trash Hatchling of Vexhul: healer min 99.9 % (Reglaeqb), median 99.8 %, gate ready #3382850
+   pull 26 +735.8 s trash Venomfang Infuser: healer min 100 % (), median None %, gate ready #3414726
+   pull 27 +753.9 s trash Hatchling of Vexhul: healer min 96.1 % (Reglaeqb), median 99.8 %, gate ready #3440086
+   pull 28 +767.1 s trash Hatchling of Vexhul: healer min 100 % (), median 99.8 %, gate ready #3458019
+   pull 29 +778.2 s trash Hatchling of Vexhul: healer min 98.3 % (Reglaeqb), median 99.4 %, gate ready #3468005
+   pull 30 +793.4 s BOSS Twin Fangs Ithraz: healer min 100 % (), median 99.8 %, gate in_combat #3491449
+   deaths (Combat.death died, whole run) 0; wipe rows 0
+   encounter 11 Nek'zali: kill 143.1 s, deaths 0
+   encounter 17 Twin Fangs: kill 201.7 s, deaths 0
+## raid qc (instance 8): tables placed 5 (Bogilqc +13.61s #2187870, Keiheivlorqc +13.67s #2187897, Batreglerqc +14.01s #2188006, Thaenorqc +14.14s #2188040, Sithelrirqc +14.26s #2188088); took at the first gather 24 rows; healers took 7/7 [Bezeikqc, Breltokqc, Flolarsiarqc, Getelsithqc, Hahorxqc, Reglaeqc, Vlishougelqc]
+   took rows #2187874..#2190303 at +13.62..+15.51 s
+   no_item #2191210 +18.35 s Doukrathqc (table of Bogilqc)
+   pull 1 +39.6 s trash Venomfang Juggernaut: healer min 100 % (), median None %, gate ready #2206617
+   pull 2 +66.5 s trash Venomfang Assassin: healer min 100 % (), median 99.8 %, gate ready #2251214
+   pull 3 +69.0 s trash Venomfang Assassin: healer min 100 % (), median 99.8 %, gate ready #2257441
+   pull 4 +145.9 s trash Venomfang Juggernaut: healer min 100 % (), median None %, gate ready #2363187
+   pull 5 +162.3 s trash Venomfang Juggernaut: healer min 94.0 % (Flolarsiarqc), median 96.3 %, gate in_combat #2399806
+   pull 6 +179.7 s BOSS Nek'zali Nek'zali the Soulcoiler: healer min 100 % (), median 99.5 %, gate ready #2451478
+   pull 7 +226.9 s trash Echo of Jawae: healer min 66.8 % (Flolarsiarqc), median 98.2 %, gate in_combat #2593942
+   pull 8 +286.1 s trash Nek'zali the Soulcoiler: healer min 82.1 % (Flolarsiarqc), median 99.0 %, gate in_combat #2743747
+   pull 9 +332.9 s trash Venomfang Juggernaut: healer min 100 % (), median 100.0 %, gate ready #2860332
+   pull 10 +373.2 s trash Writhing Behemoth: healer min 100 % (), median None %, gate ready #2934779
+   pull 11 +391.7 s trash Venomfang Assassin: healer min 93.4 % (Flolarsiarqc), median 100.0 %, gate in_combat #2968067
+   pull 12 +415.4 s trash Venomfang Juggernaut: healer min 97.0 % (Flolarsiarqc), median 97.5 %, gate in_combat #3016839
+   pull 13 +439.5 s trash Gorefang the Reaver: healer min 97.1 % (Flolarsiarqc), median 99.1 %, gate ready #3054216
+   pull 14 +464.2 s trash Venomfang Juggernaut: healer min 97.4 % (Hahorxqc), median 99.0 %, gate ready #3089743
+   pull 15 +499.9 s trash Venomfang Seer: healer min 89.5 % (Flolarsiarqc), median 97.7 %, gate in_combat #3137598
+   pull 16 +560.6 s trash Hatchling of Vexhul: healer min 100 % (), median 91.3 %, gate ready #3200692
+   pull 17 +572.5 s trash Hatchling of Vexhul: healer min 98.2 % (Reglaeqc), median 99.7 %, gate ready #3213943
+   pull 18 +584.7 s trash Venomfang Infuser: healer min 97.6 % (Reglaeqc), median 99.8 %, gate ready #3230120
+   pull 19 +595.7 s trash Venomfang Infuser: healer min 90.5 % (Reglaeqc), median 99.8 %, gate in_combat #3246765
+   pull 20 +606.6 s trash Hatchling of Vexhul: healer min 100 % (), median 99.8 %, gate ready #3259289
+   pull 21 +619.6 s trash Venomfang Seer: healer min 99.1 % (Reglaeqc), median 99.4 %, gate ready #3281035
+   pull 22 +647.7 s trash Venomfang Seer: healer min 100 % (), median 99.6 %, gate ready #3330537
+   pull 23 +675.5 s trash Venomfang Infuser: healer min 91.6 % (Reglaeqc), median 95.5 %, gate ready #3363918
+   pull 24 +700.6 s trash Hatchling of Vexhul: healer min 100 % (), median 99.8 %, gate ready #3391161
+   pull 25 +733.1 s trash Venomfang Infuser: healer min 100 % (), median None %, gate ready #3422659
+   pull 26 +752.3 s trash Hatchling of Vexhul: healer min 94.6 % (Reglaeqc), median 99.8 %, gate ready #3450083
+   pull 27 +765.3 s trash Hatchling of Vexhul: healer min 100 % (), median 99.8 %, gate ready #3462730
+   pull 28 +776.2 s trash Hatchling of Vexhul: healer min 97.7 % (Reglaeqc), median 99.8 %, gate ready #3476187
+   pull 29 +791.2 s BOSS Twin Fangs Ithraz: healer min 99.8 % (Reglaeqc), median 99.2 %, gate in_combat #3503520
+   deaths (Combat.death died, whole run) 0; wipe rows 0
+   encounter 13 Nek'zali: kill 139.1 s, deaths 0
+   encounter 18 Twin Fangs: kill 197.8 s, deaths 0
+## raid qd (instance 9): tables placed 5 (Batreglerqd +13.71s #2191990, Bogilqd +13.9s #2192036, Thaenorqd +14.08s #2192119, Sithelrirqd +14.26s #2192179, Keiheivlorqd +14.41s #2192237); took at the first gather 24 rows; healers took 7/7 [Bezeikqd, Breltokqd, Flolarsiarqd, Getelsithqd, Hahorxqd, Reglaeqd, Vlishougelqd]
+   took rows #2191994..#2192250 at +13.72..+14.43 s
+   no_item #2194429 +18.45 s Doukrathqd (table of Batreglerqd)
+   pull 1 +40.8 s trash Venomfang Juggernaut: healer min 100 % (), median None %, gate ready #2218753
+   pull 2 +69.0 s trash Venomfang Assassin: healer min 99.5 % (Reglaeqd), median 99.8 %, gate ready #2271985
+   pull 3 +71.5 s trash Venomfang Assassin: healer min 100 % (), median 99.8 %, gate ready #2276117
+   pull 4 +142.8 s trash Venomfang Juggernaut: healer min 100 % (), median None %, gate ready #2370427
+   pull 5 +160.4 s trash Venomfang Juggernaut: healer min 93.1 % (Flolarsiarqd), median 97.9 %, gate in_combat #2420122
+   pull 6 +175.2 s BOSS Nek'zali Nek'zali the Soulcoiler: healer min 100 % (), median 99.6 %, gate ready #2459989
+   pull 7 +224.5 s trash Echo of Jawae: healer min 93.9 % (Flolarsiarqd), median 98.2 %, gate in_combat #2608714
+   pull 8 +284.1 s trash Nek'zali the Soulcoiler: healer min 92.0 % (Reglaeqd), median 99.1 %, gate in_combat #2761483
+   pull 9 +334.4 s trash Venomfang Juggernaut: healer min 100 % (), median 99.6 %, gate ready #2879189
+   pull 10 +373.4 s trash Writhing Behemoth: healer min 100 % (), median 99.8 %, gate ready #2948260
+   pull 11 +390.8 s trash Venomfang Juggernaut: healer min 95.4 % (Reglaeqd), median 99.8 %, gate ready #2977878
+   pull 12 +421.2 s trash Venomfang Juggernaut: healer min 99.2 % (Reglaeqd), median 99.3 %, gate in_combat #3037378
+   pull 13 +446.3 s trash Gorefang the Reaver: healer min 100 % (), median 98.2 %, gate ready #3074966
+   pull 14 +472.8 s trash Venomfang Juggernaut: healer min 96.6 % (Reglaeqd), median 99.0 %, gate ready #3113176
+   pull 15 +503.6 s trash Venomfang Seer: healer min 91.2 % (Flolarsiarqd), median 99.5 %, gate in_combat #3150448
+   pull 16 +563.9 s trash Hatchling of Vexhul: healer min 100 % (), median 91.8 %, gate ready #3212341
+   pull 17 +575.7 s trash Hatchling of Vexhul: healer min 98.1 % (Reglaeqd), median 99.6 %, gate ready #3228437
+   pull 18 +585.5 s trash Venomfang Infuser: healer min 97.5 % (Reglaeqd), median 99.8 %, gate ready #3242413
+   pull 19 +596.6 s trash Hatchling of Vexhul: healer min 92.2 % (Reglaeqd), median 99.8 %, gate in_combat #3256400
+   pull 20 +605.9 s trash Venomfang Seer: healer min 91.4 % (Reglaeqd), median 99.9 %, gate ready #3269901
+   pull 21 +652.7 s trash Hatchling of Vexhul: healer min 100 % (), median None %, gate ready #3344630
+   pull 22 +670.2 s trash Venomfang Infuser: healer min 99.7 % (Reglaeqd), median 99.4 %, gate ready #3365658
+   pull 23 +689.6 s trash Hatchling of Vexhul: healer min 100 % (), median 99.8 %, gate ready #3386698
+   pull 24 +703.3 s trash Hatchling of Vexhul: healer min 100 % (), median 99.8 %, gate ready #3401060
+   pull 25 +732.7 s trash Venomfang Seer: healer min 100 % (), median None %, gate ready #3433348
+   pull 26 +755.7 s trash Venomfang Infuser: healer min 100 % (), median 99.8 %, gate ready #3460956
+   pull 27 +776.2 s trash Hatchling of Vexhul: healer min 96.6 % (Reglaeqd), median 99.8 %, gate ready #3489131
+   pull 28 +789.2 s trash Hatchling of Vexhul: healer min 100 % (), median 99.8 %, gate ready #3519566
+   pull 29 +803.6 s BOSS Twin Fangs Ithraz: healer min 98.9 % (Reglaeqd), median 99.8 %, gate in_combat #3569635
+   deaths (Combat.death died, whole run) 3; wipe rows 0
+   encounter 14 Nek'zali: kill 145.8 s, deaths 0
+   encounter 20 Twin Fangs: kill 228.2 s, deaths 3
+## raid qe (instance 10): tables placed 5 (Batreglerqe +13.47s #2196361, Bogilqe +14.06s #2196731, Keiheivlorqe +14.14s #2196796, Thaenorqe +14.3s #2196942, Sithelrirqe +14.52s #2197103); took at the first gather 24 rows; healers took 7/7 [Bezeikqe, Breltokqe, Flolarsiarqe, Getelsithqe, Hahorxqe, Reglaeqe, Vlishougelqe]
+   took rows #2196367..#2197106 at +13.48..+14.52 s
+   no_item #2200323 +18.06 s Doukrathqe (table of Batreglerqe)
+   pull 1 +41.1 s trash Venomfang Juggernaut: healer min 100 % (), median None %, gate ready #2230306
+   pull 2 +67.1 s trash Venomfang Assassin: healer min 94.2 % (Flolarsiarqe), median 99.8 %, gate ready #2279261
+   pull 3 +69.6 s trash Venomfang Assassin: healer min 96.7 % (Flolarsiarqe), median 99.8 %, gate ready #2282163
+   pull 4 +144.8 s trash Venomfang Juggernaut: healer min 100 % (), median None %, gate ready #2393670
+   pull 5 +161.6 s trash Venomfang Juggernaut: healer min 90.8 % (Flolarsiarqe), median 99.1 %, gate in_combat #2446032
+   pull 6 +185.6 s BOSS Nek'zali Nek'zali the Soulcoiler: healer min 100 % (), median 99.8 %, gate ready #2514485
+   pull 7 +232.3 s trash Echo of Jawae: healer min 79.2 % (Flolarsiarqe), median 98.8 %, gate in_combat #2648938
+   pull 8 +294.0 s trash Nek'zali the Soulcoiler: healer min 89.1 % (Reglaeqe), median 99.1 %, gate in_combat #2807382
+   pull 9 +340.8 s trash Venomfang Juggernaut: healer min 100 % (), median 99.7 %, gate ready #2908873
+   pull 10 +375.2 s trash Writhing Behemoth: healer min 100 % (), median 96.7 %, gate ready #2966321
+   pull 11 +393.2 s trash Venomfang Juggernaut: healer min 93.0 % (Flolarsiarqe), median 100.0 %, gate in_combat #3001493
+   pull 12 +419.5 s trash Venomfang Juggernaut: healer min 93.4 % (Flolarsiarqe), median 99.8 %, gate ready #3046667
+   pull 13 +443.7 s trash Gorefang the Reaver: healer min 100 % (), median 97.7 %, gate ready #3082812
+   pull 14 +467.5 s trash Venomfang Juggernaut: healer min 93.9 % (Reglaeqe), median 98.5 %, gate ready #3115975
+   pull 15 +496.2 s trash Venomfang Seer: healer min 91.7 % (Flolarsiarqe), median 100.0 %, gate in_combat #3151192
+   pull 16 +556.3 s trash Hatchling of Vexhul: healer min 100 % (), median 97.4 %, gate ready #3212497
+   pull 17 +566.4 s trash Hatchling of Vexhul: healer min 98.9 % (Reglaeqe), median 99.8 %, gate ready #3227184
+   pull 18 +578.0 s trash Venomfang Infuser: healer min 100 % (), median 99.8 %, gate ready #3242790
+   pull 19 +589.5 s trash Venomfang Infuser: healer min 93.8 % (Reglaeqe), median 99.8 %, gate in_combat #3257260
+   pull 20 +624.0 s trash Hatchling of Vexhul: healer min 100 % (), median 99.4 %, gate ready #3321935
+   pull 21 +640.9 s trash Venomfang Infuser: healer min 100 % (), median 99.8 %, gate ready #3339471
+   pull 22 +658.1 s trash Hatchling of Vexhul: healer min 96.0 % (Reglaeqe), median 99.9 %, gate ready #3363167
+   pull 23 +671.2 s trash Hatchling of Vexhul: healer min 95.4 % (Reglaeqe), median 100.0 %, gate ready #3376180
+   pull 24 +702.1 s trash Venomfang Seer: healer min 100 % (), median None %, gate ready #3405766
+   pull 25 +729.2 s trash Venomfang Infuser: healer min 89.8 % (Flolarsiarqe), median 99.6 %, gate ready #3437680
+   pull 26 +748.4 s trash Hatchling of Vexhul: healer min 97.5 % (Reglaeqe), median 99.5 %, gate ready #3461388
+   pull 27 +762.4 s trash Hatchling of Vexhul: healer min 98.9 % (Reglaeqe), median 99.8 %, gate ready #3479113
+   pull 28 +773.4 s trash Hatchling of Vexhul: healer min 96.6 % (Reglaeqe), median 99.8 %, gate ready #3497754
+   pull 29 +787.4 s BOSS Twin Fangs Ithraz: healer min 100 % (), median 99.8 %, gate in_combat #3537843
+   deaths (Combat.death died, whole run) 0; wipe rows 0
+   encounter 15 Nek'zali: kill 141.8 s, deaths 0
+   encounter 19 Twin Fangs: kill 207.9 s, deaths 0
+## trash pulls: 137; healer min at pull start: min 66.8 %, median 98.9 %; started with a healer under 50 %: 0
+## boss pulls: 10; healer min at pull start: min 95.5 %, median 100.0 %
