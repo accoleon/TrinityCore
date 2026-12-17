@@ -1519,7 +1519,7 @@ namespace
     /// `outsideTriggers` keeps a trigger the bot is not inside, flagged, as a shape to avoid.
     void ApplyToBot(Player* bot, SharedScan const& scan, float range, bool outsideTriggers, std::vector<BotHazard::Hazard>& hazards)
     {
-        auto near = [bot, range](WorldObject const* object) { return range <= 0.0f || bot->GetExactDist2d(object) <= range; };
+        auto near = [bot, range](WorldObject const* object) { return object && (range <= 0.0f || bot->GetExactDist2d(object) <= range); };
         auto nearPoint = [bot, range](float x, float y) { return range <= 0.0f || bot->GetExactDist2d(x, y) <= range; };
 
         for (BotHazard::Hazard const& hazard : scan.Objects)
