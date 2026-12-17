@@ -4,7 +4,7 @@
 Columns: party, order, bot, caster guid, cast_id at issue (0 = predicted), due_in_ms at issue, final state:reason, ms from
 issue to the final state, due_in_ms at the final state, the next Healing Breeze order on the same caster and party and its
 final state (a cast that came later), and the class (the rule in the printed legend).
-Usage: classify_hb.py FILE [--spell N]
+Usage: classify_hb.py FILE [--spell N] [--since-ms T]
 """
 import json
 import sqlite3
@@ -14,10 +14,11 @@ import sys
 def main():
     path = sys.argv[1]
     spell = int(sys.argv[sys.argv.index('--spell') + 1]) if '--spell' in sys.argv else 1297696
+    since = int(sys.argv[sys.argv.index('--since-ms') + 1]) if '--since-ms' in sys.argv else 0
     db = sqlite3.connect(f'file:{path}?mode=ro', uri=True)
     orders = {}
     for t, payload in db.execute("select t, payload from event where subsystem='Group' and feature='controller' "
-                                 "and type='order' order by id"):
+                                 "and type='order' and t >= ? order by id", (since,)):
         p = json.loads(payload)
         if p.get('kind') != 'kick' or p.get('spell') != spell:
             continue

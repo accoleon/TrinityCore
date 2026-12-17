@@ -7004,7 +7004,16 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
     }
 
     board.Sweep(snapshot, config);
-    board.Commit(BotKickPlan::PlanKicks(snapshot, board, config), now);
+    std::vector<BotKickPlan::Unassigned> unassigned;
+    board.Commit(BotKickPlan::PlanKicks(snapshot, board, config, &unassigned), now);
+    // An open cast no kicker can take, once per cast instance: which kickers were passed over and why.
+    for (BotKickPlan::Unassigned const& open : unassigned)
+        if (KickSkipOnce(ObjectGuid::Empty, open.What->CastId.GetCounter(), open.What->Spell))
+            if (Unit* const caster = MapUnit(map, open.What->Caster))
+                BotEvent("Group", "controller", "kick_unassigned").By("framework").UInt("caster_entry", open.What->CasterEntry)
+                    .UInt("caster_guid", open.What->Caster.GetCounter()).UInt("spell", open.What->Spell)
+                    .UInt("cast_id", open.What->CastId.GetCounter()).UInt("end_in_ms", uint32(std::max<int64>(0, BotKickPlan::Diff(open.What->EndMs, now))))
+                    .UInt("danger", open.What->Danger).UInt("instance_id", caster->GetInstanceId()).Str("why", open.Why).Emit();
     BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
 
