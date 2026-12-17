@@ -3500,12 +3500,24 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
 
     float const range = ResurrectRange(bot, inCombat);
 
+    // In combat on an instance whose controller plans the battle res, the bot raises only the member its accepted order
+    // names: the controller chooses the raiser and the target and keeps the casts within the encounter's charges.
+    std::optional<ObjectGuid> ordered;
+    if (inCombat)
+    {
+        ordered = BattleResOrderTarget(bot);
+        if (ordered && ordered->IsEmpty())
+            return false;
+    }
+
     Player* target = nullptr;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
         if (!member || member == bot || member->IsAlive() || !member->IsInWorld()
             || member->GetMap() != bot->GetMap())
+            continue;
+        if (ordered && member->GetGUID() != *ordered)
             continue;
 
         // One pending request at a time - the core's own guard on all three
@@ -3578,8 +3590,10 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         }
         if (result == SPELL_CAST_OK)
         {
+            uint64 const orderId = inCombat && spellId == spells.BattleRes ? FireBattleResOrder(bot, target, spellId) : 0;
             BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "raised").Str("target", target->GetName()).UInt("spell", spellId)
-                .Bool("in_combat", inCombat).Real("distance", bot->GetDistance(target)).UInt("map", bot->GetMapId()).Emit();
+                .Bool("in_combat", inCombat).Real("distance", bot->GetDistance(target)).UInt("map", bot->GetMapId())
+                .UInt("order_id", orderId).Emit();
             return true;
         }
 
@@ -6086,6 +6100,8 @@ void BotRotationMgr::OnTimelineDefensiveCast(Player* bot, SpellInfo const* info)
 {
     if (!sBotTimeline->PredictedDefensive() || !info)
         return;
+    // The defensive fires the bot's defensive order on the controller's board (or is recorded as its own).
+    FireDefensiveOrder(bot, info);
     BotTimeline::ListPtr const list = AcquireTimeline(bot);
     BotTimeline::View const view = TimelineViewOf(bot);
     if (!list || !view.Present)
@@ -7205,6 +7221,10 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             RunExternalOrders(bot);
             // Every tick, casting or not: the dispel orders are acknowledged before the rotation reads its gates.
             RunDispelOrders(bot);
+            // Every tick, casting or not: the battle res orders are acknowledged before the resurrection assistant reads them,
+            // and a defensive order whose hit is due is cast.
+            RunBattleResOrders(bot);
+            RunDefensiveOrders(bot);
             // Every tick, casting or not: the tactic orders are acknowledged and a due link stops the bot's cast.
             bool cast = false;
             RunTacticOrders(bot, nullptr, false, cast, true);

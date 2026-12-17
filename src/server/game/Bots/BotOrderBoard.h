@@ -39,7 +39,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -54,7 +54,9 @@ namespace BotOrder
         // misses (the interrupt effect's, the spell hit's or the aura hook's own result, or no result)
         NotCasting, NotInterruptible, Immune, DiminishImmune, Miss, NoOutcome,
         // an action the bot took with no order (recorded, not ordered)
-        Own
+        Own,
+        // a battle res need held back: the dead member lies in a lasting hazard, or the encounter has no charge left
+        Hazard, NoCharge
     };
 
     /// The tactic verbs, in `BotEncounter::Tactic`'s values.
@@ -256,6 +258,41 @@ namespace BotOrder
         uint8 Share = 0;                // the order's place among the dealers given the same target (1st, 2nd, ...)
     };
 
+    /// The member's role a battle res order ranks its target and its raiser by.
+    enum class MemberRole : uint8 { Tank, Healer, Damage };
+    char const* MemberRoleName(MemberRole role);
+
+    /// The fields of a battle res order. The order's `Target` is the dead member and its `Spell` the raiser's battle res.
+    struct BattleResFields
+    {
+        std::string TargetName;
+        MemberRole TargetRole = MemberRole::Damage;
+        MemberRole RaiserRole = MemberRole::Damage;
+        uint32 DiedMs = 0;              // when the target died (the need's key with the target)
+        uint32 Charges = 0;             // the encounter's charges when the order was issued
+        uint32 InFlight = 0;            // the charges other open orders and pending requests held then
+        uint32 FiredMs = 0;
+        uint32 Candidates = 0;          // the raisers that could take it when it was issued
+        uint32 Dead = 0;                // the dead members waiting when it was issued
+    };
+
+    /// The fields of a defensive order: the member's own defensive timed to a predicted hit. The order's `Target` is the
+    /// member (the order's bot) and its `Spell` the defensive.
+    struct DefensiveFields
+    {
+        ObjectGuid Caster;              // the predicted hit's caster
+        uint32 DriverSpell = 0;         // and its ability
+        uint32 LandMs = 0;              // when the hit lands (as last predicted)
+        uint32 FireAtMs = 0;            // fire no earlier: the defensive stands when the hit lands
+        uint32 DeadlineMs = 0;          // fire by: the hit's landing
+        float ProjectedPct = 100.0f;    // the member's projected lowest health with no defensive
+        uint32 DurationMs = 0;          // the defensive's aura length
+        uint32 RecoveryMs = 0;          // its cooldown
+        uint32 FiredMs = 0;
+        float LowestPct = 100.0f;       // the member's lowest health from the issue to two seconds past the landing
+        bool Died = false;              // the member died in that window
+    };
+
     struct Order
     {
         uint64 Id = 0;                  // one sequence for every kind
@@ -287,6 +324,8 @@ namespace BotOrder
         PositionFields Position;
         TargetFields Pick;
         TankFields Tank;
+        BattleResFields Res;
+        DefensiveFields Defense;
     };
 
     /// One state change, as the order stood after it.
@@ -345,8 +384,9 @@ namespace BotOrder
 
     /// Whether \a bot holds an unfired (Issued, Accepted) tactic, group cooldown or external order of a kind other than
     /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown), soak,
-    /// walk-out, stand, spread and stack orders (where the bot stands, not what it casts) and target orders (what the bot
-    /// damages between its other actions) neither make a bot busy nor are blocked by this rule.
+    /// walk-out, stand, spread and stack orders (where the bot stands, not what it casts), target orders (what the bot
+    /// damages between its other actions) and defensive orders (the bot's own defensive, off the global cooldown) neither
+    /// make a bot busy nor are blocked by this rule.
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
 
     /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun

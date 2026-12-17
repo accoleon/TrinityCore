@@ -26,6 +26,7 @@
 #include "BotOrderBoard.h"
 #include "BotPositionPlanner.h"
 #include "BotPullPlan.h"
+#include "BotResourcePlanner.h"
 #include "BotSoakPlanner.h"
 #include "BotTankOrders.h"
 #include "BotTacticPlanner.h"
@@ -267,6 +268,17 @@ struct BotTargetBoard
     }
 };
 
+/// The battle res and personal defensive coordination of one instance: the two lanes' states (`BotBattleResPlan`,
+/// `BotDefensivePlan`). Written by `BotRotationMgr` (`PlanResourceOrders`, the executors, the cast and resurrect answer
+/// hooks).
+struct BotResourceBoard
+{
+    BotBattleResPlan::State BattleRes;
+    BotDefensivePlan::State Defensive;
+    /// When the controller last planned them (`BotRotationMgr::PlanResourceOrders`), getMSTime().
+    uint32 LastPlanMs = 0;
+};
+
 /// The pull plans of one instance (`BotPullPlan`), one per party: the boss it was planned for, the pull's clock, the phase
 /// and the members seen dead, and the refusals that keep a member out of one kind's entries. Written by
 /// `BotPullPlanOrders` (the plan and its re-plans, the order link, the casts seen).
@@ -396,7 +408,7 @@ public:
 
     /// The instance map's tick (its worker, end of `InstanceMap::Update`): plans the kick orders of the runs' parties
     /// (`BotRotationMgr::PlanKickOrders`), their tactic orders (`BotRotationMgr::PlanTacticOrders`) and their group cooldown
-    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and tank orders (`BotTankOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`), and closes the runs whose party is gone, throttled to one check every two seconds.
+    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and tank orders (`BotTankOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`) and the battle res and personal defensive orders (`BotRotationMgr::PlanResourceOrders`), and closes the runs whose party is gone, throttled to one check every two seconds.
     void Update(InstanceMap* map, uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------
@@ -427,6 +439,9 @@ public:
     BotTargetPlan::Lane TargetLane() { return BotTargetPlan::Lane(_orderBoard, _targetBoard.Plan); }
     /// The tank lane's state (`BotTankOrders`); its orders are on the order board.
     BotTankOrders::State& TankState() { return _tankState; }
+    BotResourceBoard& ResourceBoard() { return _resourceBoard; }
+    BotBattleResPlan::Lane BattleResLane() { return BotBattleResPlan::Lane(_orderBoard, _resourceBoard.BattleRes); }
+    BotDefensivePlan::Lane DefensiveLane() { return BotDefensivePlan::Lane(_orderBoard, _resourceBoard.Defensive); }
 
 private:
     friend class BotDungeonMgr;
@@ -460,6 +475,7 @@ private:
     BotTargetBoard _targetBoard;
     BotPullPlanBoard _pullPlanBoard;
     BotTankOrders::State _tankState;
+    BotResourceBoard _resourceBoard;
     BotOrder::Board _orderBoard;
 };
 

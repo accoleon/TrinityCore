@@ -35,6 +35,8 @@ namespace BotOrder
             case OrderKind::Stack:         return "stack";
             case OrderKind::Target:        return "target";
             case OrderKind::Tank:          return "tank";
+            case OrderKind::BattleRes:     return "battle_res";
+            case OrderKind::Defensive:     return "defensive";
         }
         return "unknown";
     }
@@ -51,6 +53,17 @@ namespace BotOrder
             case PositionRole::Spread:  return "spread";
             case PositionRole::Stack:   return "stack";
             case PositionRole::Pair:    return "pair";
+        }
+        return "unknown";
+    }
+
+    char const* MemberRoleName(MemberRole role)
+    {
+        switch (role)
+        {
+            case MemberRole::Tank:   return "tank";
+            case MemberRole::Healer: return "healer";
+            case MemberRole::Damage: return "damage";
         }
         return "unknown";
     }
@@ -118,6 +131,8 @@ namespace BotOrder
             case Reason::Miss:             return "miss";
             case Reason::NoOutcome:        return "no_outcome";
             case Reason::Own:              return "own";
+            case Reason::Hazard:           return "hazard";
+            case Reason::NoCharge:         return "no_charge";
         }
         return "unknown";
     }
@@ -250,7 +265,7 @@ namespace BotOrder
         for (Order const& order : board.All())
             if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != OrderKind::Soak && order.Kind != OrderKind::WalkOut
                 && order.Kind != OrderKind::Stand && order.Kind != OrderKind::Spread && order.Kind != OrderKind::Stack
-                && order.Kind != OrderKind::Target && order.Kind != OrderKind::Tank && order.Kind != own
+                && order.Kind != OrderKind::Target && order.Kind != OrderKind::Tank && order.Kind != OrderKind::Defensive && order.Kind != own
                 && IsUnfired(order.State))
                 return true;
         return false;

@@ -46,6 +46,7 @@ namespace
     constexpr uint32 BOT_INSTANCE_COOLDOWN_PLAN_INTERVAL_MS = 100;
     /// The external orders are planned this often.
     constexpr uint32 BOT_INSTANCE_EXTERNAL_PLAN_INTERVAL_MS = 100;
+    constexpr uint32 BOT_INSTANCE_RESOURCE_PLAN_INTERVAL_MS = 200;
     /// The dispel orders are planned this often.
     constexpr uint32 BOT_INSTANCE_DISPEL_PLAN_INTERVAL_MS = 100;
     /// The soak orders are planned this often.
@@ -512,6 +513,11 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _tankState.LastPlanMs = now;
         BotTankOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_resourceBoard.LastPlanMs, now) >= BOT_INSTANCE_RESOURCE_PLAN_INTERVAL_MS)
+    {
+        _resourceBoard.LastPlanMs = now;
+        sBotRotationMgr->PlanResourceOrders(*this, map);
     }
     if (map && getMSTimeDiff(_targetBoard.LastPlanMs, now) >= BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS)
     {

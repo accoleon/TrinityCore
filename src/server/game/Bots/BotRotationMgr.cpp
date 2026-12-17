@@ -2757,6 +2757,10 @@ namespace BotRotationDsl
                 {
                     if (!sBotTimeline->PredictedDefensive())
                         return Value::Num(0);
+                    // The controller timed a defensive to the predicted hit: the rows wait for the order (they answer again
+                    // once it is refused, expires or is cancelled).
+                    if (sBotRotationMgr->DefensiveOrderHolds(bot))
+                        return Value::Num(0);
                     BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(bot);
                     if ((view.Deadly || view.DeadlyIfNoKick) && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
                         && sBotTimeline->Throttle(Trinity::StringFormat("sg:{}", bot->GetGUID().GetCounter()), GameTime::GetGameTimeMS(), 500))

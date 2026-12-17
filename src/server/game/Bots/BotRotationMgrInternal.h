@@ -194,6 +194,16 @@ namespace BotRotationDetail
     /// `assigned_external_target`), "reserve" (`first(party_members, ... deadly_by_ability ...)`), "threshold" (its
     /// guard reads `target_external_claimed`); null for any other row.
     char const* ExternalRowKind(BotRotationDsl::Rule const& rule);
+    /// The rotation program a bot's spec runs (null: not a logged-in bot, or no rotation).
+    BotRotationDsl::Program const* RotationProgramOf(Player* player);
+    /// The defensives \a program casts on the bot from its `self_deadly` rows (a tank's walls, a damage dealer's or a
+    /// healer's personal defensive).
+    std::vector<uint32> SelfDeadlySpellsOf(BotRotationDsl::Program const& program);
+    /// When the longest external standing on \a member ends (an external's aura, whoever cast it; 0: none).
+    uint32 ExternalAuraEndMs(Unit const* member, uint32 nowMs);
+    /// The time a spell takes to come back once spent: its cooldown or charge recovery (a default for a spell whose
+    /// recovery is no longer than a global cooldown).
+    uint32 SpellRecoveryMs(SpellInfo const* info, Player const* bot);
     // True when a targeting-interference aura (SPELL_AURA_INTERFERE_ENEMY_TARGETING / _ALL_TARGETING) on \a bot or
     // on \a target refuses \a bot's non-melee casts at \a target (`BotAI::InterferenceRefuses`): a friendly
     // heal or buff selector skips such a member like one out of range or line of sight.

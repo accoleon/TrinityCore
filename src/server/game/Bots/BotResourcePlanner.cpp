@@ -1,0 +1,608 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotResourcePlanner.h"
+#include <algorithm>
+#include <cstdlib>
+#include <set>
+
+namespace BotBattleResPlan
+{
+    namespace
+    {
+        uint8 TargetRank(MemberRole role)
+        {
+            switch (role)
+            {
+                case MemberRole::Tank:   return 0;
+                case MemberRole::Healer: return 1;
+                default:                 return 2;
+            }
+        }
+
+        /// A damage dealer raises first: the healing rotation and the boss stay with the healers and the tanks.
+        uint8 RaiserRank(MemberRole role)
+        {
+            switch (role)
+            {
+                case MemberRole::Damage: return 0;
+                case MemberRole::Healer: return 1;
+                default:                 return 2;
+            }
+        }
+
+        bool IsBattleRes(Order const& order) { return order.Kind == OrderKind::BattleRes; }
+    }
+
+    Agent const* Snapshot::FindAgent(ObjectGuid bot) const
+    {
+        for (Agent const& agent : Agents)
+            if (agent.Bot == bot)
+                return &agent;
+        return nullptr;
+    }
+
+    BotBattleResPlan::Dead const* Snapshot::FindDead(ObjectGuid guid) const
+    {
+        for (BotBattleResPlan::Dead const& dead : Dead)
+            if (dead.Guid == guid)
+                return &dead;
+        return nullptr;
+    }
+
+    bool Snapshot::IsLiving(ObjectGuid guid) const
+    {
+        return std::find(Living.begin(), Living.end(), guid) != Living.end();
+    }
+
+    Order* Lane::Find(uint64 id)
+    {
+        Order* const order = _board.Find(id);
+        return order && IsBattleRes(*order) ? order : nullptr;
+    }
+
+    uint64 Lane::Fire(ObjectGuid bot, std::string const& botName, ObjectGuid party, ObjectGuid target, std::string const& targetName,
+        uint32 spell, uint32 nowMs)
+    {
+        for (Order const& order : Orders())
+            if (order.Bot == bot && order.Target == target && order.Why != Reason::Own && IsUnfired(order.State))
+            {
+                Order* const open = _board.Find(order.Id);
+                open->Res.FiredMs = nowMs;
+                _board.SetState(*open, OrderState::Fired, Reason::None, nowMs);
+                return open->Id;
+            }
+        Order own;
+        own.Kind = OrderKind::BattleRes;
+        own.Bot = bot;
+        own.BotName = botName;
+        own.Party = party;
+        own.Target = target;
+        own.Spell = spell;
+        own.IssuedMs = nowMs;
+        own.Res.TargetName = targetName;
+        own.Res.FiredMs = nowMs;
+        Order& added = _board.Add(std::move(own));
+        _board.SetState(added, OrderState::Fired, Reason::Own, nowMs);
+        return added.Id;
+    }
+
+    void Lane::Outcome(ObjectGuid raiser, ObjectGuid target, bool accepted, uint32 nowMs)
+    {
+        for (Order const& order : Orders())
+        {
+            if (order.Bot != raiser || order.Target != target || !IsOpen(order.State))
+                continue;
+            Order* const open = _board.Find(order.Id);
+            if (accepted)
+                _board.SetState(*open, OrderState::Landed, open->Why == Reason::Own ? Reason::Own : Reason::None, nowMs);
+            else
+                _board.SetState(*open, OrderState::Missed, Reason::NoCharge, nowMs);
+            return;
+        }
+    }
+
+    void Lane::Sweep(Snapshot const& snapshot, Config const& config)
+    {
+        uint32 const now = snapshot.NowMs;
+        for (ObjectGuid const& living : snapshot.Living)
+        {
+            _state.DeadSince.erase(living);
+            std::erase_if(_state.HeldLogged, [&](std::pair<ObjectGuid, uint32> const& held) { return held.first == living; });
+        }
+        for (BotBattleResPlan::Dead const& dead : snapshot.Dead)
+            _state.DeadSince.try_emplace(dead.Guid, dead.DiedMs ? dead.DiedMs : now);
+
+        for (Order const& view : Orders())
+        {
+            Order& order = *_board.Find(view.Id);
+            bool const own = order.Why == Reason::Own;
+            if (order.State == OrderState::Fired)
+            {
+                if (snapshot.IsLiving(order.Target))
+                    _board.SetState(order, OrderState::Landed, own ? Reason::Own : Reason::None, now);
+                else if (Diff(now, order.Res.FiredMs) > int64(config.OutcomeMs))
+                    _board.SetState(order, OrderState::Missed, Reason::NoOutcome, now);
+                continue;
+            }
+            if (own || !IsUnfired(order.State))
+                continue;
+            Agent const* const agent = snapshot.FindAgent(order.Bot);
+            BotBattleResPlan::Dead const* const dead = snapshot.FindDead(order.Target);
+            if (order.State == OrderState::Issued && Diff(now, order.StateMs) > int64(config.AckTimeoutMs))
+                _board.SetState(order, OrderState::Refused, Reason::Unknown, now);
+            else if (!snapshot.Encounter)
+                _board.SetState(order, OrderState::Cancelled, Reason::WindowClosed, now);
+            else if (!agent || !agent->Alive)
+                _board.SetState(order, OrderState::Refused, Reason::Dead, now);
+            else if (snapshot.IsLiving(order.Target))
+                _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
+            else if (!dead)
+                _board.SetState(order, OrderState::Cancelled, Reason::TargetGone, now);
+            else if (dead->InHazard)
+                _board.SetState(order, OrderState::Cancelled, Reason::Hazard, now);
+        }
+
+        _board.EraseIf([&](Order const& order)
+        {
+            return IsBattleRes(order) && !IsOpen(order.State) && Diff(now, order.StateMs) > int64(config.KeepMs);
+        });
+    }
+
+    void Lane::Commit(Snapshot const& snapshot, std::vector<Order> orders)
+    {
+        for (Order& order : orders)
+            _board.Issue(std::move(order), snapshot.NowMs);
+        _state.Parties = snapshot.Parties;
+    }
+
+    uint32 Lane::InFlight(Snapshot const& snapshot) const
+    {
+        uint32 held = 0;
+        for (Order const& order : Orders())
+            if (IsOpen(order.State))
+                ++held;
+        for (BotBattleResPlan::Dead const& dead : snapshot.Dead)
+            if (dead.Requested && !OpenOrderOn(dead.Guid))
+                ++held;
+        return held;
+    }
+
+    Order const* Lane::AcceptedOrderOf(ObjectGuid bot) const
+    {
+        for (Order const& order : Orders())
+            if (order.Bot == bot && order.Why != Reason::Own && order.State == OrderState::Accepted)
+                return &order;
+        return nullptr;
+    }
+
+    Order const* Lane::OpenOrderOn(ObjectGuid target) const
+    {
+        for (Order const& order : Orders())
+            if (order.Target == target && IsOpen(order.State))
+                return &order;
+        return nullptr;
+    }
+
+    bool Lane::Planned(ObjectGuid party) const
+    {
+        return std::find(_state.Parties.begin(), _state.Parties.end(), party) != _state.Parties.end();
+    }
+
+    std::vector<Order> PlanBattleRes(Snapshot const& snapshot, Lane const& lane, Config const& /*config*/, std::vector<Held>& held)
+    {
+        std::vector<Order> out;
+        if (!snapshot.Encounter)
+            return out;
+
+        uint32 const inFlight = lane.InFlight(snapshot);
+        uint32 available = snapshot.Charges > inFlight ? snapshot.Charges - inFlight : 0;
+
+        std::vector<BotBattleResPlan::Dead const*> needs;
+        for (BotBattleResPlan::Dead const& dead : snapshot.Dead)
+            if (!dead.Requested && !lane.OpenOrderOn(dead.Guid))
+                needs.push_back(&dead);
+        std::sort(needs.begin(), needs.end(), [](BotBattleResPlan::Dead const* a, BotBattleResPlan::Dead const* b)
+        {
+            if (TargetRank(a->Role) != TargetRank(b->Role))
+                return TargetRank(a->Role) < TargetRank(b->Role);
+            if (a->DiedMs != b->DiedMs)
+                return Diff(a->DiedMs, b->DiedMs) < 0;
+            return a->Guid < b->Guid;
+        });
+
+        std::set<ObjectGuid> busy;
+        for (Order const& order : lane.Orders())
+            if (IsOpen(order.State))
+                busy.insert(order.Bot);
+
+        for (BotBattleResPlan::Dead const* need : needs)
+        {
+            auto const hold = [&](Reason why)
+            {
+                held.push_back({ need->Guid, need->Name, need->Party, need->Role, need->DiedMs, why });
+            };
+            if (need->InHazard)
+            {
+                hold(Reason::Hazard);
+                continue;
+            }
+            if (!available)
+            {
+                hold(Reason::NoCharge);
+                continue;
+            }
+
+            // The bots that failed this need (this death) before, and the last of their orders.
+            std::set<ObjectGuid> failed;
+            uint8 attempt = 0;
+            uint64 replaces = 0;
+            for (Order const& order : lane.Orders())
+                if (order.Target == need->Guid && order.Why != Reason::Own && order.Res.DiedMs == need->DiedMs
+                    && (IsFailed(order.State) || order.State == OrderState::Cancelled))
+                {
+                    failed.insert(order.Bot);
+                    ++attempt;
+                    replaces = order.Id;
+                }
+
+            std::vector<Agent const*> candidates;
+            for (Agent const& agent : snapshot.Agents)
+            {
+                if (!agent.Alive || !agent.CanAct || !agent.Spell || agent.ReadyInMs || busy.count(agent.Bot) || failed.count(agent.Bot))
+                    continue;
+                if (std::find(agent.InReach.begin(), agent.InReach.end(), need->Guid) == agent.InReach.end())
+                    continue;
+                if (BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::BattleRes))
+                    continue;
+                candidates.push_back(&agent);
+            }
+            if (candidates.empty())
+            {
+                hold(Reason::Range);
+                continue;
+            }
+            std::sort(candidates.begin(), candidates.end(), [&](Agent const* a, Agent const* b)
+            {
+                if (RaiserRank(a->Role) != RaiserRank(b->Role))
+                    return RaiserRank(a->Role) < RaiserRank(b->Role);
+                bool const sameA = a->Party == need->Party, sameB = b->Party == need->Party;
+                if (sameA != sameB)
+                    return sameA;
+                return a->Bot < b->Bot;
+            });
+            Agent const& raiser = *candidates.front();
+
+            Order order;
+            order.Kind = OrderKind::BattleRes;
+            order.Bot = raiser.Bot;
+            order.BotName = raiser.Name;
+            order.Party = need->Party;
+            order.Target = need->Guid;
+            order.Spell = raiser.Spell;
+            order.Attempt = attempt;
+            order.Replaces = replaces;
+            order.Res.TargetName = need->Name;
+            order.Res.TargetRole = need->Role;
+            order.Res.RaiserRole = raiser.Role;
+            order.Res.DiedMs = need->DiedMs;
+            order.Res.Charges = snapshot.Charges;
+            order.Res.InFlight = inFlight + uint32(out.size());
+            order.Res.Candidates = uint32(candidates.size());
+            order.Res.Dead = uint32(snapshot.Dead.size());
+            out.push_back(std::move(order));
+            busy.insert(raiser.Bot);
+            --available;
+        }
+        return out;
+    }
+}
+
+namespace BotDefensivePlan
+{
+    namespace
+    {
+        bool IsDefensive(Order const& order) { return order.Kind == OrderKind::Defensive; }
+
+        bool SameHit(Need const& need, ObjectGuid member, Hit const& hit, uint32 sameHitMs)
+        {
+            return need.Member == member && need.Caster == hit.Caster && need.Spell == hit.Spell
+                && std::abs(Diff(need.LandMs, hit.LandMs)) <= int64(sameHitMs);
+        }
+    }
+
+    Member const* Snapshot::FindMember(ObjectGuid guid) const
+    {
+        for (Member const& member : Members)
+            if (member.Guid == guid)
+                return &member;
+        return nullptr;
+    }
+
+    Order* Lane::Find(uint64 id)
+    {
+        Order* const order = _board.Find(id);
+        return order && IsDefensive(*order) ? order : nullptr;
+    }
+
+    uint64 Lane::Fire(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, bool standing, uint32 nowMs)
+    {
+        for (Order const& view : Orders())
+            if (view.Bot == bot && view.Why != Reason::Own && IsUnfired(view.State))
+            {
+                Order& order = *_board.Find(view.Id);
+                order.Defense.FiredMs = nowMs;
+                if (order.Spell != spell)
+                    order.Spell = spell;
+                _board.SetState(order, OrderState::Fired, Reason::None, nowMs);
+                if (standing)
+                    _board.SetState(order, OrderState::Landed, Reason::None, nowMs);
+                return order.Id;
+            }
+        Order own;
+        own.Kind = OrderKind::Defensive;
+        own.Bot = bot;
+        own.BotName = botName;
+        own.Party = party;
+        own.Target = bot;
+        own.Spell = spell;
+        own.IssuedMs = nowMs;
+        own.Defense.FiredMs = nowMs;
+        Order& added = _board.Add(std::move(own));
+        _board.SetState(added, standing ? OrderState::Landed : OrderState::Fired, Reason::Own, nowMs);
+        return added.Id;
+    }
+
+    void Lane::Sweep(Snapshot const& snapshot, Config const& config)
+    {
+        uint32 const now = snapshot.NowMs;
+
+        // The needs: each predicted hit, kept from its first prediction to the end of its watch.
+        for (Member const& member : snapshot.Members)
+            for (Hit const& hit : member.Hits)
+            {
+                Need* found = nullptr;
+                for (Need& need : _state.Needs)
+                    if (SameHit(need, member.Guid, hit, config.SameHitMs) && !After(now, need.LandMs))
+                    {
+                        found = &need;
+                        break;
+                    }
+                if (!found)
+                {
+                    Need need;
+                    need.Party = member.Party;
+                    need.Member = member.Guid;
+                    need.Name = member.Name;
+                    need.Caster = hit.Caster;
+                    need.Spell = hit.Spell;
+                    need.FirstMs = now;
+                    need.LowestPct = member.HealthPct;
+                    _state.Needs.push_back(std::move(need));
+                    found = &_state.Needs.back();
+                }
+                found->LastMs = now;
+                found->LandMs = hit.LandMs;
+                found->ProjectedPct = hit.ProjectedPct;
+            }
+        for (Need& need : _state.Needs)
+        {
+            Member const* const member = snapshot.FindMember(need.Member);
+            if (!member || After(now, need.LandMs + config.WatchMs))
+                continue;
+            if (!After(now, need.LandMs))
+                need.CoveredUntilMs = member->CoveredUntilMs;
+            if (!member->Alive)
+            {
+                need.Died = true;
+                need.LowestPct = 0.0f;
+            }
+            else
+                need.LowestPct = std::min(need.LowestPct, member->HealthPct);
+        }
+
+        for (Order const& view : Orders())
+        {
+            Order& order = *_board.Find(view.Id);
+            Need const* need = nullptr;
+            for (Need const& candidate : _state.Needs)
+                if (candidate.Order == order.Id)
+                    need = &candidate;
+            if (need)
+            {
+                order.Defense.LowestPct = need->LowestPct;
+                order.Defense.Died = need->Died;
+                // A later prediction moved the hit: the fire time keeps its lead on it.
+                if (IsUnfired(order.State) && need->LandMs != order.Defense.LandMs)
+                {
+                    uint32 const lead = order.Defense.LandMs - order.Defense.FireAtMs;
+                    order.Defense.LandMs = need->LandMs;
+                    order.Defense.DeadlineMs = need->LandMs;
+                    order.Defense.FireAtMs = need->LandMs - lead;
+                }
+            }
+            Member const* const member = snapshot.FindMember(order.Bot);
+            bool const own = order.Why == Reason::Own;
+            if (order.State == OrderState::Fired)
+            {
+                bool standing = false;
+                if (member)
+                    for (Defensive const& defensive : member->Defensives)
+                        if (defensive.Spell == order.Spell && defensive.StandsUntilMs)
+                            standing = true;
+                if (standing)
+                    _board.SetState(order, OrderState::Landed, own ? Reason::Own : Reason::None, now);
+                else if (Diff(now, order.Defense.FiredMs) > int64(config.OutcomeMs))
+                    _board.SetState(order, OrderState::Missed, Reason::NoOutcome, now);
+                continue;
+            }
+            if (own || !IsUnfired(order.State))
+                continue;
+            if (order.State == OrderState::Issued && Diff(now, order.StateMs) > int64(config.AckTimeoutMs))
+                _board.SetState(order, OrderState::Refused, Reason::Unknown, now);
+            else if (!member || !member->Alive)
+                _board.SetState(order, OrderState::Refused, Reason::Dead, now);
+            else if (After(now, order.Defense.DeadlineMs + config.MinLeadMs))
+                _board.SetState(order, OrderState::Expired, Reason::Deadline, now);
+            else if (member->CoveredUntilMs && !After(order.Defense.LandMs, member->CoveredUntilMs) && After(order.Defense.FireAtMs, now))
+                _board.SetState(order, OrderState::Cancelled, Reason::Covered, now);
+            else if (need && Diff(now, need->LastMs) > int64(config.NeedHoldMs) && After(need->LandMs, now))
+                _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
+        }
+
+        std::erase_if(_state.Needs, [&](Need const& need)
+        {
+            return need.Reported && Diff(now, need.LandMs) > int64(config.WatchMs + config.KeepMs);
+        });
+        _board.EraseIf([&](Order const& order)
+        {
+            return IsDefensive(order) && !IsOpen(order.State) && Diff(now, order.StateMs) > int64(config.KeepMs);
+        });
+    }
+
+    void Lane::Commit(Snapshot const& snapshot, std::vector<Order> orders)
+    {
+        for (Order& order : orders)
+        {
+            Order const& issued = _board.Issue(std::move(order), snapshot.NowMs);
+            for (Need& need : _state.Needs)
+                if (need.Member == issued.Bot && need.Caster == issued.Defense.Caster && need.Spell == issued.Defense.DriverSpell
+                    && need.LandMs == issued.Defense.LandMs)
+                {
+                    need.Order = issued.Id;
+                    ++need.Orders;
+                    break;
+                }
+        }
+        _state.Parties = snapshot.Parties;
+    }
+
+    Order const* Lane::AcceptedOrderOf(ObjectGuid bot) const
+    {
+        for (Order const& order : Orders())
+            if (order.Bot == bot && order.Why != Reason::Own && order.State == OrderState::Accepted)
+                return &order;
+        return nullptr;
+    }
+
+    bool Lane::Holds(ObjectGuid bot, uint32 nowMs) const
+    {
+        for (Order const& order : Orders())
+        {
+            if (order.Bot != bot || order.Why == Reason::Own)
+                continue;
+            if (IsUnfired(order.State))
+                return true;
+            if ((order.State == OrderState::Fired || order.State == OrderState::Landed) && After(order.Defense.LandMs + 1000, nowMs))
+                return true;
+        }
+        return false;
+    }
+
+    bool Lane::Planned(ObjectGuid party) const
+    {
+        return std::find(_state.Parties.begin(), _state.Parties.end(), party) != _state.Parties.end();
+    }
+
+    std::vector<Order> PlanDefensives(Snapshot const& snapshot, Lane& lane, Config const& config)
+    {
+        std::vector<Order> out;
+        uint32 const now = snapshot.NowMs;
+        std::set<ObjectGuid> ordered;
+        for (Order const& order : lane.Orders())
+            if (order.Why != Reason::Own && IsUnfired(order.State))
+                ordered.insert(order.Bot);
+
+        for (Need& need : lane.Needs())
+        {
+            need.NoDefensive = false;
+            need.OwnStanding = false;
+            if (!After(need.LandMs, now) || Diff(now, need.LastMs) > int64(config.NeedHoldMs) || ordered.count(need.Member))
+                continue;
+            if (Order const* const last = need.Order ? lane.Board().Find(need.Order) : nullptr)
+                if (!IsFailed(last->State) && last->State != OrderState::Cancelled)
+                    continue;
+            if (need.CoveredUntilMs && !After(need.LandMs, need.CoveredUntilMs))
+                continue;
+            Member const* const member = snapshot.FindMember(need.Member);
+            if (!member || !member->Alive)
+                continue;
+
+            std::set<uint32> refused;
+            for (Order const& order : lane.Orders())
+                if (order.Bot == need.Member && order.Why != Reason::Own && order.Defense.DriverSpell == need.Spell
+                    && order.Defense.Caster == need.Caster && std::abs(Diff(order.Defense.LandMs, need.LandMs)) <= int64(config.SameHitMs)
+                    && IsFailed(order.State))
+                    refused.insert(order.Spell);
+
+            Defensive const* best = nullptr;
+            uint32 bestFireAt = 0;
+            for (Defensive const& defensive : member->Defensives)
+            {
+                if (defensive.StandsUntilMs && !After(need.LandMs, defensive.StandsUntilMs))
+                {
+                    need.OwnStanding = true;
+                    best = nullptr;
+                    break;
+                }
+                if (refused.count(defensive.Spell))
+                    continue;
+                uint32 lead = config.LeadMs;
+                if (defensive.DurationMs && defensive.DurationMs < lead + 500)
+                    lead = defensive.DurationMs > config.MinLeadMs + 500 ? defensive.DurationMs - 500 : config.MinLeadMs;
+                lead = std::max(lead, config.MinLeadMs);
+                uint32 const fireAt = After(need.LandMs - lead, now) ? need.LandMs - lead : now;
+                if (Diff(fireAt, now) < int64(defensive.ReadyInMs))
+                    continue;
+                if (!best || defensive.RecoveryMs < best->RecoveryMs
+                    || (defensive.RecoveryMs == best->RecoveryMs && defensive.Spell < best->Spell))
+                {
+                    best = &defensive;
+                    bestFireAt = fireAt;
+                }
+            }
+            if (need.OwnStanding)
+                continue;
+            if (!best)
+            {
+                need.NoDefensive = true;
+                continue;
+            }
+
+            Order order;
+            order.Kind = OrderKind::Defensive;
+            order.Bot = member->Guid;
+            order.BotName = member->Name;
+            order.Party = member->Party;
+            order.Target = member->Guid;
+            order.Spell = best->Spell;
+            order.Attempt = uint8(std::min<uint32>(need.Orders, 255));
+            order.Replaces = need.Order;
+            order.Defense.Caster = need.Caster;
+            order.Defense.DriverSpell = need.Spell;
+            order.Defense.LandMs = need.LandMs;
+            order.Defense.FireAtMs = bestFireAt;
+            order.Defense.DeadlineMs = need.LandMs;
+            order.Defense.ProjectedPct = need.ProjectedPct;
+            order.Defense.DurationMs = best->DurationMs;
+            order.Defense.RecoveryMs = best->RecoveryMs;
+            out.push_back(std::move(order));
+            ordered.insert(member->Guid);
+        }
+        return out;
+    }
+}

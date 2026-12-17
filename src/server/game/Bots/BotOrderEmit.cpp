@@ -122,6 +122,21 @@ namespace BotOrder
                         .Int("deadline_in_ms", order.Tank.DeadlineMs ? Diff(order.Tank.DeadlineMs, order.StateMs) : 0)
                         .Real("land_yd", order.Tank.LandYd);
                     break;
+                case OrderKind::BattleRes:
+                    event.Str("target", order.Res.TargetName).Str("target_role", MemberRoleName(order.Res.TargetRole))
+                        .Str("raiser_role", MemberRoleName(order.Res.RaiserRole))
+                        .Int("dead_for_ms", order.Res.DiedMs ? Diff(order.StateMs, order.Res.DiedMs) : -1)
+                        .UInt("charges", order.Res.Charges).UInt("in_flight", order.Res.InFlight)
+                        .UInt("candidates", order.Res.Candidates).UInt("dead", order.Res.Dead);
+                    break;
+                case OrderKind::Defensive:
+                    event.UInt("caster_guid", order.Defense.Caster.GetCounter()).UInt("driver_spell", order.Defense.DriverSpell)
+                        .Int("land_in_ms", order.Defense.LandMs ? Diff(order.Defense.LandMs, order.StateMs) : 0)
+                        .Int("fire_in_ms", order.Defense.FireAtMs ? Diff(order.Defense.FireAtMs, order.StateMs) : 0)
+                        .Int("fired_lead_ms", order.Defense.FiredMs ? Diff(order.Defense.LandMs, order.Defense.FiredMs) : 0)
+                        .Real("projected_pct", order.Defense.ProjectedPct).UInt("duration_ms", order.Defense.DurationMs)
+                        .UInt("recovery_ms", order.Defense.RecoveryMs);
+                    break;
             }
             event.Emit();
         }
