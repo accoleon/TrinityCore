@@ -364,7 +364,8 @@ namespace BotKickPlan
         }
     }
 
-    std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config)
+    std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config,
+        std::vector<Unassigned>* unassigned)
     {
         uint32 const now = snapshot.NowMs;
         std::vector<Order> planned;
@@ -438,16 +439,33 @@ namespace BotKickPlan
             std::vector<Kicker const*> asked = kickers;
             if (!need.Planned.IsEmpty())
                 std::stable_partition(asked.begin(), asked.end(), [&need](Kicker const* k) { return k->Bot == need.Planned; });
+            std::string why;
+            auto const passed = [&why, &need, unassigned](Kicker const* kicker, char const* reason)
+            {
+                if (unassigned && !need.CastId.IsEmpty())
+                    why += (why.empty() ? "" : ",") + kicker->Name + ":" + reason;
+            };
             for (Kicker const* kicker : asked)
             {
                 if (waitForPlanned)
                     break;
-                if (kicker->Group != need.Group || !kicker->Alive || !kicker->KickSpell)
+                if (kicker->Group != need.Group)
                     continue;
+                if (!kicker->Alive || !kicker->KickSpell)
+                {
+                    passed(kicker, kicker->Alive ? "no_kick" : "dead");
+                    continue;
+                }
                 if (std::find(tried.begin(), tried.end(), kicker->Bot) != tried.end())
+                {
+                    passed(kicker, "tried");
                     continue;
+                }
                 if (After(now + kicker->CooldownLeftMs, latest))
+                {
+                    passed(kicker, "cooldown");
                     continue;   // its interrupt is not back before the cast's last window
+                }
 
                 bool conflict = false;
                 for (auto const& [bot, end] : committed)
@@ -462,11 +480,17 @@ namespace BotKickPlan
                         break;
                 }
                 if (conflict)
+                {
+                    passed(kicker, "conflict");
                     continue;
+                }
 
                 Reach const* const reach = snapshot.FindReach(kicker->Bot, need.Caster);
                 if (!reach)
+                {
+                    passed(kicker, "no_reach");
                     continue;
+                }
                 if (reach->InRange)
                 {
                     inRange = kicker;
@@ -481,16 +505,23 @@ namespace BotKickPlan
                         break;
                     }
                     waitForPlanned = Diff(latest, now) > int64(config.PlannedWaitMs);
+                    passed(kicker, waitForPlanned ? "wait_planned" : "out_of_reach");
                     continue;
                 }
                 if (canStepIn && !stepIn)
                     stepIn = kicker;
+                else if (!canStepIn)
+                    passed(kicker, "out_of_reach");
             }
             if (waitForPlanned)
                 continue;
             Kicker const* const chosen = inRange ? inRange : stepIn;
             if (!chosen)
+            {
+                if (unassigned && !need.CastId.IsEmpty())
+                    unassigned->push_back({ &need, why });
                 continue;
+            }
             if (holdOnly)
             {
                 committed.emplace_back(chosen->Bot, need.EndMs);

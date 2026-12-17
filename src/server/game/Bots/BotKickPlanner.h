@@ -175,7 +175,15 @@ namespace BotKickPlan
     /// stands in range); before that its kicker is held for it, so the lower casts planned in the same pass do not spend it. The kicker the pull plan assigned
     /// (`Need::Planned`) is asked before the ranked ones and takes the cast when it meets the same tests. A cast whose caster a
     /// tactic stun covers (`BotOrder::StunCoversKick`) gets no order.
-    std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config);
+    /// An open cast the pass gave no kicker, and why each kicker of its group was passed over (`name:reason,...`;
+    /// reasons dead, no_kick, tried, cooldown, conflict, no_reach, out_of_reach, wait_planned).
+    struct Unassigned
+    {
+        Need const* What = nullptr;
+        std::string Why;
+    };
+    std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config,
+        std::vector<Unassigned>* unassigned = nullptr);
 }
 
 #endif // TRINITYCORE_BOT_KICK_PLANNER_H
