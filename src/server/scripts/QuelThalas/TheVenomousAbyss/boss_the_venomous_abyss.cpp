@@ -6814,7 +6814,7 @@ class spell_twin_fangs_submerge : public SpellScript
     void Register() override
     {
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_twin_fangs_submerge::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
-        OnEffectHit += SpellEffectFn(spell_twin_fangs_submerge::PreventSlick, EFFECT_1, SPELL_EFFECT_CREATE_AREATRIGGER);
+        OnEffectLaunch += SpellEffectFn(spell_twin_fangs_submerge::PreventSlick, EFFECT_1, SPELL_EFFECT_CREATE_AREATRIGGER);
     }
 };
 
