@@ -1481,8 +1481,8 @@ namespace
     constexpr uint32 BOT_STOP_REACH_TEST_MS = 2000;
     constexpr float BOT_STOP_REACH_STEP_Z_YD = 1.5f;
     /// A follower out of combat with no stop that passes and its path to the anchor cut (another floor) holds
-    /// this long, then is teleported to the anchor's position.
-    constexpr uint32 BOT_STOP_CUT_HOLD_MS = 10000;
+    /// this long, asking for a nav-link crossing or approach every tick meanwhile, then is teleported to the anchor's position.
+    constexpr uint32 BOT_STOP_CUT_HOLD_MS = 15000;
     /// A member's ledge drop and its climb back (`BotAI::NoteLedgeDrop`, `BotAI::TryClimbBack`). The trail keeps
     /// a point every BOT_CLIMB_TRAIL_STEP_YD (2D) or BOT_CLIMB_TRAIL_STEP_Z_YD (z) for BOT_CLIMB_TRAIL_MS, at most
     /// BOT_CLIMB_TRAIL_POINTS; a 2D jump of more than BOT_CLIMB_TRAIL_JUMP_YD (a teleport) starts it again. A drop is a z

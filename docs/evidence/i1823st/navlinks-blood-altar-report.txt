@@ -7,7 +7,15 @@ map 3004  UNANCHORED      FARFROMPOLY_START Blood Sacrifice Altar: Tail Whip lan
     no navmesh polygon within 7y of the start point
 map 3004  UNANCHORED      FARFROMPOLY_START Blood Sacrifice Altar: Tail Whip landing on the altar east slope (360, 38, 524) to the floor [verified=1]
     from (   359.600,    38.200,   524.000) -> off-mesh
+    to   (   358.000,    34.000,   516.000) -> tile(3,1)#1743 dheight 0.226
+    no navmesh polygon within 7y of the start point
+map 3004  NEEDED          NOPATH           Blood Sacrifice Altar: Tail Whip landing on the altar east slope (356, 43, 527) to the floor [verified=1]
+    from (   356.300,    42.700,   527.000) -> tile(3,1)#1836 dheight 0.478
     to   (   358.000,    36.000,   516.500) -> tile(3,1)#1733 dheight 0.017
+    start and end are on the mesh but disconnected (2 polygons in the reachable component)
+map 3004  UNANCHORED      FARFROMPOLY_START Blood Sacrifice Altar: the floor island east of the altar (x 367-380, y 24-32, z 517) up its step to the floor [verified=1]
+    from (   367.300,    28.800,   516.400) -> off-mesh
+    to   (   366.000,    24.000,   518.000) -> tile(3,1)#2048 dheight 0.063
     no navmesh polygon within 7y of the start point
 map 3004  NEEDED          NOPATH           Blood Sacrifice Altar: Tail Whip landing on the altar east slope (362, 31, 523) to the floor [verified=1]
     from (   362.200,    31.400,   523.100) -> tile(3,1)#1769 dheight 0.409
@@ -21,18 +29,10 @@ map 3004  UNANCHORED      FARFROMPOLY_START Blood Sacrifice Altar: ledge island 
     from (   379.200,    34.800,   529.900) -> off-mesh
     to   (   378.000,    39.000,   526.050) -> tile(3,1)#2103 dheight 0.002
     no navmesh polygon within 7y of the start point
-map 3004  NEEDED          NOPATH           Blood Sacrifice Altar: ledge island east edge to the floor [verified=1]
-    from (   374.810,    44.360,   530.510) -> tile(3,1)#2182 dheight 0.004
-    to   (   377.980,    44.820,   525.870) -> tile(3,1)#2142 dheight 0.002
-    start and end are on the mesh but disconnected (8 polygons in the reachable component)
 map 3004  NEEDED          NOPATH           Blood Sacrifice Altar: ledge island north-east edge to the floor [verified=1]
     from (   373.610,    47.840,   529.560) -> tile(3,1)#2182 dheight 0.004
     to   (   376.430,    49.340,   524.780) -> tile(3,1)#2147 dheight 0.001
     start and end are on the mesh but disconnected (8 polygons in the reachable component)
-map 3004  NEEDED          NOPATH           Blood Sacrifice Altar: ledge island south-east edge to the floor [verified=1]
-    from (   375.610,    39.140,   531.450) -> tile(3,1)#2098 dheight 0.006
-    to   (   378.770,    39.650,   526.380) -> tile(3,1)#2117 dheight 0.001
-    start and end are on the mesh but disconnected (8 polygons in the reachable component)
 
-summary: NEEDED=4, UNANCHORED=4
+summary: NEEDED=3, UNANCHORED=5
 cost: tiles loaded 1, portal edges unresolved 0, portal edges matched by fallback direction 0
