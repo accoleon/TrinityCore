@@ -1,0 +1,17 @@
+# Nek'zali a: Doukrathca spell 102558 cast 86.1 s before the pull
+# Nek'zali d: Doukrathcd spell 102558 cast 30.1 s before the pull
+# Twin Fangs c: Keiheivlorcc spell 190319 cast 0.0 s before the pull
+# Twin Fangs e: Keiheivlorce spell 190319 cast 0.0 s before the pull
+suffix	enc	id	result	kill_s	prepull	hold_s	openers	opener_median	lust_boss	lust_trash	ready	dmg20_m	deaths
+c	Nek'zali	71	kill	137.9	started,pull	5.0	18/18	0.4	1	0	24/24	72.3	0
+b	Nek'zali	72	kill	149.1	started,pull	5.0	18/18	0.4	1	0	24/24	72.6	2
+a	Nek'zali	73	kill	146.3	started,pull	5.0	18/18	0.5	1	0	23/24	71.0	0
+e	Nek'zali	74	kill	144.3	started,pull	5.0	18/18	0.4	1	0	24/24	71.6	0
+d	Nek'zali	75	kill	142.6	started,pull	5.0	18/18	0.4	1	0	23/24	70.7	0
+a	Twin Fangs	76	kill	199.6	started,pull	5.0	18/18	0.3	1	0	24/24	93.1	0
+c	Twin Fangs	77	kill	208.2	started,pull	5.0	18/18	0.3	1	0	23/24	94.8	0
+b	Twin Fangs	78	kill	209.5	started,pull	5.0	18/18	0.3	1	0	24/24	90.6	1
+e	Twin Fangs	79	kill	209.8	started,pull	5.0	18/18	0.2	1	0	23/24	89.0	0
+d	Twin Fangs	80	kill	224.2	started,pull	5.0	18/18	0.3	1	0	24/24	87.8	2
+# Nek'zali: n=5 kill median 144.3 worst 149.1 | dmg20 median 71.6M worst 70.7M | opener share 1.00 | ready share 0.98 | lust trash 0 boss 5 | deaths 2
+# Twin Fangs: n=5 kill median 209.5 worst 224.2 | dmg20 median 90.6M worst 87.8M | opener share 1.00 | ready share 0.98 | lust trash 0 boss 5 | deaths 3
