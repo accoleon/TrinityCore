@@ -169,17 +169,20 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
     if (change.State != OrderState::Issued)
         return std::nullopt;
 
-    // A reassigned order names the member it took over from and why.
+    // A reassigned order names the member it took over from and why ("Vorgufen (2nd; Brorzel on cooldown)").
+    std::vector<std::string> notes;
+    if (change.Kind == OrderKind::Kick && change.Kick.Ordinal >= 2)
+        notes.push_back(BotOrderChat::Ordinal(change.Kick.Ordinal));
     if (change.Replaces)
         if (BotOrder::Order const* const replaced = _orderBoard.Find(change.Replaces); replaced && !replaced->BotName.empty()
             && replaced->Bot != change.Bot)
-            item.Who += std::string(" (") + replaced->BotName + " " + ReasonWords(replaced->Why) + ")";
+            notes.push_back(replaced->BotName + " " + ReasonWords(replaced->Why));
+    for (std::size_t i = 0; i < notes.size(); ++i)
+        item.Who += (i ? "; " : " (") + notes[i] + (i + 1 == notes.size() ? ")" : "");
 
     switch (change.Kind)
     {
         case OrderKind::Kick:
-            if (change.Kick.Ordinal >= 2)
-                item.Who += " (" + BotOrderChat::Ordinal(change.Kick.Ordinal) + ")";
             item.Joiner = "on";
             item.Topic = KickTopic(change);
             item.Priority = std::clamp<uint8>(change.Kick.Priority, 1, 5);
