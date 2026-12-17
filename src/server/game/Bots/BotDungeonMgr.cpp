@@ -9741,11 +9741,15 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
             continue;
 
         float margin = std::numeric_limits<float>::max();
-        if (std::fabs(creature->GetPositionZ() - z) <= BOT_DUNGEON_CLEAR_SPOT_HEIGHT
-            && creature->GetExactDist2d(x, y) <= stillSearch)
+        // An encounter's boss is tested in 3D against its aggro reach (the core's start-of-combat check measures the
+        // distance with the height); the 6 yd height filter would drop a boss standing far below the spot's platform.
+        bool const boss = IsEncounterBoss(creature);
+        float const distance = boss ? creature->GetExactDist(x, y, z) : creature->GetExactDist2d(x, y);
+        if ((boss || std::fabs(creature->GetPositionZ() - z) <= BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
+            && distance <= stillSearch)
         {
             float const reach = creature->GetAttackDistance(bot) + AggroReachExcess(creature, bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
-            margin = creature->GetExactDist2d(x, y) - reach;
+            margin = distance - reach;
             if (margin < 0.0f && !creature->IsWithinLOS(x, y, z + 2.0f))
                 margin = std::numeric_limits<float>::max();   // inside the radius but it cannot see the point: no aggro from there
         }
