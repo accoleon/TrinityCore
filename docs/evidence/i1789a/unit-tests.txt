@@ -1,0 +1,10 @@
+tests binary at slice/i1789a fbec4a0d9e, BUILD_TESTING=1 build in /build/.dev-loop-tests of wow-i1789a-builder (dev-loop's cmake arguments plus -DBUILD_TESTING=1, TOOLS=0)
+./bin/Release/bin/tests
+Randomness seeded to: 4247490106
+===============================================================================
+All tests passed (27 assertions in 3 test cases)
+
+Randomness seeded to: 3434630451
+===============================================================================
+All tests passed (3154 assertions in 187 test cases)
+
