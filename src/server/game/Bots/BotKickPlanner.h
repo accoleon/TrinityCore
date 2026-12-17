@@ -108,6 +108,7 @@ namespace BotKickPlan
         uint32 MissGraceMs = 150;       // a fired kick's cast still running this long after it: missed
         uint32 AckTimeoutMs = 400;      // an order not acknowledged within this (two bot ticks): refused{unknown}
         uint32 StepInMinLeftMs = 350;   // a step-in kicker arrives with at least this much of the cast left
+        uint32 PlannedWaitMs = 1500;    // a planned kicker out of reach is waited for until this long before the cast's last window
         uint32 PredictSlackMs = 2000;   // a predicted cast that has not started this long after its due time: not cast
         uint32 KeepMs = 15000;          // a closed record stays this long (reassignment history, the veto)
     };

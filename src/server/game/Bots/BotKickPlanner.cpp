@@ -383,12 +383,17 @@ namespace BotKickPlan
                 continue;
             Kicker const* inRange = nullptr;
             Kicker const* stepIn = nullptr;
-            // The planned kicker first, then the rank order.
+            // The planned kicker first, then the rank order. A planned kicker that can kick but stands out of its reach for
+            // now (thrown back, stepping out of a hazard) is waited for while the cast leaves PlannedWaitMs past its last
+            // window; a planned melee kicker that can step in steps in.
+            bool waitForPlanned = false;
             std::vector<Kicker const*> asked = kickers;
             if (!need.Planned.IsEmpty())
                 std::stable_partition(asked.begin(), asked.end(), [&need](Kicker const* k) { return k->Bot == need.Planned; });
             for (Kicker const* kicker : asked)
             {
+                if (waitForPlanned)
+                    break;
                 if (kicker->Group != need.Group || !kicker->Alive || !kicker->KickSpell)
                     continue;
                 if (std::find(tried.begin(), tried.end(), kicker->Bot) != tried.end())
@@ -419,9 +424,22 @@ namespace BotKickPlan
                     inRange = kicker;
                     break;
                 }
-                if (reach->StepIn && !stepIn && Diff(need.EndMs, now) - int64(reach->TravelMs) >= int64(config.StepInMinLeftMs))
+                bool const canStepIn = reach->StepIn && Diff(need.EndMs, now) - int64(reach->TravelMs) >= int64(config.StepInMinLeftMs);
+                if (kicker->Bot == need.Planned)
+                {
+                    if (canStepIn)
+                    {
+                        stepIn = kicker;
+                        break;
+                    }
+                    waitForPlanned = Diff(latest, now) > int64(config.PlannedWaitMs);
+                    continue;
+                }
+                if (canStepIn && !stepIn)
                     stepIn = kicker;
             }
+            if (waitForPlanned)
+                continue;
             Kicker const* const chosen = inRange ? inRange : stepIn;
             if (!chosen)
                 continue;

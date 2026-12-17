@@ -381,6 +381,64 @@ TEST_CASE("Pull plan: the kick planner asks the planned kicker before the ranked
     REQUIRE(BotKickPlan::PlanKicks(snapshot, lane, BotKickPlan::Config())[0].Bot == Guid(1));
 }
 
+TEST_CASE("Pull plan: the kick planner waits for a planned kicker out of reach while the cast leaves time, then the rank order", "[botpullplan]")
+{
+    ObjectGuid const raid = Guid(900);
+    ObjectGuid const caster = Guid(500);
+    BotKickPlan::Snapshot snapshot;
+    snapshot.NowMs = 100000;
+    for (uint64 low : { 1, 2 })
+    {
+        BotKickPlan::Kicker kicker;
+        kicker.Group = raid;
+        kicker.Bot = Guid(low);
+        kicker.Name = "k" + std::to_string(low);
+        kicker.Rank = uint8(low - 1);
+        kicker.KickSpell = 96231;
+        kicker.CooldownMs = 15000;
+        snapshot.Kickers.push_back(kicker);
+        BotKickPlan::Reach reach;
+        reach.Bot = Guid(low);
+        reach.Caster = caster;
+        reach.InRange = low == 1;
+        snapshot.Reaches.push_back(reach);
+    }
+    BotKickPlan::Need need;
+    need.Group = raid;
+    need.Caster = caster;
+    need.CasterEntry = Boss;
+    need.Spell = Bolt;
+    need.CastId = Guid(7001);
+    need.StartMs = 100000;
+    need.EndMs = 104000;
+    need.Planned = Guid(2);
+    snapshot.Needs.push_back(need);
+    snapshot.AliveCasters.push_back(caster);
+    snapshot.OpenCasts.push_back(need.CastId);
+
+    BotOrder::Board orders;
+    BotKickPlan::State state;
+    BotKickPlan::Lane lane(orders, state);
+    BotKickPlan::Config const config;
+    // The planned kicker is thrown out of reach as the cast begins: no order to the in-range one yet.
+    REQUIRE(BotKickPlan::PlanKicks(snapshot, lane, config).empty());
+    // Back in reach a moment later: the order goes to it.
+    snapshot.NowMs = 100800;
+    snapshot.Reaches[1].InRange = true;
+    REQUIRE(BotKickPlan::PlanKicks(snapshot, lane, config)[0].Bot == Guid(2));
+    // Still out of reach with less than the wait left before the cast's last window: the rank order.
+    snapshot.Reaches[1].InRange = false;
+    snapshot.NowMs = 104000 - config.MinRemainingMs - config.PlannedWaitMs;
+    REQUIRE(BotKickPlan::PlanKicks(snapshot, lane, config)[0].Bot == Guid(1));
+    // A planned melee kicker that can step in steps in, ahead of an in-range one.
+    snapshot.NowMs = 100000;
+    snapshot.Reaches[1].StepIn = true;
+    snapshot.Reaches[1].TravelMs = 400;
+    std::vector<BotKickPlan::Order> const stepIn = BotKickPlan::PlanKicks(snapshot, lane, config);
+    REQUIRE(stepIn[0].Bot == Guid(2));
+    REQUIRE(stepIn[0].Kick.StepIn);
+}
+
 TEST_CASE("Pull plan: the external planner asks the planned healer first", "[botpullplan]")
 {
     ObjectGuid const raid = Guid(900);
