@@ -771,6 +771,7 @@ enum NekzaliActions : int32
     ACTION_NEKZALI_RITE_INVOKE,         // an Invoke completed
     ACTION_NEKZALI_ANGUISHED_ECHOES,    // an Uncoiling tick
     ACTION_ECHO_TETHER = 10,            // an Echo of Jawae tethers Nek'zali
+    ACTION_ECHO_DORMANT = 12,           // an Echo of Jawae waits, not attackable, until the Echo before it dies
     ACTION_LATENT_CULTIST_STEP = 11     // Entwined Step: a Latent Cultist moves to its new place round the well
 };
 
@@ -865,7 +866,10 @@ namespace NekzaliTimers
     constexpr Milliseconds SoulTransfer = 12000ms;
     constexpr Milliseconds Tether = 23000ms;
     constexpr Milliseconds IntermissionAmani = 49200ms;
-    constexpr Milliseconds SecondEcho = 34600ms;          // from the Echoes' summon
+    // The second Echo wakes and begins its Soul Transfer 1 s after the first one dies. SecondEcho is only the pull
+    // timeline's projection of that moment from the Echoes' summon.
+    constexpr Milliseconds SecondEchoAfterFirstDeath = 1s;
+    constexpr Milliseconds SecondEcho = 34600ms;
     constexpr Milliseconds EchoPyre = 18s;               // an Echo's Hungering Pyre from its Soul Transfer's start
     // Stage Two, from the Uncoiling.
     constexpr Milliseconds UncoilingEnergyFirst = 8s;
@@ -1155,9 +1159,12 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
             TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) Echo of Jawae {} joins at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the well",
                 instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetName(), me->GetEntry(), summon->GetGUID().ToString(),
                 summon->GetPositionX(), summon->GetPositionY(), summon->GetPositionZ(), summon->GetExactDist2d(WellPosition()));
-            // The first Echo begins its Soul Transfer at once, the second 34.6 s later.
+            // The first Echo begins its Soul Transfer at once; the second tethers her but waits, not attackable, until
+            // the first one dies.
             if (_echoes.size() == 1)
                 summon->AI()->DoAction(0);
+            else
+                summon->AI()->DoAction(ACTION_ECHO_DORMANT);
         }
     }
 
@@ -1186,6 +1193,8 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
             instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, alive, _echoes.size(), me->GetAuraCount(SPELL_TETHER_OF_AWAKENING));
         if (!alive && _echoes.size() >= EchoCount)
             StartStageTwo();
+        else if (alive && !_echoes.empty() && summon->GetGUID() == _echoes.front())
+            events.ScheduleEvent(EVENT_SECOND_ECHO, NekzaliTimers::SecondEchoAfterFirstDeath);
     }
 
     void DoAction(int32 action) override
@@ -1641,8 +1650,6 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                         LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER_SUMMON, nullptr, "Echo of Jawae");
                         me->SummonCreature(NPC_ECHO_OF_JAWAE, pos, TEMPSUMMON_MANUAL_DESPAWN);
                     }
-                    // The second Echo begins its Soul Transfer 34.6 s after the first.
-                    events.ScheduleEvent(EVENT_SECOND_ECHO, NekzaliTimers::SecondEcho);
                     break;
                 case EVENT_TETHER:
                 {
@@ -1671,7 +1678,11 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                 case EVENT_SECOND_ECHO:
                     if (_echoes.size() >= 2)
                         if (Creature* echo = ObjectAccessor::GetCreature(*me, _echoes[1]); echo && echo->IsAlive())
+                        {
+                            TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) the second Echo of Jawae {} wakes",
+                                instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetName(), me->GetEntry(), echo->GetGUID().ToString());
                             echo->AI()->DoAction(0);
+                        }
                     break;
                 case EVENT_ESSENCE_REND_DEBUFF:
                     // The link's 5 s end with a knockback away from her and the damage over time.
@@ -2103,7 +2114,8 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
         // No crowd control lands on an Echo: in retail raid finder kills the raid's area stuns land on the Restless
         // Amani beside it but never on it, and every Hungering Pyre completes.
         ApplyNekzaliCrowdControlImmunity(me);
-        DoZoneInCombat();
+        if (!_dormant)
+            DoZoneInCombat();
     }
 
     void DoAction(int32 action) override
@@ -2112,6 +2124,15 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
             if (TempSummon const* summon = me->ToTempSummon())
                 _boss = summon->GetSummonerGUID();
         Unit* boss = ObjectAccessor::GetUnit(*me, _boss);
+
+        // The second Echo stands beside the well and tethers her, but takes no damage and is no target until it wakes.
+        if (action == ACTION_ECHO_DORMANT)
+        {
+            _dormant = true;
+            me->SetImmuneToAll(true);
+            me->SetUninteractible(true);
+            return;
+        }
 
         if (action == ACTION_ECHO_TETHER)
         {
@@ -2125,6 +2146,13 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
             return;
         }
 
+        if (_dormant)
+        {
+            _dormant = false;
+            me->SetUninteractible(false);
+            me->SetImmuneToAll(false);
+            DoZoneInCombat();
+        }
         LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER, boss);
         me->CastSpell(boss ? boss : me, SPELL_SOUL_TRANSFER, CastSpellExtraArgs());
         // Hungering Pyre begins 3 s after the 15 s Soul Transfer completes; a cast begun while Soul Transfer still
@@ -2179,6 +2207,9 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
 
     void UpdateAI(uint32 diff) override
     {
+        // A dormant Echo has no hostiles and must not evade.
+        if (_dormant)
+            return;
         UpdateVictim();
         _events.Update(diff);
         uint32 const eventId = _events.ExecuteEvent();
@@ -2222,6 +2253,7 @@ private:
     static constexpr Milliseconds SoulTransferWarning = 3000ms;
     ObjectGuid _boss;
     EventMap _events;
+    bool _dormant = false;
 };
 
 // 258557 - Breath of Ula'tek, 258558 - Blood of Ula'tek (Entombed Sentinels, DungeonEncounter 3445), Normal abilities.
