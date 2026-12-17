@@ -468,7 +468,7 @@ namespace
     /// The longest the puller waits, before a countdown, for the members' combat from the last pack to end.
     constexpr uint32 BOT_DUNGEON_PREPULL_SETTLE_MS = 12000;
     /// How far past a boss's aggro radius the puller starts the pre-pull phase of a boss the guide walks into.
-    constexpr float BOT_DUNGEON_PREPULL_REACH_YD = 6.0f;
+    constexpr float BOT_DUNGEON_PREPULL_REACH_YD = 15.0f;
     /// The openers' casts end this long after the countdown, so the puller's opening comes first.
     constexpr uint32 BOT_DUNGEON_PREPULL_LAND_SLACK_MS = 400;
     /// Whether \a creature is the boss \a prePullBoss of a run's pre-pull phase while its openers are being cast: from the
