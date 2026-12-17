@@ -1506,7 +1506,7 @@ class spell_evo_deep_breath : public SpellScript
             return;
 
         int32 const travelMs = int32(distance / FlightSpeed * 1000.0f);
-        caster->GetMotionMaster()->MoveCharge(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), FlightSpeed, EVENT_CHARGE);
+        caster->GetMotionMaster()->MoveCharge(EVENT_CHARGE, dest, FlightSpeed);
 
         ObjectGuid const casterGuid = caster->GetGUID();
         for (int32 t = 0; t <= travelMs; t += BreathPeriodMs)
