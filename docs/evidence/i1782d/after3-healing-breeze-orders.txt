@@ -1,0 +1,13 @@
+p3 #6   Vorgufenb    caster 175  cast_id 0      due_in   432 -> landed                 after   468 ms (due_in    202) next -              | landed
+p2 #8   Flodimc      caster 175  cast_id 0      due_in   456 -> landed                 after   510 ms (due_in    -53) next -              | landed
+p1 #6   Flodima      caster 175  cast_id 0      due_in   775 -> landed                 after   971 ms (due_in   -197) next -              | landed
+p3 #10  Kriadrarb    caster 99   cast_id 0      due_in   547 -> landed                 after   702 ms (due_in   -155) next -              | landed
+p2 #15  Flodimc      caster 99   cast_id 0      due_in   712 -> landed                 after   761 ms (due_in    -49) next -              | landed
+p1 #11  Vorgufena    caster 100  cast_id 0      due_in   796 -> landed                 after   884 ms (due_in    -88) next #12 cancelled  | landed
+p1 #12  Flodima      caster 100  cast_id 0      due_in     0 -> cancelled:caster_dead  after   202 ms (due_in   -202) next -              | predicted cast, caster died before it started
+p2 #22  Vorgufenc    caster 129  cast_id 0      due_in   789 -> cancelled:caster_dead  after   708 ms (due_in     80) next -              | predicted cast, caster died before it started
+p3 #15  Brachorhoub  caster 129  cast_id 0      due_in   675 -> landed                 after   793 ms (due_in   -119) next -              | landed
+p3 #19  Vorgufenb    caster 114  cast_id 0      due_in   735 -> landed                 after  1012 ms (due_in   -278) next -              | landed
+p2 #30  Flodimc      caster 114  cast_id 0      due_in   793 -> landed                 after   957 ms (due_in   -162) next -              | landed
+p2 #31  Kriadrarc    caster 115  cast_id 0      due_in   749 -> landed                 after  2648 ms (due_in  -1899) next -              | landed
+p1 #25  Flodima      caster 114  cast_id 25985  due_in     0 -> landed                 after   101 ms (due_in   -101) next -              | landed

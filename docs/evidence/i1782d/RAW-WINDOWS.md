@@ -1,6 +1,8 @@
 # Raw windows (not in the tree)
 
-Archive root: `stacks/evidence-archive-2026-12-17/docs/evidence/i1782d/` (the main checkout). Each side is one
+Written under `stacks/evidence-archive-2026-12-17/docs/evidence/i1782d/`; the before / after 1 / after 2 windows (and
+i1777k's) were moved during the run to `$RUNTIME_ROOT/evidence/i1782d/` (`/home/accoleon/wowmidnight-runtime/evidence/`,
+same md5); after 3 is still at the first path. Each side is one
 worldserver boot of slice i1782d with three Den of Nalorakk Normal Finder runs; a later side's sqlite holds the earlier
 boots too, so its scripts read from the side's start (`--since-ms`, the `*-window.txt` beside its tables).
 
@@ -13,6 +15,8 @@ boots too, so its scripts read from the side's start (`--since-ms`, the `*-windo
 | after 1 | | boot | `after1/Server.log` | f479b535a5b55d90e85e0ed6e7db8bd9 |
 | after 2 | 1d436f406b (+ school lockout, kicker hold) | from 1797525403541 | `after2/bots-events.sqlite` | fc08762cc18fb69a567040e88364f710 |
 | after 2 | | boot | `after2/Server.log` | bee3ead24e2233585a8f646989b85b6a |
+| after 3 | 89430f2941 (after 2 + the `kick_unassigned` event) | from 1797527025856 | `after3/bots-events.sqlite` | 51033966db92277b5a1741f0cdbddb42 |
+| after 3 | | boot | `after3/Server.log` | f40815b53bbf7d430608fa2015b08550 |
 
-The i1777k tables read `stacks/evidence-archive-2026-12-17/docs/evidence/i1777k/bots-events.sqlite`
+The i1777k tables read i1777k's `bots-events.sqlite` (now `$RUNTIME_ROOT/evidence/i1777k/`)
 (md5 a605c6f270ee2f02d04d34f54fa28ddc).
