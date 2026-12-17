@@ -470,7 +470,7 @@ namespace
                     continue;
                 uint32 left = 0, recovery = 0;
                 SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(player, left, recovery);
-                if (!kick)
+                if (!kick || caster->IsImmunedToSpell(kick, MAX_EFFECT_MASK, player))
                     continue;
                 BotPullPlan::KickCandidate candidate;
                 candidate.Guid = player->GetGUID();

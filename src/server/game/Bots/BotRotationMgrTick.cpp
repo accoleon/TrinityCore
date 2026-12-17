@@ -530,6 +530,13 @@ namespace
     // group never wastes a second kick on one cast.
     // Whether \a bot's \a kick spell reaches \a caster from where the bot stands (a melee
     // kick is the melee range, a ranged one its spell range) with line of sight.
+    // Whether \a kick can stop \a caster's cast at all: a caster immune to the kick (Silence on a boss immune to the
+    // silence mechanic) keeps casting whoever is in range.
+    bool KickStopsCaster(Unit* bot, SpellInfo const* kick, Unit* caster)
+    {
+        return kick && caster && !caster->IsImmunedToSpell(kick, MAX_EFFECT_MASK, bot);
+    }
+
     bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster)
     {
         float const range = kick ? kick->GetMaxRange(false, bot) : 0.0f;
@@ -5760,6 +5767,11 @@ namespace
             why = "not_ready";
             return KICK_NONE;
         }
+        if (!KickStopsCaster(bot, kick, caster))
+        {
+            why = "caster_immune";
+            return KICK_NONE;
+        }
         if (KickInRange(bot, kick, caster))
         {
             why = "in_range";
@@ -6795,6 +6807,8 @@ namespace
             // A kicker a few yards out of its reach (thrown back, stepping out of a hazard) keeps the order while the cast
             // leaves the planner time to give it to another kicker once it refuses.
             BotKickPlan::Config const config = KickPlanConfig();
+            if (why == "caster_immune")
+                return Reason::Immune;
             if (bot->GetDistance(caster) <= sBotTimeline->KickStepInYards()
                 && BotKickPlan::Diff(endMs - config.MinRemainingMs, nowMs) > int64(config.PlannedWaitMs))
                 return Reason::None;
@@ -6925,7 +6939,8 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
         }
         for (KickerUnit const& kicker : kickers)
             for (Unit* const caster : casters)
-                snapshot.Reaches.push_back(KickReachOf(kicker.Bot, kicker.Kick, caster));
+                if (KickStopsCaster(kicker.Bot, kicker.Kick, caster))
+                    snapshot.Reaches.push_back(KickReachOf(kicker.Bot, kicker.Kick, caster));
     }
 
     // The casters the needs and the board's open orders name: alive, and the cast instances they are casting now.
