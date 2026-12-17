@@ -867,6 +867,7 @@ namespace
         char const* Source = "";
         float HpPct = 0.0f;         // HEALTH_PCT: the caster's health now
         float DrainPctPerSec = 0.0f;
+        bool InterruptsPrevious = false;    // SmartAI: SMARTCAST_INTERRUPT_PREVIOUS (the cast does not wait for the one in progress)
     };
 
     /// Ms from a cast's end to its hit on \a member, as `Spell::AddUnitTarget` computes it: the spell's
@@ -1096,8 +1097,9 @@ namespace
 
     /// The casts \a enemy's SmartAI timers will start within \a horizonMs (to the hit).
     /// SMART_EVENT_UPDATE_IC: the event's own timer (it only counts down while engaged); a due
-    /// timer on a caster that is casting lands after the current cast unless the action interrupts
-    /// it (SMARTCAST_INTERRUPT_PREVIOUS; `SmartScript::UpdateTimer` re-queues it otherwise).
+    /// timer on a caster that is casting lands after the current cast and after the casts of the
+    /// events due before it, unless the action interrupts it (SMARTCAST_INTERRUPT_PREVIOUS;
+    /// `SmartScript::UpdateTimer` re-queues it otherwise).
     /// SMART_EVENT_HEALTH_PCT: the timer, or the time the caster's health drain (its own 5 s
     /// window) takes to reach the event's band, whichever is later. A stunned, silenced or pacified
     /// caster is skipped. Only SMART_ACTION_CAST events count.
@@ -1141,6 +1143,7 @@ namespace
             return;
         SmartScript* const script = ai->GetScript();
 
+        std::vector<PredictedCast> timed;
         for (SmartScriptHolder const& e : script->GetEvents())
         {
             if (e.GetActionType() != SMART_ACTION_CAST || !e.action.cast.spell)
@@ -1211,9 +1214,23 @@ namespace
             else
                 continue;
 
-            if (busyMs && !(e.action.cast.castFlags & SMARTCAST_INTERRUPT_PREVIOUS))
-                cast.DueMs = std::max(cast.DueMs, busyMs);
-            cast.LandMs = cast.DueMs + info->CalcCastTime();
+            cast.InterruptsPrevious = (e.action.cast.castFlags & SMARTCAST_INTERRUPT_PREVIOUS) != 0;
+            timed.push_back(cast);
+        }
+
+        // `SmartScript::UpdateTimer` holds a due cast event while the caster is casting (unless the action interrupts
+        // the cast), so the events run one at a time in due order: each starts at the later of its own timer and the end
+        // of the cast in progress and of the casts due before it.
+        std::stable_sort(timed.begin(), timed.end(), [](PredictedCast const& a, PredictedCast const& b) { return a.DueMs < b.DueMs; });
+        uint32 freeAtMs = busyMs;
+        for (PredictedCast& cast : timed)
+        {
+            if (!cast.InterruptsPrevious)
+                cast.DueMs = std::max(cast.DueMs, freeAtMs);
+            uint32 const castMs = uint32(std::max<int32>(0, cast.Info->CalcCastTime()));
+            if (castMs)
+                freeAtMs = std::max(freeAtMs, cast.DueMs + castMs);
+            cast.LandMs = cast.DueMs + castMs;
             if (cast.LandMs > horizonMs)
                 continue;
             out.push_back(cast);
@@ -6920,6 +6937,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
                 uint32 const land = entry.LandMs > age ? entry.LandMs - age : 0;
                 need.StartMs = now + due;
                 need.EndMs = now + std::max<uint32>(land, due + uint32(std::max<int32>(info->CalcCastTime(), 0)));
+                need.Timer = std::string_view(entry.Source) == "update_ic" || std::string_view(entry.Source) == "health_pct";
                 bool const seen = std::any_of(snapshot.Needs.begin(), snapshot.Needs.end(), [&](BotKickPlan::Need const& other)
                 {
                     return other.CastId.IsEmpty() && other.Caster == need.Caster && other.Spell == need.Spell;

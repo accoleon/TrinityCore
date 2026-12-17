@@ -218,6 +218,21 @@ namespace BotKickPlan
                 Bind(*predicted, need.CastId, need.EndMs, config);
         }
 
+        // A predicted order whose cast the timeline still expects follows its due time: a cast the caster's other casts
+        // or a lockout hold back starts later than the order was issued for, and it is the same cast.
+        for (Need const& need : snapshot.Needs)
+        {
+            if (!need.CastId.IsEmpty())
+                continue;
+            Order* const predicted = Predicted(need.Caster, need.Spell);
+            if (!predicted || predicted->Party != need.Group || Diff(now, predicted->IssuedMs) > int64(config.PredictHoldMs))
+                continue;
+            predicted->Kick.DueMs = need.StartMs;
+            predicted->Kick.EndMs = need.EndMs;
+            predicted->Kick.DeadlineMs = need.EndMs - config.MinRemainingMs;
+            predicted->Kick.ExpireMs = need.EndMs + 500;
+        }
+
         for (Order& order : _board.Of(OrderKind::Kick))
         {
             if (IsUnfired(order.State))
@@ -322,6 +337,33 @@ namespace BotKickPlan
         }
     }
 
+    namespace
+    {
+        /// The walk a predicted cast's order leaves time for: none when a live kicker of the need's group stands in reach
+        /// of the caster, else the shortest step-in walk of one.
+        uint32 LeadWalkMs(Snapshot const& snapshot, Need const& need)
+        {
+            uint32 walk = 0;
+            bool any = false;
+            for (Kicker const& kicker : snapshot.Kickers)
+            {
+                if (kicker.Group != need.Group || !kicker.Alive || !kicker.KickSpell)
+                    continue;
+                Reach const* const reach = snapshot.FindReach(kicker.Bot, need.Caster);
+                if (!reach)
+                    continue;
+                if (reach->InRange)
+                    return 0;
+                if (reach->StepIn && (!any || reach->TravelMs < walk))
+                {
+                    walk = reach->TravelMs;
+                    any = true;
+                }
+            }
+            return walk;
+        }
+    }
+
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config)
     {
         uint32 const now = snapshot.NowMs;
@@ -380,6 +422,10 @@ namespace BotKickPlan
             uint32 const latest = need.EndMs - config.MinRemainingMs;
             // A tactic stun on the caster covers the cast: no kick is ordered for it.
             if (BotOrder::StunCoversKick(lane.Board(), need.Caster, latest, snapshot.CasterStunned(need.Caster)))
+                continue;
+            // A cast predicted from SmartAI timers is ordered shortly before it is due: an order issued earlier holds a
+            // kicker for a cast the caster may never start (it dies first, its timer waits for its other casts).
+            if (need.CastId.IsEmpty() && need.Timer && Diff(need.StartMs, now) > int64(config.PredictLeadMs) + int64(LeadWalkMs(snapshot, need)))
                 continue;
             Kicker const* inRange = nullptr;
             Kicker const* stepIn = nullptr;
