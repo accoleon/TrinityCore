@@ -72,6 +72,7 @@ namespace
             case Reason::NotKnown:          return "lacks it";
             case Reason::Busy:              return "busy";
             case Reason::Deadline:          return "too late";
+            case Reason::Sated:             return "sated";
             case Reason::NotCasting:
             case Reason::NotInterruptible:
             case Reason::Immune:
@@ -119,6 +120,7 @@ namespace
             case OrderKind::Tank:           return order.Tank.Role == BotOrder::TankRole::Taunt ? "Taunt" : "Tank";
             case OrderKind::BattleRes:      return "Battle res";
             case OrderKind::Defensive:      return "Defensive";
+            case OrderKind::Lust:           return "Lust";
         }
         return "Order";
     }
@@ -301,6 +303,15 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
             item.Priority = 3;
             if (change.Defense.DeadlineMs)
                 item.ExpireMs = change.Defense.DeadlineMs;
+            break;
+        case OrderKind::Lust:
+            item.Who += " " + SpellName(change.Spell);
+            if (std::string const boss = CreatureName(change.TargetEntry); !boss.empty())
+            {
+                item.Joiner = "on";
+                item.Topic = boss;
+            }
+            item.Priority = 2;
             break;
     }
     return item;

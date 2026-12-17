@@ -300,4 +300,102 @@ namespace BotDefensivePlan
     std::vector<Order> PlanDefensives(Snapshot const& snapshot, Lane& lane, Config const& config);
 }
 
+/// The lust lane of the instance's order board: the raid's Bloodlust (or Heroism, Time Warp, Fury of the Aspects) cast by
+/// one member at the pull plan's moment (`BotPullPlan`, its `Lust` entry).
+///
+/// One order per party and pull, to the member the plan's entry names, fired at the pull plus the entry's moment and by its
+/// window's end. The member acknowledges it (or refuses: dead, stunned, silenced, the spell unknown or not back by the
+/// moment, sated, out of the boss's reach); a refusal leaves the member out of the plan's lust entries and the re-plan names
+/// another, whose order replaces the refused one. The cast fires the order; the raid haste aura seen on the party lands it.
+/// While the party's plan holds a lust entry not yet spent, the rotation's own lust rows wait; once the window closes with
+/// no lust they cast it as before. A lust the rotation (or another member) cast with no order is recorded as `Own`.
+///
+/// Times are `getMSTime()` milliseconds, the pull plan's clock. Nothing here reads the world.
+namespace BotLustPlan
+{
+    using BotOrder::After;
+    using BotOrder::Diff;
+    using BotOrder::IsOpen;
+    using BotOrder::IsUnfired;
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+
+    /// One party with a pull plan.
+    struct Party
+    {
+        ObjectGuid Guid;
+        ObjectGuid Boss;
+        uint32 BossEntry = 0;
+        bool Engaged = false;
+        uint32 PullMs = 0;              // the pull (Engaged)
+        // The plan's lust entry (EntryId 0: none, or none left to cast).
+        uint32 EntryId = 0;
+        uint32 EntryAtMs = 0;           // its moment, from the pull
+        uint32 EntryEndMs = 0;          // its window's end, from the pull
+        ObjectGuid Bot;
+        std::string BotName;
+        uint32 Spell = 0;
+        uint32 Candidates = 0;          // the members with a lust spell
+        // The raid haste aura seen on the party this pull: its caster and spell, and the members carrying it.
+        bool Spent = false;
+        ObjectGuid SpentBy;
+        std::string SpentByName;
+        uint32 SpentSpell = 0;
+        uint32 Buffed = 0;
+    };
+
+    struct Snapshot
+    {
+        uint32 NowMs = 0;
+        std::vector<Party> Parties;
+
+        Party const* FindParty(ObjectGuid guid) const;
+    };
+
+    struct Config
+    {
+        uint32 AckTimeoutMs = 600;      // an order not acknowledged within this: refused{unknown}
+        uint32 OutcomeMs = 1500;        // a fired order with no aura on the party this long: missed{no_outcome}
+        uint32 KeepMs = 120000;         // a closed record stays this long
+    };
+
+    struct State
+    {
+        std::vector<std::pair<ObjectGuid, uint32>> OwnRecorded;     // bot-state: owner State - (party, pull) whose lust has a record
+    };
+
+    class Lane
+    {
+    public:
+        Lane(BotOrder::Board& board, State& state) : _board(board), _state(state) { }
+
+        BotOrder::Board const& Board() const { return _board; }
+        auto Orders() const { return std::as_const(_board).Of(OrderKind::Lust); }
+        Order* Find(uint64 id);
+
+        /// \a bot cast its lust \a spell (SPELL_CAST_OK) on its order: the unfired order -> Fired. Returns the order id (0: none).
+        uint64 Fire(ObjectGuid bot, uint32 spell, uint32 nowMs);
+
+        /// The controller's sweep: ack timeouts, deadlines, the plan's end, the aura seen (Landed, or Cancelled{covered} for an
+        /// unfired order), fired orders with no aura; and an `Own` record of a lust no order fired.
+        void Sweep(Snapshot const& snapshot, Config const& config);
+        void Commit(std::vector<Order> orders);
+
+        /// The open order (unfired, or fired with no outcome) of \a party in the pull at \a pullMs (null: none).
+        Order const* OpenOrderOf(ObjectGuid party, uint32 pullMs) const;
+        /// The orders of \a party in the pull at \a pullMs so far, and the last of them (null: none).
+        uint32 OrdersOf(ObjectGuid party, uint32 pullMs, Order const** last) const;
+
+    private:
+        BotOrder::Board& _board;
+        State& _state;
+    };
+
+    /// The new orders: one per engaged party whose plan names a lust member, whose aura is not seen yet, with no open order
+    /// and its window still open; none again to a member whose order of this pull failed.
+    std::vector<Order> PlanLust(Snapshot const& snapshot, Lane const& lane);
+}
+
 #endif // TRINITYCORE_BOT_RESOURCE_PLANNER_H

@@ -87,6 +87,7 @@ namespace BotPullPlan
                 case BotOrder::OrderKind::Spread: return EntryKind::Spread;
                 case BotOrder::OrderKind::Stack: return EntryKind::Stack;
                 case BotOrder::OrderKind::Target: return EntryKind::Target;
+                case BotOrder::OrderKind::Lust: return EntryKind::Lust;
                 default: known = false; return EntryKind::Cast;
             }
         }
@@ -164,6 +165,7 @@ namespace BotPullPlan
             case BotOrder::OrderKind::Stand:
             case BotOrder::OrderKind::Spread:
             case BotOrder::OrderKind::Stack:
+            case BotOrder::OrderKind::Lust:
                 return true;
             default:
                 return false;
@@ -187,6 +189,32 @@ namespace BotPullPlan
             ++next;
         }
         return out;
+    }
+
+    MemberDef const* PickLust(Input const& in, uint32 atMs)
+    {
+        auto const rank = [](Role role)
+        {
+            switch (role)
+            {
+                case Role::Healer: return 0;
+                case Role::Ranged: return 1;
+                case Role::Melee: return 2;
+                case Role::Tank: return 3;
+            }
+            return 3;
+        };
+        MemberDef const* best = nullptr;
+        for (MemberDef const& member : in.Members)
+        {
+            if (!member.Alive || !member.Lust || member.Sated || IsExcluded(in, member.Guid, EntryKind::Lust, in.NowMs))
+                continue;
+            if (member.LustReadyInMs > (atMs > in.NowMs ? atMs - in.NowMs : 0))
+                continue;
+            if (!best || rank(member.RoleOf) < rank(best->RoleOf))
+                best = &member;
+        }
+        return best;
     }
 
     Plan Build(Input const& in, Plan const* previous)
@@ -217,7 +245,11 @@ namespace BotPullPlan
                 Entry kept = entry;
                 if (kept.State == Status::Planned)
                     kept.State = Status::Past;
-                lustKept = lustKept || kept.Kind == EntryKind::Lust;
+                // A lust entry whose member died or refused before the cast is planned again for another member.
+                bool const lustLost = kept.Kind == EntryKind::Lust && kept.ActualMs < 0 && !in.LustSpent
+                    && (IsExcluded(in, kept.Bot, EntryKind::Lust, in.NowMs)
+                        || std::none_of(in.Members.begin(), in.Members.end(), [&](MemberDef const& m) { return m.Guid == kept.Bot && m.Alive; }));
+                lustKept = lustKept || (kept.Kind == EntryKind::Lust && !lustLost);
                 plan.Entries.push_back(std::move(kept));
             }
         }
@@ -426,22 +458,26 @@ namespace BotPullPlan
             }
         }
 
-        // Bloodlust at the pull: the first living member that has it.
+        // Bloodlust at its moment from the pull (now, when a re-plan comes later), by the member `PickLust` chooses.
         if (!lustKept && !in.LustSpent)
-            for (MemberDef const& member : in.Members)
-                if (member.Alive && member.Lust && !IsExcluded(in, member.Guid, EntryKind::Lust, in.NowMs))
+        {
+            uint32 const atMs = std::max(in.LustAtMs, in.NowMs);
+            if (atMs <= in.LustAtMs + LustWindowMs)
+                if (MemberDef const* const member = PickLust(in, atMs))
                 {
                     Entry lust;
                     lust.Kind = EntryKind::Lust;
                     lust.Phase = in.Phase ? in.Phase : (in.Phases.empty() ? 0 : in.Phases.front().Id);
-                    lust.AtMs = in.NowMs;
-                    lust.EndMs = in.NowMs + 40000;
-                    lust.Bot = member.Guid;
-                    lust.BotName = member.Name;
-                    lust.BotSpell = member.Lust;
+                    lust.AtMs = atMs;
+                    lust.EndMs = in.LustAtMs + LustWindowMs;
+                    if (PhaseDef const* const phase = phases.count(lust.Phase) ? phases[lust.Phase] : nullptr)
+                        lust.PhaseMs = atMs > phase->StartMs ? atMs - phase->StartMs : 0;
+                    lust.Bot = member->Guid;
+                    lust.BotName = member->Name;
+                    lust.BotSpell = member->Lust;
                     add(lust);
-                    break;
                 }
+        }
 
         // A soak's or walk-out's members assigned before the re-plan stay assigned, the dead left out.
         if (previous)

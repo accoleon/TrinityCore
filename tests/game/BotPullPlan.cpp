@@ -123,10 +123,66 @@ TEST_CASE("Pull plan: every cast gets its entries before the pull", "[botpullpla
     // Stands: 7 members in each of the 2 phases; targets: 1 + 2.
     REQUIRE(Of(plan, EntryKind::Stand).size() == 14);
     REQUIRE(Of(plan, EntryKind::Target).size() == 3);
-    // Bloodlust at the pull by the shaman.
+    // Bloodlust at its moment from the pull by the shaman.
     REQUIRE(Of(plan, EntryKind::Lust).size() == 1);
     REQUIRE(Of(plan, EntryKind::Lust)[0]->Bot == Guid(7));
-    REQUIRE(Of(plan, EntryKind::Lust)[0]->AtMs == 0);
+    REQUIRE(Of(plan, EntryKind::Lust)[0]->AtMs == LustMomentMs);
+    REQUIRE(Of(plan, EntryKind::Lust)[0]->EndMs == LustMomentMs + LustWindowMs);
+}
+
+TEST_CASE("Pull plan: the lust caster is a healer before a damage dealer before a tank, ready and not sated", "[botpullplan][botlust]")
+{
+    Input in = Fixture();
+    in.Members[0].Lust = 2825;      // tank
+    in.Members[4].Lust = 80353;     // melee
+    in.Members[6].Lust = 32182;     // ranged
+    in.Members[3].Lust = 390386;    // healer
+    REQUIRE(Of(Build(in), EntryKind::Lust)[0]->Bot == Guid(4));
+    // A sated healer, then a melee whose spell is not back by the moment, are passed over.
+    in.Members[3].Sated = true;
+    REQUIRE(Of(Build(in), EntryKind::Lust)[0]->Bot == Guid(7));
+    in.Members[6].LustReadyInMs = LustMomentMs + 1;
+    REQUIRE(Of(Build(in), EntryKind::Lust)[0]->Bot == Guid(5));
+    in.Members[4].Alive = false;
+    REQUIRE(Of(Build(in), EntryKind::Lust)[0]->Bot == Guid(1));
+    in.Members[0].Sated = true;
+    REQUIRE(Of(Build(in), EntryKind::Lust).empty());
+}
+
+TEST_CASE("Pull plan: a refused or dead lust member is planned again for another, inside the window", "[botpullplan][botlust]")
+{
+    Input in = Fixture();
+    in.Members[3].Lust = 390386;
+    Plan const first = Build(in);
+    REQUIRE(Of(first, EntryKind::Lust)[0]->Bot == Guid(4));
+
+    // Refused at 3.2 s (after the moment: the entry is kept as it began): another member's entry from now.
+    in.Version = 2;
+    in.NowMs = 3200;
+    in.Phase = 1;
+    in.Excluded.push_back({ Guid(4), EntryKind::Lust, 3200 + 15000 });
+    Plan const second = Build(in, &first);
+    std::vector<Entry const*> lust = Of(second, EntryKind::Lust);
+    REQUIRE(lust.size() == 2);
+    REQUIRE(lust[0]->Bot == Guid(4));
+    REQUIRE(lust[1]->Bot == Guid(7));
+    REQUIRE(lust[1]->AtMs == 3200);
+
+    // A re-plan for another reason keeps the new entry.
+    in.Version = 3;
+    in.NowMs = 4000;
+    REQUIRE(Of(Build(in, &second), EntryKind::Lust).size() == 2);
+
+    // Past the window: no new entry.
+    in.Version = 4;
+    in.NowMs = LustMomentMs + LustWindowMs + 1;
+    in.Excluded.push_back({ Guid(7), EntryKind::Lust, in.NowMs + 15000 });
+    REQUIRE(Of(Build(in, &second), EntryKind::Lust).size() == 2);
+
+    // A lust seen on the raid: nothing more.
+    in = Fixture();
+    in.LustSpent = true;
+    REQUIRE(Of(Build(in), EntryKind::Lust).empty());
 }
 
 TEST_CASE("Pull plan: the kick rotation takes the ranked kickers in turn, each once its interrupt is back", "[botpullplan]")

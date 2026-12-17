@@ -137,6 +137,13 @@ namespace BotOrder
                         .Real("projected_pct", order.Defense.ProjectedPct).UInt("duration_ms", order.Defense.DurationMs)
                         .UInt("recovery_ms", order.Defense.RecoveryMs);
                     break;
+                case OrderKind::Lust:
+                    event.UInt("boss_guid", order.Target.GetCounter()).UInt("plan_at_ms", order.Lust.PlanAtMs)
+                        .Int("from_pull_ms", order.Lust.PullMs ? Diff(order.StateMs, order.Lust.PullMs) : -1)
+                        .Int("fire_in_ms", order.Lust.FireAtMs ? Diff(order.Lust.FireAtMs, order.StateMs) : 0)
+                        .Int("fired_from_pull_ms", order.Lust.FiredMs && order.Lust.PullMs ? Diff(order.Lust.FiredMs, order.Lust.PullMs) : -1)
+                        .UInt("buffed", order.Lust.Buffed).UInt("candidates", order.Lust.Candidates);
+                    break;
             }
             event.Emit();
         }

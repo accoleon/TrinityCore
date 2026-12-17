@@ -41,6 +41,12 @@ namespace BotPullPlan
     enum class EntryKind : uint8 { Cast, Kick, GroupCooldown, External, Lust, Soak, WalkOut, Stand, Spread, Stack, Target };
     char const* EntryKindName(EntryKind kind);
 
+    /// The raid's Bloodlust moment, from the pull: the raid finder reference kills of Nek'zali and The Twin Fangs cast it in
+    /// the first seconds of the pull (median 4 s, from 2.1 s to 14.9 s).
+    constexpr uint32 LustMomentMs = 3000;
+    /// The lust entry's window: its member casts it by its moment plus this, else the rotation's own row takes over.
+    constexpr uint32 LustWindowMs = 10000;
+
     enum class Role : uint8 { Tank, Healer, Melee, Ranged };
     char const* RoleName(Role role);
 
@@ -91,7 +97,9 @@ namespace BotPullPlan
         Ability Kick;
         std::vector<Ability> RaidCooldowns;
         std::vector<Ability> Externals;
-        uint32 Lust = 0;                // Bloodlust, Heroism, Time Warp, ... (0: none)
+        uint32 Lust = 0;                // Bloodlust, Heroism, Time Warp, Fury of the Aspects (0: none; a pet's Primal Rage is not one)
+        uint32 LustReadyInMs = 0;       // from the plan's build
+        bool Sated = false;             // it carries an exhaustion aura (Sated, Exhaustion, Temporal Displacement, ...)
     };
 
     struct Input
@@ -110,6 +118,7 @@ namespace BotPullPlan
         struct Exclusion { ObjectGuid Bot; EntryKind Kind = EntryKind::Kick; uint32 UntilMs = 0; };
         std::vector<Exclusion> Excluded;
         bool LustSpent = false;         // the moment has passed (a lust was cast this pull)
+        uint32 LustAtMs = LustMomentMs; // the lust's moment, from the pull
     };
 
     enum class Status : uint8 { Planned, Used, Past };
@@ -176,9 +185,16 @@ namespace BotPullPlan
     /// cooldown in turn, each only once it is back); a damaging one an `External` window (the healers with an external in
     /// turn); a soak rule's a `Soak` (its soakers, picked by distance at the cast); a walk-out rule's a `WalkOut` (the
     /// cast's target walks out). Per phase: one `Stand` entry per living member (its role, its place among the role) and
-    /// one `Target` entry per creature of the phase's target order. One `Lust` entry at the pull for the first member with
-    /// Bloodlust or an equal spell. A dead member and a member excluded from a kind are not assigned.
+    /// one `Target` entry per creature of the phase's target order. One `Lust` entry at `LustAtMs` from the pull for the member
+    /// that casts it (`PickLust`); a lust entry whose member died or refused before its cast is planned again for another.
+    /// A dead member and a member excluded from a kind are not assigned.
     Plan Build(Input const& in, Plan const* previous = nullptr);
+
+    /// The member of \a in that casts the raid's Bloodlust or equal at \a atMs (from the pull): living, not excluded from
+    /// lust entries, not sated, its spell back by then; a healer first (at the pull the raid is at full health and the healer's
+    /// global is free), then a ranged and a melee damage dealer (whose opener is the pull's damage), a tank last; then the
+    /// input's order. Null when none can.
+    MemberDef const* PickLust(Input const& in, uint32 atMs);
 
     /// What an issued order is matched by.
     struct OrderRef

@@ -39,7 +39,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -56,7 +56,9 @@ namespace BotOrder
         // an action the bot took with no order (recorded, not ordered)
         Own,
         // a battle res need held back: the dead member lies in a lasting hazard, or the encounter has no charge left
-        Hazard, NoCharge
+        Hazard, NoCharge,
+        // a lust order's member carries an exhaustion aura (Sated, Exhaustion, Temporal Displacement, ...)
+        Sated
     };
 
     /// The tactic verbs, in `BotEncounter::Tactic`'s values.
@@ -293,6 +295,19 @@ namespace BotOrder
         bool Died = false;              // the member died in that window
     };
 
+    /// The fields of a lust order: the member casts its Bloodlust or equal (the order's `Spell`) at the pull plan's moment.
+    /// The order's `Target` is the boss. Times are `getMSTime()`, the pull plan's clock.
+    struct LustFields
+    {
+        uint32 PullMs = 0;              // the pull
+        uint32 PlanAtMs = 0;            // the plan entry's moment, from the pull
+        uint32 FireAtMs = 0;            // fire no earlier: the pull plus the plan's moment
+        uint32 DeadlineMs = 0;          // fire by
+        uint32 FiredMs = 0;
+        uint32 Buffed = 0;              // the party's members carrying the raid haste aura when it landed
+        uint32 Candidates = 0;          // the members that could cast one when the order was issued
+    };
+
     struct Order
     {
         uint64 Id = 0;                  // one sequence for every kind
@@ -326,6 +341,7 @@ namespace BotOrder
         TankFields Tank;
         BattleResFields Res;
         DefensiveFields Defense;
+        LustFields Lust;
     };
 
     /// One state change, as the order stood after it.

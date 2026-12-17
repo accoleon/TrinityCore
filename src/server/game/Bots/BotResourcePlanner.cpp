@@ -606,3 +606,185 @@ namespace BotDefensivePlan
         return out;
     }
 }
+
+namespace BotLustPlan
+{
+    namespace
+    {
+        bool IsLust(Order const& order) { return order.Kind == OrderKind::Lust; }
+    }
+
+    Party const* Snapshot::FindParty(ObjectGuid guid) const
+    {
+        for (Party const& party : Parties)
+            if (party.Guid == guid)
+                return &party;
+        return nullptr;
+    }
+
+    Order* Lane::Find(uint64 id)
+    {
+        Order* const order = _board.Find(id);
+        return order && IsLust(*order) ? order : nullptr;
+    }
+
+    uint64 Lane::Fire(ObjectGuid bot, uint32 spell, uint32 nowMs)
+    {
+        for (Order const& view : Orders())
+            if (view.Bot == bot && view.Why != Reason::Own && IsUnfired(view.State))
+            {
+                Order& order = *_board.Find(view.Id);
+                order.Lust.FiredMs = nowMs;
+                order.Spell = spell;
+                _board.SetState(order, OrderState::Fired, Reason::None, nowMs);
+                return order.Id;
+            }
+        return 0;
+    }
+
+    void Lane::Sweep(Snapshot const& snapshot, Config const& config)
+    {
+        uint32 const now = snapshot.NowMs;
+        for (Order const& view : Orders())
+        {
+            if (view.Why == Reason::Own || !IsOpen(view.State))
+                continue;
+            Order& order = *_board.Find(view.Id);
+            Party const* const party = snapshot.FindParty(order.Party);
+            bool const samePull = party && party->Engaged && party->PullMs == order.Lust.PullMs;
+            if (order.State == OrderState::Fired)
+            {
+                if (samePull && party->Spent)
+                {
+                    order.Lust.Buffed = party->Buffed;
+                    _board.SetState(order, OrderState::Landed, Reason::None, now);
+                }
+                else if (Diff(now, order.Lust.FiredMs) > int64(config.OutcomeMs))
+                    _board.SetState(order, OrderState::Missed, Reason::NoOutcome, now);
+                continue;
+            }
+            if (!samePull)
+                _board.SetState(order, OrderState::Cancelled, Reason::WindowClosed, now);
+            else if (party->Spent)
+                _board.SetState(order, OrderState::Cancelled, Reason::Covered, now);
+            else if (order.State == OrderState::Issued && Diff(now, order.StateMs) > int64(config.AckTimeoutMs))
+                _board.SetState(order, OrderState::Refused, Reason::Unknown, now);
+            else if (After(now, order.Lust.DeadlineMs))
+                _board.SetState(order, OrderState::Expired, Reason::Deadline, now);
+        }
+
+        // A lust seen with no order of the pull fired: the rotation's own row, or another member's.
+        for (Party const& party : snapshot.Parties)
+        {
+            if (!party.Engaged || !party.Spent)
+                continue;
+            std::pair<ObjectGuid, uint32> const key{ party.Guid, party.PullMs };
+            if (std::find(_state.OwnRecorded.begin(), _state.OwnRecorded.end(), key) != _state.OwnRecorded.end())
+                continue;
+            _state.OwnRecorded.push_back(key);
+            bool fired = false;
+            for (Order const& order : Orders())
+                if (order.Party == party.Guid && order.Lust.PullMs == party.PullMs && order.Lust.FiredMs)
+                    fired = true;
+            if (fired)
+                continue;
+            Order own;
+            own.Kind = OrderKind::Lust;
+            own.Bot = party.SpentBy;
+            own.BotName = party.SpentByName;
+            own.Party = party.Guid;
+            own.Target = party.Boss;
+            own.TargetEntry = party.BossEntry;
+            own.Spell = party.SpentSpell;
+            own.IssuedMs = now;
+            own.Lust.PullMs = party.PullMs;
+            own.Lust.PlanAtMs = party.EntryAtMs;
+            own.Lust.FiredMs = now;
+            own.Lust.Buffed = party.Buffed;
+            Order& added = _board.Add(std::move(own));
+            _board.SetState(added, OrderState::Landed, Reason::Own, now);
+        }
+        std::erase_if(_state.OwnRecorded, [&](std::pair<ObjectGuid, uint32> const& key)
+        {
+            Party const* const party = snapshot.FindParty(key.first);
+            return !party || !party->Engaged || party->PullMs != key.second;
+        });
+
+        _board.EraseIf([&](Order const& order)
+        {
+            return IsLust(order) && !IsOpen(order.State) && Diff(now, order.StateMs) > int64(config.KeepMs);
+        });
+    }
+
+    void Lane::Commit(std::vector<Order> orders)
+    {
+        for (Order& order : orders)
+        {
+            uint32 const now = order.IssuedMs;
+            _board.Issue(std::move(order), now);
+        }
+    }
+
+    Order const* Lane::OpenOrderOf(ObjectGuid party, uint32 pullMs) const
+    {
+        for (Order const& order : Orders())
+            if (order.Party == party && order.Lust.PullMs == pullMs && order.Why != Reason::Own && IsOpen(order.State))
+                return &order;
+        return nullptr;
+    }
+
+    uint32 Lane::OrdersOf(ObjectGuid party, uint32 pullMs, Order const** last) const
+    {
+        uint32 count = 0;
+        if (last)
+            *last = nullptr;
+        for (Order const& order : Orders())
+            if (order.Party == party && order.Lust.PullMs == pullMs && order.Why != Reason::Own)
+            {
+                ++count;
+                if (last)
+                    *last = &order;
+            }
+        return count;
+    }
+
+    std::vector<Order> PlanLust(Snapshot const& snapshot, Lane const& lane)
+    {
+        std::vector<Order> out;
+        uint32 const now = snapshot.NowMs;
+        for (Party const& party : snapshot.Parties)
+        {
+            if (!party.Engaged || party.Spent || !party.EntryId || party.Bot.IsEmpty() || !party.Spell)
+                continue;
+            uint32 const deadline = party.PullMs + std::max(party.EntryEndMs, party.EntryAtMs);
+            if (!After(deadline, now) || lane.OpenOrderOf(party.Guid, party.PullMs))
+                continue;
+            Order const* last = nullptr;
+            uint32 const attempts = lane.OrdersOf(party.Guid, party.PullMs, &last);
+            bool failedBefore = false;
+            for (Order const& order : lane.Orders())
+                if (order.Party == party.Guid && order.Lust.PullMs == party.PullMs && order.Bot == party.Bot && order.Why != Reason::Own)
+                    failedBefore = true;
+            if (failedBefore)
+                continue;
+            Order order;
+            order.Kind = OrderKind::Lust;
+            order.Bot = party.Bot;
+            order.BotName = party.BotName;
+            order.Party = party.Guid;
+            order.Target = party.Boss;
+            order.TargetEntry = party.BossEntry;
+            order.Spell = party.Spell;
+            order.IssuedMs = now;
+            order.Attempt = uint8(std::min<uint32>(attempts, 255));
+            order.Replaces = last ? last->Id : 0;
+            order.Lust.PullMs = party.PullMs;
+            order.Lust.PlanAtMs = party.EntryAtMs;
+            order.Lust.FireAtMs = party.PullMs + party.EntryAtMs;
+            order.Lust.DeadlineMs = deadline;
+            order.Lust.Candidates = party.Candidates;
+            out.push_back(std::move(order));
+        }
+        return out;
+    }
+}
