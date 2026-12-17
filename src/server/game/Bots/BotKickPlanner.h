@@ -172,7 +172,7 @@ namespace BotKickPlan
     /// interrupt back before the cast's last window (its cooldown now and the kicks it is already committed to), and
     /// reaches the caster (in range first, then a melee step-in that arrives in time). A cast predicted from SmartAI timers
     /// (`Need::Timer`) is ordered once its due time is within PredictLeadMs (plus the shortest step-in walk when no kicker
-    /// stands in range). The kicker the pull plan assigned
+    /// stands in range); before that its kicker is held for it, so the lower casts planned in the same pass do not spend it. The kicker the pull plan assigned
     /// (`Need::Planned`) is asked before the ranked ones and takes the cast when it meets the same tests. A cast whose caster a
     /// tactic stun covers (`BotOrder::StunCoversKick`) gets no order.
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config);
