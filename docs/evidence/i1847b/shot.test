@@ -1,0 +1,4 @@
+wait-log 'i6\] .*Noxious Slick ring' 1 120
+shot forming-ring
+wait-log 'i6\] .*venom lands in the Noxious' 1 10
+shot landed

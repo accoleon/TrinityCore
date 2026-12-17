@@ -1,0 +1,783 @@
+{
+ "pulls": [
+  {
+   "encounter": 1,
+   "instance": 1,
+   "result": "kill",
+   "kill_s": 312.8,
+   "reached_submerge": true,
+   "players": 25,
+   "deaths": [],
+   "submerge_deaths": [],
+   "submerge_per_player": 29145.2,
+   "submerge_max_player": 98041,
+   "submerge_victims": 19,
+   "window": [
+    {
+     "spell": 1294976,
+     "source": "Vexhul",
+     "total": 9387458,
+     "hits": 350,
+     "victims": 25,
+     "max": 49157
+    },
+    {
+     "spell": 1290480,
+     "source": "Vexhul",
+     "total": 7028456,
+     "hits": 649,
+     "victims": 25,
+     "max": 28776
+    },
+    {
+     "spell": 1306876,
+     "source": "Ithraz",
+     "total": 825678,
+     "hits": 5,
+     "victims": 5,
+     "max": 189067
+    },
+    {
+     "spell": 1309471,
+     "source": "Vexhul",
+     "total": 728630,
+     "hits": 31,
+     "victims": 19,
+     "max": 46027
+    },
+    {
+     "spell": 1295115,
+     "source": "Ithraz",
+     "total": 477883,
+     "hits": 1,
+     "victims": 1,
+     "max": 477883
+    },
+    {
+     "spell": 1303196,
+     "source": "Vexhul",
+     "total": 331730,
+     "hits": 1,
+     "victims": 1,
+     "max": 331730
+    },
+    {
+     "spell": 0,
+     "source": "Vexhul",
+     "total": 322791,
+     "hits": 5,
+     "victims": 2,
+     "max": 269237
+    },
+    {
+     "spell": 1292552,
+     "source": "Ithraz",
+     "total": 319788,
+     "hits": 12,
+     "victims": 12,
+     "max": 31869
+    },
+    {
+     "spell": 1295107,
+     "source": "Vexhul",
+     "total": 284042,
+     "hits": 2,
+     "victims": 1,
+     "max": 144614
+    },
+    {
+     "spell": 1287955,
+     "source": "Beteixka",
+     "total": 12801,
+     "hits": 12,
+     "victims": 3,
+     "max": 1097
+    },
+    {
+     "spell": 1292807,
+     "source": "Vexhul",
+     "total": 0,
+     "hits": 1,
+     "victims": 1,
+     "max": 0
+    }
+   ]
+  },
+  {
+   "encounter": 2,
+   "instance": 2,
+   "result": "wipe",
+   "kill_s": 304.1,
+   "reached_submerge": true,
+   "players": 25,
+   "deaths": [
+    [
+     103.3,
+     "Vlunoukb",
+     1290338,
+     "Vexhul"
+    ],
+    [
+     103.4,
+     "Zargomunkb",
+     1303196,
+     "Vexhul"
+    ],
+    [
+     103.7,
+     "Gortrudekb",
+     1290338,
+     "Vexhul"
+    ],
+    [
+     104.0,
+     "Boushorthkb",
+     1294976,
+     "Vexhul"
+    ],
+    [
+     105.5,
+     "Shadaflelmkb",
+     1310371,
+     "Ithraz"
+    ],
+    [
+     105.5,
+     "Sharglouflkb",
+     1310371,
+     "Ithraz"
+    ],
+    [
+     105.5,
+     "Liagletoxkb",
+     1310371,
+     "Ithraz"
+    ],
+    [
+     105.5,
+     "Lougaemkb",
+     1310371,
+     "Ithraz"
+    ],
+    [
+     106.0,
+     "Kiazothokb",
+     1294976,
+     "Vexhul"
+    ],
+    [
+     106.0,
+     "Haflaedroskb",
+     1294976,
+     "Vexhul"
+    ],
+    [
+     106.0,
+     "Theizakkb",
+     1294976,
+     "Vexhul"
+    ],
+    [
+     106.1,
+     "Rasarrkb",
+     1297338,
+     "Rasarrkb"
+    ],
+    [
+     110.0,
+     "Salelskb",
+     1294976,
+     "Vexhul"
+    ],
+    [
+     207.5,
+     "Varvothkb",
+     1303196,
+     "Vexhul"
+    ],
+    [
+     209.2,
+     "Telfloselkb",
+     1303196,
+     "Vexhul"
+    ],
+    [
+     217.9,
+     "Haflaedroskb",
+     1293295,
+     "Spawn of Vexhul"
+    ],
+    [
+     254.6,
+     "Brardulkb",
+     1290480,
+     "Vexhul"
+    ],
+    [
+     287.8,
+     "Vlaetheikkb",
+     0,
+     "Vexhul"
+    ],
+    [
+     289.4,
+     "Livlakb",
+     1303196,
+     "Vexhul"
+    ],
+    [
+     289.6,
+     "Sashegelnkb",
+     1303196,
+     "Vexhul"
+    ],
+    [
+     290.1,
+     "Traefoumiakb",
+     1290338,
+     "Vexhul"
+    ],
+    [
+     291.8,
+     "Theizakkb",
+     1303196,
+     "Vexhul"
+    ],
+    [
+     295.8,
+     "Tukriachelkb",
+     1293295,
+     "Spawn of Vexhul"
+    ],
+    [
+     296.0,
+     "Fivliashekkb",
+     1289153,
+     "Ithraz"
+    ],
+    [
+     297.3,
+     "Beteixkb",
+     1303196,
+     "Vexhul"
+    ],
+    [
+     302.6,
+     "Dalithkb",
+     1295115,
+     "Ithraz"
+    ],
+    [
+     304.1,
+     "Gelchaneskb",
+     1309471,
+     "Vexhul"
+    ]
+   ],
+   "submerge_deaths": [
+    [
+     304.1,
+     "Gelchaneskb",
+     1309471,
+     "Vexhul"
+    ]
+   ],
+   "submerge_per_player": 16252.16,
+   "submerge_max_player": 195300,
+   "submerge_victims": 3,
+   "window": [
+    {
+     "spell": 1290480,
+     "source": "Vexhul",
+     "total": 5873220,
+     "hits": 348,
+     "victims": 13,
+     "max": 37928
+    },
+    {
+     "spell": 1294976,
+     "source": "Vexhul",
+     "total": 5377185,
+     "hits": 173,
+     "victims": 13,
+     "max": 56246
+    },
+    {
+     "spell": 1293295,
+     "source": "Spawn of Vexhul",
+     "total": 2687519,
+     "hits": 18,
+     "victims": 10,
+     "max": 166099
+    },
+    {
+     "spell": 1306876,
+     "source": "Ithraz",
+     "total": 1595019,
+     "hits": 10,
+     "victims": 7,
+     "max": 181989
+    },
+    {
+     "spell": 0,
+     "source": "Ithraz",
+     "total": 857982,
+     "hits": 7,
+     "victims": 2,
+     "max": 251636
+    },
+    {
+     "spell": 1303196,
+     "source": "Vexhul",
+     "total": 810480,
+     "hits": 2,
+     "victims": 2,
+     "max": 490570
+    },
+    {
+     "spell": 1295107,
+     "source": "Vexhul",
+     "total": 785290,
+     "hits": 2,
+     "victims": 1,
+     "max": 396370
+    },
+    {
+     "spell": 1309471,
+     "source": "Vexhul",
+     "total": 406304,
+     "hits": 11,
+     "victims": 3,
+     "max": 48825
+    },
+    {
+     "spell": 1292552,
+     "source": "Ithraz",
+     "total": 144379,
+     "hits": 7,
+     "victims": 3,
+     "max": 28549
+    },
+    {
+     "spell": 1292807,
+     "source": "Vexhul",
+     "total": 42730,
+     "hits": 1,
+     "victims": 1,
+     "max": 42730
+    },
+    {
+     "spell": 1297338,
+     "source": "Dalithkb",
+     "total": 16816,
+     "hits": 1,
+     "victims": 1,
+     "max": 16816
+    },
+    {
+     "spell": 1287955,
+     "source": "Brardulkb",
+     "total": 10520,
+     "hits": 10,
+     "victims": 1,
+     "max": 1052
+    }
+   ]
+  },
+  {
+   "encounter": 3,
+   "instance": 3,
+   "result": "kill",
+   "kill_s": 322.9,
+   "reached_submerge": true,
+   "players": 25,
+   "deaths": [],
+   "submerge_deaths": [],
+   "submerge_per_player": 47197.4,
+   "submerge_max_player": 178288,
+   "submerge_victims": 19,
+   "window": [
+    {
+     "spell": 1290480,
+     "source": "Vexhul",
+     "total": 9802615,
+     "hits": 660,
+     "victims": 25,
+     "max": 39060
+    },
+    {
+     "spell": 1294976,
+     "source": "Vexhul",
+     "total": 9730481,
+     "hits": 350,
+     "victims": 25,
+     "max": 60497
+    },
+    {
+     "spell": 1309471,
+     "source": "Ithraz",
+     "total": 1179935,
+     "hits": 38,
+     "victims": 19,
+     "max": 48825
+    },
+    {
+     "spell": 1306876,
+     "source": "Ithraz",
+     "total": 1130311,
+     "hits": 8,
+     "victims": 6,
+     "max": 211907
+    },
+    {
+     "spell": 1292552,
+     "source": "Ithraz",
+     "total": 491551,
+     "hits": 18,
+     "victims": 11,
+     "max": 48827
+    },
+    {
+     "spell": 0,
+     "source": "Vexhul",
+     "total": 376930,
+     "hits": 5,
+     "victims": 2,
+     "max": 193352
+    },
+    {
+     "spell": 1295115,
+     "source": "Ithraz",
+     "total": 301853,
+     "hits": 1,
+     "victims": 1,
+     "max": 301853
+    },
+    {
+     "spell": 1295107,
+     "source": "Vexhul",
+     "total": 284347,
+     "hits": 1,
+     "victims": 1,
+     "max": 284347
+    },
+    {
+     "spell": 1287955,
+     "source": "Brardulkc",
+     "total": 3156,
+     "hits": 3,
+     "victims": 1,
+     "max": 1052
+    },
+    {
+     "spell": 1303196,
+     "source": "Vexhul",
+     "total": 0,
+     "hits": 1,
+     "victims": 1,
+     "max": 0
+    }
+   ]
+  },
+  {
+   "encounter": 4,
+   "instance": 4,
+   "result": "kill",
+   "kill_s": 317.2,
+   "reached_submerge": true,
+   "players": 25,
+   "deaths": [
+    [
+     240.6,
+     "Telfloselkd",
+     1303196,
+     "Vexhul"
+    ]
+   ],
+   "submerge_deaths": [],
+   "submerge_per_player": 30380.88,
+   "submerge_max_player": 117224,
+   "submerge_victims": 20,
+   "window": [
+    {
+     "spell": 1294976,
+     "source": "Vexhul",
+     "total": 9862261,
+     "hits": 350,
+     "victims": 25,
+     "max": 57724
+    },
+    {
+     "spell": 1290480,
+     "source": "Vexhul",
+     "total": 7005047,
+     "hits": 688,
+     "victims": 25,
+     "max": 31346
+    },
+    {
+     "spell": 1306876,
+     "source": "Ithraz",
+     "total": 2233297,
+     "hits": 14,
+     "victims": 8,
+     "max": 231478
+    },
+    {
+     "spell": 1309471,
+     "source": "Vexhul",
+     "total": 759522,
+     "hits": 36,
+     "victims": 20,
+     "max": 40964
+    },
+    {
+     "spell": 0,
+     "source": "Ithraz",
+     "total": 611088,
+     "hits": 5,
+     "victims": 2,
+     "max": 335604
+    },
+    {
+     "spell": 1295115,
+     "source": "Ithraz",
+     "total": 440125,
+     "hits": 1,
+     "victims": 1,
+     "max": 440125
+    },
+    {
+     "spell": 1292552,
+     "source": "Ithraz",
+     "total": 362164,
+     "hits": 14,
+     "victims": 10,
+     "max": 42320
+    },
+    {
+     "spell": 1295107,
+     "source": "Vexhul",
+     "total": 300971,
+     "hits": 1,
+     "victims": 1,
+     "max": 300971
+    },
+    {
+     "spell": 1287955,
+     "source": "Lougaemkd",
+     "total": 17903,
+     "hits": 20,
+     "victims": 2,
+     "max": 1072
+    },
+    {
+     "spell": 1292807,
+     "source": "Vexhul",
+     "total": 0,
+     "hits": 1,
+     "victims": 1,
+     "max": 0
+    }
+   ]
+  },
+  {
+   "encounter": 5,
+   "instance": 5,
+   "result": "kill",
+   "kill_s": 310.9,
+   "reached_submerge": true,
+   "players": 25,
+   "deaths": [
+    [
+     105.0,
+     "Telfloselke",
+     1310371,
+     "Ithraz"
+    ],
+    [
+     289.2,
+     "Zargomunke",
+     1290338,
+     "Vexhul"
+    ]
+   ],
+   "submerge_deaths": [],
+   "submerge_per_player": 50748.72,
+   "submerge_max_player": 130275,
+   "submerge_victims": 24,
+   "window": [
+    {
+     "spell": 1290480,
+     "source": "Vexhul",
+     "total": 9893758,
+     "hits": 647,
+     "victims": 25,
+     "max": 38192
+    },
+    {
+     "spell": 1294976,
+     "source": "Vexhul",
+     "total": 9721932,
+     "hits": 350,
+     "victims": 25,
+     "max": 49157
+    },
+    {
+     "spell": 1309471,
+     "source": "Ithraz",
+     "total": 1268718,
+     "hits": 50,
+     "victims": 24,
+     "max": 41430
+    },
+    {
+     "spell": 1303196,
+     "source": "Vexhul",
+     "total": 1035696,
+     "hits": 3,
+     "victims": 3,
+     "max": 354246
+    },
+    {
+     "spell": 0,
+     "source": "Vexhul",
+     "total": 567439,
+     "hits": 4,
+     "victims": 2,
+     "max": 232710
+    },
+    {
+     "spell": 1292552,
+     "source": "Ithraz",
+     "total": 478130,
+     "hits": 19,
+     "victims": 14,
+     "max": 36366
+    },
+    {
+     "spell": 1306876,
+     "source": "Ithraz",
+     "total": 467492,
+     "hits": 3,
+     "victims": 3,
+     "max": 189461
+    },
+    {
+     "spell": 1295115,
+     "source": "Ithraz",
+     "total": 329166,
+     "hits": 1,
+     "victims": 1,
+     "max": 329166
+    },
+    {
+     "spell": 1295107,
+     "source": "Vexhul",
+     "total": 279689,
+     "hits": 1,
+     "victims": 1,
+     "max": 279689
+    },
+    {
+     "spell": 1292807,
+     "source": "Vexhul",
+     "total": 27979,
+     "hits": 1,
+     "victims": 1,
+     "max": 27979
+    },
+    {
+     "spell": 1297338,
+     "source": "Livlake",
+     "total": 16005,
+     "hits": 1,
+     "victims": 1,
+     "max": 16005
+    }
+   ]
+  }
+ ],
+ "retail": [
+  {
+   "fight": "WjYyJCp9gXqdRm1n#8",
+   "size": 25,
+   "per_player": 17091.8,
+   "max_player": 158167,
+   "victims": 5,
+   "deaths": 0
+  },
+  {
+   "fight": "bzZCMWHjfyv1p9hB#13",
+   "size": 25,
+   "per_player": 0.0,
+   "max_player": 0,
+   "victims": 1,
+   "deaths": 0
+  },
+  {
+   "fight": "K8YxXFgCZWw2cA3P#10",
+   "size": 25,
+   "per_player": 10299.08,
+   "max_player": 221378,
+   "victims": 2,
+   "deaths": 0
+  },
+  {
+   "fight": "YXAtHNZMrKpmwDzk#6",
+   "size": 24,
+   "per_player": 1471.0,
+   "max_player": 35304,
+   "victims": 1,
+   "deaths": 0
+  },
+  {
+   "fight": "b1vQV8acfzpW6jnx#9",
+   "size": 25,
+   "per_player": 8080.48,
+   "max_player": 105924,
+   "victims": 4,
+   "deaths": 0
+  },
+  {
+   "fight": "z4PYvngBFXxKfZJ9#19",
+   "size": 25,
+   "per_player": 1600.56,
+   "max_player": 40014,
+   "victims": 1,
+   "deaths": 0
+  },
+  {
+   "fight": "aPLMH7xADjg1JB2r#14",
+   "size": 25,
+   "per_player": 2802.44,
+   "max_player": 35957,
+   "victims": 2,
+   "deaths": 0
+  },
+  {
+   "fight": "RPLxn3HbtaMAZTcg#7",
+   "size": 25,
+   "per_player": 5771.04,
+   "max_player": 110745,
+   "victims": 2,
+   "deaths": 0
+  },
+  {
+   "fight": "aZvACfgMB32thFwY#12",
+   "size": 25,
+   "per_player": 8035.32,
+   "max_player": 98265,
+   "victims": 3,
+   "deaths": 0
+  },
+  {
+   "fight": "qJghbZf3FC26KWny#20",
+   "size": 25,
+   "per_player": 20190.16,
+   "max_player": 282623,
+   "victims": 7,
+   "deaths": 1
+  }
+ ]
+}

@@ -1064,6 +1064,27 @@ namespace
         return false;
     }
 
+    /// A yard walked inside a ground hazard weighs this many yards walked out of one: a detour round a front shape goes
+    /// round the ground hazards when a waypoint allows it, else crosses them where they are narrowest.
+    constexpr float GROUND_CROSS_COST = 8.0f;
+
+    /// The yards of the straight walk from (ax, ay) to (bx, by) that lie inside a ground hazard, sampled every half yard.
+    float GroundYdOnWalk(std::vector<BotHazard::Hazard> const& hazards, float ax, float ay, float bx, float by, float clearance)
+    {
+        float const length = std::hypot(bx - ax, by - ay);
+        if (length < 0.5f)
+            return 0.0f;
+        uint32 const steps = uint32(length / 0.5f);
+        uint32 inside = 0;
+        for (uint32 i = 1; i <= steps; ++i)
+        {
+            float const t = float(i) / float(steps);
+            if (InsideGroundHazard(hazards, ax + (bx - ax) * t, ay + (by - ay) * t, clearance))
+                ++inside;
+        }
+        return length * float(inside) / float(steps);
+    }
+
     /// A walk of `bot` to (x, y) round the front shapes announced in the fight: an end inside one moves out of it on the
     /// bot's side, and a walk that enters one goes by the waypoint round it the bot reaches without entering any, the
     /// shorter way to the end first. With no such waypoint the bot waits where it stands until the shape has landed.
@@ -1216,7 +1237,10 @@ namespace
                 continue;
             if (keepReach && !bot->IsWithinMeleeRangeAt(Position(px, py, floorZ), stillBoss))
                 continue;
-            float const cost = std::hypot(px - fromX, py - fromY) + std::hypot(x - px, y - py);
+            if (InsideGroundHazard(all, px, py, clearance))
+                continue;
+            float const cost = std::hypot(px - fromX, py - fromY) + std::hypot(x - px, y - py)
+                + GROUND_CROSS_COST * (GroundYdOnWalk(all, fromX, fromY, px, py, clearance) + GroundYdOnWalk(all, px, py, x, y, clearance));
             if (bestCost < 0.0f || cost < bestCost)
             {
                 bestCost = cost;
