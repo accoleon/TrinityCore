@@ -114,10 +114,17 @@ void BotHealPredict::SetHitSpell(Spell const* spell)
 
 void BotHealPredict::NoteCast(Spell const* spell)
 {
-    if (!IsIncomingEnabled() || !spell)
+    if (!spell)
         return;
     Unit const* const caster = spell->GetCaster() ? spell->GetCaster()->ToUnit() : nullptr;
     if (!caster || !caster->IsCreature() || caster->IsControlledByPlayer())
+        return;
+    // A dungeon creature's cast with a cast bar that went off (it was not interrupted): the casts the kick orders let through.
+    if (!spell->IsTriggered() && spell->GetCastTime() > 0 && caster->GetMap()->IsDungeon())
+        BotEvent("Combat", "timeline", "enemy_cast").By("framework").UInt("caster_entry", caster->GetEntry())
+            .UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spell->GetSpellInfo()->Id)
+            .UInt("cast_ms", uint32(spell->GetCastTime())).UInt("map", caster->GetMapId()).UInt("instance_id", caster->GetInstanceId()).Emit();
+    if (!IsIncomingEnabled())
         return;
     uint32 const now = GameTime::GetGameTimeMS();
     uint32 root = spell->GetSpellInfo()->Id;
@@ -138,6 +145,16 @@ void BotHealPredict::NoteCast(Spell const* spell)
     if (_lastCasts.size() > 1024)
         std::erase_if(_lastCasts, [now](auto const& e) { return now - e.second > LAST_CAST_KEEP_MS; });
     _lastCasts[{ caster->GetGUID(), caster->GetInstanceId(), spell->GetSpellInfo()->Id }] = now;
+}
+
+void BotHealPredict::NoteEnemyHeal(Unit const* healer, Unit const* target, SpellInfo const* spell, uint32 heal, uint32 gain)
+{
+    if (!healer || !target || !healer->IsCreature() || healer->IsControlledByPlayer() || !healer->GetMap()->IsDungeon())
+        return;
+    BotEvent("Combat", "timeline", "enemy_heal").By("framework").UInt("caster_entry", healer->GetEntry())
+        .UInt("caster_guid", healer->GetGUID().GetCounter()).UInt("spell", spell ? spell->Id : 0)
+        .UInt("target_entry", target->GetEntry()).UInt("heal", heal).UInt("gain", gain)
+        .UInt("map", healer->GetMapId()).UInt("instance_id", healer->GetInstanceId()).Emit();
 }
 
 uint32 BotHealPredict::LastCastMs(WorldObject const* caster, uint32 spellId) const
