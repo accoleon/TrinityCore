@@ -1,0 +1,24 @@
+== before: pulls with Rend dispels 5, dispels 19, violations 0
+  enc 1 Getelsithbd    healer by Getelsithbd  since 2541 left 12459 well 40.4 nearest 11.4 (Breltokbd) 3s False 
+  enc 1 Reglaebd       healer by Breltokbd    since 1884 left 13116 well 40.2 nearest 11.2 (Serakrurbd) 3s False 
+  enc 1 Breltokbd      healer by Reglaebd     since 1928 left 13072 well 40.2 nearest 11.9 (Reglaebd) 3s False 
+  enc 1 Mellezelbd     dps   by Breltokbd    since 12717 left 2283 well 31.3 nearest 6.3 (Breltokbd) 3s True 
+  enc 2 Thaedrelxba    tank  by Bezeikba     since 7631 left 2119 well 33.8 nearest 6.8 (Bezeikba) 3s True 
+  enc 2 Gedorzeixba    dps   by Hahorxba     since 3039 left 11961 well 40.0 nearest 12.0 (Getelsithba) 3s False 
+  enc 2 Getelsithba    healer by Breltokba    since 2640 left 12360 well 40.0 nearest 22.6 (Bezeikba) 3s False 
+  enc 2 Hahorxba       healer by Flolarsiarba since 3029 left 11971 well 40.8 nearest 12.1 (Getelsithba) 3s False 
+  enc 3 Buteibb        dps   by Breltokbb    since 1292 left 13708 well 40.3 nearest 17.4 (Batreglerbb) 3s False 
+  enc 3 Hahorxbb       healer by Reglaebb     since 2641 left 12359 well 40.2 nearest 10.7 (Reglaebb) 3s False 
+  enc 3 Breltokbb      healer by Flolarsiarbb since 2874 left 12126 well 43.8 nearest 13.0 (Reglaebb) 3s False 
+  enc 3 Reglaebb       healer by Hahorxbb     since 2297 left 12703 well 40.1 nearest 12.1 (Mellezelbb) 3s False 
+  enc 4 Serakrurbe     dps   by Hahorxbe     since 4116 left 10884 well 44.6 nearest 11.0 (Hahorxbe) 3s False 
+  enc 4 Breltokbe      healer by Vlishougelbe since 6670 left 8330 well 43.9 nearest 13.4 (Sithelrirbe) 3s False 
+  enc 4 Brebroularbe   dps   by Flolarsiarbe since 1627 left 13373 well 40.8 nearest 11.1 (Briafaesbe) 3s False 
+  enc 4 Getelsithbe    healer by Bezeikbe     since 2561 left 12439 well 46.4 nearest 8.1 (Zeflarmbe) 3s False 
+  enc 5 Keiheivlorbc   dps   by Breltokbc    since 3899 left 11101 well 40.8 nearest 14.5 (Breltokbc) 3s False 
+  enc 5 Reglaebc       healer by Bezeikbc     since 2899 left 12101 well 40.8 nearest 14.0 (Mellezelbc) 3s False 
+  enc 5 Doukrathbc     tank  by Flolarsiarbc since 3706 left 11294 well 40.2 nearest 24.0 (Shasuhiathbc) 3s False 
+  distance from well median 40.3 min 31.3; nearest non-bearer median 12.0 min 6.3; since applied median 2874 worst 12717; 3s release 2; tank bearers dispelled 2
+  tank bearer enc 2 Thaedrelxba ended dispel age 7631 ms: well distance min 14.4 max 40.1 last 33.8
+  tank bearer enc 5 Doukrathbc ended dispel age 3706 ms: well distance min 13.1 max 40.2 last 40.2
+  burst 1292899 hits: on bearers 0, on non-bearers 1

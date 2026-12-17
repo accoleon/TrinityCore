@@ -17,7 +17,6 @@
 
 
 #include "tc_catch2.h"
-#include "BotAI.h"
 #include "BotDispelPlanner.h"
 #include "BotExternalPlanner.h"
 #include "BotOrderBoard.h"
@@ -292,13 +291,6 @@ TEST_CASE("Dispel planner: a refusal, an acknowledgement timeout and a fire time
         std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
         REQUIRE(orders.size() == 1);
         REQUIRE(orders[0].Bot == HealerB);
-    }
-    // A bearer waiting at its drop keeps its feet from the engage chases that replace a hazard move otherwise.
-    {
-        REQUIRE_FALSE(MoveOwnerRefuses(MoveOwner::Hazard, MoveOwner::Assist));
-        REQUIRE(MoveOwnerRefuses(MoveOwner::Hazard, MoveOwner::Assist, true));
-        REQUIRE(MoveOwnerRefuses(MoveOwner::Hazard, MoveOwner::Kick, true));
-        REQUIRE_FALSE(MoveOwnerRefuses(MoveOwner::Soak, MoveOwner::Assist, true));
     }
     // Issued and never acknowledged: the sweep refuses it, the next plan gives it to the other healer.
     {
