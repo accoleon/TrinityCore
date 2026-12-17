@@ -339,3 +339,145 @@ TEST_CASE("Defensive orders: an unfired order past its hit expires; the hit's lo
     REQUIRE(f.Lane.Needs().size() == 1);
     CHECK(f.Lane.Needs()[0].LowestPct == Catch::Approx(35.0f));
 }
+
+namespace
+{
+    struct LustFixture
+    {
+        BotOrder::Board Orders;
+        BotLustPlan::State State;
+        BotLustPlan::Lane Lane{ Orders, State };
+        BotLustPlan::Config Config;
+    };
+
+    constexpr uint32 Pull = 50000;
+    constexpr uint32 Bloodlust = 2825;
+    constexpr uint32 TimeWarp = 80353;
+
+    BotLustPlan::Party LustParty(bool engaged, ObjectGuid bot, uint32 spell)
+    {
+        BotLustPlan::Party party;
+        party.Guid = Raid;
+        party.Boss = Boss;
+        party.BossEntry = 259927;
+        party.Engaged = engaged;
+        party.PullMs = engaged ? Pull : 0;
+        party.EntryId = 40;
+        party.EntryAtMs = 3000;
+        party.EntryEndMs = 13000;
+        party.Bot = bot;
+        party.BotName = "B" + std::to_string(bot.GetCounter());
+        party.Spell = spell;
+        party.Candidates = 2;
+        return party;
+    }
+
+    BotLustPlan::Snapshot LustSnapshot(uint32 now, BotLustPlan::Party party)
+    {
+        BotLustPlan::Snapshot snapshot;
+        snapshot.NowMs = now;
+        snapshot.Parties.push_back(std::move(party));
+        return snapshot;
+    }
+
+    std::vector<BotOrder::Order> PlanL(LustFixture& f, BotLustPlan::Snapshot const& snapshot)
+    {
+        f.Lane.Sweep(snapshot, f.Config);
+        std::vector<BotOrder::Order> orders = BotLustPlan::PlanLust(snapshot, f.Lane);
+        f.Lane.Commit(orders);
+        return orders;
+    }
+}
+
+TEST_CASE("Lust orders: one order at the pull for the plan's member, fired at the moment and landed by the aura", "[botlust]")
+{
+    LustFixture f;
+    // Before the pull: no order.
+    CHECK(PlanL(f, LustSnapshot(Pull - 1000, LustParty(false, Healer, Bloodlust))).empty());
+
+    std::vector<BotOrder::Order> orders = PlanL(f, LustSnapshot(Pull + 200, LustParty(true, Healer, Bloodlust)));
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Bot == Healer);
+    CHECK(orders[0].Lust.FireAtMs == Pull + 3000);
+    CHECK(orders[0].Lust.DeadlineMs == Pull + 13000);
+    CHECK(orders[0].Target == Boss);
+    uint64 const id = f.Orders.All().back().Id;
+    // One open order: nothing more.
+    CHECK(PlanL(f, LustSnapshot(Pull + 400, LustParty(true, Healer, Bloodlust))).empty());
+    CHECK(f.Orders.Ack(id, Reason::None, Pull + 450));
+    CHECK(f.Lane.Find(id)->State == OrderState::Accepted);
+
+    CHECK(f.Lane.Fire(Healer, Bloodlust, Pull + 3050) == id);
+    CHECK(f.Lane.Find(id)->State == OrderState::Fired);
+    BotLustPlan::Party spent = LustParty(true, Healer, Bloodlust);
+    spent.Spent = true;
+    spent.SpentBy = Healer;
+    spent.SpentSpell = Bloodlust;
+    spent.Buffed = 25;
+    CHECK(PlanL(f, LustSnapshot(Pull + 3200, spent)).empty());
+    CHECK(f.Lane.Find(id)->State == OrderState::Landed);
+    CHECK(f.Lane.Find(id)->Lust.Buffed == 25);
+    // The lust it fired is no `Own` record.
+    CHECK(f.Orders.All().size() == 1);
+}
+
+TEST_CASE("Lust orders: a refusal waits for the re-plan's member, whose order replaces it", "[botlust]")
+{
+    LustFixture f;
+    REQUIRE(PlanL(f, LustSnapshot(Pull + 200, LustParty(true, Healer, Bloodlust))).size() == 1);
+    uint64 const id = f.Orders.All().back().Id;
+    CHECK(f.Orders.Ack(id, Reason::Sated, Pull + 300));
+    CHECK(f.Lane.Find(id)->State == OrderState::Refused);
+    // The plan still names the refused member: no order to it again.
+    CHECK(PlanL(f, LustSnapshot(Pull + 400, LustParty(true, Healer, Bloodlust))).empty());
+    // The re-plan names the mage.
+    std::vector<BotOrder::Order> orders = PlanL(f, LustSnapshot(Pull + 2300, LustParty(true, DpsA, TimeWarp)));
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Bot == DpsA);
+    CHECK(orders[0].Spell == TimeWarp);
+    CHECK(orders[0].Replaces == id);
+    CHECK(orders[0].Attempt == 1);
+}
+
+TEST_CASE("Lust orders: ack timeout, deadline, the pull's end, and a lust no order fired", "[botlust]")
+{
+    LustFixture f;
+    REQUIRE(PlanL(f, LustSnapshot(Pull + 200, LustParty(true, Healer, Bloodlust))).size() == 1);
+    uint64 const first = f.Orders.All().back().Id;
+    PlanL(f, LustSnapshot(Pull + 900, LustParty(true, Healer, Bloodlust)));
+    CHECK(f.Lane.Find(first)->State == OrderState::Refused);
+    CHECK(f.Lane.Find(first)->Why == Reason::Unknown);
+
+    LustFixture g;
+    REQUIRE(PlanL(g, LustSnapshot(Pull + 200, LustParty(true, Healer, Bloodlust))).size() == 1);
+    uint64 const id = g.Orders.All().back().Id;
+    CHECK(g.Orders.Ack(id, Reason::None, Pull + 300));
+    PlanL(g, LustSnapshot(Pull + 13100, LustParty(true, Healer, Bloodlust)));
+    CHECK(g.Lane.Find(id)->State == OrderState::Expired);
+    CHECK(g.Lane.Find(id)->Why == Reason::Deadline);
+    // Past the window: no new order.
+    CHECK(PlanL(g, LustSnapshot(Pull + 13200, LustParty(true, DpsA, TimeWarp))).empty());
+    // The rotation's own row cast it after the window: an `Own` record, once.
+    BotLustPlan::Party spent = LustParty(true, DpsA, TimeWarp);
+    spent.Spent = true;
+    spent.SpentBy = DpsA;
+    spent.SpentByName = "Mage";
+    spent.SpentSpell = TimeWarp;
+    spent.Buffed = 24;
+    PlanL(g, LustSnapshot(Pull + 14000, spent));
+    PlanL(g, LustSnapshot(Pull + 14200, spent));
+    REQUIRE(g.Orders.All().size() == 2);
+    BotOrder::Order const& own = g.Orders.All().back();
+    CHECK(own.Why == Reason::Own);
+    CHECK(own.State == OrderState::Landed);
+    CHECK(own.Bot == DpsA);
+    CHECK(own.Spell == TimeWarp);
+
+    // A wipe ends the pull: the open order is cancelled.
+    LustFixture h;
+    REQUIRE(PlanL(h, LustSnapshot(Pull + 200, LustParty(true, Healer, Bloodlust))).size() == 1);
+    uint64 const open = h.Orders.All().back().Id;
+    PlanL(h, LustSnapshot(Pull + 1000, LustParty(false, Healer, Bloodlust)));
+    CHECK(h.Lane.Find(open)->State == OrderState::Cancelled);
+    CHECK(h.Lane.Find(open)->Why == Reason::WindowClosed);
+}

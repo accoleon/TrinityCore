@@ -620,9 +620,11 @@ namespace
         return BotPrePull::OpenerDue(getMSTime(), landMs, castMs);
     }
 
+    /// The rotation's own lust rows (`lust_caster`): the group's best-ranked caster, while no lust order of the controller
+    /// holds them (`BotRotationMgr::LustOrderHolds`).
     bool IsGroupLustCaster(Player* bot)
     {
-        if (LustCasterRank(bot) < 0)
+        if (LustCasterRank(bot) < 0 || sBotRotationMgr->LustOrderHolds(bot))
             return false;
         Group const* const group = bot->GetGroup();
         if (!group)

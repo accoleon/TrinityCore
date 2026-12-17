@@ -67,6 +67,11 @@ namespace
 
     /// Bloodlust and its equals: the casts, and the buffs they leave on the raid.
     constexpr uint32 LustSpells[] = { 2825, 32182, 80353, 390386, 264667 };
+    /// The hunter pet's Primal Rage: a pet's cast, no member's lust entry.
+    constexpr uint32 LustPetSpell = 264667;
+    /// The exhaustion auras that refuse a lust (Sated, Exhaustion, Temporal Displacement, Exhaustion (evoker), Fatigued,
+    /// Insanity).
+    constexpr uint32 ExhaustionAuras[] = { 57724, 57723, 80354, 390435, 264689, 95809 };
 
     struct Members
     {
@@ -136,6 +141,7 @@ namespace
             case BotOrder::OrderKind::Stand: return BotPullPlan::EntryKind::Stand;
             case BotOrder::OrderKind::Spread: return BotPullPlan::EntryKind::Spread;
             case BotOrder::OrderKind::Stack: return BotPullPlan::EntryKind::Stack;
+            case BotOrder::OrderKind::Lust: return BotPullPlan::EntryKind::Lust;
             default: return BotPullPlan::EntryKind::Target;
         }
     }
@@ -307,11 +313,17 @@ namespace
                 for (auto const& [spell, recoveryMs, readyIn] : abilities)
                     member.Externals.push_back({ spell, recoveryMs, readyIn });
                 for (uint32 const lust : LustSpells)
-                    if (player->HasSpell(lust))
+                    if (lust != LustPetSpell && player->HasSpell(lust))
                     {
                         member.Lust = lust;
+                        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(lust, DIFFICULTY_NONE))
+                            if (!player->GetSpellHistory()->IsReady(info))
+                                member.LustReadyInMs = uint32(std::max<int64>(1,
+                                    std::chrono::duration_cast<Milliseconds>(player->GetSpellHistory()->GetRemainingCooldown(info)).count()));
                         break;
                     }
+            for (uint32 const aura : ExhaustionAuras)
+                member.Sated = member.Sated || player->HasAura(aura);
             }
             in.Members.push_back(std::move(member));
         }

@@ -1010,6 +1010,12 @@ public:
     bool DefensiveOrderHolds(Player* bot) const;
     /// The cast site: \a bot's defensive \a info was cast (an order's or a `self_deadly` row's). Returns the order id.
     uint64 FireDefensiveOrder(Player* bot, SpellInfo const* info);
+    /// The executor, every engaged tick: \a bot acknowledges its lust order (or refuses it with the reason) and casts it
+    /// once the pull plan's moment has come.
+    void RunLustOrders(Player* bot);
+    /// Whether the rotation's own lust rows wait for \a bot's party's lust order (`lust_caster` reads false): the party's
+    /// pull plan holds a lust entry not yet spent whose window is open, or a lust order of the party is open.
+    bool LustOrderHolds(Player* bot) const;
 
     /// Whether the dispel rows' own walk (`dispel_target`, `dispel_candidate` ...) leaves \a member to the planner for
     /// \a bot: its party is planned and \a member has an open dispel order or a need the planner has yet to order.
@@ -1031,6 +1037,7 @@ public:
 private:
     void PlanBattleResOrders(BotInstanceController& controller, Map* map);
     void PlanDefensiveOrders(BotInstanceController& controller, Map* map);
+    void PlanLustOrders(BotInstanceController& controller, Map* map);
 
     // `UpdateBot` runs on all
     // `MapUpdate.Threads` at once, so no tick-path write may land in a container shared by two

@@ -270,13 +270,14 @@ struct BotTargetBoard
     }
 };
 
-/// The battle res and personal defensive coordination of one instance: the two lanes' states (`BotBattleResPlan`,
-/// `BotDefensivePlan`). Written by `BotRotationMgr` (`PlanResourceOrders`, the executors, the cast and resurrect answer
+/// The battle res, personal defensive and lust coordination of one instance: the three lanes' states (`BotBattleResPlan`,
+/// `BotDefensivePlan`, `BotLustPlan`). Written by `BotRotationMgr` (`PlanResourceOrders`, the executors, the cast and resurrect answer
 /// hooks).
 struct BotResourceBoard
 {
     BotBattleResPlan::State BattleRes;
     BotDefensivePlan::State Defensive;
+    BotLustPlan::State Lust;
     /// When the controller last planned them (`BotRotationMgr::PlanResourceOrders`), getMSTime().
     uint32 LastPlanMs = 0;
 };
@@ -444,6 +445,7 @@ public:
     BotResourceBoard& ResourceBoard() { return _resourceBoard; }
     BotBattleResPlan::Lane BattleResLane() { return BotBattleResPlan::Lane(_orderBoard, _resourceBoard.BattleRes); }
     BotDefensivePlan::Lane DefensiveLane() { return BotDefensivePlan::Lane(_orderBoard, _resourceBoard.Defensive); }
+    BotLustPlan::Lane LustLane() { return BotLustPlan::Lane(_orderBoard, _resourceBoard.Lust); }
 
     // ---- the leader and the chat view ---------------------------------------------------------------------------------
     /// The leader of one run's group: a bot tank, else a bot healer (lowest guid among equals), chosen at the run's start

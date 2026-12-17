@@ -37,6 +37,7 @@ namespace BotOrder
             case OrderKind::Tank:          return "tank";
             case OrderKind::BattleRes:     return "battle_res";
             case OrderKind::Defensive:     return "defensive";
+            case OrderKind::Lust:          return "lust";
         }
         return "unknown";
     }
@@ -133,6 +134,7 @@ namespace BotOrder
             case Reason::Own:              return "own";
             case Reason::Hazard:           return "hazard";
             case Reason::NoCharge:         return "no_charge";
+            case Reason::Sated:            return "sated";
         }
         return "unknown";
     }

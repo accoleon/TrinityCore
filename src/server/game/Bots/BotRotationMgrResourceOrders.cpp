@@ -149,6 +149,22 @@ namespace
         return uint32(std::max<int64>(1, std::chrono::duration_cast<Milliseconds>(player->GetSpellHistory()->GetRemainingCooldown(info)).count()));
     }
 
+    /// The raid haste spells a lust order casts (Bloodlust, Heroism, Time Warp, Fury of the Aspects), and the auras they and
+    /// the hunter pet's Primal Rage leave on the raid.
+    constexpr uint32 BOT_LUST_AURAS[] = { 2825, 32182, 80353, 390386, 264667 };
+    /// The exhaustion auras that refuse a lust.
+    constexpr uint32 BOT_LUST_EXHAUSTION_AURAS[] = { 57724, 57723, 80354, 390435, 264689, 95809 };
+    /// A lust order's member is in the fight within this of the boss.
+    constexpr float BOT_LUST_REACH_YD = 40.0f;
+
+    bool IsSated(Player const* player)
+    {
+        for (uint32 aura : BOT_LUST_EXHAUSTION_AURAS)
+            if (player->HasAura(aura))
+                return true;
+        return false;
+    }
+
     /// The members of \a group on \a map.
     std::vector<Player*> MembersOn(Group* group, Map* map)
     {
@@ -165,6 +181,7 @@ void BotRotationMgr::PlanResourceOrders(BotInstanceController& controller, Map* 
 {
     PlanBattleResOrders(controller, map);
     PlanDefensiveOrders(controller, map);
+    PlanLustOrders(controller, map);
     BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
 
@@ -572,4 +589,176 @@ uint64 BotRotationMgr::FireDefensiveOrder(Player* bot, SpellInfo const* info)
         bot->HasAura(info->Id, bot->GetGUID()), GameTime::GetGameTimeMS());
     BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
     return id;
+}
+
+void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
+{
+    BotLustPlan::Lane lane = controller.LustLane();
+    BotLustPlan::Config const config;
+    BotLustPlan::Snapshot snapshot;
+    snapshot.NowMs = getMSTime();
+
+    for (auto const& [partyGuid, plan] : controller.PullPlanBoard().Parties)
+    {
+        if (!plan.Has)
+            continue;
+        BotLustPlan::Party party;
+        party.Guid = partyGuid;
+        party.Boss = plan.Boss;
+        party.BossEntry = plan.BossEntry;
+        party.Engaged = plan.Engaged;
+        party.PullMs = plan.PullMs;
+        // The plan's lust entry still to cast: the last one planned (an entry lost to a death or a refusal stays before it).
+        for (BotPullPlan::Entry const& entry : plan.Plan.Entries)
+            if (entry.Kind == BotPullPlan::EntryKind::Lust && entry.ActualMs < 0)
+            {
+                party.EntryId = entry.Id;
+                party.EntryAtMs = entry.AtMs;
+                party.EntryEndMs = entry.EndMs;
+                party.Bot = entry.Bot;
+                party.BotName = entry.BotName;
+                party.Spell = entry.BotSpell;
+            }
+        if (Group* const group = sGroupMgr->GetGroupByGUID(partyGuid))
+            for (Player* const member : MembersOn(group, map))
+            {
+                for (uint32 const spell : BOT_LUST_AURAS)
+                {
+                    if (spell != 264667 && member->HasSpell(spell))
+                    {
+                        ++party.Candidates;
+                        break;
+                    }
+                }
+                if (!plan.Engaged)
+                    continue;
+                for (uint32 const spell : BOT_LUST_AURAS)
+                    if (Aura const* const aura = member->GetAura(spell))
+                    {
+                        ++party.Buffed;
+                        if (!party.Spent)
+                        {
+                            party.Spent = true;
+                            party.SpentBy = aura->GetCasterGUID();
+                            party.SpentSpell = spell;
+                            Unit const* const caster = aura->GetCaster();
+                            Player const* const owner = caster ? caster->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+                            if (owner)
+                            {
+                                party.SpentBy = owner->GetGUID();
+                                party.SpentByName = owner->GetName();
+                            }
+                        }
+                        break;
+                    }
+            }
+        snapshot.Parties.push_back(std::move(party));
+    }
+
+    lane.Sweep(snapshot, config);
+    lane.Commit(BotLustPlan::PlanLust(snapshot, lane));
+}
+
+void BotRotationMgr::RunLustOrders(Player* bot)
+{
+    uint32 const now = getMSTime();
+    struct Mine { uint64 Id; BotOrder::OrderState State; uint32 Spell; ObjectGuid Boss; uint32 PullMs; uint32 FireAtMs; };
+    std::vector<Mine> mine;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return;
+        for (BotOrder::Order const& order : controller->LustLane().Orders())
+            if (order.Bot == bot->GetGUID() && order.Why != BotOrder::Reason::Own && BotOrder::IsUnfired(order.State))
+                mine.push_back({ order.Id, order.State, order.Spell, order.Target, order.Lust.PullMs, order.Lust.FireAtMs });
+    }
+    if (mine.empty())
+        return;
+
+    std::vector<std::pair<uint64, BotOrder::Reason>> answers;
+    Mine const* due = nullptr;
+    for (Mine const& order : mine)
+    {
+        using Reason = BotOrder::Reason;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE);
+        Creature* const boss = ObjectAccessor::GetCreature(*bot, order.Boss);
+        Reason refusal = Reason::None;
+        if (!bot->IsAlive())
+            refusal = Reason::Dead;
+        else if (bot->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            refusal = Reason::Stunned;
+        else if (bot->HasAuraType(SPELL_AURA_MOD_SILENCE) || bot->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE))
+            refusal = Reason::Silenced;
+        else if (!info || !bot->HasSpell(order.Spell))
+            refusal = Reason::NotKnown;
+        else if (int64(RemainingMs(bot, info)) > std::max<int64>(0, BotOrder::Diff(order.FireAtMs, now)))
+            refusal = Reason::Cooldown;
+        else if (IsSated(bot))
+            refusal = Reason::Sated;
+        else if (!boss || !boss->IsAlive() || !bot->IsWithinDistInMap(boss, BOT_LUST_REACH_YD))
+            refusal = Reason::Range;
+        if (order.State == BotOrder::OrderState::Issued || refusal != Reason::None)
+            answers.emplace_back(order.Id, refusal);
+        if (refusal == Reason::None && !BotOrder::After(order.FireAtMs, now))
+            due = &order;
+    }
+    if (!answers.empty())
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return;
+        BotOrder::Board& orders = controller->OrderBoard();
+        for (auto const& [id, refusal] : answers)
+            orders.Ack(id, refusal, now);
+        BotOrder::EmitChanges(orders, bot->GetMap());
+    }
+    // The moment has come: the lust is cast between the bot's own casts (a cast in progress and the global cooldown end
+    // first, a tick later at most).
+    if (!due || !CanAct(bot) || bot->IsNonMeleeSpellCast(false))
+        return;
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(due->Spell, DIFFICULTY_NONE);
+    if (!info || bot->GetSpellHistory()->HasGlobalCooldown(info))
+        return;
+    SpellCastResult result;
+    {
+        BotCastSiteScope const castSite(BotCastSite::Rotation);
+        result = bot->CastSpell(bot, due->Spell);
+    }
+    if (result == SPELL_CAST_OK)
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return;
+        uint64 const id = controller->LustLane().Fire(bot->GetGUID(), due->Spell, now);
+        BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
+        BotEvent("Combat", "rotation", "lust_order").Bot(bot).UInt("spell", due->Spell).UInt("order_id", id)
+            .Int("from_pull_ms", BotOrder::Diff(now, due->PullMs)).Int("late_ms", BotOrder::Diff(now, due->FireAtMs)).Emit();
+    }
+    else if (SkipLogOnce(bot, 0xF0000060u | (due->Spell & 0xFFFF)))
+        BotEvent("Combat", "rotation", "lust_order").Bot(bot).Str("what", "refused").UInt("spell", due->Spell)
+            .UInt("order_id", due->Id).UInt("result", uint32(result)).Emit();
+}
+
+bool BotRotationMgr::LustOrderHolds(Player* bot) const
+{
+    Group const* const group = bot->GetGroup();
+    if (!group)
+        return false;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return false;
+    auto const found = controller->PullPlanBoard().Parties.find(group->GetGUID());
+    if (found == controller->PullPlanBoard().Parties.end() || !found->second.Has)
+        return false;
+    BotPullPlanBoard::Party const& party = found->second;
+    if (controller->LustLane().OpenOrderOf(group->GetGUID(), party.PullMs) && party.Engaged)
+        return true;
+    if (party.LustSpent)
+        return false;
+    uint32 const nowRel = party.Engaged ? getMSTime() - party.PullMs : 0;
+    for (BotPullPlan::Entry const& entry : party.Plan.Entries)
+        if (entry.Kind == BotPullPlan::EntryKind::Lust && entry.ActualMs < 0
+            && nowRel <= std::max(entry.EndMs, entry.AtMs))
+            return true;
+    return false;
 }
