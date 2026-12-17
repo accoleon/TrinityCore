@@ -1,0 +1,12 @@
+p3 #7   Flodimc      caster 175  cast_id 0      due_in   495 -> cancelled:caster_dead  after   703 ms (due_in   -201) next -              | predicted cast, caster died before it started
+p1 #10  Flodima      caster 100  cast_id 0      due_in   718 -> landed                 after   892 ms (due_in   -173) next -              | landed
+p1 #16  Vorgufena    caster 86   cast_id 0      due_in   713 -> landed                 after  2616 ms (due_in   -166) next -              | landed
+p2 #12  Vorgufenb    caster 99   cast_id 0      due_in   723 -> cancelled:not_cast     after  2744 ms (due_in  -2021) next -              | predicted cast never came
+p3 #16  Flodimc      caster 86   cast_id 0      due_in   703 -> landed                 after  1338 ms (due_in    -77) next -              | landed
+p3 #25  Vorgufenc    caster 115  cast_id 0      due_in   762 -> landed                 after  3802 ms (due_in    -75) next -              | landed
+p1 #25  Vorgufena    caster 141  cast_id 0      due_in   772 -> landed                 after   844 ms (due_in    -72) next #26 cancelled  | landed
+p1 #26  Flodima      caster 141  cast_id 0      due_in     0 -> cancelled:not_cast     after  2050 ms (due_in  -2049) next -              | predicted cast never came
+p1 #27  Flodima      caster 114  cast_id 25671  due_in     0 -> landed                 after   170 ms (due_in   -171) next -              | landed
+p2 #20  Kriadrarb    caster 133  cast_id 0      due_in   410 -> landed                 after   583 ms (due_in   -188) next -              | landed
+p3 #27  Kriadrarc    caster 141  cast_id 0      due_in   732 -> landed                 after  3077 ms (due_in  -2346) next -              | landed
+p2 #24  Vorgufenb    caster 141  cast_id 0      due_in   725 -> cancelled:caster_dead  after  4510 ms (due_in   -265) next -              | predicted cast, caster died before it started
