@@ -100,6 +100,8 @@ namespace BotPullPlan
                 case BotOrder::PositionRole::Melee: return role == Role::Melee || role == Role::Tank;
                 case BotOrder::PositionRole::Ranged: return role == Role::Ranged;
                 case BotOrder::PositionRole::Healer: return role == Role::Healer;
+                // A stand pair's spot is every member's stand of the phase, whatever its role.
+                case BotOrder::PositionRole::Pair: return true;
                 default: return false;
             }
         }

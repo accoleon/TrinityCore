@@ -285,6 +285,22 @@ TEST_CASE("Pull plan: an order's assignee is the entry's member around its time,
     REQUIRE(Assignee(plan, EntryKind::Soak, Pyre, Echo, 75000) == nullptr);
 }
 
+TEST_CASE("Pull plan: a stand pair's spot is the member's planned stand, whatever its role", "[botpullplan]")
+{
+    Plan plan = Build(Fixture());
+    OrderRef stand;
+    stand.Kind = BotOrder::OrderKind::Stand;
+    stand.Role = BotOrder::PositionRole::Pair;
+    stand.Phase = 1;
+    for (uint64 low : { 1, 2, 5 })
+    {
+        stand.Bot = Guid(low);
+        bool same = false;
+        REQUIRE(Match(plan, stand, same) != 0);
+        REQUIRE(same);
+    }
+}
+
 TEST_CASE("Pull plan: group cooldown windows go to healers only", "[botpullplan]")
 {
     Input in = Fixture();
