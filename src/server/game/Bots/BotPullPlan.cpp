@@ -391,7 +391,7 @@ namespace BotPullPlan
             {
                 std::vector<MemberDef const*> of;
                 for (MemberDef const& member : in.Members)
-                    if (member.Alive && member.RoleOf == role)
+                    if (member.Alive && member.StandAs.value_or(member.RoleOf) == role)
                         of.push_back(&member);
                 std::stable_sort(of.begin(), of.end(), [](MemberDef const* a, MemberDef const* b) { return a->Name < b->Name; });
                 for (std::size_t i = 0; i < of.size(); ++i)
