@@ -313,8 +313,9 @@ public:
     /// During the countdown of a boss the guide walks into, a member (not the puller) walks to its pre-pull spot at the
     /// edge of the boss's aggro radius and stands there: true while the countdown owns its movement (it moves it).
     bool PrePullOwnsMovement(Player* bot);
-    /// While the tank gathers a chained pull (`bot_dungeon_pull_chain`), a member (not the tank) waits at the pull's
-    /// stop point and opens on nothing: true while the gather owns its movement (it moves it).
+    /// While the tank gathers a chained pull (`bot_dungeon_pull_chain`), a member (not the tank) walks up the tank's trail
+    /// to the wait point (`ChainTrailStep`) and fights only what already fights the party: true while the gather owns its
+    /// movement (it moves it).
     bool ChainGatherOwnsMovement(Player* bot);
 
     /// The shelter phase of an instance hazard the instance script reports (`InstanceScript::GetBotShelterState`):
@@ -629,6 +630,13 @@ private:
         float ChainStopZ = 0.0f;
         ObjectGuid ChainTarget;
         uint32 ChainTargetSinceMs = 0;
+        /// The tank's walk since the gather began (a point every `BOT_DUNGEON_CHAIN_TRAIL_STEP_YD`, the stop point first),
+        /// and the point of it the members wait at: the newest one far enough behind the tank and outside every creature
+        /// not fighting the party; the members walk the trail up to it.
+        std::vector<Position> ChainTrail;   // bot-state: owner Run
+        Position ChainWait;
+        uint32 ChainWaitIdx = 0;
+        uint32 ChainWaitMs = 0;
         std::set<uint32> ChainsDone;   // bot-state: owner Run
         std::set<ObjectGuid> ChainSkipped;   // bot-state: owner Run
         /// The head the current pick chose for a ranged pull, and the creatures a ranged pull was tried on (each once).
@@ -1756,6 +1764,11 @@ private:
     /// none is left, after `BOT_DUNGEON_CHAIN_GATHER_MS`, or when the tank's health runs low.
     void ChainGatherStep(Player* bot, Run& run, uint32 now, bool movementOverridden);
     void ChainEnd(Player* bot, Run& run, uint32 now, char const* reason);
+    /// Extends the gather's trail with the tank's position and moves the members' wait point up it.
+    void ChainTrailStep(Player* bot, Run& run, uint32 now);
+    /// Whether a member standing at \a x, \a y, \a z is outside every creature's aggro radius that does not fight the
+    /// party (the chain's un-engaged creatures included).
+    bool ChainPointClear(Player* bot, Run const& run, float x, float y, float z) const;
     bool TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bool* gateChase);
     /// Whether at least one melee point round \a target was tested and every one is inside an un-engaged creature's
     /// aggro radius or patrol course; \a outBoss is an encounter boss among the blockers (or null), \a outBlocker the

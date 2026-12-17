@@ -548,7 +548,7 @@ private:
     ///         follow then, because the chase owns the movement generator.
     bool UpdatePartyAssist(Player* anchor);
     /// While the tank gathers a chained pull: the member fights, from where it stands, a creature that already fights
-    /// the party and that `BotDungeonMgr::OpenAllowed` lets through (near the pull's stop point); it never moves for it.
+    /// the party and that `BotDungeonMgr::OpenAllowed` lets through (near the members' wait point); it never moves for it.
     /// The lowest-health one in its reach (melee range for a melee posture), the held one while it stays in reach.
     void UpdateChainGatherAssist();
     /// A bearer holding its carried area at its spot keeps fighting from there: when its target died, left the fight or

@@ -3618,7 +3618,7 @@ void BotAI::UpdateInstanceParty()
     if (sBotDungeonMgr->PrePullOwnsMovement(me))
         return;
 
-    // While the tank gathers a chained pull the member waits at the pull's stop point and fights, from there, only what
+    // While the tank gathers a chained pull the member walks up the tank's trail to its wait point and fights only what
     // already fights the party.
     if (sBotDungeonMgr->ChainGatherOwnsMovement(me))
     {
@@ -5189,7 +5189,7 @@ void BotAI::UpdateChainGatherAssist()
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
     if (target && !usable(target))
     {
-        StopPartyAssist("it is out of reach of the chained pull's stop point");
+        StopPartyAssist("it is out of the reach of the chained pull's wait point");
         target = nullptr;
     }
 
