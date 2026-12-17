@@ -1,0 +1,6 @@
+tests binary at slice/i1854a fbda60cb84 (code), BUILD_TESTING=1 build in /build/.dev-loop-tests of wow-i1854a-builder (run as uid 1000)
+$ make -j20 tests && ./bin/Release/bin/tests
+[100%] Built target tests
+All tests passed (3419 assertions in 219 test cases)
+
+whole worldserver: ./dev-loop.sh --stack i1854a built and deployed it; running revision ok: i1854a runs fbda60cb846a (its tree HEAD)

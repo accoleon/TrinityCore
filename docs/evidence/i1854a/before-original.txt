@@ -1,0 +1,63 @@
+# before: i1777-video telemetry (md5 958def2e0c15c0ba51a5d65e12042ac8), self-bot Andra, Party-0-000000000002
+group=Party-0-000000000002 t0=1797543435091
+1.852|Andra|lead.regroup|{"group":"Party-0-000000000002","instance_id":2,"result":"gathered","near":5,"members":5,"crossing":0,"radius":12,"pack_engaged":false,"in_combat":false}
+2.714|Joel|run.conjure|{"group":"Party-0-000000000002","instance_id":2,"result":"placed","object":"Soulwell","go":303148,"item":5512}
+2.723|Joel|run.conjure|{"group":"Party-0-000000000002","instance_id":2,"result":"took","item":5512,"count":1,"go":303148,"owner":"Joel"}
+2.732|Andra|run.conjure|{"group":"Party-0-000000000002","instance_id":2,"result":"took","item":5512,"count":1,"go":303148,"owner":"Joel"}
+3.303|Argyll|run.conjure|{"group":"Party-0-000000000002","instance_id":2,"result":"took","item":5512,"count":1,"go":303148,"owner":"Joel"}
+3.334|Anders|run.conjure|{"group":"Party-0-000000000002","instance_id":2,"result":"took","item":5512,"count":1,"go":303148,"owner":"Joel"}
+3.474|Andra|pull.healer_hold|{"group":"Party-0-000000000002","instance_id":2,"result":"held","pull_n":0,"healers":2,"waiting":"Anders 5% mana 96% health, Andra 100% mana 96% health"}
+3.474|Gunnar|run.conjure|{"group":"Party-0-000000000002","instance_id":2,"result":"took","item":5512,"count":1,"go":303148,"owner":"Joel"}
+23.901|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 4 yd, tank 4 yd from the body, farthest 4 yd, stuck 21 s (tank in combat 0, has victim 0, fightable 0, fighta
+44.903|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 4 yd, tank 4 yd from the body, farthest 4 yd, stuck 21 s (tank in combat 0, has victim 0, fightable 0, fighta
+48.477|Andra|pull.healer_hold|{"group":"Party-0-000000000002","instance_id":2,"result":"gave_up","pull_n":0,"seconds":45,"waiting":"Anders 41% mana 100% health, Andra 100% mana 100% health"}
+48.638|Andra|gate.open|{"group":"Party-0-000000000002","instance_id":2,"boss":241812,"world_state":921911,"value":0,"needed":1,"spawns":14}
+61.992|Andra|lead.regroup|{"group":"Party-0-000000000002","instance_id":2,"result":"holding","hold":"walk","near":1,"members":5,"crossing":4,"radius":12,"why":"4 member(s) mid-crossing a navigation link","timeout_s":45}
+70.989|Andra|pull.hold_spot|{"group":"Party-0-000000000002","instance_id":2,"result":"clear","pull_n":1,"spot_x":4311.74072265625,"spot_y":-4973.5634765625,"spot_z":98.96295928955078,"back_yd":0,"candidates":9,"tried":1,"head_yd":33.88082504272461,"nearest_entry":245855,"nearest_name":"S
+70.989|Andra|pull.pull|{"group":"Party-0-000000000002","instance_id":2,"result":"pulling","picker":"walk_clear","entry":245752,"name":"Keen-Eyed Striker","pack":1,"linked":0,"linked_puller_pool":0,"pull_n":1,"target_x":4288.740234375,"target_y":-4958.490234375,"target_yd":29.9808254
+70.989|Andra|pull.ranged_pull|{"group":"Party-0-000000000002","instance_id":2,"result":"taunted","entry":245752,"name":"Keen-Eyed Striker","taunt":62124,"cast_result":0,"target_yd":33.88082504272461}
+75.17|Andra|lead.regroup|{"group":"Party-0-000000000002","instance_id":2,"result":"strung_out","near":4,"members":5,"crossing":0,"radius":12,"straggler":"Anders","straggler_yd":9.543461799621582,"recovering":false,"in_combat":false,"blind":"Anders"}
+75.953|Andra|lead.regroup|{"group":"Party-0-000000000002","instance_id":2,"result":"gathered","near":5,"members":5,"crossing":0,"radius":12,"pack_engaged":true,"in_combat":false}
+95.906|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 3 yd, tank 4 yd from the body, farthest 3 yd, stuck 21 s (tank in combat 0, has victim 1, fightable 0, fighta
+116.907|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 3 yd, tank 4 yd from the body, farthest 3 yd, stuck 21 s (tank in combat 0, has victim 1, fightable 0, fighta
+137.908|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 3 yd, tank 4 yd from the body, farthest 3 yd, stuck 21 s (tank in combat 0, has victim 1, fightable 0, fighta
+158.909|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 3 yd, tank 4 yd from the body, farthest 3 yd, stuck 21 s (tank in combat 0, has victim 1, fightable 0, fighta
+179.908|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 3 yd, tank 4 yd from the body, farthest 3 yd, stuck 21 s (tank in combat 0, has victim 1, fightable 0, fighta
+200.909|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 3 yd, tank 4 yd from the body, farthest 3 yd, stuck 21 s (tank in combat 0, has victim 1, fightable 0, fighta
+221.909|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 3 yd, tank 4 yd from the body, farthest 3 yd, stuck 21 s (tank in combat 0, has victim 1, fightable 0, fighta
+242.909|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 3 yd, tank 4 yd from the body, farthest 3 yd, stuck 21 s (tank in combat 0, has victim 1, fightable 0, fighta
+263.909|Andra|stuck.stuck|{"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 3 yd, tank 4 yd from the body, farthest 3 yd, stuck 21 s (tank in combat 0, has victim 1, fightable 0, fighta
+open_refused|264
+first_kill_s|
+## Andra damage on the Striker during the stall (no member in combat)
+Andra|Keen-Eyed Striker|93|72|262|1197027
+## Andra path after the taunt (to under the Striker, z 118.8)
+70.989|pull.pull|4311.7|-4973.6|99.0
+70.989|pull.hold_spot|4311.7|-4973.6|99.0
+70.989|pull.ranged_pull|4311.7|-4973.6|99.0
+71.076|rotation.interrupt_outcome|4311.7|-4973.6|99.0
+71.076|controller.order|4311.7|-4973.6|99.0
+71.076|controller.order|4311.7|-4973.6|99.0
+71.076|rotation.divine_toll|4311.7|-4973.6|99.0
+71.076|facing.cast_refused|4311.7|-4973.6|99.0
+71.076|rotation.divine_toll|4311.7|-4973.6|99.0
+71.076|rotation.divine_toll|4311.7|-4973.6|99.0
+71.076|cooldown.cast|4311.7|-4973.6|99.0
+71.376|rotation.cast_unverified|4311.2|-4973.2|99.0
+72.012|damage.done|4307.4|-4970.4|99.8
+72.012|damage.done|4307.4|-4970.4|99.8
+72.396|rotation.cast|4305.1|-4968.7|99.4
+72.397|rotation.interrupt_outcome|4305.1|-4968.7|99.4
+72.397|controller.order|4305.1|-4968.7|99.4
+72.397|controller.order|4305.1|-4968.7|99.4
+73.15|damage.done|4300.9|-4965.6|97.7
+73.15|damage.done|4300.9|-4965.6|97.7
+73.433|rotation.cast_verified|4299.3|-4964.4|96.3
+73.724|rotation.cast|4297.7|-4963.2|95.4
+74.419|damage.done|4293.6|-4960.3|94.4
+74.71|rotation.cast_verified|4291.8|-4958.9|94.1
+75.17|lead.regroup|4288.5|-4958.5|94.9
+75.253|fall.landed|4288.0|-4958.4|94.6
+75.703|damage.done|4288.0|-4958.4|94.6
+75.953|lead.regroup|4288.0|-4958.4|94.6
+75.992|rotation.cast_verified|4288.0|-4958.4|94.6

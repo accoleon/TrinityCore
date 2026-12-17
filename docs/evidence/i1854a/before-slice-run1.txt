@@ -1,0 +1,45 @@
+# slice run 1: old binary adf7f9aa59, Andra GM mode off, client finder queue (tank), Den of Nalorakk Normal
+group=Party-0-000000000001 t0=1797544060280
+1.914|Andra|lead.regroup|{"group":"Party-0-000000000001","instance_id":1,"result":"gathered","near":5,"members":5,"crossing":0,"radius":12,"pack_engaged":false,"in_combat":false}
+2.664|Joel|run.conjure|{"group":"Party-0-000000000001","instance_id":1,"result":"placed","object":"Soulwell","go":303148,"item":5512}
+2.674|Joel|run.conjure|{"group":"Party-0-000000000001","instance_id":1,"result":"took","item":5512,"count":1,"go":303148,"owner":"Joel"}
+2.683|Andra|run.conjure|{"group":"Party-0-000000000001","instance_id":1,"result":"took","item":5512,"count":1,"go":303148,"owner":"Joel"}
+3.169|Gunnar|run.conjure|{"group":"Party-0-000000000001","instance_id":1,"result":"took","item":5512,"count":1,"go":303148,"owner":"Joel"}
+3.279|Argyll|run.conjure|{"group":"Party-0-000000000001","instance_id":1,"result":"took","item":5512,"count":1,"go":303148,"owner":"Joel"}
+3.289|Andra|pull.healer_hold|{"group":"Party-0-000000000001","instance_id":1,"result":"held","pull_n":0,"healers":2,"waiting":"Anders 3% mana 95% health, Andra 63% mana 90% health"}
+3.29|Anders|run.conjure|{"group":"Party-0-000000000001","instance_id":1,"result":"took","item":5512,"count":1,"go":303148,"owner":"Joel"}
+23.88|Andra|stuck.stuck|{"group":"Party-0-000000000001","instance_id":1,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 4 yd, tank 5 yd from the body, farthest 4 yd, stuck 21 s (tank in combat 0, has victim 0, fightable 0, fighta
+44.881|Andra|stuck.stuck|{"group":"Party-0-000000000001","instance_id":1,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 4 yd, tank 5 yd from the body, farthest 4 yd, stuck 21 s (tank in combat 0, has victim 0, fightable 0, fighta
+48.297|Andra|pull.healer_hold|{"group":"Party-0-000000000001","instance_id":1,"result":"gave_up","pull_n":0,"seconds":45,"waiting":"Anders 39% mana 100% health"}
+48.412|Andra|gate.open|{"group":"Party-0-000000000001","instance_id":1,"boss":241812,"world_state":921911,"value":0,"needed":1,"spawns":14}
+61.765|Andra|lead.regroup|{"group":"Party-0-000000000001","instance_id":1,"result":"holding","hold":"walk","near":1,"members":5,"crossing":4,"radius":12,"why":"4 member(s) mid-crossing a navigation link","timeout_s":45}
+70.762|Andra|pull.hold_spot|{"group":"Party-0-000000000001","instance_id":1,"result":"clear","pull_n":1,"spot_x":4311.74072265625,"spot_y":-4973.5634765625,"spot_z":98.96295928955078,"back_yd":0,"candidates":9,"tried":1,"head_yd":33.88082504272461,"nearest_entry":245855,"nearest_name":"S
+70.762|Andra|pull.pull|{"group":"Party-0-000000000001","instance_id":1,"result":"pulling","picker":"walk_clear","entry":245752,"name":"Keen-Eyed Striker","pack":1,"linked":0,"linked_puller_pool":0,"pull_n":1,"target_x":4288.740234375,"target_y":-4958.490234375,"target_yd":29.9808254
+70.762|Andra|pull.ranged_pull|{"group":"Party-0-000000000001","instance_id":1,"result":"taunted","entry":245752,"name":"Keen-Eyed Striker","taunt":62124,"cast_result":0,"target_yd":33.88082504272461}
+70.771|Andra|pull.engaged|{"group":"Party-0-000000000001","instance_id":1,"entry":245752,"name":"Keen-Eyed Striker","spawn_id":11000596,"guid":"Creature-0-1-2825-0-245752-0000000066","victim":"Andra","in_pack":true,"x":4288.740234375,"y":-4958.490234375}
+73.489|Andra|lead.regroup|{"group":"Party-0-000000000001","instance_id":1,"result":"strung_out","near":4,"members":5,"crossing":0,"radius":12,"straggler":"Gunnar","straggler_yd":12.098981857299805,"recovering":false,"in_combat":true,"blind":""}
+73.83|Andra|lead.sight|{"group":"Party-0-000000000001","instance_id":1,"member":"Anders","core_los":false,"eyes_meet":true,"yd":11.351156234741211,"x":4303.24169921875,"y":-4962.03857421875,"z":98.01485443115234,"tank_x":4311.74072265625,"tank_y":-4973.5634765625,"tank_z":98.9629592
+75.394|Andra|lead.regroup|{"group":"Party-0-000000000001","instance_id":1,"result":"gathered","near":5,"members":5,"crossing":0,"radius":12,"pack_engaged":true,"in_combat":true}
+76.635|Andra|lead.regroup|{"group":"Party-0-000000000001","instance_id":1,"result":"strung_out","near":4,"members":5,"crossing":0,"radius":12,"straggler":"Joel","straggler_yd":12.027182579040527,"recovering":false,"in_combat":true,"blind":""}
+76.747|Andra|lead.regroup|{"group":"Party-0-000000000001","instance_id":1,"result":"gathered","near":5,"members":5,"crossing":0,"radius":12,"pack_engaged":true,"in_combat":true}
+76.757|Andra|lead.regroup|{"group":"Party-0-000000000001","instance_id":1,"result":"strung_out","near":4,"members":5,"crossing":0,"radius":12,"straggler":"Joel","straggler_yd":12.033342361450195,"recovering":false,"in_combat":true,"blind":""}
+76.767|Andra|lead.regroup|{"group":"Party-0-000000000001","instance_id":1,"result":"gathered","near":5,"members":5,"crossing":0,"radius":12,"pack_engaged":true,"in_combat":true}
+78.959|Andra|pull.kill|{"group":"Party-0-000000000001","instance_id":1,"entry":245752,"name":"Keen-Eyed Striker","guid":"Creature-0-1-2825-0-245752-0000000066","spawn_id":11000596,"kill_n":1,"booked":true,"in_pack":true}
+78.959|Andra|pull.pull|{"group":"Party-0-000000000001","instance_id":1,"result":"cleared","pull_n":1,"kills":1,"deaths":0}
+82.96|Andra|pull.healer_hold|{"group":"Party-0-000000000001","instance_id":1,"result":"held","pull_n":1,"healers":1,"waiting":"Anders 62% mana 100% health"}
+98.882|Andra|stuck.stuck|{"group":"Party-0-000000000001","instance_id":1,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 4 yd, tank 5 yd from the body, farthest 4 yd, stuck 21 s (tank in combat 0, has victim 0, fightable 0, fighta
+open_refused|40
+first_kill_s|78.959
+## after '.gm on' typed in the client at t=278 s (GM.log 21:52:18): engaged rows, victims
+247.435|Curious Yearling|Anders
+258.563|Keen-Eyed Striker|Andra
+275.036|Thornclaw Gatherer|Andra
+275.641|Spirit of Hunger|Andra
+276.545|Territorial Matriarch|Andra
+276.555|Earthwhisper Tender|Andra
+278.471|Starvation Effigy|Gunnar
+307.392|Curious Yearling|Joel
+307.392|Curious Yearling|Joel
+327.11|Keen-Eyed Striker|Argyll
+327.276|Curious Yearling|Gunnar
+327.276|Curious Yearling|Gunnar
