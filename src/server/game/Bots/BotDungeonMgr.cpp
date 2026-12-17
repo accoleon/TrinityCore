@@ -319,6 +319,7 @@ namespace
     /// walks it.
     constexpr float BOT_DUNGEON_REGROUP_GAIN_YD = 5.0f;
     constexpr uint32 BOT_DUNGEON_REGROUP_STUCK_MS = 15000;
+    constexpr uint32 BOT_DUNGEON_REGROUP_PROBE_MS = 1000;   // a walk hold's stranded member is probed this often
     /// The *human leash*. The gather hold above waits for the
     /// *party*; a person inside it is a different fact with a different rule,
     /// because she has no compiled route to fall back on and no server-side
@@ -549,6 +550,10 @@ namespace
     constexpr float BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS = 5.0f;
     constexpr float BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS = 2.0f;
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_MS = 20000;
+    /// A held approach to a walk, drop or jump link that has not cut its distance to the near mouth by
+    /// BOT_DUNGEON_NAV_APPROACH_STUCK_GAIN_YD within BOT_DUNGEON_NAV_APPROACH_STUCK_MS is released.
+    constexpr uint32 BOT_DUNGEON_NAV_APPROACH_STUCK_MS = 6000;
+    constexpr float BOT_DUNGEON_NAV_APPROACH_STUCK_GAIN_YD = 1.0f;
     constexpr float BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS = 2.0f;
     // The link chain planner's navmesh islands (PlanNavChain): a flood visits at most this many polygons, and a map's
     // islands are flooded again after this long.
@@ -3581,6 +3586,30 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
                 BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", a.LinkId)
                     .Str("result", "released").Str("why", release).Str("reason", reason ? reason : "").Real("to_mouth", toMouth)
                     .Real("start_z", a.StartZ).Real("target_x", tx).Real("target_y", ty).Real("target_z", tz).Emit();
+                _navApproach.erase(held);
+                return false;
+            }
+        }
+        // A walk to the mouth that gains no ground (the steer refuses every leg from a ledge off the navmesh) is given
+        // up after BOT_DUNGEON_NAV_APPROACH_STUCK_MS: the link is left for BOT_DUNGEON_NAV_REFUSED_COOLDOWN_MS and the
+        // follow layer's stall and cut recovery take the bot.
+        bool linkUse = false;
+        for (NavLink const& l : map->second)
+            if (l.Id == a.LinkId)
+                linkUse = l.UseType != 0;
+        if (sameTarget && toMouth > a.Radius && !linkUse)
+        {
+            if (!a.MouthGainMs || toMouth < a.BestMouthYd - BOT_DUNGEON_NAV_APPROACH_STUCK_GAIN_YD)
+            {
+                held->second.BestMouthYd = toMouth;
+                held->second.MouthGainMs = now ? now : 1;
+            }
+            else if (getMSTimeDiff(a.MouthGainMs, now) >= BOT_DUNGEON_NAV_APPROACH_STUCK_MS)
+            {
+                BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", a.LinkId)
+                    .Str("result", "released").Str("why", "no_progress").Str("reason", reason ? reason : "").Real("to_mouth", toMouth)
+                    .UInt("stuck_ms", getMSTimeDiff(a.MouthGainMs, now)).Real("x", bx).Real("y", by).Real("z", bz).Emit();
+                _navLinkCooldown[bot->GetGUID()][a.LinkId] = now + BOT_DUNGEON_NAV_REFUSED_COOLDOWN_MS;
                 _navApproach.erase(held);
                 return false;
             }
@@ -9201,6 +9230,9 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
                     ++*outCrossing;
                 continue;
             }
+            if (auto const stranded = run.RegroupStranded.find(member->GetGUID());
+                stranded != run.RegroupStranded.end() && stranded->second.Stranded)
+                continue;
         }
 
         // A member on the floor is *waited for*: the party does not open the next pack while one of
@@ -11131,6 +11163,56 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     std::string blind;
     uint32 crossing = 0;
     Player* worst = nullptr;
+
+    // The walk does not wait for a member that cannot walk to the anchor: a living bot member out of combat, beyond the
+    // gather radius, not mid-hop, holding no nav-link approach, whose own path to the anchor does not reach it (probed
+    // once per BOT_DUNGEON_REGROUP_PROBE_MS). `PartyGathered` leaves it out of the walk's question; the follow layer's
+    // bounded teleport (`BotAI::UpdateFollowStall`, the cut hold) brings it.
+    if (beforeWalk && !bot->IsInCombat())
+    {
+        float const strandRadius = GatherRadiusFor(bot);
+        std::set<ObjectGuid> probed;
+        if (Group* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || member == bot || !member->IsInWorld() || member->GetMap() != bot->GetMap() || !member->IsAlive()
+                    || IsRealPlayer(member) || member->IsInCombat() || member->IsBeingTeleported() || IsCrossing(member)
+                    || bot->GetExactDist(member) <= strandRadius)
+                    continue;
+                probed.insert(member->GetGUID());
+                Run::RegroupProbe& probe = run.RegroupStranded[member->GetGUID()];
+                if (probe.Ms && getMSTimeDiff(probe.Ms, now) < BOT_DUNGEON_REGROUP_PROBE_MS)
+                    continue;
+                probe.Ms = now ? now : 1;
+                bool approach = false;
+                {
+                    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+                    approach = _navApproach.count(member->GetGUID()) != 0;
+                }
+                bool stranded = false;
+                if (!approach)
+                {
+                    PathGenerator own(member);
+                    own.CalculatePath(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), false);
+                    PathType const ownType = own.GetPathType();
+                    G3D::Vector3 const ownEnd = own.GetActualEndPosition();
+                    stranded = (ownType & PATHFIND_NOPATH) || ((ownType & PATHFIND_INCOMPLETE)
+                        && own.GetPolyLength() < MAX_PATH_LENGTH && bot->GetExactDist(ownEnd.x, ownEnd.y, ownEnd.z) > strandRadius);
+                    if (stranded && !probe.Stranded)
+                        RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("state", "walk_past").Str("hold", holdName)
+                            .Str("member", member->GetName()).Real("yd", bot->GetExactDist(member))
+                            .UInt("path_type", uint32(ownType)).UInt("polys", own.GetPolyLength())
+                            .Real("x", member->GetPositionX()).Real("y", member->GetPositionY()).Real("z", member->GetPositionZ())
+                            .Emit();
+                }
+                probe.Stranded = stranded;
+            }
+        for (auto it = run.RegroupStranded.begin(); it != run.RegroupStranded.end();)
+            it = probed.count(it->first) ? std::next(it) : run.RegroupStranded.erase(it);
+    }
+    else
+        run.RegroupStranded.clear();
 
     // A walk hold already running releases at the tighter radius (BOT_DUNGEON_WALK_RELEASE_FRACTION); a member standing
     // on its arrived follow stop releases at the full gather radius (`PartyGathered`).

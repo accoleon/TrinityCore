@@ -75,6 +75,7 @@
 #include "SpellInfo.h"
 #include "SmartEnum.h"
 #include "SpellMgr.h"
+#include "SmartScriptMgr.h"
 #include "StringFormat.h"
 #include "ThreatManager.h"
 #include "Timer.h"
@@ -7419,6 +7420,49 @@ namespace
     }
 }
 
+namespace
+{
+    /// How far (yd, horizontal) the knockback a creature casts around itself throws a unit standing at its melee reach:
+    /// the largest of its SmartAI casts' and creature spells' knock-back effects that hit an area around the caster
+    /// (`Spell::EffectKnockBack`: speed xy = misc value / 10, speed z = the effect value / 10, a ballistic flight). 0
+    /// for a creature with none. Read once per creature entry.
+    float RadialKnockYd(Creature const* creature)
+    {
+        static std::mutex lock;
+        static std::unordered_map<uint32, float> byEntry;
+        uint32 const entry = creature->GetEntry();
+        {
+            std::lock_guard<std::mutex> guard(lock);
+            if (auto const found = byEntry.find(entry); found != byEntry.end())
+                return found->second;
+        }
+        std::set<uint32> spells;
+        for (uint32 const spell : creature->m_spells)
+            if (spell)
+                spells.insert(spell);
+        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE))
+            if (holder.action.type == SMART_ACTION_CAST && holder.action.cast.spell)
+                spells.insert(holder.action.cast.spell);
+        float knockYd = 0.0f;
+        for (uint32 const spell : spells)
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE))
+                for (SpellEffectInfo const& effect : info->GetEffects())
+                {
+                    if (!effect.IsEffect(SPELL_EFFECT_KNOCK_BACK) && !effect.IsEffect(SPELL_EFFECT_KNOCK_BACK_DEST))
+                        continue;
+                    Targets const a = effect.TargetA.GetTarget();
+                    if (!effect.IsTargetingArea() || (a != TARGET_DEST_CASTER && a != TARGET_SRC_CASTER && a != TARGET_UNIT_CASTER))
+                        continue;
+                    float const speedXY = std::fabs(float(effect.MiscValue) * 0.1f);
+                    float const speedZ = std::max(0.0f, float(effect.CalcValue()) * 0.1f);
+                    knockYd = std::max(knockYd, std::min(60.0f, speedXY * 2.0f * speedZ / Movement::gravity));
+                }
+        std::lock_guard<std::mutex> guard(lock);
+        byEntry[entry] = knockYd;
+        return knockYd;
+    }
+}
+
 void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
 {
     angle = float(M_PI);
@@ -7474,6 +7518,12 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         reason = "in_liquid";
         _dpsSpot.NextMs = now + 1000;
     }
+    // A victim that knocks back every unit around itself is judged once per victim before the first knock: the spot is
+    // one whose throw lands on the victim's floor and walks back.
+    Creature const* const victimCreature = target->ToCreature();
+    float const knockYd = victimCreature ? RadialKnockYd(victimCreature) : 0.0f;
+    if (!reason && knockYd > 0.0f && !_dpsSpot.KnockJudged)
+        reason = "knock_landing";
     if (!reason)
     {
         // The held pick, or behind until one is made for this victim.
@@ -7492,10 +7542,37 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
     {
         float Angle, Tolerance;
     };
+    // The front diagonals are tried only against a victim's knockback, after every spot behind and beside it.
     Spot const spots[] = {
         { float(M_PI), BOT_MELEE_BEHIND_TOLERANCE },
         { float(M_PI) * 0.75f, BOT_DPS_MELEE_SIDE_TOLERANCE }, { float(M_PI) * 1.25f, BOT_DPS_MELEE_SIDE_TOLERANCE },
         { float(M_PI) * 0.5f, BOT_DPS_MELEE_SIDE_TOLERANCE }, { float(M_PI) * 1.5f, BOT_DPS_MELEE_SIDE_TOLERANCE },
+        { float(M_PI) * 0.25f, BOT_DPS_MELEE_SIDE_TOLERANCE }, { float(M_PI) * 1.75f, BOT_DPS_MELEE_SIDE_TOLERANCE },
+    };
+    constexpr int32 SpotsBehindAndBeside = 5;
+    _dpsSpot.KnockJudged = true;
+    // Where the victim's knockback throws a unit standing at (x, y, z): away from the victim by `knockYd`. The throw is
+    // kept when it lands within KnockLandStepYd of the victim's floor, out of a harmful liquid, and the landing walks back
+    // to the spot (one navmesh island, a path no longer than three throws).
+    constexpr float KnockLandStepYd = 4.0f;
+    uint32 knockRefused = 0;
+    auto knockLands = [&](float x, float y, float z)
+    {
+        float const dx = x - target->GetPositionX(), dy = y - target->GetPositionY();
+        float const len = std::sqrt(dx * dx + dy * dy);
+        if (len < 0.1f)
+            return false;
+        float const lx = x + dx / len * knockYd, ly = y + dy / len * knockYd;
+        if (SpotOffTargetFloor(me, target, lx, ly, KnockLandStepYd))
+            return false;
+        float lz = target->GetPositionZ() + 9.0f;
+        me->UpdateAllowedPositionZ(lx, ly, lz);
+        if (!me->IsImmuneToEnvironmentalDamage())
+            if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(me, lx, ly, lz); liquid.Contact && liquid.Harmful)
+                return false;
+        PathGenerator back(me);
+        back.CalculatePath(lx, ly, lz, x, y, z, false);
+        return back.GetPathType() == PATHFIND_NORMAL && back.GetPathLength() <= knockYd * 3.0f;
     };
     float const healRange = sBotRotationMgr->HealRange(me);
 
@@ -7524,18 +7601,29 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
     // A spot up the slope or ledge beside the victim is taken only when no spot round it is on its floor (the first pass
     // leaves it out).
     constexpr float DpsSpotFloorStepYd = 1.5f;
-    for (uint32 pass = 0; pass < 2 && healerPick < 0 && tankPick < 0; ++pass)
-        for (int32 i = 0; i < int32(std::size(spots)) && healerPick < 0; ++i)
+    // Against a knockback the passes that judge the throw come first; the last two take any spot (the throw is then
+    // the follow layer's to recover from).
+    uint32 const firstPass = knockYd > 0.0f ? 0 : 2;
+    bool knockKept = false;
+    for (uint32 pass = firstPass; pass < 4 && healerPick < 0 && tankPick < 0; ++pass)
+        for (int32 i = 0; i < (pass < 2 ? int32(std::size(spots)) : SpotsBehindAndBeside) && healerPick < 0; ++i)
         {
+            bool const judgeKnock = pass < 2;
             float x, y, z;
             float const bearing = Position::NormalizeOrientation(target->GetOrientation() + spots[i].Angle);
             // On the victim's floor, or on a floor above it within melee reach (`BotSpotPicker::MeleeGround`).
             if (!picker.MeleeGround(target, reach, bearing, x, y, z) || !picker.Sees(target, x, y, z) || picker.InTeleportTrigger(x, y, z)
-                || (pass == 0 && SpotOffTargetFloor(me, target, x, y, DpsSpotFloorStepYd)))
+                || (pass % 2 == 0 && SpotOffTargetFloor(me, target, x, y, DpsSpotFloorStepYd)))
                 continue;
             if (!me->IsImmuneToEnvironmentalDamage())
                 if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(me, x, y, z); liquid.Contact && liquid.Harmful)
                     continue;
+            if (judgeKnock && !knockLands(x, y, z))
+            {
+                ++knockRefused;
+                continue;
+            }
+            knockKept = judgeKnock;
             ++considered;
             if (healerAt.GetExactDist(x, y, z) <= healRange && picker.SeesPoint(healerAt, healerEye, x, y, z)
                 && (!meleeHealer || partySeen(x, y, z) == party.size()))
@@ -7616,7 +7704,8 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         .Str("tank", tank ? tank->GetName() : std::string("none")).UInt("tank_los", tank && picker.Sees(tank, x, y, z) ? 1 : 0)
         .Real("angle_deg", spots[pick].Angle * (180.0f / float(M_PI))).UInt("kept", ChaseAngle(spots[pick].Angle, spots[pick].Tolerance)
             .IsAngleOkay(target->GetRelativeAngle(me)) ? 1 : 0).Real("walk_yd", me->GetExactDist(x, y, z))
-        .UInt("candidates", considered).Real("x", x).Real("y", y).Real("z", z).Emit();
+        .UInt("candidates", considered).Real("x", x).Real("y", y).Real("z", z)
+        .Real("knock_yd", knockYd).UInt("knock_refused", knockRefused).Bool("knock_kept", knockKept).Emit();
 }
 
 namespace

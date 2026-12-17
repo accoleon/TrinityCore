@@ -744,6 +744,15 @@ private:
         /// A gather hold's members beyond the gather radius: each one's best distance to the holding anchor and when it
         /// last cut it (`GatherHold`'s straggler recovery).
         std::map<ObjectGuid, LinkHoldGain> RegroupGain;   // bot-state: owner Run
+        /// The walk hold's members beyond the gather radius, out of combat, with no walk of their own to the anchor and no
+        /// nav-link approach, and when each was last probed (`GatherHold`): the walk does not wait for them, the follow
+        /// layer's bounded teleport brings them.
+        struct RegroupProbe
+        {
+            uint32 Ms = 0;
+            bool Stranded = false;
+        };
+        std::map<ObjectGuid, RegroupProbe> RegroupStranded;   // bot-state: owner Run
         bool LinkHoldExtended = false;   // the `extended` row of this hold was written
         /// The engaged hold: when the run began holding its walk and
         /// its next pull because creatures were still fighting the party and none
@@ -1951,6 +1960,9 @@ private:
         /// The link is the first of a chain of links that carries the bot from its navmesh island to the target's
         /// (PlanNavChain): held while the target moves, released when the bot's own walk reaches the target or the bot falls.
         bool Chain = false;
+        /// The bot's nearest distance to the near mouth and when it last cut it by BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS.
+        float BestMouthYd = 0.0f;
+        uint32 MouthGainMs = 0;
     };
     std::map<ObjectGuid, NavApproach> _navApproach;   // bot-state: teardown BotDungeonMgr::ClearNavState
     std::map<ObjectGuid, uint32> _navApproachProbeMs;   // bot-state: teardown BotDungeonMgr::ClearNavState
