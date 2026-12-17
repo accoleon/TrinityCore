@@ -3,3 +3,8 @@ $ tests
 All tests passed (3350 assertions in 213 test cases)
 
 whole worldserver: ./dev-loop.sh --stack i1777j built and deployed it; running revision ok: i1777j runs f493562af34b (its tree HEAD)
+
+tests binary at slice/i1777j 217179eb7d (code), same build dir, incremental
+$ tests
+All tests passed (3350 assertions in 213 test cases)
+whole worldserver: ./dev-loop.sh --stack i1777j --force; running revision ok: i1777j runs 217179eb7db7 (its tree HEAD)
