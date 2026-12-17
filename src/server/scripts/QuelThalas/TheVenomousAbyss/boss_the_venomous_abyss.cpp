@@ -84,7 +84,7 @@ enum VenomousAbyssSpells : uint32
     SPELL_HUNGERING_PYRE_MARK       = 1294742, // the Echo's instant mark when the cast begins
     SPELL_SLITHERING_FLAME          = 1294933, // on every player outside a Hungering Pyre as it lands
     SPELL_UNCOILING_EVENT           = 1290001, // the stage two event
-    SPELL_UNCOILING                 = 1290003, // 5 s self channel from the stage's start; its periodic dummy launches Anguished Echoes
+    SPELL_UNCOILING                 = 1290003, // 5 s self channel from the stage's start
     SPELL_UNCOILING_DAMAGE          = 1292315,
     SPELL_UNCOILING_OVERFLOW        = 1307890, // the overflowing well: 1292315 every 850 ms until she dies
     SPELL_INVOKE                    = 1299673, // 5 s cast, Soulcoil Rite when it completes
@@ -769,7 +769,7 @@ enum NekzaliActions : int32
     ACTION_NEKZALI_RITE_IGNITION,       // a Soulcoil Ignition tick
     ACTION_NEKZALI_RITE_AMANI,          // a Restless Amani reached the Soulcoil Well
     ACTION_NEKZALI_RITE_INVOKE,         // an Invoke completed
-    ACTION_NEKZALI_ANGUISHED_ECHOES,    // an Uncoiling tick
+    ACTION_NEKZALI_ANGUISHED_ECHOES,    // unused: Anguished Echoes are scheduled by the boss
     ACTION_ECHO_TETHER = 10,            // an Echo of Jawae tethers Nek'zali
     ACTION_ECHO_DORMANT = 12,           // an Echo of Jawae waits, not attackable, until the Echo before it dies
     ACTION_LATENT_CULTIST_STEP = 11     // Entwined Step: a Latent Cultist moves to its new place round the well
@@ -922,12 +922,25 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
         EVENT_JAWAE_ANSWER,
         EVENT_UNCOILING_TALK,
         EVENT_STAGE_TWO_AMANI_TALK,
-        EVENT_UNCOILING_OVERFLOW
+        EVENT_UNCOILING_OVERFLOW,
+        EVENT_ANGUISHED_ECHO
     };
 
     static constexpr uint32 EchoCount = 2;
-    // Anguished Echoes launched by each Soulcoil Ignition or Uncoiling tick.
-    static constexpr uint32 AnguishedEchoesPerTick = 2;
+    // Anguished Echoes: single missiles (4 s flight) at random moments of a window. Soulcoil Ignition launches ten over
+    // the 9.6 s from its aura (landing 7.0-16.6 s into the pull), Uncoiling six over the 2.1 s from 5.1 s into Stage
+    // Two, after its channel (landing 9.1-11.2 s in): the hit times of 8 raid finder kills.
+    static constexpr uint32 IgnitionEchoes = 10;
+    static constexpr Milliseconds IgnitionEchoWindow = 9600ms;
+    static constexpr uint32 UncoilingEchoes = 6;
+    static constexpr Milliseconds UncoilingEchoStart = 5100ms;
+    static constexpr Milliseconds UncoilingEchoWindow = 2100ms;
+
+    void ScheduleAnguishedEchoes(uint32 count, Milliseconds start, Milliseconds window)
+    {
+        for (uint32 i = 0; i < count; ++i)
+            events.ScheduleEvent(EVENT_ANGUISHED_ECHO, start + Milliseconds(urand(0, uint32(window.count()))));
+    }
     static constexpr int32 MaxEnergy = 100;
 
     void Reset() override
@@ -1129,6 +1142,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
         _invokeCount = 0;
         events.ScheduleEvent(EVENT_UNCOILING_ENERGY, NekzaliTimers::UncoilingEnergyFirst);
         events.ScheduleEvent(EVENT_UNCOILING_OVERFLOW, NekzaliTimers::UncoilingOverflow);
+        ScheduleAnguishedEchoes(UncoilingEchoes, UncoilingEchoStart, UncoilingEchoWindow);
         events.ScheduleEvent(EVENT_INVOKE, NekzaliTimers::InvokeFirst);
         events.ScheduleEvent(EVENT_RESTLESS_AMANI, NekzaliTimers::AmaniTwoFirst);
         events.ScheduleEvent(EVENT_POSSESSION_BARRAGE, NekzaliTimers::BarrageTwoFirst);
@@ -1210,10 +1224,6 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                 break;
             case ACTION_NEKZALI_RITE_IGNITION:
                 Rite("Soulcoil Ignition");
-                LaunchAnguishedEchoes("Soulcoil Ignition");
-                break;
-            case ACTION_NEKZALI_ANGUISHED_ECHOES:
-                LaunchAnguishedEchoes("Uncoiling");
                 break;
             case ACTION_NEKZALI_RITE_AMANI:
                 BotEncounterReport::Note(me->GetMap(), "amani_at_well", double(_stage), StageName(_stage));
@@ -1356,12 +1366,12 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
 
     // Anguished Echoes: each is a missile at a player's spot that lands after its flight (4 s) with
     // damage and a knockback around the spot. The spot is marked on the floor for the flight.
-    void LaunchAnguishedEchoes(std::string_view source)
+    void LaunchAnguishedEchoes(std::string_view source, uint32 count)
     {
         if (!me->IsAlive() || !me->IsEngaged())
             return;
         std::vector<Player*> players = LivingPlayers(me);
-        Trinity::Containers::RandomResize(players, AnguishedEchoesPerTick);
+        Trinity::Containers::RandomResize(players, count);
         SpellInfo const* missile = sSpellMgr->GetSpellInfo(SPELL_ANGUISHED_ECHO_MISSILE, me->GetMap()->GetDifficultyID());
         float const radius = BotHazard::GetAreaSpellRadius(SPELL_ANGUISHED_ECHOES, me);
         for (Player* player : players)
@@ -1556,6 +1566,7 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                 {
                     // Five Rites: the aura ticks as it lands and once a second for its 4 s.
                     Cast(SPELL_SOULCOIL_IGNITION, me, true);
+                    ScheduleAnguishedEchoes(IgnitionEchoes, 0ms, IgnitionEchoWindow);
                     if (_ignitionCount < 2)
                         SayLine(_ignitionCount);
                     Milliseconds const next = ++_ignitionCount == 1 ? NekzaliTimers::IgnitionFirstRepeat : NekzaliTimers::IgnitionRepeat;
@@ -1632,6 +1643,9 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI, public Scripted
                     break;
                 case EVENT_STAGE_TWO_AMANI_TALK:
                     SayLine(4);
+                    break;
+                case EVENT_ANGUISHED_ECHO:
+                    LaunchAnguishedEchoes(_stage == STAGE_TWO ? "Uncoiling" : "Soulcoil Ignition", 1);
                     break;
                 case EVENT_UNCOILING_OVERFLOW:
                     // The overflowing well deals its raid damage every 850 ms for the rest of the fight.
@@ -6192,18 +6206,13 @@ class spell_nekzali_essence_rend_debuff : public AuraScript
     }
 };
 
-// 1290003 - Uncoiling: each tick of the channel's periodic dummy launches Anguished Echoes. The raid damage (1292315) is
-// the overflowing well's alone (1307890): the channel's ticks deal none.
+// 1290003 - Uncoiling: the channel's periodic dummy deals no raid damage (1292315 is the overflowing well's, 1307890)
+// and launches no Anguished Echoes (the boss schedules them after the channel).
 class spell_nekzali_uncoiling : public AuraScript
 {
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
     {
         PreventDefaultAction();
-        Unit* caster = GetCaster();
-        if (!caster)
-            return;
-        if (Creature* boss = caster->ToCreature(); boss && boss->IsAIEnabled())
-            boss->AI()->DoAction(ACTION_NEKZALI_ANGUISHED_ECHOES);
     }
 
     void Register() override
