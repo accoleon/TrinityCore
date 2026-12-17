@@ -6861,6 +6861,8 @@ void Unit::SetCharm(Unit* charm, bool apply)
     if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
         BotEncounterReport::OnHeal(map->GetEncounterBook(), healer, victim, addhealth, gain > 0 ? uint32(gain) : 0,
             healInfo.GetSpellInfo(), critical);
+    if (healer && !healer->IsControlledByPlayer() && healer->IsCreature())
+        BotHealPredict::NoteEnemyHeal(healer, victim, healInfo.GetSpellInfo(), addhealth, gain > 0 ? uint32(gain) : 0);
 
     // The healer's projected-health window: the effective gain, overheal excluded.
     if (gain > 0 && sBotHealPredict->IsEnabled() && victim->IsPlayer())
