@@ -208,6 +208,8 @@ namespace BotRotationDetail
     // on \a target refuses \a bot's non-melee casts at \a target (`BotAI::InterferenceRefuses`): a friendly
     // heal or buff selector skips such a member like one out of range or line of sight.
     bool InterferenceRefuses(Player* bot, Unit const* target);
+    /// \a bot cast its pre-pull opener for the countdown under way: `prepull_opener` is false for it until the next one.
+    void NotePrePullOpenerCast(Player* bot);
     struct EnemyCountCheck
     {
         WorldObject const* Center;

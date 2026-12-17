@@ -298,8 +298,25 @@ namespace
     };
 }
 
+namespace
+{
+    /// The countdown (boss, landing moment) each member has cast its opener for.
+    std::mutex PrePullOpenerLock;
+    std::unordered_map<ObjectGuid, std::pair<ObjectGuid, uint32>> PrePullOpenerCast;
+}
+
 namespace BotRotationDetail
 {
+    void NotePrePullOpenerCast(Player* bot)
+    {
+        ObjectGuid boss;
+        uint32 landMs = 0;
+        if (!sBotDungeonMgr->PrePullOf(bot, boss, landMs))
+            return;
+        std::lock_guard<std::mutex> guard(PrePullOpenerLock);
+        PrePullOpenerCast[bot->GetGUID()] = { boss, landMs };
+    }
+
     bool IsDirectHealingSpell(SpellInfo const* spellInfo)
     {
         return spellInfo->HasEffect(SPELL_EFFECT_HEAL)
@@ -587,6 +604,13 @@ namespace
         uint32 landMs = 0;
         if (!sBotDungeonMgr->PrePullOf(bot, bossGuid, landMs))
             return false;
+        {
+            // One opener per member per countdown: a spell with no cooldown would be due again until the window closes.
+            std::lock_guard<std::mutex> guard(PrePullOpenerLock);
+            auto const cast = PrePullOpenerCast.find(bot->GetGUID());
+            if (cast != PrePullOpenerCast.end() && cast->second.first == bossGuid && cast->second.second == landMs)
+                return false;
+        }
         Creature* const boss = ObjectAccessor::GetCreature(*bot, bossGuid);
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
         if (!boss || !boss->IsAlive() || !info)

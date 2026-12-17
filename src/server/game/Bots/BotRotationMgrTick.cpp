@@ -5482,6 +5482,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             bool const haste = std::find(std::begin(hasteSpells), std::end(hasteSpells), castId) != std::end(hasteSpells);
             uint32 const cooldownMs = std::max(castInfo->RecoveryTime, castInfo->CategoryRecoveryTime);
             bool const opener = rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_PrePullOpener);
+            if (opener)
+                NotePrePullOpenerCast(bot);
             if (haste || cooldownMs >= 60000 || opener)
             {
                 InstanceScript const* const instance = bot->GetInstanceScript();
