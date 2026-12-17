@@ -49,3 +49,24 @@ precombat lists (buffs only): their opener is the first global at the pull.
 | raid damage, first 20 s (median) | Nek'zali 68.1 M, Twin Fangs 94.2 M | Nek'zali 70.3 M (15 pulls), Twin Fangs 87.5 M (10 pulls) | Nek'zali +3 %, Twin Fangs -7 %: fail |
 | deaths | Nek'zali 0, Twin Fangs 4 (5 raids) | Nek'zali 0, Twin Fangs 10 (10 raids; 6 in raid zm's Vexhul mechanic at about 30 s) | Twin Fangs 1.0 per raid against 0.8: fail |
 | trash time added | - | 5.0 s per boss pull (no settle wait was needed in after-5/after-7) | - |
+
+## Walk-in boss start (review follow-up), rebased on cb485f7557
+
+| wave | stack | binary | change |
+|---|---|---|---|
+| before2 ba-be, before3 fa-fe | i1789b | cb485f7557 (bots tip) | - |
+| after-8 ca-ce | i1789a | e73cd92037 | members walk to spots at the radius's edge toward the kill step's point during the countdown |
+| after-9 da-de, after-10 ea-ed+ef | i1789a | 6f28058093 | one opener per member per countdown (Wrath was cast three times) |
+| after-11 ga..gp (10 raids) | i1789b | 2a7c227038 (source = 6f28058093 + evidence) | same, on the low-load stack |
+| after-12 ha..hp (10 raids) | i1789b | dae0ef4d30 | tanks on the edge (the puller in the middle), melee 2.5 / ranged 6 / healers 9 yd behind, openers land 800 ms after the countdown |
+
+Load: every bot staged on a stack logs in again at each boot, so i1789a ran after-8..10 with 1378 players online and a
+53 ms world update diff (`server info`), against 253 players and 1 ms on i1789b for before2/before3. after-8..10 are
+kept for the mechanism reads (first hits, opener rows, first victims), not for the damage comparison; after-11 and
+after-12 ran on i1789b (378-504 online, 1-11 ms).
+
+- `deaths.py` / `deaths-classified.txt` - every death of both bosses by spell and second into the fight.
+- `dmgsplit.py` (first-20 s damage by 5 s bin and target), `firsthit.py` / `firsthit3470.py` (first hit and 0-5 s damage
+  per spec), `cdtimes.py` (first verified cast of each major; `cast_verified` rows are written in batches, so these
+  times are when the cast was verified, not when it was cast).
+- `before2-before3-pulls.txt`, `after8-cace-pulls.txt` .. `after12-h10-pulls.txt`, `pull-coordination-after11.check`.
