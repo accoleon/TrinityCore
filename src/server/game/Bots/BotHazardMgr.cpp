@@ -982,6 +982,12 @@ bool BotHazard::IsAuraAreaSpell(uint32 areaSpellId)
     return false;
 }
 
+BotHazard::SpellAreaRow const* BotHazard::CarriedAreaRowOf(uint32 auraSpellId)
+{
+    auto const found = g_auraAreas.find(auraSpellId);
+    return found != g_auraAreas.end() ? &found->second : nullptr;
+}
+
 bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
 {
     if (g_auraAreas.empty())

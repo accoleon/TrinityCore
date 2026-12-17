@@ -3333,12 +3333,22 @@ private:
 // are over. Vexhul's Vile Flood (a 4 s cast, then 14 s of venom) starts on its tank and sweeps half a turn around the
 // platform, clockwise or counter-clockwise at random; then Vexhul rises beside Ithraz. The twins otherwise fight from the
 // venom off a corner's edge and never move; their melee reaches the platform.
-struct boss_twin_fangs : public VenomousAbyssBossAI
+struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
 {
     boss_twin_fangs(Creature* creature) : VenomousAbyssBossAI(creature)
     {
         SetCombatMovement(false);
     }
+
+    // The pull's phases as the bot instance controller plans them: the two sets until the energy first fills, the
+    // submerge (its 6 s, then Vile Flood and Sanguine Storm until the sets resume) and the sets after it.
+    enum PullPhases : uint8
+    {
+        PULL_PHASE_SETS = 1,
+        PULL_PHASE_SUBMERGE,
+        PULL_PHASE_SETS_AFTER_SUBMERGE
+    };
+    static constexpr Milliseconds SubmergeLength = 6s;
 
     static constexpr uint32 FirstSwingDelayMs = 1500;
 
@@ -3691,6 +3701,59 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
         return last;
     }
 
+    // Both twins' casts from the set timings above: two sets from the pull and from the end of the submerge, each set's
+    // abilities at their offsets with the hits that follow them (Caustic Deluge's toxin on its target and its thirteen
+    // acid splashes each forming a Caustic Globule, each Stone Breaker slam's damage, Ravenous Feast's first strike, Venomous Emergence's hits as it ends,
+    // Coiling Ichor's debuff a second after its cast); Toxic Fumes at the pull; the submerge with Vile Flood and Sanguine
+    // Storm as it ends.
+    void GetPullTimeline(std::vector<PlannedPhase>& phases, std::vector<PlannedCast>& casts) const override
+    {
+        SetTimings const& timings = Timings();
+        Milliseconds const fill(EnergyFillMs());
+        std::vector<uint32> const targets = { BOSS_VEXHUL, BOSS_ITHRAZ, NPC_SPAWN_OF_VEXHUL };
+        phases.push_back({ PULL_PHASE_SETS, "Stage One", PhaseStart::Pull, 0.0f, fill, targets });
+        phases.push_back({ PULL_PHASE_SUBMERGE, "Submerge", PhaseStart::AfterPrevious, 0.0f, SubmergeLength + SetsAfterSubmerge, { BOSS_VEXHUL, BOSS_ITHRAZ } });
+        phases.push_back({ PULL_PHASE_SETS_AFTER_SUBMERGE, "Stage One after the submerge", PhaseStart::AfterPrevious, 0.0f, fill, targets });
+
+        casts.push_back({ PULL_PHASE_SETS, SPELL_TOXIC_FUMES, BOSS_VEXHUL, 0ms, {} });
+        for (uint8 const phase : { PULL_PHASE_SETS, PULL_PHASE_SETS_AFTER_SUBMERGE })
+        {
+            for (uint32 set = 0; set < 2; ++set)
+            {
+                Milliseconds const base = timings.length * set;
+                casts.push_back({ phase, SPELL_CAUSTIC_DELUGE, BOSS_VEXHUL, base + timings.deluge, {} });
+                casts.push_back({ phase, SPELL_CAUSTIC_DELUGE_TICK, BOSS_VEXHUL, base + timings.deluge + 1s, {} });
+                for (uint32 splash = 0; splash < CausticSplashes; ++splash)
+                    casts.push_back({ phase, SPELL_CAUSTIC_GLOBULE_FORM, BOSS_VEXHUL, base + timings.deluge + 1s + CausticSplashDelay
+                        + CausticSplashInterval * splash, {} });
+                casts.push_back({ phase, SPELL_VENOMOUS_EMERGENCE, BOSS_VEXHUL, base + timings.emergence, {} });
+                casts.push_back({ phase, SPELL_VENOMOUS_EMERGENCE_HIT, BOSS_VEXHUL, base + timings.emergence + 3s, {} });
+                casts.push_back({ phase, SPELL_STIR_THE_DEPTHS, BOSS_VEXHUL, base + timings.stirTheDepths, {} });
+                for (Milliseconds const slam : timings.stoneBreaker)
+                {
+                    casts.push_back({ phase, SPELL_STONE_BREAKER, BOSS_ITHRAZ, base + slam, {} });
+                    casts.push_back({ phase, SPELL_STONE_BREAKER_DAMAGE, BOSS_ITHRAZ, base + slam + 1500ms, {} });
+                }
+                casts.push_back({ phase, SPELL_COILING_ICHOR, BOSS_ITHRAZ, base + timings.ichor, {} });
+                casts.push_back({ phase, SPELL_COILING_ICHOR_DEBUFF, BOSS_ITHRAZ, base + timings.ichor + 4s, {} });
+                casts.push_back({ phase, SPELL_RAVENOUS_FEAST, BOSS_ITHRAZ, base + timings.feast, {} });
+                casts.push_back({ phase, SPELL_RAVENOUS_FEAST_DAMAGE, BOSS_ITHRAZ, base + timings.feast + 4250ms, {} });
+            }
+        }
+        casts.push_back({ PULL_PHASE_SUBMERGE, SPELL_SUBMERGE, BOSS_VEXHUL, 0ms, {} });
+        casts.push_back({ PULL_PHASE_SUBMERGE, SPELL_VILE_FLOOD, BOSS_VEXHUL, SubmergeLength, {} });
+        casts.push_back({ PULL_PHASE_SUBMERGE, SPELL_SANGUINE_STORM, BOSS_ITHRAZ, SubmergeLength, {} });
+    }
+
+    uint8 CurrentPullPhase() const override
+    {
+        if (!me->IsEngaged())
+            return 0;
+        if (_fills == 0)
+            return PULL_PHASE_SETS;
+        return _fills == 1 && _submerged ? PULL_PHASE_SUBMERGE : PULL_PHASE_SETS_AFTER_SUBMERGE;
+    }
+
     void ScheduleSet(Milliseconds offset, uint32 setsLeft)
     {
         _setsLeft = setsLeft;
@@ -4001,7 +4064,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI
                         events.CancelEvent(pending);
                     LogStage(me, DATA_TWIN_FANGS, "Stage One", "Submerge");
                     ShowerCorner(_corner);
-                    events.ScheduleEvent(EVENT_SUBMERGE_END, 6s);
+                    events.ScheduleEvent(EVENT_SUBMERGE_END, SubmergeLength);
                     break;
                 }
                 case EVENT_ENERGY_RESUME:

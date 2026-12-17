@@ -474,6 +474,9 @@ namespace BotHazard
     /// Whether `bot` carries an aura row's aura; fills \a carried.
     bool GetCarriedArea(Player* bot, CarriedArea& carried);
 
+    /// The aura row of \a auraSpellId (null: the aura carries no area).
+    SpellAreaRow const* CarriedAreaRowOf(uint32 auraSpellId);
+
     /// Where a bearer drops its area: outside every member shape (`EscapeQuery::Shapes`, with `Clearance`) and every
     /// effect, within the hold of the victim (when HasVictim), within `AnchorRange` of the anchor (when HasAnchor: the
     /// party's healer, or the tank for the healer itself) and within `MaxTravel` of the bot. Ranked: farthest from the

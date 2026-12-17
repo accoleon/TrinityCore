@@ -19,6 +19,7 @@
 #include "BotAI.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
+#include "BotHazardMgr.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -239,11 +240,24 @@ namespace
                             cast.WindowFromMs = rule.FromMs;
                             cast.WindowToMs = rule.ToMs;
                         }
+                    // A soak at an areatrigger is planned as its window only: its soaker is the soak planner's once the
+                    // areatrigger forms (`AssignSoaks` passes over it).
                     for (BotEncounter::SoakRule const& rule : policy->Soaks)
-                        if (rule.CastSpell == declared.SpellId && !rule.AtAreaTrigger && (!rule.CasterEntry || rule.CasterEntry == cast.CasterEntry))
+                        if (rule.CastSpell == declared.SpellId && (!rule.CasterEntry || rule.CasterEntry == cast.CasterEntry))
                         {
                             cast.Soak = true;
                             cast.Soakers = rule.Soakers;
+                        }
+                    // An aura that lands an area round its bearer on expiry, as the position planner reads it: a spread
+                    // (or a stack, for a shared area) window.
+                    if (BotHazard::SpellAreaRow const* const row = BotHazard::CarriedAreaRowOf(declared.SpellId))
+                        if (!row->GatherEntry && policy->Carried.Aura != row->TriggerSpellId)
+                        {
+                            SpellInfo const* const area = sSpellMgr->GetSpellInfo(row->AreaSpellId, DIFFICULTY_NONE);
+                            if (area && area->HasAttribute(SPELL_ATTR0_CU_SHARE_DAMAGE))
+                                cast.StackAura = true;
+                            else
+                                cast.SpreadAura = true;
                         }
                     for (BotEncounter::WalkOutRule const& rule : policy->WalkOuts)
                         if (rule.CastSpell == declared.SpellId && (!rule.CasterEntry || rule.CasterEntry == cast.CasterEntry))
