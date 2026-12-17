@@ -6938,6 +6938,15 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
                 need.StartMs = now + due;
                 need.EndMs = now + std::max<uint32>(land, due + uint32(std::max<int32>(info->CalcCastTime(), 0)));
                 need.Timer = std::string_view(entry.Source) == "update_ic" || std::string_view(entry.Source) == "health_pct";
+                // A SmartAI caster the party's damage (its last 5 s) kills before the cast is due starts no cast to kick.
+                if (need.Timer && sBotHealPredict->IsIncomingEnabled())
+                {
+                    BotHealPredict::Window const window = sBotHealPredict->Read(caster->GetGUID());
+                    uint64 const damage = window.FromFirstEvent ? window.Damage - std::min(window.Damage, window.FirstDamage) : window.Damage;
+                    if (window.CoveredMs >= 1000 && damage
+                        && double(caster->GetHealth()) * double(window.CoveredMs) < double(damage) * double(due))
+                        continue;
+                }
                 bool const seen = std::any_of(snapshot.Needs.begin(), snapshot.Needs.end(), [&](BotKickPlan::Need const& other)
                 {
                     return other.CastId.IsEmpty() && other.Caster == need.Caster && other.Spell == need.Spell;
