@@ -520,6 +520,10 @@ namespace BotHazard
         float BotY = 0.0f;
         float SpeedYd = 7.0f;           // the bot's run speed, yards a second
         float Clearance = 0.0f;         // the yards a spot keeps from the beam's edge
+        // The bot's own offset of its spots, so a pack that leaves together does not stand on one spot: radians farther
+        // behind the trailing edge or past the end bearing, and yards out from (or, negative, in toward) the caster.
+        float SpreadRad = 0.0f;
+        float SpreadYd = 0.0f;
     };
 
     enum class SweepPlace : uint8

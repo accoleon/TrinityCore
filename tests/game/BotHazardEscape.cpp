@@ -369,6 +369,17 @@ TEST_CASE("Sweep escape: a box beam standing at its start is left sideways behin
         behindOffered = behindOffered || (point.second < -7.0f && std::hypot(point.first - 70.0f, point.second) < 12.0f);
     CHECK(behindOffered);
 
+    // Two bots on one spot with their own spread leave for spots apart.
+    SweepQuery spread = query;
+    spread.SpreadRad = 0.28f;
+    spread.SpreadYd = 3.0f;
+    SweepEscapeResult const other = SweepEscape(spread);
+    REQUIRE_FALSE(other.Points.empty());
+    float apart = 1000.0f;
+    for (std::pair<float, float> const& point : other.Points)
+        apart = std::min(apart, std::hypot(point.first - first.first, point.second - first.second));
+    CHECK(apart > 2.5f);
+
     // A bot 30 yd out at 25 degrees ahead, the beam 1 s into its turn at run speed 7: the beam turns 13.6 degrees a second,
     // 7 yd a second at 30 yd, and catches the walk across; at 1.6 times the speed one walk clears.
     query.StartsInMs = 0;

@@ -2975,19 +2975,20 @@ BotHazard::SweepEscapeResult BotHazard::SweepEscape(SweepQuery const& query)
         }
         return false;
     };
-    float const behindAngle = std::max(p, 0.0f) - halfAt(r) - 0.02f;
-    std::pair<float, float> const behind = at(behindAngle, r);
-    std::pair<float, float> const out = at(u, outR);
+    float const spreadR = std::clamp(r + query.SpreadYd, SWEEP_MIN_RADIUS_YD, query.Reach);
+    float const behindAngle = std::max(p, 0.0f) - halfAt(spreadR) - 0.02f - query.SpreadRad;
+    std::pair<float, float> const behind = at(behindAngle, spreadR);
+    std::pair<float, float> const out = at(u - query.SpreadRad, outR + std::fabs(query.SpreadYd));
     // Behind it (across its start edge while it still stands there), past its end bearing at the bot's distance or nearer
     // the caster (a walk inward turns faster round it), or out past its reach: the shortest walk the beam does not catch.
     std::vector<std::pair<float, float>> candidates{ behind, out };
     for (float const fraction : { 1.0f, 0.9f, 0.8f, 0.7f, 0.6f, 0.5f, 0.4f })
     {
-        float const radius = r * fraction;
+        float const radius = spreadR * fraction;
         if (radius < SWEEP_MIN_RADIUS_YD && fraction < 1.0f)
             continue;
         for (float const past : { 0.05f, 0.3f })
-            candidates.push_back(at(query.TotalRad + halfAt(radius) + past, radius));
+            candidates.push_back(at(query.TotalRad + halfAt(radius) + past + query.SpreadRad, radius));
     }
     for (float const speedFactor : { 1.0f, SWEEP_SPEED_BOOST })
     {
@@ -3015,7 +3016,7 @@ BotHazard::SweepEscapeResult BotHazard::SweepEscape(SweepQuery const& query)
     result.Place = SweepPlace::Caught;
     result.RunSpeedClear = false;
     // Across the beam to just behind its trailing edge, or out past its reach, the shorter first.
-    float const acrossYd = r * std::max(u - behindAngle, 0.0f);
+    float const acrossYd = r * std::max(u - behindAngle, 0.0f) + std::fabs(spreadR - r);
     if (acrossYd <= outR - r)
     {
         result.Points.push_back(behind);

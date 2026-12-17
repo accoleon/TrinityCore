@@ -9219,6 +9219,9 @@ namespace
     constexpr uint32 BOT_HAZARD_REENTRY_HOLD_MS = 1000;
     // The group members an escape with no victim leans toward: those within this many yards of the bot.
     constexpr float BOT_HAZARD_TOWARD_GROUP_YD = 40.0f;
+    // A sweep escape's spot offset per bot: this many radians and yards a step (`BotHazard::SweepQuery::SpreadRad`).
+    constexpr float BOT_SWEEP_SPREAD_RAD = 0.07f;
+    constexpr float BOT_SWEEP_SPREAD_YD = 3.0f;
     // The farthest an encounter walk crosses a lasting ground area on its straight way out of it rather than escaping back.
     constexpr float BOT_HAZARD_CROSS_MAX_YD = 20.0f;
 
@@ -10256,6 +10259,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
             sweep.BotY = me->GetPositionY();
             sweep.SpeedYd = me->GetSpeed(MOVE_RUN);
             sweep.Clearance = BotHazard::COMBAT_SPOT_CLEARANCE;
+            // Each bot its own offset (five steps by its guid), so a pack that leaves together spreads over its spots.
+            uint32 const spreadStep = uint32(me->GetGUID().GetCounter() % 5);
+            sweep.SpreadRad = BOT_SWEEP_SPREAD_RAD * float(spreadStep);
+            sweep.SpreadYd = BOT_SWEEP_SPREAD_YD * float(int32(spreadStep % 3) - 1);
             BotHazard::SweepEscapeResult const sweepResult = BotHazard::SweepEscape(sweep);
             auto const logSweep = [&](float spotX, float spotY, bool usable)
             {
