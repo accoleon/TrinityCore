@@ -2002,7 +2002,13 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
             .UInt("retry_s", CONJURE_TAKE_RETRY_MS / 1000).Emit();
         // A use that gave nothing is not tried again at this gather (the 10 s retry walked the Den's healers
         // back to the Refreshment Table while the tank used the hub's Ethereal Pyre: 16-17 no_item rows each).
+        // Nor is another placed object that gives the same item: its use fails the same way (a Guardian druid in Bear
+        // Form gets no Conjured Mana Bun from any of a raid's Refreshment Tables), and the conjure hold would wait
+        // its bound out on the walks to each one.
         run.ConjureTaken.insert(key);
+        for (std::pair<ObjectGuid const, Run::ConjurePlacement> const& entry : run.ConjurePlaced)
+            if (entry.second.Item == take.Item)
+                run.ConjureTaken.insert(std::make_pair(guid, entry.second.Object));
         run.ConjureWalks.erase(walk);
         return false;
     }
@@ -11041,6 +11047,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     // on the map and awake. A member who is *attacked* still fights back: this
     // gates starting a fight, not defending in one, which is why the assist and
     // the rotation are left alone.
+    bool settleEnded = false;
     if (run.Entry)
     {
         EntrySettle settle;
@@ -11048,6 +11055,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
 
         if (settle.Ready)
         {
+            settleEnded = true;
             run.Entry = false;
             run.EntrySeen.clear();
             run.EntryLogMs = 0;
@@ -11076,6 +11084,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
 
             if (settleMs && run.EntrySinceMs && getMSTimeDiff(run.EntrySinceMs, now) >= settleMs)
             {
+                settleEnded = true;
                 run.Entry = false;
                 run.EntrySeen.clear();
                 run.EntryLogMs = 0;
@@ -11099,6 +11108,16 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
                 return PartyHoldDecision::Hold;
             }
         }
+    }
+
+    // The settle ended on this tick. The first-gather holds (`ConjureHolds`, `EntryQuestHolds`) stand down while the
+    // settle runs and were asked before it ended, so the walk and the pull wait for the next tick, where they are
+    // asked: otherwise the puller walks off the gather before the placers put down their objects and the members
+    // take from them.
+    if (settleEnded && !engaged && !bot->IsInCombat())
+    {
+        HoldAnchor(bot, movementOverridden);
+        return PartyHoldDecision::Hold;
     }
 
     // --- the human leash by distance ---------------------
