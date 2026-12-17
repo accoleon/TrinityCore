@@ -644,6 +644,9 @@ private:
         uint32 ChainWaitMs = 0;
         std::set<uint32> ChainsDone;   // bot-state: owner Run
         std::set<ObjectGuid> ChainSkipped;   // bot-state: owner Run
+        /// The chain's creatures in the gather's order (`bot_dungeon_pull_chain.ordinal`): the tank walks to the first of
+        /// them not fighting the party yet; a creature of the committed pack outside the chain comes after them, nearest first.
+        std::vector<ObjectGuid> ChainOrder;   // bot-state: owner Run
         /// The head the current pick chose for a ranged pull, and the creatures a ranged pull was tried on (each once).
         ObjectGuid RangedPullTarget;
         std::set<ObjectGuid> RangedPullDone;   // bot-state: owner Run

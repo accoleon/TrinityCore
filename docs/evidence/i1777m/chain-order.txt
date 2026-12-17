@@ -1,0 +1,133 @@
+chain   n paired          begin  nearest  ordinal     ref  ref in  order
+   11  14     14 ( 4195, -5121)      187      416     243     243  nearest (reference pulls [1, 3])
+         0 11000579 241816 (4217,-5141) ref pull 3 first    4.4 s pair 0.0 yd
+         1 11000585 241816 (4219,-5145) ref pull 3 first    4.4 s pair 0.0 yd
+         2 11000580 241816 (4214,-5146) ref pull 3 first    4.5 s pair 0.0 yd
+         3 11000593 245855 (4249,-5166) ref pull 1 first   27.5 s pair 61.6 yd
+         4 11000567 241809 (4265,-5154) ref pull 3 first    1.6 s pair 10.5 yd
+         5 11000551 241808 (4265,-5151) ref pull 1 first  244.4 s pair 8.3 yd
+         6 11000557 241809 (4265,-5148) ref pull 3 first    1.6 s pair 3.1 yd
+         7 11000562 241813 (4308,-5171) ref pull 1 first   16.3 s pair 0.0 yd
+         8 11000564 241813 (4313,-5171) ref pull 1 first   16.3 s pair 0.0 yd
+         9 11000592 241814 (4307,-5178) ref pull 1 first   16.3 s pair 0.0 yd
+        10 11000591 241814 (4307,-5181) ref pull 1 first   53.0 s pair 42.7 yd
+        11 11000553 241813 (4344,-5166) ref pull 1 first   21.2 s pair 3.0 yd
+        12 11000558 241813 (4351,-5163) ref pull 1 first   22.6 s pair 11.2 yd
+        13 11000566 241814 (4350,-5170) ref pull 1 first   25.1 s pair 10.2 yd
+   12   4      4 ( 4250, -4980)      183      202     185     185  nearest (reference pulls [1])
+         0 11000513 241813 (4263,-5003) ref pull 1 first    0.2 s pair 0.0 yd
+         1 11000510 241813 (4272,-5003) ref pull 1 first    0.0 s pair 0.0 yd
+         2 11000596 245752 (4289,-4958) ref pull 1 first   35.5 s pair 204.7 yd
+         3 11000540 241816 (4212,-5029) ref pull 1 first    7.9 s pair 110.6 yd
+   21  19     18 ( 4177, -4991)      232      410     245     245  nearest (reference pulls [2])
+         0 11000541 245855 (4179,-5021) no reference pair
+         1 11000529 241813 (4193,-5058) ref pull 2 first   45.9 s pair 5.7 yd
+         2 11000535 241814 (4190,-5061) ref pull 2 first   45.6 s pair 3.3 yd
+         3 11000505 241808 (4195,-5063) ref pull 2 first   46.0 s pair 6.6 yd
+         4 11000525 241809 (4196,-5068) ref pull 2 first   48.8 s pair 16.8 yd
+         5 11000530 241809 (4200,-5065) ref pull 2 first   49.4 s pair 23.1 yd
+         6 11000565 245855 (4167,-5071) ref pull 2 first   42.0 s pair 27.9 yd
+         7 11000594 241813 (4146,-5072) ref pull 2 first   10.8 s pair 0.0 yd
+         8 11000601 241814 (4144,-5072) ref pull 2 first   10.8 s pair 0.0 yd
+         9 11000600 241814 (4138,-5070) ref pull 2 first   15.9 s pair 18.9 yd
+        10 11000603 241813 (4140,-5080) ref pull 2 first   10.7 s pair 1.8 yd
+        11 11000622 241813 (4125,-5121) ref pull 2 first    2.9 s pair 0.0 yd
+        12 11000625 245855 (4120,-5124) ref pull 2 first    2.9 s pair 0.0 yd
+        13 11000620 241814 (4126,-5127) ref pull 2 first    1.9 s pair 0.0 yd
+        14 11000608 241809 (4160,-5154) ref pull 2 first    0.0 s pair 0.0 yd
+        15 11000613 241809 (4161,-5156) ref pull 2 first    0.0 s pair 0.0 yd
+        16 11000611 241809 (4164,-5158) ref pull 2 first    0.0 s pair 0.0 yd
+        17 11000618 241809 (4167,-5158) ref pull 2 first    0.0 s pair 0.0 yd
+        18 11000619 241808 (4165,-5153) ref pull 2 first    0.0 s pair 0.0 yd
+   51  21     19 ( 4242, -5401)      255      442     449     126  reference (reference pulls [5])
+         0 12195021 241813 (4263,-5488) ref pull 5 first   11.3 s pair 22.6 yd
+         1 12195003 241808 (4240,-5467) ref pull 5 first   11.6 s pair 14.3 yd
+         2 12195005 241809 (4208,-5470) ref pull 5 first   11.6 s pair 42.5 yd
+         3 12195008 241808 (4247,-5481) ref pull 5 first   11.6 s pair 8.3 yd
+         4 12195009 241808 (4232,-5494) ref pull 5 first   11.6 s pair 30.0 yd
+         5 12195011 241809 (4237,-5514) ref pull 5 first   11.6 s pair 43.5 yd
+         6 12195013 241809 (4222,-5484) ref pull 5 first   11.6 s pair 30.7 yd
+         7 12195028 241816 (4250,-5493) ref pull 5 first   11.6 s pair 19.2 yd
+         8 12195027 241814 (4246,-5488) no reference pair
+         9 12195006 241809 (4228,-5473) ref pull 5 first   11.6 s pair 18.0 yd
+        10 12195007 241809 (4235,-5469) ref pull 5 first   11.6 s pair 11.3 yd
+        11 12195010 241809 (4235,-5489) ref pull 5 first   11.6 s pair 13.6 yd
+        12 12195012 241809 (4246,-5482) ref pull 5 first   11.6 s pair 4.3 yd
+        13 12195016 241813 (4244,-5470) ref pull 5 first   11.6 s pair 10.6 yd
+        14 12195020 241813 (4263,-5455) ref pull 5 first   12.1 s pair 9.9 yd
+        15 12195004 241809 (4228,-5465) ref pull 5 first   12.1 s pair 21.0 yd
+        16 12195015 241814 (4234,-5458) no reference pair
+        17 12195017 241816 (4238,-5467) ref pull 5 first   12.6 s pair 14.8 yd
+        18 12195019 241814 (4261,-5456) ref pull 5 first   13.6 s pair 2.3 yd
+        19 12195089 241813 (4258,-5436) ref pull 5 first   15.0 s pair 4.4 yd
+        20 12195090 241813 (4245,-5431) ref pull 5 first   15.2 s pair 15.8 yd
+   52   5      0 ( 4160, -4999)        0        0       0       0  reference (reference pulls [])
+         0 11000501 241809 (4160,-4999) no reference pair
+         1 11000532 241808 (4162,-5004) no reference pair
+         2 11000519 241808 (4166,-4997) no reference pair
+         3 11000537 241809 (4162,-4992) no reference pair
+         4 11000517 241809 (4154,-5001) no reference pair
+   61  16     16 ( 4248, -5599)      202      265     410     203  reference (reference pulls [6])
+         0 12195022 241808 (4254,-5633) ref pull 6 first    0.7 s pair 5.4 yd
+         1 12195023 241809 (4253,-5629) ref pull 6 first    0.7 s pair 6.2 yd
+         2 12195024 241809 (4247,-5629) ref pull 6 first    0.7 s pair 13.1 yd
+         3 12195031 241808 (4292,-5619) ref pull 6 first    2.3 s pair 13.5 yd
+         4 12195034 241809 (4284,-5612) ref pull 6 first    2.3 s pair 6.5 yd
+         5 12195035 241809 (4299,-5633) ref pull 6 first    2.3 s pair 31.2 yd
+         6 12195032 241874 (4281,-5608) ref pull 6 first    2.6 s pair 0.2 yd
+         7 12195033 241874 (4284,-5611) ref pull 6 first    2.6 s pair 0.6 yd
+         8 12195041 241808 (4323,-5607) ref pull 6 first    4.9 s pair 11.5 yd
+         9 12195042 241809 (4313,-5602) ref pull 6 first    5.0 s pair 2.7 yd
+        10 12195043 241809 (4340,-5604) ref pull 6 first    5.1 s pair 29.3 yd
+        11 12195039 241911 (4310,-5619) ref pull 6 first    6.2 s pair 19.1 yd
+        12 12195040 241816 (4315,-5618) ref pull 6 first    6.3 s pair 20.4 yd
+        13 12195047 241874 (4336,-5636) ref pull 6 first    8.4 s pair 0.9 yd
+        14 12195049 241874 (4345,-5635) ref pull 6 first    8.5 s pair 7.6 yd
+        15 12195048 241874 (4343,-5621) ref pull 6 first    8.5 s pair 20.8 yd
+   62   4      3 ( 4422, -5578)       86       86     434     189  reference (reference pulls [6, 7])
+         0 12195053 241911 (4422,-5578) ref pull 6 first    0.0 s pair 201.5 yd
+         1 12195055 241911 (4432,-5574) ref pull 6 first    0.1 s pair 212.5 yd
+         2 12195054 241911 (4444,-5566) no reference pair
+         3 12195050 241874 (4387,-5590) ref pull 7 first    2.1 s pair 22.5 yd
+   71   7      5 ( 4441, -5501)      148      150     235      43  reference (reference pulls [7])
+         0 12195067 241876 (4468,-5490) ref pull 7 first   21.0 s pair 13.2 yd
+         1 12195066 241911 (4490,-5474) no reference pair
+         2 12195068 241876 (4502,-5487) no reference pair
+         3 12195069 241876 (4461,-5456) ref pull 7 first   21.6 s pair 33.9 yd
+         4 12195064 241874 (4441,-5471) ref pull 7 first   23.3 s pair 17.6 yd
+         5 12195062 241874 (4453,-5457) ref pull 7 first   23.4 s pair 0.5 yd
+         6 12195063 241874 (4460,-5458) ref pull 7 first   23.5 s pair 0.7 yd
+   72   4      4 ( 4416, -5560)       63       63     174      43  reference (reference pulls [7])
+         0 12195052 241872 (4408,-5531) ref pull 7 first    2.3 s pair 6.3 yd
+         1 12195056 241911 (4422,-5514) ref pull 7 first    4.1 s pair 19.1 yd
+         2 12195057 241872 (4433,-5512) ref pull 7 first    4.1 s pair 4.8 yd
+         3 12195058 241876 (4433,-5515) ref pull 7 first    4.1 s pair 9.6 yd
+   81  13     12 ( 4464, -5453)      248      345     240     187  nearest (reference pulls [8])
+         0 12195072 241872 (4480,-5427) ref pull 8 first    0.0 s pair 17.3 yd
+         1 12195071 241872 (4483,-5395) ref pull 8 first    0.0 s pair 16.2 yd
+         2 12195075 241876 (4496,-5383) ref pull 8 first   12.0 s pair 26.8 yd
+         3 12195074 241911 (4509,-5389) ref pull 8 first    2.4 s pair 15.9 yd
+         4 12195083 241872 (4518,-5374) ref pull 8 first   18.5 s pair 18.7 yd
+         5 12195082 241872 (4543,-5381) ref pull 8 first   21.2 s pair 10.1 yd
+         6 12195081 241874 (4547,-5388) ref pull 8 first   21.2 s pair 18.7 yd
+         7 12195080 241874 (4553,-5379) ref pull 8 first   21.2 s pair 18.0 yd
+         8 12195084 241911 (4513,-5335) ref pull 8 first    6.9 s pair 6.1 yd
+         9 12195086 241869 (4508,-5330) ref pull 8 first    6.9 s pair 4.0 yd
+        10 12195085 241876 (4503,-5328) no reference pair
+        11 12195077 241874 (4486,-5368) ref pull 8 first    3.7 s pair 1.2 yd
+        12 12195078 241874 (4484,-5371) ref pull 8 first    3.7 s pair 1.1 yd
+  111   3      3 ( 4617, -4894)        0        0     436      16  reference (reference pulls [11])
+         0 11000468 245143 (4617,-4894) ref pull 11 first    0.0 s pair 0.0 yd
+         1 11000493 245139 (4620,-4899) ref pull 11 first    0.0 s pair 0.0 yd
+         2 11000452 245139 (4619,-4888) ref pull 11 first    1.4 s pair 0.0 yd
+  112   3      3 ( 4788, -4875)       94       94     630     190  reference (reference pulls [11])
+         0 11000483 245146 (4777,-4874) ref pull 11 first    3.1 s pair 107.5 yd
+         1 11000460 245139 (4818,-4869) ref pull 11 first   16.7 s pair 0.0 yd
+         2 11000470 245139 (4859,-4864) ref pull 11 first   74.5 s pair 0.0 yd
+  113   3      3 ( 4935, -4851)        0        0     599      14  reference (reference pulls [11])
+         0 11000482 245146 (4935,-4851) ref pull 11 first   77.1 s pair 37.3 yd
+         1 11000481 245139 (4940,-4855) ref pull 11 first   77.1 s pair 37.3 yd
+         2 11000486 245146 (4935,-4859) ref pull 11 first   77.1 s pair 37.1 yd
+  114   2      2 ( 4695, -4884)        0        0     480       3  reference (reference pulls [11])
+         0 11000645 245145 (4695,-4884) ref pull 11 first    9.5 s pair 45.3 yd
+         1 11000643 245190 (4695,-4887) ref pull 11 first   10.6 s pair 47.3 yd

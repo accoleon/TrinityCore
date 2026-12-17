@@ -1,0 +1,3918 @@
+{
+ "report": "LGJvDXd9Y24gfBR7",
+ "fight": 4,
+ "ranking_encounter": 12825,
+ "rank_in_keystone": 1,
+ "keystone": 2,
+ "affixes": [
+  165
+ ],
+ "keystone_bonus": 3,
+ "keystone_time_ms": 994282,
+ "duration_s": 1002.611,
+ "average_item_level": 302.20001220703125,
+ "players": [
+  {
+   "spec": "Druid-Restoration",
+   "damage": 8493348
+  },
+  {
+   "spec": "Mage-Arcane",
+   "damage": 108083734
+  },
+  {
+   "spec": "Paladin-Retribution",
+   "damage": 286491976
+  },
+  {
+   "spec": "DemonHunter-Vengeance",
+   "damage": 76529194
+  },
+  {
+   "spec": "DemonHunter-Devourer",
+   "damage": 41270969
+  }
+ ],
+ "pulls": [
+  {
+   "id": 1,
+   "name": "Spirit of Hunger",
+   "boss": 0,
+   "kill": false,
+   "start_ms": 23509,
+   "dur_s": 78.628,
+   "enemies": [
+    {
+     "actor": 146,
+     "instance": 1,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 11.512,
+     "death_s": 34.942,
+     "damage": 881342,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 511460,
+     "y": 431997
+    },
+    {
+     "actor": 146,
+     "instance": 2,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 11.889,
+     "death_s": 36.85,
+     "damage": 965265,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 511356,
+     "y": 431472
+    },
+    {
+     "actor": 138,
+     "instance": 2,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 138,
+     "instance": 3,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 11.889,
+     "death_s": 60.234,
+     "damage": 5089874,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 511712,
+     "y": 431525
+    },
+    {
+     "actor": 138,
+     "instance": 4,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 138,
+     "instance": 5,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 138,
+     "instance": 6,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 143.946,
+     "death_s": null,
+     "damage": 3956226,
+     "absorbed": 0,
+     "maxhp": 3990825,
+     "x": 506363,
+     "y": 418829
+    },
+    {
+     "actor": 138,
+     "instance": 7,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 244.415,
+     "death_s": null,
+     "damage": 3786302,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 514525,
+     "y": 427139
+    },
+    {
+     "actor": 138,
+     "instance": 8,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 97.957,
+     "death_s": null,
+     "damage": 3790031,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 515272,
+     "y": 416485
+    },
+    {
+     "actor": 140,
+     "instance": 1,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 16.292,
+     "death_s": 75.23,
+     "damage": 4877506,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 517767,
+     "y": 430656
+    },
+    {
+     "actor": 140,
+     "instance": 2,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 53.047,
+     "death_s": 78.628,
+     "damage": 4141380,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 513982,
+     "y": 431747
+    },
+    {
+     "actor": 140,
+     "instance": 3,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 99.856,
+     "death_s": null,
+     "damage": 2961816,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 512735,
+     "y": 412563
+    },
+    {
+     "actor": 140,
+     "instance": 4,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 25.144,
+     "death_s": 67.457,
+     "damage": 4556981,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 516664,
+     "y": 434085
+    },
+    {
+     "actor": 136,
+     "instance": 1,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 8.425,
+     "death_s": 59.843,
+     "damage": 4260705,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 503818,
+     "y": 432377
+    },
+    {
+     "actor": 136,
+     "instance": 2,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 0.0,
+     "death_s": 53.172,
+     "damage": 4437298,
+     "absorbed": 0,
+     "maxhp": 3470283,
+     "x": 500279,
+     "y": 427204
+    },
+    {
+     "actor": 136,
+     "instance": 3,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 3.398,
+     "death_s": 54.428,
+     "damage": 4588356,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 501251,
+     "y": 434709
+    },
+    {
+     "actor": 136,
+     "instance": 4,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 33.5,
+     "death_s": 48.235,
+     "damage": 3800482,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 515324,
+     "y": 432637
+    },
+    {
+     "actor": 136,
+     "instance": 5,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 7.863,
+     "death_s": 56.655,
+     "damage": 4293562,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 506474,
+     "y": 431714
+    },
+    {
+     "actor": 136,
+     "instance": 6,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 0.158,
+     "death_s": 52.044,
+     "damage": 4366630,
+     "absorbed": 0,
+     "maxhp": 3470283,
+     "x": 500330,
+     "y": 426287
+    },
+    {
+     "actor": 136,
+     "instance": 7,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 143.86,
+     "death_s": null,
+     "damage": 3411771,
+     "absorbed": 0,
+     "maxhp": 3470283,
+     "x": 506068,
+     "y": 418813
+    },
+    {
+     "actor": 136,
+     "instance": 8,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 22.58,
+     "death_s": 55.692,
+     "damage": 4378933,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 516467,
+     "y": 433975
+    },
+    {
+     "actor": 136,
+     "instance": 9,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 16.292,
+     "death_s": 55.156,
+     "damage": 4461378,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 517078,
+     "y": 430789
+    },
+    {
+     "actor": 136,
+     "instance": 10,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 21.196,
+     "death_s": 52.702,
+     "damage": 4447020,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 516722,
+     "y": 434175
+    },
+    {
+     "actor": 136,
+     "instance": 11,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 16.292,
+     "death_s": 53.172,
+     "damage": 4433447,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 517068,
+     "y": 431287
+    },
+    {
+     "actor": 136,
+     "instance": 12,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 108.755,
+     "death_s": null,
+     "damage": 3468124,
+     "absorbed": 0,
+     "maxhp": 3470283,
+     "x": 507183,
+     "y": 414551
+    },
+    {
+     "actor": 136,
+     "instance": 13,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 108.705,
+     "death_s": null,
+     "damage": 3420146,
+     "absorbed": 0,
+     "maxhp": 3470283,
+     "x": 508030,
+     "y": 413875
+    },
+    {
+     "actor": 136,
+     "instance": 14,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 100.855,
+     "death_s": null,
+     "damage": 3293448,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 512103,
+     "y": 412470
+    },
+    {
+     "actor": 142,
+     "instance": 1,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": 7.863,
+     "death_s": 57.86,
+     "damage": 4016129,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 506839,
+     "y": 431499
+    },
+    {
+     "actor": 142,
+     "instance": 2,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": 12.887,
+     "death_s": 54.133,
+     "damage": 4001027,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 512143,
+     "y": 431526
+    },
+    {
+     "actor": 142,
+     "instance": 3,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": 12.887,
+     "death_s": 56.62,
+     "damage": 4113145,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 512005,
+     "y": 431129
+    },
+    {
+     "actor": 139,
+     "instance": 1,
+     "entry": 245752,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": 35.483,
+     "death_s": 54.848,
+     "damage": 3456665,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 515993,
+     "y": 432485
+    },
+    {
+     "actor": 141,
+     "instance": 1,
+     "entry": 245855,
+     "name": "Spirit of Hunger",
+     "first_hit_s": 100.855,
+     "death_s": null,
+     "damage": 5246551,
+     "absorbed": 0,
+     "maxhp": 4945153,
+     "x": 512418,
+     "y": 411985
+    },
+    {
+     "actor": 141,
+     "instance": 2,
+     "entry": 245855,
+     "name": "Spirit of Hunger",
+     "first_hit_s": 27.495,
+     "death_s": 45.844,
+     "damage": 6320060,
+     "absorbed": 0,
+     "maxhp": 4945153,
+     "x": 513060,
+     "y": 429950
+    },
+    {
+     "actor": 147,
+     "instance": 1,
+     "entry": 245567,
+     "name": "Starvation Effigy",
+     "first_hit_s": 37.01,
+     "death_s": 44.361,
+     "damage": 415640,
+     "absorbed": 0,
+     "maxhp": 428580,
+     "x": 518034,
+     "y": 432684
+    }
+   ],
+   "kill_order": [
+    [
+     241809,
+     1,
+     34.942
+    ],
+    [
+     241809,
+     2,
+     36.85
+    ],
+    [
+     245567,
+     1,
+     44.361
+    ],
+    [
+     245855,
+     2,
+     45.844
+    ],
+    [
+     241813,
+     4,
+     48.235
+    ],
+    [
+     241813,
+     6,
+     52.044
+    ],
+    [
+     241813,
+     10,
+     52.702
+    ],
+    [
+     241813,
+     2,
+     53.172
+    ],
+    [
+     241813,
+     11,
+     53.172
+    ],
+    [
+     241816,
+     2,
+     54.133
+    ],
+    [
+     241813,
+     3,
+     54.428
+    ],
+    [
+     245752,
+     1,
+     54.848
+    ],
+    [
+     241813,
+     9,
+     55.156
+    ],
+    [
+     241813,
+     8,
+     55.692
+    ],
+    [
+     241816,
+     3,
+     56.62
+    ],
+    [
+     241813,
+     5,
+     56.655
+    ],
+    [
+     241816,
+     1,
+     57.86
+    ],
+    [
+     241813,
+     1,
+     59.843
+    ],
+    [
+     241808,
+     3,
+     60.234
+    ],
+    [
+     241814,
+     4,
+     67.457
+    ],
+    [
+     241814,
+     1,
+     75.23
+    ],
+    [
+     241814,
+     2,
+     78.628
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Spirit of Hunger",
+   "boss": 0,
+   "kill": false,
+   "start_ms": 121466,
+   "dur_s": 72.841,
+   "enemies": [
+    {
+     "actor": 146,
+     "instance": 3,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 0.0,
+     "death_s": 13.077,
+     "damage": 786670,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 515355,
+     "y": 415997
+    },
+    {
+     "actor": 146,
+     "instance": 4,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 0.001,
+     "death_s": 13.859,
+     "damage": 767904,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 515827,
+     "y": 416430
+    },
+    {
+     "actor": 146,
+     "instance": 5,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 0.001,
+     "death_s": 13.534,
+     "damage": 787470,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 515760,
+     "y": 416727
+    },
+    {
+     "actor": 146,
+     "instance": 6,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 0.001,
+     "death_s": 13.695,
+     "damage": 783848,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 515601,
+     "y": 416077
+    },
+    {
+     "actor": 146,
+     "instance": 7,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 48.809,
+     "death_s": 57.195,
+     "damage": 792034,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 506855,
+     "y": 417918
+    },
+    {
+     "actor": 146,
+     "instance": 8,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 49.353,
+     "death_s": 57.514,
+     "damage": 816187,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 506957,
+     "y": 417724
+    },
+    {
+     "actor": 138,
+     "instance": 6,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 45.989,
+     "death_s": 72.815,
+     "damage": 3956226,
+     "absorbed": 0,
+     "maxhp": 3990825,
+     "x": 506363,
+     "y": 418829
+    },
+    {
+     "actor": 138,
+     "instance": 7,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 146.458,
+     "death_s": null,
+     "damage": 3786302,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 514525,
+     "y": 427139
+    },
+    {
+     "actor": 138,
+     "instance": 8,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 0.0,
+     "death_s": 28.107,
+     "damage": 3790031,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 515272,
+     "y": 416485
+    },
+    {
+     "actor": 140,
+     "instance": 3,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 1.899,
+     "death_s": 40.054,
+     "damage": 2961816,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 512735,
+     "y": 412563
+    },
+    {
+     "actor": 140,
+     "instance": 4,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": -72.813,
+     "death_s": null,
+     "damage": 4556981,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 516664,
+     "y": 434085
+    },
+    {
+     "actor": 140,
+     "instance": 5,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 10.798,
+     "death_s": 40.7,
+     "damage": 3016789,
+     "absorbed": 0,
+     "maxhp": 3123255,
+     "x": 507184,
+     "y": 414350
+    },
+    {
+     "actor": 140,
+     "instance": 6,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 15.921,
+     "death_s": 32.373,
+     "damage": 3119880,
+     "absorbed": 0,
+     "maxhp": 3123255,
+     "x": 508852,
+     "y": 413564
+    },
+    {
+     "actor": 140,
+     "instance": 7,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 45.591,
+     "death_s": 72.841,
+     "damage": 3098903,
+     "absorbed": 0,
+     "maxhp": 3123255,
+     "x": 506282,
+     "y": 418701
+    },
+    {
+     "actor": 136,
+     "instance": 7,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 45.903,
+     "death_s": 72.819,
+     "damage": 3411771,
+     "absorbed": 0,
+     "maxhp": 3470283,
+     "x": 506068,
+     "y": 418813
+    },
+    {
+     "actor": 136,
+     "instance": 8,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": -75.377,
+     "death_s": null,
+     "damage": 4378933,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 516467,
+     "y": 433975
+    },
+    {
+     "actor": 136,
+     "instance": 9,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": -81.665,
+     "death_s": null,
+     "damage": 4461378,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 517078,
+     "y": 430789
+    },
+    {
+     "actor": 136,
+     "instance": 10,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": -76.761,
+     "death_s": null,
+     "damage": 4447020,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 516722,
+     "y": 434175
+    },
+    {
+     "actor": 136,
+     "instance": 11,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": -81.665,
+     "death_s": null,
+     "damage": 4433447,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 517068,
+     "y": 431287
+    },
+    {
+     "actor": 136,
+     "instance": 12,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 10.798,
+     "death_s": 37.818,
+     "damage": 3468124,
+     "absorbed": 0,
+     "maxhp": 3470283,
+     "x": 507183,
+     "y": 414551
+    },
+    {
+     "actor": 136,
+     "instance": 13,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 10.748,
+     "death_s": 36.304,
+     "damage": 3420146,
+     "absorbed": 0,
+     "maxhp": 3470283,
+     "x": 508030,
+     "y": 413875
+    },
+    {
+     "actor": 136,
+     "instance": 14,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 2.898,
+     "death_s": 32.697,
+     "damage": 3293448,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 512103,
+     "y": 412470
+    },
+    {
+     "actor": 141,
+     "instance": 1,
+     "entry": 245855,
+     "name": "Spirit of Hunger",
+     "first_hit_s": 2.898,
+     "death_s": 28.019,
+     "damage": 5246551,
+     "absorbed": 0,
+     "maxhp": 4945153,
+     "x": 512418,
+     "y": 411985
+    },
+    {
+     "actor": 141,
+     "instance": 2,
+     "entry": 245855,
+     "name": "Spirit of Hunger",
+     "first_hit_s": -70.462,
+     "death_s": null,
+     "damage": 6320060,
+     "absorbed": 0,
+     "maxhp": 4945153,
+     "x": 513060,
+     "y": 429950
+    },
+    {
+     "actor": 141,
+     "instance": 3,
+     "entry": 245855,
+     "name": "Spirit of Hunger",
+     "first_hit_s": 42.019,
+     "death_s": 66.451,
+     "damage": 5185373,
+     "absorbed": 0,
+     "maxhp": 4945153,
+     "x": 509339,
+     "y": 414979
+    },
+    {
+     "actor": 147,
+     "instance": 2,
+     "entry": 245567,
+     "name": "Starvation Effigy",
+     "first_hit_s": 10.528,
+     "death_s": 14.621,
+     "damage": 428229,
+     "absorbed": 0,
+     "maxhp": 428580,
+     "x": 511877,
+     "y": 413581
+    },
+    {
+     "actor": 147,
+     "instance": 3,
+     "entry": 245567,
+     "name": "Starvation Effigy",
+     "first_hit_s": 46.714,
+     "death_s": 49.519,
+     "damage": 402098,
+     "absorbed": 0,
+     "maxhp": 428580,
+     "x": 509076,
+     "y": 415291
+    }
+   ],
+   "kill_order": [
+    [
+     241809,
+     3,
+     13.077
+    ],
+    [
+     241809,
+     5,
+     13.534
+    ],
+    [
+     241809,
+     6,
+     13.695
+    ],
+    [
+     241809,
+     4,
+     13.859
+    ],
+    [
+     245567,
+     2,
+     14.621
+    ],
+    [
+     245855,
+     1,
+     28.019
+    ],
+    [
+     241808,
+     8,
+     28.107
+    ],
+    [
+     241814,
+     6,
+     32.373
+    ],
+    [
+     241813,
+     14,
+     32.697
+    ],
+    [
+     241813,
+     13,
+     36.304
+    ],
+    [
+     241813,
+     12,
+     37.818
+    ],
+    [
+     241814,
+     3,
+     40.054
+    ],
+    [
+     241814,
+     5,
+     40.7
+    ],
+    [
+     245567,
+     3,
+     49.519
+    ],
+    [
+     241809,
+     7,
+     57.195
+    ],
+    [
+     241809,
+     8,
+     57.514
+    ],
+    [
+     245855,
+     3,
+     66.451
+    ],
+    [
+     241808,
+     6,
+     72.815
+    ],
+    [
+     241813,
+     7,
+     72.819
+    ],
+    [
+     241814,
+     7,
+     72.841
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Territorial Matriarch",
+   "boss": 0,
+   "kill": false,
+   "start_ms": 266358,
+   "dur_s": 21.456,
+   "enemies": [
+    {
+     "actor": 146,
+     "instance": 9,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 1.565,
+     "death_s": null,
+     "damage": 772219,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 514526,
+     "y": 427091
+    },
+    {
+     "actor": 146,
+     "instance": 10,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 1.566,
+     "death_s": null,
+     "damage": 790905,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 514625,
+     "y": 426780
+    },
+    {
+     "actor": 138,
+     "instance": 7,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 1.566,
+     "death_s": null,
+     "damage": 3786302,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 514525,
+     "y": 427139
+    },
+    {
+     "actor": 142,
+     "instance": 4,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": 4.386,
+     "death_s": null,
+     "damage": 2948761,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 514542,
+     "y": 421879
+    },
+    {
+     "actor": 142,
+     "instance": 5,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": 4.386,
+     "death_s": null,
+     "damage": 2965034,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 514116,
+     "y": 421664
+    },
+    {
+     "actor": 142,
+     "instance": 6,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": 4.472,
+     "death_s": null,
+     "damage": 2959967,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 514568,
+     "y": 421422
+    }
+   ],
+   "kill_order": []
+  },
+  {
+   "id": 4,
+   "name": "The Hoardmonger",
+   "boss": 3207,
+   "kill": true,
+   "start_ms": 287819,
+   "dur_s": 89.226,
+   "enemies": [
+    {
+     "actor": 146,
+     "instance": 9,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": -19.896,
+     "death_s": 7.694,
+     "damage": 772219,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 514526,
+     "y": 427091
+    },
+    {
+     "actor": 146,
+     "instance": 10,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": -19.895,
+     "death_s": 6.389,
+     "damage": 790905,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 514625,
+     "y": 426780
+    },
+    {
+     "actor": 138,
+     "instance": 1,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 138,
+     "instance": 2,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 138,
+     "instance": 3,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": -252.421,
+     "death_s": null,
+     "damage": 5089874,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 511712,
+     "y": 431525
+    },
+    {
+     "actor": 138,
+     "instance": 4,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 138,
+     "instance": 5,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 138,
+     "instance": 6,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": -120.364,
+     "death_s": null,
+     "damage": 3956226,
+     "absorbed": 0,
+     "maxhp": 3990825,
+     "x": 506363,
+     "y": 418829
+    },
+    {
+     "actor": 138,
+     "instance": 7,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": -19.895,
+     "death_s": 25.971,
+     "damage": 3786302,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 514525,
+     "y": 427139
+    },
+    {
+     "actor": 144,
+     "instance": 1,
+     "entry": 241812,
+     "name": "The Hoardmonger",
+     "first_hit_s": 0.237,
+     "death_s": 89.256,
+     "damage": 24291974,
+     "absorbed": 0,
+     "maxhp": 24291978,
+     "x": 524871,
+     "y": 424228
+    },
+    {
+     "actor": 142,
+     "instance": 4,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": -17.075,
+     "death_s": 22.487,
+     "damage": 2948761,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 514542,
+     "y": 421879
+    },
+    {
+     "actor": 142,
+     "instance": 5,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": -17.075,
+     "death_s": 18.322,
+     "damage": 2965034,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 514116,
+     "y": 421664
+    },
+    {
+     "actor": 142,
+     "instance": 6,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": -16.989,
+     "death_s": 16.762,
+     "damage": 2959967,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 514568,
+     "y": 421422
+    }
+   ],
+   "kill_order": [
+    [
+     241809,
+     10,
+     6.389
+    ],
+    [
+     241809,
+     9,
+     7.694
+    ],
+    [
+     241816,
+     6,
+     16.762
+    ],
+    [
+     241816,
+     5,
+     18.322
+    ],
+    [
+     241816,
+     4,
+     22.487
+    ],
+    [
+     241808,
+     7,
+     25.971
+    ],
+    [
+     241812,
+     1,
+     89.256
+    ]
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Territorial Matriarch",
+   "boss": 0,
+   "kill": false,
+   "start_ms": 393886,
+   "dur_s": 50.462,
+   "enemies": [
+    {
+     "actor": 146,
+     "instance": 11,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 11.647,
+     "death_s": 28.923,
+     "damage": 1206542,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 547362,
+     "y": 425320
+    },
+    {
+     "actor": 146,
+     "instance": 12,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 11.648,
+     "death_s": 29.181,
+     "damage": 1233720,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 547654,
+     "y": 424279
+    },
+    {
+     "actor": 146,
+     "instance": 13,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 12.144,
+     "death_s": 26.449,
+     "damage": 1143003,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 547326,
+     "y": 424757
+    },
+    {
+     "actor": 146,
+     "instance": 14,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 11.647,
+     "death_s": 29.286,
+     "damage": 1214697,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 547267,
+     "y": 425055
+    },
+    {
+     "actor": 146,
+     "instance": 15,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 11.647,
+     "death_s": 31.038,
+     "damage": 1292163,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 547271,
+     "y": 425054
+    },
+    {
+     "actor": 146,
+     "instance": 16,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 11.648,
+     "death_s": 26.588,
+     "damage": 1152251,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 547769,
+     "y": 424259
+    },
+    {
+     "actor": 146,
+     "instance": 17,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 11.648,
+     "death_s": 28.591,
+     "damage": 1233565,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 547930,
+     "y": 424297
+    },
+    {
+     "actor": 146,
+     "instance": 18,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 11.648,
+     "death_s": 29.082,
+     "damage": 1231387,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 547596,
+     "y": 424530
+    },
+    {
+     "actor": 138,
+     "instance": 9,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 11.647,
+     "death_s": 50.462,
+     "damage": 5341423,
+     "absorbed": 0,
+     "maxhp": 3990825,
+     "x": 547306,
+     "y": 425354
+    },
+    {
+     "actor": 138,
+     "instance": 10,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 11.647,
+     "death_s": 33.116,
+     "damage": 4912464,
+     "absorbed": 0,
+     "maxhp": 3990825,
+     "x": 547405,
+     "y": 425255
+    },
+    {
+     "actor": 138,
+     "instance": 11,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 11.647,
+     "death_s": 48.708,
+     "damage": 5445045,
+     "absorbed": 0,
+     "maxhp": 3990825,
+     "x": 547461,
+     "y": 425168
+    },
+    {
+     "actor": 138,
+     "instance": 12,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 70.204,
+     "death_s": null,
+     "damage": 3218529,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 561405,
+     "y": 427977
+    },
+    {
+     "actor": 138,
+     "instance": 13,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 72.794,
+     "death_s": null,
+     "damage": 3789798,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 560180,
+     "y": 431300
+    },
+    {
+     "actor": 138,
+     "instance": 14,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 68.582,
+     "death_s": null,
+     "damage": 3976115,
+     "absorbed": 0,
+     "maxhp": 3990825,
+     "x": 563793,
+     "y": 425366
+    },
+    {
+     "actor": 138,
+     "instance": 15,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 140,
+     "instance": 8,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 4.692,
+     "death_s": 46.924,
+     "damage": 3288131,
+     "absorbed": 0,
+     "maxhp": 3123255,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 140,
+     "instance": 9,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 7.56,
+     "death_s": 40.186,
+     "damage": 4332226,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 140,
+     "instance": 10,
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_hit_s": 13.624,
+     "death_s": 38.336,
+     "damage": 4315363,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 545755,
+     "y": 425904
+    },
+    {
+     "actor": 136,
+     "instance": 15,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 11.648,
+     "death_s": 47.732,
+     "damage": 4185158,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 547219,
+     "y": 425421
+    },
+    {
+     "actor": 136,
+     "instance": 16,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 15.169,
+     "death_s": 48.138,
+     "damage": 4587962,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 543143,
+     "y": 426064
+    },
+    {
+     "actor": 136,
+     "instance": 17,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 2.275,
+     "death_s": 50.204,
+     "damage": 4785662,
+     "absorbed": 0,
+     "maxhp": 3470283,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 136,
+     "instance": 18,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 15.027,
+     "death_s": 48.138,
+     "damage": 4723716,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 543739,
+     "y": 426235
+    },
+    {
+     "actor": 136,
+     "instance": 19,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 11.283,
+     "death_s": 48.708,
+     "damage": 4548798,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 546600,
+     "y": 425720
+    },
+    {
+     "actor": 136,
+     "instance": 20,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": 12.134,
+     "death_s": 41.466,
+     "damage": 4589387,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 546337,
+     "y": 425753
+    },
+    {
+     "actor": 136,
+     "instance": 21,
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 142,
+     "instance": 7,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": 12.612,
+     "death_s": 47.634,
+     "damage": 4350354,
+     "absorbed": 0,
+     "maxhp": 3123255,
+     "x": 546809,
+     "y": 425271
+    },
+    {
+     "actor": 142,
+     "instance": 8,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": 11.647,
+     "death_s": 47.634,
+     "damage": 3983536,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 547521,
+     "y": 425639
+    }
+   ],
+   "kill_order": [
+    [
+     241809,
+     13,
+     26.449
+    ],
+    [
+     241809,
+     16,
+     26.588
+    ],
+    [
+     241809,
+     17,
+     28.591
+    ],
+    [
+     241809,
+     11,
+     28.923
+    ],
+    [
+     241809,
+     18,
+     29.082
+    ],
+    [
+     241809,
+     12,
+     29.181
+    ],
+    [
+     241809,
+     14,
+     29.286
+    ],
+    [
+     241809,
+     15,
+     31.038
+    ],
+    [
+     241808,
+     10,
+     33.116
+    ],
+    [
+     241814,
+     10,
+     38.336
+    ],
+    [
+     241814,
+     9,
+     40.186
+    ],
+    [
+     241813,
+     20,
+     41.466
+    ],
+    [
+     241814,
+     8,
+     46.924
+    ],
+    [
+     241816,
+     7,
+     47.634
+    ],
+    [
+     241816,
+     8,
+     47.634
+    ],
+    [
+     241813,
+     15,
+     47.732
+    ],
+    [
+     241813,
+     16,
+     48.138
+    ],
+    [
+     241813,
+     18,
+     48.138
+    ],
+    [
+     241808,
+     11,
+     48.708
+    ],
+    [
+     241813,
+     19,
+     48.708
+    ],
+    [
+     241813,
+     17,
+     50.204
+    ],
+    [
+     241808,
+     9,
+     50.462
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Territorial Matriarch",
+   "boss": 0,
+   "kill": false,
+   "start_ms": 461743,
+   "dur_s": 42.941,
+   "enemies": [
+    {
+     "actor": 164,
+     "instance": 1,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 2.636,
+     "death_s": 33.2,
+     "damage": 2824694,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 560782,
+     "y": 428077
+    },
+    {
+     "actor": 164,
+     "instance": 2,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 2.636,
+     "death_s": 33.2,
+     "damage": 2830668,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 561132,
+     "y": 428338
+    },
+    {
+     "actor": 164,
+     "instance": 3,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 53.132,
+     "death_s": null,
+     "damage": 2963286,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 556768,
+     "y": 439175
+    },
+    {
+     "actor": 164,
+     "instance": 4,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 8.424,
+     "death_s": 32.243,
+     "damage": 2965637,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 563652,
+     "y": 433595
+    },
+    {
+     "actor": 164,
+     "instance": 5,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 53.158,
+     "death_s": null,
+     "damage": 2964906,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 556648,
+     "y": 439202
+    },
+    {
+     "actor": 164,
+     "instance": 6,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 8.537,
+     "death_s": 37.931,
+     "damage": 2980400,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 564128,
+     "y": 433683
+    },
+    {
+     "actor": 164,
+     "instance": 7,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 8.471,
+     "death_s": 34.242,
+     "damage": 2924519,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 563855,
+     "y": 433779
+    },
+    {
+     "actor": 164,
+     "instance": 8,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 74.409,
+     "death_s": null,
+     "damage": 2823231,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 545738,
+     "y": 445332
+    },
+    {
+     "actor": 164,
+     "instance": 9,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 68.085,
+     "death_s": null,
+     "damage": 2976899,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 552100,
+     "y": 447100
+    },
+    {
+     "actor": 164,
+     "instance": 10,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 67.419,
+     "death_s": null,
+     "damage": 2975171,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 552170,
+     "y": 447341
+    },
+    {
+     "actor": 164,
+     "instance": 11,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 68.294,
+     "death_s": null,
+     "damage": 2796595,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 552327,
+     "y": 448028
+    },
+    {
+     "actor": 164,
+     "instance": 12,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 74.348,
+     "death_s": null,
+     "damage": 2815658,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 546055,
+     "y": 445563
+    },
+    {
+     "actor": 146,
+     "instance": 19,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 0.725,
+     "death_s": 19.857,
+     "damage": 827206,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 563184,
+     "y": 425863
+    },
+    {
+     "actor": 146,
+     "instance": 20,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 0.725,
+     "death_s": 20.051,
+     "damage": 832846,
+     "absorbed": 0,
+     "maxhp": 832868,
+     "x": 564208,
+     "y": 424655
+    },
+    {
+     "actor": 146,
+     "instance": 21,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 2.347,
+     "death_s": 19.856,
+     "damage": 786673,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 561551,
+     "y": 427316
+    },
+    {
+     "actor": 146,
+     "instance": 22,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 2.347,
+     "death_s": 19.856,
+     "damage": 787087,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 561802,
+     "y": 428035
+    },
+    {
+     "actor": 146,
+     "instance": 23,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 4.989,
+     "death_s": 20.464,
+     "damage": 763806,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 560100,
+     "y": 431553
+    },
+    {
+     "actor": 146,
+     "instance": 24,
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_hit_s": 5.106,
+     "death_s": 20.182,
+     "damage": 790196,
+     "absorbed": 0,
+     "maxhp": 791224,
+     "x": 560293,
+     "y": 431028
+    },
+    {
+     "actor": 138,
+     "instance": 12,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 2.347,
+     "death_s": 25.214,
+     "damage": 3218529,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 561405,
+     "y": 427977
+    },
+    {
+     "actor": 138,
+     "instance": 13,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 4.937,
+     "death_s": 38.917,
+     "damage": 3789798,
+     "absorbed": 0,
+     "maxhp": 3791283,
+     "x": 560180,
+     "y": 431300
+    },
+    {
+     "actor": 138,
+     "instance": 14,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": 0.725,
+     "death_s": 32.243,
+     "damage": 3976115,
+     "absorbed": 0,
+     "maxhp": 3990825,
+     "x": 563793,
+     "y": 425366
+    },
+    {
+     "actor": 138,
+     "instance": 15,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 138,
+     "instance": 16,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 138,
+     "instance": 17,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 138,
+     "instance": 18,
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 165,
+     "instance": 1,
+     "entry": 241911,
+     "name": "Terra Rumbler",
+     "first_hit_s": 0.0,
+     "death_s": 38.425,
+     "damage": 3063684,
+     "absorbed": 1249302,
+     "maxhp": 3123255,
+     "x": 567566,
+     "y": 424602
+    },
+    {
+     "actor": 165,
+     "instance": 2,
+     "entry": 241911,
+     "name": "Terra Rumbler",
+     "first_hit_s": 0.071,
+     "death_s": 42.941,
+     "damage": 3119331,
+     "absorbed": 1249302,
+     "maxhp": 3123255,
+     "x": 568113,
+     "y": 424814
+    },
+    {
+     "actor": 165,
+     "instance": 3,
+     "entry": 241911,
+     "name": "Terra Rumbler",
+     "first_hit_s": 6.164,
+     "death_s": 31.066,
+     "damage": 3120305,
+     "absorbed": 624651,
+     "maxhp": 3123255,
+     "x": 563804,
+     "y": 430716
+    },
+    {
+     "actor": 142,
+     "instance": 9,
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_hit_s": 6.273,
+     "death_s": 34.242,
+     "damage": 3080911,
+     "absorbed": 0,
+     "maxhp": 3123255,
+     "x": 563813,
+     "y": 431137
+    }
+   ],
+   "kill_order": [
+    [
+     241809,
+     21,
+     19.856
+    ],
+    [
+     241809,
+     22,
+     19.856
+    ],
+    [
+     241809,
+     19,
+     19.857
+    ],
+    [
+     241809,
+     20,
+     20.051
+    ],
+    [
+     241809,
+     24,
+     20.182
+    ],
+    [
+     241809,
+     23,
+     20.464
+    ],
+    [
+     241808,
+     12,
+     25.214
+    ],
+    [
+     241911,
+     3,
+     31.066
+    ],
+    [
+     241874,
+     4,
+     32.243
+    ],
+    [
+     241808,
+     14,
+     32.243
+    ],
+    [
+     241874,
+     1,
+     33.2
+    ],
+    [
+     241874,
+     2,
+     33.2
+    ],
+    [
+     241874,
+     7,
+     34.242
+    ],
+    [
+     241816,
+     9,
+     34.242
+    ],
+    [
+     241874,
+     6,
+     37.931
+    ],
+    [
+     241911,
+     1,
+     38.425
+    ],
+    [
+     241808,
+     13,
+     38.917
+    ],
+    [
+     241911,
+     2,
+     42.941
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Frigid Mauler",
+   "boss": 0,
+   "kill": false,
+   "start_ms": 512797,
+   "dur_s": 56.188,
+   "enemies": [
+    {
+     "actor": 164,
+     "instance": 3,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 2.078,
+     "death_s": 44.414,
+     "damage": 2963286,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 556768,
+     "y": 439175
+    },
+    {
+     "actor": 164,
+     "instance": 4,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": -42.63,
+     "death_s": null,
+     "damage": 2965637,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 563652,
+     "y": 433595
+    },
+    {
+     "actor": 164,
+     "instance": 5,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 2.104,
+     "death_s": 45.645,
+     "damage": 2964906,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 556648,
+     "y": 439202
+    },
+    {
+     "actor": 164,
+     "instance": 6,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": -42.517,
+     "death_s": null,
+     "damage": 2980400,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 564128,
+     "y": 433683
+    },
+    {
+     "actor": 164,
+     "instance": 7,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": -42.583,
+     "death_s": null,
+     "damage": 2924519,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 563855,
+     "y": 433779
+    },
+    {
+     "actor": 164,
+     "instance": 8,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 23.355,
+     "death_s": 56.188,
+     "damage": 2823231,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 545738,
+     "y": 445332
+    },
+    {
+     "actor": 164,
+     "instance": 9,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 17.031,
+     "death_s": 55.449,
+     "damage": 2976899,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 552100,
+     "y": 447100
+    },
+    {
+     "actor": 164,
+     "instance": 10,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 16.365,
+     "death_s": 54.181,
+     "damage": 2975171,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 552170,
+     "y": 447341
+    },
+    {
+     "actor": 164,
+     "instance": 11,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 17.24,
+     "death_s": 44.49,
+     "damage": 2796595,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 552327,
+     "y": 448028
+    },
+    {
+     "actor": 164,
+     "instance": 12,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 23.294,
+     "death_s": 50.486,
+     "damage": 2815658,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 546055,
+     "y": 445563
+    },
+    {
+     "actor": 164,
+     "instance": 13,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 23.494,
+     "death_s": 52.383,
+     "damage": 2831267,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 545820,
+     "y": 445938
+    },
+    {
+     "actor": 164,
+     "instance": 14,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 68.279,
+     "death_s": null,
+     "damage": 2821276,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 537237,
+     "y": 448368
+    },
+    {
+     "actor": 164,
+     "instance": 15,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 68.352,
+     "death_s": null,
+     "damage": 2834969,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 536896,
+     "y": 448560
+    },
+    {
+     "actor": 164,
+     "instance": 16,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 85.827,
+     "death_s": null,
+     "damage": 2984262,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 537314,
+     "y": 453579
+    },
+    {
+     "actor": 164,
+     "instance": 17,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 85.827,
+     "death_s": null,
+     "damage": 2967813,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 537264,
+     "y": 453604
+    },
+    {
+     "actor": 164,
+     "instance": 18,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 164,
+     "instance": 19,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 85.827,
+     "death_s": null,
+     "damage": 2922836,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 537279,
+     "y": 453597
+    },
+    {
+     "actor": 166,
+     "instance": 1,
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_hit_s": 2.316,
+     "death_s": 40.301,
+     "damage": 3620494,
+     "absorbed": 0,
+     "maxhp": 3626446,
+     "x": 553480,
+     "y": 441343
+    },
+    {
+     "actor": 166,
+     "instance": 2,
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_hit_s": 4.11,
+     "death_s": 37.283,
+     "damage": 3594121,
+     "absorbed": 0,
+     "maxhp": 3626446,
+     "x": 551546,
+     "y": 443571
+    },
+    {
+     "actor": 165,
+     "instance": 4,
+     "entry": 241911,
+     "name": "Terra Rumbler",
+     "first_hit_s": 4.11,
+     "death_s": 55.912,
+     "damage": 2965565,
+     "absorbed": 1780254,
+     "maxhp": 2967092,
+     "x": 552033,
+     "y": 443968
+    },
+    {
+     "actor": 167,
+     "instance": 1,
+     "entry": 241876,
+     "name": "Glacial Revenant",
+     "first_hit_s": 4.11,
+     "death_s": 36.86,
+     "damage": 3122887,
+     "absorbed": 0,
+     "maxhp": 3131930,
+     "x": 551267,
+     "y": 444187
+    },
+    {
+     "actor": 167,
+     "instance": 2,
+     "entry": 241876,
+     "name": "Glacial Revenant",
+     "first_hit_s": 21.005,
+     "death_s": 52.021,
+     "damage": 3129856,
+     "absorbed": 0,
+     "maxhp": 3131930,
+     "x": 548986,
+     "y": 445513
+    },
+    {
+     "actor": 167,
+     "instance": 3,
+     "entry": 241876,
+     "name": "Glacial Revenant",
+     "first_hit_s": 21.606,
+     "death_s": 48.15,
+     "damage": 3131179,
+     "absorbed": 0,
+     "maxhp": 3131930,
+     "x": 548861,
+     "y": 445082
+    }
+   ],
+   "kill_order": [
+    [
+     241876,
+     1,
+     36.86
+    ],
+    [
+     241872,
+     2,
+     37.283
+    ],
+    [
+     241872,
+     1,
+     40.301
+    ],
+    [
+     241874,
+     3,
+     44.414
+    ],
+    [
+     241874,
+     11,
+     44.49
+    ],
+    [
+     241874,
+     5,
+     45.645
+    ],
+    [
+     241876,
+     3,
+     48.15
+    ],
+    [
+     241874,
+     12,
+     50.486
+    ],
+    [
+     241876,
+     2,
+     52.021
+    ],
+    [
+     241874,
+     13,
+     52.383
+    ],
+    [
+     241874,
+     10,
+     54.181
+    ],
+    [
+     241874,
+     9,
+     55.449
+    ],
+    [
+     241911,
+     4,
+     55.912
+    ],
+    [
+     241874,
+     8,
+     56.188
+    ]
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Avatar of Determination",
+   "boss": 0,
+   "kill": false,
+   "start_ms": 577416,
+   "dur_s": 59.165,
+   "enemies": [
+    {
+     "actor": 164,
+     "instance": 14,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 3.66,
+     "death_s": 33.809,
+     "damage": 2821276,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 537237,
+     "y": 448368
+    },
+    {
+     "actor": 164,
+     "instance": 15,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 3.733,
+     "death_s": 33.754,
+     "damage": 2834969,
+     "absorbed": 0,
+     "maxhp": 2835220,
+     "x": 536896,
+     "y": 448560
+    },
+    {
+     "actor": 164,
+     "instance": 16,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 21.208,
+     "death_s": 50.557,
+     "damage": 2984262,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 537314,
+     "y": 453579
+    },
+    {
+     "actor": 164,
+     "instance": 17,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 21.208,
+     "death_s": 54.191,
+     "damage": 2967813,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 537264,
+     "y": 453604
+    },
+    {
+     "actor": 164,
+     "instance": 18,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": null,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 164,
+     "instance": 19,
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_hit_s": 21.208,
+     "death_s": 51.517,
+     "damage": 2922836,
+     "absorbed": 0,
+     "maxhp": 2984443,
+     "x": 537279,
+     "y": 453597
+    },
+    {
+     "actor": 166,
+     "instance": 3,
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_hit_s": 0.0,
+     "death_s": 39.061,
+     "damage": 3617029,
+     "absorbed": 0,
+     "maxhp": 3626446,
+     "x": 541127,
+     "y": 448495
+    },
+    {
+     "actor": 166,
+     "instance": 4,
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_hit_s": 0.0,
+     "death_s": 36.85,
+     "damage": 3521672,
+     "absorbed": 0,
+     "maxhp": 3626446,
+     "x": 541367,
+     "y": 449029
+    },
+    {
+     "actor": 166,
+     "instance": 5,
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_hit_s": 18.454,
+     "death_s": 59.165,
+     "damage": 3816235,
+     "absorbed": 0,
+     "maxhp": 3817311,
+     "x": 537326,
+     "y": 453641
+    },
+    {
+     "actor": 166,
+     "instance": 6,
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_hit_s": 21.208,
+     "death_s": 56.274,
+     "damage": 3813106,
+     "absorbed": 0,
+     "maxhp": 3817311,
+     "x": 537433,
+     "y": 453564
+    },
+    {
+     "actor": 165,
+     "instance": 5,
+     "entry": 241911,
+     "name": "Terra Rumbler",
+     "first_hit_s": 2.4,
+     "death_s": 57.728,
+     "damage": 3094513,
+     "absorbed": 1873953,
+     "maxhp": 3123255,
+     "x": 540224,
+     "y": 451834
+    },
+    {
+     "actor": 165,
+     "instance": 6,
+     "entry": 241911,
+     "name": "Terra Rumbler",
+     "first_hit_s": 6.914,
+     "death_s": 57.379,
+     "damage": 2962860,
+     "absorbed": 1780254,
+     "maxhp": 2967092,
+     "x": 534061,
+     "y": 451364
+    },
+    {
+     "actor": 167,
+     "instance": 4,
+     "entry": 241876,
+     "name": "Glacial Revenant",
+     "first_hit_s": 2.548,
+     "death_s": 43.456,
+     "damage": 3296464,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 539626,
+     "y": 451980
+    },
+    {
+     "actor": 167,
+     "instance": 5,
+     "entry": 241876,
+     "name": "Glacial Revenant",
+     "first_hit_s": 12.046,
+     "death_s": 38.663,
+     "damage": 3131090,
+     "absorbed": 0,
+     "maxhp": 3131930,
+     "x": 536228,
+     "y": 451283
+    },
+    {
+     "actor": 169,
+     "instance": 1,
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_hit_s": 17.248,
+     "death_s": 19.522,
+     "damage": 159622,
+     "absorbed": 0,
+     "maxhp": 173514,
+     "x": 537386,
+     "y": 452555
+    },
+    {
+     "actor": 169,
+     "instance": 2,
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_hit_s": 17.349,
+     "death_s": 19.961,
+     "damage": 169734,
+     "absorbed": 0,
+     "maxhp": 173514,
+     "x": 537339,
+     "y": 452957
+    },
+    {
+     "actor": 169,
+     "instance": 3,
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_hit_s": 17.248,
+     "death_s": 19.522,
+     "damage": 168249,
+     "absorbed": 0,
+     "maxhp": 173514,
+     "x": 537502,
+     "y": 452412
+    },
+    {
+     "actor": 169,
+     "instance": 4,
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_hit_s": 17.348,
+     "death_s": 23.174,
+     "damage": 173086,
+     "absorbed": 0,
+     "maxhp": 173514,
+     "x": 537121,
+     "y": 453241
+    },
+    {
+     "actor": 169,
+     "instance": 5,
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_hit_s": 23.13,
+     "death_s": 26.339,
+     "damage": 167402,
+     "absorbed": 0,
+     "maxhp": 173514,
+     "x": 537213,
+     "y": 453978
+    },
+    {
+     "actor": 169,
+     "instance": 6,
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_hit_s": 36.893,
+     "death_s": 40.984,
+     "damage": 173249,
+     "absorbed": 0,
+     "maxhp": 173514,
+     "x": 537336,
+     "y": 453526
+    },
+    {
+     "actor": 169,
+     "instance": 7,
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_hit_s": 37.132,
+     "death_s": 41.399,
+     "damage": 160590,
+     "absorbed": 0,
+     "maxhp": 173514,
+     "x": 536708,
+     "y": 452593
+    },
+    {
+     "actor": 169,
+     "instance": 8,
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_hit_s": 36.893,
+     "death_s": 39.063,
+     "damage": 162510,
+     "absorbed": 0,
+     "maxhp": 173514,
+     "x": 537323,
+     "y": 453060
+    },
+    {
+     "actor": 169,
+     "instance": 9,
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_hit_s": 36.893,
+     "death_s": 47.961,
+     "damage": 173224,
+     "absorbed": 0,
+     "maxhp": 173514,
+     "x": 537270,
+     "y": 451979
+    },
+    {
+     "actor": 168,
+     "instance": 1,
+     "entry": 241869,
+     "name": "Avatar of Determination",
+     "first_hit_s": 6.852,
+     "death_s": 39.546,
+     "damage": 6581773,
+     "absorbed": 0,
+     "maxhp": 6593537,
+     "x": 533356,
+     "y": 450757
+    }
+   ],
+   "kill_order": [
+    [
+     246591,
+     1,
+     19.522
+    ],
+    [
+     246591,
+     3,
+     19.522
+    ],
+    [
+     246591,
+     2,
+     19.961
+    ],
+    [
+     246591,
+     4,
+     23.174
+    ],
+    [
+     246591,
+     5,
+     26.339
+    ],
+    [
+     241874,
+     15,
+     33.754
+    ],
+    [
+     241874,
+     14,
+     33.809
+    ],
+    [
+     241872,
+     4,
+     36.85
+    ],
+    [
+     241876,
+     5,
+     38.663
+    ],
+    [
+     241872,
+     3,
+     39.061
+    ],
+    [
+     246591,
+     8,
+     39.063
+    ],
+    [
+     241869,
+     1,
+     39.546
+    ],
+    [
+     246591,
+     6,
+     40.984
+    ],
+    [
+     246591,
+     7,
+     41.399
+    ],
+    [
+     241876,
+     4,
+     43.456
+    ],
+    [
+     246591,
+     9,
+     47.961
+    ],
+    [
+     241874,
+     16,
+     50.557
+    ],
+    [
+     241874,
+     19,
+     51.517
+    ],
+    [
+     241874,
+     17,
+     54.191
+    ],
+    [
+     241872,
+     6,
+     56.274
+    ],
+    [
+     241911,
+     6,
+     57.379
+    ],
+    [
+     241911,
+     5,
+     57.728
+    ],
+    [
+     241872,
+     5,
+     59.165
+    ]
+   ]
+  },
+  {
+   "id": 9,
+   "name": "The Winter Squall",
+   "boss": 0,
+   "kill": false,
+   "start_ms": 643411,
+   "dur_s": 4.6,
+   "enemies": [
+    {
+     "actor": 162,
+     "instance": 1,
+     "entry": 250478,
+     "name": "The Winter Squall",
+     "first_hit_s": 0.0,
+     "death_s": null,
+     "damage": 375344,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 530153,
+     "y": 451859
+    }
+   ],
+   "kill_order": []
+  },
+  {
+   "id": 10,
+   "name": "Sentinel of Winter",
+   "boss": 3208,
+   "kill": true,
+   "start_ms": 672504,
+   "dur_s": 50.412,
+   "enemies": [
+    {
+     "actor": 175,
+     "instance": 1,
+     "entry": 244759,
+     "name": "Fractured Shivercore",
+     "first_hit_s": 29.793,
+     "death_s": 35.381,
+     "damage": 860288,
+     "absorbed": 0,
+     "maxhp": 867571,
+     "x": 520077,
+     "y": 457791
+    },
+    {
+     "actor": 175,
+     "instance": 2,
+     "entry": 244759,
+     "name": "Fractured Shivercore",
+     "first_hit_s": 29.793,
+     "death_s": 33.57,
+     "damage": 826289,
+     "absorbed": 0,
+     "maxhp": 867571,
+     "x": 521422,
+     "y": 455109
+    },
+    {
+     "actor": 173,
+     "instance": 1,
+     "entry": 244100,
+     "name": "Sentinel of Winter",
+     "first_hit_s": 0.183,
+     "death_s": 50.431,
+     "damage": 21820667,
+     "absorbed": 0,
+     "maxhp": 21862781,
+     "x": 520981,
+     "y": 458622
+    }
+   ],
+   "kill_order": [
+    [
+     244759,
+     2,
+     33.57
+    ],
+    [
+     244759,
+     1,
+     35.381
+    ],
+    [
+     244100,
+     1,
+     50.431
+    ]
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Grizzled Warbringer",
+   "boss": 0,
+   "kill": false,
+   "start_ms": 753169,
+   "dur_s": 113.422,
+   "enemies": [
+    {
+     "actor": 186,
+     "instance": 1,
+     "entry": 245139,
+     "name": "Stormbound Mystic",
+     "first_hit_s": 0.001,
+     "death_s": 65.893,
+     "damage": 2923444,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 489914,
+     "y": 461963
+    },
+    {
+     "actor": 186,
+     "instance": 2,
+     "entry": 245139,
+     "name": "Stormbound Mystic",
+     "first_hit_s": 1.42,
+     "death_s": 68.619,
+     "damage": 2933202,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 488828,
+     "y": 461871
+    },
+    {
+     "actor": 186,
+     "instance": 3,
+     "entry": 245139,
+     "name": "Stormbound Mystic",
+     "first_hit_s": 16.735,
+     "death_s": 37.199,
+     "damage": 2955040,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 486931,
+     "y": 481793
+    },
+    {
+     "actor": 186,
+     "instance": 4,
+     "entry": 245139,
+     "name": "Stormbound Mystic",
+     "first_hit_s": 74.528,
+     "death_s": 99.195,
+     "damage": 2965371,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 486447,
+     "y": 485912
+    },
+    {
+     "actor": 186,
+     "instance": 5,
+     "entry": 245139,
+     "name": "Stormbound Mystic",
+     "first_hit_s": 77.123,
+     "death_s": 105.432,
+     "damage": 2952153,
+     "absorbed": 0,
+     "maxhp": 2967092,
+     "x": 485992,
+     "y": 490309
+    },
+    {
+     "actor": 183,
+     "instance": 1,
+     "entry": 245143,
+     "name": "Ruthless Totemcaller",
+     "first_hit_s": 0.0,
+     "death_s": 46.526,
+     "damage": 3293079,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 489410,
+     "y": 461732
+    },
+    {
+     "actor": 183,
+     "instance": 2,
+     "entry": 245143,
+     "name": "Ruthless Totemcaller",
+     "first_hit_s": 10.637,
+     "death_s": 40.32,
+     "damage": 3273669,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 487700,
+     "y": 474072
+    },
+    {
+     "actor": 183,
+     "instance": 3,
+     "entry": 245143,
+     "name": "Ruthless Totemcaller",
+     "first_hit_s": 10.637,
+     "death_s": 41.628,
+     "damage": 3295751,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 488257,
+     "y": 474160
+    },
+    {
+     "actor": 183,
+     "instance": 4,
+     "entry": 245143,
+     "name": "Ruthless Totemcaller",
+     "first_hit_s": 74.528,
+     "death_s": 107.056,
+     "damage": 3296499,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 485845,
+     "y": 485314
+    },
+    {
+     "actor": 183,
+     "instance": 5,
+     "entry": 245143,
+     "name": "Ruthless Totemcaller",
+     "first_hit_s": 74.528,
+     "death_s": 105.437,
+     "damage": 3289533,
+     "absorbed": 0,
+     "maxhp": 3296768,
+     "x": 487072,
+     "y": 485460
+    },
+    {
+     "actor": 182,
+     "instance": 1,
+     "entry": 245190,
+     "name": "Loyal Saberfang",
+     "first_hit_s": 10.637,
+     "death_s": 40.198,
+     "damage": 2600485,
+     "absorbed": 0,
+     "maxhp": 2637415,
+     "x": 488181,
+     "y": 474210
+    },
+    {
+     "actor": 182,
+     "instance": 2,
+     "entry": 245190,
+     "name": "Loyal Saberfang",
+     "first_hit_s": 16.735,
+     "death_s": 37.199,
+     "damage": 2624812,
+     "absorbed": 0,
+     "maxhp": 2637415,
+     "x": 486225,
+     "y": 481156
+    },
+    {
+     "actor": 182,
+     "instance": 3,
+     "entry": 245190,
+     "name": "Loyal Saberfang",
+     "first_hit_s": 16.789,
+     "death_s": 40.325,
+     "damage": 2632491,
+     "absorbed": 0,
+     "maxhp": 2637415,
+     "x": 487696,
+     "y": 481385
+    },
+    {
+     "actor": 182,
+     "instance": 4,
+     "entry": 245190,
+     "name": "Loyal Saberfang",
+     "first_hit_s": 74.528,
+     "death_s": 104.401,
+     "damage": 2628133,
+     "absorbed": 0,
+     "maxhp": 2637415,
+     "x": 486583,
+     "y": 485354
+    },
+    {
+     "actor": 180,
+     "instance": 1,
+     "entry": 245146,
+     "name": "Grizzled Warbringer",
+     "first_hit_s": 3.145,
+     "death_s": 40.194,
+     "damage": 5544177,
+     "absorbed": 0,
+     "maxhp": 5604507,
+     "x": 488839,
+     "y": 467072
+    },
+    {
+     "actor": 180,
+     "instance": 2,
+     "entry": 245146,
+     "name": "Grizzled Warbringer",
+     "first_hit_s": 77.122,
+     "death_s": 113.382,
+     "damage": 5537588,
+     "absorbed": 0,
+     "maxhp": 5604507,
+     "x": 485549,
+     "y": 489756
+    },
+    {
+     "actor": 180,
+     "instance": 3,
+     "entry": 245146,
+     "name": "Grizzled Warbringer",
+     "first_hit_s": 77.123,
+     "death_s": 105.018,
+     "damage": 5604373,
+     "absorbed": 0,
+     "maxhp": 5604507,
+     "x": 486501,
+     "y": 489864
+    },
+    {
+     "actor": 184,
+     "instance": 1,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 12.678,
+     "death_s": 15.56,
+     "damage": 318,
+     "absorbed": 0,
+     "maxhp": 6594,
+     "x": 489205,
+     "y": 466789
+    },
+    {
+     "actor": 184,
+     "instance": 2,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 21.232,
+     "death_s": 24.291,
+     "damage": 6188,
+     "absorbed": 0,
+     "maxhp": 6594,
+     "x": 487114,
+     "y": 478643
+    },
+    {
+     "actor": 184,
+     "instance": 3,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 35.327,
+     "death_s": 35.327,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 6594,
+     "x": 487675,
+     "y": 477355
+    },
+    {
+     "actor": 184,
+     "instance": 4,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 29.164,
+     "death_s": 30.797,
+     "damage": 412,
+     "absorbed": 0,
+     "maxhp": 6594,
+     "x": 487139,
+     "y": 475410
+    },
+    {
+     "actor": 184,
+     "instance": 5,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 36.545,
+     "death_s": 36.573,
+     "damage": 1698,
+     "absorbed": 0,
+     "maxhp": 6594,
+     "x": 486351,
+     "y": 481216
+    },
+    {
+     "actor": 184,
+     "instance": 6,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 41.284,
+     "death_s": null,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 0,
+     "x": null,
+     "y": null
+    },
+    {
+     "actor": 184,
+     "instance": 7,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 43.648,
+     "death_s": 43.664,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 6594,
+     "x": 486116,
+     "y": 481018
+    },
+    {
+     "actor": 184,
+     "instance": 8,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 94.682,
+     "death_s": 94.708,
+     "damage": 0,
+     "absorbed": 0,
+     "maxhp": 6594,
+     "x": 485900,
+     "y": 489085
+    },
+    {
+     "actor": 184,
+     "instance": 9,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 86.521,
+     "death_s": 90.582,
+     "damage": 778,
+     "absorbed": 0,
+     "maxhp": 6594,
+     "x": 486527,
+     "y": 490151
+    },
+    {
+     "actor": 184,
+     "instance": 10,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 100.591,
+     "death_s": 100.815,
+     "damage": 5231,
+     "absorbed": 0,
+     "maxhp": 6594,
+     "x": 485360,
+     "y": 489762
+    },
+    {
+     "actor": 184,
+     "instance": 11,
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_hit_s": 102.378,
+     "death_s": 103.667,
+     "damage": 5291,
+     "absorbed": 0,
+     "maxhp": 6594,
+     "x": 485564,
+     "y": 489359
+    },
+    {
+     "actor": 181,
+     "instance": 1,
+     "entry": 245145,
+     "name": "Bonded Beasttamer",
+     "first_hit_s": 9.456,
+     "death_s": 75.173,
+     "damage": 3114140,
+     "absorbed": 0,
+     "maxhp": 3131930,
+     "x": 487934,
+     "y": 474043
+    },
+    {
+     "actor": 181,
+     "instance": 2,
+     "entry": 245145,
+     "name": "Bonded Beasttamer",
+     "first_hit_s": 16.735,
+     "death_s": 39.792,
+     "damage": 3131664,
+     "absorbed": 0,
+     "maxhp": 3131930,
+     "x": 486535,
+     "y": 481316
+    },
+    {
+     "actor": 181,
+     "instance": 3,
+     "entry": 245145,
+     "name": "Bonded Beasttamer",
+     "first_hit_s": 16.735,
+     "death_s": 44.236,
+     "damage": 3131447,
+     "absorbed": 0,
+     "maxhp": 3131930,
+     "x": 487368,
+     "y": 481460
+    },
+    {
+     "actor": 181,
+     "instance": 4,
+     "entry": 245145,
+     "name": "Bonded Beasttamer",
+     "first_hit_s": 74.528,
+     "death_s": 105.438,
+     "damage": 3100687,
+     "absorbed": 0,
+     "maxhp": 3131930,
+     "x": 486264,
+     "y": 485412
+    }
+   ],
+   "kill_order": [
+    [
+     248666,
+     1,
+     15.56
+    ],
+    [
+     248666,
+     2,
+     24.291
+    ],
+    [
+     248666,
+     4,
+     30.797
+    ],
+    [
+     248666,
+     3,
+     35.327
+    ],
+    [
+     248666,
+     5,
+     36.573
+    ],
+    [
+     245139,
+     3,
+     37.199
+    ],
+    [
+     245190,
+     2,
+     37.199
+    ],
+    [
+     245145,
+     2,
+     39.792
+    ],
+    [
+     245146,
+     1,
+     40.194
+    ],
+    [
+     245190,
+     1,
+     40.198
+    ],
+    [
+     245143,
+     2,
+     40.32
+    ],
+    [
+     245190,
+     3,
+     40.325
+    ],
+    [
+     245143,
+     3,
+     41.628
+    ],
+    [
+     248666,
+     7,
+     43.664
+    ],
+    [
+     245145,
+     3,
+     44.236
+    ],
+    [
+     245143,
+     1,
+     46.526
+    ],
+    [
+     245139,
+     1,
+     65.893
+    ],
+    [
+     245139,
+     2,
+     68.619
+    ],
+    [
+     245145,
+     1,
+     75.173
+    ],
+    [
+     248666,
+     9,
+     90.582
+    ],
+    [
+     248666,
+     8,
+     94.708
+    ],
+    [
+     245139,
+     4,
+     99.195
+    ],
+    [
+     248666,
+     10,
+     100.815
+    ],
+    [
+     248666,
+     11,
+     103.667
+    ],
+    [
+     245190,
+     4,
+     104.401
+    ],
+    [
+     245146,
+     3,
+     105.018
+    ],
+    [
+     245139,
+     5,
+     105.432
+    ],
+    [
+     245143,
+     5,
+     105.437
+    ],
+    [
+     245145,
+     4,
+     105.438
+    ],
+    [
+     245143,
+     4,
+     107.056
+    ],
+    [
+     245146,
+     2,
+     113.382
+    ]
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Loa Speaker Nanea",
+   "boss": 0,
+   "kill": false,
+   "start_ms": 876553,
+   "dur_s": 30.354,
+   "enemies": [
+    {
+     "actor": 187,
+     "instance": 1,
+     "entry": 244889,
+     "name": "Loa Speaker Nanea",
+     "first_hit_s": 0.739,
+     "death_s": null,
+     "damage": 7848199,
+     "absorbed": 0,
+     "maxhp": 7912244,
+     "x": 485014,
+     "y": 498278
+    },
+    {
+     "actor": 188,
+     "instance": 1,
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_hit_s": 21.452,
+     "death_s": 21.978,
+     "damage": 59535,
+     "absorbed": 0,
+     "maxhp": 65935,
+     "x": 485055,
+     "y": 496300
+    },
+    {
+     "actor": 188,
+     "instance": 2,
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_hit_s": 17.682,
+     "death_s": 18.496,
+     "damage": 55315,
+     "absorbed": 0,
+     "maxhp": 65935,
+     "x": 486229,
+     "y": 497956
+    },
+    {
+     "actor": 188,
+     "instance": 3,
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_hit_s": 20.057,
+     "death_s": 20.913,
+     "damage": 61723,
+     "absorbed": 0,
+     "maxhp": 65935,
+     "x": 487839,
+     "y": 496520
+    }
+   ],
+   "kill_order": [
+    [
+     272074,
+     2,
+     18.496
+    ],
+    [
+     272074,
+     3,
+     20.913
+    ],
+    [
+     272074,
+     1,
+     21.978
+    ]
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Nalorakk",
+   "boss": 3209,
+   "kill": true,
+   "start_ms": 933590,
+   "dur_s": 68.729,
+   "enemies": [
+    {
+     "actor": 179,
+     "instance": 1,
+     "entry": 246404,
+     "name": "Nalorakk",
+     "first_hit_s": 0.313,
+     "death_s": null,
+     "damage": 22359242,
+     "absorbed": 0,
+     "maxhp": 22487432,
+     "x": null,
+     "y": null
+    }
+   ],
+   "kill_order": []
+  }
+ ]
+}

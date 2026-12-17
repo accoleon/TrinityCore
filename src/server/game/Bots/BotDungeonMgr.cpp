@@ -13041,6 +13041,7 @@ bool BotDungeonMgr::ChainBegin(Player* bot, Run& run, std::vector<ObjectGuid>& p
     uint32 added = 0;
     uint32 living = 0;
     Map* const map = bot->GetMap();
+    run.ChainOrder.clear();
     for (uint64 const spawn : spawns)
     {
         auto const range = map->GetCreatureBySpawnIdStore().equal_range(spawn);
@@ -13050,6 +13051,7 @@ bool BotDungeonMgr::ChainBegin(Player* bot, Run& run, std::vector<ObjectGuid>& p
             if (!creature || !creature->IsAlive() || !IsFightableHostile(bot, creature) || BotAI::HoldsUnreachable(bot, creature->GetGUID()))
                 continue;
             ++living;
+            run.ChainOrder.push_back(creature->GetGUID());
             if (std::find(pack.begin(), pack.end(), creature->GetGUID()) != pack.end())
                 continue;
             pack.push_back(creature->GetGUID());
@@ -13136,25 +13138,37 @@ void BotDungeonMgr::ChainGatherStep(Player* bot, Run& run, uint32 now, bool move
     Group* const group = bot->GetGroup();
     bool const low = bot->GetHealthPct() < BOT_DUNGEON_CHAIN_TANK_HP_PCT;
 
-    // The nearest chain creature that is not fighting the party yet; none once the tank's health runs low.
+    // The chain creature not fighting the party yet that comes first in the chain's order, then the nearest such creature
+    // of the committed pack outside the chain; none once the tank's health runs low.
     Creature* next = nullptr;
+    auto const waiting = [&](ObjectGuid const& guid) -> Creature*
+    {
+        if (run.ChainSkipped.count(guid) || std::find(run.Pack.begin(), run.Pack.end(), guid) == run.Pack.end())
+            return nullptr;
+        Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
+        if (!creature || !creature->IsAlive() || FightsParty(creature, group) || BotAI::HoldsUnreachable(bot, guid))
+            return nullptr;
+        return creature;
+    };
     if (!low)
     {
+        for (ObjectGuid const& guid : run.ChainOrder)
+            if ((next = waiting(guid)))
+                break;
         float best = 0.0f;
-        for (ObjectGuid const& guid : run.Pack)
-        {
-            if (run.ChainSkipped.count(guid))
-                continue;
-            Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
-            if (!creature || !creature->IsAlive() || FightsParty(creature, group) || BotAI::HoldsUnreachable(bot, guid))
-                continue;
-            float const d = bot->GetExactDist(creature);
-            if (!next || d < best)
+        if (!next)
+            for (ObjectGuid const& guid : run.Pack)
             {
-                next = creature;
-                best = d;
+                Creature* const creature = waiting(guid);
+                if (!creature)
+                    continue;
+                float const d = bot->GetExactDist(creature);
+                if (!next || d < best)
+                {
+                    next = creature;
+                    best = d;
+                }
             }
-        }
     }
 
     MotionMaster* const motion = bot->GetMotionMaster();
@@ -13164,6 +13178,11 @@ void BotDungeonMgr::ChainGatherStep(Player* bot, Run& run, uint32 now, bool move
         {
             run.ChainTarget = next->GetGUID();
             run.ChainTargetSinceMs = now ? now : 1;
+            auto const at = std::find(run.ChainOrder.begin(), run.ChainOrder.end(), next->GetGUID());
+            RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "target").UInt("chain", run.ChainId)
+                .UInt("entry", next->GetEntry()).Str("name", next->GetName()).UInt("spawn_id", uint32(next->GetSpawnId()))
+                .Int("order", at == run.ChainOrder.end() ? -1 : int64(at - run.ChainOrder.begin()))
+                .Real("distance", bot->GetExactDist(next)).Real("seconds", getMSTimeDiff(run.ChainStartMs, now) / 1000.0).Emit();
         }
         else if (getMSTimeDiff(run.ChainTargetSinceMs, now) >= BOT_DUNGEON_CHAIN_TARGET_MS)
         {
@@ -13252,6 +13271,7 @@ void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reas
         .UInt("wait_idx", run.ChainWaitIdx).Emit();
     run.ChainTarget = ObjectGuid::Empty;
     run.ChainSkipped.clear();
+    run.ChainOrder.clear();
     run.ChainTrail.clear();
     run.ChainWaitIdx = 0;
     run.ChainWaitMs = 0;
