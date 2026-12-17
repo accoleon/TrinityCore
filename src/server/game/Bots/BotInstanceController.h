@@ -222,9 +222,9 @@ struct BotPositionBoard
         int32 RemainingMs = 0;
         uint32 SeenMs = 0;
     };
-    std::map<ObjectGuid, DropWatch> DropWatches;
+    std::map<ObjectGuid, DropWatch> DropWatches;   // bot-state: owner BotPositionBoard - keyed by the aura's cast id
     /// The outer-edge spots of each drop_edge bearer's floor, by the aura's cast id (found once per aura).
-    std::map<ObjectGuid, std::vector<std::pair<float, float>>> DropEdges;
+    std::map<ObjectGuid, std::vector<std::pair<float, float>>> DropEdges;   // bot-state: owner BotPositionBoard
     /// The areatrigger spell a drop_edge aura's expiry leaves, by aura spell (learned from the first drop).
     std::map<uint32, uint32> DropSpells;
 };
@@ -347,6 +347,8 @@ public:
     using Run = BotDungeonMgr::Run;
 
     BotInstanceController(uint32 instanceId, uint32 mapId);
+    /// The chat view's party entries, which outlive a bot's logout until their run ends; no per-bot state is held here.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
     ~BotInstanceController();
 
     BotInstanceController(BotInstanceController const&) = delete;
@@ -508,7 +510,7 @@ private:
     BotOrder::Board _orderBoard;
     // The chat view, under _mutex: the parties by group guid, the order changes waiting to be described (taken only while
     // a human is present), the throttle's limits and the next leader check.
-    std::map<ObjectGuid, ChatParty> _chatParties;
+    std::map<ObjectGuid, ChatParty> _chatParties;   // bot-state: kept _mutex group-keyed chat view, dropped when its run ends
     std::vector<BotOrder::Change> _chatInbox;
     BotOrderChat::Config _chatConfig;
     bool _chatEnabled = true;

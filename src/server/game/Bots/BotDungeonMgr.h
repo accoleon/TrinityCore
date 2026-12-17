@@ -625,7 +625,7 @@ private:
         float RangedPullZ = 0.0f;
         bool RangedPullWalking = false;
         uint32 RangedPullTryMs = 0;
-        std::map<ObjectGuid, std::pair<uint32, uint32>> PetRefusedBy;   // pet -> (last row ms, refusals since)
+        std::map<ObjectGuid, std::pair<uint32, uint32>> PetRefusedBy;   // bot-state: owner Run - pet -> (last row ms, refusals since)
         std::set<std::pair<ObjectGuid, std::string>> RangedPullRefusedLogged;   // bot-state: owner Run
         std::set<std::pair<uint32, uint32>> GuidePathKeptLogged;   // (order, waypoint) kept from a `passed` skip, logged once
         /// The hold spot the tank picked when the current pack was pulled: where it holds the fight
@@ -794,7 +794,7 @@ private:
         float PrePullHoldX = 0.0f;
         float PrePullHoldY = 0.0f;
         float PrePullHoldZ = 0.0f;
-        std::map<ObjectGuid, std::array<float, 3>> PrePullSpots;
+        std::map<ObjectGuid, std::array<float, 3>> PrePullSpots;   // bot-state: owner Run
         /// The boss whose pre-pull waits for the members' combat to end, and since when.
         ObjectGuid PrePullSettleBoss;
         uint32 PrePullSettleMs = 0;
@@ -1048,7 +1048,7 @@ private:
         uint32 GateMoveMs = 0;
         uint32 GateUses = 0;
         int32 GateLastWs = 0;       // the gate's world state at its last rise: a rise is progress for the stall clock
-        std::map<ObjectGuid, uint32> GateHeldWalkMs; // a held use: when each member was last sent walking to the spawn
+        std::map<ObjectGuid, uint32> GateHeldWalkMs; // bot-state: owner Run - a held use: when each member was last sent walking to the spawn
         bool GateHeld = false;
         /// The order the three give-up clocks below belong to; they reset when
         /// the run starts acting on a new one. `GuideStepMs` is when the run
@@ -2056,7 +2056,7 @@ private:
         uint32 PathIdx = 0;
     };
     std::mutex _stagedStartMutex;
-    std::unordered_map<ObjectGuid, StagedGuideStart> _stagedStarts;   // lock _stagedStartMutex
+    std::unordered_map<ObjectGuid, StagedGuideStart> _stagedStarts;   // bot-state: kept _stagedStartMutex group-keyed start hint, taken by the run it was staged for
     std::atomic<bool> _stagedStartsPending{ false };
 };
 

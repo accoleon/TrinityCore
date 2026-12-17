@@ -12833,6 +12833,16 @@ std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) con
     kept = 0;
     std::size_t left = 0;
     left += sBotMgr->GetInstanceRegistry().CountBot(guid);
+    if (std::shared_ptr<BotInstanceController> const controller = sBotMgr->GetInstanceRegistry().FindForBot(guid))
+    {
+        std::size_t chatKept = 0;
+        controller->CountBotState(guid, chatKept);
+        kept += chatKept;
+    }
+    {
+        std::lock_guard<std::mutex> stagedLock(_stagedStartMutex);
+        kept += _stagedStarts.size();
+    }
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     left += _navHops.count(guid) + _navLinkCooldown.count(guid) + _navProbeMs.count(guid) + _navApproach.count(guid)
         + _navApproachProbeMs.count(guid) + _navStall.count(guid);

@@ -693,3 +693,10 @@ std::size_t BotInstanceRegistry::CountBot(ObjectGuid bot) const
     std::lock_guard<std::mutex> lock(_mutex);
     return _botInstance.count(bot);
 }
+
+std::size_t BotInstanceController::CountBotState(ObjectGuid /*guid*/, std::size_t& kept) const
+{
+    std::lock_guard<std::recursive_mutex> lock(_mutex);
+    kept = _chatParties.size();
+    return 0;
+}
