@@ -8,8 +8,9 @@ out_of_melee_rotation 0
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
 # The pre-pull opener (SimulationCraft midnight precombat `stormkeeper`, a buff on the shaman): in a boss pull's countdown it is started so
-# it lands at the moment the countdown times the openers to (`prepull_opener`), on the boss (`prepull_target`).
-when knows(191634) and ready(191634) and not in_combat and not is_moving and not has_aura(191634) and prepull_opener(191634) -> cast 191634
+# its cast ends at the moment the countdown times the openers to (`prepull_opener`, just after the pull), on the boss
+# (`prepull_target`).
+when knows(191634) and ready(191634) and not is_moving and not has_aura(191634) and prepull_opener(191634) -> cast 191634
 
 # The raid haste spell at a raid boss (at least 80 M maximum health; raid finder trash and adds stay under 50 M), while the
 # bot carries no exhaustion aura: Sated 57724, Exhaustion 57723, Temporal Displacement 80354, Exhaustion 390435,

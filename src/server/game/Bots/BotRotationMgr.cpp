@@ -593,11 +593,7 @@ namespace
             return false;
         int32 castMs = info->CalcCastTime();
         bot->ModSpellCastTime(info, castMs);
-        int32 flightMs = 0;
-        if (info->Speed > 0.0f)
-            flightMs = info->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC) ? int32(info->Speed * 1000.0f)
-                : int32(bot->GetExactDist(boss) / info->Speed * 1000.0f);
-        return BotPrePull::OpenerDue(getMSTime(), landMs, castMs, flightMs);
+        return BotPrePull::OpenerDue(getMSTime(), landMs, castMs);
     }
 
     bool IsGroupLustCaster(Player* bot)
@@ -884,7 +880,7 @@ namespace BotRotationDsl
         // fight. False outside an instance.
         { "boss_reserve",            G_BossReserve,          false, 1 },
         // The bot's run is in a boss pull's pre-pull phase and the spell, started now, lands at the moment the
-        // countdown times the openers to (its cast time and its missile's flight to `prepull_target` ahead of it).
+        // countdown times the openers to (its cast ends then; its missile's flight comes on top).
         { "prepull_opener",          G_PrePullOpener,        false, 1 },
         // The boss of the bot's run's pre-pull phase (none outside it).
         { "prepull_target",          G_PrePullTarget,        false },
