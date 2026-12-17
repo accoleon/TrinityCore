@@ -1,0 +1,10 @@
+# Vile Flood on the after set (5 concurrent raid finder pulls since this boot): the cast lands, its areatrigger is laid,
+# players standing in the beam take 1294605, and the world rows hold the box polygon and the line of sight disable.
+log Server.log "Vile Flood cast completes" >= 5
+log Server.log "Vile Flood cast (failed|interrupted)" == 0
+log Server.log "areatrigger 42841 created" >= 5
+log Server.log "1294605 Vile Flood on .*areatrigger 42841" >= 5
+log Server.log "Vile Flood: .*aura on, areatrigger on" >= 5
+db world "SELECT COUNT(*) FROM areatrigger_create_properties_polygon_vertex WHERE AreaTriggerCreatePropertiesId=42841 AND ABS(VerticeY)=6 AND VerticeX IN (0,75)" == 4
+db world "SELECT flags FROM disables WHERE sourceType=0 AND entry=1294293" == 64
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_17_01_world_twin_fangs_vile_flood_beam.sql'" == 1

@@ -1,0 +1,9 @@
+PASS  3  log  5 >= 5  Vile Flood cast completes
+PASS  4  log  0 == 0  Vile Flood cast (failed|interrupted)
+PASS  5  log  5 >= 5  areatrigger 42841 created
+PASS  6  log  19 >= 5  1294605 Vile Flood on .*areatrigger 42841
+PASS  7  log  10 >= 5  Vile Flood: .*aura on, areatrigger on
+PASS  8  db  4 == 4  SELECT COUNT(*) FROM areatrigger_create_properties_polygon_v
+PASS  9  db  64 == 64  SELECT flags FROM disables WHERE sourceType=0 AND entry=1294
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_17_01_world
+check: 8 passed, 0 failed
