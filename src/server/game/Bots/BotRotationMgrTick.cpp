@@ -66,6 +66,7 @@
 #include "ThreatManager.h"
 #include "Timer.h"
 #include <algorithm>
+#include <limits>
 #include <cmath>
 #include <mutex>
 #include <map>
@@ -3605,6 +3606,17 @@ namespace
         return count;
     }
 
+    // The interrupt window of \a bot for \a caster's cast: the whole cast while the bot holds the instance controller's
+    // kick order on it (the order keeps every other kicker off the cast, so the kick does not wait for the rank window's
+    // last moments, in which a hazard or a knockback can carry the kicker out of reach), else the rank window.
+    int64 KickWindowFor(Player* bot, Unit* caster, uint8& rank, bool& scheduled)
+    {
+        int64 const window = InterruptWindowMs(bot, rank, scheduled);
+        if (caster && sBotRotationMgr->AssignedKickCaster(bot) == caster)
+            return std::numeric_limits<int32>::max();
+        return window;
+    }
+
     // Probe (Bot.Rotation.Debug only, no decision changes): the casting early
     // return in UpdateBot runs before the rotation's interrupt rule, so a casting bot cannot kick.
     // This logs, once per (victim cast instance, bot), an enemy cast the bot could have kicked.
@@ -3672,8 +3684,8 @@ namespace
         uint8 rank = BOT_INTERRUPT_NO_RANK;
         bool scheduled = false;
         int64 remaining = 0;
-        Spell* const cast = FindInterruptibleCast(victim, bot, InterruptWindowMs(bot, rank, scheduled), remaining);
-        if (!cast || !IsCastingInterruptible(victim, bot))
+        Spell* const cast = FindInterruptibleCast(victim, bot, KickWindowFor(bot, victim, rank, scheduled), remaining);
+        if (!cast || (victim != sBotRotationMgr->AssignedKickCaster(bot) && !IsCastingInterruptible(victim, bot)))
             return false;
         // The rotation walk last: it is the costly test, and most casting ticks have no kickable victim cast.
         if (!sBotRotationMgr->InterruptKickReady(bot))
@@ -3768,7 +3780,7 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
                 bool scheduled = false;
                 int64 remaining = 0;
                 if (assigned->IsAlive() && KickInRange(bot, ReadyKickSpell(bot), assigned)
-                    && FindInterruptibleCast(assigned, bot, InterruptWindowMs(bot, assignedRank, scheduled), remaining))
+                    && FindInterruptibleCast(assigned, bot, KickWindowFor(bot, assigned, assignedRank, scheduled), remaining))
                     return assigned;
             }
             return victim && victim->IsAlive() && IsCastingInterruptible(victim, bot) ? victim : nullptr;
@@ -5335,7 +5347,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (interruptAction && castTarget && castTarget != bot)
         {
             bool scheduled = false;
-            int64 const window = InterruptWindowMs(bot, interruptRank, scheduled);
+            int64 const window = KickWindowFor(bot, castTarget, interruptRank, scheduled);
             interruptCast = FindInterruptibleCast(castTarget, bot, window, interruptRemainingMs);
             if (interruptCast)
             {
