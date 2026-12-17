@@ -9,7 +9,9 @@
 -- Validation (dev-tools/nav-links --report, data/mmaps; `.bots walkcheck ... drop` on map 3004):
 --   link                                         nav-links           far mouth from the raid floor (358.4, 6.7, 516.4)  walkcheck
 --   slope (361, 41, 534) -> (358, 34, 516)      UNANCHORED (off mesh) NORMAL                                            ok from 7 landing points
---   slope (360, 38, 524) -> (358, 36, 516.5)    UNANCHORED (off mesh) NORMAL                                            ok from 4 landing points
+--   slope (360, 38, 524) -> (358, 34, 516)      UNANCHORED (off mesh) NORMAL                                            ok from 5 landing points (to (358, 36, 516.5) the drop met a step_up after the walk to the mouth)
+--   slope (356, 43, 527) -> (358, 36, 516.5)    off mesh             NORMAL                                            ok
+--   floor island (367, 29, 516) -> (366, 24, 518) walk: NEEDED_OVER_CAP (no corridor), walkcheck walk ok
 --   slope (362, 31, 523) -> (366, 24, 518)      NEEDED  NOPATH       NORMAL                                            ok from 4 landing points
 --   slope (367, 30, 519) -> (366, 24, 518)      off mesh             NORMAL                                            ok
 --   island south (379, 35, 530) -> (378, 39, 526) UNANCHORED (off mesh) NORMAL                                          ok, and from (377.3, 36.1, 530.4)
@@ -24,7 +26,9 @@ INSERT INTO `bot_nav_link`
   (`map_id`, `from_x`, `from_y`, `from_z`, `to_x`, `to_y`, `to_z`, `radius`, `bidirectional`, `kind`, `comment`, `verified`, `created_by`)
 VALUES
   (3004, 361.1, 41.0, 533.7, 358.0, 34.0, 516.0, 2.5, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (361, 41, 534) to the floor', 1, 'slice-i1823st'),
-  (3004, 359.6, 38.2, 524.0, 358.0, 36.0, 516.5, 3, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (360, 38, 524) to the floor', 1, 'slice-i1823st'),
+  (3004, 359.6, 38.2, 524.0, 358.0, 34.0, 516.0, 3, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (360, 38, 524) to the floor', 1, 'slice-i1823st'),
+  (3004, 356.3, 42.7, 527.0, 358.0, 36.0, 516.5, 2, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (356, 43, 527) to the floor', 1, 'slice-i1823st'),
+  (3004, 367.3, 28.8, 516.4, 366.0, 24.0, 518.0, 3, 0, 'walk', 'Blood Sacrifice Altar: the floor island east of the altar (x 367-380, y 24-32, z 517) up its step to the floor', 1, 'slice-i1823st'),
   (3004, 362.2, 31.4, 523.1, 366.0, 24.0, 518.0, 3, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (362, 31, 523) to the floor', 1, 'slice-i1823st'),
   (3004, 366.6, 29.9, 518.7, 366.0, 24.0, 518.0, 2, 0, 'drop', 'Blood Sacrifice Altar: Tail Whip landing on the altar east slope (367, 30, 519) to the floor', 1, 'slice-i1823st'),
   (3004, 379.2, 34.8, 529.9, 378.0, 39.0, 526.05, 3, 0, 'drop', 'Blood Sacrifice Altar: ledge island south end (379, 35, 530) to the floor', 1, 'slice-i1823st'),

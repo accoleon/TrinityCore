@@ -107,3 +107,25 @@ for suf in suffixes:
                           "order by 2 desc", (*guids, died - 600000, end)).fetchall()
     print("  approach in_mouth per member: " + (", ".join(f"{names[g]} {n}" for g, n in loops) or "none"))
     print("  cross refused per member: " + (", ".join(f"{names[g]} {n}" for g, n in refused) or "none"))
+
+    # every follow-layer teleport of the raid's members from its first row on, by why, with where it stood
+    tele = con.execute(f"select b.name, e.t, json_extract(payload,'$.why'), json_extract(payload,'$.from_x'), "
+                       "json_extract(payload,'$.from_y'), json_extract(payload,'$.from_z'), json_extract(payload,'$.anchor_yd') "
+                       f"from event e join bot b on b.guid=e.guid where e.guid in ({','.join('?' * len(guids))}) and feature='follow' "
+                       "and type='unstick' and json_extract(payload,'$.teleported')=1 and e.t>=? order by e.id",
+                       (*guids, first)).fetchall()
+    by = {}
+    for n, t, why, x, y, z, ayd in tele:
+        by.setdefault(why, []).append(f"{n} ({x:.0f}, {y:.0f}, {z:.0f}) {ayd:.0f} yd from the anchor, {'+' if t >= died else ''}{(t - died) / 1000:.0f} s")
+    altar = [r for r in tele if 335 <= r[3] <= 385 and 20 <= r[4] <= 60 and r[5] > 500]
+    print(f"  teleports: {len(tele)}" + "".join(f", {w} {len(v)}" for w, v in sorted(by.items()))
+          + f"; at the altar knockback island/slopes/pool (x 335-385, y 20-60): {len(altar)}")
+    for w, v in sorted(by.items()):
+        for line in v:
+            print(f"    {w}: {line}")
+    drops = con.execute(f"select b.name, json_extract(payload,'$.link'), json_extract(payload,'$.result'), json_extract(payload,'$.why'), "
+                        "json_extract(payload,'$.from_x'), json_extract(payload,'$.from_y'), json_extract(payload,'$.from_z') "
+                        f"from event e join bot b on b.guid=e.guid where e.guid in ({','.join('?' * len(guids))}) and feature='navlink' "
+                        "and type='cross' and e.t>=? and json_extract(payload,'$.from_x') between 335 and 385 order by e.id",
+                        (*guids, first)).fetchall()
+    print(f"  altar nav-link crossings: " + (", ".join(f"{n} link {l} {r}{'/' + w if w else ''} from ({x:.0f}, {y:.0f}, {z:.0f})" for n, l, r, w, x, y, z in drops) or "none"))
