@@ -35,7 +35,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("/home/accoleon/wowmidnight")
+from wowroot import REPO  # noqa: E402
 GUID_BASE = 99472000
 GUID_LAST = 99472999
 HOTFIX_BASE = 1516001

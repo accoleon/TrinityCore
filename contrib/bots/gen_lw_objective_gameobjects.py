@@ -32,7 +32,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("/home/accoleon/wowmidnight")
+from wowroot import REPO  # noqa: E402
 GUID_BASE = 99473000
 GUID_LAST = 99474999
 BLOCKING_FLAGS = 0x1 | 0x2 | 0x4 | 0x10

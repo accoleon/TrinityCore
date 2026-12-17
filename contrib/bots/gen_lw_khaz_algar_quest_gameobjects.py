@@ -54,7 +54,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("/home/accoleon/wowmidnight")
+from wowroot import REPO  # noqa: E402
 sys.path.insert(0, str(REPO / "dev-tools/wowdb2"))
 from wowdb2.db2 import open_table  # noqa: E402
 
@@ -65,7 +65,7 @@ CREDIT_EFFECTS = {16, 61, 90, 134}
 BLOCKING_FLAGS = 0x1 | 0x2 | 0x4 | 0x10
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 TREE = Path(__file__).resolve().parents[2]
-ZYGOR = Path("/home/accoleon/wowmidnight-runtime/client-70961/_retail_/Interface/AddOns/ZygorGuidesViewer/Guides-Retail")
+ZYGOR = REPO / "client/_retail_/Interface/AddOns/ZygorGuidesViewer/Guides-Retail"
 PROTO_ITEM = 265695
 SPARSE_BUILD = 69497
 SPAWN_COLS = ["guid", "id", "map", "zoneId", "areaId", "spawnDifficulties", "phaseUseFlags", "PhaseId", "PhaseGroup",

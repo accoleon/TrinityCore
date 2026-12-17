@@ -43,7 +43,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("/home/accoleon/wowmidnight")
+from wowroot import REPO  # noqa: E402
 sys.path.insert(0, str(REPO / "dev-tools/wowdb2"))
 from wowdb2.db2 import open_table  # noqa: E402
 
