@@ -3686,6 +3686,18 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
         }
     }
 
+    void OnSpellCast(SpellInfo const* spell) override
+    {
+        if (spell->Id == SPELL_VILE_FLOOD)
+            LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood cast completes", me->GetName(), me->GetEntry()));
+    }
+
+    void OnSpellFailed(SpellInfo const* spell) override
+    {
+        if (spell->Id == SPELL_VILE_FLOOD)
+            LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood cast interrupted or failed", me->GetName(), me->GetEntry()));
+    }
+
     void JustEngagedWith(Unit* who) override
     {
         VenomousAbyssBossAI::JustEngagedWith(who);
@@ -4278,7 +4290,7 @@ struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
                     std::vector<Player*> const inLine = PlayersInFlood(bearing);
                     for (Player* player : inLine)
                         _floodHit.insert(player->GetGUID());
-                    if (_floodTicks == 0)
+                    if (_floodTicks == 0 || _floodTicks == 4)
                         LogEncounter(me, DATA_TWIN_FANGS, Trinity::StringFormat("{} ({}) Vile Flood: {} player(s) in the line, {} alive on the map; aura {}, areatrigger {}",
                             me->GetName(), me->GetEntry(), inLine.size(), LivingPlayers(me).size(), me->HasAura(SPELL_VILE_FLOOD) ? "on" : "missing",
                             me->GetAreaTrigger(SPELL_VILE_FLOOD) ? "on" : "missing"));

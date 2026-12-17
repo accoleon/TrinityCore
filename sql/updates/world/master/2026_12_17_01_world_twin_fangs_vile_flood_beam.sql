@@ -7,3 +7,10 @@ INSERT INTO `areatrigger_create_properties_polygon_vertex` (`AreaTriggerCreatePr
 (42841,0,1,75,-6,NULL,NULL,0),
 (42841,0,2,75,6,NULL,NULL,0),
 (42841,0,3,0,6,NULL,NULL,0);
+
+-- Vile Flood 1294293 is cast at Surge (265238), which stands 10 yd from Vexhul in the venom hole; Vexhul has no line of sight
+-- to it there through the 4 s cast, so the cast failed at its end (no aura, no areatrigger, no damage). Retail raid finder:
+-- the cast lands on Surge every time.
+DELETE FROM `disables` WHERE `sourceType`=0 AND `entry`=1294293;
+INSERT INTO `disables` (`sourceType`,`entry`,`flags`,`params_0`,`params_1`,`comment`) VALUES
+(0,1294293,64,'','','Ignore LOS for Vile Flood (Vexhul at Surge in the venom hole)');

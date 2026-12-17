@@ -1,0 +1,55 @@
+points used: 0 (4 cached responses, 0 live requests)
+
+== c8N64RMyFKbCwGJD#7: The Twin Fangs, raid-finder, 283.1 s, 46 events  (the stored reference kill)
+      t  type         source                     target                        amount       x       y  ability
+  168.6  begincast    Vexhul                     Environment                                           1294293 Vile Flood
+  172.5  applybuff    Vexhul                     Vexhul                                                1294293 Vile Flood
+  172.5  cast         Vexhul                     Surge                                                 1294293 Vile Flood
+  172.5  applybuff    Vexhul                     Surge                                                 1294293 Vile Flood
+  172.6  applydebuff  Vexhul                     Warrior-Fury#86                                       1294605 Vile Flood
+  172.6  damage       Vexhul                     Warrior-Fury#86               159452                  1294605 Vile Flood
+  172.6  applydebuff  Vexhul                     Paladin-Retribution#16                                1294605 Vile Flood
+  172.6  damage       Vexhul                     Paladin-Retribution#16        119513                  1294605 Vile Flood
+  173.0  applydebuff  Vexhul                     Warlock-Affliction#18                                 1294605 Vile Flood
+  173.0  damage       Vexhul                     Warlock-Affliction#18      155258 +19491abs                  1294605 Vile Flood
+  173.1  damage       Vexhul                     Warrior-Fury#86               159453                  1294605 Vile Flood
+  173.1  damage       Vexhul                     Paladin-Retribution#16     105262 +5923abs                  1294605 Vile Flood
+  173.4  removedebuff Vexhul                     Paladin-Retribution#16                                1294605 Vile Flood
+  173.5  removedebuff Vexhul                     Warlock-Affliction#18                                 1294605 Vile Flood
+  173.5  damage       Vexhul                     Warlock-Affliction#18      119514 +35663abs                  1294605 Vile Flood
+  173.6  damage       Vexhul                     Warrior-Fury#86               159453                  1294605 Vile Flood
+  173.8  removedebuff Vexhul                     Warrior-Fury#86                                       1294605 Vile Flood
+  174.3  applydebuff  Vexhul                     Monk-Mistweaver#140                                   1294605 Vile Flood
+  174.3  damage       Vexhul                     Monk-Mistweaver#140           110573                  1294605 Vile Flood
+  174.7  removedebuff Vexhul                     Monk-Mistweaver#140                                   1294605 Vile Flood
+  181.5  applydebuff  Vexhul                     Warlock-Demonology#137                                1294605 Vile Flood
+  181.5  damage       Vexhul                     Warlock-Demonology#137     128250 +17418abs                  1294605 Vile Flood
+  182.0  damage       Vexhul                     Warlock-Demonology#137     121619 +24049abs                  1294605 Vile Flood
+  182.3  removedebuff Vexhul                     Warlock-Demonology#137                                1294605 Vile Flood
+  183.2  applydebuff  Vexhul                     Rogue-Subtlety#51                                     1294605 Vile Flood
+  183.2  damage       Vexhul                     Rogue-Subtlety#51          9485 +32261abs                  1294605 Vile Flood
+  183.2  removedebuff Vexhul                     Rogue-Subtlety#51                                     1294605 Vile Flood
+  184.4  applydebuff  Vexhul                     Hunter-BeastMastery#48                                1294605 Vile Flood
+  184.4  damage       Vexhul                     Hunter-BeastMastery#48        131460                  1294605 Vile Flood
+  184.9  damage       Vexhul                     Hunter-BeastMastery#48        131459                  1294605 Vile Flood
+  185.2  removedebuff Vexhul                     Hunter-BeastMastery#48                                1294605 Vile Flood
+  185.9  applydebuff  Vexhul                     Warrior-Fury#86                                       1294605 Vile Flood
+  185.9  damage       Vexhul                     Warrior-Fury#86            125051 +4430abs                  1294605 Vile Flood
+  185.9  applydebuff  Vexhul                     Mage-Arcane#100                                       1294605 Vile Flood
+  185.9  damage       Vexhul                     Mage-Arcane#100            86714 +9634abs                  1294605 Vile Flood
+  186.0  applydebuff  Vexhul                     Priest-Discipline#142                                 1294605 Vile Flood
+  186.0  damage       Vexhul                     Priest-Discipline#142         126434                  1294605 Vile Flood
+  186.4  damage       Vexhul                     DeathKnight-Frost#23               0                  1294605 Vile Flood
+  186.4  damage       Vexhul                     Warrior-Fury#86               129481                  1294605 Vile Flood
+  186.4  damage       Vexhul                     Mage-Arcane#100            0 +96348abs                  1294605 Vile Flood
+  186.5  damage       Vexhul                     Priest-Discipline#142         126435                  1294605 Vile Flood
+  186.6  removebuff   Vexhul                     Surge                                                 1294293 Vile Flood
+  186.6  removebuff   Vexhul                     Vexhul                                                1294293 Vile Flood
+  186.6  removedebuff Vexhul                     Priest-Discipline#142                                 1294605 Vile Flood
+  186.6  removedebuff Vexhul                     Mage-Arcane#100                                       1294605 Vile Flood
+  186.6  removedebuff Vexhul                     Warrior-Fury#86                                       1294605 Vile Flood
+summary per ability:
+  1293749 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  1294293 Vile Flood: first 168.6 s; begincast 1 applybuff 2 cast 1 removebuff 2; casts 1; volleys 1; interval - s; targets per volley 2.0 (2-2); amount per target 0 (0-0) (n 2)
+  1294599 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  1294605 Vile Flood: first 172.6 s; applydebuff 10 damage 20 removedebuff 10; casts -; volleys 5; interval 1.6 (1.1-8.9) s; targets per volley 1.0 (1-4); amount per target 252869 (0-478358) (n 11)
