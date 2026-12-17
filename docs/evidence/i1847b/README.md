@@ -154,3 +154,48 @@ the movement only as far as the globule soak moved (after6's toward-group escape
   the Vile Flood detour `round` (19) and `avoid front_arc Vile Flood ring` (13); 48 `no_spot` and 48 `least_bad` in
   160-200 s. The escape out of one slick and the Vile Flood escape/detour still alternate on the rims.
 - Not done: Submerge+Slick within 0.75-1.33 of retail; Caustic Globule 1290338 and Eternal Venom 1303196 are worse than after4.
+
+## Run 4
+
+### Caustic Globule 1290338: globules formed under the platform
+
+`globules-before2-after7.txt` (`scripts/globules.py`, `scripts/globule_floor.py`): every untouched rupture (the raid-wide
+1290338 and its Eternal Venom stack on all 25) is a globule formed at z 444.8, the venom's bed under the platform's rim:
+before2 12/12, after4 4/4, after5 22/22, after6 33/41 (the other 8 in pull 2's wipe), after7 18/18. Most form in the first
+deluge (13-18 s) or before the submerge: no round-2 or round-3 change moves them; the count varies with where the deluge
+target stands. `CausticSplashPoint` tested the point's collision floor (`UpdateAllowedPositionZ`, the platform), but the
+globule's spell 1289993 targets TARGET_DEST_DEST_GROUND, which puts the areatrigger at `GetMapHeight` (the bed below the
+rim). The point must now have both on the platform. after8: 260 formed, 0 below the floor, 0 untouched.
+
+### The submerged twins are attackable on retail
+
+`retail-twin-damage-per-second.txt`, `retail-twin-damage-direct-tick.txt` (`scripts/submerged_damage.py`,
+`scripts/direct_tick.py`, the 10 raid finder fights): player damage events on both twins never stop between the submerge
+(162.5 s) and the emergence; direct hits fall from 83-244 a second (158-162 s) to 6-88 (166-168 s), ticks stay 22-66.
+UNIT_FLAG_NON_ATTACKABLE goes; the twins stand UNIT_STAND_STATE_SUBMERGED, and `GetVictimHold` keeps no reach to a
+submerged victim, so the ring escape still leans toward the group.
+
+### The rim loop
+
+`ChooseEscapeSpot` gets the Vile Flood arc and every slick together (least_bad lines: `shapes` 29). Every `no_spot` in
+after7 pull 3 is `rejected_liquid` (the safe spots past the rim lie in the venom); `least_bad` then finds a spot with score 0
+(outside every shape) 3 yd away. The remaining entries come from the encounter walk's Vile Flood detour (`round`, `wait`,
+`wait_out_of_ground`) and the slick escape alternating, and from bots stunned in a ring by Eternal Venom 1303196 (Dalithlc,
+after7 pull 3: 11 stacks from Stir the Depths at 163.5 s, held 165-171.5 s).
+
+### after8 (build 800d9fd06f)
+
+| measure (5 pulls) | after4 | after7 | after8 |
+|---|---|---|---|
+| Submerge+Slick per raid member, median (worst) | 28732 | 24514 (57668) | 21058 (40419) |
+| per pull | - | 24514, 32105, 57668, 10410, 18612 | 10986, 21058, 30687, 40419, 7143 |
+| ratio to retail median 6903 (Done-when 0.75-1.33) | 4.16 | 3.55 | 3.05 |
+| Submerge deaths | 0 | 0 | 0 |
+| Caustic Globule 1290338 vs reference | 11.28 | 20.49 | none (0 untouched) |
+| Eternal Venom 1303196 vs reference | 2.50 (0.76-3.08) | 8.33 | 2.67 (1.04-6.72) |
+| Eternal Venom 1290480 | 1.27 | 1.35 | 1.12 |
+| Noxious Slick 1309471 k/s | 2.62 | 2.26 | 1.75 |
+| deaths | 1 | 6 | 0 |
+
+Remaining slick entries (pulls 3 and 4): the Vile Flood detour `round` 23/16, the slick escape `ring` 21/18,
+`wait_out_of_ground` 11 (pull 4); `no_spot` 125/119 in 160-200 s.
