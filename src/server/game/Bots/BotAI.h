@@ -683,10 +683,6 @@ public:
     /// The bot answers an encounter soak (`UpdateEncounterSoak` holds its caster).
     bool IsSoaking() const { return !_encounterSoakCaster.IsEmpty(); }
     bool IsHazardEscaping() const { return (_hazardAvoidActive && !_hazardArrived) || _carriedMoving || _blockMoving; }
-    /// True while the bot's hazard escape from a sweeping beam is one it outruns only with a speed or dash spell
-    /// (`BotHazard::SweepEscapeResult::RunSpeedClear` false, within the last SWEEP_SPEED_HOLD_MS).
-    bool NeedsSweepSpeed() const;
-    static constexpr uint32 SWEEP_SPEED_HOLD_MS = 1500;
     /// Whether the stand's walk to a spot that reaches or sees the victim again is under way (`UpdateStandSpot`): the
     /// rotation starts no cast that holds the bot in place until it gets there.
     bool IsStandWalking() const;
@@ -1232,7 +1228,6 @@ private:
     uint32 _hazardCrossLogMs = 0;     // the last `avoid hazard what=cross` line (one a second)
     uint32 _sweepLogMs = 0;           // the last `avoid hazard what=sweep` line (one a second, or when the place changes)
     uint8 _sweepLogPlace = 0xFF;
-    uint32 _sweepSpeedMs = 0;         // the last sweep escape the bot outruns only with a speed or dash spell (getMSTime)
     float _encounterMoveFromX = 0.0f;
     float _encounterMoveFromY = 0.0f;
     uint32 _encounterMoveLogMs = 0;

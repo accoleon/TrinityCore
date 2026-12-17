@@ -37,9 +37,6 @@ GATES: dict[str, tuple[str, int]] = {
     # True while the bot's in-instance hazard escape is under way (BotAI::IsHazardEscaping): the
     # engine starts only instants then, so a rule can pick the instant worth casting on the move.
     "hazard_escaping": ("bool", 0),
-    # True while the bot's escape from a sweeping beam is one it outruns only faster than its run speed
-    # (BotAI::NeedsSweepSpeed): the rule casts its speed or dash spell.
-    "outrun_beam": ("bool", 0),
     # yards from the bot to the end of the move it is walking (0 standing still)
     "walk_remaining": ("int", 0),
     # the bot answers an encounter soak

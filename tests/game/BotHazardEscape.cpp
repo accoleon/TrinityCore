@@ -301,6 +301,13 @@ TEST_CASE("Sweep escape: behind, past the end and past the reach stay; ahead wai
     CHECK(place(-20.0f, 30.0f).Points.empty());
     CHECK(place(-120.0f, 30.0f).Place == SweepPlace::NeverSwept);     // past the end bearing (180 + 30)
     CHECK(place(100.0f, 70.0f).Place == SweepPlace::OutOfReach);
+    // Held near the edges: just behind the trailing edge, past the end bearing, just past the reach; not far behind it.
+    CHECK(place(0.0f, 30.0f).Place == SweepPlace::Behind);
+    CHECK(place(0.0f, 30.0f).NearEdge);
+    CHECK_FALSE(place(-20.0f, 30.0f).NearEdge);
+    CHECK(place(-120.0f, 30.0f).NearEdge);
+    CHECK(place(100.0f, 58.0f).NearEdge);
+    CHECK_FALSE(place(100.0f, 70.0f).NearEdge);
 
     // Near the caster, 160 degrees, the beam 6 s away: the bot stays and fights.
     SweepEscapeResult const early = place(160.0f, 15.0f);

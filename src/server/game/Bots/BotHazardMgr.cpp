@@ -2911,7 +2911,10 @@ BotHazard::SweepEscapeResult BotHazard::SweepEscape(SweepQuery const& query)
     float const dy = query.BotY - query.CasterY;
     float const r = std::max(std::sqrt(dx * dx + dy * dy), 1.0f);
     if (r > query.Reach + query.Clearance)
+    {
+        result.NearEdge = r <= query.Reach + query.Clearance + SWEEP_HOLD_YD;
         return result;
+    }
     // The beam's half angle at `radius` from the caster: a box keeps its width at every distance, an arc its angle; the
     // clearance is kept from its edge.
     auto const halfAt = [&](float radius)
@@ -2929,11 +2932,13 @@ BotHazard::SweepEscapeResult BotHazard::SweepEscape(SweepQuery const& query)
     if (u < p - halfHere)
     {
         result.Place = SweepPlace::Behind;
+        result.NearEdge = u > p - halfHere - SWEEP_HOLD_RAD;
         return result;
     }
     if (u > query.TotalRad + halfHere)
     {
         result.Place = SweepPlace::NeverSwept;
+        result.NearEdge = true;
         return result;
     }
     float const startsIn = float(query.StartsInMs) / 1000.0f;

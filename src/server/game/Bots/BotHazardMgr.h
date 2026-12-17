@@ -542,6 +542,9 @@ namespace BotHazard
         // Ahead: the beam reaches the bot later than its walk out takes plus SWEEP_LEAVE_SLACK_S; it stays where it stands
         // (Points empty) until then.
         bool Waiting = false;
+        // Behind within SWEEP_HOLD_RAD of the beam's trailing edge, past its end bearing, or within SWEEP_HOLD_YD past its
+        // reach: a bot that escaped there holds the spot (a walk from it can enter the sweep again).
+        bool NearEdge = false;
     };
 
     /// Where a bot goes from a sweeping beam: nowhere behind it, past its end or past its reach; ahead of it, the shortest
@@ -558,6 +561,9 @@ namespace BotHazard
     constexpr float SWEEP_SPEED_BOOST = 1.6f;
     /// The seconds an ahead bot keeps between its walk out and the beam reaching it before it leaves.
     constexpr float SWEEP_LEAVE_SLACK_S = 2.0f;
+    /// How far behind the trailing edge (radians) and past the reach (yards) an escaped bot holds its spot.
+    constexpr float SWEEP_HOLD_RAD = 0.5f;
+    constexpr float SWEEP_HOLD_YD = 8.0f;
     char const* GetSweepPlaceName(SweepPlace place);
 
     /// A boss script's line strike shown while it winds up (a beam the spell data does not carry): a line `length` long

@@ -9847,11 +9847,6 @@ bool BotAI::UpdateBreath(uint32 now)
     return true;
 }
 
-bool BotAI::NeedsSweepSpeed() const
-{
-    return _sweepSpeedMs && _hazardAvoidActive && !_hazardArrived && getMSTimeDiff(_sweepSpeedMs, getMSTime()) < SWEEP_SPEED_HOLD_MS;
-}
-
 bool BotAI::UpdateCombatHazardAvoidance()
 {
     // Two gates on purpose: `Bot.Avoid.Hazards` is the quest layer's own switch
@@ -10263,17 +10258,34 @@ bool BotAI::UpdateCombatHazardAvoidance()
             auto const logSweep = [&](float spotX, float spotY, bool usable)
             {
                 uint32 const logNow = getMSTime();
-                uint8 const place = uint8(sweepResult.Place) | (sweepResult.Waiting ? 0x10 : 0) | (sweepResult.RunSpeedClear ? 0 : 0x20);
+                uint8 const place = uint8(sweepResult.Place) | (sweepResult.Waiting ? 0x10 : 0) | (sweepResult.RunSpeedClear ? 0 : 0x20)
+                    | (sweepResult.NearEdge ? 0x40 : 0);
                 if (_sweepLogPlace == place && _sweepLogMs && getMSTimeDiff(_sweepLogMs, logNow) < 1000)
                     return;
                 _sweepLogMs = logNow ? logNow : 1;
                 _sweepLogPlace = place;
                 BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "sweep").UInt("spell_id", candidate->SpellId)
                     .Str("place", BotHazard::GetSweepPlaceName(sweepResult.Place)).Bool("waiting", sweepResult.Waiting)
-                    .Bool("run_speed_clear", sweepResult.RunSpeedClear).Real("turn", candidate->Turn)
+                    .Bool("run_speed_clear", sweepResult.RunSpeedClear).Bool("near_edge", sweepResult.NearEdge).Real("turn", candidate->Turn)
                     .Real("progress_deg", candidate->SweepProgress * 180.0f / float(M_PI)).Real("catch_s", sweepResult.CatchSec)
                     .Real("spot_x", spotX).Real("spot_y", spotY).Bool("usable", usable).Emit();
             };
+            // A bot that escaped the sweep holds where it stands while it is near its edge: its own walks (the melee chase
+            // round the caster, its stand spot) would take it back into the part still to be swept.
+            if (sweepResult.Points.empty() && sweepResult.NearEdge && _hazardAvoidActive && candidate->SameAs(_hazardSource, _hazardSpot))
+            {
+                threat = candidate;
+                x = me->GetPositionX();
+                y = me->GetPositionY();
+                chosenKind = BotHazard::EscapeKind::Ring;
+                chosenCandidates = 0;
+                chosenSafe = 0;
+                chosenKeepsPosture = false;
+                chosenHoldRelaxed = true;
+                _hazardHoldLimit = std::numeric_limits<float>::max();
+                logSweep(x, y, true);
+                break;
+            }
             if (sweepResult.Points.empty())
             {
                 logSweep(0.0f, 0.0f, true);
@@ -10303,9 +10315,6 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 chosenKeepsPosture = false;
                 chosenHoldRelaxed = true;
                 _hazardHoldLimit = std::numeric_limits<float>::max();
-                // Caught at run speed: the bot's speed or dash spell (`outrun_beam`) carries it out.
-                if (!sweepResult.RunSpeedClear)
-                    _sweepSpeedMs = getMSTime() ? getMSTime() : 1;
                 logSweep(x, y, true);
                 break;
             }
