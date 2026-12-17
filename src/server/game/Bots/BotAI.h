@@ -828,7 +828,7 @@ private:
     void EncounterMoveTo(float x, float y, float z, char const* why, bool hazards = true);
     /// A movement ability the bot knows and has ready, used at the start of an encounter walk to (x, y, z) (`WalkAbilities`):
     /// 0 none used, 1 a speed ability (the walk goes on), 2 a teleport (the walk is issued again from where it lands).
-    uint8 UseWalkAbility(float x, float y, float z, char const* why);
+    uint8 UseWalkAbility(float x, float y, float z, char const* why, bool urgent = false);
 public:
     /// True while the bot walks out of an encounter cast aimed at it (`UpdateEncounterWalkOut`).
     bool IsEncounterWalkingOut() const { return _encounterWalkOut; }

@@ -10120,6 +10120,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     float x = 0.0f;
     float y = 0.0f;
     BotHazard::EscapeKind chosenKind = BotHazard::EscapeKind::Refused;
+    bool sweepUrgent = false;          // the escape is from a sweeping beam that catches the bot at its run speed
     uint32 chosenCandidates = 0;
     uint32 chosenSafe = 0;
     float chosenVictimYd = 0.0f;
@@ -10315,6 +10316,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 chosenKeepsPosture = false;
                 chosenHoldRelaxed = true;
                 _hazardHoldLimit = std::numeric_limits<float>::max();
+                // Caught at run speed: the bot's speed or dash spell carries it out (`UseWalkAbility` urgent).
+                sweepUrgent = !sweepResult.RunSpeedClear;
                 logSweep(x, y, true);
                 break;
             }
@@ -10744,7 +10747,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _hazardMoveX = x;
         _hazardMoveY = y;
         BotSteer::Issue issue;
-        UseWalkAbility(x, y, z, "hazard_escape");
+        UseWalkAbility(x, y, z, sweepUrgent ? "sweep_outrun" : "hazard_escape", sweepUrgent);
         BotSteer::MoveTo(me, x, y, z, "hazard", &issue);
         // The steering found no walk there (an obstacle the path does not see): the next tick picks another spot.
         if (issue.Blocked)
@@ -15473,7 +15476,9 @@ namespace
     /// One movement ability players spend on a walk in a fight. A row is used on a walk of at least MinYd when the bot
     /// knows Spell (and NeedsSpell, a talent that gives Spell its speed), the bot does not carry Aura, and the spell is
     /// ready. A speed row that costs a global cooldown (OutOfReach) is used only while the bot's victim is out of its cast
-    /// reach, when the walk has nothing to cast at anyway. The first usable row in table order is cast.
+    /// reach, when the walk has nothing to cast at anyway. An Urgent row is used only on an urgent walk (a sweeping beam
+    /// that catches the bot at its run speed), and on an urgent walk every row is used from URGENT_WALK_MIN_YD whatever
+    /// the victim's reach. The first usable row in table order is cast.
     struct WalkAbility
     {
         uint32 Spell;
@@ -15484,7 +15489,9 @@ namespace
         uint32 NeedsSpell;
         bool OutOfReach;
         char const* Name;
+        bool Urgent = false;
     };
+    constexpr float URGENT_WALK_MIN_YD = 4.0f;
 
     constexpr WalkAbility WalkAbilities[] =
     {
@@ -15493,6 +15500,18 @@ namespace
         { 2645,   WalkAbilityKind::SelfSpeed,       20.0f, 0.0f,  2645,   0,     true,  "Ghost Wolf" },
         { 121536, WalkAbilityKind::GroundSpeed,     15.0f, 0.0f,  121557, 0,     false, "Angelic Feather" },
         { 17,     WalkAbilityKind::SelfSpeed,       15.0f, 0.0f,  65081,  64129, true,  "Power Word: Shield (Body and Soul)" },
+        // The speed and dash spells retail players cast to outrun a sweeping torrent.
+        { 190784, WalkAbilityKind::SelfSpeed,       0.0f,  0.0f,  0,      0,     false, "Divine Steed",          true },
+        { 2983,   WalkAbilityKind::SelfSpeed,       0.0f,  0.0f,  2983,   0,     false, "Sprint",                true },
+        { 252216, WalkAbilityKind::SelfSpeed,       0.0f,  0.0f,  252216, 0,     false, "Tiger Dash",            true },
+        { 1850,   WalkAbilityKind::SelfSpeed,       0.0f,  0.0f,  1850,   0,     false, "Dash",                  true },
+        { 186257, WalkAbilityKind::SelfSpeed,       0.0f,  0.0f,  186257, 0,     false, "Aspect of the Cheetah", true },
+        { 48265,  WalkAbilityKind::SelfSpeed,       0.0f,  0.0f,  48265,  0,     false, "Death's Advance",       true },
+        { 358267, WalkAbilityKind::SelfSpeed,       0.0f,  0.0f,  358267, 0,     false, "Hover",                 true },
+        { 195072, WalkAbilityKind::ForwardTeleport, 0.0f,  15.0f, 0,      0,     false, "Fel Rush",              true },
+        { 115008, WalkAbilityKind::ForwardTeleport, 0.0f,  15.0f, 0,      0,     false, "Chi Torpedo",           true },
+        { 109132, WalkAbilityKind::ForwardTeleport, 0.0f,  15.0f, 0,      0,     false, "Roll",                  true },
+        { 192063, WalkAbilityKind::ForwardTeleport, 0.0f,  15.0f, 0,      0,     false, "Gust of Wind",          true },
     };
 
     char const* WalkAbilityKindName(WalkAbilityKind kind)
@@ -15506,7 +15525,7 @@ namespace
     }
 }
 
-uint8 BotAI::UseWalkAbility(float x, float y, float /*z*/, char const* why)
+uint8 BotAI::UseWalkAbility(float x, float y, float /*z*/, char const* why, bool urgent)
 {
     // At most one attempt a second: a walk re-issued every tick asks once.
     constexpr uint32 WalkAbilityRetryMs = 1000;
@@ -15521,8 +15540,12 @@ uint8 BotAI::UseWalkAbility(float x, float y, float /*z*/, char const* why)
     bool const outOfReach = !victim || me->GetExactDist(victim) - victim->GetCombatReach() > PostureReach(me, CombatPosture::Ranged);
     for (WalkAbility const& row : WalkAbilities)
     {
-        if (yd < row.MinYd || !me->HasSpell(row.Spell) || (row.NeedsSpell && !me->HasSpell(row.NeedsSpell))
-            || (row.Aura && me->HasAura(row.Aura)) || (row.OutOfReach && !outOfReach))
+        if ((row.Urgent && !urgent) || yd < (urgent ? std::min(row.MinYd, URGENT_WALK_MIN_YD) : row.MinYd) || !me->HasSpell(row.Spell)
+            || (row.NeedsSpell && !me->HasSpell(row.NeedsSpell)) || (row.Aura && me->HasAura(row.Aura))
+            || (row.OutOfReach && !outOfReach && !urgent))
+            continue;
+        // An urgent speed spell on a bot already sped up is spent for nothing.
+        if (urgent && row.Kind == WalkAbilityKind::SelfSpeed && me->HasAuraType(SPELL_AURA_MOD_INCREASE_SPEED))
             continue;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(row.Spell, me->GetMap()->GetDifficultyID());
         if (!info || !me->GetSpellHistory()->IsReady(info) || me->GetSpellHistory()->HasGlobalCooldown(info))
@@ -15567,7 +15590,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float /*z*/, char const* why)
             ? me->CastSpell(me->GetPosition(), row.Spell, CastSpellExtraArgs())
             : me->CastSpell(me, row.Spell, CastSpellExtraArgs());
         BotEvent("Combat", "encounter", "move_ability").Bot(me).UInt("spell", row.Spell).Str("name", row.Name)
-            .Str("kind", WalkAbilityKindName(row.Kind)).Str("why", why).Real("walk_yd", yd)
+            .Str("kind", WalkAbilityKindName(row.Kind)).Str("why", why).Real("walk_yd", yd).Bool("urgent", urgent)
             .Bool("victim_out_of_reach", outOfReach).Str("result", result == SPELL_CAST_OK ? "ok" : "refused")
             .UInt("cast_result", uint32(result)).Emit();
         if (result != SPELL_CAST_OK)
