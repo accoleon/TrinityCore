@@ -1,0 +1,68 @@
+$ wcl-ref events 3470 --difficulty raid-finder --ref 4FPYv9xTKHgcLfrM#2 --ability 1289902,1292248,1295196,1306178,1289696,1289683 --limit 0
+
+== 4FPYv9xTKHgcLfrM#2: Nek'zali the Soulcoiler, raid-finder, 137.0 s, 13 events  (the stored reference kill)
+      t  type         source                     target                        amount       x       y  ability
+   50.5  cast         Nek'zali the Soulcoiler    Environment                                           1289902 Soul Transfer
+   50.5  summon       Nek'zali the Soulcoiler    Echo of Jawae                                         1289902 Soul Transfer
+   50.5  cast         Nek'zali the Soulcoiler    Environment                                           1289902 Soul Transfer
+   50.5  summon       Nek'zali the Soulcoiler    Echo of Jawae                                         1289902 Soul Transfer
+   50.6  begincast    Echo of Jawae              Environment                                           1292248 Soul Transfer
+   61.5  applybuff    Nek'zali the Soulcoiler    Nek'zali the Soulcoiler                               1289683 Ritual of Awakening
+   61.5  applybuff    Nek'zali the Soulcoiler    Nek'zali the Soulcoiler                               1289696 Tether of Awakening
+   65.5  cast         Echo of Jawae              Soulcoil Well                                         1292248 Soul Transfer
+   80.1  removebuffstack Nek'zali the Soulcoiler    Nek'zali the Soulcoiler                               1289696 Tether of Awakening
+   81.1  begincast    Echo of Jawae              Environment                                           1292248 Soul Transfer
+   96.1  cast         Echo of Jawae              Soulcoil Well                                         1292248 Soul Transfer
+  106.7  removebuff   Nek'zali the Soulcoiler    Nek'zali the Soulcoiler                               1289696 Tether of Awakening
+  106.7  removebuff   Nek'zali the Soulcoiler    Nek'zali the Soulcoiler                               1289683 Ritual of Awakening
+summary per ability:
+  1289902 Soul Transfer: first 50.5 s; cast 2 summon 2; casts 1; volleys 1; interval - s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 1)
+  1292248 Soul Transfer: first 50.6 s; begincast 2 cast 2; casts 2; volleys 0; interval 30.6 (30.6-30.6) s; targets per volley -; amount per target - (n 0)
+  1295196 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  1306178 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  1289696 Tether of Awakening: first 61.5 s; applybuff 1 removebuffstack 1 removebuff 1; casts -; volleys 1; interval - s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 1)
+  1289683 Ritual of Awakening: first 61.5 s; applybuff 1 removebuff 1; casts -; volleys 1; interval - s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 1)
+
+$ wcl-ref events 3470 --difficulty raid-finder --ref 4FPYv9xTKHgcLfrM#2 --ability 164815,589,8921,172,980 --type applydebuff --limit 0
+
+== 4FPYv9xTKHgcLfrM#2: Nek'zali the Soulcoiler, raid-finder, 137.0 s, 9 events  (the stored reference kill)
+      t  type         source                     target                        amount       x       y  ability
+    5.3  applydebuff  Druid-Balance#12           Nek'zali the Soulcoiler                               164815 Sunfire
+   23.5  applydebuff  Druid-Balance#12           Nek'zali the Soulcoiler                               164815 Sunfire
+   42.7  applydebuff  Druid-Balance#12           Nek'zali the Soulcoiler                               164815 Sunfire
+   57.3  applydebuff  Druid-Balance#12           Echo of Jawae                                         164815 Sunfire
+   77.8  applydebuff  Druid-Balance#12           Echo of Jawae                                         164815 Sunfire
+   86.1  applydebuff  Druid-Balance#12           Echo of Jawae                                         164815 Sunfire
+  105.6  applydebuff  Druid-Balance#12           Echo of Jawae                                         164815 Sunfire
+  108.5  applydebuff  Druid-Balance#12           Nek'zali the Soulcoiler                               164815 Sunfire
+  127.6  applydebuff  Druid-Balance#12           Nek'zali the Soulcoiler                               164815 Sunfire
+summary per ability:
+  164815 Sunfire: first 5.3 s; applydebuff 9; casts -; volleys 9; interval 18.6 (2.9-20.5) s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 9)
+  589 Shadow Word: Pain: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  8921 Moonfire: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  172 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  980 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+
+$ wcl-ref events 3470 --difficulty raid-finder --ref Qd8PDF6ZC7MtLWXG#22 --ability 164815,589,8921,172,980 --type applydebuff --limit 0
+
+== Qd8PDF6ZC7MtLWXG#22: Nek'zali the Soulcoiler, raid-finder, 192.0 s, 13 events  (the stored reference kill)
+      t  type         source                     target                        amount       x       y  ability
+    1.7  applydebuff  Druid-Balance#332          Nek'zali the Soulcoiler                               164815 Sunfire
+    2.2  applydebuff  Priest-Discipline#274      Nek'zali the Soulcoiler                               589 Shadow Word: Pain
+   22.7  applydebuff  Druid-Balance#332          Nek'zali the Soulcoiler                               164815 Sunfire
+   43.9  applydebuff  Druid-Balance#332          Nek'zali the Soulcoiler                               164815 Sunfire
+   74.7  applydebuff  Priest-Discipline#274      Echo of Jawae                                         589 Shadow Word: Pain
+   76.5  applydebuff  Druid-Balance#332          Echo of Jawae                                         164815 Sunfire
+  107.5  applydebuff  Druid-Balance#332          Echo of Jawae                                         164815 Sunfire
+  109.2  applydebuff  Priest-Discipline#274      Echo of Jawae                                         589 Shadow Word: Pain
+  135.1  applydebuff  Druid-Balance#332          Nek'zali the Soulcoiler                               164815 Sunfire
+  135.1  applydebuff  Priest-Discipline#274      Nek'zali the Soulcoiler                               589 Shadow Word: Pain
+  153.3  applydebuff  Druid-Balance#332          Nek'zali the Soulcoiler                               164815 Sunfire
+  175.1  applydebuff  Druid-Balance#332          Nek'zali the Soulcoiler                               164815 Sunfire
+  184.7  applydebuff  Priest-Discipline#274      Restless Amani                                        589 Shadow Word: Pain
+summary per ability:
+  164815 Sunfire: first 1.7 s; applydebuff 8; casts -; volleys 8; interval 21.8 (18.2-32.6) s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 8)
+  589 Shadow Word: Pain: first 2.2 s; applydebuff 5; casts -; volleys 5; interval 42.0 (25.9-72.5) s; targets per volley 1.0 (1-1); amount per target 0 (0-0) (n 5)
+  8921 Moonfire: first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  172 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)
+  980 : first - s; ; casts -; volleys 0; interval - s; targets per volley -; amount per target - (n 0)

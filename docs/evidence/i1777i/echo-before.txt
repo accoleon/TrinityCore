@@ -1,0 +1,25 @@
+Reference kills (s from the pull):
+  4FPYv9xTKHgcLfrM#2       summon 50.5, Echo 1 Soul Transfer 50.6, first damage 51.5, death 80.1 | Echo 2 Soul Transfer 81.1, first damage 82.6, death 106.7 | kill 137.0
+  4XywCMHbAdz9fcKr#15      summon 83.4, Echo 1 Soul Transfer 83.4, first damage 83.7, death 118.5 | Echo 2 Soul Transfer 119.5, first damage 123.7, death 152.1 | kill 204.3
+  Qd8PDF6ZC7MtLWXG#22      summon 67.6, Echo 1 Soul Transfer 67.6, first damage 67.7, death 101.2 | Echo 2 Soul Transfer 102.2, first damage 103.8, death 131.9 | kill 192.0
+  T39wyHdYvPLpJMRG#43      summon 73.9, Echo 1 Soul Transfer 73.9, first damage 74.5, death 113.6 | Echo 2 Soul Transfer 114.6, first damage 117.2, death 150.3 | kill 204.9
+  YrXcwT3CxzbGtPQg#1       summon 53.1, Echo 1 Soul Transfer 53.1, first damage 53.2, death 89.8 | Echo 2 Soul Transfer 90.8, first damage 92.4, death 121.2 | kill 156.1
+  c8N64RMyFKbCwGJD#2       summon 72.7, Echo 1 Soul Transfer 72.7, first damage 76.6, death 107.1 | Echo 2 Soul Transfer 108.1, first damage 110.5, death 141.1 | kill 194.0
+  vA1kCT6mPNJVq8yc#4       summon 72.5, Echo 1 Soul Transfer 72.5, first damage 73.2, death 109.2 | Echo 2 Soul Transfer 110.2, first damage 113.5, death 143.9 | kill 200.9
+  vNkXcCVTYx2p8BZD#3       summon 49.7, Echo 1 Soul Transfer 49.7, first damage 54.0, death 79.0 | Echo 2 Soul Transfer 80.0, first damage 83.7, death 108.1 | kill 141.2
+
+Our pulls (s from the pull):
+  encounter 1 (i3)         summon 49.7, Echo 1 Soul Transfer 49.7, first damage 51.4, death 77.7 | Echo 2 Soul Transfer 84.3, first damage 61.4, death 106.0 | kill 141.4
+  encounter 2 (i2)         summon 45.5, Echo 1 Soul Transfer 45.5, first damage 45.8, death 71.7 | Echo 2 Soul Transfer 80.1, first damage 49.6, death 102.3 | kill 138.1
+  encounter 3 (i1)         summon 48.6, Echo 1 Soul Transfer 48.6, first damage 49.5, death 75.7 | Echo 2 Soul Transfer 83.2, first damage 60.5, death 106.1 | kill 143.5
+  encounter 4 (i4)         summon 48.9, Echo 1 Soul Transfer 48.9, first damage 49.1, death 76.5 | Echo 2 Soul Transfer 83.5, first damage 60.7, death 103.8 | kill 139.9
+  encounter 5 (i5)         summon 49.5, Echo 1 Soul Transfer 49.5, first damage 49.6, death 75.5 | Echo 2 Soul Transfer 84.1, first damage 61.0, death 104.6 | kill 140.9
+
+median (min-max) n: ours | reference
+  Echo 2 Soul Transfer start after the summon        34.6 (34.6-34.6) n 5         | 35.7 (30.3-40.7) n 8         ours inside the reference range 5/5
+  Echo 2 Soul Transfer start after Echo 1's death    7.5 (6.6-8.6) n 5            | 1.0 (1.0-1.0) n 8            ours inside the reference range 0/5
+  Echo 2 first damage taken after Echo 1's death     -15.9 (-22.0--14.4) n 5      | 3.5 (2.5-5.2) n 8            ours inside the reference range 0/5
+  Echo 1 lifetime (first damage to death)            26.2 (25.8-27.4) n 5         | 34.2 (24.9-39.2) n 8         ours inside the reference range 5/5
+  Echo 2 lifetime (first damage to death)            44.7 (43.2-52.6) n 5         | 28.6 (24.0-33.1) n 8         ours inside the reference range 0/5
+  Echo 2 Soul Transfer start to death                21.7 (20.3-22.9) n 5         | 31.5 (25.6-35.7) n 8         ours inside the reference range 0/5
+  kill time                                          140.9 (138.1-143.5) n 5      | 193.0 (137.0-204.9) n 8      ours inside the reference range 5/5
