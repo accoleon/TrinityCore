@@ -3372,8 +3372,8 @@ private:
 // Noxious Slick), and 6 s later Ithraz rises in the venom off the next corner of the triangular platform ring and begins
 // Sanguine Storm while Vexhul rises in the venom hole at the centre; two sets run again 1 s after the storm and the flood
 // are over. Vexhul's Vile Flood (a 4 s cast, then 14 s of venom in a beam 12 yd wide and 75 yd long) starts toward its tank
-// and sweeps 190 degrees around the platform, clockwise or counter-clockwise at random; then Vexhul rises beside Ithraz. The twins otherwise fight from the
-// venom off a corner's edge and never move; their melee reaches the platform.
+// and sweeps 190 degrees around the platform, clockwise or counter-clockwise at random; then Vexhul rises beside Ithraz.
+// The twins otherwise fight from the venom off a corner's edge and never move; their melee reaches the platform.
 struct boss_twin_fangs : public VenomousAbyssBossAI, public ScriptedPullTimeline
 {
     boss_twin_fangs(Creature* creature) : VenomousAbyssBossAI(creature)
