@@ -8,8 +8,9 @@ out_of_melee_rotation 0
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
 # The pre-pull opener (SimulationCraft midnight precombat `arcane_blast`): in a boss pull's countdown it is started so
-# it lands at the moment the countdown times the openers to (`prepull_opener`), on the boss (`prepull_target`).
-when knows(30451) and ready(30451) and not in_combat and not is_moving and prepull_opener(30451) -> cast 30451 prepull_target
+# its cast ends at the moment the countdown times the openers to (`prepull_opener`, just after the pull), on the boss
+# (`prepull_target`).
+when knows(30451) and ready(30451) and not is_moving and prepull_opener(30451) -> cast 30451 prepull_target
 #
 # Item 1143: the Midnight Arcane priority (SimulationCraft midnight mage_arcane.simc, Sunfury list) at the spells a
 # level-22 Arcane Mage knows. Arcane Charges are power 16 (maximum 4); Arcane Blast builds one a cast, Arcane Barrage

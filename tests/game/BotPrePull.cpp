@@ -20,33 +20,27 @@
 
 using namespace BotPrePull;
 
-TEST_CASE("BotPrePull: the openers land after the countdown and the puller's walk", "[bots][prepull]")
+TEST_CASE("BotPrePull: the openers land just after the countdown", "[bots][prepull]")
 {
-    // 14 yd at 7 yd/s: 2 s of walk after a 5 s countdown, plus the slack.
-    REQUIRE(LandMs(1000, 5000, 14.0f, 7.0f, 6000, 400) == 1000 + 5000 + 2000 + 400);
-    // Standing in reach: the countdown's end plus the slack.
-    REQUIRE(LandMs(1000, 5000, 0.0f, 7.0f, 6000, 400) == 6400);
-    // A far boss caps the walk.
-    REQUIRE(LandMs(0, 5000, 300.0f, 7.0f, 6000, 400) == 11400);
-    // A rooted puller (speed 0) reads as one yard a second, never a division by zero.
-    REQUIRE(LandMs(0, 5000, 3.0f, 0.0f, 6000, 0) == 8000);
+    REQUIRE(LandMs(1000, 5000, 400) == 6400);
+    REQUIRE(LandMs(0, 5000, 0) == 5000);
 }
 
-TEST_CASE("BotPrePull: a precast is due when it lands at the openers' moment", "[bots][prepull]")
+TEST_CASE("BotPrePull: a precast is due when its cast ends at the openers' moment", "[bots][prepull]")
 {
     uint32 const land = 100000;
-    // Frostbolt, 2 s cast and 0.5 s flight: starts at land - 2500.
-    REQUIRE_FALSE(OpenerDue(land - 3000, land, 2000, 500));
-    REQUIRE(OpenerDue(land - 2600, land, 2000, 500));     // within one rotation interval ahead
-    REQUIRE(OpenerDue(land - 2500, land, 2000, 500));
-    REQUIRE(OpenerDue(land - 100, land, 2000, 500));      // late, but still lands within the window
-    REQUIRE(OpenerDue(land + 1500, land, 2000, 500));
-    REQUIRE_FALSE(OpenerDue(land + 1600, land, 2000, 500));
-    // An instant with no missile is due at the moment itself.
-    REQUIRE_FALSE(OpenerDue(land - 300, land, 0, 0));
-    REQUIRE(OpenerDue(land - 200, land, 0, 0));
+    // A 2 s cast starts at land - 2000.
+    REQUIRE_FALSE(OpenerDue(land - 2500, land, 2000));
+    REQUIRE(OpenerDue(land - 2100, land, 2000));     // within one rotation interval ahead
+    REQUIRE(OpenerDue(land - 2000, land, 2000));
+    REQUIRE(OpenerDue(land - 100, land, 2000));      // late, but still in the window
+    REQUIRE(OpenerDue(land + 1500, land, 2000));
+    REQUIRE_FALSE(OpenerDue(land + 1600, land, 2000));
+    // An instant is due at the moment itself.
+    REQUIRE_FALSE(OpenerDue(land - 300, land, 0));
+    REQUIRE(OpenerDue(land - 200, land, 0));
     // A negative cast time (a modifier past the base) reads as an instant.
-    REQUIRE(OpenerDue(land, land, -50, 0));
+    REQUIRE(OpenerDue(land, land, -50));
 }
 
 TEST_CASE("BotPrePull: the cooldown reserve", "[bots][prepull]")

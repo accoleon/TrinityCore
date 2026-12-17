@@ -8,8 +8,9 @@ out_of_melee_rotation 0
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
 # The pre-pull opener (SimulationCraft midnight precombat `frostbolt` (`glacial_spike` needs the icicles a fight builds)): in a boss pull's countdown it is started so
-# it lands at the moment the countdown times the openers to (`prepull_opener`), on the boss (`prepull_target`).
-when knows(116) and ready(116) and not in_combat and not is_moving and prepull_opener(116) -> cast 116 prepull_target
+# its cast ends at the moment the countdown times the openers to (`prepull_opener`, just after the pull), on the boss
+# (`prepull_target`).
+when knows(116) and ready(116) and not is_moving and prepull_opener(116) -> cast 116 prepull_target
 
 # The raid haste spell at a raid boss (at least 80 M maximum health; raid finder trash and adds stay under 50 M), while the
 # bot carries no exhaustion aura: Sated 57724, Exhaustion 57723, Temporal Displacement 80354, Exhaustion 390435,

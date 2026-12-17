@@ -8,8 +8,9 @@ out_of_melee_rotation 0
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
 # The pre-pull opener (SimulationCraft midnight precombat `wrath`): in a boss pull's countdown it is started so
-# it lands at the moment the countdown times the openers to (`prepull_opener`), on the boss (`prepull_target`).
-when knows(190984) and ready(190984) and not in_combat and not is_moving and prepull_opener(190984) -> cast 190984 prepull_target
+# its cast ends at the moment the countdown times the openers to (`prepull_opener`, just after the pull), on the boss
+# (`prepull_target`).
+when knows(190984) and ready(190984) and not is_moving and prepull_opener(190984) -> cast 190984 prepull_target
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl

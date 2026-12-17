@@ -26,22 +26,19 @@
 /// `BotRotationMgr` ask these.
 namespace BotPrePull
 {
-    /// The moment the members' openers are timed to land: the countdown's end plus the puller's walk of \a walkYd at
-    /// \a speed (yards a second) into melee reach, the walk capped at \a walkMaxMs, plus \a slackMs so the puller's first
-    /// threat comes first. All in milliseconds from \a startMs.
-    inline uint32 LandMs(uint32 startMs, uint32 countdownMs, float walkYd, float speed, uint32 walkMaxMs, uint32 slackMs)
+    /// The moment the members' openers are timed to land: the countdown's end, when the puller opens on the boss and the
+    /// encounter puts the raid in combat, plus \a slackMs so the puller's opening comes first. Milliseconds from \a startMs.
+    inline uint32 LandMs(uint32 startMs, uint32 countdownMs, uint32 slackMs)
     {
-        float const yd = std::max(0.0f, walkYd);
-        float const perSecond = std::max(1.0f, speed);
-        uint32 const walkMs = std::min(walkMaxMs, uint32(yd / perSecond * 1000.0f));
-        return startMs + countdownMs + walkMs + slackMs;
+        return startMs + countdownMs + slackMs;
     }
 
-    /// Whether a spell of \a castMs cast time and \a flightMs missile flight, started at \a nowMs, lands at the openers'
-    /// moment \a landMs: from \a earlyMs before its start time (one rotation interval) to \a lateMs past the moment.
-    inline bool OpenerDue(uint32 nowMs, uint32 landMs, int32 castMs, int32 flightMs, int32 earlyMs = 200, int32 lateMs = 1500)
+    /// Whether a spell of \a castMs cast time, started at \a nowMs, ends its cast at the openers' moment \a landMs: from
+    /// \a earlyMs before its start time (one rotation interval) to \a lateMs past the moment. Its missile's flight comes on
+    /// top, so it never lands before the pull.
+    inline bool OpenerDue(uint32 nowMs, uint32 landMs, int32 castMs, int32 earlyMs = 200, int32 lateMs = 1500)
     {
-        int32 const startMs = int32(landMs) - std::max(0, castMs) - std::max(0, flightMs);
+        int32 const startMs = int32(landMs) - std::max(0, castMs);
         return int32(nowMs - uint32(startMs)) >= -earlyMs && int32(nowMs - landMs) <= lateMs;
     }
 

@@ -465,10 +465,8 @@ namespace
     constexpr uint32 BOT_DUNGEON_PREPULL_COUNTDOWN_S = 5;
     /// A countdown that never reaches its end (the puller is stuck between holds) is dropped after this long.
     constexpr uint32 BOT_DUNGEON_PREPULL_STALE_MS = 30000;
-    /// The openers land this long after the puller's walk into melee reach, so the puller's first threat comes first.
+    /// The openers' casts end this long after the countdown, so the puller's opening comes first.
     constexpr uint32 BOT_DUNGEON_PREPULL_LAND_SLACK_MS = 400;
-    /// The longest walk the land moment allows for (a boss pulled from far off is opened by a ranged pull).
-    constexpr uint32 BOT_DUNGEON_PREPULL_WALK_MAX_MS = 6000;
     /// Whether \a creature is the boss \a prePullBoss of a run's pre-pull phase while its openers are being cast: from the
     /// countdown's start \a startMs to two seconds past the openers' moment \a landMs.
     bool PrePullOpenerWindow(ObjectGuid prePullBoss, uint32 startMs, uint32 landMs, ObjectGuid creature, uint32 now)
@@ -2319,10 +2317,11 @@ bool BotDungeonMgr::PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 n
         run.PrePullBoss = boss->GetGUID();
         run.PrePullStartMs = now ? now : 1;
         run.PrePullEndMs = run.PrePullStartMs + BOT_DUNGEON_PREPULL_COUNTDOWN_S * IN_MILLISECONDS;
-        // The puller walks from where it holds into melee reach of the boss after the countdown; the openers land then.
+        // The puller's opening at the countdown's end puts the boss, and with the encounter the raid, in combat: the openers
+        // land just after it.
         float const walkYd = std::max(0.0f, bot->GetExactDist2d(boss) - bot->GetMeleeRange(boss));
-        run.PrePullLandMs = BotPrePull::LandMs(run.PrePullStartMs, BOT_DUNGEON_PREPULL_COUNTDOWN_S * IN_MILLISECONDS, walkYd,
-            bot->GetSpeed(MOVE_RUN), BOT_DUNGEON_PREPULL_WALK_MAX_MS, BOT_DUNGEON_PREPULL_LAND_SLACK_MS);
+        run.PrePullLandMs = BotPrePull::LandMs(run.PrePullStartMs, BOT_DUNGEON_PREPULL_COUNTDOWN_S * IN_MILLISECONDS,
+            BOT_DUNGEON_PREPULL_LAND_SLACK_MS);
 
         // The group countdown a player sees (`/countdown`): the same timer a member's own countdown starts.
         group->StartCountdown(CountdownTimerType::PlayerCountdown, Seconds(BOT_DUNGEON_PREPULL_COUNTDOWN_S));
