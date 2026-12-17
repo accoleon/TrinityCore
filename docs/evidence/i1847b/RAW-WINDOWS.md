@@ -37,3 +37,10 @@ Video B is `$RUNTIME_ROOT/reference-media/nekzali-guide-b-c_nOTzW1sJ0.mp4` (docs
 | `client/20261217-015229-landed.png` (pull 6, the landing at 168.3 s) | `.../client/20261217-015229-landed.png` | `69df98c66f086c0217f10fc9a48226fa` | - |
 | `bots-events-after7.sqlite` (encounters 1-5 = after7 la-le), build 77851f11ed | `stacks/evidence-archive-2026-12-17/docs/evidence/i1847b/bots-events-after7.sqlite` | `cb7c337e22bf9c96c103a6685892a0d6` | 360415232 |
 | `Server-after7.log` | `stacks/evidence-archive-2026-12-17/docs/evidence/i1847b/Server-after7.log` | `b8ee07cb17950025a4c20a4652768cf3` | 13446749 |
+
+## Run 4
+
+| window | archive path (repo-relative) | md5 | bytes |
+|---|---|---|---|
+| `bots-events-after8.sqlite` (encounters 1-5 = after8 ma-me), build 800d9fd06f | `stacks/evidence-archive-2026-12-17/docs/evidence/i1847b/bots-events-after8.sqlite` | `54b8a3a4358a6eb70351cbc92eb633a4` | 348368896 |
+| `Server-after8.log` | `stacks/evidence-archive-2026-12-17/docs/evidence/i1847b/Server-after8.log` | `2f440e4ae3f8c218bdf454bc45bb39f3` | 13194268 |
