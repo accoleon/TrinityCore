@@ -620,7 +620,7 @@ private:
         /// pack's idle timeout gives it up.
         bool PackRanged = false;
         /// The chained pull being gathered (`bot_dungeon_pull_chain`): the tank walks to each of its spawns that is not
-        /// fighting the party yet, then back to the stop point, while the members wait there; 0 = none.
+        /// fighting the party yet while the members wait at the stop point (where the pull opened); 0 = none.
         uint32 ChainId = 0;
         bool ChainGathering = false;
         uint32 ChainStartMs = 0;
@@ -629,7 +629,6 @@ private:
         float ChainStopZ = 0.0f;
         ObjectGuid ChainTarget;
         uint32 ChainTargetSinceMs = 0;
-        uint32 ChainMoveMs = 0;
         std::set<uint32> ChainsDone;   // bot-state: owner Run
         std::set<ObjectGuid> ChainSkipped;   // bot-state: owner Run
         /// The head the current pick chose for a ranged pull, and the creatures a ranged pull was tried on (each once).
@@ -1753,8 +1752,8 @@ private:
     /// A committed pack holding a spawn of a chained pull the run has not gathered yet: every living spawn of the chain
     /// joins \a pack and the gather starts (`ChainGathering`). False when no chain applies.
     bool ChainBegin(Player* bot, Run& run, std::vector<ObjectGuid>& pack, uint32 now);
-    /// One tick of the tank's gather: walk to the nearest chain creature not fighting the party, then back to the stop
-    /// point; the gather ends there, after `BOT_DUNGEON_CHAIN_GATHER_MS`, or when the tank's health runs low.
+    /// One tick of the tank's gather: walk to the nearest chain creature not fighting the party; the gather ends when
+    /// none is left, after `BOT_DUNGEON_CHAIN_GATHER_MS`, or when the tank's health runs low.
     void ChainGatherStep(Player* bot, Run& run, uint32 now, bool movementOverridden);
     void ChainEnd(Player* bot, Run& run, uint32 now, char const* reason);
     bool TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bool* gateChase);

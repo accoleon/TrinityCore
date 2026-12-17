@@ -478,14 +478,11 @@ namespace
     constexpr float BOT_DUNGEON_PREPULL_SPOT_ARRIVED_YD = 1.0f;
     constexpr uint32 BOT_DUNGEON_PREPULL_SPOT_GRACE_MS = 1500;
     /// A chained pull's gather (`bot_dungeon_pull_chain`): its bound, the bound on one creature that does not join,
-    /// the tank's health below which it stops walking to more and returns, the stop point's arrival, the members'
-    /// wait radius round it and the return walk's re-issue interval.
+    /// the tank's health below which it stops walking to more, and the members' wait radius round the stop point.
     constexpr uint32 BOT_DUNGEON_CHAIN_GATHER_MS = 45000;
     constexpr uint32 BOT_DUNGEON_CHAIN_TARGET_MS = 10000;
     constexpr float BOT_DUNGEON_CHAIN_TANK_HP_PCT = 45.0f;
-    constexpr float BOT_DUNGEON_CHAIN_STOP_ARRIVED_YD = 4.0f;
     constexpr float BOT_DUNGEON_CHAIN_MEMBER_YD = 6.0f;
-    constexpr uint32 BOT_DUNGEON_CHAIN_MOVE_MS = 1000;
     /// The longest the puller waits, before a countdown, for the members' combat from the last pack to end.
     constexpr uint32 BOT_DUNGEON_PREPULL_SETTLE_MS = 12000;
     /// How far past a boss's aggro radius the puller starts the pre-pull phase of a boss the guide walks into.
@@ -13055,7 +13052,6 @@ bool BotDungeonMgr::ChainBegin(Player* bot, Run& run, std::vector<ObjectGuid>& p
     run.ChainStopZ = bot->GetPositionZ();
     run.ChainTarget = ObjectGuid::Empty;
     run.ChainTargetSinceMs = 0;
-    run.ChainMoveMs = 0;
     run.ChainSkipped.clear();
     return true;
 }
@@ -13126,22 +13122,9 @@ void BotDungeonMgr::ChainGatherStep(Player* bot, Run& run, uint32 now, bool move
         return;
     }
 
-    // Everything of the chain is on the tank (or skipped): back to the stop point, where the party waits.
-    if (bot->GetExactDist2d(run.ChainStopX, run.ChainStopY) <= BOT_DUNGEON_CHAIN_STOP_ARRIVED_YD)
-    {
-        ChainEnd(bot, run, now, low ? "tank_health" : "gathered");
-        return;
-    }
-    if (movementOverridden)
-        return;
-    bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && bot->isMoving();
-    if (pointing && run.ChainMoveMs && getMSTimeDiff(run.ChainMoveMs, now) < BOT_DUNGEON_CHAIN_MOVE_MS)
-        return;
-    if (BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_return"))
-    {
-        run.ChainMoveMs = now ? now : 1;
-        motion->MovePoint(0, run.ChainStopX, run.ChainStopY, run.ChainStopZ, true);
-    }
+    // Everything of the chain is on the tank (or skipped): the gather ends and the party engages, the tank's hold spot
+    // rules (`TankHoldsSpotLocked`) taking it from where it stands.
+    ChainEnd(bot, run, now, low ? "tank_health" : "gathered");
 }
 
 void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reason)
@@ -13189,6 +13172,8 @@ void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reas
     for (auto const& [guid, a] : run.PackAlive)
         alive += a ? 1 : 0;
 
+    // The hold spot's give-up is judged from here, where the gathered pull first fights the whole party.
+    run.HoldOpenedMs = 0;
     RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", reason).UInt("chain", run.ChainId).UInt("pull_n", run.Pulls)
         .Real("seconds", run.ChainStartMs ? getMSTimeDiff(run.ChainStartMs, now) / 1000.0 : 0.0).UInt("pack", run.Pack.size())
         .UInt("alive", alive).UInt("dropped", dropped).UInt("joined", joined).UInt("skipped", run.ChainSkipped.size())
