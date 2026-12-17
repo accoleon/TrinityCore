@@ -313,6 +313,9 @@ public:
     /// During the countdown of a boss the guide walks into, a member (not the puller) walks to its pre-pull spot at the
     /// edge of the boss's aggro radius and stands there: true while the countdown owns its movement (it moves it).
     bool PrePullOwnsMovement(Player* bot);
+    /// While the tank gathers a chained pull (`bot_dungeon_pull_chain`), a member (not the tank) waits at the pull's
+    /// stop point and opens on nothing: true while the gather owns its movement (it moves it).
+    bool ChainGatherOwnsMovement(Player* bot);
 
     /// The shelter phase of an instance hazard the instance script reports (`InstanceScript::GetBotShelterState`):
     /// whether the run of \a bot is moving its members into shelter or holding them there, and \a bot stands in the
@@ -426,6 +429,8 @@ public:
 
     /// (Re)load `characters.bot_dungeon_gate`; at world init and by `.bots navlinks reload`. Swapped whole.
     void LoadDungeonGates(bool reload = false);
+    /// (Re)load `characters.bot_dungeon_pull_chain` with the gates: the spawns each chained pull of a map gathers.
+    void LoadPullChains(bool reload = false);
     /// The gates of \a mapId (for `.bots navlinks list`).
     std::vector<DungeonGate> CopyDungeonGates(uint32 mapId) const;
     std::vector<uint32> GetGateMaps() const;
@@ -614,6 +619,19 @@ private:
         /// The pack is a ranged pull (`RangedPullHead`): the tank taunted it from where it stands and holds there; the
         /// pack's idle timeout gives it up.
         bool PackRanged = false;
+        /// The chained pull being gathered (`bot_dungeon_pull_chain`): the tank walks to each of its spawns that is not
+        /// fighting the party yet, then back to the stop point, while the members wait there; 0 = none.
+        uint32 ChainId = 0;
+        bool ChainGathering = false;
+        uint32 ChainStartMs = 0;
+        float ChainStopX = 0.0f;
+        float ChainStopY = 0.0f;
+        float ChainStopZ = 0.0f;
+        ObjectGuid ChainTarget;
+        uint32 ChainTargetSinceMs = 0;
+        uint32 ChainMoveMs = 0;
+        std::set<uint32> ChainsDone;   // bot-state: owner Run
+        std::set<ObjectGuid> ChainSkipped;   // bot-state: owner Run
         /// The head the current pick chose for a ranged pull, and the creatures a ranged pull was tried on (each once).
         ObjectGuid RangedPullTarget;
         std::set<ObjectGuid> RangedPullDone;   // bot-state: owner Run
@@ -1732,6 +1750,13 @@ private:
     /// Picks the run's hold spot for the pull opening on \a head (the tank's own point, then its
     /// trail back) and writes the `Group.pull.hold_spot` row.
     void PickHoldSpot(Player* bot, Run& run, Creature* head);
+    /// A committed pack holding a spawn of a chained pull the run has not gathered yet: every living spawn of the chain
+    /// joins \a pack and the gather starts (`ChainGathering`). False when no chain applies.
+    bool ChainBegin(Player* bot, Run& run, std::vector<ObjectGuid>& pack, uint32 now);
+    /// One tick of the tank's gather: walk to the nearest chain creature not fighting the party, then back to the stop
+    /// point; the gather ends there, after `BOT_DUNGEON_CHAIN_GATHER_MS`, or when the tank's health runs low.
+    void ChainGatherStep(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    void ChainEnd(Player* bot, Run& run, uint32 now, char const* reason);
     bool TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bool* gateChase);
     /// Whether at least one melee point round \a target was tested and every one is inside an un-engaged creature's
     /// aggro radius or patrol course; \a outBoss is an encounter boss among the blockers (or null), \a outBlocker the
@@ -1975,6 +2000,10 @@ private:
     std::map<uint32, std::vector<NavLink>> _navLinks;
     /// The dungeon gates by map; swapped whole on reload, under `_navMutex`.
     std::map<uint32, std::vector<DungeonGate>> _gates;
+    /// The chained pulls by map: spawn id -> chain, and chain -> its spawns in file order; swapped whole on reload,
+    /// under `_navMutex`.
+    std::map<uint32, std::map<uint64, uint32>> _pullChainOf;
+    std::map<uint32, std::map<uint32, std::vector<uint64>>> _pullChains;
     /// The nav-link hops in flight, by bot guid, and each bot's per-(bot, link)
     /// cooldown (link id -> the ms it may next be used). Both erased in `StopBot`.
     std::map<ObjectGuid, NavHop> _navHops;   // bot-state: teardown BotDungeonMgr::ClearNavState

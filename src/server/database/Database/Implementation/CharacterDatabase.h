@@ -829,6 +829,8 @@ enum CharacterDatabaseStatements : uint32
     // polygon topology, never that a crossing survives in-game.
     CHAR_SEL_BOT_NAV_LINKS,
     CHAR_SEL_BOT_DUNGEON_GATES,
+    // Bots (local): the guide's chained pulls (`bot_dungeon_pull_chain`): the spawns one pull gathers.
+    CHAR_SEL_BOT_DUNGEON_PULL_CHAINS,
     // Bots (local): the encounter policies of the guides (`bot_encounter` and its rule tables).
     CHAR_SEL_BOT_ENCOUNTERS,
     CHAR_SEL_BOT_ENCOUNTER_UNITS,

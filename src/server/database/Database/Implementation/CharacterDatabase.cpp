@@ -1017,6 +1017,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // `.bots navlinks list` and carries no behaviour (`jump`/`walk`/`drop`/`climb`).
     PrepareStatement(CHAR_SEL_BOT_NAV_LINKS, "SELECT id, map_id, from_x, from_y, from_z, to_x, to_y, to_z, radius, bidirectional, kind, use_type, use_entry, gossip_menu_id, gossip_option_id FROM bot_nav_link WHERE verified = 1", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GATES, "SELECT map_id, boss_entry, use_type, use_entry, gossip_menu_id, gossip_option_id, ws_id, ws_value FROM bot_dungeon_gate", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_PULL_CHAINS, "SELECT map_id, chain, spawn_id FROM bot_dungeon_pull_chain ORDER BY map_id, chain, ordinal", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTERS, "SELECT dungeon_encounter_id, map_id, ordinal, boss_shield_aura, no_go_radius, stand_boss_yd, stand_bearing, "
         "stand_ranged_yd, stand_healer_yd, stand_ranged_arc, stand_healer_arc, carried_aura, carried_min_yd, carried_dispel_min_yd, carried_dispel_clear_yd, "
         "carried_burst_spell, carried_burst_delay_ms, carried_dispel_wait_left_ms, tank_swap_aura, tank_swap_stacks FROM bot_encounter", CONNECTION_SYNCH);
