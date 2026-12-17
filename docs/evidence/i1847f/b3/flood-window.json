@@ -1,0 +1,186 @@
+[
+ {
+  "encounter": 31,
+  "instance": 40,
+  "result": "kill",
+  "kill_s": 345.6,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [
+   [
+    292.5,
+    "Vlunouuf",
+    1310371,
+    "Ithraz"
+   ],
+   [
+    316.4,
+    "Varvothuf",
+    1303196,
+    "Vexhul"
+   ]
+  ],
+  "flood_deaths": [],
+  "flood_per_player": 12339.28,
+  "flood_victims": 3,
+  "flood_total": 308482,
+  "ticks_per_victim": 1,
+  "max_ticks": 1
+ },
+ {
+  "encounter": 32,
+  "instance": 36,
+  "result": "kill",
+  "kill_s": 303.5,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [],
+  "flood_deaths": [],
+  "flood_per_player": 33671.28,
+  "flood_victims": 1,
+  "flood_total": 841782,
+  "ticks_per_victim": 8,
+  "max_ticks": 8
+ },
+ {
+  "encounter": 33,
+  "instance": 39,
+  "result": "kill",
+  "kill_s": 301.8,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [],
+  "flood_deaths": [],
+  "flood_per_player": 0.0,
+  "flood_victims": 0,
+  "flood_total": 0,
+  "ticks_per_victim": 0,
+  "max_ticks": 0
+ },
+ {
+  "encounter": 34,
+  "instance": 38,
+  "result": "kill",
+  "kill_s": 303.5,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [
+   [
+    299.5,
+    "Telfloseluc",
+    1310371,
+    "Ithraz"
+   ]
+  ],
+  "flood_deaths": [],
+  "flood_per_player": 53057.24,
+  "flood_victims": 1,
+  "flood_total": 1326431,
+  "ticks_per_victim": 11,
+  "max_ticks": 11
+ },
+ {
+  "encounter": 35,
+  "instance": 37,
+  "result": "kill",
+  "kill_s": 290.6,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [],
+  "flood_deaths": [],
+  "flood_per_player": 7546.16,
+  "flood_victims": 3,
+  "flood_total": 188654,
+  "ticks_per_victim": 1,
+  "max_ticks": 2
+ },
+ {
+  "encounter": 36,
+  "instance": 41,
+  "result": "kill",
+  "kill_s": 306.0,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [
+   [
+    207.6,
+    "Vlunouva",
+    1303196,
+    "Vexhul"
+   ]
+  ],
+  "flood_deaths": [],
+  "flood_per_player": 44670.72,
+  "flood_victims": 1,
+  "flood_total": 1116768,
+  "ticks_per_victim": 11,
+  "max_ticks": 11
+ },
+ {
+  "encounter": 37,
+  "instance": 43,
+  "result": "kill",
+  "kill_s": 294.9,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [],
+  "flood_deaths": [],
+  "flood_per_player": 0.0,
+  "flood_victims": 0,
+  "flood_total": 0,
+  "ticks_per_victim": 0,
+  "max_ticks": 0
+ },
+ {
+  "encounter": 38,
+  "instance": 45,
+  "result": "kill",
+  "kill_s": 302.9,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [],
+  "flood_deaths": [],
+  "flood_per_player": 36905.36,
+  "flood_victims": 2,
+  "flood_total": 922634,
+  "ticks_per_victim": 5.5,
+  "max_ticks": 10
+ },
+ {
+  "encounter": 39,
+  "instance": 42,
+  "result": "kill",
+  "kill_s": 292.7,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [],
+  "flood_deaths": [],
+  "flood_per_player": 0.0,
+  "flood_victims": 0,
+  "flood_total": 0,
+  "ticks_per_victim": 0,
+  "max_ticks": 0
+ },
+ {
+  "encounter": 40,
+  "instance": 44,
+  "result": "kill",
+  "kill_s": 301.8,
+  "reached_flood": true,
+  "players": 25,
+  "deaths": [
+   [
+    253.4,
+    "Kiazothovd",
+    1303196,
+    "Vexhul"
+   ]
+  ],
+  "flood_deaths": [],
+  "flood_per_player": 0.0,
+  "flood_victims": 0,
+  "flood_total": 0,
+  "ticks_per_victim": 0,
+  "max_ticks": 0
+ }
+]

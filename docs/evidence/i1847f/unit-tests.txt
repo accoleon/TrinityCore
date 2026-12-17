@@ -1,0 +1,5 @@
+# tests binary: BUILD_TESTING=1 build in /build/.tests of wow-i1847f-builder (cmake --build . --target tests, as uid 1000), source at 9f3854e77e
+tests "[bothazard]"
+All tests passed (703 assertions in 11 test cases)
+tests
+All tests passed (3419 assertions in 219 test cases)
