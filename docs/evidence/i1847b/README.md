@@ -41,3 +41,40 @@ y -20..20 at 167-168.3 s). Proposed: our 8 impacts per twin of 6 yd cover more g
 The bots' response to the rings: the Submerge impact points known as a ground hazard from the rings' showing (~2.5 s after
 the submerge, ~3 s before `SlickDelay`) so the bots step off them before 168.3 s, as the retail players do. A client-visible
 ring at the impact points from that moment (the 1308556 cast at 162.5 s shows nothing a bot reads) is the script side.
+
+## Run 2: the impact rings and the bots' walk-out (build `99a68f0551`)
+
+Change: `boss_twin_fangs::ShowSlickRings` at `SlickRingDelay` 2.5 s after the submerge: each of `_slickPoints` gets
+`BotHazard::NotePendingImpact` (Submerge's 6 yd, landing in 3300 ms with the slick) and a custom areatrigger 44108
+(`2026_12_17_01_world_twin_fangs_slick_rings.sql`: no action, 6 yd, SpellForVisuals 1308556) for 3.3 s. No DB2 spell or
+areatrigger for the rings exists: nothing triggers 1308556, its SpellXSpellVisual 188172 has no missile, Speed and
+LaunchDelay are 0, the journal (JournalEncounter 2887) lists no marker spell, the Warcraft Logs enemy casts in 161-170 s
+are only Eternal Venom, Sanguine Storm and the Vile Flood begincast, and the effect-179 spells creating areatriggers
+44080-44140 belong to other encounters.
+
+Set after5: `twin-fangs-lower-gear.stage` --suffix ja-je on a fresh stack, encounters 1-5 (`after5/`).
+
+| | after4 (i1847a) | after5 | retail |
+|---|---|---|---|
+| bots struck at the forming (`after5/slick-entries*.txt`) | 10, 19, 22, 22, 7 | 6, 2, 8, 4, 1 | 1-3 |
+| slick entries after the forming | 24, 64, 74, 49, 73 | 57, 77, 98, 59, 48 | - |
+| slick ticks taken 160-200 s | 29, 37, 27, 22, 18 | 37, 27, 47, 29, 25 | - |
+| Submerge+Slick per raid member, median (worst) | 28732 (37918) | 40298 (54205) | 6903 |
+| deaths (all / Submerge) | 1 / 0 | 4 / 0 (Eternal Venom 1303196 x2, Deadly Venom 1297338 own, Eternal Venom) | - |
+
+The bots step out of the rings (612 `avoid hazard what=ground spell_id=1308556` rows; Dalithjc enc 3 leaves at
+165.1 s), so the catch at the forming falls to retail's range. They leave toward the corner's tip: the escape spot keeps
+the victim (the twin at the tip, `limit_yd` 31) and the bots already stand nearer it than retail's players (x at 162 s:
+bots median 674.8, 30 of 125 at x >= 680; retail median 661.8, 12 of 221). Retail's players move inward in the ring window
+(165.5 -> 168.3 s: median dx -4.6 yd, 127 inward and 19 outward of 189; at x >= 675 21 -> 9). After the emergence the
+bots must cross the slicked corner toward Vexhul's home and Ithraz's next corner (`still_boss_home` to (590, 57.8)): the
+walk enters the slick, the hazard avoidance turns them back, and `FrontShapeDetour` waits out of the ground at the edge
+(Dalithjc enc 3: 8 entries 171.9-174.7 s, then `no_spot` and a walk straight through, 175.7-178.2 s ticks). The ticks
+come from those crossings, not from the forming.
+
+Client still: the GM client at (645, 0) in pull 7 shows no distinct ring at the impact points (`client/*-rings-*.png`,
+`*-slick*.png`): Submerge's visual 188172 on an areatrigger draws nothing a still shows; the rings need a ground-decal
+visual (a DecalPropertiesId or another spell's ring) that is not identified.
+
+abilities-lower-gear.txt: after4 against after5. Worse: Noxious Slick 2.62 -> 3.25 k/s, Eternal Venom 1303196 2.50 -> 7.75
+(two deaths to it), Caustic Globule 1290338 11.28 -> 15.85, Caustic Deluge 1289994 0.34 -> 0.52.
