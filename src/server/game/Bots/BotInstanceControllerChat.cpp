@@ -117,6 +117,8 @@ namespace
             case OrderKind::Stack:          return "Stack";
             case OrderKind::Target:         return "Target";
             case OrderKind::Tank:           return order.Tank.Role == BotOrder::TankRole::Taunt ? "Taunt" : "Tank";
+            case OrderKind::BattleRes:      return "Battle res";
+            case OrderKind::Defensive:      return "Defensive";
         }
         return "Order";
     }
@@ -159,6 +161,7 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
             case OrderKind::External:   topic = change.External.TargetName; break;
             case OrderKind::Dispel:     topic = change.Dispel.TargetName; break;
             case OrderKind::Soak:       topic = SpellName(change.Spell); break;
+            case OrderKind::BattleRes:  topic = change.Res.TargetName; break;
             default:                    topic = SpellName(change.Spell); break;
         }
         item.Joiner = "off";
@@ -281,6 +284,23 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
                     break;
             }
             item.Priority = 3;
+            break;
+        case OrderKind::BattleRes:
+            item.Who += " " + SpellName(change.Spell);
+            item.Joiner = "on";
+            item.Topic = change.Res.TargetName;
+            item.Priority = 1;
+            break;
+        case OrderKind::Defensive:
+            item.Who += " " + SpellName(change.Spell);
+            if (std::string const driver = SpellName(change.Defense.DriverSpell); !driver.empty())
+            {
+                item.Joiner = "for";
+                item.Topic = driver;
+            }
+            item.Priority = 3;
+            if (change.Defense.DeadlineMs)
+                item.ExpireMs = change.Defense.DeadlineMs;
             break;
     }
     return item;
