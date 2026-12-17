@@ -2055,7 +2055,7 @@ private:
         uint32 Order = 0;
         uint32 PathIdx = 0;
     };
-    std::mutex _stagedStartMutex;
+    mutable std::mutex _stagedStartMutex;
     std::unordered_map<ObjectGuid, StagedGuideStart> _stagedStarts;   // bot-state: kept _stagedStartMutex group-keyed start hint, taken by the run it was staged for
     std::atomic<bool> _stagedStartsPending{ false };
 };

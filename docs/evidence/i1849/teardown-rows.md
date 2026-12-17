@@ -1,0 +1,19 @@
+# teardown events, 25-bot raid (3317, map 3004), 5 pulls / 14 kills, then bots logout x25
+manager|logouts|logouts_before_gt0|max_before|max_left|max_kept
+Archaeology|39|0|0|0|0
+BotMgr|39|39|5|0|0
+CombatMetrics|39|0|0|0|0
+Dungeon|39|25|4|0|0
+Gear|39|0|0|0|0
+Guide|39|3|1|0|0
+HealPredict|39|1|1|0|0
+Lfg|39|0|0|0|0
+Loot|39|0|0|0|0
+Pool|39|0|0|0|2
+Quest|39|39|2|0|1
+Rotation|39|25|2|0|2
+Spec|39|0|0|0|1
+Steer|39|26|1|0|0
+Talent|39|39|2|0|1
+Travel|39|0|0|0|0
+Vendor|39|14|1|0|0
