@@ -9834,9 +9834,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
     query.BotX = me->GetPositionX();
     query.BotY = me->GetPositionY();
     VictimHold const hold = GetVictimHold(me);
-    // No victim to stay near (none, or one that cannot be attacked now: a boss under the surface): the escape leans
-    // toward the centre of the group members within BOT_HAZARD_TOWARD_GROUP_YD, the side the group fights from.
-    if (!hold.Has && me->IsInCombat())
+    // An announced impact with no victim to stay near (none, or one that cannot be attacked now: a boss under the surface):
+    // the escape leans toward the centre of the group members within BOT_HAZARD_TOWARD_GROUP_YD, the side the group
+    // fights from.
+    if (!hold.Has && me->IsInCombat() && std::any_of(candidates.begin(), candidates.end(),
+        [](BotHazard::Hazard const& hazard) { return hazard.LandsAtMs != 0; }))
         if (Group const* const group = me->GetGroup())
         {
             float sumX = 0.0f;
