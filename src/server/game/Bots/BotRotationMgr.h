@@ -868,8 +868,9 @@ public:
     /// The enemy cast \a bot is assigned to kick and has not kicked yet, or null.
     Unit* AssignedKickCaster(Player* bot) const;
 
-    /// The caster whose open cast bar another bot holds an unfired kick order for and that \a spell, cast at \a target,
-    /// reaches (the target itself, or a unit its chained effect jumps to), or null.
+    /// The caster whose open cast bar another bot holds an unfired kick order for, or no order holds yet and the party's
+    /// pull plan gives to another living kicker, and that \a spell, cast at \a target, reaches (the target itself, or a
+    /// unit its chained effect jumps to), or null.
     Unit* KickHeldByOther(Player* bot, Unit* target, SpellInfo const* spell) const;
 
     /// How the kick assignment treats \a asker for \a cast on \a victim: 0 = not governed (legacy own-victim path),
