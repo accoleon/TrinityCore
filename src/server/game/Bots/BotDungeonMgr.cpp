@@ -221,6 +221,8 @@ namespace
     /// how close to the spot a target counts as at it; and the refused-move row's throttle.
     constexpr float BOT_DUNGEON_CLEAR_SPOT_MARGIN = 5.0f;
     constexpr float BOT_DUNGEON_CLEAR_SPOT_HEIGHT = 6.0f;
+    /// The extra search radius of `ClearOfUnengaged` for an encounter boss's combat reach.
+    constexpr float BOT_DUNGEON_BOSS_REACH_SEARCH_YD = 40.0f;
     constexpr float BOT_DUNGEON_HOLD_SPOT_BACK_YD = 25.0f;
     /// The farthest a member's own point in a nav link's mouth lies from the mouth coordinate.
     constexpr float BOT_DUNGEON_NAV_APPROACH_SPREAD_YD = 2.5f;
@@ -9718,8 +9720,11 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
     // patrol or wanderer further out (its path or wander area, not where it stands now, is what reaches the point);
     // a member's move only counts the roamers near enough to walk in while it stands there.
     float const stillSearch = 45.0f + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
+    // A boss's aggro radius adds its combat reach to the clamped attack distance (The Twin Fangs scale to 28 yd), so the
+    // search reaches that much further for it.
     Cell::VisitAllObjects(x, y, bot->GetMap(), searcher,
-        roamFar ? std::max(stillSearch, BOT_DUNGEON_ROAM_SEARCH_YARDS + extraYd + roamExtraYd) : stillSearch);
+        (roamFar ? std::max(stillSearch, BOT_DUNGEON_ROAM_SEARCH_YARDS + extraYd + roamExtraYd) : stillSearch)
+            + BOT_DUNGEON_BOSS_REACH_SEARCH_YD);
 
     // The patrol horizon is the expected rest of the fight, counted once per call.
     uint32 livingPack = 0;
@@ -9745,8 +9750,10 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
         // distance with the height); the 6 yd height filter would drop a boss standing far below the spot's platform.
         bool const boss = IsEncounterBoss(creature);
         float const distance = boss ? creature->GetExactDist(x, y, z) : creature->GetExactDist2d(x, y);
+        if (!boss && creature->GetExactDist2d(x, y) > (roamFar ? std::max(stillSearch, BOT_DUNGEON_ROAM_SEARCH_YARDS + extraYd + roamExtraYd) : stillSearch))
+            continue;   // beyond the search radius without the boss allowance
         if ((boss || std::fabs(creature->GetPositionZ() - z) <= BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
-            && distance <= stillSearch)
+            && distance <= stillSearch + (boss ? creature->GetCombatReach() : 0.0f))
         {
             float const reach = creature->GetAttackDistance(bot) + AggroReachExcess(creature, bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
             margin = distance - reach;

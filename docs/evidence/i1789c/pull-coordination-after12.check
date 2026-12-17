@@ -1,0 +1,5 @@
+log "encounter 0 \(DungeonEncounter 3470\) IN_PROGRESS -> DONE" >= 10
+log "encounter 5 \(DungeonEncounter 3421\) IN_PROGRESS -> DONE" >= 10
+log "DungeonEncounter (3470|3421)\) IN_PROGRESS -> (FAIL|NOT_STARTED)" == 0
+log Bots.log "pre-pull: countdown over, pulling 259927 'Nek'zali the Soulcoiler'" >= 10
+log Bots.log "pre-pull: countdown over, pulling 257361 'Vexhul'" >= 10
