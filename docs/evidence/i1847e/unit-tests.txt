@@ -1,0 +1,4 @@
+# tests binary: BUILD_TESTING=1 build in /build/.tests of wow-i1847e-builder (cmake --build . --target tests, as uid 1000), source at da5b460837 (Vile Flood code as committed; later commits change comments and evidence only)
+build 0
+./bin/Release/bin/tests
+All tests passed (3365 assertions in 214 test cases)
