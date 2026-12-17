@@ -20,10 +20,12 @@
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
 #include "BotHazardMgr.h"
+#include "BotHealPredict.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotPullPlan.h"
 #include "BotResourcePlanner.h"
 #include "BotTimeline.h"
 #include "Config.h"
@@ -38,6 +40,7 @@
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "Timer.h"
 #include "BotRotationMgrInternal.h"
 #include <algorithm>
 
@@ -83,6 +86,52 @@ namespace
                 return true;
         }
         return false;
+    }
+
+    /// One area cast of the pull plan due within the timeline's horizon, with its learned damage on one member.
+    struct PlannedAreaHit
+    {
+        ObjectGuid Caster;
+        uint32 Spell = 0;
+        uint32 LandMs = 0;              // game time
+        float Damage = 0.0f;
+    };
+
+    /// The pull plan's declared boss casts (`BotPullPlan`) of \a party that land within \a horizonMs: an area cast (an effect
+    /// with a radius) not seen to start yet, with the learned damage it deals one member (per cast, else per hit; a cast with
+    /// no learned damage is left out).
+    std::vector<PlannedAreaHit> PlannedAreaHits(BotInstanceController& controller, ObjectGuid party, Map* map, uint32 gameNow,
+        uint32 horizonMs)
+    {
+        std::vector<PlannedAreaHit> out;
+        auto const found = controller.PullPlanBoard().Parties.find(party);
+        if (found == controller.PullPlanBoard().Parties.end() || !found->second.Has || !found->second.Engaged)
+            return out;
+        BotPullPlanBoard::Party const& pull = found->second;
+        uint32 const msNow = getMSTime();
+        Difficulty const difficulty = map->GetDifficultyID();
+        for (BotPullPlan::Entry const& entry : pull.Plan.Entries)
+        {
+            if (entry.Kind != BotPullPlan::EntryKind::Cast || !entry.Spell || entry.ActualMs >= 0)
+                continue;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.Spell, difficulty);
+            if (!info || !info->IsAffectingArea())
+                continue;
+            uint32 const landAt = pull.PullMs + entry.AtMs + uint32(std::max<int32>(0, info->CalcCastTime()));
+            int64 const inMs = BotOrder::Diff(landAt, msNow);
+            if (inMs <= 0 || inMs > int64(horizonMs))
+                continue;
+            uint32 const casterEntry = entry.CasterEntry ? entry.CasterEntry : pull.BossEntry;
+            float damage = 0.0f, hits = 0.0f, durationMs = 0.0f;
+            uint32 casts = 0, hitCount = 0;
+            if (!sBotHealPredict->LearnedCast(casterEntry, entry.Spell, uint8(difficulty), damage, hits, durationMs, casts))
+                if (!sBotHealPredict->Learned(casterEntry, entry.Spell, uint8(difficulty), damage, hitCount))
+                    continue;
+            if (damage <= 0.0f)
+                continue;
+            out.push_back({ pull.Boss, entry.Spell, gameNow + uint32(inMs), damage });
+        }
+        return out;
     }
 
     uint32 RemainingMs(Player* player, SpellInfo const* info)
@@ -233,6 +282,7 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                 continue;
             snapshot.Parties.push_back(groupGuid);
 
+            std::vector<PlannedAreaHit> const planned = PlannedAreaHits(controller, groupGuid, map, now, sBotTimeline->HorizonMs());
             for (Player* const player : members)
             {
                 BotRotationDsl::Program const* const program = RotationProgramOf(player);
@@ -290,6 +340,12 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                             break;
                         }
                     }
+                    // The pull plan's area casts: one whose learned damage takes the member below the timeline's floor.
+                    float const maxHealth = float(std::max<uint64>(1, player->GetMaxHealth()));
+                    float const floor = maxHealth * float(sBotTimeline->DeadlyFloorPct()) / 100.0f;
+                    for (PlannedAreaHit const& hit : planned)
+                        if (float(player->GetHealth()) - hit.Damage < floor)
+                            member.Hits.push_back({ hit.Caster, hit.Spell, hit.LandMs, (float(player->GetHealth()) - hit.Damage) * 100.0f / maxHealth });
                 }
                 snapshot.Members.push_back(std::move(member));
             }

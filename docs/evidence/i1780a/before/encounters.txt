@@ -1,0 +1,13 @@
+id  start                     map  encounter                       difficulty   result  duration  players  raid_dps
+ 1  2026-12-16 21:16:57 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:30      25/0      2295018
+ 2  2026-12-16 21:17:28 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:15      25/0      2282446
+ 3  2026-12-16 21:18:01 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:16      25/0      2260443
+ 4  2026-12-16 21:18:14 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:24      25/0      2134710
+ 5  2026-12-16 21:18:20 PST  3004  Nek'zali the Soulcoiler (3470)  Raid Finder  kill    2:24      25/0      2143150
+ 6  2026-12-16 21:18:41 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:06      25/0      2941231
+ 7  2026-12-16 21:18:48 PST  3004  The Twin Fangs (3421)           Raid Finder  wipe    4:28      25/0      1403810
+ 8  2026-12-16 21:18:58 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    2:49      25/0      3244761
+ 9  2026-12-16 21:19:01 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:02      25/0      3005918
+10  2026-12-16 21:19:02 PST  3004  The Twin Fangs (3421)           Raid Finder  kill    3:09      25/0      2887774
+(times PST (America/Los_Angeles; --utc for UTC); players = bots/humans; raid_dps = damage rows / duration)
+one pull: tools/telemetry/telemetry i1780a encounter <id>
