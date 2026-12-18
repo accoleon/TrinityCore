@@ -1,21 +1,21 @@
-## baseline: Nek'zali the Soulcoiler, 2 raid finder pulls (encounter windows)
+## baseline (73e7ce79a8): Nek'zali the Soulcoiler, 2 raid finder pulls (encounter rows 1, 2), each pull's own players
 
 | class | walks >=10 yd | ready and unused | share | used one | walk s | walk yd | s per walk | most left unused | most used |
 |---|---|---|---|---|---|---|---|---|---|
-| DeathKnight | 28 | 12 | 43% | 7 | 182 | 1129 | 6.50 | Death's Advance 12 | Death's Advance 7 |
-| DemonHunter | 36 | 26 | 72% | 6 | 203 | 1653 | 5.65 | Fel Rush 26 | Infernal Strike 6 |
-| Druid | 78 | 30 | 38% | 0 | 394 | 3061 | 5.05 | Dash 21, Stampeding Roar 17, Wild Charge 15 |  |
-| Evoker | 10 | 0 | 0% | 0 | 30 | 248 | 3.03 |  |  |
-| Hunter | 48 | 0 | 0% | 0 | 179 | 1238 | 3.73 |  |  |
+| DeathKnight | 20 | 8 | 40% | 4 | 125 | 736 | 6.23 | Death's Advance 8 | Death's Advance 4 |
+| DemonHunter | 24 | 21 | 88% | 0 | 130 | 899 | 5.43 | Fel Rush 21 |  |
+| Druid | 63 | 17 | 27% | 0 | 324 | 2477 | 5.14 | Tiger Dash 12, Dash 12, Stampeding Roar 10 |  |
+| Evoker | 8 | 0 | 0% | 0 | 22 | 192 | 2.77 |  |  |
+| Hunter | 46 | 0 | 0% | 0 | 156 | 1064 | 3.39 |  |  |
 | Mage | 3 | 0 | 0% | 1 | 5 | 58 | 1.80 |  | Blink 1 |
-| Monk | 51 | 37 | 73% | 0 | 292 | 1875 | 5.73 | Roll 37 |  |
-| Paladin | 34 | 6 | 18% | 2 | 218 | 1465 | 6.42 | Divine Steed 6 | Divine Steed 2 |
-| Priest | 10 | 2 | 20% | 8 | 55 | 393 | 5.51 | Angelic Feather 2 | Power Word: Shield (Body and Soul) 6, Angelic Feather 6 |
-| Rogue | 65 | 62 | 95% | 0 | 308 | 2114 | 4.73 | Sprint 60, Shadowstep 20 |  |
-| Shaman | 56 | 49 | 88% | 5 | 283 | 1949 | 5.05 | Spirit Walk 49, Ghost Wolf 16 | Ghost Wolf 5 |
-| Warlock | 14 | 0 | 0% | 0 | 58 | 392 | 4.16 |  |  |
-| Warrior | 61 | 50 | 82% | 21 | 233 | 1905 | 3.82 | Heroic Leap 44, Charge 7 | Charge 19, Heroic Leap 2 |
-| all | 494 | 274 | 55% | 50 | 2441 | 17481 | 4.94 | | |
+| Monk | 44 | 37 | 84% | 0 | 248 | 1573 | 5.63 | Roll 37 |  |
+| Paladin | 25 | 0 | 0% | 0 | 174 | 1111 | 6.95 |  |  |
+| Priest | 8 | 1 | 12% | 6 | 33 | 238 | 4.10 | Angelic Feather 1 | Power Word: Shield (Body and Soul) 5, Angelic Feather 5 |
+| Rogue | 53 | 50 | 94% | 0 | 254 | 1696 | 4.79 | Sprint 49, Shadowstep 15 |  |
+| Shaman | 54 | 47 | 87% | 5 | 262 | 1803 | 4.86 | Spirit Walk 47, Ghost Wolf 16 | Ghost Wolf 5 |
+| Warlock | 10 | 0 | 0% | 0 | 33 | 217 | 3.28 |  |  |
+| Warrior | 54 | 44 | 81% | 17 | 219 | 1717 | 4.06 | Heroic Leap 42, Charge 3 | Charge 17 |
+| all | 412 | 225 | 55% | 33 | 1985 | 13782 | 4.82 | | |
 
 ## baseline: The Soulcoilers wing, both raids, whole wave
 

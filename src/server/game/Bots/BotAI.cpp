@@ -15779,6 +15779,10 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     if (_walkAbilityMs && getMSTimeDiff(_walkAbilityMs, now) < WalkAbilityRetryMs)
         return 0;
     bool const chase = target != nullptr;
+    // A victim off the bot's floor (a perched or hovering enemy, one on a ledge above or below) is not jumped to: the bot
+    // would land in the air beside it, or on a floor its party does not stand on.
+    bool const victimOffFloor = chase && (std::fabs(target->GetPositionZ() - me->GetPositionZ()) > 6.0f
+        || target->GetPositionZ() - EncounterSpotFloor(me, target->GetPositionX(), target->GetPositionY()) > 3.0f);
     // A walk to the victim is as long as the gap to its melee edge.
     float const yd = chase ? std::max(0.0f, me->GetExactDist2d(target) - target->GetCombatReach() - me->GetCombatReach())
         : me->GetExactDist2d(x, y);
@@ -15789,8 +15793,12 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         if (!WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach)
             || yd < (urgent ? std::min(row.MinYd, URGENT_WALK_MIN_YD) : row.MinYd) || !WalkAbilityReady(me, row))
             continue;
-        // A speed spell on a bot already well sped up is spent for nothing.
-        if ((row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed) && me->GetSpeedRate(MOVE_RUN) >= 1.3f)
+        // A speed spell on a bot already well sped up (another speed spell; not a form's own speed, Cat Form's 30%) is spent
+        // for nothing.
+        if ((row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed) && me->GetSpeedRate(MOVE_RUN) >= 1.5f)
+            continue;
+        if (victimOffFloor && (row.Kind == WalkAbilityKind::TargetCharge || row.Kind == WalkAbilityKind::PointLeap
+            || row.Kind == WalkAbilityKind::ForwardTeleport))
             continue;
         // A dash of fixed length on a walk to the victim shorter than the dash would carry the bot past it.
         if (chase && row.Kind == WalkAbilityKind::ForwardTeleport && yd < row.RangeYd)

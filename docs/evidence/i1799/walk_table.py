@@ -5,7 +5,8 @@ usage: walk_table.py DB --run N [--map M] [--encounter-id E] [--name-like PATTER
 
 A row per class: walks of 10 yd or more, the walks that had a movement ability ready and left it unused (count and
 share), the walks that used one, total walk seconds and yards, and the abilities most often left unused.
---encounter-id keeps only the walks inside that DungeonEncounter's pulls (opened..ended) of the run.
+--encounter-id keeps only the walks inside that DungeonEncounter's pulls (opened..ended) of the run, by the pull's own
+players; --pull keeps only the named encounter rows.
 """
 import argparse
 import collections
@@ -22,6 +23,7 @@ def main():
     ap.add_argument("--run", type=int, required=True)
     ap.add_argument("--map", type=int)
     ap.add_argument("--encounter-id", type=int)
+    ap.add_argument("--pull", type=int, action="append", help="an encounter table row id; with --encounter-id, the pulls kept")
     ap.add_argument("--name-like", action="append", help="only bots whose name matches this SQL LIKE pattern (repeatable)")
     ap.add_argument("--label", default="")
     a = ap.parse_args()
@@ -36,12 +38,19 @@ def main():
         args += a.name_like
     windows = None
     if a.encounter_id:
-        windows = con.execute("select opened_ms, ended_ms from encounter where run_id=? and encounter_id=?",
-                              (a.run, a.encounter_id)).fetchall()
+        # Each pull's window holds only that pull's own players: pulls of concurrent copies overlap in time.
+        windows = []
+        for pid, o, e in con.execute("select id, opened_ms, ended_ms from encounter where run_id=? and encounter_id=?",
+                                     (a.run, a.encounter_id)).fetchall():
+            if a.pull and pid not in a.pull:
+                continue
+            guids = {g for (g,) in con.execute("select guid from encounter_player where encounter=?", (pid,))}
+            windows.append((o, e, guids))
     rows = collections.defaultdict(lambda: {"walks": 0, "unused": 0, "used": 0, "s": 0.0, "yd": 0.0,
                                             "names": collections.Counter(), "usedn": collections.Counter()})
-    for t, _map, payload in con.execute(q, args):
-        if windows is not None and not any(o <= t <= e for o, e in windows):
+    q = q.replace("select t, map, payload", "select t, map, payload, guid")
+    for t, _map, payload, guid in con.execute(q, args):
+        if windows is not None and not any(o <= t <= e and guid in g for o, e, g in windows):
             continue
         p = json.loads(payload)
         r = rows[CLASSES.get(p["class"], str(p["class"]))]
