@@ -1,0 +1,6 @@
+PASS  1  log  10 >= 1  The Hoardmonger' .*closed kill
+PASS  2  log  10 >= 1  Sentinel of Winter' .*closed kill
+PASS  3  log  10 >= 1  'Nalorakk' .*closed kill
+PASS  4  log  0 == 0  map 2825 .*closed wipe
+PASS  5  log  0 == 0  ASSERTION|Segmentation|FreezeDetector
+check: 5 passed, 0 failed
