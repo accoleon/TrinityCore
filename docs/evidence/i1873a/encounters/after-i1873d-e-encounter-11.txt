@@ -1,0 +1,128 @@
+encounter 11: Sentinel of Winter (3208), Normal, map 2825, kill, 0:25 (25.3 s), group 5, started 2026-12-18 10:04:22 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Kriadrare    Mage-Arcane          dps     312.1  bot  2837818  111999    38.6     89.6      40.3       0
+Brachorhoue  Hunter-BeastMastery  dps     283.5  bot  1962539   77454    26.7     99.5      49.7       0
+Vorgufene    Druid-Guardian       tank    330.7  bot  1208684   47702    16.5     98.7      71.0       0
+Flodime      DeathKnight-Frost    dps     275.9  bot   922875   36423    12.6     86.0      56.8       0
+Baehelke     Druid-Restoration    healer  328.9  bot   414179   16346     5.6     86.7      45.0       0
+
+Healing done
+player       spec                 role     ilvl  amount    hps  share%  overheal%
+Baehelke     Druid-Restoration    healer  328.9  416242  16428    72.4       73.3
+Vorgufene    Druid-Guardian       tank    330.7   93054   3673    16.2       98.9
+Brachorhoue  Hunter-BeastMastery  dps     283.5   22130    873     3.9
+Kriadrare    Mage-Arcane          dps     312.1   22051    870     3.8
+Flodime      DeathKnight-Frost    dps     275.9   21322    842     3.7
+
+Damage taken by player
+player       role    amount  absorbed  dtps  deaths
+Baehelke     healer  148692     22063  5868       0
+Brachorhoue  dps     143388     22130  5659       0
+Kriadrare    dps     137512     22051  5427       0
+Vorgufene    tank    119578     83064  4719       0
+Flodime      dps      21322     21322   842       0
+
+Damage taken by ability (top 10)
+  spell  ability                     attacker            amount  share%  absorbed  hits  max_hit  victims
+1235635  Raging Squall               Sentinel of Winter  267771    46.9         0     3    93376        3
+1235641  Raging Squall               entry 244696        135056    23.7     66244     3    24244        3
+1235549  Glacial Torment             Sentinel of Winter  110932    19.4     78243     6    16092        2
+      0  Melee                       Sentinel of Winter   29968     5.3     26143     7     3825        1
+1287955  Rune of Void-Tainted Shell  player               26765     4.7         0    27     1014        3
+
+Spells (top 10 per player)
+player       kind    source        spell  name                         amount  share%  hits  crit%     avg  casts
+Vorgufene    damage                77758  Thrash                       274283    22.7     6   50.0   45714      6
+Vorgufene    damage                33917  Mangle                       229707    19.0     5   40.0   45941      5
+Vorgufene    damage               164812  Moonfire                     214380    17.7    30   33.3    7146
+Vorgufene    damage                    0  Melee                        160274    13.3    14   42.9   11448
+Vorgufene    damage              1270292  Lunar Beam                   151999    12.6    11    0.0   13818
+Vorgufene    damage               192090  Thrash                        94848     7.8    11   27.3    8623
+Vorgufene    damage              1286970  Rune of Unleashed Fire        39086     3.2     5    0.0    7817
+Vorgufene    damage               211545  Fury of Elune                 20358     1.7     7    0.0    2908
+Vorgufene    damage               428682  Boundless Moonlight           13724     1.1     1    0.0   13724
+Vorgufene    damage              1287663  Rune of Lingering             10025     0.8    25    0.0     401
+Baehelke     damage                 5176  Wrath                        294154    71.0     9   44.4   32684     10
+Baehelke     damage               164812  Moonfire                     109842    26.5    22   27.3    4993
+Baehelke     damage              1286970  Rune of Unleashed Fire         6975     1.7     1    0.0    6975
+Baehelke     damage              1287663  Rune of Lingering              3208     0.8     8    0.0     401
+Baehelke     heal                  48438  Wild Growth                  169862    40.8    35   17.1    4853      1
+Baehelke     heal                    774  Rejuvenation                 119884    28.8     8   25.0   14986      2
+Baehelke     heal                1263002  Rune of Unleashed Fire        32832     7.9     3    0.0   10944
+Baehelke     heal                  81269  Efflorescence                 27060     6.5    36   27.8     752
+Baehelke     absorb              1287955  Rune of Void-Tainted Shell    22063     5.3     1    0.0   22063
+Baehelke     heal                 439530  Symbiotic Blooms              17344     4.2     7   14.3    2478
+Flodime      damage              1264084  Obliterate                   131774    14.3     7   85.7   18825
+Flodime      damage                    0  Melee                        125016    13.5    11   27.3   11365
+Flodime      damage               325464  Frost Strike                  94053    10.2     6   16.7   15676
+Flodime      damage               325461  Obliterate                    93545    10.1     7   71.4   13364
+Flodime      damage               196771  Remorseless Winter            78150     8.5     9   11.1    8683
+Flodime      damage               279303  Frostwyrm's Fury              74516     8.1     1  100.0   74516
+Flodime      damage                47568  Empower Rune Weapon           71033     7.7     4   25.0   17758      4
+Flodime      damage                49184  Howling Blast                 69986     7.6     2    0.0   34993      2
+Flodime      damage              1286970  Rune of Unleashed Fire        50736     5.5     7    0.0    7248
+Flodime      damage                55095  Frost Fever                   40583     4.4     7   42.9    5798
+Brachorhoue  damage  pet 42720    321538  Bloodshed                    248864    12.7    12    0.0   20739
+Brachorhoue  damage               217200  Barbed Shot                  230079    11.7    12   33.3   19173      3
+Brachorhoue  damage               193455  Cobra Shot                   229372    11.7     8   50.0   28672      8
+Brachorhoue  damage                   75  Auto Shot                    218861    11.2    10   50.0   21886      1
+Brachorhoue  damage  pet 271298    83381  Kill Command                 215414    11.0    11   18.2   19583
+Brachorhoue  damage  pet 271298   321538  Bloodshed                    214780    10.9    12    0.0   17898
+Brachorhoue  damage  pet 42720     83381  Kill Command                 204622    10.4     8   37.5   25578
+Brachorhoue  damage  pet 271298   201754  Stomp                         82467     4.2    10   30.0    8247
+Brachorhoue  damage  pet 42720     16827  Claw                          72269     3.7     6   16.7   12045      9
+Brachorhoue  damage  pet 42720    201754  Stomp                         59216     3.0     6   33.3    9869
+Kriadrare    damage                 7268  Arcane Missiles             1122219    39.5    48   20.8   23380
+Kriadrare    damage              1295924  Prismatic Bolt               685094    24.1     2   50.0  342547      2
+Kriadrare    damage                44425  Arcane Barrage               353884    12.5     2   50.0  176942      2
+Kriadrare    damage                30451  Arcane Blast                 148895     5.2     2    0.0   74448      2
+Kriadrare    damage               153640  Arcane Orb                   139750     4.9     6   16.7   23292
+Kriadrare    damage               450461  Pyroblast                    104147     3.7     8    0.0   13018
+Kriadrare    damage               453326  Arcane Surge                  85174     3.0     3    0.0   28391
+Kriadrare    damage               449569  Meteorite                     77210     2.7    12   16.7    6434
+Kriadrare    damage               450499  Arcane Barrage                63877     2.3     6    0.0   10646
+Kriadrare    damage              1286970  Rune of Unleashed Fire        27888     1.0     4    0.0    6972
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    19574.0  Brachorhoue (dps) Bestial Wrath
+0:00  cooldown  1293316.0  Vorgufene (tank) Empowering Venom
+0:01  cooldown  1250533.0  Kriadrare (dps) Freightrunner's Flask
+0:05  cooldown   365350.0  Kriadrare (dps) Arcane Surge
+0:17  cooldown   279302.0  Flodime (dps) Frostwyrm's Fury
+0:23  cooldown  1249658.0  Flodime (dps) Breath of Sindragosa
+
+Encounter note counts
+key       n
+cooldown  6
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+244100  Sentinel of Winter     7353529      7346095     7346095         7346095     100.0       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                  M    k/s
+    1  Fight  0:00-0:25  244100  Sentinel of Winter  7.4  290.2
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                unit    first_s  death_s  life_s
+244100  Sentinel of Winter  1           0.0  25.3       25.3
+244100  Sentinel of Winter  median           0 alive    25.3
+
+check: health lost over the targets 7346095, damage_all 7346095, damage_players 7346095; player damage rows (amount only, absorbs and overkill excluded) 7346095
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+spell  ability        begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+    0  (no cast)          0            0                0                           0       1
+88423  Nature's Cure      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+spell  ability        issued  refused  expired  reassigned  landed  missed
+    0  (no cast)           0  0              0           0       0       1
+88423  Nature's Cure       2  0              0           0       2       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1873d encounter 11 --json)

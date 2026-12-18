@@ -1,0 +1,128 @@
+encounter 13: Sentinel of Winter (3208), Normal, map 2825, kill, 0:19 (19.1 s), group 5, started 2026-12-18 09:54:35 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Brachorhoua  Hunter-BeastMastery  dps     283.5  bot  3099239  162035    42.2     99.3      50.2       0
+Kriadrara    Mage-Arcane          dps     312.1  bot  1827169   95528    24.9     88.1      47.1       0
+Vorgufena    Druid-Guardian       tank    330.7  bot  1149061   60075    15.6     97.5      78.4       0
+Flodima      DeathKnight-Frost    dps     275.9  bot   961626   50276    13.1     95.8      59.6       0
+Baehelka     Druid-Restoration    healer  328.9  bot   309000   16155     4.2     89.0      43.9       0
+
+Healing done
+player     spec               role     ilvl  amount    hps  share%  overheal%
+Baehelka   Druid-Restoration  healer  328.9  355666  18595    59.5       93.3
+Vorgufena  Druid-Guardian     tank    330.7  136692   7147    22.9       98.9
+Flodima    DeathKnight-Frost  dps     275.9  105476   5515    17.6
+
+Damage taken by player
+player       role    amount  absorbed  dtps  deaths
+Brachorhoua  dps     175235    175235  9162       0
+Vorgufena    tank    158560    130757  8290       0
+Baehelka     healer  153942    153942  8048       0
+Flodima      dps     105476    105476  5515       0
+
+Damage taken by ability (top 10)
+  spell  ability          attacker            amount  share%  absorbed  hits  max_hit  victims
+1235549  Glacial Torment  Sentinel of Winter  247409    41.7    229564    12    11960        3
+1235635  Raging Squall    Sentinel of Winter  212563    35.8    212563     2        0        2
+1235641  Raging Squall    entry 244696         94432    15.9     94432     2        0        2
+      0  Melee            Sentinel of Winter   38809     6.5     28851     6     9015        1
+
+Spells (top 10 per player)
+player       kind    source        spell  name                     amount  share%  hits  crit%     avg  casts
+Vorgufena    damage                77758  Thrash                   437919    38.1     9   44.4   48658      8
+Vorgufena    damage               164812  Moonfire                 212015    18.5    17   47.1   12471
+Vorgufena    damage                33917  Mangle                   177487    15.4     5   20.0   35497      5
+Vorgufena    damage                    0  Melee                    136749    11.9    11   36.4   12432
+Vorgufena    damage              1270292  Lunar Beam                92392     8.0     5    0.0   18478
+Vorgufena    damage               192090  Thrash                    89291     7.8     8   25.0   11161
+Vorgufena    damage              1287663  Rune of Lingering          3208     0.3     8    0.0     401
+Vorgufena    absorb               372505  Ursoc's Fury             130757    95.7    11    0.0   11887
+Vorgufena    heal                 227034  Nature's Guardian          3330     2.4    48    0.0      69
+Vorgufena    heal                 474683  Aessina's Renewal          2345     1.7     1    0.0    2345
+Baehelka     damage                 5176  Wrath                    223912    72.5     7   28.6   31987      7
+Baehelka     damage               164812  Moonfire                  66727    21.6    15   13.3    4448
+Baehelka     damage              1286970  Rune of Unleashed Fire    13950     4.5     2    0.0    6975
+Baehelka     damage              1287663  Rune of Lingering          4411     1.4    11    0.0     401
+Baehelka     absorb              1307578  Soulcoil Barrier         329177    92.6     5    0.0   65835
+Baehelka     heal                  33763  Lifebloom                 10311     2.9    23    8.7     448      2
+Baehelka     heal                1263002  Rune of Unleashed Fire     9106     2.6     2    0.0    4553
+Baehelka     heal                  81269  Efflorescence              7072     2.0    24    8.3     295
+Baehelka     heal                  33778  Lifebloom                     0     0.0     1    0.0       0
+Baehelka     heal                 474683  Aessina's Renewal             0     0.0     1    0.0       0
+Flodima      damage              1264084  Obliterate               132126    13.7     6  100.0   22021
+Flodima      damage               325464  Frost Strike             132026    13.7     6   33.3   22004
+Flodima      damage               441424  Exterminate              105112    10.9     3   33.3   35037
+Flodima      damage                    0  Melee                    104242    10.8     8   50.0   13030
+Flodima      damage               325461  Obliterate                99837    10.4     6  100.0   16640
+Flodima      damage               436304  Reaper's Mark             88579     9.2     1    0.0   88579
+Flodima      damage                47568  Empower Rune Weapon       54994     5.7     2  100.0   27497      2
+Flodima      damage               441426  Exterminate               45295     4.7     3   33.3   15098
+Flodima      damage               439539  Icy Death Torrent         41545     4.3     3   33.3   13848
+Flodima      damage                49184  Howling Blast             40658     4.2     1    0.0   40658      1
+Brachorhoua  damage              1297908  Font of Venomous Rage   1605131    51.8     5   40.0  321026      1
+Brachorhoua  damage  pet 42720    321538  Bloodshed                209880     6.8    12    0.0   17490
+Brachorhoua  damage  pet 271298    83381  Kill Command             202994     6.5    10   30.0   20299
+Brachorhoua  damage  pet 271298   321538  Bloodshed                181308     5.9    12    0.0   15109
+Brachorhoua  damage               193455  Cobra Shot               135648     4.4     5   40.0   27130      5
+Brachorhoua  damage                   75  Auto Shot                128896     4.2     7   28.6   18414      2
+Brachorhoua  damage               217200  Barbed Shot              125222     4.0     8   37.5   15653      2
+Brachorhoua  damage  pet 42720     83381  Kill Command             124618     4.0     5   40.0   24924
+Brachorhoua  damage  pet 271298   344572  Bestial Wrath             93137     3.0     2   50.0   46568
+Brachorhoua  damage  pet 42720     16827  Claw                      87888     2.8     6   50.0   14648      6
+Kriadrara    damage                30451  Arcane Blast             548539    30.0     5   60.0  109708      5
+Kriadrara    damage                 7268  Arcane Missiles          514606    28.2    15    6.7   34307
+Kriadrara    damage                44425  Arcane Barrage           385025    21.1     3   66.7  128342      4
+Kriadrara    damage               153640  Arcane Orb               133219     7.3     6   16.7   22203
+Kriadrara    damage               453326  Arcane Surge              56278     3.1     2    0.0   28139
+Kriadrara    damage              1286970  Rune of Unleashed Fire    41832     2.3     6    0.0    6972
+Kriadrara    damage               450499  Arcane Barrage            41533     2.3     4    0.0   10383
+Kriadrara    damage               449569  Meteorite                 37785     2.1     6   16.7    6298
+Kriadrara    damage               450461  Pyroblast                 25562     1.4     2    0.0   12781
+Kriadrara    damage               365350  Arcane Surge              21840     1.2     1    0.0   21840      1
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown   102558.0  Vorgufena (tank) Incarnation: Guardian of Ursoc
+0:00  cooldown  1297908.0  Brachorhoua (dps) Font of Venomous Rage
+0:00  cooldown  1293316.0  Vorgufena (tank) Empowering Venom
+0:00  cooldown  1291894.0  Baehelka (healer) Soulcoiler Ritual Vessel
+0:00  cooldown    46585.0  Flodima (dps) Raise Dead
+0:00  cooldown  1250533.0  Kriadrara (dps) Freightrunner's Flask
+0:02  cooldown    19574.0  Brachorhoua (dps) Bestial Wrath
+0:08  cooldown   365350.0  Kriadrara (dps) Arcane Surge
+
+Encounter note counts
+key       n
+cooldown  8
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+244100  Sentinel of Winter     7353529      7346095     7346095         7346095     100.0       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                  M    k/s
+    1  Fight  0:00-0:19  244100  Sentinel of Winter  7.4  384.5
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                unit    first_s  death_s  life_s
+244100  Sentinel of Winter  1           0.0  19.1       19.1
+244100  Sentinel of Winter  median           0 alive    19.1
+
+check: health lost over the targets 7346095, damage_all 7346095, damage_players 7346095; player damage rows (amount only, absorbs and overkill excluded) 7346095
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+ spell  ability                         begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+     0  (no cast)                           0            0                0                           0       1
+ 88423  Nature's Cure                       0            0                0                           0       0
+102558  Incarnation: Guardian of Ursoc      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+ spell  ability                         issued  refused  expired  reassigned  landed  missed
+     0  (no cast)                            0  0              0           0       0       1
+ 88423  Nature's Cure                        2  0              0           0       2       0
+102558  Incarnation: Guardian of Ursoc       0  0              0           0       1       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1873b encounter 13 --json)

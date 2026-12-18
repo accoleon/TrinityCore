@@ -1,0 +1,127 @@
+encounter 12: Sentinel of Winter (3208), Normal, map 2825, kill, 0:23 (23.3 s), group 5, started 2026-12-18 10:04:41 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Kriadrarh    Mage-Arcane          dps     312.1  bot  2595720  111423    35.3     88.9      43.8       0
+Brachorhouh  Hunter-BeastMastery  dps     283.5  bot  1934455   83038    26.3     93.3      46.4       0
+Vorgufenh    Druid-Guardian       tank    330.7  bot  1558583   66903    21.2     93.3      72.1       0
+Flodimh      DeathKnight-Frost    dps     275.9  bot   912744   39180    12.4     86.9      54.1       0
+Baehelkh     Druid-Restoration    healer  328.9  bot   344593   14792     4.7     92.2      43.8       0
+
+Healing done
+player     spec               role     ilvl  amount    hps  share%  overheal%
+Baehelkh   Druid-Restoration  healer  328.9  336404  14440    63.5       91.4
+Vorgufenh  Druid-Guardian     tank    330.7  193000   8285    36.5       98.9
+
+Damage taken by player
+player       role    amount  absorbed   dtps  deaths
+Baehelkh     healer  267217    267217  11471       0
+Vorgufenh    tank    206070    181560   8846       0
+Brachorhouh  dps      43182         0   1854       0
+Kriadrarh    dps      20938     20938    899       0
+
+Damage taken by ability (top 10)
+  spell  ability          attacker            amount  share%  absorbed  hits  max_hit  victims
+1235549  Glacial Torment  Sentinel of Winter  289813    53.9    269385    14     8744        3
+1235635  Raging Squall    Sentinel of Winter  109934    20.5    109934     1        0        1
+1235641  Raging Squall    entry 244696         90866    16.9     47684     2    43182        2
+      0  Melee            Sentinel of Winter   46794     8.7     42712     6     2356        1
+
+Spells (top 10 per player)
+player       kind    source        spell  name                     amount  share%  hits  crit%     avg  casts
+Vorgufenh    damage                77758  Thrash                   565155    36.3    10   50.0   56516     10
+Vorgufenh    damage                33917  Mangle                   283830    18.2     7   28.6   40547      7
+Vorgufenh    damage                    0  Melee                    187834    12.1    13   61.5   14449
+Vorgufenh    damage               164812  Moonfire                 187591    12.0    19   47.4    9873
+Vorgufenh    damage               192090  Thrash                   132548     8.5    10   40.0   13255
+Vorgufenh    damage              1270292  Lunar Beam               124511     8.0     7    0.0   17787
+Vorgufenh    damage               211545  Fury of Elune             34133     2.2     7   14.3    4876
+Vorgufenh    damage               428682  Boundless Moonlight       22184     1.4     1    0.0   22184
+Vorgufenh    damage              1286970  Rune of Unleashed Fire    14782     0.9     2    0.0    7391
+Vorgufenh    damage              1287663  Rune of Lingering          6015     0.4    15    0.0     401
+Baehelkh     damage                 5176  Wrath                    248430    72.1     9   11.1   27603     10
+Baehelkh     damage               164812  Moonfire                  85980    25.0    19   15.8    4525
+Baehelkh     damage              1286970  Rune of Unleashed Fire     6975     2.0     1    0.0    6975
+Baehelkh     damage              1287663  Rune of Lingering          3208     0.9     8    0.0     401
+Baehelkh     absorb              1307578  Soulcoil Barrier         288155    85.7     8    0.0   36019
+Baehelkh     heal                1263002  Rune of Unleashed Fire    27808     8.3     5    0.0    5562
+Baehelkh     heal                  81269  Efflorescence              9710     2.9    30    6.7     324
+Baehelkh     heal                  33763  Lifebloom                  5991     1.8    28   32.1     214      2
+Baehelkh     heal                1287665  Rune of Lingering          4740     1.4    25    0.0     190
+Baehelkh     heal                  33778  Lifebloom                     0     0.0     1    0.0       0
+Flodimh      damage              1264084  Obliterate               139513    15.3     7   85.7   19930
+Flodimh      damage                    0  Melee                    108045    11.8    10   30.0   10804
+Flodimh      damage               325461  Obliterate               107656    11.8     7   85.7   15379
+Flodimh      damage               279303  Frostwyrm's Fury          96839    10.6     1  100.0   96839
+Flodimh      damage               196771  Remorseless Winter        73977     8.1     7   14.3   10568
+Flodimh      damage               325464  Frost Strike              72433     7.9     5    0.0   14487
+Flodimh      damage                49184  Howling Blast             68226     7.5     2    0.0   34113      2
+Flodimh      damage                55095  Frost Fever               53780     5.9    11   18.2    4889
+Flodimh      damage               441424  Exterminate               39407     4.3     1  100.0   39407
+Flodimh      damage                47568  Empower Rune Weapon       37116     4.1     2   50.0   18558      2
+Brachorhouh  damage  pet 271298   321538  Bloodshed                432209    22.3    24    0.0   18009
+Brachorhouh  damage  pet 42720    321538  Bloodshed                250283    12.9    12    0.0   20857
+Brachorhouh  damage  pet 271298    83381  Kill Command             236661    12.2    11   27.3   21515
+Brachorhouh  damage               217200  Barbed Shot              229854    11.9    11   45.5   20896      3
+Brachorhouh  damage                   75  Auto Shot                166085     8.6     9   22.2   18454      1
+Brachorhouh  damage               193455  Cobra Shot               137078     7.1     6   50.0   22846      6
+Brachorhouh  damage  pet 42720     83381  Kill Command             134538     7.0     6   16.7   22423
+Brachorhouh  damage  pet 42720     16827  Claw                      92721     4.8     6   50.0   15454      8
+Brachorhouh  damage  pet 271298   201754  Stomp                     68877     3.6     8   37.5    8610
+Brachorhouh  damage              1286970  Rune of Unleashed Fire    55968     2.9     8    0.0    6996
+Kriadrarh    damage                 7268  Arcane Missiles         1003608    38.7    31   32.3   32374
+Kriadrarh    damage                30451  Arcane Blast             561498    21.6     6   33.3   93583      6
+Kriadrarh    damage                44425  Arcane Barrage           439492    16.9     3   33.3  146497      3
+Kriadrarh    damage               153640  Arcane Orb               199211     7.7     7   42.9   28459
+Kriadrarh    damage               450499  Arcane Barrage            97071     3.7     9    0.0   10786
+Kriadrarh    damage               453326  Arcane Surge              84246     3.2     3    0.0   28082
+Kriadrarh    damage               449569  Meteorite                 78793     3.0    13    7.7    6061
+Kriadrarh    damage               450461  Pyroblast                 52517     2.0     4    0.0   13129
+Kriadrarh    damage              1286970  Rune of Unleashed Fire    48804     1.9     7    0.0    6972
+Kriadrarh    damage               365350  Arcane Surge              21658     0.8     1    0.0   21658      1
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown   102558.0  Vorgufenh (tank) Incarnation: Guardian of Ursoc
+0:00  cooldown    46585.0  Flodimh (dps) Raise Dead
+0:00  cooldown    19574.0  Brachorhouh (dps) Bestial Wrath
+0:00  cooldown  1291894.0  Baehelkh (healer) Soulcoiler Ritual Vessel
+0:00  cooldown  1293316.0  Vorgufenh (tank) Empowering Venom
+0:00  cooldown  1250533.0  Kriadrarh (dps) Freightrunner's Flask
+0:05  cooldown   365350.0  Kriadrarh (dps) Arcane Surge
+0:17  cooldown   279302.0  Flodimh (dps) Frostwyrm's Fury
+
+Encounter note counts
+key       n
+cooldown  8
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+244100  Sentinel of Winter     7353529      7346095     7346095         7346095     100.0       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                  M    k/s
+    1  Fight  0:00-0:23  244100  Sentinel of Winter  7.4  315.7
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                unit    first_s  death_s  life_s
+244100  Sentinel of Winter  1           0.0  23.3       23.3
+244100  Sentinel of Winter  median           0 alive    23.3
+
+check: health lost over the targets 7346095, damage_all 7346095, damage_players 7346095; player damage rows (amount only, absorbs and overkill excluded) 7346095
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+ spell  ability                         begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+     0  (no cast)                           0            0                0                           0       1
+ 88423  Nature's Cure                       0            0                0                           0       0
+102558  Incarnation: Guardian of Ursoc      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+ spell  ability                         issued  refused  expired  reassigned  landed  missed
+     0  (no cast)                            0  0              0           0       0       1
+ 88423  Nature's Cure                        2  0              0           0       2       0
+102558  Incarnation: Guardian of Ursoc       0  0              0           0       1       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1873d encounter 12 --json)

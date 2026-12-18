@@ -1,0 +1,125 @@
+encounter 9: Sentinel of Winter (3208), Normal, map 2825, kill, 0:22 (22.3 s), group 5, started 2026-12-18 10:03:42 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Kriadrard    Mage-Arcane          dps     312.1  bot  3039865  136213    41.3     97.7      45.7       0
+Brachorhoud  Hunter-BeastMastery  dps     283.5  bot  1766884   79172    24.0     99.0      48.4       0
+Flodimd      DeathKnight-Frost    dps     275.9  bot  1315877   58963    17.9     98.6      64.5       0
+Vorgufend    Druid-Guardian       tank    330.7  bot   838345   37565    11.4     98.6      67.2       0
+Baehelkd     Druid-Restoration    healer  328.9  bot   392558   17590     5.3     93.1      48.4       0
+
+Healing done
+player       spec                 role     ilvl  amount    hps  share%  overheal%
+Baehelkd     Druid-Restoration    healer  328.9  308861  13840    65.9       66.2
+Vorgufend    Druid-Guardian       tank    330.7  115349   5169    24.6       98.4
+Brachorhoud  Hunter-BeastMastery  dps     283.5   22130    992     4.7
+Kriadrard    Mage-Arcane          dps     312.1   22051    988     4.7
+
+Damage taken by player
+player       role    amount  absorbed  dtps  deaths
+Vorgufend    tank    201446    100003  9027       0
+Brachorhoud  dps     159869     22130  7164       0
+Kriadrard    dps     138071     22051  6187       0
+Baehelkd     healer   95796         0  4293       0
+
+Damage taken by ability (top 10)
+  spell  ability                     attacker            amount  share%  absorbed  hits  max_hit  victims
+1235549  Glacial Torment             Sentinel of Winter  261767    44.0     74872    14    19478        3
+1235635  Raging Squall               Sentinel of Winter  179228    30.1         0     2    91117        2
+1235641  Raging Squall               entry 244696         87390    14.7     44181     2    24066        2
+      0  Melee                       Sentinel of Winter   54953     9.2     25131     7    11885        1
+1287955  Rune of Void-Tainted Shell  player               11844     2.0         0    12     1014        2
+
+Spells (top 10 per player)
+player       kind    source        spell  name                     amount  share%  hits  crit%     avg  casts
+Vorgufend    damage                77758  Thrash                   183937    21.9     5   20.0   36787      5
+Vorgufend    damage               164812  Moonfire                 168770    20.1    23   52.2    7338
+Vorgufend    damage              1270292  Lunar Beam               142348    17.0    11    0.0   12941
+Vorgufend    damage                33917  Mangle                   128795    15.4     5    0.0   25759      5
+Vorgufend    damage                    0  Melee                    127792    15.2    12   41.7   10649
+Vorgufend    damage               192090  Thrash                    57077     6.8     9   55.6    6342
+Vorgufend    damage              1286970  Rune of Unleashed Fire    22809     2.7     3    0.0    7603
+Vorgufend    damage              1287663  Rune of Lingering          6817     0.8    17    0.0     401
+Vorgufend    absorb               372505  Ursoc's Fury             100003    86.7    10    0.0   10000
+Vorgufend    heal                 227034  Nature's Guardian         12144    10.5    68    0.0     179
+Baehelkd     damage                 5176  Wrath                    300475    76.5     9   33.3   33386      9
+Baehelkd     damage               164812  Moonfire                  81900    20.9    20    5.0    4095
+Baehelkd     damage              1286970  Rune of Unleashed Fire     6975     1.8     1    0.0    6975
+Baehelkd     damage              1287663  Rune of Lingering          3208     0.8     8    0.0     401
+Baehelkd     heal                  48438  Wild Growth               85898    27.8    15   20.0    5727      1
+Baehelkd     heal                   8936  Regrowth                  53484    17.3     2    0.0   26742      1
+Baehelkd     heal                  81269  Efflorescence             46606    15.1    33   24.2    1412
+Baehelkd     heal                1263002  Rune of Unleashed Fire    42697    13.8     5    0.0    8539
+Baehelkd     heal                  33763  Lifebloom                 22247     7.2    30   16.7     742      2
+Baehelkd     heal                 142421  Swiftmend                 17078     5.5     1  100.0   17078
+Flodimd      damage              1264084  Obliterate               166875    12.7     7  100.0   23839
+Flodimd      damage                49184  Howling Blast            156621    11.9     2  100.0   78310      2
+Flodimd      damage               325464  Frost Strike             127183     9.7     7    0.0   18169
+Flodimd      damage               325461  Obliterate               126568     9.6     7  100.0   18081
+Flodimd      damage                    0  Melee                    112481     8.5    10   20.0   11248
+Flodimd      damage               196771  Remorseless Winter        97560     7.4    10   20.0    9756
+Flodimd      damage                47568  Empower Rune Weapon       85206     6.5     4   25.0   21302      4
+Flodimd      damage               436304  Reaper's Mark             83406     6.3     1    0.0   83406
+Flodimd      damage               441424  Exterminate               78512     6.0     3    0.0   26171
+Flodimd      damage                55095  Frost Fever               53939     4.1     6   83.3    8990
+Brachorhoud  damage  pet 271298   321538  Bloodshed                352536    20.0    24    0.0   14689
+Brachorhoud  damage  pet 271298    83381  Kill Command             256484    14.5    11   54.5   23317
+Brachorhoud  damage  pet 42720    321538  Bloodshed                205153    11.6    12    0.0   17096
+Brachorhoud  damage                   75  Auto Shot                196028    11.1     9   55.6   21781      1
+Brachorhoud  damage               217200  Barbed Shot              189711    10.7    10   50.0   18971      3
+Brachorhoud  damage  pet 42720     83381  Kill Command             142518     8.1     6   33.3   23753
+Brachorhoud  damage               193455  Cobra Shot               125816     7.1     6   16.7   20969      6
+Brachorhoud  damage  pet 42720     16827  Claw                     106883     6.0     8   37.5   13360      8
+Brachorhoud  damage  pet 271298   201754  Stomp                     55735     3.2     7   28.6    7962
+Brachorhoud  damage              1286970  Rune of Unleashed Fire    41799     2.4     6    0.0    6966
+Kriadrard    damage              1295924  Prismatic Bolt          1130198    37.2     3   33.3  376733      3
+Kriadrard    damage                44425  Arcane Barrage           625173    20.6     3  100.0  208391      3
+Kriadrard    damage                 7268  Arcane Missiles          569265    18.7    27   25.9   21084
+Kriadrard    damage                30451  Arcane Blast             232277     7.6     2   50.0  116138      2
+Kriadrard    damage               153640  Arcane Orb               127062     4.2     6    0.0   21177
+Kriadrard    damage               450461  Pyroblast                 95169     3.1     7    0.0   13596
+Kriadrard    damage               449569  Meteorite                 57871     1.9     8   25.0    7234
+Kriadrard    damage               450499  Arcane Barrage            56122     1.8     5    0.0   11224
+Kriadrard    damage               450421  Greater Pyroblast         44435     1.5     1    0.0   44435
+Kriadrard    damage               453326  Arcane Surge              28986     1.0     1    0.0   28986
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    19574.0  Brachorhoud (dps) Bestial Wrath
+0:00  cooldown  1293316.0  Vorgufend (tank) Empowering Venom
+0:02  cooldown  1250533.0  Kriadrard (dps) Freightrunner's Flask
+0:06  cooldown   365350.0  Kriadrard (dps) Arcane Surge
+0:18  cooldown  1249658.0  Flodimd (dps) Breath of Sindragosa
+
+Encounter note counts
+key       n
+cooldown  5
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+244100  Sentinel of Winter     7353529      7353529     7353529         7353529     100.0       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                  M    k/s
+    1  Fight  0:00-0:22  244100  Sentinel of Winter  7.4  329.5
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                unit    first_s  death_s  life_s
+244100  Sentinel of Winter  1           0.0  22.3       22.3
+244100  Sentinel of Winter  median           0 alive    22.3
+
+check: health lost over the targets 7353529, damage_all 7353529, damage_players 7353529; player damage rows (amount only, absorbs and overkill excluded) 7353529
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+spell  ability        begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+    0  (no cast)          0            0                0                           0       1
+88423  Nature's Cure      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+spell  ability        issued  refused  expired  reassigned  landed  missed
+    0  (no cast)           0  0              0           0       0       1
+88423  Nature's Cure       2  0              0           0       2       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1873d encounter 9 --json)

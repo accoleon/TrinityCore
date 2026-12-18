@@ -1,0 +1,11 @@
+# Item 1869 baseline: questing bots at mixed levels on top of the level-1 pool (which loses its
+# stopped bots to parking), so the questing share stays near 350 and spans level bands.
+
+template Quester
+  gear provision dps normal
+  goal questing
+
+bots 20 human male warrior arms 15 from Quester
+bots 20 dwarf female priest shadow 20 from Quester
+bots 20 gnome male mage arcane 25 from Quester
+bots 20 nightelf female druid feral 30 from Quester
