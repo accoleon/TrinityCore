@@ -207,3 +207,56 @@ Misses and their reasons (`--why`, final run 9):
   refused (`landing_no_go`).
 - `walk_table.py`: `owed, none used` column (share of the walks of builds that record `owed`), owed-row reasons in
   `--why`, `--no-call` (walks with a ready row and `calls 0`, by `no_ask`).
+
+## Runs (slice i1799r3; fresh bots by suffix, the previous wave parked with `.bots logout` lines in a stage file)
+| slice run | binary | stages |
+|---|---|---|
+| 2 | f45e5d3393 (round 2 final, for the world update comparison) | Nek'zali qa-qd (pulls 1-4: 224.9, 218.9, 213.9, 223.8 s, 0 deaths); Den q cut by the restart |
+| 3 | 27873b5810 (round 3) | Nek'zali ra-rd (pulls 5-8), Den of Nalorakk r (parties A/B/C) |
+
+## Results (slice run 3 against round 1's baseline; `round3-tables.md`)
+Nek'zali pulls 5-8 against `3470-raid-finder-nekzali-4XywCMHbAdz9fcKr-15` (band 204.3-255.4 s): 226.5, 222.4, 219.4,
+221.0 s, 0 deaths (`round3-nekzali-pull[5-8].txt`). Den of Nalorakk: every party killed The Hoardmonger, Sentinel of
+Winter and Nalorakk (encounters 19, 20, 22), 0 deaths. The four raids went on to The Twin Fangs after the measured pulls
+(encounters 12-15, two wipes); not part of this measure.
+
+| class | Nek'zali owed, none used | ready, none used (base -> r3) | walk s per wave | Den owed, none used | ready, none used (base run 6 -> r3) | walk s per wave (run 6; runs 4+6) |
+|---|---|---|---|---|---|---|
+| DeathKnight | 0% | 50% -> 11% | -3% | 0% | 48% -> 0% | -26%; -22% |
+| DemonHunter | 21% | 87% -> 53% | -6% | 8% | 52% -> 22% | -20%; -4% |
+| Druid | 3% | 26% -> 4% | -7% | 9% | 82% -> 15% | -7%; +10% |
+| Mage | 0% | 25% -> 8% | -28% | - | - | - |
+| Monk | 16% | 89% -> 41% | -25% | 0% (Brewmaster, no row) | 0% -> 0% | +2%; +2% |
+| Paladin | 0% (Protection, no row) | 0% -> 0% | +6% | 6% | 77% -> 12% | -12%; -11% |
+| Priest | 0% | 7% -> 0% | -53% | 0% | 9% -> 12% | -27%; -20% |
+| Rogue | 3% | 95% -> 13% | -39% | 0% | 95% -> 10% | -24%; -7% |
+| Shaman | 16% | 82% -> 18% | -11% | 0% | 91% -> 0% | +5%; +7% |
+| Warrior | 5% | 60% -> 13% | -12% | 8% | 44% -> 25% | -16%; +20% |
+| all | 7% | 53% -> 15% | -14% | 4% | 55% -> 11% | -13%; -1% |
+
+Runs 4+6 for Den of Nalorakk hold fewer walks than a full wave (run 4's party A never killed The Hoardmonger), so the
+run 6 column is the comparable one, as in round 2. Classes with no ordinary row (Evoker, Hunter, Warlock, the
+Protection Paladin and the Brewmaster) walk +1 to +50% (Evoker Nek'zali 14 -> 21 s on 6-8 walks).
+
+Calls 0: every walk of 10 yd or more with a ready row and `calls 0` reads `in_reach`, `gap_short` or `leg_short` on all
+of its ticks: no moment of the walk had 10 yd left. Named movements: a melee bot keeping pace with a moving victim
+(`Wkafuryr ... why chase yd 53.1 ... calls 0 ... no_ask [in_reach:635,not_moving:2]`, The Hoardmonger walking its
+hoard, the round 2 run 9 walks of 28-63 yd), and a follower walking behind a moving anchor whose follow stop is never
+10 yd ahead (`Wkbdiscr ... why move yd 126.9 s 18.50 ... calls 0 ... no_ask [leg_short:1750,not_moving:1] gen 8`; it
+used Power Word: Shield (Body and Soul) on the way). Neither owes a row.
+
+Left (game limits, not gates): Demon Hunter Fel Rush `gcd` (Fel Rush is in global cooldown category 133; the Havoc
+rotation's casts on the walk, Felblade among them, keep it running) and `landing_no_go`; Monk Roll `landing_no_go`,
+`landing_los`, `landing_hazard` (the fixed 15 yd roll would end in Nek'zali's disk, behind a wall or in a ground
+effect) and `casting` (Mistweaver channels); Shaman Ghost Wolf and Spirit Walk `sped_up` (Stampeding Roar or Spirit
+Wolf already on the bot); Warrior Heroic Leap `landing_los` and Charge `range_far`; `off_floor_hover` at the perched
+Keen-Eyed Striker. Rogue `Shadowstep:not_applicable` is gone on Nek'zali (9 walks in round 2 run 9, 0 now): 67 gap closer
+casts in run 3 (Shadowstep, Charge, Wild Charge) on point walks beside the victim (`walk_ability Shadowstep (36554) kind target_charge why move walk_yd 25.0`).
+
+Falls: one `Travel.steer.fall` per wave, Wkafury at the Keen-Eyed Striker perch (caller `chase_short`, drop 10.8 yd in
+run 3, 12.9 yd in run 2) after the Fury rotation's own Heroic Leap (line 96) right after the table refused the jump
+(`off_floor_hover`); no table cast.
+
+World update (`round3-tables.md`, last section): over the 4-raid pull window the worldserver used 148% of a core against
+170% on the round-2 binary, world diff mean 1.45 ms against 2.17 ms (max 11 against 28), PathGenerator searches 105.6K
+against 124.8K per minute; the table itself ran 316K calls in 5 minutes at 2.3 us mean, 327 of them reading a path.

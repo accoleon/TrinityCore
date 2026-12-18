@@ -17,3 +17,14 @@
 `--base-db` option, e.g. `python3 walk_table.py bots-events-round2-runs1-9.sqlite --compare --base-db
 bots-events-runs4-7.sqlite --base-run 4 --base-run 6 --run 9 --waves 2 --encounter-id 3470` and `--base-run 6 --run 9
 --map 2825` for Den of Nalorakk; `--why --run 9` gives the unused reasons.
+
+## Round 3 (slice i1799r3)
+
+| what | path | md5 |
+|---|---|---|
+| the slice's bot event database, final copy after run 3 (run 2 the round-2 binary f45e5d3393, run 3 the round 3 build 27873b5810) | `$RUNTIME_ROOT/evidence/i1799/bots-events-round3-runs1-3.sqlite.zst` | ec73cff11064c2d182dd4d1b69f616ad |
+| the world update samples (`server info` diff, worldserver CPU, every ~4 s) of both waves | `$RUNTIME_ROOT/evidence/i1799/perf-samples-round3.tar.zst` | 250f7d896e22a0c4137d35ed7b557f04 |
+
+`round3-tables.md`: decompress, then e.g. `python3 walk_table.py bots-events-round3-runs1-3.sqlite --compare --base-db
+bots-events-runs4-7.sqlite --base-run 4 --base-run 6 --run 3 --waves 2 --encounter-id 3470`, `--base-run 6 --run 3 --map
+2825`, `--why --run 3` and `--no-call --run 3`.
