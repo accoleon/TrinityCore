@@ -34,8 +34,6 @@ when (((not in_combat and knows(6770)) and ready(6770)) and (((has_aura(1784) or
 when ((knows(2094) and ready(2094)) and attackers >= 2) and self_hp_pct <= 50 -> cast 2094 victim
 # Stealth (OOC opener prep)
 when (not in_combat and knows(1784)) and not (((has_aura(1784) or has_aura(115191)) or has_aura(115192)) or has_aura(185313)) -> cast 1784
-# Garrote (stealth silence opener)
-when (victim and knows(703)) and (((has_aura(1784) or has_aura(115191)) or has_aura(115192)) or has_aura(185313)) -> cast 703 victim
 # Cheap Shot (stealth stun opener)
 when ((victim and knows(1833)) and ready(1833)) and (((has_aura(1784) or has_aura(115191)) or has_aura(115192)) or has_aura(185313)) -> cast 1833 victim
 # Shadowstrike (stealth CP gen)
@@ -66,8 +64,6 @@ when ((victim and knows(280719)) and ready(280719)) and power(4) >= 5 -> cast 28
 when ((victim and knows(319175)) and power(4) >= 5) and (aoe_preference or enemies_within(10) >= 3) -> cast 319175
 # Eviscerate (5 CP finisher)
 when ((victim and knows(196819)) and ready(196819)) and power(4) >= 5 -> cast 196819 victim
-# Rupture (4 CP bleed refresh)
-when ((victim and knows(1943)) and power(4) >= 4) and (not target_aura(1943) or target_aura_remaining(1943) <= 4500) -> cast 1943 victim
 # Shuriken Storm (AoE gen)
 when ((victim and shuriken_storm != 0) and power(4) < 5) and (aoe_preference or enemies_within(15) >= 2) -> cast shuriken_storm
 # Gloomblade (filler)

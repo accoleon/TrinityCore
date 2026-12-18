@@ -46,7 +46,7 @@ when (soulstone != 0 and ready(soulstone)) and dead_member(map_id) -> cast souls
 # Dark Soul: Misery (burst CD)
 when (((victim and knows(113860)) and ready(113860)) and ((victim_info and victim_max_hp >= 5000000) or (not (victim_info and victim_max_hp >= 5000000) and any(attackers, max_hp >= 5000000)))) and (not (not target_aura(980) or target_aura_remaining(980) <= 4000) and (corruption and not (not target_aura(corruption) or target_aura_remaining(corruption) <= 4000))) -> cast 113860
 # Summon Darkglare (boss+dots)
-when ((((victim and knows(205180)) and ready(205180)) and ((victim_info and victim_max_hp >= 5000000) or (not (victim_info and victim_max_hp >= 5000000) and any(attackers, max_hp >= 5000000)))) and corruption != 0) and ((not (not target_aura(980) or target_aura_remaining(980) <= 4000) and not (not target_aura(corruption) or target_aura_remaining(corruption) <= 4000)) and not (not target_aura(316099) or target_aura_remaining(316099) <= 4000)) -> cast 205180 victim
+when ((((victim and knows(205180)) and ready(205180)) and ((victim_info and victim_max_hp >= 5000000) or (not (victim_info and victim_max_hp >= 5000000) and any(attackers, max_hp >= 5000000)))) and corruption != 0) and ((not (not target_aura(980) or target_aura_remaining(980) <= 4000) and not (not target_aura(corruption) or target_aura_remaining(corruption) <= 4000)) and not (not target_aura(1259790) or target_aura_remaining(1259790) <= 4000)) -> cast 205180 victim
 # Soul Rot (talent CD)
 when ((victim and knows(236235)) and ready(236235)) and (((victim_info and victim_max_hp >= 5000000) or (not (victim_info and victim_max_hp >= 5000000) and any(attackers, max_hp >= 5000000))) or enemies_within(15) >= 2) -> cast 236235 victim
 # Vile Taint (3+ AoE)

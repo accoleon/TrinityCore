@@ -58,8 +58,6 @@ when (knows(2050) and ready(2050)) and lowest_friend_hp_pct <= 60 -> cast 2050 l
 when ((in_combat and knows(200183)) and ready(200183)) and count(party_members, hp_pct <= 75) >= 3 -> cast 200183
 # PW: Life (<=35%)
 when (knows(373481) and ready(373481)) and lowest_friend_hp_pct <= 35 -> cast 373481 lowest_friend
-# Vampiric Embrace
-when ((in_combat and knows(15286)) and ready(15286)) and count(party_members, hp_pct <= 75) >= 2 -> cast 15286
 # Symbol of Hope (mana)
 when (((knows(64901) and ready(64901)) and lowest_mana_caster) and (lowest_mana_caster_max_mana > 0 and ((lowest_mana_caster_mana * 100) / lowest_mana_caster_max_mana) <= 35)) or ((((knows(64901) and ready(64901)) and not lowest_mana_caster) or (((knows(64901) and ready(64901)) and lowest_mana_caster) and not (lowest_mana_caster_max_mana > 0 and ((lowest_mana_caster_mana * 100) / lowest_mana_caster_max_mana) <= 35))) and (max_power(0) > 0 and power_pct(0) <= 35)) -> cast 64901
 # Premonition of Piety

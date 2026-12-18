@@ -34,8 +34,6 @@ when (knows(373481) and ready(373481)) and lowest_friend_hp_pct <= 35 -> cast 37
 when ((((knows(73325) and ready(73325)) and not (not group_tank or group_tank_hp <= 0)) and group_tank_guid != self_guid) and group_tank_max_hp > 0) and ((group_tank_hp * 100) / group_tank_max_hp) <= 30 -> cast 73325 group_tank
 # Fade (threat / DR)
 when (((in_combat and knows(586)) and ready(586)) and self_hp_pct <= 55) and attackers >= 1 -> cast 586
-# Vampiric Embrace
-when ((in_combat and knows(15286)) and ready(15286)) and count(party_members, hp_pct <= 75) >= 2 -> cast 15286
 # The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
 when assigned_dispel_spell == 527 and ready(527) -> cast 527 assigned_dispel_target
 # Purify / Purify Disease
@@ -50,8 +48,6 @@ when (((not (not (knows(527) and ready(527)) and not (knows(440006) and ready(44
 when ((((not (not (knows(527) and ready(527)) and not (knows(440006) and ready(440006))) and (dispel_candidate(1) and (knows(527) and ready(527)))) or ((not (not (knows(527) and ready(527)) and not (knows(440006) and ready(440006))) and not (dispel_candidate(1) and (knows(527) and ready(527)))) and (dispel_candidate(3) and (knows(440006) and ready(440006))))) or (((not (not (knows(527) and ready(527)) and not (knows(440006) and ready(440006))) and not (dispel_candidate(1) and (knows(527) and ready(527)))) and not (dispel_candidate(3) and (knows(440006) and ready(440006)))) and ((knows(527) and ready(527)) and self_dispellable(1)))) or ((((not (not (knows(527) and ready(527)) and not (knows(440006) and ready(440006))) and not (dispel_candidate(1) and (knows(527) and ready(527)))) and not (dispel_candidate(3) and (knows(440006) and ready(440006)))) and not ((knows(527) and ready(527)) and self_dispellable(1))) and ((knows(440006) and ready(440006)) and self_dispellable(3)))) and ((knows(440006) and ready(440006)) and self_dispellable(3)) -> cast 440006 self
 # Mass Dispel (raid)
 when ((knows(32375) and ready(32375)) and count(party_members, dispellable(1)) >= 3) and count(party_members, dispellable(1)) > 0 -> cast_at 32375 at self
-# Silence (interrupt)
-when (((knows(15487) and ready(15487)) and ((in_battleground or in_arena) and kick_target(1, 30))) or (((knows(15487) and ready(15487)) and not (in_battleground or in_arena)) and (interruptible_caster and interruptible_caster_guid == victim))) and kick_target(in_battleground or in_arena, 30) -> cast 15487 kick_target(in_battleground or in_arena, 30)
 # Psychic Scream (panic AoE)
 when ((in_combat and knows(8122)) and ready(8122)) and (attackers >= 3 and self_hp_pct <= 50) -> cast 8122
 # Rapture (free shields)

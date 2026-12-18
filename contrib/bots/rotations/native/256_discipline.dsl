@@ -11,8 +11,6 @@ include _shared/recovery.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_priest.dsl
 
-# step 0: 15487 Silence
-when knows(15487) and self_level >= 26 and ready(15487) and victim and in_combat and interruptible_caster -> cast 15487 victim
 # Power Infusion 10060 (off the global cooldown) on the group's top recent damage dealer that carries no Power Infusion
 # from any priest: retail Discipline casts it on cooldown in a raid fight.
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.

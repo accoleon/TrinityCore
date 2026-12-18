@@ -45,9 +45,7 @@ when (knows(156910) and group_members) and any(party_members, ((not (not alive o
 # Aura Mastery
 when ((in_combat and knows(31821)) and ready(31821)) and count(party_members, hp_pct <= 50) >= 2 -> cast 31821
 # Avenging Wrath
-when (((knows(384376) and ready(384376)) and 384376) or (not (knows(384376) and ready(384376)) and ((knows(31884) and ready(31884)) and 31884)) != 0 and count(party_members, hp_pct <= 60) >= 2) and (knows(384376) and ready(384376)) -> cast 384376
-# Avenging Wrath
-when (((knows(384376) and ready(384376)) and 384376) or (not (knows(384376) and ready(384376)) and ((knows(31884) and ready(31884)) and 31884)) != 0 and count(party_members, hp_pct <= 60) >= 2) and (knows(31884) and ready(31884)) -> cast 31884
+when (((knows(31884) and ready(31884)) and 31884) != 0 and count(party_members, hp_pct <= 60) >= 2) and (knows(31884) and ready(31884)) -> cast 31884
 # Holy Avenger
 when (knows(105809) and ready(105809)) and count(party_members, hp_pct <= 70) >= 2 -> cast 105809
 # Divine Toll

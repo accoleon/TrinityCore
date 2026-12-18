@@ -17,8 +17,6 @@ include _shared/leaving_priest.dsl
 # spec. Holy converts no damage to healing: the damage section only runs while no party member is
 # hurt or under attack and the bot has 30 percent mana. The priest heals from a ranged spot; Holy Nova
 # (12 yd around the priest) is cast only while it escapes a hazard and only instants can start.
-# step 0: 15487 Silence
-when knows(15487) and self_level >= 26 and ready(15487) and victim and in_combat and interruptible_caster -> cast 15487 victim
 # Angelic Feather 121536 on the bot itself once a walk of 10 yd or more starts (hazard escape, soak, stand walk): its
 # 40 percent speed (121557, 5 s) lands at once; a charge is spent whenever one is ready and no speed buff is up.
 when knows(121536) and in_combat and charges(121536) >= 1 and is_moving and walk_remaining >= 10 and not has_aura(121557) and not has_aura(65081) -> cast 121536 self

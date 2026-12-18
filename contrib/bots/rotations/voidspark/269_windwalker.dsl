@@ -29,7 +29,7 @@ when (knows(119381) and ready(119381)) and enemies_within(5) >= 3 -> cast 119381
 # Ring of Peace (panic)
 when (knows(116844) and ready(116844)) and (enemies_within(8) >= 3 and self_hp_pct <= 50) -> cast_at 116844 at self
 # Storm, Earth, and Fire
-when (((victim and not knows(152173)) and knows(137639)) and ready(137639)) and (((victim_info and victim_max_hp >= 5000000) or (not (victim_info and victim_max_hp >= 5000000) and any(attackers, max_hp >= 5000000))) or enemies_within(10) >= 2) -> cast 137639
+when ((victim and knows(137639)) and ready(137639)) and (((victim_info and victim_max_hp >= 5000000) or (not (victim_info and victim_max_hp >= 5000000) and any(attackers, max_hp >= 5000000))) or enemies_within(10) >= 2) -> cast 137639
 # Invoke Xuen
 when ((victim and knows(123904)) and ready(123904)) and ((victim_info and victim_max_hp >= 5000000) or (not (victim_info and victim_max_hp >= 5000000) and any(attackers, max_hp >= 5000000))) -> cast 123904 victim
 # Touch of Death (<=15%/HP-cap)

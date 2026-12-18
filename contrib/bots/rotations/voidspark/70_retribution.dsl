@@ -33,19 +33,15 @@ when (knows(115750) and ready(115750)) and (enemies_within(10) >= 3 and self_hp_
 # Shield of Vengeance
 when ((in_combat and knows(184662)) and ready(184662)) and (((victim_info and victim_max_hp >= 5000000) or (not (victim_info and victim_max_hp >= 5000000) and any(attackers, max_hp >= 5000000))) or attackers >= 1) -> cast 184662
 # Divine Protection (<=50%)
-when (((in_combat and ((knows(403876) and ready(403876)) and 403876) or (not (knows(403876) and ready(403876)) and ((knows(498) and ready(498)) and 498)) != 0) and not (has_aura(403876) or has_aura(498))) and self_hp_pct <= 50) and (knows(403876) and ready(403876)) -> cast 403876
-# Divine Protection (<=50%)
-when (((in_combat and ((knows(403876) and ready(403876)) and 403876) or (not (knows(403876) and ready(403876)) and ((knows(498) and ready(498)) and 498)) != 0) and not (has_aura(403876) or has_aura(498))) and self_hp_pct <= 50) and (knows(498) and ready(498)) -> cast 498
+when (((in_combat and ((knows(403876) and ready(403876)) and 403876)) and not has_aura(403876)) and self_hp_pct <= 50) and (knows(403876) and ready(403876)) -> cast 403876
 # Blessing of Sacrifice (tank)
 when ((((knows(6940) and ready(6940)) and self_hp_pct > 50) and group_tank) and group_tank_hp > 0) and ((group_tank_hp * 100) / group_tank_max_hp) <= 35 -> cast 6940 group_tank
 # Blessing of Protection
 when ((((((knows(1022) and ready(1022)) and lowest_hp_on_map(map_id, unknown, 45)) and lowest_hp_on_map_online) and lowest_hp_on_map_hp > 0) and lowest_hp_on_map_role != tank) and ((lowest_hp_on_map_hp * 100) / lowest_hp_on_map_max_hp) <= 25) and not target_aura(25771) -> cast 1022 lowest_hp_on_map(map_id, unknown, 45)
 # Judgment
-when (victim and (((knows(315867) and ready(315867)) and 315867) or (not (knows(315867) and ready(315867)) and ((knows(275773) and ready(275773)) and 275773))) or ((not (knows(315867) and ready(315867)) and not (knows(275773) and ready(275773))) and ((knows(20271) and ready(20271)) and 20271)) != 0) and (knows(315867) and ready(315867)) -> cast 315867 victim
+when (victim and ((knows(315867) and ready(315867)) and 315867) or (not (knows(315867) and ready(315867)) and ((knows(20271) and ready(20271)) and 20271)) != 0) and (knows(315867) and ready(315867)) -> cast 315867 victim
 # Judgment
-when (victim and (((knows(315867) and ready(315867)) and 315867) or (not (knows(315867) and ready(315867)) and ((knows(275773) and ready(275773)) and 275773))) or ((not (knows(315867) and ready(315867)) and not (knows(275773) and ready(275773))) and ((knows(20271) and ready(20271)) and 20271)) != 0) and (knows(275773) and ready(275773)) -> cast 275773 victim
-# Judgment
-when (victim and (((knows(315867) and ready(315867)) and 315867) or (not (knows(315867) and ready(315867)) and ((knows(275773) and ready(275773)) and 275773))) or ((not (knows(315867) and ready(315867)) and not (knows(275773) and ready(275773))) and ((knows(20271) and ready(20271)) and 20271)) != 0) and (knows(20271) and ready(20271)) -> cast 20271 victim
+when (victim and ((knows(315867) and ready(315867)) and 315867) or (not (knows(315867) and ready(315867)) and ((knows(20271) and ready(20271)) and 20271)) != 0) and (knows(20271) and ready(20271)) -> cast 20271 victim
 # Avenging Wrath
 when (((victim and not knows(231895)) and ((knows(384376) and ready(384376)) and 384376) or (not (knows(384376) and ready(384376)) and ((knows(31884) and ready(31884)) and 31884)) != 0) and (((victim_info and victim_max_hp >= 5000000) or (not (victim_info and victim_max_hp >= 5000000) and any(attackers, max_hp >= 5000000))) or enemies_within(10) >= 3)) and (knows(384376) and ready(384376)) -> cast 384376
 # Avenging Wrath

@@ -34,8 +34,6 @@ when (((victim and knows(853)) and ready(853)) and not ready(96231)) and kick_ta
 when ((in_combat and knows(31850)) and ready(31850)) and self_hp_pct <= 30 -> cast 31850
 # Guardian of Ancient Kings
 when ((in_combat and knows(86659)) and ready(86659)) and self_hp_pct <= 50 -> cast 86659
-# Divine Protection (<=60%)
-when (((in_combat and knows(498)) and ready(498)) and not has_aura(498)) and self_hp_pct <= 60 -> cast 498
 # Aegis of Light
 when ((((in_combat and ((knows(353367) and ready(353367)) and 353367) or (not (knows(353367) and ready(353367)) and ((knows(358934) and ready(358934)) and 358934)) != 0) and group_members) or ((in_combat and ((knows(353367) and ready(353367)) and 353367) or (not (knows(353367) and ready(353367)) and ((knows(358934) and ready(358934)) and 358934)) != 0) and not group_members)) and (count(party_members, not ((not alive or max_hp <= 0) or hp <= 0) and ((hp * 100) / max_hp) <= 60) >= 2 and self_hp_pct <= 70)) and (knows(353367) and ready(353367)) -> cast 353367
 # Aegis of Light
