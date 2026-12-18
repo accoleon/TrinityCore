@@ -39,3 +39,62 @@ or talent for, so it could not fire; the rewritten gates keep their other altern
 compiled rows drop 13 rules (`rotation_manager` startup: `dsl_rules` 3709 base -> 3696, `refused` 0).
 
 After: `compile_dsl.py --check-spells` -> `check-spells: 9388 literal spell id(s), 7451 class-checked; findings: no-owner 216`.
+
+## Gate
+
+`dslcheck.py --check-engine` (which `tools/tests/rotation-dsl-tree.py` runs) now also runs the spell check when
+`dev-tools/wowdb2` and its DB2 data are reachable, and fails on an `exists`, `empower`, `other-class` or `other-spec`
+finding; without the data it prints `check-spells: skipped - no DB2 data reachable` and the engine comparison alone
+decides. `compile_dsl.py` has no `--check-engine`; the existing hook calls `dslcheck.py --check-engine`, so that is
+where the spell check is wired. Negative test: putting 316099 back into voidspark/265_affliction.dsl made
+`SRC=<tree> python3 tools/tests/rotation-dsl-tree.py` print `voidspark/265_affliction.dsl:49: exists 316099: no
+SpellName row` and `FAIL  dslcheck.py --check-engine` (exit 1).
+
+## Checks
+
+- `SRC=<tree> python3 tools/tests/rotation-dsl-tree.py`: `ok    dslcheck.py --check-engine`, `ok    compile_dsl.py --verify-migrations`.
+- `docker exec -u 1000 wow-i1899a-builder bash /src/tests/run-offline-tests.sh /build/offline-tests`: `All tests passed (3517 assertions in 229 test cases)`.
+- `rotation_manager` startup event: base `"dsl_rules":3709,"refused":0`; changed `"dsl_rules":3696,"refused":0`;
+  `updates` row `2026_12_18_01_characters_bot_rotation_generated.sql` hash `1F4C0281...` (the committed file), reapplied
+  by the updater (`Reapplying update ... '4765443' -> '1F4C028' (it changed)`).
+
+## Rotation leg
+
+The default strategy is `native` (`Bot.Rotation.Strategy = native`), so of the changed files only native Discipline
+and Holy reach a bot; the voidspark files play only for a bot set to that strategy. Neither priest spec is in
+`i1877a/den.stage`, so `den-priests-{base,after}.stage` (`make_stage.py`) stage that party with the Restoration druid
+replaced by a Holy priest (10 parties, library `the-venomous-abyss/lfr/priest-holy.p50`) and by a Discipline priest
+(10 parties, `priest-discipline.p50`): 20 concurrent Den of Nalorakk parties per arm (finder 3051), one slice, arms in
+sequence because they need different rotation rows. Base arm = the base generated migration restored and the server
+restarted (`./dev-loop.sh --stack i1899a --sql`), staged 15:01 PST; changed arm = the committed file, staged 15:29 PST
+after the base bots were logged out (`bots logout`, 100 of 100).
+
+`den-runs-{base,after}.tsv`: 20/20 runs finished per arm, 60/60 boss kills per arm, 0 deaths, 0 wipes; run seconds median
+base 1340 (1244-1407), changed 1307 (1251-1386).
+
+`rotation-welch.tsv` (per run the three kills pooled by duration; Frost, Guardian, Beast Mastery and Arcane pool both
+healer variants):
+
+| spec | n | base dps | changed dps | dps delta | cpm base / changed | cpm delta | Welch t |
+|---|---|---|---|---|---|---|---|
+| Priest-Discipline | 10/10 | 18 248 | 17 972 | -1.5 % | 51.2 / 50.0 | -2.3 % | -0.45 |
+| Priest-Holy | 10/10 | 16 838 | 17 180 | +2.0 % | 43.4 / 43.7 | +0.6 % | +0.31 |
+| DeathKnight-Frost | 20/20 | 52 003 | 55 702 | +7.1 % | 57.8 / 60.3 | +4.3 % | +2.14 |
+| Druid-Guardian | 20/20 | 70 850 | 66 366 | -6.3 % | 79.2 / 79.6 | +0.4 % | -1.75 |
+| Hunter-BeastMastery | 20/20 | 118 819 | 118 895 | +0.1 % | 48.7 / 48.4 | -0.7 % | +0.02 |
+| Mage-Arcane | 20/20 | 95 481 | 94 740 | -0.8 % | 42.6 / 42.6 | -0.1 % | -0.12 |
+
+Healing (`healing-runs.tsv`, healer role only): Discipline 12 048 -> 11 739 hps (-2.6 %, t -0.26), Holy 9 050 -> 9 816
+(+8.5 %, t +1.03).
+
+The two changed specs are inside the bounds (cpm within 5 %, |t| < 2 on damage and on healing). Frost Death Knight's
+|t| 2.14 is on a spec no edit touches (no Death Knight file changed); its cpm moved +4.3 % with its damage, which reads
+as the host rather than the rotation: the base arm ran while the host's load average was 29-45 (other slices), the
+changed arm at 8-28. Priest Silence 15487 / Vampiric Embrace 15286 casts (`Combat.rotation.cast`, Lumeth*/Penitra*):
+0 in the base arm and 0 in the changed one, the removed rules never fired.
+
+## Scripts
+
+`make_stage.py` (the arm stages), `diag.py` (DB2 owners of a spell), `healing_welch.py`; reused with the healer names
+added: `i1881a/den_runs.py`, `i1870b/group_encounters.py`; as is: `i1881a/rotation_runs.py`, `i1881a/rotation_welch.py`.
+`encounters/` = `telemetry i1899a encounter <id> --json` per kill (`base-*` encounters 1-60, `cfg-*` 61-120).

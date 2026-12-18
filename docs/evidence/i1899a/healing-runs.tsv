@@ -1,0 +1,44 @@
+run	spec	hps
+base-aa	Priest-Holy	10295
+base-ab	Priest-Holy	9214
+base-ac	Priest-Holy	7524
+base-ad	Priest-Holy	4405
+base-ae	Priest-Holy	9718
+base-af	Priest-Holy	7551
+base-ag	Priest-Holy	9606
+base-ah	Priest-Holy	10852
+base-ai	Priest-Holy	9889
+base-aj	Priest-Holy	11450
+base-ba	Priest-Discipline	7914
+base-bb	Priest-Discipline	12554
+base-bc	Priest-Discipline	10951
+base-bd	Priest-Discipline	11126
+base-be	Priest-Discipline	11640
+base-bf	Priest-Discipline	14773
+base-bg	Priest-Discipline	17922
+base-bh	Priest-Discipline	11391
+base-bi	Priest-Discipline	9357
+base-bj	Priest-Discipline	12849
+cfg-ca	Priest-Holy	10309
+cfg-cb	Priest-Holy	8808
+cfg-cc	Priest-Holy	7971
+cfg-cd	Priest-Holy	11553
+cfg-ce	Priest-Holy	8815
+cfg-cf	Priest-Holy	9079
+cfg-cg	Priest-Holy	10847
+cfg-ch	Priest-Holy	9875
+cfg-ci	Priest-Holy	10998
+cfg-cj	Priest-Holy	9903
+cfg-da	Priest-Discipline	12723
+cfg-db	Priest-Discipline	14269
+cfg-dc	Priest-Discipline	10324
+cfg-dd	Priest-Discipline	8675
+cfg-de	Priest-Discipline	13165
+cfg-df	Priest-Discipline	14980
+cfg-dg	Priest-Discipline	13598
+cfg-dh	Priest-Discipline	7584
+cfg-di	Priest-Discipline	12734
+cfg-dj	Priest-Discipline	9337
+spec	n_base	n_after	base_hps	after_hps	hps_delta_pct	welch_t
+Priest-Discipline	10	10	12048	11739	-2.6	-0.26
+Priest-Holy	10	10	9050	9816	+8.5	+1.03
