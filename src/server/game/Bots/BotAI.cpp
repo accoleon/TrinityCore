@@ -12634,7 +12634,7 @@ void BotAI::NoteFacingCastEnd(Spell const* spell, char const* outcome)
 namespace
 {
     // A spell's cancelled attack is re-taken within this window: the rotation does not tick while the bot channels
-    // (a Void Torrent runs 3 s, a Mind Flay longer with haste lost), and a fight that moved on longer ago is not the
+    // (a channel such as Void Torrent or Mind Flay outlasts the cancel), and a fight that moved on longer ago is not the
     // cancelled one's.
     constexpr uint32 BOT_ATTACK_CANCEL_RETAKE_MS = 10000;
 }
