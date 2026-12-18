@@ -1,0 +1,20 @@
+enc1 i5 dur=143.1s all=39 dd(spec role)=30 dd(queued role)=32 dd/min=12.6 dd_victims=10 entwined_steps=1
+   areatrigger {42081: 1, 42390: 29}  bins30s {0: 1, 30: 2, 60: 1, 90: 23, 120: 3}
+   victim stand kind->target {'-->-': 18, 'ranged->Echo of Jawae': 5, "ranged->Nek'zali the Soulcoiler": 4, 'melee->Echo of Jawae': 3}
+   victim last move event (3 s) {'none': 16, 'Combat.avoid.hazard:cross': 5, 'Movement.owner.claim:hazard': 4, 'Combat.encounter.move:ranged_stand': 3, 'Combat.avoid.hazard:ground': 1, 'Movement.owner.claim:soak': 1}
+enc2 i3 dur=140.9s all=15 dd(spec role)=10 dd(queued role)=11 dd/min=4.3 dd_victims=8 entwined_steps=1
+   areatrigger {42081: 2, 42390: 8}  bins30s {0: 2, 30: 5, 60: 2, 120: 1}
+   victim stand kind->target {'melee->Echo of Jawae': 7, "ranged->Nek'zali the Soulcoiler": 2, "melee->Nek'zali the Soulcoiler": 1}
+   victim last move event (3 s) {'Combat.avoid.hazard:cross': 4, 'Movement.owner.claim:hazard': 3, 'Combat.avoid.hazard:cancel_cast': 1, 'Combat.avoid.hazard:ground': 1, 'Combat.encounter.move:melee': 1}
+enc3 i4 dur=143.8s all=54 dd(spec role)=45 dd(queued role)=47 dd/min=18.8 dd_victims=11 entwined_steps=1
+   areatrigger {42081: 4, 42390: 41}  bins30s {0: 4, 30: 5, 60: 3, 90: 30, 120: 3}
+   victim stand kind->target {'-->-': 19, 'melee->Echo of Jawae': 13, 'reach_hold->Echo of Jawae': 4, "reach->Nek'zali the Soulcoiler": 4, "melee->Nek'zali the Soulcoiler": 3, "ranged->Nek'zali the Soulcoiler": 1, 'ranged->Echo of Jawae': 1}
+   victim last move event (3 s) {'none': 11, 'Movement.owner.claim:hazard': 10, 'Combat.avoid.hazard:front_arc': 9, 'Combat.avoid.hazard:cross': 8, 'Combat.avoid.hazard:ground': 4, 'Combat.encounter.move:melee': 2, 'Combat.encounter.move:reach': 1}
+enc4 i2 dur=137.8s all=12 dd(spec role)=9 dd(queued role)=10 dd/min=3.9 dd_victims=6 entwined_steps=1
+   areatrigger {42081: 3, 42390: 6}  bins30s {0: 3, 60: 6}
+   victim stand kind->target {'melee->Echo of Jawae': 5, "ranged->Nek'zali the Soulcoiler": 2, '-->-': 1, 'hazard_hold->Echo of Jawae': 1}
+   victim last move event (3 s) {'Combat.avoid.hazard:ground': 3, 'Movement.owner.claim:hazard': 3, 'Combat.avoid.hazard:front_arc': 2, 'Combat.avoid.hazard:cross': 1}
+enc5 i1 dur=139.2s all=86 dd(spec role)=64 dd(queued role)=73 dd/min=27.6 dd_victims=11 entwined_steps=1
+   areatrigger {42081: 1, 42390: 63}  bins30s {0: 1, 30: 8, 60: 9, 90: 46}
+   victim stand kind->target {'-->-': 24, 'reach_hold->Echo of Jawae': 21, "reach->Nek'zali the Soulcoiler": 8, 'reach->Echo of Jawae': 5, 'melee->Echo of Jawae': 4, 'ranged->Echo of Jawae': 2}
+   victim last move event (3 s) {'Movement.owner.claim:hazard': 22, 'none': 16, 'Movement.owner.claim:soak': 12, 'Combat.avoid.hazard:ground': 4, 'Combat.avoid.hazard:cross': 4, 'Combat.encounter.move:reach': 4, 'Combat.avoid.hazard:front_arc': 2}

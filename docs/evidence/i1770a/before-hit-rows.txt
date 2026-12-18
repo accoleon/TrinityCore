@@ -1,0 +1,178 @@
+enc1 i5 t=  22.1 Sithelrird    ranged tgt=Nek'zali the Soulc at=42081 pos=(169.6,8.5) well_yd= 37.2 spirit_yd= -1.0 tanks=(184,-0);(183,-14) ctx=Combat.avoid.hazard:ground
+enc1 i5 t=  57.2 Brebroularxd  melee  tgt=Echo of Jawae      at=42390 pos=(207.2,44.8) well_yd= 45.0 spirit_yd=  4.2 tanks=(212,48);(211,32) ctx=Combat.avoid.hazard:cross
+enc1 i5 t=  57.3 Tharmaxd      melee  tgt=Echo of Jawae      at=42390 pos=(212.3,46.4) well_yd= 47.0 spirit_yd=  6.9 tanks=(212,48);(214,34) ctx=Combat.avoid.hazard:cross
+enc1 i5 t=  89.8 Brebroularxd  melee  tgt=Echo of Jawae      at=42390 pos=(203.8,-39.5) well_yd= 39.4 spirit_yd=  2.4 tanks=(203,-49);(197,-34) ctx=Combat.avoid.hazard:cross
+enc1 i5 t=  99.0 Keiheivlorld  ranged tgt=Echo of Jawae      at=42390 pos=(198.5,-33.8) well_yd= 34.4 spirit_yd=  6.5 tanks=(202,-49);(204,-49) ctx=Movement.owner.claim:soak
+enc1 i5 t= 100.0 Keiheivlorld  ranged tgt=Echo of Jawae      at=42390 pos=(199.5,-37.9) well_yd= 38.3 spirit_yd=  5.0 tanks=(202,-49);(204,-49) ctx=none
+enc1 i5 t= 100.2 Serakrurd     ranged tgt=Echo of Jawae      at=42390 pos=(199.0,-37.5) well_yd= 37.9 spirit_yd=  5.1 tanks=(202,-49);(204,-49) ctx=none
+enc1 i5 t= 101.8 Kiatoxd       -      tgt=-                  at=42390 pos=(205.5,-46.5) well_yd= 46.3 spirit_yd=  5.9 tanks=(202,-49);(204,-49) ctx=none
+enc1 i5 t= 102.0 Gedorzeixd    -      tgt=-                  at=42390 pos=(205.6,-46.7) well_yd= 46.5 spirit_yd=  5.8 tanks=(202,-49);(205,-49) ctx=none
+enc1 i5 t= 102.0 Buteid        -      tgt=-                  at=42390 pos=(205.6,-46.7) well_yd= 46.6 spirit_yd=  5.8 tanks=(202,-49);(205,-49) ctx=none
+enc1 i5 t= 102.0 Saeleitoud    -      tgt=-                  at=42390 pos=(205.7,-46.9) well_yd= 46.7 spirit_yd=  5.9 tanks=(202,-49);(205,-49) ctx=none
+enc1 i5 t= 102.1 Brebroularxd  -      tgt=-                  at=42390 pos=(205.7,-47.0) well_yd= 46.8 spirit_yd=  5.9 tanks=(202,-49);(205,-49) ctx=none
+enc1 i5 t= 102.6 Mellezeld     -      tgt=-                  at=42390 pos=(201.7,-43.7) well_yd= 43.8 spirit_yd=  4.4 tanks=(202,-49);(209,-49) ctx=none
+enc1 i5 t= 102.7 Sithelrird    -      tgt=-                  at=42390 pos=(201.2,-44.7) well_yd= 44.7 spirit_yd=  5.1 tanks=(202,-49);(209,-49) ctx=none
+enc1 i5 t= 102.8 Kiatoxd       -      tgt=-                  at=42390 pos=(205.5,-46.5) well_yd= 46.3 spirit_yd=  5.4 tanks=(202,-49);(209,-49) ctx=none
+enc1 i5 t= 102.8 Keiheivlorld  -      tgt=-                  at=42390 pos=(201.2,-44.7) well_yd= 44.8 spirit_yd=  5.0 tanks=(202,-49);(209,-49) ctx=none
+enc1 i5 t= 102.8 Serakrurd     -      tgt=-                  at=42390 pos=(201.0,-44.8) well_yd= 44.9 spirit_yd=  5.0 tanks=(202,-49);(209,-49) ctx=none
+enc1 i5 t= 103.0 Gedorzeixd    -      tgt=-                  at=42390 pos=(205.6,-46.7) well_yd= 46.5 spirit_yd=  5.8 tanks=(202,-49);(209,-49) ctx=none
+enc1 i5 t= 103.0 Buteid        -      tgt=-                  at=42390 pos=(205.6,-46.7) well_yd= 46.6 spirit_yd=  5.8 tanks=(202,-49);(209,-49) ctx=none
+enc1 i5 t= 103.0 Saeleitoud    -      tgt=-                  at=42390 pos=(205.7,-46.9) well_yd= 46.7 spirit_yd=  6.1 tanks=(202,-49);(209,-49) ctx=none
+enc1 i5 t= 103.1 Brebroularxd  -      tgt=-                  at=42390 pos=(205.7,-47.0) well_yd= 46.8 spirit_yd=  6.1 tanks=(202,-49);(209,-49) ctx=none
+enc1 i5 t= 103.6 Mellezeld     -      tgt=-                  at=42390 pos=(202.1,-45.4) well_yd= 45.4 spirit_yd=  4.4 tanks=(202,-49);(209,-49) ctx=Movement.owner.claim:hazard
+enc1 i5 t= 103.7 Sithelrird    -      tgt=-                  at=42390 pos=(201.5,-45.8) well_yd= 45.8 spirit_yd=  4.8 tanks=(202,-49);(209,-49) ctx=Movement.owner.claim:hazard
+enc1 i5 t= 103.8 Keiheivlorld  -      tgt=-                  at=42390 pos=(201.6,-46.4) well_yd= 46.4 spirit_yd=  5.4 tanks=(202,-49);(209,-49) ctx=Movement.owner.claim:hazard
+enc1 i5 t= 103.8 Serakrurd     -      tgt=-                  at=42390 pos=(201.6,-46.9) well_yd= 46.9 spirit_yd=  6.0 tanks=(202,-49);(209,-49) ctx=Movement.owner.claim:hazard
+enc1 i5 t= 105.1 Mellezeld     ranged tgt=Echo of Jawae      at=42390 pos=(200.8,-42.4) well_yd= 42.5 spirit_yd=  4.1 tanks=(202,-48);(209,-49) ctx=Combat.avoid.hazard:cross
+enc1 i5 t= 106.1 Mellezeld     ranged tgt=Echo of Jawae      at=42390 pos=(198.6,-37.2) well_yd= 37.7 spirit_yd=  5.0 tanks=(202,-48);(211,-49) ctx=Combat.encounter.move:ranged_stand
+enc1 i5 t= 127.5 Keiheivlorld  ranged tgt=Nek'zali the Soulc at=42390 pos=(188.2,-12.3) well_yd= 21.4 spirit_yd= 34.5 tanks=(196,-5);(184,0) ctx=Combat.avoid.hazard:cross
+enc1 i5 t= 127.6 Serakrurd     ranged tgt=Nek'zali the Soulc at=42390 pos=(191.5,-12.6) well_yd= 19.0 spirit_yd= 36.8 tanks=(196,-5);(184,0) ctx=Combat.encounter.move:ranged_stand
+enc1 i5 t= 127.8 Mellezeld     ranged tgt=Nek'zali the Soulc at=42390 pos=(195.0,-13.1) well_yd= 16.8 spirit_yd= 39.9 tanks=(196,-5);(184,0) ctx=Combat.encounter.move:ranged_stand
+enc2 i3 t=  22.0 Thaenorb      ranged tgt=Nek'zali the Soulc at=42081 pos=(169.1,15.5) well_yd= 39.9 spirit_yd= -1.0 tanks=(193,5);(179,1) ctx=Combat.avoid.hazard:cancel_cast
+enc2 i3 t=  24.1 Buteib        melee  tgt=Nek'zali the Soulc at=42081 pos=(196.6,35.4) well_yd= 36.8 spirit_yd= -1.0 tanks=(188,1);(165,-7) ctx=Combat.avoid.hazard:ground
+enc2 i3 t=  51.2 Saeleitoub    melee  tgt=Echo of Jawae      at=42390 pos=(205.3,46.4) well_yd= 46.6 spirit_yd=  4.8 tanks=(199,17);(197,-5) ctx=Movement.owner.claim:hazard
+enc2 i3 t=  51.4 Kiatoxb       melee  tgt=Echo of Jawae      at=42390 pos=(205.3,38.1) well_yd= 38.2 spirit_yd=  3.7 tanks=(199,19);(196,-2) ctx=Combat.avoid.hazard:cross
+enc2 i3 t=  52.4 Kiatoxb       melee  tgt=Echo of Jawae      at=42390 pos=(204.9,42.7) well_yd= 42.9 spirit_yd=  3.6 tanks=(205,44);(197,6) ctx=Combat.encounter.move:melee
+enc2 i3 t=  55.7 Buteib        melee  tgt=Echo of Jawae      at=42390 pos=(217.5,37.4) well_yd= 39.3 spirit_yd=  2.7 tanks=(203,46);(201,34) ctx=Combat.avoid.hazard:cross
+enc2 i3 t=  56.3 Brebroularxb  melee  tgt=Echo of Jawae      at=42390 pos=(217.4,38.5) well_yd= 40.4 spirit_yd=  3.6 tanks=(203,46);(201,37) ctx=Movement.owner.claim:hazard
+enc2 i3 t=  84.8 Gedorzeixb    melee  tgt=Echo of Jawae      at=42390 pos=(199.1,-41.9) well_yd= 42.3 spirit_yd=  2.4 tanks=(203,-48);(195,-34) ctx=Combat.avoid.hazard:cross
+enc2 i3 t=  85.5 Tharmaxb      melee  tgt=Echo of Jawae      at=42390 pos=(197.1,-40.3) well_yd= 41.0 spirit_yd=  1.3 tanks=(203,-47);(199,-34) ctx=Combat.avoid.hazard:cross
+enc2 i3 t= 125.6 Briafaesb     ranged tgt=Nek'zali the Soulc at=42390 pos=(189.2,10.0) well_yd= 19.4 spirit_yd= 27.3 tanks=(192,5);(185,-1) ctx=Movement.owner.claim:hazard
+enc3 i4 t=  24.1 Serakrurc     ranged tgt=Nek'zali the Soulc at=42081 pos=(169.1,-1.8) well_yd= 36.8 spirit_yd= -1.0 tanks=(184,-1);(185,-36) ctx=Combat.avoid.hazard:ground
+enc3 i4 t=  24.6 Tharmaxc      -      tgt=-                  at=42081 pos=(210.7,-38.7) well_yd= 38.8 spirit_yd= -1.0 tanks=(184,-1);(185,-36) ctx=Combat.avoid.hazard:ground
+enc3 i4 t=  25.1 Serakrurc     -      tgt=-                  at=42081 pos=(172.6,-3.4) well_yd= 33.3 spirit_yd= -1.0 tanks=(184,-1);(186,-35) ctx=Combat.avoid.hazard:ground
+enc3 i4 t=  26.2 Briafaesc     -      tgt=-                  at=42081 pos=(168.6,-10.4) well_yd= 38.6 spirit_yd= -1.0 tanks=(191,-2);(188,-31) ctx=Combat.avoid.hazard:ground
+enc3 i4 t=  53.9 Saeleitouc    melee  tgt=Echo of Jawae      at=42390 pos=(204.2,48.5) well_yd= 48.7 spirit_yd=  5.2 tanks=(199,13);(197,14) ctx=Movement.owner.claim:hazard
+enc3 i4 t=  54.2 Kiatoxc       melee  tgt=Echo of Jawae      at=42390 pos=(210.0,44.5) well_yd= 44.9 spirit_yd=  2.7 tanks=(200,16);(198,17) ctx=Movement.owner.claim:hazard
+enc3 i4 t=  55.2 Kiatoxc       melee  tgt=Echo of Jawae      at=42390 pos=(215.0,45.8) well_yd= 46.9 spirit_yd=  4.7 tanks=(204,37);(200,25) ctx=Movement.owner.claim:hazard
+enc3 i4 t=  56.2 Kiatoxc       melee  tgt=Echo of Jawae      at=42390 pos=(220.1,46.3) well_yd= 48.6 spirit_yd=  6.7 tanks=(203,45);(201,35) ctx=Movement.owner.claim:hazard
+enc3 i4 t=  57.2 Kiatoxc       -      tgt=-                  at=42390 pos=(216.7,47.4) well_yd= 48.9 spirit_yd=  5.3 tanks=(203,45);(202,43) ctx=none
+enc3 i4 t=  89.4 Buteic        melee  tgt=Echo of Jawae      at=42390 pos=(203.8,-38.5) well_yd= 38.4 spirit_yd=  2.1 tanks=(206,-44);(214,-23) ctx=Combat.avoid.hazard:cross
+enc3 i4 t=  89.4 Tharmaxc      melee  tgt=Echo of Jawae      at=42390 pos=(200.8,-39.8) well_yd= 39.9 spirit_yd=  1.8 tanks=(206,-44);(214,-23) ctx=Combat.avoid.hazard:cross
+enc3 i4 t=  89.5 Gedorzeixc    melee  tgt=Echo of Jawae      at=42390 pos=(203.6,-44.5) well_yd= 44.3 spirit_yd=  4.5 tanks=(206,-45);(214,-24) ctx=Combat.avoid.hazard:cross
+enc3 i4 t=  90.4 Tharmaxc      melee  tgt=Echo of Jawae      at=42390 pos=(201.3,-45.1) well_yd= 45.2 spirit_yd=  5.6 tanks=(202,-49);(213,-31) ctx=Combat.encounter.move:melee
+enc3 i4 t=  90.7 Brebroularxc  melee  tgt=Echo of Jawae      at=42390 pos=(210.9,-44.9) well_yd= 45.0 spirit_yd=  5.3 tanks=(202,-49);(213,-33) ctx=Combat.encounter.move:melee
+enc3 i4 t=  91.5 Kiatoxc       melee  tgt=Echo of Jawae      at=42390 pos=(208.7,-49.2) well_yd= 49.1 spirit_yd=  7.2 tanks=(202,-49);(209,-36) ctx=Movement.owner.claim:hazard
+enc3 i4 t=  91.7 Brebroularxc  melee  tgt=Echo of Jawae      at=42390 pos=(206.1,-47.3) well_yd= 47.1 spirit_yd=  7.3 tanks=(202,-49);(207,-39) ctx=Combat.avoid.hazard:cross
+enc3 i4 t=  92.5 Kiatoxc       melee  tgt=Echo of Jawae      at=42390 pos=(206.7,-49.8) well_yd= 49.7 spirit_yd=  6.5 tanks=(202,-49);(204,-43) ctx=Movement.owner.claim:hazard
+enc3 i4 t=  93.5 Kiatoxc       melee  tgt=Echo of Jawae      at=42390 pos=(204.0,-46.9) well_yd= 46.7 spirit_yd=  3.5 tanks=(201,-50);(200,-48) ctx=Combat.avoid.hazard:front_arc
+enc3 i4 t=  93.9 Gedorzeixc    reach_hold tgt=Echo of Jawae      at=42390 pos=(204.5,-50.1) well_yd= 49.9 spirit_yd=  5.9 tanks=(202,-50);(199,-49) ctx=Combat.avoid.hazard:front_arc
+enc3 i4 t=  94.1 Saeleitouc    -      tgt=-                  at=42390 pos=(204.5,-50.1) well_yd= 50.0 spirit_yd=  6.0 tanks=(201,-50);(200,-49) ctx=Combat.avoid.hazard:front_arc
+enc3 i4 t=  94.1 Tharmaxc      -      tgt=-                  at=42390 pos=(204.5,-50.1) well_yd= 49.9 spirit_yd=  5.9 tanks=(201,-50);(200,-49) ctx=Combat.avoid.hazard:front_arc
+enc3 i4 t=  94.1 Buteic        reach_hold tgt=Echo of Jawae      at=42390 pos=(204.5,-50.1) well_yd= 50.0 spirit_yd=  6.0 tanks=(201,-50);(199,-50) ctx=Combat.avoid.hazard:front_arc
+enc3 i4 t=  94.1 Brebroularxc  reach_hold tgt=Echo of Jawae      at=42390 pos=(204.5,-50.1) well_yd= 50.0 spirit_yd=  6.0 tanks=(201,-50);(199,-50) ctx=Combat.avoid.hazard:front_arc
+enc3 i4 t=  94.5 Kiatoxc       -      tgt=-                  at=42390 pos=(204.6,-50.0) well_yd= 49.8 spirit_yd=  6.2 tanks=(201,-50);(200,-50) ctx=Combat.avoid.hazard:front_arc
+enc3 i4 t=  94.9 Gedorzeixc    reach_hold tgt=Echo of Jawae      at=42390 pos=(204.5,-50.1) well_yd= 49.9 spirit_yd=  6.8 tanks=(200,-50);(200,-50) ctx=Combat.avoid.hazard:front_arc
+enc3 i4 t=  95.1 Tharmaxc      -      tgt=-                  at=42390 pos=(204.5,-50.1) well_yd= 49.9 spirit_yd=  7.1 tanks=(200,-50);(200,-50) ctx=Combat.avoid.hazard:front_arc
+enc3 i4 t= 103.8 Thaenorc      -      tgt=-                  at=42390 pos=(200.8,-44.6) well_yd= 44.7 spirit_yd=  4.8 tanks=(202,-48);(202,-49) ctx=none
+enc3 i4 t= 104.3 Keiheivlorlc  -      tgt=-                  at=42390 pos=(200.2,-44.9) well_yd= 45.1 spirit_yd=  4.6 tanks=(202,-48);(202,-49) ctx=none
+enc3 i4 t= 104.4 Mellezelc     -      tgt=-                  at=42390 pos=(199.0,-42.6) well_yd= 43.0 spirit_yd=  3.6 tanks=(202,-48);(202,-49) ctx=none
+enc3 i4 t= 104.8 Thaenorc      -      tgt=-                  at=42390 pos=(200.8,-44.6) well_yd= 44.7 spirit_yd=  3.9 tanks=(202,-48);(202,-49) ctx=none
+enc3 i4 t= 105.3 Keiheivlorlc  -      tgt=-                  at=42390 pos=(200.2,-44.9) well_yd= 45.1 spirit_yd=  4.5 tanks=(202,-48);(202,-49) ctx=none
+enc3 i4 t= 105.4 Mellezelc     -      tgt=-                  at=42390 pos=(200.2,-44.9) well_yd= 45.0 spirit_yd=  4.6 tanks=(202,-48);(202,-49) ctx=none
+enc3 i4 t= 105.8 Serakrurc     -      tgt=-                  at=42390 pos=(199.9,-37.5) well_yd= 37.8 spirit_yd=  3.5 tanks=(202,-48);(202,-49) ctx=none
+enc3 i4 t= 105.8 Thaenorc      -      tgt=-                  at=42390 pos=(200.8,-44.6) well_yd= 44.7 spirit_yd=  5.5 tanks=(202,-48);(202,-49) ctx=none
+enc3 i4 t= 106.3 Keiheivlorlc  -      tgt=-                  at=42390 pos=(200.2,-44.9) well_yd= 45.1 spirit_yd=  6.5 tanks=(202,-48);(202,-49) ctx=none
+enc3 i4 t= 106.4 Mellezelc     -      tgt=-                  at=42390 pos=(200.2,-44.9) well_yd= 45.0 spirit_yd=  6.8 tanks=(202,-48);(202,-49) ctx=none
+enc3 i4 t= 106.8 Serakrurc     -      tgt=-                  at=42390 pos=(201.1,-42.3) well_yd= 42.4 spirit_yd=  7.2 tanks=(202,-48);(202,-49) ctx=Movement.owner.claim:hazard
+enc3 i4 t= 107.7 Mellezelc     ranged tgt=Echo of Jawae      at=42390 pos=(198.3,-39.2) well_yd= 39.8 spirit_yd=  6.7 tanks=(202,-48);(202,-49) ctx=Combat.avoid.hazard:cross
+enc3 i4 t= 109.3 Brebroularxc  reach  tgt=Nek'zali the Soulc at=42390 pos=(209.2,-40.5) well_yd= 40.5 spirit_yd=  5.3 tanks=(208,-45);(198,-47) ctx=Combat.avoid.hazard:cross
+enc3 i4 t= 110.0 Saeleitouc    reach  tgt=Nek'zali the Soulc at=42390 pos=(202.6,-40.4) well_yd= 40.3 spirit_yd=  0.9 tanks=(209,-43);(198,-43) ctx=Combat.encounter.move:reach
+enc3 i4 t= 110.0 Tharmaxc      reach  tgt=Nek'zali the Soulc at=42390 pos=(202.4,-39.9) well_yd= 39.9 spirit_yd=  1.2 tanks=(209,-43);(198,-43) ctx=Combat.avoid.hazard:cross
+enc3 i4 t= 110.1 Gedorzeixc    reach  tgt=Nek'zali the Soulc at=42390 pos=(202.3,-39.8) well_yd= 39.8 spirit_yd=  1.4 tanks=(209,-42);(198,-42) ctx=Combat.avoid.hazard:cross
+enc3 i4 t= 128.5 Saeleitouc    melee  tgt=Nek'zali the Soulc at=42390 pos=(193.9,-1.5) well_yd= 12.0 spirit_yd= 29.0 tanks=(201,-10);(184,-1) ctx=Movement.owner.claim:hazard
+enc3 i4 t= 128.6 Buteic        melee  tgt=Nek'zali the Soulc at=42390 pos=(195.2,-3.5) well_yd= 11.1 spirit_yd= 30.4 tanks=(201,-10);(184,-1) ctx=Movement.owner.claim:hazard
+enc3 i4 t= 128.6 Gedorzeixc    melee  tgt=Nek'zali the Soulc at=42390 pos=(194.0,0.0) well_yd= 11.8 spirit_yd= 29.1 tanks=(201,-10);(184,-1) ctx=Movement.owner.claim:hazard
+enc4 i2 t=  24.2 Zeflarma      ranged tgt=Nek'zali the Soulc at=42081 pos=(171.3,14.1) well_yd= 37.4 spirit_yd= -1.0 tanks=(194,14);(192,5) ctx=Combat.avoid.hazard:ground
+enc4 i2 t=  24.7 Batreglera    ranged tgt=Nek'zali the Soulc at=42081 pos=(162.9,8.2) well_yd= 43.7 spirit_yd= -1.0 tanks=(196,17);(191,1) ctx=Combat.avoid.hazard:ground
+enc4 i2 t=  25.2 Zeflarma      -      tgt=-                  at=42081 pos=(174.2,11.1) well_yd= 33.6 spirit_yd= -1.0 tanks=(196,17);(191,1) ctx=Combat.avoid.hazard:ground
+enc4 i2 t=  83.1 Gedorzeixa    melee  tgt=Echo of Jawae      at=42390 pos=(205.8,-48.2) well_yd= 48.0 spirit_yd=  7.2 tanks=(208,-47);(215,-26) ctx=Movement.owner.claim:hazard
+enc4 i2 t=  84.0 Brebroularxa  melee  tgt=Echo of Jawae      at=42390 pos=(200.5,-43.0) well_yd= 43.2 spirit_yd=  2.9 tanks=(203,-49);(214,-33) ctx=Combat.avoid.hazard:cross
+enc4 i2 t=  87.2 Saeleitoua    melee  tgt=Echo of Jawae      at=42390 pos=(203.7,-49.3) well_yd= 49.1 spirit_yd=  1.3 tanks=(203,-48);(214,-47) ctx=Movement.owner.claim:hazard
+enc4 i2 t=  87.2 Kiatoxa       melee  tgt=Echo of Jawae      at=42390 pos=(204.1,-48.7) well_yd= 48.6 spirit_yd=  1.8 tanks=(203,-48);(214,-47) ctx=Movement.owner.claim:hazard
+enc4 i2 t=  87.2 Gedorzeixa    hazard_hold tgt=Echo of Jawae      at=42390 pos=(203.1,-48.7) well_yd= 48.6 spirit_yd=  1.0 tanks=(203,-48);(214,-47) ctx=Combat.avoid.hazard:front_arc
+enc4 i2 t=  87.3 Brebroularxa  melee  tgt=Echo of Jawae      at=42390 pos=(203.6,-49.3) well_yd= 49.2 spirit_yd=  1.5 tanks=(203,-48);(214,-47) ctx=Combat.avoid.hazard:front_arc
+enc5 i1 t=  25.6 Shasuhiath    -      tgt=-                  at=42081 pos=(169.5,-16.8) well_yd= 40.0 spirit_yd= -1.0 tanks=(188,0);(175,-31) ctx=Combat.avoid.hazard:ground
+enc5 i1 t=  54.2 Kiatox        reach  tgt=Echo of Jawae      at=42390 pos=(216.2,45.8) well_yd= 47.1 spirit_yd=  7.8 tanks=(212,44);(205,40) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  54.9 Tharmax       reach  tgt=Echo of Jawae      at=42390 pos=(207.6,44.9) well_yd= 45.1 spirit_yd=  6.5 tanks=(208,44);(207,40) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  55.0 Saeleitou     reach  tgt=Echo of Jawae      at=42390 pos=(206.1,40.2) well_yd= 40.4 spirit_yd=  5.9 tanks=(208,44);(208,40) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  55.1 Butei         reach  tgt=Echo of Jawae      at=42390 pos=(214.1,45.5) well_yd= 46.5 spirit_yd=  3.8 tanks=(208,44);(208,40) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  56.0 Saeleitou     reach  tgt=Echo of Jawae      at=42390 pos=(210.6,39.6) well_yd= 40.1 spirit_yd=  7.2 tanks=(203,50);(208,42) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  56.1 Kiatox        melee  tgt=Echo of Jawae      at=42390 pos=(212.2,41.9) well_yd= 42.6 spirit_yd=  7.3 tanks=(203,50);(208,43) ctx=Combat.avoid.hazard:ground
+enc5 i1 t=  57.8 Kiatox        melee  tgt=Echo of Jawae      at=42390 pos=(211.5,41.5) well_yd= 42.1 spirit_yd=  2.0 tanks=(202,50);(203,49) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  58.8 Kiatox        melee  tgt=Echo of Jawae      at=42390 pos=(207.9,45.4) well_yd= 45.6 spirit_yd=  6.7 tanks=(202,50);(202,50) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  60.0 Butei         reach_hold tgt=Echo of Jawae      at=42390 pos=(205.4,49.6) well_yd= 49.8 spirit_yd=  6.8 tanks=(204,49);(206,49) ctx=Combat.avoid.hazard:front_arc
+enc5 i1 t=  60.4 Brebroularx   reach_hold tgt=Echo of Jawae      at=42390 pos=(204.9,47.8) well_yd= 48.0 spirit_yd=  4.4 tanks=(204,50);(206,50) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  60.7 Kiatox        -      tgt=-                  at=42390 pos=(204.3,49.4) well_yd= 49.6 spirit_yd=  5.7 tanks=(204,50);(206,46) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  61.0 Butei         reach_hold tgt=Echo of Jawae      at=42390 pos=(205.2,46.6) well_yd= 46.8 spirit_yd=  2.9 tanks=(204,50);(205,49) ctx=Combat.avoid.hazard:front_arc
+enc5 i1 t=  61.2 Brebroularx   reach_hold tgt=Echo of Jawae      at=42390 pos=(204.5,49.4) well_yd= 49.6 spirit_yd=  5.9 tanks=(204,50);(205,50) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  61.7 Kiatox        -      tgt=-                  at=42390 pos=(204.2,49.6) well_yd= 49.8 spirit_yd=  7.1 tanks=(204,50);(205,50) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  62.2 Saeleitou     reach_hold tgt=Echo of Jawae      at=42390 pos=(214.0,48.9) well_yd= 49.8 spirit_yd=  6.8 tanks=(204,50);(205,50) ctx=Combat.avoid.hazard:ground
+enc5 i1 t=  63.0 Tharmax       melee  tgt=Echo of Jawae      at=42390 pos=(208.5,47.9) well_yd= 48.2 spirit_yd=  6.2 tanks=(204,50);(205,50) ctx=Combat.avoid.hazard:cross
+enc5 i1 t=  63.2 Saeleitou     reach_hold tgt=Echo of Jawae      at=42390 pos=(214.5,48.6) well_yd= 49.6 spirit_yd=  5.7 tanks=(204,50);(205,50) ctx=Combat.avoid.hazard:ground
+enc5 i1 t=  92.7 Butei         reach_hold tgt=Echo of Jawae      at=42390 pos=(204.7,-47.5) well_yd= 47.3 spirit_yd=  4.1 tanks=(201,-50);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  92.7 Gedorzeix     reach_hold tgt=Echo of Jawae      at=42390 pos=(204.7,-47.5) well_yd= 47.3 spirit_yd=  4.1 tanks=(201,-50);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  92.7 Kiatox        reach_hold tgt=Echo of Jawae      at=42390 pos=(204.6,-47.5) well_yd= 47.3 spirit_yd=  4.1 tanks=(201,-50);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  92.8 Brebroularx   reach_hold tgt=Echo of Jawae      at=42390 pos=(204.5,-47.4) well_yd= 47.2 spirit_yd=  4.1 tanks=(200,-50);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  92.8 Saeleitou     reach_hold tgt=Echo of Jawae      at=42390 pos=(204.5,-47.3) well_yd= 47.2 spirit_yd=  4.1 tanks=(200,-50);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  92.8 Tharmax       reach_hold tgt=Echo of Jawae      at=42390 pos=(204.4,-47.1) well_yd= 47.0 spirit_yd=  4.2 tanks=(200,-50);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  93.7 Butei         -      tgt=-                  at=42390 pos=(204.7,-47.5) well_yd= 47.3 spirit_yd=  2.7 tanks=(199,-49);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  93.7 Gedorzeix     -      tgt=-                  at=42390 pos=(204.7,-47.5) well_yd= 47.3 spirit_yd=  2.7 tanks=(199,-49);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  93.7 Kiatox        reach_hold tgt=Echo of Jawae      at=42390 pos=(204.6,-47.5) well_yd= 47.3 spirit_yd=  2.7 tanks=(199,-49);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  93.8 Brebroularx   -      tgt=-                  at=42390 pos=(204.5,-47.4) well_yd= 47.2 spirit_yd=  2.8 tanks=(199,-49);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  93.8 Saeleitou     -      tgt=-                  at=42390 pos=(204.5,-47.3) well_yd= 47.2 spirit_yd=  2.8 tanks=(199,-49);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  93.8 Tharmax       reach_hold tgt=Echo of Jawae      at=42390 pos=(204.4,-47.1) well_yd= 47.0 spirit_yd=  3.0 tanks=(199,-49);(207,-45) ctx=Movement.owner.claim:soak
+enc5 i1 t=  94.7 Butei         -      tgt=-                  at=42390 pos=(204.7,-47.5) well_yd= 47.3 spirit_yd=  5.2 tanks=(201,-48);(207,-45) ctx=none
+enc5 i1 t=  94.7 Gedorzeix     -      tgt=-                  at=42390 pos=(204.7,-47.5) well_yd= 47.3 spirit_yd=  5.2 tanks=(201,-48);(207,-45) ctx=none
+enc5 i1 t=  94.7 Kiatox        reach_hold tgt=Echo of Jawae      at=42390 pos=(204.6,-47.5) well_yd= 47.3 spirit_yd=  5.2 tanks=(201,-48);(207,-45) ctx=none
+enc5 i1 t=  94.8 Brebroularx   -      tgt=-                  at=42390 pos=(204.5,-47.4) well_yd= 47.2 spirit_yd=  5.2 tanks=(201,-48);(207,-45) ctx=none
+enc5 i1 t=  94.8 Saeleitou     -      tgt=-                  at=42390 pos=(204.5,-47.3) well_yd= 47.2 spirit_yd=  5.3 tanks=(201,-48);(207,-45) ctx=none
+enc5 i1 t=  94.8 Tharmax       -      tgt=-                  at=42390 pos=(204.4,-47.1) well_yd= 47.0 spirit_yd=  5.4 tanks=(201,-48);(207,-45) ctx=none
+enc5 i1 t=  95.5 Keiheivlorl   -      tgt=-                  at=42390 pos=(204.8,-41.3) well_yd= 41.1 spirit_yd=  4.7 tanks=(202,-48);(207,-45) ctx=none
+enc5 i1 t=  95.5 Thaenor       -      tgt=-                  at=42390 pos=(204.8,-41.2) well_yd= 41.0 spirit_yd=  4.8 tanks=(202,-48);(207,-45) ctx=none
+enc5 i1 t=  96.3 Mellezel      -      tgt=-                  at=42390 pos=(206.3,-40.6) well_yd= 40.4 spirit_yd=  3.5 tanks=(204,-47);(207,-45) ctx=none
+enc5 i1 t=  96.5 Keiheivlorl   -      tgt=-                  at=42390 pos=(205.0,-41.5) well_yd= 41.4 spirit_yd=  2.5 tanks=(204,-47);(207,-45) ctx=none
+enc5 i1 t=  96.5 Thaenor       -      tgt=-                  at=42390 pos=(205.0,-41.5) well_yd= 41.3 spirit_yd=  2.6 tanks=(204,-47);(207,-45) ctx=none
+enc5 i1 t=  96.6 Serakrur      -      tgt=-                  at=42390 pos=(206.2,-40.8) well_yd= 40.7 spirit_yd=  3.5 tanks=(204,-47);(207,-45) ctx=none
+enc5 i1 t=  97.3 Mellezel      -      tgt=-                  at=42390 pos=(206.4,-40.8) well_yd= 40.7 spirit_yd=  5.1 tanks=(204,-47);(207,-45) ctx=none
+enc5 i1 t=  97.5 Keiheivlorl   -      tgt=-                  at=42390 pos=(205.0,-41.5) well_yd= 41.4 spirit_yd=  4.0 tanks=(204,-47);(207,-45) ctx=none
+enc5 i1 t=  97.5 Thaenor       -      tgt=-                  at=42390 pos=(205.0,-41.5) well_yd= 41.3 spirit_yd=  4.1 tanks=(204,-47);(207,-45) ctx=none
+enc5 i1 t=  97.6 Serakrur      -      tgt=-                  at=42390 pos=(206.2,-40.8) well_yd= 40.7 spirit_yd=  5.7 tanks=(204,-47);(207,-45) ctx=none
+enc5 i1 t=  98.5 Keiheivlorl   -      tgt=-                  at=42390 pos=(205.0,-41.8) well_yd= 41.7 spirit_yd=  6.9 tanks=(204,-47);(207,-45) ctx=Movement.owner.claim:hazard
+enc5 i1 t=  98.5 Thaenor       -      tgt=-                  at=42390 pos=(205.0,-41.5) well_yd= 41.3 spirit_yd=  7.0 tanks=(204,-47);(207,-45) ctx=Movement.owner.claim:hazard
+enc5 i1 t= 100.1 Butei         reach_hold tgt=Echo of Jawae      at=42390 pos=(210.3,-49.5) well_yd= 49.5 spirit_yd=  5.6 tanks=(202,-49);(202,-49) ctx=Movement.owner.claim:hazard
+enc5 i1 t= 100.9 Kiatox        reach_hold tgt=Echo of Jawae      at=42390 pos=(207.9,-48.8) well_yd= 48.6 spirit_yd=  4.9 tanks=(202,-49);(201,-49) ctx=Movement.owner.claim:hazard
+enc5 i1 t= 101.2 Thaenor       ranged tgt=Echo of Jawae      at=42390 pos=(202.7,-41.5) well_yd= 41.4 spirit_yd=  3.9 tanks=(201,-50);(201,-50) ctx=Movement.owner.claim:hazard
+enc5 i1 t= 101.3 Gedorzeix     reach_hold tgt=Echo of Jawae      at=42390 pos=(208.2,-49.3) well_yd= 49.2 spirit_yd=  5.9 tanks=(201,-50);(201,-50) ctx=Movement.owner.claim:hazard
+enc5 i1 t= 101.4 Tharmax       reach_hold tgt=Echo of Jawae      at=42390 pos=(208.0,-49.3) well_yd= 49.2 spirit_yd=  6.0 tanks=(200,-50);(201,-50) ctx=Movement.owner.claim:hazard
+enc5 i1 t= 101.4 Saeleitou     reach_hold tgt=Echo of Jawae      at=42390 pos=(207.6,-49.3) well_yd= 49.2 spirit_yd=  5.9 tanks=(200,-50);(200,-50) ctx=Movement.owner.claim:hazard
+enc5 i1 t= 101.4 Brebroularx   reach_hold tgt=Echo of Jawae      at=42390 pos=(207.7,-49.3) well_yd= 49.2 spirit_yd=  6.0 tanks=(200,-50);(200,-50) ctx=Movement.owner.claim:hazard
+enc5 i1 t= 102.2 Thaenor       ranged tgt=Echo of Jawae      at=42390 pos=(202.6,-46.4) well_yd= 46.4 spirit_yd=  2.5 tanks=(200,-50);(200,-50) ctx=Movement.owner.claim:hazard
+enc5 i1 t= 104.2 Kiatox        reach  tgt=Nek'zali the Soulc at=42390 pos=(210.1,-42.6) well_yd= 42.6 spirit_yd=  1.9 tanks=(201,-46);(200,-46) ctx=Combat.encounter.move:reach
+enc5 i1 t= 104.2 Butei         reach  tgt=Nek'zali the Soulc at=42390 pos=(210.1,-42.9) well_yd= 43.0 spirit_yd=  2.2 tanks=(201,-46);(200,-46) ctx=Combat.avoid.hazard:cross
+enc5 i1 t= 104.2 Brebroularx   reach  tgt=Nek'zali the Soulc at=42390 pos=(209.6,-42.2) well_yd= 42.2 spirit_yd=  1.3 tanks=(201,-46);(200,-46) ctx=Combat.avoid.hazard:cross
+enc5 i1 t= 104.3 Tharmax       reach  tgt=Nek'zali the Soulc at=42390 pos=(208.6,-42.7) well_yd= 42.6 spirit_yd=  1.8 tanks=(200,-45);(200,-45) ctx=Combat.avoid.hazard:cross
+enc5 i1 t= 105.2 Kiatox        reach  tgt=Nek'zali the Soulc at=42390 pos=(208.4,-35.4) well_yd= 35.3 spirit_yd=  6.2 tanks=(199,-41);(199,-41) ctx=Movement.owner.claim:hazard
+enc5 i1 t= 105.2 Butei         reach  tgt=Nek'zali the Soulc at=42390 pos=(208.3,-37.3) well_yd= 37.2 spirit_yd=  4.4 tanks=(199,-41);(199,-41) ctx=Combat.encounter.move:reach
+enc5 i1 t= 105.2 Brebroularx   reach  tgt=Nek'zali the Soulc at=42390 pos=(207.8,-36.2) well_yd= 36.1 spirit_yd=  5.2 tanks=(199,-41);(199,-41) ctx=Combat.encounter.move:reach
+enc5 i1 t= 105.3 Tharmax       reach  tgt=Nek'zali the Soulc at=42390 pos=(206.9,-37.6) well_yd= 37.5 spirit_yd=  3.6 tanks=(199,-40);(199,-40) ctx=Combat.encounter.move:reach
+enc1 i5 dur=143.1s all=39 dd(spec role)=30 dd(queued role)=32 dd/min=12.6 dd_victims=10 entwined_steps=1
+   areatrigger {42081: 1, 42390: 29}  bins30s {0: 1, 30: 2, 60: 1, 90: 23, 120: 3}
+   victim stand kind->target {'-->-': 18, 'ranged->Echo of Jawae': 5, "ranged->Nek'zali the Soulcoiler": 4, 'melee->Echo of Jawae': 3}
+   victim last move event (3 s) {'none': 16, 'Combat.avoid.hazard:cross': 5, 'Movement.owner.claim:hazard': 4, 'Combat.encounter.move:ranged_stand': 3, 'Combat.avoid.hazard:ground': 1, 'Movement.owner.claim:soak': 1}
+enc2 i3 dur=140.9s all=15 dd(spec role)=10 dd(queued role)=11 dd/min=4.3 dd_victims=8 entwined_steps=1
+   areatrigger {42081: 2, 42390: 8}  bins30s {0: 2, 30: 5, 60: 2, 120: 1}
+   victim stand kind->target {'melee->Echo of Jawae': 7, "ranged->Nek'zali the Soulcoiler": 2, "melee->Nek'zali the Soulcoiler": 1}
+   victim last move event (3 s) {'Combat.avoid.hazard:cross': 4, 'Movement.owner.claim:hazard': 3, 'Combat.avoid.hazard:cancel_cast': 1, 'Combat.avoid.hazard:ground': 1, 'Combat.encounter.move:melee': 1}
+enc3 i4 dur=143.8s all=54 dd(spec role)=45 dd(queued role)=47 dd/min=18.8 dd_victims=11 entwined_steps=1
+   areatrigger {42081: 4, 42390: 41}  bins30s {0: 4, 30: 5, 60: 3, 90: 30, 120: 3}
+   victim stand kind->target {'-->-': 19, 'melee->Echo of Jawae': 13, 'reach_hold->Echo of Jawae': 4, "reach->Nek'zali the Soulcoiler": 4, "melee->Nek'zali the Soulcoiler": 3, "ranged->Nek'zali the Soulcoiler": 1, 'ranged->Echo of Jawae': 1}
+   victim last move event (3 s) {'none': 11, 'Movement.owner.claim:hazard': 10, 'Combat.avoid.hazard:front_arc': 9, 'Combat.avoid.hazard:cross': 8, 'Combat.avoid.hazard:ground': 4, 'Combat.encounter.move:melee': 2, 'Combat.encounter.move:reach': 1}
+enc4 i2 dur=137.8s all=12 dd(spec role)=9 dd(queued role)=10 dd/min=3.9 dd_victims=6 entwined_steps=1
+   areatrigger {42081: 3, 42390: 6}  bins30s {0: 3, 60: 6}
+   victim stand kind->target {'melee->Echo of Jawae': 5, "ranged->Nek'zali the Soulcoiler": 2, '-->-': 1, 'hazard_hold->Echo of Jawae': 1}
+   victim last move event (3 s) {'Combat.avoid.hazard:ground': 3, 'Movement.owner.claim:hazard': 3, 'Combat.avoid.hazard:front_arc': 2, 'Combat.avoid.hazard:cross': 1}
+enc5 i1 dur=139.2s all=86 dd(spec role)=64 dd(queued role)=73 dd/min=27.6 dd_victims=11 entwined_steps=1
+   areatrigger {42081: 1, 42390: 63}  bins30s {0: 1, 30: 8, 60: 9, 90: 46}
+   victim stand kind->target {'-->-': 24, 'reach_hold->Echo of Jawae': 21, "reach->Nek'zali the Soulcoiler": 8, 'reach->Echo of Jawae': 5, 'melee->Echo of Jawae': 4, 'ranged->Echo of Jawae': 2}
+   victim last move event (3 s) {'Movement.owner.claim:hazard': 22, 'none': 16, 'Movement.owner.claim:soak': 12, 'Combat.avoid.hazard:ground': 4, 'Combat.avoid.hazard:cross': 4, 'Combat.encounter.move:reach': 4, 'Combat.avoid.hazard:front_arc': 2}
