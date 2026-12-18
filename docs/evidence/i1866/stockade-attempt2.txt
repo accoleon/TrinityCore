@@ -1,0 +1,20 @@
+$ take run stacks/active/i1866/tree/docs/evidence/i1866/stockade-full-run.take --slice i1866
+take stockade-full-run: stockade-full-run.take on slice i1866, 3840x2160 60 fps hevc, camera Taketank (view party), content queue 12, start in-world, stop run-end +5
+01:14:17 PST  [ 1/12] stack       pass     3.8 s  staged on the existing slice; stockade-full-run.stage staged with 0 failed lines
+01:14:21 PST  [ 2/12] seed        pass     0.2 s  recording UI for Taketank, view party
+01:14:21 PST  [ 3/12] launch      fail     1.8 s  client.sh launch exited 1
+take: phase 3 launch failed: client.sh launch exited 1
+  command: /home/accoleon/wowmidnight/client.sh i1866 launch --no-harness --character Taketank
+  output:
+    
+    === no client running in wow-i1866-client (nothing to close) ===
+    
+    === restarting wow-i1866-client: its client world has been used (item 366 - only a fresh container presents again) ===
+     Container wow-i1866-client Restarting 
+     Container wow-i1866-client Started 
+    
+    === Launching the game client -> 127.0.0.1 ===
+      starting: wine 'Burralis Game Launcher.exe' --portal 127.0.0.1 --mods Interface   (uid CLIENT_UID, display: sway, harness: off)
+    error: could not park WowTestHarness for launch --no-harness
+  state: /home/accoleon/wowmidnight/stacks/active/i1866/take/state.json  (take resume i1866 continues here)
+exit=1

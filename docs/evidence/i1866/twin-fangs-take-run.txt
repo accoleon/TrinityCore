@@ -1,0 +1,24 @@
+$ take run stacks/active/i1866/tree/docs/evidence/i1866/twin-fangs-healer.take --slice i1866r
+take twin-fangs-lfr-healer: twin-fangs-healer.take on slice i1866r, 3840x2160 60 fps hevc, camera Traefoumian (view raid), content staged, start before-pull, stop kill 3421 +5
+01:00:39 PST  [ 1/12] stack       pass    38.0 s  new slice, 2 pool bots; twin-fangs-healer.stage staged with 0 failed lines
+01:01:17 PST  [ 2/12] seed        pass     0.2 s  recording UI for Traefoumian, view raid
+01:01:17 PST  [ 3/12] launch      pass    25.7 s  client at the character list, Traefoumian selected (secure carrier, no harness)
+01:01:43 PST  [ 4/12] enter-world pass     6.6 s  in world: Traefoumian
+01:01:49 PST  [ 5/12] self-bot    pass     5.1 s  Stage camera 'Traefoumian': self-bot on
+01:01:54 PST  [ 6/12] record      pass     4.4 s  recording since 01:01:59 PST, hevc 60 fps, meter cleared; camera in map 3004 instance 1
+01:01:59 PST  [ 7/12] queue       skip     0.0 s  content staged
+01:01:59 PST  [ 8/12] wait        pass   353.9 s  kill at 01:07:48 PST (349.1 s into the take) ended_by=kill name=The Twin Fangs run_id=1; +5 s waited
+01:07:53 PST  [ 9/12] stop        pass     3.7 s  /home/accoleon/wowmidnight/stacks/active/i1866r/client-evidence/20261218-010754-twin-fangs-lfr-healer.mp4
+01:07:56 PST  [10/12] copy        pass     0.3 s  /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-010754-twin-fangs-lfr-healer.mp4 (1750.7 MiB)
+01:07:57 PST  [11/12] trim        pass     0.7 s  355.8 s cut to 354.2 s: /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-010754-twin-fangs-lfr-healer-trim.mp4
+    pass: /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-010754-twin-fangs-lfr-healer-trim.mp4
+      frame-rate      pass  21249 packets in 354.2 s = 59.99 fps (floor 58.20, 3840x2160)
+      meters-present  pass  16 of 16 stills in the world
+      meters-filling  pass  bars on 5 stills, changed 4 times, longest unchanged 0 s
+      meters-stale    pass  first in-world still with both windows at 2 s
+      whats-new       pass  
+      edit-mode       pass
+01:07:57 PST  [12/12] check       pass     8.9 s  take check: pass
+take: /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-010754-twin-fangs-lfr-healer-trim.mp4
+  size 1742.4 MiB, duration 354.2 s, 59.99 fps (3840x2160), check pass
+exit=0

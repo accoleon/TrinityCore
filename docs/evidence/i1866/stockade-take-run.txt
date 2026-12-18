@@ -1,0 +1,24 @@
+$ take run stacks/active/i1866/tree/docs/evidence/i1866/stockade-full-run.take --slice i1866
+take stockade-full-run: stockade-full-run.take on slice i1866, 3840x2160 60 fps hevc, camera Taketank (view party), content queue 12, start in-world, stop run-end +5
+01:21:08 PST  [ 1/12] stack       pass     2.8 s  staged on the existing slice; stockade-full-run.stage staged with 0 failed lines
+01:21:11 PST  [ 2/12] seed        pass     0.2 s  recording UI for Taketank, view party
+01:21:11 PST  [ 3/12] launch      pass    20.8 s  client at the character list, Taketank selected (secure carrier, no harness)
+01:21:32 PST  [ 4/12] enter-world pass     5.6 s  in world: Taketank
+01:21:37 PST  [ 5/12] self-bot    pass     5.1 s  Stage camera 'Taketank': self-bot on
+01:21:43 PST  [ 6/12] record      pass     4.6 s  recording since 01:21:47 PST, hevc 60 fps, meter cleared
+01:21:47 PST  [ 7/12] queue       pass     1.4 s  LFG join ok: 'Taketank' queued for 12 'Stormwind Stockade' as Tank, Leader (queued alone).
+01:21:49 PST  [ 8/12] wait        pass   825.5 s  run-end at 01:35:29 PST (822.6 s into the take) ended_by=finished done=3 total=3 run_id=3; +5 s waited
+01:35:34 PST  [ 9/12] stop        pass     6.9 s  /home/accoleon/wowmidnight/stacks/active/i1866/client-evidence/20261218-013535-stockade-full-run.mp4
+01:35:41 PST  [10/12] copy        pass     0.8 s  /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-013535-stockade-full-run.mp4 (3403.3 MiB)
+01:35:42 PST  [11/12] trim        pass     1.6 s  828.6 s cut to 827.6 s: /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-013535-stockade-full-run-trim.mp4
+    pass: /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-013535-stockade-full-run-trim.mp4
+      frame-rate      pass  49656 packets in 827.6 s = 60.00 fps (floor 58.20, 3840x2160)
+      meters-present  pass  31 of 32 stills in the world
+      meters-filling  pass  bars on 26 stills, changed 22 times, longest unchanged 30 s
+      meters-stale    pass  first in-world still with both windows at 2 s
+      whats-new       pass  
+      edit-mode       pass
+01:35:43 PST  [12/12] check       pass    15.6 s  take check: pass
+take: /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-013535-stockade-full-run-trim.mp4
+  size 3400.3 MiB, duration 827.6 s, 60.00 fps (3840x2160), check pass
+exit=0
