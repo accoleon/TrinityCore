@@ -189,6 +189,9 @@ public:
     static BotStagePlan ParseStructured(std::string const& file, std::vector<std::pair<uint32, std::string>> const& lines,
         std::vector<std::string>& errors, std::vector<std::string>& warnings, IncludeReader const& readInclude);
 
+    /// The bot-state audit's count: nothing is torn down here; `kept` is the camera entry held on purpose.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
+
 private:
     struct Lane
     {
@@ -267,7 +270,7 @@ private:
         bool Self = true;
         uint32 SeenMs = 0;              // when the client's character was first seen in the world (0 = not yet)
     };
-    std::map<ObjectGuid, CameraHandover> _cameras;
+    std::map<ObjectGuid, CameraHandover> _cameras;   // bot-state: kept world-thread a staged camera outlives its bot's logout until the client's login takes it over (UpdateCameras erases it)
     void UpdateCameras();
     /// The client's game account a camera is created on or moved to (`Bot.Stage.CameraAccount`, a battle.net email).
     bool ResolveCameraAccount(BotAccountTicket& ticket, std::string& error) const;

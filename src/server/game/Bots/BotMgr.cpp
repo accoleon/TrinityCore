@@ -2617,6 +2617,9 @@ namespace
         { "Steer",
             [](BotTeardownContext const& ctx) { BotSteer::StopBot(ctx.Guid); },
             [](ObjectGuid guid, std::size_t& kept) { return BotSteer::CountBotState(guid, kept); } },
+        { "Stage",
+            [](BotTeardownContext const&) {},   // the camera entry is kept on purpose
+            [](ObjectGuid guid, std::size_t& kept) { return sBotStageMgr->CountBotState(guid, kept); } },
         { "Pool",
             [](BotTeardownContext const& ctx)
             {

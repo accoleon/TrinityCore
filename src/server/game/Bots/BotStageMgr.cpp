@@ -2459,6 +2459,12 @@ bool BotStageMgr::StepCameraEntry(Lane& lane, BotStageAction const& action, uint
     return true;
 }
 
+std::size_t BotStageMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = _cameras.count(guid);
+    return 0;
+}
+
 void BotStageMgr::UpdateCameras()
 {
     uint32 const now = getMSTime();
