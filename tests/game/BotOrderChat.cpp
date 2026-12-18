@@ -24,9 +24,9 @@ namespace
 {
     constexpr uint32 Now = 100000;
 
-    Item Kick(uint64 id, std::string who, std::string topic, uint8 priority = 3, uint32 expire = 0)
+    BotOrderChat::Item Kick(uint64 id, std::string who, std::string topic, uint8 priority = 3, uint32 expire = 0)
     {
-        Item item;
+        BotOrderChat::Item item;
         item.Label = "Kick";
         item.Who = std::move(who);
         item.Joiner = "on";
@@ -38,9 +38,9 @@ namespace
         return item;
     }
 
-    Item Soak(uint64 id, std::string who)
+    BotOrderChat::Item Soak(uint64 id, std::string who)
     {
-        Item item;
+        BotOrderChat::Item item;
         item.Label = "Soak";
         item.Who = std::move(who);
         item.Joiner = "in";
@@ -54,9 +54,9 @@ namespace
 
 TEST_CASE("Chat view: a line names the player and the ability, grouped by what it is about", "[botchat]")
 {
-    std::vector<Item> const items = { Kick(1, "Brorzel", "Icebound Flames (Scrollsage Iku)"),
+    std::vector<BotOrderChat::Item> const items = { Kick(1, "Brorzel", "Icebound Flames (Scrollsage Iku)"),
         Kick(2, "Vorgufen (2nd)", "Icebound Flames (Scrollsage Iku)"), Kick(3, "Kriadrar", "Frost Bolt (Iku)") };
-    std::vector<Item> used;
+    std::vector<BotOrderChat::Item> used;
     uint32 dropped = 9;
     REQUIRE(Compose("Kick", items, 255, &used, &dropped)
         == "Kick: Brorzel, Vorgufen (2nd) on Icebound Flames (Scrollsage Iku); Kriadrar on Frost Bolt (Iku)");
@@ -71,10 +71,10 @@ TEST_CASE("Chat view: a line names the player and the ability, grouped by what i
 
 TEST_CASE("Chat view: a line over the limit leaves the lowest-priority items out and counts them", "[botchat]")
 {
-    std::vector<Item> items;
+    std::vector<BotOrderChat::Item> items;
     for (uint64 n = 0; n < 30; ++n)
         items.push_back(Kick(n + 1, "Member" + std::to_string(n), "Cast" + std::to_string(n), n == 29 ? 1 : 5));
-    std::vector<Item> used;
+    std::vector<BotOrderChat::Item> used;
     uint32 dropped = 0;
     std::string const text = Compose("Kick", items, 255, &used, &dropped);
     REQUIRE(text.size() <= 255);
@@ -121,7 +121,7 @@ TEST_CASE("Chat view: at most Lines lines a window, the most urgent label first"
     uint8 priorities[] = { 8, 1, 2 };
     for (uint64 n = 0; n < 3; ++n)
     {
-        Item item = Kick(n + 1, "M" + std::to_string(n), "X");
+        BotOrderChat::Item item = Kick(n + 1, "M" + std::to_string(n), "X");
         item.Label = labels[n];
         item.Priority = priorities[n];
         view.Note(item, Now);

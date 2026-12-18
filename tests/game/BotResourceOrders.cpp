@@ -63,7 +63,7 @@ namespace
         return agent;
     }
 
-    BotBattleResPlan::Dead Corpse(ObjectGuid guid, char const* name, MemberRole role, uint32 diedMs)
+    BotBattleResPlan::Dead MakeDead(ObjectGuid guid, char const* name, MemberRole role, uint32 diedMs)
     {
         BotBattleResPlan::Dead dead;
         dead.Guid = guid;
@@ -104,8 +104,8 @@ TEST_CASE("Battle res orders: tank and healer before a damage dealer, within the
 {
     ResFixture f;
     BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 1);
-    snapshot.Dead = { Corpse(DpsA, "Dps", MemberRole::Damage, Now - 5000), Corpse(Healer, "Heal", MemberRole::Healer, Now - 1000),
-        Corpse(Tank, "Tank", MemberRole::Tank, Now - 500) };
+    snapshot.Dead = { MakeDead(DpsA, "Dps", MemberRole::Damage, Now - 5000), MakeDead(Healer, "Heal", MemberRole::Healer, Now - 1000),
+        MakeDead(Tank, "Tank", MemberRole::Tank, Now - 500) };
 
     std::vector<BotBattleResPlan::Order> orders = Plan(f, snapshot);
     REQUIRE(orders.size() == 1);                // one charge: one order
@@ -130,9 +130,9 @@ TEST_CASE("Battle res orders: a pending request holds a charge", "[botbattleres]
 {
     ResFixture f;
     BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 1);
-    BotBattleResPlan::Dead requested = Corpse(Healer, "Heal", MemberRole::Healer, Now - 1000);
+    BotBattleResPlan::Dead requested = MakeDead(Healer, "Heal", MemberRole::Healer, Now - 1000);
     requested.Requested = true;
-    snapshot.Dead = { requested, Corpse(DpsA, "Dps", MemberRole::Damage, Now - 500) };
+    snapshot.Dead = { requested, MakeDead(DpsA, "Dps", MemberRole::Damage, Now - 500) };
     CHECK(Plan(f, snapshot).empty());
     CHECK(f.Lane.InFlight(snapshot) == 1);
 }
@@ -141,9 +141,9 @@ TEST_CASE("Battle res orders: a corpse in a lasting hazard waits", "[botbattlere
 {
     ResFixture f;
     BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 1);
-    BotBattleResPlan::Dead tank = Corpse(Tank, "Tank", MemberRole::Tank, Now - 500);
+    BotBattleResPlan::Dead tank = MakeDead(Tank, "Tank", MemberRole::Tank, Now - 500);
     tank.InHazard = true;
-    snapshot.Dead = { tank, Corpse(DpsA, "Dps", MemberRole::Damage, Now - 5000) };
+    snapshot.Dead = { tank, MakeDead(DpsA, "Dps", MemberRole::Damage, Now - 5000) };
     f.Lane.Sweep(snapshot, f.Config);
     std::vector<BotBattleResPlan::Held> held;
     std::vector<BotBattleResPlan::Order> orders = BotBattleResPlan::PlanBattleRes(snapshot, f.Lane, f.Config, held);
@@ -158,7 +158,7 @@ TEST_CASE("Battle res orders: ack, refusal and reassignment; fire and outcome", 
 {
     ResFixture f;
     BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 1);
-    snapshot.Dead = { Corpse(Tank, "Tank", MemberRole::Tank, Now - 500) };
+    snapshot.Dead = { MakeDead(Tank, "Tank", MemberRole::Tank, Now - 500) };
     REQUIRE(Plan(f, snapshot).size() == 1);
     uint64 const first = f.Orders.All().back().Id;
 
@@ -185,7 +185,7 @@ TEST_CASE("Battle res orders: an unacknowledged order is refused; the encounter'
 {
     ResFixture f;
     BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 2);
-    snapshot.Dead = { Corpse(Tank, "Tank", MemberRole::Tank, Now - 500), Corpse(DpsA, "Dps", MemberRole::Damage, Now - 500) };
+    snapshot.Dead = { MakeDead(Tank, "Tank", MemberRole::Tank, Now - 500), MakeDead(DpsA, "Dps", MemberRole::Damage, Now - 500) };
     REQUIRE(Plan(f, snapshot).size() == 2);
     uint64 const tankOrder = f.Orders.All()[0].Id;
     uint64 const dpsOrder = f.Orders.All()[1].Id;
@@ -204,7 +204,7 @@ TEST_CASE("Battle res orders: an own cast holds a charge until its outcome", "[b
 {
     ResFixture f;
     BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 1);
-    snapshot.Dead = { Corpse(Tank, "Tank", MemberRole::Tank, Now - 500), Corpse(Healer, "Heal", MemberRole::Healer, Now - 500) };
+    snapshot.Dead = { MakeDead(Tank, "Tank", MemberRole::Tank, Now - 500), MakeDead(Healer, "Heal", MemberRole::Healer, Now - 500) };
     f.Lane.Fire(DruidDps, "Balance", Raid, Tank, "Tank", Rebirth, Now);
     CHECK(f.Lane.InFlight(snapshot) == 1);
     CHECK(Plan(f, snapshot).empty());

@@ -9,18 +9,14 @@ replaced by the test objects), so the tests see the real `libgame.a`. The game t
 is force-included, as the real `tests` target gets it through `game`.
 
 ```
-# once per slice: Catch2 v3.5.3 `extras/catch_amalgamated.{hpp,cpp}` and a one-line catch2/catch_all.hpp shim
-mkdir -p stacks/active/<slice>/build/ut/catch2
-cp <Catch2 v3.5.3>/extras/catch_amalgamated.* stacks/active/<slice>/build/ut/
-echo '#include "catch_amalgamated.hpp"' > stacks/active/<slice>/build/ut/catch2/catch_all.hpp
-# after ./dev-loop.sh --stack <slice> (libgame.a current):
+# after ./dev-loop.sh --stack <slice> (libgame.a current); the first run downloads Catch2 v3.5.3 into build/ut
 docker exec -u $(id -u):$(id -g) -e HOME=/tmp wow-<slice>-builder bash /src/tests/run-offline-tests.sh /build/ut ["[BotRotationDsl]"]
 ```
 The first run compiles every test file (about 1 min on 24 cores); a re-run recompiles the changed ones (about 10 s).
 Extra arguments go to the Catch2 binary (`-l` lists, a tag selects). The binary is `build/ut/tests`.
 `tests/CMakeLists.txt` also defines `BOT_ROTATIONS_DIR`, so a `BUILD_TESTING=1` configure builds the same tests.
 
-Result: `offline-tests.txt` - `All tests passed (3499 assertions in 228 test cases)` (the existing tests and the new ones).
+Result: `offline-tests.txt` - `All tests passed (3499 assertions in 228 test cases)` (from an empty build/ut).
 
 ## New tests
 - `tests/game/BotRotationDslFiles.cpp` (`[BotRotationDsl]`): every `.dsl` under `contrib/bots/rotations/` through
