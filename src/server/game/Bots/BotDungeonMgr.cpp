@@ -6604,6 +6604,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     uint32 const reachNow = getMSTime();
     auto const reaches = [this, bot, &run, reachNow](Creature* creature, Movement::PointsArray& points)
     {
+        BotPerf::Scope const reachScope(BotPerf::Id::DungeonHeadReach);
         float const reachYards = bot->GetMeleeRange(creature) + BOT_DUNGEON_PULL_REACH_YARDS;
         auto const still = [](float ax, float ay, float az, float bx, float by, float bz)
         {
@@ -6629,6 +6630,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
 
         if (cached)
         {
+            BotPerf::CountActed(BotPerf::Id::DungeonHeadReach);
             reach = PullReach(cached->Reach);
             points.clear();
             points.reserve(cached->Points.size() / 3);
@@ -6675,6 +6677,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     {
         if (!unengagedBosses)
         {
+            BotPerf::Scope const gatherScope(BotPerf::Id::DungeonNearBossGather);
             unengagedBosses.emplace();
             UnengagedBossGather gather{ *unengagedBosses };
             Cell::VisitGridObjects(searchX, searchY, bot->GetMap(), gather,
@@ -6798,6 +6801,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         if (onTheWay && run.PullSkip.count(creature->GetGUID()))
             continue;
 
+        BotPerf::Scope refusalScope(BotPerf::Id::DungeonPickRefusals);
         // A later guide step's kill target (Baron Silverlaine, step 7 of Shadowfang Keep, 28-31 yd from
         // the step-6 point) heads no walk-clear or proximity pull while its aggro radius does not reach the
         // puller: it is in sight, not on the way, and the guide takes the party to it in its own order (the
@@ -6846,6 +6850,8 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             outPack = { creature->GetGUID() };
             return creature;
         }
+
+        refusalScope.Stop();
 
         if (probes && probed >= probes)
             break;

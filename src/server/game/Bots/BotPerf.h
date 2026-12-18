@@ -142,6 +142,9 @@ namespace BotPerf
         DungeonCohesion,        // BotDungeonMgr::LogPartyCohesion (inside dungeon_tail)
         DungeonPuller,          // BotDungeonMgr::UpdatePuller (the tank's tick)
         DungeonPickNextPack,    // BotDungeonMgr::PickNextPack, one call; acted = it returned a head
+        DungeonHeadReach,       // PickNextPack's path test, one head; acted = the answer was reused (Run::HeadReachCache)
+        DungeonNearBossGather,  // PickNextPack's near-boss gather, one per call that asks it
+        DungeonPickRefusals,    // PickNextPack's per-candidate refusal tests (later step, density, near boss), one candidate
         COUNT
     };
 
