@@ -3528,6 +3528,18 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
     if (!group)
         return false;
 
+    // Nothing below acts without a dead member on the bot's map: the walk that picks one skips every other member.
+    bool anyDead = false;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member != bot && !member->IsAlive() && member->IsInWorld()
+            && member->GetMap() == bot->GetMap())
+        {
+            anyDead = true;
+            break;
+        }
+    if (!anyDead)
+        return false;
+
     float const range = ResurrectRange(bot, inCombat);
 
     // While an encounter of an instance whose controller plans the battle res is in progress, every resurrection spends one
@@ -4698,11 +4710,10 @@ namespace
 bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& program, bool debug)
 {
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
-    BotStrategy const* const strategy = ResolveStrategy(bot);
-    std::string const strategyName = strategy ? strategy->Name : _defaultStrategy;
-
     // The first rule that wanted to cast and what stopped it, for `Combat.rotation.idle`.
     BotRotationState& idleState = StateFor(bot);
+    BotStrategy const* const strategy = ResolveRotationCached(bot, idleState).Strategy;
+    std::string const& strategyName = strategy ? strategy->Name : _defaultStrategy;
     idleState.IdleWhy.clear();
     idleState.IdleSpell = 0;
     idleState.IdleLine = 0;
@@ -7284,6 +7295,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
 
+    BotRotationState& state = StateFor(bot);
+
     // While any party member is in combat each bot's own update refreshes the party's list once it
     // is older than Bot.Timeline.RefreshMs (the readers keep getting the cached one); out of combat nothing builds.
     if (sBotTimeline->IsEnabled() && bot->GetMap())
@@ -7436,22 +7449,23 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // out of combat: out of combat a ready bot stands up from Recuperate / food / drink instead
             // of sitting it out, in combat a rule cuts a channel (Mana Tea 115294). Every other rule
             // waits for the cast.
-            if (uint32 const castSpec = GetRotationSpec(bot))
-                if (BotRotationDsl::Program const* const castProgram = ResolveRotationProgram(bot, castSpec))
-                {
-                    BotRotationDsl::Context castCtx(bot, bot->GetVictim(), *this);
-                    for (BotRotationDsl::Rule const& rule : castProgram->Rules())
-                        if (rule.Action.Kind == BotRotationDsl::ActionKind::CancelChannel
-                            && BotRotationDsl::Program::Match(rule, castCtx) && CancelChannel(bot))
-                            return;
-                }
+            BotRotationState::ResolvedRotation const& castResolved = ResolveRotationCached(bot, state);
+            if (castResolved.Spec && castResolved.Program && !castResolved.Program->CancelChannelRules().empty())
+            {
+                BotRotationDsl::Context castCtx(bot, bot->GetVictim(), *this);
+                std::vector<BotRotationDsl::Rule> const& castRules = castResolved.Program->Rules();
+                for (uint32 const index : castResolved.Program->CancelChannelRules())
+                    if (BotRotationDsl::Program::Match(castRules[index], castCtx) && CancelChannel(bot))
+                        return;
+            }
             diag(1, "casting/channeling");
             return;
         }
     }
 
     BotPerf::Scope resolveScope(BotPerf::Id::RotationResolve);
-    uint32 const spec = GetRotationSpec(bot);
+    BotRotationState::ResolvedRotation const& resolved = ResolveRotationCached(bot, state);
+    uint32 const spec = resolved.Spec;
     if (!spec)
     {
         diag(2, "no rotation spec");
@@ -7461,9 +7475,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // The bot's strategy: its rotation, else the config
     // default's rotation for this spec (logged once per bot, because a bot playing
     // another strategy's rotation is otherwise invisible).
-    BotStrategy const* const strategy = ResolveStrategy(bot);
-    BotStrategy const* rotationOwner = nullptr;
-    BotRotationDsl::Program const* const program = ResolveRotationProgram(bot, spec, &rotationOwner);
+    BotStrategy const* const strategy = resolved.Strategy;
+    BotStrategy const* const rotationOwner = resolved.Owner;
+    BotRotationDsl::Program const* const program = resolved.Program;
     if (!program)
     {
         diag(3, "spec has no rotation");
@@ -7475,7 +7489,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         BotEvent("Combat", "spec", "rotation_fallback").Bot(bot).Str("spec", GetSpecName(spec)).Str("strategy", strategy->Name)
             .Str("used", rotationOwner ? rotationOwner->Name : _defaultStrategy).Emit();
 
-    uint32& nextAction = StateFor(bot).NextActionMs;
+    uint32& nextAction = state.NextActionMs;
     if (now < nextAction)
         return;
     BotPerf::CountActed(BotPerf::Id::RotationResolve);
@@ -7560,7 +7574,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     }
 
-    KeepAutoShot(bot, bot->GetVictim(), StateFor(bot), now);
+    KeepAutoShot(bot, bot->GetVictim(), state, now);
 
     bool const debug = sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false);
 
@@ -7589,7 +7603,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     preDslScope.Stop();
     BotPerf::Scope dslScope(BotPerf::Id::RotationDsl);
-    BotRotationState& poolState = StateFor(bot);
+    BotRotationState& poolState = state;
     poolState.Pool.SeenThisTick = false;
     bool const acted = RunDslRotation(bot, *program, debug);
     if (acted)

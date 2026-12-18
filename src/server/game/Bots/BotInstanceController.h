@@ -133,6 +133,11 @@ struct BotKickBoard
     BotKickPlan::State Plan;
     /// When the controller last planned (`BotRotationMgr::PlanKickOrders`).
     uint32 LastPlanMs = 0;
+    /// Keyed by party: the GameTime ms and the run state (`inRun`) of the last `RefreshInterruptRanks` that wrote the
+    /// party's ranks on this board; a member's refresh in the same world tick with the same run state writes the same ranks.
+    std::map<ObjectGuid, std::pair<uint32, bool>> RankRefreshed;
+    /// GameTime ms of the last expired-claim sweep of this board (`ReleaseStaleInterruptClaims`): once per world tick.
+    uint32 ClaimsSweptMs = 0;
 
     /// Drop \a guid's per-bot entries (rank, step-in, engage clock).
     void EraseBot(ObjectGuid guid)

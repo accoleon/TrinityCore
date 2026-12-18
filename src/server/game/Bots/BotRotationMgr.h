@@ -26,6 +26,7 @@
 #include "Optional.h"
 #include "SharedDefines.h"
 #include "Timer.h"
+#include <atomic>
 #include <map>
 #include <deque>
 #include <set>
@@ -348,6 +349,26 @@ struct BotRotationState
     /// to one per second.
     uint32 AutoShotStartMs = 0;
 
+    /// The bot's rotation spec, strategy and program (`BotRotationMgr::ResolveRotationCached`), resolved again when the
+    /// manager's stored rotation/strategy generation, the bot's class, level or primary specialization differ from the
+    /// ones they were resolved at. Generation 0 = never resolved.
+    struct ResolvedRotation
+    {
+        uint32 Generation = 0;
+        uint8 Class = 0;
+        uint8 Level = 0;
+        uint32 PrimarySpec = 0;
+        uint32 Spec = 0;
+        BotStrategy const* Strategy = nullptr;
+        BotStrategy const* Owner = nullptr;
+        BotRotationDsl::Program const* Program = nullptr;
+    };
+    ResolvedRotation Resolved;
+
+    /// The bot may hold an interrupt rank entry (it was in a group since its entry was last erased): only a group
+    /// member's `RefreshInterruptRanks` writes one, so an ungrouped bot with the flag clear has none to erase.
+    bool InterruptRankMayHold = true;
+
     /// Was `_observedMisses`; guarded by `ObservedMissLock` (see the struct comment).
     std::deque<ObservedMiss> ObservedMisses;
     /// The core's cancels of the bot's casts; guarded by `ObservedMissLock` too.
@@ -388,6 +409,8 @@ struct BotRotationState
         IdleEmittedWhy.clear();
         IdleEmittedMs = 0;
         AutoShotStartMs = 0;
+        Resolved = ResolvedRotation{};
+        InterruptRankMayHold = true;
         std::lock_guard<std::mutex> lock(ObservedMissLock);
         ObservedMisses.clear();
         ObservedCancels.clear();
@@ -486,6 +509,10 @@ public:
     /// default from `bot_rotation_spec`. Returns 0 when no rotation is
     /// configured for the bot.
     uint32 GetRotationSpec(Player* bot) const;
+    /// The bot's rotation spec, strategy and program as `GetRotationSpec`, `ResolveStrategy` and
+    /// `ResolveRotationProgram` answer them, kept in \a state until a stored rotation or strategy changes
+    /// (`_resolveGeneration`) or the bot's class, level or primary specialization does.
+    BotRotationState::ResolvedRotation const& ResolveRotationCached(Player* bot, BotRotationState& state) const;
 
     /// Why `SelectRotationSpec` chose a spec.
     enum class RotationReason : uint8
@@ -812,6 +839,9 @@ public:
     /// whose target is `interruptible`/`kick`, or the pointer gate
     /// `interruptible_caster`/`kick_target`.
     bool RotationHasInterrupt(Player* bot) const;
+    /// Whether a rule of \a program kicks: an interrupt target, or `interruptible_caster` / `kick_target` in its target or
+    /// (`interruptible_caster`) its guard. Asked once per rotation at load (`Program::HasInterruptRule`).
+    static bool ProgramHasInterruptRule(BotRotationDsl::Program const& program);
 
     /// An interrupt rule of \a bot's rotation has a known, ready kick spell.
     bool InterruptKickReady(Player* bot) const;
@@ -1052,6 +1082,11 @@ private:
     /// Guards the process-wide `_kickBoard` and `_interruptInjected` (cross-bot by design: one bot's tick writes its
     /// party members' ranks and claims an enemy cast for the party). A leaf: taken after an instance controller.
     mutable std::mutex _interruptMutex;
+    /// GameTime ms of the last sweep of the process-wide claims (`ReleaseStaleInterruptClaims`): once per world tick.
+    std::atomic<uint32> _globalClaimsSweptMs{0};
+    /// Bumped after every write to `_storedRotation` / `_storedStrategy`: a bot's `BotRotationState::Resolved` taken at
+    /// another generation is resolved again.
+    std::atomic<uint32> _resolveGeneration{1};
     /// The predicted casts each healer has already logged (healer guid -> caster guid,
     /// event id and due second), so one prediction is one `Combat.heal.enemy_timer` event. Every healer's map
     /// thread writes it.

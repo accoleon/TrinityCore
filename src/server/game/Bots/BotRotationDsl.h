@@ -413,7 +413,19 @@ namespace BotRotationDsl
         /// The parser's write path: `BotRotationDsl::Parse` is its only caller (the `Parser` class
         /// lives beside the manager, not inside this header). A rotation is immutable once `Parse`
         /// has returned - nothing else ever writes these.
-        void AddRule(Rule&& rule) { _rules.push_back(std::move(rule)); }
+        void AddRule(Rule&& rule)
+        {
+            if (rule.Action.Kind == ActionKind::CancelChannel)
+                _cancelChannelRules.push_back(uint32(_rules.size()));
+            _rules.push_back(std::move(rule));
+        }
+
+        /// The indices into `Rules()` of the `cancel_channel` rules, in text order: the only rules a casting bot asks.
+        std::vector<uint32> const& CancelChannelRules() const { return _cancelChannelRules; }
+
+        /// Whether a rule of the rotation kicks (`BotRotationMgr::RotationHasInterrupt`), set once by the loader.
+        bool HasInterruptRule() const { return _hasInterruptRule; }
+        void SetHasInterruptRule(bool kicks) { _hasInterruptRule = kicks; }
         Expr* Alloc(Expr&& expr) { return New(std::move(expr)); }
         /// Record that the rotation being parsed names \a spell (see `ReferencesDerived`); `Parse`
         /// is its only caller, at every place the derived token is read.
@@ -424,7 +436,9 @@ namespace BotRotationDsl
 
         std::vector<std::unique_ptr<Expr>> _pool;
         std::vector<Rule> _rules;
+        std::vector<uint32> _cancelChannelRules;
         uint32 _derivedRefs = 0;
+        bool _hasInterruptRule = false;
         Expr* New(Expr expr) { _pool.push_back(std::make_unique<Expr>(std::move(expr))); return _pool.back().get(); }
     };
 

@@ -37,6 +37,7 @@
 #include "CharacterDatabase.h"
 #include "Config.h"
 #include "DB2Stores.h"
+#include "GameTime.h"
 #include "Group.h"
 #include "Creature.h"
 #include "InstanceScript.h"
@@ -3769,6 +3770,7 @@ void BotRotationMgr::Load()
 
             dslRules += uint32(program.Rules().size());
             ++dslRotations;
+            program.SetHasInterruptRule(ProgramHasInterruptRule(program));
             strategy.DslBySpec[specId] = std::move(program);
         } while (strategyResult->NextRow());
     }
@@ -4044,10 +4046,12 @@ bool BotRotationMgr::RotationHasInterrupt(Player* bot) const
         return false;
 
     BotRotationDsl::Program const* const program = ResolveRotationProgram(bot, spec);
-    if (!program)
-        return false;
+    return program && program->HasInterruptRule();
+}
 
-    for (BotRotationDsl::Rule const& rule : program->Rules())
+bool BotRotationMgr::ProgramHasInterruptRule(BotRotationDsl::Program const& program)
+{
+    for (BotRotationDsl::Rule const& rule : program.Rules())
     {
         BotRotationDsl::Action const& action = rule.Action;
         if (action.Target == BotRotationDsl::TargetKind::Interruptible
@@ -4325,11 +4329,26 @@ namespace
 
 void BotRotationMgr::ReleaseStaleInterruptClaims(Player* bot)
 {
+    // Once per world tick per board: the sweep reads no bot, so every later bot of the same tick finds the same board.
     // The board of the bot's instance, then the process-wide one (its own lock, taken after the controller's is let go).
+    uint32 const tickMs = GameTime::GetGameTimeMS();
     if (BotControllerRef controller = BotControllerRef::OfObject(bot))
-        ReleaseExpiredClaims(controller->KickBoard().InterruptClaims);
+    {
+        BotKickBoard& board = controller->KickBoard();
+        if (board.ClaimsSweptMs != tickMs)
+        {
+            board.ClaimsSweptMs = tickMs;
+            ReleaseExpiredClaims(board.InterruptClaims);
+        }
+    }
 
+    if (_globalClaimsSweptMs.load(std::memory_order_relaxed) == tickMs)
+        return;
     std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+    if (_kickBoard.ClaimsSweptMs == tickMs)
+        return;
+    _kickBoard.ClaimsSweptMs = tickMs;
+    _globalClaimsSweptMs.store(tickMs, std::memory_order_relaxed);
     ReleaseExpiredClaims(_kickBoard.InterruptClaims);
 
     // The fault injector's one-shot book is bounded the same way.
@@ -4353,17 +4372,44 @@ uint8 BotRotationMgr::GetInterruptRank(Player const* bot) const
 
 void BotRotationMgr::RefreshInterruptRanks(Player* bot)
 {
+    BotRotationState& state = StateFor(bot);
     Group* const group = bot->GetGroup();
     if (!group)
     {
-        KickBoardOf(bot)->InterruptRank.erase(bot->GetGUID());
+        // Only a member's refresh writes a rank: a bot that has been erased since it left its group holds none.
+        if (state.InterruptRankMayHold)
+        {
+            BotBoardRef<BotKickBoard> const board = KickBoardOf(bot);
+            board->InterruptRank.erase(bot->GetGUID());
+            if (board.Controlled())
+            {
+                std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+                _kickBoard.InterruptRank.erase(bot->GetGUID());
+            }
+            state.InterruptRankMayHold = false;
+        }
         return;
     }
+    state.InterruptRankMayHold = true;
 
     // The schedule is a property of a driven run, and only ever a PvE one: a
     // battleground is never the family's `pve_order`, so its members keep the
     // jitter cap.
     bool const inRun = !bot->InBattleground() && sBotDungeonMgr->IsDrivingRun(bot);
+
+    // Every member of a party ticks in the same map update: the first member's refresh of a world tick writes the
+    // party's ranks, and a member with the same run state in the same tick would write the same ones.
+    uint32 const tickMs = GameTime::GetGameTimeMS();
+    {
+        BotBoardRef<BotKickBoard> const board = KickBoardOf(bot);
+        std::pair<uint32, bool>& stamp = board->RankRefreshed[group->GetGUID()];
+        if (stamp.first == tickMs && stamp.second == inRun)
+            return;
+        if (board->RankRefreshed.size() > 4096)
+            board->RankRefreshed.clear();
+        else
+            stamp = { tickMs, inRun };
+    }
 
     std::vector<Player*> members;
     std::vector<ObjectGuid> capable;
@@ -4412,6 +4458,7 @@ void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
 {
     std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
     _storedRotation.erase(guid);
+    _resolveGeneration.fetch_add(1, std::memory_order_release);
 }
 
 // --- strategies -----------------------------------------
@@ -4532,6 +4579,7 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
     {
         std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
         _storedStrategy[entry->Guid] = strategy;
+        _resolveGeneration.fetch_add(1, std::memory_order_release);
     }
     SaveBotRotation(entry->Guid, GetStoredBotRotation(entry->Guid), strategy);
 
@@ -4991,6 +5039,26 @@ uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
     return SelectRotationSpec(bot->GetGUID(), bot->GetClass(), bot->GetLevel(), uint32(bot->GetPrimarySpecialization()));
 }
 
+BotRotationState::ResolvedRotation const& BotRotationMgr::ResolveRotationCached(Player* bot, BotRotationState& state) const
+{
+    BotRotationState::ResolvedRotation& resolved = state.Resolved;
+    uint32 const generation = _resolveGeneration.load(std::memory_order_acquire);
+    uint32 const primarySpec = uint32(bot->GetPrimarySpecialization());
+    if (resolved.Generation == generation && resolved.Class == bot->GetClass() && resolved.Level == bot->GetLevel()
+        && resolved.PrimarySpec == primarySpec)
+        return resolved;
+
+    resolved.Generation = generation;
+    resolved.Class = bot->GetClass();
+    resolved.Level = bot->GetLevel();
+    resolved.PrimarySpec = primarySpec;
+    resolved.Spec = SelectRotationSpec(bot->GetGUID(), resolved.Class, resolved.Level, primarySpec);
+    resolved.Strategy = ResolveStrategy(bot);
+    resolved.Owner = nullptr;
+    resolved.Program = resolved.Spec ? ResolveRotationProgram(bot, resolved.Spec, &resolved.Owner) : nullptr;
+    return resolved;
+}
+
 uint32 BotRotationMgr::SelectRotationSpec(ObjectGuid guid, uint8 charClass, uint8 level, uint32 primarySpec, RotationReason* reason) const
 {
     RotationReason dummy;
@@ -5389,6 +5457,7 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
             strategy.clear();
         }
         _storedStrategy[guid] = strategy;
+        _resolveGeneration.fetch_add(1, std::memory_order_release);
         if (!strategy.empty())
             BotEvent("Combat", "spec", "strategy_override").Guid(guid).Str("what", "login").Str("strategy", strategy).Emit();
         return;
@@ -5397,6 +5466,7 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
     std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
     _storedRotation[guid] = 0;
     _storedStrategy[guid].clear();
+    _resolveGeneration.fetch_add(1, std::memory_order_release);
 }
 
 void BotRotationMgr::SaveBotRotation(ObjectGuid guid, uint32 specId, std::string const& strategy)
