@@ -15821,28 +15821,34 @@ void BotAI::UpdateFightWalk(uint32 now)
         EndFightWalk(now, "stood");
         return;
     }
-    // A walk to a point spends a ready ability toward the end of its spline (`UseWalkAbility`): a walk no fight layer
-    // consults the table for (a follow or a steer in the fight), and one whose layer asked only when it gave the order,
-    // when the global cooldown of the rotation's last cast still held a row.
-    if (!_fightWalk.Chase && me->isMoving() && !me->movespline->Finalized())
+    // A walk spends a ready ability on the way (`UseWalkAbility`) every tick, whichever layer gave the order: a chase of an
+    // enemy toward it (the engage, a dungeon pull, a restored band, the posture chase), a follow toward the unit followed,
+    // any other walk toward the end of its spline; a layer that asked only when it gave the order may have met the global
+    // cooldown of the rotation's last cast.
+    if (me->isMoving())
     {
-        G3D::Vector3 const dest = me->movespline->FinalDestination();
-        if (me->GetExactDist2d(dest.x, dest.y) >= FIGHT_WALK_MIN_YD)
+        MotionMaster* const motion = me->GetMotionMaster();
+        MovementGeneratorType const type = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        std::string const why = _fightWalk.Chase ? std::string("move") : _fightWalk.Why;
+        if (type == CHASE_MOTION_TYPE || type == FOLLOW_MOTION_TYPE)
         {
-            std::string const why = _fightWalk.Why;
-            UseWalkAbility(dest.x, dest.y, dest.z, why.c_str(), _fightWalk.Urgent);
+            AbstractFollower const* const follower = dynamic_cast<AbstractFollower const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
+            Unit* const target = follower ? follower->GetTarget() : nullptr;
+            if (target && target->IsInWorld() && !me->IsWithinMeleeRange(target)
+                && std::max(me->GetExactDist2d(target) - target->GetCombatReach(), SplineLeftYd(me)) >= FIGHT_WALK_MIN_YD)
+            {
+                if (type == CHASE_MOTION_TYPE && me->IsValidAttackTarget(target))
+                    UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase", false, target);
+                else
+                    UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), why.c_str(), _fightWalk.Urgent);
+            }
         }
-    }
-    // A chase of the bot's victim, whichever layer installed it (the engage, a dungeon pull, a restored band), spends a
-    // ready ability on the way the same way the posture chase does.
-    else if (_fightWalk.Chase && me->isMoving()
-        && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
-    {
-        AbstractFollower const* const chase = dynamic_cast<AbstractFollower const*>(me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
-        Unit* const target = chase ? chase->GetTarget() : nullptr;
-        if (target && target == me->GetVictim() && !me->IsWithinMeleeRange(target)
-            && std::max(me->GetExactDist2d(target) - target->GetCombatReach(), SplineLeftYd(me)) >= FIGHT_WALK_MIN_YD)
-            UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase", false, target);
+        else if (!me->movespline->Finalized())
+        {
+            G3D::Vector3 const dest = me->movespline->FinalDestination();
+            if (me->GetExactDist2d(dest.x, dest.y) >= FIGHT_WALK_MIN_YD)
+                UseWalkAbility(dest.x, dest.y, dest.z, why.c_str(), _fightWalk.Urgent);
+        }
     }
 }
 
