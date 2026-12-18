@@ -112,7 +112,8 @@ Round 2 alone: steady +11.7 % (582 -> 650), whole run +5.0 % (684 -> 718); pair 
   and 0.988 over 19 quests (round 2); e.g. 66577 10.4/10.4 s, 67700 100.2/98.6 s, 69911 74.1/73.9 s;
 - pair 1's gap is the level-20 dwarf priests: 12 of 20 on i1874d (4 on i1874c) stopped at their first route hop
   (`hop_failed ... walk hop 3/19 'walk' to (-5613, -2271, 424) made no progress for 45 s (35 yd left, d3_nopath)`,
-  2 min after staging, the same line on every slice of both sides); the travel code is not touched;
+  2 min after staging; the same line stops 4 / 7 / 5 priests on c / e / f and 12 / 7 / 8 on d / g / h); the travel code
+  is not touched;
 - the 70122-70124 chain (Explorers in Peril, ~700 s per quest): pair 1 after slower (1.23 / 1.19 / 1.11), round 2
   after faster (0.96 / 0.95 / 0.99).
 
