@@ -29,7 +29,7 @@ coordinate pick at another scale).
 ## Launches (acceptance)
 | # | character | how | view | stills (RAW-WINDOWS.md) | `.wth do` reply |
 |---|---|---|---|---|---|
-| 1 | Gortrude (roster bot, account 37 -> 1) | `camera Gortrude --view raid` | raid 39/55 | t1-gortrude-raid-record-start | req=2 meterreset sessions 0; req=3 uistate pitch 55, splash 9999 |
+| 1 | Gortrude (roster bot, its bot account -> 1) | `camera Gortrude --view raid` | raid 39/55 | t1-gortrude-raid-record-start | req=2 meterreset sessions 0; req=3 uistate pitch 55, splash 9999 |
 | 2 | Amelia (client account) | `ui-seed --view party Amelia`, `launch --no-harness --character Amelia`, `enter-world`, `record start` | party 39/23 | t2-amelia-list, t2-amelia-party-record-start | req=4 meterreset sessions 0; req=5 uistate pitch 23 |
 | 3 | Livlab (roster bot of a fresh `--suffix b` Twin Fangs raid, account 72 -> 1) | `camera Livlab --view raid` | raid 39/55 | t3-livlab-raid-record-start, t3-livlab-raid-later (Twin Fangs pull) | req=6 meterreset sessions 0; req=7 uistate pitch 55 |
 
