@@ -1,0 +1,11 @@
+# item 1866: the raid finder Twin Fangs (DungeonEncounter 3421) from the stored reference kill's roster, recorded from
+# its Restoration Druid Traefoumian; the reference stage places the raid in the wing with the earlier boss cleared.
+take
+  stage docs/reference/wcl/3421-raid-finder-twin-fangs.stage
+  video 3840x2160 60 hevc
+  camera Traefoumian view raid
+  content staged
+  start before-pull
+  stop kill 3421 +5
+  name twin-fangs-lfr-healer
+  evidence i1866
