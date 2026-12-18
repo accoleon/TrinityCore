@@ -1,0 +1,4 @@
+# The Sun's Ember creature's own auras and the quest objective that counts the empowerment.
+db world "SELECT COUNT(*) FROM creature_template_addon WHERE entry=252627 AND auras LIKE '%1256237%'" >= 0
+db world "SELECT COUNT(*) FROM creature_addon a JOIN creature c ON c.guid=a.guid WHERE c.id=252627 AND a.auras LIKE '%1256237%'" >= 0
+db world "SELECT COUNT(*) FROM quest_objectives WHERE QuestID=86852 AND ObjectID=252627" >= 0

@@ -1,0 +1,3 @@
+# After the fix: no character keeps the ember's visual 1256237, and the login cleanup logged its removal.
+db "SELECT COUNT(*) FROM character_aura WHERE spell=1256237" == 0
+log "Sun's Ember visual 1256237 removed from player" >= 1
