@@ -1,5 +1,10 @@
 # Item 1875: map-thread lock contention (slice i1875a)
 
+> **Landing note.** The timers used for these measurements (`BotPerf::TimedMutex`, commit 6200ead408) are on branch
+> `hold/i1875a-timers` and are not landed. The two fixes (b618f8a04d, dc18796921 below) are landed on the rebased branch as plain
+> `std::shared_mutex` / atomics without the timers; commit ids in the table are those on `hold/i1875a-timers`. The tables
+> below were measured on the instrumented build and were not re-measured on the landed one.
+
 Branch `slice/i1875a` on `bots` 8d48ae7a80 (item 1874 landed; the BotDungeonMgr.cpp split of item 1879 is not on bots).
 
 | commit | what |
