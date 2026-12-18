@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Per-class table of fight walks from the Combat.encounter.walk rows of a slice's bot event database.
 
-usage: walk_table.py DB --run N [--map M] [--encounter-id E] [--name-like PATTERN ...] [--label L]
+usage: walk_table.py DB --run N [--run N ...] [--map M] [--encounter-id E [--pull ID ...]] [--name-like PATTERN ...] [--label L]
+       walk_table.py DB --compare --base-run N [...] --run N [...] [the same filters]
 
 A row per class: walks of 10 yd or more, the walks that had a movement ability ready and left it unused (count and
-share), the walks that used one, total walk seconds and yards, and the abilities most often left unused.
---encounter-id keeps only the walks inside that DungeonEncounter's pulls (opened..ended) of the run, by the pull's own
-players; --pull keeps only the named encounter rows.
+share), the walks that used one, total walk seconds and yards, and the abilities most often left unused. Runs are
+pooled. --encounter-id keeps only the walks inside that DungeonEncounter's pulls (opened..ended) of the runs, by each
+pull's own players; --pull keeps only the named encounter rows. --compare prints one row per class: the base runs'
+shares (ready and none used; any ready ability left unused) and walk seconds per wave against the runs'.
 """
 import argparse
 import collections
@@ -17,19 +19,11 @@ CLASSES = {1: "Warrior", 2: "Paladin", 3: "Hunter", 4: "Rogue", 5: "Priest", 6: 
            8: "Mage", 9: "Warlock", 10: "Monk", 11: "Druid", 12: "DemonHunter", 13: "Evoker"}
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("db")
-    ap.add_argument("--run", type=int, required=True)
-    ap.add_argument("--map", type=int)
-    ap.add_argument("--encounter-id", type=int)
-    ap.add_argument("--pull", type=int, action="append", help="an encounter table row id; with --encounter-id, the pulls kept")
-    ap.add_argument("--name-like", action="append", help="only bots whose name matches this SQL LIKE pattern (repeatable)")
-    ap.add_argument("--label", default="")
-    a = ap.parse_args()
-    con = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
-    q = "select t, map, payload from event where subsystem='Combat' and feature='encounter' and type='walk' and run_id=?"
-    args = [a.run]
+def collect(con, runs, a):
+    marks = ",".join("?" for _ in runs)
+    q = ("select t, map, payload, guid from event where subsystem='Combat' and feature='encounter' and type='walk' "
+         f"and run_id in ({marks})")
+    args = list(runs)
     if a.map:
         q += " and map=?"
         args.append(a.map)
@@ -40,15 +34,14 @@ def main():
     if a.encounter_id:
         # Each pull's window holds only that pull's own players: pulls of concurrent copies overlap in time.
         windows = []
-        for pid, o, e in con.execute("select id, opened_ms, ended_ms from encounter where run_id=? and encounter_id=?",
-                                     (a.run, a.encounter_id)).fetchall():
+        for pid, o, e in con.execute(f"select id, opened_ms, ended_ms from encounter where run_id in ({marks}) and encounter_id=?",
+                                     (*runs, a.encounter_id)).fetchall():
             if a.pull and pid not in a.pull:
                 continue
             guids = {g for (g,) in con.execute("select guid from encounter_player where encounter=?", (pid,))}
             windows.append((o, e, guids))
-    rows = collections.defaultdict(lambda: {"walks": 0, "unused": 0, "used": 0, "s": 0.0, "yd": 0.0,
+    rows = collections.defaultdict(lambda: {"walks": 0, "unused": 0, "idle": 0, "used": 0, "s": 0.0, "yd": 0.0,
                                             "names": collections.Counter(), "usedn": collections.Counter()})
-    q = q.replace("select t, map, payload", "select t, map, payload, guid")
     for t, _map, payload, guid in con.execute(q, args):
         if windows is not None and not any(o <= t <= e and guid in g for o, e, g in windows):
             continue
@@ -60,11 +53,17 @@ def main():
         if p["ready_unused"]:
             r["unused"] += 1
             r["names"].update(p["ready_unused"].split(","))
+            if not p["used"]:
+                r["idle"] += 1
         if p["used"]:
             r["used"] += 1
             r["usedn"].update(p["used"].split(","))
+    return rows
+
+
+def table(rows, label):
     tot = {"walks": 0, "unused": 0, "used": 0, "s": 0.0, "yd": 0.0}
-    print(f"## {a.label}\n")
+    print(f"## {label}\n")
     print("| class | walks >=10 yd | ready and unused | share | used one | walk s | walk yd | s per walk | most left unused | most used |")
     print("|---|---|---|---|---|---|---|---|---|---|")
     for cls in sorted(rows):
@@ -78,6 +77,57 @@ def main():
     if tot["walks"]:
         print(f"| all | {tot['walks']} | {tot['unused']} | {100.0 * tot['unused'] / tot['walks']:.0f}% | {tot['used']} | "
               f"{tot['s']:.0f} | {tot['yd']:.0f} | {tot['s'] / tot['walks']:.2f} | | |")
+
+
+def compare(base, after, nbase, nafter, label):
+    print(f"## {label}\n")
+    print("| class | walks per wave before / after | ready, none used before | after | any ready left unused before | after | walk s per wave before | after | change | s per walk before | after |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    tb = {"walks": 0, "unused": 0, "idle": 0, "s": 0.0}
+    ta = {"walks": 0, "unused": 0, "idle": 0, "s": 0.0}
+    for cls in sorted(set(base) | set(after)):
+        b = base.get(cls, {"walks": 0, "unused": 0, "idle": 0, "s": 0.0})
+        f = after.get(cls, {"walks": 0, "unused": 0, "idle": 0, "s": 0.0})
+        for k in tb:
+            tb[k] += b[k]
+            ta[k] += f[k]
+        print(row(cls, b, f, nbase, nafter))
+    print(row("all", tb, ta, nbase, nafter))
+
+
+def row(cls, b, f, nbase, nafter):
+    def share(r, key="unused"):
+        return f"{100.0 * r[key] / r['walks']:.0f}%" if r["walks"] else "-"
+
+    def per(r):
+        return f"{r['s'] / r['walks']:.2f}" if r["walks"] else "-"
+
+    sb = b["s"] / nbase
+    sa = f["s"] / nafter
+    change = f"{100.0 * (sa - sb) / sb:+.0f}%" if sb else "-"
+    return (f"| {cls} | {b['walks'] / nbase:.0f} / {f['walks'] / nafter:.0f} | {share(b, 'idle')} | {share(f, 'idle')} | {share(b)} | {share(f)} | {sb:.0f} | {sa:.0f} | "
+            f"{change} | {per(b)} | {per(f)} |")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("db")
+    ap.add_argument("--run", type=int, action="append", required=True, help="a worldserver run id (repeatable: pooled)")
+    ap.add_argument("--base-run", type=int, action="append", help="with --compare: the baseline run ids")
+    ap.add_argument("--compare", action="store_true")
+    ap.add_argument("--base-waves", type=int, help="with --compare: the waves the base runs hold (default: one per run)")
+    ap.add_argument("--waves", type=int, help="with --compare: the waves the runs hold (default: one per run)")
+    ap.add_argument("--map", type=int)
+    ap.add_argument("--encounter-id", type=int)
+    ap.add_argument("--pull", type=int, action="append", help="an encounter table row id; with --encounter-id, the pulls kept")
+    ap.add_argument("--name-like", action="append", help="only bots whose name matches this SQL LIKE pattern (repeatable)")
+    ap.add_argument("--label", default="")
+    a = ap.parse_args()
+    con = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
+    if a.compare:
+        compare(collect(con, a.base_run, a), collect(con, a.run, a), a.base_waves or len(a.base_run), a.waves or len(a.run), a.label)
+    else:
+        table(collect(con, a.run, a), a.label)
 
 
 if __name__ == "__main__":

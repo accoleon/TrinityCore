@@ -1,0 +1,6 @@
+# Final-fix boot (run 7): the table casts, the walk rows, and no tank ability on a walk to a point.
+log Bots.log "walk_ability " > 0
+log Bots.log "walk_ability Wild Charge .* tank 1" > 0
+log Bots.log "walk_ability (Charge|Shadowstep|Heroic Leap|Infernal Strike|Stampeding Roar|Dash|Tiger Dash) " > 0
+log Bots.log "walk_ability .*why (hazard_escape|sweep_outrun|soak|stack|move|melee|reach) .*tank 1" == 0
+log Bots.log "fight_walk class " > 0
