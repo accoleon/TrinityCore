@@ -110,6 +110,7 @@ namespace BotPerf
         SyncDirectWrite,        // CharacterDatabase.DirectExecute from bot code (route stop, LFG seat keep, problem marks)
         EncounterActivePolicy,  // BotEncounter::ActivePolicy on a dungeon map (map threads); acted = a policy was engaged
         EncounterBossFind,      // count only: one FindNearestCreature boss lookup in BotEncounter::EngagedBosses; acted = the boss was in combat
+        EncounterPolicyCache,   // count only: one BotEncounter::ActivePolicy lookup on a dungeon map; acted = answered from the per-bot per-tick cache (misses = calls - acted)
         EncounterCasterScan,    // the per-rule caster / intercept GetCreatureListWithEntryInGrid scans (intercept, soak, walk-out, stand-untargeted)
         EncounterEntryScan,     // the priority-add / encounter-unit GetCreatureListWithEntryInGrid scans (marks, assist-floor checks)
         EncounterSoakStack,     // BotAI::UpdateEncounterSoak + UpdateEncounterStack

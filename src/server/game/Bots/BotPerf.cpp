@@ -109,6 +109,7 @@ char const* Name(Id id)
         case Id::SyncDirectWrite:       return "sync_db_direct_write";
         case Id::EncounterActivePolicy: return "encounter_active_policy";
         case Id::EncounterBossFind:     return "encounter_boss_find";
+        case Id::EncounterPolicyCache:  return "encounter_policy_cache";
         case Id::EncounterCasterScan:   return "encounter_caster_scan";
         case Id::EncounterEntryScan:    return "encounter_entry_scan";
         case Id::EncounterSoakStack:    return "encounter_soak_stack";

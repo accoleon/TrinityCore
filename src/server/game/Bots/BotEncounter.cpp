@@ -464,6 +464,43 @@ std::vector<Creature*> EngagedBosses(Player const* bot, Policy const& policy)
     return bosses;
 }
 
+namespace
+{
+    /// ActivePolicy's answer for one bot in one world tick: the policy and the boss it chose (the engaged boss nearest the bot).
+    struct PolicyTickEntry
+    {
+        uint32 Stamp = 0;
+        Map const* MapPtr = nullptr;
+        Policy const* Chosen = nullptr;
+        ObjectGuid Boss;
+    };
+
+    /// One map thread updates a bot per tick, so a per-thread table needs no lock; a stale entry fails the stamp test.
+    std::unordered_map<ObjectGuid, PolicyTickEntry>& PolicyTickCache()
+    {
+        thread_local std::unordered_map<ObjectGuid, PolicyTickEntry> cache;
+        return cache;
+    }
+
+    Policy const* ComputeActivePolicy(Player const* bot, Creature** bossOut)
+    {
+        for (Policy const& policy : Policies())
+        {
+            std::vector<Creature*> const bosses = EngagedBosses(bot, policy);
+            if (bosses.empty())
+                continue;
+            BotPerf::CountActed(BotPerf::Id::EncounterActivePolicy);
+            if (bossOut)
+                *bossOut = *std::min_element(bosses.begin(), bosses.end(), [bot](Creature const* a, Creature const* b)
+                {
+                    return bot->GetExactDistSq(a) < bot->GetExactDistSq(b);
+                });
+            return &policy;
+        }
+        return nullptr;
+    }
+}
+
 Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
 {
     if (bossOut)
@@ -472,20 +509,54 @@ Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
         return nullptr;
 
     BotPerf::Scope const perfScope(BotPerf::Id::EncounterActivePolicy);
-    for (Policy const& policy : Policies())
+    uint32 const stamp = GameTime::GetGameTimeMS();
+    std::unordered_map<ObjectGuid, PolicyTickEntry>& cache = PolicyTickCache();
+    PolicyTickEntry& entry = cache[bot->GetGUID()];
+    if (entry.Stamp == stamp && entry.MapPtr == bot->GetMap())
     {
-        std::vector<Creature*> const bosses = EngagedBosses(bot, policy);
-        if (bosses.empty())
-            continue;
-        BotPerf::CountActed(BotPerf::Id::EncounterActivePolicy);
-        if (bossOut)
-            *bossOut = *std::min_element(bosses.begin(), bosses.end(), [bot](Creature const* a, Creature const* b)
-            {
-                return bot->GetExactDistSq(a) < bot->GetExactDistSq(b);
-            });
-        return &policy;
+        Creature* boss = nullptr;
+        bool usable = true;
+        if (entry.Chosen)
+        {
+            boss = bot->GetMap()->GetCreature(entry.Boss);
+            usable = boss && boss->IsAlive() && boss->IsInCombat();
+        }
+        if (usable)
+        {
+            BotPerf::CountCall(BotPerf::Id::EncounterPolicyCache, true);
+#ifdef BOT_ENCOUNTER_PARITY_PROBE
+            static std::atomic<uint64> probed{0}, mismatched{0};
+            Creature* freshBoss = nullptr;
+            Policy const* const fresh = ComputeActivePolicy(bot, &freshBoss);
+            ++probed;
+            if (fresh != entry.Chosen || freshBoss != boss)
+                TC_LOG_ERROR("bots.encounter", "ActivePolicy parity MISMATCH bot {} cached {} fresh {} total {} mismatches {}",
+                    bot->GetName(), uint32(entry.Chosen ? entry.Chosen->DungeonEncounterId : 0),
+                    uint32(fresh ? fresh->DungeonEncounterId : 0), probed.load(), ++mismatched);
+            else if (probed.load() % 20000 == 0)
+                TC_LOG_ERROR("bots.encounter", "ActivePolicy parity probe: {} hits compared, {} mismatches", probed.load(), mismatched.load());
+#endif
+            if (bossOut)
+                *bossOut = boss;
+            return entry.Chosen;
+        }
     }
-    return nullptr;
+    BotPerf::CountCall(BotPerf::Id::EncounterPolicyCache, false);
+
+    Creature* chosenBoss = nullptr;
+    Policy const* const chosen = ComputeActivePolicy(bot, &chosenBoss);
+    entry.Stamp = stamp;
+    entry.MapPtr = bot->GetMap();
+    entry.Chosen = chosen;
+    entry.Boss = chosenBoss ? chosenBoss->GetGUID() : ObjectGuid::Empty;
+    if (cache.size() > 4096)
+    {
+        for (auto it = cache.begin(); it != cache.end();)
+            it = (it->second.Stamp != stamp) ? cache.erase(it) : std::next(it);
+    }
+    if (bossOut)
+        *bossOut = chosenBoss;
+    return chosen;
 }
 
 int PriorityRank(uint32 mapId, uint32 entry)
