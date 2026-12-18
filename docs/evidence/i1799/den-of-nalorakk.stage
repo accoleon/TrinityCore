@@ -1,0 +1,48 @@
+# Den of Nalorakk (map 2825, finder 3051 normal): three parties at once, one per letter, from the stage library's p50 templates.
+
+include library/the-venomous-abyss/normal/deathknight-frost.p50.stage
+include library/the-venomous-abyss/normal/demonhunter-havoc.p50.stage
+include library/the-venomous-abyss/normal/demonhunter-vengeance.p50.stage
+include library/the-venomous-abyss/normal/druid-feral.p50.stage
+include library/the-venomous-abyss/normal/druid-guardian.p50.stage
+include library/the-venomous-abyss/normal/evoker-preservation.p50.stage
+include library/the-venomous-abyss/normal/hunter-marksmanship.p50.stage
+include library/the-venomous-abyss/normal/monk-brewmaster.p50.stage
+include library/the-venomous-abyss/normal/paladin-retribution.p50.stage
+include library/the-venomous-abyss/normal/priest-discipline.p50.stage
+include library/the-venomous-abyss/normal/rogue-outlaw.p50.stage
+include library/the-venomous-abyss/normal/rogue-subtlety.p50.stage
+include library/the-venomous-abyss/normal/shaman-restoration.p50.stage
+include library/the-venomous-abyss/normal/warlock-demonology.p50.stage
+include library/the-venomous-abyss/normal/warrior-fury.p50.stage
+
+defaults
+  level 90
+  goal none
+
+bot Wkadruid Troll Male druid guardian from druid_guardian_p50
+bot Wkaevok Dracthyr Horde Male evoker preservation from evoker_preservation_p50
+bot Wkasubt Orc Male rogue subtlety from rogue_subtlety_p50
+bot Wkahavoc BloodElf Male demonhunter havoc from demonhunter_havoc_p50
+bot Wkafury Orc Male warrior fury from warrior_fury_p50
+
+bot Wkbbrew Orc Male monk brewmaster from monk_brewmaster_p50
+bot Wkbdisc BloodElf Male priest discipline from priest_discipline_p50
+bot Wkboutl Orc Male rogue outlaw from rogue_outlaw_p50
+bot Wkbret BloodElf Male paladin retribution from paladin_retribution_p50
+bot Wkbmarks Orc Male hunter marksmanship from hunter_marksmanship_p50
+
+bot Wkcveng BloodElf Male demonhunter vengeance from demonhunter_vengeance_p50
+bot Wkcresto Orc Male shaman restoration from shaman_restoration_p50
+bot Wkcfrost Orc Male deathknight frost from deathknight_frost_p50
+bot Wkcdemo Orc Male warlock demonology from warlock_demonology_p50
+bot Wkcferal Troll Male druid feral from druid_feral_p50
+
+party Wkadruid,Wkaevok,Wkasubt,Wkahavoc,Wkafury
+  finder 3051
+
+party Wkbbrew,Wkbdisc,Wkboutl,Wkbret,Wkbmarks
+  finder 3051
+
+party Wkcveng,Wkcresto,Wkcfrost,Wkcdemo,Wkcferal
+  finder 3051

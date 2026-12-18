@@ -826,9 +826,10 @@ private:
     /// A point move to (x, y, z) that goes round the encounter's no-go disk (re-issued at most every 500 ms or on a
     /// new point).
     void EncounterMoveTo(float x, float y, float z, char const* why, bool hazards = true);
-    /// A movement ability the bot knows and has ready, used at the start of an encounter walk to (x, y, z) (`WalkAbilities`):
-    /// 0 none used, 1 a speed ability (the walk goes on), 2 a teleport (the walk is issued again from where it lands).
-    uint8 UseWalkAbility(float x, float y, float z, char const* why, bool urgent = false);
+    /// A movement ability the bot knows and has ready, used at the start of a fight walk to (x, y, z) (`WalkAbilities`), or
+    /// to \a target on a walk to the victim: 0 none used, 1 a speed ability (the walk goes on), 2 a teleport, charge or leap
+    /// (the walk is issued again from where it lands).
+    uint8 UseWalkAbility(float x, float y, float z, char const* why, bool urgent = false, Unit* target = nullptr);
     /// The fight walk the bot is on (`UpdateFightWalk`): from the tick it starts moving in combat to the tick it has stood
     /// still for FIGHT_WALK_STILL_MS. A walk of FIGHT_WALK_MIN_YD or more ends with a Combat.encounter.walk row.
     struct FightWalk
