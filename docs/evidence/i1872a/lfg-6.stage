@@ -1,0 +1,28 @@
+# Dungeon-finder share for the item 1872 perf runs: 30 bots at level 40 (6 tanks, 6 healers, 18 damage;
+# normal gear provision; goal none), drafted by the Bot.Dungeon.DungeonId harness (QueueWithoutPlayer = 1,
+# DungeonId "2362 2361", PartiesPerDungeon 3) into 6 all-bot 5-player parties. The questing share is the
+# Bot.AutoLogin pool (Min = Max = 150).
+
+template LfgTank
+  gear provision tank normal
+  goal none
+  at Stormwind
+
+template LfgHeal
+  gear provision healer normal
+  goal none
+  at Stormwind
+
+template LfgDps
+  gear provision dps normal
+  goal none
+  at Stormwind
+
+bots 3 human male warrior protection 40 from LfgTank
+bots 3 dwarf female paladin protection 40 from LfgTank
+bots 3 human female priest holy 40 from LfgHeal
+bots 3 draenei male shaman restoration 40 from LfgHeal
+bots 5 nightelf female hunter beastmastery 40 from LfgDps
+bots 5 human male mage frost 40 from LfgDps
+bots 4 gnome female warlock affliction 40 from LfgDps
+bots 4 human male rogue outlaw 40 from LfgDps

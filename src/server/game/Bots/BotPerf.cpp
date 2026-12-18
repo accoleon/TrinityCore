@@ -125,6 +125,20 @@ char const* Name(Id id)
         case Id::LfgHumanQueues:        return "lfg_human_queues";
         case Id::LfgQueueParty:         return "lfg_queue_party";
         case Id::LfgQueuePartyFor:      return "lfg_queue_party_for";
+        case Id::DungeonDrivingCheck:   return "dungeon_driving_check";
+        case Id::DungeonLeaveRun:       return "dungeon_leave_run";
+        case Id::DungeonEnsureRun:      return "dungeon_ensure_run";
+        case Id::DungeonSyncRun:        return "dungeon_sync_run";
+        case Id::DungeonGuide:          return "dungeon_guide";
+        case Id::DungeonCross:          return "dungeon_cross";
+        case Id::DungeonStallProbe:     return "dungeon_stall_probe";
+        case Id::DungeonWipe:           return "dungeon_wipe";
+        case Id::DungeonCompletion:     return "dungeon_completion";
+        case Id::DungeonPack:           return "dungeon_pack";
+        case Id::DungeonCreditKillBook: return "dungeon_credit_kill_book";
+        case Id::DungeonTail:           return "dungeon_tail";
+        case Id::DungeonPuller:         return "dungeon_puller";
+        case Id::DungeonPickNextPack:   return "dungeon_pick_next_pack";
         case Id::COUNT:                 break;
     }
     return "unknown";

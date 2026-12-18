@@ -126,6 +126,20 @@ namespace BotPerf
         LfgHumanQueues,         // BotLfgMgr::UpdateHumanQueues (world thread)
         LfgQueueParty,          // BotLfgMgr::QueueParty, the all-bot party fill (world thread); acted = past its attempt throttle
         LfgQueuePartyFor,       // BotLfgMgr::QueuePartyFor, one dungeon's candidate scan and fill (world thread)
+        DungeonDrivingCheck,    // BotDungeonMgr::UpdateBot's IsDrivingRun test (map threads)
+        DungeonLeaveRun,        // BotDungeonMgr::UpdateBot's not-in-run exit: BotInstanceController::LeaveRun
+        DungeonEnsureRun,       // BotDungeonMgr::UpdateBot: BotInstanceController::EnsureRun (the controller lock)
+        DungeonSyncRun,         // BotDungeonMgr::SyncRun (the run's membership / alive / death book)
+        DungeonGuide,           // BotDungeonMgr::ResolveGuide + SeedGuideFromBosses + ApplyStagedGuideStart
+        DungeonCross,           // BotDungeonMgr::UpdateTankless + UpdateCross
+        DungeonStallProbe,      // BotDungeonMgr::UpdateStallProbe
+        DungeonWipe,            // BotDungeonMgr::UpdateWipe (and UpdateWipeDowned for a dead member)
+        DungeonCompletion,      // BotDungeonMgr::UpdateCompletion
+        DungeonPack,            // BotDungeonMgr::UpdatePack (the kill book scan, credit and loot, the pack's liveness)
+        DungeonCreditKillBook,  // BotDungeonMgr::CreditKillBook
+        DungeonTail,            // BotDungeonMgr::UpdateBot after UpdatePack and before the puller: ending, shelter, entry quests, flask, conjure, cohesion
+        DungeonPuller,          // BotDungeonMgr::UpdatePuller (the tank's tick)
+        DungeonPickNextPack,    // BotDungeonMgr::PickNextPack, one call; acted = it returned a head
         COUNT
     };
 

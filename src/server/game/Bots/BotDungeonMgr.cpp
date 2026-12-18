@@ -1694,10 +1694,11 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     Group* const group = bot->GetGroup();
 
-    if (!IsDrivingRun(bot) || !group)
+    if (!BotPerf::Timed(BotPerf::Id::DungeonDrivingCheck, [&] { return IsDrivingRun(bot); }) || !group)
     {
         // Not in a run any more (or the layer is off): give up the bot's place.
         // The run's summary line is written when the last member has left.
+        BotPerf::Scope const leaveScope(BotPerf::Id::DungeonLeaveRun);
         BotInstanceController::LeaveRun(bot->GetGUID(), bot);
         return;
     }
@@ -1708,7 +1709,8 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // reference keeps it alive until the tick returns).
     std::shared_ptr<BotInstanceController> controller;
     BotInstanceController::Lock controllerLock;
-    Run* const ensured = BotInstanceController::EnsureRun(bot, group, controller, controllerLock);
+    Run* const ensured = BotPerf::Timed(BotPerf::Id::DungeonEnsureRun,
+        [&] { return BotInstanceController::EnsureRun(bot, group, controller, controllerLock); });
     if (!ensured)
         return;
     Run& run = *ensured;
@@ -1717,14 +1719,20 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // with the key off, and only ever ticked for a bot inside a driven run.
     sBotCombatMetrics->UpdateRun(bot);
 
-    SyncRun(bot, run, now);
+    {
+        BotPerf::Scope const syncScope(BotPerf::Id::DungeonSyncRun);
+        SyncRun(bot, run, now);
+    }
 
     // The guide of the instance map the party is running (once per run): the
     // whole guide-driven branch hangs on it, and a map without one keeps the
     // proximity pack finder.
-    ResolveGuide(bot, run);
-    SeedGuideFromBosses(bot, run);
-    ApplyStagedGuideStart(bot, run);
+    {
+        BotPerf::Scope const guideScope(BotPerf::Id::DungeonGuide);
+        ResolveGuide(bot, run);
+        SeedGuideFromBosses(bot, run);
+        ApplyStagedGuideStart(bot, run);
+    }
 
     if (!bot->IsAlive())
     {
@@ -1739,11 +1747,15 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         // anyone being alive.
         //
         // A bot that dies mid-hop drops the hop with its life.
-        UpdateWipeDowned(bot, run, now);
+        {
+            BotPerf::Scope const wipeScope(BotPerf::Id::DungeonWipe);
+            UpdateWipeDowned(bot, run, now);
+        }
         ClearNavState(bot->GetGUID());
         return;
     }
 
+    BotPerf::Scope crossScope(BotPerf::Id::DungeonCross);
     // A run with no tank can never pull; past its bound it is left.
     if (UpdateTankless(bot, run, now))
         return;
@@ -1757,12 +1769,13 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // so passing both in lets the mechanic own the tick.
     if (UpdateCross(bot, now, movementOverridden, run))
         return;
+    crossScope.Stop();
 
     // A bot frozen by a chase the pathfinder cannot
     // route never reaches a march emit site, so the crossing is asked here
     // against the target it cannot close on. Only after `UpdateCross` (a hop in
     // flight owns the tick) and before the wipe cascade.
-    if (UpdateStallProbe(bot, run, now, movementOverridden))
+    if (BotPerf::Timed(BotPerf::Id::DungeonStallProbe, [&] { return UpdateStallProbe(bot, run, now, movementOverridden); }))
         return;
 
     // The wipe cascade comes before the run's own advance: a
@@ -1770,7 +1783,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // its entrance before it does anything else. It may also *end* the run (the
     // recovery bound), in which case its own tick is over - `run` must not be
     // touched after the teardown has been handed the members.
-    if (UpdateWipe(bot, run, now, movementOverridden))
+    if (BotPerf::Timed(BotPerf::Id::DungeonWipe, [&] { return UpdateWipe(bot, run, now, movementOverridden); }))
         return;
 
     // The ending phase (the finish half of), now entered on the
@@ -1785,13 +1798,20 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // only the fallback (a map with no boss list) and the clock for
     // `Bot.Dungeon.CompletionGraceSeconds`.
     if (!run.Ending)
+    {
+        BotPerf::Scope const completionScope(BotPerf::Id::DungeonCompletion);
         UpdateCompletion(bot, run, now);
+    }
 
     // The pack's own book runs *before* anything state-driven: the creature whose
     // death ended the dungeon has to be credited, logged and looted before the
     // party can be taken out from under it.
-    UpdatePack(bot, run, now);
+    {
+        BotPerf::Scope const packScope(BotPerf::Id::DungeonPack);
+        UpdatePack(bot, run, now);
+    }
 
+    BotPerf::Scope tailScope(BotPerf::Id::DungeonTail);
     if (run.Ending)
     {
         FinishLinkedGuideSteps(bot, run, now);
@@ -1828,9 +1848,10 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // after the shape it was decided on (the leash's own end below takes the whole tick: the run has been left and
     // `run` must not be touched again).
     LogPartyCohesion(bot, run, now);
+    tailScope.Stop();
 
     if (run.Tank == bot->GetGUID())
-        if (UpdatePuller(bot, run, now, movementOverridden))
+        if (BotPerf::Timed(BotPerf::Id::DungeonPuller, [&] { return UpdatePuller(bot, run, now, movementOverridden); }))
             return;
 }
 
@@ -2855,7 +2876,10 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     // belong in the book exactly the same. Crediting from the book rather than
     // from `run.Pack` counts a boss the assist picked up.
     ScanKillBook(bot, run, now);
-    CreditKillBook(bot, run);
+    {
+        BotPerf::Scope const creditScope(BotPerf::Id::DungeonCreditKillBook);
+        CreditKillBook(bot, run);
+    }
     LootKillBook(bot, run, now);
 
     if (run.Pack.empty())
@@ -6371,6 +6395,7 @@ void BotDungeonMgr::LogPullRefusal(Player* bot, Creature const* creature, std::s
 Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& density,
     std::vector<ObjectGuid>& outPack, float range, bool onTheWay, uint32* densityRefused, bool engagedOnly)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::DungeonPickNextPack);
     if (range <= 0.0f)
         return nullptr;
 
