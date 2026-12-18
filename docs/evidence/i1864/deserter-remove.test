@@ -1,0 +1,3 @@
+# Remove the staged deserter aura (.unaura 71041, the task's Staging block) from the client's own character.
+type .unaura 71041
+sleep 2

@@ -1,0 +1,10 @@
+# .bots lfg join / leave: the Server.log lines the command writes, and the migrations read back.
+log "LFG join \(\.bots lfg join\): Amelia .* dungeon 12 .* -> LFG_JOIN_OK" >= 1
+log "LFG join \(\.bots lfg join\): Andra .* dungeon 3316 .* -> LFG_JOIN_OK" >= 1
+log "LFG join \(\.bots lfg join\): Andra .* dungeon 3316 .* -> LFG_JOIN_NO_SLOTS \(34\)" >= 1
+log "LFG join \(\.bots lfg join\): Andra .* -> LFG_JOIN_DESERTER_PLAYER \(40\)" >= 1
+log "LFG leave \(\.bots lfg leave\): Andra" >= 1
+db auth "SELECT COUNT(*) FROM updates WHERE name='2026_12_17_01_auth_bots_lfg_command.sql'" == 1
+db auth "SELECT COUNT(*) FROM rbac_linked_permissions WHERE id=192 AND linkedId=1038" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_17_03_world_bots_command_help.sql'" == 1
+db world "SELECT COUNT(*) FROM command WHERE name IN ('bots teleport','bots invite','bots lfg','bots lfg join','bots lfg leave')" == 5

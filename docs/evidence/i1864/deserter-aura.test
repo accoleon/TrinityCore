@@ -1,0 +1,7 @@
+# The deserter staging the task's Staging block lists: .aura 71041 on the client's own character (no target = self).
+# Close the What's New dialog and the pane the earlier keys opened, then type the GM line in chat.
+click 959 726
+key Escape
+type .aura 71041
+sleep 2
+shot deserter-applied
