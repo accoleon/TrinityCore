@@ -16,6 +16,7 @@
  */
 
 #include "BotEventLog.h"
+#include "BotConfig.h"
 #include "BotGuideMgr.h"
 #include "BotSteer.h"
 #include "BotMgr.h"
@@ -49,7 +50,6 @@
 #include "Util.h"
 #include "VehicleDefines.h"
 #include "World.h"
-#include "Config.h"
 #include <limits>
 #include <cmath>
 #include <cstdlib>
@@ -341,7 +341,7 @@ void BotGuideMgr::Load()
     }
 
     // The source a bot is offered at selection.
-    std::string const sourceSetting = sConfigMgr->GetStringDefault("Bot.Questing.GuideSource", "zygor");
+    std::string const sourceSetting = sBotConfig->Questing.GuideSource;
     if (sourceSetting == "rxp")
         _guideSourceMode = GuideSourceMode::Rxp;
     else if (sourceSetting == "mixed")
@@ -1847,7 +1847,7 @@ void BotGuideMgr::HandOffToRaiding(Player* bot)
     if (sBotMgr->GetBotGoal(bot) != BotGoal::Questing)
         return;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Raid.Enabled", false))
+    if (!sBotConfig->Raid.Enabled)
     {
         bool firstTime = false;
         {
@@ -1863,7 +1863,7 @@ void BotGuideMgr::HandOffToRaiding(Player* bot)
     if (!sBotMgr->SetBotGoal(bot, BotGoal::Raiding, "framework"))
         return;
 
-    std::string const dungeons = sConfigMgr->GetStringDefault("Bot.Raid.DungeonId", "3316");
+    std::string const dungeons = sBotConfig->Raid.DungeonId;
     BotEvent("Guide", "selection", "handoff").Bot(bot).Str("kind", "raiding").Str("via", "max_level_kind")
         .UInt("level", bot->GetLevel()).Str("dungeon", dungeons).Emit();
 }
@@ -2719,7 +2719,7 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
     // A floor choice reads only the spawn's z, so a target standing farther from the guide point on the same floor
     // of a tower still names that floor.
     constexpr float TARGET_FLOOR_YD = 40.0f;
-    float const snapRange = sConfigMgr->GetFloatDefault("Bot.Questing.TargetSnapYd", 15.0f);
+    float const snapRange = sBotConfig->Questing.TargetSnapYd;
     if (snapRange <= 0.0f || !step.HasWorldCoordinate)
         return false;
     float const range = floorOnly ? std::max(snapRange, TARGET_FLOOR_YD) : snapRange;
@@ -3438,7 +3438,7 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
 void BotGuideMgr::LogFloorChoice(Player* bot, BotGuideStep const& step, float x, float y, std::vector<BotGuideFloorProbe> const& all,
     char const* rule, float chosenZ) const
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
+    if (!sBotConfig->Questing.Debug)
         return;
     constexpr uint32 FLOOR_DIAG_MS = 30000;
     uint32 const now = getMSTime();

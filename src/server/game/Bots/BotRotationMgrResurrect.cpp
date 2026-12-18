@@ -17,6 +17,7 @@
 // BotRotationMgr: resurrect reach, the resurrection spells a bot knows and TryResurrectPartyMember.
 
 #include "BotRotationMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -36,7 +37,6 @@
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
 #include "CellImpl.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
 #include "Group.h"
@@ -136,7 +136,7 @@ namespace
 
 float BotRotationMgr::ResurrectRange(Player* bot, bool inCombat)
 {
-    float const fallback = sConfigMgr->GetFloatDefault("Bot.Resurrect.Range", BOT_RESURRECT_RANGE);
+    float const fallback = sBotConfig->Resurrect.Range;
     if (!bot)
         return fallback;
     ResurrectSpells const spells = GetResurrectSpells(bot);
@@ -219,7 +219,7 @@ uint32 BotRotationMgr::ResurrectSpellOf(Player* player)
 
 bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Resurrect.Enabled", true))
+    if (!sBotConfig->Resurrect.Enabled)
         return false;
 
     // The in-instance party behaviour, the same gate the healer and peel kinds use

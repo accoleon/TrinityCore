@@ -25,7 +25,7 @@ namespace
     /// and a party radius held it still every few yards.
     float GatherRadiusFor(Player const* bot)
     {
-        float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+        float const radius = std::max(0.0f, sBotConfig->Dungeon.PartyGatherRadius);
         Group const* const group = bot ? bot->GetGroup() : nullptr;
         uint32 const members = group ? group->GetMembersCount() : 1;
         return members > 5 ? radius * std::sqrt(float(members) / 5.0f) : radius;
@@ -37,15 +37,6 @@ namespace
     /// inside it, the shape flipped to strung out again, and the party crept along with one member at the radius edge.
     /// A member standing on its arrived follow stop (`BotAI::StandsOnFollowStop`) releases at the full gather radius.
     constexpr float BOT_DUNGEON_WALK_RELEASE_FRACTION = 2.0f / 3.0f;
-    /// The gather hold's own bound. Without a bound a member frozen by
-    /// the questing layer holds the pull for good (`holds the pull for the party: 3 of 5
-    /// member(s) within 30 yd`, re-stated every 15 s relog). 45 s is three re-statements of that cadence: comfortably
-    /// more than the honest walk-back (a member 50 yd out covers it in ~7 s) and
-    /// more than the corpse hold it may be waiting on
-    /// (`BOT_DUNGEON_RECOVERY_HOLD_MS` = 8 s), while staying under the guide
-    /// step's own 60 s bound (`BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS`) so a held
-    /// gather never costs the run the step it is on.
-    constexpr int32 BOT_DUNGEON_GATHER_TIMEOUT_SECONDS = 45;
     /// The `use` link hold (the anchor in a use link's mouth, the Den's snow Ethereal Pyre) does not give up at
     /// the gather bound while a living member is still walking to it: the member holds a nav-link approach to that link's
     /// mouth, or cut its distance to the anchor by BOT_DUNGEON_USE_LINK_GAIN_YD within the last BOT_DUNGEON_USE_LINK_GAIN_MS
@@ -70,38 +61,6 @@ namespace
     constexpr float BOT_DUNGEON_REGROUP_GAIN_YD = 5.0f;
     constexpr uint32 BOT_DUNGEON_REGROUP_STUCK_MS = 15000;
     constexpr uint32 BOT_DUNGEON_REGROUP_PROBE_MS = 1000;   // a walk hold's stranded member is probed this often
-    /// The *human leash*. The gather hold above waits for the
-    /// *party*; a person inside it is a different fact with a different rule,
-    /// because she has no compiled route to fall back on and no server-side
-    /// pathfinder walking her: the run has to be close enough for her to
-    /// *follow*. The user's own number - "probably less than 15 yards away" -
-    /// and much tighter than the 30 yd the bots are held at. While it holds, the
-    /// run calls her back in chat instead of standing there silently.
-    constexpr float BOT_DUNGEON_HUMAN_LEASH_YARDS = 15.0f;
-    /// How long the leash waits for the human before it says out loud what it is
-    /// about to do (`Bot.Dungeon.HumanLeashWaitSeconds`). The user's own number:
-    /// "after 3 minutes, give up" - long enough for a person to notice a chat
-    /// line, read it and walk back, and short enough that a run is not held for
-    /// ever by someone who left. It is the wait *before* the announcement, not
-    /// the run's patience: the pull, the walk and the run itself are all still
-    /// there, and coming back inside the leash undoes everything this clock did.
-    constexpr int32 BOT_DUNGEON_HUMAN_LEASH_WAIT_SECONDS = 180;
-    /// The grace between the announcement and the departure
-    /// (`Bot.Dungeon.HumanLeashGraceSeconds`). The announcement is the run's
-    /// last word, and this is the room a person gets to answer it - a full 30 s
-    /// of it, *refreshed* for as long as she is coming back: the user's own
-    /// refinement, "a player who is walking back is not an absent one". Only a
-    /// player who is neither inside the leash nor closing for a whole grace is
-    /// an absent one, and only then does the run leave.
-    constexpr int32 BOT_DUNGEON_HUMAN_LEASH_GRACE_SECONDS = 30;
-    /// How often the leash says its call while it waits
-    /// (`Bot.Dungeon.HumanLeashCallSeconds`). Ten seconds is one chat line the
-    /// party can read without it becoming noise, and it sits under the hold's
-    /// own 15 s relog (`BOT_DUNGEON_HOLD_RELOG_MS`): the call is the one line a
-    /// human is expected to act on, so it is the livelier of the two, and the
-    /// throttle is what keeps it to one line per interval however fast the world
-    /// ticks.
-    constexpr int32 BOT_DUNGEON_HUMAN_LEASH_CALL_SECONDS = 10;
     /// What counts as a *move* between the give-up's announcement and the end of
     /// its grace, in yards. The player's position is sampled against where she
     /// stood the moment the announcement was made, and any real delta voids the
@@ -578,7 +537,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     // group, in the world, on this run's map - and the same predicate
     // `BotAI::ResolveFollowTarget` uses to find the person the party walks behind.
     // A *bot* is never measured here: it is the rule at the bottom.
-    float const leashYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.HumanLeashYards", BOT_DUNGEON_HUMAN_LEASH_YARDS));
+    float const leashYards = std::max(0.0f, sBotConfig->Dungeon.HumanLeashYards);
 
     Player* human = nullptr;
     float humanYards = 0.0f;
@@ -642,7 +601,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
             // holds *silently* (there is nothing to say to someone whose client is
             // still loading) and is bounded by its own safety net, so a transfer
             // that never completes cannot hold the run at the door for ever.
-            uint32 const settleMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.EntrySettleTimeoutSeconds", BOT_DUNGEON_ENTRY_SETTLE_TIMEOUT_SECONDS))) * 1000u;
+            uint32 const settleMs = uint32(std::max(0, sBotConfig->Dungeon.EntrySettleTimeoutSeconds)) * 1000u;
 
             if (settleMs && run.EntrySinceMs && getMSTimeDiff(run.EntrySinceMs, now) >= settleMs)
             {
@@ -701,7 +660,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
         // map has nobody to name.
         RunRow("lead", "anchor", bot, run.Group, run.InstanceId).Str("result", "released")
             .Str("human", human ? human->GetName() : std::string())
-            .Bool("follow_enabled", sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true)).Emit();
+            .Bool("follow_enabled", sBotConfig->Follow.Enabled).Emit();
 
     ResetHumanLeash(run);
 
@@ -874,7 +833,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     // *without* the straggler, and the follower assist re-acquires whoever
     // catches up (a member that closes on the puller is already walked to it
     // by `BotAI::FollowPartyAnchor` and joins the fight like any other).
-    uint32 gatherTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GatherTimeoutSeconds", BOT_DUNGEON_GATHER_TIMEOUT_SECONDS))) * 1000u;
+    uint32 gatherTimeoutMs = uint32(std::max(0, sBotConfig->Dungeon.GatherTimeoutSeconds)) * 1000u;
     // While an instance hazard with shelters runs, the walk between shelters fits in the calm: each shelter seek ends
     // the hold and the next calm starts a new one, so the walk hold's bound is shorter than the calm.
     constexpr uint32 SHELTER_WALK_GATHER_TIMEOUT_MS = 10000;
@@ -1050,9 +1009,9 @@ void BotDungeonMgr::HoldAnchor(Player* bot, bool movementOverridden)
 BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run& run, uint32 now,
     Player* human, float distance, std::string const& reason, bool movementOverridden)
 {
-    uint32 const waitMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.HumanLeashWaitSeconds", BOT_DUNGEON_HUMAN_LEASH_WAIT_SECONDS))) * 1000u;
-    uint32 const graceMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.HumanLeashGraceSeconds", BOT_DUNGEON_HUMAN_LEASH_GRACE_SECONDS))) * 1000u;
-    uint32 const callMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.HumanLeashCallSeconds", BOT_DUNGEON_HUMAN_LEASH_CALL_SECONDS))) * 1000u;
+    uint32 const waitMs = uint32(std::max(0, sBotConfig->Dungeon.HumanLeashWaitSeconds)) * 1000u;
+    uint32 const graceMs = uint32(std::max(0, sBotConfig->Dungeon.HumanLeashGraceSeconds)) * 1000u;
+    uint32 const callMs = uint32(std::max(0, sBotConfig->Dungeon.HumanLeashCallSeconds)) * 1000u;
 
     if (!run.LeashHoldSinceMs)
     {
@@ -1071,7 +1030,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
         // The layer is named with the value the process is actually running, so a
         // log read later says whether there was anything to suspend.
         RunRow("lead", "anchor", bot, run.Group, run.InstanceId).Str("result", "suspended").Str("human", human->GetName())
-            .Bool("follow_enabled", sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true)).Emit();
+            .Bool("follow_enabled", sBotConfig->Follow.Enabled).Emit();
     }
 
     // The guide's own clocks are a bound on a walk that gets *nowhere*, and a hold
@@ -1170,9 +1129,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
 BotDungeonMgr::PartyHoldDecision BotDungeonMgr::LeaveOnHumanLeash(Player* bot, Run& run, uint32 now,
     Player* human, float distance)
 {
-    float const leashYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.HumanLeashYards", BOT_DUNGEON_HUMAN_LEASH_YARDS));
-    uint32 const waitSeconds = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.HumanLeashWaitSeconds", BOT_DUNGEON_HUMAN_LEASH_WAIT_SECONDS)));
-    uint32 const graceSeconds = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.HumanLeashGraceSeconds", BOT_DUNGEON_HUMAN_LEASH_GRACE_SECONDS)));
+    float const leashYards = std::max(0.0f, sBotConfig->Dungeon.HumanLeashYards);
+    uint32 const waitSeconds = uint32(std::max(0, sBotConfig->Dungeon.HumanLeashWaitSeconds));
+    uint32 const graceSeconds = uint32(std::max(0, sBotConfig->Dungeon.HumanLeashGraceSeconds));
 
     Group* const group = bot->GetGroup();
     if (!group)

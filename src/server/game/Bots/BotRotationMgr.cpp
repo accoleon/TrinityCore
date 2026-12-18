@@ -20,6 +20,7 @@
 // both parts use are in BotRotationMgrInternal.h.
 
 #include "BotRotationMgr.h"
+#include "BotConfig.h"
 #include "BotMgr.h"
 #include "BotEncounter.h"
 #include "BotSpecMgr.h"
@@ -35,7 +36,6 @@
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "CharacterDatabase.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "GameTime.h"
 #include "Group.h"
@@ -267,7 +267,7 @@ namespace BotRotationDetail
         if (verdict == 2)
             return false;
         // An instance with a controller has no claims: its order board answered the verdict.
-        if (verdict == 0 && sConfigMgr->GetBoolDefault("Bot.Rotation.InterruptClaim", true)
+        if (verdict == 0 && sBotConfig->Rotation.InterruptClaim
             && !sBotRotationMgr->KickOrdersControlled(victim)
             && sBotRotationMgr->InterruptCastIsClaimed(victim, cast, bot))
             return false;
@@ -275,7 +275,7 @@ namespace BotRotationDetail
         // The jitter probe, extended with the rank the bot was assigned
         // and the window that rank allowed. It is the acceptance measurement: every kick's
         // remaining time has to sit inside its rank's window, and the windows differ by rank.
-        if (scheduled && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
+        if (scheduled && sBotConfig->Rotation.Debug)
             BotEvent("Combat", "rotation", "interrupt").Bot(bot->ToPlayer()).Str("what", "band_probe").UInt("victim_entry", victim->GetEntry())
                 .UInt("remaining_ms", remainingMs).UInt("rank", uint32(rank)).UInt("window_ms", maxRemainingMs).Emit();
         return true;
@@ -2186,7 +2186,7 @@ namespace BotRotationDsl
             if (!sBotTimeline->ExternalReserve())
                 return 0;
             BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(unit);
-            if ((view.Deadly || view.DeadlyIfNoKick) && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
+            if ((view.Deadly || view.DeadlyIfNoKick) && sBotConfig->Rotation.Debug
                 && sBotTimeline->Throttle(Trinity::StringFormat("tg:{}:{}", unit->GetGUID().GetCounter(), int(gate)), GameTime::GetGameTimeMS(), 500))
                 BotEvent("Debug", "timeline", "gate").By("framework").Str("unit", unit->GetName()).Int("gate", int(gate)).Bool("deadly", view.Deadly)
                     .Bool("deadly_if_no_kick", view.DeadlyIfNoKick).UInt("kicked_entries", view.KickedEntries).Bool("deadly_claimed", view.DeadlyClaimed).Bool("by_ability", view.ByAbility).Bool("claimed", view.Claimed)
@@ -2370,7 +2370,7 @@ namespace BotRotationDsl
                     return Value::Num(SpellRemovesType(bot, ctx.StepSpell, type) && HasDebuffOfType(bot, type) ? 1 : 0);
                 }
                 case G_MapId:               return Value::Num(int64(bot->GetMapId()));
-                case G_AoePreference:       return Value::Num(sConfigMgr->GetBoolDefault("Bot.Rotation.AoePreference", true) ? 1 : 0);
+                case G_AoePreference:       return Value::Num(sBotConfig->Rotation.AoePreference ? 1 : 0);
                 // `role` as an element field: with no element the name answers the bot's own
                 // role (`ElementField` handles the element inside `any`/`count`).
                 case G_ElemRole:
@@ -2938,7 +2938,7 @@ namespace BotRotationDsl
                     if (sBotRotationMgr->DefensiveOrderHolds(bot))
                         return Value::Num(0);
                     BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(bot);
-                    if ((view.Deadly || view.DeadlyIfNoKick) && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
+                    if ((view.Deadly || view.DeadlyIfNoKick) && sBotConfig->Rotation.Debug
                         && sBotTimeline->Throttle(Trinity::StringFormat("sg:{}", bot->GetGUID().GetCounter()), GameTime::GetGameTimeMS(), 500))
                         BotEvent("Debug", "timeline", "gate").Bot(bot).Str("unit", bot->GetName()).Str("gate", "self_deadly").Bool("deadly", view.Deadly)
                             .Bool("deadly_if_no_kick", view.DeadlyIfNoKick).UInt("kicked_entries", view.KickedEntries)
@@ -2985,7 +2985,7 @@ namespace BotRotationDsl
                     if (!sBotTimeline->GroupCooldown())
                         return Value::Num(0);
                     uint32 const count = sBotRotationMgr->TimelineDeadlyCount(bot);
-                    if (count && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
+                    if (count && sBotConfig->Rotation.Debug
                         && sBotTimeline->Throttle(Trinity::StringFormat("dc:{}", bot->GetGUID().GetCounter()), GameTime::GetGameTimeMS(), 500))
                         BotEvent("Debug", "timeline", "gate").Bot(bot).Str("gate", "deadly_count").UInt("count", count)
                             .UInt("threshold", sBotTimeline->GroupCooldownMembers()).Bool("blocked", sBotRotationMgr->GroupCooldownBlocked(bot)).Emit();
@@ -3472,7 +3472,7 @@ namespace BotRotationDsl
                         : a.Distance < b.Distance;
                 })->Unit;
 
-            float const window = nearest->Distance + std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Target.EdgeWindow", 15.0f));
+            float const window = nearest->Distance + std::max(0.0f, sBotConfig->Target.EdgeWindow);
             Unit* best = nullptr;
             int64 bestPack = 0;
             float bestDistance = 0.0f;
@@ -3784,7 +3784,7 @@ void BotRotationMgr::Load()
     // The config default, resolved against what is loaded: a name `bot_rotation_strategies`
     // does not carry (the table is empty, a typo, an older data set) falls back to
     // the first strategy rather than leaving every bot without a rotation.
-    std::string configured = sConfigMgr->GetStringDefault("Bot.Rotation.Strategy", "native");
+    std::string configured = sBotConfig->Rotation.Strategy;
     TrimLowerInPlace(configured);
     if (!configured.empty() && _strategies.find(configured) != _strategies.end())
         _defaultStrategy = configured;
@@ -4957,7 +4957,7 @@ float BotRotationMgr::LongestRotationSpellRange(Player* bot, float minRange, flo
 
 float BotRotationMgr::HealRange(Player* bot, uint32* spellId) const
 {
-    float const fallback = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+    float const fallback = sBotConfig->Heal.Range;
     if (spellId)
         *spellId = 0;
     if (!bot)
@@ -5627,7 +5627,7 @@ namespace
         if (!priority)
             return first;
         Player* const picked = firstTank ? firstTank : (firstHealer ? firstHealer : first);
-        if (picked && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
+        if (picked && sBotConfig->Rotation.Debug)
             BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "dead_member_priority").Str("picked", picked->GetName())
                 .Str("tank", firstTank ? firstTank->GetName() : "-").Str("healer", firstHealer ? firstHealer->GetName() : "-")
                 .Str("first", first ? first->GetName() : "-").Str("dead_in_reach", deadList).Emit();

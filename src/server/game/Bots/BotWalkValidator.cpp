@@ -16,9 +16,9 @@
  */
 
 #include "BotWalkValidator.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotSteer.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "StringFormat.h"
 #include "GameObjectModel.h"
@@ -150,7 +150,7 @@ char const* BotWalkValidator::ReasonName(Reason reason)
 
 BotWalkValidator::Mode BotWalkValidator::CurrentMode()
 {
-    int32 const v = sConfigMgr->GetIntDefault("Bot.Travel.Executor.WalkValidator", 2);
+    int32 const v = sBotConfig->Travel.Executor.WalkValidator;
     if (v <= 0)
         return Mode::Off;
     return v == 1 ? Mode::Log : Mode::Enforce;

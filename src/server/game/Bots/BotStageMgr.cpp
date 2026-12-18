@@ -1,4 +1,5 @@
 #include "BotStageMgr.h"
+#include "BotConfig.h"
 #include "BotGearMgr.h"
 #include "BotLfgMgr.h"
 #include "BotGuideMgr.h"
@@ -10,7 +11,6 @@
 #include "BotTalentMgr.h"
 #include "CharacterCache.h"
 #include "Chat.h"
-#include "Config.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Group.h"
@@ -151,9 +151,9 @@ BotStageMgr* BotStageMgr::instance()
 
 void BotStageMgr::Load()
 {
-    _dir = sConfigMgr->GetStringDefault("Bot.Stage.Dir", "/stage");
-    _startupFile = sConfigMgr->GetStringDefault("Bot.Stage.File", "");
-    _waitTimeoutMs = uint32(std::max<int32>(1, sConfigMgr->GetIntDefault("Bot.Stage.WaitTimeout", 120))) * IN_MILLISECONDS;
+    _dir = sBotConfig->Stage.Dir;
+    _startupFile = sBotConfig->Stage.File;
+    _waitTimeoutMs = uint32(std::max<int32>(1, sBotConfig->Stage.WaitTimeout)) * IN_MILLISECONDS;
     // The pins of earlier runs (startup, before the world updates: a synchronous read).
     {
         std::lock_guard<std::mutex> guard(_pinnedLock);
@@ -593,9 +593,9 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
                 continue;
             }
             uint32 const beginMs = getMSTime();
-            lane.Creation = sBotMgr->BeginBotCreationOnAccount(*account, action.Lane, action.Race.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN))),
-                action.Class.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR))),
-                action.Gender.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE))), sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false));
+            lane.Creation = sBotMgr->BeginBotCreationOnAccount(*account, action.Lane, action.Race.value_or(uint8(sBotConfig->Test.Race)),
+                action.Class.value_or(uint8(sBotConfig->Test.Class)),
+                action.Gender.value_or(uint8(sBotConfig->Test.Gender)), sBotConfig->Test.UseNPE);
             NoteStep(action, "character row", getMSTimeDiff(beginMs, getMSTime()));
             if (!lane.Creation.Error.empty() || lane.Creation.Ready)
             {
@@ -1631,7 +1631,6 @@ namespace
     /// walking it fights the pack standing in the hall's middle, and its members walk up to the group's gather radius
     /// (`Bot.Dungeon.PartyGatherRadius`, grown with the square root of the member count past five) off the anchor's line.
     constexpr float CLEAR_PATH_REACH_MARGIN_YD = 10.0f;
-    constexpr float CLEAR_GATHER_RADIUS_DEFAULT_YD = 12.0f;
     constexpr float CLEAR_PATH_REACH_HEIGHT_YD = 10.0f;
     /// The height band of a stretch the navmesh search did not cross (a drop, a link): a straight line whose height says
     /// little of the floors under it.
@@ -1647,10 +1646,6 @@ namespace
     constexpr uint32 CLEAR_PATH_POLYS = 8192;
     /// How far past a nav link's radius a way may end and still reach its mouth (the mouth stands at the hole's edge).
     constexpr float CLEAR_LINK_MOUTH_SLACK_YD = 3.0f;
-    /// The defaults of the run's own pull reach (`BotDungeonMgr`): the proximity picker's range round the party and
-    /// the boss room's range round the boss, which the cleared ground covers round the pull point and the next boss.
-    constexpr float CLEAR_PULL_RANGE_DEFAULT_YD = 60.0f;
-    constexpr float CLEAR_BOSS_ROOM_DEFAULT_YD = 40.0f;
     /// How far from its target a member stands in a boss fight (a ranged member at its spell range): the fight reaches
     /// the creatures whose aggro radius touches that far round anywhere in the boss's room.
     constexpr float CLEAR_FIGHT_SPREAD_YD = 40.0f;
@@ -1978,10 +1973,10 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     // The trash: hostile, attackable, no encounter's creature, within reach of the path (its aggro radius plus the margin,
     // or the run's pull range; its spot, its home or a node of its patrol), of the pull point (the run's pull range) or
     // of the next boss's fight (the run's boss room plus the fight's spread plus its aggro radius, in the boss's sight).
-    float const pullRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", CLEAR_PULL_RANGE_DEFAULT_YD);
-    float const roomRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.BossRoomClearRange", CLEAR_BOSS_ROOM_DEFAULT_YD);
+    float const pullRange = sBotConfig->Dungeon.PullRange;
+    float const roomRange = sBotConfig->Dungeon.BossRoomClearRange;
     uint32 const members = leader->GetGroup() ? leader->GetGroup()->GetMembersCount() : 1;
-    float const gatherRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", CLEAR_GATHER_RADIUS_DEFAULT_YD))
+    float const gatherRadius = std::max(0.0f, sBotConfig->Dungeon.PartyGatherRadius)
         * (members > 5 ? std::sqrt(float(members) / 5.0f) : 1.0f);
     auto const isTrash = [&](Creature* creature)
     {
@@ -2121,8 +2116,8 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
     {
         case BotStageAction::Kind::Create:
         {
-            uint8 const race = action.Race.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN)));
-            uint8 const charClass = action.Class.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR)));
+            uint8 const race = action.Race.value_or(uint8(sBotConfig->Test.Race));
+            uint8 const charClass = action.Class.value_or(uint8(sBotConfig->Test.Class));
 
             BotAccountTicket cameraAccount;
             if (action.Camera)
@@ -2431,7 +2426,7 @@ std::string BotStageMgr::Summary(BotStageBot const& planned) const
 
 bool BotStageMgr::ResolveCameraAccount(BotAccountTicket& ticket, std::string& error) const
 {
-    std::string email = sConfigMgr->GetStringDefault("Bot.Stage.CameraAccount", "test@test");
+    std::string email = sBotConfig->Stage.CameraAccount;
     Utf8ToUpperOnlyLatin(email);
     if (email.empty())
     {

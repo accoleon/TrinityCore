@@ -16,6 +16,7 @@
  */
 
 #include "BotSpecMgr.h"
+#include "BotConfig.h"
 #include "BotPoolMgr.h"
 #include "BotAI.h"
 #include "BotMgr.h"
@@ -25,7 +26,6 @@
 #include "BotRotationMgr.h"
 #include "BotTalentMgr.h"
 #include "CharacterDatabase.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "Group.h"
 #include "LFGMgr.h"
@@ -716,7 +716,7 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // below, the LFG role path, or an operator command. Two map lookups.
     SyncBot(bot);
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Spec.AutoAssign", true))
+    if (!sBotConfig->Spec.AutoAssign)
         return;
 
     uint32 const now = getMSTime();

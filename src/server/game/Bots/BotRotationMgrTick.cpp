@@ -17,6 +17,7 @@
 // BotRotationMgr: UpdateBot (the per-tick rotation entry) and the encounter tactic orders it runs.
 
 #include "BotRotationMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -36,7 +37,6 @@
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
 #include "CellImpl.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
 #include "Group.h"
@@ -228,7 +228,7 @@ namespace
     // This logs, once per (victim cast instance, bot), an enemy cast the bot could have kicked.
     void ProbeInterruptMissedWhileCasting(Player* bot)
     {
-        if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) || !sBotRotationMgr->RotationHasInterrupt(bot))
+        if (!sBotConfig->Rotation.Debug || !sBotRotationMgr->RotationHasInterrupt(bot))
             return;
 
         uint8 rank = BOT_INTERRUPT_NO_RANK;
@@ -272,7 +272,7 @@ namespace
     // Fire Extinguisher, must never be broken).
     bool CastingKickException(Player* bot)
     {
-        if (!sConfigMgr->GetBoolDefault("Bot.Rotation.CastingKick", true))
+        if (!sBotConfig->Rotation.CastingKick)
             return false;
 
         for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
@@ -363,7 +363,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // enter (its route is walking to a mob thousands of yards away).
     auto diag = [&](uint32 code, char const* why)
     {
-        if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) &&
+        if (sBotConfig->Rotation.Debug &&
             SkipLogOnce(bot, 0xF0000000u | code))
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "idle").Str("why", why).Emit();
     };
@@ -459,7 +459,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     }
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Enabled", true))
+    if (!sBotConfig->Rotation.Enabled)
         return;
     // The critical vendor trip's yak summon owns the bot out of combat: a rule's cast would dismount the yak
     // before its vendor is seated. A fight ends the summon (BotVendorMgr) and the rotation runs again.
@@ -652,7 +652,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     KeepAutoShot(bot, bot->GetVictim(), state, now);
 
-    bool const debug = sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false);
+    bool const debug = sBotConfig->Rotation.Debug;
 
     // The out-of-melee behaviour, as a policy instead of a
     // call-site test: a tank inside an instance whose strategy does not ask for

@@ -16,7 +16,7 @@
  */
 
 #include "BotEventLog.h"
-#include "Config.h"
+#include "BotConfig.h"
 #include "Creature.h"
 #include "MotionMaster.h"
 #include "GitRevision.h"
@@ -40,7 +40,6 @@ namespace
 {
     constexpr auto FLUSH_MS = std::chrono::milliseconds(250);
     constexpr size_t MAX_QUEUED = 200000;
-    char const* const DEFAULT_FILE = "/logs/bots-events.sqlite";
 
     int64 NowMs()
     {
@@ -297,17 +296,17 @@ void BotEventLog::Start()
     if (_running.load())
         return;
 
-    int32 const level = sConfigMgr->GetIntDefault("Bot.EventLog.Level", 1, true);
+    int32 const level = sBotConfig->EventLog.Level;
     if (level <= 0)
     {
         TC_LOG_INFO("bots", "BotEventLog: off (Bot.EventLog.Level = {})", level);
         return;
     }
 
-    _healAmounts.store(sConfigMgr->GetBoolDefault("Bot.EventLog.HealAmounts", true, true));
-    std::string const path = sConfigMgr->GetStringDefault("Bot.EventLog.File", DEFAULT_FILE, true);
-    int32 const maxAgeDays = sConfigMgr->GetIntDefault("Bot.EventLog.MaxAgeDays", 7, true);
-    int32 const keepFiles = sConfigMgr->GetIntDefault("Bot.EventLog.KeepFiles", 4, true);
+    _healAmounts.store(sBotConfig->EventLog.HealAmounts);
+    std::string const path = sBotConfig->EventLog.File;
+    int32 const maxAgeDays = sBotConfig->EventLog.MaxAgeDays;
+    int32 const keepFiles = sBotConfig->EventLog.KeepFiles;
     if (!Open(path, maxAgeDays, keepFiles))
         return;
 

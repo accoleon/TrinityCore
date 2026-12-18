@@ -241,7 +241,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
-    if (!sConfigMgr->GetBoolDefault("Bot.Travel.NavLink.Enabled", true))
+    if (!sBotConfig->Travel.NavLink.Enabled)
         return false;
     if (_navHops.find(bot->GetGUID()) != _navHops.end())
         return false;
@@ -365,7 +365,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
             endRow.Emit();
         }
         // A link reached or given up on is not approached again within the crossing's cooldown.
-        uint32 const cooldownMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Travel.NavLink.CooldownSeconds", 15))) * 1000;
+        uint32 const cooldownMs = uint32(std::max(0, sBotConfig->Travel.NavLink.CooldownSeconds)) * 1000;
         bool useLink = false;
         for (NavLink const& l : map->second)
             if (l.Id == a.LinkId)
@@ -611,7 +611,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // Config-gated (`Bot.Travel.NavLink.Enabled`): the key's off arm is the
     // control, every probe is skipped and the march behaves exactly as it did
     // without nav links.
-    if (!sConfigMgr->GetBoolDefault("Bot.Travel.NavLink.Enabled", true))
+    if (!sBotConfig->Travel.NavLink.Enabled)
         return false;
 
     // One hop at a time.
@@ -632,7 +632,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     float const bz = bot->GetPositionZ();
 
     uint32 const now = getMSTime();
-    uint32 const cooldownMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Travel.NavLink.CooldownSeconds", 15))) * 1000;
+    uint32 const cooldownMs = uint32(std::max(0, sBotConfig->Travel.NavLink.CooldownSeconds)) * 1000;
     std::map<uint32, uint32>& cooldowns = _navLinkCooldown[bot->GetGUID()];
 
     // The mouths the bot stands in right now, its cooldown clear. A mouth is the

@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotConfig.h"
 #include "BotIds.h"
 #include "BotPerf.h"
 #include "BotOmniumFolio.h"
@@ -195,7 +196,6 @@ namespace
     // corpse-to-threat line, so the bot stands up outside the camp instead of in
     // it. A dead or pacified creature is not a reason to move.
     constexpr float BOT_WIPE_REVIVE_THREAT_YARDS = 20.0f;
-    constexpr float BOT_WIPE_REVIVE_OFFSET_YARDS = 30.0f;
 
     // A bot that already died at its current step without progress is revived at the closest graveyard
     // (the spirit-healer revive a player takes) instead of beside its corpse: a corpse in a pit full of packs (the
@@ -210,65 +210,13 @@ namespace
     constexpr float BOT_REVIVE_AGGRO_MARGIN_YD = 5.0f;
     constexpr float BOT_REVIVE_MAX_AGGRO_YD = 45.0f;
 
-    // The server-wide dungeon death rule
-    // (`Death.DungeonReviveAtEntrance`), with the reference's own *timing*
-    // (`State_Dead`): death sticks for a while, then the player stands at the
-    // dungeon's entrance. `kPreReleaseStallMs` is how long a corpse with no group
-    // resurrection in sight holds; `kGroupRezWaitMs` is the same wait when a
-    // resurrection is *actually possible* - the capability test
-    // (`BotAI::ResolveRezWait`: an alive group member that carries a resurrection
-    // spell at all within `Bot.CorpseRecovery.RezReachYards` of the corpse, not the
-    // reference's alive-healer-class list) - and the release jitter is the
-    // reference's own ("instant release was a robot tell"), 3 s plus a
-    // deterministic per-bot slice of 4 s.
-    constexpr uint32 BOT_DUNGEON_DEATH_STALL_MS = 20000;
-    constexpr uint32 BOT_DUNGEON_DEATH_GROUP_REZ_WAIT_MS = 90000;
-    // How far the carrier may stand from the corpse for the wait
-    // above to mean anything. Past it the carrier cannot reach the corpse - it is
-    // outside the party's own area of the instance,
-    // it fell through the world, or it is parked at the entrance of a dungeon whose
-    // corpse died in the far wing - and the corpse releases instead of waiting. A
-    // *bare* distance to a carrier that can walk over is explicitly not a release
-    // condition, which is why this is a bound on the whole instance's scale rather
-    // than the assistant's own cast range (`Bot.Resurrect.Range`).
-    constexpr float BOT_CORPSE_REZ_REACH_YARDS = 150.0f;
     constexpr uint32 BOT_DUNGEON_DEATH_JITTER_MIN_MS = 3000;
-    constexpr uint32 BOT_DUNGEON_DEATH_JITTER_SPAN_MS = 4000;
-
-    // How far from the party's anchor the assist may still hold
-    // an enemy. A mob that flees past this is dropped instead of followed, so an
-    // in-instance follower can never be dragged out of the party by a runner.
-    constexpr float BOT_ASSIST_LEASH = 40.0f;
 
     // In a dungeon or raid, the farthest a party member may stand from the bot and still anchor the assist leash.
     // A member that released and walks back from the instance entrance is hundreds of yards from the fight: an
     // enemy it pulls there is that member's fight, not one the bot leaves its own fight (a boss) to chase.
     constexpr float BOT_ASSIST_INSTANCE_MEMBER_SPAN = 100.0f;
 
-    // The share of the *human* anchor's threat on an
-    // enemy a follower may reach before it stops swinging. `mod-playerbots` holds
-    // its dps at 80% of the best tank's threat on the current target and at 50%
-    // in the AoE case (`ThreatStrategy.cpp:20-33`, fed by the 0-100 gauge
-    // `ThreatValues.cpp:47-88` computes against that tank), and it needs a human
-    // master present at all (`WaitForAttackStrategy.cpp:29-52`); both numbers are
-    // kept here because both are the reference's own.
-    constexpr float BOT_ASSIST_THREAT_CEILING = 0.80f;
-    constexpr float BOT_ASSIST_THREAT_CEILING_AOE = 0.50f;
-
-    // ... and the reference's `wait for attack` window (its
-    // `WaitForAttackTimeValue` default of 10 s is a raid's pull, ours is a
-    // levelling dungeon's): after this follower picks its enemy up it gives the
-    // human this long to produce any threat on it before it engages anyway. The
-    // window only ever runs while the human has *no* threat on the target, so in
-    // a live fight - where the tank's first swing lands in a GCD - it expires
-    // unused.
-    constexpr uint32 BOT_ASSIST_WAIT_FOR_ATTACK_MS = 3000;
-
-    // How far from the enemy a bot that fights from range
-    // stands. Out of every melee reach and of the front-arc mechanics the hazard
-    // detector's own margin covers, and inside the 30-40 yd the rotation's ranged
-    // abilities cast at. A preference, not a mechanic, so it is configurable.
-    constexpr float BOT_COMBAT_RANGED_DISTANCE = 25.0f;
 
     // ... and the inner edge of that stand-off, as a share of the distance. The
     // band - not the distance alone - is what holds it: `ChaseRange` with a
@@ -704,21 +652,12 @@ namespace
 
 namespace
 {
-    // `Bot.AI.SlowLayerIntervalMs`: read on the world thread, read by every map thread.
-    constexpr uint32 BOT_SLOW_LAYER_INTERVAL_DEFAULT_MS = 100;
-    constexpr uint32 BOT_SLOW_LAYER_INTERVAL_MAX_MS = 1000;
-    std::atomic<uint32> s_slowLayerIntervalMs{ BOT_SLOW_LAYER_INTERVAL_DEFAULT_MS };
-}
-
-void BotAI::ReloadTickConfig()
-{
-    int32 const ms = sConfigMgr->GetIntDefault("Bot.AI.SlowLayerIntervalMs", int32(BOT_SLOW_LAYER_INTERVAL_DEFAULT_MS), true);
-    s_slowLayerIntervalMs.store(uint32(std::clamp<int32>(ms, 0, int32(BOT_SLOW_LAYER_INTERVAL_MAX_MS))), std::memory_order_relaxed);
+    constexpr int32 BOT_SLOW_LAYER_INTERVAL_MAX_MS = 1000;
 }
 
 uint32 BotAI::SlowLayerIntervalMs()
 {
-    return s_slowLayerIntervalMs.load(std::memory_order_relaxed);
+    return uint32(std::clamp<int32>(sBotConfig->AI.SlowLayerIntervalMs, 0, BOT_SLOW_LAYER_INTERVAL_MAX_MS));
 }
 
 bool BotAI::AdvanceSlowLayers(uint32 diff)
@@ -1121,7 +1060,7 @@ void BotAI::UpdateAI(uint32 diff)
         // quest-item exception). The loot path sells under bag pressure; this is the
         // steady drip in between, and it runs *after* the gear pass so anything the
         // advisor wants is already worn.
-        uint32 const sweepSeconds = uint32(sConfigMgr->GetIntDefault("Bot.AutoSell.Interval", 60));
+        uint32 const sweepSeconds = uint32(sBotConfig->AutoSell.Interval);
         if (sweepSeconds && now >= _nextSurplusSweepMs)
         {
             _nextSurplusSweepMs = now + sweepSeconds * 1000;
@@ -1198,11 +1137,11 @@ void BotAI::UpdateAI(uint32 diff)
         // `configs/bots.d/bots.conf`, a root-repo file a slice must not write (same reason as
         // `Bot.Spacing.Unstack`).
         reads.OpenWorldAssist = !reads.InInstance && readGoal == BotGoal::Leveling
-            && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld", false, true);
+            && sBotConfig->Assist.OpenWorld.Enabled;
         // The Questing half is its own key; the route yields (a `BotQuestMgr` hold)
         // for the length of the player's fight, so it never shares the Leveling path below.
         reads.QuestingAssist = !reads.InInstance && readGoal == BotGoal::Questing
-            && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld.Questing", false, true);
+            && sBotConfig->Assist.OpenWorld.Questing;
         _goalReads = reads;
     }
     BotGoal const goal = BotGoal(_goalReads.Goal);
@@ -1333,7 +1272,7 @@ void BotAI::UpdateAI(uint32 diff)
 
 Player* BotAI::ResolvePartyAnchor()
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true))
+    if (!sBotConfig->Follow.Enabled)
         return nullptr;
 
     Player* const anchor = ResolveFollowTarget();
@@ -1403,7 +1342,7 @@ Player* BotAI::FollowPartyAnchor()
         return anchor;
 
     bool const following = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
-    float const followDistance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
+    float const followDistance = sBotConfig->Follow.Distance;
     // A follow re-issued after another generator replaced it (the fight's chase, a step aside) is the
     // `resume` row: the walk back to the slot after a fight is a move like any other and is named.
     if (_followTarget != anchor->GetGUID())
@@ -1477,7 +1416,7 @@ bool BotAI::FollowGateHolds(Player* anchor, float slotAngle)
 
     // The point `FollowMovementGenerator` walks to: the follow distance plus both combat reaches from the anchor, on
     // the slot's bearing relative to the anchor's facing.
-    float const distance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f) + me->GetCombatReach() + anchor->GetCombatReach();
+    float const distance = sBotConfig->Follow.Distance + me->GetCombatReach() + anchor->GetCombatReach();
     float const bearing = anchor->GetOrientation() + slotAngle;
     float const sx = anchor->GetPositionX() + std::cos(bearing) * distance;
     float const sy = anchor->GetPositionY() + std::sin(bearing) * distance;
@@ -1892,7 +1831,7 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
         return;
     _stop.NextTestMs = now + BOT_STOP_TEST_MS;
 
-    float const followDistance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
+    float const followDistance = sBotConfig->Follow.Distance;
     if (_stop.Has)
     {
         char const* fail = StopFails(anchor, _stop.X, _stop.Y, _stop.Z, followDistance
@@ -1926,7 +1865,7 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
 
 void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
 {
-    float const followDistance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
+    float const followDistance = sBotConfig->Follow.Distance;
     float const nearYd = followDistance + BOT_STOP_NEAR_YD;
     float const farYd = followDistance + BOT_STOP_FAR_YD;
     float const relaxedYd = followDistance + BOT_STOP_RELAXED_FAR_YD;
@@ -3342,7 +3281,7 @@ void BotAI::UpdateSpacing(uint32 now)
     // `quiet`: the framework's Bot.* keys are documented in `configs/bots.d/bots.conf`, a root-repo
     // file a slice must not write; reading quietly keeps the worldserver from flooding
     // "Missing name" until the canonical config carries the key.
-    if (!sConfigMgr->GetBoolDefault("Bot.Spacing.Unstack", true, true))
+    if (!sBotConfig->Spacing.Unstack)
         return;
 
     // (b) The caster's retreat: a ranged-posture member whose victim has walked
@@ -3952,7 +3891,7 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     // from the follow anchor alone, because from the anchor it refused exactly
     // the fight the party is already in - a tank engaged 27 yards down the
     // corridor while the rest of the party still stands at the entrance.
-    float const leash = sConfigMgr->GetFloatDefault("Bot.Assist.Leash", BOT_ASSIST_LEASH);
+    float const leash = sBotConfig->Assist.Leash;
     if (leash <= 0.0f)
         return true;
 
@@ -4026,26 +3965,16 @@ namespace
         "it carries the party's Triangle mark", "it carries the party's Moon mark", "it carries the party's Square mark",
         "it carries the party's Cross mark", "it carries the party's Skull mark"
     };
-
-    /// An icon list config value: every digit 0-7 in order ("7 6").
-    std::vector<uint8> ParseIconList(std::string const& text)
-    {
-        std::vector<uint8> icons;
-        for (char c : text)
-            if (c >= '0' && c <= '7')
-                icons.push_back(uint8(c - '0'));
-        return icons;
-    }
 }
 
-std::vector<uint8> BotAI::AssistMarkList() const
+std::vector<uint8> const& BotAI::AssistMarkList() const
 {
     if (sBotLfgMgr->IsPartyTank(me))
-        return ParseIconList(sConfigMgr->GetStringDefault("Bot.Assist.Marks.Tank", "7"));
+        return sBotConfig->Assist.Marks.TankIcons;
 
-    return ParseIconList(ResolveCombatPosture(me) == CombatPosture::Melee
-        ? sConfigMgr->GetStringDefault("Bot.Assist.Marks.Melee", "7 6")
-        : sConfigMgr->GetStringDefault("Bot.Assist.Marks.Ranged", "7 6"));
+    return ResolveCombatPosture(me) == CombatPosture::Melee
+        ? sBotConfig->Assist.Marks.MeleeIcons
+        : sBotConfig->Assist.Marks.RangedIcons;
 }
 
 int BotAI::AssistIconOn(Unit const* unit) const
@@ -4066,7 +3995,7 @@ int BotAI::AssistMarkRank(Unit const* unit) const
     if (icon < 0)
         return INT_MAX;
 
-    std::vector<uint8> const list = AssistMarkList();
+    std::vector<uint8> const& list = AssistMarkList();
     for (size_t i = 0; i < list.size(); ++i)
         if (list[i] == icon)
             return int(i);
@@ -4079,7 +4008,7 @@ bool BotAI::CarriesNoDamageMark(Unit const* unit) const
     if (icon < 0 || sBotLfgMgr->IsPartyTank(me))
         return false;
 
-    for (uint8 noDamage : ParseIconList(sConfigMgr->GetStringDefault("Bot.Assist.Marks.NoDamage", "4")))
+    for (uint8 noDamage : sBotConfig->Assist.Marks.NoDamageIcons)
         if (noDamage == icon)
             return true;
     return false;
@@ -4111,7 +4040,7 @@ Unit* BotAI::PickMarkedTarget(uint8* iconOut)
 void BotAI::TankPlaceSkull(Unit* target)
 {
     constexpr uint8 SKULL = 7;
-    if (!target || !sBotLfgMgr->IsPartyTank(me) || !sConfigMgr->GetBoolDefault("Bot.Assist.Marks.TankPlaces", true))
+    if (!target || !sBotLfgMgr->IsPartyTank(me) || !sBotConfig->Assist.Marks.TankPlaces)
         return;
 
     Group* const group = me->GetGroup();
@@ -4999,7 +4928,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             // stand around").
             uint32 const waitMs = policy && policy->WaitForAttackMs
                 ? uint32(std::max(0, *policy->WaitForAttackMs))
-                : uint32(sConfigMgr->GetIntDefault("Bot.Assist.WaitForAttack", BOT_ASSIST_WAIT_FOR_ATTACK_MS));
+                : uint32(sBotConfig->Assist.WaitForAttack);
             bool const enemyOnTheParty = IsPartyFighter(target->GetVictim());
             hold = waitMs > 0 && _assistTargetSinceMs
                 && getMSTimeDiff(_assistTargetSinceMs, getMSTime()) < waitMs
@@ -5011,10 +4940,10 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
         {
             float const single = policy && policy->ThreatCeiling
                 ? *policy->ThreatCeiling
-                : sConfigMgr->GetFloatDefault("Bot.Assist.ThreatCeiling", BOT_ASSIST_THREAT_CEILING);
+                : sBotConfig->Assist.ThreatCeiling;
             float const aoe = policy && policy->ThreatCeilingAoe
                 ? *policy->ThreatCeilingAoe
-                : sConfigMgr->GetFloatDefault("Bot.Assist.ThreatCeilingAoe", BOT_ASSIST_THREAT_CEILING_AOE);
+                : sBotConfig->Assist.ThreatCeilingAoe;
 
             // The worst share of the reference's threat this bot has reached,
             // over the enemies of the party's fight that it is engaged with
@@ -5134,7 +5063,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
         else if (waiting)
             BotEvent("Combat", "target", "threat_hold").Bot(me).Str("what", "hold_no_threat").Str("target", target->GetName())
                 .UInt("entry", target->GetEntry()).Str("against", against).Real("mine", mine)
-                .Int("wait_ms", sConfigMgr->GetIntDefault("Bot.Assist.WaitForAttack", BOT_ASSIST_WAIT_FOR_ATTACK_MS)).Str("holder", who).Emit();
+                .Int("wait_ms", sBotConfig->Assist.WaitForAttack).Str("holder", who).Emit();
         else if (hold)
             BotEvent("Combat", "target", "threat_hold").Bot(me).Str("what", "hold_ceiling").Str("target", target->GetName())
                 .UInt("entry", target->GetEntry()).Real("mine", mine).Real("share_pct", share * 100.0f).Str("against", against)
@@ -5192,7 +5121,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         return false;
     }
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Assist.Enabled", true))
+    if (!sBotConfig->Assist.Enabled)
     {
         StopPartyAssist("Bot.Assist.Enabled is off");
         return false;
@@ -5309,7 +5238,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
 void BotAI::UpdateChainGatherAssist()
 {
     Group* const group = me->GetGroup();
-    if (!me->IsAlive() || !group || !sConfigMgr->GetBoolDefault("Bot.Assist.Enabled", true))
+    if (!me->IsAlive() || !group || !sBotConfig->Assist.Enabled)
     {
         StopPartyAssist("the tank gathers a chained pull");
         return;
@@ -5384,7 +5313,7 @@ Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const
 
 void BotAI::RefreshCarriedTarget(Player* anchor)
 {
-    if (!me->IsAlive() || !sConfigMgr->GetBoolDefault("Bot.Assist.Enabled", true) || !me->GetGroup() || !HasPartyMate())
+    if (!me->IsAlive() || !sBotConfig->Assist.Enabled || !me->GetGroup() || !HasPartyMate())
         return;
 
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
@@ -5690,7 +5619,7 @@ float BotAI::ResolveEngageStandOff(Player* bot, uint32* spellId, float* spellRan
 
         float standOff = bestSpell
             ? std::max(bestRange - BOT_ENGAGE_RANGE_MARGIN, BOT_ENGAGE_MIN_SPELL_RANGE)
-            : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+            : sBotConfig->Combat.RangedDistance;
 
         if (!ai)
         {
@@ -5727,7 +5656,7 @@ float BotAI::PostureReach(Player* bot, CombatPosture posture)
         return sBotRotationMgr->HealRange(bot);
     float range = 0.0f;
     ResolveEngageStandOff(bot, nullptr, &range);
-    return range > 0.0f ? range : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+    return range > 0.0f ? range : sBotConfig->Combat.RangedDistance;
 }
 
 void BotAI::NoteBotEngage(Player* bot, Unit* target)
@@ -6580,7 +6509,7 @@ Player* BotAI::ResolveHealerSpotAnchor(Unit* target, char const*& role) const
 bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char const* reason)
 {
     float const healRange = sBotRotationMgr->HealRange(me);
-    float const ring = std::clamp(sConfigMgr->GetFloatDefault("Bot.Heal.SpotDistance", 15.0f), 5.0f, healRange - 3.0f);
+    float const ring = std::clamp(sBotConfig->Heal.SpotDistance, 5.0f, healRange - 3.0f);
     BotSpotPicker picker(me);
 
     // The enemy whose front the spot keeps out of and whose sight lets damage rows fill the gaps: the anchor's
@@ -7372,7 +7301,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         }
         else if (anchor)
         {
-            float const spot = std::clamp(sConfigMgr->GetFloatDefault("Bot.Heal.SpotDistance", 15.0f), 5.0f, healRange - 3.0f);
+            float const spot = std::clamp(sBotConfig->Heal.SpotDistance, 5.0f, healRange - 3.0f);
             for (float radius : { spot, spot - 5.0f, spot + 5.0f })
                 if (radius >= 5.0f && radius <= healRange - 3.0f)
                     ring(anchor, radius, "tank_ring");
@@ -8561,7 +8490,7 @@ bool BotAI::SpotInHarmfulLiquid(float x, float y, float z) const
 
 bool BotAI::UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank)
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true) || me->IsImmuneToEnvironmentalDamage() || me->GetTransport()
+    if (!sBotConfig->Avoid.Hazards || me->IsImmuneToEnvironmentalDamage() || me->GetTransport()
         || me->GetVehicle())
     {
         _meleeDry = MeleeDrySpot();
@@ -8935,7 +8864,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // while it holds (`MoveChase` restarts the generator).
             Unit* const targetVictim = target->GetVictim();
             bool wantBehind = !isTank && targetVictim && targetVictim != me
-                && sConfigMgr->GetBoolDefault("Bot.Combat.MeleeBehind", true, true);
+                && sBotConfig->Combat.MeleeBehind;
             bool const ownChase = chase && chase->GetTarget() == target
                 && static_cast<MovementGenerator const*>(_meleeChaseGenerator)
                     == motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
@@ -9251,7 +9180,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     if (now < _nextTankStepMs)
         return false;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Combat.TankFrontArc", true, true))
+    if (!sBotConfig->Combat.TankFrontArc)
         return false;
 
     _nextTankStepMs = now + urand(BOT_TANK_STEP_MIN_MS, BOT_TANK_STEP_MAX_MS);
@@ -9687,7 +9616,7 @@ bool BotAI::CastHoldsInPlace(Player const* bot, SpellInfo const* spell)
 bool BotAI::UpdateLiquidHazard(uint32 now)
 {
     // The master hazard switch (`Bot.Avoid.Hazards`), as the quest and the combat layers read it.
-    if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true))
+    if (!sBotConfig->Avoid.Hazards)
         return false;
     if (!me->IsAlive() || !me->IsInWorld() || me->IsInFlight() || me->GetVehicle() || me->GetTransport()
         || me->IsBeingTeleported() || me->IsCharmed())
@@ -9993,8 +9922,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // and stays the master one, `Bot.Avoid.CombatHazards` lets a live operator
     // (or a test's BEFORE/AFTER) turn *only* the combat half off, which is what
     // isolates this change from the pre-existing questing behaviour.
-    if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true)
-        || !sConfigMgr->GetBoolDefault("Bot.Avoid.CombatHazards", true))
+    if (!sBotConfig->Avoid.Hazards
+        || !sBotConfig->Avoid.CombatHazards)
         return false;
 
     if (!me->IsAlive() || !me->IsInWorld())
@@ -10159,7 +10088,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 query.PreferMin = maxRange * BOT_COMBAT_BAND_MIN + me->GetCombatReach() + hold.Victim->GetCombatReach();
         }
         else if (!sBotLfgMgr->IsPartyTank(me) && hold.Victim->GetVictim() && hold.Victim->GetVictim() != me
-            && sConfigMgr->GetBoolDefault("Bot.Combat.MeleeBehind", true, true))
+            && sBotConfig->Combat.MeleeBehind)
         {
             query.HasPreferArc = true;
             query.PreferBearing = hold.Victim->GetOrientation() + float(M_PI);
@@ -11871,7 +11800,7 @@ void BotAI::StartFollow(Unit* target, char const* why)
     _followTarget = target->GetGUID();
     _following = true;
 
-    float const distance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
+    float const distance = sBotConfig->Follow.Distance;
 
     // A party spreads over the arc behind its anchor instead of every follower
     // walking into the one point directly behind it; the
@@ -12166,8 +12095,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
 /// guid), so the same death reproduces.
 static uint32 DungeonReleaseJitter(Player* me)
 {
-    uint32 const spanMs = uint32(std::max(0, sConfigMgr->GetIntDefault(
-        "Bot.CorpseRecovery.ReleaseJitterMs", BOT_DUNGEON_DEATH_JITTER_SPAN_MS)));
+    uint32 const spanMs = uint32(std::max(0, sBotConfig->CorpseRecovery.ReleaseJitterMs));
 
     return spanMs
         ? BOT_DUNGEON_DEATH_JITTER_MIN_MS
@@ -12192,10 +12120,8 @@ bool BotAI::HandleDungeonDeath(uint32 now)
         // capability instead, through the same spellbook-by-effect scan the resurrection
         // assistant casts from.
         RezWait const rez = ResolveRezWait(me);
-        uint32 const stallMs = uint32(std::max(0, sConfigMgr->GetIntDefault(
-            "Bot.CorpseRecovery.ReleaseStallMs", BOT_DUNGEON_DEATH_STALL_MS)));
-        uint32 const rezWaitMs = uint32(std::max(0, sConfigMgr->GetIntDefault(
-            "Bot.CorpseRecovery.GroupRezWaitMs", BOT_DUNGEON_DEATH_GROUP_REZ_WAIT_MS)));
+        uint32 const stallMs = uint32(std::max(0, sBotConfig->CorpseRecovery.ReleaseStallMs));
+        uint32 const rezWaitMs = uint32(std::max(0, sBotConfig->CorpseRecovery.GroupRezWaitMs));
         _dungeonDeathHoldMs = (rez.Waits() ? rezWaitMs : stallMs) + DungeonReleaseJitter(me);
 
         // The wait names the carrier it is waiting on: which member, with which
@@ -12390,7 +12316,7 @@ BotAI::RezWait BotAI::ResolveRezWait(Player* corpse) const
 {
     RezWait rez;
     rez.ReachYards = std::max(0.0f,
-        sConfigMgr->GetFloatDefault("Bot.CorpseRecovery.RezReachYards", BOT_CORPSE_REZ_REACH_YARDS));
+        sBotConfig->CorpseRecovery.RezReachYards);
 
     if (!corpse || !corpse->IsInWorld())
         return rez;
@@ -12533,7 +12459,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
             return false;
     }
 
-    if (!sConfigMgr->GetBoolDefault("Bot.CorpseRecovery.Enabled", true))
+    if (!sBotConfig->CorpseRecovery.Enabled)
         return true;
 
     // The recovery is a *survival* strategy: open-world questing depends on it (a
@@ -12543,7 +12469,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     // *simultaneously* dead members `Bot.Dungeon.WipeDeaths` counts essentially
     // never exist. The gate is dungeon-scoped on purpose - the open world keeps
     // the revive.
-    if (me->GetMap()->IsDungeon() && !sConfigMgr->GetBoolDefault("Bot.CorpseRecovery.InDungeons", true))
+    if (me->GetMap()->IsDungeon() && !sBotConfig->CorpseRecovery.InDungeons)
         return true;
 
     if (!_corpseRecoveryStartMs)
@@ -12632,7 +12558,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     }
 
     float const reviveOffset = std::max(0.0f,
-        sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeReviveOffsetYards", BOT_WIPE_REVIVE_OFFSET_YARDS));
+        sBotConfig->Dungeon.WipeReviveOffsetYards);
     ReviveSearch search;
     bool const moved = reviveOffset > 0.0f && ReviveAwayFromCamp(me, reviveOffset, reviveX, reviveY, reviveZ, search);
     if (!moved)
@@ -13759,7 +13685,7 @@ void BotAI::UpdateCombatFacing()
         why = "death";
     else if (!me->IsInCombat())
         why = "combat_end";
-    else if (sConfigMgr->GetIntDefault("Bot.Combat.FacingController", 1, true) <= 0)
+    else if (sBotConfig->Combat.FacingController <= 0)
         why = "off";
     else if (me->IsBeingTeleported())
         why = "teleport";

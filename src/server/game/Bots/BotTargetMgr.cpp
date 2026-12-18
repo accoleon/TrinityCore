@@ -2,6 +2,7 @@
  * Player bots (local/out-of-tree), see BotTargetMgr.h.
  */
 #include "BotTargetMgr.h"
+#include "BotConfig.h"
 #include "BotAI.h"
 #include "BotAggroMap.h"
 #include "BotEventLog.h"
@@ -10,7 +11,6 @@
 #include "BotRotationMgr.h"
 #include "BotTravelMgr.h"
 #include "CellImpl.h"
-#include "Config.h"
 #include "Creature.h"
 #include "CreatureAI.h"
 #include "DatabaseEnv.h"
@@ -107,8 +107,6 @@ namespace
     // Travelling break-offs on one step before the step goes down the step-failure path: the walk resumes on the
     // same way and meets the same creatures again.
     constexpr uint32 TRAVEL_MAX_BREAK_OFFS = 3;
-
-    float Cfg(char const* key, float def) { return sConfigMgr->GetFloatDefault(key, def); }
 
     /// A drop-combat or immunity aura (Divine Shield, Vanish's stealth, Feign Death, Invisibility):
     /// a leaving bot under one is not caught, whatever stands in melee of it.
@@ -425,7 +423,7 @@ namespace
             Group* const group = _bot->GetGroup();
             if (!group)
                 return;
-            float const leash = Cfg("Bot.Assist.Leash", 40.0f);
+            float const leash = sBotConfig->Assist.Leash;
             for (GroupReference const& reference : group->GetMembers())
             {
                 Player* const member = reference.GetSource();
@@ -447,7 +445,7 @@ namespace
         // 100 yd around is not on the way (the grid search is the free first filter: a walk is never shorter).
         void BuildObjectives()
         {
-            float const stickyRadius = Cfg("Bot.Questing.StickyKillRadius", 30.0f);
+            float const stickyRadius = sBotConfig->Questing.StickyKillRadius;
             auto const take = [this](uint32 entry, float range, bool walk)
             {
                 std::list<Creature*> creatures;
@@ -496,11 +494,11 @@ namespace
             }
             uint32 const botLevel = _bot->GetLevel();
             bool const grind = _hints.Grinding;
-            int32 const above = grind ? 0 : sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
-            float const margin = Cfg("Bot.Target.AggroMargin", 10.0f);
-            float const cap = Cfg("Bot.Target.AggroCap", 30.0f);
-            float const corridorLength = Cfg("Bot.Target.CorridorLength", 35.0f);
-            float const corridorHalfWidth = Cfg("Bot.Target.CorridorHalfWidth", 10.0f);
+            int32 const above = grind ? 0 : sBotConfig->Target.MaxLevelAbove;
+            float const margin = sBotConfig->Target.AggroMargin;
+            float const cap = sBotConfig->Target.AggroCap;
+            float const corridorLength = sBotConfig->Target.CorridorLength;
+            float const corridorHalfWidth = sBotConfig->Target.CorridorHalfWidth;
             bool const grouped = _bot->GetGroup() != nullptr;
 
             float headX = 0.0f;
@@ -585,7 +583,7 @@ namespace
             if (itr != _pack.end())
                 return itr->second;
 
-            float const radius = Cfg("Bot.Target.PackRadius", 10.0f);
+            float const radius = sBotConfig->Target.PackRadius;
             int64 count = 0;
             for (Unit* other : CreaturesAround(unit, radius))
             {
@@ -761,7 +759,7 @@ namespace
             state.LaneTrail.clear();
         }
         G3D::Vector3 const botPos(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
-        uint32 const refreshMs = uint32(std::max(250, sConfigMgr->GetIntDefault("Bot.Approach.LaneRefreshMs", 1000)));
+        uint32 const refreshMs = uint32(std::max(250, sBotConfig->Approach.LaneRefreshMs));
         // In a fight the lane stands as planned (the block answers the attackers); it is re-planned once the fight ends.
         if (state.LanePlanned && !newStep && state.LaneMs && (now - state.LaneMs < refreshMs || bot->IsInCombat()))
         {
@@ -780,13 +778,13 @@ namespace
         BotPerf::CountActed(BotPerf::Id::ApproachPlan);
         BotPerf::Scope const perfFull(BotPerf::Id::ApproachPlanFull);
 
-        float const margin = Cfg("Bot.Approach.HoldMarginYd", 5.0f);
-        float const patrolMargin = Cfg("Bot.Approach.PatrolMarginYd", 8.0f);
-        float const detourMargin = Cfg("Bot.Approach.DetourMarginYd", 8.0f);
-        float const pullCost = Cfg("Bot.Approach.PullCostYd", 30.0f);
-        float const packYd = Cfg("Bot.Approach.PackRadiusYd", 9.0f);
-        uint32 const maxNeighbours = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.MaxPackNeighbours", 1)));
-        int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+        float const margin = sBotConfig->Approach.HoldMarginYd;
+        float const patrolMargin = sBotConfig->Approach.PatrolMarginYd;
+        float const detourMargin = sBotConfig->Approach.DetourMarginYd;
+        float const pullCost = sBotConfig->Approach.PullCostYd;
+        float const packYd = sBotConfig->Approach.PackRadiusYd;
+        uint32 const maxNeighbours = uint32(std::max(0, sBotConfig->Approach.MaxPackNeighbours));
+        int32 const above = sBotConfig->Target.MaxLevelAbove;
 
         // The action points: the step's alternatives (nearest first, at most six), else its point.
         std::vector<BotTargetHints::ApproachTarget> targets = hints.ApproachTargets;
@@ -857,7 +855,7 @@ namespace
         };
         // The lane walked so far stays the pick unless another is cheaper by Bot.Approach.SwitchCostYd: creatures that
         // wander in and out of a lane's reach otherwise flipped the pick between detours every plan.
-        float const keepBonus = Cfg("Bot.Approach.SwitchCostYd", 25.0f);
+        float const keepBonus = sBotConfig->Approach.SwitchCostYd;
         for (size_t i = 0; i < targets.size(); ++i)
         {
             LaneCandidate lane;
@@ -876,7 +874,7 @@ namespace
         // At most Bot.Approach.MaxDetours of them are pathed (two navmesh queries each) - the kept detour, then
         // the cheapest direct lane's nearest covering creatures first; a full plan's p95 passed 2 ms with 8 bots at ~16.
         Map* const map = bot->GetMap();
-        uint32 const maxDetours = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.MaxDetours", 8)));
+        uint32 const maxDetours = uint32(std::max(0, sBotConfig->Approach.MaxDetours));
         uint32 detours = 0;
         auto tryDetour = [&](size_t target, G3D::Vector3 point, std::string kind, bool kept)
         {
@@ -1002,7 +1000,7 @@ namespace
         // action point nothing is pulled: the step acts (a click, a seat) instead.
         state.LaneBlockers.clear();
         std::string pulls;
-        float const pullAhead = Cfg("Bot.Approach.PullAheadYd", 40.0f);
+        float const pullAhead = sBotConfig->Approach.PullAheadYd;
         // At the action point (UpdateLane's test: along the lane and in 3D interaction reach) nothing is pulled.
         bool const atPoint = state.LaneAtPoint;
         for (auto const& [c, along] : best->Pulls)
@@ -1054,7 +1052,7 @@ namespace
         state.LaneLeftYd = -1.0f;
         if (!state.LaneHasPick)
             return false;
-        float const reach = Cfg("Bot.Approach.ActReachYd", 5.5f);
+        float const reach = sBotConfig->Approach.ActReachYd;
         G3D::Vector3 const& p = state.LanePickPos;
         if (bot->GetExactDist(p.x, p.y, p.z) > reach)
             return false;
@@ -1156,9 +1154,9 @@ namespace
         if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !bot->IsFlying() && !sBotQuestMgr->BlockedWalkFlight(bot))
             BotTravelMgr::Dismount(bot);
 
-        float const lookahead = Cfg("Bot.Approach.HoldLookaheadYd", 10.0f);
-        uint32 const holdMaxMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.HoldMaxMs", 120000)));
-        uint32 const packWaitMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.PackWaitMs", 30000)));
+        float const lookahead = sBotConfig->Approach.HoldLookaheadYd;
+        uint32 const holdMaxMs = uint32(std::max(0, sBotConfig->Approach.HoldMaxMs));
+        uint32 const packWaitMs = uint32(std::max(0, sBotConfig->Approach.PackWaitMs));
         Creature* const blockBy = state.LaneBlocked ? ObjectAccessor::GetCreature(*bot, state.LaneBlockBy) : nullptr;
         // The lane as walked: the cleared way in is the way out (LeaveWaypoint).
         G3D::Vector3 const here(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
@@ -1249,7 +1247,7 @@ namespace
         {
             state.LaneActed = true;
             std::string avoid;
-            int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+            int32 const above = sBotConfig->Target.MaxLevelAbove;
             for (Unit* unit : CreaturesAround(bot, 80.0f))
             {
                 Creature* const c = unit->ToCreature();
@@ -1277,9 +1275,9 @@ namespace
 
 Creature* BotTargetMgr::AvoidCovering(Player* bot, G3D::Vector3 const& from, G3D::Vector3 const& to, float* lineYd)
 {
-    float const margin = Cfg("Bot.Approach.HoldMarginYd", 5.0f);
-    float const patrolMargin = Cfg("Bot.Approach.PatrolMarginYd", 8.0f);
-    int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+    float const margin = sBotConfig->Approach.HoldMarginYd;
+    float const patrolMargin = sBotConfig->Approach.PatrolMarginYd;
+    int32 const above = sBotConfig->Target.MaxLevelAbove;
     float const span = std::max(bot->GetExactDist2d(from.x, from.y), bot->GetExactDist2d(to.x, to.y)) + 60.0f;
     std::vector<G3D::Vector3> const path{ from, to };
     for (Unit* unit : CreaturesAround(bot, std::min(150.0f, span)))
@@ -1311,8 +1309,8 @@ bool BotTargetMgr::LeaveWaypoint(Player* bot, Unit* mover, BotTargetState& state
         StartLeave(bot, state, "seated");
     }
     uint32 const now = getMSTime();
-    float const extra = Cfg("Bot.Approach.LeaveClearYd", 3.0f);
-    uint32 const maxMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.LeaveMaxMs", 60000)));
+    float const extra = sBotConfig->Approach.LeaveClearYd;
+    uint32 const maxMs = uint32(std::max(0, sBotConfig->Approach.LeaveMaxMs));
     Creature* cover = nullptr;
     for (Unit* unit : CreaturesAround(mover, 60.0f))
     {
@@ -1441,7 +1439,7 @@ void BotTargetMgr::Load()
 BotTargetMgr::Block BotTargetMgr::ResolveBlock(Player* bot, BotSituation situation) const
 {
     std::string const strategy = sBotRotationMgr->GetStrategyName(bot);
-    std::string const fallback = sConfigMgr->GetStringDefault("Bot.Rotation.Strategy", "native");
+    std::string const fallback = sBotConfig->Rotation.Strategy;
     uint32 const spec = uint32(bot->GetPrimarySpecialization());
 
     std::lock_guard<std::mutex> lock(_blocksMutex);
@@ -1472,15 +1470,15 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
     // of it) and holds for the rest of the step; a lane that enters no reach plays the step's own situation.
     else if (hints.Approach && hints.HasPoint && !bot->GetVehicleBase() && state.LanePlanned && state.LaneStep == hints.Step
         && ((state.Situation == BotSituation::Approach && state.SituationStep == hints.Step)
-            || (state.LaneEntryYd >= 0.0f && state.LaneEntryYd <= Cfg("Bot.Approach.EntryLeadYd", 25.0f))))
+            || (state.LaneEntryYd >= 0.0f && state.LaneEntryYd <= sBotConfig->Approach.EntryLeadYd)))
         wanted = BotSituation::Approach;
     else if (hints.ObjectiveLeg)
     {
         // The objective-area score: the hunt point's proximity weighs most, an objective in view less.
-        float const pointWeight = Cfg("Bot.Target.Area.PointWeight", 0.7f);
-        float const viewWeight = Cfg("Bot.Target.Area.ViewWeight", 0.3f);
-        float const pointRange = std::max(1.0f, Cfg("Bot.Target.Area.PointRange", 120.0f));
-        float const viewRange = Cfg("Bot.Target.Area.ViewRange", 60.0f);
+        float const pointWeight = sBotConfig->Target.Area.PointWeight;
+        float const viewWeight = sBotConfig->Target.Area.ViewWeight;
+        float const pointRange = std::max(1.0f, sBotConfig->Target.Area.PointRange);
+        float const viewRange = sBotConfig->Target.Area.ViewRange;
 
         if (hints.HasPoint)
             score += pointWeight * std::max(0.0f, 1.0f - bot->GetDistance(hints.X, hints.Y, hints.Z) / pointRange);
@@ -1493,8 +1491,8 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
         if (inView)
             score += viewWeight;
 
-        float const enter = Cfg("Bot.Target.Area.Enter", 0.6f);
-        float const exit = Cfg("Bot.Target.Area.Exit", 0.35f);
+        float const enter = sBotConfig->Target.Area.Enter;
+        float const exit = sBotConfig->Target.Area.Exit;
         // A step that takes one thing and leaves plays grab_and_go where it would play objective_area.
         BotSituation const area = hints.GrabAndGo ? BotSituation::GrabAndGo : BotSituation::ObjectiveArea;
         bool const inArea = state.Situation == area && state.SituationStep == hints.Step;
@@ -1517,7 +1515,7 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
     }
 
     // The minimum dwell keeps the edge from flapping; a new step is classified at once.
-    uint32 const dwell = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.Area.DwellMs", 10000)));
+    uint32 const dwell = uint32(std::max(0, sBotConfig->Target.Area.DwellMs));
     // The approach starts at once - the next yards walk into a reach.
     if (wanted != BotSituation::Approach && state.SituationStep == hints.Step && state.SituationSinceMs && now - state.SituationSinceMs < dwell)
         return;
@@ -1608,7 +1606,7 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
         // again out of combat. A kill step's one elite (a quest's named boss) is the grab itself, and an elite a
         // sticky kill row of the step credits is an objective the target layer fights on the way, not a reason to leave.
         // An elite a kill row of the step's group names is the step's own too.
-        int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+        int32 const above = sBotConfig->Target.MaxLevelAbove;
         bool const solo = !bot->GetGroup();
         bool strong = maxDiff > above;
         auto const objective = [&hints](uint32 entry)
@@ -1697,7 +1695,7 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
             outrun = true;
     }
 
-    if (yards >= Cfg("Bot.Target.Leave.ClearYd", 40.0f) && !melee)
+    if (yards >= sBotConfig->Target.Leave.ClearYd && !melee)
     {
         EndLeaving(bot, state, hints, "clear", now);
         // After the grab the next step plays as usual; a break-off stays held (not counted again) until
@@ -1715,7 +1713,7 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
     }
     state.LeaveMeleeSinceMs = melee ? (state.LeaveMeleeSinceMs ? state.LeaveMeleeSinceMs : now) : 0;
     state.LeaveOutrunSinceMs = outrun ? (state.LeaveOutrunSinceMs ? state.LeaveOutrunSinceMs : now) : 0;
-    uint32 const fightBackMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.Leave.FightBackMs", 8000)));
+    uint32 const fightBackMs = uint32(std::max(0, sBotConfig->Target.Leave.FightBackMs));
     if ((state.LeaveMeleeSinceMs && now - state.LeaveMeleeSinceMs >= fightBackMs)
         || (state.LeaveOutrunSinceMs && now - state.LeaveOutrunSinceMs >= LEAVE_OUTRUN_GRACE_MS))
     {
@@ -1760,7 +1758,7 @@ bool BotTargetMgr::UpdateTravelBreakOff(Player* bot, BotTargetState& state, BotT
     // An attacker the bot must not fight on its way - above `Bot.Target.MaxLevelAbove`, or an elite that is not the
     // step's objective while solo - is walked away from before the bot strikes it: a creature the bot has not damaged
     // gives the chase up at its leash, one it fights it cannot beat.
-    int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+    int32 const above = sBotConfig->Target.MaxLevelAbove;
     bool strong = maxDiff > above;
     auto const objective = [&hints](uint32 entry)
     {
@@ -1851,7 +1849,7 @@ void BotTargetMgr::StartLeaving(Player* bot, BotTargetState& state, BotTargetHin
             state.BreakOffAttackersStep = state.BreakOffStep;
             state.BreakOffAttackers.clear();
         }
-        int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+        int32 const above = sBotConfig->Target.MaxLevelAbove;
         for (Unit* attacker : bot->getAttackers())
         {
             Creature* const creature = attacker && attacker->IsAlive() ? attacker->ToCreature() : nullptr;
@@ -1888,7 +1886,7 @@ void BotTargetMgr::EndLeaving(Player* bot, BotTargetState& state, BotTargetHints
     // goes down the step-failure path now - a break-off that ends in a fight with what the bot must not fight
     // would otherwise spend the step's deaths first.
     if (state.LeaveReason == "break_off" && state.BreakOffStep == hints.Step
-        && state.BreakOffs >= uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Target.Grab.MaxBreakOffs", 2))))
+        && state.BreakOffs >= uint32(std::max(1, sBotConfig->Target.Grab.MaxBreakOffs)))
         state.BreakOffsSpent = true;
     if (state.LeaveReason == "travel_break_off" && state.BreakOffStep == hints.Step && state.BreakOffs >= TRAVEL_MAX_BREAK_OFFS)
         state.BreakOffsSpent = true;
@@ -1896,7 +1894,7 @@ void BotTargetMgr::EndLeaving(Player* bot, BotTargetState& state, BotTargetHints
 
 bool BotTargetMgr::IsCaught(Player* bot, BotTargetState& state, uint32 now) const
 {
-    uint32 const caughtMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.CaughtMs", 6000)));
+    uint32 const caughtMs = uint32(std::max(0, sBotConfig->Target.CaughtMs));
     bool caught = false;
     std::map<ObjectGuid, uint32> melee;
     for (Unit* attacker : bot->getAttackers())
@@ -1937,7 +1935,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     // The last decision's verb, not a substring of its key: a Walk (the approach back-off, the detour, the
     // leave) has an empty target and rule line 0, so its key `s|4||0|block` also held `|0|` and the next 750 ms yielded
     // to the step's own walk toward its point.
-    uint32 const idleMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.IdleDecisionMs", 750)));
+    uint32 const idleMs = uint32(std::max(0, sBotConfig->Target.IdleDecisionMs));
     if (state.Target.IsEmpty() && bot->getAttackers().empty() && !bot->IsInCombat()
         && state.LastFullDecisionMs && now - state.LastFullDecisionMs < idleMs && state.LastDecisionYield)
         return BotTargetDecision();
@@ -1950,7 +1948,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     // The approach lane planner, within Bot.Approach.PlanRangeYd of the step's action point.
     // An approach under way keeps its plan out to half as far again (a fight on the lane's start walks the bot back).
     if (hints.Approach && hints.HasPoint && !bot->GetVehicleBase()
-        && bot->GetExactDist2d(hints.X, hints.Y) <= Cfg("Bot.Approach.PlanRangeYd", 150.0f)
+        && bot->GetExactDist2d(hints.X, hints.Y) <= sBotConfig->Approach.PlanRangeYd
             * (state.LaneEntered && state.LaneStep == hints.Step ? 1.5f : 1.0f))
     {
         // The planner's cost (`BOTPERF approach_plan`; acted = a full plan past the refresh early return).
@@ -2066,7 +2064,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
                     bool keep = bot->GetVictim() == current;
                     if (!keep)
                     {
-                        float const switchYd = Cfg("Bot.Target.SwitchYd", 10.0f);
+                        float const switchYd = sBotConfig->Target.SwitchYd;
                         float const walkCurrent = WalkDistance(bot, current, state, now);
                         // A walk is never shorter than the straight line: a pick that is not that much nearer
                         // on the map is not on the walk either (no path query).
@@ -2084,7 +2082,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
                 {
                     std::string neighbours;
                     uint32 near = 0;
-                    for (Unit* other : CreaturesAround(pick, Cfg("Bot.Target.PackRadius", 10.0f)))
+                    for (Unit* other : CreaturesAround(pick, sBotConfig->Target.PackRadius))
                         if (other != pick && BotAggroMap::IsThreat(other->ToCreature(), bot))
                         {
                             ++near;
@@ -2131,7 +2129,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         {
             toPick = bot->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y);
             back = std::hypot(bot->GetPositionX() - state.LaneStartX, bot->GetPositionY() - state.LaneStartY);
-            run = toPick < back && toPick <= Cfg("Bot.Approach.RunForVehicleYd", 40.0f);
+            run = toPick < back && toPick <= sBotConfig->Approach.RunForVehicleYd;
             // Only where no avoid creature's reach (with the hold margin, and the patrol margin for a patrol, at its current
             // position) covers the vehicle or the run to it: a seated bot cannot fight back (a vehicle with a hostile creature such as Stable Master Kitrik
             // 28683 beside it is a trap). Refused, the bot fights where it is caught, or retreats.
@@ -2183,8 +2181,8 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         bool hazard = false;
         if (!by && (fight || engaging) && !run)
         {
-            int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
-            float const near = Cfg("Bot.Approach.HoldMarginYd", 5.0f) + std::max(0.0f, Cfg("Bot.Approach.FightClearYd", 3.0f))
+            int32 const above = sBotConfig->Target.MaxLevelAbove;
+            float const near = sBotConfig->Approach.HoldMarginYd + std::max(0.0f, sBotConfig->Approach.FightClearYd)
                 + BotAggroMap::STRIKE_SPLASH_YD;
             float best = 0.0f;
             for (Unit* unit : CreaturesAround(bot, 120.0f))
@@ -2209,7 +2207,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         // lands the bot's first strikes there. The step's own walk goes on; an attack on the way is the fight branch's.
         if (hazard && !fight && engaging)
         {
-            float const zone = BotAggroMap::Reach(by, bot) + Cfg("Bot.Approach.HoldMarginYd", 5.0f);
+            float const zone = BotAggroMap::Reach(by, bot) + sBotConfig->Approach.HoldMarginYd;
             if (bot->GetExactDist(by) <= zone || decision.Target->GetExactDist(by) <= zone)
             {
                 if (state.LanePullRefusedBy != decision.Target->GetGUID())
@@ -2227,7 +2225,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             state.LaneBackOffCombat = false;
         if (by && !fight && (decision.Verb == BotTargetDecision::Kind::Hold || decision.Verb == BotTargetDecision::Kind::Yield))
         {
-            float const extra = Cfg("Bot.Approach.HoldMarginYd", 5.0f) + (BotAggroMap::IsPatrol(by) ? Cfg("Bot.Approach.PatrolMarginYd", 8.0f) : 0.0f);
+            float const extra = sBotConfig->Approach.HoldMarginYd + (BotAggroMap::IsPatrol(by) ? sBotConfig->Approach.PatrolMarginYd : 0.0f);
             G3D::Vector3 back;
             if (bot->GetExactDist(by) <= BotAggroMap::Reach(by, bot) + extra && TrailPointOutside(bot, state, by, extra, back)
                 && std::hypot(back.x - bot->GetPositionX(), back.y - bot->GetPositionY()) > 2.0f)
@@ -2254,8 +2252,8 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         // within its own reach.
         else if (by && fight && !run)
         {
-            float const extra = Cfg("Bot.Approach.HoldMarginYd", 5.0f) + (BotAggroMap::IsPatrol(by) ? Cfg("Bot.Approach.PatrolMarginYd", 8.0f) : 0.0f);
-            float const clear = std::max(0.0f, Cfg("Bot.Approach.FightClearYd", 3.0f));
+            float const extra = sBotConfig->Approach.HoldMarginYd + (BotAggroMap::IsPatrol(by) ? sBotConfig->Approach.PatrolMarginYd : 0.0f);
+            float const clear = std::max(0.0f, sBotConfig->Approach.FightClearYd);
             float const zone = BotAggroMap::Reach(by, bot) + extra;
             float const botYd = bot->GetExactDist(by);
             G3D::Vector3 back;
@@ -2388,7 +2386,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             state.UnhitSinceMs = now;
             state.UnhitBestDistance = walk;
         }
-        else if (now - state.UnhitSinceMs >= uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.UnreachableMs", 8000))))
+        else if (now - state.UnhitSinceMs >= uint32(std::max(0, sBotConfig->Target.UnreachableMs)))
         {
             state.Excluded.insert(t->GetGUID());
             BotEvent("Combat", "target", "unreachable").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).Str("name", t->GetName())
@@ -2564,7 +2562,7 @@ void BotTargetMgr::Sample(Player* bot, BotTargetState& state)
         state.DealtSinceMs = state.Samples.empty() ? now : state.Samples.back().Ms;
 
     state.Samples.push_back({ now, state.Dealt, state.Taken });
-    uint32 const window = uint32(std::max(1000, sConfigMgr->GetIntDefault("Bot.Retreat.WindowMs", 5000)));
+    uint32 const window = uint32(std::max(1000, sBotConfig->Retreat.WindowMs));
     while (!state.Samples.empty() && now - state.Samples.front().Ms > window)
         state.Samples.pop_front();
 }
@@ -2578,7 +2576,7 @@ bool BotTargetMgr::ProjectsLoss(Player* bot, BotTargetState const& state, float&
 
     BotTargetState::Sample const& first = state.Samples.front();
     BotTargetState::Sample const& last = state.Samples.back();
-    uint32 const minSpan = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.MinSampleMs", 3000)));
+    uint32 const minSpan = uint32(std::max(0, sBotConfig->Retreat.MinSampleMs));
     uint32 const span = last.Ms - first.Ms;
     if (span < minSpan || span == 0)
         return false;
@@ -2606,8 +2604,8 @@ bool BotTargetMgr::ProjectsLoss(Player* bot, BotTargetState const& state, float&
     // so the kill rate must have been measured (the health floor answers a bot that cannot hurt its
     // attacker at all). A fight the bot outlasts for longer than the horizon is not lost yet either:
     // five seconds of rates are too noisy to abandon a long fight on.
-    float const margin = Cfg("Bot.Retreat.Margin", 1.25f);
-    float const horizon = float(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.HorizonMs", 20000))) / 1000.0f;
+    float const margin = sBotConfig->Retreat.Margin;
+    float const horizon = float(std::max(0, sBotConfig->Retreat.HorizonMs)) / 1000.0f;
     return std::isfinite(timeToDie) && std::isfinite(timeToKill) && timeToDie <= horizon
         && timeToDie * margin < timeToKill;
 }

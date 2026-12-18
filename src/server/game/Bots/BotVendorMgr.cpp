@@ -17,12 +17,12 @@
 
 
 #include "BotVendorMgr.h"
+#include "BotConfig.h"
 #include "BotIds.h"
 #include "BotSteer.h"
 #include "BotLootMgr.h"
 #include "BotEventLog.h"
 #include "CollectionMgr.h"
-#include "Config.h"
 #include "Creature.h"
 #include "CreatureData.h"
 #include "DB2Stores.h"
@@ -215,7 +215,7 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
-    if (!sConfigMgr->GetBoolDefault("Bot.Vendor.Enabled", true))
+    if (!sBotConfig->Vendor.Enabled)
         return false;
 
     uint32 const now = getMSTime();
@@ -284,7 +284,7 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
     // nothing, so it runs ahead of the travel gates below and of UpdateCritical's yak gates: a bot keeps its
     // route mount between steps (and across a relog), and a mounted or flying bot never reaches the yak check.
     if (!bot->IsBeingTeleported() && bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory)
-        <= uint32(sConfigMgr->GetIntDefault("Bot.Vendor.CriticalFreeSlots", 2)))
+        <= uint32(sBotConfig->Vendor.CriticalFreeSlots))
         BotLootMgr::DiscardJunk(bot, "critical");
 
     // The last outdoor ground spot: where a critical bot that finds itself indoors walks back to.
@@ -311,7 +311,7 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
         || bot->IsInFlight() || bot->IsFlying() || !bot->m_taxi.empty() || bot->GetTransport() || bot->GetVehicle())
         return false;
 
-    if (sConfigMgr->GetBoolDefault("Bot.Vendor.Mount.Enabled", true) && UpdateCritical(bot, st, now))
+    if (sBotConfig->Vendor.Mount.Enabled && UpdateCritical(bot, st, now))
         return true;
 
     // No detour inside a dungeon for a bot with no group run there: its stop is a quest's scripted leg at the
@@ -320,9 +320,9 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
     if (bot->GetMap()->IsDungeon() && !bot->GetGroup())
         return false;
 
-    float const range = sConfigMgr->GetFloatDefault("Bot.Vendor.DetourRange", 60.0f);
-    uint32 const repairBelow = sConfigMgr->GetIntDefault("Bot.Vendor.RepairBelowPct", 90);
-    uint32 const sellMin = std::max<uint32>(1, sConfigMgr->GetIntDefault("Bot.Vendor.SellMinItems", 1));
+    float const range = sBotConfig->Vendor.DetourRange;
+    uint32 const repairBelow = sBotConfig->Vendor.RepairBelowPct;
+    uint32 const sellMin = std::max<uint32>(1, sBotConfig->Vendor.SellMinItems);
 
     uint64 repairCost = 0;
     uint64 cheapestRepair = 0;
@@ -547,8 +547,8 @@ void BotVendorMgr::EndSummon(Player* bot, BotState& st, char const* phase, char 
     {
         uint64 cost = 0;
         uint32 const minPct = MinDurabilityPct(bot, cost);
-        stillCritical = minPct <= uint32(sConfigMgr->GetIntDefault("Bot.Vendor.CriticalDurabilityPct", 20))
-            || bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory) <= uint32(sConfigMgr->GetIntDefault("Bot.Vendor.CriticalFreeSlots", 2));
+        stillCritical = minPct <= uint32(sBotConfig->Vendor.CriticalDurabilityPct)
+            || bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory) <= uint32(sBotConfig->Vendor.CriticalFreeSlots);
     }
     st.CriticalBackoffUntilMs = getMSTime() + (done && !stillCritical ? 30000 : CRITICAL_BACKOFF_MS);
     // DoVisit already logged the visit's phase=done; this line is the dismount.
@@ -635,8 +635,8 @@ bool BotVendorMgr::UpdateCritical(Player* bot, BotState& st, uint32 now)
         || bot->GetVehicleKit() || bot->GetMap()->Instanceable() || bot->IsMounted())
         return false;
 
-    uint32 const critPct = sConfigMgr->GetIntDefault("Bot.Vendor.CriticalDurabilityPct", 20);
-    uint32 const critFree = sConfigMgr->GetIntDefault("Bot.Vendor.CriticalFreeSlots", 2);
+    uint32 const critPct = sBotConfig->Vendor.CriticalDurabilityPct;
+    uint32 const critFree = sBotConfig->Vendor.CriticalFreeSlots;
     uint64 repairCost = 0, cheapest = 0;
     uint32 const minPct = MinDurabilityPct(bot, repairCost, &cheapest);
     uint32 const freeSlots = bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory);

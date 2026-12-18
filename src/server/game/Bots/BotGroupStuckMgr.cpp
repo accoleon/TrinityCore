@@ -16,13 +16,13 @@
  */
 
 #include "BotGroupStuckMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
-#include "Config.h"
 #include "DatabaseEnv.h"
 #include "Group.h"
 #include "Log.h"
@@ -44,21 +44,6 @@ namespace
     /// three seconds is the shortest cadence that keeps the watchdog cheap.
     constexpr uint32 BOT_GROUP_STUCK_SCAN_INTERVAL_MS = 3000;
 
-    /// The window the party has to stand still (as a whole) before its standing
-    /// still means anything: shorter and a party mid-fight, mid-loot or mid-pull
-    /// reads as stuck.
-    constexpr int32 BOT_GROUP_STUCK_WINDOW_SECONDS = 20;
-    /// How far the party's centroid may drift before it counts as *having moved* -
-    /// which re-anchors the window. Below this a party shuffling in place is still
-    /// standing still.
-    constexpr float BOT_GROUP_STUCK_MOVE_YARDS = 12.0f;
-    /// The spread (max member distance from the centroid) below which a party is
-    /// "together" for the idle classification.
-    constexpr float BOT_GROUP_STUCK_COHERE_YARDS = 30.0f;
-    /// The distance from the centroid beyond which a member counts as separated
-    /// from the party - the stranded/split threshold, and the tank-forward
-    /// threshold.
-    constexpr float BOT_GROUP_STUCK_SPLIT_YARDS = 45.0f;
 
     float Distance(float ax, float ay, float az, float bx, float by, float bz)
     {
@@ -140,7 +125,7 @@ void BotGroupStuckMgr::Load()
 void BotGroupStuckMgr::Update(uint32 now)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::GroupStuckUpdate);
-    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.GroupStuck.Enabled", true))
+    if (!sBotConfig->Dungeon.GroupStuck.Enabled)
         return;
 
     if (_lastScanMs && getMSTimeDiff(_lastScanMs, now) < BOT_GROUP_STUCK_SCAN_INTERVAL_MS)
@@ -149,16 +134,16 @@ void BotGroupStuckMgr::Update(uint32 now)
 
     // Read the knobs live each scan so an operator can widen or narrow the window
     // without a restart.
-    float const moveYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.GroupStuck.MoveYards", BOT_GROUP_STUCK_MOVE_YARDS));
-    float const cohereYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.GroupStuck.CohereYards", BOT_GROUP_STUCK_COHERE_YARDS));
-    float const splitYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.GroupStuck.SplitYards", BOT_GROUP_STUCK_SPLIT_YARDS));
-    uint32 const windowSeconds = uint32(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Dungeon.GroupStuck.WindowSeconds", BOT_GROUP_STUCK_WINDOW_SECONDS), 1, 86400));
+    float const moveYards = std::max(0.0f, sBotConfig->Dungeon.GroupStuck.MoveYards);
+    float const cohereYards = std::max(0.0f, sBotConfig->Dungeon.GroupStuck.CohereYards);
+    float const splitYards = std::max(0.0f, sBotConfig->Dungeon.GroupStuck.SplitYards);
+    uint32 const windowSeconds = uint32(std::clamp<int32>(sBotConfig->Dungeon.GroupStuck.WindowSeconds, 1, 86400));
     uint32 const windowMs = windowSeconds * 1000;
 
     // The widen: a fightable attacker farther than the
     // party's pull range is not progress, so it no longer resets the window. The
     // existing pull key, read live like the rest (never a new one).
-    float const pullRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", 60.0f);
+    float const pullRange = sBotConfig->Dungeon.PullRange;
 
     // Step 1: bucket every grouped bot on a dungeon map - *all* of them, not only
     // the runs BotDungeonMgr drives (Voidspark's own bucketing, so a human premade

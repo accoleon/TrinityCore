@@ -16,10 +16,10 @@
  */
 
 #include "BotEncounterReport.h"
+#include "BotConfig.h"
 #include "BotEventLog.h"
 #include "BotLfgMgr.h"
 #include "BotRotationMgr.h"
-#include "Config.h"
 #include "Creature.h"
 #include "DB2Stores.h"
 #include "Group.h"
@@ -780,7 +780,7 @@ namespace
 
 void BotEncounterReport::Load()
 {
-    g_enabled = sConfigMgr->GetBoolDefault("Bot.EncounterReport.Enabled", true);
+    g_enabled = sBotConfig->EncounterReport.Enabled;
     TC_LOG_INFO("server.loading", "BotEncounterReport: {} (Bot.EncounterReport.Enabled)", g_enabled ? "on" : "off");
 }
 

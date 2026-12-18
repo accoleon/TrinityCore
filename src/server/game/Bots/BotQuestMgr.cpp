@@ -20,6 +20,7 @@
 // BotQuestMgrActions.cpp, BotQuestMgrUse.cpp; their shared helpers: BotQuestMgrInternal.h.
 
 #include "GitRevision.h"
+#include "BotConfig.h"
 #include "BotQuestMgr.h"
 #include "BotAI.h"
 #include "BotPoolMgr.h"
@@ -316,7 +317,6 @@ namespace
     char const* const STOP_TALK_NO_NPC = "talk_no_npc";
     char const* const STOP_BOUND_TALK_CREDITS_NOTHING = "bound_talk_credits_nothing";
     char const* const STOP_DING_NO_LEVEL = "ding_no_level";
-    constexpr uint32 GRIND_BUDGET_MIN_DEFAULT = 30;
     /// How long the grind may find no killable mob (all dead, respawning) before that is the
     /// `level_grind_failed` stop.
     constexpr uint32 GRIND_NO_MOB_GRACE_MS = 60 * IN_MILLISECONDS;
@@ -1745,7 +1745,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     if (!bot || !bot->IsInWorld())
         return;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Enabled", true))
+    if (!sBotConfig->Questing.Enabled)
         return;
 
     uint32 const now = getMSTime();
@@ -2427,7 +2427,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     // `StepInteractionTimeout` (all of it tunable at runtime, `.reload config`, in seconds), read here and
     // by the phase hand-over's log. The walk to the step's target is charged to
     // the travel clock below instead.
-    uint32 const travelTimeout = ConfigSecondsToMs("Bot.Questing.TravelTimeout", TRAVEL_STEP_TIMEOUT_MS / 1000);
+    uint32 const travelTimeout = ConfigSecondsToMs(sBotConfig->Questing.TravelTimeout);
     uint32 const timeout = StepInteractionTimeout(bot, step);
 
     // The interaction clock of the step's two budgets (see State::BudgetPhase):
@@ -3658,8 +3658,8 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
     std::string const& gate)
 {
     uint32 const now = getMSTime();
-    float const radius = std::max(10.0f, sConfigMgr->GetFloatDefault("Bot.Questing.GrindRadius", GRIND_RADIUS_DEFAULT));
-    uint32 const budgetMin = uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Questing.GrindBudget", int32(GRIND_BUDGET_MIN_DEFAULT))));
+    float const radius = std::max(10.0f, sBotConfig->Questing.GrindRadius);
+    uint32 const budgetMin = uint32(std::max(1, sBotConfig->Questing.GrindBudget));
 
     if (state.GrindStep != state.Step)
     {
@@ -4031,7 +4031,7 @@ void BotQuestMgr::CloseRetreat(Player* bot, char const* endedBy)
             ++attackers;
     BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
         .Str("ended_by", endedBy).UInt("ms", getMSTime() - state.RetreatStartMs).Real("hp", bot->IsAlive() ? bot->GetHealthPct() : 0.0f)
-        .Real("recover_pct", sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT))
+        .Real("recover_pct", sBotConfig->Retreat.RecoverPct)
         .UInt("attackers", attackers).Bool("in_combat", bot->IsInCombat()).Emit();
     state.RetreatActive = false;
 }
@@ -4197,8 +4197,8 @@ void BotQuestMgr::TrackProgress(Player* bot, State& state, uint32 now)
         state.CursorDirty = true;
     }
 
-    uint32 const levelLimit = uint32(std::max<int32>(0, sConfigMgr->GetIntDefault("Bot.Problems.LevelStallMinutes", 60)));
-    uint32 const stepLimit = uint32(std::max<int32>(0, sConfigMgr->GetIntDefault("Bot.Problems.StepDwellMinutes", 20)));
+    uint32 const levelLimit = uint32(std::max<int32>(0, sBotConfig->Problems.LevelStallMinutes));
+    uint32 const stepLimit = uint32(std::max<int32>(0, sBotConfig->Problems.StepDwellMinutes));
     uint32 const levelMin = (played - std::min(played, state.LevelPlayedS)) / 60;
     uint32 const dwellMin = (played - std::min(played, state.StepPlayedS)) / 60;
     bool const levelStalled = levelLimit && levelMin > levelLimit;
@@ -4231,8 +4231,8 @@ void BotQuestMgr::TrackProgress(Player* bot, State& state, uint32 now)
 
 std::vector<BotQuestMgr::StuckInfo> BotQuestMgr::GetStuckInfos(uint32& levelLimitMin, uint32& stepLimitMin) const
 {
-    levelLimitMin = uint32(std::max<int32>(0, sConfigMgr->GetIntDefault("Bot.Problems.LevelStallMinutes", 60)));
-    stepLimitMin = uint32(std::max<int32>(0, sConfigMgr->GetIntDefault("Bot.Problems.StepDwellMinutes", 20)));
+    levelLimitMin = uint32(std::max<int32>(0, sBotConfig->Problems.LevelStallMinutes));
+    stepLimitMin = uint32(std::max<int32>(0, sBotConfig->Problems.StepDwellMinutes));
     std::vector<StuckInfo> out;
     uint32 const now = getMSTime();
     std::lock_guard<std::mutex> lock(_stuckMutex);
@@ -5895,7 +5895,7 @@ void BotQuestMgr::ClearHuntPoints(State& state)
 BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& state, BotGuideStep const& step, uint32 questId,
     uint32 entry, uint32 first, uint32 end)
 {
-    if (sConfigMgr->GetIntDefault("Bot.Quest.HuntPoints", 1) == 0 || !state.Route)
+    if (sBotConfig->Quest.HuntPoints == 0 || !state.Route)
         return HuntRotation::Off;
 
     constexpr float HUNT_POINT_MERGE_YD = 30.0f;    // the compiler's de-duplication distance

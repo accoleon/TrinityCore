@@ -17,6 +17,7 @@
 // BotRotationMgr: the rotation DSL walk (RunDslRotation), derived spells and the conjure log.
 
 #include "BotRotationMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -36,7 +37,6 @@
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
 #include "CellImpl.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
 #include "Group.h"
@@ -377,7 +377,7 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
     // `Bot.Rotation.Debug`: one line per (bot, derived spell, level) - the level resets the
     // throttle with the answer, since a level-up can move the resolved id. This is what makes the
     // per-class matrix provable from the log without a single fight.
-    if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
+    if (sBotConfig->Rotation.Debug
         && SkipLogOnce(bot, 0xF0000030u | uint8(spell)))
         BotEvent("Combat", "rotation", "derived_spell").Bot(bot).Str("derived", DerivedSpellName(spell)).UInt("resolved", resolved).Emit();
 
@@ -1064,7 +1064,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (areaRadius > 0.0f)
             {
                 BotPerf::Scope const hazardScope(BotPerf::Id::RotationStrikeHazard);
-                int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+                int32 const above = sBotConfig->Target.MaxLevelAbove;
                 std::list<Creature*> around;
                 Trinity::AllWorldObjectsInRange check(centre, areaRadius + 60.0f);
                 Trinity::CreatureListSearcher searcher(centre, around, check);
@@ -1187,7 +1187,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 
         // Take the claim here, immediately before the cast is issued - never on a mere predicate
         // evaluation. A cast the core then refuses releases it below, so a backup can still kick.
-        bool const interruptClaimEnabled = sConfigMgr->GetBoolDefault("Bot.Rotation.InterruptClaim", true);
+        bool const interruptClaimEnabled = sBotConfig->Rotation.InterruptClaim;
         bool const kickWasAssigned = interruptCast && AssignedKickCaster(bot) == castTarget;
         // An instance with a controller records the kick on its order board at SPELL_CAST_OK (`FireKickOrder`).
         bool const kickOrders = interruptCast && KickOrdersControlled(castTarget);
@@ -1199,7 +1199,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // Other bots then log `interrupt-claim-skip`, the claim is freed as `kick-missed` after the
         // grace, and a backup really casts on the same cast instance.
         if (interruptCast && interruptClaimEnabled
-            && sConfigMgr->GetBoolDefault("Bot.Debug.InterruptClaimMiss", false)
+            && sBotConfig->Debug.InterruptClaimMiss
             && sBotRotationMgr->InterruptInjectMiss(interruptCastId, interruptRemainingMs))
         {
             sBotRotationMgr->MarkInterruptClaimKicked(castTarget);

@@ -289,7 +289,7 @@ bool BotDungeonMgr::TankLeftGather(Player const* bot, Run const& run) const
         return false;
     if (tank->GetMap() != bot->GetMap())
         return true;
-    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+    float const radius = std::max(0.0f, sBotConfig->Dungeon.PartyGatherRadius);
     if (bot->GetExactDist2d(tank) > radius)
         return true;
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
@@ -370,7 +370,7 @@ bool BotDungeonMgr::ConjureHolds(Player* bot, Run& run, uint32 now, bool movemen
     if (pending.empty())
         return false;
 
-    uint32 const boundMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.ConjureHoldSeconds", 30))) * 1000u;
+    uint32 const boundMs = uint32(std::max(0, sBotConfig->Dungeon.ConjureHoldSeconds)) * 1000u;
     if (!boundMs)
         return false;
 

@@ -17,6 +17,7 @@
 // BotRotationMgr: cast verification, the observed cancels, misses and heals, and recent damage.
 
 #include "BotRotationMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -36,7 +37,6 @@
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
 #include "CellImpl.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
 #include "Group.h"
@@ -485,7 +485,7 @@ void BotRotationMgr::NoteSpellCancel(Spell const* spell, SpellCastResult result)
         spell->GetTimer(), spell->GetCastTime(), uint8(BotCastCancelScope::CurrentSite()),
         BotCastCancelScope::CurrentBySpell(), bot->isMoving(), getMSTime(), !bot->IsAlive() };
 
-    if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) && record.CastMs > 0)
+    if (sBotConfig->Rotation.Debug && record.CastMs > 0)
         BotEvent("Combat", "rotation", "cast_cancelled").Bot(bot).UInt("spell", record.SpellId).Str("cancel_site", BotCastCancelSiteName(record.Site))
             .Str("result", SpellCastResultName(result) ? std::string(SpellCastResultName(result)) : std::to_string(uint32(result)))
             .UInt("left_ms", record.LeftMs).UInt("cast_ms", record.CastMs).Bool("moving", record.Moving).UInt("by_spell", record.BySpell).Emit();

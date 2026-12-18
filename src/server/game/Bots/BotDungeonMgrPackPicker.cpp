@@ -19,15 +19,9 @@
 
 namespace
 {
-    // Bot.Dungeon.BossRoomClearRange's default: the trash around a boss head that is pulled before it.
-    constexpr float BOT_DUNGEON_BOSS_ROOM_CLEAR_RANGE = 40.0f;
     /// A creature out of the puller's sight is on the walk's way while the puller stands within its harmful aura's
     /// radius plus this.
     constexpr float BOT_DUNGEON_HAZARD_AURA_WAY_YD = 5.0f;
-    /// How close other living creatures have to stand to count as *one* pack
-    /// with the candidate - the cluster the pull drags in (social aggro and the
-    /// party's own AoE spread over about this much).
-    constexpr float BOT_DUNGEON_PACK_RADIUS = 12.0f;
     /// The engagement gate's rule, applied to a dungeon pack: the candidate plus
     /// how many of its neighbours the party takes on at once. Above this the
     /// cluster is left alone and the next-nearest eligible one is picked, which
@@ -37,9 +31,6 @@ namespace
     /// `Bot.Dungeon.PackRadius = 12` a boss's whole room is one cluster, so a
     /// refusal at a small cap would skip every room and no boss would be reached.
     /// Passing over a dense cluster is the density gate's business.
-    /// The default is 0: the pack is the whole linked group
-    /// (`LinkedPack`), because a trimmed pack is not what the pull fights.
-    constexpr int32 BOT_DUNGEON_MAX_PACK = 0;
     /// How far around a head (a guide target, or the head `PickNextPack` chose,
     /// whatever its distance from the puller) the pack pool is gathered, for the
     /// creatures its one assistance hop can reach (`PackRadius` + the core's
@@ -62,12 +53,6 @@ namespace
     ///     Pack sizes 7-11 are the honest trash clusters and the boss rooms
     ///     (Randolph Moloch's room is 7, Hogger's 6), 13-14 the blobs a run should
     ///     not open on. 12 is the top of that honest range.
-    ///   * `BOT_DUNGEON_PULL_MIN_HEALTH_PCT` - the puller's own health floor (the
-    ///     reference's 35 %): a hurt party does not open on a fresh room.
-    /// The engaged cap is 1: one pack at a time. Above 1 the next pull would open
-    /// while creatures of the last fight are still on the party. At 1 a creature still fighting the party is the next
-    /// pull, and the walk and the route wait for it (`UpdatePuller`).
-    constexpr int32 BOT_DUNGEON_PULL_MAX_ENGAGED = 1;
     /// How close the end of the puller's path has to come to a
     /// candidate, beyond its melee range, for the candidate to count as one the
     /// puller can walk to. The pathfinder returns a partial path
@@ -111,15 +96,6 @@ namespace
     /// How many times one pick may move to the group its path passes
     /// before the candidate is given up for this tick.
     constexpr uint32 BOT_DUNGEON_PATH_HOPS = 3;
-    constexpr int32 BOT_DUNGEON_PULL_MAX_NEARBY = 12;
-    constexpr int32 BOT_DUNGEON_PULL_MIN_HEALTH_PCT = 35;
-    /// How many of the nearest candidates of a pack pick are probed with the
-    /// core's own pathfinder before the pull commits. The nearest creature is not
-    /// always one the party can walk to: in an instance the floor above the
-    /// entrance is a dozen yards away and twenty-three up, and a pack on a ledge
-    /// no path reaches is a pull the puller would walk into a wall for. The probe
-    /// is one A* per candidate, so only the nearest few are tested.
-    constexpr int32 BOT_DUNGEON_PACK_PROBES = 8;
 
     /// The per-reason key a pull refusal is counted under (the density gate's three caps, by its own words).
     char const* PullRefusalKey(std::string const& why)
@@ -310,10 +286,10 @@ namespace
 BotDungeonMgr::PullDensity BotDungeonMgr::MeasurePullDensity(Player* bot, Run const& run) const
 {
     PullDensity density;
-    density.MaxEngaged = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PullMaxEngaged", BOT_DUNGEON_PULL_MAX_ENGAGED)));
-    density.MaxNearby = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PullMaxNearby", BOT_DUNGEON_PULL_MAX_NEARBY)));
-    density.MinHealthPct = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullMinHealthPct", float(BOT_DUNGEON_PULL_MIN_HEALTH_PCT)));
-    density.Radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PackRadius", BOT_DUNGEON_PACK_RADIUS));
+    density.MaxEngaged = uint32(std::max(0, sBotConfig->Dungeon.PullMaxEngaged));
+    density.MaxNearby = uint32(std::max(0, sBotConfig->Dungeon.PullMaxNearby));
+    density.MinHealthPct = std::max(0.0f, sBotConfig->Dungeon.PullMinHealthPct);
+    density.Radius = std::max(0.0f, sBotConfig->Dungeon.PackRadius);
     density.HealthPct = bot->GetHealthPct();
 
     // Live engagement: what is *already* fighting the party, read from the
@@ -438,8 +414,8 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     if (range <= 0.0f)
         return nullptr;
 
-    float const packRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PackRadius", BOT_DUNGEON_PACK_RADIUS));
-    uint32 const maxPack = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.MaxPackSize", BOT_DUNGEON_MAX_PACK)));
+    float const packRadius = std::max(0.0f, sBotConfig->Dungeon.PackRadius);
+    uint32 const maxPack = uint32(std::max(0, sBotConfig->Dungeon.MaxPackSize));
 
     // Where the pull is searched from: a human in the party is the centre of it -
     // the puller must not drag the party away from her - and otherwise it is the
@@ -522,7 +498,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     // in: `Bot.Dungeon.MaxPackSize` now *bounds* the members this pull commits to
     // (nearest first) rather than refusing the pull, and the pass-over decision is
     // the density gate's (`PullDensity`), taken per candidate below.
-    uint32 const probes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PackProbes", BOT_DUNGEON_PACK_PROBES)));
+    uint32 const probes = uint32(std::max(0, sBotConfig->Dungeon.PackProbes));
 
     // Nearest first: the pull is the closest eligible pack the puller can
     // actually walk to, so the near candidates are the ones worth probing.
@@ -1166,8 +1142,8 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
     bool const waitSpent = run.PatrolWaitTotalSinceMs
         && getMSTimeDiff(run.PatrolWaitTotalSinceMs, now) >= 2 * BOT_DUNGEON_PATROL_WAIT_MAX_MS;
 
-    float const packRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PackRadius", BOT_DUNGEON_PACK_RADIUS));
-    uint32 const maxPack = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.MaxPackSize", BOT_DUNGEON_MAX_PACK)));
+    float const packRadius = std::max(0.0f, sBotConfig->Dungeon.PackRadius);
+    uint32 const maxPack = uint32(std::max(0, sBotConfig->Dungeon.MaxPackSize));
     float const linkPoolRadius = std::max(packRadius, BOT_DUNGEON_LINK_POOL_YARDS);
     float const assistRadius = sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS);
 
@@ -1394,8 +1370,8 @@ void BotDungeonMgr::DropUnreachableMembers(Player* bot, Run& run, Creature* head
 
 bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const
 {
-    float const packRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PackRadius", BOT_DUNGEON_PACK_RADIUS));
-    uint32 const maxPack = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.MaxPackSize", BOT_DUNGEON_MAX_PACK)));
+    float const packRadius = std::max(0.0f, sBotConfig->Dungeon.PackRadius);
+    uint32 const maxPack = uint32(std::max(0, sBotConfig->Dungeon.MaxPackSize));
 
     // The pool the linked pack is drawn from reaches past the pack
     // radius, so the assistance hop from the pack's edge is still in it.
@@ -1735,7 +1711,7 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
     PullDensity const& density, std::vector<ObjectGuid>& outPack, bool& refused)
 {
     refused = false;
-    float const range = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.BossRoomClearRange", BOT_DUNGEON_BOSS_ROOM_CLEAR_RANGE));
+    float const range = std::max(0.0f, sBotConfig->Dungeon.BossRoomClearRange);
     if (range <= 0.0f)
         return nullptr;
 
@@ -1817,7 +1793,7 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
         return bot->GetDistance(left) < bot->GetDistance(right);
     });
 
-    uint32 const probes = std::max<uint32>(1, uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PackProbes", BOT_DUNGEON_PACK_PROBES))));
+    uint32 const probes = std::max<uint32>(1, uint32(std::max(0, sBotConfig->Dungeon.PackProbes)));
     uint32 probed = 0;
     for (Unit* unit : found)
     {
@@ -1881,8 +1857,8 @@ Creature* BotDungeonMgr::PickBossRoomTrashAhead(Player* bot, Run& run, BotGuideS
     if (!step.NpcId || step.Action != BotGuideAction::Kill)
         return nullptr;
 
-    float const roomRange = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.BossRoomClearRange", BOT_DUNGEON_BOSS_ROOM_CLEAR_RANGE));
-    float const walkClearRange = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WalkClearRange", BOT_DUNGEON_WALK_CLEAR_RANGE));
+    float const roomRange = std::max(0.0f, sBotConfig->Dungeon.BossRoomClearRange);
+    float const walkClearRange = std::max(0.0f, sBotConfig->Dungeon.WalkClearRange);
     if (roomRange <= 0.0f)
         return nullptr;
 
@@ -1917,7 +1893,7 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, Run& run, BotGuideStep con
     if (!step.NpcId)
         return nullptr;
 
-    float const range = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
+    float const range = std::max(0.0f, sBotConfig->Dungeon.PullRange);
     float const anchorX = step.HasWorldCoordinate ? step.WorldX : bot->GetPositionX();
     float const anchorY = step.HasWorldCoordinate ? step.WorldY : bot->GetPositionY();
 
@@ -1959,7 +1935,7 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, Run& run, BotGuideStep con
         return bot->GetDistance(left) < bot->GetDistance(right);
     });
 
-    uint32 const probes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PackProbes", BOT_DUNGEON_PACK_PROBES)));
+    uint32 const probes = uint32(std::max(0, sBotConfig->Dungeon.PackProbes));
     uint32 probed = 0;
     for (Unit* unit : found)
     {

@@ -2,9 +2,9 @@
  * Player bots (local/out-of-tree), see BotFightMgr.h.
  */
 #include "BotFightMgr.h"
+#include "BotConfig.h"
 #include "BotAI.h"
 #include "BotRotationMgr.h"
-#include "Config.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
 #include "Formulas.h"
@@ -84,11 +84,11 @@ float BotFightMgr::Pressure(Fight const& f) const
 
 void BotFightMgr::ReloadConfig()
 {
-    _record.store(sConfigMgr->GetBoolDefault("Bot.Fight.Record", true, true), std::memory_order_relaxed);
-    _gapStep.store(sConfigMgr->GetFloatDefault("Bot.Fight.LevelGapStep", 0.15f, true), std::memory_order_relaxed);
-    _eliteMult.store(sConfigMgr->GetFloatDefault("Bot.Fight.EliteMult", 2.5f, true), std::memory_order_relaxed);
-    _rareMult.store(sConfigMgr->GetFloatDefault("Bot.Fight.RareMult", 1.5f, true), std::memory_order_relaxed);
-    _greyWeight.store(sConfigMgr->GetFloatDefault("Bot.Fight.GreyWeight", 0.25f, true), std::memory_order_relaxed);
+    _record.store(sBotConfig->Fight.Record, std::memory_order_relaxed);
+    _gapStep.store(sBotConfig->Fight.LevelGapStep, std::memory_order_relaxed);
+    _eliteMult.store(sBotConfig->Fight.EliteMult, std::memory_order_relaxed);
+    _rareMult.store(sBotConfig->Fight.RareMult, std::memory_order_relaxed);
+    _greyWeight.store(sBotConfig->Fight.GreyWeight, std::memory_order_relaxed);
 }
 
 uint8 BotFightMgr::Bucket(float pressure)

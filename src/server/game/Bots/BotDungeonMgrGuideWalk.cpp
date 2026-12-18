@@ -39,21 +39,6 @@ namespace
     /// lasts.
     constexpr uint32 BOT_DUNGEON_GUIDE_WALK_RELOG_MS = 20000;
 
-    /// How far from the run's own entrance a guide step's point
-    /// may lie before the run calls it *not in this instance* and skips it
-    /// (`Bot.Dungeon.GuideStepMaxDistanceYards`). Over every compiled dungeon guide, the largest entrance-to-step
-    /// distance whose point is inside its own map's content is 1958 yd
-    /// (Naxxramas, map 533, whose instance is 1260 x 2326 yd), so the honest
-    /// in-instance walks stay below ~2000; the bad rows this guard rejects sit at
-    /// 2363 yd for the Wailing Caverns rows (the guide's percentages resolved
-    /// against the Barrens' own map rectangle instead of the instance's) and 3946-4130 for Maraudon's. 2200 is the round number inside
-    /// that window [1958, 2363]: 242 yd above the largest legitimate walk,
-    /// 163 yd below the bad rows. It is a sanity bound,
-    /// not a localisation: a step the party is genuinely meant to walk that far
-    /// is out of this instance's league, and the run moves on instead of crossing
-    /// the map.
-    constexpr int32 BOT_DUNGEON_GUIDE_MAX_DISTANCE_YARDS = 2200;
-
     /// Whether the run can *act on* a guide row: it has a point to walk to, or it
     /// is a `kill`. The guide's own quest interactions (`talk`/`accept`/`turnin`
     /// - the run does not take the guide's quests), a `click` row with no object
@@ -640,7 +625,7 @@ bool BotDungeonMgr::GuideStepInsideInstance(Run const& run, BotGuideStep const& 
         return false;
     }
 
-    float const maxYards = float(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideStepMaxDistanceYards", BOT_DUNGEON_GUIDE_MAX_DISTANCE_YARDS)));
+    float const maxYards = float(std::max(0, sBotConfig->Dungeon.GuideStepMaxDistanceYards));
     if (!maxYards || yardsSq <= maxYards * maxYards)
         return true;
 
@@ -829,7 +814,7 @@ void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& 
         // A waypoint the walk clear has not cleared round is not skipped: a fight that dragged the puller on past it
         // leaves what stands in sight of it unpulled. The puller walks back to it and the walk clear picks it there;
         // the waypoint's own arrival still advances the path, so a creature the walk clear refuses holds nothing.
-        float const walkClearRange = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WalkClearRange", BOT_DUNGEON_WALK_CLEAR_RANGE));
+        float const walkClearRange = std::max(0.0f, sBotConfig->Dungeon.WalkClearRange);
         if (passedTo != UINT32_MAX && walkClearRange > 0.0f)
             for (uint32 k = run.GuidePathIdx; k < std::min(passedTo, count); ++k)
             {
@@ -955,7 +940,7 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
 
     // A live fightable spawn of the named creature within the pull range of the guide's point keeps the point:
     // the guide's own target search finds it there.
-    float const range = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
+    float const range = std::max(0.0f, sBotConfig->Dungeon.PullRange);
     InstanceMap* const anchorInstanceMap = map->ToInstanceMap();
     InstanceScript* const anchorInstance = anchorInstanceMap ? anchorInstanceMap->GetInstanceScript() : nullptr;
     // A boss of an encounter in progress anchors the step while it stands untargetable between its phases (The
@@ -1080,7 +1065,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
 
     // The step's `path` waypoints are walked first, in idx order (AdvanceGuidePath moves past the ones
     // reached or skipped); the walk below heads for the next one, else for the step's own point.
-    uint32 const walkTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideWalkTimeoutSeconds", BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS))) * 1000u;
+    uint32 const walkTimeoutMs = uint32(std::max(0, sBotConfig->Dungeon.GuideWalkTimeoutSeconds)) * 1000u;
     AdvanceGuidePath(bot, run, step, now, walkTimeoutMs);
     BotGuideStep const& target = GuideWalkTarget(run, step);
     bool const toWaypoint = &target != &step;
@@ -1174,7 +1159,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
 
 bool BotDungeonMgr::RouteFallbackEnabled()
 {
-    return sConfigMgr->GetBoolDefault("Bot.Dungeon.Route.Enabled", true);
+    return sBotConfig->Dungeon.Route.Enabled;
 }
 
 char const* BotDungeonMgr::RouteRowOutsideWing(Player* bot, BotInstanceRoutePoint const& row) const
@@ -1465,7 +1450,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
         run.RouteProgressMs = now ? now : 1;
     }
 
-    uint32 const walkTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideWalkTimeoutSeconds", BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS))) * 1000u;
+    uint32 const walkTimeoutMs = uint32(std::max(0, sBotConfig->Dungeon.GuideWalkTimeoutSeconds)) * 1000u;
     if (walkTimeoutMs && run.RouteProgressMs && now - run.RouteProgressMs >= walkTimeoutMs)
     {
         RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "anchor_gave_up").Str("anchor", label)
@@ -1579,7 +1564,7 @@ void BotDungeonMgr::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player
     if (!group)
         return;
 
-    bool const chat = sConfigMgr->GetBoolDefault("Bot.Dungeon.GuideChat", true);
+    bool const chat = sBotConfig->Dungeon.GuideChat;
 
     // One speaker per role, chosen once per step: the first member of the party
     // holding it (see `PickGuideSpeaker`).

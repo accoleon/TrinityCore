@@ -16,6 +16,7 @@
  */
 
 #include "BotSteer.h"
+#include "BotConfig.h"
 #include "BotEncounter.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
@@ -47,7 +48,6 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include "VehicleDefines.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include <algorithm>
 #include <cstring>
@@ -2169,7 +2169,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
         G3D::Vector3 const end = path.back();
         bool const land = AirOnSurface(map, ps, end.x, end.y, end.z);
-        float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), 0.5f);
+        float const flySpeed = std::max(sBotConfig->Travel.Flight.Speed, 0.5f);
         float const pathLen = PathLength(path);
         uint32 const points = uint32(path.size());
         // The air leg ends before a closed door it would cross.
@@ -4074,7 +4074,7 @@ float BotSteer::GroundSnapZ(Map* map, PhaseShift const& ps, float x, float y, fl
 void BotSteer::KeepOnSurface(Player* bot)
 {
     // The Travel.surface.under diagnostic only: every probe below is skipped unless Bot.Questing.Debug is on.
-    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
+    if (!sBotConfig->Questing.Debug)
         return;
     BotPerf::Scope const perfScope(BotPerf::Id::KeepOnSurface);
     if (OpenSurfaceWindows.load(std::memory_order_relaxed))

@@ -16,13 +16,13 @@
  */
 
 #include "BotQuestMgr.h"
+#include "BotConfig.h"
 #include "BotLootMgr.h"
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"
 #include "BotGearMgr.h"
 #include "BotRotationMgr.h"
 #include "BotEventLog.h"
-#include "Config.h"
 #include "Creature.h"
 #include "GameObject.h"
 #include "Item.h"
@@ -62,7 +62,7 @@ bool BotLootMgr::LootCreature(Player* bot, Creature* creature)
     if (!bot || !creature || !bot->IsInWorld() || !bot->IsAlive())
         return false;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Loot.Enabled", true))
+    if (!sBotConfig->Loot.Enabled)
         return false;
 
     bool lootedAnything = false;
@@ -109,7 +109,7 @@ bool BotLootMgr::LootCreatures(Player* bot, std::vector<Creature*> const& corpse
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Loot.Enabled", true))
+    if (!sBotConfig->Loot.Enabled)
         return false;
 
     // The core's area loot opens the clicked corpse and up to 49 more; with it off, one.
@@ -160,7 +160,7 @@ bool BotLootMgr::LootGameObject(Player* bot, GameObject* go, std::string* why)
     if (!bot || !go || !bot->IsInWorld() || !bot->IsAlive())
         return refuse("not_in_world");
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Loot.Enabled", true))
+    if (!sBotConfig->Loot.Enabled)
         return refuse("loot_disabled");
 
     // The gate a client's CMSG_GAMEOBJ_USE goes through: same map, same phase
@@ -271,7 +271,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
 
     // Money first - it never needs inventory space. Going through the normal
     // handler keeps group money sharing and criteria intact.
-    if (sConfigMgr->GetBoolDefault("Bot.Loot.Money", true) && loot.gold)
+    if (sBotConfig->Loot.Money && loot.gold)
     {
         WorldPackets::Loot::LootMoney packet((WorldPacket(CMSG_LOOT_MONEY)));
         bot->GetSession()->HandleLootMoneyOpcode(packet);
@@ -297,7 +297,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
         if (lootItem->type == LootItemType::Item)
         {
             // An item the bot can neither sell, use nor quest with is not taken; it stays for a real player.
-            if (sConfigMgr->GetBoolDefault("Bot.Loot.DiscardJunk", true))
+            if (sBotConfig->Loot.DiscardJunk)
                 if (ItemTemplate const* lootProto = sObjectMgr->GetItemTemplate(lootItem->itemid))
                     if (IsBagJunk(bot, lootProto, nullptr))
                     {
@@ -313,7 +313,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
                 dest.clear();
                 msg = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, lootItem->itemid, lootItem->count);
             }
-            if (msg != EQUIP_ERR_OK && sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", false))
+            if (msg != EQUIP_ERR_OK && sBotConfig->AutoSell.Enabled)
             {
                 uint32 const sold = SellSurplus(bot, "bag_pressure");
                 if (sold)
@@ -407,7 +407,7 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
     // ruleset for its class/spec): a bot must not vendor something it might be
     // able to wear just because the weights are missing.
     bool const advisor = sBotGearMgr->IsLoaded() && sBotGearMgr->GetGearSpec(bot) != 0;
-    uint32 const maxQuality = sConfigMgr->GetIntDefault("Bot.AutoSell.MaxQuality", 1);
+    uint32 const maxQuality = sBotConfig->AutoSell.MaxQuality;
 
     // Collect first: DestroyItem mutates the inventory, so it cannot run while
     // ForEachItem walks it.
@@ -531,7 +531,7 @@ bool BotLootMgr::IsBagJunk(Player* bot, ItemTemplate const* proto, Item* item)
 
 uint32 BotLootMgr::DiscardJunk(Player* bot, char const* why)
 {
-    if (!bot || !bot->IsInWorld() || !sConfigMgr->GetBoolDefault("Bot.Loot.DiscardJunk", true))
+    if (!bot || !bot->IsInWorld() || !sBotConfig->Loot.DiscardJunk)
         return 0;
 
     std::vector<Item*> junk;
@@ -566,7 +566,7 @@ uint32 BotLootMgr::SellSurplus(Player* bot, char const* why)
     if (!bot || !bot->IsInWorld())
         return 0;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", false))
+    if (!sBotConfig->AutoSell.Enabled)
         return 0;
 
     std::vector<Item*> candidates;
@@ -635,10 +635,10 @@ void BotLootMgr::RepairEquipment(Player* bot)
     // per-bot instance repair (Bot.AutoRepair.Instance): out of combat on a
     // dungeon or raid map, where no vendor or mount trip is possible.
     char const* how = "simulated";
-    if (!sConfigMgr->GetBoolDefault("Bot.AutoRepair.Enabled", false))
+    if (!sBotConfig->AutoRepair.Enabled)
     {
         Map* map = bot->GetMap();
-        if (!sConfigMgr->GetBoolDefault("Bot.AutoRepair.Instance", true) || !map
+        if (!sBotConfig->AutoRepair.Instance || !map
             || !(map->IsNonRaidDungeon() || map->IsRaid()) || bot->IsInCombat())
             return;
         how = "instance";

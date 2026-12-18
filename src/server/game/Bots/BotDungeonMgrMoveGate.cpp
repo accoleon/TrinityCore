@@ -1050,7 +1050,7 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
     // nothing on the way. Only within the pull range: a pack re-opened from
     // the entrance after a wipe would otherwise be pulled from across the
     // instance, and a boss puts the whole party in its fight at once.
-    float const pullRange = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
+    float const pullRange = std::max(0.0f, sBotConfig->Dungeon.PullRange);
     if (!bot->IsInCombatWith(target) && bot->IsWithinDistInMap(target, pullRange))
         bot->SetInCombatWith(target);
 

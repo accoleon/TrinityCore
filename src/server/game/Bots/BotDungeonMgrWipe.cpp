@@ -19,19 +19,6 @@
 
 namespace
 {
-    // --- the wipe cascade ----------------------------------
-    //
-    // The reference's own tuning, ported as defaults (its wipe pair is hardcoded):
-    // `dead on this map >= max(3, members / 2)` above five members and `>= 3` at
-    // or below (Voidspark, State_Idle.cpp: "3 dead in a 5-man = 60% gone (wipe),
-    // but 3 dead in a 25-man raid = 12%"), a 10 yd arrival radius, and its
-    // `kGroupRezWaitMs` of 90 s as the bound on waiting for a party to re-form -
-    // which is raised to 600 s (a Stockade wipe takes 135 s to
-    // re-form) and amended with the windowed death rate below.
-    constexpr int32 BOT_DUNGEON_WIPE_DEATHS = 3;
-    constexpr float BOT_DUNGEON_WIPE_REGROUP_RADIUS = 10.0f;
-    constexpr int32 BOT_DUNGEON_WIPE_RECOVERY_SECONDS = 600;
-    constexpr int32 BOT_DUNGEON_WIPE_MAX_RECOVERIES = 2;
 
     /// R7 (the reference's `kStrandStuckMs`): how long a member
     /// of a wipe may stand without a path back to the entrance before it is
@@ -61,7 +48,7 @@ bool BotDungeonMgr::EncounterInProgress(Player* bot) const
 
 bool BotDungeonMgr::WipeReformed(Player* bot, Run const& run) const
 {
-    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeRegroupRadius", BOT_DUNGEON_WIPE_REGROUP_RADIUS));
+    float const radius = std::max(0.0f, sBotConfig->Dungeon.WipeRegroupRadius);
 
     Group* const group = bot->GetGroup();
     if (!group)
@@ -88,7 +75,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     if (run.Ending)
         return false;
 
-    int32 const wipeDeaths = sConfigMgr->GetIntDefault("Bot.Dungeon.WipeDeaths", BOT_DUNGEON_WIPE_DEATHS);
+    int32 const wipeDeaths = sBotConfig->Dungeon.WipeDeaths;
 
     // 0 = the policy is off and today's behaviour stands: the party fights on
     // whatever the count is (the A/B's control arm). A `.reload config` that turns
@@ -108,7 +95,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     // a window narrowed by a `.reload config` takes effect on the next tick. 0
     // measures no window at all: `windowDeaths` stays 0 and the trigger is the
     // live count alone (the pre-w1 behaviour).
-    int32 const wipeWindowSeconds = sConfigMgr->GetIntDefault("Bot.Dungeon.WipeWindowSeconds", BOT_DUNGEON_WIPE_WINDOW_SECONDS);
+    int32 const wipeWindowSeconds = sBotConfig->Dungeon.WipeWindowSeconds;
     uint32 windowDeaths = 0;
     if (wipeWindowSeconds > 0)
     {
@@ -173,7 +160,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
 
     if (run.DeadOnMap == 0 && wipeOver)
     {
-        float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeRegroupRadius", BOT_DUNGEON_WIPE_REGROUP_RADIUS));
+        float const radius = std::max(0.0f, sBotConfig->Dungeon.WipeRegroupRadius);
 
         RunRow("wipe", "recover", bot, run.Group, run.InstanceId).Str("result", "regrouped")
             .Real("seconds", run.WipeSinceMs ? getMSTimeDiff(run.WipeSinceMs, now) / 1000.0 : 0.0).Real("radius", radius)
@@ -205,8 +192,8 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     // intent ("the run ends instead of dying forever"), in the one form an instance
     // allows, because its death-spiral escape is excluded from instances by its own
     // design. The departure is the ending phase's own path.
-    uint32 const recoverySeconds = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.WipeRecoverySeconds", BOT_DUNGEON_WIPE_RECOVERY_SECONDS)));
-    int32 const maxRecoveries = sConfigMgr->GetIntDefault("Bot.Dungeon.WipeMaxRecoveries", BOT_DUNGEON_WIPE_MAX_RECOVERIES);
+    uint32 const recoverySeconds = uint32(std::max(0, sBotConfig->Dungeon.WipeRecoverySeconds));
+    int32 const maxRecoveries = sBotConfig->Dungeon.WipeMaxRecoveries;
 
     bool const outOfTime = recoverySeconds && run.WipeSinceMs
         && getMSTimeDiff(run.WipeSinceMs, now) >= recoverySeconds * 1000u;
@@ -349,7 +336,7 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
         if (std::find(run.Pack.begin(), run.Pack.end(), victim->GetGUID()) != run.Pack.end())
             return false;
 
-    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeRegroupRadius", BOT_DUNGEON_WIPE_REGROUP_RADIUS));
+    float const radius = std::max(0.0f, sBotConfig->Dungeon.WipeRegroupRadius);
 
     float const dx = bot->GetPositionX() - run.EntranceX;
     float const dy = bot->GetPositionY() - run.EntranceY;

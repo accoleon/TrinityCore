@@ -21,13 +21,6 @@ namespace
 {
     constexpr float BOT_DUNGEON_TRAIL_STEP_YD = 3.0f;
     constexpr size_t BOT_DUNGEON_TRAIL_POINTS = 24;
-    /// How long a pull may stay open without the puller closing on the pack
-    /// before the pack is given up on (`Bot.Dungeon.PullTimeoutSeconds`). The
-    /// path probe above is the decision; this is the watchdog for everything it
-    /// cannot see (a mob that moved behind a wall, a navigation grid that changed
-    /// under a running pull) - a pull nobody can close is abandoned and logged
-    /// instead of held for ever.
-    constexpr int32 BOT_DUNGEON_PULL_TIMEOUT_SECONDS = 25;
     /// How far past a boss's aggro radius the puller starts the pre-pull phase of a boss the guide walks into.
     constexpr float BOT_DUNGEON_PREPULL_REACH_YD = 15.0f;
 
@@ -149,7 +142,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             }
     }
 
-    float const pullRangeYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
+    float const pullRangeYards = std::max(0.0f, sBotConfig->Dungeon.PullRange);
     uint32 const pullRange = uint32(pullRangeYards);
 
     // The tank's trail out of combat, the hold spot's candidates behind the next pull point.
@@ -252,7 +245,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // chasing a point its pathfinder keeps refusing - the exact shape the
         // first flat-distance pick produced. The pack is given up on, named, and
         // the puller picks the next one.
-        uint32 const timeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PullTimeoutSeconds", BOT_DUNGEON_PULL_TIMEOUT_SECONDS))) * 1000u;
+        uint32 const timeoutMs = uint32(std::max(0, sBotConfig->Dungeon.PullTimeoutSeconds)) * 1000u;
 
         // The fight the party is in is not the pack it committed to.
         // Creatures are fighting the party (at `Bot.Dungeon.PullMaxEngaged`) and
@@ -522,7 +515,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // `Bot.Dungeon.PullTimeoutSeconds`; after that the boss is pulled with the room as it stands.
     auto const BossRoomHolds = [&]() -> bool
     {
-        uint32 const holdMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PullTimeoutSeconds", BOT_DUNGEON_PULL_TIMEOUT_SECONDS))) * 1000u;
+        uint32 const holdMs = uint32(std::max(0, sBotConfig->Dungeon.PullTimeoutSeconds)) * 1000u;
         if (!run.BossRoomHoldSinceMs)
         {
             run.BossRoomHoldSinceMs = now ? now : 1;
@@ -547,7 +540,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         return true;
     };
 
-    float const walkClearRange = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WalkClearRange", BOT_DUNGEON_WALK_CLEAR_RANGE));
+    float const walkClearRange = std::max(0.0f, sBotConfig->Dungeon.WalkClearRange);
 
     // One pack at a time. While creatures are still fighting the
     // party (at `Bot.Dungeon.PullMaxEngaged`) the run neither opens a new pack
@@ -580,7 +573,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             return false;
         else
         {
-            uint32 const holdMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PullTimeoutSeconds", BOT_DUNGEON_PULL_TIMEOUT_SECONDS))) * 1000u;
+            uint32 const holdMs = uint32(std::max(0, sBotConfig->Dungeon.PullTimeoutSeconds)) * 1000u;
             if (!run.EngagedHoldSinceMs)
             {
                 run.EngagedHoldSinceMs = now ? now : 1;
@@ -621,7 +614,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     if (!target && run.Guided)
     {
         BotGuideStep const* step = CurrentGuideStep(run);
-        uint32 const walkTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideWalkTimeoutSeconds", BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS))) * 1000u;
+        uint32 const walkTimeoutMs = uint32(std::max(0, sBotConfig->Dungeon.GuideWalkTimeoutSeconds)) * 1000u;
 
         // Several rows can be disposed of in one tick (a row the party already
         // stands on whose arrive-hold has run out, a row whose point cannot be
@@ -1035,7 +1028,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         .Real("target_x", target->GetPositionX()).Real("target_y", target->GetPositionY())
         .Real("target_yd", bot->GetDistance(target)).Real("tank_hp_pct", bot->GetHealthPct())
         .Real("gather_worst_yd", gatherWorstYd).Str("gather_worst", gatherWorstName).Bool("gather_all_sight", gatherAllSight)
-        .UInt("gather_living", gatherLiving).Real("gather_radius", std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS)))
+        .UInt("gather_living", gatherLiving).Real("gather_radius", std::max(0.0f, sBotConfig->Dungeon.PartyGatherRadius))
         .Bool("gather_timed_out", run.PullGather.TimedOut).Str("pack_spawns", packSpawns)
         .Real("healer_mana_min", healerMana).Str("healer_mana_min_name", healerManaName)
         .Str("healer_gate", healerGate).UInt("healers_not_ready", healersNotReady)

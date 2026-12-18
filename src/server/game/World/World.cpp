@@ -20,6 +20,7 @@
 */
 
 #include "World.h"
+#include "BotConfig.h"
 #include "SeasonCrests.h"
 #include "WeeklyRewards.h"
 #include "AccountMgr.h"
@@ -588,6 +589,7 @@ void World::LoadConfigSettings(bool reload)
         }
         sLog->LoadFromConfig();
         sMetric->LoadFromConfigs();
+        BotConfig::Load();
     }
 
     m_defaultDbcLocale = LocaleConstant(sConfigMgr->GetIntDefault("DBC.Locale"sv, 0));

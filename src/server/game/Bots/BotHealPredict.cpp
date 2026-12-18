@@ -16,10 +16,10 @@
  */
 
 #include "BotEncounter.h"
+#include "BotConfig.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
 #include "BotLfgMgr.h"
-#include "Config.h"
 #include "DatabaseEnv.h"
 #include "GameTime.h"
 #include "Log.h"
@@ -51,15 +51,15 @@ BotHealPredict* BotHealPredict::instance()
 
 void BotHealPredict::Load()
 {
-    int32 const value = sConfigMgr->GetIntDefault("Bot.Heal.PredictMs", 2500);
+    int32 const value = sBotConfig->Heal.PredictMs;
     _predictMs = value > 0 ? uint32(value) : 0;
     BotEvent("Debug", "startup", "heal_predict").By("framework").UInt("predict_ms", _predictMs).Bool("on", _predictMs != 0).Emit();
 
     // The predicted enemy casts and their lead times per heal action type.
-    _incoming = sConfigMgr->GetBoolDefault("Bot.Heal.IncomingPredict", true);
-    _leadMs[uint8(Lead::Absorb)] = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Heal.LeadMs.Absorb", 2500)));
-    _leadMs[uint8(Lead::External)] = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Heal.LeadMs.External", 4000)));
-    _leadMs[uint8(Lead::Heal)] = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Heal.LeadMs.Heal", 2000)));
+    _incoming = sBotConfig->Heal.IncomingPredict;
+    _leadMs[uint8(Lead::Absorb)] = uint32(std::max(0, sBotConfig->Heal.LeadMs.Absorb));
+    _leadMs[uint8(Lead::External)] = uint32(std::max(0, sBotConfig->Heal.LeadMs.External));
+    _leadMs[uint8(Lead::Heal)] = uint32(std::max(0, sBotConfig->Heal.LeadMs.Heal));
     BotEvent("Debug", "startup", "heal_incoming").By("framework").Bool("on", IsIncomingEnabled()).UInt("lead_absorb_ms", _leadMs[0])
         .UInt("lead_external_ms", _leadMs[1]).UInt("lead_heal_ms", _leadMs[2]).Emit();
 }

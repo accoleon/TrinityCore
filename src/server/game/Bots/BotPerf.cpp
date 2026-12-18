@@ -16,8 +16,8 @@
  */
 
 #include "BotPerf.h"
+#include "BotConfig.h"
 #include "BotEventLog.h"
-#include "Config.h"
 #include "Log.h"
 #include "StringFormat.h"
 #include "Timer.h"
@@ -240,8 +240,8 @@ void EmitWindow(char const* name, uint32_t online, uint32_t windowSeconds, doubl
 
 void ReloadConfig()
 {
-    bool const enable = sConfigMgr->GetBoolDefault("Bot.Perf.Enable", false, true);
-    uint32_t window = static_cast<uint32_t>(sConfigMgr->GetIntDefault("Bot.Perf.WindowSeconds", DEFAULT_WINDOW_S, true));
+    bool const enable = sBotConfig->Perf.Enable;
+    uint32_t window = static_cast<uint32_t>(sBotConfig->Perf.WindowSeconds);
     if (window < MIN_WINDOW_S)
         window = MIN_WINDOW_S;
     else if (window > MAX_WINDOW_S)

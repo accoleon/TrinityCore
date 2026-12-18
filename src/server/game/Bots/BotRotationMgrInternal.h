@@ -43,11 +43,6 @@ namespace BotRotationDetail
     // How often a healer's heal reach is derived again (talents change which heals it knows and their range).
     constexpr uint32 BOT_HEAL_REACH_REFRESH_MS = 10000;
 
-    // The resurrect reach of a bot that knows no resurrection, when `Bot.Resurrect.Range` is unset. A bot's own reach is
-    // `BotRotationMgr::ResurrectRange`, from its resurrections' ranges; the cast re-checks the real range and reports
-    // the refusal. A bot does not walk to a corpse.
-    constexpr float BOT_RESURRECT_RANGE = 30.0f;
-
     // The two radii the grammar's own gate vocabulary names - the
     // family's `lowest_hp_on_map(map_id, unknown, x, y, z, 45)` reach (the target of `Intervene`,
     // and of the Rallying Cry guard) and the head of its `nearby_enemies` set.

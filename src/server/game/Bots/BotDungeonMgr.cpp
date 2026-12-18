@@ -21,17 +21,6 @@ namespace
 {
     /// How often a member out of combat looks for a carried flask whose aura it lacks.
     constexpr uint32 BOT_DUNGEON_FLASK_CHECK_MS = 5000;
-    /// How long the party loots a cleared pack before the puller moves on.
-    constexpr uint32 BOT_DUNGEON_LOOT_SECONDS = 4;
-    /// How far from the run's march anchor the kill book *observes* what the
-    /// party is fighting (`Bot.Dungeon.KillBookRadius`). It exists as its own
-    /// radius - and not simply "the committed pack" - because the book's whole
-    /// point is the creature the *assist* picked up: the pull
-    /// commits a pack inside `Bot.Dungeon.PullRange`, the assist can be in a
-    /// fight 20 yd to the side of it, and the boss that walks into the party is
-    /// in neither. The default is the pull's own reach, so the book sees at least
-    /// everything a pull could have committed.
-    constexpr float BOT_DUNGEON_BOOK_RADIUS = 60.0f;
     /// How often the kill book looks at the party's surroundings. A kill is
     /// credited from the corpse the book already recorded, so the scan only has
     /// to be faster than a creature's corpse stays: once a second.
@@ -41,22 +30,6 @@ namespace
     /// covers a corpse the assist's fight left behind, and it runs on its own
     /// slower clock so a party does not re-open five loot views a tick.
     constexpr uint32 BOT_DUNGEON_LOOT_INTERVAL_MS = 1000;
-    /// How long the run keeps clearing *after* the finder's own completion signal
-    /// (`Bot.Dungeon.CompletionGraceSeconds`). It is the bound on the decided
-    /// shape's one failure mode: the run's completion is a full clear minus the
-    /// script's event-summoned bosses, so a boss the party cannot reach would
-    /// hold the instance for ever. When the grace is spent the run leaves anyway,
-    /// names the encounters it could not finish, and says that it was not a full
-    /// clear. 0 disables the bound (hold until the full clear).
-    constexpr int32 BOT_DUNGEON_COMPLETION_GRACE_SECONDS = 300;
-    /// How long the *ending phase* (`UpdateEnding`) waits after the run's last pack
-    /// is done before the party leaves (`Bot.Dungeon.EndingSeconds`). The finder
-    /// completes a dungeon by flipping every member to `FINISHED_DUNGEON` on the
-    /// tick of the final encounter's killing blow; the run does not stand down
-    /// there but keeps its book so the killing blow is credited, logged and looted
-    /// (the pack's own `Bot.Dungeon.LootSeconds` window), and this is the grace on
-    /// top of it before the finder departure and the return home.
-    constexpr int32 BOT_DUNGEON_ENDING_SECONDS = 5;
     /// The reason a run's summary line carries when it ended *completed* rather than
     /// because the party walked out or the group fell apart. From the LFG state
     /// alone the two look identical: one is a finished dungeon, the other an
@@ -197,7 +170,7 @@ bool BotDungeonMgr::IsDrivingRun(Player* bot) const
     if (!bot || !bot->IsInWorld())
         return false;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Goal.Enabled", true))
+    if (!sBotConfig->Dungeon.Goal.Enabled)
         return false;
 
     // The parent's own trigger: the bot's LFG state is
@@ -536,7 +509,7 @@ void BotDungeonMgr::EnterEnding(Player* bot, Run& run, uint32 now, std::string c
     // ending phase); the decision is latched here and this row marks the ending phase's start.
     run.EndedBy = endedBy;
     RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "ending").Str("ended_by", run.EndedBy)
-        .Str("why", reason).UInt("ending_s", uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.EndingSeconds", BOT_DUNGEON_ENDING_SECONDS))))
+        .Str("why", reason).UInt("ending_s", uint32(std::max(0, sBotConfig->Dungeon.EndingSeconds)))
         .Emit();
 }
 
@@ -552,7 +525,7 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
     if (!run.Pack.empty())
         return;
 
-    uint32 const endingMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.EndingSeconds", BOT_DUNGEON_ENDING_SECONDS))) * 1000u;
+    uint32 const endingMs = uint32(std::max(0, sBotConfig->Dungeon.EndingSeconds)) * 1000u;
     if (endingMs && now - run.EndingMs < endingMs)
         return;
 
@@ -755,7 +728,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
             // pruned here, so the book never grows past the window's own rate.
             uint32 const deathMs = now ? now : 1;
             run.DeathTimes.push_back(deathMs);
-            int32 const wipeWindowSeconds = sConfigMgr->GetIntDefault("Bot.Dungeon.WipeWindowSeconds", BOT_DUNGEON_WIPE_WINDOW_SECONDS);
+            int32 const wipeWindowSeconds = sBotConfig->Dungeon.WipeWindowSeconds;
             if (wipeWindowSeconds > 0)
             {
                 uint32 const windowMs = uint32(wipeWindowSeconds) * 1000u;
@@ -813,7 +786,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         LogEntryPocket(bot, run);
 
         RunRow("run", "sync", bot, run.Group, run.InstanceId, "framework").Str("result", "open")
-            .UInt("timeout_s", uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.EntrySettleTimeoutSeconds", BOT_DUNGEON_ENTRY_SETTLE_TIMEOUT_SECONDS))))
+            .UInt("timeout_s", uint32(std::max(0, sBotConfig->Dungeon.EntrySettleTimeoutSeconds)))
             .Emit();
     }
 }
@@ -873,7 +846,7 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     // is `LootKillBook`'s, above - it walks every corpse the *book* credited, not
     // only the committed pack's, so a kill the assist made is looted like any
     // other (credit → loot → leave).
-    uint32 const lootMs = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.LootSeconds", int32(BOT_DUNGEON_LOOT_SECONDS)), 0, 300)) * 1000u;
+    uint32 const lootMs = uint32(std::clamp(sBotConfig->Dungeon.LootSeconds, 0, 300)) * 1000u;
     if (now - run.PackClearedMs < lootMs)
         return;
 
@@ -893,7 +866,7 @@ void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
 
     run.BookScanMs = now ? now : 1;
 
-    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.KillBookRadius", BOT_DUNGEON_BOOK_RADIUS));
+    float const radius = std::max(0.0f, sBotConfig->Dungeon.KillBookRadius);
     if (radius <= 0.0f)
         return;
 
@@ -1202,7 +1175,7 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
             .UInt("total", total).UInt("excluded", excluded).Emit();
     }
 
-    uint32 const graceMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.CompletionGraceSeconds", BOT_DUNGEON_COMPLETION_GRACE_SECONDS))) * 1000u;
+    uint32 const graceMs = uint32(std::max(0, sBotConfig->Dungeon.CompletionGraceSeconds)) * 1000u;
     if (!graceMs || !run.FinderFinishedMs || now - run.FinderFinishedMs < graceMs)
         return;
 

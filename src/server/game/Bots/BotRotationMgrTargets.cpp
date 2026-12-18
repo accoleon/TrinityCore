@@ -17,6 +17,7 @@
 // BotRotationMgr: where a rotation row gets its target (UnitFor, sets, enemy counts, nearby enemies and attackers).
 
 #include "BotRotationMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -36,7 +37,6 @@
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
 #include "CellImpl.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
 #include "Group.h"
@@ -316,9 +316,9 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             // target of a heal in flight - `ResolvePartyHealTarget` is the authority (native's
             // `target_type = 3` rows reach the same selection), and the rule's own gates then apply
             // on top of the member it picked.
-            bool const openWorld = sConfigMgr->GetBoolDefault("Bot.Heal.OpenWorld", false);
+            bool const openWorld = sBotConfig->Heal.OpenWorld;
             if ((bot->GetGroup() && !openWorld && (!bot->GetMap() || !bot->GetMap()->Instanceable())) || !IsPartyHealer(bot)
-                || !sConfigMgr->GetBoolDefault("Bot.Heal.Enabled", true))
+                || !sBotConfig->Heal.Enabled)
                 return nullptr;
             return ResolvePartyHealTarget(bot, healBandPct).Target;
         }

@@ -17,6 +17,7 @@
 // BotRotationMgr: the incoming-damage prediction (predicted enemy casts, hit estimates) and the projected health of a member.
 
 #include "BotRotationMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -36,7 +37,6 @@
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
 #include "CellImpl.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
 #include "Group.h"
@@ -751,7 +751,7 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
     bool const periodic = sBotTimeline->PeriodicCounting();
     uint32 const age = GameTime::GetGameTimeMS() - list->BuiltMs;
     Group const* const group = member->ToPlayer()->GetGroup();
-    bool const logPredictions = bot && predict && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false);
+    bool const logPredictions = bot && predict && sBotConfig->Rotation.Debug;
 
     float total = 0.0f;
     for (BotTimeline::Entry const& entry : list->Entries)
@@ -920,7 +920,7 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
         {
             uint32 splitOver = 1, damageSplit = 1;
             float const share = IncomingShare(enemy, p.Info, member, group, ObjectGuid::Empty, nullptr, p.Target, p.MaxDist, splitOver, damageSplit);
-            if (bot && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
+            if (bot && sBotConfig->Rotation.Debug)
                 LogPredictedCast(bot, enemy, p.Info->Id, p.Source, p.EventId, p.Target, p.DueMs, p.LandMs,
                     p.HpPct, p.BandPct, p.DrainPctPerSec, group, p.MaxDist);
             if (share <= 0.0f)

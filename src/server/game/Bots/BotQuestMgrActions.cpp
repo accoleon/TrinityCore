@@ -19,6 +19,7 @@
 // area triggers, RestInPlace, DoKill, DoHint, DoHome, DoBuy, DoClick.
 
 #include "BotQuestMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotAggroMap.h"
@@ -34,7 +35,6 @@
 #include "ChatPackets.h"
 #include "ConditionMgr.h"
 #include "CriteriaHandler.h"
-#include "Config.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
@@ -2288,7 +2288,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     // quest behind it.
     if (!bot->CanTakeQuest(quest, false))
     {
-        if (sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
+        if (sBotConfig->Questing.Debug)
         {
             BOT_QUEST_DIAG(bot, state, "cannot take the quest: " + DescribeTakeQuestGates(bot, quest));
 
@@ -3130,7 +3130,7 @@ uint16 BotQuestMgr::KillTargetLevelFor(Player* bot, uint32 entry)
 
 void BotQuestMgr::DropKillTargetsAboveBot(Player* bot, std::vector<uint32>& entries)
 {
-    int32 const delta = sConfigMgr->GetIntDefault("Bot.Questing.MaxTargetLevelDelta", MAX_TARGET_LEVEL_DELTA);
+    int32 const delta = sBotConfig->Questing.MaxTargetLevelDelta;
     if (delta < 0 || entries.size() < 2)
         return;
 
@@ -3150,7 +3150,7 @@ bool BotQuestMgr::RefuseTargetAboveBot(Player* bot, State& state, BotGuideStep c
     // Tunable at runtime like every other step budget (`.reload config`); a
     // negative value turns the guard off, and the existing death counter
     // (`step_kills_bot`) stays the last resort exactly as it was.
-    int32 const delta = sConfigMgr->GetIntDefault("Bot.Questing.MaxTargetLevelDelta", MAX_TARGET_LEVEL_DELTA);
+    int32 const delta = sBotConfig->Questing.MaxTargetLevelDelta;
     if (delta < 0)
         return false;
 

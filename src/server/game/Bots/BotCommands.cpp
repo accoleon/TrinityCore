@@ -23,6 +23,7 @@ Category: commandscripts
 EndScriptData */
 
 #include "GameTables.h"
+#include "BotConfig.h"
 #include "ItemBonusMgr.h"
 #include "StringConvert.h"
 #include "Util.h"
@@ -69,7 +70,6 @@ EndScriptData */
 #include "CharacterCache.h"
 #include "Chat.h"
 #include "ChatCommand.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "Formulas.h"
 #include "GridNotifiers.h"
@@ -1046,10 +1046,10 @@ public:
     static bool HandleBotsCreateCommand(ChatHandler* handler, std::string_view botName,
         Optional<uint8> raceArg, Optional<uint8> classArg, Optional<uint8> genderArg)
     {
-        uint8 const race = raceArg.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN)));
-        uint8 const charClass = classArg.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR)));
-        uint8 const gender = genderArg.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE)));
-        bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
+        uint8 const race = raceArg.value_or(uint8(sBotConfig->Test.Race));
+        uint8 const charClass = classArg.value_or(uint8(sBotConfig->Test.Class));
+        uint8 const gender = genderArg.value_or(uint8(sBotConfig->Test.Gender));
+        bool const useNPE = sBotConfig->Test.UseNPE;
 
         // `.bots create random` draws an unused name from the client's
         // NameGen.db2 data (the character-creation randomize button), so a
@@ -5095,12 +5095,12 @@ public:
         }
 
         handler->PSendSysMessage("Bot dungeon queue: Bot.Dungeon.Enabled = %s, QueueWithoutPlayer = %s, DungeonId = %s%s, PartySize = %u%s.",
-            sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false) ? "1" : "0",
-            sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false) ? "1" : "0",
-            sConfigMgr->GetStringDefault("Bot.Dungeon.DungeonId", "0").c_str(),
-            sConfigMgr->GetStringDefault("Bot.Dungeon.DungeonId", "0") != "0" ? "" : " (0 = follow the waiting player's own queue)",
-            uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", 0)),
-            sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", 0) > 0 ? "" : " (0 = the dungeon's own size: 5, or 25 for a raid finder wing)");
+            sBotConfig->Dungeon.Enabled ? "1" : "0",
+            sBotConfig->Dungeon.QueueWithoutPlayer ? "1" : "0",
+            sBotConfig->Dungeon.DungeonId.c_str(),
+            sBotConfig->Dungeon.DungeonId != "0" ? "" : " (0 = follow the waiting player's own queue)",
+            uint32(sBotConfig->Dungeon.PartySize),
+            sBotConfig->Dungeon.PartySize > 0 ? "" : " (0 = the dungeon's own size: 5, or 25 for a raid finder wing)");
 
         // A named plan/fill bypasses the fleet view: one player, one computation.
         if (name)
@@ -5181,7 +5181,7 @@ public:
         // controller actually drives).
         std::vector<BotDungeonMgr::RunStatus> const runs = sBotDungeonMgr->GetRuns();
         handler->PSendSysMessage("Instance runs driven by Bot.Dungeon.Goal.Enabled = %s: %u (compiled dungeon guides keyed by instance map: %u).",
-            sConfigMgr->GetBoolDefault("Bot.Dungeon.Goal.Enabled", true) ? "1" : "0", uint32(runs.size()),
+            sBotConfig->Dungeon.Goal.Enabled ? "1" : "0", uint32(runs.size()),
             sBotGuideMgr->GetDungeonGuideCount());
 
         for (BotDungeonMgr::RunStatus const& run : runs)

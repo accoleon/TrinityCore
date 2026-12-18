@@ -16,6 +16,7 @@
  */
 
 #include "BotQuestMgr.h"
+#include "BotConfig.h"
 #include "BotIds.h"
 #include "BotQuestMgrInternal.h"
 #include <array>
@@ -38,7 +39,6 @@
 #include "CollectionMgr.h"
 #include "ConditionMgr.h"
 #include "CreatureAI.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
 #include "Duration.h"
@@ -168,12 +168,12 @@ void BotTravelMgr::Load()
 
     // BotRouter plans every trip; this manager runs its hops (ExecutePlanHop) and the bot's mount and flight.
     BotEvent("Debug", "startup", "travel_executor").By("framework").Real("mount_speed_multiplier", MOUNT_SPEED_MULTIPLIER).UInt("mount_min_level", MOUNT_MIN_LEVEL)
-        .UInt("mount_up_s", MOUNT_UP_SECONDS).Bool("flight", sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true)).Emit();
+        .UInt("mount_up_s", MOUNT_UP_SECONDS).Bool("flight", sBotConfig->Travel.Flight.Enabled).Emit();
 }
 
 bool BotTravelMgr::TravelEnabled() const
 {
-    return sConfigMgr->GetBoolDefault("Bot.Travel.Executor.Enabled", true);
+    return sBotConfig->Travel.Executor.Enabled;
 }
 
 bool BotTravelMgr::BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, std::string& summary)
@@ -614,7 +614,7 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     // BaseLevel 10). Its mount capabilities need it *known* (ReqSpellKnownID) and the
     // PlayerCondition 96927 is satisfied by the absence of the Steady-flight style aura
     // 404468 (AuraSpellLogic 65536 inverts the single result), so no aura is applied.
-    if (sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true) && !bot->HasSpell(SKYRIDING_BASICS_SPELL))
+    if (sBotConfig->Travel.Flight.Enabled && !bot->HasSpell(SKYRIDING_BASICS_SPELL))
     {
         bot->LearnSpell(SKYRIDING_BASICS_SPELL, false);
         BotEvent("Travel", "executor", "mount_ability").Bot(bot).Str("what", "skyriding_learned").UInt("spell", SKYRIDING_BASICS_SPELL)
@@ -1682,7 +1682,7 @@ bool BotTravelMgr::LandNearNpc(Player* bot, Creature const* npc, Creature const*
 std::vector<Creature*> BotTravelMgr::AboveLevelThreats(Player* bot, float x, float y, float radius) const
 {
     std::vector<Creature*> threats;
-    int32 const maxAbove = sConfigMgr->GetIntDefault("Bot.Questing.MaxTargetLevelDelta", BotQuestDetail::MAX_TARGET_LEVEL_DELTA);
+    int32 const maxAbove = sBotConfig->Questing.MaxTargetLevelDelta;
     if (maxAbove < 0)
         return threats;
     Map* const map = bot->GetMap();
@@ -1751,7 +1751,7 @@ std::string BotTravelMgr::DescribeThreat(Creature const* c, Player const* bot, f
 
 bool BotTravelMgr::CanFlyByTravel(Player const* bot)
 {
-    return bot && sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true)
+    return bot && sBotConfig->Travel.Flight.Enabled
         && (bot->HasSpell(SKYRIDING_BASICS_SPELL) || bot->GetSkillValue(SKILL_RIDING) >= 225);
 }
 
@@ -1840,7 +1840,7 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
 
 bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked, BotFlightInteract const* interact)
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true) || !bot->IsMounted())
+    if (!sBotConfig->Travel.Flight.Enabled || !bot->IsMounted())
         return false;
     if (bot->IsInFlight())   // A taxi ride (not IsFlying): the rider is mounted but the taxi moves it
         return false;
@@ -1908,7 +1908,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
 
     leg = BotTravelState::FlightLeg{ x, y, z, false, false, getMSTime(), x, y, z };
 
-    float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Flight.MinDistance", 150.0f);
+    float const minDist = sBotConfig->Travel.Flight.MinDistance;
     float const dist2d = bot->GetExactDist2d(x, y);
     float const dist3d = Distance3D(bot, x, y, z);
     // A leg under the minimum, or one the air does not shorten, is still flown when the walk would take the bot
@@ -2159,7 +2159,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         }
     }
     {
-        float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), MIN_RUN_SPEED);
+        float const flySpeed = std::max(sBotConfig->Travel.Flight.Speed, MIN_RUN_SPEED);
         float const airSeconds = plan.Length / flySpeed;
         float const rideSeconds = Distance3D(bot, endX, endY, endZ) / std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
         if (airSeconds >= rideSeconds && !walkBlocked && !hostiles && !(hostiles = walkLineHostiles(endX, endY, endZ, hostilesWho)))
@@ -2189,7 +2189,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
             ev.Str("end", "open_sky").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ).Str("cut", entranceWhy);
         ev.Emit();
     }
-    float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), MIN_RUN_SPEED);
+    float const flySpeed = std::max(sBotConfig->Travel.Flight.Speed, MIN_RUN_SPEED);
     // A player in the air carries MOVEMENTFLAG_FLYING (his client sets it on take-off); MoveSplineInit::SetFly sets
     // only the spline's flag, so without this the bot is IsFlying() false for the whole flight. The landing
     // (TryFlyTo / NoteArrival), Dismount and SetCanFly(false) clear it.
@@ -4201,7 +4201,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         // BotSteer's, from the calls that planned.
         // Only under Bot.Travel.Flight.MinDistance: a longer hop is TryFlyTo's own (MoveTo asks it every tick).
         if (h.Kind == "walk" && trip.FlyBlocked == 0 && !held && outcome != BotMoveOutcome::Flying && !bot->IsFlying()
-            && d2 < sConfigMgr->GetFloatDefault("Bot.Travel.Flight.MinDistance", 150.0f))
+            && d2 < sBotConfig->Travel.Flight.MinDistance)
         {
             bool const partial = (steer.DirectType & PATHFIND_INCOMPLETE) && !(steer.DirectType & PATHFIND_NOT_USING_PATH)
                 && steer.DirectGap > ROUTED_FLY_BLOCKED_GAP_YD;

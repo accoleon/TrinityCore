@@ -16,6 +16,7 @@
  */
 
 #include "BotRotationMgr.h"
+#include "BotConfig.h"
 #include "BotAI.h"
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
@@ -28,7 +29,6 @@
 #include "BotPullPlan.h"
 #include "BotResourcePlanner.h"
 #include "BotTimeline.h"
-#include "Config.h"
 #include "GameTime.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -193,8 +193,8 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
     BotBattleResPlan::Snapshot snapshot;
     snapshot.NowMs = now;
 
-    bool const enabled = sConfigMgr->GetBoolDefault("Bot.Controller.BattleResOrders", true)
-        && sConfigMgr->GetBoolDefault("Bot.Resurrect.Enabled", true);
+    bool const enabled = sBotConfig->Controller.BattleResOrders
+        && sBotConfig->Resurrect.Enabled;
     InstanceMap* const instance = map->ToInstanceMap();
     InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
     snapshot.Encounter = script && script->IsEncounterInProgress();
@@ -299,7 +299,7 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
     BotDefensivePlan::Snapshot snapshot;
     snapshot.NowMs = now;
 
-    if (sConfigMgr->GetBoolDefault("Bot.Controller.DefensiveOrders", true) && sBotTimeline->PredictedDefensive())
+    if (sBotConfig->Controller.DefensiveOrders && sBotTimeline->PredictedDefensive())
     {
         BotExternalPlan::Config const externalConfig;
         for (ObjectGuid const& groupGuid : controller.RunGroups())

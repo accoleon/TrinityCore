@@ -19,6 +19,7 @@
 // plans, the router, transports, StartStepTravel, the quest-log sweep; and the shared helpers of BotQuestMgrInternal.h.
 
 #include "BotGuideCondition.h"
+#include "BotConfig.h"
 #include "BotIds.h"
 #include "GitRevision.h"
 #include "GridNotifiersImpl.h"
@@ -26,7 +27,6 @@
 #include "BotMgr.h"
 #include "BotPerf.h"
 #include "BotRotationMgr.h"
-#include "Config.h"
 #include "Creature.h"
 #include "CellImpl.h"
 #include "CriteriaHandler.h"
@@ -330,31 +330,14 @@ namespace BotQuestDetail
 namespace
 {
 
-    // Per-step watchdog: abandon a step that has not advanced in this long.
-    constexpr uint32 STEP_TIMEOUT_MS = 30000;
-    constexpr uint32 KILL_STEP_TIMEOUT_MS = 240000;
-    // A multi-target objective (e.g. extinguishing 8 vineyard fires) needs to
-    // travel between its targets, so 30 s is far too short.
-    constexpr uint32 OBJECTIVE_STEP_TIMEOUT_MS = 180000;
-    // A turn-in normally requires walking back to the quest giver, which can be
-    // much longer than 30 s on a starter route; give it room before deciding it
-    // is stuck.
-    constexpr uint32 TURNIN_STEP_TIMEOUT_MS = 180000;
-    // But a turn-in whose objectives are still pending has nothing to do: rewind
-    // to the objective step quickly instead of idling at the giver for the full
-    // travel timeout.
-    constexpr uint32 TURNIN_INCOMPLETE_RETRY_MS = 10000;
 }
 
 namespace BotQuestDetail
 {
-    /// A step budget from the config, in seconds (tunables): a
-    /// stuck-route tune-up must not need a rebuild (`.reload config`), and a
-    /// non-positive value falls back to \a defaultSeconds.
-    uint32 ConfigSecondsToMs(char const* option, uint32 defaultSeconds)
+    /// A step budget from the config, in seconds (tunables, `.reload config`): a non-positive value is 0.
+    uint32 ConfigSecondsToMs(int32 seconds)
     {
-        int32 const value = sConfigMgr->GetIntDefault(option, int32(defaultSeconds));
-        return uint32(value > 0 ? value : 0) * 1000u;
+        return uint32(seconds > 0 ? seconds : 0) * 1000u;
     }
 } // namespace BotQuestDetail
 
@@ -397,7 +380,7 @@ namespace BotQuestDetail
     {
         std::vector<uint32> const& entries = sBotGuideMgr->GetQuestStarters(questId);
         if (entries.size() < 2
-            || sConfigMgr->GetIntDefault("Bot.Questing.MaxTargetLevelDelta", MAX_TARGET_LEVEL_DELTA) < 0)
+            || sBotConfig->Questing.MaxTargetLevelDelta < 0)
             return false;
         // The starter spawns the bot can see: on its map, in its phase.
         struct Candidate
@@ -3488,14 +3471,14 @@ uint32 BotQuestMgr::StepActionTimeout(Player* bot, BotGuideStep const& step) con
 {
     if (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob
         || step.Action == BotGuideAction::Collect)
-        return ConfigSecondsToMs("Bot.Questing.KillTimeout", KILL_STEP_TIMEOUT_MS / 1000);
+        return ConfigSecondsToMs(sBotConfig->Questing.KillTimeout);
 
     // An accept is a "walk to an NPC" step exactly like a turn-in: the giver can
     // be hundreds of yards away (Bot.NPC search range + the guide point), which
     // the short StepTimeout cannot cover. An accept skipped mid-run would leave
     // the quest untaken and every later step of it a no-op.
     if (step.Action == BotGuideAction::Accept)
-        return ConfigSecondsToMs("Bot.Questing.TurnInTimeout", TURNIN_STEP_TIMEOUT_MS / 1000);
+        return ConfigSecondsToMs(sBotConfig->Questing.TurnInTimeout);
 
     if (step.Action == BotGuideAction::TurnIn)
     {
@@ -3503,8 +3486,8 @@ uint32 BotQuestMgr::StepActionTimeout(Player* bot, BotGuideStep const& step) con
         // immediately; only a genuinely ready turn-in gets the long travel budget.
         bool const pending = step.QuestId && bot && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE;
         return pending
-            ? ConfigSecondsToMs("Bot.Questing.TurnInRetry", TURNIN_INCOMPLETE_RETRY_MS / 1000)
-            : ConfigSecondsToMs("Bot.Questing.TurnInTimeout", TURNIN_STEP_TIMEOUT_MS / 1000);
+            ? ConfigSecondsToMs(sBotConfig->Questing.TurnInRetry)
+            : ConfigSecondsToMs(sBotConfig->Questing.TurnInTimeout);
     }
 
     // A multi-target objective (e.g. extinguishing 8 vineyard fires) and the
@@ -3512,9 +3495,9 @@ uint32 BotQuestMgr::StepActionTimeout(Player* bot, BotGuideStep const& step) con
     // *interaction* one now - the walk between the targets is the travel clock's.
     if (step.Action == BotGuideAction::Objective || step.Action == BotGuideAction::Complete
         || step.Action == BotGuideAction::Click)
-        return ConfigSecondsToMs("Bot.Questing.ObjectiveTimeout", OBJECTIVE_STEP_TIMEOUT_MS / 1000);
+        return ConfigSecondsToMs(sBotConfig->Questing.ObjectiveTimeout);
 
-    return ConfigSecondsToMs("Bot.Questing.StepTimeout", STEP_TIMEOUT_MS / 1000);
+    return ConfigSecondsToMs(sBotConfig->Questing.StepTimeout);
 }
 
 void BotQuestMgr::WalkToTarget(Player* bot, State& state, float x, float y, float z)
@@ -3572,12 +3555,12 @@ void BotQuestMgr::LogTravelHandover(Player* bot, State& state) const
         || state.Step >= state.Route->Steps.size())
         return;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
+    if (!sBotConfig->Questing.Debug)
         return;
 
     BotGuideStep const& step = state.Route->Steps[state.Step];
     GuideEv("step", "travel_budget", bot, state).Str("kind", "arrived").Str("action", ActionName(step.Action)).UInt("quest", step.QuestId)
-        .UInt("travel_charged_ms", state.TravelChargedMs).UInt("travel_timeout_ms", ConfigSecondsToMs("Bot.Questing.TravelTimeout", TRAVEL_STEP_TIMEOUT_MS / 1000))
+        .UInt("travel_charged_ms", state.TravelChargedMs).UInt("travel_timeout_ms", ConfigSecondsToMs(sBotConfig->Questing.TravelTimeout))
         .UInt("interact_budget_ms", StepInteractionTimeout(bot, step)).UInt("interact_charged_ms", state.InteractChargedMs)
         .Str("target", step.HasCoordinate() ? DescribeTravelTarget(bot, step) : std::string()).Emit();
     state.TravelHandoverLogged = true;
@@ -3918,7 +3901,7 @@ bool BotQuestMgr::FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float
 
 void BotQuestMgr::DiagEnterStep(Player* bot, State& state, BotGuideStep const& step)
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false) || state.DiagEnteredStep == state.Step)
+    if (!sBotConfig->Questing.Debug || state.DiagEnteredStep == state.Step)
         return;
     state.DiagEnteredStep = state.Step;
 
@@ -3931,7 +3914,7 @@ void BotQuestMgr::DiagEnterStep(Player* bot, State& state, BotGuideStep const& s
 
 void BotQuestMgr::DiagStep(Player* bot, State& state, std::string const& reason, std::string const& detail)
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
+    if (!sBotConfig->Questing.Debug)
         return;
 
     // The controller retries the current step every ACTION_INTERVAL_MS, so log
@@ -5344,7 +5327,7 @@ bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep co
 
     // The intercept: where the deck point will be when the bot gets there (the transport's own path ahead), re-aimed as
     // the bot closes in. Far, the open-flight shape (climb, cruise, descend) to it; near, a straight line.
-    float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), 7.0f);
+    float const flySpeed = std::max(sBotConfig->Travel.Flight.Speed, 7.0f);
     bool const near = dist <= BOARD_NEAR_YD;
     float const speed = near ? std::min(BOARD_NEAR_SPEED, flySpeed) : flySpeed;
     Position aim = liveAim, ship = t->GetPosition();
@@ -5906,7 +5889,7 @@ uint32 BotQuestMgr::SweepUnwantedLogQuests(Player* bot, State& state)
     if (!state.Route)
         return 0;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Questing.AbandonUnwantedQuests", true))
+    if (!sBotConfig->Questing.AbandonUnwantedQuests)
         return 0;
 
     // No occupancy test: a quest no step of the current route names is dead weight whether or not
@@ -5970,7 +5953,7 @@ bool BotQuestMgr::FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId
     //    list at the route's end) to requeue: for this route pass it is dead weight, and it is what
     //    the policy below spends a slot on.
     bool abandonedForSlot = false;
-    if (sConfigMgr->GetBoolDefault("Bot.Questing.AbandonUnwantedQuests", true))
+    if (sBotConfig->Questing.AbandonUnwantedQuests)
     {
         std::vector<UnwantedLogQuest> unwanted;
         CollectUnwantedLogQuests(bot, state, wantQuestId, remaining, routeQuestIds, unwanted, false);

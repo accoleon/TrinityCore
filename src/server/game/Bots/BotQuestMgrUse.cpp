@@ -19,6 +19,7 @@
 // use, rewinds, StopCombat/AvoidHazards, the target layer, the loot queue, RetreatFromFight; and BotWorldIndex.
 
 #include "BotQuestMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "Loot.h"
 #include "BotAI.h"
@@ -32,7 +33,6 @@
 #include "BotWalkValidator.h"
 #include "CellImpl.h"
 #include "ConditionMgr.h"
-#include "Config.h"
 #include "Creature.h"
 #include "DB2Stores.h"
 #include "GameObject.h"
@@ -160,33 +160,11 @@ namespace
     constexpr uint32 BOT_RIDE_CLICK_INTERVAL_MS = 2000;
     constexpr uint32 BOT_RIDE_CLICK_MAX_UNSEATED = 5;
 
-    // --- Pack retreat ----------------------------------
-    // The `step_kills_bot` rows are not a level gap: every target resolves to the bot's own
-    // level (`Kurzen Jungle Fighter`: `level 30 (for this bot 19)`, hp x0.488,
-    // dmg x0.479) - they are a bot losing a fight at *correctly scaled* content.
-    // The shape is a camp, not a mob: the target's neighbours join in (and the
-    // assist/rotation only ever answer what is already hitting the bot), so the
-    // bot trades blows with two or three scaled humanoids at once, or with one
-    // elite, and dies. Self-defence cannot win that; breaking contact can.
-    //
-    // The retreat is the honest lever (a `creature_template_difficulty` change
-    // would be a data lie for content that is fine for a human player at that
-    // level): when the fight is going badly - its projection says the
-    // bot dies before it kills, or it is below the health floor - the bot walks
-    // out of it, holds until it is out of combat and recovered, and the step
-    // re-approaches. `step_kills_bot` stays the last resort it was designed to be.
-    //
-    // A victim that is nearly dead is finished instead: retreating from a fight
-    // the bot is winning wastes the kill (and the loot/credit) for nothing.
-    constexpr float BOT_RETREAT_FLOOR_PCT = 20.0f;
-    constexpr float BOT_RETREAT_FINISH_PCT = 25.0f;
     // Retreats on a step whose fight holds its own goal - its kill target among the attackers, or its point
     // inside the attackers' camp - after which the projection alone no longer starts one (the health floor still does).
     constexpr int32 BOT_RETREAT_OBJECTIVE_RETREATS = 2;
     // How near an attacker, or the home it evades back to, the step's point lies for the fight to hold the step's goal.
     constexpr float BOT_RETREAT_GOAL_CAMP_YD = 20.0f;
-    constexpr float BOT_RETREAT_DISTANCE = 40.0f;
-    constexpr uint32 BOT_RETREAT_MAX_MS = 20000;
     // How often the regroup walk is re-aimed while the bot is still being
     // chased: a blocked spline leaves the point generator installed but
     // motionless, so the destination is extended along the same direction and
@@ -196,31 +174,6 @@ namespace
     // regenerating (the interesting wait, and the A/B's evidence).
     constexpr uint32 BOT_RETREAT_HOLD_LOG_MS = 2000;
 
-    // --- A retreat that reaches a *safe* place -----------
-    // A retreat only works when it ends out of the fight and recovered. A break-off that
-    // runs out its budget hands the step back below the health floor or with an attacker still
-    // on the bot, and the step action resumed there walks it straight back into the fight.
-    //
-    // Walking 40 yd along the line away from the attackers' centre fails two ways:
-    //
-    // - The line is chosen *geometrically*, so it can run the bot into a
-    //   creature that is not in the fight yet (the escape line of quest 26743's
-    //   `kill Bloodscalp Scavenger` step runs into a `River Crocolisk`, entry 1150, which
-    //   joins the chasers).
-    // - A re-aim that follows a walk which did *not* move the bot re-issues
-    //   (almost) the same destination, and `MoveTo`'s de-duplication then skips
-    //   it: the bot keeps aiming at the same blocked point while still in the fight.
-    //
-    // So the candidate escape points are scored and the one that does not *add* an
-    // attacker is taken.
-    /// How far around a candidate escape point a creature that is not already
-    /// attacking the bot makes that point unsafe. 0 disables the preference
-    /// (the plain straight-away line).
-    constexpr float BOT_RETREAT_SAFE_RADIUS = 30.0f;
-    /// How far the bot must have moved since the previous re-aim for the escape
-    /// line to count as walkable. Below it the line is blocked and the direction
-    /// is re-chosen.
-    constexpr float BOT_RETREAT_PROGRESS_YD = 2.0f;
 
     /// how many living, attackable creatures stand within
     /// \a radius of (x, y) that are *not* already attacking the bot - i.e. how
@@ -343,7 +296,7 @@ namespace
     uint32 PickRetreatPoint(Player* bot, float idealDirX, float idealDirY, float distance, bool avoidIdeal,
         float& outX, float& outY, float& outZ, float& outDirX, float& outDirY)
     {
-        float const safeRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Retreat.SafeRadius", BOT_RETREAT_SAFE_RADIUS));
+        float const safeRadius = std::max(0.0f, sBotConfig->Retreat.SafeRadius);
 
         float const offsets[] = { 0.0f, 45.0f, -45.0f, 90.0f, -90.0f, 135.0f, -135.0f };
 
@@ -4617,7 +4570,7 @@ bool BotQuestMgr::UseSceneItem(Player* bot, State& state, BotGuideStep const& st
     uint32 const now = getMSTime();
     if (state.SceneUseMs)
     {
-        uint32 const holdMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Questing.SceneHoldSeconds", 120))) * IN_MILLISECONDS;
+        uint32 const holdMs = uint32(std::max(0, sBotConfig->Questing.SceneHoldSeconds)) * IN_MILLISECONDS;
         uint32 const elapsed = getMSTimeDiff(state.SceneUseMs, now);
         // The scene is running while the bot rides its vehicle (42500 seats the bot; its
         // "passenger removed" event despawns the actors), else until the hold runs out. A cast still
@@ -5623,7 +5576,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
     if (!ended && IsScriptedEventProgressed(bot, state, step))
         ended = "progress";
 
-    uint32 const capMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Questing.SceneHoldSeconds", 120))) * IN_MILLISECONDS;
+    uint32 const capMs = uint32(std::max(0, sBotConfig->Questing.SceneHoldSeconds)) * IN_MILLISECONDS;
     uint32 const limitMs = step.EventHoldMs ? step.EventHoldMs + ScriptedEventMarginMs(step.EventHoldMs) : capMs;
     bool const busy = bot->GetVehicle() || bot->HasUnitState(UNIT_STATE_CASTING);
     if (!ended && elapsed >= limitMs && !busy)
@@ -7616,7 +7569,7 @@ void BotQuestMgr::StopCombat(Player* bot, State& state)
 
 bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true))
+    if (!sBotConfig->Avoid.Hazards)
         return false;
 
     // The scan is the shared detector; what is quest-specific
@@ -7781,7 +7734,7 @@ bool BotQuestMgr::GrindStillNeeded(Player* bot, State& state, BotGuideStep const
     if (step.Action == BotGuideAction::Ding)
         return step.DingLevel && bot->GetLevel() < step.DingLevel;
 
-    int32 const delta = sConfigMgr->GetIntDefault("Bot.Questing.MaxTargetLevelDelta", MAX_TARGET_LEVEL_DELTA);
+    int32 const delta = sBotConfig->Questing.MaxTargetLevelDelta;
     if (delta < 0)
         return false;
     uint32 entry = 0;
@@ -8104,7 +8057,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     {
         hints.GrindX = state.GrindX;
         hints.GrindY = state.GrindY;
-        hints.GrindRadius = std::max(10.0f, sConfigMgr->GetFloatDefault("Bot.Questing.GrindRadius", GRIND_RADIUS_DEFAULT));
+        hints.GrindRadius = std::max(10.0f, sBotConfig->Questing.GrindRadius);
     }
 }
 
@@ -8350,7 +8303,7 @@ bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
         return false;
     }
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Loot.Area", true))
+    if (!sBotConfig->Loot.Area)
     {
         // One corpse per tick, nearest first, walking to each one out of reach.
         if (nearestDistance > LOOT_REACH)
@@ -8562,7 +8515,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
                     state.PendingLoot.emplace_back(previous->GetGUID(), now);
                 // A corpse holding an item a quest still needs, in reach, is looted now
                 // with no walking - in the same pass as every other queued corpse in reach.
-                if (sConfigMgr->GetBoolDefault("Bot.Loot.Area", true) && bot->IsWithinDist(previous, LOOT_COVER)
+                if (sBotConfig->Loot.Area && bot->IsWithinDist(previous, LOOT_COVER)
                     && BotLootMgr::HoldsNeededQuestItem(bot, previous, state.LayerHints.ItemId))
                     RunLootPass(bot, state, 0, 0.0f, "quest_item");
                 // An objective's death is the step's progress; clearing the way to it is not, so
@@ -8742,7 +8695,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             float x = 0.0f;
             float y = 0.0f;
             float z = 0.0f;
-            float const distance = sConfigMgr->GetFloatDefault("Bot.Target.Leave.ClearYd", 40.0f) + 10.0f;
+            float const distance = sBotConfig->Target.Leave.ClearYd + 10.0f;
             PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ false, x, y, z, dirX, dirY);
             state.HasMoveTarget = false;
             MoveTo(bot, state, x, y, z);
@@ -8820,7 +8773,7 @@ void BotQuestMgr::StepGroupEntries(State const& state, std::vector<uint32>& npcs
 
 bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Retreat.Enabled", true))
+    if (!sBotConfig->Retreat.Enabled)
     {
         // A reload can turn the retreat off mid-flight; a stale one must not
         // keep the step frozen.
@@ -8909,8 +8862,8 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     // --- A retreat already in flight ---------------------------------------
     if (state.RetreatActive)
     {
-        uint32 const maxMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.MaxMs", int32(BOT_RETREAT_MAX_MS))));
-        float const recoverPct = sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT);
+        uint32 const maxMs = uint32(std::max(0, sBotConfig->Retreat.MaxMs));
+        float const recoverPct = sBotConfig->Retreat.RecoverPct;
 
         bool const clear = attackers == 0;
         bool const recovered = healthPct >= recoverPct;
@@ -8944,7 +8897,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
             // A bot the fight followed out is not turned round again at once - it fights
             // for `Bot.Retreat.CooldownMs` (the floor and the projection are held off meanwhile).
             if (attackers)
-                state.RetreatQuietUntilMs = now + uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.CooldownMs", 10000)));
+                state.RetreatQuietUntilMs = now + uint32(std::max(0, sBotConfig->Retreat.CooldownMs));
             BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
                 .Str("ended_by", "budget").UInt("ms", now - state.RetreatStartMs).Real("hp", healthPct)
                 .Real("recover_pct", recoverPct).UInt("attackers", attackers).Bool("in_combat", bot->IsInCombat()).Emit();
@@ -8974,11 +8927,11 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                 // While the line *is* working it is kept as it is:
                 // a direction that jitters every re-aim is not monotone, and the
                 // scored pick is a creature-grid search per candidate.
-                float const progressYd = sConfigMgr->GetFloatDefault("Bot.Retreat.ProgressYd", BOT_RETREAT_PROGRESS_YD);
+                float const progressYd = sBotConfig->Retreat.ProgressYd;
                 bool const moved = (state.RetreatLastX != 0.0f || state.RetreatLastY != 0.0f)
                     && bot->GetExactDist2d(state.RetreatLastX, state.RetreatLastY) >= progressYd;
 
-                float const distance = sConfigMgr->GetFloatDefault("Bot.Retreat.Distance", BOT_RETREAT_DISTANCE);
+                float const distance = sBotConfig->Retreat.Distance;
                 float x = 0.0f;
                 float y = 0.0f;
                 float z = 0.0f;
@@ -8998,7 +8951,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                     z = line.Z;
                     reachShort = line.Reach < distance * 0.5f;
                     newHostiles = CountNewHostiles(bot, x, y,
-                        std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Retreat.SafeRadius", BOT_RETREAT_SAFE_RADIUS)));
+                        std::max(0.0f, sBotConfig->Retreat.SafeRadius));
                 }
 
                 if (!moved || reachShort || newHostiles || IsHarmfulLiquidAt(bot, x, y, z)) // a working line that now ends in lava is re-picked
@@ -9011,7 +8964,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                 // resumes and the target layer fights the chasers where the bot stands.
                 if (moved && newHostiles)
                 {
-                    state.RetreatQuietUntilMs = now + uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.CooldownMs", 10000)));
+                    state.RetreatQuietUntilMs = now + uint32(std::max(0, sBotConfig->Retreat.CooldownMs));
                     BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
                         .Str("ended_by", "no_safe_line").UInt("ms", now - state.RetreatStartMs).Real("hp", healthPct)
                         .Real("recover_pct", recoverPct).UInt("attackers", attackers).UInt("new_hostiles", newHostiles)
@@ -9079,7 +9032,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     float timeToKill = 0.0f;
     bool const losing = sBotTargetMgr->ProjectsLoss(bot, state.Layer, timeToDie, timeToKill);
 
-    float const healthLine = sConfigMgr->GetFloatDefault("Bot.Retreat.FloorPct", BOT_RETREAT_FLOOR_PCT);
+    float const healthLine = sBotConfig->Retreat.FloorPct;
     bool const lowHealth = healthLine > 0.0f && healthPct <= healthLine;
 
     // Every creature of a broken-off fight walks home and returns to full health, so a retreat from a fight that
@@ -9123,7 +9076,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     // keeps a fight the bot *can* win fought to the end.
     if (Unit* const victim = bot->GetVictim())
     {
-        float const finishPct = sConfigMgr->GetFloatDefault("Bot.Retreat.FinishPct", BOT_RETREAT_FINISH_PCT);
+        float const finishPct = sBotConfig->Retreat.FinishPct;
         if (victim->IsAlive() && finishPct > 0.0f && victim->GetHealthPct() <= finishPct)
             return false;
     }
@@ -9133,7 +9086,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     // but *scored*, so the line that runs into a creature the fight has not
     // picked up yet is not taken. A bot standing on the centre has no direction
     // to run in, so it keeps facing forward instead.
-    float const distance = sConfigMgr->GetFloatDefault("Bot.Retreat.Distance", BOT_RETREAT_DISTANCE);
+    float const distance = sBotConfig->Retreat.Distance;
     float dirX = bot->GetPositionX() - attackerX / float(attackers);
     float dirY = bot->GetPositionY() - attackerY / float(attackers);
     float const length = std::sqrt(dirX * dirX + dirY * dirY);

@@ -16,6 +16,7 @@
  */
 
 #include "BotGearMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotStageMgr.h"
 #include "BotAI.h"
@@ -26,7 +27,6 @@
 #include "BotSpecMgr.h"
 #include "CharacterDatabase.h"
 #include "CollectionMgr.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "Item.h"
 #include "ItemBonusMgr.h"
@@ -1150,7 +1150,7 @@ BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality,
 std::string BotGearMgr::DescribeHands(Player* bot) const
 {
     uint32 const spec = GetGearSpec(bot);
-    uint8 const minQuality = uint8(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
+    uint8 const minQuality = uint8(sBotConfig->AutoGear.MinQuality);
     BotHandsPlan const plan = PlanHands(bot, spec, minQuality);
     if (!plan.Applies)
         return {};
@@ -1201,7 +1201,7 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
         bool const isTwo = inv == INVTYPE_2HWEAPON;
         if (handItem && (isTwo || wornTwo))
         {
-            uint8 const minQuality = uint8(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
+            uint8 const minQuality = uint8(sBotConfig->AutoGear.MinQuality);
             ObjectGuid const guid = item->GetGUID();
             // An item the bot does not carry (the role-set probe, a quest reward) is weighed in the plan
             // as if it were in the bags: otherwise a one-hander meets an empty pair.
@@ -1358,7 +1358,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
     if (!bot || !_loaded)
         return 0;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.AutoGear.Enabled", true))
+    if (!sBotConfig->AutoGear.Enabled)
         return 0;
 
     // The role-set pass scores for the role's spec; everything else (the swap,
@@ -1368,7 +1368,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         return 0;
 
 
-    uint8 const minQuality = uint8(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
+    uint8 const minQuality = uint8(sBotConfig->AutoGear.MinQuality);
     uint32 equipped = 0;
 
     // A slot can be filled at most once per pass, and the items list is walked
@@ -1492,7 +1492,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
                 .UInt("main", entryOf(plan.Main)).UInt("off", entryOf(plan.Off)).Real("pair_score", plan.PairScore)
                 .UInt("two_hand", entryOf(plan.TwoHand)).Real("two_hand_score", plan.TwoHandScore)
                 .UInt("spec", scoreSpec).Emit();
-            if (replacedAny && !incomplete && sConfigMgr->GetBoolDefault("Bot.AutoGear.SellReplaced", true))
+            if (replacedAny && !incomplete && sBotConfig->AutoGear.SellReplaced)
                 sweep = true;
         }
     }
@@ -1539,7 +1539,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
 
         // The replaced item is in the bags now; the surplus sweep decides whether
         // it is worth keeping, once the swaps are done.
-        if (replacedAny && sConfigMgr->GetBoolDefault("Bot.AutoGear.SellReplaced", true))
+        if (replacedAny && sBotConfig->AutoGear.SellReplaced)
             sweep = true;
     }
 
@@ -1555,7 +1555,7 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.AutoGear.Enabled", true))
+    if (!sBotConfig->AutoGear.Enabled)
         return;
 
     // A stage file's exact gear set is the bot's equipment until `.bots delete` or an operator's `.bots gear <bot> provision` releases it.
@@ -1850,7 +1850,7 @@ BotRoleGearKeep BotGearMgr::KeepForRole(Item* item, Player* bot) const
     if (!_loaded || !item || !bot)
         return keep;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.AutoGear.RoleSets", true))
+    if (!sBotConfig->AutoGear.RoleSets.Enabled)
         return keep;
 
     ItemTemplate const* proto = item->GetTemplate();
@@ -1859,7 +1859,7 @@ BotRoleGearKeep BotGearMgr::KeepForRole(Item* item, Player* bot) const
 
     // The same quality floor the equip path uses: a grey shield is not a role set
     // piece, it is vendor trash.
-    uint32 const minQuality = uint32(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
+    uint32 const minQuality = uint32(sBotConfig->AutoGear.MinQuality);
     if (proto->GetQuality() < minQuality)
         return keep;
 
@@ -2052,8 +2052,8 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     if (!_loaded || !bot || !bot->IsInWorld())
         return 0;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.AutoGear.Enabled", true)
-        || !sConfigMgr->GetBoolDefault("Bot.AutoGear.RoleSets", true))
+    if (!sBotConfig->AutoGear.Enabled
+        || !sBotConfig->AutoGear.RoleSets.Enabled)
         return 0;
 
     // Specializations do not exist below level 10: there is no role spec to
@@ -2101,10 +2101,10 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     // *and* to what is already worn, below.
     bool const needsShield = ruleset.ItemTypeLimits.find("SHIELD") != ruleset.ItemTypeLimits.end();
 
-    uint32 const minQuality = uint32(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
-    uint32 const maxQuality = uint32(sConfigMgr->GetIntDefault("Bot.AutoGear.RoleSets.MaxQuality", ITEM_QUALITY_UNCOMMON));
+    uint32 const minQuality = uint32(sBotConfig->AutoGear.MinQuality);
+    uint32 const maxQuality = uint32(sBotConfig->AutoGear.RoleSets.MaxQuality);
     ItemContext const dropContext = dropParams ? dropParams->Context : ItemContext::NONE;
-    uint32 const window = uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.AutoGear.RoleSets.LevelWindow", 6)));
+    uint32 const window = uint32(std::max(1, sBotConfig->AutoGear.RoleSets.LevelWindow));
 
     // (b) the candidate pool. One walk over the item store, filtered to the
     // types this role's ruleset can wear and the bot's own level band, scored

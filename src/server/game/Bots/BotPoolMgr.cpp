@@ -16,6 +16,7 @@
  */
 
 #include "BotPoolMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotEventLog.h"
 #include <chrono>
@@ -24,7 +25,6 @@
 #include "BotMgr.h"
 #include "BattlenetAccountMgr.h"
 #include "CharacterCache.h"
-#include "Config.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Log.h"
@@ -69,7 +69,7 @@ void BotPoolMgr::Initialize()
     // a bot in the world either way, and `.bots list` reports the pool state.
     LoadRoster();
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
+    if (!sBotConfig->Enabled)
         return;
 
     ReadPoolConfig(_min, _max);
@@ -166,15 +166,15 @@ void BotPoolMgr::Shutdown()
 
 void BotPoolMgr::ReadPoolConfig(uint32& min, uint32& max) const
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
+    if (!sBotConfig->Enabled)
     {
         min = 0;
         max = 0;
         return;
     }
 
-    min = uint32(sConfigMgr->GetIntDefault("Bot.AutoLogin.Min", 0));
-    max = uint32(sConfigMgr->GetIntDefault("Bot.AutoLogin.Max", 0));
+    min = uint32(sBotConfig->AutoLogin.Min);
+    max = uint32(sBotConfig->AutoLogin.Max);
 }
 
 void BotPoolMgr::ReloadPoolConfig()
@@ -243,7 +243,7 @@ void BotPoolMgr::AdoptExistingBots()
     // Bots live on dedicated game accounts under the shared Battle.net account
     // (Bot.Test.Email). Every character of those accounts that the roster does
     // not know yet becomes a pool member.
-    std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+    std::string const email = sBotConfig->Test.Email;
     uint32 const bnetAccountId = Battlenet::AccountMgr::GetId(email);
     if (!bnetAccountId)
         return;
@@ -338,10 +338,10 @@ void BotPoolMgr::EnsureMinimumRoster()
     auto const started = std::chrono::steady_clock::now();
     uint32 created = 0;
 
-    if (sConfigMgr->GetBoolDefault("Bot.AutoLogin.CoverCombinations", false))
+    if (sBotConfig->AutoLogin.CoverCombinations)
     {
-        bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
-        uint8 const testGender = uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE));
+        bool const useNPE = sBotConfig->Test.UseNPE;
+        uint8 const testGender = uint8(sBotConfig->Test.Gender);
         uint32 index = 0;
         for (std::pair<uint8, uint8> const& pair : GetCoverage().Missing)
         {
@@ -384,7 +384,7 @@ void BotPoolMgr::EnsureMinimumRoster()
     // Overflow: spread over every Alliance (race, gender). Each new bot takes the class
     // the roster holds fewest of, restricted to classes with a (race, gender) that still has free
     // names; within the class the races rotate and the gender alternates.
-    bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
+    bool const useNPE = sBotConfig->Test.UseNPE;
     std::map<uint8, std::vector<uint8>> classRaces;
     for (std::pair<uint8, uint8> const& pair : AlliancePairs())
         classRaces[pair.second].push_back(pair.first);

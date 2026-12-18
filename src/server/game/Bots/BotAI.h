@@ -141,9 +141,7 @@ public:
     ~BotAI() override;
 
     void UpdateAI(uint32 diff) override;
-    /// Re-reads `Bot.AI.SlowLayerIntervalMs` (BotMgr at startup and every 10 s on the world thread).
-    static void ReloadTickConfig();
-    /// The interval the non-combat layers of `UpdateAI` run on (0: every tick).
+    /// The interval the non-combat layers of `UpdateAI` run on (`Bot.AI.SlowLayerIntervalMs`, 0: every tick).
     static uint32 SlowLayerIntervalMs();
     /// `Unit::Kill` hands the bot's death to `Combat.death.died` - the killer where the core decides
     /// it (a creature/player, or none: environmental/self). Called before the death state is set.
@@ -737,7 +735,7 @@ private:
 
     /// The raid target icons the in-instance assist reads. The ordered icon list of this bot's role
     /// (`Bot.Assist.Marks.Tank|Melee|Ranged`), read at use; empty = the role's mark step is off.
-    std::vector<uint8> AssistMarkList() const;
+    std::vector<uint8> const& AssistMarkList() const;
     /// The icon slot (0-7) the party's group has on `unit`, or -1.
     int AssistIconOn(Unit const* unit) const;
     /// Rank of `unit`'s icon in this bot's list (0 = first); INT_MAX when unmarked or not in the list.

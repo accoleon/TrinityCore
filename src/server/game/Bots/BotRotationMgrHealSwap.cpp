@@ -17,6 +17,7 @@
 // BotRotationMgr: heal target resolution, the next heal of a rotation, peel heals in flight and the heal swap.
 
 #include "BotRotationMgr.h"
+#include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -36,7 +37,6 @@
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
 #include "CellImpl.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
 #include "Group.h"
@@ -80,14 +80,6 @@ using namespace BotRotationDetail;
 namespace
 {
 
-    // The heal swap policy's three numbers: the in-flight cast must still have at least this much left
-    // before abandoning it can buy anything (a cast about to land is never
-    // cancelled - "never below the floor"), the emergency member must be at least
-    // this many percentage points below the member the cast is aimed at, and two
-    // cancels by one bot must never follow each other closer than this.
-    constexpr uint32 BOT_HEAL_SWAP_FLOOR_MS = 1000;
-    constexpr uint8 BOT_HEAL_SWAP_DELTA_PCT = 30;
-    constexpr uint32 BOT_HEAL_SWAP_INTERVAL_MS = 1500;
 
     // The bot's own in-flight *cast-time* heal - the spell it
     // is preparing that puts health back on a party member. Exactly this is what
@@ -414,13 +406,13 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     //
     // Off by default (`Bot.Heal.SwapEnabled = 0`): the policy ships behind the
     // A/B its round decided, so an unmodified server heals exactly as before.
-    if (!sConfigMgr->GetBoolDefault("Bot.Heal.SwapEnabled", false))
+    if (!sBotConfig->Heal.SwapEnabled)
         return false;
 
     // The in-instance healer's two halves: the bot is the party's
     // healer, the switch that can turn the healer off is on, and the party stands
     // inside an instance - the same gate every `PartyMember` rule has.
-    if (!sConfigMgr->GetBoolDefault("Bot.Heal.Enabled", true))
+    if (!sBotConfig->Heal.Enabled)
         return false;
     if (!bot->GetMap() || !bot->GetMap()->Instanceable() || !IsPartyHealer(bot))
         return false;
@@ -448,7 +440,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     // Never below the floor: a cast with less than `SwapFloorMs` left is about to
     // land, so abandoning it trades a heal that is nearly in for one that has not
     // started.
-    uint32 const floorMs = uint32(sConfigMgr->GetIntDefault("Bot.Heal.SwapFloorMs", BOT_HEAL_SWAP_FLOOR_MS));
+    uint32 const floorMs = uint32(sBotConfig->Heal.SwapFloorMs);
     if (cast->GetRemainingCastTime() < int32(floorMs))
         return false;
 
@@ -459,7 +451,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     if (!from || !from->IsPlayer())
         return false;
 
-    float const delta = float(sConfigMgr->GetIntDefault("Bot.Heal.SwapDeltaPct", BOT_HEAL_SWAP_DELTA_PCT));
+    float const delta = float(sBotConfig->Heal.SwapDeltaPct);
     float const range = HealRange(bot);
     float const fromPct = from->GetHealthPct();
 
@@ -508,7 +500,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
         }
     }
 
-    bool const debug = sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false);
+    bool const debug = sBotConfig->Rotation.Debug;
 
     if (!fromIsMember)
         return false;
@@ -585,7 +577,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     // The gap since the *previous* cancel is `next - interval` (the field the
     // last swap stored), which the log line carries so the "never chain cancels"
     // bound is checkable from the log and not only by construction.
-    uint32 const intervalMs = uint32(sConfigMgr->GetIntDefault("Bot.Heal.SwapIntervalMs", BOT_HEAL_SWAP_INTERVAL_MS));
+    uint32 const intervalMs = uint32(sBotConfig->Heal.SwapIntervalMs);
     uint32 const sinceLastMs = StateFor(bot).NextSwapMs ? now - (StateFor(bot).NextSwapMs - intervalMs) : 0;
     StateFor(bot).LastSwapCastId = castId;
     StateFor(bot).NextSwapMs = now + intervalMs;

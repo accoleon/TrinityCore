@@ -22,9 +22,9 @@
 #define TRINITYCORE_BOT_QUEST_MGR_INTERNAL_H
 
 #include "BotPerf.h"
+#include "BotConfig.h"
 #include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
-#include "Config.h"
 #include "GossipDef.h"
 
 /// One DiagStep call site inside a BotQuestMgr member, timed as quest_diag_step. The reason and detail arguments are
@@ -35,7 +35,7 @@
 namespace BotQuestDetail
 {
     /// Bot.Questing.Debug: the step diagnostics (DiagStep, DiagEnterStep) write their lines.
-    inline bool QuestDebugOn() { return sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false); }
+    inline bool QuestDebugOn() { return sBotConfig->Questing.Debug; }
     bool WithinStepArriveRadius(Player const* bot, BotGuideStep const& step, float x, float y, float z);
     /// A click step's point moved onto the step's gameobject spawn that stands at it (within 10 yd in 2D), whatever
     /// floor the guide point resolved to. False (the point unchanged) when no spawn stands there.
@@ -115,31 +115,7 @@ namespace BotQuestDetail
     bool ArrivingOnMap(Player const* bot, uint32 mapId);
     uint32 StepTargetMap(BotGuideRoute const* route, uint32 step);
 
-    // The *walk* half of a step whose action walks to a target and then interacts
-    // with it. The step's own
-    // budget above bounds the interaction; this bounds the walk, so a distant but
-    // reachable target is not recorded as an uncreditable objective. A walker
-    // covers ~7 yd/s, so 240 s is ~1 600 yd of *path* - the walk that made this
-    // necessary was 1 200 yd with 119 yd left when the 180 s Click budget ran out
-    // (quest 26736's Kurzen Cage), and the fleet's longest single-hop walks are
-    // in the same league. A mounted bot covers more.
-    constexpr uint32 TRAVEL_STEP_TIMEOUT_MS = 240000;
-
-    // --- Target-level guard ----------------------------
-    // How many levels above the bot a step's *target creatures* may resolve to
-    // and still be fought. The level compared is the one the core computes for
-    // this bot (`Creature::GetLevelForTarget`: the target's content band, per the
-    // bot's own Chromie Time flags, clamped into the bot's level), not the
-    // unredirected band's max a spawn is created at - so a 10..30 zone's level-30
-    // spawns resolve to a level-15 bot as level 15 and are *not* refused.
-    // Three levels is the usual "still doable" gap: above it a solo target's
-    // miss/crit/damage tables and its health/armour multipliers move against the
-    // bot faster than its own gear closes the gap. Tunable at runtime
-    // (`Bot.Questing.MaxTargetLevelDelta`); a negative value disables the guard
-    // and leaves only the death counter (`step_kills_bot`).
-    constexpr int32 MAX_TARGET_LEVEL_DELTA = 3;
-    constexpr float BOT_RETREAT_RECOVER_PCT = 80.0f;
-    uint32 ConfigSecondsToMs(char const* option, uint32 defaultSeconds);
+    uint32 ConfigSecondsToMs(int32 seconds);
 
     /// A `creature` row's spawn point: what the engagement gate scores a candidate
     /// against.
@@ -213,9 +189,6 @@ namespace BotQuestDetail
     /// does not enter group instance content on its own, so the route gives the quest up for this pass and skips
     /// its rows. The `detail` names the guide row, the map and why it counts as instance content.
     char const* const PROBLEM_INSTANCE_CONTENT = "instance_content";
-    /// The grind's radius (yd) and budget (minutes) defaults - `Bot.Questing.GrindRadius` /
-    /// `Bot.Questing.GrindBudget`.
-    constexpr float GRIND_RADIUS_DEFAULT = 100.0f;
     uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest, BotGuideRoute const* route = nullptr,
         uint32 beforeStep = UINT32_MAX);
     bool HasIncompleteInteractionObjective(Player* bot, uint32 questId);

@@ -16,6 +16,7 @@
  */
 
 #include "BotArchaeologyMgr.h"
+#include "BotConfig.h"
 #include "BotEventLog.h"
 #include "ArchaeologyMgr.h"
 #include "BotLootMgr.h"
@@ -23,7 +24,6 @@
 #include "BotRouter.h"
 #include "BotSteer.h"
 #include "BotTravelMgr.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "GameObject.h"
 #include "Log.h"
@@ -137,14 +137,14 @@ bool BotArchaeologyMgr::LeaveHostileSite(Player* bot, State& state, uint32 now)
     if (!state.LogSiteId)
         return false;
     // Read quietly: the keys' comment blocks live in `configs/bots.d/bots.conf`.
-    uint32 const deathLimit = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteLeaveDeaths", 2, true)));
-    uint32 const combatMinutes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteLeaveCombatMinutes", 5, true)));
+    uint32 const deathLimit = uint32(std::max(0, sBotConfig->Archaeology.SiteLeaveDeaths));
+    uint32 const combatMinutes = uint32(std::max(0, sBotConfig->Archaeology.SiteLeaveCombatMinutes));
     bool const deaths = deathLimit && state.SiteDeaths >= deathLimit;
     bool const combat = combatMinutes && state.SiteCombatMs >= combatMinutes * MINUTE * IN_MILLISECONDS;
     if (!deaths && !combat)
         return false;
 
-    uint32 const cooldownMinutes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteBlacklistMinutes", 30, true)));
+    uint32 const cooldownMinutes = uint32(std::max(0, sBotConfig->Archaeology.SiteBlacklistMinutes));
     BotEvent("Archaeology", "site", "left").Bot(bot).UInt("site", state.LogSiteId).UInt("deaths", state.SiteDeaths)
         .UInt("combat_s", state.SiteCombatMs / IN_MILLISECONDS).UInt("skip_min", cooldownMinutes).Emit();
     if (cooldownMinutes)
@@ -422,7 +422,7 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
     if (!sArchaeologyMgr->IsInsideDigSite(bestSite, bot->GetPositionX(), bot->GetPositionY()))
     {
         // A non-progressing walk is logged, and the site is given up when it is unreachable.
-        uint32 const giveUpSec = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteUnreachableSeconds", 120, true)));
+        uint32 const giveUpSec = uint32(std::max(0, sBotConfig->Archaeology.SiteUnreachableSeconds));
         if (!state.WalkProgressMs || bestDist < state.WalkBestDist - WALK_PROGRESS_YD)
         {
             state.WalkBestDist = bestDist;
@@ -441,7 +441,7 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         }
         if (giveUpSec && now - state.WalkProgressMs >= giveUpSec * IN_MILLISECONDS)
         {
-            uint32 const cooldownMinutes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteBlacklistMinutes", 30, true)));
+            uint32 const cooldownMinutes = uint32(std::max(0, sBotConfig->Archaeology.SiteBlacklistMinutes));
             BotEvent("Archaeology", "site", "unreachable").Bot(bot).Str("why", "no_progress").UInt("site", bestSite)
                 .Real("closest_yd", state.WalkBestDist).Real("dist_yd", bestDist).Real("progress_yd", WALK_PROGRESS_YD)
                 .UInt("give_up_s", giveUpSec).UInt("skip_min", cooldownMinutes).Emit();

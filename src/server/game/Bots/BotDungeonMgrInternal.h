@@ -23,6 +23,7 @@
 #define TRINITYCORE_BOT_DUNGEON_MGR_INTERNAL_H
 
 #include "BotDungeonMgr.h"
+#include "BotConfig.h"
 #include "BotIds.h"
 #include "BotPerf.h"
 #include "BotInstanceController.h"
@@ -56,7 +57,6 @@
 #include "WorldStateMgr.h"
 #include "CellImpl.h"
 #include "ChatPackets.h"
-#include "Config.h"
 #include "Creature.h"
 #include "CreatureGroups.h"
 #include "GameObject.h"
@@ -101,21 +101,10 @@
 
 namespace BotDungeonDetail
 {
-    /// How far from the run's search point the puller looks for the next pack.
-    constexpr float BOT_DUNGEON_PULL_RANGE = 60.0f;
-    /// The guided walk's clear-the-way reach
-    /// (`Bot.Dungeon.WalkClearRange`): while the party walks to a guide step's
-    /// point, a fightable hostile this close to the puller and in its line of
-    /// sight - what would aggro on the party as it walks past - is pulled before
-    /// the walk goes on. The Stockade's main hall is the case: its
-    /// prisoners line the corridor the guide's first step walks through.
-    /// 0 pulls nothing on the way.
-    constexpr float BOT_DUNGEON_WALK_CLEAR_RANGE = 30.0f;
     /// The reach of the trash list written as a guide order's encounter goes in progress (`LogBossPullTrash`): the
     /// boss's floor and the way the party walked onto it.
     constexpr float BOT_DUNGEON_BOSS_PULL_TRASH_RANGE = 130.0f;
     constexpr float BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT = 12.0f;
-    constexpr float BOT_DUNGEON_GATHER_RADIUS = 12.0f;
     /// The tank's hold spot. The margin on an un-engaged hostile's aggro radius
     /// (`Creature::GetAttackDistance`) a hold spot, a chase or a step back has to stay out of; the height band of
     /// that test; how far back along its trail the tank looks for a spot; the trail's spacing and length; how
@@ -133,36 +122,10 @@ namespace BotDungeonDetail
     constexpr uint32 BOT_DUNGEON_SIGHT_MAX_STOPS = 24;
     /// An instance-entry questgiver farther than this from a member is out of its reach (the member skips the quest).
     constexpr float BOT_DUNGEON_ENTRY_QUEST_RADIUS = 60.0f;
-    /// The *entry settle*: how long the run may stand at its
-    /// landing point waiting for a member that has not landed and woken up
-    /// (`Bot.Dungeon.EntrySettleTimeoutSeconds`). It is a **safety net, not the
-    /// normal path**: the LFG teleport lands a five-man within a second or two
-    /// and a member that joins the map is awake by definition (a bot's AI ticks,
-    /// the player has to move), so a healthy entry releases long before this. The
-    /// bound exists for the member that never arrives at all - a transfer that
-    /// never completes, a session that dropped between the proposal and the
-    /// teleport - so the run is not held at the door for ever. 60 s is forty
-    /// times the honest landing and comfortably under the finder's own patience.
-    constexpr int32 BOT_DUNGEON_ENTRY_SETTLE_TIMEOUT_SECONDS = 60;
     /// How often a *held* run re-states why it is held (waiting for the party,
     /// no pack in range). The transition is logged at once; this is the
     /// re-statement, so a long pause is never silent.
     constexpr uint32 BOT_DUNGEON_HOLD_RELOG_MS = 15000;
-    /// How many seconds of deaths count as one
-    /// wipe. The reference's test is a live count, which the shipped revive-on
-    /// config disperses as fast as it forms; `Bot.Dungeon.WipeDeaths` members
-    /// dying *within* this window open the latch too. 0 measures no window and
-    /// leaves the count alone (the pre-w1 behaviour).
-    constexpr uint32 BOT_DUNGEON_WIPE_WINDOW_SECONDS = 30;
-    /// How long a guide row may stay un-finished without the party making any
-    /// progress on it before the run gives it up, named
-    /// (`Bot.Dungeon.GuideWalkTimeoutSeconds`). It is the bounded half of the
-    /// step policy: a point the party cannot get any closer to
-    /// (a wall, a floor no path crosses) and a row with no point at all (a
-    /// target-only `kill`) both end here - a guide row may never hold the run for
-    /// ever. Progress, not elapsed time, is the signal, so a long but honest walk
-    /// (Gnomeregan's own entrance-to-first-boss leg is 400+ yd) is not cut short.
-    constexpr int32 BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS = 60;
     bool IsUncompletableGuideStep(BotGuideStep const& step);
 
 

@@ -16,6 +16,7 @@
  */
 
 #include "BotMgr.h"
+#include "BotConfig.h"
 #include "BotHazardMgr.h"
 #include "BotSteer.h"
 #include "BotEventLog.h"
@@ -56,7 +57,6 @@
 #include "CharacterCache.h"
 #include "CharacterPackets.h"
 #include "ChatPackets.h"
-#include "Config.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
@@ -104,7 +104,7 @@ namespace
     /// (Player::SetRewardedQuest), saved with the character, with no XP, money or items.
     void RewardAttachQuests(Player* player)
     {
-        std::string const setting = sConfigMgr->GetStringDefault("Bot.Quest.RewardedAtAttach", "79573");
+        std::string const setting = sBotConfig->Quest.RewardedAtAttach;
         for (std::string_view token : Trinity::Tokenize(setting, ',', false))
         {
             while (!token.empty() && std::isspace(static_cast<unsigned char>(token.front())))
@@ -218,6 +218,8 @@ BotMgr::~BotMgr()
 
 void BotMgr::Initialize()
 {
+    // Every Bot.* option, before any manager reads one.
+    BotConfig::Load();
     // The structured event log, before anything that emits events.
     sBotEventLog->Start();
 
@@ -273,7 +275,6 @@ void BotMgr::Initialize()
     // The party enemy ability timeline keys.
     sBotTimeline->Load();
     sBotFightMgr->ReloadConfig();
-    BotAI::ReloadTickConfig();
 
     // Load the persisted bot roster and start the auto-login pool. The pool owns
     // the `Bot.AutoLogin.Min`/`Max` path (a pool of bots + relogin on
@@ -319,7 +320,7 @@ void BotMgr::Initialize()
     // The stage-file runner's keys; its `Bot.Stage.File` starts on the first `Update`, once the world is up.
     sBotStageMgr->Load();
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
+    if (!sBotConfig->Enabled)
     {
         BotEvent("Debug", "startup", "framework").By("framework").Bool("enabled", false).Emit();
         return;
@@ -544,11 +545,6 @@ void BotMgr::Update(uint32 diff)
     // Window rollover / config refresh of the metrics facility (no-op while off).
     BotPerf::Update(GetBotCount());
     sBotFightMgr->MaybeReloadConfig();
-    if (now >= _nextTickConfigMs)
-    {
-        _nextTickConfigMs = now + 10000;
-        BotAI::ReloadTickConfig();
-    }
 
     // `.bots view` observers follow their bot; after the teleport acknowledgements above, so a bot's
     // far teleport of this tick has put it on its new map already.
@@ -1848,8 +1844,8 @@ BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 c
 {
     BotCreationResult result;
 
-    std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
-    std::string const password = sConfigMgr->GetStringDefault("Bot.Test.Password", "bot");
+    std::string const email = sBotConfig->Test.Email;
+    std::string const password = sBotConfig->Test.Password;
 
     std::string normalizedName = name;
     if (!normalizePlayerName(normalizedName))
@@ -1994,8 +1990,8 @@ BotCharacterCreation BotMgr::BeginBotCreation(std::string const& name, uint8 rac
     BotCharacterCreation creation;
     creation.By = by;
 
-    std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
-    std::string const password = sConfigMgr->GetStringDefault("Bot.Test.Password", "bot");
+    std::string const email = sBotConfig->Test.Email;
+    std::string const password = sBotConfig->Test.Password;
 
     std::string normalizedName = name;
     if (!normalizePlayerName(normalizedName))
@@ -2029,7 +2025,7 @@ std::shared_ptr<BotAccountTicket> BotMgr::RequestBotAccount(char const* by)
 {
     std::shared_ptr<BotAccountTicket> ticket = std::make_shared<BotAccountTicket>();
     ticket->By = by;
-    ticket->Email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+    ticket->Email = sBotConfig->Test.Email;
     _accountQueue.push_back(ticket);
     return ticket;
 }
@@ -2067,7 +2063,7 @@ void BotMgr::FinishBotAccount(std::string error, uint32 gameAccountId, std::stri
 void BotMgr::AllocateBotAccount()
 {
     std::string email = _accountInFlight->Email;
-    std::string const password = sConfigMgr->GetStringDefault("Bot.Test.Password", "bot");
+    std::string const password = sBotConfig->Test.Password;
     Utf8ToUpperOnlyLatin(email);
     std::string escaped = email;
     LoginDatabase.EscapeString(escaped);
@@ -2398,8 +2394,8 @@ uint32 BotMgr::EnsureBotBags(Player* bot)
     // down are 36 and 34). It has no gate a bot could fail: RequiredLevel 0, AllowableClass
     // 0xFFFF (all), AllowableRace -1, no skill, no spell, no spec restriction,
     // and no flags. An operator can point the key at another container.
-    uint32 const bagItemId = uint32(sConfigMgr->GetIntDefault("Bot.Bags.ItemId", 240161));
-    uint8 const maxBags = uint8(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Bags.Count", 0), 0,
+    uint32 const bagItemId = uint32(sBotConfig->Bags.ItemId);
+    uint8 const maxBags = uint8(std::clamp<int32>(sBotConfig->Bags.Count, 0,
         INVENTORY_SLOT_BAG_END - INVENTORY_SLOT_BAG_START));
 
     if (!maxBags)
@@ -3114,7 +3110,7 @@ void BotMgr::HandleBotGroupInvite(Player* invitedPlayer, Optional<uint8> partyIn
     if (!session || !session->IsBotSession())
         return;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.AcceptInvites", true))
+    if (!sBotConfig->AcceptInvites)
     {
         // Ignore the invite: drop it silently so it does not linger in the
         // group's invitee list (and so the inviter can re-invite later).
@@ -3142,7 +3138,7 @@ bool BotMgr::InviteBotToGroup(Player* inviter, std::string const& name, std::str
         return false;
     }
 
-    if (!sConfigMgr->GetBoolDefault("Bot.AcceptInvites", true))
+    if (!sBotConfig->AcceptInvites)
     {
         error = "Bot invites are disabled (Bot.AcceptInvites = 0).";
         return false;
@@ -3575,7 +3571,7 @@ bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::
         }
     }
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Questing.LogProblems", true))
+    if (!sBotConfig->Questing.LogProblems)
     {
         // Persistence off (a noisy investigation): the defect is still visible in
         // the event (recorded = false), only the ledger rows are suppressed - and nothing is remembered
@@ -4122,7 +4118,7 @@ uint32 BotMgr::SaveBots(std::string const& name, std::string& error)
 
 void BotMgr::ResolveChromieTimePolicy()
 {
-    std::string const setting = sConfigMgr->GetStringDefault("Bot.ChromieTime.Expansion", "df");
+    std::string const setting = sBotConfig->ChromieTime.Expansion;
     int32 resolved = 0;
     bool valid = true;
 
@@ -4270,11 +4266,11 @@ bool BotMgr::SetBotChromieTime(std::string const& name, int32 expansionId, std::
 
 void BotMgr::SpawnTestBot()
 {
-    std::string const name = sConfigMgr->GetStringDefault("Bot.Test.CharacterName", "Botwarrior");
-    uint8 const race = uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN));
-    uint8 const charClass = uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR));
-    uint8 const gender = uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE));
-    bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
+    std::string const name = sBotConfig->Test.CharacterName;
+    uint8 const race = uint8(sBotConfig->Test.Race);
+    uint8 const charClass = uint8(sBotConfig->Test.Class);
+    uint8 const gender = uint8(sBotConfig->Test.Gender);
+    bool const useNPE = sBotConfig->Test.UseNPE;
 
     std::string error;
     BotCreationResult result = CreateBot(name, race, charClass, gender, useNPE, error);
@@ -4284,6 +4280,6 @@ void BotMgr::SpawnTestBot()
         return;
     }
 
-    std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+    std::string const email = sBotConfig->Test.Email;
     LoginBot(result.GameAccountId, result.BnetAccountId, email, result.Guid, "created", "gm");
 }

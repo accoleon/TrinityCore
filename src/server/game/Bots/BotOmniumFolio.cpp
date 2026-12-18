@@ -16,8 +16,8 @@
  */
 
 #include "BotOmniumFolio.h"
+#include "BotConfig.h"
 #include "BotEventLog.h"
-#include "Config.h"
 #include "DB2Stores.h"
 #include "Player.h"
 #include "StringFormat.h"
@@ -187,7 +187,7 @@ void BotOmniumFolio::Ensure(Player* bot)
         next = now + CHECK_INTERVAL_MS;
     }
 
-    if (!sConfigMgr->GetBoolDefault("Bot.OmniumFolio.DefaultBuild", true))
+    if (!sBotConfig->OmniumFolio.DefaultBuild)
         return;
 
     uint32 const specId = uint32(bot->GetPrimarySpecialization());

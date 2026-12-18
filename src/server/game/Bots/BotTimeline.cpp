@@ -16,10 +16,10 @@
  */
 
 #include "BotTimeline.h"
+#include "BotConfig.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
 #include "BotMgr.h"
-#include "Config.h"
 #include "GameTime.h"
 #include "Log.h"
 #include "StringFormat.h"
@@ -60,18 +60,18 @@ char const* BotTimeline::ShapeName(Shape shape)
 
 void BotTimeline::Load()
 {
-    _enable = sConfigMgr->GetBoolDefault("Bot.Timeline.Enable", true);
-    _periodic = sConfigMgr->GetBoolDefault("Bot.Timeline.PeriodicCounting", true);
-    _refreshMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Timeline.RefreshMs", 200)));
-    _horizonMs = uint32(std::max(1000, sConfigMgr->GetIntDefault("Bot.Timeline.HorizonMs", 6000)));
-    _healWindowMs = uint32(std::max(1000, sConfigMgr->GetIntDefault("Bot.Timeline.HealWindowMs", 5000)));
-    _deadlyFloorPct = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Timeline.DeadlyFloorPct", 10), 0, 100));
-    _kickAssign = sConfigMgr->GetBoolDefault("Bot.Timeline.KickAssign", true);
-    _kickStepInYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Timeline.KickStepInYards", 10.0f));
-    _externalReserve = sConfigMgr->GetBoolDefault("Bot.Timeline.ExternalReserve", true);
-    _predictedDefensive = sConfigMgr->GetBoolDefault("Bot.Timeline.PredictedDefensive", true);
-    _groupCooldown = sConfigMgr->GetBoolDefault("Bot.Timeline.GroupCooldown", true);
-    _groupCooldownMembers = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Timeline.GroupCooldownMembers", 3), 1, 40));
+    _enable = sBotConfig->Timeline.Enable;
+    _periodic = sBotConfig->Timeline.PeriodicCounting;
+    _refreshMs = uint32(std::max(0, sBotConfig->Timeline.RefreshMs));
+    _horizonMs = uint32(std::max(1000, sBotConfig->Timeline.HorizonMs));
+    _healWindowMs = uint32(std::max(1000, sBotConfig->Timeline.HealWindowMs));
+    _deadlyFloorPct = uint32(std::clamp(sBotConfig->Timeline.DeadlyFloorPct, 0, 100));
+    _kickAssign = sBotConfig->Timeline.KickAssign;
+    _kickStepInYards = std::max(0.0f, sBotConfig->Timeline.KickStepInYards);
+    _externalReserve = sBotConfig->Timeline.ExternalReserve;
+    _predictedDefensive = sBotConfig->Timeline.PredictedDefensive;
+    _groupCooldown = sBotConfig->Timeline.GroupCooldown;
+    _groupCooldownMembers = uint32(std::clamp(sBotConfig->Timeline.GroupCooldownMembers, 1, 40));
     BotEvent("Debug", "startup", "timeline").By("framework").Bool("on", _enable).Bool("periodic_counting", _periodic)
         .UInt("refresh_ms", _refreshMs).UInt("horizon_ms", _horizonMs).UInt("heal_window_ms", _healWindowMs)
         .UInt("deadly_floor_pct", _deadlyFloorPct).Bool("kick_assign", _kickAssign).Real("kick_step_in_yards", _kickStepInYards)
@@ -252,7 +252,7 @@ void BotTimeline::Publish(ListPtr list)
 
     // The projection against what happened: each member's projected health at the horizon and its lowest point,
     // with its actual health now (a reader pairs a sample with the one nearest `horizon_ms` later).
-    if (!list->Entries.empty() && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
+    if (!list->Entries.empty() && sBotConfig->Rotation.Debug)
         for (Member const& member : list->Members)
             BotEvent("Debug", "timeline", "sample").By("framework").UInt("party", list->Key.GetCounter()).Str("member", member.Name)
                     .UInt("built_ms", list->BuiltMs).UInt("horizon_ms", _horizonMs).Real("projected_pct", member.ProjectionPct)
@@ -658,7 +658,7 @@ void BotTimeline::OnHealDone(ObjectGuid healer, ObjectGuid target, uint64 amount
         return;
     uint32 const now = GameTime::GetGameTimeMS();
     // Every direct heal any player lands on a player passes here: the event is a debug trace only.
-    if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
+    if (sBotConfig->Rotation.Debug)
         BotEvent("Debug", "timeline", "heal_done").By("framework").UInt("healer_guid", healer.GetCounter()).UInt("target_guid", target.GetCounter())
             .UInt("spell", spellId).UInt("amount", uint32(amount)).Emit();
     std::lock_guard<std::mutex> lock(_lock);

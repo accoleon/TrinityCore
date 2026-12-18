@@ -16,6 +16,7 @@
  */
 
 #include "BotInstanceController.h"
+#include "BotConfig.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotLfgMgr.h"
@@ -24,7 +25,6 @@
 #include "BotPositionOrders.h"
 #include "BotPullPlanOrders.h"
 #include "BotSoakOrders.h"
-#include "Config.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "Log.h"
@@ -203,12 +203,12 @@ BotInstanceController::BotInstanceController(uint32 instanceId, uint32 mapId) : 
                 break;
         }
     });
-    _chatEnabled = sConfigMgr->GetBoolDefault("Bot.Controller.Chat.Enable", true);
-    _chatConfig.MergeMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Controller.Chat.MergeMs", 300)));
-    _chatConfig.LabelGapMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Controller.Chat.KindGapMs", 2000)));
-    _chatConfig.WindowMs = uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Controller.Chat.WindowMs", 2000)));
-    _chatConfig.Lines = uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Controller.Chat.LinesPerWindow", 3)));
-    _chatConfig.RepeatMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Controller.Chat.RepeatMs", 10000)));
+    _chatEnabled = sBotConfig->Controller.Chat.Enable;
+    _chatConfig.MergeMs = uint32(std::max(0, sBotConfig->Controller.Chat.MergeMs));
+    _chatConfig.LabelGapMs = uint32(std::max(0, sBotConfig->Controller.Chat.KindGapMs));
+    _chatConfig.WindowMs = uint32(std::max(1, sBotConfig->Controller.Chat.WindowMs));
+    _chatConfig.Lines = uint32(std::max(1, sBotConfig->Controller.Chat.LinesPerWindow));
+    _chatConfig.RepeatMs = uint32(std::max(0, sBotConfig->Controller.Chat.RepeatMs));
     TC_LOG_DEBUG("bots", "BotInstanceController: created for instance {} (map {})", _instanceId, _mapId);
 }
 
